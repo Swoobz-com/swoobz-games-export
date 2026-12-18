@@ -1,0 +1,174 @@
+{
+  "side": {
+    "seams_matte": {
+      "reference_hi_laplacian": 1.683769941329956,
+      "reference_hi_lines": 0,
+      "hi_laplacian_range": [
+        0.7871608920848518,
+        0.8390415056519579
+      ],
+      "hi_horizontal_line_range": [
+        0,
+        0
+      ],
+      "delivered_laplacian_range": [
+        0.6668593224663026,
+        0.7500698073512598
+      ]
+    },
+    "seams_original": {
+      "reference_hi_laplacian": 1.683769941329956,
+      "reference_hi_lines": 0,
+      "hi_laplacian_range": [
+        0.9815814182547953,
+        1.0266447925963464
+      ],
+      "hi_horizontal_line_range": [
+        0,
+        1
+      ],
+      "delivered_laplacian_range": [
+        0.9348817152309703,
+        1.0638061998050934
+      ]
+    },
+    "repeat_max_RGBA": 0,
+    "body_motion_ground_anchored": {
+      "hip": {
+        "amplitude_pctH": 2.5686234831362764,
+        "lag_ms": 0.0
+      },
+      "head": {
+        "amplitude_pctH": 1.5381717122722876,
+        "lag_ms": 100.45726722837783
+      },
+      "torso": {
+        "amplitude_pctH": 1.4718986802013836,
+        "lag_ms": 96.70732144386308
+      }
+    },
+    "chain_bottom35": [
+      {
+        "band": 1,
+        "rows": [
+          332.5,
+          358.75
+        ],
+        "amplitude_pctH": 2.6658889434883943,
+        "delay_parent_ms": 4.901171805043932,
+        "ratio_parent": 1.0378667644326591
+      },
+      {
+        "band": 2,
+        "rows": [
+          358.75,
+          385.0
+        ],
+        "amplitude_pctH": 2.6507933529594285,
+        "delay_parent_ms": 15.891794195966753,
+        "ratio_parent": 0.9943375021056906
+      },
+      {
+        "band": 3,
+        "rows": [
+          385.0,
+          411.25
+        ],
+        "amplitude_pctH": 2.6227806945475374,
+        "delay_parent_ms": 39.44225598693842,
+        "ratio_parent": 0.9894323492321206
+      },
+      {
+        "band": 4,
+        "rows": [
+          411.25,
+          437.5
+        ],
+        "amplitude_pctH": 2.554962662735477,
+        "delay_parent_ms": 79.80452391090981,
+        "ratio_parent": 0.9741426982617928
+      },
+      {
+        "band": 5,
+        "rows": [
+          437.5,
+          463.75
+        ],
+        "amplitude_pctH": 2.4898049852403497,
+        "delay_parent_ms": 84.64822341525357,
+        "ratio_parent": 0.9744976009060868
+      },
+      {
+        "band": 6,
+        "rows": [
+          463.75,
+          490.0
+        ],
+        "amplitude_pctH": 2.4295187063973014,
+        "delay_parent_ms": 75.61480175421022,
+        "ratio_parent": 0.9757867466727606
+      }
+    ],
+    "rim_matte": {
+      "widths_left_right_at0_13_38": [
+        [
+          3.0552267931270984,
+          2.742005740658228
+        ],
+        [
+          2.623121742647926,
+          3.0400221550679674
+        ],
+        [
+          3.081346268439097,
+          2.5066015671501605
+        ]
+      ],
+      "percent13_vs0": [
+        -14.143141564849348,
+        10.86855545160892
+      ],
+      "percent38_vs0": [
+        0.8549111761770201,
+        -8.58510870409621
+      ]
+    },
+    "rim_original": {
+      "widths_left_right_at0_13_38": [
+        [
+          3.0458030925745314,
+          2.8005691863401716
+        ],
+        [
+          2.5998615692595473,
+          3.0875557519613634
+        ],
+        [
+          3.080268444862469,
+          2.5632833574025278
+        ]
+      ],
+      "percent13_vs0": [
+        -14.64118033113041,
+        10.24743709317999
+      ],
+      "percent38_vs0": [
+        1.131568628712798,
+        -8.47277153855045
+      ]
+    },
+    "ground_pixels_max": 0,
+    "setup_IoU": 0.9999931614579771,
+    "matte_Lstar_max_eyes_excluded": 80.71906726134773,
+    "orchestrator": {
+      "hip_amplitude_percent": 2.173978,
+      "head_amplitude_percent": 1.532214,
+      "head_lag_ms": 85.36007,
+      "chain_segment_count": 6,
+      "max_landmark_step_percent": 0.334305,
+      "max_silhouette_step_percent": 0.884956,
+      "verdict": "FAIL"
+    }
+  },
+  "md5": "2cc1c7e9a6db115a0455dbbf140eabc0"
+}

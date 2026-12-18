@@ -1,0 +1,291 @@
+{
+ "packs": {
+  "opus": {
+   "file": "js/keno-audio-data-opus.js (n3 reference)",
+   "bytes_js": 3127488,
+   "binary_bytes": 2342969,
+   "beds_bytes": 2058255,
+   "beds_share": 0.878,
+   "sfx_bytes": 284714
+  },
+  "aac": {
+   "file": "js/keno-audio-data-aac.js (n3 reference)",
+   "bytes_js": 3219066,
+   "binary_bytes": 2411653,
+   "beds_bytes": 2126939,
+   "beds_share": 0.882,
+   "sfx_bytes": 284714
+  }
+ },
+ "cues": [
+  {
+   "name": "sfx_01_raft_press",
+   "used_by": [
+    "PRESS"
+   ],
+   "codec": "pcm_s16le (WAV)",
+   "channels": 1,
+   "sr": 48000,
+   "duration_s": 0.185,
+   "kbps": 771.4,
+   "bytes_in_pack": 17838,
+   "base64_bytes_in_each_pack": 23784,
+   "in_packs": [
+    "opus",
+    "aac"
+   ]
+  },
+  {
+   "name": "sfx_02_raft_break",
+   "used_by": [
+    "BREAK"
+   ],
+   "codec": "pcm_s16le (WAV)",
+   "channels": 1,
+   "sr": 48000,
+   "duration_s": 0.335,
+   "kbps": 769.9,
+   "bytes_in_pack": 32238,
+   "base64_bytes_in_each_pack": 42984,
+   "in_packs": [
+    "opus",
+    "aac"
+   ]
+  },
+  {
+   "name": "sfx_03_boat_land",
+   "used_by": [
+    "LAND",
+    "DRAWN"
+   ],
+   "codec": "pcm_s16le (WAV)",
+   "channels": 1,
+   "sr": 48000,
+   "duration_s": 0.295,
+   "kbps": 770.1,
+   "bytes_in_pack": 28398,
+   "base64_bytes_in_each_pack": 37864,
+   "in_packs": [
+    "opus",
+    "aac"
+   ]
+  },
+  {
+   "name": "sfx_04_cannon",
+   "used_by": [
+    "CANNON"
+   ],
+   "codec": "pcm_s16le (WAV)",
+   "channels": 1,
+   "sr": 48000,
+   "duration_s": 0.2,
+   "kbps": 771.1,
+   "bytes_in_pack": 19278,
+   "base64_bytes_in_each_pack": 25704,
+   "in_packs": [
+    "opus",
+    "aac"
+   ]
+  },
+  {
+   "name": "sfx_05_boat_hit",
+   "used_by": [
+    "HIT"
+   ],
+   "codec": "pcm_s16le (WAV)",
+   "channels": 1,
+   "sr": 48000,
+   "duration_s": 0.346,
+   "kbps": 769.8,
+   "bytes_in_pack": 33294,
+   "base64_bytes_in_each_pack": 44392,
+   "in_packs": [
+    "opus",
+    "aac"
+   ]
+  },
+  {
+   "name": "sfx_06_boat_sink",
+   "used_by": [
+    "UNPICK",
+    "SINK"
+   ],
+   "codec": "pcm_s16le (WAV)",
+   "channels": 1,
+   "sr": 48000,
+   "duration_s": 0.45,
+   "kbps": 769.4,
+   "bytes_in_pack": 43278,
+   "base64_bytes_in_each_pack": 57704,
+   "in_packs": [
+    "opus",
+    "aac"
+   ]
+  },
+  {
+   "name": "sfx_07_chest_surface",
+   "used_by": [
+    "CHEST"
+   ],
+   "codec": "pcm_s16le (WAV)",
+   "channels": 1,
+   "sr": 48000,
+   "duration_s": 0.551,
+   "kbps": 769.1,
+   "bytes_in_pack": 52974,
+   "base64_bytes_in_each_pack": 70632,
+   "in_packs": [
+    "opus",
+    "aac"
+   ]
+  },
+  {
+   "name": "sfx_08a_lid_hinge",
+   "used_by": [
+    "HINGE"
+   ],
+   "codec": "pcm_s16le (WAV)",
+   "channels": 1,
+   "sr": 48000,
+   "duration_s": 0.12,
+   "kbps": 773.2,
+   "bytes_in_pack": 11598,
+   "base64_bytes_in_each_pack": 15464,
+   "in_packs": [
+    "opus",
+    "aac"
+   ]
+  },
+  {
+   "name": "sfx_08b_coin_jingle",
+   "used_by": [
+    "JINGLE"
+   ],
+   "codec": "pcm_s16le (WAV)",
+   "channels": 1,
+   "sr": 48000,
+   "duration_s": 0.401,
+   "kbps": 769.6,
+   "bytes_in_pack": 38574,
+   "base64_bytes_in_each_pack": 51432,
+   "in_packs": [
+    "opus",
+    "aac"
+   ]
+  },
+  {
+   "name": "sfx_08c_lid_hinge_turbo",
+   "used_by": [
+    "HINGE",
+    "HINGE (turbo)"
+   ],
+   "codec": "pcm_s16le (WAV)",
+   "channels": 1,
+   "sr": 48000,
+   "duration_s": 0.075,
+   "kbps": 772.7,
+   "bytes_in_pack": 7244,
+   "base64_bytes_in_each_pack": 9660,
+   "in_packs": [
+    "opus",
+    "aac"
+   ]
+  },
+  {
+   "name": "mus_a_cozy_harbour_loop",
+   "used_by": [
+    "music A (bed)"
+   ],
+   "codec": "opus",
+   "channels": 2,
+   "sr": 48000,
+   "duration_s": 43.63,
+   "kbps": 163.0,
+   "bytes_in_pack": 888820,
+   "base64_bytes_in_each_pack": 1185096,
+   "in_packs": [
+    "opus"
+   ]
+  },
+  {
+   "name": "mus_a_cozy_harbour_loop",
+   "used_by": [
+    "music A (bed)"
+   ],
+   "codec": "aac",
+   "channels": 2,
+   "sr": 48000,
+   "duration_s": 44.023,
+   "kbps": 163.5,
+   "bytes_in_pack": 899728,
+   "base64_bytes_in_each_pack": 1199640,
+   "in_packs": [
+    "aac"
+   ]
+  },
+  {
+   "name": "mus_b_playful_adventure_loop",
+   "used_by": [
+    "music B (bed)"
+   ],
+   "codec": "opus",
+   "channels": 2,
+   "sr": 48000,
+   "duration_s": 43.622,
+   "kbps": 173.6,
+   "bytes_in_pack": 946611,
+   "base64_bytes_in_each_pack": 1262148,
+   "in_packs": [
+    "opus"
+   ]
+  },
+  {
+   "name": "mus_b_playful_adventure_loop",
+   "used_by": [
+    "music B (bed)"
+   ],
+   "codec": "aac",
+   "channels": 2,
+   "sr": 48000,
+   "duration_s": 44.015,
+   "kbps": 162.6,
+   "bytes_in_pack": 894750,
+   "base64_bytes_in_each_pack": 1193000,
+   "in_packs": [
+    "aac"
+   ]
+  },
+  {
+   "name": "amb_harbour_loop",
+   "used_by": [
+    "ambience (bed)"
+   ],
+   "codec": "opus",
+   "channels": 2,
+   "sr": 48000,
+   "duration_s": 20.003,
+   "kbps": 89.1,
+   "bytes_in_pack": 222824,
+   "base64_bytes_in_each_pack": 297100,
+   "in_packs": [
+    "opus"
+   ]
+  },
+  {
+   "name": "amb_harbour_loop",
+   "used_by": [
+    "ambience (bed)"
+   ],
+   "codec": "aac",
+   "channels": 2,
+   "sr": 48000,
+   "duration_s": 20.396,
+   "kbps": 130.4,
+   "bytes_in_pack": 332461,
+   "base64_bytes_in_each_pack": 443284,
+   "in_packs": [
+    "aac"
+   ]
+  }
+ ]
+}

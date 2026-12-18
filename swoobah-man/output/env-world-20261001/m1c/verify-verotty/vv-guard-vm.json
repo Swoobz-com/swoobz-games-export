@@ -1,0 +1,231 @@
+{
+ "md5": "2779e7d626fb8c09b074161b9c5362b2",
+ "guard": [
+  {
+   "name": "1 zone, always throws",
+   "ids": [
+    "zone1"
+   ],
+   "kept": [],
+   "dropped": [
+    "zone1: planner audit: vv always"
+   ],
+   "thrown": null,
+   "errs": 1
+  },
+  {
+   "name": "1 zone, no throw (control)",
+   "ids": [
+    "zone1"
+   ],
+   "kept": [
+    "zone1"
+   ],
+   "dropped": [],
+   "thrown": null,
+   "errs": 0
+  },
+  {
+   "name": "2 zones, throws when ztest present",
+   "ids": [
+    "zone1",
+    "ztest"
+   ],
+   "kept": [
+    "zone1"
+   ],
+   "dropped": [
+    "ztest: planner audit: vv audit fault ztest"
+   ],
+   "thrown": null,
+   "errs": 1
+  },
+  {
+   "name": "2 zones, throws when zone1 present",
+   "ids": [
+    "zone1",
+    "ztest"
+   ],
+   "kept": [
+    "ztest"
+   ],
+   "dropped": [
+    "zone1: planner audit: vv audit fault zone1"
+   ],
+   "thrown": null,
+   "errs": 1
+  },
+  {
+   "name": "2 zones, always throws",
+   "ids": [
+    "zone1",
+    "ztest"
+   ],
+   "kept": [],
+   "dropped": [
+    "zone1: planner audit: vv always",
+    "ztest: planner audit: vv always"
+   ],
+   "thrown": null,
+   "errs": 2
+  },
+  {
+   "name": "2 zones, throws only for the combination",
+   "ids": [
+    "zone1",
+    "ztest"
+   ],
+   "kept": [
+    "zone1"
+   ],
+   "dropped": [
+    "ztest: planner audit: vv combo"
+   ],
+   "thrown": null,
+   "errs": 1
+  },
+  {
+   "name": "3 zones, throws when middle present",
+   "ids": [
+    "zone1",
+    "ztest",
+    "ztest3"
+   ],
+   "kept": [
+    "zone1",
+    "ztest3"
+   ],
+   "dropped": [
+    "ztest: planner audit: vv audit fault ztest"
+   ],
+   "thrown": null,
+   "errs": 1
+  },
+  {
+   "name": "3 zones, throws when first present",
+   "ids": [
+    "zone1",
+    "ztest",
+    "ztest3"
+   ],
+   "kept": [
+    "ztest",
+    "ztest3"
+   ],
+   "dropped": [
+    "zone1: planner audit: vv audit fault zone1"
+   ],
+   "thrown": null,
+   "errs": 1
+  },
+  {
+   "name": "3 zones, always throws",
+   "ids": [
+    "zone1",
+    "ztest",
+    "ztest3"
+   ],
+   "kept": [],
+   "dropped": [
+    "zone1: planner audit: vv always",
+    "ztest: planner audit: vv always",
+    "ztest3: planner audit: vv always"
+   ],
+   "thrown": null,
+   "errs": 3
+  },
+  {
+   "name": "3 zones, combination of the last two",
+   "ids": [
+    "zone1",
+    "ztest",
+    "ztest3"
+   ],
+   "kept": [
+    "zone1",
+    "ztest"
+   ],
+   "dropped": [
+    "ztest3: planner audit: vv pair"
+   ],
+   "thrown": null,
+   "errs": 1
+  },
+  {
+   "name": "3 zones, throws once then never (transient)",
+   "ids": [
+    "zone1",
+    "ztest",
+    "ztest3"
+   ],
+   "kept": [
+    "zone1",
+    "ztest"
+   ],
+   "dropped": [
+    "ztest3: planner audit: vv once"
+   ],
+   "thrown": null,
+   "errs": 1
+  }
+ ],
+ "starve": [
+  {
+   "name": "zone 1 alone (expect 0)",
+   "kept": [
+    "zone1"
+   ],
+   "warns": 0,
+   "warnSamples": [],
+   "starved": [],
+   "notesStarve": 0
+  },
+  {
+   "name": "3 zones, same schedule (lockstep)",
+   "kept": [
+    "zone1",
+    "z2",
+    "z3"
+   ],
+   "warns": 0,
+   "warnSamples": [],
+   "starved": [],
+   "notesStarve": 0
+  },
+  {
+   "name": "1 zone, 12 events (cap)",
+   "kept": [
+    "zone1"
+   ],
+   "warns": 4,
+   "warnSamples": [
+    "EnvWorld: planner: event zone1/E8 loses 62 of its first 96 eruptions (65 % > 25 %) to the 1 s spacing gate; give it a period that clears the",
+    "EnvWorld: planner: event zone1/E9 loses 95 of its first 96 eruptions (99 % > 25 %) to the 1 s spacing gate; give it a period that clears the",
+    "EnvWorld: planner: event zone1/E10 loses 96 of its first 96 eruptions (100 % > 25 %) to the 1 s spacing gate; give it a period that clears t"
+   ],
+   "starved": [
+    {
+     "event": "zone1/E8",
+     "skipped": 62,
+     "of": 96
+    },
+    {
+     "event": "zone1/E9",
+     "skipped": 95,
+     "of": 96
+    },
+    {
+     "event": "zone1/E10",
+     "skipped": 96,
+     "of": 96
+    },
+    {
+     "event": "zone1/E11",
+     "skipped": 96,
+     "of": 96
+    }
+   ],
+   "notesStarve": 4
+  }
+ ]
+}

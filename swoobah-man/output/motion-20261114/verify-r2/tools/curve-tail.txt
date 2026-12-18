@@ -1,0 +1,20 @@
+
+/* verify-r2 driver: no internal server; the page comes from my own port (HVTARGET). Prints the own-ink energy curve after the blow. */
+const PAGE = process.env.HVPAGE || 'boardxl.html';
+const VPW = Number(process.env.HVW || 1600), VPH = Number(process.env.HVH || 900);
+const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new', args: ['--no-sandbox', '--window-size=' + VPW + ',' + VPH], defaultViewport: { width: VPW, height: VPH } });
+try {
+  const page = await browser.newPage(); const errs = [];
+  page.on('pageerror', (e) => errs.push(String(e)));
+  await page.goto('http://127.0.0.1:' + TARGET + '/' + PAGE, { waitUntil: 'load' });
+  await page.waitForFunction('window.SwoobahXLPlay && window.SwoobahBoardXL && window.pinDrift', { timeout: 30000 });
+  await page.evaluate(SETUP);
+  await page.waitForFunction('window.__hv.art().all === true', { timeout: 60000, polling: 200 });
+  const seeds = (process.env.HVSEEDS || '11').split(',').map(Number);
+  for (const s of seeds) {
+    await page.evaluate('window.__hv.ready(' + s + ')');
+    const S = await page.evaluate('window.__hv.strike(false)');
+    console.log(JSON.stringify({ target: TARGET, page: PAGE, seed: s, landed: !!S.landed, curve: (S.curve || []).map((c) => ({ t: c.t, ratio: Math.round(c.ratio * 1000) / 1000, cnt: Math.round(c.cnt * 1000) / 1000, cyan: c.cyan, ok: c.ok })) }));
+  }
+  console.log('errs', JSON.stringify(errs));
+} finally { await browser.close(); }

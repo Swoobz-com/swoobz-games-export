@@ -1,0 +1,100 @@
+{
+ "variant": "h1",
+ "port": 5487,
+ "hang": "/assets/env-world/zone2/manifest.json",
+ "timeline": [
+  {
+   "t": 0,
+   "state": " [zone1:true zone2:false]",
+   "fps": 59,
+   "maxGap": 34,
+   "probeMs": 3
+  },
+  {
+   "t": 9,
+   "state": " [zone1:true zone2:false]",
+   "fps": 60,
+   "maxGap": 17,
+   "probeMs": 4
+  },
+  {
+   "t": 18,
+   "state": " [zone1:true zone2:false]",
+   "fps": 60,
+   "maxGap": 17,
+   "probeMs": 3
+  },
+  {
+   "t": 27,
+   "state": " [zone1:true zone2:false]",
+   "fps": 60,
+   "maxGap": 17,
+   "probeMs": 3
+  },
+  {
+   "t": 36,
+   "state": " [zone1:true zone2:false]",
+   "fps": 60,
+   "maxGap": 17,
+   "probeMs": 3
+  },
+  {
+   "t": 45,
+   "state": " [zone1:true zone2:false]",
+   "fps": 60,
+   "maxGap": 17,
+   "probeMs": 3
+  },
+  {
+   "t": 54,
+   "state": " [zone1:true zone2:false]",
+   "fps": 59,
+   "maxGap": 33,
+   "probeMs": 3
+  },
+  {
+   "t": 63,
+   "state": " [zone1:true zone2:false]",
+   "fps": 59,
+   "maxGap": 33,
+   "probeMs": 3
+  }
+ ],
+ "events": [
+  {
+   "t": 10,
+   "s": "references D and N captured"
+  },
+  {
+   "t": 12,
+   "s": "P1 loaded: boardReady=true "
+  },
+  {
+   "t": 79,
+   "s": "P2 opened (hung env) boardReady=true"
+  },
+  {
+   "t": 81,
+   "s": "P2 pinned frames while hung vs default board: [{\"pin\":4200,\"diffPx\":793712,\"max\":29},{\"pin\":24382,\"diffPx\":793712,\"max\":29}]"
+  }
+ ],
+ "serverPid": 65176,
+ "p2During": {
+  "state": {
+   "ready": false,
+   "failed": null
+  },
+  "vsD": [
+   {
+    "pin": 4200,
+    "diffPx": 793712,
+    "max": 29
+   },
+   {
+    "pin": 24382,
+    "diffPx": 793712,
+    "max": 29
+   }
+  ]
+ }
+}

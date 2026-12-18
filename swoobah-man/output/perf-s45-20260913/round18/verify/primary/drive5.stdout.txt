@@ -1,0 +1,40 @@
+2026-09-23T01:21:14Z  HEAD LF tree in-repo C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man\output\perf-s45-20260913\round18\verify\primary\head-tree-vero md5 18650781923c1e7ad875167239c99625 asserted (38 s); r18 local md5 1f21c299cc69fc0069374903de22be67
+2026-09-23T01:22:37Z  RUN A1-head-main-p1 script=a1c-vero.mjs args=[] ctl= tree=HEAD vmd5=18650781923c1e7ad875167239c99625 exit=0 secs=81 box-before=[cpu=71% chrome.exe=0]
+2026-09-23T01:22:37Z     | {
+2026-09-23T01:23:58Z  RUN A1-r18-main-p1 script=a1c-vero.mjs args=[] ctl= tree=r18 vmd5=1f21c299cc69fc0069374903de22be67 exit=0 secs=79 box-before=[cpu=88% chrome.exe=0]
+2026-09-23T01:23:58Z     | {
+2026-09-23T01:25:59Z  RUN A1-r18-nocache-p1 script=a1c-vero.mjs args=[] ctl=nocache tree=r18 vmd5=1f21c299cc69fc0069374903de22be67 exit=0 secs=115 box-before=[cpu=100% chrome.exe=6]
+2026-09-23T01:25:59Z     | {
+2026-09-23T01:28:10Z  RUN A1-r18-nocache-p2 script=a1c-vero.mjs args=[] ctl=nocache tree=r18 vmd5=1f21c299cc69fc0069374903de22be67 exit=0 secs=121 box-before=[cpu=100% chrome.exe=9]
+2026-09-23T01:28:10Z     | {
+2026-09-23T01:30:32Z  RUN A1-r18-main-p2 script=a1c-vero.mjs args=[] ctl= tree=r18 vmd5=1f21c299cc69fc0069374903de22be67 exit=0 secs=137 box-before=[cpu=100% chrome.exe=9]
+2026-09-23T01:30:32Z     | {
+2026-09-23T01:32:07Z  RUN A1-head-main-p2 script=a1c-vero.mjs args=[] ctl= tree=HEAD vmd5=18650781923c1e7ad875167239c99625 exit=0 secs=87 box-before=[cpu=100% chrome.exe=27]
+2026-09-23T01:32:07Z     | {
+2026-09-23T01:33:46Z  RUN A1-head-main-p3 script=a1c-vero.mjs args=[] ctl= tree=HEAD vmd5=18650781923c1e7ad875167239c99625 exit=0 secs=96 box-before=[cpu=99% chrome.exe=24]
+2026-09-23T01:33:46Z     | {
+2026-09-23T01:35:26Z  RUN A1-r18-main-p3 script=a1c-vero.mjs args=[] ctl= tree=r18 vmd5=1f21c299cc69fc0069374903de22be67 exit=0 secs=97 box-before=[cpu=97% chrome.exe=16]
+2026-09-23T01:35:26Z     | {
+2026-09-23T01:37:06Z  RUN A1-r18-nocache-p3 script=a1c-vero.mjs args=[] ctl=nocache tree=r18 vmd5=1f21c299cc69fc0069374903de22be67 exit=0 secs=96 box-before=[cpu=100% chrome.exe=15]
+2026-09-23T01:37:06Z     | {
+2026-09-23T01:38:25Z  RUN A1-r18-cA1 script=a1c-vero.mjs args=[] ctl=cA1 tree=r18 vmd5=1f21c299cc69fc0069374903de22be67 exit=0 secs=77 box-before=[cpu=99% chrome.exe=15]
+2026-09-23T01:38:25Z     | {
+2026-09-23T01:39:47Z  RUN A1-head-cA1 script=a1c-vero.mjs args=[] ctl=cA1 tree=HEAD vmd5=18650781923c1e7ad875167239c99625 exit=0 secs=80 box-before=[cpu=57% chrome.exe=14]
+2026-09-23T01:39:47Z     | {
+2026-09-23T01:41:26Z  RUN A5-r18-main script=a5c-vero.mjs args=[] ctl= tree=r18 vmd5=1f21c299cc69fc0069374903de22be67 exit=0 secs=96 box-before=[cpu=82% chrome.exe=16]
+2026-09-23T01:41:26Z     | {
+2026-09-23T01:42:48Z  RUN A5-head-main script=a5c-vero.mjs args=[] ctl= tree=HEAD vmd5=18650781923c1e7ad875167239c99625 exit=0 secs=80 box-before=[cpu=97% chrome.exe=24]
+2026-09-23T01:42:48Z     | {
+2026-09-23T01:44:43Z  RUN A5-r18-cA5 script=a5c-vero.mjs args=[] ctl=cA5 tree=r18 vmd5=1f21c299cc69fc0069374903de22be67 exit=0 secs=113 box-before=[cpu=85% chrome.exe=26]
+2026-09-23T01:44:43Z     | {
+2026-09-23T01:46:40Z  RUN A5-head-cA5 script=a5c-vero.mjs args=[] ctl=cA5 tree=HEAD vmd5=18650781923c1e7ad875167239c99625 exit=0 secs=115 box-before=[cpu=93% chrome.exe=25]
+2026-09-23T01:46:40Z     | {
+2026-09-23T01:47:59Z  RUN A6-r18-main script=a6c-vero.mjs args=[] ctl= tree=r18 vmd5=1f21c299cc69fc0069374903de22be67 exit=0 secs=77 box-before=[cpu=81% chrome.exe=25]
+2026-09-23T01:47:59Z     | {
+2026-09-23T01:49:23Z  RUN A6-head-main script=a6c-vero.mjs args=[] ctl= tree=HEAD vmd5=18650781923c1e7ad875167239c99625 exit=0 secs=82 box-before=[cpu=48% chrome.exe=26]
+2026-09-23T01:49:23Z     | {
+2026-09-23T01:50:46Z  RUN A6-r18-cA6 script=a6c-vero.mjs args=[] ctl=cA6 tree=r18 vmd5=1f21c299cc69fc0069374903de22be67 exit=0 secs=81 box-before=[cpu=79% chrome.exe=23]
+2026-09-23T01:50:46Z     | {
+2026-09-23T01:52:14Z  RUN A6-head-cA6 script=a6c-vero.mjs args=[] ctl=cA6 tree=HEAD vmd5=18650781923c1e7ad875167239c99625 exit=0 secs=86 box-before=[cpu=79% chrome.exe=16]
+2026-09-23T01:52:14Z     | {
+2026-09-23T01:52:16Z  HEAD tree removed in finally (exists after: false)

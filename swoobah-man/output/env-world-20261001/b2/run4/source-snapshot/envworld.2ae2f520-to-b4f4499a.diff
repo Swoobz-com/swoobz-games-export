@@ -1,0 +1,25 @@
+--- a/js/envworld.js
++++ b/js/envworld.js
+@@ -684,13 +684,15 @@
+     }
+     function startSprites() {
+       joining = true; stage = 'sprites'; G.on = true; G.fresh = true; G.idle = 0; wdArm();
+-      buildSprites(function () {
+-        if (S.aborted) return;
+-        G.on = false; S.spritesReady = true; joining = false;
+-        pump();      /* zones that loaded while the sprites were built join before the first env frame */
+-        if (S.aborted) return;
+-        goReady(); finishIfSettled();
+-      }, function (what) { abort('sprites (' + what + ')'); }, progress);
++      try {
++        buildSprites(function () {
++          if (S.aborted) return;
++          G.on = false; S.spritesReady = true; joining = false;
++          pump();      /* zones that loaded while the sprites were built join before the first env frame */
++          if (S.aborted) return;
++          goReady(); finishIfSettled();
++        }, function (what) { abort('sprites (' + what + ')'); }, progress);
++      } catch (e) { abort('sprites (' + (e && e.message) + ')'); }      /* B2 run 4 (verify-r2 M1): the sprites are shared and built before ready, so a sync throw here fails closed AT ONCE with its own reason (as on 911f7ebe), never uncaught */
+     }
+     function goReady() {
+       if (S.ready || S.aborted || !S.spritesReady || !readyZones().length) return;

@@ -1,0 +1,487 @@
+{
+ "engine": "C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/output/env-world-20261001/b2/verify-r2/../run3/source-snapshot/envworld.911f7ebe.js",
+ "cases": [
+  {
+   "name": "idx-v01",
+   "kind": "index",
+   "val": "\"../../serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/../../serve.mjs (Unexpected token '/', \"/* Swoobah\".."
+   ],
+   "env": {
+    "ready": true,
+    "failed": null
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ],
+    [
+     "xhr",
+     "assets/env-world/../../serve.mjs",
+     "http://127.0.0.1:5491/serve.mjs"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [
+    "http://127.0.0.1:5491/serve.mjs"
+   ],
+   "nReqEnv": 89,
+   "pageErrs": [],
+   "beh": [],
+   "pix": [
+    {
+     "pin": 4200,
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "pin": 24382,
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ok": false,
+   "sec": 4
+  },
+  {
+   "name": "idx-v02",
+   "kind": "index",
+   "val": "\"../../js/lavatiles.js\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/../../js/lavatiles.js (Unexpected token '/', \"/* lava"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ],
+    [
+     "xhr",
+     "assets/env-world/../../js/lavatiles.js",
+     "http://127.0.0.1:5491/js/lavatiles.js"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [
+    "http://127.0.0.1:5491/js/lavatiles.js"
+   ],
+   "nReqEnv": 89,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "idx-v03",
+   "kind": "index",
+   "val": "\"/serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world//serve.mjs (HTTP 404)"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "pix": [
+    {
+     "pin": 4200,
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "pin": 24382,
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ok": false,
+   "sec": 4
+  },
+  {
+   "name": "idx-v04",
+   "kind": "index",
+   "val": "\"//example.invalid/m.png\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world///example.invalid/m.png (HTTP 404)"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "idx-v05",
+   "kind": "index",
+   "val": "\"https://example.invalid/m.png\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/https://example.invalid/m.png (HTTP 404)"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "pix": [
+    {
+     "pin": 4200,
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "pin": 24382,
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ok": false,
+   "sec": 4
+  },
+  {
+   "name": "idx-v06",
+   "kind": "index",
+   "val": "\"http://127.0.0.1:5491/serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/http://127.0.0.1:5491/serve.mjs (HTTP 404)"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "idx-v08",
+   "kind": "index",
+   "val": "\"%2e%2e/%2e%2e/serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/%2e%2e/%2e%2e/serve.mjs (Unexpected token '/', \"/* Sw"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ],
+    [
+     "xhr",
+     "assets/env-world/%2e%2e/%2e%2e/serve.mjs",
+     "http://127.0.0.1:5491/serve.mjs"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [
+    "http://127.0.0.1:5491/serve.mjs"
+   ],
+   "nReqEnv": 89,
+   "pageErrs": [],
+   "beh": [],
+   "pix": [
+    {
+     "pin": 4200,
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "pin": 24382,
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ok": false,
+   "sec": 4
+  },
+  {
+   "name": "lay-v01",
+   "kind": "layer",
+   "val": "\"../../serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/../../serve.mjs"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ],
+    [
+     "img",
+     "assets/env-world/zone2/../../serve.mjs",
+     "http://127.0.0.1:5491/assets/serve.mjs"
+    ]
+   ],
+   "nAtt": 98,
+   "netOutside": [
+    "http://127.0.0.1:5491/assets/serve.mjs"
+   ],
+   "nReqEnv": 96,
+   "pageErrs": [],
+   "beh": [],
+   "pix": [
+    {
+     "pin": 4200,
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "pin": 24382,
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ok": false,
+   "sec": 4
+  },
+  {
+   "name": "lay-v05",
+   "kind": "layer",
+   "val": "\"https://example.invalid/m.png\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/https://example.invalid/m.png"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 98,
+   "netOutside": [],
+   "nReqEnv": 97,
+   "pageErrs": [],
+   "beh": [],
+   "pix": [
+    {
+     "pin": 4200,
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "pin": 24382,
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ok": false,
+   "sec": 4
+  },
+  {
+   "name": "lay-v08",
+   "kind": "layer",
+   "val": "\"%2e%2e/%2e%2e/serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/%2e%2e/%2e%2e/serve.mjs"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ],
+    [
+     "img",
+     "assets/env-world/zone2/%2e%2e/%2e%2e/serve.mjs",
+     "http://127.0.0.1:5491/assets/serve.mjs"
+    ]
+   ],
+   "nAtt": 98,
+   "netOutside": [
+    "http://127.0.0.1:5491/assets/serve.mjs"
+   ],
+   "nReqEnv": 96,
+   "pageErrs": [],
+   "beh": [],
+   "pix": [
+    {
+     "pin": 4200,
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "pin": 24382,
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ok": false,
+   "sec": 4
+  },
+  {
+   "name": "mask-v01",
+   "kind": "mask",
+   "val": "\"../../serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/../../serve.mjs"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ],
+    [
+     "img",
+     "assets/env-world/zone2/../../serve.mjs",
+     "http://127.0.0.1:5491/assets/serve.mjs"
+    ]
+   ],
+   "nAtt": 98,
+   "netOutside": [
+    "http://127.0.0.1:5491/assets/serve.mjs"
+   ],
+   "nReqEnv": 95,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "flowex-v05",
+   "kind": "flowex",
+   "val": "\"https://example.invalid/m.png\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/https://example.invalid/m.png"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 98,
+   "netOutside": [],
+   "nReqEnv": 97,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  }
+ ],
+ "ctl": {
+  "nReq": 403,
+  "nonEnv": 306,
+  "zones": [
+   "zone1:true",
+   "zone2:true"
+  ]
+ },
+ "ref404": {
+  "zones": [
+   "zone1:true",
+   "zone2:false"
+  ]
+ },
+ "summary": {
+  "n": 12,
+  "ok": 0,
+  "outside": [
+   "idx-v01",
+   "idx-v02",
+   "idx-v03",
+   "idx-v04",
+   "idx-v05",
+   "idx-v06",
+   "idx-v08",
+   "lay-v01",
+   "lay-v05",
+   "lay-v08",
+   "mask-v01",
+   "flowex-v05"
+  ]
+ }
+}

@@ -1,0 +1,12 @@
+import fs from 'node:fs';import {resolve} from 'node:path';import vm from 'node:vm';
+const GAME='C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man',OUT=resolve(GAME,'output/verify-s45/r2/astra-evidence');
+const hist=fs.readFileSync(resolve(GAME,'tools/s45/histogram.mjs'),'utf8'),cache=fs.readFileSync(resolve(GAME,'tools/s45/cache-breakdown.mjs'),'utf8');
+const current=JSON.parse(fs.readFileSync(resolve(OUT,'desktop-1x-s38-r1.json'),'utf8'));
+const cell='desktop-1x-s38',key=cell+'-r1';let summaryText='';
+const ctx=vm.createContext({OUT:'virtual-evidence',CELLS:[cell],GATE_MS:16.7,PAUSE_MS:250,r2:v=>Math.round(v*100)/100,resolve,console:{log(){}},readdirSync:()=>[key+'.json',key+'.FAILED.txt'],readFileSync:p=>p.endsWith('.json')?JSON.stringify(current):'fresh rerun crashed',existsSync:()=>false,writeFileSync:(_p,s)=>summaryText=s});
+vm.runInContext(hist.slice(hist.indexOf('function q('),hist.indexOf('/* ticks-per-vsync'))+hist.slice(hist.indexOf('function ticksPerSecond('),hist.indexOf('function pickCache('))+hist.slice(hist.indexOf('function summary('),hist.indexOf('/* ── step 7:')),ctx);
+vm.runInContext('summary(CELLS,1)',ctx);
+console.log('STALE-SUMMARY CONTROL:',summaryText.split(String.fromCharCode(10)).find(x=>x.startsWith('Verdict:')));
+const ca=vm.runInNewContext(cache.slice(cache.indexOf('function recBytes('),cache.indexOf('function selfTest('))+';({displaySizeCheck,tableB,peakPopulation})',{MB:b=>Math.round(b/1048576*1000)/1000});
+const sample={figure:'cyan',col:28,row:23,cellBoard:[40,40],sq:1,rect:[0,0,40,40],disp:{key:'40x40',cellW:40,cellH:40}};
+console.log('ONE-SQUARE COVERAGE:',JSON.stringify(ca.displaySizeCheck({samples:[sample],boardKeys:{tileBoardPx:1}})));

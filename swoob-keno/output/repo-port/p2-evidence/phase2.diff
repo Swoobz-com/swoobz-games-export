@@ -1,0 +1,2050 @@
+diff --git a/app/platform/lib/casino/keno/keno-draw.test.ts b/app/platform/lib/casino/keno/keno-draw.test.ts
+index 88cad0f4f..62ec32c27 100644
+--- a/app/platform/lib/casino/keno/keno-draw.test.ts
++++ b/app/platform/lib/casino/keno/keno-draw.test.ts
+@@ -1,5 +1,9 @@
+ import { describe, expect, it } from "vitest";
++import constants from "./keno-constants.json";
+ import {
++	assertKenoConstants,
++	KENO_CONSTANTS_SHA256,
++	kenoConstantsFingerprint,
+ 	kenoDeriveDraw,
+ 	kenoDrawRound,
+ 	kenoPicksCommit,
+@@ -20,6 +24,7 @@ import {
+ 	kenoParityInputs,
+ } from "./keno-parity.test-support";
+ import digest from "./oracle/digest.json";
++import tables from "./oracle/tables.json";
+ import vectors from "./oracle/vectors.json";
+ 
+ describe("keno draw against the frozen fair.js oracle", () => {
+@@ -114,3 +119,31 @@ describe("MUST-FAIL control: the digest", () => {
+ 		);
+ 	});
+ });
++
++describe("keno draw constants pin (load gate)", () => {
++	const source = tables.constants;
++	it("the pin is the fingerprint of the frozen-source constants in oracle/tables.json", () => {
++		expect(kenoConstantsFingerprint(source)).toBe(KENO_CONSTANTS_SHA256);
++		expect(kenoConstantsFingerprint(constants)).toBe(KENO_CONSTANTS_SHA256);
++		expect(() => assertKenoConstants(constants)).not.toThrow();
++	});
++
++	it.each([
++		["tag", { tag: "SWOOBKENO:40/10:high" }],
++		["boardSize", { boardSize: 41 }],
++		["drawCount", { drawCount: 11 }],
++		[
++			"one ladder rung",
++			{
++				wagerLadderMicro: source.wagerLadderMicro.map((w, i) =>
++					i === 9 ? "1000000000" : w,
++				),
++			},
++		],
++		["a dropped rung", { wagerLadderMicro: source.wagerLadderMicro.slice(1) }],
++	] as const)("a changed %s fails closed", (_name, patch) => {
++		expect(() => assertKenoConstants({ ...source, ...patch })).toThrow(
++			/differ from the frozen source/,
++		);
++	});
++});
+diff --git a/app/platform/lib/casino/keno/keno-draw.ts b/app/platform/lib/casino/keno/keno-draw.ts
+index 4ab0c33bc..7e402f358 100644
+--- a/app/platform/lib/casino/keno/keno-draw.ts
++++ b/app/platform/lib/casino/keno/keno-draw.ts
+@@ -19,6 +19,38 @@ import constants from "./keno-constants.json";
+ 
+ export const KENO_TAG = constants.tag;
+ 
++/** SHA-256 of the canonical draw and stake constants, one `key=value` line
++ * each: the tag, boardSize, drawCount and the wager ladder in micro-units.
++ * The values are the frozen source's (round.js TAG and WAGER_LADDER, math.js
++ * BOARD_SIZE and DRAW_COUNT), as generate-oracle.mjs wrote them into
++ * oracle/tables.json; keno-draw.test.ts recomputes this pin from that file. */
++export const KENO_CONSTANTS_SHA256 =
++	"227698ea04b5366b2b3fb46429d5ee919df52558698186c30d8e7839ac8a0089";
++
++export interface KenoPinnedConstants {
++	readonly tag: string;
++	readonly boardSize: number;
++	readonly drawCount: number;
++	readonly wagerLadderMicro: readonly (string | bigint)[];
++}
++
++export function kenoConstantsFingerprint(c: KenoPinnedConstants): string {
++	const canon =
++		`tag=${c.tag}\nboardSize=${c.boardSize}\ndrawCount=${c.drawCount}\n` +
++		`ladder=${c.wagerLadderMicro.map((w) => w.toString()).join(",")}\n`;
++	return bytesToHex(sha256(utf8ToBytes(canon)));
++}
++
++/** Throws unless the constants hash to KENO_CONSTANTS_SHA256. Pure: the tests
++ * feed it mutated copies. */
++export function assertKenoConstants(c: KenoPinnedConstants): void {
++	if (kenoConstantsFingerprint(c) !== KENO_CONSTANTS_SHA256)
++		throw new Error("keno draw constants differ from the frozen source");
++}
++
++// Load gate: the draw module fails closed on its own, before any draw runs.
++assertKenoConstants(constants);
++
+ export function kenoSha256Hex(input: string): string {
+ 	return bytesToHex(sha256(utf8ToBytes(input)));
+ }
+diff --git a/app/platform/lib/casino/keno/keno-math.ts b/app/platform/lib/casino/keno/keno-math.ts
+index a399565b0..11494adf6 100644
+--- a/app/platform/lib/casino/keno/keno-math.ts
++++ b/app/platform/lib/casino/keno/keno-math.ts
+@@ -20,6 +20,7 @@
+ import { sha256 } from "@noble/hashes/sha2";
+ import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils";
+ import constants from "./keno-constants.json";
++import { assertKenoConstants } from "./keno-draw";
+ 
+ export const KENO_BOARD_SIZE = constants.boardSize;
+ export const KENO_DRAW_COUNT = constants.drawCount;
+@@ -204,6 +205,9 @@ export function assertKenoPickSet(set: unknown): asserts set is number[] {
+ export function kenoBinom(n: number, k: number): bigint {
+ 	if (k < 0 || k > n) return 0n;
+ 	let r = 1n;
++	// Exact, no rounding: after step i, r = C(n - k + i, i), an integer, so the
++	// bigint division never truncates (a product of i consecutive integers is
++	// divisible by i!).
+ 	for (let i = 1; i <= k; i++) r = (r * BigInt(n - k + i)) / BigInt(i);
+ 	return r;
+ }
+@@ -280,7 +284,10 @@ export function kenoMultiplierBps(
+ 	return cell;
+ }
+ 
+-/** Payout in micro-units, floored once: floor(wager * multBps / 10000). */
++/** Payout in micro-units, floored once, house-favoured:
++ * floor(wager * multBps / 10000). The one division truncates toward zero
++ * (wager and cell are non-negative), so a fractional micro stays with the
++ * house; nothing is rounded before or after it. */
+ export function kenoSettlePayoutMicro(
+ 	wagerMicro: bigint,
+ 	picks: number,
+@@ -357,6 +364,12 @@ export function assertKenoTables(tables: KenoTables): void {
+ 	}
+ 	if (kenoTablesFingerprint(tables) !== KENO_TABLES_SHA256)
+ 		throw new Error("paytable bytes differ from the frozen source");
++	assertKenoConstants({
++		tag: constants.tag,
++		boardSize: KENO_BOARD_SIZE,
++		drawCount: KENO_DRAW_COUNT,
++		wagerLadderMicro: KENO_WAGER_LADDER_MICRO,
++	});
+ 	const ladder = KENO_WAGER_LADDER_MICRO;
+ 	ladder.forEach((w, i) => {
+ 		const prev = ladder[i - 1];
+diff --git a/app/platform/lib/originals/keno-game-contract.test.ts b/app/platform/lib/originals/keno-game-contract.test.ts
+new file mode 100644
+index 000000000..306b26daa
+--- /dev/null
++++ b/app/platform/lib/originals/keno-game-contract.test.ts
+@@ -0,0 +1,452 @@
++/** SWOOB KENO v3 GameContract: params, stake ladder, max multiplier, edge, seed mapping,
++ * kill switch and cover refusal.
++ *
++ * Expected values are independent of the production code: the edge and maximum rows are
++ * derived by hand below, the reference draw is re-implemented on node:crypto from the
++ * fair.js algorithm, and the pay cells come from oracle/tables.json (dumped by running the
++ * frozen source math.js, not this port).
++ *
++ * Hand derivations (C(40,10) draws; P(k | n) = C(n,k) C(40-n,10-k) / C(40,10)):
++ *   n = 1: P(1) = 10/40 = 1/4, P(0) = 3/4.
++ *     classic [0, 38600]:      RTP = 38600 / 4              = 9650 exactly -> edge 350
++ *     low     [6900, 18000]:   RTP = 6900 x 3/4 + 18000 / 4 = 5175 + 4500 = 9675 -> edge 325
++ *     medium  [3900, 26900]:   RTP = 2925 + 6725            = 9650 -> edge 350
++ *     high    [0, 38600]:      RTP = 9650 -> edge 350
++ *   n = 2: P(2) = (10 x 9)/(40 x 39) = 90/1560, P(1) = 2 x (10 x 30)/(40 x 39) = 600/1560.
++ *     classic [0, 19000, 40600]: (19000 x 600 + 40600 x 90)/1560 = 15054000/1560 = 9650 -> 350
++ *     low     [0, 19400, 38000]: (11640000 + 3420000)/1560 = 9653.85 -> ceil 9654 -> edge 346
++ *     high    [0, 0, 167000]:    167000 x 90 / 1560 = 9634.62 -> ceil 9635 -> edge 365
++ *   n = 3: P(3) = (10 x 9 x 8)/(40 x 39 x 38) = 720/59280.
++ *     high    [0, 0, 0, 795000]: 795000 x 720 / 59280 = 9655.87 -> ceil 9656 -> edge 344
++ *   The maximum is the row's last cell: 38600, 18000, 26900, 38600, 40600, 38000, 167000, 795000.
++ */
++import { afterEach, beforeEach, describe, expect, it } from "vitest";
++import tables from "../casino/keno/oracle/tables.json";
++import {
++	KENO_GAME_CODE,
++	type KenoParams,
++	kenoGameContract,
++	kenoRowEdgeBps,
++	kenoRowMaxMultiplierBps,
++	kenoSpinResolver,
++} from "./keno-game-contract";
++import { refDraw, refPayout, refSeedHex } from "./keno-reference.test-support";
++import {
++	decideNetSessionAdmission,
++	type NetSessionAdmissionSnapshot,
++} from "./session/net-session-admission-math";
++import {
++	type LedgerAdmissionSnapshot,
++	ledgerRoundCapVerdict,
++} from "./session/net-session-ledger-admission";
++import type { BetIntent } from "./session/session-intent";
++import { v3SingleShotGame } from "./session/session-v3-game-catalog.server";
++
++const USD = 1_000_000n;
++const LADDER = tables.constants.wagerLadderMicro.map((v) => BigInt(v));
++const RISKS = ["classic", "low", "medium", "high"] as const;
++
++/** Deterministic bytes and pick sets (xorshift32), so the sample is reproducible. */
++function rng(seed: number) {
++	let x = seed >>> 0 || 1;
++	return () => {
++		x ^= x << 13;
++		x >>>= 0;
++		x ^= x >>> 17;
++		x ^= x << 5;
++		x >>>= 0;
++		return x;
++	};
++}
++function bytes32(next: () => number): Uint8Array {
++	return Uint8Array.from({ length: 32 }, () => next() & 0xff);
++}
++function pickSet(next: () => number, n: number): number[] {
++	const set = new Set<number>();
++	while (set.size < n) set.add(next() % 40);
++	return [...set].sort((a, b) => a - b);
++}
++
++const enc = (p: KenoParams) => kenoGameContract.encodeParams(p);
++const dec = (b: number[]) => kenoGameContract.decodeParams(Uint8Array.from(b));
++
++/* ---------- params ---------- */
++
++describe("keno params bytes", () => {
++	it("encodes [version 1, risk, n, ...picks] exactly", () => {
++		expect([...enc({ risk: "high", picks: [0, 7, 39] })]).toEqual([
++			1, 3, 3, 0, 7, 39,
++		]);
++		expect([...enc({ risk: "classic", picks: [12] })]).toEqual([1, 0, 1, 12]);
++		expect([
++			...enc({ risk: "low", picks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] }),
++		]).toEqual([1, 1, 10, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
++	});
++
++	it("round-trips exactly for every risk and pick count", () => {
++		const next = rng(77);
++		for (const risk of RISKS)
++			for (let n = 1; n <= 10; n++) {
++				const params = { risk, picks: pickSet(next, n) };
++				const bytes = enc(params);
++				const back = kenoGameContract.decodeParams(bytes);
++				expect(back).toEqual(params);
++				expect(enc(back)).toEqual(bytes);
++			}
++	});
++
++	it.each([
++		["empty", [], /truncated/],
++		["header only two bytes", [1, 0], /truncated/],
++		["unknown version 0", [0, 0, 1, 5], /version/],
++		["unknown version 2", [2, 0, 1, 5], /version/],
++		["unknown risk 4", [1, 4, 1, 5], /risk/],
++		["unknown risk 255", [1, 255, 1, 5], /risk/],
++		["n = 0", [1, 0, 0], /pick count/],
++		["n = 11", [1, 0, 11, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], /pick count/],
++		["fewer picks than n", [1, 0, 3, 1, 2], /fewer picks/],
++		["trailing byte", [1, 0, 2, 1, 2, 3], /trailing/],
++		["unsorted picks", [1, 0, 3, 5, 2, 9], /ascending/],
++		["duplicate picks", [1, 0, 3, 2, 2, 9], /repeat/],
++		["pick 40 off the board", [1, 0, 2, 3, 40], /board/],
++		["pick 255 off the board", [1, 0, 1, 255], /board/],
++	] as const)("decodeParams refuses %s", (_name, bytes, message) => {
++		expect(() => dec([...bytes])).toThrow(message);
++	});
++
++	it("decodeParams refuses a non-Uint8Array", () => {
++		expect(() =>
++			kenoGameContract.decodeParams([1, 0, 1, 5] as unknown as Uint8Array),
++		).toThrow(/truncated/);
++	});
++
++	it.each([
++		["unsorted", { risk: "classic", picks: [9, 3] }, /ascending/],
++		["duplicate", { risk: "classic", picks: [3, 3] }, /duplicate/],
++		["off board", { risk: "classic", picks: [40] }, /board/],
++		["negative", { risk: "classic", picks: [-1] }, /board/],
++		["fractional", { risk: "classic", picks: [1.5] }, /board/],
++		["no picks", { risk: "classic", picks: [] }, /range/],
++		[
++			"eleven picks",
++			{ risk: "classic", picks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
++			/range/,
++		],
++		["unknown risk", { risk: "extreme", picks: [1] }, /risk/],
++		["extra key", { risk: "classic", picks: [1], n: 1 }, /risk and picks/],
++	] as const)("encodeParams refuses %s", (_name, raw, message) => {
++		expect(() => enc(raw as unknown as KenoParams)).toThrow(message);
++	});
++});
++
++/* ---------- multiplier and edge ---------- */
++
++describe("keno maxMultiplierBps and edgeBps", () => {
++	it.each([
++		["classic", [5], 38_600n, 350n],
++		["low", [5], 18_000n, 325n],
++		["medium", [5], 26_900n, 350n],
++		["high", [5], 38_600n, 350n],
++		["classic", [5, 9], 40_600n, 350n],
++		["low", [5, 9], 38_000n, 346n],
++		["high", [5, 9], 167_000n, 365n],
++		["high", [5, 9, 30], 795_000n, 344n],
++	] as const)("%s %j: max %s bps, edge %s bps (hand-derived)", (risk, picks, max, edge) => {
++		const params = { risk, picks: [...picks] };
++		expect(kenoGameContract.maxMultiplierBps(params)).toBe(max);
++		expect(kenoGameContract.edgeBps(params)).toBe(edge);
++	});
++
++	it("the 1000x rows are low/medium/high at 9 and 10 picks", () => {
++		for (const risk of ["low", "medium", "high"] as const)
++			for (const n of [9, 10])
++				expect(kenoRowMaxMultiplierBps(risk, n)).toBe(10_000_000n);
++		expect(kenoRowMaxMultiplierBps("classic", 10)).toBe(1_000_000n);
++	});
++
++	it("every row's edge is 10000 - ceil(source RTP) and lies in [300, 400]", () => {
++		for (const row of tables.rows) {
++			const num = BigInt(row.rtpNum);
++			const den = BigInt(row.rtpDen);
++			const ceil = num % den === 0n ? num / den : num / den + 1n;
++			const edge = kenoRowEdgeBps(
++				row.risk as (typeof RISKS)[number],
++				row.picks,
++			);
++			expect(edge).toBe(10_000n - ceil);
++			expect(edge >= 300n && edge <= 400n).toBe(true);
++			// never overstated: edge x den <= 10000 x den - num (the exact edge)
++			expect(edge * den <= 10_000n * den - num).toBe(true);
++			expect(
++				kenoRowMaxMultiplierBps(row.risk as (typeof RISKS)[number], row.picks),
++			).toBe(BigInt(row.cellsBps[row.picks] as string));
++		}
++	});
++});
++
++/* ---------- resolvePayout ---------- */
++
++describe("keno resolvePayout", () => {
++	it("equals the independent node:crypto + frozen-source reference on 2,000 rounds", () => {
++		const next = rng(4242);
++		let paid = 0;
++		for (let i = 0; i < 2_000; i++) {
++			const risk = RISKS[i % 4] as (typeof RISKS)[number];
++			const n = (Math.floor(i / 4) % 10) + 1;
++			const params = { risk, picks: pickSet(next, n) };
++			const s = bytes32(next);
++			const clientSeed = bytes32(next);
++			const nonce = BigInt(next() % 1000);
++			const stake = LADDER[i % LADDER.length] as bigint;
++			const got = kenoGameContract.resolvePayout({
++				s,
++				clientSeed,
++				nonce,
++				params,
++				stakeMicro: stake,
++			});
++			expect(got).toBe(refPayout(s, clientSeed, nonce, params, stake));
++			if (got > 0n) paid++;
++		}
++		expect(paid).toBeGreaterThan(500);
++	});
++
++	it("binds the nonce and the client seed through seed_n", () => {
++		const s = new Uint8Array(32).fill(9);
++		const c = new Uint8Array(32).fill(4);
++		const params = {
++			risk: "classic" as const,
++			picks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
++		};
++		const draws = new Set<string>();
++		for (let nonce = 0n; nonce < 20n; nonce++)
++			draws.add(
++				refDraw(refSeedHex(s, c, nonce), Buffer.from(c).toString("hex"), [
++					...params.picks,
++				]).join(","),
++			);
++		expect(draws.size).toBe(20);
++	});
++
++	it.each([
++		0n,
++		1n,
++		99_999n,
++		100_001n,
++		300_000n,
++		100_000_001n,
++		200_000_000n,
++		-100_000n,
++	])("refuses the off-ladder stake %s", (stake) => {
++		expect(() =>
++			kenoGameContract.resolvePayout({
++				s: new Uint8Array(32),
++				clientSeed: new Uint8Array(32),
++				nonce: 1n,
++				params: { risk: "classic", picks: [1] },
++				stakeMicro: stake,
++			}),
++		).toThrow(/ladder/);
++	});
++
++	it("refuses a malformed pick set before the round is keyed", () => {
++		const base = {
++			s: new Uint8Array(32),
++			clientSeed: new Uint8Array(32),
++			nonce: 1n,
++			stakeMicro: USD,
++		};
++		for (const picks of [[3, 3], [40], [2, 1], []])
++			expect(() =>
++				kenoGameContract.resolvePayout({
++					...base,
++					params: { risk: "classic", picks },
++				}),
++			).toThrow();
++	});
++
++	it("refuses a short session seed or client seed", () => {
++		const base = {
++			nonce: 1n,
++			stakeMicro: USD,
++			params: { risk: "classic" as const, picks: [1] },
++		};
++		expect(() =>
++			kenoGameContract.resolvePayout({
++				...base,
++				s: new Uint8Array(31),
++				clientSeed: new Uint8Array(32),
++			}),
++		).toThrow(/32/);
++		expect(() =>
++			kenoGameContract.resolvePayout({
++				...base,
++				s: new Uint8Array(32),
++				clientSeed: new Uint8Array(31),
++			}),
++		).toThrow(/32/);
++	});
++});
++
++/* ---------- catalog: kill switch, ladder at quote, policy ---------- */
++
++function kenoIntent(params: KenoParams, stakeMicro: bigint): BetIntent {
++	return {
++		sessionId: 7n,
++		nonce: 1n,
++		gameCode: KENO_GAME_CODE,
++		rulesHash: kenoGameContract.rulesHash,
++		params: kenoGameContract.encodeParams(params),
++		stakeMicro,
++		clientSeed: new Uint8Array(32).fill(2),
++	};
++}
++
++describe("keno in the v3 catalog", () => {
++	let saved: string | undefined;
++	beforeEach(() => {
++		saved = process.env.REAL_OP_ORIGINALS_KENO;
++	});
++	afterEach(() => {
++		if (saved === undefined) delete process.env.REAL_OP_ORIGINALS_KENO;
++		else process.env.REAL_OP_ORIGINALS_KENO = saved;
++	});
++
++	const game = () => {
++		const g = v3SingleShotGame("keno");
++		if (!g) throw new Error("keno is not registered");
++		return g;
++	};
++	const top = { risk: "low" as const, picks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] };
++
++	it("quotes stake x top cell / 10000 and the row edge when armed", () => {
++		process.env.REAL_OP_ORIGINALS_KENO = "1";
++		// 10 USDC x 10_000_000 bps / 10_000 = 10,000 USDC gross; low n=10 edge from the source
++		expect(game().quote(kenoIntent(top, 10n * USD))).toEqual({
++			maxPayoutMicro: 10_000n * USD,
++			edgeBps: kenoRowEdgeBps("low", 10),
++		});
++		expect(game().payoutPolicy).toBe("refuse");
++	});
++
++	it("refuses an off-ladder stake at quote", () => {
++		process.env.REAL_OP_ORIGINALS_KENO = "1";
++		expect(() => game().quote(kenoIntent(top, 10n * USD + 1n))).toThrow(
++			/ladder/,
++		);
++	});
++
++	it("kill switch: off (unset or not exactly 1) refuses NEW wagers at quote", () => {
++		delete process.env.REAL_OP_ORIGINALS_KENO;
++		expect(() => game().quote(kenoIntent(top, USD))).toThrow(/closed/);
++		process.env.REAL_OP_ORIGINALS_KENO = "true";
++		expect(() => game().quote(kenoIntent(top, USD))).toThrow(/closed/);
++	});
++
++	it("kill switch: off still settles and verifies a committed spin", () => {
++		delete process.env.REAL_OP_ORIGINALS_KENO;
++		const intent = kenoIntent({ risk: "classic", picks: [3, 17, 25] }, USD);
++		const seed = new Uint8Array(32).fill(5);
++		const expected = refPayout(
++			seed,
++			intent.clientSeed,
++			intent.nonce,
++			{ risk: "classic", picks: [3, 17, 25] },
++			USD,
++		);
++		expect(game().resolvePayout(intent, seed)).toBe(expected);
++		expect(kenoSpinResolver.resolvePayout(intent, seed)).toBe(expected);
++	});
++});
++
++/* ---------- cover: an unbackable stake is refused, never clamped ---------- */
++
++describe("keno cover refusal", () => {
++	const NOW = 1_800_000_000n;
++	const ledger = (
++		stakeMicro: bigint,
++		maxPayoutMicro: bigint,
++		capMicro: bigint,
++		clamp: boolean,
++	): LedgerAdmissionSnapshot => ({
++		anchor: "ledger",
++		nowUnix: NOW,
++		sourceSlot: 400_000_001n,
++		expectedSeq: 1n,
++		stakeMicro,
++		maxPayoutMicro,
++		gameEdgeBps: 300n,
++		cap: {
++			kind: "read",
++			capSlot: 400_000_000n,
++			effectiveCapitalMicro: capMicro * 100n,
++			maxBetRatioBps: 100n,
++			payoutCapMicro: capMicro,
++			readAt: NOW,
++		},
++		...(clamp ? { payoutPolicy: "clamp" as const } : {}),
++	});
++
++	it("100 USDC on a 1000x row is refused on the ledger lane, whatever the cap", () => {
++		// 100 USDC x 1000 = 100,000 USDC gross; the 10 USDC base ceiling refuses it first,
++		// even with a cap that would cover the gross.
++		for (const cap of [50_000n * USD, 1_000_000n * USD]) {
++			const s = ledger(100n * USD, 100_000n * USD, cap, false);
++			expect(ledgerRoundCapVerdict(s, NOW, 0n)).toEqual({
++				kind: "refused",
++				reason: "stake_above_max",
++			});
++		}
++	});
++
++	it("10 USDC on a 1000x row over a 5,000 USDC cap: refused under keno's policy, where clamp would admit", () => {
++		const refuse = ledger(10n * USD, 10_000n * USD, 5_000n * USD, false);
++		expect(ledgerRoundCapVerdict(refuse, NOW, 0n)).toEqual({
++			kind: "refused",
++			reason: "payout_cap_exceeded",
++		});
++		const clamp = ledger(10n * USD, 10_000n * USD, 5_000n * USD, true);
++		expect(ledgerRoundCapVerdict(clamp, NOW, 0n)).toEqual({
++			kind: "admitted",
++			maxCashPayoutMicro: 5_000n * USD,
++		});
++	});
++
++	it("100 USDC on a 1000x row is refused by the chain-lane Kelly cap (spin_cap)", () => {
++		const reads: NetSessionAdmissionSnapshot["reads"] = [
++			{
++				source: "effective_balance",
++				observedAtUnix: NOW - 60n,
++				observedSlot: 9n,
++			},
++			{ source: "casino_config", observedAtUnix: NOW, observedSlot: 9n },
++			{ source: "risk_tier", observedAtUnix: NOW, observedSlot: 9n },
++			{ source: "session", observedAtUnix: NOW, observedSlot: 9n },
++		];
++		const decision = decideNetSessionAdmission({
++			nowUnix: NOW,
++			sourceSlot: 9n,
++			reads,
++			chainSessionOpen: true,
++			chainSeq: 1n,
++			expectedSeq: 1n,
++			// Kelly cap = E x edge / 4 <= 200,000 x 400 / 4 / 10,000 = 2,000 USDC < 99,900 net win
++			effectiveBalanceMicro: 200_000n * USD,
++			casinoBudgetMicro: 60_000n * USD,
++			domainMaxRatioBps: 4_000n,
++			gameEdgeBps: kenoRowEdgeBps("low", 10),
++			riskTier: "T0",
++			onChainTier1WagerFactorBps: 5_000n,
++			onChainTier2WagerFactorBps: 2_500n,
++			stakeMicro: 100n * USD,
++			maxPayoutMicro: 100_000n * USD,
++			winPaidSessionMicro: 0n,
++			unsettledWinSessionMicro: 0n,
++			inflightWorstSessionMicro: 0n,
++			unsettledWinAllMicro: 0n,
++			inflightWorstAllMicro: 0n,
++			paidSinceEffectiveReadMicro: 0n,
++		});
++		expect(decision).toMatchObject({ allowed: false, reason: "spin_cap" });
++	});
++});
+diff --git a/app/platform/lib/originals/keno-game-contract.ts b/app/platform/lib/originals/keno-game-contract.ts
+new file mode 100644
+index 000000000..44113a60a
+--- /dev/null
++++ b/app/platform/lib/originals/keno-game-contract.ts
+@@ -0,0 +1,268 @@
++/** SWOOB KENO v3 GameContract (Domain A, pure, browser-safe).
++ *
++ * Not `.server`: the client replays a round with this exact module (phase 3), so the
++ * server and the browser run one resolver.
++ *
++ * PARAMS BYTES (version 1): [1, risk, n, ...picks], picks strictly ascending.
++ *   risk  0 classic, 1 low, 2 medium, 3 high (KENO_RISKS order)
++ *   n     pick count, 1..10, equal to the number of pick bytes that follow
++ *   picks 0-based board numbers on [0, 40), no duplicates, no trailing byte
++ * decodeParams refuses every other byte string; encodeParams(decodeParams(b)) === b.
++ *
++ * STAKE: one rung of KENO_WAGER_LADDER_MICRO (0.10 to 100.00); any other stake throws.
++ * Every rung is a multiple of 100_000 micro, so floor(stake x cell / 10_000) is exact on
++ * the ladder; the floor is kept for safety and is house-favoured.
++ *
++ * SEED MAPPING (session v3 seed_n onto the frozen fair.js draw, PLAN H F4):
++ *   seed_n       = spinOutcomeSeed(s, clientSeed, nonce)
++ *                = HMAC-SHA256(key = s, msg = ascii(hex(clientSeed) ":" decimal(nonce)))
++ *                  (session/session-seed.ts:5-8, 51-62: seed_n already binds the session
++ *                  seed s, the 32-byte client seed and the u64 nonce)
++ *   serverSeedHex = lowercase hex(seed_n)                 (64 chars)
++ *   clientSeed    = lowercase hex(intent clientSeed)      (64 chars)
++ *   nonce         = 0                                     (constant; the v3 nonce is
++ *                   already inside seed_n, and fair.js takes a JS integer, not a u64)
++ *   tag           = KENO_TAG "SWOOBKENO:40/10:classic"    (one tag for every risk)
++ *   picks         = the decoded, sorted params picks
++ *   roundKey      = SHA-256(serverSeedHex ":" clientSeed ":0:" tag ":P" n ":" picks.join(","))
++ *   drawn         = kenoDrawRound(...) (lib/casino/keno/keno-draw.ts, bit-identical to fair.js)
++ *   hits          = |picks intersect drawn|
++ *   payout        = floor(stake x cell(risk, n, hits) / 10_000), floored once
++ * The risk is not in the round key, so the draw for one (seed, picks) is the same at
++ * every risk; only the pay cell differs.
++ *
++ * EDGE: edgeBps = 10_000 - ceil(exact row RTP bps). The RTP is rounded UP, so the stated
++ * edge is rounded DOWN: never above the true edge. Admission's Kelly cap is
++ * E x edge / 4 (session/net-session-admission-math.ts:181), so this rounding can only
++ * shrink the cap, never widen it.
++ */
++import { sha256 } from "@noble/hashes/sha2";
++import constants from "../casino/keno/keno-constants.json";
++import {
++	KENO_CONSTANTS_SHA256,
++	KENO_TAG,
++	kenoDrawRound,
++} from "../casino/keno/keno-draw";
++import {
++	assertKenoPickSet,
++	assertKenoRisk,
++	KENO_MAX_PICKS,
++	KENO_MIN_PICKS,
++	KENO_ONE_X_BPS,
++	KENO_RISKS,
++	KENO_TABLES_SHA256,
++	KENO_WAGER_LADDER_MICRO,
++	type KenoRisk,
++	kenoCountHits,
++	kenoMultiplierBps,
++	kenoPayRow,
++	kenoRtpRational,
++	kenoSettlePayoutMicro,
++} from "../casino/keno/keno-math";
++import { asciiBytes, bytesToHex, U64_MAX } from "./session/session-bytes";
++import {
++	type GameContract,
++	spinResolverFor,
++} from "./session/session-game-contract";
++import { spinOutcomeSeed } from "./session/session-seed";
++
++export interface KenoParams {
++	readonly risk: KenoRisk;
++	/** Sorted ascending, distinct, 0-based on [0, 40); the length is the pick count n. */
++	readonly picks: readonly number[];
++}
++
++export const KENO_GAME_CODE = "keno";
++export const KENO_PARAMS_VERSION = 1;
++/** fair.js nonce under the v3 mapping; the v3 nonce is bound inside seed_n instead. */
++export const KENO_FAIR_NONCE = 0;
++
++const HEADER = 3;
++
++export const KENO_RULES_HASH = sha256(
++	asciiBytes(
++		JSON.stringify({
++			gameCode: KENO_GAME_CODE,
++			paramsVersion: KENO_PARAMS_VERSION,
++			params: "[1, risk, n, ...picks ascending], picks 0-based on [0, 40)",
++			risks: KENO_RISKS,
++			source: constants.source,
++			tablesSha256: KENO_TABLES_SHA256,
++			constantsSha256: KENO_CONSTANTS_SHA256,
++			tag: KENO_TAG,
++			wagerLadderMicro: constants.wagerLadderMicro,
++			spinSeed:
++				"session spinOutcomeSeed v1 -> lowercase hex as fair.js serverSeedHex; " +
++				"clientSeed = lowercase hex(intent clientSeed); fair.js nonce 0",
++			settlement: "floor(ladder stake x cell bps / 10000) once, house-favoured",
++			edge: "10000 - ceil(exact row RTP bps)",
++		}),
++	),
++);
++
++function strictlyAscending(picks: readonly number[]): boolean {
++	for (let i = 1; i < picks.length; i++) {
++		const prev = picks[i - 1];
++		const cur = picks[i];
++		if (prev === undefined || cur === undefined || cur <= prev) return false;
++	}
++	return true;
++}
++
++/** Fail closed on anything that is not canonical keno params. Returns the input. */
++export function kenoValidParams(raw: KenoParams): KenoParams {
++	if (raw === null || typeof raw !== "object" || Array.isArray(raw))
++		throw new Error("keno params must be an object");
++	const keys = Reflect.ownKeys(raw);
++	if (
++		keys.length !== 2 ||
++		!Object.hasOwn(raw, "risk") ||
++		!Object.hasOwn(raw, "picks")
++	)
++		throw new Error("keno params require risk and picks only");
++	assertKenoRisk(raw.risk);
++	assertKenoPickSet(raw.picks);
++	if (!strictlyAscending(raw.picks))
++		throw new Error("keno picks must be sorted ascending");
++	return raw;
++}
++
++function encode(raw: KenoParams): Uint8Array {
++	const params = kenoValidParams(raw);
++	return new Uint8Array([
++		KENO_PARAMS_VERSION,
++		KENO_RISKS.indexOf(params.risk),
++		params.picks.length,
++		...params.picks,
++	]);
++}
++
++function decode(bytes: Uint8Array): KenoParams {
++	if (!(bytes instanceof Uint8Array) || bytes.length < HEADER)
++		throw new Error("keno params bytes are truncated");
++	if (bytes[0] !== KENO_PARAMS_VERSION)
++		throw new Error("keno params version is unknown");
++	const risk = KENO_RISKS[bytes[1] ?? -1];
++	if (risk === undefined) throw new Error("keno params risk is unknown");
++	const n = bytes[2] ?? -1;
++	if (n < KENO_MIN_PICKS || n > KENO_MAX_PICKS)
++		throw new Error("keno params pick count is out of range");
++	if (bytes.length < HEADER + n)
++		throw new Error("keno params carry fewer picks than n");
++	if (bytes.length > HEADER + n)
++		throw new Error("keno params have trailing bytes");
++	const picks = Array.from(bytes.subarray(HEADER));
++	if (new Set(picks).size !== picks.length)
++		throw new Error("keno params repeat a pick");
++	if (!strictlyAscending(picks))
++		throw new Error("keno params picks are not ascending");
++	return kenoValidParams({ risk, picks });
++}
++
++/** Top cell of the (risk, n) row; rows are monotonic (load gate), so it is the row maximum. */
++export function kenoRowMaxMultiplierBps(risk: KenoRisk, n: number): bigint {
++	const row = kenoPayRow(n, risk);
++	const top = row[n];
++	if (top === undefined || top <= 0n)
++		throw new Error("keno paytable row has no top cell");
++	return top;
++}
++
++/** 10_000 - ceil(exact RTP bps) of the (risk, n) row; see EDGE in the header. */
++export function kenoRowEdgeBps(risk: KenoRisk, n: number): bigint {
++	const { num, den } = kenoRtpRational(n, risk);
++	// ceiling of the RTP (rounded against the house), so the edge is never overstated.
++	const rtpCeil = (num + den - 1n) / den;
++	const edge = KENO_ONE_X_BPS - rtpCeil;
++	if (edge <= 0n || edge >= KENO_ONE_X_BPS)
++		throw new Error("keno row edge is outside (0, 10000)");
++	return edge;
++}
++
++export function kenoIsLadderStake(stakeMicro: bigint): boolean {
++	return (
++		typeof stakeMicro === "bigint" &&
++		KENO_WAGER_LADDER_MICRO.includes(stakeMicro)
++	);
++}
++
++export function assertKenoLadderStake(stakeMicro: bigint): void {
++	if (!kenoIsLadderStake(stakeMicro))
++		throw new Error("keno stake is not on the wager ladder");
++}
++
++export interface KenoRound {
++	readonly serverSeedHex: string;
++	readonly clientSeedHex: string;
++	readonly roundKeyHex: string;
++	/** Draw order, 0-based board numbers. */
++	readonly drawn: readonly number[];
++	readonly hits: number;
++	readonly multiplierBps: bigint;
++}
++
++/** The whole round from the v3 inputs, per SEED MAPPING in the header. */
++export function kenoResolveRound(args: {
++	readonly s: Uint8Array;
++	readonly clientSeed: Uint8Array;
++	readonly nonce: bigint;
++	readonly params: KenoParams;
++}): KenoRound {
++	const params = kenoValidParams(args.params);
++	const serverSeedHex = bytesToHex(
++		spinOutcomeSeed(args.s, args.clientSeed, args.nonce),
++	);
++	const clientSeedHex = bytesToHex(args.clientSeed);
++	const picks = params.picks.slice();
++	// The pick set is re-checked right before it is keyed into the draw.
++	assertKenoPickSet(picks);
++	const { roundKeyHex, drawn } = kenoDrawRound({
++		serverSeedHex,
++		clientSeed: clientSeedHex,
++		nonce: KENO_FAIR_NONCE,
++		picks,
++	});
++	const hits = kenoCountHits(picks, drawn);
++	return {
++		serverSeedHex,
++		clientSeedHex,
++		roundKeyHex,
++		drawn,
++		hits,
++		multiplierBps: kenoMultiplierBps(picks.length, hits, params.risk),
++	};
++}
++
++export const kenoGameContract: GameContract<KenoParams> = {
++	gameCode: KENO_GAME_CODE,
++	get rulesHash() {
++		return KENO_RULES_HASH.slice();
++	},
++	encodeParams: encode,
++	decodeParams: decode,
++	maxMultiplierBps(raw) {
++		const params = kenoValidParams(raw);
++		return kenoRowMaxMultiplierBps(params.risk, params.picks.length);
++	},
++	edgeBps(raw) {
++		const params = kenoValidParams(raw);
++		return kenoRowEdgeBps(params.risk, params.picks.length);
++	},
++	resolvePayout({ s, clientSeed, nonce, params: raw, stakeMicro }) {
++		const params = kenoValidParams(raw);
++		assertKenoLadderStake(stakeMicro);
++		const round = kenoResolveRound({ s, clientSeed, nonce, params });
++		const payout = kenoSettlePayoutMicro(
++			stakeMicro,
++			params.picks.length,
++			round.hits,
++			params.risk,
++		);
++		if (payout < 0n || payout > U64_MAX)
++			throw new Error("keno gross payout is outside u64");
++		return payout;
++	},
++};
++
++/** Register with the completed-session verifier; no runtime or funding activation. */
++export const kenoSpinResolver = spinResolverFor(kenoGameContract);
+diff --git a/app/platform/lib/originals/keno-net-session.e2e.test.ts b/app/platform/lib/originals/keno-net-session.e2e.test.ts
+new file mode 100644
+index 000000000..ffd9a4a6c
+--- /dev/null
++++ b/app/platform/lib/originals/keno-net-session.e2e.test.ts
+@@ -0,0 +1,488 @@
++/**
++ * Real canonical-PG proof for SWOOB KENO on the v3 money path (ORIGINALS_E2E=1, Docker).
++ *
++ * Part 1, appendSpinReceipt on a chain-anchored lane (the yureii-net-session precedent):
++ *   the debit equals the ladder wager, the payout row equals floor(w x bps / 10^4), a replay
++ *   of the same signed intent adds no money effect, a malformed intent signs nothing, and a
++ *   failed outbox write rolls the receipt, ledger and projection back.
++ * Part 2, spinV3 on a ledger-anchored lane through the real v3 catalog entry:
++ *   cap evidence (a keno round is never clamped: payoutCap is null and the payout is the
++ *   draw's own), an unbackable 1000x stake is REFUSED (payout_cap_exceeded, stake_above_max)
++ *   with no ledger row, and the kill switch refuses a new round while the committed round
++ *   still replays (recovery).
++ *
++ * Every expected payout comes from keno-reference.test-support.ts (node:crypto draw plus the
++ * frozen-source cells in oracle/tables.json), never from the production resolver.
++ */
++import { randomBytes } from "node:crypto";
++import { afterAll, beforeAll, describe, expect, it } from "vitest";
++import {
++	KENO_GAME_CODE,
++	type KenoParams,
++	kenoGameContract,
++	kenoSpinResolver,
++} from "./keno-game-contract";
++import {
++	refCell,
++	refHits,
++	refPayout,
++	refSeedHex,
++} from "./keno-reference.test-support";
++import {
++	type LedgerLane,
++	ledgerLane,
++	USD,
++} from "./session/net-session-ledger-cap.e2e-support";
++import {
++	bootNetSessionDb,
++	type Db,
++	type LaneFixture,
++	laneFixture,
++	OPEN_SLOT,
++	ORIGINALS_E2E,
++	openEvidence,
++	seedPlayer,
++} from "./session/net-session-store.e2e-support";
++import type {
++	AppendSpinReceiptInput,
++	DurableReceiptResult,
++} from "./session/net-session-store.types";
++import {
++	confirmNetSessionOpen,
++	openNetSession,
++} from "./session/net-session-store-open.server";
++import { readNetSessionProjection } from "./session/net-session-store-projection.server";
++import { appendSpinReceipt } from "./session/net-session-store-receipt.server";
++import { bootLedgerDb } from "./session/net-session-v3-ledger.e2e-support";
++import { ledgerSpinDeps } from "./session/net-session-v3-ledger-play.e2e-support";
++import { spinV3 } from "./session/net-session-v3-spin.server";
++import {
++	publishPoolSnapshot,
++	snapshotCapPort,
++} from "./session/pool-capital-snapshot.e2e-support";
++import { makeCommittedSpinPayoutResolver } from "./session/session-committed-spin-resolver";
++import { verifyEd25519 } from "./session/session-ed25519.server";
++import { type BetIntent, intentDigest } from "./session/session-intent";
++import { decodeReceiptWire, receiptHash } from "./session/session-receipt";
++import { v3SingleShotGame } from "./session/session-v3-game-catalog.server";
++import type { SignedIntent } from "./session/session-verify";
++
++const HOLD = 200n * USD;
++
++/** A client seed whose reference round has exactly `hits` hits (or any outcome when null). */
++function clientSeedFor(
++	s: Uint8Array,
++	nonce: bigint,
++	picks: readonly number[],
++	hits: number | null,
++): Uint8Array {
++	for (let tries = 0; tries < 20_000; tries++) {
++		const c = new Uint8Array(randomBytes(32));
++		if (hits === null || refHits(s, c, nonce, picks) === hits) return c;
++	}
++	throw new Error(`no client seed with ${hits} hits in 20,000 tries`);
++}
++
++interface LedgerRow {
++	readonly entry: string;
++	readonly debit: bigint;
++	readonly credit: bigint;
++}
++
++async function spinLedger(db: Db, playerId: string): Promise<LedgerRow[]> {
++	const rows = await db.sql<{ entry: string; debit: string; credit: string }[]>`
++		SELECT entry_type AS entry, debit::text, credit::text
++		  FROM balance_ledger
++		 WHERE player_id = ${playerId}::uuid AND reference_type = 'originals_net_receipt'
++		 ORDER BY player_sequence`;
++	return rows.map((row) => ({
++		entry: row.entry,
++		debit: BigInt(row.debit),
++		credit: BigInt(row.credit),
++	}));
++}
++
++/* ======================= Part 1: appendSpinReceipt (chain lane) ======================= */
++
++describe.skipIf(!ORIGINALS_E2E)(
++	"Keno v2 receipt to canonical player ledger (real PG)",
++	() => {
++		let db: Db;
++		beforeAll(async () => {
++			db = await bootNetSessionDb("keno_net_session_e2e", {
++				chainOpenAdmitted: true,
++			});
++		}, 600_000);
++		afterAll(async () => {
++			await db?.teardown();
++		});
++
++		async function opened(n: number) {
++			const fx = laneFixture(n, { hold: HOLD });
++			await seedPlayer(db.sql, n);
++			const open = await openNetSession(db.platform, {
++				playerId: fx.playerId,
++				requestKey: fx.requestKey,
++				authorization: fx.auth,
++				authorizationSignature: fx.authSignature,
++			});
++			if (open.kind !== "opened")
++				throw new Error(`test open refused: ${open.kind}`);
++			const receipt = await confirmNetSessionOpen(db.cron, {
++				evidence: openEvidence(fx, open.laneId),
++				signReceipt: fx.receipt.sign,
++				recordedAtSlot: OPEN_SLOT,
++			});
++			if (receipt.kind === "refused")
++				throw new Error(`test open confirmation: ${receipt.reason}`);
++			return { laneId: open.laneId, fx };
++		}
++
++		function signed(
++			fx: LaneFixture,
++			params: KenoParams,
++			stakeMicro: bigint,
++			nonce: bigint,
++			clientSeed: Uint8Array,
++			patch: Partial<BetIntent> = {},
++		): SignedIntent {
++			const bet: BetIntent = {
++				sessionId: fx.auth.sessionId,
++				nonce,
++				gameCode: kenoSpinResolver.gameCode,
++				rulesHash: kenoSpinResolver.rulesHash,
++				stakeMicro,
++				params: kenoGameContract.encodeParams(params),
++				clientSeed,
++				...patch,
++			};
++			return { intent: bet, signature: fx.intent.sign(intentDigest(bet)) };
++		}
++
++		const spinInput = (
++			laneId: string,
++			fx: LaneFixture,
++			signedIntent: SignedIntent,
++		): AppendSpinReceiptInput => ({
++			laneId,
++			signedIntent,
++			resolvePayout: makeCommittedSpinPayoutResolver(fx.seed, kenoSpinResolver),
++			signReceipt: fx.receipt.sign,
++			recordedAtSlot: OPEN_SLOT + 1n,
++		});
++
++		const durable = (
++			result: Awaited<ReturnType<typeof appendSpinReceipt>>,
++		): DurableReceiptResult => {
++			if (result.kind === "refused")
++				throw new Error(`test spin refused: ${result.reason}`);
++			return result;
++		};
++
++		it("debits the ladder wager and pays floor(w x bps / 10^4) on four rows and rungs", async () => {
++			const { laneId, fx } = await opened(301);
++			// [params, stake, forced hits]; the expected cell comes from the frozen-source table.
++			const plays: [KenoParams, bigint, number | null][] = [
++				[{ risk: "classic", picks: [12] }, 100_000n, 1], // 0.10 x 3.86x
++				[{ risk: "low", picks: [5] }, 100_000n, 0], // 0.10 x 0.69x, a zero-hit paying cell
++				[{ risk: "medium", picks: [1, 2, 3] }, 2_000_000n, 2], // 2.00 x 2.71x
++				[{ risk: "high", picks: [0, 9, 18, 27, 36] }, 100_000_000n, null], // 100.00, any
++			];
++			let lane = HOLD;
++			const expectedLedger: LedgerRow[] = [];
++			for (const [i, [params, stake, hits]] of plays.entries()) {
++				const nonce = BigInt(i + 1);
++				const c = clientSeedFor(fx.seed, nonce, params.picks, hits);
++				const h = refHits(fx.seed, c, nonce, params.picks);
++				const cell = refCell(params.risk, params.picks.length, h);
++				const payout = (stake * cell) / 10_000n;
++				expect(payout).toBe(refPayout(fx.seed, c, nonce, params, stake));
++				const result = durable(
++					await appendSpinReceipt(
++						db.platform,
++						spinInput(laneId, fx, signed(fx, params, stake, nonce, c)),
++					),
++				);
++				lane = lane - stake + payout;
++				const decoded = decodeReceiptWire(result.wire);
++				expect(
++					verifyEd25519(
++						fx.receipt.pub,
++						receiptHash(decoded.body),
++						decoded.signature,
++					),
++				).toBe(true);
++				expect(decoded.fields).toMatchObject({
++					kind: 1,
++					nonce,
++					stakeMicro: stake,
++					payoutMicro: payout,
++					balanceMicro: lane,
++				});
++				expect(result).toMatchObject({ kind: "appended", balanceMicro: lane });
++				expectedLedger.push({ entry: "bet", debit: stake, credit: 0n });
++				if (payout > 0n)
++					expectedLedger.push({
++						entry: "bet_payout",
++						debit: 0n,
++						credit: payout,
++					});
++			}
++			// hand-checked cells: 0.10 x 38600 / 10^4 = 0.386 and 0.10 x 6900 / 10^4 = 0.069
++			expect(expectedLedger[1]).toEqual({
++				entry: "bet_payout",
++				debit: 0n,
++				credit: 386_000n,
++			});
++			expect(expectedLedger[3]).toEqual({
++				entry: "bet_payout",
++				debit: 0n,
++				credit: 69_000n,
++			});
++			expect(await spinLedger(db, fx.playerId)).toEqual(expectedLedger);
++			const projection = await readNetSessionProjection(
++				db.platform,
++				fx.playerId,
++			);
++			expect(projection).toMatchObject({ laneId, laneBalanceMicro: lane });
++		}, 300_000);
++
++		it("serializes the same signed intent and replays identical bytes without another debit", async () => {
++			const { laneId, fx } = await opened(302);
++			const params: KenoParams = { risk: "classic", picks: [3, 17, 25] };
++			const c = clientSeedFor(fx.seed, 1n, params.picks, 2);
++			const input = spinInput(laneId, fx, signed(fx, params, USD, 1n, c));
++			const results = (
++				await Promise.all(
++					Array.from({ length: 3 }, () =>
++						appendSpinReceipt(db.platform, input),
++					),
++				)
++			).map(durable);
++			expect(results.filter((r) => r.kind === "appended")).toHaveLength(1);
++			expect(results.filter((r) => r.kind === "replay")).toHaveLength(2);
++			for (const r of results) expect(r.wire).toEqual(results[0]?.wire);
++			const again = durable(await appendSpinReceipt(db.platform, input));
++			expect(again.kind).toBe("replay");
++			expect(again.wire).toEqual(results[0]?.wire);
++			const payout = (USD * refCell("classic", 3, 2)) / 10_000n;
++			expect(await spinLedger(db, fx.playerId)).toEqual([
++				{ entry: "bet", debit: USD, credit: 0n },
++				{ entry: "bet_payout", debit: 0n, credit: payout },
++			]);
++		}, 120_000);
++
++		it("signs nothing for an off-ladder stake, noncanonical params or forged rules", async () => {
++			const { laneId, fx } = await opened(303);
++			let signedReceipts = 0;
++			const params: KenoParams = { risk: "low", picks: [4, 8] };
++			const c = new Uint8Array(randomBytes(32));
++			const attempt = (s: SignedIntent) =>
++				appendSpinReceipt(db.platform, {
++					...spinInput(laneId, fx, s),
++					signReceipt: (digest) => {
++						signedReceipts += 1;
++						return fx.receipt.sign(digest);
++					},
++				});
++			await expect(
++				attempt(signed(fx, params, 1_000_001n, 1n, c)),
++			).rejects.toThrow(/ladder/);
++			await expect(
++				attempt(
++					signed(fx, params, USD, 1n, c, {
++						params: Uint8Array.from([1, 1, 2, 8, 4]),
++					}),
++				),
++			).rejects.toThrow(/ascending/);
++			await expect(
++				attempt(
++					signed(fx, params, USD, 1n, c, { rulesHash: new Uint8Array(32) }),
++				),
++			).rejects.toThrow(/rules/);
++			expect(signedReceipts).toBe(0);
++			expect(await spinLedger(db, fx.playerId)).toEqual([]);
++		}, 120_000);
++
++		it("rolls the receipt, ledger and projection back when the outbox key collides", async () => {
++			const { laneId, fx } = await opened(304);
++			await db.sql`
++			INSERT INTO event_outbox (aggregate_type, aggregate_id, event_type, payload, idempotency_key)
++			VALUES ('test', 'test', 'test', '{}'::jsonb,
++			  ${`originals.net_session.receipt_appended:${laneId}:1`})`;
++			const params: KenoParams = { risk: "high", picks: [7] };
++			const c = new Uint8Array(randomBytes(32));
++			await expect(
++				appendSpinReceipt(
++					db.platform,
++					spinInput(laneId, fx, signed(fx, params, USD, 1n, c)),
++				),
++			).rejects.toThrow(/outbox collision/);
++			const receipts = await db.sql`
++				SELECT nonce FROM originals_net_session_receipt WHERE lane_id = ${laneId}::uuid`;
++			expect(receipts).toHaveLength(1);
++			expect(await spinLedger(db, fx.playerId)).toEqual([]);
++			expect(
++				await readNetSessionProjection(db.platform, fx.playerId),
++			).toMatchObject({ version: 1n, laneBalanceMicro: HOLD });
++		}, 120_000);
++	},
++);
++
++/* ===================== Part 2: spinV3 on a ledger lane (catalog) ===================== */
++
++describe.skipIf(!ORIGINALS_E2E)(
++	"Keno through spinV3 and the v3 catalog on a ledger lane (real PG)",
++	() => {
++		let db: Db;
++		let next = 5100;
++		let savedSwitch: string | undefined;
++		beforeAll(async () => {
++			savedSwitch = process.env.REAL_OP_ORIGINALS_KENO;
++			db = await bootLedgerDb("keno_ledger_spin_e2e");
++		}, 600_000);
++		afterAll(async () => {
++			if (savedSwitch === undefined) delete process.env.REAL_OP_ORIGINALS_KENO;
++			else process.env.REAL_OP_ORIGINALS_KENO = savedSwitch;
++			await db?.teardown();
++		});
++
++		const deps = () => ({
++			...ledgerSpinDeps(db, snapshotCapPort(db)),
++			gameForCode: (code: string) =>
++				code === KENO_GAME_CODE ? v3SingleShotGame(KENO_GAME_CODE) : null,
++		});
++
++		function kenoSigned(
++			lane: LedgerLane,
++			params: KenoParams,
++			stakeMicro: bigint,
++			nonce: bigint,
++			clientSeed: Uint8Array,
++		): SignedIntent {
++			const intent: BetIntent = {
++				sessionId: lane.auth.sessionId,
++				nonce,
++				gameCode: KENO_GAME_CODE,
++				rulesHash: kenoGameContract.rulesHash,
++				stakeMicro,
++				params: kenoGameContract.encodeParams(params),
++				clientSeed,
++			};
++			return { intent, signature: lane.intent.sign(intentDigest(intent)) };
++		}
++
++		const spin = (lane: LedgerLane, signedIntent: SignedIntent) =>
++			spinV3(deps(), {
++				scope: lane.player.scope,
++				laneId: lane.laneId,
++				signedIntent,
++			});
++
++		const TOP: KenoParams = {
++			risk: "low",
++			picks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
++		};
++
++		it("kill switch off refuses a new keno round and moves no money", async () => {
++			delete process.env.REAL_OP_ORIGINALS_KENO;
++			await publishPoolSnapshot(db, 50_000n * USD);
++			const lane = await ledgerLane(db, next++);
++			const c = new Uint8Array(randomBytes(32));
++			await expect(
++				spin(
++					lane,
++					kenoSigned(lane, { risk: "classic", picks: [9] }, USD, 1n, c),
++				),
++			).rejects.toThrow(/closed for new wagers/);
++			expect(await spinLedger(db, lane.playerId)).toEqual([]);
++		}, 120_000);
++
++		it("cap evidence: an armed round pays the draw's own payout and is never clamped", async () => {
++			process.env.REAL_OP_ORIGINALS_KENO = "1";
++			await publishPoolSnapshot(db, 50_000n * USD);
++			const lane = await ledgerLane(db, next++);
++			const params: KenoParams = { risk: "classic", picks: [12] };
++			const c = clientSeedFor(lane.seed, 1n, params.picks, 1);
++			const result = await spin(lane, kenoSigned(lane, params, USD, 1n, c));
++			expect(result.kind).toBe("appended");
++			if (result.kind !== "appended") return;
++			// 1.00 x 38600 / 10^4 = 3.86
++			expect(result.stakeMicro).toBe("1000000");
++			expect(result.payoutMicro).toBe("3860000");
++			expect(result.payoutCap).toBeNull();
++			expect(
++				Buffer.from(result.outcomeSeedBase64, "base64").toString("hex"),
++			).toBe(refSeedHex(lane.seed, c, 1n));
++			expect(await spinLedger(db, lane.playerId)).toEqual([
++				{ entry: "bet", debit: USD, credit: 0n },
++				{ entry: "bet_payout", debit: 0n, credit: 3_860_000n },
++			]);
++		}, 120_000);
++
++		it("refuses 10 USDC on a 1000x row over a 5,000 USDC cap: no clamp, no ledger row", async () => {
++			process.env.REAL_OP_ORIGINALS_KENO = "1";
++			await publishPoolSnapshot(db, 5_000n * USD);
++			const lane = await ledgerLane(db, next++);
++			const c = new Uint8Array(randomBytes(32));
++			const result = await spin(lane, kenoSigned(lane, TOP, 10n * USD, 1n, c));
++			expect(result).toMatchObject({
++				kind: "refused",
++				reason: "payout_cap_exceeded",
++			});
++			expect(await spinLedger(db, lane.playerId)).toEqual([]);
++			// the same stake is admitted once the cap backs the whole 10,000 USDC gross
++			await publishPoolSnapshot(db, 10_000n * USD + 1n);
++			const admitted = await spin(
++				lane,
++				kenoSigned(lane, TOP, 10n * USD, 1n, c),
++			);
++			expect(admitted.kind).toBe("appended");
++			if (admitted.kind === "appended") expect(admitted.payoutCap).toBeNull();
++		}, 120_000);
++
++		it("refuses 100 USDC on a 1000x row (100,000 USDC gross) even under a 200,000 USDC cap", async () => {
++			process.env.REAL_OP_ORIGINALS_KENO = "1";
++			await publishPoolSnapshot(db, 200_000n * USD);
++			const lane = await ledgerLane(db, next++, 150n * USD);
++			const c = new Uint8Array(randomBytes(32));
++			const result = await spin(lane, kenoSigned(lane, TOP, 100n * USD, 1n, c));
++			expect(result).toMatchObject({
++				kind: "refused",
++				reason: "stake_above_max",
++			});
++			expect(await spinLedger(db, lane.playerId)).toEqual([]);
++		}, 120_000);
++
++		it("kill switch on, round committed, switch off: the round replays, a new one is refused", async () => {
++			process.env.REAL_OP_ORIGINALS_KENO = "1";
++			await publishPoolSnapshot(db, 50_000n * USD);
++			const lane = await ledgerLane(db, next++);
++			const params: KenoParams = { risk: "medium", picks: [5, 6, 7, 8] };
++			const c = new Uint8Array(randomBytes(32));
++			const first = kenoSigned(lane, params, 500_000n, 1n, c);
++			const committed = await spin(lane, first);
++			expect(committed.kind).toBe("appended");
++			if (committed.kind !== "appended") return;
++			const payout = refPayout(lane.seed, c, 1n, params, 500_000n);
++			expect(committed.payoutMicro).toBe(payout.toString());
++			delete process.env.REAL_OP_ORIGINALS_KENO;
++			// recovery: the client retries the same signed intent after the switch is thrown
++			const recovered = await spin(lane, first);
++			expect(recovered.kind).toBe("replay");
++			if (recovered.kind !== "replay") return;
++			expect(recovered.receiptWireBase64).toBe(committed.receiptWireBase64);
++			expect(recovered.payoutMicro).toBe(payout.toString());
++			// a new round on the same lane is refused
++			await expect(
++				spin(lane, kenoSigned(lane, params, 500_000n, 2n, c)),
++			).rejects.toThrow(/closed for new wagers/);
++			const ledger: LedgerRow[] = [
++				{ entry: "bet", debit: 500_000n, credit: 0n },
++			];
++			if (payout > 0n)
++				ledger.push({ entry: "bet_payout", debit: 0n, credit: payout });
++			expect(await spinLedger(db, lane.playerId)).toEqual(ledger);
++		}, 120_000);
++	},
++);
+diff --git a/app/platform/lib/originals/keno-reference.test-support.ts b/app/platform/lib/originals/keno-reference.test-support.ts
+new file mode 100644
+index 000000000..09f740b5e
+--- /dev/null
++++ b/app/platform/lib/originals/keno-reference.test-support.ts
+@@ -0,0 +1,94 @@
++/** Independent reference for SWOOB KENO rounds (test-only, never imported by production).
++ *
++ * Re-implements the fair.js draw and the v3 seed mapping on node:crypto, and reads the pay
++ * cells from oracle/tables.json, which generate-oracle.mjs dumped by running the frozen
++ * source math.js. Nothing here calls keno-draw.ts, keno-math.ts or keno-game-contract.ts,
++ * so a test that compares the contract with this module compares two implementations.
++ */
++import { createHash, createHmac } from "node:crypto";
++import tables from "../casino/keno/oracle/tables.json";
++
++export const REF_TAG = tables.constants.tag;
++
++const sha256hex = (s: string) => createHash("sha256").update(s).digest("hex");
++
++/** seed_n = HMAC-SHA256(s, hex(clientSeed) ":" decimal(nonce)), as lowercase hex. */
++export function refSeedHex(
++	s: Uint8Array,
++	clientSeed: Uint8Array,
++	nonce: bigint,
++): string {
++	const msg = `${Buffer.from(clientSeed).toString("hex")}:${nonce.toString(10)}`;
++	return createHmac("sha256", Buffer.from(s)).update(msg).digest("hex");
++}
++
++/** fair.js deriveDraw: 40 numbers, 10 drawn, fair.js nonce 0, the source tag. */
++export function refDraw(
++	serverSeedHex: string,
++	clientSeed: string,
++	picks: readonly number[],
++): number[] {
++	const sorted = [...picks].sort((a, b) => a - b);
++	const key = sha256hex(
++		`${serverSeedHex}:${clientSeed}:0:${REF_TAG}:P${sorted.length}:${sorted.join(",")}`,
++	);
++	let ctr = 0;
++	let buf = Buffer.alloc(0);
++	let at = 0;
++	const next = () => {
++		if (at >= buf.length) {
++			buf = createHash("sha256").update(`${key}:${ctr++}`).digest();
++			at = 0;
++		}
++		return buf[at++] as number;
++	};
++	const pool = Array.from({ length: 40 }, (_, i) => i);
++	const drawn: number[] = [];
++	for (let i = 0; i < 10; i++) {
++		const n = 40 - i;
++		const limit = 65536 - (65536 % n);
++		let w = limit;
++		while (w >= limit) w = next() * 256 + next();
++		const j = i + (w % n);
++		const a = pool[i] as number;
++		pool[i] = pool[j] as number;
++		pool[j] = a;
++		drawn.push(pool[i] as number);
++	}
++	return drawn;
++}
++
++export function refCell(risk: string, n: number, hits: number): bigint {
++	const row = tables.rows.find((r) => r.risk === risk && r.picks === n);
++	const cell = row?.cellsBps[hits];
++	if (cell === undefined) throw new Error("reference cell missing");
++	return BigInt(cell);
++}
++
++export function refHits(
++	s: Uint8Array,
++	clientSeed: Uint8Array,
++	nonce: bigint,
++	picks: readonly number[],
++): number {
++	const drawn = refDraw(
++		refSeedHex(s, clientSeed, nonce),
++		Buffer.from(clientSeed).toString("hex"),
++		picks,
++	);
++	return picks.filter((p) => drawn.includes(p)).length;
++}
++
++/** floor(stake x cell / 10_000) for the round's hits. */
++export function refPayout(
++	s: Uint8Array,
++	clientSeed: Uint8Array,
++	nonce: bigint,
++	params: { readonly risk: string; readonly picks: readonly number[] },
++	stakeMicro: bigint,
++): bigint {
++	const hits = refHits(s, clientSeed, nonce, params.picks);
++	return (
++		(stakeMicro * refCell(params.risk, params.picks.length, hits)) / 10_000n
++	);
++}
+diff --git a/app/platform/lib/originals/keno-rtp-montecarlo-10m.test.ts b/app/platform/lib/originals/keno-rtp-montecarlo-10m.test.ts
+new file mode 100644
+index 000000000..108c6b466
+--- /dev/null
++++ b/app/platform/lib/originals/keno-rtp-montecarlo-10m.test.ts
+@@ -0,0 +1,51 @@
++/** SWOOB KENO RTP through the v3 contract, the long run: KENO_MC_ROUNDS rounds per row
++ * (default 250,000, so 10,000,000 rounds over the 40 rows). Off in the default suite.
++ *
++ *   KENO_MC_10M=1 [KENO_MC_ROUNDS=250000] [KENO_MC_SALT=<hex>]
++ *     pnpm exec vitest run lib/originals/keno-rtp-montecarlo-10m.test.ts
++ *
++ * Without KENO_MC_SALT the session seeds come from a fresh random salt, printed first, so
++ * any run can be replayed exactly. Same assertions as the fast file. */
++import { randomBytes } from "node:crypto";
++import { describe, expect, it } from "vitest";
++import {
++	KENO_MC_CHI_Z_FAMILY,
++	KENO_MC_Z_CHEBYSHEV,
++	KENO_MC_Z_FAMILY,
++	kenoMcSummary,
++	kenoMonteCarlo,
++} from "./keno-rtp-montecarlo.test-support";
++
++describe.skipIf(process.env.KENO_MC_10M !== "1")(
++	"keno RTP Monte-Carlo through resolvePayout (long run)",
++	() => {
++		it("40/40 rows hold the exact RTP and the hit distribution", async () => {
++			const rounds = Number(process.env.KENO_MC_ROUNDS ?? "250000");
++			const salt = process.env.KENO_MC_SALT ?? randomBytes(16).toString("hex");
++			console.log(`keno MC long: salt=${salt} roundsPerRow=${rounds}`);
++			const t0 = performance.now();
++			const rows = await kenoMonteCarlo(rounds, salt, (r) =>
++				console.log(
++					`row ${r.risk}/${r.n} rtp=${r.rtpEmpirical.toFixed(5)} exact=${r.rtpExact.toFixed(5)} z=${r.z.toFixed(3)} chi2=${r.chi2.toFixed(2)} df=${r.df} chiZ=${r.chiZ.toFixed(3)}`,
++				),
++			);
++			const summary = kenoMcSummary(rows);
++			console.log(
++				`keno MC long summary ${JSON.stringify(summary)} ms=${Math.round(performance.now() - t0)}`,
++			);
++			expect(rows).toHaveLength(40);
++			// At 250,000 rounds per row every row's normal interval is valid (max gamma1 / sqrt(N)
++			// is 0.18, low/9), so all 40 rows are judged on the simultaneous 95 % normal interval.
++			if (rounds >= 250_000) expect(summary.normalRows).toBe(40);
++			for (const row of rows) {
++				expect(Math.abs(row.z), `${row.risk}/${row.n} z`).toBeLessThan(
++					row.normalOk ? KENO_MC_Z_FAMILY : KENO_MC_Z_CHEBYSHEV,
++				);
++				expect(row.chiZ, `${row.risk}/${row.n} chi`).toBeLessThan(
++					KENO_MC_CHI_Z_FAMILY,
++				);
++			}
++			expect(summary.pooledChiZ).toBeLessThan(KENO_MC_CHI_Z_FAMILY);
++		}, 7_200_000);
++	},
++);
+diff --git a/app/platform/lib/originals/keno-rtp-montecarlo.test-support.ts b/app/platform/lib/originals/keno-rtp-montecarlo.test-support.ts
+new file mode 100644
+index 000000000..28d57d7c5
+--- /dev/null
++++ b/app/platform/lib/originals/keno-rtp-montecarlo.test-support.ts
+@@ -0,0 +1,201 @@
++/** Monte-Carlo driver for the SWOOB KENO v3 contract (test-only, never imported by
++ * production code). Every round goes through kenoGameContract.resolvePayout with its own
++ * session seed s; the hit count of the same round comes from kenoResolveRound.
++ *
++ * Expected values are taken from oracle/tables.json, which generate-oracle.mjs dumped by
++ * running the frozen source math.js (exact RTP rational and hit ways per row), so nothing
++ * on the expected side is computed by the code under test. Floats appear only in the
++ * final statistics (z-scores and chi-square), never in a payout sum: sums are bigint.
++ */
++import { createHash } from "node:crypto";
++import tables from "../casino/keno/oracle/tables.json";
++import { kenoGameContract, kenoResolveRound } from "./keno-game-contract";
++
++export const KENO_MC_STAKE = 1_000_000n;
++/** Two-sided z for a simultaneous 95 % interval over 40 rows (Bonferroni, 0.05 / 40). */
++export const KENO_MC_Z_FAMILY = 3.227;
++/** One-sided upper z for a family-wise 5 % chi-square test over 40 rows (0.05 / 40). */
++export const KENO_MC_CHI_Z_FAMILY = 3.023;
++/** Distribution-free simultaneous 95 % bound over 40 rows (Chebyshev with Bonferroni:
++ * sqrt(40 / 0.05)). Used where the normal interval is not valid at the sample size. */
++export const KENO_MC_Z_CHEBYSHEV = 28.28;
++/** The normal interval is used when the skewness of the sample mean, gamma1 / sqrt(N),
++ * is at most this. Heavy-tailed rows (1000x cells) need large N before it holds. */
++export const KENO_MC_MAX_MEAN_SKEW = 0.25;
++
++export interface KenoMcRow {
++	readonly risk: string;
++	readonly n: number;
++	readonly rounds: number;
++	readonly rtpExact: number;
++	readonly rtpEmpirical: number;
++	readonly sd: number;
++	/** Exact skewness gamma1 of one round's multiplier (source moments). */
++	readonly skew: number;
++	/** gamma1 / sqrt(rounds) <= KENO_MC_MAX_MEAN_SKEW: the normal interval is valid. */
++	readonly normalOk: boolean;
++	readonly z: number;
++	readonly chi2: number;
++	readonly df: number;
++	/** Wilson-Hilferty normal equivalent of chi2 on df (upper tail). */
++	readonly chiZ: number;
++	readonly hitCounts: readonly number[];
++}
++
++function seed32(label: string): Uint8Array {
++	return new Uint8Array(createHash("sha256").update(label).digest());
++}
++
++/** xorshift32 for the pick sets only; the draw entropy is the hashed s. */
++function rng(seed: number) {
++	let x = seed >>> 0 || 1;
++	return () => {
++		x ^= x << 13;
++		x >>>= 0;
++		x ^= x >>> 17;
++		x ^= x << 5;
++		x >>>= 0;
++		return x;
++	};
++}
++
++function pickSet(next: () => number, n: number): number[] {
++	const set = new Set<number>();
++	while (set.size < n) set.add(next() % 40);
++	return [...set].sort((a, b) => a - b);
++}
++
++function chiSquare(observed: readonly number[], expected: readonly number[]) {
++	// Merge bins from the top down until every expected count is at least 5.
++	const obs: number[] = [];
++	const exp: number[] = [];
++	let o = 0;
++	let e = 0;
++	for (let k = observed.length - 1; k >= 0; k--) {
++		o += observed[k] ?? 0;
++		e += expected[k] ?? 0;
++		if (e >= 5) {
++			obs.push(o);
++			exp.push(e);
++			o = 0;
++			e = 0;
++		}
++	}
++	if (e > 0) {
++		const last = exp.length - 1;
++		if (last < 0) {
++			obs.push(o);
++			exp.push(e);
++		} else {
++			obs[last] = (obs[last] ?? 0) + o;
++			exp[last] = (exp[last] ?? 0) + e;
++		}
++	}
++	let chi2 = 0;
++	for (let i = 0; i < exp.length; i++) {
++		const d = (obs[i] ?? 0) - (exp[i] ?? 0);
++		chi2 += (d * d) / (exp[i] ?? 1);
++	}
++	const df = Math.max(1, exp.length - 1);
++	const a = 2 / (9 * df);
++	const chiZ = ((chi2 / df) ** (1 / 3) - (1 - a)) / Math.sqrt(a);
++	return { chi2, df, chiZ };
++}
++
++/** Run `rounds` contract rounds for every one of the 40 rows. */
++export async function kenoMonteCarlo(
++	rounds: number,
++	salt: string,
++	onRow?: (row: KenoMcRow) => void,
++): Promise<KenoMcRow[]> {
++	const out: KenoMcRow[] = [];
++	const total = BigInt(tables.constants.totalDraws);
++	for (const [rowIndex, row] of tables.rows.entries()) {
++		const risk = row.risk as "classic" | "low" | "medium" | "high";
++		const n = row.picks;
++		const cells = row.cellsBps.map((c) => BigInt(c));
++		const ways = row.hitWays.map((w) => BigInt(w));
++		const next = rng(0x9e3779b9 ^ (rowIndex * 2654435761));
++		const clientSeed = seed32(`keno-mc-client:${salt}:${risk}:${n}`);
++		const hitCounts = new Array<number>(n + 1).fill(0);
++		let paid = 0n;
++		for (let i = 0; i < rounds; i++) {
++			const s = seed32(`keno-mc:${salt}:${risk}:${n}:${i}`);
++			const params = { risk, picks: pickSet(next, n) };
++			const nonce = BigInt(i);
++			const payout = kenoGameContract.resolvePayout({
++				s,
++				clientSeed,
++				nonce,
++				params,
++				stakeMicro: KENO_MC_STAKE,
++			});
++			const { hits } = kenoResolveRound({ s, clientSeed, nonce, params });
++			// the paid amount must be the frozen-source cell of this round's hits
++			if (payout !== (KENO_MC_STAKE * (cells[hits] ?? -1n)) / 10_000n)
++				throw new Error(`payout cell mismatch at ${risk}/${n}/${i}`);
++			hitCounts[hits] = (hitCounts[hits] ?? 0) + 1;
++			paid += payout;
++			if ((i & 4095) === 4095) await new Promise((r) => setImmediate(r));
++		}
++		// exact mean and variance of the multiplier from the source (bigint numerators)
++		let m1 = 0n;
++		cells.forEach((c, k) => {
++			m1 += (ways[k] ?? 0n) * c;
++		});
++		if (m1 !== BigInt(row.rtpNum)) throw new Error("source rtpNum mismatch");
++		const mean = Number(m1) / Number(total) / 10_000;
++		let c2 = 0;
++		let c3 = 0;
++		cells.forEach((c, k) => {
++			const p = Number(ways[k] ?? 0n) / Number(total);
++			const d = Number(c) / 10_000 - mean;
++			c2 += p * d * d;
++			c3 += p * d * d * d;
++		});
++		const sd = Math.sqrt(c2);
++		const skew = c3 / sd ** 3;
++		const empirical =
++			Number(paid) / Number(KENO_MC_STAKE) / Number(BigInt(rounds));
++		const z = (empirical - mean) / (sd / Math.sqrt(rounds));
++		const expected = ways.map((w) => (rounds * Number(w)) / Number(total));
++		const chi = chiSquare(hitCounts, expected);
++		const result: KenoMcRow = {
++			risk,
++			n,
++			rounds,
++			rtpExact: mean,
++			rtpEmpirical: empirical,
++			sd,
++			skew,
++			normalOk: skew / Math.sqrt(rounds) <= KENO_MC_MAX_MEAN_SKEW,
++			z,
++			...chi,
++			hitCounts,
++		};
++		onRow?.(result);
++		out.push(result);
++	}
++	return out;
++}
++
++export function kenoMcSummary(rows: readonly KenoMcRow[]) {
++	const worst = rows.reduce((a, b) => (Math.abs(b.z) > Math.abs(a.z) ? b : a));
++	const worstChi = rows.reduce((a, b) => (b.chiZ > a.chiZ ? b : a));
++	const chi2 = rows.reduce((t, r) => t + r.chi2, 0);
++	const df = rows.reduce((t, r) => t + r.df, 0);
++	const a = 2 / (9 * df);
++	return {
++		rows: rows.length,
++		roundsPerRow: rows[0]?.rounds ?? 0,
++		worstZ: worst.z,
++		worstZRow: `${worst.risk}/${worst.n}`,
++		outside196: rows.filter((r) => Math.abs(r.z) > 1.96).length,
++		normalRows: rows.filter((r) => r.normalOk).length,
++		worstChiZ: worstChi.chiZ,
++		worstChiRow: `${worstChi.risk}/${worstChi.n}`,
++		pooledChi2: chi2,
++		pooledDf: df,
++		pooledChiZ: ((chi2 / df) ** (1 / 3) - (1 - a)) / Math.sqrt(a),
++	};
++}
+diff --git a/app/platform/lib/originals/keno-rtp-montecarlo.test.ts b/app/platform/lib/originals/keno-rtp-montecarlo.test.ts
+new file mode 100644
+index 000000000..04fedaa7e
+--- /dev/null
++++ b/app/platform/lib/originals/keno-rtp-montecarlo.test.ts
+@@ -0,0 +1,39 @@
++/** SWOOB KENO RTP through the v3 contract, fast default-suite version (2,000 rounds per row,
++ * 80,000 rounds). Every one of the 40 (risk, pick count) rows must hold its exact source RTP
++ * inside a simultaneous 95 % interval (Bonferroni over 40 rows, |z| < 3.227) and its hit
++ * counts must pass a chi-square against the source hit ways (family-wise 5 %).
++ *
++ * At 2,000 rounds the normal interval is only valid on the 19 light-tailed rows (sample-mean
++ * skewness gamma1 / sqrt(N) <= 0.25); the 21 heavy-tailed rows get the distribution-free
++ * Chebyshev bound instead (|z| < 28.28), which still catches a broken table or draw. Example:
++ * with this salt low/10 drew one 9-hit round (244.28x, p = 3.5e-7 per round; confirmed against
++ * the node:crypto reference draw), z = 9.18, a tail event the normal interval cannot price.
++ *
++ * The long run is keno-rtp-montecarlo-10m.test.ts (KENO_MC_10M=1). Fixed salt here, so the
++ * fast suite is reproducible run to run. */
++import { describe, expect, it } from "vitest";
++import {
++	KENO_MC_CHI_Z_FAMILY,
++	KENO_MC_Z_CHEBYSHEV,
++	KENO_MC_Z_FAMILY,
++	kenoMcSummary,
++	kenoMonteCarlo,
++} from "./keno-rtp-montecarlo.test-support";
++
++describe("keno RTP Monte-Carlo through resolvePayout (fast)", () => {
++	it("40/40 rows hold the exact RTP and the hit distribution", async () => {
++		const rows = await kenoMonteCarlo(2_000, "fast-v1");
++		const summary = kenoMcSummary(rows);
++		console.log("keno MC fast", JSON.stringify(summary));
++		expect(rows).toHaveLength(40);
++		for (const row of rows) {
++			expect(Math.abs(row.z), `${row.risk}/${row.n} z`).toBeLessThan(
++				row.normalOk ? KENO_MC_Z_FAMILY : KENO_MC_Z_CHEBYSHEV,
++			);
++			expect(row.chiZ, `${row.risk}/${row.n} chi`).toBeLessThan(
++				KENO_MC_CHI_Z_FAMILY,
++			);
++		}
++		expect(summary.pooledChiZ).toBeLessThan(KENO_MC_CHI_Z_FAMILY);
++	}, 300_000);
++});
+diff --git a/app/platform/lib/originals/lane/lane-max-multiplier.registry.test.ts b/app/platform/lib/originals/lane/lane-max-multiplier.registry.test.ts
+index 7a7123a63..66da8f032 100644
+--- a/app/platform/lib/originals/lane/lane-max-multiplier.registry.test.ts
++++ b/app/platform/lib/originals/lane/lane-max-multiplier.registry.test.ts
+@@ -82,6 +82,28 @@ describe("maxMultiplierBps registry", () => {
+ 		);
+ 	});
+ 
++	it.each([
++		// The source paytable's top cells (math.js PAYTABLES_BPS, last cell of each row).
++		[{ risk: "classic", picks: [7] }, 38_600n],
++		[{ risk: "high", picks: [1, 2, 3] }, 795_000n],
++		[{ risk: "classic", picks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] }, 1_000_000n],
++		[{ risk: "low", picks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] }, 10_000_000n],
++	] as const)("keno %j is the top cell of its row", (params, expected) => {
++		expect(
++			maxMultiplierBps({
++				game: "keno",
++				params: { risk: params.risk, picks: [...params.picks] },
++			}),
++		).toBe(expected);
++	});
++
++	it("keno refuses unsorted or off-board picks", () => {
++		for (const picks of [[9, 3], [40], []])
++			expect(() =>
++				maxMultiplierBps({ game: "keno", params: { risk: "low", picks } }),
++			).toThrow(LaneMultiplierUnavailableError);
++	});
++
+ 	it("bad params refuse instead of defaulting", () => {
+ 		expect(() =>
+ 			maxMultiplierBps({ game: "pulse", params: { targetBps: -5 } }),
+diff --git a/app/platform/lib/originals/lane/lane-max-multiplier.registry.ts b/app/platform/lib/originals/lane/lane-max-multiplier.registry.ts
+index 05a8f8704..376e3f5bc 100644
+--- a/app/platform/lib/originals/lane/lane-max-multiplier.registry.ts
++++ b/app/platform/lib/originals/lane/lane-max-multiplier.registry.ts
+@@ -20,6 +20,7 @@ import {
+ 	type AssayV2Params,
+ 	assayV2GameContract,
+ } from "../assay-v2-game-contract.server";
++import { type KenoParams, kenoGameContract } from "../keno-game-contract";
+ import type { MoneyParams } from "../money/money-game-registry";
+ import { paramsMaxMultiplierBps } from "../money/money-lane-max-multiplier";
+ import {
+@@ -58,6 +59,7 @@ export type LaneGameRequest =
+ 	| { readonly game: "quickplay"; readonly params: QuickplayParams }
+ 	| { readonly game: "yureii"; readonly params: YureiiContractParams }
+ 	| { readonly game: "standoff"; readonly params: StandoffOpeningParams }
++	| { readonly game: "keno"; readonly params: KenoParams }
+ 	| { readonly game: LaneTodoGame; readonly params?: unknown };
+ 
+ export class LaneMultiplierUnavailableError extends Error {
+@@ -99,6 +101,8 @@ function resolve(request: LaneGameRequest): bigint {
+ 			return yureiiGameContract.maxMultiplierBps(request.params);
+ 		case "standoff":
+ 			return standoffInteractiveGameDescriptor.maxMultiplierBps(request.params);
++		case "keno":
++			return kenoGameContract.maxMultiplierBps(request.params);
+ 		case "bonanza":
+ 		case "pulse-live":
+ 		case "strikeline-live":
+diff --git a/app/platform/lib/originals/originals-flag.ts b/app/platform/lib/originals/originals-flag.ts
+index d65b65b25..611a78a9d 100644
+--- a/app/platform/lib/originals/originals-flag.ts
++++ b/app/platform/lib/originals/originals-flag.ts
+@@ -72,6 +72,16 @@ export function isRealOpBonanzaEnabled(): boolean {
+ export const REAL_OP_BONANZA_CLIENT =
+ 	process.env.NEXT_PUBLIC_REAL_OP_ORIGINALS_BONANZA === "1";
+ 
++/**
++ * Server kill-switch for real-OP Keno. The money authority for NEW keno wagers only: the v3
++ * catalog's admitNew hook reads it at request time, so with it off a new keno spin is refused
++ * at quote while the replay of a committed receipt, session close and the completed-session
++ * verifier never read it. Same semantics as Assay: compared to "1", default OFF (dark).
++ */
++export function isRealOpKenoEnabled(): boolean {
++	return process.env.REAL_OP_ORIGINALS_KENO === "1";
++}
++
+ /**
+  * Un-grindable client-seed (v1) ROLLOUT flag - per game, DEFAULT OFF (dark). Gates
+  * ONLY whether a NEW open stamps v1 (an immutable per-round decision, C-1); it never
+diff --git a/app/platform/lib/originals/session/net-session-v3-spin-commit.server.ts b/app/platform/lib/originals/session/net-session-v3-spin-commit.server.ts
+index 9837fcaf6..ae70ffdf9 100644
+--- a/app/platform/lib/originals/session/net-session-v3-spin-commit.server.ts
++++ b/app/platform/lib/originals/session/net-session-v3-spin-commit.server.ts
+@@ -363,7 +363,9 @@ export async function spinV3ViaFunction(
+ 		maxPayoutMicro: quote.maxPayoutMicro,
+ 		gameEdgeBps: quote.edgeBps,
+ 		cap: cap.facts,
+-		payoutPolicy: "clamp",
++		...(game.payoutPolicy === "refuse"
++			? {}
++			: { payoutPolicy: "clamp" as const }),
+ 	};
+ 	const reward =
+ 		intent.gameCode === "bonanza" && deps.bonanzaRewardPolicy !== undefined
+diff --git a/app/platform/lib/originals/session/net-session-v3-spin.server.ts b/app/platform/lib/originals/session/net-session-v3-spin.server.ts
+index a9a61142a..186edcd3e 100644
+--- a/app/platform/lib/originals/session/net-session-v3-spin.server.ts
++++ b/app/platform/lib/originals/session/net-session-v3-spin.server.ts
+@@ -166,7 +166,9 @@ export async function spinV3(
+ 		baseStakeMicro: singleShotBaseStakeMicro(intent),
+ 		maxPayoutMicro: quote.maxPayoutMicro,
+ 		gameEdgeBps: quote.edgeBps,
+-		payoutPolicy: "clamp" as const,
++		...(game.payoutPolicy === "refuse"
++			? {}
++			: { payoutPolicy: "clamp" as const }),
+ 	});
+ 	if (snapshot === null)
+ 		return { kind: "refused", reason: "chain session is not open" };
+diff --git a/app/platform/lib/originals/session/net-session-v3-spin.types.ts b/app/platform/lib/originals/session/net-session-v3-spin.types.ts
+index 9d48be463..93033fc69 100644
+--- a/app/platform/lib/originals/session/net-session-v3-spin.types.ts
++++ b/app/platform/lib/originals/session/net-session-v3-spin.types.ts
+@@ -17,6 +17,8 @@ export interface V3SpinGame {
+ 		readonly maxPayoutMicro: bigint;
+ 	};
+ 	resolvePayout(intent: BetIntent, sessionSeed: Uint8Array): bigint;
++	/** "refuse": a ledger-lane gross above the cap is refused instead of clamped. */
++	readonly payoutPolicy?: "refuse";
+ 	presentation?(
+ 		intent: BetIntent,
+ 		sessionSeed: Uint8Array,
+diff --git a/app/platform/lib/originals/session/session-v3-game-catalog.server.test.ts b/app/platform/lib/originals/session/session-v3-game-catalog.server.test.ts
+index 9e4fb8cbf..d44fdb1bd 100644
+--- a/app/platform/lib/originals/session/session-v3-game-catalog.server.test.ts
++++ b/app/platform/lib/originals/session/session-v3-game-catalog.server.test.ts
+@@ -43,6 +43,7 @@ describe("NET-SESSION one-shot catalog admission", () => {
+ 		expect(listed.map((entry) => entry.gameCode).sort()).toEqual([
+ 			"assay",
+ 			"bonanza",
++			"keno",
+ 			"pulse-auto",
+ 			"quickplay-assay",
+ 			"quickplay-pulse",
+diff --git a/app/platform/lib/originals/session/session-v3-game-catalog.server.ts b/app/platform/lib/originals/session/session-v3-game-catalog.server.ts
+index 1160e3880..e58461298 100644
+--- a/app/platform/lib/originals/session/session-v3-game-catalog.server.ts
++++ b/app/platform/lib/originals/session/session-v3-game-catalog.server.ts
+@@ -21,6 +21,8 @@ import {
+ 	bonanzaV2RulesHash,
+ 	decodeBonanzaV2Params,
+ } from "../bonanza-v2-spin-contract";
++import { assertKenoLadderStake, kenoGameContract } from "../keno-game-contract";
++import { isRealOpKenoEnabled } from "../originals-flag";
+ import { pulseAutoV2GameContract } from "../pulse-auto-v2-game-contract";
+ import {
+ 	quickplayAssayGameContract,
+@@ -48,6 +50,9 @@ export interface AdmittedSpinGame {
+ 		sessionSeed: Uint8Array,
+ 		payoutMicro: bigint,
+ 	): YureiiPresentation;
++	/** "refuse": a ledger-lane gross above the payout cap is refused, never clamped. Absent keeps
++	 *  the single-shot clamp (owner ruling #3332) for every game that does not opt out. */
++	readonly payoutPolicy?: "refuse";
+ }
+ 
+ function registered<P>(
+@@ -58,6 +63,7 @@ function registered<P>(
+ 		 *  already-committed spin never calls it, so such a spin still settles at its own price. */
+ 		readonly admitNew?: (params: P) => void;
+ 		readonly presentation?: AdmittedSpinGame["presentation"];
++		readonly payoutPolicy?: "refuse";
+ 	} = {},
+ ): AdmittedSpinGame {
+ 	const rulesHash = contract.rulesHash;
+@@ -74,6 +80,9 @@ function registered<P>(
+ 	};
+ 	const game: AdmittedSpinGame = {
+ 		gameCode: contract.gameCode,
++		...(options.payoutPolicy === undefined
++			? {}
++			: { payoutPolicy: options.payoutPolicy }),
+ 		get rulesHash() {
+ 			return Uint8Array.from(rulesHash);
+ 		},
+@@ -181,6 +190,20 @@ const GAMES: AdmittedSpinGame[] = [
+ 			return yureiiPresentation(result);
+ 		},
+ 	}),
++	registered(kenoGameContract, {
++		// Kill switch: NEW keno wagers only. A committed receipt replays before quote, and settle
++		// and the session verifier never quote, so recovery of an open round keeps working.
++		admitNew: () => {
++			if (!isRealOpKenoEnabled())
++				throw new Error("keno is closed for new wagers");
++		},
++		exactMaximum: (params, stakeMicro) => {
++			assertKenoLadderStake(stakeMicro);
++			return (stakeMicro * kenoGameContract.maxMultiplierBps(params)) / 10_000n;
++		},
++		// No max-win cap and no clamp (PLAN H F3): a stake the cover cannot back is refused.
++		payoutPolicy: "refuse",
++	}),
+ ];
+ const byCode = new Map(GAMES.map((game) => [game.gameCode, game]));
+ if (byCode.size !== GAMES.length)
+diff --git a/app/platform/lib/originals/stake-clamp/stake-clamp-multiplier.test.ts b/app/platform/lib/originals/stake-clamp/stake-clamp-multiplier.test.ts
+index 7fa2035e5..836b8802d 100644
+--- a/app/platform/lib/originals/stake-clamp/stake-clamp-multiplier.test.ts
++++ b/app/platform/lib/originals/stake-clamp/stake-clamp-multiplier.test.ts
+@@ -122,4 +122,18 @@ describe("stakeClampMultiplierBps", () => {
+ 	] as const)("quickplay %j", (params, expected) => {
+ 		expect(bps({ game: "quickplay", params })).toBe(expected);
+ 	});
++
++	it.each([
++		// The source paytable's top cells (math.js PAYTABLES_BPS, last cell of each row).
++		["classic", 1, 38_600n],
++		["low", 1, 18_000n],
++		["medium", 5, 3_900_000n],
++		["high", 10, 10_000_000n],
++	] as const)("keno %s with %i picks tops out at %s bps", (risk, picks, expected) => {
++		expect(bps({ game: "keno", risk, picks })).toBe(expected);
++	});
++	it("keno refuses a pick count outside 1..10", () => {
++		expect(bps({ game: "keno", risk: "classic", picks: 0 })).toBeNull();
++		expect(bps({ game: "keno", risk: "classic", picks: 11 })).toBeNull();
++	});
+ });
+diff --git a/app/platform/lib/originals/stake-clamp/stake-clamp-multiplier.ts b/app/platform/lib/originals/stake-clamp/stake-clamp-multiplier.ts
+index 8a317f879..e74f233dd 100644
+--- a/app/platform/lib/originals/stake-clamp/stake-clamp-multiplier.ts
++++ b/app/platform/lib/originals/stake-clamp/stake-clamp-multiplier.ts
+@@ -20,6 +20,8 @@
+  *   standoff        standoff-session-replay.ts standoffMaxMultiplierBps (cpu 19_200, campaign node)
+  *   bonanza         bonanza-v2-spin-contract.ts bonanzaV2GrossBoundBps: MAX_WIN_SUB over the
+  *                   mode's stake ratio, relative to the CHARGED stake
++ *   keno            keno-game-contract.ts kenoRowMaxMultiplierBps: the top cell of the
++ *                   (risk, pick count) row, the same number maxMultiplierBps returns
+  *
+  * A request the module cannot answer returns null, which the clamp treats as
+  * "unavailable" (no stake offered). Nothing is guessed, defaulted or capped.
+@@ -38,6 +40,7 @@ import {
+ 	TIERS,
+ 	type TierId,
+ } from "@/lib/casino/assay/assay-math";
++import type { KenoRisk } from "@/lib/casino/keno/keno-math";
+ import {
+ 	type StandoffReplayParams,
+ 	standoffMaxMultiplierBps,
+@@ -49,6 +52,7 @@ import {
+ 	yureiiMaxPayoutMicro,
+ } from "@/lib/casino/yureii/yureii-contract-math";
+ import type { YureiiArm } from "@/lib/casino/yureii/yureii-engine";
++import { kenoRowMaxMultiplierBps } from "../keno-game-contract";
+ import {
+ 	quickplayAssayGameContract,
+ 	quickplayPulseGameContract,
+@@ -75,7 +79,8 @@ export type StakeClampGameRequest =
+ 			readonly game: "bonanza";
+ 			readonly mode: BonanzaMode;
+ 			readonly boosted: boolean;
+-	  };
++	  }
++	| { readonly game: "keno"; readonly risk: KenoRisk; readonly picks: number };
+ 
+ /** Base bet used to read Yureii's charged-stake ratio; the ratio is base-bet independent. */
+ const YUREII_REFERENCE_BASE_BET_MICRO = "10000";
+@@ -127,6 +132,8 @@ function resolve(request: StakeClampGameRequest): bigint {
+ 				MAX_WIN_SUB,
+ 				stakeRatioFor(request.mode, request.boosted),
+ 			);
++		case "keno":
++			return kenoRowMaxMultiplierBps(request.risk, request.picks);
+ 	}
+ }
+ 

@@ -1,0 +1,88 @@
+{
+ "summary": {
+  "rm_png_new_vs_r3_max": 0,
+  "rm_dec_new_vs_r3_max": 9,
+  "hot_dec_new_minus_r3_max": 6.058,
+  "hot_dec_new_minus_r3_gt0.5_px_per_frame": 38,
+  "hot_dec_new_minus_r3_where_png_identical_max": 2.098,
+  "hot_dec_abs_gt1_baseline_r3_px_per_frame": 41,
+  "hot_dec_abs_gt1_newcaused_px_per_frame": 5,
+  "hot_dec_baseline_worsened_gt0.5_px_per_frame": 1,
+  "hot_png_abs_gt1_newcaused_px_per_frame": 0,
+  "hot_png_occluded_darker_gt2_px_per_frame": 143,
+  "hot_png_brighter_gt0.5_rockroi_px": 15,
+  "hot_png_brighter_gt0.5_elsewhere_px": 0,
+  "guard_hole_px_per_frame": 21,
+  "guard_hole_step_max": 13.425,
+  "dec_err_new_max_rgb": 143,
+  "dec_err_r3_max_rgb": 143,
+  "dec_err_new_near_newlayers_max_rgb": 65,
+  "dec_err_r3_same_px_max_rgb": 64,
+  "lane_dec_new_minus_r3_max": 1.833,
+  "lane_dec_new_vs_still_max": 7.566,
+  "lane_dec_r3_vs_still_max": 7.566,
+  "outside_new_dec_new_vs_r3_max_rgb": 14,
+  "outside_new_dec_new_vs_r3_px_gt3": 5252,
+  "wall_dec_new_vs_r3_max_L": 1.907,
+  "png_new_vs_r3_outside_newlayers_max": 0,
+  "newlayer_min_dist_walk_px": 19.0,
+  "newlayer_min_dist_actor_or_pellet_px": 21.471,
+  "hot_dec_abs_newcaused_max": 1.402,
+  "hot_dec_temporal_jump_excess_px_per_frame": 1,
+  "hot_dec_temporal_jump_excess_max": 4.696,
+  "newlayer_union_px": 11121,
+  "hot_in_newlayer_union": 182,
+  "hot_total": 11855
+ },
+ "examples": {
+  "hole": {
+   "k": 296,
+   "x": 329,
+   "y": 675,
+   "hole_png_L": 72.35,
+   "glow_nb_png_L": 85.78,
+   "r3_4nb_step": 12.21,
+   "dec_minus_png": -0.1
+  },
+  "dec_err_new": {
+   "k": 128,
+   "x": 1216,
+   "y": 358,
+   "err": 143,
+   "r3_err_same_px_same_clock": 143,
+   "png_changed": false,
+   "actor_or_pellet": true,
+   "png_rgb": [
+    7,
+    223,
+    224
+   ],
+   "dec_rgb": [
+    150,
+    183,
+    173
+   ]
+  },
+  "newcaused_abs": {
+   "k": 280,
+   "x": 534,
+   "y": 492,
+   "dec_new": 1.4,
+   "dec_r3": 0.75,
+   "png_new": 1.75,
+   "png_r3": 1.75,
+   "png_changed": false,
+   "png_changed_within2px": false,
+   "in_rock_roi": false
+  },
+  "jump": {
+   "k": 289,
+   "x": 287,
+   "y": 666,
+   "jump_new": 4.7,
+   "jump_r3": 0.0,
+   "png_changed": false,
+   "in_rock_roi": true
+  }
+ }
+}

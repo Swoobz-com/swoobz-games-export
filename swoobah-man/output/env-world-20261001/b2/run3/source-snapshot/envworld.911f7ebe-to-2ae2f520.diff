@@ -1,0 +1,369 @@
+--- C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/output/env-world-20261001/b2/run3/source-snapshot/envworld.911f7ebe.js	2026-11-11 17:50:32.634546300 +0100
++++ js/envworld.js	2026-11-11 17:54:25.616609800 +0100
+@@ -57,6 +57,8 @@
+  * calls back once; a throw in the index callback is one abort; abort clears every zone's ready, asks the host for one repaint and never lets a throwing host callback escape. flowExclude takes
+  * code-cut polygons (poly, plate px) next to footprint files; a moving stone may give its contact ring its own box (ringBox). zoneReach and the draw code read the same event consts; the canvas-px
+  * part of the reach (stroke minimum, anti-alias) is ZONE_CANVAS_PAD_PX in zoneNear. A lantern guard pending for LANTERN_PENDING_WARN_MS while unreduced warns once. Zone 1's manifest is unchanged.
++ * v8 run 3 (B2 verify-r1 F1, F2, F4): each zone goes in on its own (load: the join), the watchdog is per zone and its first tick no longer re-arms for free, a dropped zone or an aborted load cancels
++ * its requests still in flight, every request path stays under assets/env-world/ (safeEnvUrl), and the steam lane cut canvas is in the census. census().settled says every zone has finished.
+  */
+ (function (root) {
+   'use strict';
+@@ -179,11 +181,14 @@
+   var MAX_TOTAL_EVENTS = 24;           /* B2 (M1d second opinion on m-1): the planner's cost grows with the events of ALL zones (12 x N possible), not with the zones: zones are planned in index order and a zone whose
+                                         * events would take the total past this is dropped whole (dropReady). 24 = 2 per planned zone with headroom; MEASURED (B2 run 2, vv-planner-cost.json, Node, one-off at load, best-worst of 5): 24 events in 12 zones 303-362 ms,
+                                         * 16 in 8 zones 179-197 ms, 8 in 8 zones 36-42 ms, zone 1 + zone 2 today (2 events) 1-3 ms; the cost grows faster than linear in the events */
+-  var LOAD_STALL_MS = 380000;          /* B2 (M1d m-2): the load watchdog. The load fails closed when NOTHING progresses (no JSON, image, bitmap or plate settles) for this long; a slow but healthy load keeps
+-                                        * progressing, so it is never cut off for being slow overall. MEASURED (B2 run 2, F-STALL): a phone load at CDP CPU 4x + Slow 4G (562.5 ms, 180,000 B/s) waits 188 s
+-                                        * between two settles: the env's 6 KB pngs queue behind the board's own ~230 resources and its 6.2 MB plate (g6-throttle-nostall.json);
+-                                        * the old 30000 failed BOTH zones closed on that healthy load (g6-throttle.json). 380000 = 2 x the longest gap, rounded up; a load slower
+-                                        * than that fails closed and the old board stays */
++  var LOAD_STALL_MS = 410000;          /* B2 (M1d m-2; run 3, F1): the load watchdog, PER ZONE. A zone that makes no progress of its own (its manifest's bytes or settle, one of its images or bitmaps, its
++                                        * static layer, the plate it waits for) for this long is dropped (its requests are cancelled), the other zones go on; the index stage and the sprite stage
++                                        * have their own tracker and fail closed. A slow but healthy zone keeps progressing, so it is never cut off for being slow overall.
++                                        * MEASURED, phone at CDP CPU 4x + Slow 4G (562.5 ms, 180,000 B/s): run 2 saw 188 s between two settles of the WHOLE env (g6-throttle-nostall.json, 380000 was
++                                        * 2 x that); per zone the gap is longer, zone 2 waits 200.3-200.6 s between its manifest and its first image (its 6 KB pngs queue behind the board's ~230
++                                        * resources; the 3 loads of g6-throttle-nostall.json + g6-throttle-final.json, resource ends). 410000 = 2 x 200.6 s, rounded up to 10 s. A zone slower than that stays on the old board */
++  var WD_SUBWINDOWS = 16;              /* B2 run 3 (F1): the watchdog ticks every LOAD_STALL_MS / 16 and drops a tracker after 16 ticks in a row without progress, so a stall is caught between
++                                        * LOAD_STALL_MS and LOAD_STALL_MS x 17/16 after the last progress (410-436 s), and the first tick after a tracker starts never counts (run 2 re-armed it for free: 2 x) */
+   var LANTERN_PENDING_WARN_MS = 10000; /* B2 (M1d second opinion INFO 4): a lantern guard still 'pending' this long while the env is NOT reduced logs one warning (the board answers its mean although nothing is reduced) */
+   var MAX_POLY_PTS = 32;               /* B2: points of a flowExclude polygon (a code-cut in plate px, e.g. the B07 slab in P02) */
+   /* B2 (M1d second opinion INFO 2): the event geometry that BOTH the draw code (sparkOf, sparkPos, drawSparks, drawE1Back) and zoneReach read, so a change to one cannot shrink the other's cover */
+@@ -325,7 +330,7 @@
+ 
+   /* ───────────────────────────── state ───────────────────────────── */
+   var S = {
+-    ready: false, failed: null, aborted: false, loadStartMs: 0, loadMs: 0, buildMs: [], evictions: 0, cacheBuilds: 0,
++    ready: false, failed: null, aborted: false, settled: false, settleMs: 0, reqs: [], loadStartMs: 0, loadMs: 0, buildMs: [], evictions: 0, cacheBuilds: 0,
+     cacheKey: '', zones: [], zoneById: {}, notes: [], sprites: {}, spritesReady: false, planner: null, lanternGuard: 'not run', lanternDrift: false
+   };
+   var active = [];            /* the ready zones that hold caches this frame (set in drawBack, read by drawMid / drawFront) */
+@@ -334,24 +339,47 @@
+   var opt = { flow: true, halo: true, flash: true, bubbles: true, events: true, stones: true, plants: true, steam: true, patches: true, oldAmbience: true, capGlow: true };
+ 
+   /* ─────────────────────────────────── LOADING (per zone: all in or all out) ─────────────────────────────────── */
+-  function loadImage(url, cb) {
+-    var im = new Image();
+-    im.onload = function () { cb(null, im); };
+-    im.onerror = function () { cb(new Error(url)); };
++  /* B2 run 3 (F1): every request the env makes is registered in a list (the zone's own, or the load's global one) until it settles, so a dropped zone or an aborted load can cancel what it
++   * still has in flight: an image gets its handlers removed and its src cleared (the browser cancels the request and frees the socket), an XHR is abort()ed. A cancelled request never calls back. */
++  function untrack(list, h) { if (!list) return; var i = list.indexOf(h); if (i >= 0) list.splice(i, 1); }
++  function cancelAll(list) { if (!list) return; var l = list.slice(); list.length = 0; for (var i = 0; i < l.length; i++) { try { l[i].cancel(); } catch (e) { /* already gone */ } } }
++  function loadImage(url, cb, list) {
++    var im = new Image(), done = false, h = { url: url, cancel: function () { if (done) return; done = true; im.onload = null; im.onerror = null; untrack(list, h); im.src = ''; } };
++    var fin = function (e) { if (done) return; done = true; im.onload = null; im.onerror = null; untrack(list, h); if (e) cb(e); else cb(null, im); };
++    im.onload = function () { fin(null); };
++    im.onerror = function () { fin(new Error(url)); };
++    if (list) list.push(h);
+     im.src = url;
++    return h;
+   }
+-  function loadJSON(url, cb) {
+-    var x = new XMLHttpRequest();
++  function loadJSON(url, cb, list, onBytes) {
++    var x = new XMLHttpRequest(), done = false, h = { url: url, cancel: function () { if (done) return; done = true; x.onload = null; x.onerror = null; x.onprogress = null; untrack(list, h); if (x.abort) x.abort(); } };
+     x.open('GET', url, true);
++    if (onBytes) x.onprogress = function () { if (!done) onBytes(); };      /* B2 run 3 (F1): bytes arriving are progress for the watchdog */
+     x.onload = function () {
++      if (done) return; done = true; untrack(list, h);
+       if (x.status !== 200) { cb({ status: x.status }); return; }
+       var v; try { v = JSON.parse(x.responseText); } catch (e) { cb(e); return; }
+       cb(null, v);      /* B2 (M1d i-2): parse first, call once; a throw in cb is the caller's (both callers guard their own body) */
+     };
+-    x.onerror = function () { cb({ status: 0 }); };
++    x.onerror = function () { if (done) return; done = true; untrack(list, h); cb({ status: 0 }); };
++    if (list) list.push(h);
+     x.send();
++    return h;
+   }
+   function dirOf(url) { return url.slice(0, url.lastIndexOf('/') + 1); }
++  /* B2 run 3 (F2): every env request stays under the folder of zones.json. A request path is ENV_DIR + a relative path of plain segments ([A-Za-z0-9_.-], no '.' or '..' segment, no empty
++   * segment): no scheme or other origin (':'), no absolute path (leading '/'), no traversal, no '%' (a browser decodes %2e%2e to '..'), no '\', '?', '#'. A zone with one path outside it is dropped
++   * whole before it makes any request (an index entry: before its manifest is asked for; a manifest: before any of its images is). */
++  var ENV_DIR = INDEX_URL.slice(0, INDEX_URL.lastIndexOf('/') + 1);
++  function safeEnvUrl(u) {
++    if (typeof u !== 'string' || u.indexOf(ENV_DIR) !== 0) return false;
++    var rest = u.slice(ENV_DIR.length);
++    if (!/^[A-Za-z0-9_.\-\/]+$/.test(rest)) return false;
++    var seg = rest.split('/');
++    for (var i = 0; i < seg.length; i++) if (seg[i] === '' || seg[i] === '.' || seg[i] === '..') return false;
++    return true;
++  }
+   function httpWhat(err) { return err.status === 0 ? 'network error' : err.status ? 'HTTP ' + err.status : (err.message || String(err)); }
+   function bad(msg) { throw new Error(msg); }
+   function isNum(v) { return typeof v === 'number' && isFinite(v); }
+@@ -527,48 +555,67 @@
+     }
+   }
+ 
++  /* B2 run 3 (F1): a watchdog tracker counts progress events; the watchdog tick compares the count with the one it saw last. A COUNTER, not a clock: a tick that sees no new event is an idle
++   * sub-window whatever the clock does (the vm harnesses run with a frozen performance.now). t / gap are diagnostics only (the longest wait between two progress events, for the census). */
++  function wdTrack() { var t = nowMs(); return { n: 0, seen: 0, idle: 0, fresh: true, on: false, done: false, t: t, gap: 0 }; }
++  function wdBump(tr) { tr.n++; var t = nowMs(); if (t - tr.t > tr.gap) tr.gap = t - tr.t; tr.t = t; }
++  function wdIdle(tr) {      /* one tick: true when this tracker has now seen WD_SUBWINDOWS ticks in a row without progress. Its first tick only takes the count (it may cover part of a sub-window) */
++    if (tr.fresh) { tr.fresh = false; tr.seen = tr.n; tr.idle = 0; return false; }
++    if (tr.n !== tr.seen) { tr.seen = tr.n; tr.idle = 0; return false; }
++    return ++tr.idle >= WD_SUBWINDOWS;
++  }
+   function load(cb) {
+     S.loadStartMs = nowMs();
+-    var plate = { img: null, err: null, done: false, waiters: [] }, stage = 'zones.json', settling = false;
++    var plate = { img: null, err: null, done: false, waiters: [] }, stage = 'zones.json';
+     var tell = function (ok) { if (!cb) return; try { cb(ok); } catch (e) { console.error('EnvWorld: the host load callback threw', e); } };      /* B2 (M1d i-3): a host callback that throws is said, never left uncaught */
+     var abort = function (what) {
+       if (S.aborted || S.ready) return;
+       S.aborted = true; S.failed = what; console.error('EnvWorld: could not load ' + what + '; staying on the old board');
+-      S.zones.forEach(function (Z) { Z.ready = false; try { zoneRelease(Z); } catch (e) { console.error('EnvWorld: releasing zone ' + Z.id + ' after the abort threw', e); } });      /* B2 (M1d i-1, i-3): no zone stays 'ready' in the census */
++      S.zones.forEach(function (Z) { Z.ready = false; try { zoneRelease(Z); } catch (e) { console.error('EnvWorld: releasing zone ' + Z.id + ' after the abort threw', e); } });      /* B2 (M1d i-1, i-3): no zone stays 'ready' in the census; run 3: zoneRelease cancels the zone's requests */
++      cancelAll(S.reqs); plate.img = null;      /* B2 run 3 (F1): the index and the plate request too */
+       wdStop(); needPaint();      /* B2 (M1d i-6): the host repaints once now, so the old board on screen is a fresh paint and not the one from before the abort */
+       tell(false);
+     };
+-    /* B2 (M1d m-2): THE LOAD WATCHDOG. One timer; progress() is called by every load callback that settles (JSON, image, bitmap, plate, sprite). When nothing has progressed for LOAD_STALL_MS:
+-     * (one window, checked at its end, so a stall is caught between 1 and 2 x LOAD_STALL_MS after the last progress) before the index is in, or while the global steps run, the load fails closed (abort); otherwise every zone that has not finished fails (its own fail(): the zone is dropped, the others go on)
+-     * and the load settles with the zones that did finish. Anything that lands after that is a no-op: a finished zone ignores its callbacks, and settle / the sprite callback return on S.aborted. */
+-    var wdCount = 0, wdSeen = -1, wdTimer = null, hasTimer = typeof root.setTimeout === 'function';      /* a COUNTER, not a clock: a window with no progress event is a stall whatever the clock does */
+-    var progress = function () { wdCount++; };
++    /* B2 (M1d m-2; run 3, F1): THE LOAD WATCHDOG. One timer, ticking every LOAD_STALL_MS / WD_SUBWINDOWS while something is unfinished. Trackers: G for the index stage and the sprite stage (a stall
++     * there fails closed), and one per zone (a stall drops THAT zone through its own fail(): its requests are cancelled, the other zones go on). A tracker is stalled after WD_SUBWINDOWS ticks in a row
++     * without progress, i.e. LOAD_STALL_MS to LOAD_STALL_MS x 17/16 after its last progress event. Anything that lands after that is a no-op (a finished zone ignores its callbacks; cancelled
++     * requests never call back; a late bitmap is closed). */
++    var G = wdTrack(), wdTimer = null, hasTimer = typeof root.setTimeout === 'function';
++    G.on = true;
++    var progress = function () { wdBump(G); };
+     function wdStop() { if (wdTimer !== null && typeof root.clearTimeout === 'function') root.clearTimeout(wdTimer); wdTimer = null; }
+-    function wdArm(ms) { if (hasTimer && !S.ready && !S.aborted) wdTimer = root.setTimeout(wdTick, Math.max(1, ms)); }
++    function watched(Z) { return !!(Z.wd && Z.wd.on && !Z.wd.done); }
++    function wdArm() {
++      if (!hasTimer || wdTimer !== null || S.aborted) return;
++      if (!G.on && !S.zones.some(watched)) return;
++      wdTimer = root.setTimeout(wdTick, Math.max(1, Math.floor(LOAD_STALL_MS / WD_SUBWINDOWS)));
++    }
++    function stallText(tr, where) { var dt = Math.round(nowMs() - tr.t); return 'load timed out (no progress for ' + LOAD_STALL_MS + ' ms' + (dt > 0 ? ', ' + dt + ' ms measured' : '') + '; stage: ' + where + ')'; }
+     function wdTick() {
+       wdTimer = null;
+-      if (S.ready || S.aborted) return;
+-      if (wdCount !== wdSeen) { wdSeen = wdCount; wdArm(LOAD_STALL_MS); return; }      /* something settled in this window: watch the next one (a stall is caught 1-2 windows after the last progress) */
+-      var what = 'load timed out (nothing settled for ' + LOAD_STALL_MS + ' ms, stage: ' + stage + ')';
+-      if (stage === 'zones.json' || settling) { abort(what); return; }
+-      progress();
+-      S.zones.forEach(function (Z) { if (Z.wdFail) { try { Z.wdFail(what); } catch (e) { console.error('EnvWorld: zone ' + Z.id + ' could not be failed by the watchdog', e); } } });
+-      wdArm(LOAD_STALL_MS);      /* the zones' done() may start the global steps; they get their own full window */
++      if (S.aborted) return;
++      if (G.on && wdIdle(G)) { abort(stallText(G, stage)); return; }
++      for (var i = 0; i < S.zones.length; i++) {
++        var Z = S.zones[i];
++        if (watched(Z) && wdIdle(Z.wd) && Z.wdFail) { try { Z.wdFail(stallText(Z.wd, 'zone ' + Z.id)); } catch (e) { console.error('EnvWorld: zone ' + Z.id + ' could not be failed by the watchdog', e); } }
++        if (S.aborted) return;
++      }
++      wdArm();
+     }
+-    wdArm(LOAD_STALL_MS);
++    wdArm();
+     lanternGuard();
+     if (S.lanternGuard === 'FATAL' || S.lanternGuard === 'ERROR') { abort('the lantern guard (' + S.lanternGuard + ')'); return; }      /* M1d major 1: a global step, so it fails closed */
+     loadImage(B.PLATE_SRC, function (e, im) {
+-      progress();
+-      plate.done = true; if (e) plate.err = e; else plate.img = im;
++      progress(); S.zones.forEach(function (Z) { if (watched(Z)) wdBump(Z.wd); });      /* every zone still loading may be waiting for the plate */
++      plate.done = true; if (e) plate.err = e; else plate.img = S.settled ? null : im;
+       /* M1d major 1: each waiter in its own try, so one bad waiter cannot stop the others; a waiter that throws anyway drops its own zone (w.fail), so no zone is left unfinished */
+       var w = plate.waiters; plate.waiters = [];
+       for (var wi = 0; wi < w.length; wi++) { try { w[wi].go(); } catch (err) { try { w[wi].fail('plate waiter: ' + (err && err.message)); } catch (err2) { console.error('EnvWorld: a plate waiter failed twice', err2); } } }
+-    });
++    }, S.reqs);
+     loadJSON(INDEX_URL, function (err, idx) {
+       progress();
+       try { indexed(err, idx); } catch (e) { abort('zones.json (' + (e && e.message) + ')'); }      /* B2 (M1d second opinion INFO 1): a throw in the index callback ends in ONE abort, never uncaught */
+-    });
++    }, S.reqs, progress);
+     function indexed(err, idx) {
+       if (S.aborted) return;
+       if (err) { abort('zones.json (' + httpWhat(err) + ')'); return; }
+@@ -581,37 +628,87 @@
+         seen[ze.id] = 1;
+       }
+       idx.zones.forEach(function (ze, zi) {
+-        var Z = { id: ze.id, idx: zi, url: dirOf(INDEX_URL) + ze.manifest, base: '', man: null, box: null, ready: false, failed: null, patches: [], layers: [], layerById: {}, pools: {}, vents: [], events: [], flowExclude: {},
+-          staticUnder: null, groups: {}, cache: null, evs: [], bitmaps: [] };
++        var Z = { id: ze.id, idx: zi, url: ENV_DIR + ze.manifest, base: '', man: null, box: null, ready: false, loaded: false, finished: false, failed: null, patches: [], layers: [], layerById: {}, pools: {}, vents: [], events: [], flowExclude: {},
++          staticUnder: null, groups: {}, cache: null, evs: [], bitmaps: [], inflight: [], wd: wdTrack(), joinMs: null };
+         S.zones.push(Z); S.zoneById[Z.id] = Z;
+       });
+-      var left = S.zones.length;
+-      stage = 'zones';
+-      S.zones.forEach(function (Z) { loadZone(Z, plate, function () { if (--left === 0) settle(); }, progress); });
+-    }
+-    /* M1d major 1: settle runs the global steps; any throw in them (or a sprite bitmap that fails or rejects) fails closed to the old board, so a throw or rejection always ends ready or failed, never neither; a step that never settles is not covered (no watchdog yet) */
+-    function settle() {
+-      if (S.aborted || settling) return;
+-      settling = true; stage = 'global steps'; progress();
+-      try { settleSteps(); } catch (e) { abort('the global load steps (' + (e && e.message) + ')'); }
+-    }
+-    function settleSteps() {
+-      plate.img = null;       /* the whole plate was only needed for the crops; the board keeps its own copy */
+-      var okZ = S.zones.filter(function (Z) { return Z.ready; });
+-      if (!okZ.length) { abort('no zone (' + S.zones.map(function (Z) { return Z.id + ': ' + Z.failed; }).join('; ') + ')'); return; }
+-      /* M1b minor 6: the global steps run PER ZONE; a throw or a failed check drops only the offending zone (dropReady), never every zone. Only when no zone is left does the page stay on the old board. */
++      stage = 'zones'; G.on = false;
++      S.zones.forEach(function (Z) { Z.wd.on = true; });
++      wdArm();
++      S.zones.forEach(function (Z) { if (!S.aborted) loadZone(Z, plate, function () { zoneDone(Z); }, function () { wdBump(Z.wd); }); });
++    }
++    /* B2 run 3 (F1): EACH ZONE GOES IN ON ITS OWN. A zone that has loaded joins at once; it never waits for another zone, and a slow or hung zone delays nobody. A join re-runs the global steps
++     * (pool ownership, transient window, event cap, planner) over the joined zones + the newcomers, IN INDEX ORDER, so the state after every zone is in is the state the all-at-once load gave
++     * (and with zone 2 at 404, zone 1 alone, the state v6 had). The first join also builds the sprites; the env goes ready (the host's one callback, the swap to the env path) when they are in.
++     * A zone that joins after that appears on the next paint, in one frame, the way the first load appears; its continuous effects take the page's current motion phase and load amplitude
++     * (the ramp is not replayed), and it takes its old-board lava breath off its own cells in the same frame. A late zone with a LOWER index re-plans the higher-index zones already on screen
++     * (their later eruptions may move by up to PLANNER_SHIFT_MAX_MS, as the all-at-once plan has them). Before ready, a throw in the global steps fails closed; after it, it drops the joining
++     * zones and the steps run again over the zones that were in. */
++    var queue = [], joining = false;
++    function byIdx(a, b) { return a.idx - b.idx; }
++    function whyNone() { return S.zones.map(function (Z) { return Z.id + ': ' + Z.failed; }).join('; '); }
++    function globalSteps(okZ) {
+       okZ = ownPools(okZ);
+       okZ = deriveTransientWindow(okZ);
+       okZ = capEvents(okZ);
+-      okZ = planZones(okZ);
+-      if (!okZ.length) { abort('no zone after the global checks (' + S.zones.map(function (Z) { return Z.id + ': ' + Z.failed; }).join('; ') + ')'); return; }
++      return planZones(okZ);
++    }
++    function zoneDone(Z) {
++      Z.finished = true; Z.wd.done = true;
++      if (S.aborted) return;
++      if (Z.loaded && !Z.failed && !Z.dead) queue.push(Z);
++      pump();
++    }
++    function pump() {
++      if (S.aborted || joining) return;
++      var batch = queue.filter(function (Z) { return Z.loaded && !Z.failed && !Z.dead; }); queue = [];
++      if (batch.length) {
++        var prev = S.zones.filter(function (Z) { return Z.ready; });
++        batch.forEach(function (Z) { Z.ready = true; });
++        try { globalSteps(prev.concat(batch).sort(byIdx)); }
++        catch (e) {
++          var msg = e && e.message;
++          if (!S.ready) { abort('the global load steps (' + msg + ')'); return; }
++          batch.forEach(function (Z) { if (!Z.dead) dropReady(Z, 'the global load steps while it joined (' + msg + ')'); });
++          try { globalSteps(prev.filter(function (Z) { return Z.ready; })); }
++          catch (e2) { prev.forEach(function (Z) { if (Z.ready) dropReady(Z, 'the global load steps (' + (e2 && e2.message) + ')'); }); }
++        }
++        var tj = nowMs() - S.loadStartMs;
++        batch.forEach(function (Z) { if (Z.ready) Z.joinMs = tj; });
++        oldQuads = null;      /* the old-board lava breath is rebuilt for the new set of zone cells */
++        if (!S.spritesReady) { if (readyZones().length) { startSprites(); return; } }
++        else if (S.ready) needPaint();
++        else goReady();
++      }
++      finishIfSettled();
++    }
++    function startSprites() {
++      joining = true; stage = 'sprites'; G.on = true; G.fresh = true; G.idle = 0; wdArm();
+       buildSprites(function () {
+         if (S.aborted) return;
+-        S.spritesReady = true; S.ready = true; S.loadMs = nowMs() - S.loadStartMs; wdStop();
+-        if (S.zones.length > okZ.length) S.notes.push('zones not loaded: ' + S.zones.filter(function (Z) { return !Z.ready; }).map(function (Z) { return Z.id; }).join(', '));
+-        tell(true);
++        G.on = false; S.spritesReady = true; joining = false;
++        pump();      /* zones that loaded while the sprites were built join before the first env frame */
++        if (S.aborted) return;
++        goReady(); finishIfSettled();
+       }, function (what) { abort('sprites (' + what + ')'); }, progress);
+     }
++    function goReady() {
++      if (S.ready || S.aborted || !S.spritesReady || !readyZones().length) return;
++      S.ready = true; S.loadMs = nowMs() - S.loadStartMs;
++      tell(true);
++    }
++    /* every zone has finished (in or dropped): the load is settled. Nothing joined = the old board (fail closed) */
++    function finishIfSettled() {
++      if (S.aborted || S.settled || joining || queue.length) return;
++      if (S.zones.some(function (Z) { return !Z.finished; })) return;
++      if (!S.ready) {
++        if (!readyZones().length) abort((S.zones.some(function (Z) { return Z.loaded; }) ? 'no zone after the global checks (' : 'no zone (') + whyNone() + ')');
++        return;
++      }
++      S.settled = true; S.settleMs = nowMs() - S.loadStartMs; G.on = false; plate.img = null; wdStop(); cancelAll(S.reqs);      /* the whole plate was only needed for the crops; the board keeps its own copy */
++      var lost = S.zones.filter(function (Z) { return !Z.ready; });
++      if (lost.length) S.notes.push('zones not loaded: ' + lost.map(function (Z) { return Z.id; }).join(', '));
++    }
+   }
+ 
+   /* B2 run 2 (zone-2 fault gate): a pool id belongs to ONE zone (census pools, innerAlpha and the ownership of the old breath read pools by id). Zones are taken in
+@@ -804,6 +901,8 @@
+           if (l.ring) for (var ri = 0; ri < (l.ring.count | 0); ri++) jobs.push({ key: 'ring:' + l.id + ':' + ri, url: Z.base + frameUrl(l.ring.dir, l.ring.pattern, ri), meta: l, kind: 'sheetframe', i: ri, ring: true });
+         } else jobs.push({ key: 'layer:' + l.id, url: Z.base + l.file, meta: l, kind: 'layer' });
+       });
++      var outside = jobs.filter(function (j) { return !safeEnvUrl(j.url); })[0];      /* B2 run 3 (F2): one path outside ENV_DIR drops the zone before any of its images is requested */
++      if (outside) { fail(Z.url + ' (' + outside.key + ' path ' + JSON.stringify(outside.url) + ' is not a plain path under ' + ENV_DIR + ')'); return; }
+       var left = jobs.length, badUrl = null;
+       var next = guard('bitmaps', function () {
+         if (badUrl) { fail(badUrl); return; }
+@@ -823,7 +922,7 @@
+           if (S.aborted) { zoneRelease(Z); end(); return; }
+           if (!plate.img) { fail('plate ' + B.PLATE_SRC); return; }
+           try { assembleZone(Z, jobs, plate.img); } catch (e) { fail(e.message); return; }
+-          try { buildStatic(Z, function () { if (finished) return; Z.ready = true; Z.loadMs = nowMs() - t0z; S.buildMs.push({ what: 'zone ' + Z.id + ' (load, pools, masks, native crops)', ms: Z.loadMs }); end(); }, progress); }
++          try { buildStatic(Z, function () { if (finished) return; Z.loaded = true; Z.loadMs = nowMs() - t0z; S.buildMs.push({ what: 'zone ' + Z.id + ' (load, pools, masks, native crops)', ms: Z.loadMs }); end(); }, progress); }
+           catch (e) { fail('static layer: ' + (e && e.message)); }      /* M1d major 1: v7c called buildStatic outside any try */
+         });
+         if (plate.done) go(); else plate.waiters.push({ go: go, fail: fail });
+@@ -834,15 +933,17 @@
+           progress(); if (finished) return;
+           if (e) badUrl = badUrl || j.url; else j.img = im;
+           if (--left === 0) next();
+-        });
++        }, Z.inflight);
+       });
+     });
+-    loadJSON(Z.url, function (err, man) { progress(); onManifest(err, man); });      /* after onManifest exists, even for a loader that answers synchronously */
++    if (!safeEnvUrl(Z.url)) { fail('manifest path ' + JSON.stringify(Z.url) + ' (not a plain path under ' + ENV_DIR + ')'); return; }      /* B2 run 3 (F2): before any request */
++    loadJSON(Z.url, function (err, man) { progress(); onManifest(err, man); }, Z.inflight, progress);      /* after onManifest exists, even for a loader that answers synchronously */
+   }
+ 
+   /* drop a zone whole: its bitmaps, its caches, its census surfaces; nothing half-registered. A released zone is DEAD: a bitmap of it that lands later is closed (B2) */
+   function zoneRelease(Z) {
+     Z.dead = true; Z.wdFail = null;
++    cancelAll(Z.inflight);      /* B2 run 3 (F1): its requests still in flight are cancelled (no socket stays held by a dropped zone) */
+     if (Z.cache) evictZone(Z, true);
+     Z.bitmaps.forEach(function (b) { if (b && b.close) { try { b.close(); } catch (e) { /* already closed */ } } });
+     Z.bitmaps.length = 0;
+@@ -1714,7 +1815,8 @@
+     return g;
+   }
+   function dropGroup(Z, g) {
+-    ['group:', 'group-out:', 'group-glow:', 'group-glow-out:'].forEach(function (pre) { dropSurface(Z.id + ':' + pre + g.id); });
++    ['group:', 'group-out:', 'group-glow:', 'group-glow-out:', 'steam-cut:'].forEach(function (pre) { dropSurface(Z.id + ':' + pre + g.id); });
++    g.cut = null;
+     if (g.bm && g.bm.close) g.bm.close();
+     if (g.gbm && g.gbm.close) g.gbm.close();
+   }
+@@ -1787,7 +1889,7 @@
+         renderSteam(g.cx, vent, tt);
+         if (g.laneQuads && g.laneQuads.length) {
+           if (!g.cut) {          /* B2 run 2: the dilated cut, built once per group (its quads are fixed for the cache's life): the quads filled + stroked (round joins) opaque into a mask */
+-            g.cut = mkCanvas(g.w, g.h); var cx2 = g.cut.getContext('2d'); cx2.fillStyle = '#000'; cx2.strokeStyle = '#000'; cx2.lineJoin = 'round'; cx2.lineWidth = 2 * STEAM_LANE_PAD_PX;
++            g.cut = mkCanvas(g.w, g.h); addSurface(Z.id + ':steam-cut:' + g.id, 'steam-cut', g.w, g.h); var cx2 = g.cut.getContext('2d');      /* B2 run 3 (F4): counted in the census */ cx2.fillStyle = '#000'; cx2.strokeStyle = '#000'; cx2.lineJoin = 'round'; cx2.lineWidth = 2 * STEAM_LANE_PAD_PX;
+             cx2.beginPath(); laneQuadPath(cx2, g.laneQuads); cx2.fill(); cx2.stroke();
+           }
+           g.cx.save(); g.cx.globalCompositeOperation = 'destination-out'; g.cx.globalAlpha = 1 - vent.laneAlpha; g.cx.drawImage(g.cut, 0, 0); g.cx.restore();
+@@ -1979,7 +2081,7 @@
+     });
+     return {
+       what: 'ENV census: decoded bytes of the env module only (w*h*4; masks w*h). Kept apart from the s41 character cache; nothing here feeds s41DispLateBytes / observedBytes.',
+-      ready: S.ready, failed: S.failed, temporary: false, notes: S.notes.slice(),
++      ready: S.ready, failed: S.failed, settled: S.settled, settleMs: S.settleMs ? Math.round(S.settleMs) : null, inflight: S.reqs.length + S.zones.reduce(function (n, Z) { return n + (Z.inflight ? Z.inflight.length : 0); }, 0), temporary: false, notes: S.notes.slice(),
+       loadMs: Math.round(S.loadMs * 10) / 10, buildMs: S.buildMs.map(function (b) { return { what: b.what, ms: Math.round(b.ms * 10) / 10 }; }),
+       cacheKey: S.cacheKey, cacheBuilds: S.cacheBuilds, evictions: S.evictions,
+       totalBytes: total, totalMiB: Math.round(total / 1048576 * 1000) / 1000,
+@@ -1992,7 +2094,8 @@
+       zones: S.zones.map(function (Z) {
+         return { id: Z.id, idx: Z.idx, ready: Z.ready, failed: Z.failed, box: Z.box, cacheBuilt: !!Z.cache, cacheKey: Z.cache ? Z.cache.key : null, layers: Z.layers.length, pools: Object.keys(Z.pools),
+           events: Z.events.map(function (e) { return { id: e.id, firstMs: e.firstMs, periodMs: e.periodMs, maxTotal: e.maxTotal }; }), vents: Z.vents.map(function (v) { return v.id; }),
+-          transientMax: Z.ready ? zoneTransientMax(Z) : null, loadMs: Z.loadMs ? Math.round(Z.loadMs * 10) / 10 : null,
++          transientMax: Z.ready ? zoneTransientMax(Z) : null, loadMs: Z.loadMs ? Math.round(Z.loadMs * 10) / 10 : null, joinMs: Z.joinMs === null || Z.joinMs === undefined ? null : Math.round(Z.joinMs),
++          finished: !!Z.finished, inflight: Z.inflight ? Z.inflight.length : 0, wd: Z.wd ? { progress: Z.wd.n, idleTicks: Z.wd.idle, maxGapMs: Math.round(Z.wd.gap), done: Z.wd.done } : null,
+           reachPx: Z.reach === undefined ? null : Math.round(Z.reach * 10) / 10, buildMarginPx: Z.buildMargin || null, keepMarginPx: Z.keepMargin || null,
+           planner: Z.events.map(function (e) { return { id: e.id, salt: e.salt, shiftMax: e.shiftMax, prior: (e.prior || []).length }; }), laneAlpha: Z.vents.map(function (v) { return v.laneAlpha; }) };
+       }),

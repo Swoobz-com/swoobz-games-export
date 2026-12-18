@@ -1,0 +1,167 @@
+{
+ "criterion": "A2",
+ "tag": "vp5-main",
+ "treeMd5": "8c0aa2ec28649bb578b6d5ac07cf8677",
+ "servedMd5": "8c0aa2ec28649bb578b6d5ac07cf8677",
+ "phone": false,
+ "control": null,
+ "K": 3,
+ "seed": 20260910,
+ "throttle": 4,
+ "settleMs": 10000,
+ "secs": 50.1,
+ "chromeExeBeforeLaunch": 21,
+ "displayRefresh": {
+  "medianDeltaMs": 20.8,
+  "hz": 48,
+  "screen": {
+   "width": 5120,
+   "height": 1440,
+   "availWidth": 5120,
+   "availHeight": 1440,
+   "dpr": 1
+  }
+ },
+ "osDisplays": "[{\"Name\":\"Parsec Virtual Display Adapter\",\"CurrentHorizontalResolution\":3440,\"CurrentVerticalResolution\":1440,\"CurrentRefreshRate\":60,\"Status\":\"OK\"},{\"Name\":\"AMD Radeon(TM) Graphics\",\"CurrentHorizontalResolution\":null,\"CurrentVerticalResolution\":null,\"CurrentRefreshRate\":null,\"Status\":\"OK\"},{\"Name\":\"NVIDIA GeForce RTX 4070 SUPER\",\"CurrentHorizontalResolution\":5120,\"CurrentVerticalResolution\":1440,\"CurrentRefreshRate\":239,\"Status\":\"OK\"}]",
+ "pageErrors": 0,
+ "pageErrorMessages": [],
+ "paintsPerSec": 60.1333,
+ "first10": {
+  "offPaintPerSec": 81.5802,
+  "offPaintPerPaint": 2.1037,
+  "inPaintPerPaint": 27.5238
+ },
+ "last10": {
+  "offPaintPerSec": 62.996,
+  "lateFillPerSec": 62.996,
+  "nonFillOffPaintPerSec": 0,
+  "firstDemandPerSec": 49.0079,
+  "offPaintPerPaint": 1.2378,
+  "inPaintPerPaint": 19.5926,
+  "toDataURLPerSec": 0,
+  "readbackMpxInPerSec": 0,
+  "readbackMpxOffPerSec": 0,
+  "productDirectBodyPerPaint": 1.0117,
+  "productDirectRimPerPaint": 0.9513,
+  "harnessDirectPerPaint": 0,
+  "harnessDirectRimPerPaint": 0
+ },
+ "product": {
+  "totalMb": 12,
+  "observedMb": 11.865,
+  "observedBytes": 12441864,
+  "residentCells": {
+   "body": 1274,
+   "rim": 1172,
+   "total": 2446
+  },
+  "sixFigureProjectionMb": 35.595,
+  "forcedWidthMb": 0,
+  "building": 0,
+  "queued": 0,
+  "fillQueued": 0,
+  "warmOpen": false,
+  "warmPaints": null,
+  "paintSeq": 3715,
+  "fillSliceMsMax": 5.6,
+  "fillSliceBudgetMs": 2,
+  "cellsFilled": 48,
+  "cellsTotal": 48,
+  "directBodyTotal": 3701,
+  "directRimTotal": 3343,
+  "lateFull": null,
+  "latePending": 28,
+  "lateQueued": 28,
+  "lateReady": 2398,
+  "lateBytesMb": 11.75,
+  "lateMaxMb": 11.751,
+  "lateHits": 7153,
+  "lateEvicted": 2158,
+  "lateEvictedDelta": 2158,
+  "lateFillsOffPaint": 4556,
+  "fillsInPaint": 0,
+  "buildFillsInPaint": 0,
+  "warmComplete": true,
+  "recordsStarted": 2,
+  "recordsMax": 2,
+  "lastOffPaintOrdinal": 3600,
+  "lastOffPaintAgeMs": 32.9
+ },
+ "lateAttrib": {
+  "lateFillInPaint": 0,
+  "lateFillOffPaint": 635,
+  "lateReserveInPaint": 0,
+  "lateAnyInPaint": 0,
+  "lateFillInPaintTotal": 0,
+  "lateFillOffPaintTotal": 4556,
+  "forcedLateMisses": 0
+ },
+ "workingSet": {
+  "allTimeDistinct": 3921,
+  "allTimeMb": 20.672,
+  "winWarm": 1148,
+  "winCold": 494,
+  "idealHitPct": 69.91,
+  "compulsoryMissPct": 30.09,
+  "distinctCells": 663,
+  "demands": 1642,
+  "totalMb": 3.182,
+  "mbFor90pctFreqRanked": 2.726,
+  "mbFor90pctFirstDemand": 2.792,
+  "mbFor50pctFreqRanked": 1.19,
+  "curveFreq": [
+   [
+    0.004,
+    0.0024
+   ],
+   [
+    0.236,
+    0.1297
+   ],
+   [
+    0.493,
+    0.232
+   ],
+   [
+    0.737,
+    0.3343
+   ],
+   [
+    1.009,
+    0.4367
+   ],
+   [
+    1.306,
+    0.539
+   ],
+   [
+    1.596,
+    0.6175
+   ],
+   [
+    1.854,
+    0.6857
+   ],
+   [
+    2.119,
+    0.754
+   ],
+   [
+    2.406,
+    0.8222
+   ],
+   [
+    2.687,
+    0.8904
+   ],
+   [
+    2.963,
+    0.9586
+   ]
+  ]
+ },
+ "total": {
+  "offPaintPerSec": 68.3732,
+  "inPaintPerPaint": 22.5461
+ }
+}

@@ -1,0 +1,108 @@
+--- old-CA/boardxl.html
++++ new-CA/boardxl.html
+@@ -70,6 +70,8 @@
+   .bet .amt { min-width: 84px; text-align: center; color: #ffd166; }
+   /* R4B: sound on/off. Off reads dim and struck through; on the phone it sits in the pad's free corner */
+   #sfxbtn[aria-pressed=false] { color: #6c6880; text-decoration: line-through; }
++  /* R4D: hidden until js/xlsfx.js is in, but its box is kept so nothing moves when it shows */
++  #sfxbtn[hidden] { display: inline-block; visibility: hidden; }
+   body.is-portrait #sfxbtn { position: fixed; left: 12px; bottom: 10px; z-index: 8; padding: 0 6px; }
+ 
+   /* R3B · FEEL. Press answers on pointer-down (.prs, set by a capture listener) and springs
+@@ -228,7 +230,7 @@
+       <button id="bet-up" type="button" aria-label="raise bet">+</button>
+       <button id="go" class="go" type="button">PLAY</button>
+       <button id="helpbtn" type="button" aria-label="how to play">?</button>
+-      <button id="sfxbtn" type="button" aria-pressed="true">SOUND</button>
++      <button id="sfxbtn" type="button" aria-pressed="true" hidden>SOUND</button>
+       <span class="legend" style="margin-left:14px">
+         <kbd>&larr;&uarr;&rarr;&darr;</kbd>/<kbd>WASD</kbd> walk &nbsp;·&nbsp;
+         <kbd>SPACE</kbd> bet &nbsp;·&nbsp;
+--- old-CA/js/xlsfx.js
++++ new-CA/js/xlsfx.js
+@@ -73,10 +73,11 @@
+       if (!ctx && W.AudioContext) chain(new AudioContext());
+       if (ctx && ctx.state !== 'running') hush(ctx.resume());
+     },
++    /* off closes and drops the context; the next on, inside its gesture, builds a new one */
+     toggle() {
+       on = !on;
+       try { W.localStorage.setItem(LS, on ? '1' : '0'); } catch {}
+-      if (on) X.unlock(); else if (ctx) hush(ctx.suspend());
++      if (on) X.unlock(); else if (ctx) { const c = ctx; ctx = top = bus = out = noise = null; hush(c.close()); }
+       return on;
+     },
+     /* once a frame after the paint: one play per risen counter, no backlog */
+@@ -90,9 +91,15 @@
+         last[i] = v;
+       }
+     },
+-    __ctx(c) { chain(c); }
++    __ctx(c) { chain(c); }   /* test seam for the QA harnesses (r4 fakereal probe); the game never calls it */
+   };
+-  for (const e of ['pointerup', 'mousedown', 'touchend', 'keydown']) W.addEventListener(e, X.unlock, true);
++  /* the SOUND switch (button or N) never unlocks here: when it turns sound off, no context may be born */
++  function gesture(e) {
++    const t = e.target;
++    if ((e.type === 'keydown' && /^n$/i.test(e.key)) || (t && t.closest && t.closest('#sfxbtn'))) return;
++    X.unlock();
++  }
++  for (const e of ['pointerup', 'mousedown', 'touchend', 'keydown']) W.addEventListener(e, gesture, true);
+   document.addEventListener('visibilitychange', function () {
+     if (ctx) hush(document.hidden ? ctx.suspend() : on ? ctx.resume() : null);
+   });
+--- old-CA/js/xlplay.js
++++ new-CA/js/xlplay.js
+@@ -4889,7 +4889,7 @@
+     updateGhosts(dtMs);
+     var movingNow = !!play.dir && roundRunning();
+     if (movingNow !== play.wasMoving) { play.wasMoving = movingNow; play.moveEdgeMs = play.clockMs; }
+-    impAfterUpdate();                     // r4a: paint/camera/cues only, after every logic write of this frame
++    impAfterUpdate();                     // r4a: paint/camera/cues only, after every logic write of this frame (4 cues rise inline, see cn)
+   }
+ 
+   /** True while something on this layer is moving. The page's frame loop asks
+@@ -7745,7 +7745,10 @@
+   }
+ 
+   /* r4a IMPACT + CUES: paint/camera only, value-blind; warden light is f(stage, h.t) (fake = real to the
+-   * reveal); a cue rises on the frame the picture shows it. Reduced motion: no punch, no hold. */
++   * reveal); a cue rises on the frame the picture shows it. Reduced motion: no punch, no hold.
++   * cn: 8 of the 12 counters rise here in impAfterUpdate; commit, rope, power and dot rise inline where the
++   * logic does that thing (the round's 'commit' and 'rope-drop' events, the power and dot eats in consumeHere).
++   * Write-only: no logic reads cn. */
+   var PUNCH_STRIKE = 0.012, PUNCH_CATCH = 0.02, PUNCH_CASH = 0.015, PUNCH_MS = 180, PUNCH_RISE_MS = 34, PUNCH_K = 7;
+   var CASH_HOLD_MS = 80, CASH_FLARE_MS = 300;
+   var WD_IN_MS = 240, WD_OUT_MS = 360, WD_CAUGHT_HOLD_MS = 500, WD_PATH = 0.5, WD_LANTERN = 0.6, WD_VIGNETTE = 0.32;
+@@ -8046,6 +8049,9 @@
+     breathBusy: function () { return breathAge() >= 0; },
+     /* r4a: sound cue counters, one frozen object */
+     cues: function () { return cueN; },
++    /* r4d, read-only: the warden's lantern dim (= imp.d * WD_LANTERN) while a warden is on the board, else 0
++     * (a commit clears the warden before the next update refreshes imp.d) */
++    lanternDim: function () { return play.hunter && fx.dimLantern || 0; },
+     __imp: function () { return [impPunch(), imp.d, cashFlare()]; },
+     hud: hud, banner: function () { return play.banner; },
+     formatUnits: formatUnits,
+--- old-CA/js/envworld.js
++++ new-CA/js/envworld.js
+@@ -1984,7 +1984,7 @@
+     }
+     if (!lanternSprites) return;
+     ctx.save(); ctx.globalCompositeOperation = 'lighter';
+-    var c, X = root.SwoobahXLPlay, k = X && X.__imp && X.__play().hunter ? 1 - X.__imp()[1] * 0.6 : 1;      /* r4c: warden dim = boardxl fx.dimLantern (xlplay WD_LANTERN 0.6) */
++    var c, X = root.SwoobahXLPlay, k = X && X.lanternDim ? 1 - X.lanternDim() : 1;      /* r4d: warden dim, the same fx.dimLantern boardxl.js reads */
+     for (var i = 0; i < B.LANTERNS.length; i++) {
+       c = lanternSprites[i]; if (!c || !(c.bm || c.cv)) continue;
+       var L = B.LANTERNS[i];
+--- old-CA/js/boardxl.js
++++ new-CA/js/boardxl.js
+@@ -1308,7 +1308,7 @@
+      * window.pinDrift(0) calls, and it is what makes every gate see the un-drifted board. */
+     camClock: camClock,
+     camDriftZoom: camDriftZoom,
+-    camPunch: camPunch, __punchAlways: function (v) { punchAlways = !!v; },
++    camPunch: camPunch, __punchAlways: function (v) { punchAlways = !!v; },   /* __punchAlways: test seam for the QA harnesses (vrun 'punch', integrity probe); the game never calls it */
+     CAM_DRIFT_DEPTH: CAM_DRIFT_DEPTH, CAM_DRIFT_PERIOD_MS: CAM_DRIFT_PERIOD_MS,
+     /* S45 round 3 — the path-light layer's instrument seam (read-only counters + the A/B switch).
+      * __lightsLayer() = {mode, builds, blits, direct, refused, scaleB, pmax, w, h, n, lagPx,

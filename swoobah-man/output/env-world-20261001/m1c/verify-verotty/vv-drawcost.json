@@ -1,0 +1,179 @@
+{
+ "md5": "2779e7d626fb8c09b074161b9c5362b2",
+ "rows": [
+  {
+   "name": "control (shifted zone 1)",
+   "zones": [
+    "zone1:true",
+    "ztest:true"
+   ],
+   "MiB": 13.538,
+   "n": 126,
+   "p50": 0.4,
+   "p95": 0.8,
+   "max": 5,
+   "worst": [
+    [
+     8000,
+     5
+    ],
+    [
+     4700,
+     4.5
+    ],
+    [
+     11300,
+     4.4
+    ]
+   ],
+   "maxCalls": 1995,
+   "nonFinite": 0,
+   "errs": []
+  },
+  {
+   "name": "flash spots x 20000",
+   "zones": [
+    "zone1:true",
+    "ztest:true"
+   ],
+   "MiB": 13.538,
+   "n": 126,
+   "p50": 0.4,
+   "p95": 56.8,
+   "max": 69.9,
+   "worst": [
+    [
+     6000,
+     69.9
+    ],
+    [
+     4600,
+     62.9
+    ],
+    [
+     13800,
+     62.7
+    ]
+   ],
+   "maxCalls": 21993,
+   "nonFinite": 0,
+   "errs": []
+  },
+  {
+   "name": "flash spots x 2000",
+   "zones": [
+    "zone1:true",
+    "ztest:true"
+   ],
+   "MiB": 13.538,
+   "n": 126,
+   "p50": 0.4,
+   "p95": 3.8,
+   "max": 20,
+   "worst": [
+    [
+     4700,
+     20
+    ],
+    [
+     6400,
+     17.4
+    ],
+    [
+     13900,
+     16.5
+    ]
+   ],
+   "maxCalls": 3993,
+   "nonFinite": 0,
+   "errs": []
+  },
+  {
+   "name": "reactsWith x 300000",
+   "zones": [
+    "zone1:true",
+    "ztest:true"
+   ],
+   "MiB": 13.538,
+   "n": 126,
+   "p50": 0.4,
+   "p95": 0.6,
+   "max": 4.5,
+   "worst": [
+    [
+     8000,
+     4.5
+    ],
+    [
+     4700,
+     4
+    ],
+    [
+     11300,
+     3.4
+    ]
+   ],
+   "maxCalls": 1995,
+   "nonFinite": 0,
+   "errs": []
+  },
+  {
+   "name": "CAP bubbles 64 x 8 pools",
+   "zones": [
+    "zone1:true",
+    "ztest:true"
+   ],
+   "MiB": 20.091,
+   "n": 126,
+   "p50": 0.8,
+   "p95": 1.4,
+   "max": 6.7,
+   "worst": [
+    [
+     3600,
+     6.7
+    ],
+    [
+     5800,
+     6.1
+    ],
+    [
+     10100,
+     5.2
+    ]
+   ],
+   "maxCalls": 2415,
+   "nonFinite": 0,
+   "errs": []
+  },
+  {
+   "name": "CAP events 12",
+   "zones": [
+    "zone1:true",
+    "ztest:true"
+   ],
+   "MiB": 13.538,
+   "n": 126,
+   "p50": 0.5,
+   "p95": 0.7,
+   "max": 4.3,
+   "worst": [
+    [
+     11300,
+     4.3
+    ],
+    [
+     8000,
+     3.5
+    ],
+    [
+     4700,
+     2.9
+    ]
+   ],
+   "maxCalls": 2546,
+   "nonFinite": 0,
+   "errs": []
+  }
+ ]
+}

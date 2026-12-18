@@ -1,0 +1,14 @@
+{
+  "model": "jev-latest",
+  "state": {
+    "task": "Desktop d14 backdrop proof. Producer observations only; no independent image QA. User says stop after one proof if anything is painted into board, no correction. Final 4K only if identity and guide both hold.",
+    "observed": "Proof visibly retains six rows of numbered raft tiles in the board; both foreground mounts contain cannon carriages; beach and two ship hulls overlap the upper board region. D14 elevated three-quarter camera, rounded masonry, rear beach and both distinct galleons remain. No full continuous wooden slab. No need to debate aesthetics to stop.",
+    "proposed_action": "Reject proof, do not generate correction or 4K, preserve desktop.png, finish composite and numeric evidence."
+  },
+  "questions": {
+    "stop_required": {
+      "type": "noul",
+      "instructions": "Do these supplied observations require stopping generation and rejecting the proof under the explicit user stop rule? Evaluate the text observations, not unseen image pixels."
+    }
+  }
+}

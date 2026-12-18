@@ -1,0 +1,27 @@
+{
+ "model": "jev-1.13.0",
+ "answers": {
+  "verdict_class": {
+   "type": "choice",
+   "choice": "PASS_WITH_RESIDUALS",
+   "confidence": 0.75,
+   "probabilities": {
+    "FAIL": 0.16,
+    "PASS": 0.01,
+    "PASS_WITH_RESIDUALS": 0.83
+   }
+  },
+  "x3_player_visible": {
+   "type": "noul",
+   "noul": 0.12
+  },
+  "regression_visible": {
+   "type": "noul",
+   "noul": 0.28
+  }
+ },
+ "usage": {
+  "input_tokens": 1468,
+  "output_tokens": 89
+ }
+}

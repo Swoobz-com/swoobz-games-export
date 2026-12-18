@@ -1,0 +1,51 @@
+{
+ "request": {
+  "model": "jev-latest",
+  "state": {
+   "task": "SWOOB KENO S7 fix round RESUME: a previous coding agent died on quota mid-run leaving 7 presentation files half-edited (pre-copy in output/pre-s7). Finish: M1-M4 defects (phone harbour luminance, long tasks in ceremony, throw-after-commit hang, pick sound on no-op), HIT-RULES cadence retune via CSS -ms props, turbo/autoplay-100 UI with RG constraints, numeral optical centring, ship/chest scale >=70% of tile, minors; run gates; produce build log + diff. Presentation only, money files pinned.",
+   "policy": "AGENTS.md s1 (2026-09-23 ALL-CLAUDE): claude-opus-5-5 = taste/design/QA/verifiers AND coding/rigging/3D/assets (codotty, game-feel-engineer, rigotty); claude-opus-5 = money/RNG only; claude-sonnet-5 = research + two mechanical QA agents; claude-fable-5-1 = diff-only second opinion."
+  },
+  "questions": {
+   "route": {
+    "type": "choice",
+    "instructions": "Which agent+model should execute `task` under `policy`?",
+    "criteria": {
+     "codotty_opus55": "codotty (builder, claude-opus-5-5)",
+     "game_feel_engineer_opus55": "game-feel-engineer (juice layer, claude-opus-5-5)",
+     "money_opus5": "a claude-opus-5 money/RNG agent",
+     "sonnet_research": "a claude-sonnet-5 agent",
+     "fable_second_opinion": "second-opinion (fable, diff-only)"
+    }
+   },
+   "judgement": {
+    "type": "noul",
+    "instructions": "Does routing `task` need judgement beyond the fixed norm in `policy`?"
+   }
+  }
+ },
+ "response": {
+  "model": "jev-1.13.0",
+  "answers": {
+   "route": {
+    "type": "choice",
+    "choice": "codotty_opus55",
+    "confidence": 0.73,
+    "probabilities": {
+     "fable_second_opinion": 0.0,
+     "game_feel_engineer_opus55": 0.2,
+     "sonnet_research": 0.01,
+     "codotty_opus55": 0.79,
+     "money_opus5": 0.0
+    }
+   },
+   "judgement": {
+    "type": "noul",
+    "noul": 0.66
+   }
+  },
+  "usage": {
+   "input_tokens": 706,
+   "output_tokens": 103
+  }
+ }
+}

@@ -1,0 +1,23 @@
+new/d1dg_def_d1280.json s1_catch: frames 702 rises 42 matched 42 riseNoPlay [] suppressed-by-caught [] playNoRise [] multiPlay [] outsideRows 0 ac {"n":1,"osc":44,"buf":7} errs 0/0
+   stages [["-",30],["approach",330],["lunge",368],["caught",372]] settled@330 endCue@372 playsAfterEndCue [] playsAfterSettled [[360,"playStep"],[368,"playLunge"],[372,"playCatch"]]
+   footfalls by stage {"approach":2} lastStep@360 lastApproach/withdrawStageFrame@367(approach) plays total 42
+new/d1dg_def_d1280.json s19_fake: frames 3200 rises 337 matched 337 riseNoPlay [] suppressed-by-caught [] playNoRise [] multiPlay [] outsideRows 0 ac {"n":1,"osc":339,"buf":35} errs 0/0
+   stages [["-",30],["approach",339],["withdraw",377],["-",404],["approach",1023],["withdraw",1061],["-",1088],["approach",1132],["withdraw",1170],["-",1197],["approach",1224],["withdraw",1262],["-",1289],["approach",1934],["withdraw",1972],["-",1999],["approach",2736],["withdraw",2774],["-",2801]] settled@null endCue@null playsAfterEndCue [] playsAfterSettled []
+   footfalls by stage {"approach":12,"withdraw":6} lastStep@2774 lastApproach/withdrawStageFrame@2800(withdraw) plays total 337
+new/d1dg_def_d1280.json s15_fake: frames 3161 rises 304 matched 304 riseNoPlay [] suppressed-by-caught [] playNoRise [] multiPlay [] outsideRows 0 ac {"n":1,"osc":307,"buf":29} errs 0/0
+   stages [["-",30],["approach",347],["withdraw",385],["-",412],["approach",1908],["withdraw",1946],["-",1973],["approach",2645],["withdraw",2683],["-",2710],["approach",2789],["search",2830],["approach2",2851],["lunge",2889],["caught",2893]] settled@2789 endCue@2893 playsAfterEndCue [] playsAfterSettled [[2819,"playStep"],[2830,"playSearch"],[2851,"playStep"],[2881,"playStep"],[2889,"playLunge"],[2893,"playCatch"]]
+   footfalls by stage {"approach":8,"withdraw":3,"approach2":2} lastStep@2881 lastApproach/withdrawStageFrame@2888(approach2) plays total 304
+new/d1dg_def_d1280.json s19_cash: frames 1353 rises 115 matched 115 riseNoPlay [] suppressed-by-caught [] playNoRise [] multiPlay [] outsideRows 0 ac {"n":1,"osc":120,"buf":10} errs 0/0
+   stages [["-",30],["approach",339],["withdraw",377],["-",404]] settled@981 endCue@981 playsAfterEndCue [] playsAfterSettled []
+   footfalls by stage {"approach":2,"withdraw":1} lastStep@377 lastApproach/withdrawStageFrame@403(withdraw) plays total 115
+new/d1dg_def_d1280.json s15_cash: frames 1345 rises 114 matched 114 riseNoPlay [] suppressed-by-caught [] playNoRise [] multiPlay [] outsideRows 0 ac {"n":1,"osc":119,"buf":11} errs 0/0
+   stages [["-",30],["approach",347],["withdraw",385],["-",412]] settled@973 endCue@973 playsAfterEndCue [] playsAfterSettled []
+   footfalls by stage {"approach":2,"withdraw":1} lastStep@385 lastApproach/withdrawStageFrame@411(withdraw) plays total 114
+new/d1dg_def_d1280.json s2_cash: frames 951 rises 52 matched 52 riseNoPlay [] suppressed-by-caught [] playNoRise [] multiPlay [] outsideRows 0 ac {"n":1,"osc":57,"buf":8} errs 0/0
+   stages [["-",30],["approach",246],["withdraw",284],["-",311]] settled@579 endCue@579 playsAfterEndCue [] playsAfterSettled []
+   footfalls by stage {"approach":2,"withdraw":1} lastStep@284 lastApproach/withdrawStageFrame@310(withdraw) plays total 52
+new/d1dg_def_d1280.json s8_cash: frames 927 rises 52 matched 52 riseNoPlay [] suppressed-by-caught [] playNoRise [] multiPlay [] outsideRows 0 ac {"n":1,"osc":57,"buf":5} errs 0/0
+   stages [["-",30]] settled@555 endCue@555 playsAfterEndCue [] playsAfterSettled []
+   footfalls by stage {} lastStep@undefined lastApproach/withdrawStageFrame@null(null) plays total 52
+TOTAL {"rises":1016,"matched":1016,"riseNoPlay":0,"suppressed":0,"playNoRise":0,"multi":0,"frames":11639}
+COVER (rises seen per cue) {"commit":7,"dot":912,"rope":7,"step":42,"lunge":2,"caught":2,"strike":11,"withdraw":12,"power":10,"ropeLive":6,"search":1,"cashout":4} missing: []

@@ -1,0 +1,66 @@
+{
+  "status": "RED",
+  "reason": "declared required symbol absent",
+  "symbolRows": [
+    {
+      "path": "window.SwoobahXLPlay.__castS41",
+      "clause": "census",
+      "absent": "na",
+      "type": "function",
+      "present": true,
+      "grepCount": 1
+    },
+    {
+      "path": "window.SwoobahXLPlay.__s41DispWarm",
+      "clause": "warm-drain",
+      "absent": "na",
+      "type": "function",
+      "present": true,
+      "grepCount": 4
+    },
+    {
+      "path": "window.SwoobahXLPlay.__s41Drawn",
+      "clause": "per-paint-source",
+      "absent": "na",
+      "type": "function",
+      "present": true,
+      "grepCount": 2
+    },
+    {
+      "path": "window.SwoobahXLPlay.__castS41().dispCache.latePending",
+      "clause": "late-pending-drain",
+      "absent": "na",
+      "type": "number",
+      "present": true,
+      "grepCount": 1
+    },
+    {
+      "path": "window.SwoobahXLPlay.__castS41().dispCache.fillQueued",
+      "clause": "record-fill-drain",
+      "absent": "na",
+      "type": "number",
+      "present": true,
+      "grepCount": 3
+    },
+    {
+      "path": "window.SwoobahXLPlay.__castS41().dispCache.lateQueued",
+      "clause": "late-fill-drain",
+      "absent": "na",
+      "type": "number",
+      "present": true,
+      "grepCount": 1
+    },
+    {
+      "path": "window.__vero19Misdeclared",
+      "clause": "declared-symbol-control",
+      "absent": "required",
+      "type": "undefined",
+      "present": false,
+      "grepCount": 0
+    }
+  ],
+  "servedMd5": "ade7362d8b37447756d702e7128b9265",
+  "servedPageMd5": "ade7362d8b37447756d702e7128b9265",
+  "chromeExeBeforeLaunch": 10,
+  "errs": []
+}

@@ -1,0 +1,158 @@
+[
+ {
+  "id": "B0-baseline",
+  "exit": 0,
+  "total": 46,
+  "passed": 46,
+  "failed": []
+ },
+ {
+  "id": "C1-control-roundhost",
+  "exit": 1,
+  "total": 46,
+  "passed": 45,
+  "failed": [
+   "every ladder rung is taken when the host leaves it open (the guard is not a blanket refusal)"
+  ]
+ },
+ {
+  "id": "M1-ladder-includes-off",
+  "exit": 1,
+  "total": 46,
+  "passed": 45,
+  "failed": [
+   "an off-ladder bigint is rejected, with or without picks, and the wager stays"
+  ]
+ },
+ {
+  "id": "C2-control-console",
+  "exit": 1,
+  "total": 46,
+  "passed": 44,
+  "failed": [
+   "parses plain amounts exactly, comma or dot, with no float on the way",
+   "asks the game for the rung as a bigint and closes on an exact bet"
+  ]
+ },
+ {
+  "id": "M2-autoplay-term-off",
+  "exit": 1,
+  "total": 46,
+  "passed": 44,
+  "failed": [
+   "is open only for a bigint, in the pick phase, with no round showing and no run active",
+   "leaves the wager alone while the run is active, and moves it once the run is over (control)"
+  ]
+ },
+ {
+  "id": "M3-busy-term-off",
+  "exit": 1,
+  "total": 46,
+  "passed": 45,
+  "failed": [
+   "is open only for a bigint, in the pick phase, with no round showing and no run active"
+  ]
+ },
+ {
+  "id": "M4-phase-term-off",
+  "exit": 1,
+  "total": 46,
+  "passed": 45,
+  "failed": [
+   "is open only for a bigint, in the pick phase, with no round showing and no run active"
+  ]
+ },
+ {
+  "id": "M5-maxlength-3",
+  "exit": 1,
+  "total": 46,
+  "passed": 45,
+  "failed": [
+   "takes six digits, so 1000 and 5000 reach the clamp and its note instead of being cut to 100 and 500"
+  ]
+ },
+ {
+  "id": "M6-old-choose",
+  "exit": 1,
+  "total": 46,
+  "passed": 45,
+  "failed": [
+   "clearing the field or typing 0 tells the card at once: the select's change event fires with 0"
+  ]
+ },
+ {
+  "id": "M7-Number-in-source",
+  "exit": 1,
+  "total": 46,
+  "passed": 44,
+  "failed": [
+   "uses no Number(, parseFloat, .toFixed or Math.round, except in the one named pixel helper",
+   "the gate itself catches each one (control: it is not vacuous)"
+  ]
+ },
+ {
+  "id": "M8-Math.round-in-source",
+  "exit": 1,
+  "total": 46,
+  "passed": 44,
+  "failed": [
+   "uses no Number(, parseFloat, .toFixed or Math.round, except in the one named pixel helper",
+   "the gate itself catches each one (control: it is not vacuous)"
+  ]
+ },
+ {
+  "id": "C0-control-buildscript",
+  "exit": 0,
+  "total": 46,
+  "passed": 46,
+  "failed": []
+ },
+ {
+  "id": "M9-gamejs-skips-guard",
+  "exit": 1,
+  "total": 46,
+  "passed": 45,
+  "failed": [
+   "the built game.js decides every set-wager event with that same call"
+  ]
+ },
+ {
+  "id": "M10-gamejs-autoplay-false",
+  "exit": 1,
+  "total": 46,
+  "passed": 45,
+  "failed": [
+   "the built game.js decides every set-wager event with that same call"
+  ]
+ },
+ {
+  "id": "M11-cap-5000",
+  "exit": 1,
+  "total": 46,
+  "passed": 42,
+  "failed": [
+   "whole numbers from 1 to 500; more is held at 500",
+   "holds 1 to 500: 999 becomes 500, 0 and letters set nothing",
+   "takes six digits, so 1000 and 5000 reach the clamp and its note instead of being cut to 100 and 500",
+   "sits on the Rounds caption row: the field joins the chip group's wrapper, not the radiogroup, and a note takes the unit's place"
+  ]
+ },
+ {
+  "id": "M12-start-plural",
+  "exit": 1,
+  "total": 46,
+  "passed": 45,
+  "failed": [
+   "the built look N card says 1 round for one round"
+  ]
+ },
+ {
+  "id": "M13-gamejs-busy-false",
+  "exit": 1,
+  "total": 46,
+  "passed": 45,
+  "failed": [
+   "the built game.js decides every set-wager event with that same call"
+  ]
+ }
+]

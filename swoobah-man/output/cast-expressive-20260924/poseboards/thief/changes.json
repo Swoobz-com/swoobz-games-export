@@ -1,0 +1,112 @@
+[
+ {
+  "part": "stub-R",
+  "view": "F",
+  "what": "pivot",
+  "frm": [
+   -16,
+   20
+  ],
+  "to": [
+   -17.46,
+   23.06
+  ],
+  "why": "plateotty's joint pivot (socket/cap of the cut built around it); spec pivot ~3 px lower would swing the inpainted root out at the 110-140 deg tug"
+ },
+ {
+  "part": "stub-L",
+  "view": "F",
+  "what": "pivot",
+  "frm": [
+   16,
+   20
+  ],
+  "to": [
+   16.69,
+   23.06
+  ],
+  "why": "plateotty's joint pivot (socket/cap of the cut built around it); spec pivot ~3 px lower would swing the inpainted root out at the 110-140 deg tug"
+ },
+ {
+  "part": "stub-L",
+  "view": "S",
+  "what": "pivot",
+  "frm": [
+   -4,
+   21
+  ],
+  "to": [
+   -2.73,
+   22.62
+  ],
+  "why": "plateotty's joint pivot (socket/cap of the cut built around it); spec pivot ~3 px lower would swing the inpainted root out at the 110-140 deg tug"
+ },
+ {
+  "part": "stub-R",
+  "view": "B",
+  "what": "pivot",
+  "frm": [
+   16,
+   20
+  ],
+  "to": [
+   16.97,
+   23.73
+  ],
+  "why": "plateotty's joint pivot (socket/cap of the cut built around it); spec pivot ~3 px lower would swing the inpainted root out at the 110-140 deg tug"
+ },
+ {
+  "part": "stub-L",
+  "view": "B",
+  "what": "pivot",
+  "frm": [
+   -16,
+   20
+  ],
+  "to": [
+   -17.08,
+   23.73
+  ],
+  "why": "plateotty's joint pivot (socket/cap of the cut built around it); spec pivot ~3 px lower would swing the inpainted root out at the 110-140 deg tug"
+ },
+ {
+  "part": "stub-L",
+  "view": "F/B",
+  "what": "B1/B2 draw order",
+  "frm": "stub-L above cloak-L f4-f26",
+  "to": "stub-L stays under the cloak (and under the hood)",
+  "why": "drawn above the cloak the stub shows plateotty's jagged socket top (cut to stay hidden); under the cloak the raised stub emerges from the shoulder and reads as a raised hand"
+ },
+ {
+  "part": "stub-L (near)",
+  "view": "S",
+  "what": "B1/B2 draw order",
+  "frm": "near stub under the hood (spec side order)",
+  "to": "near stub above the hood",
+  "why": "at rf -130/-140 the stub sits entirely under the hood (0 px visible); above it, the hand reaches the brim under the visor"
+ },
+ {
+  "part": "body/hood/hood-tip/cloaks/hems/stubs",
+  "view": "B",
+  "what": "A2a + A2b back cells",
+  "frm": "front screen image (same signs as front)",
+  "to": "anatomical mirror of front (negate r and t.x)",
+  "why": "with the spec's back A3 (+5.5, continuing back I1 +3.8) the recovery after back A2b (+6.0) was a ~0.3 px no-op; the spec's own check wants A3 B \u0394 7.9 and every other back pose is the mirror"
+ },
+ {
+  "part": "cloak-R / cloak-L",
+  "view": "B",
+  "what": "W4 rotation",
+  "frm": "r -3 / r +3 (both halves tuck in)",
+  "to": "r +3 / r -3 (both flare out)",
+  "why": "back W4 was the front screen image; back W2, front W4 and the other back W4 rows are mirrored"
+ },
+ {
+  "part": "stub-R (far)",
+  "view": "S",
+  "what": "slot",
+  "frm": "far stub drawn behind",
+  "to": "not built",
+  "why": "no pixels in the side plate (plateotty did not invent it); estimated from the near stub geometry (not rendered), its tip stays ~9 px inside the side outline at rf +30"
+ }
+]

@@ -1,0 +1,31 @@
+BASELINE {"name":"BASELINE (pristine scratch copy)","buildError":null,"exit":0,"passed":101,"failedCount":0,"failed":[],"suiteErrors":[]}
+KILLED   CONTROL must-kill: MICRO_PER_UNIT 1_000_000n -> 100_000n ["keno-console.test.ts > typed bet: the text becomes a bigint amount parses plain amounts exactly, comma or dot, with no float on the way","keno-console.test.ts > typed bet: the amount lands on a rung the host leaves open prints two decimals from the bigint"]
+KILLED   M1 parse: decimals padded to 5, not 6 ["keno-console.test.ts > typed bet: the text becomes a bigint amount parses plain amounts exactly, comma or dot, with no float on the way"]
+KILLED   M2 rung: an exact in-between rung rounds one rung down (<= -> <) ["keno-console.test.ts > typed bet: the amount lands on a rung the host leaves open an amount on a rung is taken as typed","keno-console.test.ts > typed bet: the BET value turns into a field in the bar Enter sets the typed rung as a bigint and closes the field"]
+KILLED   M3 rung: host-closed rungs are not filtered out ["keno-console.test.ts > typed bet: the amount lands on a rung the host leaves open the host's limit is the ceiling: a 10 USDC table never yields more than 10","keno-console.test.ts > typed bet: the amount lands on a rung the host leaves open a refused floor (only 2.00 and below open) is honoured"]
+KILLED   M4 guard: wagerRequestOpen ignores an active autoplay run ["keno-console.test.ts > a set-wager event in the autoplay gap is open only for a bigint, in the pick phase, with no round showing and no run active","keno-console.test.ts > a set-wager event in the autoplay gap the BUILT listener moves the wager only through the guard: refused in the autoplay gap, once the run is over it sets e
+KILLED   M5 loss limit: reached only when strictly over (>= -> >) ["keno-console.test.ts > loss limit Off a set limit is wager x bets and stops exactly when it is reached","keno-console.test.ts > keno-console.js source: no float on the way the stake and loss-limit functions make no number of an amount: no Math, no Number, no unary plus"]
+KILLED   M6 loss limit: a malformed select value counts as Off ["keno-console.test.ts > loss limit Off a malformed value is never a limit: lossLimitMicro gives undefined (game.js refuses it, the console turns it into Off)","keno-console.test.ts > loss limit Off a loss select left with no valid choice falls back to Off when the console installs, and says so to the game"]
+SURVIVED M7a LEAD (i): float on the stake inside commit() (unary plus, value-preserving) []
+KILLED   M7b LEAD (i): float on the stake inside commit(), lossy (cents truncated through a double) ["keno-console.test.ts > typed bet: the BET value turns into a field in the bar under the lowest bet it sets the lowest, and says so"]
+SURVIVED M7c LEAD (i): float on the amounts inside range() (unary plus + Math.max, display) []
+SURVIVED M7d LEAD (i): commit() compares the stake as a double []
+KILLED   M8 game.js edit: the set-wager listener loses its guard ["keno-console.test.ts > a set-wager event in the autoplay gap the BUILT listener moves the wager only through the guard: refused in the autoplay gap, once the run is over it sets exactly the rung asked"]
+KILLED   M9 css: Instant autoplay gap 150ms -> 0ms ["keno-console.test.ts > Instant runs rounds one after another (owner ruling, 2026-11-10) only html.instant changes the round floor and the autoplay gap: 500ms and 150ms, one line each","keno-console.test.ts > Instant runs rounds one after another (owner ruling, 2026-11-10) Normal and Turbo keep the frozen values: no other shipp
+SURVIVED M10 game.js edit: a set loss limit never stops the run []
+SURVIVED M11 game.js edit: an unset loss limit starts a run anyway (the refusal is removed) []
+KILLED   M12 round-host: setWager takes any bigint, on the ladder or not ["keno-console.test.ts > round-host setWager (as built) refuses what is not an open ladder rung an off-ladder bigint is rejected, with or without picks, and the wager stays"]
+KILLED   M13 rounds: cap 500 -> 5000 ["keno-console.test.ts > typed autoplay round count whole numbers from 1 to 500; more is held at 500","keno-console.test.ts > typed round count in the autoplay card holds 1 to 500: 999 becomes 500, 0 and letters set nothing"]
+KILLED   M14 css: Instant round floor 500ms -> 0ms ["keno-console.test.ts > Instant runs rounds one after another (owner ruling, 2026-11-10) only html.instant changes the round floor and the autoplay gap: 500ms and 150ms, one line each","keno-console.test.ts > Instant runs rounds one after another (owner ruling, 2026-11-10) Normal and Turbo keep the frozen values: no other shipp
+KILLED   M15 console: the typed bet opens while the steppers are locked ["keno-console.test.ts > typed bet: the BET value turns into a field in the bar locked steppers (a round or autoplay) close the field, keep the bet, and the value does not open"]
+KILLED   M16 console: a round start no longer cancels an open bet field ["keno-console.test.ts > typed bet: the BET value turns into a field in the bar a round starting while the field is open closes it and keeps the bet"]
+SURVIVED M17 game.js edit: loss limit taken from a fixed 1.00 bet, not the bet in play []
+restored, rebuild: ok
+SURVIVORS [
+ "M7a LEAD (i): float on the stake inside commit() (unary plus, value-preserving)",
+ "M7c LEAD (i): float on the amounts inside range() (unary plus + Math.max, display)",
+ "M7d LEAD (i): commit() compares the stake as a double",
+ "M10 game.js edit: a set loss limit never stops the run",
+ "M11 game.js edit: an unset loss limit starts a run anyway (the refusal is removed)",
+ "M17 game.js edit: loss limit taken from a fixed 1.00 bet, not the bet in play"
+]

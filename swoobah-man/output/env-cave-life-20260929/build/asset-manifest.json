@@ -1,0 +1,412 @@
+{
+ "sources": {
+  "board-desktop-C.png": "45dba2d24235b0640f63cec3de97a51a",
+  "masks-desktop.npz": "f678bdd28fb0001e6cf25571bf1a5232",
+  "board-phone-C.png": "27af1198559d2f098469f1a9ed869a29",
+  "masks-phone.npz": "dbacfe731987a1477d89d2788907a41e",
+  "build-motion-preview-r3.py": "6d642013874218f8a2745e57e0432d0b"
+ },
+ "game_md5": {
+  "js/xlplay.js": "546b89d6c02bd12c95f62058bf3257a5",
+  "js/boardxl.js": "a22e946b82a50fdab16510217fd0b4f9",
+  "js/boardxl-map.js": "b1d51d8b7d3be695056cda058806c7c5"
+ },
+ "fungi": {
+  "fA": {
+   "roi_px": [
+    396,
+    44,
+    474,
+    90
+   ],
+   "mode": "vertical",
+   "components_kept": 9,
+   "alpha_px_gt_0.5": 803,
+   "hole_px": 2169,
+   "anchor_px": 5,
+   "h_px": 34.0,
+   "max_disp_px": 2.4,
+   "root_rule": "vertical: dx = 0 at y >= root_y"
+  },
+  "fE": {
+   "roi_px": [
+    26,
+    530,
+    148,
+    672
+   ],
+   "mode": "geodesic",
+   "components_kept": 16,
+   "alpha_px_gt_0.5": 3453,
+   "hole_px": 8411,
+   "anchor_px": 89,
+   "h_px": 90.0,
+   "max_disp_px": 3.2,
+   "root_rule": "geodesic from each component's own bottom rows (per-tendril anchors)"
+  },
+  "fB": {
+   "roi_px": [
+    1286,
+    78,
+    1352,
+    150
+   ],
+   "mode": "vertical",
+   "components_kept": 3,
+   "alpha_px_gt_0.5": 1105,
+   "hole_px": 2796,
+   "anchor_px": 22,
+   "h_px": 58.0,
+   "max_disp_px": 2.8,
+   "root_rule": "vertical: dx = 0 at y >= root_y"
+  }
+ },
+ "rocks": {
+  "R-a-desktop": {
+   "roi_view_px": [
+    1127,
+    410,
+    1166,
+    449
+   ],
+   "boulder_components": [
+    3
+   ],
+   "area_px": 238,
+   "centroid_view_px": [
+    1145.45,
+    428.98
+   ],
+   "hole_px": 354,
+   "plate_L_cap_ring_median": 50.15,
+   "rock_median_L": 22.29,
+   "why_detached": "boulders mask = holes of the painted pool; component fully ringed by pool pixels",
+   "ring3px_pool_share": 1.0
+  },
+  "R-b-desktop": {
+   "roi_view_px": [
+    983,
+    279,
+    1021,
+    312
+   ],
+   "boulder_components": [
+    2
+   ],
+   "area_px": 135,
+   "centroid_view_px": [
+    1001.07,
+    295.13
+   ],
+   "hole_px": 219,
+   "plate_L_cap_ring_median": 57.86,
+   "rock_median_L": 19.58,
+   "why_detached": "boulders mask = holes of the painted pool; component fully ringed by pool pixels",
+   "ring3px_pool_share": 1.0
+  },
+  "R-c-desktop": {
+   "roi_view_px": [
+    275,
+    644,
+    343,
+    700
+   ],
+   "boulder_components": [
+    11
+   ],
+   "area_px": 1017,
+   "centroid_view_px": [
+    307.82,
+    671.19
+   ],
+   "hole_px": 1289,
+   "plate_L_cap_ring_median": 60.64,
+   "rock_median_L": 22.07,
+   "why_detached": "boulders mask = holes of the painted pool; component fully ringed by pool pixels",
+   "ring3px_pool_share": 1.0
+  },
+  "R-a-phone": {
+   "roi_view_px": [
+    871,
+    1328,
+    983,
+    1435
+   ],
+   "boulder_components": [
+    2
+   ],
+   "area_px": 2499,
+   "centroid_view_px": [
+    925.7,
+    1380.45
+   ],
+   "hole_px": 3696,
+   "plate_L_cap_ring_median": 50.15,
+   "rock_median_L": 22.45,
+   "why_detached": "boulders mask = holes of the painted pool; component fully ringed by pool pixels",
+   "ring3px_pool_share": 1.0
+  },
+  "R-b-phone": {
+   "roi_view_px": [
+    410,
+    906,
+    516,
+    996
+   ],
+   "boulder_components": [
+    1
+   ],
+   "area_px": 1424,
+   "centroid_view_px": [
+    461.59,
+    950.27
+   ],
+   "hole_px": 2346,
+   "plate_L_cap_ring_median": 57.01,
+   "rock_median_L": 19.56,
+   "why_detached": "boulders mask = holes of the painted pool; component fully ringed by pool pixels",
+   "ring3px_pool_share": 1.0
+  }
+ },
+ "plume": {
+  "P1": {
+   "roi_px": [
+    1286,
+    36,
+    1356,
+    150
+   ],
+   "hole_px": 2740,
+   "streak_px_restored": 109,
+   "alpha_max": 1.0,
+   "core_colour_rgb": [
+    104.0,
+    44.0,
+    38.0
+   ],
+   "P2": "not attempted in stage B (one plume is the prototype scope)"
+  }
+ },
+ "eruption": {
+  "E1": {
+   "site_px": [
+    1126.0,
+    363.0
+   ],
+   "t0_ms": 1500.0,
+   "moved_from_t0_ms": 2400,
+   "why": "whole event inside the 0-5 s proof clock",
+   "sparks": 4
+  }
+ },
+ "transforms": {
+  "desktop_to_phone_px": "x_p = 3.2157 x_d -2758.6074, y_p = 3.2157 y_d",
+  "phone_css_per_desktop_px": 1.0719,
+  "phone_page_offset_px": [
+   0,
+   306
+  ],
+  "fixed_crop_desktop_px": [
+   996,
+   40,
+   1360,
+   440
+  ],
+  "fixed_crop_css_px": [
+   390.2,
+   428.8
+  ],
+  "site_crop_desktop_px": [
+   1090,
+   40,
+   1360,
+   446
+  ]
+ },
+ "params": {
+  "fungi": {
+   "fA": {
+    "roi": [
+     396,
+     44,
+     474,
+     90
+    ],
+    "mode": "vertical",
+    "root_y": 86,
+    "period": 4800,
+    "phase": 0.0,
+    "amp": 2.4,
+    "lag": 0.35,
+    "jit": 0.4,
+    "ymax": 88
+   },
+   "fB": {
+    "roi": [
+     1286,
+     78,
+     1352,
+     150
+    ],
+    "mode": "vertical",
+    "root_y": 142,
+    "period": 6000,
+    "phase": 2.4,
+    "amp": 2.8,
+    "lag": 0.4,
+    "jit": 0.35,
+    "ymax": 148
+   },
+   "fE": {
+    "roi": [
+     26,
+     530,
+     148,
+     672
+    ],
+    "mode": "geodesic",
+    "root_y": 660,
+    "period": 8000,
+    "phase": 4.1,
+    "amp": 3.2,
+    "lag": 0.5,
+    "jit": 0.5,
+    "ymax": 670,
+    "h": 90.0,
+    "exclude": [
+     [
+      112,
+      560,
+      148,
+      598
+     ]
+    ]
+   }
+  },
+  "alpha": {
+   "C": [
+    55.0,
+    72.0
+   ],
+   "L": [
+    30.0,
+    42.0
+   ],
+   "min_px": 6
+  },
+  "rocks": {
+   "R-a": {
+    "bbox": [
+     1138,
+     421,
+     1155,
+     438
+    ],
+    "period": 8000,
+    "phase": 0.9,
+    "bob": 1.4,
+    "tilt": 3.0,
+    "lead": 1.571
+   },
+   "R-b": {
+    "bbox": [
+     994,
+     290,
+     1010,
+     301
+    ],
+    "period": 12000,
+    "phase": 3.3,
+    "bob": 1.2,
+    "tilt": 3.5,
+    "lead": 1.571
+   },
+   "R-c": {
+    "bbox": [
+     286,
+     645,
+     332,
+     689
+    ],
+    "period": 6000,
+    "phase": 5.0,
+    "bob": 1.6,
+    "tilt": 2.0,
+    "lead": 1.571
+   }
+  },
+  "eruption": [
+   {
+    "site": "E1",
+    "xy": [
+     1126.0,
+     363.0
+    ],
+    "t0": 1500.0,
+    "angles": [
+     -16,
+     -4,
+     9,
+     20
+    ],
+    "v0": [
+     62,
+     70,
+     58,
+     66
+    ]
+   }
+  ],
+  "event": {
+   "swell": 900.0,
+   "tension": 150.0,
+   "burst": 120.0,
+   "settle": 400.0,
+   "stagger": 35.0,
+   "life": [
+    1100.0,
+    1400.0
+   ],
+   "k": 2.3,
+   "sigma": 0.8,
+   "glow_sigma": 1.6,
+   "glow_a": 0.3,
+   "L_add": 28.0,
+   "L_cap": 80.0,
+   "rim": -10.0,
+   "dome": 6.0,
+   "burst_dL": 18.0,
+   "chroma": 62.0
+  },
+  "plume": {
+   "id": "P1",
+   "roi": [
+    1302,
+    36,
+    1356,
+    110
+   ],
+   "vent": [
+    1330.0,
+    94.0
+   ],
+   "ell": [
+    1328.0,
+    70.0,
+    19.0,
+    34.0
+   ],
+   "rise": 5.0,
+   "cycle": 2400.0,
+   "sway": 1.5,
+   "sway_period": 8000.0,
+   "lam": 22.0,
+   "ramp": 16.0,
+   "top_fade": [
+    38.0,
+    50.0
+   ],
+   "alpha_max": 1.0
+  }
+ }
+}

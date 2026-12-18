@@ -1,0 +1,104 @@
+[
+ {
+  "id": "u01",
+  "desc": "stakeRungFor: new line with a float literal comparison (harmless, no anchor touched)",
+  "gateFlags": false,
+  "floatUse": [],
+  "moneyFloatUse": [],
+  "moneyArithmetic": []
+ },
+ {
+  "id": "u02",
+  "desc": "lossLimitMicro: new line BigInt(setting - 0) unused",
+  "gateFlags": false,
+  "floatUse": [],
+  "moneyFloatUse": [],
+  "moneyArithmetic": []
+ },
+ {
+  "id": "u03",
+  "desc": "parseStakeMicro: new line Math[\"floor\"](2.5) unused",
+  "gateFlags": false,
+  "floatUse": [],
+  "moneyFloatUse": [],
+  "moneyArithmetic": []
+ },
+ {
+  "id": "u04",
+  "desc": "parseStakeMicro: new line JSON.parse float plus (unused)",
+  "gateFlags": false,
+  "floatUse": [],
+  "moneyFloatUse": [],
+  "moneyArithmetic": []
+ },
+ {
+  "id": "u05",
+  "desc": "fmtMicro: new line 1e0 - 1 unused",
+  "gateFlags": false,
+  "floatUse": [],
+  "moneyFloatUse": [],
+  "moneyArithmetic": []
+ },
+ {
+  "id": "u06",
+  "desc": "wagerRequestOpen: new line 0.5 < 1 unused",
+  "gateFlags": false,
+  "floatUse": [],
+  "moneyFloatUse": [],
+  "moneyArithmetic": []
+ },
+ {
+  "id": "u07",
+  "desc": "lossLimitReached: new line 0.1 + 0.2 === 0.3 unused",
+  "gateFlags": false,
+  "floatUse": [],
+  "moneyFloatUse": [],
+  "moneyArithmetic": []
+ },
+ {
+  "id": "u08",
+  "desc": "commit(): new line typed - 0 unused",
+  "gateFlags": false,
+  "floatUse": [],
+  "moneyFloatUse": [],
+  "moneyArithmetic": []
+ },
+ {
+  "id": "u09",
+  "desc": "range(): new line 2.5 - 1 unused",
+  "gateFlags": false,
+  "floatUse": [],
+  "moneyFloatUse": [],
+  "moneyArithmetic": []
+ },
+ {
+  "id": "u10",
+  "desc": "commit(): new line Number.MAX_SAFE_INTEGER > 0 (Number keyword) unused",
+  "gateFlags": true,
+  "floatUse": [],
+  "moneyFloatUse": [
+   "Number"
+  ],
+  "moneyArithmetic": []
+ },
+ {
+  "id": "u11",
+  "desc": "commit(): new line typed * 1000000 unused (multiplication)",
+  "gateFlags": true,
+  "floatUse": [],
+  "moneyFloatUse": [],
+  "moneyArithmetic": [
+   "* in installKenoConsole"
+  ]
+ },
+ {
+  "id": "u12",
+  "desc": "range(): new line 7 | 0 unused (bitwise)",
+  "gateFlags": true,
+  "floatUse": [],
+  "moneyFloatUse": [],
+  "moneyArithmetic": [
+   "| in installKenoConsole"
+  ]
+ }
+]

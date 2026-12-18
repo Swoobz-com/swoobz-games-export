@@ -1,0 +1,60 @@
+PROOF ROUND 2 - thief + cyan (rigotty, claude-opus-5-5, 2026-09-24). Self-check only; awaiting gateotty.
+Spec: KEY-POSES-THIEF-CYAN-v3.md (delta on v2; v1 where v2 is silent). User GO: USER-DIRECTION-ROUND3-2026-09-24.md.
+Art: plates-v3 (3/4 heads, separable hood tip, patched side cloak-L, cyan mouths), wired in tools/build_rigs.py. $0 (no fal).
+Open PROOF.html (relative paths; headless Chrome check: 13/13 videos load at 3x and 1x, 13/13 images, 0 console errors -> build/page-check.json).
+
+WHAT IS HERE
+  PROOF.html                     side-by-side playback: every video = proof-v1 lane | ROUND 2 lane | live lane in ONE frame (synced by
+                                 construction); 0.25/0.5/1x, frame step, 1x / 3x / 1x-shown-3x; self-check tables; deviations
+  video/<name>-1x.mp4|gif, -3x.mp4  thief-main, cyan-main, I-4..I-9, I-15 (new), I-16 (new), I-12..I-14 (60 fps; GIF 30 fps)
+  strips/I-*-contact.png         one row per lane per event: k-2..k+7, k+12, k+18, k+24; event frame framed red with the event and
+                                 its first changed frame printed
+  face-card-1x.png / -3x.png     cyan front+side smile / perk o / perk grin / taunt U2 grin / stop B1 (+ v1 reference); thief side
+                                 profile vs hood-34; front I1 vs hood-34 (R) vs hood-34-left (L)
+  rigs/thief/thief-proof.json, rigs/cyan/cyan-proof.json   the Spine files that made every R2 frame (one single-key animation per
+                                 distinct pose, 4.2.43 header); *-structure.json = skeleton only; thief/file-map.txt = image sources
+  build/                         timeline.json (per 60 fps frame: pose id, root, state, events, marks), control.json, la-identity.json,
+                                 sync-v1.json (event frames asserted equal to v1), selfcheck.json, deviations.json, side-walk-ground.json,
+                                 provenance-v1.json, rest-identity-v1-vs-r2.json, v3-changes-applied.json, face-card-poses.json
+  tools/                         build_rigs.py, anim.py (= proof-v1, unchanged), anim_r2.py (every v3 delta), thief_poses_v1.py,
+                                 script_r2.py, render_frames.mjs (ONE process, QUIET-BOX exit 3), solve_side_ground.py, compose.py,
+                                 facecard.py, measure.py, provenance_v1.py, rest_identity.mjs, make_html.py, check_page.cjs,
+                                 board_geom.cjs, renderer-r4-thief.mjs (md5 da31b342, = proof-v1)
+
+REBUILD ($0, ~20 min; <tmp> = any scratch dir, deleted afterwards)
+  node tools/board_geom.cjs <tmp>/board_geom.json
+  python tools/build_rigs.py
+  python tools/script_r2.py <tmp>
+  node tools/render_frames.mjs <tmp> thief cyan thief_v1 cyan_v1 thief_body
+  (side-walk-ground.json is frozen; to re-solve after a walk change: SIDE_GROUND_OFF=1 script + render thief, then solve_side_ground.py)
+  python tools/measure.py <tmp> && python tools/compose.py <tmp> && python tools/facecard.py <tmp>
+  python tools/provenance_v1.py <tmp> && node tools/rest_identity.mjs <tmp> && python tools/make_html.py && node tools/check_page.cjs
+
+HARD (all pass; numbers in build/selfcheck.json)
+  tears max hole 0.306 game px2 (bound 0.5) | below ground max 0.50 px (AT the bound, as v1) | cell clip 0 | cyan pupil off eye 0,
+  eye off dome 0 | size pin 2.000 tiles every view, both figures | every input / release / cash-out / want / want-change / cancel:
+  first changed frame == input frame, pixel-confirmed | turn view swap on the turn-cell frame | LA-off body identity: 10 runs,
+  channels identical on every frame and body-only renders byte-identical (max |d| 0) | cyan M1-M5: 4 timelines pass
+  (cyan-main: smile 400 -> o 100 -> grin 300 -> smile 3383 -> grin 1167 (taunt) -> smile; taunt mouth scale one ramp 1.00 -> 1.06).
+
+DIAGNOSTICS (never gated; R2 side walk, 16 frames, vs v1)
+  whole-body share 1x 0.288 (v1 0.070), 4x 0.441 (v1 0.235) | outline HD W1 vs W3 1.41 px (v1 1.0) | half-cycle silhouette energy
+  ratio 1.052 / 1.057 (1x / 4x; band 0.85-1.15) | silhouette axis (hem-corner midpoint -> top-25 % centroid) +6.1 deg mean (v1 +2.3;
+  spec 9 +-1: MISS, see D2) | rear hem corner 2.8-4.25 px off the ground (spec <= 3: MISS; rest 0.42) | near stub tip p-p 12.5 x 4.0 px
+  (>= 3) | hood-tip tip p-p 0.9 x 0.9 px (small: the flick -24/-14 reads mostly as a swept-back tip) | part lags measured on the
+  rendered bone locals = spec for all 7 parts | stop: idle f0 at release + 23 frames (383 ms); f9 IS idle f0; stop f8 vs idle f0
+  outline 1.41-1.46 px | celebrate: front take on the event frame (xor vs the frame before 222-508 px2 at 1x; v1 3), facing away
+  83 ms (v1 300), grin hold f8-f24 717 ms.
+
+WIRING CHECKS
+  rest pose R2 vs v1: front/back byte-identical; side differs 9.4 px2 (0.42 px2 alpha) only at the patched cloak ring under the stub
+  and the tip's feathered rim (plateotty's patch) | v1 lanes re-rendered from proof-v1's own files vs the v1 MP4: mean |d| 0.7-1.5,
+  0 px over 40 (codec noise only) | proof-v1, plates-v3, spine-s46, assets, js: no file newer than this round's start.
+
+FINDINGS FOR THE NEXT STEP
+  - The near cloak's +12 throw digs its front hem corner 1.7 px under the ground (the corner is 13 units ahead of the collar pivot) and
+    lifts the rear corner: the per-pose ground pass then bobbed step 1 by 1.2 px and step 2 by 0.4 px, a limp. Fixed by a symmetric baked
+    lift (D4). A pivot nearer the hem's front corner, or a smaller forward excursion, would remove it at the source (spec call).
+  - The spec's 9 deg axis is rig arithmetic (body + hood); the rendered silhouette axis after the ground remedy is +6.1 deg.
+  - The hood-tip flick is sub-pixel at game size (0.9 px p-p). If the trailing tip must read, it needs a bigger range than -24..-14 or
+    a bigger tip plate; above +10 deg the plate opens a gap (plateotty).

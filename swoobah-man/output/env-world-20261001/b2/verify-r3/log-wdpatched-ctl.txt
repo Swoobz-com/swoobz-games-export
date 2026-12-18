@@ -1,0 +1,11 @@
+S1-index-hang ok settledAt 6453 drops ["6406ms:4533"] cbs [[6402,false]] cdp {"fail:net::ERR_ABORTED":1}
+S2-z1-manifest-hang ok settledAt 6678 drops ["6670ms:4936"] cbs [[1763,true]] cdp {"fin":8,"fail:net::ERR_ABORTED":1}
+S3-both-manifests-hang ok settledAt 5960 drops ["5883ms:4171","5883ms:4172","5883ms:4171"] cbs [[5878,false]] cdp {"fin":1,"fail:net::ERR_ABORTED":2}
+S4-z2-images-hang ok settledAt 6167 drops ["6127ms:4109"] cbs [[2056,true]] cdp {"fin":90,"fail:net::ERR_ABORTED":6}
+S5-z2-serial-slow-progress ok settledAt 9403 drops [] cbs [[2163,true]] cdp {"fin":96}
+S6-z2-one-image-hangs ok settledAt 6183 drops ["6122ms:4225"] cbs [[1845,true]] cdp {"fin":95,"fail:net::ERR_ABORTED":1}
+S7-z1-one-frame-hangs ok settledAt 6170 drops ["6090ms:4327"] cbs [[1780,true]] cdp {"fin":95,"fail:net::ERR_ABORTED":1}
+S9-sprites-sync-throw BAD ["page errors"] settledAt 6119 drops ["6065ms:4233"] cbs [[6058,false]] cdp {"fin":96}
+S9old-sprites-sync-throw-911f7ebe ok settledAt 1889 drops [] cbs [[1697,false]] cdp {"fin":96}
+S8-z2-manifest-slow ok settledAt 2752 drops [] cbs [[1777,true]] cdp {"fin":96}
+EXIT 0

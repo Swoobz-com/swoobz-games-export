@@ -1,0 +1,27 @@
+  _qa-player-art  ·  port 5972  ·  art {"player":true,"hunter":true,"ghosts":true,"rope":true,"pellets":true,"clips":true,"loaded":4,"hunterLoaded":4,"ghostLoaded":16,"all":true}
+  draw contract: radius 1.64 cells · lift 0.34 · 24fps x 30 frames · bob 0 @ 2.6Hz · light #8e9ab4 @ 0 · shadow drop 1.18 (rx 0.62 ry 0.26) · canvas 1568x746 @ DPR 1.000
+  run U: from [1,27] · 27 squares · 20.92px squares
+  run D: from [1,18] · 10 squares · 18.15px squares
+  run L: from [10,27] · 10 squares · 20.77px squares
+  run R: from [1,27] · 40 squares · 20.92px squares
+  seed 11 · walked U D L R for 75 ticks each · 25/25/25/25 crops · parked 6
+  wrote 114 files · desktop.png 1354KB · board 84.5% inked
+  PASS  1a   not a flat disc: 3 luminance clusters on the body, every frame, every direction (separation >= 20.0 lit = 20 raw, the light compresses by 1.000)   U sep>=25.6 (25.6 raw-equivalent) mass>=0.145 · D sep>=47.8 (47.8 raw-equivalent) mass>=0.197 · L sep>=30.6 (30.6 raw-equivalent) mass>=0.131 · R sep>=33.4 (33.4 raw-equivalent) mass>=0.114
+  PASS  1b   the cyan visor-smile, STRICT (r<120,g>160,b>160), is in the D/L/R frames   U 0/25 frames, min 0 px, median 0 · D 25/25 frames, min 45 px, median 55 · L 25/25 frames, min 11 px, median 13 · R 25/25 frames, min 12 px, median 14
+  PASS  1c   the visor, LOOSE (r<150,g>140,b>140), is in the D/L/R frames   U 23/25 frames, min 2 px, median 6 · D 25/25 frames, min 63 px, median 71 · L 25/25 frames, min 20 px, median 28 · R 25/25 frames, min 22 px, median 30 · SHEET frame 0 strict/loose px: U 0/0 None D 848/1030 [66, 255, 255] L 229/276 [72, 255, 255] R 229/276 [72, 255, 255]
+  PASS  2a   while walking, every consecutive pair of crops differs inside the box (mean |diff| > 0.5)   U min 6.29 mean 9.57 (sheet frames [18, 19, 20, 22, 23, 24]..) · D min 5.97 mean 9.96 (sheet frames [17, 18, 19, 20, 21, 23]..) · L min 11.49 mean 13.83 (sheet frames [16, 17, 18, 19, 20, 21]..) · R min 11.36 mean 13.68 (sheet frames [14, 16, 17, 18, 19, 20]..)
+  PASS  2b   parked, no input: the walk cycle does not run (sheet frame 0, not moving); only the breath moves the crops (mean |diff| < 5.0)   max 3.565 over 5 pairs · frame [0] · moving [False]
+  PASS  3a   the L still and the MIRRORED R still are near-identical on the body (mean |diff| < 8)   mean |diff| 0.34 over 864 body px (box x 29..98) · facings L/R frame 0/0
+  PASS  3b   and the U still differs from the D still (mean |diff| > 8)   mean |diff| 49.69 over 1021 px
+  PASS  4a   the contact shadow SHOWS under the ball: >= 8% of the dropped ellipse (drop 1.18) is outside the body in every facing, and 2px clear of the body it takes >= 25% of the stone's luminance (nominal 42%) against the same pixels with the player two squares away   U 217 of 217 ellipse px outside the body (100%), 217 clear px read 14.5 vs 24.5 away = 41% darker · D 217 of 217 ellipse px outside the body (100%), 187 clear px read 14.2 vs 24.2 away = 41% darker · L 211 of 217 ellipse px outside the body (97%), 178 clear px read 14.1 vs 23.9 away = 41% darker · R 211 of 217 ellipse px outside the body (97%), 178 clear px read 14.2 vs 24.2 away = 41% darker
+  PASS  4b   and the same against the bare plate (player far off), every facing   U 14.5 vs 24.5 plate = 41% darker · D 14.2 vs 24.2 plate = 41% darker · L 14.1 vs 23.9 plate = 41% darker · R 14.2 vs 24.2 plate = 41% darker
+  PASS  6a   the ball can be SEEN: the gate's 1a metric off the files, WCAG contrast of the annulus ink vs the bare plate >= 2.0 in every facing, and >= 60%% of the hit disc changed   U ink rgb(209,119,52) vs plate rgb(63,44,46) 3.99:1, covers 92% of 675px · D ink rgb(155,132,88) vs plate rgb(63,44,46) 3.63:1, covers 85% of 675px · L ink rgb(197,122,63) vs plate rgb(63,44,46) 3.87:1, covers 89% of 675px · R ink rgb(196,121,63) vs plate rgb(63,44,46) 3.84:1, covers 90% of 675px
+  PASS  5a   every shot is > 20% lit on the game canvas   min 84.4% over 113 shots
+  PASS  5b   every PNG on disk is above its size floor (crops >= 12KB, desktop >= 700KB)   smallest crop 45KB · desktop 1353KB
+  PASS  5c   no page errors   clean
+
+  VERDICT  13 of 13 passed · GREEN
+
+  FILES
+    output/player-art/{U,D,L,R}-f01..f25.png · parked-f01..f06.png · still-{U,D,L,R,away,plate}.png · stills-quad.png
+    output/player-art/desktop.png · walk.gif · meta.json · REPORT.json · _analyse.py

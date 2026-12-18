@@ -1,0 +1,9 @@
+[
+ "side walk v3 \u00a71.1: body rf +6 (squash W1/W3, tf 0,+0.8 W2/W4), hood rf 4.5/2.0 lag 1, hood-tip rf -24/-14 lag 3 (separable S_hood-tip), near cloak-L +12/+4/-4/+4 lag 2 (hem +4/+2/0/+2 lag 3), far cloak-R -1/+4/+9/+4 lag 2 (hem 0/+2/+4/+2 lag 3), near stub-L rf -28 tf +1.0 / 0 / +28 tf -1.0 / 0 lag 1, visor h 0.8; lean lift 12 sin|rf| on the composed pose",
+ "look-ahead v3 \u00a71.2: baked head-only variants; LA-S-cam = hood-34/visor-34/visor-clip-34 + S_hood-tip hidden (visor h 1.0, R2-D3); LA-F-L/R = hood-34[-left]/visor-34[-left]/visor-clip-34[-left] + hood t -/+1.0, r +/-2; LA-F-U = LA-F-R; LA-S-up hood rf -5, visor v 0,+1.8 h 0.8",
+ "stop v3 \u00a73.1: 9 f @24; key frames per group: body/visor X1 0, X2 2, X3 5, I1 7; hood X1 0, X2 2, X3 5, X4 7, I1 9; stubs X2 3, X3 6, I1 8; collars X2 3, X3 6, X4 8, I1 9; hems + hood-tip X2 4, X3 7, I1 9; X4 = I1 + 0.3 (X2 - I1); ease-out into I1; T6 (c) mix as v2 incl. collars",
+ "celebrate v3 \u00a73.2: one clip; f0 front K0 take, f1 K0 moving hold s 1.07,0.93, f2 K0b pop, f3-f4 side L SPIN, f5 back K2 flare, f6 K2 moving hold (cloak-R +15, hood-tip -7), f7 side R SPIN cloaks rf +12, f8-f25 front K3 grin hold (hood -10 f8 -> -8 f10 -> -9 f24; visor h 0.45 -> 0.35 f14, v x 3.0 -> 3.8 f18-f21; cloak-R +4 f8 -> -2 f12 -> 0 f16, hem lags 3 f), settle f25-f30 (hood -2.5 f28, visor h 1.0 v 2.5 f28) -> I1",
+ "cyan \u00a72.3: scan SC1 lid 0.35 -> 0.20, tilt -4 -> 0; perk P1 lid 0.45 -> 0.25, tilt 0 -> +2",
+ "cyan stop \u00a72.3: B1 lid 0, tilt +4, ps 0.90, eye 1.08 (wide alert); B2 lid 0.05, tilt +3, eye 1.05; B3 lid 0.05, tilt +5 (as v2); body squash kept",
+ "cyan taunt \u00a72.3: U1 lid 0.50 -> 0.20, tilt -4 -> +6, ps 1.05, eye 1.00,0.92 (cheek squint), grin; hops and U2 as v2 (v1 mouth scale keys removed; U2 f21-f33 mouth 1.00 -> 1.06 one ramp, held to the smile swap at f35)"
+]

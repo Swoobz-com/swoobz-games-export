@@ -1,0 +1,25 @@
+node --check: PASS 3/3
+self-test: 17.4 at 60 Hz -> PASS*
+self-test: 17.4 at 57 Hz -> PASS*
+self-test: 18.6 at 60 Hz -> FAIL
+self-test: missing cell -> INCOMPLETE
+self-test: unattributed gap > 250 ms -> FAIL
+self-test: failed after-throttle + page error + dropped sample -> INVALID
+self-test: absolute owned server -> accepted; same-basename different-dir pid -> refused
+cache 54 MB pre / 66 MB post → over budget
+cache touched → used advanced after creation; creation alone not counted
+0 samples → FAIL
+17.4 @60 Hz → PASS*
+17.4 @57 Hz → PASS*
+18.6 @60 Hz → FAIL
+missing cell → INCOMPLETE
+page error → INVALID
+a >250 ms gap → FAIL
+same-basename different-dir pid → refused
+own absolute path → accepted
+cache 54 MB pre / 66 MB post → over budget
+0 samples → FAIL
+HEAD_DIR/NEW_DIR absent → refused
+working-tree board hash mismatch → refused
+HEAD_PORT/NEW_PORT env defaults → 5190/5191
+EXIT 0

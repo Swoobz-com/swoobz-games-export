@@ -1,0 +1,48 @@
+f-clean-def-1 exit=0 md5=3e06693e H2b=PASS energy=0.800 count=0.908 | VERDICT  5 of 5 passed · GREEN
+f-clean-def-2 exit=0 md5=3e06693e H2b=PASS energy=0.795 count=0.921 | VERDICT  5 of 5 passed · GREEN
+f-clean-def-3 exit=0 md5=3e06693e H2b=PASS energy=0.801 count=0.909 | VERDICT  5 of 5 passed · GREEN
+f-clean-def-4 exit=0 md5=3e06693e H2b=PASS energy=0.802 count=0.912 | VERDICT  5 of 5 passed · GREEN
+f-clean-def-5 exit=0 md5=3e06693e H2b=PASS energy=0.801 count=0.909 | VERDICT  5 of 5 passed · GREEN
+f-clean-def-6 exit=0 md5=3e06693e H2b=PASS energy=0.796 count=0.924 | VERDICT  5 of 5 passed · GREEN
+f-clean-def-7 exit=0 md5=3e06693e H2b=PASS energy=0.800 count=0.908 | VERDICT  5 of 5 passed · GREEN
+f-clean-def-8 exit=0 md5=3e06693e H2b=PASS energy=0.796 count=0.924 | VERDICT  5 of 5 passed · GREEN
+f-clean-env-1 exit=0 md5=3e06693e H2b=PASS energy=0.800 count=0.851 | VERDICT  5 of 5 passed · GREEN
+f-clean-env-2 exit=0 md5=3e06693e H2b=PASS energy=0.800 count=0.851 | VERDICT  5 of 5 passed · GREEN
+f-clean-env-3 exit=0 md5=3e06693e H2b=PASS energy=0.801 count=0.854 | VERDICT  5 of 5 passed · GREEN
+f-clean-env-4 exit=0 md5=3e06693e H2b=PASS energy=0.802 count=0.854 | VERDICT  5 of 5 passed · GREEN
+f-mut-a80-def exit=0 md5=14f1c3e0 H2b=PASS energy=0.636 count=0.916 | VERDICT  5 of 5 passed · GREEN
+f-mut-a80-env exit=0 md5=14f1c3e0 H2b=PASS energy=0.641 count=0.847 | VERDICT  5 of 5 passed · GREEN
+f-mut-a64-def exit=0 md5=fbea32e9 H2b=PASS energy=0.511 count=0.901 | VERDICT  5 of 5 passed · GREEN
+f-mut-a64-env exit=0 md5=fbea32e9 H2b=PASS energy=0.511 count=0.841 | VERDICT  5 of 5 passed · GREEN
+f-mut-a62-def exit=1 md5=4ce43bb7 H2b=FAIL energy=0.493 count=0.907 | VERDICT  4 of 5 passed · RED
+f-mut-a62-env exit=1 md5=4ce43bb7 H2b=FAIL energy=0.496 count=0.839 | VERDICT  4 of 5 passed · RED
+f-mut-a60-def exit=1 md5=0b354760 H2b=FAIL energy=0.480 count=0.890 | VERDICT  4 of 5 passed · RED
+f-mut-a60-env exit=1 md5=0b354760 H2b=FAIL energy=0.480 count=0.839 | VERDICT  4 of 5 passed · RED
+f-mut-a40-def exit=1 md5=2c21c5b6 H2b=FAIL energy=0.319 count=0.892 | VERDICT  4 of 5 passed · RED
+f-mut-a40-env exit=1 md5=2c21c5b6 H2b=FAIL energy=0.320 count=0.830 | VERDICT  4 of 5 passed · RED
+f-mut-a20-def exit=1 md5=2f0092d9 H2b=FAIL energy=0.161 count=0.825 | VERDICT  4 of 5 passed · RED
+f-mut-a20-env exit=1 md5=2f0092d9 H2b=FAIL energy=0.160 count=0.800 | VERDICT  4 of 5 passed · RED
+f-mut-a10-def exit=1 md5=0ac2b727 H2b=FAIL energy=0.082 count=0.816 | VERDICT  4 of 5 passed · RED
+f-mut-a10-env exit=1 md5=0ac2b727 H2b=FAIL energy=0.082 count=0.763 | VERDICT  4 of 5 passed · RED
+f-mut-a05-def exit=1 md5=026805bc H2b=FAIL energy=0.040 count=0.711 | VERDICT  4 of 5 passed · RED
+f-mut-a05-env exit=1 md5=026805bc H2b=FAIL energy=0.039 count=0.671 | VERDICT  4 of 5 passed · RED
+f-mut-nothief-def exit=1 md5=7fd1b073 H2b=FAIL energy=0.000 count=0.000 | VERDICT  3 of 5 passed · RED
+f-mut-nothief-env exit=1 md5=7fd1b073 H2b=FAIL energy=0.000 count=0.000 | VERDICT  3 of 5 passed · RED
+f-mut-vanish-def exit=1 md5=7f4913f8 H2b=FAIL energy=0.000 count=0.000 | VERDICT  4 of 5 passed · RED
+f-mut-vanish-env exit=1 md5=7f4913f8 H2b=FAIL energy=0.000 count=0.000 | VERDICT  4 of 5 passed · RED
+f-mut-strikeonly-def exit=0 md5=ec8e33de H2b=PASS energy=0.795 count=0.922 | VERDICT  5 of 5 passed · GREEN
+f-mut-strikeonly-env exit=0 md5=ec8e33de H2b=PASS energy=0.796 count=0.874 | VERDICT  5 of 5 passed · GREEN
+f-control-def-1 exit=0 md5=3e06693e H2b=FAIL energy=0.000 count=0.000 | VERDICT  2 of 5 passed · GREEN (the control turns every aimed assertion RED; H2a: the blow landed)
+f-control-def-2 exit=0 md5=3e06693e H2b=FAIL energy=0.000 count=0.000 | VERDICT  2 of 5 passed · GREEN (the control turns every aimed assertion RED; H2a: the blow landed)
+f-control-def-3 exit=0 md5=3e06693e H2b=FAIL energy=0.000 count=0.000 | VERDICT  2 of 5 passed · GREEN (the control turns every aimed assertion RED; H2a: the blow landed)
+f-control-def-4 exit=0 md5=3e06693e H2b=FAIL energy=0.000 count=0.000 | VERDICT  2 of 5 passed · GREEN (the control turns every aimed assertion RED; H2a: the blow landed)
+f-control-env-1 exit=0 md5=3e06693e H2b=FAIL energy=0.000 count=0.000 | VERDICT  2 of 5 passed · GREEN (the control turns every aimed assertion RED; H2a: the blow landed)
+f-control-env-2 exit=0 md5=3e06693e H2b=FAIL energy=0.000 count=0.000 | VERDICT  2 of 5 passed · GREEN (the control turns every aimed assertion RED; H2a: the blow landed)
+f-control-noblow-def exit=1 md5=eb8bb329 H2b=FAIL energy= count= | VERDICT  1 of 5 passed · INVALID CONTROL — no blow landed (H2a red), so H2b red proves nothing
+f-control-noblow-env exit=1 md5=eb8bb329 H2b=FAIL energy= count= | VERDICT  1 of 5 passed · INVALID CONTROL — no blow landed (H2a red), so H2b red proves nothing
+z-clean-def exit=0 md5=3e06693e H2b=PASS energy=0.801 count=0.910 | VERDICT  5 of 5 passed · GREEN
+z-clean-env exit=0 md5=3e06693e H2b=PASS energy=0.801 count=0.855 | VERDICT  5 of 5 passed · GREEN
+z-control-def exit=0 md5=3e06693e H2b=FAIL energy=0.000 count=0.000 | VERDICT  2 of 5 passed · GREEN (the control turns every aimed assertion RED; H2a: the blow landed)
+z-control-env exit=0 md5=3e06693e H2b=FAIL energy=0.000 count=0.000 | VERDICT  2 of 5 passed · GREEN (the control turns every aimed assertion RED; H2a: the blow landed)
+z-mut-a40-def exit=1 md5=2c21c5b6 H2b=FAIL energy=0.320 count=0.881 | VERDICT  4 of 5 passed · RED
+z-mut-vanish-env exit=1 md5=7f4913f8 H2b=FAIL energy=0.000 count=0.000 | VERDICT  4 of 5 passed · RED

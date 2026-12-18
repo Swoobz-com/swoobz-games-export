@@ -1,0 +1,94 @@
+{
+  "physics_bake": {
+    "best_phase_ms": -1.280860958417974,
+    "rms_motion_difference_pctH": 0.01696714997088998,
+    "max_centered_motion_difference_pctH": 0.06673398627733856
+  },
+  "rendered_free_decay": {
+    "first_half_second_halfstroke_pctH": [
+      0.16347079746474139,
+      0.4262589027651668,
+      0.6652067853188126,
+      0.862970461293508,
+      1.0143217503569986,
+      1.0964205062985064
+    ],
+    "last_half_second_halfstroke_pctH": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "last_over_first": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "seams": {
+    "front": {
+      "roi": "body x230:370 y270:340; S41 setup fixed camera; premultiplied Rec709 absolute Laplacian; Hough horizontal length>=35px",
+      "baseline": [
+        1.683769941329956,
+        0
+      ],
+      "laplacian_ratio_range": [
+        3.7946063311613605,
+        6.348043249149031
+      ],
+      "horizontal_lines_range": [
+        3,
+        16
+      ]
+    },
+    "side": {
+      "roi": "body x230:370 y270:340; S41 setup fixed camera; premultiplied Rec709 absolute Laplacian; Hough horizontal length>=35px",
+      "baseline": [
+        1.683769941329956,
+        0
+      ],
+      "laplacian_ratio_range": [
+        3.7946063311613605,
+        6.348043249149031
+      ],
+      "horizontal_lines_range": [
+        3,
+        16
+      ]
+    },
+    "back": {
+      "roi": "body x230:370 y270:340; S41 setup fixed camera; premultiplied Rec709 absolute Laplacian; Hough horizontal length>=35px",
+      "baseline": [
+        1.683769941329956,
+        0
+      ],
+      "laplacian_ratio_range": [
+        3.7946063311613605,
+        6.348043249149031
+      ],
+      "horizontal_lines_range": [
+        3,
+        16
+      ]
+    }
+  },
+  "maker_mask_reproduction": {
+    "hip": {
+      "halfstroke_pctH": 2.696865710696329,
+      "cubic_correlation_lag_ms": 1.4802973661668755e-14
+    },
+    "torso": {
+      "halfstroke_pctH": 2.134943832895254,
+      "cubic_correlation_lag_ms": 41.06432493962893
+    },
+    "crown": {
+      "halfstroke_pctH": 1.483157131450159,
+      "cubic_correlation_lag_ms": 122.54675641233388
+    }
+  }
+}

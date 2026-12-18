@@ -1,0 +1,33 @@
+GATE-DIFF SELF-CHECK r18 shipped probes (dispagree 47cb627a, s44 725e9645) -> r19 (dispagree fab84c48, s44 fae9bc85). _qa-xl-play.mjs 28d222d1 unchanged (0-line diff).
+Every REMOVED line that carried an assertion / exit, with where it went and the ruling that allows the change:
+dispagree
+ d329  broken-not-absent (grep>0 but unreachable) -> naRow(): every N-A row with grep>0 is RED 'present-in-source'. KEPT (now per clause, U7).
+ d485  key floor (max>=2 RED) -> same line in the direct-load compare loop. KEPT verbatim.
+ d487  __s41DispOff hook true -> U8: census dispCache.off must be TRUE in the direct load AND FALSE in the cached load (two lines). REWRITE BY U8; must-fail --control=directnooff.
+ d488  DIRECT arm used a record -> same line. KEPT verbatim.
+ d543  rim vacuity (record walk only) -> U6: rim cells walked in the record walk OR the late-cell arm. REWRITE BY U6.
+ d588/589 late-cell vacuity / LSB -> same lines; a tree with dispLate grep 0 writes a named N-A row (U7). KEPT.
+ d680  no key served (vacuity) -> same line, read when per-paint-source is declared present (it is, on both trees). KEPT.
+ d684-688, d691, d693 census demandFailed/demandMsMax/syncBuilds/inBlit/inDemandBuild/decodeDead/building -> censusClause(), same predicate and message; a field typeof undefined AND grep 0 is a named N-A row, grep>0 is RED (U7). KEPT.
+ d689  demandSync vacuity (>0, uncontrolled only) -> U6: POSITIVE assertion demandSync == 0 in EVERY arm; HEAD half named N-A (grep 0). REWRITE BY U6; must-fail --control=demandwarm.
+ d692  scratchBlits>0 (uncontrolled) -> same, same !CONTROL condition. KEPT.
+ d698/699 fillsInPaint (not counted = RED; !=0 RED) -> censusClause with both messages; not counted AND grep 0 = named N-A (U7), grep>0 = RED. KEPT (U7 per clause).
+ d716  page errors (one launch) -> page errors per load: cached, direct, record-key cached, record-key direct. KEPT (x4).
+ d725/726 nomask conjunction (maskReads/heldCells; key AND full-record cells AND late cells) -> ITEM 1 SPLIT: nomask arm (a) blank blits>=1, (b) >=1 RED key with source record AND blank-blit delta, (c) >0 RED record cells, plus INVALID lines for 0 blank blits / only late-direct keys; lateshift arm: the late-cell leg, threshold unchanged (lateRed<1 RED). heldCells (the harness-cleared cell) is RETIRED by the brief. REWRITE BY ITEM 1.
+ d802-804 phone-body vacuity / bound / records -> same three lines inside the bounded-wait success branch (a wait expiry is an INVALID row). KEPT verbatim.
+ d979, d981, d984 phone-rim vacuity / LSB / page errors -> same lines; a tree with rimCells AND dispLate grep 0 writes a named N-A row (U7). KEPT.
+ d982/983 phone-rim INVALID-if-not-fired / moved-a-cell under nomask|rimnomask -> same lines under lateshift|rimnomask (the phone-rim leg is a fill shift). REWRITE BY ITEM 1 SPLIT.
+ d988  late-cell arm RED under nomask -> same line under lateshift. REWRITE BY ITEM 1 SPLIT.
+ Harness writes into product state (r18 :365-375, :489-499 clearRect / d.cells[i]=0 / d.filled-1) and the walk bypass (:534-535) DELETED by ITEM 1; the walk skips every unfilled cell again (the r17 form).
+s44
+ s73   whole-probe N-A exit(0) on any absent symbol -> U7: named N-A row per absent clause, asserted-absent drain counters read 0, checks B-H RUN. REWRITE BY U7.
+ s116  bounded drain timeout RED exit 1 -> INVALID exit 1 with the named row (U7 / fable item 1; INVALID blocks as RED). REWRITE BY U7.
+ s136/150 B/C late-or-record service guards -> same check (else-branch), named N-A only when displayServed greps 0 on the served tree (U7). KEPT; U1 first-sample/retry printout ADDED.
+ s189  final status print -> adds GREEN-with-N-A wording; not an assertion.
+ H fillsInPaint conjunction: on a tree that counts it (r19) the r18 check runs byte-identical; on a tree with fillsInPaint grep 0 (LF HEAD) a named N-A row + the remainder of the conjunction scored as its own check. U7.
+ H round-11 counters: named N-A rows only when decodeDead AND scratchBlits are absent (grep 0); otherwise the r18 check runs.
+ADDED gates: per-launch served-md5 over HTTP (dispagree), Chrome-flags INVALID line, U8 cached/direct same-key INVALID, record-key arm (agreement, null-source INVALID, vacuity INVALID, nomask a-c), ITEM 5 cached==walked and in-paint walk lines, ITEM 6 twoghost line, bounded-wait INVALID rows, U1 retry printout.
+Nothing deleted outside U1-U8 / ITEM 1; nothing downgraded to a log; nothing replaced by a source-text check; no line made conditional on a harness-owned boolean (conditions are product symbol presence = typeof + grep on the served tree, per U7).
+ADDENDUM (final shipped probes: dispagree dc59b94b, s44 4eee80f1; diffs regenerated against the r18 shipped copies):
+ dispagree fab84c48 -> dc59b94b: readiness only - openBoard waits (bounded, named row on expiry) for all 16 ghost warm copies and a stable __warmReady() census in the NON-held loads (U8 same-state requirement; the s38 cast read 9 of 12 keys 29-189 LSB apart across the two loads without it). No assertion touched.
+ s44 fae9bc85 -> 4eee80f1: the HEAD-only remainder check (reached only when fillsInPaint greps 0) N-As its kernel-cost sub-clause when builtEver greps 0 (it compared 0 <= NaN on LF HEAD). The r19 path (fillsInPaint present) runs the r18 H check byte-identically.

@@ -1,0 +1,22 @@
+FINAL TREE 2026-10-02 (fix round, version 4)
+9309b9dfc0041e71c4d8b67c2302ed6d  envworld.js
+667ce24c38f3ff286a7ecf02db55b371  boardxl.html.patch
+3c79f0749089e1fa6d9a394fe5bcf5e2  manifest.json
+worktree files:
+9309b9dfc0041e71c4d8b67c2302ed6d  js/envworld.js
+d561bc294479eb68cc714790db2190c7  boardxl.html
+3c79f0749089e1fa6d9a394fe5bcf5e2  assets/env-world/zone1/manifest.json
+b5c336163fd14968b7d6cf03138aaae7  assets/env-world/zone1/masks/P03.png
+bcb67bb087f7162f835505d0d32c73fd  assets/env-world/zone1/masks/P10.png
+546b89d6c02bd12c95f62058bf3257a5  js/xlplay.js
+a22e946b82a50fdab16510217fd0b4f9  js/boardxl.js
+b1d51d8b7d3be695056cda058806c7c5  js/boardxl-map.js
+older snapshots:
+cd7d62d2d89168e113efdc13631601d1  envworld.cd7d62d2.js
+8228c7e4ce1af16a28d604929d5ae231  envworld.verified-r2.js
+e73188f4c6d5b89e4b4193f47dbae4bd  manifest.pre-flowexclude.e73188f4.json
+
+VERSION 5 (t13, 2026-11-06)
+3365a1d7cdad7378a025d967c3788894  envworld.v5-3365a1d7.js  (= worktree js/envworld.js)
+486401e381ed40fe113b5cbfd25e686e  worktree boardxl.html (v4 d561bc29 + the 2-line __envStep harness seam)
+9ddd9ab0635b3ff2b2cf054bcd37786c  envworld.v6-9ddd9ab0.js  (version 6, t13r2; diff from v5: envworld.v5-3365a1d7-to-v6-9ddd9ab0.diff)

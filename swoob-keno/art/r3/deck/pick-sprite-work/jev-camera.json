@@ -1,0 +1,29 @@
+{
+  "request": {
+    "model": "jev-latest",
+    "state": {
+      "target": "One raft, exact d14 elevated three-quarter view. Nearly horizontal front edge, four rounded logs, two ropes, no camera roll. Allowed two attempts per sprite, $0.60 cap. First raft $0.15, boat $0.15.",
+      "maker_observation": "First raft has four broad logs, two rope bindings, no number, dark central wood and visible front ends, but front edge slopes about 20 degrees down-right whereas reference is nearly horizontal. First boat has clear skull, black to grey sail and no water on uniform green. Raft silhouette is too rotated for d14 row alignment.",
+      "proposed_action": "Use second raft generation changing only the camera alignment constraint to front edge horizontal and back/front rope bindings parallel to horizontal screen axis; keep same style, material, lighting, seed and reference."
+    },
+    "questions": {
+      "needs_camera_correction": {
+        "type": "noul",
+        "instructions": "Does the described raft require the proposed camera-alignment correction to satisfy the d14 reference constraint?"
+      }
+    }
+  },
+  "response": {
+    "model": "jev-1.13.0",
+    "answers": {
+      "needs_camera_correction": {
+        "type": "noul",
+        "noul": 0.88
+      }
+    },
+    "usage": {
+      "input_tokens": 474,
+      "output_tokens": 24
+    }
+  }
+}

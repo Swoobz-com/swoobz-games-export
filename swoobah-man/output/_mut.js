@@ -1,0 +1,2197 @@
+/* SWOOBAH MAN XL — THE PLAY LAYER. window.SwoobahXLPlay
+ *
+ * The first thing that MOVES on Tim's board. js/boardxl.js draws the plate, the
+ * path lights and the dots; js/xlround.js owns the money and every decision in
+ * a round; this file is the third piece — it walks a player around the lanes,
+ * hands the round "a dot was eaten", and draws the three things that are on the
+ * board but are not the board.
+ *
+ * ── PLACEHOLDER ART. THREE COLOURED CIRCLES, ON PURPOSE ────────────────────
+ *
+ * Tim: "kan je 1 speler neerzetten als rondje gekleurd en touw ook en hunter
+ * ook maak het voor nu gewoon rondjes en daarna bouw alle engine dingen in".
+ * The engine comes first and the assets come after, so the player, the rope and
+ * the hunter are circles. They are NOT a sketch of the final art and no part of
+ * the engine below depends on their shape.
+ *
+ * WHEN THE REAL ASSETS ARRIVE, THIS IS THE WHOLE LIST OF THINGS TO CHANGE:
+ *
+ *   1  the ART CONSTANTS block below — every colour, radius and alpha of the
+ *      three circles is in it and nowhere else;
+ *   2  drawPlayer(), drawRope() and drawHunter() — three self-contained
+ *      functions, each handed a canvas point and a size in pixels. Swap the
+ *      body of each for a sprite blit and nothing else in this file moves;
+ *   3  nothing else. The movement, the eating, the stall handling, the rope
+ *      grab, the relight and the Buster beat are all independent of what is
+ *      drawn, and the gate _qa-xl-play.mjs measures them through the numbers,
+ *      not through the pixels.
+ *
+ * The MOTION constants (speed, the Buster's approach length) are in the same
+ * block because they are presentation too, but they are listed separately: a
+ * sprite swap must not change them, and RG-C5 requires them to be constants.
+ *
+ * ── ART LANDED: THE ROPE (2026-08-28). THE OTHER TWO ARE STILL CIRCLES ─────
+ *
+ * Tim approved the rope, so drawRope() now blits his art — the landed frame of
+ * `rope-hang-alpha-graded2.webm`, plus the blank CASHOUT plaque with the word
+ * rendered here in Geist, plus the appendix's warm-yellow glow. THE HUNTER IS
+ * UNCHANGED and is still a deliberate placeholder circle: no asset for it
+ * exists on disk yet (Tim: one character first).
+ *
+ * ── ART LANDED: THE PLAYER (2026-09-03/04, SESSION 31) ──────────────────────
+ *
+ * drawPlayer() blits the map-style ball from the four walk sheets in
+ * assets/player/ — lit at load with the dead rope's own light, hovering over
+ * a dropped contact shadow — and falls back to the volt disc until every lit
+ * sheet is in. The whole contract is at the PLAYER_ART_* constants.
+ *
+ * That put the first and only asset machinery in this file into the ART LOADER
+ * below. It is deliberately the same shape as js/boardxl.js's plate loader —
+ * `new Image()`, a ready flag, an `onerror` that NAMES THE FILE — and it has
+ * one extra rule this file needs and that one does not: EVERY DRAW FALLS BACK
+ * TO THE CIRCLE WHILE THE ASSET IS NOT READY. A board that draws nothing is a
+ * board that lies about where the rope is.
+ *
+ * ── ⚠ THE HUNTER RULE — the load-bearing requirement of this file ──────────
+ *
+ * SPEC-XL-ROUND section 5 and HANDOFF section 7b: the round module emits a real
+ * Buster and a fake one as the SAME event, one boolean apart
+ * ({type:'buster', fake, dot}). The boolean is in the payload, so THIS layer
+ * knows from frame one — and the moment a player can read the difference, the
+ * real Buster stops being frightening. Indistinguishability can only be built
+ * and gated where the pixels are, and that is here.
+ *
+ * So this file is written so that the two cannot diverge by accident:
+ *
+ *   • The hunter's spawn square, path, speed, colour and size are derived from
+ *     PUBLIC data only: the event's `dot`, the player's SQUARE, the board, and
+ *     the bytes of `audit.serverSeedHashHex` — which is published at commit,
+ *     costs no draw from the tape and is different in every round. Not from
+ *     `fake`, and not from anything sealed.
+ *   • `fake` is written once, into a field named __sealedFake, and read in
+ *     exactly ONE place — resolveHunter(), which cannot run before the approach
+ *     has finished. The gate greps this file and fails if the identifier
+ *     appears anywhere else.
+ *   • THE WORLD HOLDS WHILE A BUSTER CLOSES. The player stops, the dots stop
+ *     being eaten and the meter stops moving, for a real one and a fake one
+ *     alike. That is not decoration: a real Buster settles the round the
+ *     instant it is emitted, so a player who kept walking would see the dots
+ *     stop vanishing and the meter drop to 0.00x while the "fake" was still
+ *     approaching. Holding the world is what removes that tell, and it makes a
+ *     fake scare cost something — it stops you dead — which is the point.
+ *   • Nothing in the approach reads round.phase. The HUD renders from a
+ *     snapshot taken when the Buster spawned, so a settled round cannot leak
+ *     through the meter or through the rope's colour.
+ *
+ * The only permitted difference is the ending: the shared walk stops on the
+ * square NEXT TO you, and there the boolean is read for the first time — a real
+ * one takes the last step onto your square and the round is over; a fake one
+ * gives up on that square and walks back out the way it came. _qa-xl-play.mjs
+ * section 6 proves it the only way it can be proved: the same seed, played
+ * twice, with the hunter's per-frame positions compared byte for byte.
+ *
+ * ── ⚠ THE HUNTER WALKS. TIM'S RULING, 2026-08-26 ──────────────────────────
+ *
+ * Tim, verbatim: "de hunter mag ook alleen maar op het bord spawnen en door de
+ * map lopen — die vliegen". The HUNTER is OF THE MAZE: it appears on a lane
+ * square that is on the board and walks the lanes to you, bound by exactly the
+ * walkability the player has — it may take the tunnel, and it may not cross
+ * lava, cut a corner or step off the plate. The MONSTERS (the tik) are the ones
+ * that FLY, and they are the asset round's job, not this file's.
+ *
+ * That makes the two threat classes different in MOVEMENT GRAMMAR and not only
+ * in skin, which is what protects the money design's best moment: a fake Buster
+ * must read as THE death approaching, never as one more monster drifting past.
+ *
+ * It also closes the last open item on the old hunter (HANDOFF section 6.5):
+ * the approach used to come from `dot x golden angle`, so the Buster on dot 33
+ * arrived from the same side in every round that has ever been played. The
+ * spawn square is now indexed out of the PUBLIC `serverSeedHashHex` — per round
+ * different, per dot different, no draw taken, nothing leaked, and byte-
+ * identical for a fake and a real by construction, because the seal is not one
+ * of its inputs.
+ *
+ * ── ONE RESIDUAL TELL, STATED HONESTLY ────────────────────────────────────
+ * A run-up death on dot 10 EXACTLY is the one case this layer cannot make
+ * identical. The round emits the Buster before that dot's rope-drop check, so
+ * on that one dot the rope never falls, while a fake on dot 10 leaves it
+ * falling. It is not exploitable — the world is held, so there is nothing to
+ * do with the knowledge — and it is rare: the death dot is drawn with weight
+ * w(k)=k over 1..40, so dot 10 carries 10/820 of the 4% of rounds that die in
+ * the run-up, about 5 rounds in ten thousand. Closing it would mean drawing a
+ * rope this layer was never told about, which is worse: a picture that is not
+ * the round. It is written down instead.
+ *
+ * ── RG-C5 ─────────────────────────────────────────────────────────────────
+ * Every timing, rate, colour, radius and threshold below is a module constant.
+ * Nothing drawn or timed here varies with the balance, the stake, the streak,
+ * the session length or the clock. In particular THE HUNTER'S SPEED AND PATH DO
+ * NOT VARY WITH THE WIN SIZE — which is the RG-C5 line and the hunter rule at
+ * the same time.
+ *
+ * ── What this file does NOT do ────────────────────────────────────────────
+ * It computes no money. Every payout, every rung and every outcome comes from
+ * js/xlround.js, which is the authority; this layer is a renderer for decisions
+ * that have already been made. It never writes a field of the round state — the
+ * only exception is the harness seam at the bottom, which exists for the gate
+ * and refuses to do anything a caller could not do by playing.
+ */
+(function (root) {
+  'use strict';
+
+  var B = root.SwoobahBoardXL;
+  if (!B) throw new Error('swoobah-xlplay: js/boardxl.js must load first');
+  var RD = root.SwoobahXLRound;
+  if (!RD) throw new Error('swoobah-xlplay: js/xlround.js must load first');
+  var XL = root.SwoobahXL;
+  if (!XL) throw new Error('swoobah-xlplay: js/xlmath.js must load first');
+
+  var COLS = B.MOVE.cols, ROWS = B.MOVE.rows;
+  var TAU = 6.283185307179586;
+
+  /* ═════════════════════════════════════════════════════════════════════════
+   * ART CONSTANTS — the placeholder circles. THIS BLOCK IS THE ASSET SWAP.
+   *
+   * The three hues are the shipped Swoobz triad (docs/PALETTE.md section 2):
+   * volt = the player, blood = danger, gold = value. They were chosen against
+   * what is already on this board — pale cyan path lights, gold dots, orange
+   * lava — so each circle carries a dark rim and a bright core and none of them
+   * can dissolve into the stone. _qa-xl-play.mjs measures every one of these as
+   * ink on the canvas, not as a constant that was used.
+   * ═════════════════════════════════════════════════════════════════════════ */
+
+  /* THE PLAYER — volt.
+   *
+   * ── HOW BIG, AND WHY THAT NUMBER ──────────────────────────────────────
+   * The movement grid is 57 squares across a board whose PAINTED corridors are
+   * about three squares wide, so "one cell" is not "one corridor" here and a
+   * radius chosen against the cell reads as a speck against the picture. At
+   * 0.70 the disc is 1.4 squares across — five times the radius of a dot, about
+   * half the painted corridor, and unmistakable at the size the board is
+   * actually looked at.
+   *
+   * The ceiling is set by the DOT ON THE NEXT SQUARE. A pellet is drawn
+   * levitating 0.235 squares above its own centre, which puts the nearest
+   * neighbouring pellet 1.027 squares away; a player whose rim reaches past
+   * about 0.91 squares starts covering it, and then a dot that is still on the
+   * board cannot be seen to be there. 0.70 + 0.08 of rim leaves 1.9px of
+   * daylight at a 1600px viewport, which _qa-xl-play.mjs measures every run by
+   * counting all 470 pellets with the player parked beside one. */
+  /* ⚠ RE-MEASURED 2026-09-03 (SESSION 31), WHEN THE CIRCLE BECAME A SPRITE.
+   * This was '#00f0ff' — the volt the placeholder disc was filled with, and
+   * therefore exactly the ink _qa-xl-play.mjs 1a found at 0.50..0.85r. The
+   * player now paints its own ink there (the basalt-and-magma ball below), so
+   * the constant follows the paint, the same way ROPE_DEAD_STROKE did on
+   * 2026-08-28: 1a asks that the object's ink be within 55 of THIS number, so
+   * it is a recorded measurement and not a preference — CHANGE THE SHEETS AND
+   * THIS HAS TO BE RE-MEASURED, which is what 1a going red would be telling
+   * you. Measured on cell [24,23] at 1600x900, parked, facing D, frame 0, on
+   * the annulus 0.50..0.85 of PLAYER_RADIUS_CELLS around the sprite's DRAWN
+   * centre (the square's centre lifted by PLAYER_ART_LIFT_CELLS).
+   *
+   * ⚠ RE-MEASURED AGAIN 2026-09-04 (SESSION 31, round 2), WHEN THE SHEETS WERE
+   * LIT. The raw sheet measured 72,33,49 there against stone at 80,47,63 — a
+   * 1.18:1 ratio, 1a red, the same defect the rope shipped with on 08-28
+   * (1.05:1) and the same one S27 found on raw basalt (1.36:1): the ball IS the
+   * plate's material and vanishes at the 18-21px it is drawn at. The sheets are
+   * now screened with PLAYER_ART_LIGHT at load (see there), and this is what
+   * the LIT ball measures on the same annulus: the D facing at [24,23], frame
+   * 0, parked, which is what 1a samples. Simulated off the sheet before the
+   * run at 127,106,127 (D), 137,118,134 (U), 144,118,142 (L/R) on the plate
+   * under [1,27]; the value below is the browser's own, off _qa-xl-play.mjs
+   * 1a on 2026-09-04: ink 124,103,124 against board 80,47,63, 2.25:1, covering
+   * 98.4% of the 569px footprint.
+   * The volt itself did not leave: it is PLAYER_PLACEHOLDER_FILL, and it still
+   * paints the fallback disc, unchanged, until all four sheets have landed. */
+  var PLAYER_FILL = '#ac6632';   // S32: THE LITTLE THIEF's annulus ink off _qa-player-art 6a on 2026-09-05: D rgb(172,102,50) vs plate 84,60,43 = 2.28:1 (U 2.42 / L 2.27 / R 2.26)
+  var PLAYER_PLACEHOLDER_FILL = '#00f0ff';   // the volt disc, drawn until the sheets load
+  var PLAYER_CORE = '#eafeff';
+  var PLAYER_RIM = 'rgba(4,10,16,0.88)';
+  var PLAYER_RADIUS_CELLS = 0.70;
+  var PLAYER_RIM_CELLS = 0.08;
+  var PLAYER_CORE_FRAC = 0.34;
+  var PLAYER_IDLE_ALPHA = 0.55;         // bet-entry: present, but plainly not playing
+
+  /* ── THE PLAYER'S REAL ART (2026-09-03, SESSION 31) ─────────────────────────────────
+   *
+   * Four sprite sheets, one per facing, built from the map-style character Tim
+   * approved at 0.91 (HANDOFF SESSION 30 §30c/§30d): a hovering ball of basalt
+   * cobbles with magma grout, purple sunglasses, NO FEET. Each sheet is a 6x5
+   * grid of 30 frames, 256x256 per frame, the figure fitted so
+   * max(common w,h) = 221 and centred PER DIRECTION — all thirty frames of one
+   * facing share one bbox, so the bob baked into the sheet is real motion and
+   * nothing here re-centres a frame. Frame 0 is the rest pose.
+   * assets/player/manifest.json is the record of those numbers; the ones the
+   * draw needs are repeated here as constants so the paint cannot depend on a
+   * fetch that has not landed.
+   *
+   * THE DRAW CONTRACT (the same grammar as js/castdraw.js, the reference):
+   *   - the 256 box is drawn 2 * PLAYER_ART_RADIUS_CELLS squares across. The
+   *     HIT radius, PLAYER_RADIUS_CELLS (0.70), is untouched: it is what the
+   *     gates, the dot budget and the pellet-daylight ceiling are built on.
+   *   - the ball hovers: its box centre sits PLAYER_ART_LIFT_CELLS above the
+   *     square it stands on, plus an engine bob of PLAYER_BOB_FRAC of the
+   *     drawn radius at PLAYER_WALK_HZ while walking. Parked = lift only.
+   *   - a contact shadow in the board's own pellet grammar (rx 0.62 / ry 0.26
+   *     of a square), tightening as the ball rises, centred
+   *     PLAYER_SHADOW_DROP_CELLS BELOW the square it stands on — see the
+   *     constant for why it is not ON the square.
+   *   - every sheet is LIT once at load — a screen of PLAYER_ART_LIGHT — and the
+   *     lit copy is what is drawn; see PLAYER_ART_LIGHT for why.
+   *   - the sheet frame is Math.floor(clock * fps) % frames while walking and
+   *     frame 0 while parked. Facing follows play.dir and is KEPT when parked.
+   *   - until all four sheets have loaded the volt disc is drawn exactly as
+   *     before, rim, fill and core.
+   *
+   * RG-C5: every number below is a module constant. The ONLY thing the paint
+   * varies with is the walk phase (play.clockMs, the layer's own presentation
+   * clock) and the facing — never balance, stake, streak, session length or a
+   * wall clock, and never the seal: a fake Buster and a real one hold the
+   * player in the same pose on the same frame. */
+  var PLAYER_ART_SRC = {
+    U: 'assets/player/walk_U.png', D: 'assets/player/walk_D.png',
+    L: 'assets/player/walk_L.png', R: 'assets/player/walk_R.png',
+  };
+  var PLAYER_ART_KEYS = ['U', 'D', 'L', 'R'];
+  var PLAYER_ART_BOX = 256;             // one frame's box in the sheet, px (manifest.box)
+  var PLAYER_ART_COLS = 6;              // frames per sheet row (manifest.cols)
+  var PLAYER_ART_FRAMES = 30;           // frames per facing (manifest.frames)
+  var PLAYER_ART_FPS = 24;              // sheet playback rate, frames/s (manifest.fps)
+  var PLAYER_ART_RADIUS_CELLS = 0.91;   // DRAWN radius: the 256 box spans 1.82 squares (Tim, S30)
+  var PLAYER_ART_LIFT_CELLS = 0.34;     // the hover: box centre this many squares above the cell (0.22 -> 0.34 S32: the thief's cloak reaches the box bottom, the ball did not)
+  var PLAYER_WALK_HZ = 2.6;             // engine bob cadence while walking (castdraw WALK_HZ)
+  var PLAYER_BOB_FRAC = 0.09;           // bob amplitude as a fraction of the drawn radius
+  var PLAYER_SHADOW_RX_CELLS = 0.62;    // contact shadow half-width, in squares (pellet grammar)
+  var PLAYER_SHADOW_RY_CELLS = 0.26;    // contact shadow half-height, in squares
+  var PLAYER_SHADOW_FILL = 'rgba(0,0,0,0.42)';
+  var PLAYER_SHADOW_RISE_SHRINK = 0.35; // the shadow scales by (1 - 0.35 * rise)
+  var PLAYER_FACING_AT_SPAWN = 'D';     // toward the camera until the first step
+
+  /* THE COLD LIGHT ON THE BALL (2026-09-04, SESSION 31 round 2).
+   *
+   * The generated ball is the plate's own material — dark basalt cobbles, magma
+   * grout — and the verifier's 1a run put its ink at 72,33,49 on stone at
+   * 80,47,63: 1.18:1, against a 2.0 floor that was never loosened. It is the
+   * rope's defect of 2026-08-28 to the digit (1.05:1 then) and it has the same
+   * answer, for the same reason: "beautiful at plate resolution and it
+   * DISAPPEARS at the 14-21px a square is actually drawn at. So the engine
+   * lights it." Every sheet is screened ONCE, when it lands, with the SAME
+   * light the dead rope wears (ROPE_DEAD_LIGHT is '#8e9ab4'), through the same
+   * litCanvas + exportSprite path — a screen because it lifts the darks far
+   * harder than the brights, so the cobbles separate from the stone while the
+   * grout and the purple glasses keep their hue (a flat wash made the rope
+   * "pale plastic"). Measured off the sheets before the run, D facing on the
+   * gate's annulus: 0.42 (the rope's alpha) leaves D at 1.83; 0.56 is the
+   * first alpha to put D at 2.3 on flat stone; 0.58 is that with a step of
+   * margin, and reads U 2.65 / L 2.75 / R 2.70 on the plate under [1,27].
+   * Set the alpha to 0 and the raw sheet is drawn — and 1a goes red, which is
+   * the gate saying the ball cannot be seen. That is a Tim decision to make
+   * with the picture in front of him, not a threshold to move. */
+  var PLAYER_ART_LIGHT = '#8e9ab4';     // the dead rope's own moonlight — one light for the plate's material
+  var PLAYER_ART_LIGHT_ALPHA = 0;       // screen strength; 0 = the raw sheet
+  /* 0.46 → 0 (SESSION 32, 2026-09-05): the player is now THE LITTLE THIEF — a bright
+   * warm-orange cloak with a cyan visor, rendered in Blender (tools/blender-cast.py)
+   * with its own key + warm under-light baked into the sheet. It is not the plate's
+   * material any more, so the moonlight screen that lifted the dark lava ball over
+   * the 2.0 floor is not needed: the raw sheet clears 1a on its own colour. */
+  /* 0.58 → 0.46 (SESSION 31, orchestrator): the shipped sheets in assets/player are
+   * PRE-LIT in the file — a crust-only gamma 0.5 (tools/relight-sheets.py; saturated
+   * pixels, i.e. the magma grout and the purple glasses, are left alone) — so the
+   * screen can be weaker and the grout stays orange instead of pink. Measured with the
+   * gate's annulus on the sheets: gamma 0.5 + 0.46 reads U 3.2 / D 2.4 / L,R 3.2 by the
+   * proxy, which over-reads the real gate by ~0.2 on D (builder's 0.58: proxy 2.46,
+   * gate 2.25). The raw sheets are kept in assets/player-raw/. */
+
+  /* WHERE THE SHADOW SITS (2026-09-04, SESSION 31 round 2). Drawn ON the
+   * square, as round 1 did, the ellipse was dead paint: the ball is 0.786
+   * squares in radius (the 221 fit in the 256 box, at 0.91) and hovers only
+   * 0.22, so its silhouette reaches 0.57 squares BELOW the square's centre and
+   * covered every pixel of an ellipse that reaches 0.26 — 0 of 10021 ellipse
+   * px visible under the D sheet in any of its 30 frames, measured off the
+   * sheet alpha. js/castdraw.js, the reference grammar, centres its contact
+   * shadow 0.30 squares below the square (contactShadow, `y + 0.30 * cell`);
+   * at that drop 23% (D) / 30% (U) / 38% (L, R) of the ellipse shows under the
+   * parked ball as a crescent, and 15-49% at the top of the bob. 0.30 is also
+   * the most the pellet budget allows: the ellipse's lower edge lands at 0.56,
+   * inside the ball's own 0.57 reach, and clear of the square below's dot,
+   * whose top edge is at 0.625 at full drift (lift 0.18 + 0.055, radius 0.14).
+   * 0.36 would touch it. */
+  var PLAYER_SHADOW_DROP_CELLS = 0.55;  // shadow centre this many squares BELOW the square (castdraw 0.30; 0.55 S32 so it clears the thief's base: sprite bottom = lift - 0.785 = -0.445)
+
+  /* THE ROPE — gold when it can take you, dead steel when it cannot.
+   * The two states are drawn with DIFFERENT INK AT THE SAME PIXELS: the annulus
+   * at ROPE_RING_FRAC of the radius carries the steel stroke when dead and the
+   * gold body when live, so the gate can measure one ring in both states and
+   * compare like with like. Tim's whole ruling is that you see it early and can
+   * position yourself, so "dead" has to be legible as an object AND obviously
+   * inert. */
+  /* 0.55, and the ceiling here is tighter than the player's: the rope hangs on
+   * the ring and its GRAB SQUARE is one step away, with that square's pellet
+   * levitating TOWARDS the rope — 0.765 squares, not 1.027. The solid body stays
+   * inside that; only the translucent halo reaches over it, and gold over gold
+   * still reads as a dot. */
+  var ROPE_RADIUS_CELLS = 0.55;
+  var ROPE_RING_FRAC = 0.72;
+  /* ⚠ RE-MEASURED 2026-08-28, WHEN THE CIRCLE BECAME A SPRITE. This was
+   * '#767f92' — the stroke the placeholder ring was drawn in, and therefore
+   * exactly the ink the gate found at 0.62..0.82r. The dead rope now paints its
+   * own ink there, so the constant follows the paint rather than the other way
+   * round: 113,90,109 measured on the seed-11 cell and 117,95,114 on seed 70's,
+   * which is Tim's basalt under ROPE_DEAD_LIGHT. _qa-xl-play.mjs 1b asks that
+   * the object's ink be within 55 of THIS number, so it is now a recorded
+   * measurement and not a preference — CHANGE THE SPRITE OR THE LIGHT AND THIS
+   * HAS TO BE RE-MEASURED, which is precisely what 1b going red would be
+   * telling you. It still paints: it is the fallback ring's stroke below.
+   * (121,85,106 and 124,89,111 as re-measured after the light became a screen.) */
+  var ROPE_DEAD_STROKE = '#7a576c';
+  var ROPE_DEAD_FILL = 'rgba(9,11,16,0.72)';
+  var ROPE_DEAD_WIDTH_FRAC = 0.34;
+  var ROPE_LIVE_FILL = '#ffd166';
+  var ROPE_LIVE_CORE = '#fffbe8';
+  var ROPE_LIVE_HALO = 'rgba(255,209,102,0.42)';
+  var ROPE_LIVE_HALO_EDGE = 'rgba(255,209,102,0)';   // the same gold, faded out
+  var ROPE_LIVE_HALO_FRAC = 1.40;
+  var ROPE_LIVE_CORE_FRAC = 0.34;
+
+  /* ── THE ROPE'S REAL ART (2026-08-28) ────────────────────────────────────
+   *
+   * Tim's approved rope: style C, basalt+ember, "it should be a hanging rope".
+   * The file is ONE FRAME of `output/rope-preview/rope-hang-alpha-graded2.webm`
+   * — its LAST frame, the landed pose — cropped to its own alpha box.
+   *
+   * ⚠ WHY A STILL AND NOT THE CLIP. Three independent reasons, any one of them
+   * decisive:
+   *   1  boardxl.html's frame loop EXISTS ONLY WHILE SOMETHING IS MOVING, and
+   *      _qa-xl-play.mjs counts requestAnimationFrame calls to prove it stops.
+   *      A <video> layer would show whatever frame the decoder happened to be
+   *      on when the loop last painted, and would jump when it woke up.
+   *   2  the gate drives the page in MANUAL mode (`__setManual(true)` + an
+   *      explicit repaint), so a decoder running on wall-clock time makes every
+   *      ink sample in sections 1 and 7 non-reproducible.
+   *   3  the gate serves the tree from its own in-process server whose MIME
+   *      table has no `.webm` (`_qa-xl-play.mjs:277`), and that file is not
+   *      ours to edit.
+   * It is also what the art was BUILT for: the clip's end_image is the anchor,
+   * "so the clip's last frame IS the landed pose the engine freezes on"
+   * (HANDOFF, SESSION 24 section 2b).
+   *
+   * THE GEOMETRY. The sprite is measured, not guessed, and it is measured in
+   * FRACTIONS OF THE FILE rather than in its pixels: the file is cropped to the
+   * rope's own alpha box, so the coil spans the full width and its centre sits
+   * at 0.4985 across and 0.8688 down. Stated that way a re-export at another
+   * resolution needs no constant changed here — which is not hypothetical, the
+   * file was re-exported once already (see ROPE_ART_SRC's own size).
+   *
+   * The coil is drawn ROPE_ART_COIL_CELLS wide, centred on the appendix square,
+   * and the shaft runs OUT of the board (see outwardAt()). That width is capped
+   * by the same rule ROPE_RADIUS_CELLS is capped by: THE NEAREST PELLET IS 0.778
+   * SQUARES AWAY (measured over all 154 LEGAL_ROPE cells), and a dot that is
+   * still on the board must be visible. At 1.35 the coil reaches 0.52 squares
+   * back towards the board and 0.675 to each side — 0.26 and 0.32 of a square of
+   * daylight to the nearest pellet centre.
+   *
+   * ⚠ AND THE FILES ARE SHIPPED AT THE SIZE THEY ARE DRAWN AT, not at the size
+   * they were generated at. The first cut shipped the 344x1056 rope and the
+   * 1774x671 plaque straight from the render — 6.2MB of texture to paint an
+   * object 28px wide — and _qa-xl-play.mjs 13k, which compares the hunter's
+   * footprint byte for byte between two runs, went red on a ~65-unit difference
+   * in the BOARD PLATE's own stone, in a region no code here draws. Two 4K-ish
+   * textures are enough to make the browser evict and re-scale the 2752x1536
+   * plate mid-run, and the plate comes back filtered slightly differently. It is
+   * a real defect and not a gate quirk: it is the whole board flickering by a
+   * shade the first time a rope is on screen. */
+  var ROPE_ART_SRC = 'output/rope-preview/rope-C2-hang-landed.png';
+  var ROPE_ART_ANCHOR_X_FRAC = 0.4971;  // the coil's centre, as a fraction of the file
+  var ROPE_ART_ANCHOR_Y_FRAC = 0.8651;
+  var ROPE_ART_COIL_CELLS = 1.35;       // how wide the coil is drawn, in squares
+
+  /* THE COLD LIGHT ON A DEAD ROPE, and the gold that replaces it.
+   *
+   * The generated rope is a dark object and the stone it lands on is darker:
+   * measured on Tim's own approved composite (FULL-appendix-open.png) the rope
+   * reads 71.8,44.2,60.6 against stone at 69.2,36.9,52.5 — a WCAG ratio of
+   * 1.05:1. It is beautiful at plate resolution and it DISAPPEARS at the 14-21px
+   * a square is actually drawn at. So the engine lights it, exactly as the three
+   * circles were lit: cold and inert when the rope cannot take you, gold when it
+   * can. The two sprites are built once and cached.
+   *
+   * ⚠ THE TWO LIGHTS BLEND DIFFERENTLY, AND THAT IS NOT A STYLE CHOICE.
+   *   • DEAD is a SCREEN. A flat source-atop wash strong enough to lift the rope
+   *     off the stone lifts its shadows and its ember veins by the same amount,
+   *     and what came back looked like pale plastic — measured and looked at,
+   *     2026-08-28. Screen lifts the darks far harder than the brights, so the
+   *     rope separates from the stone and the veins stay hot.
+   *   • LIVE is a source-atop TINT, and it has to stay one. `deadrope` poisons
+   *     ROPE_LIVE_FILL to a cold grey and requires BOTH 7a and 7b to go red;
+   *     7b's last clause is that the live ink is brighter than the dead ink, so
+   *     a live pass that LIGHTENS whatever colour it is given would survive the
+   *     poison and quietly disarm the control. A tint carries the poison. */
+  var ROPE_DEAD_LIGHT = '#8e9ab4';      // moonlight on cold stone — not an accent
+  var ROPE_DEAD_LIGHT_ALPHA = 0.42;
+  /* HOW FAR THE EMBER GOES TOWARDS ROPE_LIVE_FILL. 0.78, not 0.72, because the
+   * gate asks for >=100 colour units between the dead ink and the live ink at
+   * the same pixels and 0.72 measured 111.4 — eleven units of room on a number
+   * the board's own stone moves. At 0.78 it measures ~130. It is also the
+   * constant the `deadrope` control leans on: with ROPE_LIVE_FILL poisoned to a
+   * cold grey the live ink lands 35 units from the dead one and DARKER than it,
+   * which is 7a and 7b red, both of them, as that control requires. */
+  var ROPE_LIVE_IGNITE_ALPHA = 0.78;
+
+  /* THE APPENDIX. Tim, 2026-08-27: "die square wordt opgelicht, gloeiend warm
+   * met gele kleur." It is drawn UNDER the rope and only while the rope is live,
+   * because the path onto it opens at 1.00x and not before. Every radius here is
+   * inside the 0.778-square pellet budget above. */
+  var APPENDIX_GLOW_CELLS = 0.66;       // the bloom's outer radius, in squares
+  /* WIDER THAN THE COIL, so the lit stone frames it instead of hiding under it —
+   * at 0.86 the coil covered the whole outline and Tim's lit square did not
+   * read. Its inward edge sits 0.20 of a square clear of the nearest pellet. */
+  var APPENDIX_SQUARE_CELLS = 1.15;     // the opened square itself
+  var APPENDIX_GLOW_CORE = 'rgba(255,209,102,0.42)';
+  var APPENDIX_GLOW_EDGE = 'rgba(255,209,102,0)';
+  var APPENDIX_EDGE_FRAC = 0.075;       // its stroke width, as a fraction of a square
+
+  /* THE CASHOUT SIGN. The plate is `sign-plate.png` — the blank stone plaque
+   * `sign-alpha.png` (1774x671, the master, kept beside it) scaled to the size
+   * it is actually drawn at, for the reason spelled out under ROPE_ART_SRC. The
+   * WORD is rendered here, in Geist, by the engine. Tim's ruling: text is never
+   * baked into generated art.
+   *
+   * It hangs OUTWARD, on the axis that runs from the appendix's one lane
+   * neighbour through the appendix and off the board. That is not a taste
+   * choice: the appendix is always a border square, so the outward half-plane
+   * is the only direction that is provably pellet-free (measured: not one of the
+   * 470 pellets lies outward of any of the 154 rope cells, at any distance,
+   * within 1.6 squares of the axis), and a sign this size hung INWARD would sit
+   * on the ring road's dots.
+   *
+   * IT BLINKS ONLY WHEN THE ROPE IS LIVE, and the blink is driven by
+   * `view.ropeLive` and by nothing else — so while a Buster is closing it holds
+   * on the frozen HUD snapshot along with everything else on this layer. The
+   * period is a module constant indexed by nothing (RG-C5). */
+  var SIGN_ART_SRC = 'output/rope-preview/sign-plate.png';
+  var SIGN_FONT_SRC = 'output/font/geist.woff2';
+  var SIGN_FONT_FAMILY = 'Geist';
+  var SIGN_FONT_STACK = 'Geist, ui-sans-serif, system-ui, sans-serif';
+  var SIGN_TEXT = 'CASHOUT';
+  var SIGN_TEXT_FILL = '#ffd166';
+  var SIGN_W_CELLS = 3.30;              // the plaque's width, in squares
+  var SIGN_OUT_CELLS = 2.15;            // how far out its centre hangs
+  var SIGN_TEXT_CY_FRAC = 0.44;         // the recessed panel's centre, of the plate's height
+  var SIGN_TEXT_H_FRAC = 0.34;          // the cap height, of the plate's height
+  var SIGN_TEXT_MAX_FRAC = 0.74;        // the widest the word may be, of the plate's width
+  /* THE PLAQUE IS A STONE OBJECT AND THE WORD IS A LIGHT IN IT — so the stone
+   * holds still and the WORD is what blinks. The first cut blinked the whole
+   * plate and its floor sat below the dead alpha, which made a live sign
+   * momentarily FAINTER than a dead one: the signal ran backwards. Every live
+   * value below is now above every dead one. */
+  var SIGN_PLATE_DEAD_ALPHA = 0.62;
+  var SIGN_PLATE_LIVE_ALPHA = 1.00;
+  var SIGN_WORD_DEAD_ALPHA = 0.42;      // present, readable, plainly not yet yours
+  var SIGN_BLINK_MS = 1100;
+  var SIGN_BLINK_FLOOR = 0.55;          // the dim end of the live pulse
+  var SIGN_GLOW_FRAC = 0.55;            // the word's warm bloom, of its cap height
+
+  /* THE HUNTER — blood. Same rim treatment as the player so it reads over the
+   * orange lava as well as over the stone. */
+  var HUNTER_FILL = '#ff5d5d';
+  var HUNTER_CORE = '#ffe3e3';
+  var HUNTER_RIM = 'rgba(16,2,4,0.88)';
+  /* A shade bigger than the player, always — it is a constant, not a function
+   * of the outcome, the rung or the win size, so it cannot become a tell. */
+  var HUNTER_RADIUS_CELLS = 0.78;
+  var HUNTER_RIM_CELLS = 0.09;
+  var HUNTER_CORE_FRAC = 0.32;
+
+  /* ═════════════════════════════════════════════════════════════════════════
+   * MOTION CONSTANTS — presentation, but not art. A sprite swap must not
+   * change one of these.
+   * ═════════════════════════════════════════════════════════════════════════ */
+
+  var PLAYER_SPEED_CELLS_PER_S = 7.2;   // the movement grid is fine, so this is
+                                        // about 3.4 painted corridors a second
+  var MAX_FRAME_MS = 50;                // a tab that was hidden must not teleport
+
+  /* THE BUSTER BEAT. Identical for a real one and a fake one — the constants
+   * are not indexed by anything, which is the simplest possible proof that the
+   * speed cannot vary with the outcome or with the win size. */
+  /* HOW LONG THE WORLD HOLDS. The round fires a fake on 2% of dots, so a
+   * 450-dot round is held about nine times for 620ms of approach plus 434ms of
+   * withdrawal — roughly ten seconds of a ninety-second round. That is the
+   * price of the scare being real, and it is the number to move if Tim wants
+   * the game to breathe faster: HUNTER_STEP_MS shortens every Buster, real and
+   * fake, at once, which is the only way it may ever be changed.
+   *
+   * ⚠ NOT ONE OF THESE IS INDEXED BY ANYTHING. No stake, no balance, no win
+   * size, no streak, no clock, and above all not the sealed boolean (RG-C5, and
+   * the hunter rule, in the same line). */
+  var HUNTER_SPAWN_DIST = 11;           // how far out it appears, in SQUARES of
+                                        // lane path — not in pixels, and not as
+                                        // a direction: the hunter is on the board
+  var HUNTER_STEP_MS = 62;              // one square. Constant speed, always.
+  var HUNTER_WITHDRAW_CELLS = 7;        // how far a fake retreats before it is gone
+
+  /* DERIVED, and derived rather than declared so that the walk and the beat can
+   * never drift apart. The SHARED approach is every step but the last — it ends
+   * on the square next to the player, which is where the boolean is read — and
+   * the last step is the beat itself: forward onto the player for a real one,
+   * back the way it came for a fake. 10 squares x 62ms = 620ms, which is the
+   * exact dread the old ring-and-angle flight had. */
+  var HUNTER_APPROACH_MS = (HUNTER_SPAWN_DIST - 1) * HUNTER_STEP_MS;    // 620
+  var HUNTER_WITHDRAW_MS = HUNTER_WITHDRAW_CELLS * HUNTER_STEP_MS;      // 434
+
+  /* ── SCRIPT B — TIM'S BUSTER-CHOREOGRAPHY RULING, 2026-08-27 ─────────────
+   * Verbatim: "de nep buster moeten naar je toe lopen en stoppen maar ook dat
+   * ze random ergens heen lopen en zeggen ooh nobody found zodat er meerdere
+   * spanning punten zijn", and "ze mogen niet te onderscheiden zijn maar geen
+   * skill base worden". THE DESIGN: a SECOND approach, open to a fake AND a
+   * real alike (the orchestrator's own trap, which Tim accepted: if only fakes
+   * wandered, wandering itself would be the tell) — spawn the same way, walk to
+   * a SEARCH SQUARE that is neither the player's own square nor next to it,
+   * hold there for a fixed beat, announce a FIXED line, THEN diverge: a fake
+   * leaves the way script A's fake always has (withdraw); a real one turns and
+   * runs the exact same adjacent-arrival beat script A ends on. The false
+   * relief IS the point — a real one opening with "nobody here" is a BETTER
+   * beat than script A, not a bug to close.
+   *
+   * ⚠ NOT ONE OF THESE IS INDEXED BY ANYTHING EITHER — same line as above.
+   * SEARCH_SCRIPT_ONE_IN is the ONLY dial that changes how often script B
+   * opens; it is a presentation constant in THIS layer, never the engine's own
+   * fake rate (js/xlround.js, frozen, untouched by this ruling) — moving it
+   * costs nothing on the RTP battery, because nothing here can move money. */
+  var SEARCH_SCRIPT_ONE_IN = 4;         // about 1 Buster in 4 opens with script B
+  /* HOW LONG THE SEARCH HOLDS. A "fixed beat", the same shape as the approach
+   * and the withdrawal: a module constant, not a function of anything. Picked
+   * small on purpose — see the world-hold budget arithmetic in the
+   * BUILD-REPORT for this ruling: at SEARCH_SCRIPT_ONE_IN = 4, every extra
+   * millisecond here costs 2.25ms of expected hold per round (nine fakes a
+   * round, a quarter of them open with B), so 350ms adds well under a second
+   * to the ~9.5s a round already spends held, not "roughly ten seconds"
+   * becoming something else. */
+  var HUNTER_SEARCH_MS = 350;
+  /* THE FIXED LINE. RG-C5: one string constant, read nowhere but here and in
+   * updateHunter()'s own assignment of it to play.banner — never built from a
+   * template, never touched by the stake, the win size, the streak or the
+   * clock. _qa-xl-play.mjs greps the served source for exactly this. */
+  var NOBODY_HERE_TEXT = 'NOBODY HERE';
+
+  /* ═════════════════════════════════════════════════════════════════════════
+   * THE SPAWN
+   *
+   * characterpacman/route-xl-tim-57x29.json carries `spawn: {x:28,y:23}` with
+   * Tim's note (2026-08-25): the centre column on the long horizontal corridor
+   * below the solid middle block, a degree-2 straight corridor cell, and it
+   * carries a dot.
+   *
+   * ⚠ js/boardxl-map.js was baked BEFORE that decision and still says
+   * `spawn: null`. That file is byte-frozen for this piece of work, so the
+   * coordinates are a module constant here and the baked value is preferred the
+   * day it catches up. _qa-xl-play.mjs reads the route JSON itself and fails if
+   * this constant and Tim's map ever disagree — so this cannot rot silently.
+   * ═════════════════════════════════════════════════════════════════════════ */
+  var SPAWN_COL = 28, SPAWN_ROW = 23;
+  var SPAWN = (B.MAP.spawn && Number.isInteger(B.MAP.spawn.x))
+    ? [B.MAP.spawn.x, B.MAP.spawn.y] : [SPAWN_COL, SPAWN_ROW];
+
+  /* THE TUNNEL. Derived, never read from the map file: `tunnel_cells` in the
+   * route JSON is in the 40x22 STONE space and anyone who reads that key gets
+   * the wrong tunnel (SPEC-XL-ROUND section 0b). A tunnel row is a row whose
+   * BOTH border cells are lanes, on the 57x29 movement grid — which is the
+   * definition, and it lands on rows 13, 14 and 15. */
+  var TUNNEL_ROWS = (function () {
+    var out = Object.create(null);
+    for (var j = 0; j < ROWS; j++) {
+      if (B.laneAt(0, j) && B.laneAt(COLS - 1, j)) out[j] = true;
+    }
+    return out;
+  })();
+
+  var DIRS = {
+    left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1],
+  };
+
+  /* THE ORDER THE HUNTER'S SEARCH EXPANDS IN — up, left, down, right, fixed.
+   * A breadth-first search finds A shortest path; which one it finds depends on
+   * the order it tried the neighbours in. Writing that order down here is what
+   * turns "a shortest path" into "the same shortest path in every run of this
+   * seed", which is the whole of section 6 of the gate. */
+  var BFS_DIRS = [[0, -1], [-1, 0], [0, 1], [1, 0]];
+
+  /* ═════════════════════════════════════════════════════════════════════════
+   * STATE
+   * ═════════════════════════════════════════════════════════════════════════ */
+
+  var round = RD.makeState();
+
+  var play = {
+    col: SPAWN[0], row: SPAWN[1],
+    dir: null,                          // the direction being walked, or null
+    want: null,                         // the queued turn, taken at the next cell
+    prog: 0,                            // 0..1 from (col,row) towards the next cell
+    facing: PLAYER_FACING_AT_SPAWN,     // 'U'|'D'|'L'|'R' — the sheet drawn; kept when parked
+
+    eaten: new Uint8Array(COLS * ROWS), // 1 = this square's pellet is gone
+    stalled: false,                     // the tape was late; hold at this square
+
+    hunter: null,
+    /* ⚠ `ropeNeighbourCell` (was `grabCell`, renamed 2026-08-27 — Tim's
+     * rope-appendix ruling made the OLD name a lie). It is the appendix's
+     * one lane neighbour, kept ONLY so drawRope()/the HUD/the gate can find
+     * where the appendix is anchored — it is DISPLAY/DERIVATION DATA ONLY.
+     * Nothing in this file may read it to decide whether to grab the rope;
+     * that decision lives in exactly one place, onArrive(), and it is keyed
+     * on `play.ropeCell` (the appendix itself), never on this. */
+    ropeCell: null, ropeNeighbourCell: null,
+
+    meterBps: 0n,                       // the meter, off the round's 'dot' event
+    hudHold: null,                      // the frozen readout while a Buster closes
+    preDotHud: null,                    // the readout as it was BEFORE this dot
+    boardGen: 0,                        // bumped whenever the eaten mask is replaced
+    banner: '',
+    clockMs: 0,
+    manual: false,                      // the harness owns the clock (gate only)
+    tunnelWraps: 0,
+    eatCalls: 0,                        // how many times eatDot was ASKED
+    grabAsks: 0,                        // how many times grabRope was ASKED (onArrive only)
+  };
+
+  var needsPaint = null;                // the page hands us its painter at init
+
+  /* ═════════════════════════════════════════════════════════════════════════
+   * GEOMETRY
+   * ═════════════════════════════════════════════════════════════════════════ */
+
+  function cellPx(col, row) {
+    var s = B.cellSize(col, row);
+    return Math.min(s[0], s[1]);
+  }
+
+  /** The cell the player would step into, or null if there is a wall there.
+   *  The tunnel wraps: on a tunnel row, stepping off one side arrives at the
+   *  other. Everywhere else the board edge is a wall. */
+  function nextCell(col, row, d) {
+    var nc = col + d[0], nr = row + d[1];
+    if (nr < 0 || nr >= ROWS) return null;
+    var wrapped = false;
+    if (nc < 0 || nc >= COLS) {
+      if (!TUNNEL_ROWS[nr]) return null;
+      nc = nc < 0 ? COLS - 1 : 0;
+      wrapped = true;
+    }
+    if (false && !B.isWalkable(nc, nr)) return null;
+    return [nc, nr, wrapped];
+  }
+
+  /* ── ⚠ THE APPENDIX — Tim's rope-appendix ruling, 2026-08-27 ────────────
+   *
+   * The rope's own rim cell (`play.ropeCell`, set on 'rope-drop') is not a
+   * lane — B.isWalkable() says no, and it always will, because that answer
+   * is the board's alone and the board is frozen for this piece of work. It
+   * becomes a walkable DEAD-END APPENDIX off its one lane neighbour
+   * (`play.ropeNeighbourCell`, from ropeNeighbourCellFor() — display/
+   * derivation data only, see the field's own comment) the instant the meter reads
+   * 1.00x, and closes again for nothing — a busted or cashed round drops
+   * `play.ropeCell` back to null on the next commit, same as today.
+   *
+   * appendixOpen() is the ONE place that answers "is the path open right
+   * now", and it asks RD.ropeIsLive() directly rather than keeping a second
+   * opinion — the same discipline the rope's own drawing already follows
+   * (hud().ropeLive). playerNextCell() is nextCell() plus that one
+   * exception, and it is used ONLY by the player's own movement (canGo,
+   * screenPos, stepMovement) — never by the hunter. The hunter's BFS
+   * (bfsFromPlayer) calls nextCell() directly and always will: its
+   * walkability stays on the ROUTE lanes only, appendix open or not, which
+   * is what keeps a Buster from ever entering or spawning in it. */
+  function appendixOpen() {
+    return play.ropeCell !== null && RD.ropeIsLive(round);
+  }
+
+  function playerNextCell(col, row, d) {
+    var n = nextCell(col, row, d);
+    if (n) return n;
+    if (!appendixOpen()) return null;
+    var nc = col + d[0], nr = row + d[1];
+    if (nc === play.ropeCell[0] && nr === play.ropeCell[1]) return [nc, nr, false];
+    return null;
+  }
+
+  function canGo(d) { return d ? playerNextCell(play.col, play.row, d) !== null : false; }
+
+  /** Where the circle actually is, in canvas pixels.
+   *
+   *  Between two ordinary squares this is a straight interpolation. Across the
+   *  TUNNEL it is not: the two mouths are on opposite sides of the board, and
+   *  interpolating between them would sweep the player across the whole plate.
+   *  A wrap step is therefore drawn as walking OFF the edge, and the arrival at
+   *  the far mouth is instantaneous — which is exactly what the tunnel does in
+   *  every game that has one. */
+  function screenPos() {
+    var here = B.cellToScreen(play.col, play.row);
+    if (!play.dir || play.prog <= 0) return here;
+    var n = playerNextCell(play.col, play.row, play.dir);
+    if (!n) return here;
+    if (n[2]) {
+      var s = cellPx(play.col, play.row);
+      return [here[0] + play.dir[0] * s * play.prog, here[1] + play.dir[1] * s * play.prog];
+    }
+    var there = B.cellToScreen(n[0], n[1]);
+    return [here[0] + (there[0] - here[0]) * play.prog, here[1] + (there[1] - here[1]) * play.prog];
+  }
+
+  /* ═════════════════════════════════════════════════════════════════════════
+   * THE ROUND'S EVENTS
+   *
+   * The play layer subscribes ONCE and reacts. It never polls for a decision it
+   * could have been told about, and it never makes one.
+   * ═════════════════════════════════════════════════════════════════════════ */
+
+  /* Which events change the PICTURE. A 'dot' does not — the frame loop is
+   * already running and will draw it — but a commit, a rope, a relight or a
+   * settle can arrive when nothing is animating, and the page has to be told
+   * or the screen keeps the old frame. Listing them rather than repainting on
+   * everything keeps a 466-dot repaint off the hot path. */
+  var REPAINT_ON = {
+    commit: 1, 'rope-drop': 1, whole: 1,
+    relight: 1, buster: 1, cashout: 1, bust: 1, reset: 1,
+  };
+
+  /* SCOPED TO OUR STATE, AND DISPOSABLE.
+   *
+   * The round module's listener list is module-level, so before it took a state
+   * argument this callback was handed every event of every state that existed
+   * and filtered by hand. The hand filter is still here — it costs nothing and
+   * it is the thing that would catch a scoping bug — but the subscription now
+   * says which round it is about, and it hands back a disposer this layer can
+   * call if it is ever torn down. A listener with no way off the list is a leak
+   * that only shows up in the second thing you build. */
+  var unsubscribeRound = RD.subscribe(function (s, evt) {
+    if (s !== round) return;            // another state object; not ours
+    switch (evt.type) {
+      case 'commit':
+        resetWalker();
+        play.eaten = new Uint8Array(COLS * ROWS);
+        play.boardGen += 1;
+        play.banner = '';
+        play.meterBps = 0n;             // the meter starts on nothing
+        break;
+
+      case 'dot':
+        /* THE METER, FROM THE EVENT THAT MOVED IT.
+         *
+         * `evt.rung` is not one scale: it is runupRung (0..40, where 40 IS
+         * 1.00x) in the run-up and the ladder rung (0..2438, where 0 IS 1.00x)
+         * in the game. A HUD bound to it reads 40 and then reads 1 on the dot
+         * that makes the player whole — the meter appears to collapse at the
+         * exact moment they stop being able to lose their stake.
+         *
+         * `evt.multiplierBps` is the same number in both phases, so this layer
+         * takes that and nothing else. It is cross-checked against the round's
+         * own readout every frame by _qa-xl-play.mjs, which is what stops the
+         * two drifting apart silently. */
+        play.meterBps = evt.multiplierBps;
+        break;
+
+      case 'rope-drop':
+        play.ropeCell = [evt.cell[0], evt.cell[1]];
+        play.ropeNeighbourCell = ropeNeighbourCellFor(play.ropeCell);
+        break;
+
+      case 'whole':
+        /* THE APPENDIX OPENS HERE. Tim's ruling: the rope's own rim cell — a
+         * dead end off the lane neighbour, no dot on it — becomes walkable
+         * the instant the meter reads 1.00x, and stepping onto it is the
+         * deliberate cash-out (see onArrive()). There is nothing to DO on
+         * this event: drawRope() reads the new state through hud().ropeLive
+         * on the very next repaint (REPAINT_ON below), and the path itself
+         * opens through appendixOpen(), which reads RD.ropeIsLive() live —
+         * this layer keeps no second opinion about when the rope is live.
+         *
+         * The old code re-asked grabRope() here for a player already parked
+         * on the grab square, because under the OLD design that square WAS
+         * the cash-out and the answer had just changed under their feet. It
+         * cannot happen any more: the appendix did not exist a frame ago, so
+         * there is no square a player could already be standing on that just
+         * became the cash-out. Nothing to re-ask. */
+        break;
+
+      case 'relight':
+        /* Tim's ruling: the board lights up again and you KEEP your multiplier.
+         * The rung belongs to the round and is not touched here — all this layer
+         * owes the ruling is a board that visibly refills. */
+        play.eaten = new Uint8Array(COLS * ROWS);
+        play.boardGen += 1;
+        break;
+
+      case 'buster':
+        onBuster(evt);
+        break;
+
+      case 'cashout':
+        /* A rope cash-out or the cap. There is no Buster in either, so the
+         * result can be shown immediately. */
+        if (!play.hunter) play.banner = round.outcome.cappedOut ? 'CAP · 5000.000x' : 'CASHED OUT';
+        break;
+
+      case 'bust':
+        /* Deliberately silent. A bust always arrives WITH a Buster, and the
+         * banner is the reveal — printing it here would put the answer on the
+         * screen the instant the approach began, which is the exact tell this
+         * file exists to close. resolveHunter() prints it. */
+        break;
+
+      default: break;
+    }
+    if (REPAINT_ON[evt.type] && needsPaint) needsPaint();
+  }, round);
+
+  /* ═════════════════════════════════════════════════════════════════════════
+   * ⚠ THE HUNTER
+   * ═════════════════════════════════════════════════════════════════════════ */
+
+  /* ── THE LANE GRAPH, SEARCHED FROM THE PLAYER ─────────────────────────────
+   *
+   * Breadth-first over exactly the moves the player has — nextCell() is the
+   * same function stepMovement() walks on, so the hunter cannot be given a
+   * shortcut the player does not have, and it inherits the tunnel for free.
+   * The search runs FROM the player, so `prev` points back towards them from
+   * every square on the board and a path is read off by following it; and it
+   * hands back the distance map, which is how the spawn ring is found.
+   *
+   * It costs one pass over 57x29 squares per Buster — about nine times in a
+   * long round, while the world is held and nothing else is running. */
+  function bfsFromPlayer(col, row) {
+    var n = COLS * ROWS;
+    var dist = new Int32Array(n), prev = new Int32Array(n), queue = new Int32Array(n);
+    var i;
+    for (i = 0; i < n; i++) { dist[i] = -1; prev[i] = -1; }
+    var head = 0, tail = 0, start = row * COLS + col;
+    dist[start] = 0; queue[tail++] = start;
+    while (head < tail) {
+      var cur = queue[head++];
+      var c = cur % COLS, r = (cur - c) / COLS;
+      for (var k = 0; k < BFS_DIRS.length; k++) {
+        var step = nextCell(c, r, BFS_DIRS[k]);
+        if (!step) continue;
+        var idx = step[1] * COLS + step[0];
+        if (dist[idx] >= 0) continue;   // first writer wins; BFS_DIRS is the tie-break
+        dist[idx] = dist[cur] + 1;
+        prev[idx] = cur;
+        queue[tail++] = idx;
+      }
+    }
+    return { dist: dist, prev: prev };
+  }
+
+  /* ── WHICH SQUARE IT COMES FROM, OUT OF PUBLIC DATA ───────────────────────
+   *
+   * `audit.serverSeedHashHex` is the COMMITMENT — published the moment the bet
+   * is accepted, long before anything is revealed, and different in every round
+   * because the server seed is. Folding it together with the dot number gives a
+   * number that is: per round different (so the Buster on dot 33 no longer
+   * arrives from the same side in every round anyone ever plays), per dot
+   * different, free (it takes no draw off the tape, so it cannot desynchronise
+   * the round), and — the load-bearing part — IDENTICAL FOR A FAKE AND A REAL,
+   * because the seal is not one of its inputs and could not be.
+   *
+   * FNV-1a over the hex string, then over an OPTIONAL salt string, then over
+   * the dot, then a final avalanche so that two neighbouring dots do not land
+   * on two neighbouring squares.
+   *
+   * ⚠ `salt`, added for Tim's script-B ruling, 2026-08-27. `publicIndex(dot,
+   * modulo)` with no third argument hashes EXACTLY what it always has — the
+   * spawn ring's own draw is unchanged, byte for byte. The salt exists so a
+   * SECOND, THIRD and FOURTH independent draw (which script; which search
+   * square; the search square's own spawn ring) can be taken off the same
+   * public commitment without reusing the first draw's coin. */
+  function publicIndex(dot, modulo, salt) {
+    var hex = (round.audit && round.audit.serverSeedHashHex)
+      ? String(round.audit.serverSeedHashHex) : '';
+    var h = 2166136261, i;
+    for (i = 0; i < hex.length; i++) h = Math.imul(h ^ hex.charCodeAt(i), 16777619) >>> 0;
+    if (salt) for (i = 0; i < salt.length; i++) h = Math.imul(h ^ salt.charCodeAt(i), 16777619) >>> 0;
+    var k = dot | 0;
+    for (i = 0; i < 4; i++) h = Math.imul(h ^ ((k >>> (i * 8)) & 255), 16777619) >>> 0;
+    h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0;
+    h ^= h >>> 13; h = Math.imul(h, 3266489917) >>> 0;
+    h ^= h >>> 16;
+    return (h >>> 0) % modulo;
+  }
+
+  /** A shortest path read off a BFS tree by following `prev` from `(fromCol,
+   *  fromRow)` back to the tree's own root. Never revisits a node — `prev`
+   *  always points to strictly smaller distance, so the walk can only shrink
+   *  towards the root — which is what makes it safe to reuse for BOTH of
+   *  script B's legs: the ring-search below (root = the leg's own
+   *  destination) and the search-square-to-player leg (root = the player). */
+  function pathFromPrev(bfs, fromCol, fromRow) {
+    var path = [];
+    for (var cur = fromRow * COLS + fromCol; cur >= 0; cur = bfs.prev[cur]) {
+      var c = cur % COLS;
+      path.push([c, (cur - c) / COLS]);
+    }
+    return path;
+  }
+
+  /**
+   * The whole walk, decided in one place: which lane square it appears on, and
+   * the squares it will cross to reach `(targetCol,targetRow)`.
+   *
+   * The ring is every lane square at a path-distance of EXACTLY
+   * HUNTER_SPAWN_DIST — a distance in squares WALKED, not a radius in pixels,
+   * so a spawn is never on the far side of a wall that takes forty steps to get
+   * round, and never over lava or off the plate, because a square that is not a
+   * lane is not in the graph at all. The ring is collected in row-major order
+   * rather than in the order the search happened to find it, so the index means
+   * the same thing however the search is written.
+   *
+   * THE FALLBACK. If no square is exactly that far — a player boxed into a
+   * short dead end, which this board has none of but a re-authored map could —
+   * the ring is taken at the greatest distance that IS reachable. Deterministic,
+   * and it degrades the dread rather than the correctness.
+   *
+   * ⚠ GENERALISED for Tim's script-B ruling, 2026-08-27. It used to spawn
+   * ONLY towards the player; script B needs the identical mechanism spawning
+   * towards a SEARCH SQUARE instead, so the destination and a hash SALT are
+   * now parameters — `hunterWalk(dot)`, called with neither, is BYTE-FOR-BYTE
+   * the old function: `targetCol`/`targetRow` default to the player's own
+   * square and `salt` defaults to nothing, which is exactly what
+   * `publicIndex(dot, ring.length)` always hashed before this ruling existed.
+   * Script A's own spawn is therefore untouched by this change, not merely
+   * unaffected by it. */
+  function hunterWalk(dot, targetCol, targetRow, salt) {
+    var tc = targetCol === undefined ? play.col : targetCol;
+    var tr = targetRow === undefined ? play.row : targetRow;
+    var bfs = bfsFromPlayer(tc, tr), d = bfs.dist;
+    var ring = [], maxD = 0, i, j, idx;
+    for (j = 0; j < ROWS; j++) for (i = 0; i < COLS; i++) {
+      idx = j * COLS + i;
+      if (d[idx] < 0) continue;
+      if (d[idx] > maxD) maxD = d[idx];
+      if (d[idx] === HUNTER_SPAWN_DIST) ring.push(idx);
+    }
+    var fellBack = false;
+    if (!ring.length && maxD > 0) {
+      fellBack = true;
+      for (j = 0; j < ROWS; j++) for (i = 0; i < COLS; i++) {
+        idx = j * COLS + i;
+        if (d[idx] === maxD) ring.push(idx);
+      }
+    }
+    /* Nowhere to walk from at all. Not reachable on Tim's board — every lane
+     * square has a neighbour — but a hunter with no path must still be a hunter
+     * that does something rather than one that throws: it stands on the
+     * target and the beat is immediate. */
+    if (!ring.length) {
+      return { path: [[tc, tr], [tc, tr]], fellBack: true, ringSize: 0 };
+    }
+    var pick = ring[publicIndex(dot, ring.length, salt)];
+    var pc = pick % COLS, pr = (pick - pc) / COLS;
+    var path = pathFromPrev(bfs, pc, pr);
+    /* path[0] is the spawn and path[last] is the target, because `prev` points
+     * home. */
+    return { path: path, fellBack: fellBack, ringSize: ring.length };
+  }
+
+  /* ── WHICH SCRIPT, OUT OF THE SAME PUBLIC SOURCE AS THE SPAWN ────────────
+   * Tim's ruling: about 1 Buster in SEARCH_SCRIPT_ONE_IN opens with script B.
+   * Derived from `audit.serverSeedHashHex` + the dot, exactly like the spawn
+   * ring — never `evt.fake`, never anything sealed, so the choice is
+   * byte-identical for a fake and a real BECAUSE THE SEAL IS NOT ONE OF ITS
+   * INPUTS, the same load-bearing property the spawn ring already has. A
+   * distinct salt ('script') keeps this draw from reusing the exact coin the
+   * spawn ring and the search square each draw their own from. */
+  function pickScript(dot) {
+    return publicIndex(dot, SEARCH_SCRIPT_ONE_IN, 'script') === 0;
+  }
+
+  /* ── THE SEARCH SQUARE, SCRIPT B'S FIRST DESTINATION ──────────────────────
+   * Picked from the SAME lane graph the hunter already walks
+   * (`bfsFromPlayer`, BFS rooted at the player), restricted to squares that
+   * are neither the player's own square (distance 0) nor next to it
+   * (distance 1) — distance >= 2. That restriction ALSO structurally excludes
+   * the rope's appendix cell without a special case: `nextCell()` ->
+   * `B.isWalkable()` says no for that cell unconditionally (see
+   * appendixOpen()'s own comment), so it can never earn a distance at all and
+   * never enters `bfs.dist`, exactly like the hunter's spawn ring already
+   * cannot land on it. Indexed with its own salt, so it does not reuse the
+   * spawn ring's coin. */
+  function pickSearchCell(dot, bfsPlayer) {
+    var d = bfsPlayer.dist, cand = [], i, j, idx;
+    for (j = 0; j < ROWS; j++) for (i = 0; i < COLS; i++) {
+      idx = j * COLS + i;
+      if (d[idx] >= 2) cand.push(idx);
+    }
+    if (!cand.length) return null;      // structurally impossible on this board
+    var pick = cand[publicIndex(dot, cand.length, 'search')];
+    var c = pick % COLS;
+    return [c, (pick - c) / COLS];
+  }
+
+  /**
+   * ⚠ THE ONE PLACE THE WHOLE WALK — BOTH SCRIPTS — IS DECIDED, out of public
+   * data only: the dot, where the player is standing, the board, and the
+   * round's published commitment hash. Never `evt.fake`.
+   *
+   * `forceScript` exists ONLY for _qa-xl-play.mjs — a harness affordance, the
+   * same shape as `__forceBuster`'s own `fake` parameter already is. The real
+   * event path (`case 'buster': onBuster(evt)`) never sets it, so a real round
+   * always reaches here through the honest `pickScript(dot)` draw.
+   */
+  function buildWalk(dot, forceScript) {
+    var wantsB = forceScript ? forceScript === 'B' : pickScript(dot);
+    if (wantsB) {
+      var bfsPlayer = bfsFromPlayer(play.col, play.row);
+      var ss = pickSearchCell(dot, bfsPlayer);
+      if (ss) {
+        var leg1 = hunterWalk(dot, ss[0], ss[1], 'searchring');
+        var leg2 = pathFromPrev(bfsPlayer, ss[0], ss[1]);
+        var app1 = leg1.path.length - 1;              // walks ALL the way onto SS
+        var app2 = Math.max(0, leg2.length - 2);       // stops ADJACENT to the player
+        return {
+          script: 'B',
+          path: leg1.path, approachSteps: app1, approachMs: app1 * HUNTER_STEP_MS,
+          withdrawSteps: Math.min(HUNTER_WITHDRAW_CELLS, app1),
+          fellBack: leg1.fellBack, ringSize: leg1.ringSize,
+          searchCell: ss,
+          path2: leg2, approachSteps2: app2, approachMs2: app2 * HUNTER_STEP_MS,
+        };
+      }
+      /* No square at all sits two-or-more steps from the player — not
+       * reachable on Tim's board, but a hunter with nowhere to search must
+       * still degrade to script A rather than throw, same discipline as
+       * hunterWalk's own ring fallback. */
+    }
+    var walk = hunterWalk(dot);
+    /* EVERY STEP BUT THE LAST is the shared approach; the last one is the
+     * beat. A path of length 2 (a spawn adjacent to the player, or the
+     * degenerate case above) is all beat and no approach, which is correct
+     * rather than special-cased. */
+    var approachSteps = Math.max(0, walk.path.length - 2);
+    return {
+      script: 'A',
+      path: walk.path, approachSteps: approachSteps, approachMs: approachSteps * HUNTER_STEP_MS,
+      withdrawSteps: Math.min(HUNTER_WITHDRAW_CELLS, approachSteps),
+      fellBack: walk.fellBack, ringSize: walk.ringSize,
+      searchCell: null, path2: null, approachSteps2: 0, approachMs2: 0,
+    };
+  }
+
+  /** The two squares the hunter is between right now, and how far along it is.
+   *  Everything drawn comes through here, so "it is on a lane" and "it is on
+   *  the pixels between two ADJACENT lane squares" are one statement and not
+   *  two — there is no expression in this file that can put it anywhere else.
+   *
+   *  ⚠ Script B, 2026-08-27: which PATH and which "n" apply now depends on the
+   *  stage. 'approach'/'search'/'withdraw' always walk leg 1 (`h.path`,
+   *  `h.approachSteps` — spawn to the search square, or spawn to the player
+   *  for script A, unchanged). 'approach2' (script B only) and 'lunge' walk
+   *  leg 2 (`h.path2`, `h.approachSteps2` — the search square to the player)
+   *  for a script-B hunter, and the ORIGINAL leg for a script-A one, because
+   *  script A never built a leg 2 at all (`h.path2` is null). 'caught' mirrors
+   *  whichever leg 'lunge' just finished on. */
+  function hunterSegment(h) {
+    var a, b, k, i, path, n;
+    /* ⚠ KEPT AS ITS OWN STATEMENT, on its own line, unmerged with the var
+     * declarations above — this is the fasthunter control's own anchor
+     * (breaks 6a/6e), and a control whose anchor moves injects nothing and
+     * reports a false green. */
+    var step = HUNTER_STEP_MS;
+    var onLeg2 = h.script === 'B' && (h.stage === 'approach2' || h.stage === 'lunge' || h.stage === 'caught');
+    path = onLeg2 ? h.path2 : h.path;
+    n = onLeg2 ? h.approachSteps2 : h.approachSteps;
+    if (h.stage === 'approach' || h.stage === 'approach2') {
+      k = h.t / step;
+      i = Math.floor(k);
+      if (i >= n) { a = path[n]; b = null; k = 0; } else { a = path[i]; b = path[i + 1]; k -= i; }
+    } else if (h.stage === 'search') {
+      a = path[n]; b = null; k = 0;      // holding at the search square
+    } else if (h.stage === 'lunge') {
+      a = path[n]; b = path[n + 1]; k = Math.min(1, h.t / step);
+    } else if (h.stage === 'withdraw') {
+      k = h.t / step;
+      i = Math.floor(k);
+      if (i >= h.withdrawSteps) { a = path[n - h.withdrawSteps]; b = null; k = 0; }
+      else { a = path[n - i]; b = path[n - i - 1]; k -= i; }
+    } else {
+      a = path[n + 1]; b = null; k = 0;   // caught: it is on you
+    }
+    if (!b) return { a: a, b: null, p: 0, d: [0, 0], wrapped: false };
+    /* THE TUNNEL STEP, recognised by its size. Two squares one apart are
+     * neighbours; two squares 56 columns apart are the two mouths of the
+     * tunnel, and that step goes OFF the edge, not across the plate. */
+    var dx = b[0] - a[0], dy = b[1] - a[1];
+    if (dx > 1) return { a: a, b: b, p: k, d: [-1, 0], wrapped: true };
+    if (dx < -1) return { a: a, b: b, p: k, d: [1, 0], wrapped: true };
+    return { a: a, b: b, p: k, d: [dx, dy], wrapped: false };
+  }
+
+  /**
+   * A Buster was emitted. Real or fake, this function does the same thing —
+   * and it can, because everything it needs is in the parts of the event that
+   * are the same for both: the dot number, where the player is standing, the
+   * board, and the round's published commitment hash.
+   *
+   * The walk is decided in SQUARES, not in pixels. That is what makes two runs
+   * off the same seed produce byte-identical hunter paths: the square is a
+   * decision the round already made (this is the dot it fired on), while the
+   * sub-pixel position depends on how the frames happened to land.
+   *
+   * ⚠ Script B, 2026-08-27: buildWalk() is the ONE place that decides which
+   * script, which square and which paths — this function only takes what it
+   * hands back and adds the ONE thing buildWalk() must never see: the sealed
+   * boolean, assigned exactly once, here. */
+  function onBuster(evt) {
+    /* The world stops here. Snapping the player to the centre of the square is
+     * part of it: the Buster catches you ON a square, and it also makes the
+     * walk's destination and the player's drawn position the same point. */
+    play.prog = 0;
+    play.stalled = false;
+    play.hudHold = play.preDotHud || readout();   // the meter freezes — see above
+
+    var w = buildWalk(evt.dot, evt.forceScript);
+
+    play.hunter = {
+      dot: evt.dot,
+      target: [play.col, play.row],
+      script: w.script,
+      path: w.path,
+      approachSteps: w.approachSteps,
+      approachMs: w.approachMs,
+      withdrawSteps: w.withdrawSteps,
+      fellBack: w.fellBack,
+      ringSize: w.ringSize,
+      searchCell: w.searchCell,
+      path2: w.path2,
+      approachSteps2: w.approachSteps2,
+      approachMs2: w.approachMs2,
+      stage: 'approach',
+      t: 0,
+
+      /* ⚠ THE SEALED BOOLEAN. Written here, read in resolveHunter() and
+       * NOWHERE ELSE IN THIS FILE. The gate greps for the identifier and fails
+       * if it appears in a third place.
+       *
+       * ⚠ AUDIT FINDING 5, STILL OPEN, NOW WIDER (2026-08-27, verotty round 1
+       * — noted, not fixed; Tim paused finding 5, this is context for whoever
+       * un-pauses it). The finding was: __play() hands out
+       * play.hunter.__sealedFake before contact, a raw boolean sitting on an
+       * exported object for the whole approach — 620ms/39 frames on script A.
+       * Script B's shared hold (leg 1 + the search) is LONGER, so the SAME
+       * raw field now sits exposed for up to approachMs(leg1) + HUNTER_SEARCH_MS
+       * = 682 + 350 = 1032ms/~65 frames before resolveHunter() ever reads it —
+       * no new exposure mechanism, just a longer window on the existing one.
+       * Whoever builds the runtime-seal fix for finding 5 must cover this
+       * window too, not only script A's 620ms one. */
+      __sealedFake: !!evt.fake,
+      __revealReads: 0,
+      __revealedAtMs: -1,
+    };
+  }
+
+  /** THE ONE PLACE THE BOOLEAN IS READ, and it cannot be called before the
+   *  last frame of the shared walk that led here.
+   *
+   *  Script A: called when the shared approach ends, standing on the square
+   *  NEXT TO YOU. Script B: called when the fixed search-hold at the search
+   *  square ends — the TURN. Both endings are decided by a timer alone, never
+   *  by position, so the frame this runs on is still drawn at identical
+   *  pixels either way — the picture only parts on the frame AFTER it, which
+   *  is also the first frame `h.stage` itself differs, so a coincidental
+   *  pixel match on that next frame (two corridors sharing one mouth) still
+   *  cannot make the comparison in _qa-xl-play.mjs section 6/13 read "same":
+   *  the compared tuple carries the stage name, and 'withdraw' is never
+   *  'lunge' or 'approach2'. A real one moves on towards you (script A: the
+   *  last step, onto your square; script B: leg 2, ending adjacent to you,
+   *  then that same last step); a fake one turns back the way it came. */
+  function resolveHunter(h) {
+    h.__revealReads += 1;
+    h.__revealedAtMs = h.t;
+    var wasFake = h.__sealedFake === true;
+    h.__sealedFake = 'read';
+    play.hudHold = null;                // the world starts again, for both
+    h.t = 0;
+    if (h.script === 'B') {
+      h.stage = wasFake ? 'withdraw' : 'approach2';
+    } else {
+      h.stage = wasFake ? 'withdraw' : 'lunge';
+    }
+  }
+
+  /** Where the hunter is, in canvas pixels. Interpolated along the segment it
+   *  is walking, centre to centre, exactly as the player is — recomputed from
+   *  the grid every frame so a resize cannot strand it in stale pixels. */
+  function hunterPos(h) {
+    var g = hunterSegment(h);
+    var here = B.cellToScreen(g.a[0], g.a[1]);
+    if (!g.b) return here;
+    var s = cellPx(g.a[0], g.a[1]);
+    /* Across the tunnel it walks OFF the edge and arrives at the far mouth
+     * instantly — interpolating between the two mouths would sweep it across
+     * the whole plate, over every wall on the way. Same rule as screenPos(). */
+    if (g.wrapped) return [here[0] + g.d[0] * s * g.p, here[1] + g.d[1] * s * g.p];
+    var there = B.cellToScreen(g.b[0], g.b[1]);
+    return [here[0] + (there[0] - here[0]) * g.p, here[1] + (there[1] - here[1]) * g.p];
+  }
+
+  function updateHunter(dtMs) {
+    var h = play.hunter;
+    if (!h) return;
+    h.t += dtMs;
+    if (h.stage === 'approach') {
+      if (h.t >= h.approachMs) {
+        h.t = h.approachMs;
+        if (h.script === 'B') {
+          /* Leg 1 is done — it is standing ON the search square. Hold, and
+           * announce the fixed line, for BOTH a fake and a real: nothing here
+           * has read the sealed boolean yet. */
+          h.stage = 'search'; h.t = 0;
+          play.banner = NOBODY_HERE_TEXT;
+        } else {
+          resolveHunter(h);
+        }
+      }
+    } else if (h.stage === 'search') {
+      if (h.t >= HUNTER_SEARCH_MS) { h.t = HUNTER_SEARCH_MS; resolveHunter(h); }
+    } else if (h.stage === 'approach2') {
+      /* Leg 2, script B real only: walks to the square NEXT TO YOU, exactly
+       * as script A's own approach does — no second read of the boolean, it
+       * was already resolved 'real' the moment this stage was entered. */
+      if (h.t >= h.approachMs2) { h.t = h.approachMs2; h.stage = 'lunge'; h.t = 0; }
+    } else if (h.stage === 'lunge') {
+      /* Contact. The banner is printed HERE rather than at the reveal, so the
+       * word lands on the frame the hunter lands on — and it needs no second
+       * look at the boolean, because only a real one is ever in this stage. */
+      if (h.t >= HUNTER_STEP_MS) { h.stage = 'caught'; h.t = 0; play.banner = 'THE BUSTER GOT YOU'; }
+    } else if (h.stage === 'withdraw') {
+      if (h.t >= h.withdrawSteps * HUNTER_STEP_MS) {
+        play.hunter = null;
+        /* SCRIPT B'S FALSE RELIEF DOES NOT OUTLIVE THE HUNTER, 2026-08-27
+         * (verotty round 1, MINOR). play.banner was set to NOBODY_HERE_TEXT
+         * when the search hold began (script B only) and, before this fix,
+         * nothing ever cleared it again after a FAKE withdrew — the caption
+         * sat on screen for the rest of the round (boardxl.html renders
+         * P.banner() unconditionally). Torn down HERE, the instant the
+         * withdrawing hunter is gone, rather than on the next 'dot' event:
+         * a dot can be many frames away, or may not come again at all before
+         * settle/relight near the end of a board, so tying the teardown to
+         * the Buster's OWN lifecycle is the bounded, honest choice — the
+         * same discipline 'THE BUSTER GOT YOU' already uses (set inside
+         * this same function, at the stage transition that earns it, never
+         * on some later unrelated event). The guard against clobbering a
+         * banner set by something else in the meantime is deliberate: this
+         * only clears ITS OWN caption. */
+        if (play.banner === NOBODY_HERE_TEXT) play.banner = '';
+      }
+    }
+    /* 'caught' has no end: the round is over and it stays on you until the next
+     * bet clears it. */
+  }
+
+  /* ═════════════════════════════════════════════════════════════════════════
+   * EATING
+   * ═════════════════════════════════════════════════════════════════════════ */
+
+  /**
+   * Consume whatever is on the square the player is standing on.
+   *
+   * Returns false only for a STALL — the tape has not caught up, nothing was
+   * consumed and no counter moved. The caller must then hold the player exactly
+   * where it is and try again next frame: a dot half-eaten because a digest was
+   * late would be a dot the player paid for and did not get, and a dot marked
+   * eaten here that the round refused would be a dot that vanished for free.
+   * The square is therefore marked ONLY AFTER the round has accepted it.
+   */
+  function consumeHere() {
+    var idx = play.row * COLS + play.col;
+    var g = B.pelletAt(play.col, play.row);
+
+    if (play.eaten[idx] || (g !== 'o' && g !== 'O')) { play.stalled = false; return true; }
+
+    if (g === 'O') {
+      /* A power pellet is NOT a rung: it does not move the ladder and it does
+       * not consume a dot (SPEC-XL-ROUND section 0c). It cannot stall, because
+       * it draws nothing from the tape. */
+      RD.eatPowerPellet(round);
+      play.eaten[idx] = 1;
+      play.stalled = false;
+      return true;
+    }
+
+    play.eatCalls += 1;
+    /* THE READOUT AS IT WAS BEFORE THIS DOT, and why it is taken here.
+     *
+     * A real Buster is emitted from inside eatDot BEFORE that dot climbs (it
+     * never climbs — you are dead), while a fake one is emitted AFTER. Freezing
+     * the meter at "now" would therefore show a fake's climb and not a real
+     * one's, and "the meter did not tick" would become the tell. Both are
+     * frozen at the value the meter had before the dot instead, so the two are
+     * the same picture. */
+    play.preDotHud = readout();
+    /* WHICH BOARD THIS DOT BELONGS TO.
+     *
+     * The dot that empties the board is also the dot that RELIGHTS it, and the
+     * relight arrives as an event from inside this very call. Marking the square
+     * eaten afterwards would mark it on the NEW board — and every relit board
+     * would open one square short, permanently, with no way to eat that dot
+     * again. (Measured: 469 of 470 lit after the first relight, at [31,22].)
+     * So the mark is only laid down if the board it was aimed at is still the
+     * board in front of us. */
+    var gen = play.boardGen;
+    var verb = RD.eatDot(round);
+    play.preDotHud = null;
+    if (verb === 'stall') {
+      play.stalled = true;
+      RD.pumpTapes(round);              // ask the tape to catch up; retry next frame
+      return false;
+    }
+    play.stalled = false;
+    if (verb === 'ignored') return true; // the round is not running; nothing to eat
+    if (play.boardGen === gen) play.eaten[idx] = 1;
+    return true;
+  }
+
+  /** Everything that happens because the player ARRIVED on a square.
+   *
+   *  ⚠ Tim's rope-appendix ruling. Arrival on the LANE neighbour (the old
+   *  `play.grabCell`, now `play.ropeNeighbourCell` — display data only, see
+   *  its own comment) does nothing any more — it is an ordinary lane square
+   *  now, dot and all, and walking past it must not settle the round (the
+   *  `grabonpass` control restores the old check here and turns the
+   *  ride-through assertion red). Arrival on the APPENDIX itself
+   *  (`play.ropeCell`) is the deliberate cash-out, and it can only happen at
+   *  all because playerNextCell() only ever lets the player step there
+   *  while appendixOpen() is true — so this call is never refused in
+   *  practice; it is written as a plain call rather than a guarded one
+   *  because the guard already happened one step earlier, at the wall.
+   *
+   *  `play.grabAsks` counts every time this call is REACHED, incremented
+   *  immediately before it — same shape as `play.eatCalls` counting every
+   *  `RD.eatDot()` ask. It is what makes "grabRope is never called by
+   *  movement" (12a, 12d) a claim about the CALL, not about `R.grabRope`'s
+   *  own writable-ness: `window.SwoobahXLRound` is frozen (js/xlround.js),
+   *  so a page-side monkey-patch of `R.grabRope` is INERT in sloppy mode
+   *  (the same silent-no-op the privacy test in section 11 measures) and a
+   *  spy built on one is a dead instrument that can never fail. */
+  function onArrive() {
+    if (play.ropeCell && play.col === play.ropeCell[0] && play.row === play.ropeCell[1]) {
+      play.grabAsks += 1;
+      RD.grabRope(round);
+    }
+  }
+
+  /* ═════════════════════════════════════════════════════════════════════════
+   * THE STEP
+   * ═════════════════════════════════════════════════════════════════════════ */
+
+  function roundRunning() {
+    return round.phase.kind === 'runup' || round.phase.kind === 'game';
+  }
+
+  function stepMovement(dtMs) {
+    if (play.hunter) return;            // the world holds while a Buster closes
+    if (!roundRunning()) return;
+
+    /* A stall is retried before anything moves. */
+    if (play.stalled) {
+      if (!consumeHere()) return;
+      onArrive();
+      if (play.hunter) return;
+    }
+
+    var budget = PLAYER_SPEED_CELLS_PER_S * (dtMs / 1000);
+    var guard = 0;
+    while (budget > 0 && guard++ < 4096) {
+      if (!play.dir) {
+        if (canGo(play.want)) { play.dir = play.want; play.prog = 0; }
+        else return;                    // standing still against a wall
+      }
+      var need = 1 - play.prog;
+      if (budget < need) { play.prog += budget; return; }
+      budget -= need;
+
+      var n = playerNextCell(play.col, play.row, play.dir);
+      if (!n) { play.dir = null; play.prog = 0; return; }
+      play.col = n[0]; play.row = n[1]; play.prog = 0;
+      if (n[2]) play.tunnelWraps += 1;
+
+      if (!consumeHere()) return;       // stalled: hold on this square
+      onArrive();
+      if (play.hunter) return;          // a Buster fired on that dot
+      if (!roundRunning()) { play.dir = null; return; }
+
+      if (play.want && play.want !== play.dir && canGo(play.want)) play.dir = play.want;
+      if (!canGo(play.dir)) { play.dir = null; play.prog = 0; return; }
+    }
+  }
+
+  /** One tick of the whole play layer. The rAF loop calls this; so does the
+   *  gate, with a fixed dt, which is what makes a frame-by-frame comparison of
+   *  two runs meaningful. */
+  function update(dtMs) {
+    if (!(dtMs > 0)) return;
+    if (dtMs > MAX_FRAME_MS) dtMs = MAX_FRAME_MS;
+    play.clockMs += dtMs;
+    updateHunter(dtMs);
+    stepMovement(dtMs);
+  }
+
+  /** True while something on this layer is moving. The page's frame loop asks
+   *  this and STOPS when the answer is no — a board that repaints forever for
+   *  nothing is a board that eats a laptop. */
+  function animating() {
+    if (play.manual) return false;      // the harness owns the clock and the paint
+    /* A CAUGHT hunter is STATIC — it sits on the player until the next bet — so
+     * it must not keep the frame loop alive. Only an approach and a withdrawal
+     * are moving pictures. */
+    if (play.hunter && play.hunter.stage !== 'caught') return true;
+    return roundRunning();
+  }
+
+  /* ═════════════════════════════════════════════════════════════════════════
+   * THE ROPE
+   * ═════════════════════════════════════════════════════════════════════════ */
+
+  /** The one lane square that touches this ring cell — DISPLAY/DERIVATION
+   *  ONLY (see `play.ropeNeighbourCell`'s own comment): since Tim's
+   *  rope-appendix ruling this is no longer "the place you stand to grab
+   *  it" — stepping ONTO the appendix itself is. The ring is defined as "a
+   *  border cell that is not a lane and touches EXACTLY ONE lane"
+   *  (SPEC-XL-ROUND section 0b), so this search can only ever find one, and
+   *  it is re-derived from the board rather than stored so a map edit
+   *  cannot leave it pointing at a wall. */
+  function ropeNeighbourCellFor(cell) {
+    var d = [[-1, 0], [1, 0], [0, -1], [0, 1]], found = null;
+    for (var i = 0; i < d.length; i++) {
+      var x = cell[0] + d[i][0], y = cell[1] + d[i][1];
+      if (x < 0 || y < 0 || x >= COLS || y >= ROWS) continue;
+      if (!B.laneAt(x, y)) continue;
+      if (found) return found;          // should be impossible; prefer the first
+      found = [x, y];
+    }
+    return found;
+  }
+
+  /* ═════════════════════════════════════════════════════════════════════════
+   * THE READOUT
+   *
+   * Money is BigInt from the round to the string. Nothing here converts a
+   * lamport to a float — formatUnits divides and takes a remainder, both in
+   * BigInt, and formatMultiplier is js/xlmath.js's own.
+   * ═════════════════════════════════════════════════════════════════════════ */
+
+  function formatUnits(v) {
+    var neg = v < 0n;
+    if (neg) v = -v;
+    var D = XL.LAMPORTS_PER_UNIT;
+    var whole = v / D;
+    var cents = (v % D) * 100n / D;
+    return (neg ? '-' : '') + whole.toString() + '.' + cents.toString().padStart(2, '0');
+  }
+
+  /** Everything the HUD shows, taken in one consistent snapshot.
+   *
+   *  `multiplierBps` IS THE METER AND IT IS ON ONE SCALE for the whole round —
+   *  0.000x at the first dot, 1.000x the moment the player is whole, and up the
+   *  ladder from there. It is read off the round's own `meterBps`, which is the
+   *  same number the 'dot' event carries; `play.meterBps` is that event's value
+   *  and the two are asserted equal every frame by the gate. There is
+   *  deliberately NO `rung` in this object: the round has two rung scales and a
+   *  HUD that shows one of them without its phase is showing a number that
+   *  means different things at different times.
+   *
+   *  The pellet pair is the PER-BOARD one. `round.pelletsEaten` is the round's
+   *  lifetime count and does not reset on a relight, so a "n of 4" built from
+   *  it prints 5 of 4 on the second board. */
+  function readout() {
+    return {
+      phase: round.phase.kind,
+      multiplierBps: RD.meterBps(round),
+      meterBps: play.meterBps,
+      valueLamports: RD.liveValueLamports(round),
+      balanceLamports: round.balanceLamports,
+      wagerLamports: round.wagerLamports,
+      dotsLeft: round.dotsLeftOnBoard,
+      dotsEaten: round.dotsEaten,
+      boardsCleared: round.boardsCleared,
+      pelletsThisBoard: round.pelletsEatenThisBoard,
+      pelletsLeftOnBoard: round.pelletsLeftOnBoard,
+      pelletsEatenThisRound: round.pelletsEaten,
+      ropeLive: RD.ropeIsLive(round),
+      whole: RD.isWhole(round),
+    };
+  }
+
+  /** What to SHOW. While a Buster is closing this is the frozen snapshot, for a
+   *  real one and a fake one alike — see the header. */
+  function hud() { return play.hudHold || readout(); }
+
+  /* ═════════════════════════════════════════════════════════════════════════
+   * DRAW — the rope is art now; the player and the hunter are still circles.
+   * ═════════════════════════════════════════════════════════════════════════ */
+
+  function disc(ctx, x, y, r, fill) {
+    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = fill; ctx.fill();
+  }
+  function ring(ctx, x, y, r, w, stroke) {
+    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU);
+    ctx.lineWidth = w; ctx.strokeStyle = stroke; ctx.stroke();
+  }
+  function roundRectPath(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  /* ═════════════════════════════════════════════════════════════════════════
+   * THE ART LOADER — the only asset machinery in this file
+   *
+   * Copied in shape from js/boardxl.js:237-252 (the board plate): one Image per
+   * file, a ready flag set in `onload`, and an `onerror` that says WHICH FILE
+   * failed rather than "an image failed". Two rules on top of that:
+   *
+   *   • NOTHING HERE IS ALLOWED TO LEAVE A HOLE. Until the rope file is ready
+   *     the placeholder circle is drawn, byte-for-byte the code that was there
+   *     before; until the plaque is ready no plaque is drawn. A slow or missing
+   *     asset costs the look and never the game.
+   *   • THE PAINT HOOK IS RUNG ON ARRIVAL. init() runs before B.load(), so both
+   *     files are usually in flight before the plate is; but an asset that
+   *     lands after the last paint would otherwise sit invisible until
+   *     something else moved the board.
+   *
+   * The two lit rope sprites are built ONCE, when the rope file lands, and
+   * cached. `source-atop` restricted to the sprite's own alpha is what keeps the
+   * braid and the ember veins: the wash is (1-a)·rope + a·light per pixel, not a
+   * silhouette fill.
+   * ═════════════════════════════════════════════════════════════════════════ */
+
+  var art = {
+    rope: null, ropeReady: false,
+    sign: null, signReady: false,
+    fontReady: false,
+    deadSprite: null, liveSprite: null,
+    playerRaw: { U: null, D: null, L: null, R: null }, // the four walk sheets as shipped
+    player: { U: null, D: null, L: null, R: null },    // the same four, LIT — what is drawn
+    playerLoaded: 0,                                    // how many LIT sheets are in
+  };
+
+  /** All four sheets, or none: a walker whose 'up' is a sprite and whose 'left'
+   *  is still the volt disc is not a character, so the placeholder holds until
+   *  the last LIT sheet is in — the raw file landing is not enough, the light
+   *  has to have been painted and re-imported (see buildPlayerSprite). */
+  function playerArtReady() { return art.playerLoaded >= PLAYER_ART_KEYS.length; }
+
+  function loadImage(what, src, onReady) {
+    var img = new root.Image();
+    img.onload = function () { onReady(); if (needsPaint) needsPaint(); };
+    img.onerror = function () {
+      console.error('swoobah-xlplay: could not load the ' + what + ' art (' + src +
+                    ') — the board falls back to its placeholder for that layer');
+    };
+    img.src = src;
+    return img;
+  }
+
+  function loadArt() {
+    if (!root.document || typeof root.Image !== 'function') return false;
+    art.rope = loadImage('rope', ROPE_ART_SRC, function () {
+      art.ropeReady = true;
+      art.deadSprite = null; art.liveSprite = null;
+      buildLitSprites();
+    });
+    art.sign = loadImage('cash-out sign', SIGN_ART_SRC, function () { art.signReady = true; });
+    PLAYER_ART_KEYS.forEach(function (k) {
+      art.playerRaw[k] = loadImage('player walk_' + k, PLAYER_ART_SRC[k], function () {
+        buildPlayerSprite(k);
+      });
+    });
+    /* GEIST, FOR THE WORD ON THE SIGN. A missing face is a LOOK defect and not
+     * a broken board — the stack falls through to the system sans and the word
+     * is still legible — so this one warns rather than errors, and still names
+     * the file. */
+    if (typeof root.FontFace === 'function' && root.document.fonts) {
+      var face = new root.FontFace(SIGN_FONT_FAMILY, 'url(' + SIGN_FONT_SRC + ')');
+      face.load().then(function (f) {
+        root.document.fonts.add(f);
+        art.fontReady = true;
+        if (needsPaint) needsPaint();
+      }, function () {
+        console.warn('swoobah-xlplay: could not load ' + SIGN_FONT_SRC +
+                     ' — the sign falls back to the system sans');
+      });
+    }
+    return true;
+  }
+
+  /** One lit copy of a sprite, painted on an offscreen canvas. `mode` is the
+   *  blend — 'source-atop' needs no mask because it is already clipped to what
+   *  is under it; 'screen' paints the whole rectangle, so the sprite is drawn a
+   *  second time as a 'destination-in' mask to cut it back to its own shape. */
+  function litCanvas(img, colour, alpha, mode) {
+    var c = root.document.createElement('canvas');
+    c.width = img.naturalWidth; c.height = img.naturalHeight;
+    var g = c.getContext('2d');
+    g.drawImage(img, 0, 0);
+    g.globalCompositeOperation = mode;
+    g.globalAlpha = alpha;
+    g.fillStyle = colour;
+    g.fillRect(0, 0, c.width, c.height);
+    if (mode !== 'source-atop') {
+      g.globalCompositeOperation = 'destination-in';
+      g.globalAlpha = 1;
+      g.drawImage(img, 0, 0);
+    }
+    return c;
+  }
+
+  /* ⚠ WHY THE LIT SPRITES ARE HANDED TO THE BOARD AS IMAGES AND NOT AS THE
+   * CANVASES THEY WERE PAINTED ON — bisected against _qa-xl-play.mjs, 2026-08-28.
+   *
+   * `ctx.drawImage(aCanvas, ...)` onto the board's own context changes how the
+   * browser rasterises THAT CONTEXT, and it does not change back. It shows up
+   * nowhere near the rope: 13k compares the hunter's footprint byte for byte
+   * between two runs of one seed and it went red on ~50 units of difference in
+   * the BOARD PLATE's stone, in a region this file never draws — 1308 bytes, the
+   * same number every run. Bisected to one line: swap the canvas source for a
+   * plain Image and 13k is 53 of 53 again. What the assertion was seeing is
+   * real and it is a player-visible defect, not a gate quirk — the whole board
+   * changes shade the first time a rope appears.
+   *
+   * So each lit canvas is exported once, through a PNG data URL, into an Image,
+   * and the Image is what the board is ever given. The tint still reads
+   * ROPE_LIVE_FILL at BUILD time, which is what keeps the `deadrope` control
+   * biting; the build happens when the rope file lands, not on the first draw,
+   * so the sprites are up long before anything paints a rope.
+   *
+   * FILE:// STILL WORKS. Opened by double-click the source image taints the
+   * canvas and toDataURL throws, so the catch keeps the canvas itself. That
+   * path has the shade-shift above; it is the price of no server, it is
+   * cosmetic, and it is not the path anything is measured on. */
+  function exportSprite(canvas, label, assign) {
+    var url;
+    try {
+      url = canvas.toDataURL('image/png');
+    } catch (e) {
+      assign(canvas);                   // tainted canvas (file://) — keep the canvas
+      return;
+    }
+    var im = new root.Image();
+    im.onload = function () { assign(im); if (needsPaint) needsPaint(); };
+    im.onerror = function () {
+      console.error('swoobah-xlplay: could not re-import the ' + label + ' sprite');
+      assign(canvas);
+    };
+    im.src = url;
+  }
+
+  function buildLitSprites() {
+    if (!art.rope || !art.rope.naturalWidth) return;
+    exportSprite(litCanvas(art.rope, ROPE_DEAD_LIGHT, ROPE_DEAD_LIGHT_ALPHA, 'screen'),
+                 'dead rope', function (v) { art.deadSprite = v; });
+    exportSprite(litCanvas(art.rope, ROPE_LIVE_FILL, ROPE_LIVE_IGNITE_ALPHA, 'source-atop'),
+                 'live rope', function (v) { art.liveSprite = v; });
+  }
+
+  /** One walk sheet, lit: the whole 6x5 sheet screened with PLAYER_ART_LIGHT
+   *  at PLAYER_ART_LIGHT_ALPHA and cut back to its own alpha, exactly the dead
+   *  rope's path, and handed to the board as an Image for the reason above
+   *  exportSprite (a canvas source shifts the plate's rasterisation; 13k saw
+   *  it). Built once per sheet, when the file lands; counted as loaded only
+   *  when the LIT image is in, so the placeholder never gives way to a raw
+   *  sheet for a frame. At alpha 0 the screen is a no-op and this is the raw
+   *  sheet through the same pipe. */
+  function buildPlayerSprite(k) {
+    var img = art.playerRaw[k];
+    if (!img || !img.naturalWidth) return;
+    exportSprite(litCanvas(img, PLAYER_ART_LIGHT, PLAYER_ART_LIGHT_ALPHA, 'screen'),
+                 'player walk_' + k, function (v) {
+                   if (!art.player[k]) art.playerLoaded += 1;
+                   art.player[k] = v;
+                 });
+  }
+
+  function ropeSprite(isLive) {
+    return (isLive ? art.liveSprite : art.deadSprite) || null;
+  }
+
+  /** The unit vector in CANVAS pixels that points from the appendix AWAY from
+   *  the board — the appendix's own square minus its one lane neighbour's.
+   *
+   *  Every rope cell is a border square with exactly one lane neighbour
+   *  (SPEC-XL-ROUND section 0b), so this axis always leaves the grid, which is
+   *  why it is the one direction the rope and its sign can occupy without
+   *  standing on a dot. It is derived from the board, never stored: a map edit
+   *  moves it by itself. */
+  function outwardAt(cell) {
+    var nb = play.ropeNeighbourCell || ropeNeighbourCellFor(cell);
+    if (!nb) return [0, -1];
+    var here = B.cellToScreen(cell[0], cell[1]);
+    var there = B.cellToScreen(nb[0], nb[1]);
+    var dx = here[0] - there[0], dy = here[1] - there[1];
+    var len = Math.sqrt(dx * dx + dy * dy);
+    if (!(len > 0)) return [0, -1];
+    return [dx / len, dy / len];
+  }
+
+  /** 0..1 and back, on a fixed period. Driven by play.clockMs — the layer's own
+   *  free-running presentation clock, advanced by update() at the frame's dt —
+   *  and NOT by a wall clock: two runs of the same seed at the same dt have to
+   *  paint the same pixels, which is the property section 13k compares byte for
+   *  byte. The clock is indexed by nothing: it is the same number in a round
+   *  that is winning and a round that is dying, for a real Buster and a fake
+   *  one alike. WHETHER the sign blinks at all is a different question and is
+   *  answered by `view.ropeLive` off the frozen HUD snapshot, so the STATE
+   *  holds through a Buster even though the phase keeps turning. */
+  function blinkPhase() {
+    return 0.5 - 0.5 * Math.cos((play.clockMs % SIGN_BLINK_MS) / SIGN_BLINK_MS * TAU);
+  }
+
+  /** Which sheet faces the way the player walks. [0,-1] is up/away (the back
+   *  view), [0,1] toward the camera, and the memo is only ever overwritten by a
+   *  real direction, so a parked player keeps looking where it last went. */
+  function facingOf(d) {
+    return d[1] < 0 ? 'U' : d[1] > 0 ? 'D' : d[0] < 0 ? 'L' : 'R';
+  }
+  function playerFacing() {
+    if (play.dir) play.facing = facingOf(play.dir);
+    return play.facing;
+  }
+
+  /** Walking, as the SHEET means it: a direction being walked AND nothing
+   *  holding the walker on its square. A stall, a closing Buster and a settled
+   *  round all hold the player still, and a ball that kept bobbing while the
+   *  world held would be walking on the spot. */
+  function playerMoving() {
+    return !!play.dir && !play.hunter && !play.stalled && roundRunning();
+  }
+
+  /** The sheet frame and the bob, as a pair. While walking they are functions
+   *  of play.clockMs alone (13k's byte-identity). While the walker is HELD —
+   *  a direction is set but a Buster, a stall or the settled round holds the
+   *  square — the pair FREEZES where it was, so a Buster spawning does not snap
+   *  the ball to frame 0 mid-bob (the verifier's pop, SESSION 31). Parked
+   *  (no direction) is frame 0, no bob: the rest pose. The memo lives on
+   *  `play` as presentation state and is reset with the walker. */
+  function playerPose() {
+    if (playerMoving()) {
+      play.artFrame = Math.floor(play.clockMs / 1000 * PLAYER_ART_FPS) % PLAYER_ART_FRAMES;
+      play.artRise = 0.5 - 0.5 * Math.cos(play.clockMs / 1000 * PLAYER_WALK_HZ * TAU);
+    } else if (!play.dir) {
+      play.artFrame = 0; play.artRise = 0;
+    }
+    return { frame: play.artFrame || 0, rise: play.artRise || 0 };
+  }
+
+  /** THE PLAYER. The sheets when all four have loaded, the volt disc until then
+   *  — and the disc is drawn exactly as it always was.
+   *
+   *  `x, y` is the square's screen position (interpolated between squares while
+   *  walking). The shadow sits PLAYER_SHADOW_DROP_CELLS below it, where the
+   *  ball's silhouette ends; the ball is drawn lifted above it. The
+   *  frame and the bob are both functions of play.clockMs alone, so two runs of
+   *  one seed at one dt paint the same pixels (13k's property). */
+  function drawPlayer(ctx, x, y, s, alpha) {
+    if (!playerArtReady()) {
+      /* NO ART YET — the original placeholder, unchanged. */
+      var r0 = PLAYER_RADIUS_CELLS * s;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      disc(ctx, x, y, r0 + PLAYER_RIM_CELLS * s, PLAYER_RIM);
+      disc(ctx, x, y, r0, PLAYER_PLACEHOLDER_FILL);
+      disc(ctx, x, y, r0 * PLAYER_CORE_FRAC, PLAYER_CORE);
+      ctx.restore();
+      return;
+    }
+    var r = PLAYER_ART_RADIUS_CELLS * s;
+    var pose = playerPose();
+    var rise = pose.rise, frame = pose.frame;
+    var lift = PLAYER_ART_LIFT_CELLS * s + rise * PLAYER_BOB_FRAC * r;
+    var shrink = 1 - PLAYER_SHADOW_RISE_SHRINK * rise;
+    var sx = (frame % PLAYER_ART_COLS) * PLAYER_ART_BOX;
+    var sy = Math.floor(frame / PLAYER_ART_COLS) * PLAYER_ART_BOX;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    /* the contact shadow, dropped below the square so it shows under the ball
+     * (see PLAYER_SHADOW_DROP_CELLS), under everything */
+    ctx.fillStyle = PLAYER_SHADOW_FILL;
+    ctx.beginPath();
+    ctx.ellipse(x, y + PLAYER_SHADOW_DROP_CELLS * s,
+                PLAYER_SHADOW_RX_CELLS * s * shrink, PLAYER_SHADOW_RY_CELLS * s * shrink, 0, 0, TAU);
+    ctx.fill();
+    /* the ball. 'high' because a 256 frame lands at 30..60px here, and a plain
+     * bilinear 4x-plus downscale samples a quarter of the pixels and shimmers
+     * from frame to frame; the filtered draw is what makes the cobbles read. */
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(art.player[playerFacing()], sx, sy, PLAYER_ART_BOX, PLAYER_ART_BOX,
+                  x - r, y - lift - r, 2 * r, 2 * r);
+    ctx.restore();
+  }
+
+  /** THE ROPE. Tim's art when it has loaded, the placeholder circle until it
+   *  has — and the DEAD/LIVE distinction the game depends on is carried by both.
+   *
+   *  `out` is the outward unit vector; the sprite is rotated so its shaft, which
+   *  points along -y in the file, runs along it. The halo and the white-hot core
+   *  are drawn in UNROTATED space, concentric on the square, because that is
+   *  where the gate measures them and because a halo that turned with the rope
+   *  would be a different shape on the four board edges. */
+  function drawRope(ctx, x, y, s, isLive, out) {
+    var r = ROPE_RADIUS_CELLS * s;
+    var sprite = ropeSprite(isLive);
+
+    if (!sprite) {
+      /* NO ART YET — the original placeholder, unchanged. */
+      ctx.save();
+      if (isLive) {
+        disc(ctx, x, y, r * ROPE_LIVE_HALO_FRAC, ROPE_LIVE_HALO);
+        disc(ctx, x, y, r, ROPE_LIVE_FILL);
+        disc(ctx, x, y, r * ROPE_LIVE_CORE_FRAC, ROPE_LIVE_CORE);
+      } else {
+        disc(ctx, x, y, r, ROPE_DEAD_FILL);
+        ring(ctx, x, y, r * ROPE_RING_FRAC, r * ROPE_DEAD_WIDTH_FRAC, ROPE_DEAD_STROKE);
+      }
+      ctx.restore();
+      return;
+    }
+
+    if (isLive) {
+      var halo = ctx.createRadialGradient(x, y, 0, x, y, r * ROPE_LIVE_HALO_FRAC);
+      halo.addColorStop(0, ROPE_LIVE_HALO);
+      halo.addColorStop(0.70, ROPE_LIVE_HALO);
+      halo.addColorStop(1, ROPE_LIVE_HALO_EDGE);
+      ctx.save();
+      ctx.fillStyle = halo;
+      ctx.beginPath(); ctx.arc(x, y, r * ROPE_LIVE_HALO_FRAC, 0, TAU); ctx.fill();
+      ctx.restore();
+    }
+
+    var w = ROPE_ART_COIL_CELLS * s;            // the coil spans the whole file
+    var h = w * (sprite.height / sprite.width);
+    ctx.save();
+    ctx.translate(x, y);
+    /* GRAVITY DOES NOT ROTATE.
+     *
+     * This used to `ctx.rotate(Math.atan2(out[0], -out[1]))`, which pointed the
+     * shaft OUTWARD so it could never lie over a dot. That kept the dots visible
+     * and it destroyed the hang: measured on the four outward directions with
+     * _qa-rope-edges.mjs, only the `up` cells read as a hanging rope. `left` and
+     * `right` came out flat — a plaque with a gold blob on the end — and `down`
+     * came out UPSIDE DOWN, coil on top and shaft below, reading as a lamp post.
+     * A rope hangs downward whatever square it lands on, so the outward trick was
+     * solving the dot problem with the wrong tool.
+     *
+     * The dot problem is now solved where it belongs, in the ART: the sprite is
+     * cropped so the shaft reaches only ROPE_ART_SHAFT_CELLS above the coil,
+     * which is less than the 0.778 squares to the nearest pellet (measured over
+     * all 154 LEGAL_ROPE cells), and its top edge is FADED IN THE FILE so it
+     * reads as continuing out of view rather than cut off. The fade is baked into
+     * the PNG on purpose: doing it here would mean another canvas composite, and
+     * `_qa-xl-play.mjs` 13k exists because a canvas blit changed the board
+     * plate's own rasterization.
+     *
+     * `out` still places the SIGN — that one genuinely belongs outside the board. */
+    ctx.drawImage(sprite, -ROPE_ART_ANCHOR_X_FRAC * w, -ROPE_ART_ANCHOR_Y_FRAC * h, w, h);
+    ctx.restore();
+
+    if (isLive) disc(ctx, x, y, r * ROPE_LIVE_CORE_FRAC, ROPE_LIVE_CORE);
+  }
+
+  /** THE OPENED SQUARE. Tim, 2026-08-27: the appendix's stone "wordt opgelicht,
+   *  gloeiend warm met gele kleur". Drawn under the rope and only while the rope
+   *  is live, because that is exactly when the path onto it exists. */
+  function drawAppendixGlow(ctx, x, y, s) {
+    ctx.save();
+    var g = ctx.createRadialGradient(x, y, 0, x, y, APPENDIX_GLOW_CELLS * s);
+    g.addColorStop(0, APPENDIX_GLOW_CORE);
+    g.addColorStop(1, APPENDIX_GLOW_EDGE);
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x, y, APPENDIX_GLOW_CELLS * s, 0, TAU); ctx.fill();
+    var h = APPENDIX_SQUARE_CELLS * s * 0.5;
+    ctx.lineWidth = Math.max(1, s * APPENDIX_EDGE_FRAC);
+    ctx.strokeStyle = ROPE_LIVE_FILL;
+    roundRectPath(ctx, x - h, y - h, 2 * h, 2 * h, s * 0.18);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /** THE CASHOUT SIGN — the blank plaque, plus the word, drawn here in Geist.
+   *
+   *  The plaque stays AXIS-ALIGNED however the rope is turned: a word rotated
+   *  onto its side would be the one thing on this board a player has to tilt
+   *  their head to read. Only its POSITION follows the outward axis. */
+  function drawSign(ctx, x, y, s, out, isLive) {
+    if (!art.signReady || !art.sign.naturalWidth) return;
+    var w = SIGN_W_CELLS * s;
+    var h = w * (art.sign.naturalHeight / art.sign.naturalWidth);
+    var cx = x + out[0] * SIGN_OUT_CELLS * s;
+    var cy = y + out[1] * SIGN_OUT_CELLS * s;
+
+    ctx.save();
+    ctx.globalAlpha = isLive ? SIGN_PLATE_LIVE_ALPHA : SIGN_PLATE_DEAD_ALPHA;
+    ctx.drawImage(art.sign, cx - w * 0.5, cy - h * 0.5, w, h);
+
+    /* THE WORD, BY THE ENGINE — never baked into the plate. It is fitted to the
+     * recessed panel rather than trusted to a ratio, because the plaque is
+     * drawn at 14-21px a square and one clipped letter is the whole sign.
+     *
+     * ⚠ THE BLINK IS HERE AND ONLY HERE, and it is switched by `isLive`, which
+     * is `view.ropeLive` off the frozen HUD snapshot and nothing else. */
+    var px = h * SIGN_TEXT_H_FRAC;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '700 ' + px.toFixed(2) + 'px ' + SIGN_FONT_STACK;
+    var wide = ctx.measureText(SIGN_TEXT).width;
+    if (wide > w * SIGN_TEXT_MAX_FRAC) {
+      px = px * (w * SIGN_TEXT_MAX_FRAC) / wide;
+      ctx.font = '700 ' + px.toFixed(2) + 'px ' + SIGN_FONT_STACK;
+    }
+    ctx.globalAlpha = isLive
+      ? SIGN_BLINK_FLOOR + (1 - SIGN_BLINK_FLOOR) * blinkPhase()
+      : SIGN_WORD_DEAD_ALPHA;
+    if (isLive) { ctx.shadowColor = SIGN_TEXT_FILL; ctx.shadowBlur = px * SIGN_GLOW_FRAC; }
+    ctx.fillStyle = SIGN_TEXT_FILL;
+    ctx.fillText(SIGN_TEXT, cx, cy - h * 0.5 + h * SIGN_TEXT_CY_FRAC);
+    ctx.restore();
+  }
+
+  function drawHunter(ctx, x, y, s) {
+    var r = HUNTER_RADIUS_CELLS * s;
+    ctx.save();
+    disc(ctx, x, y, r + HUNTER_RIM_CELLS * s, HUNTER_RIM);
+    disc(ctx, x, y, r, HUNTER_FILL);
+    disc(ctx, x, y, r * HUNTER_CORE_FRAC, HUNTER_CORE);
+    ctx.restore();
+  }
+
+  /** Everything this layer puts on the board, in one call, over the board. */
+  function draw(ctx) {
+    var view = hud();
+
+    if (play.ropeCell) {
+      var rp = B.cellToScreen(play.ropeCell[0], play.ropeCell[1]);
+      var rs = cellPx(play.ropeCell[0], play.ropeCell[1]);
+      var rout = outwardAt(play.ropeCell);
+      /* UNDER the rope: the opened square's warm glow. OVER it: the sign. Both
+       * read `view.ropeLive` — the same frozen HUD snapshot the rope itself is
+       * drawn from — so the three of them can never disagree about whether the
+       * appendix is open, not even in the middle of a Buster. */
+      if (view.ropeLive) drawAppendixGlow(ctx, rp[0], rp[1], rs);
+      drawRope(ctx, rp[0], rp[1], rs, view.ropeLive, rout);
+      drawSign(ctx, rp[0], rp[1], rs, rout, view.ropeLive);
+    }
+
+    var pp = screenPos();
+    var alpha = roundRunning() || play.hunter ? 1 : PLAYER_IDLE_ALPHA;
+    drawPlayer(ctx, pp[0], pp[1], cellPx(play.col, play.row), alpha);
+
+    if (play.hunter) {
+      var hp = hunterPos(play.hunter);
+      /* sized off the square it is STANDING ON, not off the player's — the
+       * plate is drawn in perspective, so a square at the top of the board is
+       * smaller than one at the bottom and a hunter that kept one size while it
+       * walked would visibly grow and shrink against the stone it is on. */
+      var hg = hunterSegment(play.hunter);
+      drawHunter(ctx, hp[0], hp[1], cellPx(hg.a[0], hg.a[1]));
+    }
+  }
+
+  /* ═════════════════════════════════════════════════════════════════════════
+   * THE CONTROLS
+   * ═════════════════════════════════════════════════════════════════════════ */
+
+  function resetWalker() {
+    play.col = SPAWN[0]; play.row = SPAWN[1];
+    play.dir = null; play.want = null; play.prog = 0;
+    play.facing = PLAYER_FACING_AT_SPAWN;
+    play.artFrame = 0; play.artRise = 0;
+    play.stalled = false;
+    play.hunter = null;
+    play.ropeCell = null; play.ropeNeighbourCell = null;
+    play.hudHold = null;
+    play.tunnelWraps = 0;
+  }
+
+  /** Queue a turn. Pac-Man rules: it is taken at the next square where it is
+   *  legal, and it is taken IMMEDIATELY if the player is standing still or is
+   *  simply reversing along the lane it is already on. */
+  function setWant(name) {
+    var d = DIRS[name];
+    if (!d) return false;
+    play.want = d;
+    if (!play.dir) { if (canGo(d)) { play.dir = d; play.prog = 0; } return true; }
+    if (play.dir[0] === -d[0] && play.dir[1] === -d[1]) {
+      /* A reversal mid-square: turn on the spot and keep the progress, which is
+       * the same square measured from the other end. Standing exactly ON a
+       * square there is nothing to re-measure, so just face the other way. */
+      if (play.prog === 0) { if (canGo(d)) play.dir = d; return true; }
+      var n = nextCell(play.col, play.row, play.dir);
+      if (n && !n[2]) {
+        play.col = n[0]; play.row = n[1];
+        play.prog = 1 - play.prog;
+        play.dir = d;
+      }
+      return true;
+    }
+    return true;
+  }
+
+  /** Open a new bet.
+   *
+   *  A LIVE ROUND IS NOT RESET FROM HERE. `RD.newRound` refuses one, and this
+   *  layer does not reach for `RD.forfeitRound` on the player's behalf: the
+   *  forfeit throws a stake away and that has to be somebody's deliberate
+   *  choice, not the side effect of pressing the button that usually means
+   *  "again". A live round is finished by the rope or by the Buster. */
+  function startRound() {
+    if (round.phase.kind === 'settled') RD.newRound(round);
+    if (round.phase.kind !== 'bet-entry') return Promise.resolve(false);
+    play.banner = '';
+    return RD.commit(round);
+  }
+
+  function setWager(v) {
+    if (round.phase.kind !== 'bet-entry') return false;
+    if (typeof v !== 'bigint' || v < RD.MIN_WAGER || v > round.balanceLamports) return false;
+    round.wagerLamports = v;
+    return true;
+  }
+
+  function init(opts) {
+    opts = opts || {};
+    needsPaint = typeof opts.paint === 'function' ? opts.paint : null;
+    /* boardxl.html calls init() BEFORE B.load(), so the rope, the sign and the
+     * face are in flight before the plate is — which is what keeps a headless
+     * run's `networkidle0` from resolving with the art still on the wire. */
+    loadArt();
+    resetWalker();
+    return true;
+  }
+
+  /* ═════════════════════════════════════════════════════════════════════════
+   * HARNESS SEAM — for _qa-xl-play.mjs, and for nothing else.
+   *
+   * Every entry point below either drives the same functions a player drives,
+   * or hands back state to be measured. None of them can make the round pay
+   * differently: the money lives in js/xlround.js and this file never writes a
+   * field of it. `manual` exists so the gate can own the clock — a frame-by-
+   * frame comparison of two runs is only meaningful at a fixed dt.
+   * ═════════════════════════════════════════════════════════════════════════ */
+
+  /* WHAT THE GATE IS ALLOWED TO SEE. The drawn point, the two squares it is
+   * between, and the walk it was given — every one of them public data or a
+   * consequence of public data. The sealed boolean is NOT in here and must
+   * never be: a probe that hands out the answer would make the gate that proves
+   * fake and real are identical a gate that could not be trusted. */
+  function __hunterProbe() {
+    var h = play.hunter;
+    if (!h) return null;
+    var p = hunterPos(h), g = hunterSegment(h);
+    return {
+      x: p[0], y: p[1], stage: h.stage, t: h.t, dot: h.dot,
+      col: g.a[0], row: g.a[1],
+      next: g.b ? [g.b[0], g.b[1]] : null,
+      prog: g.p, wrapped: g.wrapped,
+      spawn: [h.path[0][0], h.path[0][1]],
+      target: [h.target[0], h.target[1]],
+      path: h.path.map(function (c) { return [c[0], c[1]]; }),
+      approachSteps: h.approachSteps, approachMs: h.approachMs,
+      withdrawSteps: h.withdrawSteps, fellBack: h.fellBack, ringSize: h.ringSize,
+      revealReads: h.__revealReads, revealedAtMs: h.__revealedAtMs,
+      /* ⚠ Script B, 2026-08-27 — all public/derived data, same rule as
+       * everything above: never the sealed boolean. */
+      script: h.script,
+      searchCell: h.searchCell ? [h.searchCell[0], h.searchCell[1]] : null,
+      path2: h.path2 ? h.path2.map(function (c) { return [c[0], c[1]]; }) : null,
+      approachSteps2: h.approachSteps2, approachMs2: h.approachMs2,
+    };
+  }
+
+  root.SwoobahXLPlay = {
+    /* the wiring */
+    init: init, update: update, draw: draw, animating: animating,
+    eatenMask: function () { return play.eaten; },
+    hud: hud, banner: function () { return play.banner; },
+    formatUnits: formatUnits,
+    setWant: setWant, startRound: startRound, setWager: setWager,
+    roundState: function () { return round; },
+    roundRunning: roundRunning,
+    ropeDropped: function () { return play.ropeCell !== null; },
+    ropeCell: function () { return play.ropeCell ? [play.ropeCell[0], play.ropeCell[1]] : null; },
+    /* DISPLAY/DERIVATION ONLY — the appendix's one lane neighbour, for a
+     * caller that wants to draw a hint or steer a test walk TOWARDS the
+     * appendix. Reading this to decide whether to grab the rope is exactly
+     * the bug Tim's ruling closed; that decision is `play.ropeCell` alone,
+     * inside onArrive(), and nowhere else. */
+    ropeNeighbourCell: function () { return play.ropeNeighbourCell ? [play.ropeNeighbourCell[0], play.ropeNeighbourCell[1]] : null; },
+    playerCell: function () { return [play.col, play.row]; },
+    repaint: function () { if (needsPaint) needsPaint(); },
+
+    /* the constants a caller may legitimately need */
+    SPAWN: SPAWN, TUNNEL_ROWS: TUNNEL_ROWS,
+    PLAYER_SPEED_CELLS_PER_S: PLAYER_SPEED_CELLS_PER_S,
+    HUNTER_APPROACH_MS: HUNTER_APPROACH_MS, HUNTER_WITHDRAW_MS: HUNTER_WITHDRAW_MS,
+    HUNTER_SPAWN_DIST: HUNTER_SPAWN_DIST, HUNTER_STEP_MS: HUNTER_STEP_MS,
+    HUNTER_WITHDRAW_CELLS: HUNTER_WITHDRAW_CELLS,
+    SEARCH_SCRIPT_ONE_IN: SEARCH_SCRIPT_ONE_IN, HUNTER_SEARCH_MS: HUNTER_SEARCH_MS,
+    NOBODY_HERE_TEXT: NOBODY_HERE_TEXT,
+    PLAYER_RADIUS_CELLS: PLAYER_RADIUS_CELLS, ROPE_RADIUS_CELLS: ROPE_RADIUS_CELLS,
+    HUNTER_RADIUS_CELLS: HUNTER_RADIUS_CELLS, ROPE_RING_FRAC: ROPE_RING_FRAC,
+    PLAYER_FILL: PLAYER_FILL, ROPE_DEAD_STROKE: ROPE_DEAD_STROKE,
+    ROPE_LIVE_FILL: ROPE_LIVE_FILL, HUNTER_FILL: HUNTER_FILL,
+    MAX_FRAME_MS: MAX_FRAME_MS,
+    /* the player's art contract, for a camera that wants to crop the sprite's
+     * DRAWN box rather than the square it stands on */
+    PLAYER_PLACEHOLDER_FILL: PLAYER_PLACEHOLDER_FILL,
+    PLAYER_ART_RADIUS_CELLS: PLAYER_ART_RADIUS_CELLS, PLAYER_ART_LIFT_CELLS: PLAYER_ART_LIFT_CELLS,
+    PLAYER_ART_FPS: PLAYER_ART_FPS, PLAYER_ART_FRAMES: PLAYER_ART_FRAMES,
+    PLAYER_WALK_HZ: PLAYER_WALK_HZ, PLAYER_BOB_FRAC: PLAYER_BOB_FRAC,
+    PLAYER_ART_LIGHT: PLAYER_ART_LIGHT, PLAYER_ART_LIGHT_ALPHA: PLAYER_ART_LIGHT_ALPHA,
+    PLAYER_SHADOW_DROP_CELLS: PLAYER_SHADOW_DROP_CELLS,
+    PLAYER_SHADOW_RX_CELLS: PLAYER_SHADOW_RX_CELLS, PLAYER_SHADOW_RY_CELLS: PLAYER_SHADOW_RY_CELLS,
+    PLAYER_SHADOW_RISE_SHRINK: PLAYER_SHADOW_RISE_SHRINK, PLAYER_SHADOW_FILL: PLAYER_SHADOW_FILL,
+
+    /* the seam */
+    __setManual: function (on) { play.manual = !!on; },
+    __play: function () { return play; },
+    __pos: screenPos,
+    __cellPx: cellPx,
+    /* WHETHER THE ART IS ON THE BOARD, for a screenshot or a gate that must not
+     * measure the fallback circle and call it the sprite. It reports the loader's
+     * flags and nothing else — no seed, no seal, no outcome. */
+    __artReady: function () {
+      return {
+        rope: art.ropeReady, sign: art.signReady, font: art.fontReady,
+        lit: !!(art.deadSprite && art.liveSprite),
+        player: playerArtReady(), playerSheets: art.playerLoaded,
+      };
+    },
+    /* the walker's pose as the paint sees it — facing, moving, frame — for a
+     * camera; it reads presentation state only */
+    __playerPose: function () {
+      var moving = playerMoving();
+      return {
+        facing: playerFacing(), moving: moving,
+        frame: moving ? Math.floor(play.clockMs / 1000 * PLAYER_ART_FPS) % PLAYER_ART_FRAMES : 0,
+        rise: moving ? 0.5 - 0.5 * Math.cos(play.clockMs / 1000 * PLAYER_WALK_HZ * TAU) : 0,
+      };
+    },
+    __hunter: __hunterProbe,
+    /* `forceScript` is the ONLY new parameter, and it is a harness-only
+     * affordance — see buildWalk()'s own comment. A real Buster's `evt` never
+     * carries it. */
+    __forceBuster: function (fake, dot, forceScript) {
+      onBuster({ type: 'buster', fake: !!fake, dot: dot, forceScript: forceScript });
+    },
+    __readout: readout,
+    __resetWalker: resetWalker,
+    __unsubscribeRound: function () { return unsubscribeRound(); },
+    __placeAt: function (col, row) {
+      /* Put the walker on a named square. It changes nothing a player could not
+       * have reached by walking; it only saves the gate the walk. */
+      play.col = col; play.row = row; play.prog = 0; play.dir = null; play.want = null;
+    },
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

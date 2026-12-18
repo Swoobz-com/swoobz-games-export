@@ -1,0 +1,112 @@
+{
+  "raft": {
+    "mean": 109.0825,
+    "max": 157.9238,
+    "std": 16.734
+  },
+  "outer": {
+    "mean": 129.9852,
+    "max": 255.0,
+    "std": 42.4018
+  },
+  "pixels_over160_in_raft": 0,
+  "gates": {
+    "band_mean_80_115": "PASS",
+    "band_max_le160": "PASS",
+    "band_std_le28": "PASS",
+    "band_pixels_over160_zero": "PASS",
+    "outer_mean100_150": "PASS",
+    "density_median_ge12": "PASS",
+    "dead_tiles_le20_percent": "PASS",
+    "gutter_ring_95_percent_ge3": "PASS",
+    "water_all_windows_ge5": "FAIL",
+    "water_no_window_below2": "FAIL",
+    "raft_exact_envelope": "FAIL",
+    "all_four_cannons_in_lower_field": "FAIL",
+    "none_above_y440": "FAIL",
+    "money_strip_local_std_lt8": "FAIL",
+    "pick_footprint_clear": "FAIL"
+  },
+  "gutter_ring": {
+    "layer": "adjacent timber on shipped plate at view resolution, before existing opaque board panel",
+    "definition": "union of live subpixel cell rounded rectangles, CSS radius8px; analytic exterior distance (0,8] at view-pixel centres, intersect raft; retain plank gaps",
+    "pixels": 37912,
+    "pass_pixels": 36302,
+    "face_rgb": [
+      27.0,
+      32.0,
+      40.0
+    ],
+    "face_provenance": "40 live face medians, all [27,32,40]",
+    "threshold_ratio": 3,
+    "required_percent": 95,
+    "actual_percent": 95.7533234859675,
+    "min_ratio": 1.0010742329440399,
+    "p5_ratio": 3.077537335913887,
+    "live_chrome_composite_percent_ge3": 0.0
+  },
+  "water": {
+    "definition": "PIL L on SHIPPED 2880x1800; Gaussian sigma2 plate px; RMS in 200x200 windows at every integer top-left without padding",
+    "mask": "G>1.10R and B>1.05R and G>35 and B>40; raft excluded; 100% window coverage; no texture filtering",
+    "scope_limitation": "Every fully colour-classified water window, not exhaustive semantic classification of white foam/shadows; minimum patch visually checked",
+    "qualifying_windows": 232664,
+    "min_rms": 0.7784370579590513,
+    "min_bbox_plate": [
+      1374,
+      1070,
+      1574,
+      1270
+    ],
+    "min_bbox_view": [
+      687.0,
+      535.0,
+      787.0,
+      635.0
+    ],
+    "windows_below5": 232664,
+    "windows_below2": 227985,
+    "repairs": "none"
+  },
+  "plank_frequency": {
+    "new_sigma2_view_rms": 9.274120330810547,
+    "previous_sigma2_view_rms": 8.394620895385742,
+    "window_view": [
+      417,
+      84,
+      1003,
+      431
+    ],
+    "count_observed": 6,
+    "strand_noise_observed": false,
+    "threshold": "Approximate 8.6; no tolerance specified; no invented PASS margin"
+  },
+  "raft_envelope": {
+    "target_view": [
+      417,
+      84,
+      1003,
+      431
+    ],
+    "observed_warm_envelope_view": [
+      416,
+      82,
+      1004,
+      431
+    ],
+    "method": "warm-colour largest component restricted to expected raft neighbourhood",
+    "max_abs_delta_view_px": 2
+  },
+  "money_strip": {
+    "window_view": [
+      420,
+      835,
+      1000,
+      900
+    ],
+    "tiles": 36,
+    "max_tile_std": 30.90535545349121,
+    "median_tile_std": 18.297672271728516,
+    "max_sliding32_std": 34.485955835154066,
+    "note": "Central region alone fails; whole-width includes side walls too"
+  }
+}

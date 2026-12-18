@@ -1,0 +1,126 @@
+{
+ "spikes": [
+  {
+   "i": 1778,
+   "dt": 108.3,
+   "tag": "run",
+   "framesIntoTag": 336
+  },
+  {
+   "i": 3120,
+   "dt": 108.3,
+   "tag": "run",
+   "framesIntoTag": 804
+  },
+  {
+   "i": 10360,
+   "dt": 54.1,
+   "tag": "run",
+   "framesIntoTag": 2348
+  },
+  {
+   "i": 10435,
+   "dt": 54.2,
+   "tag": "run",
+   "framesIntoTag": 2423
+  }
+ ],
+ "label": "desktop_1x",
+ "viewport": "1600x900@1",
+ "cpuThrottle": 1,
+ "rows": {
+  "idle": {
+   "frames": 1443,
+   "fpsMean": 238.5,
+   "p50ms": 4.2,
+   "p95ms": 4.3,
+   "p99ms": 4.3,
+   "worstMs": 12.5,
+   "over20ms_pct": 0,
+   "over33ms_pct": 0
+  },
+  "ALL": {
+   "frames": 20947,
+   "fpsMean": 235.1,
+   "p50ms": 4.2,
+   "p95ms": 4.3,
+   "p99ms": 8.3,
+   "worstMs": 108.3,
+   "over20ms_pct": 0.1,
+   "over33ms_pct": 0
+  },
+  "run": {
+   "frames": 14932,
+   "fpsMean": 233.7,
+   "p50ms": 4.2,
+   "p95ms": 4.3,
+   "p99ms": 8.3,
+   "worstMs": 108.3,
+   "over20ms_pct": 0.1,
+   "over33ms_pct": 0
+  },
+  "warden-approach": {
+   "frames": 915,
+   "fpsMean": 237.6,
+   "p50ms": 4.2,
+   "p95ms": 4.3,
+   "p99ms": 4.3,
+   "worstMs": 16.6,
+   "over20ms_pct": 0,
+   "over33ms_pct": 0
+  },
+  "warden-search": {
+   "frames": 168,
+   "fpsMean": 240,
+   "p50ms": 4.2,
+   "p95ms": 4.3,
+   "p99ms": 4.3,
+   "worstMs": 4.3,
+   "over20ms_pct": 0,
+   "over33ms_pct": 0
+  },
+  "warden-withdraw": {
+   "frames": 623,
+   "fpsMean": 237.3,
+   "p50ms": 4.2,
+   "p95ms": 4.3,
+   "p99ms": 5.2,
+   "worstMs": 12.4,
+   "over20ms_pct": 0,
+   "over33ms_pct": 0
+  },
+  "celebrate": {
+   "frames": 598,
+   "fpsMean": 239.2,
+   "p50ms": 4.2,
+   "p95ms": 4.3,
+   "p99ms": 4.3,
+   "worstMs": 8.4,
+   "over20ms_pct": 0,
+   "over33ms_pct": 0
+  },
+  "settled": {
+   "frames": 1167,
+   "fpsMean": 239.2,
+   "p50ms": 4.2,
+   "p95ms": 4.3,
+   "p99ms": 4.3,
+   "worstMs": 12.5,
+   "over20ms_pct": 0,
+   "over33ms_pct": 0
+  },
+  "ghost-strike": {
+   "frames": 1101,
+   "fpsMean": 238,
+   "p50ms": 4.2,
+   "p95ms": 4.3,
+   "p99ms": 4.3,
+   "worstMs": 20.8,
+   "over20ms_pct": 0.1,
+   "over33ms_pct": 0
+  }
+ },
+ "errs": [
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ]
+}

@@ -1,0 +1,294 @@
+VERIFY round17 xlplay display-cache patch vs BRIEF-R17.md criterion v4 - PRIMARY VERIFIER, round 17
+Verotty, 2026-09-21/22. Adversarial: every number below was re-measured, never read from BUILD-LOG-R17.txt.
+
+MD5 ASSERTIONS (all asserted before any measurement)
+  product js/xlplay.js            8c0aa2ec28649bb578b6d5ac07cf8677   (= brief artifact; matches)
+  HEAD 7cef96ee LF git archive    18650781923c1e7ad875167239c99625   (= brief; in-repo tree vero-head-r17, removed in finally)
+  tools/s45/_probe-dispagree.mjs  26f7fc6349d766810d79517ea67a1431   (my copy byte-identical to shipped and to build/probe-dispagree-r17.mjs)
+  tools/s41/_probe-s44.mjs        6da44e599b97321f7bb54fe1f269025e   (my copy byte-identical)
+  _qa-xl-play.mjs                 28d222d18e7db57afca63072dec15c78
+  a1-vero.mjs f3771f7c3bb4f0b68e300ca043e25ae6 / a2-vero.mjs 912b4ffefbdc898ef5e89f6d79269bfc  BYTE-IDENTICAL to build/a1-r17.mjs and a2-r17.mjs
+  a2split-vero.mjs e7565a51c97a3820c469d7c3346ebb63  MY instrument, derived from a2-vero.mjs (axis 1 only)
+  Every launch re-fetched and asserted the SERVED /js/xlplay.js. Main arms served 8c0aa2ec; mutant arms a distinct md5, quoted per row.
+
+=====================================================================================================
+AXIS 1 - THE A2 CONTRADICTION. RULED: the floor was mis-measured AND the working set was mis-measured.
+         The LRU is NOT broken. Attribution with numbers and file:line below.
+=====================================================================================================
+INSTRUMENT. Served-source injection into the product at js/xlplay.js:2359-2369 (s41DispLateCell, classified
+BEFORE the hit test) and :2370-2376 (s41DispWantLateCell, admission outcome). Every late-cache demand is
+classified: hit / compulsory (key never demanded before in the session) / pending (entry exists, bitmap not
+settled) / evicted (demanded before, entry gone after having been admitted) / refused (demanded before, never
+admitted). Desktop-4x, cast s41, 50 s arm, last-10 s window, 0 page errors in every arm.
+
+  THE SPLIT TABLE (per demand, last-10 s window; direct = compulsory + pending + evicted)
+  budget/fig  servedMd5  demands   hit        compulsory   pending     evicted    direct  obsMB   resident evictD fills/s
+  6 MiB SHIP  c944ae8b    1460     737 50.5%   452 31.0%   142  9.7%   129 8.8%   49.5%  11.835    2405   1832   75.12
+  12 MiB      4d1f3357    2294    1468 64.0%   500 21.8%   326 14.2%     0 0.0%   36.0%  20.932    3973      0   49.57
+  30 MiB      b34f9e62    1960    1230 62.8%   502 25.6%   228 11.6%     0 0.0%   37.2%  19.671    3757      0   48.97
+  refused class: 0 in 3 of 3 arms (admission never refused a demand).
+
+  REUSE DISTANCE (paints between successive demands of the SAME product key, same window)
+  pending class: median 1, p90 1   (n=142 at 6 MiB, n=228 at 30 MiB)  - the key is re-demanded on the NEXT paint
+  hit class:     median 22-24, p90 63-222                             - the reuse horizon is the SESSION, not 10 s
+  session key set, both arms: 3643-3955 distinct keys = 19.09-20.93 MB at TWO figures.
+
+RULING on the four candidates the task named:
+ (1) THE FLOOR WAS MIS-MEASURED - YES, and this is decisive. The floor counts only keys never seen in the
+     session, so it assumes a first demand can hit. It cannot: under the B2 read-only-in-paint ruling a first
+     demand always takes the kernel, and the fill is an async createImageBitmap, so demands arriving DURING
+     that fill also take the kernel. That is the PENDING class, 9.7 to 14.2 points, invisible to the floor.
+     The measured reuse gap of a pending demand is 1 paint (p90 = 1): the cell is wanted again about 16 ms
+     after it was reserved, long before the bitmap settles. No cache size removes it - it is 9.7 points at a
+     12 MiB pool and 11.6 to 14.2 points at 24 to 60 MiB.
+ (2) THE WORKING SET WAS MIS-MEASURED - YES. 5.43 MB is a 10 s window; the reuse horizon is the session (hit
+     p90 63-222 paints) and the session key set is 19.1-20.9 MB at two figures. The shipped 6 MiB/figure pool
+     (12 MiB, observed 11.835 MB) is about 57 percent of it, which buys exactly the 8.8-point EVICTED class
+     and 1832 evictions in a 40 s arm. At 12 MiB/figure the evicted class is ZERO in 2 of 2 arms and observed
+     bytes saturate at 20.9 MB, i.e. at the session set, not at the constant.
+ (3) THE LRU IS NOT KEEPING WHAT IT SHOULD - NO, falsified on all three sub-claims. e.used IS written on the
+     hit path (js/xlplay.js:2365) and IS read by the eviction scan (:2345-2347). Sibling prefetch is gone -
+     the fill admits the exact demanded cell only (:2381-2384). The admission race is handled - the scan
+     evicts settled entries only and returns null rather than evict a reservation (:2344-2349). Proof: at 12
+     and 30 MiB the evicted class is 0 and hits rise to 62.8-64.0 percent. A broken LRU cannot produce a zero
+     eviction class together with a saturating observed-byte curve.
+ (4) THE A2 COUNTER COUNTS SOMETHING THE FLOOR DID NOT - YES, and correctly so. s41DispDirectCells
+     (:3337-3339, :3397-3399, :3516-3518) increments whenever the blit took the kernel, which includes every
+     pending demand. The counter is right; the floor was the wrong yardstick for it.
+ DOMINANCE at the shipped size: compulsory 31.0 > pending 9.7 > evicted 8.8 points.
+ THE MEASURED ACHIEVABLE FLOOR OF THIS DESIGN IS compulsory + pending = 36.0 to 41.0 percent direct (the two
+ zero-eviction arms read 36.0 and 37.2). Both A2 lines - 25.0 percent absolute, and floor+3 which my pairs put
+ at 25.8 to 31.7 - sit BELOW that. A2 as written is unreachable at ANY cache size, exactly like the 10 percent
+ line retired in round 16, and for a cause the round-16 floor measurement structurally could not see.
+
+=====================================================================================================
+AXIS 2 - ACCEPTANCE. A1 RED 5/5. A2 RED 5/5. A3 and A4 INVALID. A5/A6 desktop green. A7 NOT REACHED.
+=====================================================================================================
+MY PAIR TABLE - 5 interleaved desktop-4x pairs, own copies, alternating order (p1/p3/p5 main first, p2/p4
+comparator first), 50 s arms, 10 s settle, last-10 s window, page errors 0 in 10 of 10 arms.
+ p arm      servedMd5  Hz  chrome  paints/s  body/paint  rim/paint  lateFill/s  1stDemand/s  evictDelta
+ 1 main     8c0aa2ec   60    21      48.51     1.0107     0.9502      68.47          -          2124
+ 1 nocache  6afbe52a   60    21      56.61     2.0483     1.9228       0.00       49.63            0
+ 2 main     8c0aa2ec   48    20      51.55     1.0000     0.9479      62.44          -          2099
+ 2 nocache  6afbe52a   48    20      52.04     2.0528     1.9220       0.00       47.60            0
+ 3 main     8c0aa2ec   60    21      55.70     0.9701     0.9104      61.29          -          2136
+ 3 nocache  6afbe52a   60    20      54.03     2.0441     1.9202       0.00       47.73            0
+ 4 main     8c0aa2ec   48    21      58.18     0.9881     0.9010      62.22          -          2146
+ 4 nocache  6afbe52a   60    20      52.13     2.0524     1.9134       0.00       49.43            0
+ 5 main     8c0aa2ec   48    21      60.13     1.0117     0.9513      63.00          -          2158
+ 5 nocache  6afbe52a   60    20      56.00     2.0599     1.9238       0.00       49.57            0
+
+A1 OFF-PAINT FILL RATE - RED in 5 of 5 desktop. BOUND = 1.25 x same-session no-cache first-demand rate.
+ p1 68.47 vs 62.04 | p2 62.44 vs 59.51 | p3 61.29 vs 59.66 | p4 62.22 vs 61.79 | p5 63.00 vs 61.96. All RED.
+ (ii) decay first10 to last10 HOLDS in 5 of 5 (73.95 / 75.94 / 73.95 / 67.11 / 81.58 down to the values above).
+      The builder reported no decay on its p2 and p4; mine decay, so that leg is NOT a finding against the build.
+ (iii) non-fill off-screen resample rate 0.0000/s in 5 of 5. Eviction count non-zero in 5 of 5, so no arm is
+      the frozen-pool trivial zero the clause forbids.
+ CAUSE, measured: the RED is refill churn, not the architecture. At 12 MiB/figure (zero evictions) fills read
+ 49.57/s and at 30 MiB/figure 48.97/s, both well INSIDE the same bound. A1 RED and the A2 evicted class have
+ one shared cause: the pool is smaller than the session working set.
+ CONTROL cA1 NOT RUN BY ME on either tree, so by the CONTROLS LAW the clause is INVALID as well as RED here.
+
+A2 DIRECT CELLS PER PAINT - RED in 5 of 5 desktop, both halves, on both line forms.
+ pair  body%   rim%   floor (no-cache cold%)  floor+3   25.0% line  verdict
+  p1   49.3    49.4          24.42             27.42       no         RED
+  p2   48.7    49.3          27.76             30.76       no         RED
+  p3   47.5    47.4          25.60             28.60       no         RED
+  p4   48.1    47.1          28.74             31.74       no         RED
+  p5   49.1    49.4          22.82             25.82       no         RED
+ I reproduce the builder REDs with 5 VALID pairs where the builder had 3 (its p3 and p5 read 0/0 on a dead
+ demand census). Denominator sanity-checked: main hits+direct = 4.14 demands/paint against comparator
+ body+rim 3.98/paint, so the no-cache arm is a true total-demand denominator and not an arm-selection artefact.
+ CONTROL cA2 and cA2rim NOT RUN BY ME, so INVALID as well as RED here.
+
+A3 NO KERNEL OR PREFETCH INSIDE A PAINT - r17 substance GREEN, clause INVALID (attachment proof 2 not re-run).
+ 5 of 5 main arms: lateFillInPaint 0, lateReserveInPaint 0, lateAnyInPaint 0, with off-paint fills
+ 691 / 631 / 619 / 628 / 635 in the same windows, so the instrument is demonstrably attached on the scored arm.
+ HEAD READS 0 BY ASSERTED ABSENCE, in writing as the clause demands: on 18650781 the grep count is 0 for
+ s41DispLateFillOne, 0 for s41DispLateReserve, 0 for s41DispLateCell and 0 for s41DispDirectCells. The fill
+ path does not exist on HEAD and I do NOT offer that zero as proof of attachment.
+ The forced-real-eviction control is NOT REACHED in my run, so INVALID rather than PASS.
+
+A4 OBSERVED CACHE BYTES - absolute line GREEN 5/5 on r17; HEAD-relative leg NOT MEASURABLE; clause INVALID.
+ six-figure projection 35.92 / 35.62 / 35.67 / 35.48 / 35.59 MB, all under the 40 MB DEFAULT (Tim unconfirmed).
+ INSTRUMENT MUST-FAIL, run by me, PASSED: raising S41_DISP_LATE_BYTES_PER_FIGURE (js/xlplay.js:2250) from 6 to
+ 12 to 30 MiB moved observed bytes 11.835 to 20.932 to 19.671 MB and resident cells 2405 to 3973 to 3757. It
+ saturates at the real session set instead of tracking the constant, so the round-16 defect where the gate read
+ back its own constant (60.00 MB in 5 of 5) is FIXED. I computed what it must read before accepting it.
+ The clause leg "and <= the HEAD projection of the same session" cannot be measured AT ALL: the instrument is
+ the product census of live late entries and that census does not exist on HEAD (0 occurrences). The leg is
+ unsatisfiable as written, not merely unrun. The round-16 HEAD 63.45 MB came from a different instrument.
+
+A5 PNG EXPORTS - r17 desktop GREEN, 0.0000 toDataURL/s in 5 of 5 arms. MANDATORY NOTE, stated plainly: HEAD
+ also reads 0.0000/s over 50 s, so this clause does NOT separate the trees and no win is implied. Phone N/A.
+ cA5 NOT RUN BY ME on either tree, so INVALID in my evidence.
+A6 SYNCHRONOUS READ-BACK - r17 desktop GREEN, 0.0000 Mpx/s in-paint AND off-paint in 5 of 5. Same HEAD note.
+ Phone N/A. cA6 NOT RUN BY ME, so INVALID in my evidence.
+A7 SLICE p99 - NOT REACHED as specced (p99 over 500 fixed slices, 3 samples per tree, plus the r13-backup
+ must-fail). EVIDENCE I DO HAVE from the 5 main arms: fillSliceMsMax 45.8 / 4.7 / 7.5 / 5.2 / 5.6 ms. The
+ builder 49.4 ms is therefore NOT a one-off: 1 arm in 5 exceeded not only the 4.0 ms line but the 40 ms
+ S41_DISP_FILL_TIMEOUT_MS (:3031). It fell in my FIRST arm after boot, which is consistent with a cold-start
+ class rather than steady state. Outlier-or-class stays UNRESOLVED and blocks as NOT REACHED.
+PHONE, EVERY CLAUSE: N/A under the vacuity law, with the numbers. Shipped-config phone arms read 0 records
+ retained and a 2-body-cell census in both of my agreement runs, far below N >= 20 resident display cells.
+ Zero-because-absent is never a pass. Unchanged from round 16.
+
+RESTORATIONS R1-R7 - verbatim check against the round-15 text, and what each one READS on r17.
+ R1 RESTORED VERBATIM. round15/build/probe-dispagree-r15.mjs:502 and tools/s45/_probe-dispagree.mjs:586 are
+    character-identical; PHONE_LSB_MAX = 1 at :139 is live INSIDE the failure path, and the comment at :70 is
+    unchanged. READS on my two independent runs of the shipped product: phone arm 2 body cells, dpr 2.625,
+    max delta vs the kernel 0 LSB, records retained on the phone 0. The assertion did NOT fire for me.
+ R2 GREEN in mechanism. The source-text regex and the hardcoded boolean are gone (rimUncacheableOneToOne has
+    0 occurrences). The control is now a SERVED PRODUCT mutation of the kernel line (probe:172-176, sx + 1 on
+    the fill stack only). CAVEAT, filed as MINOR 3: the forced-cacheable phone rim arm runs under the
+    forcewant product mutant, so it proves a property of a mutant, not of the shipped phone path.
+ R3 GREEN. The conjunction is restored and strengthened to three required legs at probe:526, so a late-only
+    RED can no longer satisfy coverage.
+ R4 RESTORED AND FIRING RED on r17 in both of my runs, exactly the three guards, each naming its condition:
+    no RIM record cells walked; no key served from a record; census demandSync 0.
+ R5 RESTORED as check() at tools/s41/_probe-s44.mjs:191 and :207, and FIRING RED on r17: 4 failures, namely
+    B cyan idle, C cyan move, B violet idle, C violet move, reading servedFromRecord 0 of 113 sampled frames.
+ R6 GREEN. No +2 into the harness read buffer remains; the late arm is moved by the same product fill-line
+    mutant as R2.
+ R7 GREEN. optimization/REVISIT-BOUND.md now records all six controls as IN S45 scope with their required
+    named RED sets and an explicit both-tree requirement, and the out-of-scope ruling is gone.
+
+THE R1 RULING - Tim must decide, and the evidence points one way.
+ (a) It is NOT a regression introduced by the r17 patch. The r17 diff does not touch the phone body or the
+     uncacheable branch, and the same 34 was recorded in round 15 and round 16 on the same apparatus.
+ (b) It is NOT a pre-existing measurement of the HEAD phone path either. The comparison calls
+     P.__s41DispScratch, which has 0 occurrences on HEAD 18650781 and 1 occurrence in
+     optimization/_xlplay-r15-backup.js - it is an S45-series product hook. HEAD has no pad path for the
+     phone, so there is nothing on HEAD to compare against. My HEAD run of the agreement gate CRASHED for
+     exactly this reason: TypeError P.__s41DispScratch is not a function, at probe-dispagree-vero.mjs:400.
+ (c) The measurement is NOT REPRODUCIBLE. 34 in r15, 34 in r16, 34 for the r17 builder, against 0 LSB over
+     2 body cells in BOTH of my r17 runs on the same product md5 8c0aa2ec. The arm samples whichever of 4
+     ghosts happen to be on screen at the pinned clock and takes a MAX over that unfixed set - the same
+     defect class as the A7 maximum that criterion v4 already had to re-line.
+ RULING: the 34 LSB is a pre-existing S45 apparatus measurement of the Chrome resampler (screen-sized
+ destination canvas against a cell-sized pad) whose sample size is not fixed. It is not evidence against the
+ r17 patch and it is not a measurement of HEAD. It stands RED by default, which is correct, but it can
+ neither clear nor condemn anyone until round 18 pins the sample - fix the 4 ghosts to known widths and
+ assert over that fixed cell set. Tim: this is a CRITERION fix, not a build fix.
+
+=====================================================================================================
+AXIS 3 - REGRESSION. s38 pin holds on r17. The agreement and S44 REDs are the PATCH, not a gate assumption.
+=====================================================================================================
+ s38 PIN - r17 GREEN: 12 keys over both cams (f0,f1,f30,f59,f88,f89), px 0 and max 0 on every key.
+   HEAD leg NOT REACHED: the gate crashes before the s38 cast (see below).
+ AGREEMENT, shipped config - r17 RED with exactly the three restored R4 vacuity guards and nothing else.
+   Every pixel comparison that DID run reads 0: 48 body cells over 2 records max 0 LSB; 187 resident late
+   bitmaps (81 body, 106 rim) max 0 LSB; forced phone rim 24 keys, 24 filled cells, 0 differing, max 0.
+   So the pixel law itself HOLDS; the RED is vacuity, not disagreement. Reproduced identically in 2 runs.
+ ATTRIBUTION, the question the task asked - IT IS THE PATCH, and it shows on both trees:
+   on HEAD every one of the 12 s41 keys reads cached-records 2 and direct-records 2;
+   on r17 every one of the 12 keys reads cached-records 0, and the S44 gate reads servedFromRecord 0 of 113.
+   Under the shipped caps (S41_DISP_KEYS = 1 at :1738, S41_DISP_RECORDS_MAX = 2 at :1739) the patch serves
+   cells from the late ImageBitmap cache and from the direct kernel, and no longer from a record. The R4
+   guards and the R5 S44 checks encode the record-service architecture the patch has replaced. They fire
+   correctly on their own terms; the product changed underneath them. That is a design question for Tim and
+   Hotty, not a gate defect and not a builder error - but it IS a real, measured behaviour change vs HEAD.
+ S44 GATE - r17 RED, 4 failures, page errors 0, served md5 8c0aa2ec asserted (B3 works). HEAD leg IMPOSSIBLE:
+   the same probe against 18650781 dies at probe-s44-vero.mjs:79, S44 purity wait unreachable, building never
+   returned to 0. Together with the agreement crash this means the r17 gate suite CANNOT EXECUTE on HEAD at
+   all, so every both-trees clause of criterion v4 is currently unsatisfiable. H2 is met in module resolution
+   only, not in substance.
+ PLAY GATE - 1 of the 3 specced runs completed (624.0 s each; 3 runs plus 12 control runs do not fit the box).
+   73 of 73 assertions ran, 71 passed, 2 failed, page errors 0, into my own output directory (no tracked file
+   touched). Both failures are DEAD MUST-FAIL CONTROLS which the gate itself labels a GATE defect, not a
+   control defect: 101 dropraf2of3 (aimed at 9c, got nothing) and 1011 screendenorm (aimed at 0b/0c, got
+   nothing plus a throw). dropraf2of3 fails identically in round14/build/qa-xl-play-full.log:95, so it is
+   PRE-EXISTING and not an r17 regression.
+   ALL SIX R7 CONTROLS RAN ON r17 AND WENT RED AS REQUIRED: norelight, doubleeat, grabonpass (12d),
+   searchseal (6e,13a,13d,13k), camowarden (1c), tintfake (13k). The HEAD leg of all six is NOT REACHED.
+ A7 REPEATED ARMS - 45.8 / 4.7 / 7.5 / 5.2 / 5.6 ms over 5 arms; not resolvable without the fixed-count
+   harness. NOT REACHED.
+
+=====================================================================================================
+AXIS 4 - SECURITY: PASS. PERFORMANCE: layer B NOT MEASURABLE (unchanged; Tim has not given the quiet box).
+=====================================================================================================
+ H1 VERIFIED BY THE CRITERION, NOT BY A NAME LIST. The whole URL-switch block of the shipped product
+   (js/xlplay.js:1315-1327) is character-identical to the HEAD block: cast, variant, layers, drawn, rimfill,
+   disp, shotsync, levers. Zero product switches added versus HEAD.
+ All five round-16 switches grep 0 in the product: demandstick, dispstrip, dispnomask, dispready, dispforcewant.
+ The entire round-16 closed list greps 0: s41DispHarnessWarm, S41_DISP_PREWARM_KEYS, S41_DISP_WARM_PAINTS,
+   S41_DISP_FILL_PER_SLICE, S41_DISP_FILL_LOOKAHEAD, S41_DISP_LATE_BYTES_MAX, s41DispScanWanted, __failFill,
+   __failedFills.
+ The SET of product globals root.__* and window.__* is IDENTICAL to HEAD (diff of the sorted sets is empty).
+ Shipped caps intact and unconditional: S41_DISP_KEYS = 1 (:1738), S41_DISP_RECORDS_MAX = 2 (:1739),
+   s41DispKeyCap returns the constant with no argument-dependent branch (:1740).
+ EXPORTS 0 and READ-BACK 0: measured 0.0000/s and 0.0000 Mpx/s in 5 of 5 desktop arms (A5/A6 above).
+ GATES ONLY ADDED, by the prescribed commands: 0 hits for removed failures.push or check lines in
+   diff/task-only-r17.diff; failures.push 28 (r15) to 31 (r16) to 36 (r17); S44 check 11 to 14.
+ ONE RESIDUAL, filed MINOR 4: P.__s41DispScratch is a product export that exists only for the gate (1
+   occurrence, 0 on HEAD). It PREDATES round 17 (present in the r15 backup) so it is not an r17 breach, but
+   it is exactly what the H1 criterion forbids and round 18 should rule on it.
+ PERFORMANCE / LAYER B: NOT MEASURABLE. Probed Hz across my 17 launches ranged 34 to 79 and chrome.exe before
+   launch 20 to 25; per-row Hz, chrome count and OS display inventory are in verify/primary/out/*.json.
+   No timing claim is made anywhere in this verdict. Per B4 the COMMIT stays blocked regardless of Layer A.
+
+NOT REACHED (a missing verification, never a pass and never a fail of the code - each one blocks)
+ 1 A7 as specced: p99 over 500 fixed slices, 3 samples per tree, plus the r13-backup must-fail.
+ 2 Controls cA1, cA2, cA2rim, cA3, cA4, cA5, cA6 - I ran NONE of them on either tree. By the controls law
+   this leaves A1-A6 INVALID in my own evidence, independently of the REDs I measured.
+ 3 Every HEAD leg that needs the gate suite to run there: A4 HEAD projection (instrument absent by design),
+   A5/A6 HEAD controls, the six play controls on HEAD, s38 on HEAD, the agreement gate on HEAD (crash), the
+   S44 gate on HEAD (crash).
+ 4 Play-gate runs 2 and 3 of 3.
+ 5 Phone arms with the A1/A2 harness (the phone is N/A by vacuity in any case: 0 resident display cells).
+ 6 B4 deliberate third-differing-state mutant; the B3 wrong-tree refusal as a standalone must-fail (my HEAD
+   S44 launch did assert 18650781 and proceed, which is partial evidence B3 works).
+ 7 ALL of LAYER B.
+
+FINDINGS, RANKED
+ [BLOCKER 1] A2 is unreachable as written. js/xlplay.js:2359-2376 with BRIEF-R17.md:19. Measured achievable
+   floor = compulsory + pending = 36.0 to 41.0 percent direct, against lines of 25.0 percent and floor+3
+   (25.8 to 31.7). The floor omits the pending class, which is fill latency and not cache size. FIX: re-line
+   A2 on a floor that includes pending, or change the design, which reopens B2 and B2 is closed.
+ [BLOCKER 2] A1 RED 5 of 5 (61.29-68.47/s against 59.51-62.04/s) - real, reproduced, and caused by refill
+   churn from a pool smaller than the session working set. FIX is a size change, not new architecture: at
+   12 MiB/figure fills read 49.57/s with 0 evictions.
+ [BLOCKER 3] The r17 gate suite cannot execute on HEAD (agreement crashes at probe:400, S44 at probe:79), so
+   every both-trees clause of criterion v4 is unsatisfiable and the controls law cannot be met. H2 fixed
+   module resolution only. FIX: guard the patch-only product hooks in both probes and report HEAD absence.
+ [BLOCKER 4] The NOT REACHED list above, chiefly the absent controls and all of Layer B.
+ [MAJOR 1] R4 and R5 fire RED because the patch no longer serves cells from a record: HEAD 12 of 12 keys
+   cached-records 2, r17 12 of 12 keys cached-records 0, S44 servedFromRecord 0 of 113. A behaviour change
+   against HEAD that needs a Tim and Hotty ruling. Not a builder error and not a gate defect.
+ [MAJOR 2] The A4 desktop clause has an unsatisfiable leg (the HEAD projection) because the instrument does
+   not exist on HEAD. The absolute leg is green at 35.5-35.9 MB and the instrument must-fail now PASSES.
+ [MAJOR 3] A7: 1 arm in 5 exceeded the 40 ms S41_DISP_FILL_TIMEOUT_MS at 45.8 ms. Cold-start class suspected,
+   unresolved without the fixed-count harness.
+ [MAJOR 4] R1 as written cannot resolve: the same product md5 reads 34 LSB for the builder and 0 LSB over
+   2 cells in both of my runs. Unfixed sample. See THE R1 RULING.
+ [MINOR 1] The six criterion harnesses differ only in the criterion id and the allowed-control list. That
+   satisfies H3 as specced (distinct md5s, cross-criterion controls rejected) but the measurement body is
+   shared, so H3 buys less separation than the wording implies.
+ [MINOR 2] The A2 comparator (nocache) is a served source mutation of three product lines. It is a sound
+   total-demand denominator (4.14 demands per paint against 3.98) but it is not the shipped product.
+ [MINOR 3] The forced phone rim arm runs under the forcewant product mutant (R2 caveat above).
+ [MINOR 4] P.__s41DispScratch is a gate-only product export, pre-existing, and the H1 criterion should cover it.
+ NO BUILDER CLAIM WAS FOUND FALSE. BUILD-LOG-R17.txt is honest: I reproduced its REDs, and the two places we
+ differ both cut against the builder (my A1 decay holds in 5 of 5; my A2 has 5 valid pairs against its 3).
+
+DESIGN RULING FOR TIM (numbers, 8 lines)
+ 1 A2 can reach 36-41 percent direct on this design and no lower, at ANY cache size: 31.0 points are first
+   demands, and 9.7-14.2 points are cells re-demanded 1 paint after they were queued while the async fill is
+   still in flight. Both A2 lines (25.0, and floor+3 = 25.8-31.7) sit below that. A2 is wrong, not the build.
+ 2 The fix that works is SIZE, and it fixes A1 too. 6 MiB per figure holds 11.8 MB against a 19.1-20.9 MB
+   session working set, so it evicts 1832 times an arm and refills at 61-68/s. At 12 MiB per figure:
+   0 evictions, 49.6 fills/s (A1 GREEN), direct 36.0 percent.
+ 3 But 12 MiB per figure projects to 62.8 MB at six figures and your A4 DEFAULT is 40 MB desktop. The real
+   conflict is A4 against A1 and A2 - NOT A1 against A2, which both verifiers rightly rejected in round 16.
+ 4 The A1 bound shape is right now: prefetch is gone, so 1.25 x first-demand rate measures exactly refill
+   churn, and it becomes achievable the moment the pool holds the session set. Keep the shape.
+ 5 ROUND 18 IS A CRITERION FIX - not a small build fix, and not stop. Three calls are yours alone: (a) the
+   A4 lines, where 40 MB desktop costs about 9 points of A2 and about 15 fills/s of A1 while about 65 MB buys
+   both; (b) re-line A2 on a floor that includes pending; (c) R1 and A7 each need a FIXED sample to resolve.
+ 6 Nothing here is committable in any case: Layer B is still unmeasured, so B4 blocks the commit whatever
+   Layer A does.
+
+VERDICT: FAIL - 4 blockers, 4 majors, 4 minors. The build is BLOCKED, and the builder BLOCKED/INCOMPLETE
+self-report is correct and honest.
+NEXT: Tim rules the three calls in design line 5 (A4 lines, the A2 floor definition, fixed samples for R1 and
+A7) before a thirteenth builder attempt. No gate line and no price may be moved by Codotty.

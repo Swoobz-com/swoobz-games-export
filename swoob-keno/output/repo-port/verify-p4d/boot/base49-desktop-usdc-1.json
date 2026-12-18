@@ -1,0 +1,45 @@
+{
+ "port": "5481",
+ "viewport": "desktop",
+ "mode": "usdc",
+ "viewportSpec": {
+  "width": 1440,
+  "height": 900,
+  "deviceScaleFactor": 1
+ },
+ "boots": 1,
+ "badBoots": 1,
+ "pass": false,
+ "perBoot": [
+  {
+   "boot": 0,
+   "wire": 1645492,
+   "responses": 86,
+   "non200": [
+    [
+     404,
+     "/originals/keno/vendor/spine-canvas-4.3.13/spine-canvas.min.js",
+     0,
+     ""
+    ]
+   ],
+   "failed": [
+    [
+     "http://127.0.0.1:5481/originals/keno/vendor/spine-canvas-4.3.13/spine-canvas.min.js",
+     "net::ERR_ABORTED"
+    ]
+   ],
+   "cerr": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "perr": [],
+   "audio": 0,
+   "rig": "procedural",
+   "cur": "USDC",
+   "loc": "about:srcdoc",
+   "chip": "Fair Check",
+   "lead": "The server locked this session with the code below before your first bet. When you close the session it reveals the secret, and this sheet checks every round you played here.",
+   "foot": "The lock is a SHA-256 hash of the session secret. A round this device did not record is listed, not guessed."
+  }
+ ]
+}

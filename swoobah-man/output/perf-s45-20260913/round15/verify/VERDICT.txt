@@ -1,0 +1,395 @@
+S45 ROUND 15 - PRIMARY VERIFIER VERDICT
+Verifier: verotty (claude-opus-5). Closed 2026-09-21. Time box 3 h: EXCEEDED at the S44 attempt; open
+clauses are listed as NOT REACHED and are NOT passes.
+Artifact: js/xlplay.js md5 67e2188306631348285d85cb8438b60b (ASSERTED at intake and re-asserted over HTTP
+          by every launch of my own harness; every row carries treeMd5).
+HEAD:     7cef96ee9d52f95d53f8db6c3fd45b1403855cd4; LF archive product md5 18650781923c1e7ad875167239c99625
+          (ASSERTED per pair via `git -c core.autocrlf=false -c core.eol=lf archive HEAD`, temp tree
+          removed by trap). Backups asserted: _xlplay-r14-backup.js e912df5f69dd40dd612004bec6798c90,
+          _xlplay-r13-backup.js a3ede3a5d6ca78d48c2cb6d6d68e81be.
+Spec:     round15/BRIEF-R15.md section 2 criterion v2 (LAYER A decides) + section 3 build items + section 5.
+My harness copies: round15/verify/primary/{churn15,slice15,vis15,probe-s44-r15,probe-dispagree-r15,
+          cache-breakdown-r15}.mjs, copied from build/ and run ONLY from verify/primary with my own VOUT,
+          plus pair.sh (my driver) and latefid.mjs (my own probe). My churn15 copy md5
+          18ccabe734db6ff349d0c4698a0eacea = byte-identical to build/churn15.mjs: I audited the harness
+          line by line, I did not inherit any of its output.
+
+BOX, recorded by me independently and in every row: chrome.exe 18-20 at every launch, never 0; THREE
+display adapters present (Parsec Virtual Display Adapter OK, AMD Radeon Graphics OK, NVIDIA RTX 4070
+SUPER 5120x1440@239 active); parsecd running (2 processes). In-page probed Hz 90-91 desktop (median frame
+delta 11.0-11.1 ms) at 4x CPU throttle. No timing pass line is set anywhere in this verdict.
+
+====================================================================================================
+OVERALL: FAIL. 3 BLOCKERS, 5 MAJORS, 3 MINORS. The round is INCOMPLETE besides, by its own log.
+  1. ACCEPTANCE : FAIL
+  2. REGRESSION : FAIL
+  3. SECURITY   : PASS
+  4. PERFORMANCE: N/A - LAYER B NOT MEASURABLE ON THIS BOX (ruled, not attempted)
+====================================================================================================
+
+----------------------------------------------------------------------------------------------------
+AXIS 1 - ACCEPTANCE : FAIL
+----------------------------------------------------------------------------------------------------
+LAYER A, MY OWN RUN. 5 interleaved desktop-4x-s41 pairs, 50 s arms, ONE harness file selected only by
+VGAME, order ALTERNATED (pairs 1/3/5 head-first, 2/4 r15-first), deterministic seed 20260910+pair, served
+md5 asserted per launch, 0 page errors in all 16 launches.
+
+DESKTOP A/B PAIR TABLE (mine)
+pair seed      HEAD A3   r15 A3    delta   HEADproj r15proj HEADa1f/s r15a1f/s r15a1l/s pntH  pntR  hzH hzR chrH chrR sliceMax
+ 1  20260911   16.4140   16.0198  -0.3942    63.45    59.25    512.9    10.78    0.00   95.4  98.4  90  90  19  18   3.2
+ 2  20260912   15.8679   15.8807  +0.0128    63.45    59.22    512.7    10.79    0.00   97.8  97.2  91  91  18  18   4.1
+ 3  20260913   15.8592   15.5532  -0.3060    63.45    59.25    512.5    10.78    0.00   97.1  99.2  91  91  19  19   4.1
+ 4  20260914   15.3874   15.3849  -0.0025    63.45    59.22    512.9    10.78    0.00  100.1 100.4  91  91  20  19   3.8
+ 5  20260915   15.4192   15.6279  +0.2087    63.45    59.25    512.8    10.78    0.00   98.3  97.0  91  91  19  19   3.5
+A3 = in-paint off-screen drawImage PER PAINT, last 10 s. proj = census six-figure projection MB.
+a1f = off-PAINT off-screen drawImage/s first 10 s; a1l = the same, last 10 s. pnt = paints/s. chr = chrome.exe.
+
+A/A TRUE-ZERO NULL (HEAD SERVED IN BOTH ARMS, 3 pairs, mine; the brief specified no A/A for LAYER A)
+pair seed      arm1 A3   arm2 A3   delta    both proj   both a1f/s     hz     chrome
+ 1  20260911   16.1944   15.5237  -0.6707     63.45     512.7/512.9   91/91   19/19
+ 2  20260912   15.5543   15.5390  -0.0153     63.45     512.6/512.9   91/91   19/19
+ 3  20260913   15.5390   15.4036  -0.1354     63.45     512.8/513.0   91/91   19/19
+median(D) on a TRUE ZERO = -0.1354; |D| reaches 0.6707; all three deltas NEGATIVE = a second-arm order bias.
+
+A1 OFF-PAINT off-screen resamples, steady state : GREEN on the numbers, MAJOR 1 on the mechanism.
+  r15 last-10 off-paint = 0.00/s in 5/5 desktop arms; first-10 = 10.78-10.79/s, so last < first in 5/5 (no
+  eviction thrash). No warm-up allowance is needed because the rate decays to exactly 0. The brief's
+  premise "HEAD is exactly 0.00/s" is true only of steady state: HEAD's own first 10 s pay 512.5-512.9/s,
+  47x r15's warm-up burst. RULING GREEN, qualified by MAJOR 1: the zero is produced by a construction STOP
+  at paintSeq 1200 (js/xlplay.js:1817 S41_DISP_WARM_PAINTS = 20 * S41_DISP_NOMINAL_HZ, :1819
+  s41DispWarmOpen), which at my measured 92.6-100.4 paints/s closes at 12.0-13.0 s, 27 s before the
+  last-10-s window opens. Every r15 row I took reads warmOpen=false, paintSeq 4590-5037.
+A2 directCells per paint : RED - NOT MEASURED (control void) and no comparator in my session.
+  My 5 desktop pairs, DECOMPOSED body vs rim as item (3a) requires: body 0.0495 / 0.0506 / 0.0490 / 0.0499
+  / 0.0515 per paint; rim 0.0406 / 0.0415 / 0.0409 / 0.0402 / 0.0429 per paint.
+  The clause requires the prewarm-off comparator IN THE SAME SESSION as the measurement: NOT REACHED by me.
+  Independently, the specified control cA2 CANNOT prove what the clause needs: churn15.mjs:100-101 makes
+  cA2/cA2rim increment the HARNESS counters V.hDirect / V.hDirectRim, never the product's directBodyCells /
+  directRimCells that A2 is measured on - and HEAD has no such product counter at all. A control that
+  cannot fire on the measured counter on HEAD makes the clause NOT MEASURED = RED (brief section 2
+  CONTROLS, final sentence). A defect of the criterion+harness pair, not of the code.
+A3 IN-PAINT off-screen drawImage per paint : RED by the default-FAIL rule - THE CLAUSE CANNOT RESOLVE ITS
+  OWN NULL. On the ASSIGNED question - is r15 doing MORE in-paint off-screen draws than HEAD, or is this
+  the round-14 class where the ceiling measures the box? - my answer is: NOT a real regression, and I could
+  not reproduce the builder RED at all.
+    mine, order-balanced, 5 pairs : deltas -0.3942 -0.3060 -0.0025 +0.0128 +0.2087
+                                    median = -0.0025 (<= 0, GREEN); max positive = +0.2087
+                                    (<= half my HEAD spread 0.5133, GREEN)
+    builder, same final md5s, also alternated order, 5 pairs : median +1.0065, max positive +1.8433 = RED
+  I verified that aggregate-exact-final.json contains ONLY md5 67e21883 and 18650781, so both runs attest
+  the same artifact. The instrument own numbers say why they disagree:
+    - HEAD within-session spread: 1.0266 in my session (15.3874..16.4140); 1.4437 in the builder session.
+    - HEAD at the SAME seed 20260911 across sessions: 14.9874 (builder) vs 16.4140 (me) = a 1.4266 swing
+      on a nominally identical measurement, larger than the entire allowed band.
+    - My A/A true zero reaches |D| = 0.6707 with a systematic order bias, against an A3 no-outlier line of
+      0.5133 (my spread) to 0.7219 (theirs). The line sits INSIDE the instrument own true-zero range.
+  So this is the ROUND-14 CLASS - the ruler measures the box - and NOT evidence that r15 does more in-paint
+  off-screen work. It is not a pass either: a criterion that cannot resolve its null certifies nothing.
+  RULING: RED / NOT MEASURABLE AS SPECIFIED. FIX FOR THE CRITERION: give LAYER A an A/A null exactly as
+  LAYER B has B0, set A3 line at 3x sd(D_AA), pool >= 9 pairs; or replace the per-paint form with
+  churn15 "drawn" shape census, which is not paint-count sensitive.
+A4 cache Table D + <= 60 MB : RED - THE CEILING IS RED ON HEAD.
+  HEAD own census six-figure projection is 63.45 MB in 5 of 5 A/B pairs AND 3 of 3 A/A pairs = 8 of 8
+  launches, exactly reproducible. The 60 MB line is an absolute HEAD FAILS by 5.75 %, which is precisely
+  the defect the brief itself diagnosed for round 14 item 3 (BRIEF-R15 section 1, line 3). r15 measures
+  59.22-59.25 MB - 6.6 % BELOW HEAD and a genuine improvement - but 59.25 <= 60 is not a verdict reachable
+  on a ceiling HEAD does not meet. Table D itself NOT REACHED by me; the builder Table D PASS was taken
+  through the harness-warm population and so does not describe the shipped cache (BLOCKER 1).
+A5 PNG exports, steady state : GREEN, desktop only.
+  r15 last-10 toDataURL/s = 0.0000 in 5/5 desktop arms. HEAD reads 1.0964-1.0986/s in the same window (the
+  brief stated HEAD 0.439/s is stale), so the r12 successor line "PNG exports/s <= HEAD" also holds.
+  Phone arms NOT REACHED; control cA5 NOT REACHED by me.
+A6 Synchronous read-back : GREEN, desktop only.
+  r15 last-10 in-paint 0.0000 and off-paint 0.0000 Mpx/s in 5/5 desktop arms, line 0.05. HEAD reads 0.0033
+  in-paint / 0.0000 off-paint. Phone arms NOT REACHED; control cA6 NOT REACHED by me.
+CONTROLS, my own runs:
+  cA1 - harness-injected via page.evaluateOnNewDocument (churn15.mjs:96-99), K=3, VSECS=30, pair 7, seed
+  20260917 - FIRES ON BOTH TREES and is the liveness proof for BOTH decisive counters:
+    HEAD  md5 18650781, chrome 19, hz 90 : A1 last-10 0.00 -> 298.7142/s (3 x 97.5 paints/s = 292.5
+                                           expected); A3 15.4-16.4 -> 18.4004
+    r15   md5 67e21883, chrome 18, hz 91 : A1 last-10 0.00 -> 279.1255/s (3 x 92.6 paints/s = 277.8
+                                           expected); A3 15.4-16.0 -> 20.2833
+  The off-paint arm matches K x paints/s to within 2 % on both trees, so A1 and A3 are demonstrably live on
+  HEAD as well as on r15.
+  cA2 / cA2rim : VOID BY CONSTRUCTION (see A2). cA4, cA5, cA6 : NOT REACHED.
+  Item (4b) slice must-fail on the r13 backup, my own run : NOT REACHED.
+
+BUILD ITEMS vs BRIEF SECTION 3 - my own reading of the final product, file:line
+(3a) RIM PREWARM - IMPLEMENTED. The impossible "if (d.rim)" guard is gone: js/xlplay.js:2641-2642 and
+     :3282-3283 now call s41DispPrewarmReady(rec, d, 0) and, under "if (rec.dispRimReady)",
+     s41DispPrewarmReady(rec, d, 1); :3197-3203 sweeps every retained body record when the rim Image decode
+     resolves. Miss counters are decomposed at :3004-3005 (s41DispDirectCells / s41DispDirectRimCells) and
+     my rows report body and rim separately. GATE (A2 + A3 decomposed): reported, but A2 is RED and its
+     cA2rim control is void, and A3 is not decidable. NOTE :3047 makes the whole prewarm a no-op once
+     s41DispWarmOpen() is false. RULING: code item DONE; its gate NOT SATISFIED.
+(3b) THE NUMBER 24 - HALF DONE, see MAJOR 1. S41_DISP_READY_PREWARM_FRAMES has ZERO hits in the product;
+     :3038-3046 prewarms rec.frames, a real source of truth; the round-13 NOT KEPT text is reconciled at
+     :3043 and :3277 and comment and code no longer contradict each other. But undeclared 24 was replaced by
+     undeclared 20: :1817 S41_DISP_WARM_PAINTS = 20 * S41_DISP_NOMINAL_HZ, whose own comment (:1814-1816)
+     justifies it by the MEASUREMENT WINDOW - "on this box it closes before the last-ten-second A1 window" -
+     not by cells x sheets / warm-up s. Section 6 forbids undeclared numbers; this one is worse than 24
+     because it is shaped like the gate.
+(4b) DELETE THE DEV HOOK - DONE for the hook, MAJOR 2 for the gate. __failFill / __failedFills: ZERO hits in
+     js/xlplay.js (r14 backup 1, HEAD 0, r13 backup 0); the r14:2826 line is deleted (task-only-r15.diff
+     lines 275-283). The only __-prefixed dev surface left in the product is __forceBuster (:7620), present
+     at HEAD:6114 too. BUT the item GATE is fillSliceMsMax <= 2 x S41_DISP_FILL_SLICE_MS and the same diff
+     raises S41_DISP_FILL_SLICE_MS from 2 to 12 at :2992, moving the line from 4 ms to 24 ms. My measured
+     maxima are 3.2 / 4.1 / 4.1 / 3.8 / 3.5 ms: GREEN at 24 ms, RED at 4 ms. :2994 also drops
+     S41_DISP_FILL_TIMEOUT_MS from 40 to 1.
+(7)  PHONE s41 RIM OVERRIDE (round 11) - TRULY GONE, VERIFIED BY ME. The unconditional trailing
+     "rimCell = null; rimOne = true;" is ABSENT: each branch sets its own metadata - :3369-3371 cached
+     display-size rim (rimCell null, rimOne true); :3373-3382 uncacheable phone keeps rim=rec.rim,
+     rimSx=i*rec.cell[0], rimCell=rec.cell, rimOne=false; :3384-3397 the kernel/bitmap fallback sets
+     one-to-one inside its own else. I read 3360-3400 statement by statement: nothing runs between the close
+     of the fallback else and the close of "if (rec.rim)". GATE (agreement rim arm on the PHONE cast, 0 cells
+     >= 2 LSB) and its nomask control: NOT REACHED by me; see MINOR 3 on the builder 2-cell arm.
+(8)  BOUND THE OFF-PAINT TERM - DONE on the number, and the term is named in the log. r15 last-10 off-paint
+     0.00/s in 5/5 desktop arms against r14 ~530/s. The log claim of "no off-paint drawImage" is not exact:
+     I measure 10.78/s in the first 10 s (the off-paint fill slices ARE kernel drawImage), which is correct
+     behaviour and 47x below HEAD own 512.8/s. The bound is a paint-ordinal STOP, not a rate bound - MAJOR 1.
+(9)  PLAY-GATE 1a FLAKE - reproduced and explained BEFORE editing (5 runs per tree; HEAD itself failed 1 of 5
+     at 1.95:1, which falsifies the r14-specific framing), and the threshold was NOT widened: I confirmed
+     _qa-xl-play.mjs has mtime 2026-09-19 17:23, BEFORE this round first edit (2026-09-20 22:06), so the
+     builder made no play-gate edit at all. MY OWN >= 5 core runs per tree: NOT REACHED.
+(10) CONTROL SWEEP RUNNABILITY - instruction FOLLOWED, outcome RED, and I REPRODUCED the outcome.
+     "node _qa-xl-play.mjs --control=<id>", one process per control, all six the builder lost: norelight,
+     doubleeat, grabonpass, searchseal, camowarden, tintfake - each threw TimeoutError: Waiting failed:
+     30000ms exceeded and printed "0 of 54 assertions ran", in 31.4 s, chrome 18 at launch, no probed Hz.
+     6 of 6, deterministic, none looped, none near 600 s.
+     ATTRIBUTION the builder did not establish: FOUR of the six failed the SAME way in ROUND 14 -
+     round14/build/qa-xl-play-full.log records norelight (105), doubleeat (106), grabonpass (1013) and
+     searchseal (1016) as "NOT RED WHERE IT SHOULD BE - ... plus a throw (exit 1). That is a GATE defect,
+     not a control defect". camowarden and tintfake have no round-14 line because that sweep aborted at
+     control 16. So it is a PRE-EXISTING gate defect confirmed on the r15 tree, not an r15 regression - but
+     six play-gate assertions still have no proven must-fail on this artifact. MAJOR 3.
+
+----------------------------------------------------------------------------------------------------
+AXIS 2 - REGRESSION : FAIL
+----------------------------------------------------------------------------------------------------
+PIXEL LAW ON THE PATH THAT ACTUALLY SHIPS - my own probe, and the news is mixed.
+  The shipped steady state does NOT draw from the record strips the agreement gate walks. It draws from the
+  new bounded ImageBitmap LRU (js/xlplay.js:2308-2358 s41DispLateCell, cap S41_DISP_LATE_BYTES_MAX = 19.5 MB
+  at :2286). I wrote my own probe (verify/primary/latefid.mjs) that wraps createImageBitmap from
+  evaluateOnNewDocument, reads the source pad back BEFORE the call, draws the resolved bitmap 1:1 into its own
+  canvas and reads it back AFTER - so it measures the product own operation on the product own pixels with no
+  product knowledge. r15, md5 asserted 67e21883, 45 s, chrome 18, 4x, 0 page errors:
+    createImageBitmap calls 3657 | cells checked 45 | MAX DELTA 0 LSB | cells over 1 LSB: 0
+    census at the end: lateReady 3514, lateHits 17021, lateMb 18.86, lateEvicted 0, directBodyCells 348,
+    directRimCells 299, warmOpen false, paintSeq 4590, fillSliceMsMax 3.1 of budget 12.
+  The premultiplied-alpha round trip I expected to break the law DOES NOT break it on this browser: the new
+  hot path is pixel-exact on my 45-cell sample. My hypothesis is FALSIFIED and I record it as such. What
+  remains is BLOCKER 1 - the GATE still does not cover this path, and 45 of 3657 is not the all-cells
+  standard the law is stated at.
+S38 PIN (12 keys, 0 differing px, both trees, 10 reps) : NOT REACHED. Not run by me, so not accepted. The
+  builder vis-final/rep-1..10 claims 10/10 with cam0 md5 3162599807729f39773c3412faac84f4 on both trees; an
+  unverified invariant is not a pass. Their own log concedes the s41 canonical per-frame SIGNATURE equality
+  is NOT FULLY ATTESTED, so even their claim is partial.
+AGREEMENT GATE, my own run (12 keys + all-cells + the nomask must-fail, both casts, both trees) : NOT
+  REACHED - partly time, partly a tool defect. tools/s45/_probe-dispagree.mjs:116 now resolves GAME only from
+  its own module directory: the process.env.VGAME selector was REMOVED, so the tool of record can only score
+  its own tree and cannot be pointed at HEAD. ATTRIBUTION: that file mtime is 2026-09-19 16:00, BEFORE this
+  round first edit, so it is NOT the round-15 builder change; their private copy
+  (build/probe-dispagree-r15.mjs:116) still has the VGAME selector. MINOR 1.
+S44 PURITY GATE (tools/s41/_probe-s44.mjs) : NOT REACHABLE ON THE r15 TREE - I REPRODUCED IT.
+  One attempt, sane setup: node serve.mjs 5188 started by me, my own copy of the probe, chrome 18 at launch.
+  Result: TimeoutError: Waiting failed: 120000ms exceeded at probe-s44-r15.mjs:52, which is the wait on
+  dispCache.building === 0 && dispCache.queued === 0 - the same line and the same 120 s as both builder
+  attempts. I then killed ONLY PID 43176 after reading its command line back (serve.mjs 5188 in this folder);
+  the pre-existing serve.mjs 5332 (PID 36972) was left untouched.
+  MECHANISM, PARTLY ISOLATED: the probe kills rAF (probe-s44-r15.mjs:50), then calls __s41DispWarm() (:51),
+  which at js/xlplay.js:7472 sets s41DispHarnessWarm = true and starts up to ~120 records
+  (s41DispBuilding += 1 at :2693) whose completion decrements are at :3254 / :3266 / :3272 - and round 15
+  added four early returns around that flow (:2652 RECORDS_MAX, :2657 and :2684 warm/cap, :3098 slice cancel)
+  plus a paint-ordinal clock that cannot advance with rAF dead. I did NOT isolate the exact stuck counter and
+  I do not guess. What is established: a section-5 invariant gate the brief explicitly ordered re-run
+  (Items 5 and 6c, re-run both on the r15 tree) CANNOT be run on this artifact, and its lsb2 must-fail is
+  unproved with it. BLOCKER 2. This is NOT the shipped idle path - my churn rows read building 0 and queued 0
+  at 50 s on r15 - so the defect lives in the harness-warm flow the new early returns created.
+PIXEL LAW cached == direct <= 1 LSB over all cells, the s41 12-ghost-frame canon, and the 5 agreement
+  controls : NOT REACHED.
+PLAY GATE 1a on 3 core runs : NOT REACHED by me.
+PER-CONTROL SWEEP for the six lost controls : RUN, 6 of 6 RED/INVALID - see item (10) and MAJOR 3.
+COUNT-LAYER REGRESSION I DID establish, all from my own rows: 0 page errors in 16 of 16 launches; r15
+  off-paint steady state 0.00/s = HEAD parity; r15 in-paint per paint within +-0.40 of HEAD on every pair
+  (2.5 % of the level); r15 exports 0.0000/s vs HEAD 1.0964-1.0986/s; r15 read-back 0.0000 vs HEAD 0.0033
+  Mpx/s; r15 six-figure projection 59.22-59.25 MB vs HEAD 63.45 MB. Nothing in the count layer shows r15
+  worse than HEAD on any measurement I took.
+
+----------------------------------------------------------------------------------------------------
+AXIS 3 - SECURITY : PASS
+----------------------------------------------------------------------------------------------------
+Dev hooks in the product path, r15 vs HEAD, my own greps:
+  grep for __fail / __force / window.__ / root.__ in js/xlplay.js -> 2 hits, both __forceBuster (:4353 in a
+  comment, :7620 the function). HEAD: the same 2 hits (:3003, :6114). __failFill: 0 hits in r15, 1 hit in
+  _xlplay-r14-backup.js, 0 in HEAD and 0 in _xlplay-r13-backup.js. NO NEW dev hook in the product.
+Added lines in diff/task-only-r15.diff carrying window. / root. / globalThis assignments that exist only for
+  a gate: NONE. The three root. / window. matches among added lines are root.createImageBitmap feature
+  detection and use (:2311, :2343) plus one prose comment - product functionality, not scaffolding.
+Read-back / export counts, r15 steady state: toDataURL 0.0000/s and getImageData 0.0000 Mpx/s in-paint and
+  off-paint, 5 of 5 desktop arms - both strictly below HEAD. No new read-back or export surface.
+Money / RNG: the task diff touches only the s41 display-cache region (:1779-3510) plus one line in the
+  harness-warm API (:7472). No wager, payout, RNG or round-state code is in the diff. The only RNG override in
+  play is the harness seeded crypto.getRandomValues in churn15.mjs, which is not product code.
+CAVEAT - carried on axis 1, not here: :7472 s41DispHarnessWarm = true is a GATE-ONLY product flag that changes
+  product behaviour (BLOCKER 1). It is not a window.__ assignment so it passes the letter of the section-5
+  grep, and it is not a security exposure - nothing in the game calls __s41DispWarm - but it is the same
+  species as the hook item (4b) deleted.
+
+----------------------------------------------------------------------------------------------------
+AXIS 4 - PERFORMANCE : N/A - LAYER B NOT MEASURABLE ON THIS BOX
+----------------------------------------------------------------------------------------------------
+Ruled, not attempted, as instructed - and I verified the box condition myself rather than taking it from the
+log. Win32_VideoController returns THREE adapters (Parsec Virtual Display Adapter OK, AMD Radeon Graphics OK,
+NVIDIA RTX 4070 SUPER 5120x1440@239 active); parsecd is running (2 processes); chrome.exe was 18-20 at every
+single launch, never 0. BRIEF-R15 B0 requires exactly one active adapter with Parsec DISCONNECTED and identical
+probed Hz across all four launches of a pair; that condition does not exist on this machine. Per B3 the timing
+layer is NOT MEASURABLE ON THIS BOX - a property of the box, recorded with its numbers - and is neither run nor
+counted either way. No timing pass line is set. Probed Hz, display and chrome.exe are recorded in every row
+above and in every JSON under verify/primary/out/.
+Per B4 the COMMIT stays BLOCKED regardless of layer A: the <= 16.7 ms absolute with Parsec off, chrome.exe == 0
+and exactly one active display is NOT DEMONSTRATED, and NOT DEMONSTRATED is never a pass. Only Tim may retire it.
+
+----------------------------------------------------------------------------------------------------
+RANKED FINDINGS
+----------------------------------------------------------------------------------------------------
+BLOCKER 1 - js/xlplay.js:7472 (with :1791, :2652, :2692) - EVERY PIXEL AND MEMORY GATE THIS ROUND MEASURES A
+  CACHE THE SHIPPED PRODUCT NEVER BUILDS, AND THE PATH THAT DOES SHIP HAS NO GATE.
+  __s41DispWarm() now sets s41DispHarnessWarm = true, which (a) raises the per-sheet cap from
+  S41_DISP_KEYS = 1 (:1788) to S41_DISP_PREWARM_KEYS = 3 via s41DispKeyCap() (:1791) and (b) bypasses the
+  S41_DISP_RECORDS_MAX = 2 global cap at :2652 and :2692. The proof is in the builder own agreement log: the
+  on-screen keys report cached-records 2 while the all-cells walk covers 1386 body cells + 972 rim cells over
+  120 RECORDS / 40 sheets. 120 records is 60x what the shipped product can hold. So the agreement gate,
+  Table D and the cache-breakdown all describe a harness-only population. Meanwhile the shipped steady state
+  draws from the s41DispLateCell ImageBitmap LRU (:2308-2358), and the agreement probe contains ZERO
+  references to dispLate, lateCell or lateReady - I grepped both the tool of record and the builder copy. The
+  one gate stated over every cell of every record cannot see the path that served 17021 cell blits in my 45 s
+  run.
+  FIX: make the agreement walk enter through the SHIPPED caps (no harnessWarm) and add a late-cell arm that
+  compares s41DispLateCell bitmaps against __s41DispScratch for every resident bitmap; or, if the harness
+  population must stay, state the law separately over the late pool and gate it there. My 45-cell out-of-band
+  measurement (max delta 0 LSB) is evidence the path is CORRECT - it is not the gate.
+BLOCKER 2 - tools/s41/_probe-s44.mjs:52 against js/xlplay.js:7472, :2652, :2657, :2684, :2693 - THE S44
+  PURITY GATE CANNOT BE RUN ON THIS ARTIFACT. Independently reproduced: 120 s timeout on the wait for
+  building == 0 and queued == 0 after __s41DispWarm() with rAF dead. Section 5 ordered this gate re-run on the
+  r15 tree; it is now unreachable, so the purity floor AND its lsb2 must-fail are unproved, and a verification
+  that cannot run is a missing verification. Not the shipped idle path (my churn rows read building 0,
+  queued 0 at 50 s on r15), so the defect is in the harness-warm flow the new early returns created. Exact
+  stuck counter NOT ISOLATED. FIX: log building, queued, latePending and fillQueued every 250 ms inside that
+  wait and find which of the ~120 harness-warm records never clears d.building. Do not raise the timeout.
+BLOCKER 3 - BRIEF-R15 section 2, clauses A3 and A4 - THE CLAUSE THAT DECIDES THE ROUND IS NOT DECIDABLE AND
+  ONE OF ITS SIBLINGS IS RED ON HEAD. A3: my order-balanced 5 pairs give median -0.0025 and max positive
+  +0.2087 (both GREEN); the builder 5 pairs on the identical md5 give +1.0065 and +1.8433 (RED); my A/A true
+  zero reaches |D| 0.6707 against a no-outlier line of 0.5133-0.7219. A4: HEAD own projection is 63.45 MB in
+  8 of 8 launches, above the 60 MB ceiling r15 is judged by. Two of the six LAYER A clauses cannot certify
+  anything in their present form, and LAYER A is the layer that decides. Default verdict FAIL applies.
+  FIX: A3 needs an A/A null and a line derived from it, exactly as B0 and B1 already do for timing; A4 needs
+  to be relative to HEAD measured projection, or re-derived from a population the product actually builds.
+MAJOR 1 - js/xlplay.js:1817-1819 (with :2148, :2406, :2657, :2725, :3022, :3047, :3082, :3098) - THE
+  STEADY-STATE ZERO IS A TIMER SHAPED LIKE THE MEASUREMENT WINDOW, AND THE OPTIMISATION SWITCHES ITSELF OFF.
+  S41_DISP_WARM_PAINTS = 20 * S41_DISP_NOMINAL_HZ (1200 paints) gates nine call sites; after it no record is
+  created, no record is evicted (:2148 returns 0), no cell is prewarmed, and the fill queue is cancelled. Its
+  own comment justifies the 20 s by the GATE WINDOW, not by the workload - which is what section 3 (3b)
+  forbade for 24 and section 6 forbids generally. At my measured 92.6-100.4 paints/s it closes at
+  12.0-13.0 s, so the A1 last-10-s window is read 27 s after the subsystem stopped; the margin to a box where
+  warm is still open at 50 s is about 4x (any box under ~24 paints/s), and on such a box A1 goes RED with no
+  code change. Design consequence: from paint 1201 the strip cache can never adapt to a new width - only the
+  late-bitmap LRU still works. FIX: derive the bound from the population (cells x sheets / slice throughput)
+  and express it as warm-until-the-retained-set-is-complete, not as a paint count that beats the gate.
+MAJOR 2 - js/xlplay.js:2992-2995 - THE ITEM (4b) GATE WAS WIDENED 6x BY THE SAME DIFF IT JUDGES.
+  S41_DISP_FILL_SLICE_MS went 2 -> 12 and the gate is literally fillSliceMsMax <= 2 x
+  S41_DISP_FILL_SLICE_MS, so the line moved 4 ms -> 24 ms. My measured maxima are 3.2, 3.5, 3.8, 4.1, 4.1 ms:
+  GREEN at 24 ms, RED at 4 ms - and 4.1 ms is nowhere near the 24.0 ms one-indivisible-4x-cell the comment
+  offers to justify the 12. S41_DISP_FILL_TIMEOUT_MS also went 40 -> 1, so the idle slice is no longer the
+  time the frame did not use. Section 6: the builder never re-scopes a counter a ceiling is compared against.
+  This is that, done via the ceiling own divisor, and the build log does not disclose it as a pass-line
+  consequence. FIX: state the gate as an absolute fixed at the round the item was written (<= 4 ms), or
+  justify 12 ms with the measurement that produced 24.0 ms and report fillSliceMsMax against BOTH lines.
+MAJOR 3 - _qa-xl-play.mjs controls norelight, doubleeat, grabonpass, searchseal, camowarden, tintfake - SIX
+  PLAY-GATE ASSERTIONS HAVE NO PROVEN MUST-FAIL ON THIS ARTIFACT. 6 of 6 reproduced by me: 30 s readiness
+  timeout, 0 of 54 assertions ran, 31.4 s each, chrome 18, no probed Hz. Assertions left unproven: 8a,
+  3b/4a/4b, 12d, 6e/13a, 1c, 13k. A green gate with no proven must-fail is worth nothing. PRE-EXISTING for at
+  least four of the six (round14/build/qa-xl-play-full.log at 105, 106, 1013, 1016, already diagnosed there as
+  a GATE defect and not a control defect), so not an r15 regression - a two-round-old hole no round has
+  closed. FIX: the readiness wait, not the controls - make the gate report WHICH readiness condition failed
+  instead of a bare TimeoutError, then fix that condition.
+MAJOR 4 - js/xlplay.js:2408-2410 with :1825, :7194, :7473 - THE BOARD SCAN IS NOW DEAD PRODUCT CODE WHILE THE
+  CENSUS STILL ADVERTISES IT. The diff removes the only s41DispScanWanted = true assignment; the three
+  remaining sites all set it false or read it, so s41DispScan is unreachable from the paint and is now
+  harness-only (:7473). Yet the census still publishes prewarmKeys: S41_DISP_PREWARM_KEYS (:1904) and :2719
+  and :2751 still describe a neighbourhood the product never queues. That is the comment-versus-code
+  contradiction class section 3 (3b) ordered fixed, reintroduced elsewhere in the same diff, and it is also
+  what makes BLOCKER 1 invisible in the census. FIX: delete the dead path, or label the field harness-only.
+MAJOR 5 - js/xlplay.js:2682-2684 - THE A2 COMPARATOR COMMENT CONTRADICTS ITS CODE. The comment says the
+  prewarm-off arm restores one r14-style strip slot and continuing LRU churn; the code sets cap to 0 under the
+  no-ready-prewarm control and then returns null when cap <= 0, so under dispready=off NO record is ever
+  started and s41DispLateCell also returns null at :2310 - the arm has no cache at all. The resulting
+  denominator (every cell blit direct) is arguably the more honest mechanism denominator, but it is not what
+  the comment claims, not what the clause described, and the A2 line was set against it. FIX: relabel it a
+  no-cache mechanism control and say so in the clause, or build the r14-style arm the comment promises.
+MINOR 1 - tools/s45/_probe-dispagree.mjs:116 - the agreement tool of record lost its process.env.VGAME tree
+  selector, so it can only score its own tree; a both-trees run needs the build copy, which kept it. NOT this
+  round edit (mtime 2026-09-19 16:00, before the first round-15 edit). FIX: restore the VGAME selector.
+MINOR 2 - four TRACKED files outside the section-5 edit allow-list are modified in the working tree:
+  output/xlplay/XLPLAY-hunter-walking.png, -hunter-walking-board.png, -rope-live.png and -three-circles.png,
+  all stamped 2026-09-21 04:43:44 = the builder final _qa-xl-play.mjs core run. Gate output written as a side
+  effect; nothing committed (git status shows working-tree modification only, and I committed nothing and
+  checked out nothing). My own six control runs will have touched them again. FIX: point the gate output at
+  the round folder, or restore these four paths before any commit.
+MINOR 3 - BUILD-LOG-R15.txt:39 reports the phone rim gate as: final agreement phone arm, 2 body cells, max
+  delta 0, records retained 0. Two cells is not a gate for item (7), whose stated GATE is the agreement RIM
+  arm on the phone cast; with 0 records retained the phone arm cannot exercise a cached rim at all. The code
+  fix is real (verified above) but its pixel proof is about two cells wide. FIX: force a cacheable phone
+  width, or state plainly that the phone rim is uncacheable by construction and move the gate onto the
+  uncacheable branch 1:1 property.
+
+----------------------------------------------------------------------------------------------------
+NOT REACHED - each one is a missing verification, never an approval
+----------------------------------------------------------------------------------------------------
+ 1. LAYER A phone-4x-s41: 0 of the required 5 pairs run by me. A1, A5 and A6 are therefore desktop-only and
+    item (7) phone pixel gate is unverified. Reason: the 3 h box went on the 5 desktop pairs, the A/A null,
+    the cA1 control, the late-path probe, the six control runs and the S44 attempt.
+ 2. Controls cA2, cA2rim, cA4, cA5, cA6: not run by me. cA2 and cA2rim are additionally VOID by construction.
+    Only cA1 was run - and it FIRED on both trees.
+ 3. A2 prewarm-off comparator in my own session: not run, so A2 has no line of its own here.
+ 4. A4 Table D / cache-breakdown re-derivation: not run.
+ 5. s38 pin, 12 keys x 10 reps x both trees (vis15.mjs): not run.
+ 6. Agreement gate, my own run: the 12 live keys, the all-cells walk, both casts, both trees and the 5
+    controls including nomask: not run. Partially substituted by my late-path probe (45 cells, 0 LSB), which
+    is NOT the all-cells standard.
+ 7. Item (4b) must-fail arm on _xlplay-r13-backup.js through my own slice harness: not run.
+ 8. Play gate 1a: the 5 core runs per tree of item (9) and the 3 core runs of axis 2: not run by me.
+ 9. s41 canonical 12-ghost-frame signature equality: not run (the builder concedes it is NOT FULLY ATTESTED
+    on their side either).
+10. The exact stuck counter behind BLOCKER 2: not isolated.
+11. LAYER B in every part, and the B4 absolute: NOT MEASURABLE / NOT DEMONSTRATED - ruled, see axis 4.
+
+----------------------------------------------------------------------------------------------------
+HYGIENE AND PROVENANCE
+----------------------------------------------------------------------------------------------------
+One server pair at a time throughout. Every churn and latefid launch used an in-process strict-port server
+(ports 5600-5741) closed in a finally, and each HEAD arm ran from a fresh LF git-archive temp tree removed by
+a shell trap. For the S44 attempt I started node serve.mjs 5188 and afterwards killed ONLY PID 43176 after
+reading its command line back (serve.mjs 5188 in this folder). The pre-existing node serve.mjs 5332
+(PID 36972) was identified as not ours and left running, as instructed; the spine-mcp and Adobe node
+processes were never touched. Final check: no node process with swoobah-man in its command line remains from
+my run. I did not commit, did not git checkout anything, and did not edit js/xlplay.js or any tool - my only
+writes are under round15/verify/primary/ and this file.
+CHROME / HZ / DISPLAY PER RUN: every row above carries chrome.exe before launch (18-20, never 0), the in-page
+probed Hz (90-91 desktop) and the full OS adapter inventory (Parsec Virtual Display Adapter + AMD Radeon
+Graphics + NVIDIA RTX 4070 SUPER 5120x1440@239). Per-launch JSON: verify/primary/out/ab-desktop/pair-1..5/,
+out/aa-desktop/pair-1..3/, out/ab-cA1-desktop/pair-7/, out/latefid/. The six control runs: out/controls6.log
+(chrome 18 at launch, no probed Hz because each run died before the probe). The S44 attempt: chrome 18.
+MD5 ASSERTIONS, all mine: product 67e2188306631348285d85cb8438b60b at intake and on every launch;
+LF HEAD 18650781923c1e7ad875167239c99625 on every pair, asserted from the archive and again over HTTP;
+r14 backup e912df5f69dd40dd612004bec6798c90; r13 backup a3ede3a5d6ca78d48c2cb6d6d68e81be; my churn15 copy
+18ccabe734db6ff349d0c4698a0eacea, byte-identical to build/churn15.mjs. The builder
+aggregate-exact-final.json contains only the two correct md5s, so their A3 RED does attest the final artifact
+and so does my GREEN - that is the problem, not a provenance defect. Their controls-md5.txt (ee98c613) and
+the 19 play-control runs remain INVALID as they themselves reported.
+TIME BOX: exceeded at the S44 attempt; everything after that point is this write-up only.
+
+VERDICT: FAIL (blockers: the pixel and memory gates measure a harness-only cache while the shipped
+late-bitmap path has no gate; the S44 purity gate cannot be run on this artifact; the deciding LAYER A clause
+A3 is not decidable and A4 ceiling is RED on HEAD). The round is INCOMPLETE besides, by the builder own log.
+NEXT: rewrite A3 around an A/A null and re-point the agreement gate at the SHIPPED caps plus a late-cell arm.
+Until the instrument and the gate look at what actually ships, an eleventh attempt will measure the box again.

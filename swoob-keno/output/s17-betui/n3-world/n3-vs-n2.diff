@@ -1,0 +1,296 @@
+diff -ru --strip-trailing-cr n2-world/tree/ui-s17/look-n.css n3-world/tree/ui-s17/look-n.css
+--- n2-world/tree/ui-s17/look-n.css	2026-11-07 07:29:45.509848000 +0100
++++ n3-world/tree/ui-s17/look-n.css	2026-11-07 15:18:51.104768400 +0100
+@@ -130,7 +130,8 @@
+   -webkit-mask-image: radial-gradient(closest-side, transparent 70%, #000 71%, #000 99%, transparent 100%); mask-image: radial-gradient(closest-side, transparent 70%, #000 71%, #000 99%, transparent 100%); }
+ html[data-look="n"] #v2 #v2Fire[data-arm="off"] .lk-core .lkc-wheel { --wc: rgba(110, 110, 110, .8); }
+ html[data-look="n"] #v2 #v2Fire[data-face="count"] .lk-core .lkc-wheel { --wc: #0b4a52; }
+-html[data-look="n"] #v2[data-lk-mode="draw"] #v2Fire .lk-core .lkc-wheel { rotate: calc(var(--lkc-n, 0) * 36deg); transition: rotate 300ms cubic-bezier(.2, .8, .2, 1); }
++html[data-look="n"] #v2[data-lk-mode="draw"] #v2Fire .lk-core .lkc-wheel { rotate: calc(var(--lkc-n, 0) * 36deg); transition: rotate 160ms cubic-bezier(.2, .8, .2, 1); }   /* N3 A1: 160 ms (was 300), 90 ms in turbo, so the wheel is never more than a ball behind */
++html.turbo[data-look="n"] #v2[data-lk-mode="draw"] #v2Fire .lk-core .lkc-wheel { transition-duration: 90ms; }
+ html[data-look="n"][data-rm="1"] #v2 #v2Fire .lk-core .lkc-wheel { transition: none; }
+ @media (prefers-reduced-motion: reduce) { html[data-look="n"] #v2 #v2Fire .lk-core .lkc-wheel { transition: none; } }
+ /* the ten small ticks inside the disc (fill dark per landed ball) */
+@@ -1441,3 +1442,124 @@
+   html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Chart .v2-chart-head { top: 17px; left: 28px; right: 24px; }
+   html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Chart .v2-cells { top: 36px; height: 32px !important; left: 25px; right: 25px; }
+ }
++
++/* =====================================================================================================================================================
++ * N3 FIX LAYER (S17 round n3, presentation only). Appended last; same prefix as the N2 layer. A1 draw sync lives in look-n.js (pace block); this layer is A2-A5.
++ * P = html[data-look="n"]:not(#nza):not(#nzb) #v2
++ * ===================================================================================================================================================== */
++
++/* ---- A4: AUTO and TURBO are pearl pills with an icon AND a word (Rubik 12 caps, >= 12 px). On = the same dark teal inlay as the risk pills + white word and icon (not hue alone). ---- */
++html[data-look="n"]:not(#nza):not(#nzb) #v2 :is(#v2Auto, #v2Turbo) { display: flex !important; align-items: center; justify-content: center; gap: 6px; box-sizing: border-box; height: 44px !important; padding: 0 14px !important;
++  border: 0 solid transparent !important; border-image: url('../art-s17/nautilus/nau-plate.png') 131 fill / 22px stretch !important; background: none !important;
++  font: 600 12px/1 'Rubik', system-ui, sans-serif !important; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; color: var(--n-ink) !important; }
++html[data-look="n"]:not(#nza):not(#nzb) #v2 :is(#v2Auto, #v2Turbo)::before, html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Auto[data-sub]::before { position: relative !important; left: auto !important; top: auto !important; margin: 0 !important; width: 16px !important; height: 16px !important; flex: none; z-index: 1; }
++html[data-look="n"]:not(#nza):not(#nzb) #v2 :is(#v2Auto, #v2Turbo)::after, html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Auto[data-sub]::after { inset: 5px 8px !important; z-index: -1 !important; border-radius: 999px !important; opacity: 0;
++  background: linear-gradient(180deg, #11808e 0%, #0a5a66 45%, #063f49 100%) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), inset 0 -1px 0 rgba(0, 0, 0, .25) !important; }
++html[data-look="n"]:not(#nza):not(#nzb) #v2 :is(#v2Auto.armed, #v2Turbo[aria-pressed="true"]) { color: #fff !important; }
++html[data-look="n"]:not(#nza):not(#nzb) #v2 :is(#v2Auto.armed, #v2Turbo[aria-pressed="true"])::before { background: #fff !important; }
++html[data-look="n"]:not(#nza):not(#nzb) #v2 :is(#v2Auto, #v2Turbo)[aria-disabled="true"] { color: #6f5a3a !important; }
++
++/* ---- A2 phone: the BET pill sits centred under the FIRE wheel, AUTO on its left and TURBO on its right, equal widths and gaps (all phone widths; short phones below) ---- */
++@media (max-width: 1023px) and (orientation: portrait) and (min-height: 765px) {
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Bet { left: calc(50% - 84px) !important; right: auto !important; width: 168px !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Auto { left: 10px !important; right: auto !important; width: calc(50% - 103px) !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Turbo { left: calc(50% + 93px) !important; right: auto !important; width: calc(50% - 103px) !important; }
++}
++
++/* ---- A4: FIRE with nothing picked: PICK / first ---- */
++html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Fire .lkn-fl[data-k="pick"] b { font-size: 16px !important; letter-spacing: .02em; }
++
++/* ---- A4: the autoplay sheet title ---- */
++html.v2on[data-look="n"]:not(#nza):not(#nzb) .auto-config .lkn-autotitle { flex: 0 0 auto; margin: 0 0 2px; padding: 0 2px; font: 600 20px/1.15 'Rubik', system-ui, sans-serif !important; color: var(--n-ink) !important; text-transform: none; letter-spacing: 0; }
++html.v2on[data-look="n"]:not(#nza):not(#nzb) .auto-config .lkn-autotitle { text-shadow: none !important; }
++html.v2on[data-look="n"]:not(#nza):not(#nzb) .auto-config:not([hidden]) .lkn-autogo { min-width: 170px; white-space: nowrap; }
++
++/* ---- A3: the Captain's Chart. The reached cell is a flat gold fill (the 13 px painted frame ate 7 px of the figures); the cell keeps >= 6 px of padding each side, so the divider is >= 4 px from any digit. ---- */
++html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Chart .v2-cell { padding: 0 6px !important; }
++html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Chart .v2-cell.lkn-reach { border-image: none !important; border-radius: 7px !important; box-shadow: none !important;
++  background: linear-gradient(180deg, rgba(240, 196, 96, .78), rgba(222, 160, 48, .62)) !important; }
++html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Chart .v2-cell.lkn-reach :is(em, b) { color: #2a1406 !important; }
++@media (max-width: 1023px) and (orientation: portrait) and (min-height: 765px) {
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Chart[data-rows="2"] .v2-chart-head { visibility: hidden; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Chart .v2-cells[data-rows="2"] { display: grid !important; grid-template-columns: repeat(var(--cols, 5), minmax(0, 1fr)); grid-template-rows: 1fr 1fr; top: 15px !important; height: 56px !important; overflow: hidden !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Chart .v2-cells[data-rows="2"] .v2-cell { height: auto; min-width: 0; flex: none; row-gap: 1px; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Chart .v2-cells[data-rows="2"] .v2-cell.lkn-rs::before { display: none !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Chart .v2-cells[data-rows="2"] .v2-cell b { font-size: 13px !important; }
++}
++
++/* ---- A2 desktop (>= 1064 px wide): ONE deck, three columns around the FIRE wheel, which is centred (x = 50 %) and ends 8 px above the money strip.
++ * Row 1: RISK (left) and the Captain's Chart (right), 600 px each, mirrored about FIRE. Row 2: Random | Clear <- FIRE -> BET | AUTO | TURBO, 500 px each side.
++ * Strip: Credits | Bet | This round across the whole deck at 32 px, FIRE above it. Captions 14 px, figures 16-18 px. Heights are fixed by the board above (its last row ends
++ * at y 730 on 1440 x 900), so the deck grows sideways (1360 px, about 1.3x the old 1040) and in type, not in height. ---- */
++@media (min-width: 1064px) {
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Risk { left: calc(50% - 680px) !important; right: auto !important; width: 600px !important; height: 46px !important; top: auto !important; bottom: 91px !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Risk button { font-size: 16px !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Risk .v2-risk-lab { font-size: 14px !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Chart { left: calc(50% + 80px) !important; right: auto !important; width: 600px !important; top: auto !important; bottom: 91px !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Chart .v2-chart-head, html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Chart .v2-chart-head :is(b, span) { font-size: 14px !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Chart .v2-cell em { font-size: 14px !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Chart .v2-cell b { font-size: 16px !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Chart .v2-cells:has(.v2-cell:nth-child(8)) .v2-cell b { font-size: 14px !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 :is(#v2Random, #v2Clear, #v2Bet, #v2Auto, #v2Turbo) { top: auto !important; bottom: 42px !important; height: 48px !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 :is(#v2Random, #v2Clear) { font-size: 16px !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Random { left: calc(50% - 580px) !important; right: auto !important; width: 244px !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Clear { left: calc(50% - 324px) !important; right: auto !important; width: 244px !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Bet { left: calc(50% + 80px) !important; right: auto !important; width: 228px !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Bet .v2-bet-val small { font-size: 14px !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Bet .v2-bet-val b { font-size: 18px !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Auto { left: calc(50% + 320px) !important; right: auto !important; width: 124px !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Turbo { left: calc(50% + 456px) !important; right: auto !important; width: 124px !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 :is(#v2Auto, #v2Turbo) { font-size: 14px !important; height: 48px !important; border-image-width: 24px !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 :is(#v2Auto, #v2Turbo)::before { width: 18px !important; height: 18px !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Fire { --nw: 126px; width: 106px !important; height: 106px !important; margin-left: -53px !important; left: 50% !important; right: auto !important; top: auto !important; bottom: 52px !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Fire .lkn-fl b { font-size: 23px !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Fire .lkn-fl i { font-size: 14px !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Fire .lkn-fl[data-k="pick"] b { font-size: 19px !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Strip { left: calc(50% - 680px) !important; right: auto !important; width: 1360px !important; height: 32px !important; bottom: 2px !important; top: auto !important; --h: 32px; padding: 0 40px 0 38px !important;
++    border-image-width: 16px 29px 16px 29px !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Strip em { font-size: 14px !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Strip b { font-size: 17px !important; }
++}
++@media (min-width: 1064px) {
++  /* 48 px plates need 24 px caps (two 22 px caps leave a 4 px stretched middle row: a hairline through the label) */
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 :is(#v2Random, #v2Clear) { --nh: 24px !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Risk .v2-risk-lab { left: 15px !important; letter-spacing: .02em !important; }
++}
++/* A3: in the two-row chart the all-zero column is left out (the head of the chart still says what pays); the row count above is computed without it */
++html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Chart .v2-cells[data-rows="2"] .v2-cell.lkn-zero { display: none !important; }
++
++/* ---- A2 SHORT PHONES (portrait, height <= 764): the same order as the tall console. FIRE row: Random | FIRE | Clear on ONE line (FIRE 64 px, wheel 76); BET row: AUTO | BET | TURBO with BET centred
++ * under the wheel; the money strip is one 30 px line. The stack is no taller than N2's (chart bottom and RISK stay put), so the board keeps its room. ---- */
++@media (max-width: 1023px) and (orientation: portrait) and (max-height: 764px) {
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Strip { height: 30px !important; bottom: calc(var(--sb) + 3px) !important; --h: 30px; border-image-width: 15px 29px 15px 29px !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Bet { left: calc(50% - 68px) !important; right: auto !important; width: 136px !important; height: 44px !important; bottom: calc(var(--sb) + 36px) !important; border-image-width: 22px !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Bet :is(#v2Dec, #v2Inc) { width: 40px !important; height: 40px !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Bet { grid-template-columns: 40px minmax(0, 1fr) 40px !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Bet .v2-bet-val small { font-size: 12px !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Bet .v2-bet-val b { font-size: 15px !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Auto { left: 10px !important; right: auto !important; width: calc(50% - 86px) !important; bottom: calc(var(--sb) + 36px) !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Turbo { left: calc(50% + 76px) !important; right: auto !important; width: calc(50% - 86px) !important; bottom: calc(var(--sb) + 36px) !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 :is(#v2Auto, #v2Turbo) { padding: 0 8px !important; gap: 4px; letter-spacing: .04em; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Fire { --nw: 76px; width: 64px !important; height: 64px !important; margin-left: -32px !important; bottom: calc(var(--sb) + 88px) !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Fire .lkn-fl { width: 36px; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Fire .lkn-fl b { font-size: 14px !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Fire .lkn-fl i { font-size: 10px !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Fire .lkn-fl[data-k="start"] b { font-size: 11px !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Fire .lkn-fl[data-k="stop"] b { font-size: 12px !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Fire .lkn-fl[data-k="pick"] b { font-size: 12px !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 :is(#v2Random, #v2Clear) { bottom: calc(var(--sb) + 98px) !important; width: 133px !important; }
++}
++@media (max-width: 1023px) and (orientation: portrait) and (max-height: 764px) {
++  /* one line: Credits and This round, caption beside the figure; the stake is on the BET pill and on FIRE, so the middle column steps aside */
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Strip { padding: 0 30px 0 32px !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Strip > span { grid-auto-flow: column !important; column-gap: 6px; align-items: baseline !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Strip > span:nth-child(2) { display: none !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Strip em { font-size: 12px !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Strip b { font-size: 16px !important; }
++  html[data-look="n"]:not(#nza):not(#nzb) #v2 #v2Strip { grid-template-columns: auto auto !important; }
++}
++
++/* ---- A5: autoplay chips 10 px apart; the options body keeps 8 px of room each side so the checkbox and its focus ring are never cut by the scroller ---- */
++html.v2on[data-look="n"]:not(#nza):not(#nzb) .auto-config .lkn-chips-r { gap: 10px !important; }
++html.v2on[data-look="n"]:not(#nza):not(#nzb) .auto-config .lkn-autobody { padding: 6px 8px 8px !important; }
++html.v2on[data-look="n"]:not(#nza):not(#nzb) .auto-config label.check input { margin-right: 12px; }
+diff -ru --strip-trailing-cr n2-world/tree/ui-s17/look-n.js n3-world/tree/ui-s17/look-n.js
+--- n2-world/tree/ui-s17/look-n.js	2026-11-07 07:25:53.821691000 +0100
++++ n3-world/tree/ui-s17/look-n.js	2026-11-07 15:15:16.641901100 +0100
+@@ -15,7 +15,7 @@
+ const rm = () => doc.dataset.rm === '1' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const $ = id => document.getElementById(id);
+ const PHONE_MQ = matchMedia('(max-width: 1023px) and (orientation: portrait)');
+-const T = Object.freeze({ DRAW_TEXT_MIN_MS: 340, HOIST_MS: 240, SLATE_FADE_MS: 160, MONEY_SETTLE_MS: 140, MONEY_FADE_MS: 220, NOTE_MS: 1800, READY_MAX_MS: 2500, READY_QUIET_MS: 350,
++const T = Object.freeze({ HOIST_MS: 240, SLATE_FADE_MS: 160, MONEY_SETTLE_MS: 140, MONEY_FADE_MS: 220, NOTE_MS: 1800, READY_MAX_MS: 2500, READY_QUIET_MS: 350,
+   BET_PULSE_MS: 90, BET_PULSE_SCALE: 1.08, CREDIT_SETTLE_MS: 220, CREDIT_SETTLE_SCALE: 1.06, STAMP_MS: 160, STAMP_SCALE: 1.18, STAMP_LINES_DELAY_MS: 165 });   // module constants (RG-C5); r4 feel beats are the same for every value   // module constants (RG-C5)
+ const FLAG = Object.freeze({ W: 300, H: 415 });   // kit flag canvas; the rope loop is at (150, 1)
+ const fmt = micro => { const neg = micro < 0n; const a = neg ? -micro : micro; return `${neg ? '−' : ''}${(a / 1_000_000n).toString().replace(/\B(?=(\d{3})+$)/g, ',')}.${((a % 1_000_000n) / 10_000n).toString().padStart(2, '0')}`; };
+@@ -99,7 +99,9 @@
+   }
+   /* N2 F1: the options scroll in .lkn-autobody, the Close / Start row stays pinned under them (the card never scrolls as a whole) */
+   const row = mk('div', 'lkn-autorow'); row.append(autoClose, autoGo); autoCfg.append(autoHint);
+-  const body = mk('div', 'lkn-autobody'); while (autoCfg.firstChild) body.append(autoCfg.firstChild); autoCfg.append(body, row);
++  const body = mk('div', 'lkn-autobody'); while (autoCfg.firstChild) body.append(autoCfg.firstChild);
++  const title = mk('h2', 'lkn-autotitle', 'Autoplay'); title.id = 'lknAutoT';   // N3 A4: the sheet names itself
++  autoCfg.append(title, body, row);
+ }
+ function syncChips() { for (const { sel, g } of chipGroups) for (const b of g.querySelectorAll('.lkn-chip')) { const on = b.dataset.v === sel.value; b.setAttribute('aria-checked', String(on)); b.tabIndex = on || (!sel.value && b === g.querySelector('.lkn-chip')) ? 0 : -1; b.toggleAttribute('disabled', sel.disabled); } }
+ 
+@@ -145,13 +147,13 @@
+ function fitBig() {   // the number box never resizes (CLS 0): a long figure is scaled down inside it, never wider
+   sBig.style.scale = ''; const w = bigBox.clientWidth, s = sBig.scrollWidth; if (w > 0 && s > w) sBig.style.scale = String(Math.max(0.55, w / s));
+ }
+-/* r2 fix pass F5 (kept): during the draw the slate text changes at most once per DRAW_TEXT_MIN_MS, with a trailing write, so a glyph pixel flips at most 3 times a second */
++/* N3 A1: during the draw the slate text follows the landing (see the pace block); N2's once-per-340-ms hold is gone */
+ function renderSlate() {
+   markReach();
+   if (S.mode === 'draw') {   // r4 (N17): every draw readout comes from the ONE paced counter (pace.shown / pace.hits), written in the same task as the flag
+-    const pay = S.roundPicks ? settlePayout(S.roundWager, S.roundPicks, pace.hits, S.roundRisk) : 0n;
+-    slateSet('draw', `${pace.hits}/${S.roundPicks}`, 'hit', pay > 0n ? `Pays ${fmt(pay)} credits now` : (pace.shown ? 'No pay yet' : 'Cannons away'), '', 'draw');
+-    setLine(`Ball ${pace.shown} of ${DRAW_COUNT} · ${pace.hits}/${S.roundPicks} hit`);
++    const pay = S.roundPicks ? settlePayout(S.roundWager, S.roundPicks, hv.hits, S.roundRisk) : 0n;
++    slateSet('draw', `${hv.hits}/${S.roundPicks}`, 'hit', pay > 0n ? `Pays ${fmt(pay)} credits now` : (hv.shown ? 'No pay yet' : 'Cannons away'), '', 'draw');
++    setLine(`Ball ${hv.shown} of ${DRAW_COUNT} · ${hv.hits}/${S.roundPicks} hit`);
+     renderDrawPanel(); renderFire(); return;
+   }
+   if (S.mode === 'result' && S.result) {
+@@ -170,7 +172,7 @@
+   else if (!n) { l1 = `Pick up to ${MAX_PICKS} numbers.`; l2 = `${DRAW_COUNT} balls, one flag each.`; }
+   else { l1 = f.first ? `${f.first} hit${f.first === 1 ? ' pays' : 's pay'} your bet back` : 'Pays below the bet'; l2 = `Top pay ${fmt(f.top)} credits`; }
+   slateSet('pre', `${n}/${MAX_PICKS}`, n === MAX_PICKS ? 'full' : 'picked', l1, l2, n ? 'ready' : 'empty');
+-  setLine(l1.replace(/\.$/, ''));
++  setLine(!S.note && !S.endNote && !S.low ? `${n} of ${MAX_PICKS} picked${!n ? ' · tap a number' : n === MAX_PICKS ? ' · card full' : f && f.first ? ` · ${f.first}+ pay back` : ''}` : l1.replace(/\.$/, ''));   // N3 A4: the count is always on the plate while picking
+   renderFire();
+ }
+ function note(text, text2 = '') { S.note = text; S.note2 = text2; clearTimeout(S.noteT); renderSlate(); S.noteT = setTimeout(() => { S.note = ''; S.note2 = ''; renderSlate(); }, T.NOTE_MS); }
+@@ -182,20 +184,22 @@
+   const word = (($('v2FireB') || {}).textContent || 'FIRE').trim();
+   let b = word === 'START' ? 'START' : 'FIRE', i = '';
+   if (S.auto) { b = 'STOP'; i = `${autoK()}/${S.autoPlanned}`; }
+-  else if (S.mode === 'draw') i = `${pace.shown}/${DRAW_COUNT}`;
++  else if (S.mode === 'draw') i = `${hv.shown}/${DRAW_COUNT}`;
+   else if (S.low && S.picks) i = 'Low';
+   else i = fmt(S.wager);
+   if (b === 'START') i = '';
++  if (!S.auto && S.mode !== 'draw' && !S.picks && b === 'FIRE') { b = 'PICK'; i = 'first'; }   // N3 A4: nothing picked: FIRE is off and says why (Pick first)
+   if (flB.textContent !== b) flB.textContent = b; if (flI.textContent !== i) flI.textContent = i;
+-  fl.dataset.k = S.auto ? 'stop' : S.mode === 'draw' ? 'count' : b === 'START' ? 'start' : 'fire';
++  fl.dataset.k = S.auto ? 'stop' : S.mode === 'draw' ? 'count' : b === 'START' ? 'start' : b === 'PICK' ? 'pick' : 'fire';
++  if (S.mode === 'draw' && fireEl && fireEl.style.getPropertyValue('--lkc-n') !== String(pace.shown)) fireEl.style.setProperty('--lkc-n', String(pace.shown));   // N3 A1: the wheel turns with the same counter as the flags (looks.js wrote the raw landing count)
+ }
+ new MutationObserver(renderFire).observe($('v2FireB') || doc, { childList: true, characterData: true, subtree: true });
+ 
+ /* ---------- the draw panel ---------- */
+ const autoK = () => Math.min(S.autoPlanned || 0, (S.autoPlayed || 0) + (S.mode === 'draw' ? 1 : 0));   // r4 (N24): the round being played, the same on FIRE and the panel
+-function renderDrawPanel() {   // r4 (N17): pegs and words from the one paced counter, so they always match the flags and the slate
++function renderDrawPanel() {   // r4 (N17): pegs and words from the one counter, so they always match the flags and the slate
+   const n = pace.shown;
+-  const t = S.auto ? `Autoplay ${autoK()}/${S.autoPlanned} · ball ${n}` : `Ball ${n} of ${DRAW_COUNT}`;
++  const t = S.auto ? `Autoplay ${autoK()}/${S.autoPlanned} · ball ${hv.shown}` : `Ball ${hv.shown} of ${DRAW_COUNT}`;
+   if (dpT.textContent !== t) dpT.textContent = t;
+   pegs.forEach((p, k) => p.classList.toggle('on', k < n));
+   const s = `${S.roundPicks} number${S.roundPicks === 1 ? '' : 's'} · bet ${fmt(S.roundWager)} · ${RISK_LABEL[S.roundRisk] || ''}`;
+@@ -205,22 +209,22 @@
+ /* ---------- the flags: ten canvas pennants on the rope; a pending flag carries its ball's place (1-10) until the first round, then the drawn number ---------- */
+ function clearFlags() { S.flown.clear(); for (const f of flags) { f.className = 'lkn-flag'; f.querySelector('b').textContent = ''; f.removeAttribute('aria-label'); } flagsEl.dataset.state = 'furled'; }
+ function ordinalFlags() { flags.forEach(f => { f.className = 'lkn-flag ord'; f.querySelector('b').textContent = ''; }); }   // r4 (N26): blank canvas until a ball names it
+-/* r4 (N17): ONE paced source of truth. Every ball the board shows goes into a queue; a single pacer takes at most one ball per DRAW_TEXT_MIN_MS (the V61
+- * 3 Hz rule) and, in the same task, raises its flag, lights its peg and writes the panel, the slate and FIRE. So the rope, the pegs and every number agree
+- * in every frame, in normal, turbo, reduced motion and Calm alike. At settle the queue is flushed in one task. Pacing only: no outcome is touched. */
+-const pace = { q: [], shown: 0, hits: 0, t: 0, at: -1e9 };
+-function paceReset() { clearTimeout(pace.t); pace.t = 0; pace.q.length = 0; pace.shown = 0; pace.hits = 0; pace.at = -1e9; }
+-/* N2 F10: one spoken line per ball, throttled (LIVE_MIN_MS) and written from the same paced step as the flag, so a screen reader hears what the rope shows. Text only; nothing flashes. */
++/* N3 A1 (N17): ONE source of truth for every readout, driven straight from the landing. A ball the board shows (the .hit / .drawn class that game.js and chest-ceremony.js add on the landing)
++ * goes into this queue from the board observer and is DRAINED IN THE SAME TASK, so in the very frame the cell lands the flag, the peg, the header line, FIRE, the wheel and the chart cell
++ * move with it (lead 0 balls, normal, turbo, Calm and reduced motion alike). N2 held the readouts back at one step per 340 ms (the V61 3 Hz text rule); that put the board up to 2 balls
++ * ahead in normal and 5-6 in turbo (game step 150 ms). The pacing is gone, the order is not: balls are taken in landing order. Pacing only, no outcome is touched. */
++const pace = { q: [], shown: 0, hits: 0 };
++/* the TEXT readouts (header line, FIRE count, draw panel) read this view. Normal motion: it is the live counter. Reduced motion at TURBO cadence only (game step 150 ms, 6.7 text changes a
++ * second, V61 strict per pixel failed at 7): it takes every second ball, so the text changes at most 3.3 times a second and is never more than ONE ball behind. Flags, pegs, wheel and chart follow every ball. */
++const hv = { shown: 0, hits: 0 };
++function syncView() { if (!(rm() && doc.classList.contains('turbo')) || (pace.shown & 1) || pace.shown === 0) { hv.shown = pace.shown; hv.hits = pace.hits; } }
++function paceReset() { pace.q.length = 0; pace.shown = 0; pace.hits = 0; hv.shown = 0; hv.hits = 0; }
++/* N2 F10: one spoken line per ball, throttled (LIVE_MIN_MS) and written from the same step as the flag, so a screen reader hears what the rope shows. Text only; nothing flashes. */
+ const LIVE_MIN_MS = 700; let liveT = 0, livePend = '';
+ function liveBall(t) { const out = $('v2Live'); if (!out) return; livePend = t; if (liveT) return; out.textContent = t; livePend = ''; liveT = setTimeout(() => { liveT = 0; if (livePend) liveBall(livePend); }, LIVE_MIN_MS); }
+-function paceStep(e) { if (!hoist(e.n, e.hit)) return; pace.shown++; if (e.hit) pace.hits++; liveBall(`Ball ${pace.shown}: ${e.n}, ${e.hit ? 'hit' : 'no hit'}`); renderSlate(); }
+-function paceTick() {
+-  if (pace.t || !pace.q.length) return;
+-  const wait = pace.at + T.DRAW_TEXT_MIN_MS - performance.now();
+-  if (wait > 0) { pace.t = setTimeout(() => { pace.t = 0; paceTick(); }, wait); return; }
+-  pace.at = performance.now(); paceStep(pace.q.shift()); paceTick();
+-}
+-function paceFlush() { clearTimeout(pace.t); pace.t = 0; while (pace.q.length) paceStep(pace.q.shift()); clearTimeout(liveT); liveT = 0; livePend = ''; }
++function paceStep(e) { if (!hoist(e.n, e.hit)) return; pace.shown++; if (e.hit) pace.hits++; syncView(); liveBall(`Ball ${pace.shown}: ${e.n}, ${e.hit ? 'hit' : 'no hit'}`); renderSlate(); }
++function paceTick() { while (pace.q.length) paceStep(pace.q.shift()); }
++function paceFlush() { paceTick(); clearTimeout(liveT); liveT = 0; livePend = ''; }
+ function hoist(n, hit) {
+   if (S.flown.has(n)) return false; const k = S.flown.size; if (k >= DRAW_COUNT) return false; S.flown.add(n); S.last = n;
+   const f = flags[k]; f.className = 'lkn-flag up ' + (hit ? 'hit' : 'miss'); f.querySelector('b').textContent = String(n);
+@@ -304,7 +308,12 @@
+ /* the chart: a cell that pays 0.00 at this bet is left out on the phone (the caption says what pays), so 8 picks and up fit without clipping */
+ function markZeroCells() { let shown = 0; const all = [...document.querySelectorAll('#v2Chart .v2-cell')], hideZero = all.length > 7; for (const c of all) { const b = c.querySelector('b'); const z = hideZero && !!b && /^0\.00$/.test(b.textContent.trim()); c.classList.toggle('lkn-zero', z); if (!z) shown++; }
+   const ch = $('v2Chart'); if (ch) ch.toggleAttribute('data-r4-dense', shown > 5 || (!PHONE_MQ.matches && shown > 8)); }   /* F8: a zero cell stays out at settle too (it popped in and shifted the row) */
+-const cellsEl = $('v2Cells'); if (cellsEl) new MutationObserver(() => { markZeroCells(); renderChartUnit(); markReach(); chartMore(); }).observe(cellsEl, { childList: true, subtree: true, characterData: true });
++const cellsEl = $('v2Cells');
++/* N3 A3: on a phone, 7 or more columns go on TWO rows (columns = ceil(n / 2)) so the top prize is always on screen, never behind a scroll. The head line steps aside for those rows (data-rows on #v2Chart). */
++function chartRows() { if (!cellsEl) return; const n = [...cellsEl.querySelectorAll('.v2-cell')].filter(c => !c.classList.contains('lkn-zero')).length, two = PHONE_MQ.matches && innerHeight > 764 && n > 6, ch = $('v2Chart'), cells = [...cellsEl.querySelectorAll('.v2-cell')].filter(c => !c.classList.contains('lkn-zero')), cols = Math.ceil(n / 2);
++  cells.forEach((c, k) => c.classList.toggle('lkn-rs', two && k % cols === 0));
++  if (two) { cellsEl.style.setProperty('--cols', String(Math.ceil(n / 2))); cellsEl.dataset.rows = '2'; if (ch) ch.dataset.rows = '2'; } else { cellsEl.style.removeProperty('--cols'); delete cellsEl.dataset.rows; if (ch) delete ch.dataset.rows; } }
++if (cellsEl) { new MutationObserver(() => { markZeroCells(); chartRows(); renderChartUnit(); markReach(); chartMore(); }).observe(cellsEl, { childList: true, subtree: true, characterData: true }); addEventListener('resize', chartRows); chartRows(); }
+ /* look N: the reached chart cell follows the ONE paced counter (pace.hits in the draw, the round's hits after settle), not V2's raw landing hits, so it never leads the flags */
+ function markReach() {
+   const rest = S.mode === 'pre' || (S.mode === 'result' && !S.result);
+@@ -348,7 +357,9 @@
+   const rounds = +($('autoRounds') || {}).value || 0, loss = ($('autoLoss') || {}).value || '';
+   const why = !S.picks ? 'Pick numbers first.' : !rounds ? 'Choose how many rounds.' : !loss ? 'Choose a loss limit: autoplay stops there.' : `Runs ${rounds} rounds. FIRE turns into STOP.`;
+   autoHint.textContent = why; const ok = !!(S.picks && rounds && loss);
+-  autoGo.setAttribute('aria-disabled', String(!ok)); autoGo.textContent = ok ? `Start ${rounds} Rounds` : 'Start Autoplay';
++  autoGo.setAttribute('aria-disabled', String(!ok));
++  /* N3 A4: a disabled Start says what is missing (the first missing thing), an enabled one says what it will run */
++  autoGo.textContent = ok ? `Start ${rounds} Rounds` : !S.picks ? 'Pick numbers first' : !rounds && !loss ? 'Pick rounds, loss limit' : !rounds ? 'Choose rounds' : 'Pick a loss limit';
+ }
+ for (const id of ['autoRounds', 'autoLoss', 'autoStopWin']) { const s = $(id); if (s) s.addEventListener('change', () => { renderAuto(); syncChips(); }); }
+ autoGo.addEventListener('click', () => { if (autoGo.getAttribute('aria-disabled') === 'true') return; const f = $('v2Fire'); if (f) f.click(); });
+@@ -365,7 +376,7 @@
+ if (sideEl) { sideEl.append(drawerX); document.body.append(drawerScrim); }
+ const closeSide = () => { if (sideEl && sideEl.classList.contains('open') && sideToggle) sideToggle.click(); };
+ drawerX.addEventListener('click', closeSide); drawerScrim.addEventListener('click', closeSide);
+-if (autoCfg) { autoCfg.setAttribute('role', 'dialog'); autoCfg.setAttribute('aria-label', 'Autoplay settings'); }
++if (autoCfg) { autoCfg.setAttribute('role', 'dialog'); autoCfg.removeAttribute('aria-label'); autoCfg.setAttribute('aria-labelledby', 'lknAutoT'); }
+ const PANELS = [
+   { el: $('dFair'), open: n => n.classList.contains('open'), first: n => n.querySelector('.close') },
+   { el: $('dInfo'), open: n => n.classList.contains('open'), first: n => n.querySelector('.close') },
+@@ -428,7 +439,8 @@
+   const fh = fw * FLAG.H / FLAG.W; geo = { phone, pts, fw, fh };
+   set(flagsEl, { left: 0, top: 0, width: vw, height: 0 }); flagsEl.style.setProperty('--fw', fw.toFixed(2) + 'px'); flagsEl.style.setProperty('--fh', fh.toFixed(2) + 'px');
+   flags.forEach((f, k) => { const [px, py] = pts[k]; f.style.left = (px - fw / 2).toFixed(1) + 'px'; f.style.top = (py - fh / FLAG.H).toFixed(1) + 'px'; });
+-  if (phone) { const ty = Math.round(pr.bottom - 6), th = Math.max(34, Math.min(40, Math.floor(b.top - ty - 0.5))); set(buoy, { left: vw / 2 - 116, top: ty, width: 112, height: th }); set(seal, { left: vw / 2 + 4, top: ty, width: 112, height: th }); }   // N2 F2: a tag hit box never reaches the first board row
++  if (phone) { const ty = Math.max(Math.round(pr.bottom - 14), Math.min(Math.round(pr.bottom - 6), Math.floor(b.top - 44 - 0.5))), th = Math.max(34, Math.min(44, Math.floor(b.top - ty - 0.5)));   // N3 A5: 44 px tall where the board leaves the room (up to 8 px more overlap with the display-only plate)
++    set(buoy, { left: vw / 2 - 116, top: ty, width: 112, height: th }); set(seal, { left: vw / 2 + 4, top: ty, width: 112, height: th }); }   // N2 F2: a tag hit box never reaches the first board row
+   else { set(buoy, { left: pr.left - 12 - 112, top: pr.top + 8, width: 112, height: 44 }); set(seal, { left: pr.right + 12, top: pr.top + 8, width: 112, height: 44 }); }
+   const sig = [Math.round(b.top), Math.round(b.left), vw, Math.round(pr.bottom)].join(',');
+   if (sig !== lastLay) { lastLay = sig; clearTimeout(revealT); revealT = setTimeout(reveal, T.READY_QUIET_MS); }   // shown only after the board has been still for READY_QUIET_MS

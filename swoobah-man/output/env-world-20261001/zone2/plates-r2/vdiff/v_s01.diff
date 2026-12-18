@@ -1,0 +1,30 @@
+6c6
+< OUT='C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/output/env-world-20261001/zone2/verify-verotty/'
+---
+> OUT='C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/output/env-world-20261001/zone2/plates-r2/vrun/'
+10c10
+< SX,SY,UX,UY=1685,274,1692,281; PIV=(1717.2,302.3)
+---
+> SX,SY,UX,UY=1701,290,1701,290; PIV=(1717.2,302.3)
+19,20c19,20
+< R['A1']={'whole_plate_px_diff_gt0':int((d>0).sum()),'max_level':float(d.max()),'mean_level_in_layer_box':float(d[SY:SY+57,SX:SX+64].mean()),
+<  'mean_level_in_under_box':float(d[UY:UY+43,UX:UX+50].mean()),'px_gt1':int((d>1).sum())}
+---
+> R['A1']={'whole_plate_px_diff_gt0':int((d>0).sum()),'max_level':float(d.max()),'mean_level_in_layer_box':float(d[SY:SY+25,SX:SX+32].mean()),
+>  'mean_level_in_under_box':float(d[UY:UY+25,UX:UX+32].mean()),'px_gt1':int((d>1).sum())}
+23c23
+< pc=plate[SY:SY+57,SX:SX+64]; m=S[...,3]>0
+---
+> pc=plate[SY:SY+25,SX:SX+32]; m=S[...,3]>0
+60c60
+<     src=pm if sc==1 else cv2.resize(pm,(64*sc,57*sc),interpolation=cv2.INTER_LINEAR)
+---
+>     src=pm if sc==1 else cv2.resize(pm,(32*sc,25*sc),interpolation=cv2.INTER_LINEAR)
+69c69
+< ua=np.zeros(plate.shape[:2],bool); ua[UY:UY+43,UX:UX+50]=U[...,3]>0
+---
+> ua=np.zeros(plate.shape[:2],bool); ua[UY:UY+25,UX:UX+32]=U[...,3]>0
+94c94
+< restA=np.zeros(crop1.shape[:2]); restA[SY-cy0:SY-cy0+57,SX-cx0:SX-cx0+64]=S[...,3]/255.
+---
+> restA=np.zeros(crop1.shape[:2]); restA[SY-cy0:SY-cy0+25,SX-cx0:SX-cx0+32]=S[...,3]/255.

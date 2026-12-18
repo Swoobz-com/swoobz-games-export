@@ -1,0 +1,174 @@
+{
+ "request": {
+  "model": "jev-latest",
+  "state": {
+   "task": "Swoobah Man cast proof ROUND 3 (thief + cyan Spine cut-out rigs, 45 game px). A: delta key-pose spec v4 in silhouette px at 1x (hood tip trailing 3-4 px, arm clears cloak >=2 px, profile eye >=3 px, look-ahead <=8 frames before turn and never before the want, perk grin size, cyan rest-only size pin, ground alpha>=64 <=0.4 px). B: art plates (bigger hood tip, side visor eye, maybe longer arm stub), fal edits under cap. C: Spine rigs + keys, ground baked into the exported json, far cloak clipped, 60 fps comparison videos r2 vs r3 at 1x/3x. D: adversarial hard-defect verification from the raw exported json. E: independent motion/personality judgement."
+  },
+  "questions": {
+   "model_spec": {
+    "type": "choice",
+    "instructions": "Which model should run step A?",
+    "criteria": {
+     "claude-opus-5-5": "baseline: taste, design, motion specs, all QA gates and verifiers, rig/3D/asset/coding producers",
+     "claude-opus-5": "money/RNG/payout math only",
+     "claude-sonnet-5": "web research and two mechanical QA agents",
+     "claude-fable-5-1": "diff-only second opinion, never a primary"
+    }
+   },
+   "agent_spec": {
+    "type": "choice",
+    "instructions": "Which agent should run step A?",
+    "criteria": {
+     "animotty": "animation/motion-flow director; writes key-pose specs and judges motion",
+     "rigotty": "Spine rig maker: skeleton, keys, renders, self-check",
+     "plateotty": "symbol/character art plates + layer cutting, fal edits under a cap",
+     "game-designer": "mechanic/dynamics decisions"
+    }
+   },
+   "agent_art": {
+    "type": "choice",
+    "instructions": "Which agent should run step B?",
+    "criteria": {
+     "plateotty": "symbol/character art plates + layer cutting, fal edits under a cap",
+     "inpaintotty": "fills occluded regions of plates",
+     "game-asset-generator": "generic asset generation",
+     "rigotty": "Spine rig maker: skeleton, keys, renders, self-check"
+    }
+   },
+   "agent_rig": {
+    "type": "choice",
+    "instructions": "Which agent should run step C?",
+    "criteria": {
+     "rigotty": "Spine rig maker: skeleton, keys, renders, self-check",
+     "codotty": "engine code builder",
+     "animotty": "animation/motion-flow director; writes key-pose specs and judges motion",
+     "plateotty": "symbol/character art plates + layer cutting, fal edits under a cap"
+    }
+   },
+   "agent_verify": {
+    "type": "choice",
+    "instructions": "Which agent should run step D?",
+    "criteria": {
+     "gateotty": "independent adversarial verifier of rigs, own instrument, default FAIL",
+     "verotty": "verifier of engine/math/perf builds",
+     "autisk": "pixel-level visual design QA",
+     "second-opinion": "diff-only second pass"
+    }
+   },
+   "agent_judge": {
+    "type": "choice",
+    "instructions": "Which agent should run step E?",
+    "criteria": {
+     "animotty": "animation/motion-flow director; writes key-pose specs and judges motion",
+     "artotty": "casino-AAA static art QA",
+     "aliveness-director": "aliveness scoring of a running game",
+     "jesse": "fresh-player comprehension gate"
+    }
+   },
+   "model_verify": {
+    "type": "choice",
+    "instructions": "Which model should run steps D and E?",
+    "criteria": {
+     "claude-opus-5-5": "baseline: taste, design, motion specs, all QA gates and verifiers, rig/3D/asset/coding producers",
+     "claude-opus-5": "money/RNG/payout math only",
+     "claude-sonnet-5": "web research and two mechanical QA agents",
+     "claude-fable-5-1": "diff-only second opinion, never a primary"
+    }
+   },
+   "judgement_needed": {
+    "type": "noul",
+    "instructions": "Does routing this work need judgement beyond the fixed AGENTS.md norm?"
+   }
+  }
+ },
+ "response": {
+  "model": "jev-1.13.0",
+  "answers": {
+   "model_spec": {
+    "type": "choice",
+    "choice": "claude-opus-5-5",
+    "confidence": 0.94,
+    "probabilities": {
+     "claude-sonnet-5": 0.03,
+     "claude-opus-5-5": 0.95,
+     "claude-opus-5": 0.01,
+     "claude-fable-5-1": 0.01
+    }
+   },
+   "agent_spec": {
+    "type": "choice",
+    "choice": "animotty",
+    "confidence": 0.99,
+    "probabilities": {
+     "rigotty": 0.0,
+     "game-designer": 0.0,
+     "plateotty": 0.0,
+     "animotty": 1.0
+    }
+   },
+   "agent_art": {
+    "type": "choice",
+    "choice": "plateotty",
+    "confidence": 1.0,
+    "probabilities": {
+     "rigotty": 0.0,
+     "inpaintotty": 0.0,
+     "game-asset-generator": 0.0,
+     "plateotty": 1.0
+    }
+   },
+   "agent_rig": {
+    "type": "choice",
+    "choice": "rigotty",
+    "confidence": 1.0,
+    "probabilities": {
+     "rigotty": 1.0,
+     "codotty": 0.0,
+     "plateotty": 0.0,
+     "animotty": 0.0
+    }
+   },
+   "agent_verify": {
+    "type": "choice",
+    "choice": "gateotty",
+    "confidence": 0.99,
+    "probabilities": {
+     "second-opinion": 0.0,
+     "verotty": 0.01,
+     "autisk": 0.0,
+     "gateotty": 0.99
+    }
+   },
+   "agent_judge": {
+    "type": "choice",
+    "choice": "aliveness-director",
+    "confidence": 0.59,
+    "probabilities": {
+     "artotty": 0.0,
+     "aliveness-director": 0.69,
+     "jesse": 0.04,
+     "animotty": 0.27
+    }
+   },
+   "model_verify": {
+    "type": "choice",
+    "choice": "claude-opus-5-5",
+    "confidence": 0.78,
+    "probabilities": {
+     "claude-sonnet-5": 0.05,
+     "claude-opus-5-5": 0.83,
+     "claude-opus-5": 0.0,
+     "claude-fable-5-1": 0.12
+    }
+   },
+   "judgement_needed": {
+    "type": "noul",
+    "noul": 0.81
+   }
+  },
+  "usage": {
+   "input_tokens": 1335,
+   "output_tokens": 443
+  }
+ }
+}

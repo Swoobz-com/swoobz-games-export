@@ -1,0 +1,58 @@
+{
+  "A1 desktop-4x": {
+    "status": "GREEN",
+    "detail": "pairs [{\"p\":1,\"status\":\"GREEN\",\"fills\":46.4497,\"bound\":53.74,\"first10Fills\":69.9116,\"i\":true,\"ii\":true,\"iii\":true,\"nonFill\":0,\"evictedArm\":0,\"ctx\":\"[chrome.exe 0, 59 Hz, 41.6683 paints/s]\",\"headAbsent\":[\"A1 fill-path attribution (stack name)\",\"A1 product eviction census\"]},{\"p\":2,\"status\":\"GREEN\",\"fills\":47.3174,\"bound\":63.61,\"first10Fills\":85.7831,\"i\":true,\"ii\":true,\"iii\":true,\"nonFill\":0,\"evictedArm\":0,\"ctx\":\"[chrome.exe 0, 60 Hz, 51.8589 paints/s]\",\"headAbsent\":[\"A1 fill-path attribution (stack name)\",\"A1 product eviction census\"]},{\"p\":3,\"status\":\"GREEN\",\"fills\":46.729,\"bound\":53.47,\"first10Fills\":61.089,\"i\":true,\"ii\":true,\"iii\":true,\"nonFill\":0,\"evictedArm\":0,\"ctx\":\"[chrome.exe 0, 30 Hz, 38.4462 paints/s]\",\"headAbsent\":[\"A1 fill-path attribution (stack name)\",\"A1 product eviction census\"]},{\"p\":4,\"status\":\"GREEN\",\"fills\":39.2486,\"bound\":52.36,\"first10Fills\":63.1714,\"i\":true,\"ii\":true,\"iii\":true,\"nonFill\":0,\"evictedArm\":0,\"ctx\":\"[chrome.exe 0, 58 Hz, 36.8075 paints/s]\",\"headAbsent\":[\"A1 fill-path attribution (stack name)\",\"A1 product eviction census\"]},{\"p\":5,\"status\":\"GREEN\",\"fills\":47.8929,\"bound\":63.85,\"first10Fills\":94.321,\"i\":true,\"ii\":true,\"iii\":true,\"nonFill\":0,\"evictedArm\":0,\"ctx\":\"[chrome.exe 0, 60 Hz, 46.2119 paints/s]\",\"headAbsent\":[\"A1 fill-path attribution (stack name)\",\"A1 product eviction census\"]}] | cA1 r19 {\"fired\":true,\"delta\":142.46,\"expected\":139.59} [chrome.exe 0, 60 Hz, 46.5302 paints/s] | cA1 HEAD {\"fired\":true,\"delta\":131.31,\"expected\":143.65} [chrome.exe 0, 58 Hz, 47.8829 paints/s]"
+  },
+  "A1 phone-4x": {
+    "status": "NOT-RUN",
+    "detail": "r19 census undefined [no row]; HEAD census undefined [no row]"
+  },
+  "A2 desktop-4x": {
+    "status": "INVALID (cA2/cA2rim did not move the product counter by K)",
+    "detail": "pairs [] | cA2 body null [no row] | cA2rim null [no row] | HEAD no row [no row]"
+  },
+  "A3 desktop-4x": {
+    "status": "GREEN",
+    "detail": "forcewant+sweep arms [A3-r19-a3force-long evicted 2447, A3-r19-a3force evicted 0]; gate arm A3-r19-a3force-long: lateEvicted arm 2447, last10 318, lateAttrib {\"lateFillInPaint\":0,\"lateFillOffPaint\":510,\"lateReserveInPaint\":0,\"lateAnyInPaint\":0,\"lateFillInPaintTotal\":0,\"lateFillOffPaintTotal\":6889,\"forcedLateMisses\":0} [chrome.exe 10, 60 Hz, 38.7212 paints/s] | HEAD asserted absence of the late counters [\"A3 fill-path attribution\",\"A3 reserve-path attribution\",\"A3 product eviction census\"] (not offered as proof of attachment) [chrome.exe 24, 60 Hz, 37.9205 paints/s]"
+  },
+  "A4 desktop-4x (65 MiB line)": {
+    "status": "RED",
+    "detail": "pairs [{\"p\":1,\"status\":\"INVALID (U3 saturation precondition)\",\"r19GrowthPct\":10.67,\"headGrowthPct\":0,\"r19PaintsPerSec\":32.9874,\"headPaintsPerSec\":40.6416,\"r19ProjectionMiB\":49.578,\"headProjectionMiB\":63.437},{\"p\":2,\"status\":\"INVALID (U3 saturation precondition)\",\"r19GrowthPct\":13.469,\"headGrowthPct\":0,\"r19PaintsPerSec\":45.0905,\"headPaintsPerSec\":42.0477,\"r19ProjectionMiB\":58.904,\"headProjectionMiB\":63.437},{\"p\":3,\"status\":\"RED\",\"r19ProjectionMiB\":71.719,\"headProjectionMiB\":63.437,\"r19GrowthPct\":-0.247,\"headGrowthPct\":0,\"r19PaintsPerSec\":43.1314,\"headPaintsPerSec\":42.0477,\"r19Instrument\":{\"recordBytes\":260640,\"lateBytes\":24806856,\"totalBytes\":25067496,\"recordAllocations\":2,\"lateAllocations\":4330},\"headInstrument\":{\"recordBytes\":22172760,\"lateBytes\":0,\"totalBytes\":22172760,\"recordAllocations\":331,\"lateAllocations\":0}}] | cA4 r19 arms [A4-r19-cA4-long:71.937MiB, A4-r19-cA4:61.2MiB] best 71.937 MiB (fired true) [chrome.exe 0, 59 Hz, 45.584 paints/s] | cA4 HEAD (forcewant anchor greps 1 on LF HEAD, applied) 75.278 MiB [chrome.exe 0, 60 Hz, 48.7392 paints/s]"
+  },
+  "A4 phone": {
+    "status": "N-A (U5 PERMANENT DOCUMENTED N-A: 0 resident phone display cells on both trees, VERDICT.txt:71)",
+    "detail": "not launched by ruling"
+  },
+  "A5 desktop-4x": {
+    "status": "INVALID (control did not fire on both trees)",
+    "detail": "toDataURL/s: r19 0 [chrome.exe 10, 56 Hz, 43.8974 paints/s], HEAD 0 [chrome.exe 19, 30 Hz, 16.0635 paints/s] (HEAD also reads this, so the clause does not separate the trees) | cA5 r19 5.594 [chrome.exe 10, 5 Hz, 5.4169 paints/s], HEAD null [no row]"
+  },
+  "A5 phone-4x": {
+    "status": "N-A (vacuity law: 0 resident phone display cells, see A1 phone census) / NOT-RUN as its own launch",
+    "detail": "phone vacuity read from the A1 phone census rows"
+  },
+  "A6 desktop-4x": {
+    "status": "NOT-RUN",
+    "detail": "max(in,off) read-back Mpx/s: r19 null [no row], HEAD null [no row] (HEAD also reads this, so the clause does not separate the trees) | cA6 r19 null [no row], HEAD null [no row]"
+  },
+  "A6 phone-4x": {
+    "status": "N-A (vacuity law: 0 resident phone display cells, see A1 phone census) / NOT-RUN as its own launch",
+    "detail": "phone vacuity read from the A1 phone census rows"
+  },
+  "A7 desktop-4x": {
+    "status": "INVALID (nodeadline must-fail read p95 2.4 ms, needs >= 20 ms)",
+    "detail": "arms [{\"tag\":\"A7-r19-main-arm5\",\"p95\":2,\"p50\":0.3,\"max\":5.5,\"n\":500,\"status\":\"GREEN-ARM\",\"hz\":60,\"chrome\":0},{\"tag\":\"A7-r19-main-arm4\",\"p95\":2.2,\"p50\":0.3,\"max\":4.5,\"n\":500,\"status\":\"GREEN-ARM\",\"hz\":60,\"chrome\":0},{\"tag\":\"A7-r19-main-arm3\",\"p95\":2.1,\"p50\":0.2,\"max\":5.3,\"n\":500,\"status\":\"GREEN-ARM\",\"hz\":60,\"chrome\":0},{\"tag\":\"A7-r19-main-arm2\",\"p95\":2.1,\"p50\":0.2,\"max\":5,\"n\":500,\"status\":\"GREEN-ARM\",\"hz\":60,\"chrome\":0},{\"tag\":\"A7-r19-main-arm1\",\"p95\":2.1,\"p50\":0.3,\"max\":10.3,\"n\":500,\"status\":\"GREEN-ARM\",\"hz\":60,\"chrome\":0}] | nodeadline {\"p95\":2.4,\"p50\":0.5,\"max\":4.6,\"n\":500,\"status\":\"GREEN-ARM\",\"served\":\"723edfa2c23305750626a90768087314\"} | HEAD N-A asserted absence (grep s41DispFillSlice 0, scheduler calls seen 0)"
+  },
+  "ITEM 5 in-paint walk over LAYER A arms": {
+    "status": "GREEN",
+    "detail": "20 r19 arms with late misses > 0; in-paint walk iterations != 0 on 0 ()"
+  },
+  "ITEM 5 recordBytesCached == harness-walked allocated bytes (end of arm)": {
+    "status": "GREEN",
+    "detail": "unequal on 0 arm(s): "
+  },
+  "R1 phone": {
+    "status": "N-A (U5 PERMANENT DOCUMENTED N-A; the r18 R1 RED is withdrawn)",
+    "detail": "not launched by ruling"
+  }
+}

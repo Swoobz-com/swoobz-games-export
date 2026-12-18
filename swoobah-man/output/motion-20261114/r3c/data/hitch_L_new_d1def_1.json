@@ -1,0 +1,114 @@
+{
+ "label": "L_new_d1def_1",
+ "sigs": [],
+ "firsts": [],
+ "url": "http://127.0.0.1:5477/boardxl.html",
+ "cpu": 1,
+ "rows": {
+  "idle": {
+   "frames": 150,
+   "p50": 17.6,
+   "p99": 123.4,
+   "worst": 211.5,
+   "over50": 3
+  },
+  "ALL": {
+   "frames": 982,
+   "p50": 17.6,
+   "p99": 18.6,
+   "worst": 211.5,
+   "over50": 3
+  },
+  "run": {
+   "frames": 231,
+   "p50": 17.6,
+   "p99": 18.6,
+   "worst": 34.9,
+   "over50": 0
+  },
+  "ghost-strike": {
+   "frames": 227,
+   "p50": 17.6,
+   "p99": 18.3,
+   "worst": 18.6,
+   "over50": 0
+  },
+  "warden-approach": {
+   "frames": 39,
+   "p50": 17.5,
+   "p99": 18.1,
+   "worst": 18.1,
+   "over50": 0
+  },
+  "warden-search": {
+   "frames": 21,
+   "p50": 17.5,
+   "p99": 17.9,
+   "worst": 17.9,
+   "over50": 0
+  },
+  "warden-approach2": {
+   "frames": 115,
+   "p50": 17.6,
+   "p99": 18.6,
+   "worst": 35.6,
+   "over50": 0
+  },
+  "warden-lunge": {
+   "frames": 4,
+   "p50": 17.6,
+   "p99": 18,
+   "worst": 18,
+   "over50": 0
+  },
+  "warden-caught": {
+   "frames": 195,
+   "p50": 17.6,
+   "p99": 18.5,
+   "worst": 18.5,
+   "over50": 0
+  }
+ },
+ "spikes": [
+  {
+   "i": 47,
+   "ts": 3832.1,
+   "t0": 3835.4,
+   "tag": "idle",
+   "heap": 14080388,
+   "upd": 0,
+   "bdraw": 1.9,
+   "pdraw": 0.1,
+   "dt": 89.6,
+   "heapPrev": 14080388
+  },
+  {
+   "i": 48,
+   "ts": 3921.7,
+   "t0": 3938.4,
+   "tag": "idle",
+   "heap": 13969532,
+   "upd": 0,
+   "bdraw": 1.3,
+   "pdraw": 0.1,
+   "dt": 123.4,
+   "heapPrev": 14080388
+  },
+  {
+   "i": 49,
+   "ts": 4045.1,
+   "t0": 4060.2,
+   "tag": "idle",
+   "heap": 14379435,
+   "upd": 0,
+   "bdraw": 1.5,
+   "pdraw": 0.2,
+   "dt": 211.5,
+   "heapPrev": 13969532
+  }
+ ],
+ "longtasks": [],
+ "errs": [
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ]
+}

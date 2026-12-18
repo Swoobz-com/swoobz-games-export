@@ -1,0 +1,30 @@
+
+== PER-CLAUSE TABLE, LAYER A (desktop 1600x900 dpr1, 4x throttle, cast s41; my launches only) ==
+A1 fill rate ......... INVALID for the round (1 of 5 required pairs reproduced). My pair (15:45-15:49Z):
+  HEAD 46.57 paints/s (late counters asserted absent); r19 fills 46.98 /s <= bound 1.25 x nocache
+  first-demand 49.13 = 61.41, < first-10 57.27, non-fill off-paint 0 -> GREEN pair; cA1 on r19 FIRED
+  (+145.36 /s vs expected 153.74). cA1 on HEAD NOT REACHED. Builder 5 GREEN pairs: not contradicted,
+  4 of 5 NOT REACHED by me.
+A2 direct fraction ... NOT RUN by anyone this round -> NOT REACHED (blocks).
+A3 in-paint late work  GREEN reproduced. a3force (forcewant, served 097b0ad2) + width sweep, 150 s,
+  15:44Z: lateEvicted 2542 in the arm (364 last 10 s), lateFillInPaint 0, lateReserveInPaint 0,
+  lateAnyInPaint 0, lateFillInPaintTotal 0 (6988 off-paint). HEAD: late counters asserted absent.
+A4 observed bytes .... RED (see ESC-5): r19 71.960-71.992 MiB vs line 65 and vs HEAD 65.032, 2 valid
+  pairs; cA4 on HEAD INVALID (launch timeout); phone A4 N-A by U5.
+A5 toDataURL ......... NOT REACHED by me; builder INVALID (HEAD cA5 not run). Blocks.
+A6 read-back ......... NOT RUN by anyone -> NOT REACHED. Blocks.
+A7 slice p95 ......... INVALID (ESC-4): nodeadline p95 3.8 / 4.0 ms < 20 ms. My r19 arm at settle 0:
+  p95 2.4, max 7.8 (1 arm; the 5-arm fixed sample NOT REACHED by me; builder 2.0-2.2).
+R1 phone ............. N-A by U5 (permanent documented).
+Phone A1 / A5 / A6 ... NOT RUN (no phone census launch this round, builder or me) -> NOT REACHED.
+ITEM 5 over layer A .. walkItersInPaint 0 and cached == walked on all 8 of my r19 A4 arms, the A3 arm and
+  3 A1 arms.
+LAYER B .............. NOT RUN (brief: until the user names a quiet-box moment; B4 keeps the commit blocked).
+
+== HEAD EXECUTION PER CLAUSE (U7) ==
+S44 on LF HEAD: 18 clauses scored, 11 named N-A rows (latePending, fillQueued, lateQueued, 4 x displayServed
+service guards, fillsInPaint, builtEver kernel-cost, decodeDead, scratchBlits), 0 crashes, exit 0.
+dispagree on LF HEAD: scored = record walk, 12 board keys (2 comparable RED 78-79 LSB, 10 INVALID), record-
+key arm (30 INVALID), phone-body (34), s38 cast (12 keys 0); named N-A = 13 (dispLate, recordBytesCached,
+recordByteWalkItersInPaint, demandFailed, demandMsMax, inBlit, inDemandBuild, demandSync, decodeDead,
+scratchBlits, fillsInPaint, displaySource, rimCells). Every declared clause has a HEAD row.

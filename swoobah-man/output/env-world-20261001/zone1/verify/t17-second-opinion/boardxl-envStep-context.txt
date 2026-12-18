@@ -1,0 +1,7 @@
+355-    return envNew ? 'new' : 'old';
+356-  };
+357-  /* harness seam: advance the (unpinned) env clock by dt ms exactly like the loop would, and repaint; used with pinDrift so the loop itself does not move it */
+358:  window.__envStep = function (dt) { if (E && E.ready()) { E.update(dt); sync(); } return E ? E.now() : null; };
+359-  window.__envReady = function () { return !!(E && E.ready()); };
+360-  window.__envMode = function () { return envNew ? 'new' : 'old'; };
+361-  document.addEventListener('visibilitychange', sync);

@@ -1,0 +1,14 @@
+{
+  "base": "renderer-library.mjs, output-local copy of installed MCP bundle",
+  "base_md5": "c6493f6705130efa9891eb6b4d3ce258",
+  "adapter_md5": "3e28942a679047252e78f744b8f1de7d",
+  "change": "body mesh only: pixel-center barycentric UV lookup, premultiplied bilinear texture sampling, one pixel owner, one source-over body draw",
+  "no_change": [
+    "official Spine4.2 pose calculation",
+    "all other slots",
+    "source images",
+    "fixed camera",
+    "premultiplied4x box downsample"
+  ],
+  "warning": "Stock MCP triangle-clip preview still shows seams; use this render adapter for faithful shared-mesh single-pass preview. No stock-MCP byte-equivalence claim for the body."
+}

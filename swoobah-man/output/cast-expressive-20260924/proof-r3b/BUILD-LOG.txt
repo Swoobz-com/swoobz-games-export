@@ -1,0 +1,311 @@
+PROOF ROUND 3b - thief + cyan, a repair pass on proof-r3 (rigotty, claude-opus-5-5, 2026-09-25). Self-check only; awaiting gateotty.
+Binding: USER-DIRECTION-ROUND4-2026-09-25.md (user GO) + ORCHESTRATOR-RULINGS-R3B-2026-09-25.md (md5 04119bed8cfb6669b13d7654e276d99b, R1-R10) over spec
+KEY-POSES-THIEF-CYAN-v4.md (md5 5c1d708f288ecae4b77f92354c81381a). Plates: plates-v4b over plates-v4 / v3 / v2. $0: no fal, no Higgsfield.
+Scratch outside OneDrive (%TEMP%), deleted in a finally. QUIET-BOX file absent on every stage check. proof-r3 was only read.
+
+WHAT IS HERE
+  PROOF.html            R2 | R3b in one frame per video (1x, native 3x, 1x shown 3x nearest), 0.25 / 0.5 / 1x, frame step; face card, eye card,
+                        the R3 | R3b repair sheet; self-check tables.
+  export/               THE FILES THE GAME WILL USE: thief/thief-proof.json + images, cyan/cyan-proof.json + images, MANIFEST.md (md5s, units).
+  rigs/                 the build output (export/ is a byte copy, asserted) + *-structure.json (skeleton only), thief/file-map.txt.
+  video/ strips/ focus/ face-card-1x|3x.png         clips, contact strips, focus clips + stills, eye card, repair sheet.
+  build/                timeline, control, la-plan, la-identity, sync-r2, sync-r3 (inputs + LA rows == r3), ground-*, production-candidates,
+                        render-identity (determinism + controls), selfcheck, deviations, rebuild-run (the one-script run record)
+  tools/                rebuild.py runs everything end to end; renderer-r4-thief.mjs md5 da31b342 (R2 / R3 renderer, unchanged).
+
+EXPORT md5 (the files the game will use; full list in export/MANIFEST.md)
+  export/thief/thief-proof.json  83aee9ebdee29dd29ea70f74bf7dfe45   (45/55 = 0.818182 game px per rig unit)
+  export/cyan/cyan-proof.json    59a8409b4edd5381ed200c85be523181   cyan_px_per_rig = 0.5 (H_rest 90.0 rig units, front REST alpha>=128)
+  poses in the export: thief 282, cyan 197 (one single-key animation p_<pose id> each)
+  PROOF FRAME vs EXPORT (R8): every R3b lane frame = render_frames.mjs on the export json (stock pose(), no bone write) -> compose.py box-average + placement.
+    determinism: 41 thief + 29 cyan poses re-rendered in a 2nd process from a 2nd byte copy of export/: 0 PNGs differ (one renderer: determinism, not a tolerance).
+    cross-renderer tolerance (gateotty r3, render_r3v.mjs vs this renderer): <= 6/255 alpha on 10-23 hi-res AA seam px, <= 0.06/255 at 1x.
+    r3's "byte-identical" wording is withdrawn.
+
+WHAT CHANGED vs ROUND 3 (per refuted item / ruling; r3 number -> r3b number, same instrument unless named)
+  R1  far arm dropped: slots/attachments/keys/image {"slots": 0, "attachments": 0, "animation_channels": 0, "image": false, "bone_kept_slotless_as_v3": true}; r3 A2 far C 0.333 px -> n/a
+  R2  grin plate (plates-v4b teeth strip): grin L* contrast at 1x (5 phases) {"front perk f18 · R2 (v3 plate, s 1.00)": {"Lstar_span_in_mouth": [17.3, 27.3], "brightest_minus_ring": [-10.6, -0.6], "darkest_minus_ring": [-29.5, -27.8]}, "front perk f18 · R3 (v3 plate, s 1.10)": {"Lstar_span_in_mouth": [23.2, 27.1], "brightest_minus_ring": [-5.4, -0.9], "darkest_minus_ring": [-29.1, -27.4]}, "front perk f18 · R3b (v4b plate, s 1.10) = export": {"Lstar_span_in_mouth": [67.1, 78.4], "brightest_minus_ring": [28.6, 39.4], "darkest_minus_ring": [-39.0, -35.8]}, "side taunt f27 · R2 (v3 plate, R2 eye)": {"Lstar_span_in_mouth": [20.2, 27.4], "brightest_minus_ring": [-12.7, -7.6], "darkest_minus_ring": [-36.8, -32.9]}, "side taunt f27 · R3b (v4b plate) = export": {"Lstar_span_in_mouth": [59.1, 77.1], "brightest_minus_ring": [18.6, 32.8], "darkest_minus_ring": [-44.6, -40.5]}, "front calm smile idle f0 (unchanged)": {"Lstar_span_in_mouth": [15.0, 22.8], "brightest_minus_rin ...
+  L1  islands: r3 {"frames_a64": 121, "frames_a128": 0, "export_poses_a64": 19, "export_poses_a128": 0} -> r3b {"frames_a64": 0, "frames_a128": 0, "export_poses_a64": 0, "export_poses_a128": 1}
+  L2  cut runs: r3 {"poses_with_new_runs": 3, "examples": [["walk L wf8", [[2.24, 0.081, "S_cloak-L"]]], ["walk L wf9", [[2.49, 0.082, "S_cloak-L"]]], ["celebrate f1 (front)", [[2.94, 0.057, "F_stub-L"], [2.82, 0.02, "F ...
+      -> r3b (R9, every export pose) {"poses_with_runs": 1, "runs_by_slot": {"F_stub-L": 1}, "shown_poses_with_runs": 1, "examples": [["celebrate f1 (front)", [[2.64, 0.059, "F_stub-L"]]]]}
+      -> r3b top-slot reading (reported) {"poses_with_runs": 4, "runs_by_slot": {"F_stub-L": 1, "B_cloak": 3}, "examples": [["celebrate f1 (front)", [[2.76, 0.058, "F_stub-L"]]], ["export-only ['stopc', 'B', 0, 'W1'] (82aee399c18f)", [[2.71, 0.057, "B_cloak"]]], ["export-only ['stopc', 'B', 1, 'W1'] (7d1d0287fe22)", [[2.33, 0.064, "B_cloak"]]], ["export-only ['stopc', 'B', 0, 'W3'] (d5847ff43f2e)", [[2.82, 0.069, "B_cloak"]]]]}
+  A7  (R4 key) r3 {"frames_crossing": 15, "min_run_px": 2.0, "max_runs": 1} -> r3b {"poses_crossing": 14, "min_run_px": 3.083, "max_runs": 1, "failing": []}
+      turn f2 poses: {"Q2_key_ease_deg": 1.0, "poses": {"turn f2 + walk wf2": {"C": 1.75, "neck_runs_px": [7.583], "exposed_px2": 8.778}, "turn f2 + walk wf3": {"C": 0.0, "neck_runs_px": [], "exposed_px2": 0.0}}}
+  R5  cyan side taunt eye off dome: gateotty r3 0.80 px2 -> r3b {"max_px2": 0.0, "per_frame_f0_f37": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0. ...; must-fail control 0.799 px2
+  A1  near arm peak clearance (plates-v4b stub-L): r3 2.25 -> r3b 2.083 px (>= 2.0)
+  E3  (R6, eye layer = visor slot only) r3 {"profile_eye_area_max_1x_px": 15, "profile_eye_width_max_1x_px": 4, "face_opening_max_px2": 56.23} -> r3b {"profile_eye_area_max_1x_px": 16, "profile_eye_width_max_1x_px": 4, "face_opening_max_px2": 56.781} (window now every profile pose of the export)
+  inputs / events / root path / LA rows identical to r3: 15/15 lanes, 10/10 LA runs (asserted in script_r3.py; build/sync-r3.json)
+
+HARD SELF-CHECK (every v4 HARD row as amended by R1-R10; my number; layer; threshold; window; denominator)
+  G          PASS     lowest alpha>=64 row below the ground line
+             number: {"shown_max_px": 0.3333, "every_export_pose_max_px": 0.3333, "worst": "idle f0", "a128_diag_max_px": 0.3333}
+             layer: composite, RAW export json | threshold: <= 0.40 px (<= 4 rows) | window: every frame of the 11 R3b thief lanes (1358 frames) + every export pose (282) | denominator: game px below the root row
+  G-ctl      PASS     must-fail: celebrate f7 side R with the lift keys zeroed
+             number: 3.0833
+             layer: composite, control doc | threshold: must be > 0.40 (R2 raw 3.08) | window: one pose | denominator: game px
+  G-grep     PASS     render_frames.mjs has no .y +=, no .rotation *=, no findBone(...)
+             number: "none found"
+             layer: source text | threshold: 0 matches | window: tools/render_frames.mjs | denominator: matches
+  G-assert   PASS     the export render ran in ASSERT mode (exit 4 on any pose > 0.40)
+             number: "completed, exit 0"
+             layer: render_frames.mjs | threshold: no exit 4 | window: 282 export poses | denominator: poses
+  D-shear    PASS     must-fail: the render path honours shear (shearY 12 vs 0 on S_cloak-L)
+             number: 47987
+             layer: composite | threshold: > 0 px differ | window: walk wf0 | denominator: hi-res px
+  L1         FAIL     detached islands (mask components other than the figure)
+             number: {"frames_a64": 0, "frames_a128": 0, "export_poses_a64": 0, "export_poses_a128": 1}
+             layer: composite alpha, 8-connected | threshold: 0 at alpha >= 64 and >= 128 | window: every frame, 11 R3b thief lanes + every export pose | denominator: frames with an island
+  L3         PASS     largest enclosed hole
+             number: 0.3055555555555556
+             layer: composite alpha >= 128 | threshold: <= 0.5 game px^2 | window: every export pose | denominator: game px^2
+  L4         PASS     must-fail: the R2 cloak-R plate in the R3 rig flags L1 on thief-main
+             number: {"poses_with_island": 16, "thief_main_frames": 41}
+             layer: composite, control images | threshold: > 0 | window: thief-main side poses | denominator: poses / frames
+  CLIP       PASS     cell clip (alpha >= 26 outside the bake cell)
+             number: 0.0
+             layer: composite | threshold: 0 | window: every export pose | denominator: game px^2
+  L2         FAIL     straight cut runs on the outline, ruling R9: only texels HIDDEN in the rest AND every idle frame of that view (no slot exempted)
+             number: {"poses_with_runs": 1, "runs_by_slot": {"F_stub-L": 1}, "shown_poses_with_runs": 1, "examples": [["celebrate f1 (front)", [[2.64, 0.059, "F_stub-L"]]]]}
+             layer: alpha >= 128 outline x soft texel (26-229) NOT SEEN in any rest / idle frame of that view: seen = top slot at alpha >= 26 OR texel alpha x remaining transmittance >= 26/255 (a texel under the soft AA fringe of the layer above still shows), dilated 3 texels; 8-connected, line fit rms <= 1 hi-res px, extent >= 2.0 game px | threshold: 0 runs | window: every export thief pose (282) | denominator: poses
+  L2-top     reported the same L2 test with the gateotty r3 visibility (top slot at alpha >= 26 only, rest + idle union): reported for the ruling
+             number: {"poses_with_runs": 4, "runs_by_slot": {"F_stub-L": 1, "B_cloak": 3}, "examples": [["celebrate f1 (front)", [[2.76, 0.058, "F_stub-L"]]], ["export-only ['stopc', 'B', 0, 'W1'] (82aee399c18f)", [[2.71, 0.057, "B_cloak"]]], ["export-only ['stopc', 'B', 1, 'W1']  ...
+             layer: as L2 but seen = top slot only | threshold: reported | window: every export thief pose (282) | denominator: poses
+  B1         PASS     tip protrusion P (no big tail)
+             number: {"max_px": 4.667, "at": "walk L wf8"}
+             layer: per-slot coverage alpha>=128 | threshold: <= 5.0 px | window: every side pose of the export (103) | denominator: game px
+  B2         PASS     exposed tip area
+             number: {"max_px2": 9.84, "at": "stop f2 (a)"}
+             layer: per-slot coverage alpha>=128 | threshold: <= 10 game px^2 | window: every side pose of the export | denominator: game px^2
+  B4         PASS     tip point height
+             number: {"max_above_hood_top_px": -1.292, "max_below_fold_px": 3.491}
+             layer: per-slot coverage alpha>=128 | threshold: above hood top <= +0.5; below the fold <= 5.0 | window: every side pose of the export | denominator: game px
+  B5         PASS     tip attached to the hood
+             number: {"overlap_along_axis_min_px": 1.5, "notch_max_px": 0.186, "tip_union_hood_components_max": 1}
+             layer: per-slot coverage alpha>=128 (gate_tip.py construction) | threshold: overlap >= 1.5, notch <= 0.5, 1 component | window: every side pose of the export | denominator: game px
+  B3         PASS     tip length fold -> point (plate)
+             number: 6.4
+             layer: plate (plateotty gates.json) | threshold: <= 7.5 px | window: plate | denominator: game px
+  B6         reported the old tip region (plate)
+             number: {"iou_visible_lip": 0.9051, "iou_whole_plate": 0.7605, "cloth_dE_vs_old_tip": 1.99, "cloth_dE_vs_adjacent_hood": 3.98}
+             layer: plate (plateotty gates.json, reported as plateotty measured it) | threshold: IoU >= 0.85, dE <= 3 | window: plate | denominator: -
+  B-env      PASS     every S_hood-tip rotation <= +5 deg vs setup (plateotty P1 envelope)
+             number: {"max_deg": 4.0, "capped_poses": []}
+             layer: pose channels | threshold: <= +5.0 deg | window: every side pose | denominator: deg
+  A4         PASS     near stub at the back of the swing (W3): px behind the rear edge
+             number: -6.417
+             layer: per-slot coverage | threshold: inside or <= 1.5 px | window: side walk wf7-10 | denominator: game px
+  A5         PASS     near stub root cover (first 3.0 px along its axis inside near cloak U body)
+             number: 1.0
+             layer: per-slot coverage alpha>=128 | threshold: 100 % | window: every side pose of the export | denominator: share of root px
+  A6         PASS     near stub covered share
+             number: 0.8518
+             layer: per-slot coverage alpha>=128 | threshold: >= 0.75 | window: every side pose of the export | denominator: share of stub area
+  A7         PASS     near stub neck where it crosses the front edge
+             number: {"poses_crossing": 14, "min_run_px": 3.083, "max_runs": 1, "failing": []}
+             layer: per-slot coverage alpha>=128 | threshold: one contiguous run >= 3.0 px | window: every side pose of the export | denominator: game px
+  A8         PASS     near stub maximum reach
+             number: {"C_max_px": 2.083, "exposed_max_px2": 10.5}
+             layer: per-slot coverage alpha>=128 | threshold: C <= 3.5 px, exposed <= 14 px^2 | window: every side pose of the export | denominator: game px / px^2
+  R1-far     PASS     far arm dropped (ruling R1): no S_stub-R slot, attachment, image or key in the export json / images
+             number: {"slots": 0, "attachments": 0, "animation_channels": 0, "image": false, "bone_kept_slotless_as_v3": true}
+             layer: export json text + export/thief/images | threshold: 0 everywhere | window: export/thief | denominator: occurrences
+  A10        PASS     near arm key ranges (the far rows retired by R1)
+             number: {"near_rf": -47.5, "near_tf_px": 2.8, "near_s": 1.15, "near_back_rf": 28.0, "near_back_tf_px": -1.0}
+             layer: key table (anim_r3.py asserts at import) | threshold: near rf [-50,+32] |tf|<=3.2 s<=1.15 | window: side walk keys | denominator: deg / game px
+  E2         PASS     profile eye faces travel
+             number: {"centroid_forward_min_px": 0.566, "front_edge_to_opening_front_max_px": 0.333}
+             layer: composite cyan glow on the visor slot | threshold: centroid >= 0.5 px forward; front edge <= 1 px from the opening front | window: every profile side pose of the export (87) | denominator: game px
+  E3         PASS     the look-ahead stays special
+             number: {"profile_eye_area_max_1x_px": 16, "profile_eye_width_max_1x_px": 4, "face_opening_max_px2": 56.781}
+             layer: EYE LAYER (ruling R6): the visor slot alone, 1x box-down at 5 sub-px phases, premultiplied-luminance core (plateotty eye_1x_phases) | threshold: area <= 18, width <= 4, opening <= 60 | window: every profile side pose of the export | denominator: px at 1x / game px^2
+  E4         PASS     eye glow outside the visor clip
+             number: 0
+             layer: visor-slot coverage alpha>=64 vs the rasterised clip polygon | threshold: 0 px | window: every profile side pose of the export | denominator: hi-res px
+  E5         PASS     hood outline vs R2 hood-notip (plate)
+             number: 1.0
+             layer: plate (plateotty gates.json) | threshold: IoU >= 0.98 | window: plate | denominator: IoU
+  LA-rule    PASS     k_LA = max(k_want, k_turn - 8, k_free), lead 2..8, no LA before k_want or on/after k_turn, 3/4 only on LA frames
+             number: [{"lane": "thief-main", "k_want": 142, "k_turn": 151, "k_free": 142, "k_LA": 143, "lead_frames": 8, "lead_ms": 133.3, "plays": true}, {"lane": "I-4 (a)", "k_want": 47, "k_turn": 55, "k_free": 47, "k_LA": 47, "lead_frames": 8, "lead_ms": 133.3, "plays": true},  ...
+             layer: timeline + pose attachments | threshold: lead 2..8 frames (<= 133 ms) | window: every R3 thief lane | denominator: output frames
+  LA-ctl     PASS     must-fail: a 9-frame lead variant of thief-main
+             number: {"lead": 9, "rule_result": "FAIL"}
+             layer: rule check | threshold: must FAIL | window: thief-main | denominator: frames
+  LA-tip     PASS     tip protrusion change on k_LA vs k_LA - 1 (LA-S-cam keeps the tip)
+             number: [{"lane": "thief-main | R3b", "k_LA": 143, "P_before": 3.333, "P_on": 3.333, "dP": 0.0}, {"lane": "I-4 | R3b (a)", "k_LA": 47, "P_before": 3.0, "P_on": 3.333, "dP": 0.333}, {"lane": "I-5 | R3b (a)", "k_LA": 39, "P_before": 4.583, "P_on": 4.667, "dP": 0.084}, { ...
+             layer: per-slot coverage | threshold: <= 0.5 px | window: every side LA start | denominator: game px
+  LA-body    PASS     LA off -> body identical (root, walk index, turn frame, non-head channels; body-only renders)
+             number: {"runs": 10, "all_channels_identical": true, "pairs": 43, "body_only_max_abs_diff": 0}
+             layer: timeline channels + body-only renders (head slots hidden) | threshold: identical, max |d| 0 | window: every R3 thief run | denominator: frames / 0-255
+  INPUT      PASS     direct control: every body input changes the pose on its own frame; a want on k_LA (v4 C-1); change / cancel during an LA on its own frame
+             number: {"rows": 36, "fails": [], "want_rows": [["thief-main | R3b", 142, 143], ["I-4 | R3b (a)", 47, 47], ["I-5 | R3b (a)", 39, 39], ["I-5 | R3b (a)", 48, 55], ["I-6 | R3b (a)", 30, 31], ["I-15 | R3b want L -> R", 39, 39], ["I-15 | R3b want L -> R", 43, 43], ["I-15 | ...
+             layer: counterfactual runs (pose id + root) | threshold: first changed frame == expected | window: every R3 thief lane | denominator: events
+  S-top      PASS     equal steps: top row wf k vs k+8
+             number: 0.0
+             layer: composite alpha >= 64 | threshold: <= 0.25 px | window: side walk k = 0..7 | denominator: game px
+  S-low      PASS     equal steps: lowest row wf k vs k+8
+             number: 0.0
+             layer: composite alpha >= 64 | threshold: <= 0.25 px | window: side walk k = 0..7 | denominator: game px
+  S-keys     PASS     body, hood, hood-tip, visor keys: same wf, lag, ease in both halves
+             number: {"body": [[{"r": 4.0, "s": [1.01, 0.985]}, {"r": 4.0, "t": [0.0, 0.8]}, {"r": 4.0, "s": [1.01, 0.985]}, {"r": 4.0, "t": [0.0, 0.8]}], 0], "hood": [[{"r": 6.5}, {"r": 4.0}, {"r": 6.5}, {"r": 4.0}], 1], "hood-tip": [[{"r": -7.0}, {"r": 3.0}, {"r": -7.0}, {"r": 3 ...
+             layer: key table (anim_r3.py) | threshold: W1 == W3, W2 == W4, one lag, one ease pair | window: side walk | denominator: keys
+  BASE-556   PASS     walk 556 ms, 16 walk frames per cycle (distance-driven, 4.0 cells per cycle at 7.2 c/s)
+             number: {"cells_per_cycle": 4.0, "speed_c_per_s": 7.2, "cycle_ms": 555.6}
+             layer: script | threshold: 556 ms | window: every walk | denominator: ms
+  Z1         PASS     cyan front REST height
+             number: 45
+             layer: composite alpha >= 128, RAW export json | threshold: 45.00 +- 0.09 px | window: the REST pose | denominator: game px
+  Z2         reported H_rest (rigotty) for the gateotty cross-check
+             number: {"H_rest_rig": 90.0, "gateotty_R2": 90.1, "delta_pct": 0.111}
+             layer: raw export json at 24 px per rig unit | threshold: within 0.1 % of gateotty's independent measure | window: REST | denominator: rig units
+  Z3         PASS     one unit for the cyan rig
+             number: {"cyan_px_per_rig": 0.5, "render_unit_px_per_rig": 6, "per_pose_units": 0}
+             layer: render log + source | threshold: ONE value | window: every cyan render | denominator: -
+  Z4         PASS     cyan-main heights are not normalised
+             number: {"min_px": 41.3333, "max_px": 50.4167}
+             layer: composite alpha >= 128 | threshold: min <= 43.5 AND max >= 46.5 | window: cyan-main, every frame | denominator: game px
+  Z4-ctl     PASS     must-fail: a per-frame-normalised cyan render
+             number: {"min_px": 45.0, "max_px": 45.0}
+             layer: arithmetic control | threshold: must FAIL Z4 | window: cyan-main | denominator: game px
+  C-pupil    PASS     pupil off the eye white
+             number: 0.0
+             layer: per-slot coverage alpha>=128 | threshold: 0 | window: every cyan F / S pose | denominator: game px^2
+  C-eye      PASS     eye off the dome (body U bottom-wave U skirt)
+             number: 0.0
+             layer: per-slot coverage alpha>=128 | threshold: 0 | window: every cyan F / S pose of the export | denominator: game px^2
+  C-eye-ST   PASS     eye off the dome on the SIDE TAUNT (ruling R5: side U2 / U2e eye 0.4 rig units inward)
+             number: {"max_px2": 0.0, "per_frame_f0_f37": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}
+             layer: per-slot coverage alpha>=128 | threshold: 0 | window: every side taunt frame f0-f37 (all in the export) | denominator: game px^2
+  C-eye-ctl  PASS     must-fail: the side taunt f21-f33 with the R5 key removed
+             number: {"max_px2": 0.799, "per_frame_f21_f33": [0.799, 0.799, 0.799, 0.799, 0.799, 0.799, 0.799, 0.799, 0.799, 0.799, 0.799, 0.799, 0.799]}
+             layer: per-slot coverage alpha>=128, scratch control doc | threshold: must be > 0 (gateotty r3: 0.80) | window: side taunt f21-f33 | denominator: game px^2
+  M-d        PASS     mouth outside the dome
+             number: 0
+             layer: per-slot coverage alpha>=64 | threshold: 0 px | window: every cyan F / S pose | denominator: hi-res px
+  C-tears    PASS     cyan islands / holes / cell clip
+             number: {"islands_max": 0.0, "hole_max": 0.0, "clip_max": 0.0}
+             layer: composite | threshold: 0 / <= 0.5 / 0 | window: every cyan pose | denominator: game px^2
+  M-c front  PASS     calm smile area (front)
+             number: 12
+             layer: mouth-slot coverage alpha>=128 at 1x | threshold: R2 +- 1 (10-13 px) | window: idle f0 | denominator: px at 1x
+  M-c side   PASS     calm smile area (side)
+             number: 10
+             layer: mouth-slot coverage alpha>=128 at 1x | threshold: R2 +- 1 (9-12 px) | window: idle f0 | denominator: px at 1x
+  M-e        PASS     M1-M5 as amended (mouth scale 1 except the taunt ramp and a held grin scale that changes only on a swap frame)
+             number: {"cyan-main": {"PASS": true, "fails": [], "runs": [["mouth-smile", 400.0, "perk"], ["mouth-o", 100.0, "perk"], ["mouth-grin", 333.3, "perk"], ["mouth-smile", 3350.0, "perk"], ["mouth-grin", 1166.7, "taunt"], ["mouth-smile", 1583.3, "taunt"]]}, "I-12": {"PASS": ...
+             layer: timeline + mouth-bone scale read from the export json | threshold: no fail | window: every R3 cyan timeline | denominator: rules
+  SUMMARY: 47 PASS, FAIL ['L1', 'L2'], reported ['L2-top', 'B6', 'Z2']
+
+TARGETS (PASS / MISS; never cleared by adding motion)
+  T1        PASS  tip P, mean over the 16 side-walk frames: 3.917 (target 3.0-4.0 px) 
+  T2        PASS  tip P, any side-walk frame: 3.0 (target >= 2.5 px) 
+  A1        PASS  near stub peak clearance C on step 1 (W1 +- 2 wf): 2.083 (target >= 2.0 px) plates-v4b stub-L (halo and alpha 120-210 shadow crescent removed): plateotty predicted 2.25 -> 2.08
+  E1        MISS  profile eye at 1x (min over walk / start / stop frames and 5 phases): {"w": 3, "h": 3, "area": 8} (target w >= 3, h >= 4, area >= 10) 
+  M-a front PASS  perk grin area (front) vs grin at 1.00 and vs the calm smile: {"grin_1.10": 28, "grin_1.00": 23, "smile": 12, "ratio_vs_1.00": 1.217, "ratio_vs_smile": 2.333} (target >= 1.15 x and >= 2.2 x) 
+  M-b front MISS  perk grin width (front): 8 (target >= 9 px) 
+
+HARD ROWS NOT MET, AND WHY (owner)
+  L1: {"frames_a64": 0, "frames_a128": 0, "export_poses_a64": 0, "export_poses_a128": 1}; poses {"idle f21 (B, export-only)": {"a64_px2": 0.0, "a128_px2": 0.006944444444444444}}
+     One hi-res px (1/144 game px2) of B_cloak at alpha 129, cut off from the figure at alpha >= 128 by a 124 px and joined at alpha >= 64: the thin
+     tapered cloak corner in the crease under the back stub, in back idle f21 only (a pose that joined the gated set this round). Not a detached piece;
+     invisible at 1x. A key nudge would clear it on this frame only (a wobble) - not done. Owner: plateotty (back/cloak corner taper) or a ruling.
+  L2: {"poses_with_runs": 1, "runs_by_slot": {"F_stub-L": 1}, "shown_poses_with_runs": 1, "examples": [["celebrate f1 (front)", [[2.64, 0.059, "F_stub-L"]]]]}
+     The front celebrate f1 F_stub-L sleeve underside (the raised arm shows the underside of the painted sleeve near the hand). R2 and r3 carried
+     the same run (r3 2.94 px); gateotty ruled it a painted sleeve edge in R2. R9 keeps the stub runs as outline "unless gateotty shows one is hidden
+     at rest/idle": my instrument shows THIS one hidden in rest + every idle frame even through the AA fringe, so it is reported, not waived.
+     celebrate f0 has the same arm keys and reads clean; the flag toggles with the 1 % body squash between f0 and f1. No key change (it would be
+     a wobble, or a new celebrate arm pose). Owner: gateotty / orchestrator ruling; plateotty if the sleeve underside must change.
+
+DIAGNOSTICS
+  half-cycle silhouette energy ratio (W1->W3 / W3->W1): 1x 1.085, 4x 1.038 (band 0.85-1.15)
+  W1 vs W3 outline Hausdorff: 1.95 px
+  tip px behind the hood (P) per walk frame wf0..15: [4.667, 4.5, 3.417, 3.0, 3.333, 3.667, 4.167, 4.583, 4.667, 4.5, 3.417, 3.0, 3.333, 3.667, 4.167, 4.583]
+  near arm clearance C per walk frame: [1.583, 2.083, 1.333, -0.5, -3.167, -6.5, -8.167, -9.667, -10.5, -10.75, -10.667, -10.167, -9.083, -7.167, -3.0, 0.0]
+  near tip travel W1 <-> W3: 18.416 px (A3 >= 8)
+  drape trail at W1: {'R2_px_behind_root': 18.0, 'R3_px_behind_root': 18.75, 'delta_px': 0.75, 'band': '+-0.75 (DIAG)', 'layer': 'hem region = the lowest 8 game px of the composite alpha >= 128 (R2 lifts its rear corner 2.8-4.25 px), rear-most px vs the root, walk wf0'}
+  eye on the full 1x composite (diag, not the E3 layer): {'area_max': 23, 'width_max': 4, 'height_max': 10, 'note': 'cyan-glow component on the full composite (plateotty ONBOARD method): merges the eye with the smile end at some phases'}
+  cyan heights by state (Z5): {"idle + perk f#": [43.25, 48.333], "idle f#": [44.917, 45], "start f#": [41.833, 45.417], "float ff#": [42.417, 46.5], "turn f# (c, entry phase #.#)": [41.417, 46.75], "taunt f#": [41.333, 50.417], "stop f#": [43.167, 47.5], "idle f# blink": [44.917, 45]}
+  cyan side / back rest (Z6): {'S': 45, 'B': 45}
+  mouths at 1x: {"cyan front · calm smile (idle f0)": {"px": 12, "w": 7, "h": 3}, "cyan front · perk \"o\" (P2 snap f12)": {"px": 15, "w": 5, "h": 4}, "cyan front · perk grin 1.10 (P2 hold f18)": {"px": 28, "w": 8, "h": 5}, "cyan front · taunt U2 grin (f27)": {"px": 22, "w": 8, "h": 4}, "cyan side · calm smile (idle f0)": {"px": 10, "w": 6, "h": 3}, "cyan side · taunt U2 grin (f27)": {"px": 22, "w": 7, "h": 4}, "cyan front · perk grin at 1.00 (R2 scale, control)": {"px": 23, "w": 8, "h": 4}}
+  ground: raw max 3.0833 px -> keyed max 0.3333 px (alpha >= 64); 86 poses carry a (b) lift key, 11 also a cloak x0.85^m key; L_walk 0 rows; rest baseline 0 rows.
+  cloak edge (focus a): R2 thief-main side frames with an island 71 (67 at >= 64, 71 at >= 128); the same frames in R3b: 0 / 0
+  L2 visibility set per view (rest + idle frames): {'F': 28, 'S': 28, 'B': 28}
+
+LOOK-AHEAD LEAD PER LANE (k_want, k_turn, k_free, k_LA, lead) - identical to r3
+  thief-main                 want  142  turn  151  free  142  LA  143  lead 8 f = 133.3 ms  plays True
+  I-4 (a)                    want   47  turn   55  free   47  LA   47  lead 8 f = 133.3 ms  plays True
+  I-5 (a)                    want   39  turn   47  free   39  LA   39  lead 8 f = 133.3 ms  plays True
+  I-5 (a)                    want   48  turn   55  free   70  LA None  lead 0 f = 0.0 ms  plays False
+  I-6 (a)                    want   30  turn   39  free   30  LA   31  lead 8 f = 133.3 ms  plays True
+  I-15 want L -> R           want   39  turn   46  free   39  LA   39  lead 7 f = 116.7 ms  plays True
+  I-15 want L -> cancelled   want   39  turn   46  free   39  LA   39  lead 7 f = 116.7 ms  plays True
+
+KEYS (build/arm-keys.json, carried from r3; the far rows are unused since R1)
+  tip_c        spec     0.0 -> used    -2.0
+  near_rf      spec   -45.0 -> used   -47.5
+  near_tf_px   spec     2.8 -> used     2.8
+  near_s       spec    1.15 -> used    1.15
+
+DEVIATIONS FROM v4 + RULINGS
+  R3-D1 tip flick centre -2 deg (keys -7 / +3 instead of -5 / +5)
+     what: The +-5 flick, its lag (3 wf) and its eases are kept; the flick is centred 2 deg lower on the plate axis (tip_c = -2, inside the +5 envelope).
+     why:  Measured in the real leaned walk (body +4, hood 6.5 / 4.0): at the spec keys the tip protrudes P max 5.5 px (HARD B1 <= 5.0) and exposes 9.931 px2 (B2 <= 10). plateotty's sweep had no body lean. At -2: P max 4.667, mean 3.917 (T1 3.0-4.0), min 3.0 (T2 >= 2.5), exposed 9.583. -1 still gave 5.083 (no margin). build/arm-keys.json holds every candidate.
+  R3-D2 near arm W1 rf -45 -> -47.5 (tf 2.8 px and stretch 1.15 as the spec)
+     what: The near stub reaches 2.5 deg further on step 1, inside A10 (rf >= -50).
+     why:  At the spec keys A1 = 1.917 px (< 2.0). -47.5 / 2.8 gives 2.25 px with A5-A8 holding on all 16 frames. P7 (a longer plate) is not needed.
+  R3-D3 stop X2 side hood-tip +6 -> +4
+     what: The v3 stop key X2 carries the tip at +4 deg instead of +6 (the envelope asked <= +5; +5 was tried first).
+     why:  The stop hood is at rf +9 (outside plateotty's 0 / 4 / 6.5 sweep): with +5 the stop f4 tip exposed 10.01 px2 > the HARD B2 bound 10. +4 keeps B2 at 9.84.
+  R3-D5 rest baseline (c) not written
+     what: No uniform setup lift; every idle pose carries its own (b) lift key instead.
+     why:  The raw idle f0 sinks {'F': 9, 'S': 1, 'B': 15} rows (F / S / B, 1/12 px) at alpha >= 64: 11 rows would be needed, above (c)'s 3-row (0.25 px) cap, and a uniform lift would float the side rest (1 row). (c) is conditional in the spec.
+  R3-D6 L_walk = 0
+     what: The constant lean lift of the side walk is zero rows.
+     why:  With the drape no hem corner digs: the raw 16 walk frames read [4, 0, -2, -4, -4, -4, -2, 0, 4, 0, -2, -4, -4, -4, -2, 0] rows below the ground (<= 4 rows = 0.333 px is rule G). The body still rises 0.33 px at passing (the v3 W2 / W4 key), equal in both halves.
+  R3-D7 drape = WORLD-horizontal shear
+     what: The cloak / hem angle t is realised as cloak world = Sh(tan t) . body, decomposed into Spine rotate + scale + shearY (write_rigs.py).
+     why:  The spec formula (shearY t, scaleY 1/cos t in the parent frame) is horizontal in the BODY frame; the side body leans +4 deg, so hem vertices would move 0.07 x the trail vertically. The world form keeps every hem vertex at its world y exactly (the spec's |dy| <= 0.1).
+  R3-D10 E1 / E3 instrument
+     what: E3 (HARD) and E1 (TARGET) use plateotty's gate method: the visor-only render, 1x box-down at 5 phases, premultiplied-luminance core; the full-composite cyan-glow component (plateotty's ONBOARD reading) is reported as a diagnostic.
+     why:  On the full composite the eye and the smile end merge at some phases (a 20 px component), which is not the eye.
+  R3-D12 k_turn of a cancelled look-ahead
+     what: For I-15 (cancelled: the lane goes straight) k_turn = the frame the root reaches the junction cell.
+     why:  The spec defines k_turn by the turn clip; a cancelled want has no turn, the junction cell bounds the look-ahead the same way.
+  R3b-D1 far arm dropped (ruling R1)
+     what: No S_stub-R slot, attachment, image or key in the export; the S_stub-R bone stays, slotless and unkeyed, exactly as v3 / R2. A2, A9 and the far A10 rows are retired.
+     why:  R1: the far arm was invisible at 1x and 3x (judge k114-k124; gateotty A2 0.33 px); near-arm-only restores the v3 design (v2 M6).
+  R3b-D2 R5 eye offset 0.4 -> 0.7 rig units
+     what: The cyan side taunt U2 / U2e face (eye) moves 0.7 rig units inward (face x 2.0 -> 1.3), front and back unchanged.
+     why:  Solved by measurement against the HARD rule (eye off the dome = 0) over all 38 side taunt frames: 0.4 -> 0.146 px2, 0.5 -> 0.062, 0.6 -> 0.007, 0.7 -> 0. The ruling named the knob (~0.4) and the target (0); the target wins. Mouth stays inside the dome (M-d 0).
+  R3b-D3 R4 as a key: side turn Q2 near-stub key rf -4 -> -3
+     what: The Q2 key of the turn overlay (turn f3) of the side near stub eases 1 deg; the f2 sample moves from -2.44 to -1.56 deg, f3 -4 -> -3, f4 -1 -> -0.75.
+     why:  R4 asks to ease the turn-f2 arm key ~1 deg so A7 passes; f2 is sampled between the f0 and f3 keys, so the f3 key is the one that sets it. The rule A7 is unchanged; it now reads one crossing run >= 3.08 px on every side pose of the export.
+  R3b-D4 the export gains the full idle cycles and the cyan side taunt
+     what: thief: every idle frame f0-f26 in F / S / B (poses the game plays; 81 frames, deduplicated by pose id); cyan: every side taunt frame f0-f37 (38).
+     why:  R3 gates every pose the game can play; R9 defines a cut edge against rest AND idle, so the idle cycle must be in the gated file; the side taunt is reachable (gateotty N2) and is the subject of R5.
+  R3b-D5 R9 visibility construction
+     what: A texel counts as SEEN in rest / idle when it is the top slot at alpha >= 26 OR its alpha x the remaining transmittance of the layers above >= 26/255 (so a collar texel under the soft AA fringe of the hood is seen), dilated 3 texels, union over rest + 27 idle frames per view. The top-slot-only reading (gateotty r3) is reported next to it as L2-top.
+     why:  R9 says hidden = hidden in rest AND idle. The back-stop B_cloak runs sit under the AA fringe of the hood at rest (plateotty: median remaining transmittance 119/255): visible, i.e. painted outline under R9. Key variants tried on the back stop (c) (collar hard / half, hood soft, hood squash 1.02 / 1.04, hood drop x0.5 / x0.7, collar clamp 0.75 / 1.0) only moved the top-slot flag between frames: a wobble, so no key was changed.
+  R3b-D6 R10 items judged under R9, no key change
+     what: F_cloak-R (front LA-R wf11) and S_cloak-R (turn f1 + walk wf1, I-5 k58-59 / I-15 k49) read 0 runs under R9: their edge texels show in the idle cycle (plateotty: eroding them changed 28 / 7 idle frames). B_cloak: see R3b-D5.
+     why:  R10: judge under R9 first; fix with a key only if hidden. None of the three is hidden in rest + idle.
+  R3b-D7 proof-vs-export identity (R8)
+     what: The rigs/ copy render is replaced by a determinism check (every 7th export pose re-rendered in a second process from a second byte copy of export/: 0 PNG differ). The cross-renderer tolerance (gateotty r3): <= 6/255 alpha on AA seam px at 12x, <= 0.06/255 at 1x.
+     why:  R8 withdrew "byte-identical": two copies of the same bytes through one renderer prove determinism, not identity with another renderer.
+  R3b-D8 face card
+     what: calm smile | R2 grin | R3b grin per view. Front = perk f18; side = taunt U2 f27 (the side grin the game can reach). R2 grin tiles = the export doc with plates-v3 grin plates and the R2 keys (s 1.00; side eye without R5), rendered in scratch.
+     why:  The user asked for R2 next to R3b; the perk is a front-view idle insert, so a side perk grin is not a game state.
+
+ONLY JUDGEABLE IN THE REAL GAME (next step, behind the flag, aligned with S45): 60 fps on device with the full board; S45 cache budget; real input
+latency; the look-ahead lead on 90/120 Hz or dropped frames; engine switch-offs (no extra ground / bob offset); reduced motion; board lighting against
+the 3 px eye, 2 px arm and 3-4 px tip; the S41 size relation to the other ghosts; device scaling / filtering of 1-2 px features and the teeth strip;
+bake fidelity (codotty sheets vs these frames); long-session sameness.
+
+PAGE CHECK (headless Chrome): videos 3x 16/16, 1x 16/16, images 9/9, console / request errors 0.
+
+REBUILD ($0; ONE script, end to end; <tmp> = a scratch dir outside OneDrive, deleted at the end unless --keep)
+  python tools/rebuild.py <tmp>
+     stages: rigs (board_geom, build_rigs, script_r3 [asserts sync with r3], write_rigs) -> ground (solver; lift / cloak keys into the json)
+     -> export (copy + cyan pin + MANIFEST) -> render (render_all: export ASSERT render with the R9 rest+idle maps, determinism copy, visor-only,
+     body-only, R2 lanes, controls, cyan controls, r3 repair spots) -> measure -> media (compose, focus, facecard, deviations, make_html, check_page, build_log)
+  last full run: 2026-09-25 22:42:44 -> 2026-09-25 23:04:39 (21.9 min), stages ['rigs', 'ground', 'export', 'render', 'measure', 'media'], exit 0; tmp deleted: True
+  Nothing outside proof-r3b/ is written. proof-r2, proof-r3, plates-*, js/ and output/perf-s45-20260913 are read-only inputs.

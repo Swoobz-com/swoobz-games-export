@@ -1,0 +1,22 @@
+## S4-phone-def frames 55328 rounds 11 L1(moving&enabled-or-NEWROUND) 0 enabledNEWROUND_while_moving 0 enabled->warden within 1 frame 0 hb_mismatch 0 errs []
+   rounds with warden stages: {'approach': 11, 'withdraw': 11, 'search': 5, 'lunge': 2, 'caught': 2} | warden approach sequences: 48
+   r0 eat/click seed 2 start=PLAY/en okStart=False combo=None -> cash CAPPED cash enable +0.0 ms after banner
+   r1 eat/click seed 20 start=NEW ROUND/en okStart=True combo=cash:click -> cash CAPPED cash enable +0.0 ms after banner
+   r2 eat/space seed 40 start=NEW ROUND/en okStart=True combo=cash:space -> cash CAPPED cash enable +0.0 ms after banner
+   r3 eat/click seed 39 start=NEW ROUND/en okStart=True combo=cash:click -> cash CAPPED cash enable +0.0 ms after banner
+   r4 eat/space seed 11 start=NEW ROUND/en okStart=True combo=cash:space -> cash CAPPED cash enable +0.0 ms after banner
+   r5 eat/click seed 4 start=NEW ROUND/en okStart=True combo=cash:click -> cash CAPPED cash enable +0.0 ms after banner
+   r6 eat/space seed 5 start=NEW ROUND/en okStart=True combo=cash:space -> cash CAPPED cash enable +0.0 ms after banner
+   r7 eat/click seed 2 start=NEW ROUND/en okStart=True combo=cash:click -> cash CAPPED cash enable +0.0 ms after banner
+   r8 eat/space seed 20 start=NEW ROUND/en okStart=True combo=cash:space -> catch catch enable +0.0 ms after caught
+   r9 eat/click seed 40 start=NEW ROUND/en okStart=True combo=catch:click -> catch catch enable +0.0 ms after caught
+   r10 cash/space seed 23 start=NEW ROUND/en okStart=True combo=catch:space -> cash cash enable +0.0 ms after banner
+   covered start combos (button enabled NEW ROUND, round really started): ['cash:click', 'cash:space', 'catch:click', 'catch:space']
+## S4-phone-env frames 8756 rounds 5 L1(moving&enabled-or-NEWROUND) 0 enabledNEWROUND_while_moving 0 enabled->warden within 1 frame 0 hb_mismatch 0 errs []
+   rounds with warden stages: {'approach': 4, 'withdraw': 2, 'lunge': 2, 'caught': 2} | warden approach sequences: 15
+   r0 eat/click seed 2 start=PLAY/en okStart=False combo=None -> cash CAPPED cash enable +0.0 ms after banner
+   r1 eat/click seed 20 start=NEW ROUND/en okStart=True combo=cash:click -> catch catch enable +0.0 ms after caught
+   r2 eat/click seed 40 start=NEW ROUND/en okStart=True combo=catch:click -> catch catch enable +0.0 ms after caught
+   r3 cash/space seed 8 start=NEW ROUND/en okStart=True combo=catch:space -> cash cash enable +0.0 ms after banner
+   r4 cash/space seed 23 start=NEW ROUND/en okStart=True combo=cash:space -> cash cash enable +0.0 ms after banner
+   covered start combos (button enabled NEW ROUND, round really started): ['cash:click', 'cash:space', 'catch:click', 'catch:space']

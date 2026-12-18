@@ -1,0 +1,1938 @@
+{
+ "arms": {
+  "A4-r19-main-p1": {
+   "figures": {
+    "cyan": {
+     "widths": [
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46
+     ],
+     "paints": 5480,
+     "sheetsSeen": [
+      "blink/front",
+      "blink/side",
+      "idle/back",
+      "idle/front",
+      "idle/side",
+      "move/back",
+      "move/front",
+      "move/side",
+      "move_in/side",
+      "power/side",
+      "turn/back",
+      "turn/front",
+      "turn/side"
+     ],
+     "bodyFramesPerWidth": 192,
+     "rimFramesPerWidth": 162,
+     "V0": {
+      "tiers": [
+       31,
+       32,
+       33,
+       34,
+       35,
+       36,
+       37,
+       38,
+       39,
+       40,
+       41,
+       42,
+       43,
+       44,
+       45,
+       46
+      ],
+      "map": {
+       "31": 31,
+       "32": 32,
+       "33": 33,
+       "34": 34,
+       "35": 35,
+       "36": 36,
+       "37": 37,
+       "38": 38,
+       "39": 39,
+       "40": 40,
+       "41": 41,
+       "42": 42,
+       "43": 43,
+       "44": 44,
+       "45": 45,
+       "46": 46
+      },
+      "worstErrPct": 0.0,
+      "worstErrPx": 0,
+      "meanAbsErrPctUnweighted": 0.0,
+      "meanAbsErrPctPaintWeighted": 0.0,
+      "meanAbsErrPxPaintWeighted": 0.0,
+      "boundaryJumps": [
+       [
+        31,
+        32,
+        1,
+        3.23
+       ],
+       [
+        32,
+        33,
+        1,
+        3.12
+       ],
+       [
+        33,
+        34,
+        1,
+        3.03
+       ],
+       [
+        34,
+        35,
+        1,
+        2.94
+       ],
+       [
+        35,
+        36,
+        1,
+        2.86
+       ],
+       [
+        36,
+        37,
+        1,
+        2.78
+       ],
+       [
+        37,
+        38,
+        1,
+        2.7
+       ],
+       [
+        38,
+        39,
+        1,
+        2.63
+       ],
+       [
+        39,
+        40,
+        1,
+        2.56
+       ],
+       [
+        40,
+        41,
+        1,
+        2.5
+       ],
+       [
+        41,
+        42,
+        1,
+        2.44
+       ],
+       [
+        42,
+        43,
+        1,
+        2.38
+       ],
+       [
+        43,
+        44,
+        1,
+        2.33
+       ],
+       [
+        44,
+        45,
+        1,
+        2.27
+       ],
+       [
+        45,
+        46,
+        1,
+        2.22
+       ]
+      ],
+      "distinctKeysUpperBound": 5664,
+      "distinctMiBUpperBound": 30.311,
+      "bytesPerExtraFrameBody": 89784,
+      "bytesPerExtraFrameBodyPlusRim": 179568
+     },
+     "V3": {
+      "tiers": [
+       33,
+       38,
+       43
+      ],
+      "map": {
+       "31": 33,
+       "32": 33,
+       "33": 33,
+       "34": 33,
+       "35": 33,
+       "36": 38,
+       "37": 38,
+       "38": 38,
+       "39": 38,
+       "40": 38,
+       "41": 43,
+       "42": 43,
+       "43": 43,
+       "44": 43,
+       "45": 43,
+       "46": 43
+      },
+      "worstErrPct": 6.52,
+      "worstErrPx": 3,
+      "meanAbsErrPctUnweighted": 3.41,
+      "meanAbsErrPctPaintWeighted": 3.45,
+      "meanAbsErrPxPaintWeighted": 1.34,
+      "boundaryJumps": [
+       [
+        33,
+        38,
+        5,
+        15.15
+       ],
+       [
+        38,
+        43,
+        5,
+        13.16
+       ]
+      ],
+      "distinctKeysUpperBound": 1062,
+      "distinctMiBUpperBound": 5.5,
+      "bytesPerExtraFrameBody": 16292,
+      "bytesPerExtraFrameBodyPlusRim": 32584
+     },
+     "V2": {
+      "tiers": [
+       34,
+       42
+      ],
+      "map": {
+       "31": 34,
+       "32": 34,
+       "33": 34,
+       "34": 34,
+       "35": 34,
+       "36": 34,
+       "37": 34,
+       "38": 42,
+       "39": 42,
+       "40": 42,
+       "41": 42,
+       "42": 42,
+       "43": 42,
+       "44": 42,
+       "45": 42,
+       "46": 42
+      },
+      "worstErrPct": 10.53,
+      "worstErrPx": 4,
+      "meanAbsErrPctUnweighted": 5.21,
+      "meanAbsErrPctPaintWeighted": 4.8,
+      "meanAbsErrPxPaintWeighted": 1.85,
+      "boundaryJumps": [
+       [
+        34,
+        42,
+        8,
+        23.53
+       ]
+      ],
+      "distinctKeysUpperBound": 708,
+      "distinctMiBUpperBound": 3.681,
+      "bytesPerExtraFrameBody": 10904,
+      "bytesPerExtraFrameBodyPlusRim": 21808
+     }
+    },
+    "violet": {
+     "widths": [
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45
+     ],
+     "paints": 5480,
+     "sheetsSeen": [
+      "blink/front",
+      "blink/side",
+      "idle/back",
+      "idle/front",
+      "idle/side",
+      "move/back",
+      "move/front",
+      "move/side",
+      "move_in/side",
+      "power/side",
+      "turn/back",
+      "turn/front",
+      "turn/side"
+     ],
+     "bodyFramesPerWidth": 192,
+     "rimFramesPerWidth": 162,
+     "V0": {
+      "tiers": [
+       31,
+       32,
+       33,
+       34,
+       35,
+       36,
+       37,
+       38,
+       39,
+       40,
+       41,
+       42,
+       43,
+       44,
+       45
+      ],
+      "map": {
+       "31": 31,
+       "32": 32,
+       "33": 33,
+       "34": 34,
+       "35": 35,
+       "36": 36,
+       "37": 37,
+       "38": 38,
+       "39": 39,
+       "40": 40,
+       "41": 41,
+       "42": 42,
+       "43": 43,
+       "44": 44,
+       "45": 45
+      },
+      "worstErrPct": 0.0,
+      "worstErrPx": 0,
+      "meanAbsErrPctUnweighted": 0.0,
+      "meanAbsErrPctPaintWeighted": 0.0,
+      "meanAbsErrPxPaintWeighted": 0.0,
+      "boundaryJumps": [
+       [
+        31,
+        32,
+        1,
+        3.23
+       ],
+       [
+        32,
+        33,
+        1,
+        3.12
+       ],
+       [
+        33,
+        34,
+        1,
+        3.03
+       ],
+       [
+        34,
+        35,
+        1,
+        2.94
+       ],
+       [
+        35,
+        36,
+        1,
+        2.86
+       ],
+       [
+        36,
+        37,
+        1,
+        2.78
+       ],
+       [
+        37,
+        38,
+        1,
+        2.7
+       ],
+       [
+        38,
+        39,
+        1,
+        2.63
+       ],
+       [
+        39,
+        40,
+        1,
+        2.56
+       ],
+       [
+        40,
+        41,
+        1,
+        2.5
+       ],
+       [
+        41,
+        42,
+        1,
+        2.44
+       ],
+       [
+        42,
+        43,
+        1,
+        2.38
+       ],
+       [
+        43,
+        44,
+        1,
+        2.33
+       ],
+       [
+        44,
+        45,
+        1,
+        2.27
+       ]
+      ],
+      "distinctKeysUpperBound": 5310,
+      "distinctMiBUpperBound": 30.398,
+      "bytesPerExtraFrameBody": 90040,
+      "bytesPerExtraFrameBodyPlusRim": 180080
+     },
+     "V3": {
+      "tiers": [
+       33,
+       38,
+       43
+      ],
+      "map": {
+       "31": 33,
+       "32": 33,
+       "33": 33,
+       "34": 33,
+       "35": 33,
+       "36": 38,
+       "37": 38,
+       "38": 38,
+       "39": 38,
+       "40": 38,
+       "41": 43,
+       "42": 43,
+       "43": 43,
+       "44": 43,
+       "45": 43
+      },
+      "worstErrPct": 6.45,
+      "worstErrPx": 2,
+      "meanAbsErrPctUnweighted": 3.2,
+      "meanAbsErrPctPaintWeighted": 3.06,
+      "meanAbsErrPxPaintWeighted": 1.13,
+      "boundaryJumps": [
+       [
+        33,
+        38,
+        5,
+        15.15
+       ],
+       [
+        38,
+        43,
+        5,
+        13.16
+       ]
+      ],
+      "distinctKeysUpperBound": 1062,
+      "distinctMiBUpperBound": 6.071,
+      "bytesPerExtraFrameBody": 17984,
+      "bytesPerExtraFrameBodyPlusRim": 35968
+     },
+     "V2": {
+      "tiers": [
+       34,
+       41
+      ],
+      "map": {
+       "31": 34,
+       "32": 34,
+       "33": 34,
+       "34": 34,
+       "35": 34,
+       "36": 34,
+       "37": 34,
+       "38": 41,
+       "39": 41,
+       "40": 41,
+       "41": 41,
+       "42": 41,
+       "43": 41,
+       "44": 41,
+       "45": 41
+      },
+      "worstErrPct": 9.68,
+      "worstErrPx": 4,
+      "meanAbsErrPctUnweighted": 4.92,
+      "meanAbsErrPctPaintWeighted": 4.42,
+      "meanAbsErrPxPaintWeighted": 1.64,
+      "boundaryJumps": [
+       [
+        34,
+        41,
+        7,
+        20.59
+       ]
+      ],
+      "distinctKeysUpperBound": 708,
+      "distinctMiBUpperBound": 3.932,
+      "bytesPerExtraFrameBody": 11648,
+      "bytesPerExtraFrameBodyPlusRim": 23296
+     }
+    }
+   },
+   "totals": {
+    "V0": {
+     "twoFigKeysUB": 10974,
+     "twoFigMiBUB": 60.709,
+     "fitsTwoFigCap23_751": false,
+     "sixFigKeysUB_ESTIMATE": 32922,
+     "sixFigMiBUB_ESTIMATE": 182.127,
+     "fitsSixFigCap_ESTIMATE": false
+    },
+    "V3": {
+     "twoFigKeysUB": 2124,
+     "twoFigMiBUB": 11.571,
+     "fitsTwoFigCap23_751": true,
+     "sixFigKeysUB_ESTIMATE": 6372,
+     "sixFigMiBUB_ESTIMATE": 34.713,
+     "fitsSixFigCap_ESTIMATE": true
+    },
+    "V2": {
+     "twoFigKeysUB": 1416,
+     "twoFigMiBUB": 7.613,
+     "fitsTwoFigCap23_751": true,
+     "sixFigKeysUB_ESTIMATE": 4248,
+     "sixFigMiBUB_ESTIMATE": 22.839,
+     "fitsSixFigCap_ESTIMATE": true
+    }
+   },
+   "measuredV0": {
+    "allTimeDistinct": 5924,
+    "allTimeMiB": 32.473
+   }
+  },
+  "A4-r19-main-p3": {
+   "figures": {
+    "cyan": {
+     "widths": [
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46
+     ],
+     "paints": 6760,
+     "sheetsSeen": [
+      "blink/front",
+      "blink/side",
+      "idle/back",
+      "idle/front",
+      "idle/side",
+      "move/back",
+      "move/front",
+      "move/side",
+      "move_in/side",
+      "power/side",
+      "turn/back",
+      "turn/front",
+      "turn/side"
+     ],
+     "bodyFramesPerWidth": 192,
+     "rimFramesPerWidth": 162,
+     "V0": {
+      "tiers": [
+       31,
+       32,
+       33,
+       34,
+       35,
+       36,
+       37,
+       38,
+       39,
+       40,
+       41,
+       42,
+       43,
+       44,
+       45,
+       46
+      ],
+      "map": {
+       "31": 31,
+       "32": 32,
+       "33": 33,
+       "34": 34,
+       "35": 35,
+       "36": 36,
+       "37": 37,
+       "38": 38,
+       "39": 39,
+       "40": 40,
+       "41": 41,
+       "42": 42,
+       "43": 43,
+       "44": 44,
+       "45": 45,
+       "46": 46
+      },
+      "worstErrPct": 0.0,
+      "worstErrPx": 0,
+      "meanAbsErrPctUnweighted": 0.0,
+      "meanAbsErrPctPaintWeighted": 0.0,
+      "meanAbsErrPxPaintWeighted": 0.0,
+      "boundaryJumps": [
+       [
+        31,
+        32,
+        1,
+        3.23
+       ],
+       [
+        32,
+        33,
+        1,
+        3.12
+       ],
+       [
+        33,
+        34,
+        1,
+        3.03
+       ],
+       [
+        34,
+        35,
+        1,
+        2.94
+       ],
+       [
+        35,
+        36,
+        1,
+        2.86
+       ],
+       [
+        36,
+        37,
+        1,
+        2.78
+       ],
+       [
+        37,
+        38,
+        1,
+        2.7
+       ],
+       [
+        38,
+        39,
+        1,
+        2.63
+       ],
+       [
+        39,
+        40,
+        1,
+        2.56
+       ],
+       [
+        40,
+        41,
+        1,
+        2.5
+       ],
+       [
+        41,
+        42,
+        1,
+        2.44
+       ],
+       [
+        42,
+        43,
+        1,
+        2.38
+       ],
+       [
+        43,
+        44,
+        1,
+        2.33
+       ],
+       [
+        44,
+        45,
+        1,
+        2.27
+       ],
+       [
+        45,
+        46,
+        1,
+        2.22
+       ]
+      ],
+      "distinctKeysUpperBound": 5664,
+      "distinctMiBUpperBound": 30.311,
+      "bytesPerExtraFrameBody": 89784,
+      "bytesPerExtraFrameBodyPlusRim": 179568
+     },
+     "V3": {
+      "tiers": [
+       33,
+       38,
+       43
+      ],
+      "map": {
+       "31": 33,
+       "32": 33,
+       "33": 33,
+       "34": 33,
+       "35": 33,
+       "36": 38,
+       "37": 38,
+       "38": 38,
+       "39": 38,
+       "40": 38,
+       "41": 43,
+       "42": 43,
+       "43": 43,
+       "44": 43,
+       "45": 43,
+       "46": 43
+      },
+      "worstErrPct": 6.52,
+      "worstErrPx": 3,
+      "meanAbsErrPctUnweighted": 3.41,
+      "meanAbsErrPctPaintWeighted": 3.45,
+      "meanAbsErrPxPaintWeighted": 1.34,
+      "boundaryJumps": [
+       [
+        33,
+        38,
+        5,
+        15.15
+       ],
+       [
+        38,
+        43,
+        5,
+        13.16
+       ]
+      ],
+      "distinctKeysUpperBound": 1062,
+      "distinctMiBUpperBound": 5.5,
+      "bytesPerExtraFrameBody": 16292,
+      "bytesPerExtraFrameBodyPlusRim": 32584
+     },
+     "V2": {
+      "tiers": [
+       34,
+       42
+      ],
+      "map": {
+       "31": 34,
+       "32": 34,
+       "33": 34,
+       "34": 34,
+       "35": 34,
+       "36": 34,
+       "37": 34,
+       "38": 42,
+       "39": 42,
+       "40": 42,
+       "41": 42,
+       "42": 42,
+       "43": 42,
+       "44": 42,
+       "45": 42,
+       "46": 42
+      },
+      "worstErrPct": 10.53,
+      "worstErrPx": 4,
+      "meanAbsErrPctUnweighted": 5.21,
+      "meanAbsErrPctPaintWeighted": 4.79,
+      "meanAbsErrPxPaintWeighted": 1.84,
+      "boundaryJumps": [
+       [
+        34,
+        42,
+        8,
+        23.53
+       ]
+      ],
+      "distinctKeysUpperBound": 708,
+      "distinctMiBUpperBound": 3.681,
+      "bytesPerExtraFrameBody": 10904,
+      "bytesPerExtraFrameBodyPlusRim": 21808
+     }
+    },
+    "violet": {
+     "widths": [
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45
+     ],
+     "paints": 6760,
+     "sheetsSeen": [
+      "blink/front",
+      "blink/side",
+      "idle/back",
+      "idle/front",
+      "idle/side",
+      "move/back",
+      "move/front",
+      "move/side",
+      "move_in/side",
+      "power/side",
+      "turn/back",
+      "turn/front",
+      "turn/side"
+     ],
+     "bodyFramesPerWidth": 192,
+     "rimFramesPerWidth": 162,
+     "V0": {
+      "tiers": [
+       31,
+       32,
+       33,
+       34,
+       35,
+       36,
+       37,
+       38,
+       39,
+       40,
+       41,
+       42,
+       43,
+       44,
+       45
+      ],
+      "map": {
+       "31": 31,
+       "32": 32,
+       "33": 33,
+       "34": 34,
+       "35": 35,
+       "36": 36,
+       "37": 37,
+       "38": 38,
+       "39": 39,
+       "40": 40,
+       "41": 41,
+       "42": 42,
+       "43": 43,
+       "44": 44,
+       "45": 45
+      },
+      "worstErrPct": 0.0,
+      "worstErrPx": 0,
+      "meanAbsErrPctUnweighted": 0.0,
+      "meanAbsErrPctPaintWeighted": 0.0,
+      "meanAbsErrPxPaintWeighted": 0.0,
+      "boundaryJumps": [
+       [
+        31,
+        32,
+        1,
+        3.23
+       ],
+       [
+        32,
+        33,
+        1,
+        3.12
+       ],
+       [
+        33,
+        34,
+        1,
+        3.03
+       ],
+       [
+        34,
+        35,
+        1,
+        2.94
+       ],
+       [
+        35,
+        36,
+        1,
+        2.86
+       ],
+       [
+        36,
+        37,
+        1,
+        2.78
+       ],
+       [
+        37,
+        38,
+        1,
+        2.7
+       ],
+       [
+        38,
+        39,
+        1,
+        2.63
+       ],
+       [
+        39,
+        40,
+        1,
+        2.56
+       ],
+       [
+        40,
+        41,
+        1,
+        2.5
+       ],
+       [
+        41,
+        42,
+        1,
+        2.44
+       ],
+       [
+        42,
+        43,
+        1,
+        2.38
+       ],
+       [
+        43,
+        44,
+        1,
+        2.33
+       ],
+       [
+        44,
+        45,
+        1,
+        2.27
+       ]
+      ],
+      "distinctKeysUpperBound": 5310,
+      "distinctMiBUpperBound": 30.398,
+      "bytesPerExtraFrameBody": 90040,
+      "bytesPerExtraFrameBodyPlusRim": 180080
+     },
+     "V3": {
+      "tiers": [
+       33,
+       38,
+       43
+      ],
+      "map": {
+       "31": 33,
+       "32": 33,
+       "33": 33,
+       "34": 33,
+       "35": 33,
+       "36": 38,
+       "37": 38,
+       "38": 38,
+       "39": 38,
+       "40": 38,
+       "41": 43,
+       "42": 43,
+       "43": 43,
+       "44": 43,
+       "45": 43
+      },
+      "worstErrPct": 6.45,
+      "worstErrPx": 2,
+      "meanAbsErrPctUnweighted": 3.2,
+      "meanAbsErrPctPaintWeighted": 3.09,
+      "meanAbsErrPxPaintWeighted": 1.14,
+      "boundaryJumps": [
+       [
+        33,
+        38,
+        5,
+        15.15
+       ],
+       [
+        38,
+        43,
+        5,
+        13.16
+       ]
+      ],
+      "distinctKeysUpperBound": 1062,
+      "distinctMiBUpperBound": 6.071,
+      "bytesPerExtraFrameBody": 17984,
+      "bytesPerExtraFrameBodyPlusRim": 35968
+     },
+     "V2": {
+      "tiers": [
+       34,
+       41
+      ],
+      "map": {
+       "31": 34,
+       "32": 34,
+       "33": 34,
+       "34": 34,
+       "35": 34,
+       "36": 34,
+       "37": 34,
+       "38": 41,
+       "39": 41,
+       "40": 41,
+       "41": 41,
+       "42": 41,
+       "43": 41,
+       "44": 41,
+       "45": 41
+      },
+      "worstErrPct": 9.68,
+      "worstErrPx": 4,
+      "meanAbsErrPctUnweighted": 4.92,
+      "meanAbsErrPctPaintWeighted": 4.42,
+      "meanAbsErrPxPaintWeighted": 1.64,
+      "boundaryJumps": [
+       [
+        34,
+        41,
+        7,
+        20.59
+       ]
+      ],
+      "distinctKeysUpperBound": 708,
+      "distinctMiBUpperBound": 3.932,
+      "bytesPerExtraFrameBody": 11648,
+      "bytesPerExtraFrameBodyPlusRim": 23296
+     }
+    }
+   },
+   "totals": {
+    "V0": {
+     "twoFigKeysUB": 10974,
+     "twoFigMiBUB": 60.709,
+     "fitsTwoFigCap23_751": false,
+     "sixFigKeysUB_ESTIMATE": 32922,
+     "sixFigMiBUB_ESTIMATE": 182.127,
+     "fitsSixFigCap_ESTIMATE": false
+    },
+    "V3": {
+     "twoFigKeysUB": 2124,
+     "twoFigMiBUB": 11.571,
+     "fitsTwoFigCap23_751": true,
+     "sixFigKeysUB_ESTIMATE": 6372,
+     "sixFigMiBUB_ESTIMATE": 34.713,
+     "fitsSixFigCap_ESTIMATE": true
+    },
+    "V2": {
+     "twoFigKeysUB": 1416,
+     "twoFigMiBUB": 7.613,
+     "fitsTwoFigCap23_751": true,
+     "sixFigKeysUB_ESTIMATE": 4248,
+     "sixFigMiBUB_ESTIMATE": 22.839,
+     "fitsSixFigCap_ESTIMATE": true
+    }
+   },
+   "measuredV0": {
+    "allTimeDistinct": 6136,
+    "allTimeMiB": 33.671
+   }
+  },
+  "A4-r19-main-p4": {
+   "figures": {
+    "cyan": {
+     "widths": [
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46
+     ],
+     "paints": 7890,
+     "sheetsSeen": [
+      "blink/front",
+      "blink/side",
+      "idle/back",
+      "idle/front",
+      "idle/side",
+      "move/back",
+      "move/front",
+      "move/side",
+      "move_in/side",
+      "power/side",
+      "turn/back",
+      "turn/front",
+      "turn/side"
+     ],
+     "bodyFramesPerWidth": 192,
+     "rimFramesPerWidth": 162,
+     "V0": {
+      "tiers": [
+       31,
+       32,
+       33,
+       34,
+       35,
+       36,
+       37,
+       38,
+       39,
+       40,
+       41,
+       42,
+       43,
+       44,
+       45,
+       46
+      ],
+      "map": {
+       "31": 31,
+       "32": 32,
+       "33": 33,
+       "34": 34,
+       "35": 35,
+       "36": 36,
+       "37": 37,
+       "38": 38,
+       "39": 39,
+       "40": 40,
+       "41": 41,
+       "42": 42,
+       "43": 43,
+       "44": 44,
+       "45": 45,
+       "46": 46
+      },
+      "worstErrPct": 0.0,
+      "worstErrPx": 0,
+      "meanAbsErrPctUnweighted": 0.0,
+      "meanAbsErrPctPaintWeighted": 0.0,
+      "meanAbsErrPxPaintWeighted": 0.0,
+      "boundaryJumps": [
+       [
+        31,
+        32,
+        1,
+        3.23
+       ],
+       [
+        32,
+        33,
+        1,
+        3.12
+       ],
+       [
+        33,
+        34,
+        1,
+        3.03
+       ],
+       [
+        34,
+        35,
+        1,
+        2.94
+       ],
+       [
+        35,
+        36,
+        1,
+        2.86
+       ],
+       [
+        36,
+        37,
+        1,
+        2.78
+       ],
+       [
+        37,
+        38,
+        1,
+        2.7
+       ],
+       [
+        38,
+        39,
+        1,
+        2.63
+       ],
+       [
+        39,
+        40,
+        1,
+        2.56
+       ],
+       [
+        40,
+        41,
+        1,
+        2.5
+       ],
+       [
+        41,
+        42,
+        1,
+        2.44
+       ],
+       [
+        42,
+        43,
+        1,
+        2.38
+       ],
+       [
+        43,
+        44,
+        1,
+        2.33
+       ],
+       [
+        44,
+        45,
+        1,
+        2.27
+       ],
+       [
+        45,
+        46,
+        1,
+        2.22
+       ]
+      ],
+      "distinctKeysUpperBound": 5664,
+      "distinctMiBUpperBound": 30.311,
+      "bytesPerExtraFrameBody": 89784,
+      "bytesPerExtraFrameBodyPlusRim": 179568
+     },
+     "V3": {
+      "tiers": [
+       33,
+       38,
+       43
+      ],
+      "map": {
+       "31": 33,
+       "32": 33,
+       "33": 33,
+       "34": 33,
+       "35": 33,
+       "36": 38,
+       "37": 38,
+       "38": 38,
+       "39": 38,
+       "40": 38,
+       "41": 43,
+       "42": 43,
+       "43": 43,
+       "44": 43,
+       "45": 43,
+       "46": 43
+      },
+      "worstErrPct": 6.52,
+      "worstErrPx": 3,
+      "meanAbsErrPctUnweighted": 3.41,
+      "meanAbsErrPctPaintWeighted": 3.53,
+      "meanAbsErrPxPaintWeighted": 1.35,
+      "boundaryJumps": [
+       [
+        33,
+        38,
+        5,
+        15.15
+       ],
+       [
+        38,
+        43,
+        5,
+        13.16
+       ]
+      ],
+      "distinctKeysUpperBound": 1062,
+      "distinctMiBUpperBound": 5.5,
+      "bytesPerExtraFrameBody": 16292,
+      "bytesPerExtraFrameBodyPlusRim": 32584
+     },
+     "V2": {
+      "tiers": [
+       34,
+       42
+      ],
+      "map": {
+       "31": 34,
+       "32": 34,
+       "33": 34,
+       "34": 34,
+       "35": 34,
+       "36": 34,
+       "37": 34,
+       "38": 42,
+       "39": 42,
+       "40": 42,
+       "41": 42,
+       "42": 42,
+       "43": 42,
+       "44": 42,
+       "45": 42,
+       "46": 42
+      },
+      "worstErrPct": 10.53,
+      "worstErrPx": 4,
+      "meanAbsErrPctUnweighted": 5.21,
+      "meanAbsErrPctPaintWeighted": 4.83,
+      "meanAbsErrPxPaintWeighted": 1.84,
+      "boundaryJumps": [
+       [
+        34,
+        42,
+        8,
+        23.53
+       ]
+      ],
+      "distinctKeysUpperBound": 708,
+      "distinctMiBUpperBound": 3.681,
+      "bytesPerExtraFrameBody": 10904,
+      "bytesPerExtraFrameBodyPlusRim": 21808
+     }
+    },
+    "violet": {
+     "widths": [
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45
+     ],
+     "paints": 7890,
+     "sheetsSeen": [
+      "blink/front",
+      "blink/side",
+      "idle/back",
+      "idle/front",
+      "idle/side",
+      "move/back",
+      "move/front",
+      "move/side",
+      "move_in/side",
+      "power/side",
+      "turn/back",
+      "turn/front",
+      "turn/side"
+     ],
+     "bodyFramesPerWidth": 192,
+     "rimFramesPerWidth": 162,
+     "V0": {
+      "tiers": [
+       31,
+       32,
+       33,
+       34,
+       35,
+       36,
+       37,
+       38,
+       39,
+       40,
+       41,
+       42,
+       43,
+       44,
+       45
+      ],
+      "map": {
+       "31": 31,
+       "32": 32,
+       "33": 33,
+       "34": 34,
+       "35": 35,
+       "36": 36,
+       "37": 37,
+       "38": 38,
+       "39": 39,
+       "40": 40,
+       "41": 41,
+       "42": 42,
+       "43": 43,
+       "44": 44,
+       "45": 45
+      },
+      "worstErrPct": 0.0,
+      "worstErrPx": 0,
+      "meanAbsErrPctUnweighted": 0.0,
+      "meanAbsErrPctPaintWeighted": 0.0,
+      "meanAbsErrPxPaintWeighted": 0.0,
+      "boundaryJumps": [
+       [
+        31,
+        32,
+        1,
+        3.23
+       ],
+       [
+        32,
+        33,
+        1,
+        3.12
+       ],
+       [
+        33,
+        34,
+        1,
+        3.03
+       ],
+       [
+        34,
+        35,
+        1,
+        2.94
+       ],
+       [
+        35,
+        36,
+        1,
+        2.86
+       ],
+       [
+        36,
+        37,
+        1,
+        2.78
+       ],
+       [
+        37,
+        38,
+        1,
+        2.7
+       ],
+       [
+        38,
+        39,
+        1,
+        2.63
+       ],
+       [
+        39,
+        40,
+        1,
+        2.56
+       ],
+       [
+        40,
+        41,
+        1,
+        2.5
+       ],
+       [
+        41,
+        42,
+        1,
+        2.44
+       ],
+       [
+        42,
+        43,
+        1,
+        2.38
+       ],
+       [
+        43,
+        44,
+        1,
+        2.33
+       ],
+       [
+        44,
+        45,
+        1,
+        2.27
+       ]
+      ],
+      "distinctKeysUpperBound": 5310,
+      "distinctMiBUpperBound": 30.398,
+      "bytesPerExtraFrameBody": 90040,
+      "bytesPerExtraFrameBodyPlusRim": 180080
+     },
+     "V3": {
+      "tiers": [
+       33,
+       38,
+       43
+      ],
+      "map": {
+       "31": 33,
+       "32": 33,
+       "33": 33,
+       "34": 33,
+       "35": 33,
+       "36": 38,
+       "37": 38,
+       "38": 38,
+       "39": 38,
+       "40": 38,
+       "41": 43,
+       "42": 43,
+       "43": 43,
+       "44": 43,
+       "45": 43
+      },
+      "worstErrPct": 6.45,
+      "worstErrPx": 2,
+      "meanAbsErrPctUnweighted": 3.2,
+      "meanAbsErrPctPaintWeighted": 3.09,
+      "meanAbsErrPxPaintWeighted": 1.14,
+      "boundaryJumps": [
+       [
+        33,
+        38,
+        5,
+        15.15
+       ],
+       [
+        38,
+        43,
+        5,
+        13.16
+       ]
+      ],
+      "distinctKeysUpperBound": 1062,
+      "distinctMiBUpperBound": 6.071,
+      "bytesPerExtraFrameBody": 17984,
+      "bytesPerExtraFrameBodyPlusRim": 35968
+     },
+     "V2": {
+      "tiers": [
+       34,
+       41
+      ],
+      "map": {
+       "31": 34,
+       "32": 34,
+       "33": 34,
+       "34": 34,
+       "35": 34,
+       "36": 34,
+       "37": 34,
+       "38": 41,
+       "39": 41,
+       "40": 41,
+       "41": 41,
+       "42": 41,
+       "43": 41,
+       "44": 41,
+       "45": 41
+      },
+      "worstErrPct": 9.68,
+      "worstErrPx": 4,
+      "meanAbsErrPctUnweighted": 4.92,
+      "meanAbsErrPctPaintWeighted": 4.53,
+      "meanAbsErrPxPaintWeighted": 1.69,
+      "boundaryJumps": [
+       [
+        34,
+        41,
+        7,
+        20.59
+       ]
+      ],
+      "distinctKeysUpperBound": 708,
+      "distinctMiBUpperBound": 3.932,
+      "bytesPerExtraFrameBody": 11648,
+      "bytesPerExtraFrameBodyPlusRim": 23296
+     }
+    }
+   },
+   "totals": {
+    "V0": {
+     "twoFigKeysUB": 10974,
+     "twoFigMiBUB": 60.709,
+     "fitsTwoFigCap23_751": false,
+     "sixFigKeysUB_ESTIMATE": 32922,
+     "sixFigMiBUB_ESTIMATE": 182.127,
+     "fitsSixFigCap_ESTIMATE": false
+    },
+    "V3": {
+     "twoFigKeysUB": 2124,
+     "twoFigMiBUB": 11.571,
+     "fitsTwoFigCap23_751": true,
+     "sixFigKeysUB_ESTIMATE": 6372,
+     "sixFigMiBUB_ESTIMATE": 34.713,
+     "fitsSixFigCap_ESTIMATE": true
+    },
+    "V2": {
+     "twoFigKeysUB": 1416,
+     "twoFigMiBUB": 7.613,
+     "fitsTwoFigCap23_751": true,
+     "sixFigKeysUB_ESTIMATE": 4248,
+     "sixFigMiBUB_ESTIMATE": 22.839,
+     "fitsSixFigCap_ESTIMATE": true
+    }
+   },
+   "measuredV0": {
+    "allTimeDistinct": 6376,
+    "allTimeMiB": 34.959
+   }
+  }
+ },
+ "method": "P2 (PAUSED FORM): the ordered per-request trace was NOT recorded (browser work paused for S45 r20), so the\nLRU replay could not run. What CAN be computed offline, and is computed here:\n  1. tier choice per figure from the MEASURED width census (existing A4 arms, 1600x900@1, 4x, 150 s),\n     minimax |log(tier/w)| with nearest-in-log snapping, exhaustive over integer tiers;\n  2. size error per width and the tier-boundary jump;\n  3. an UPPER BOUND on distinct demand (keys, MiB) per variant: every sheet the census saw (+ blink front/side),\n     ALL its frames, at every width/tier the figure used, body + rim (rim = idle/move, the WARM_CLIPS);\n  4. the eviction consequence that follows from (3) for ANY request order: an LRU whose budget >= total distinct\n     bytes never evicts (so evictions = capacity misses = 0 and resident = distinct bytes);\n  5. bytes per extra clip-frame per figure under each variant.\nTwo figures: census MEASURED, bound DERIVED. Six figures: ESTIMATE = two-figure x 3 (four more figures assumed to\ncarry the same 20-sheet set and the same width spread; no six-figure cast exists).",
+ "extra": {
+  "perArm": {
+   "A4-r19-main-p1": {
+    "censusDemandsBodyPlusRim": 21176,
+    "productV0": {
+     "lateHits": 14466,
+     "directMisses": 7378,
+     "hitRatePct": 66.22,
+     "lateEvicted": 2008,
+     "lateFillsOffPaint": 6276,
+     "refillsOverDistinct_ESTIMATE": 352,
+     "residentMiB": 23.997,
+     "lateCapMiB": 23.969
+    },
+    "V3HitRateLowerBoundPct": 89.97,
+    "V2HitRateLowerBoundPct": 93.31
+   },
+   "A4-r19-main-p3": {
+    "censusDemandsBodyPlusRim": 26098,
+    "productV0": {
+     "lateHits": 18286,
+     "directMisses": 7868,
+     "hitRatePct": 69.92,
+     "lateEvicted": 2206,
+     "lateFillsOffPaint": 6473,
+     "refillsOverDistinct_ESTIMATE": 337,
+     "residentMiB": 23.993,
+     "lateCapMiB": 23.751
+    },
+    "V3HitRateLowerBoundPct": 91.86,
+    "V2HitRateLowerBoundPct": 94.57
+   },
+   "A4-r19-main-p4": {
+    "censusDemandsBodyPlusRim": 30518,
+    "productV0": {
+     "lateHits": 21599,
+     "directMisses": 9039,
+     "hitRatePct": 70.5,
+     "lateEvicted": 2667,
+     "lateFillsOffPaint": 6979,
+     "refillsOverDistinct_ESTIMATE": 603,
+     "residentMiB": 23.987,
+     "lateCapMiB": 23.751
+    },
+    "V3HitRateLowerBoundPct": 93.04,
+    "V2HitRateLowerBoundPct": 95.36
+   }
+  },
+  "fullUniverse": {
+   "cyan": {
+    "cellsPerTier": 393,
+    "V0MiB": 33.651,
+    "V3MiB": 6.106,
+    "V2MiB": 4.087
+   },
+   "violet": {
+    "cellsPerTier": 393,
+    "V0MiB": 33.746,
+    "V3MiB": 6.74,
+    "V2MiB": 4.366
+   },
+   "twoFigV3MiB": 12.846,
+   "twoFigV2MiB": 8.453,
+   "twoFigV0MiB": 67.397
+  },
+  "tierCountCurve": {
+   "cyan": [
+    {
+     "k": 2,
+     "tiers": [
+      34,
+      42
+     ],
+     "worstErrPct": 10.53,
+     "maxJumpPct": 23.5,
+     "maxJumpPx": 8,
+     "cellsUB_MiB": 3.681
+    },
+    {
+     "k": 3,
+     "tiers": [
+      33,
+      38,
+      43
+     ],
+     "worstErrPct": 6.52,
+     "maxJumpPct": 15.2,
+     "maxJumpPx": 5,
+     "cellsUB_MiB": 5.5
+    },
+    {
+     "k": 4,
+     "tiers": [
+      32,
+      35,
+      39,
+      44
+     ],
+     "worstErrPct": 5.41,
+     "maxJumpPct": 12.8,
+     "maxJumpPx": 5,
+     "cellsUB_MiB": 7.188
+    },
+    {
+     "k": 5,
+     "tiers": [
+      32,
+      35,
+      38,
+      41,
+      44
+     ],
+     "worstErrPct": 4.35,
+     "maxJumpPct": 9.4,
+     "maxJumpPx": 3,
+     "cellsUB_MiB": 9.192
+    },
+    {
+     "k": 6,
+     "tiers": [
+      31,
+      33,
+      36,
+      39,
+      42,
+      45
+     ],
+     "worstErrPct": 3.12,
+     "maxJumpPct": 9.1,
+     "maxJumpPx": 3,
+     "cellsUB_MiB": 10.909
+    },
+    {
+     "k": 7,
+     "tiers": [
+      31,
+      32,
+      33,
+      36,
+      39,
+      42,
+      45
+     ],
+     "worstErrPct": 2.94,
+     "maxJumpPct": 9.1,
+     "maxJumpPx": 3,
+     "cellsUB_MiB": 12.205
+    },
+    {
+     "k": 8,
+     "tiers": [
+      31,
+      32,
+      33,
+      34,
+      36,
+      39,
+      42,
+      45
+     ],
+     "worstErrPct": 2.86,
+     "maxJumpPct": 8.3,
+     "maxJumpPx": 3,
+     "cellsUB_MiB": 13.674
+    }
+   ],
+   "violet": [
+    {
+     "k": 2,
+     "tiers": [
+      34,
+      41
+     ],
+     "worstErrPct": 9.68,
+     "maxJumpPct": 20.6,
+     "maxJumpPx": 7,
+     "cellsUB_MiB": 3.932
+    },
+    {
+     "k": 3,
+     "tiers": [
+      33,
+      38,
+      43
+     ],
+     "worstErrPct": 6.45,
+     "maxJumpPct": 15.2,
+     "maxJumpPx": 5,
+     "cellsUB_MiB": 6.071
+    },
+    {
+     "k": 4,
+     "tiers": [
+      32,
+      35,
+      38,
+      43
+     ],
+     "worstErrPct": 5.0,
+     "maxJumpPct": 13.2,
+     "maxJumpPx": 5,
+     "cellsUB_MiB": 7.684
+    },
+    {
+     "k": 5,
+     "tiers": [
+      32,
+      35,
+      38,
+      41,
+      44
+     ],
+     "worstErrPct": 3.23,
+     "maxJumpPct": 9.4,
+     "maxJumpPx": 3,
+     "cellsUB_MiB": 10.128
+    },
+    {
+     "k": 6,
+     "tiers": [
+      31,
+      32,
+      35,
+      38,
+      41,
+      44
+     ],
+     "worstErrPct": 3.03,
+     "maxJumpPct": 9.4,
+     "maxJumpPx": 3,
+     "cellsUB_MiB": 11.468
+    },
+    {
+     "k": 7,
+     "tiers": [
+      31,
+      32,
+      33,
+      35,
+      38,
+      41,
+      44
+     ],
+     "worstErrPct": 2.94,
+     "maxJumpPct": 8.6,
+     "maxJumpPx": 3,
+     "cellsUB_MiB": 12.983
+    },
+    {
+     "k": 8,
+     "tiers": [
+      31,
+      32,
+      33,
+      34,
+      35,
+      38,
+      41,
+      44
+     ],
+     "worstErrPct": 2.78,
+     "maxJumpPct": 8.6,
+     "maxJumpPx": 3,
+     "cellsUB_MiB": 14.59
+    }
+   ]
+  }
+ }
+}

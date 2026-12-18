@@ -1,0 +1,140 @@
+{
+ "basepatch_bl": {
+  "source": "art/r3/gun-d14/r2/patch/basepatch_r2_bl.png",
+  "md5": "e4a7a833ec6c32982b479b45117345a6"
+ },
+ "shadow_bl": {
+  "source": "art/r3/gun-d14/r2/patch/shadow_bl.png",
+  "md5": "3ab7dddd4c6e39d3e78fd6e7ebea221b"
+ },
+ "carriage_bl": {
+  "source": "art/r3/gun-d14/carriage_bl.png",
+  "md5": "fdff98d04030080a31192ba194e4e8eb"
+ },
+ "barrel_bl": {
+  "source": "art/r3/gun-d14/r2/barrel/barrel_bl_alt_d14exact.png",
+  "md5": "d66a0a415799e2d944df5e2bb70dd7d7"
+ },
+ "occluder_bl": {
+  "source": "art/r3/gun-d14/occluder_bl.png",
+  "md5": "f79e37c7331d3c223139768e5ea2285f"
+ },
+ "basepatch_br": {
+  "source": "art/r3/gun-d14/r2/patch/basepatch_r2_br.png",
+  "md5": "19b53cfd267ea195237b5c70b6d824dc"
+ },
+ "shadow_br": {
+  "source": "art/r3/gun-d14/r2/patch/shadow_br.png",
+  "md5": "fa29a92882f0ebb153dfdfc31eeeaca3"
+ },
+ "carriage_br": {
+  "source": "art/r3/gun-d14/carriage_br.png",
+  "md5": "83b1189b4dd624cb6351a9cc81d42044"
+ },
+ "barrel_br": {
+  "source": "art/r3/gun-d14/r2/barrel/barrel_br_alt_d14exact.png",
+  "md5": "d5de41532389196767cdbabf035400e8"
+ },
+ "occluder_br": {
+  "source": "art/r3/gun-d14/occluder_br.png",
+  "md5": "31870307b0303cafd939db2e79b880bb"
+ },
+ "bastion_bl": {
+  "source": "art/r3/gun-d14/r2/phone/bastion_bl_r2.png",
+  "md5": "d89c453b6b7c8276425b5340355b1125"
+ },
+ "occluder_phone": {
+  "source": "art/r3/gun-d14/r2/phone/occluder_phone.png",
+  "md5": "52f51379d2d9f8748001f97aed8c8f47"
+ },
+ "muzzle_flash_1": {
+  "source": "art/r3/gun-d14/r2/fx/muzzle_flash_1.png",
+  "md5": "2cc8dcca804ad84d45275d976ca880d7"
+ },
+ "muzzle_flash_2": {
+  "source": "art/r3/gun-d14/r2/fx/muzzle_flash_2.png",
+  "md5": "51d4afd751646926954b14850560d887"
+ },
+ "fire_hit_0": {
+  "source": "art/r3/gun-d14/r2/fx/fire_hit_0_256.png",
+  "md5": "dec095ff5989b193c35630671fed4d80"
+ },
+ "fire_hit_1": {
+  "source": "art/r3/gun-d14/r2/fx/fire_hit_1_256.png",
+  "md5": "0e81f1bd535603833b24fdb240229baf"
+ },
+ "fire_hit_2": {
+  "source": "art/r3/gun-d14/r2/fx/fire_hit_2_256.png",
+  "md5": "8bbdf76125318bc5218d1ba3a428b7d9"
+ },
+ "fire_core_add": {
+  "source": "art/r3/gun-d14/r2/fx/fire_core_add_256.png",
+  "md5": "2d97a4cf07c3795a04edf66e40238348"
+ },
+ "splash_0": {
+  "source": "art/r3/fx/splash_0.png",
+  "md5": "ecb17ca08bf8a40fd333f241fa578912"
+ },
+ "splash_1": {
+  "source": "art/r3/fx/splash_1.png",
+  "md5": "1da22e4e1dfebad870bb408eb3c752e2"
+ },
+ "splash_2": {
+  "source": "art/r3/fx/splash_2.png",
+  "md5": "cc3d72a78254f3e8de27685c52c2ebc5"
+ },
+ "splash_3": {
+  "source": "art/r3/fx/splash_3.png",
+  "md5": "ac3461f629a964a458f3ad61eb81b47a"
+ },
+ "spray": {
+  "source": "art/r3/rig/images/spray.png",
+  "md5": "5d9094374e72281bce747e9b06bd59dc"
+ },
+ "anchor": {
+  "source": "art/r3/rig/images/anchor.png",
+  "md5": "9ffe0a8357cde11daa0f3c5a0dd53292"
+ },
+ "muzzle_flash_0": {
+  "source": "re-cut: r2/fx_r2.py muzzle() with F0 at native scale (build_v2.recut_muzzle)",
+  "md5": "4443e549e9f312c3766e5ebf65656751",
+  "recut": {
+   "common_scale_s": 0.54977,
+   "shipped_F0_extra": 0.5821,
+   "F0": {
+    "fire_len_px": 160,
+    "alpha_extent_px": [
+     15,
+     52,
+     185,
+     147
+    ],
+    "touches_canvas_edge": false
+   },
+   "F1": {
+    "fire_len_px": 238,
+    "alpha_extent_px": [
+     4,
+     18,
+     261,
+     170
+    ],
+    "touches_canvas_edge": false
+   },
+   "F2": {
+    "fire_len_px": 0,
+    "alpha_extent_px": [
+     19,
+     14,
+     247,
+     187
+    ],
+    "touches_canvas_edge": false
+   },
+   "control_F1_byte_identical_to_shipped": true,
+   "control_F2_byte_identical_to_shipped": true,
+   "shipped_F0_fire_len_px": 92,
+   "F0_over_F1_fire_len": 0.672
+  }
+ }
+}

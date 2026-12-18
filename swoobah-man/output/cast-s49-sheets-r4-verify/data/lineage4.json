@@ -1,0 +1,1283 @@
+{
+ "L1": {
+  "same": [
+   "thief/idle/front",
+   "thief/idle/side",
+   "thief/idle/back",
+   "thief/move/front",
+   "thief/move/side",
+   "thief/move/back",
+   "thief/move_in/front",
+   "thief/move_in/side",
+   "thief/move_in/back",
+   "thief/turn/front",
+   "thief/turn/side",
+   "thief/turn/back",
+   "thief/move_out/front",
+   "thief/move_out/side",
+   "thief/move_out/back",
+   "thief/move_out_w1/front",
+   "thief/move_out_w1/side",
+   "thief/move_out_w1/back",
+   "thief/move_out_w2/front",
+   "thief/move_out_w2/side",
+   "thief/move_out_w2/back",
+   "thief/move_out_w3/front",
+   "thief/move_out_w3/side",
+   "thief/move_out_w3/back",
+   "thief/move_out_w4/front",
+   "thief/move_out_w4/side",
+   "thief/move_out_w4/back",
+   "thief/look_s_cam/side",
+   "thief/look_s_up/side",
+   "thief/look_f_l/front",
+   "thief/look_f_r/front",
+   "thief/look_b_l/back",
+   "thief/look_b_r/back",
+   "thief/celebrate/front",
+   "thief/idle_break_a/front",
+   "thief/idle_break_a/side",
+   "thief/idle_break_a/back",
+   "thief/idle_break_b/side",
+   "thief/move_in_from_b/side",
+   "thief/caught/front",
+   "cyan/move/front",
+   "cyan/move/side",
+   "cyan/move/back",
+   "cyan/move_in/front",
+   "cyan/move_in/side",
+   "cyan/move_in/back",
+   "cyan/move_out/front",
+   "cyan/move_out/side",
+   "cyan/move_out/back",
+   "cyan/taunt/front",
+   "cyan/taunt/side",
+   "cyan/taunt/back",
+   "cyan/turn_0172/front",
+   "cyan/turn_0172/side",
+   "cyan/turn_0172/back",
+   "cyan/turn_0506/front",
+   "cyan/turn_0506/side",
+   "cyan/turn_0506/back",
+   "cyan/turn_0839/front",
+   "cyan/turn_0839/side",
+   "cyan/turn_0839/back",
+   "cyan/strike/front",
+   "cyan/strike/side",
+   "cyan/strike/back",
+   "cyan/spook/front",
+   "cyan/spook/side",
+   "cyan/spook/back",
+   "cyan/idle/front",
+   "cyan/blink/front",
+   "cyan/perk/front",
+   "thief/rest/front (partial)",
+   "thief/rest/side (partial)",
+   "thief/rest/back (partial)",
+   "cyan/rest/front (partial)",
+   "cyan/rest/side (partial)",
+   "cyan/rest/back (partial)"
+  ],
+  "differ": [
+   {
+    "rec": "thief/move_hit/front",
+    "fields": [
+     "s49"
+    ],
+    "cells_pid_changed": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15
+    ],
+    "s49_keys": [
+     "cells",
+     "drive"
+    ],
+    "drive": [
+     "distance: the SAME wf as move, while a hit window runs and the thief walks; exit to move at the first frame with t - hitAt >= 972 ms and wf in {0, 8}",
+     "distance: the SAME wf as move, while a hit window runs and the thief walks; exit to move at the first frame with t - hitAt >= 972 ms and wf in {0, 8}; RELEASE while it shows (I-18, v5.1 D3 rule (a)): the carrier ENDS and the travel-view stop move_out_wN plays from the release frame (T6 (c) bucket of the current move_hit wf, same facing); no hit cell for the rest of that window; a new input starts the ordinary move_in"
+    ]
+   },
+   {
+    "rec": "thief/move_hit/side",
+    "fields": [
+     "s49"
+    ],
+    "cells_pid_changed": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15
+    ],
+    "s49_keys": [
+     "cells",
+     "drive"
+    ],
+    "drive": [
+     "distance: the SAME wf as move, while a hit window runs and the thief walks; exit to move at the first frame with t - hitAt >= 972 ms and wf in {0, 8}",
+     "distance: the SAME wf as move, while a hit window runs and the thief walks; exit to move at the first frame with t - hitAt >= 972 ms and wf in {0, 8}; RELEASE while it shows (I-18, v5.1 D3 rule (a)): the carrier ENDS and the travel-view stop move_out_wN plays from the release frame (T6 (c) bucket of the current move_hit wf, same facing); no hit cell for the rest of that window; a new input starts the ordinary move_in"
+    ]
+   },
+   {
+    "rec": "thief/move_hit/back",
+    "fields": [
+     "s49"
+    ],
+    "cells_pid_changed": [],
+    "s49_keys": [
+     "drive"
+    ],
+    "drive": [
+     "distance: the SAME wf as move, while a hit window runs and the thief walks; exit to move at the first frame with t - hitAt >= 972 ms and wf in {0, 8}",
+     "distance: the SAME wf as move, while a hit window runs and the thief walks; exit to move at the first frame with t - hitAt >= 972 ms and wf in {0, 8}; RELEASE while it shows (I-18, v5.1 D3 rule (a)): the carrier ENDS and the travel-view stop move_out_wN plays from the release frame (T6 (c) bucket of the current move_hit wf, same facing); no hit cell for the rest of that window; a new input starts the ordinary move_in"
+    ]
+   },
+   {
+    "rec": "thief/idle_break_b/front",
+    "fields": [
+     "s49"
+    ],
+    "cells_pid_changed": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25
+    ],
+    "s49_keys": [
+     "cells"
+    ]
+   },
+   {
+    "rec": "thief/move_in_from_b/front",
+    "fields": [
+     "s49"
+    ],
+    "cells_pid_changed": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "s49_keys": [
+     "cells"
+    ]
+   },
+   {
+    "rec": "thief/hit/front",
+    "fields": [
+     "s49"
+    ],
+    "cells_pid_changed": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15
+    ],
+    "s49_keys": [
+     "cells",
+     "drive"
+    ],
+    "drive": [
+     "time: n = floor(24 t), t from play.hitAtMs; standing only; FRONT from any facing on the hit frame; f29 -> idle front f0, facing D, clock reset",
+     "time: n = floor(24 t), t from play.hitAtMs; standing only (a walking-hit release never enters this record, v5.1 D3); FRONT from any facing on the hit frame; f29 -> idle front f0, facing D, clock reset"
+    ]
+   }
+  ],
+  "removed": [],
+  "added": [],
+  "top_level_equal": {
+   "s49": false,
+   "tile_board_px": true,
+   "partial": true,
+   "figures": false,
+   "note": false
+  },
+  "s49_keys_differ": [
+   "export_md5",
+   "source_export_md5"
+  ],
+  "figure_keys_differ_thief": [
+   "source"
+  ],
+  "figure_keys_differ_cyan": [
+   "source"
+  ]
+ },
+ "L2": {
+  "identical": 1104,
+  "pid_same_pixels_differ": [
+   [
+    "thief/hit/front",
+    0,
+    "2c2fe9337dd2",
+    70,
+    19
+   ],
+   [
+    "thief/caught/front",
+    0,
+    "319b4ed4ed05",
+    67,
+    19
+   ],
+   [
+    "thief/caught/front",
+    1,
+    "42576a1c885c",
+    65,
+    18
+   ],
+   [
+    "thief/caught/front",
+    2,
+    "202a04fc4e61",
+    67,
+    19
+   ],
+   [
+    "thief/caught/front",
+    3,
+    "22bdb3a2fe4c",
+    68,
+    19
+   ],
+   [
+    "thief/caught/front",
+    4,
+    "076ff8cdfae4",
+    85,
+    20
+   ],
+   [
+    "thief/caught/front",
+    5,
+    "778307b42b59",
+    68,
+    20
+   ],
+   [
+    "thief/caught/front",
+    6,
+    "590550ca1d6a",
+    67,
+    19
+   ],
+   [
+    "thief/caught/front",
+    7,
+    "1c136f8d2425",
+    56,
+    19
+   ],
+   [
+    "thief/caught/front",
+    8,
+    "e19634ad8cbf",
+    73,
+    18
+   ],
+   [
+    "thief/caught/front",
+    9,
+    "2ee607d45132",
+    70,
+    19
+   ],
+   [
+    "thief/caught/front",
+    10,
+    "3843ba8a0bd5",
+    71,
+    21
+   ],
+   [
+    "thief/caught/front",
+    11,
+    "502699c4527c",
+    66,
+    22
+   ]
+  ],
+  "pid_changed": [
+   [
+    "thief/move_hit/front",
+    0,
+    "20554a2b90d4",
+    "e1d59a70244d",
+    166,
+    480
+   ],
+   [
+    "thief/move_hit/front",
+    1,
+    "f727104fe27d",
+    "3bbf7a2de093",
+    162,
+    485
+   ],
+   [
+    "thief/move_hit/front",
+    2,
+    "ec0024886700",
+    "ce1dc29557ad",
+    166,
+    487
+   ],
+   [
+    "thief/move_hit/front",
+    3,
+    "486a7dc7bd72",
+    "2234c4311235",
+    164,
+    487
+   ],
+   [
+    "thief/move_hit/front",
+    4,
+    "6bbed0fab230",
+    "36f5104f27f0",
+    164,
+    480
+   ],
+   [
+    "thief/move_hit/front",
+    5,
+    "ae33de92104c",
+    "b77cdbeb019d",
+    163,
+    482
+   ],
+   [
+    "thief/move_hit/front",
+    6,
+    "689a474b1504",
+    "3b6938012c78",
+    164,
+    494
+   ],
+   [
+    "thief/move_hit/front",
+    7,
+    "ef4f7bafb494",
+    "25853e738072",
+    165,
+    493
+   ],
+   [
+    "thief/move_hit/front",
+    8,
+    "9d25117aa35a",
+    "4faebd904f78",
+    163,
+    480
+   ],
+   [
+    "thief/move_hit/front",
+    9,
+    "1e3235f39b0e",
+    "b254f536ff53",
+    164,
+    496
+   ],
+   [
+    "thief/move_hit/front",
+    10,
+    "c453eab436e4",
+    "e5fdfb8b4894",
+    164,
+    489
+   ],
+   [
+    "thief/move_hit/front",
+    11,
+    "b035853d28c7",
+    "7a3d0246011a",
+    164,
+    489
+   ],
+   [
+    "thief/move_hit/front",
+    12,
+    "a1888d3b3d65",
+    "d5a597799490",
+    165,
+    480
+   ],
+   [
+    "thief/move_hit/front",
+    13,
+    "a6c1adf8dcc7",
+    "de4f12ee66ab",
+    165,
+    477
+   ],
+   [
+    "thief/move_hit/front",
+    14,
+    "ae77a32d7cde",
+    "6d4b944c30a8",
+    165,
+    490
+   ],
+   [
+    "thief/move_hit/front",
+    15,
+    "146ebeb0180c",
+    "98817c57a68d",
+    164,
+    497
+   ],
+   [
+    "thief/move_hit/side",
+    0,
+    "c0b3058458d5",
+    "7d5651c31836",
+    112,
+    141
+   ],
+   [
+    "thief/move_hit/side",
+    1,
+    "e1a6b046e4ca",
+    "fd6cd56d7b7b",
+    255,
+    2210
+   ],
+   [
+    "thief/move_hit/side",
+    2,
+    "574b3bf5daaf",
+    "8fcf3025c080",
+    255,
+    2704
+   ],
+   [
+    "thief/move_hit/side",
+    3,
+    "510a475af17e",
+    "249915fb8b77",
+    255,
+    2797
+   ],
+   [
+    "thief/move_hit/side",
+    4,
+    "f5e9587c3875",
+    "554e4735b3f2",
+    255,
+    2773
+   ],
+   [
+    "thief/move_hit/side",
+    5,
+    "6b16e795db77",
+    "fbe7e0a5a9fd",
+    255,
+    2569
+   ],
+   [
+    "thief/move_hit/side",
+    6,
+    "3c126285f948",
+    "ed1893b5c076",
+    255,
+    1967
+   ],
+   [
+    "thief/move_hit/side",
+    7,
+    "d0218c6fe1f3",
+    "43191cea18f3",
+    113,
+    702
+   ],
+   [
+    "thief/move_hit/side",
+    8,
+    "a454957a2fb3",
+    "4b3bd1afd507",
+    112,
+    141
+   ],
+   [
+    "thief/move_hit/side",
+    9,
+    "76a835ce5037",
+    "56536b6e50a0",
+    255,
+    1524
+   ],
+   [
+    "thief/move_hit/side",
+    10,
+    "c8a22cd52173",
+    "dad961e4040b",
+    255,
+    2022
+   ],
+   [
+    "thief/move_hit/side",
+    11,
+    "f427ce6ca1cb",
+    "d7fdf73406cb",
+    255,
+    2125
+   ],
+   [
+    "thief/move_hit/side",
+    12,
+    "68d8ca0aff49",
+    "4df3f63a11cb",
+    255,
+    1719
+   ],
+   [
+    "thief/move_hit/side",
+    13,
+    "1b81accd5a38",
+    "3b9c4fefb36a",
+    255,
+    1019
+   ],
+   [
+    "thief/move_hit/side",
+    14,
+    "76c4c9a5d78c",
+    "0442086102fd",
+    255,
+    1890
+   ],
+   [
+    "thief/move_hit/side",
+    15,
+    "481546ee2a28",
+    "e90e74307eee",
+    255,
+    1901
+   ],
+   [
+    "thief/idle_break_b/front",
+    1,
+    "1bea90b219a7",
+    "87802717e4d9",
+    255,
+    386
+   ],
+   [
+    "thief/idle_break_b/front",
+    2,
+    "b3a259cd1ba5",
+    "d0f1a900801d",
+    255,
+    452
+   ],
+   [
+    "thief/idle_break_b/front",
+    3,
+    "ad51da8e9438",
+    "9f6253c1a06d",
+    255,
+    472
+   ],
+   [
+    "thief/idle_break_b/front",
+    4,
+    "7fa20c3dd29f",
+    "4673e6de0f29",
+    255,
+    484
+   ],
+   [
+    "thief/idle_break_b/front",
+    5,
+    "6181282e5f17",
+    "c822671c3e76",
+    255,
+    512
+   ],
+   [
+    "thief/idle_break_b/front",
+    6,
+    "f8ff867416ba",
+    "74bd10d34b1e",
+    255,
+    503
+   ],
+   [
+    "thief/idle_break_b/front",
+    7,
+    "a761e4f046be",
+    "993d06ce11be",
+    255,
+    498
+   ],
+   [
+    "thief/idle_break_b/front",
+    8,
+    "ef9bd6893843",
+    "9273f63e72c2",
+    255,
+    498
+   ],
+   [
+    "thief/idle_break_b/front",
+    9,
+    "cb7a9d5d3847",
+    "813eb1b27a82",
+    255,
+    497
+   ],
+   [
+    "thief/idle_break_b/front",
+    10,
+    "a75782ac20f5",
+    "20dbd7cb254b",
+    255,
+    499
+   ],
+   [
+    "thief/idle_break_b/front",
+    11,
+    "295b892eea0c",
+    "595f6377c02a",
+    255,
+    508
+   ],
+   [
+    "thief/idle_break_b/front",
+    12,
+    "7aab1615ea7f",
+    "ce9f74dd1db4",
+    255,
+    519
+   ],
+   [
+    "thief/idle_break_b/front",
+    13,
+    "fcaed9d75593",
+    "b7ace6c10a6f",
+    255,
+    519
+   ],
+   [
+    "thief/idle_break_b/front",
+    14,
+    "b465b670b83f",
+    "fe4085bbdd39",
+    255,
+    519
+   ],
+   [
+    "thief/idle_break_b/front",
+    15,
+    "979d57eb20c2",
+    "5cb3a8f70a8d",
+    255,
+    519
+   ],
+   [
+    "thief/idle_break_b/front",
+    16,
+    "e72b9ae33cad",
+    "105d8979ea17",
+    255,
+    519
+   ],
+   [
+    "thief/idle_break_b/front",
+    17,
+    "91bf4d266af5",
+    "db474513e776",
+    255,
+    519
+   ],
+   [
+    "thief/idle_break_b/front",
+    18,
+    "59e3af5059bf",
+    "0a2e5a0586d9",
+    255,
+    519
+   ],
+   [
+    "thief/idle_break_b/front",
+    19,
+    "20897802ebbb",
+    "7c025ab078e0",
+    255,
+    519
+   ],
+   [
+    "thief/idle_break_b/front",
+    20,
+    "c2139c867632",
+    "974520012ca7",
+    255,
+    519
+   ],
+   [
+    "thief/idle_break_b/front",
+    21,
+    "5e55bdc7ce55",
+    "8966a6084529",
+    255,
+    519
+   ],
+   [
+    "thief/idle_break_b/front",
+    22,
+    "b24f043eeec0",
+    "1ad3811574ad",
+    255,
+    519
+   ],
+   [
+    "thief/idle_break_b/front",
+    23,
+    "8397069c0f96",
+    "c4ccf7ec57a6",
+    255,
+    507
+   ],
+   [
+    "thief/idle_break_b/front",
+    24,
+    "29df5e059388",
+    "c0395b1e3aec",
+    255,
+    432
+   ],
+   [
+    "thief/idle_break_b/front",
+    25,
+    "bdf3b06e3bf3",
+    "6cc4ce2be324",
+    255,
+    375
+   ],
+   [
+    "thief/move_in_from_b/front",
+    0,
+    "584178940bd5",
+    "4c20f894174f",
+    255,
+    519
+   ],
+   [
+    "thief/move_in_from_b/front",
+    1,
+    "584178940bd5",
+    "4c20f894174f",
+    255,
+    519
+   ],
+   [
+    "thief/move_in_from_b/front",
+    2,
+    "21a684b48f14",
+    "0a0769bc334e",
+    255,
+    521
+   ],
+   [
+    "thief/move_in_from_b/front",
+    3,
+    "7f0f71eabd9e",
+    "0ea9e71b0985",
+    255,
+    477
+   ],
+   [
+    "thief/move_in_from_b/front",
+    4,
+    "297c0766a994",
+    "c375fb36effa",
+    255,
+    466
+   ],
+   [
+    "thief/hit/front",
+    1,
+    "b90a75c7ab3b",
+    "a80e9a712f5a",
+    255,
+    727
+   ],
+   [
+    "thief/hit/front",
+    2,
+    "9b144d6a8f18",
+    "7a824446ffc3",
+    255,
+    777
+   ],
+   [
+    "thief/hit/front",
+    3,
+    "4ef8abe122ab",
+    "72f23e1f4715",
+    255,
+    774
+   ],
+   [
+    "thief/hit/front",
+    4,
+    "e3f19ea6942b",
+    "f343b1edf263",
+    255,
+    777
+   ],
+   [
+    "thief/hit/front",
+    5,
+    "fe6fc077c7b0",
+    "8a7f00c6d184",
+    255,
+    4397
+   ],
+   [
+    "thief/hit/front",
+    6,
+    "a94e814e655f",
+    "4812abd58187",
+    255,
+    4512
+   ],
+   [
+    "thief/hit/front",
+    7,
+    "d9c39584102d",
+    "ff3a620ca850",
+    255,
+    4547
+   ],
+   [
+    "thief/hit/front",
+    8,
+    "f9dfd2b3a9d5",
+    "c39ec97d3fa0",
+    255,
+    4477
+   ],
+   [
+    "thief/hit/front",
+    9,
+    "c516c4055801",
+    "bb5c3d3794c5",
+    255,
+    4378
+   ],
+   [
+    "thief/hit/front",
+    10,
+    "42ffaa5db778",
+    "69d7e76bb5c2",
+    255,
+    4071
+   ],
+   [
+    "thief/hit/front",
+    11,
+    "ca2ae9ec2918",
+    "68ece3f9eccd",
+    255,
+    3729
+   ],
+   [
+    "thief/hit/front",
+    12,
+    "e60f1e1efec0",
+    "9ed1415d73b6",
+    255,
+    823
+   ],
+   [
+    "thief/hit/front",
+    13,
+    "212dd21760bb",
+    "c6ba2b076e4a",
+    255,
+    756
+   ],
+   [
+    "thief/hit/front",
+    14,
+    "29743d735de0",
+    "a25cd7ec5e70",
+    255,
+    767
+   ],
+   [
+    "thief/hit/front",
+    15,
+    "39165e28a233",
+    "d6b5a0b85988",
+    255,
+    732
+   ]
+  ],
+  "size_changed": []
+ },
+ "L3": {
+  "thief/idle/front": true,
+  "thief/idle/side": true,
+  "thief/idle/back": true,
+  "thief/move/front": true,
+  "thief/move/side": true,
+  "thief/move/back": true,
+  "thief/move_in/front": true,
+  "thief/move_in/side": true,
+  "thief/move_in/back": true,
+  "thief/turn/front": true,
+  "thief/turn/side": true,
+  "thief/turn/back": true,
+  "thief/move_out/front": true,
+  "thief/move_out/side": true,
+  "thief/move_out/back": true,
+  "thief/move_out_w1/front": true,
+  "thief/move_out_w1/side": true,
+  "thief/move_out_w1/back": true,
+  "thief/move_out_w2/front": true,
+  "thief/move_out_w2/side": true,
+  "thief/move_out_w2/back": true,
+  "thief/move_out_w3/front": true,
+  "thief/move_out_w3/side": true,
+  "thief/move_out_w3/back": true,
+  "thief/move_out_w4/front": true,
+  "thief/move_out_w4/side": true,
+  "thief/move_out_w4/back": true,
+  "thief/look_s_cam/side": true,
+  "thief/look_s_up/side": true,
+  "thief/look_f_l/front": true,
+  "thief/look_f_r/front": true,
+  "thief/look_b_l/back": true,
+  "thief/look_b_r/back": true,
+  "thief/celebrate/front": true,
+  "thief/idle_break_a/front": true,
+  "thief/idle_break_a/side": true,
+  "thief/idle_break_a/back": true,
+  "thief/move_hit/front": false,
+  "thief/move_hit/side": false,
+  "thief/move_hit/back": true,
+  "thief/idle_break_b/front": false,
+  "thief/idle_break_b/side": true,
+  "thief/move_in_from_b/front": false,
+  "thief/move_in_from_b/side": true,
+  "thief/hit/front": false,
+  "thief/caught/front": false,
+  "cyan/move/front": true,
+  "cyan/move/side": true,
+  "cyan/move/back": true,
+  "cyan/move_in/front": true,
+  "cyan/move_in/side": true,
+  "cyan/move_in/back": true,
+  "cyan/move_out/front": true,
+  "cyan/move_out/side": true,
+  "cyan/move_out/back": true,
+  "cyan/taunt/front": true,
+  "cyan/taunt/side": true,
+  "cyan/taunt/back": true,
+  "cyan/turn_0172/front": true,
+  "cyan/turn_0172/side": true,
+  "cyan/turn_0172/back": true,
+  "cyan/turn_0506/front": true,
+  "cyan/turn_0506/side": true,
+  "cyan/turn_0506/back": true,
+  "cyan/turn_0839/front": true,
+  "cyan/turn_0839/side": true,
+  "cyan/turn_0839/back": true,
+  "cyan/strike/front": true,
+  "cyan/strike/side": true,
+  "cyan/strike/back": true,
+  "cyan/spook/front": true,
+  "cyan/spook/side": true,
+  "cyan/spook/back": true,
+  "cyan/idle/front": true,
+  "cyan/blink/front": true,
+  "cyan/perk/front": true,
+  "thief/rest/front": true,
+  "thief/rest/side": true,
+  "thief/rest/back": true,
+  "cyan/rest/front": true,
+  "cyan/rest/side": true,
+  "cyan/rest/back": true
+ },
+ "L4": {
+  "thief": {
+   "md5_r3": "bbf6cf1daa91a734d5e212f2cceecf69",
+   "md5_r4": "9ef0e69ea79579a497f72e610e82cb20",
+   "r3_anims": 592,
+   "r4_anims": 592,
+   "equal": 516,
+   "changed_same_name": [],
+   "removed": 76,
+   "added": 76,
+   "added_non_p": [],
+   "top_level_equal": {
+    "skins": true,
+    "bones": true,
+    "skeleton": true,
+    "slots": true
+   },
+   "order_kept": true,
+   "minus_equal": true,
+   "images_r3": 27,
+   "images_r4": 27,
+   "images_differ": [
+    "front\\stub-L.png"
+   ],
+   "images_only_r4": [],
+   "removed_list": [
+    "146ebeb0180c",
+    "1b81accd5a38",
+    "1bea90b219a7",
+    "1e3235f39b0e",
+    "20554a2b90d4",
+    "20897802ebbb",
+    "212dd21760bb",
+    "21a684b48f14",
+    "295b892eea0c",
+    "29743d735de0",
+    "297c0766a994",
+    "29df5e059388",
+    "39165e28a233",
+    "3c126285f948",
+    "42ffaa5db778",
+    "481546ee2a28",
+    "486a7dc7bd72",
+    "4ef8abe122ab",
+    "510a475af17e",
+    "574b3bf5daaf",
+    "584178940bd5",
+    "59e3af5059bf",
+    "5e55bdc7ce55",
+    "6181282e5f17",
+    "689a474b1504",
+    "68d8ca0aff49",
+    "6b16e795db77",
+    "6bbed0fab230",
+    "76a835ce5037",
+    "76c4c9a5d78c",
+    "7aab1615ea7f",
+    "7f0f71eabd9e",
+    "7fa20c3dd29f",
+    "8397069c0f96",
+    "91bf4d266af5",
+    "979d57eb20c2",
+    "9b144d6a8f18",
+    "9d25117aa35a",
+    "a1888d3b3d65",
+    "a454957a2fb3",
+    "a6c1adf8dcc7",
+    "a75782ac20f5",
+    "a761e4f046be",
+    "a94e814e655f",
+    "ad51da8e9438",
+    "ae33de92104c",
+    "ae77a32d7cde",
+    "b035853d28c7",
+    "b24f043eeec0",
+    "b3a259cd1ba5",
+    "b465b670b83f",
+    "b90a75c7ab3b",
+    "bdf3b06e3bf3",
+    "c0b3058458d5",
+    "c2139c867632",
+    "c453eab436e4",
+    "c516c4055801",
+    "c8a22cd52173",
+    "ca2ae9ec2918",
+    "cb7a9d5d3847",
+    "d0218c6fe1f3",
+    "d9c39584102d",
+    "e1a6b046e4ca",
+    "e3f19ea6942b",
+    "e60f1e1efec0",
+    "e72b9ae33cad",
+    "ec0024886700",
+    "ef4f7bafb494",
+    "ef9bd6893843",
+    "f427ce6ca1cb",
+    "f5e9587c3875",
+    "f727104fe27d",
+    "f8ff867416ba",
+    "f9dfd2b3a9d5",
+    "fcaed9d75593",
+    "fe6fc077c7b0"
+   ],
+   "added_list": [
+    "0442086102fd",
+    "0a0769bc334e",
+    "0a2e5a0586d9",
+    "0ea9e71b0985",
+    "105d8979ea17",
+    "1ad3811574ad",
+    "20dbd7cb254b",
+    "2234c4311235",
+    "249915fb8b77",
+    "25853e738072",
+    "36f5104f27f0",
+    "3b6938012c78",
+    "3b9c4fefb36a",
+    "3bbf7a2de093",
+    "43191cea18f3",
+    "4673e6de0f29",
+    "4812abd58187",
+    "4b3bd1afd507",
+    "4c20f894174f",
+    "4df3f63a11cb",
+    "4faebd904f78",
+    "554e4735b3f2",
+    "56536b6e50a0",
+    "595f6377c02a",
+    "5cb3a8f70a8d",
+    "68ece3f9eccd",
+    "69d7e76bb5c2",
+    "6cc4ce2be324",
+    "6d4b944c30a8",
+    "72f23e1f4715",
+    "74bd10d34b1e",
+    "7a3d0246011a",
+    "7a824446ffc3",
+    "7c025ab078e0",
+    "7d5651c31836",
+    "813eb1b27a82",
+    "87802717e4d9",
+    "8966a6084529",
+    "8a7f00c6d184",
+    "8fcf3025c080",
+    "9273f63e72c2",
+    "974520012ca7",
+    "98817c57a68d",
+    "993d06ce11be",
+    "9ed1415d73b6",
+    "9f6253c1a06d",
+    "a25cd7ec5e70",
+    "a80e9a712f5a",
+    "b254f536ff53",
+    "b77cdbeb019d",
+    "b7ace6c10a6f",
+    "bb5c3d3794c5",
+    "c0395b1e3aec",
+    "c375fb36effa",
+    "c39ec97d3fa0",
+    "c4ccf7ec57a6",
+    "c6ba2b076e4a",
+    "c822671c3e76",
+    "ce1dc29557ad",
+    "ce9f74dd1db4",
+    "d0f1a900801d",
+    "d5a597799490",
+    "d6b5a0b85988",
+    "d7fdf73406cb",
+    "dad961e4040b",
+    "db474513e776",
+    "de4f12ee66ab",
+    "e1d59a70244d",
+    "e5fdfb8b4894",
+    "e90e74307eee",
+    "ed1893b5c076",
+    "f343b1edf263",
+    "fbe7e0a5a9fd",
+    "fd6cd56d7b7b",
+    "fe4085bbdd39",
+    "ff3a620ca850"
+   ]
+  },
+  "cyan": {
+   "md5_r3": "46dfe6e08627ff5e0a7655f995938e9e",
+   "md5_r4": "46dfe6e08627ff5e0a7655f995938e9e",
+   "r3_anims": 443,
+   "r4_anims": 443,
+   "equal": 443,
+   "changed_same_name": [],
+   "removed": 0,
+   "added": 0,
+   "added_non_p": [],
+   "top_level_equal": {
+    "skins": true,
+    "bones": true,
+    "skeleton": true,
+    "slots": true,
+    "physics": true
+   },
+   "order_kept": true,
+   "minus_equal": true,
+   "images_r3": 18,
+   "images_r4": 18,
+   "images_differ": [],
+   "images_only_r4": [],
+   "removed_list": [],
+   "added_list": []
+  }
+ },
+ "L3_summary": {
+  "same_md5": 76,
+  "differ": [
+   "thief/move_hit/front",
+   "thief/move_hit/side",
+   "thief/idle_break_b/front",
+   "thief/move_in_from_b/front",
+   "thief/hit/front",
+   "thief/caught/front"
+  ]
+ }
+}

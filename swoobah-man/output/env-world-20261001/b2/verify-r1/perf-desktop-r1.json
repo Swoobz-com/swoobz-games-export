@@ -1,0 +1,393 @@
+{
+ "vp": "desktop",
+ "round": 1,
+ "order": [
+  "D",
+  "Z1",
+  "FULL"
+ ],
+ "note": "NOISY: shared PC, not quiet; read counts and the env-own drawMs, not single timings",
+ "arms": {
+  "D": {
+   "mem": {
+    "n": 9,
+    "privMiB": 271.9,
+    "wsMiB": 961.1,
+    "procs": [
+     {
+      "pid": 52396,
+      "privMiB": 114.7
+     },
+     {
+      "pid": 56368,
+      "privMiB": 72.6
+     },
+     {
+      "pid": 41244,
+      "privMiB": 35.3
+     },
+     {
+      "pid": 21412,
+      "privMiB": 21.5
+     },
+     {
+      "pid": 63652,
+      "privMiB": 8.5
+     },
+     {
+      "pid": 62172,
+      "privMiB": 8.3
+     }
+    ]
+   },
+   "info": {
+    "jsHeapMiB": 3.3,
+    "envMiB": null,
+    "byKindMiB": null,
+    "groups": null,
+    "zones": null,
+    "cacheBuilds": null,
+    "evictions": null,
+    "canvas": [
+     1568,
+     746
+    ],
+    "mode": "old"
+   },
+   "errs": 0,
+   "fr": {
+    "x1": {
+     "n": 477,
+     "fps": 59.7,
+     "p50": 16.6,
+     "p95": 17.1,
+     "p99": 17.2,
+     "max": 33.5,
+     "over25": 2,
+     "over40": 0,
+     "envDrawMs": null
+    },
+    "x4": {
+     "n": 468,
+     "fps": 58.6,
+     "p50": 16.6,
+     "p95": 17.1,
+     "p99": 33.3,
+     "max": 49.9,
+     "over25": 10,
+     "over40": 1,
+     "envDrawMs": null
+    }
+   }
+  },
+  "Z1": {
+   "mem": {
+    "n": 9,
+    "privMiB": 334.5,
+    "wsMiB": 1074.9,
+    "procs": [
+     {
+      "pid": 51496,
+      "privMiB": 129.9
+     },
+     {
+      "pid": 11772,
+      "privMiB": 118.7
+     },
+     {
+      "pid": 7156,
+      "privMiB": 32.5
+     },
+     {
+      "pid": 51636,
+      "privMiB": 24.7
+     },
+     {
+      "pid": 19948,
+      "privMiB": 9.7
+     },
+     {
+      "pid": 12144,
+      "privMiB": 8.3
+     }
+    ]
+   },
+   "info": {
+    "jsHeapMiB": 5.3,
+    "envMiB": 6.899,
+    "byKindMiB": {
+     "clean-patch": 0.195,
+     "layer-stone": 0.019,
+     "layer-stem": 0.125,
+     "layer-cap": 0.098,
+     "layer-sheet": 0.422,
+     "layer-ring": 0.422,
+     "mask-alpha": 0.208,
+     "pool-native": 1.063,
+     "pool-inner": 0.831,
+     "pool-full": 0.831,
+     "static-layer": 1.223,
+     "sprite": 0.259,
+     "pool-surface": 0.252,
+     "pool-scratch": 0.252,
+     "pool-output": 0.252,
+     "halo": 0.087,
+     "group-canvas": 0.18,
+     "group-output": 0.18
+    },
+    "groups": [
+     "zone1:group:F-B:back:91x97",
+     "zone1:group:F-N1:back:81x85",
+     "zone1:group:steam:98x160"
+    ],
+    "zones": [
+     "zone1:true:cachetrue",
+     "zone2:false:cachefalse"
+    ],
+    "cacheBuilds": 1,
+    "evictions": 0,
+    "canvas": [
+     1568,
+     746
+    ],
+    "mode": "new"
+   },
+   "errs": 1,
+   "fr": {
+    "x1": {
+     "n": 479,
+     "fps": 60,
+     "p50": 16.6,
+     "p95": 17.1,
+     "p99": 17.1,
+     "max": 17.3,
+     "over25": 0,
+     "over40": 0,
+     "envDrawMs": {
+      "back": {
+       "n": 481,
+       "mean": 1.045530143250051,
+       "p50": 1,
+       "p95": 1.600000023841858,
+       "max": 2.4000000953674316,
+       "last": 1.3000000715255737,
+       "drawImageLast": 302
+      },
+      "mid": {
+       "n": 481,
+       "mean": 0.029521828877454984,
+       "p50": 0,
+       "p95": 0.10000002384185791,
+       "max": 0.30000007152557373,
+       "last": 0,
+       "drawImageLast": 0
+      },
+      "front": {
+       "n": 481,
+       "mean": 0.03846153747019302,
+       "p50": 0,
+       "p95": 0.10000002384185791,
+       "max": 0.30000007152557373,
+       "last": 0,
+       "drawImageLast": 15
+      }
+     }
+    },
+    "x4": {
+     "n": 328,
+     "fps": 41.1,
+     "p50": 17,
+     "p95": 33.7,
+     "p99": 50.1,
+     "max": 50.4,
+     "over25": 140,
+     "over40": 11,
+     "envDrawMs": {
+      "back": {
+       "n": 331,
+       "mean": 6.860422947975804,
+       "p50": 6.699999809265137,
+       "p95": 11.5,
+       "max": 22.899999618530273,
+       "last": 5,
+       "drawImageLast": 302
+      },
+      "mid": {
+       "n": 331,
+       "mean": 0.13353474370662538,
+       "p50": 0.10000002384185791,
+       "p95": 0.2999999523162842,
+       "max": 1.2000000476837158,
+       "last": 0.19999992847442627,
+       "drawImageLast": 0
+      },
+      "front": {
+       "n": 331,
+       "mean": 0.3054380650966909,
+       "p50": 0.19999992847442627,
+       "p95": 0.7999999523162842,
+       "max": 5.300000190734863,
+       "last": 0,
+       "drawImageLast": 2
+      }
+     }
+    }
+   }
+  },
+  "FULL": {
+   "mem": {
+    "n": 9,
+    "privMiB": 324.3,
+    "wsMiB": 1052.7,
+    "procs": [
+     {
+      "pid": 38080,
+      "privMiB": 128.4
+     },
+     {
+      "pid": 45612,
+      "privMiB": 114.6
+     },
+     {
+      "pid": 57128,
+      "privMiB": 29.6
+     },
+     {
+      "pid": 20580,
+      "privMiB": 23.6
+     },
+     {
+      "pid": 8760,
+      "privMiB": 9
+     },
+     {
+      "pid": 13652,
+      "privMiB": 8.2
+     }
+    ]
+   },
+   "info": {
+    "jsHeapMiB": 4.8,
+    "envMiB": 9.526,
+    "byKindMiB": {
+     "clean-patch": 0.275,
+     "layer-stone": 0.022,
+     "layer-stem": 0.125,
+     "layer-cap": 0.098,
+     "layer-sheet": 0.422,
+     "layer-ring": 0.422,
+     "mask-alpha": 0.287,
+     "pool-native": 1.58,
+     "pool-inner": 1.149,
+     "pool-full": 1.149,
+     "static-layer": 1.994,
+     "sprite": 0.259,
+     "pool-surface": 0.375,
+     "pool-scratch": 0.375,
+     "pool-output": 0.375,
+     "halo": 0.14,
+     "group-canvas": 0.24,
+     "group-output": 0.24
+    },
+    "groups": [
+     "zone1:group:F-B:back:91x97",
+     "zone1:group:F-N1:back:81x85",
+     "zone1:group:steam:98x160",
+     "zone2:group:steam:98x160"
+    ],
+    "zones": [
+     "zone1:true:cachetrue",
+     "zone2:true:cachetrue"
+    ],
+    "cacheBuilds": 2,
+    "evictions": 0,
+    "canvas": [
+     1568,
+     746
+    ],
+    "mode": "new"
+   },
+   "errs": 0,
+   "fr": {
+    "x1": {
+     "n": 479,
+     "fps": 60,
+     "p50": 16.6,
+     "p95": 17.1,
+     "p99": 17.2,
+     "max": 17.2,
+     "over25": 0,
+     "over40": 0,
+     "envDrawMs": {
+      "back": {
+       "n": 481,
+       "mean": 1.4357588348170576,
+       "p50": 1.399999976158142,
+       "p95": 2,
+       "max": 2.5,
+       "last": 1.5,
+       "drawImageLast": 410
+      },
+      "mid": {
+       "n": 481,
+       "mean": 0.03243243421685423,
+       "p50": 0,
+       "p95": 0.10000002384185791,
+       "max": 0.20000004768371582,
+       "last": 0.10000002384185791,
+       "drawImageLast": 0
+      },
+      "front": {
+       "n": 481,
+       "mean": 0.043659043163370936,
+       "p50": 0,
+       "p95": 0.10000002384185791,
+       "max": 0.20000004768371582,
+       "last": 0.10000002384185791,
+       "drawImageLast": 15
+      }
+     }
+    },
+    "x4": {
+     "n": 247,
+     "fps": 30.9,
+     "p50": 33.3,
+     "p95": 50.1,
+     "p99": 50.3,
+     "max": 66.5,
+     "over25": 202,
+     "over40": 29,
+     "envDrawMs": {
+      "back": {
+       "n": 250,
+       "mean": 12.568800025939941,
+       "p50": 13.100000381469727,
+       "p95": 17.200000762939453,
+       "max": 21.100000381469727,
+       "last": 15.699999928474426,
+       "drawImageLast": 720
+      },
+      "mid": {
+       "n": 250,
+       "mean": 0.192,
+       "p50": 0.20000004768371582,
+       "p95": 0.3999999761581421,
+       "max": 1.9000000953674316,
+       "last": 0.30000007152557373,
+       "drawImageLast": 0
+      },
+      "front": {
+       "n": 250,
+       "mean": 0.3972000012397766,
+       "p50": 0.3999999761581421,
+       "p95": 0.7999999523162842,
+       "max": 4,
+       "last": 0.7000000476837158,
+       "drawImageLast": 15
+      }
+     }
+    }
+   }
+  }
+ }
+}

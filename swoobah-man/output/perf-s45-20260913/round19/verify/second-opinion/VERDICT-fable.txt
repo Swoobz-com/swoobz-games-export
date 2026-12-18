@@ -1,0 +1,69 @@
+# Filed verbatim by the orchestrator, 2026-09-23. second-opinion agent (claude-fable-5-1), diff-only:
+# inputs = round19/diff/task-only-r19.diff (1602 lines, three files) + round19/BRIEF-R19.md
+
+VERDICT: DISAGREE (round-level FAIL; see the verdict line at the end)
+
+Scope honoured: read only `round19/BRIEF-R19.md` and `round19/diff/task-only-r19.diff`. Line numbers below are lines of the diff file. No repo, no gate re-run.
+
+## Per claim — does the DIFF do it?
+
+**Item-1 split (nomask alone / lateshift).** YES in the diff.
+- `nomask` = mask read only: diff 338-346 patches `return !!mask[i];` → count reads, count blank, `return true`. Nothing else in that arm.
+- `lateshift` = the r18 1-px shift, own kind: 347-352. Kind list 328.
+- Harness writes into product state deleted: r18 clearRect/`d.cells[i]=0`/`d.filled-1` blocks removed at 632-642 and 763-773; walk bypass removed at 794-796 (now `if (d.cells && !d.cells[i]) skipped`).
+- Record-key arm 1272-1402: held rAF/rIC from document start (530-535), land record (1295), synchronous 30-sample loop (1300-1325) reading the PAINTED screen (1309) with per-paint `blankDelta` (1302-1304) and the product strip cell read back vs kernel when `source==='record' && cellReady===false` (1314-1323).
+- Gate (a)(b)(c) as a conjunction: 1389-1392; 0 blank blits → INVALID (1389); only late/direct keys → INVALID (1390). Lateshift arm gates: 989-995 and 1232-1235, threshold unchanged (`ge2`, `LSB_MAX`).
+- Product support: per-draw QC `cellReady` now reads the raw mask (220-226) so the blit paths are the only `s41DispCellReady` callers; comments 125-129, 140-146 rewritten. `__s45NomaskHeldCells` retired (CLOSED list respected).
+- Both arms actually firing is a runtime fact, not in the diff.
+
+**U7 per-clause HEAD execution.** MOSTLY in the diff; one structural defect (MAJOR 1).
+- dispagree: cast-level continue (r18 587-596) replaced by per-symbol `naRow` (600) + `symOk` per clause (584, 601-602, 616, 760, 943); silent skips at r18 :652/:714 replaced by `s41Here`/grep-guarded N-A rows (828, 873, 1168, 1215, 1377); phone arms no longer conditioned on `s41ProductAvailable` (1013, 1127). `naRow` writes clause/symbol/typeof/grep and REDs when grep > 0 (403-408). `boundedWait` writes a named row on expiry, N-A only when every waited symbol greps 0, else INVALID failure (412-422).
+- S44: whole-probe exit removed (1472-1477 → 1478-1485); `drain()` reads asserted-absent counters as 0 (1483-1484); B/C service guard N-A when `displayServed` greps 0 (1543, 1556); H split into fillsInPaint N-A + rest-of-H scored (1565-1576); decodeDead/scratchBlits N-A rows (1584-1586); bounded waits (1440-1451, 1462-1464, 1485, 1491); expiry → INVALID exit 1 (1516-1519).
+- NOT in the diff: whether `latePending`/`fillQueued`/`lateQueued` are in S44's `DECLARED_PRODUCT_SYMBOLS` (the `absentLeaf` set at 1483 is built from that list; if they are not declared, `drain` returns `undefined` on HEAD and the wait at 1500 never clears → INVALID on HEAD, i.e. the "S44 runs B-H on HEAD" claim would be false). Cannot be judged from the diff.
+
+**U6.** YES. Rim guard AND→OR at 858 (replaces r18 804). demandSync positive `== 0` at 967 (replaces r18 950), unconditional (also under controls). HEAD N-A by `censusClause` (424-428) when the field is undefined and greps 0. Must-fail kind `demandwarm` exists (360-365) but the diff contains NO "control did not fire → INVALID" line for it (contrast nomask 1389-1391, lateshift 994/1234, twoghost 1397-1399, phone-rim 1220). Builder admits it never fired. See BLOCKER 1.
+
+**U8.** YES. `__s41DispOff` removed 242-251; DIRECT arm = second load with `?disp=off` (883, 1275); census `off` asserted true/false (926-934, 1384); width/frame/rect mismatch → INVALID never skipped (908-916, 1360-1361, 1376); must-fail (a) `directnooff` (883, 1275 → 932/1384 RED). Must-fail (b) enumeration/dunder count 38=38: not in the diff. No new dunder, URL switch or product window global is visible in the product hunk.
+
+**Walk counter writer + in-paint twin + must-fail.** YES in the diff. Writer 63-79 (`recordByteSheetWalkIters` at 68, InPaint at 69), exported recount 16. `walkinpaint` mutation 356-359 (anchor existence in `s41DispLateReserve` not verifiable here). Gate 872-875 (InPaint must be 0 with late misses > 0; 0 late misses → INVALID). MINOR 5 assertion `recordBytesCached == harness-walked allocated` at 866-871. Note: the product walk counts `filled`/`rimFilled` strips (74-75) while the harness/A4 definition is *allocated* (`d.img`, 866) — `recordBytesWalked` itself is never gated, so no false-GREEN, but the two "recounts" disagree.
+
+**Per-draw display source.** YES. 7-8, 163, 172, 181, 190, 198, 208-212, 234 (reset at depth 1). `rec.dispLastBodySource` writers removed (was the last-writer defect). Must-fail `twoghost` 366-369 + 1326-1338 + 1394-1401. Null source → INVALID only in the record-key arm (1365); the 12-key arm (paintKey, 475/911) treats null as "not served" and never marks it INVALID — brief item 6 says INVALID (MINOR).
+
+**U1.** YES (S44 only). Per key first-sample vs only-after-retry + totals: 1539-1542, 1553-1555, 1595-1597. Retry itself untouched.
+
+**U3 (A4 saturation), U4 (A7 nodeadline), A3 (forcewant + sweep same arm).** NOT IN THIS DIFF. The a3c/a4c/a7c harnesses were not handed over; the product has no nodeadline change (it is a harness kind). I cannot confirm or deny these claims. The builder's "it only bites with a long queue" for nodeadline is, per BRIEF-R19 §2 A7, an INVALID arm plus an escalation paragraph — not a number.
+
+**U5 phone clauses.** The R1/A4 phone lines are absent from the diff (nothing re-introduced). The phone-body arm is unchanged except widths printed and bounded waits (1066-1110). See MAJOR 2: the brief's description of that arm does not match the code.
+
+## Gate-diff hunt (r18 shipped → r19)
+- Removed/replaced assertions: r18 748 (`dispOffWorked`, U8), 804 (rim vacuity, U6), 950 (demandSync>0, U6), 959-960 (fillsInPaint not-a-number RED → `censusClause`: still RED when present-in-source, N-A only when grep 0 — U7), 979-987 (nomask conjunction → split, item 1), 1243-1249 (phone-rim must-fire + late-arm RED re-conditioned nomask→lateshift, item 1 split). All under a ruling. Nothing downgraded to a log; nothing replaced by a source-text check except the U7 grep-asserted absences, which the brief itself prescribes.
+- Widenings: rim AND→OR (U6). `served` fallback at 911 widened for a tree that has `cellReady` but no `displaySource` — no measured tree is in that class.
+- Numbers: 12 MiB unchanged (49, comment only 44-48). `S38_MAX_DELTA_FLOOR`, `DEMAND_MS_CEIL`, `LSB_MAX`, `PHONE_LSB_MAX` unchanged. New harness constants without stated derivation: `RK_T0 24000`, `RK_N 30`, `1000/27` (1301), `ghosts<16` / 500 ms stable (549). None is a pass line.
+- CLOSED list: no URL switch added, `__s41DispOff` gone, harness-cleared cell gone, r13-backup/R1/A4-phone not re-introduced.
+- Harness-boolean conditions: `held` skips two readiness waits (542, 549), not gates; `symOk`/`s41Here`/grep guards are U7; `!CONTROL` on scratchBlits pre-existing.
+
+## Ranked findings
+
+**BLOCKER 1 — Item 3 (gating) unmet, and the harness cannot say so by itself.** The U6 must-fail `demandwarm` (360-365) has no fired/not-fired assertion in the diff: if the mutant does not drive `demandSync > 0`, the control run ends GREEN. BRIEF-R19 §2 line 15 makes "control did not fire" INVALID; the builder reports it never fired. Same shape for `walkinpaint` (no INVALID-if-InPaint-stayed-0 line) and, in this diff, no escalation paragraph with numbers replaces the unfired control. Items 1-4 are gating; the round is BLOCKED on the builder's own admission and the diff gives the verifier no self-classifying line to lean on.
+
+**MAJOR 1 — An expired launch wait can be filed as an absence, and a cast/arm can then drop out with exit 0.** `boundedWait` (412-422) decides "asserted absence" by `sourceCount`, which greps only `js/xlplay.js` (379). The board-ready and pellets-ready waits (539-540, 1066, 1172) wait on `window.BOARD_XL_READY` and `window.SwoobahBoardXL.pelletsReady()` — symbols of the board module, not (as far as the diff shows) of xlplay.js. If they grep 0 there, an r18-style occlusion hang is recorded as `N-A asserted absence` (absences, not failures). Then: cached load → 578 sets a status string and `continue` with NO `report.failures` push; phone-body 1069 and phone-rim 1175 skip their assertions with no failure; verdict at 1255 becomes `GREEN-with-N-A`, exitCode 0. Brief line 15: a timed-out launch is INVALID and blocks like RED; line 18: N-A only on a tree whose waited symbols are asserted absent. Whether the grep is 0 I cannot confirm from the diff; the missing failure push at 578/1069/1175 is unconditional structure. (Direct load 887 and record-key 1352 do push INVALID — inconsistent with the other three.)
+
+**MAJOR 2 — Criterion and code disagree on the phone-body arm.** BRIEF-R19 line 27 says the pre-existing phone arms "compare the product cell buffer with the harness kernel at offset 0 on the same canvas (not the screen-offset artifact)". The kept code (1089-1095, unchanged from r18) draws `rec.img` with a HARNESS drawImage at (200,200) on a screen-sized canvas and compares with the harness kernel at (0,0) — no product pixel, and exactly the (200,200)-vs-(0,0) replay that line 27 withdraws R1 for. The builder says the same. As a gate it can only false-RED by artifact on both trees or pass vacuously; the diff keeps it because the brief says "add-only". This needs a ruling, not a build.
+
+**MINOR**
+1. `dispCache.off` N-A is unreachable: `sourceCount('...dispCache.off')` greps the leaf `off` (378), which is > 0 on any source, so `naRow('cached-vs-direct-pair','dispCache.off')` (930) always becomes `RED present-in-source`. Only matters if HEAD's census lacks `off`; false-RED direction.
+2. 12-key arm never marks a null per-draw source INVALID (475, 911); brief item 6 says INVALID. Record-key arm does (1365).
+3. `twoghost`: equal sources reported as an ITEM 6 RED (1399) instead of INVALID "control produced one path"; the "different width" premise (1327) is not asserted, only printed.
+4. Product `s41DispRecordBytesWalk` (74-75) counts filled strips; the A4/harness instrument counts allocated (866); the census recount is never gated; the walk now runs on every `__castS41()` call.
+5. Product comments cite kind `nocache` in `output/perf-s45-20260913/round19/build/a1c-r19.mjs` (97, 155) — a round-output file, not a shipped tool, and not in the brief's kind list; the item-7 orphan script is not in the diff.
+6. Chrome-flags law is checked against the args array the harness builds (434-435, 1430), not the launched process; the comment at 526 concedes puppeteer rewrites `--disable-features`.
+7. Verdict label `GREEN-with-N-A` (1255, 1600) reads as a pass on a run with unscored clauses.
+8. Phone-rim "must fire" line re-conditioned nomask→lateshift (1220-1221): consistent with the split, but it is a control-condition change the brief did not name; the verifier must actually run `--control=lateshift`.
+9. Shipped product comments now carry builder pilot numbers (127-129, 145-146: "30 blank blits, 29 of 30, 202-228 LSB"). Comment only, but a builder number in the artifact of record.
+10. `naRow(..., typeof rows[0].displayServed)` in S44 (1543, 1556) throws if `rows` is empty.
+
+**NOT REACHED from this diff (INSUFFICIENT):** A3/A4/A7 harness changes (U2/U3/U4, incl. the 65 MiB line, saturation precondition, nodeadline ≥ 20 ms); U8(b) enumeration output; S44 declared-symbol list for the three drain counters; `walkinpaint`/`demandwarm` anchor presence; `_qa-xl-play.mjs`, `REVISIT-BOUND.md`; the uncontrolled r19 run being GREEN; both probes completing on LF HEAD.
+
+Summary of what I did NOT find: no assertion deleted, widened, logged-down or made harness-conditional outside U1-U8/item rewrites; no number tuned against a gate; 12 MiB intact; nothing on the CLOSED list back; no new product switch, window global or dunder export.
+
+VERDICT: FAIL — the diff does what its item-1/5/6/U1/U6/U7/U8 claims say at the lines cited, but item 3's must-fail is unfired by the builder's own report (BLOCKER), one harness path can drop an unmeasured cast with exit 0 (MAJOR 1), the phone-body criterion contradicts the code it gates (MAJOR 2), and the A3/A4/A7 claims are not in the artifact handed over.

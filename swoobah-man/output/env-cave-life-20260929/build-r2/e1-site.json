@@ -1,0 +1,27 @@
+{
+ "site": [
+  1149,
+  411
+ ],
+ "moved_px": 53.23,
+ "from": [
+  1126.0,
+  363.0
+ ],
+ "margins_px": {
+  "hot": 1.71,
+  "walk": 23.12,
+  "nonpool_incl_boulders": 3.47,
+  "actor_all_720": 13.27,
+  "ring_hot": 2.21,
+  "ring_nonpool": 1.67
+ },
+ "phone_visible": true,
+ "footprint_radius_px": 5.59,
+ "ring_radius_px": 9.1,
+ "candidates_ok": 1364,
+ "hotspot_margin_requested_px": 2.0,
+ "hotspot_margin_met": false,
+ "search": "every pool px inside the phone camera AND the fixed crop; walk>=3, non-pool incl. boulders>=3, actors>=6; max hotspot margin",
+ "actor_union": "every actor pixel (sprites, shadows, separation rings) over all 720 frames of the 12 s cast loop"
+}

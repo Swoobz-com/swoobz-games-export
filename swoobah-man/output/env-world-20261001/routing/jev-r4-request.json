@@ -1,0 +1,11 @@
+{"state": {
+  "model_facts": {
+    "opus": "Opus 5.5 at HIGH effort: deep reasoning, 3D/rigging/geometry math, careful verification; mid cost.",
+    "sonnet": "Sonnet 5.5 at HIGH effort: strong bulk coding and checks against measurable criteria; cheapest and fastest.",
+    "fable": "Fable 5.1 at MEDIUM effort: most capable of the three but at medium effort; most expensive."
+  },
+  "task": "Build ONE new heavy floating lava stone in Blender (via the Blender MCP execute_code; Blender 5.2.1) for zone 1 of a hand-painted volcano-cave game map: model a chunky rock, texture it from the painted plate's own stone material (projection/bake), match the board camera angle/perspective and the warm-from-below lava light of the painting, render a short sequence of bob/tilt frames (and a lava contact ring) with straight-alpha PNGs at game scale, and integrate them as a new layer in the zone-1 manifest so the 2D-painted look is preserved (renders must not look like CG next to the painting). Mix of 3D geometry/camera matching math, Python, and taste; acceptance partly measurable (palette/luminance match, camera angle) and partly visual."
+ },
+ "questions": {
+  "t8": {"type":"choice","instructions":"Pick the best model for `task` using `model_facts`, weighing 3D geometry/camera math, taste for matching painted art, amount of code, measurability of acceptance, and cost.","criteria":{"opus":"Opus 5.5 high","sonnet":"Sonnet 5.5 high","fable":"Fable 5.1 medium"}}
+ }}

@@ -1,0 +1,94 @@
+{
+ "acMade": 0,
+ "sfx": "on",
+ "wd": [],
+ "label": "before_d1env_2",
+ "sigs": [],
+ "firsts": [],
+ "url": "http://127.0.0.1:5492/boardxl.html?env=new",
+ "cpu": 1,
+ "rows": {
+  "idle": {
+   "frames": 157,
+   "p50": 17.6,
+   "p99": 106.2,
+   "worst": 177.3,
+   "over50": 2
+  },
+  "ALL": {
+   "frames": 1945,
+   "p50": 17.6,
+   "p99": 18.6,
+   "worst": 177.3,
+   "over50": 2
+  },
+  "run": {
+   "frames": 1064,
+   "p50": 17.6,
+   "p99": 18.5,
+   "worst": 35.7,
+   "over50": 0
+  },
+  "ghost-strike": {
+   "frames": 353,
+   "p50": 17.6,
+   "p99": 18.5,
+   "worst": 18.6,
+   "over50": 0
+  },
+  "celebrate": {
+   "frames": 141,
+   "p50": 17.6,
+   "p99": 18.5,
+   "worst": 35.6,
+   "over50": 0
+  },
+  "settled": {
+   "frames": 230,
+   "p50": 17.6,
+   "p99": 18.4,
+   "worst": 18.9,
+   "over50": 0
+  }
+ },
+ "spikes": [
+  {
+   "i": 54,
+   "ts": 4761.8,
+   "t0": 4765,
+   "tag": "idle",
+   "heap": 5338247,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0.4,
+   "eback": 2.1,
+   "marks": 1,
+   "emid": 0,
+   "pdraw": 0.1,
+   "efront": 0.1,
+   "dt": 106.2,
+   "heapPrev": 5679705
+  },
+  {
+   "i": 61,
+   "ts": 4972.9,
+   "t0": 4977.6,
+   "tag": "idle",
+   "heap": 5794608,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0.2,
+   "eback": 3.6,
+   "marks": 1.1,
+   "emid": 0,
+   "pdraw": 2.2,
+   "efront": 0.2,
+   "dt": 177.3,
+   "heapPrev": 5794608
+  }
+ ],
+ "longtasks": [],
+ "errs": [
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ]
+}

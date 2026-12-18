@@ -1,0 +1,53 @@
+{
+ "before(old patch)": {
+  "veil_like": {
+   "px": 437,
+   "max_cluster": 132,
+   "clusters_gt6": 8
+  },
+  "pale": {
+   "px": 41,
+   "max_cluster": 11,
+   "clusters_gt6": 3
+  },
+  "orange": {
+   "px": 531,
+   "max_cluster": 133,
+   "clusters_gt6": 11
+  }
+ },
+ "after": {
+  "veil_like": {
+   "px": 231,
+   "max_cluster": 159,
+   "clusters_gt6": 2
+  },
+  "pale": {
+   "px": 207,
+   "max_cluster": 93,
+   "clusters_gt6": 7
+  },
+  "orange": {
+   "px": 198,
+   "max_cluster": 44,
+   "clusters_gt6": 8
+  }
+ },
+ "plate(no patch)": {
+  "veil_like": {
+   "px": 6828,
+   "max_cluster": 6581,
+   "clusters_gt6": 3
+  },
+  "pale": {
+   "px": 297,
+   "max_cluster": 93,
+   "clusters_gt6": 10
+  },
+  "orange": {
+   "px": 7049,
+   "max_cluster": 6840,
+   "clusters_gt6": 9
+  }
+ }
+}

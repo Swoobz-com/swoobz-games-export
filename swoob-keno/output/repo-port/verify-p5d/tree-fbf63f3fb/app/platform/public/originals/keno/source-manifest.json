@@ -1,0 +1,461 @@
+{
+  "frozenMd5": {
+    "js/math.js": "cac313964ca6fb7f3f96d89dacccdf9c",
+    "js/game.js": "8bd432e8fd002def826ba66a5416a015",
+    "js/chest-ceremony.js": "7055e174c4a2ebd4f967bee5495189b3",
+    "js/rm.js": "848721dc8e94b80e81f3a9edf43ca8f4",
+    "framework/fair.js": "0097b9ca346dd7f9802f58fc134ddfe5",
+    "js/round.js": "c35952fd2aaed2eb1dabfed0932f9e10"
+  },
+  "anchors": [
+    {
+      "file": "js/game.js",
+      "count": 1,
+      "why": "the host asks for every round; round.js minted its own server seed"
+    },
+    {
+      "file": "js/game.js",
+      "count": 1,
+      "why": "dev hooks (forceDraw, serverSeeds, probes) keyed on the hostname are off on every host"
+    },
+    {
+      "file": "js/game.js",
+      "count": 1,
+      "why": "player copy without a dash"
+    },
+    {
+      "file": "js/game.js",
+      "count": 1,
+      "why": "no share link and no client seed field: the host session makes the seeds"
+    },
+    {
+      "file": "js/game.js",
+      "count": 1,
+      "why": "Fair Check shows the host's view: the session lock at once, the checked rounds after close"
+    },
+    {
+      "file": "js/game.js",
+      "count": 1,
+      "why": "no self-verified shared receipt links (they re-derived a locally minted seed)"
+    },
+    {
+      "file": "js/game.js",
+      "count": 1,
+      "why": "the temporary music A/B test switch is a dev probe (REMOVE BEFORE ANY PUBLICATION)"
+    },
+    {
+      "file": "ui-v2/v2.js",
+      "count": 1,
+      "why": "same ladder from the host round module"
+    },
+    {
+      "file": "ui-v2/v2.js",
+      "count": 1,
+      "why": "chart range without a dash (look-n.js parses it, edited to match)"
+    },
+    {
+      "file": "ui-s17/looks.js",
+      "count": 1,
+      "why": "only look N ships"
+    },
+    {
+      "file": "ui-s17/looks.js",
+      "count": 1,
+      "why": "the dev look switch chip is never placed"
+    },
+    {
+      "file": "ui-s17/look-n.js",
+      "count": 1,
+      "why": "the host marks USDC play on <html>; practice keeps the practice wording"
+    },
+    {
+      "file": "ui-s17/look-n.js",
+      "count": 1,
+      "why": "never tell a USDC player that no real money is played"
+    },
+    {
+      "file": "ui-s17/look-n.js",
+      "count": 1,
+      "why": "USDC play already has the platform limits"
+    },
+    {
+      "file": "ui-s17/look-n.js",
+      "count": 1,
+      "why": "balance unit chip names the real unit"
+    },
+    {
+      "file": "ui-s17/look-n.js",
+      "count": 1,
+      "why": "the RTP chip floors at one decimal like the lobby tile (classic reads 96.1, not 96.2, for an exact 96.17%), in BigInt with no float"
+    },
+    {
+      "file": "ui-s17/look-n.js",
+      "count": 1,
+      "why": "RTP range without a dash"
+    },
+    {
+      "file": "ui-s17/look-n.js",
+      "count": 1,
+      "why": "unit word"
+    },
+    {
+      "file": "ui-s17/look-n.js",
+      "count": 1,
+      "why": "unit word"
+    },
+    {
+      "file": "ui-s17/look-n.js",
+      "count": 1,
+      "why": "unit word"
+    },
+    {
+      "file": "ui-s17/look-n.js",
+      "count": 2,
+      "why": "unit word"
+    },
+    {
+      "file": "ui-s17/look-n.js",
+      "count": 1,
+      "why": "unit word"
+    },
+    {
+      "file": "ui-s17/look-n.js",
+      "count": 1,
+      "why": "the strip label names the unit in one word, like USDC: 'Practice credits' collided with THIS ROUND at 375 px and below"
+    },
+    {
+      "file": "ui-s17/look-n.js",
+      "count": 1,
+      "why": "Fair Check names the mode"
+    },
+    {
+      "file": "ui-s17/look-n.js",
+      "count": 1,
+      "why": "sheet title matches the Fair Check chip"
+    },
+    {
+      "file": "ui-s17/look-n.js",
+      "count": 1,
+      "why": "menu entry matches the Fair Check chip"
+    },
+    {
+      "file": "ui-s17/look-n.js",
+      "count": 1,
+      "why": "rules name the real unit"
+    },
+    {
+      "file": "ui-s17/look-n.js",
+      "count": 1,
+      "why": "Fair Check lead tells the truth for each mode (owner ruling F1)"
+    },
+    {
+      "file": "ui-s17/look-n.js",
+      "count": 1,
+      "why": "Fair Check footnote tells the truth for each mode"
+    },
+    {
+      "file": "ui-s17/look-n.js",
+      "count": 1,
+      "why": "the code box now holds the session lock"
+    },
+    {
+      "file": "ui-s17/look-n.js",
+      "count": 1,
+      "why": "labels of the host Fair Check lines"
+    },
+    {
+      "file": "ui-s17/look-n.js",
+      "count": 1,
+      "why": "the session lock is a code row"
+    },
+    {
+      "file": "ui-s17/look-n.js",
+      "count": 1,
+      "why": "parses the chart range written by v2.js"
+    },
+    {
+      "file": "ui-s17/look-n.js",
+      "count": 1,
+      "why": "the chip opens the Fair Check sheet in both modes (session lock in USDC, the practice note otherwise), never a per-round receipt"
+    },
+    {
+      "file": "ui-s17/look-n.js",
+      "count": 1,
+      "why": "the chip's accessible name says what the sheet holds"
+    },
+    {
+      "file": "ui-s17/look-n.js",
+      "count": 1,
+      "why": "the sheet's list is the Fair Check, not a receipt"
+    },
+    {
+      "file": "js/cannon-rig.js",
+      "count": 1,
+      "why": "the Spine runtime ships under runtime/: the repo ignores every vendor/ folder, so a vendor/ copy never reaches a clean checkout"
+    },
+    {
+      "file": "js/cannon-rig.js",
+      "count": 1,
+      "why": "the rig's two dynamic scripts get sha384 pins (filled in by the build once their bytes are known)"
+    },
+    {
+      "file": "js/cannon-rig.js",
+      "count": 1,
+      "why": "a tampered or unpinned rig script is refused (same origin, so no crossorigin attribute is needed); the rig then falls back as on any load failure"
+    },
+    {
+      "file": "framework/arcade.b1.css",
+      "count": 1,
+      "why": "the S11 desktop PNG is not shipped (look N paints the desktop ground from nau-backdrop-desktop.jpg); keeps color, position and size, drops the url that 404ed before look-n.b1.css applied"
+    },
+    {
+      "file": "framework/arcade.b1.css",
+      "count": 1,
+      "why": "the S11 half PNG is not shipped (look N sets the phone ground image to its B1 WebP); keeps color, position and size, drops the url that 404ed before look-n.b1.css applied"
+    },
+    {
+      "file": "ui-s17/look-n.b1.css",
+      "count": 1,
+      "why": "practice money strip fits on short phones: 8 px between label and value on every short portrait width, type 11/15 px up to 399 px and 10.5/14 px up to 372 px, so 99999.99 next to +99999.99 or 9999.99 below zero keeps 8 px between every text box inside the end caps at 360 to 430 px (measured 1 px steps); the USDC strip is unchanged"
+    },
+    {
+      "file": "ui-s17/look-n.js",
+      "count": 1,
+      "why": "phone frames of 664 to 796 px: the board rises under the pennants; the short-frame fit closes the missing px in a fixed order (rope up, board toward the rail, rows, then pennant size down to an 11 px number, then rows again) and leaves a frame that already clears 8 px untouched"
+    },
+    {
+      "file": "ui-s17/look-n.js",
+      "count": 1,
+      "why": "the pennant row and the painted rope ride up and the pennants shrink about their hook by the short-frame fit; 0 and 1 on a frame that clears"
+    },
+    {
+      "file": "ui-s17/look-n.js",
+      "count": 1,
+      "why": "the two tags are 36 px tall (inside their 34 to 44 px range) while the short-frame fit has the rope ride up; 44 px otherwise"
+    },
+    {
+      "file": "ui-s17/look-n.js",
+      "count": 1,
+      "why": "the fit runs in the same task as the board's own layout and lift, so no frame shows the board moved and the pennants not"
+    }
+  ],
+  "modules": [
+    "framework/cabinet.js",
+    "framework/fair.js",
+    "framework/motion.js",
+    "framework/rank.js",
+    "framework/store.js",
+    "framework/timing.js",
+    "js/ambient.js",
+    "js/board-fx.js",
+    "js/cannon-rig.js",
+    "js/cannon.js",
+    "js/chest-ceremony.js",
+    "js/game.js",
+    "js/math.js",
+    "js/pay-disclosure.js",
+    "js/rm.js",
+    "js/round-host.js",
+    "js/s13-water-masks.js",
+    "js/s8-art-data.js",
+    "ui-s17/look-n.js",
+    "ui-s17/looks.js",
+    "ui-v2/v2.js"
+  ],
+  "rigScriptIntegrity": {
+    "/originals/keno/js/rig-data.js": "sha384-bkubrs7/elsjsbtO89arOz/K9T8lNvXVhRTBflvmMxrNEQTDqmzp0mmJmFTroQaF",
+    "/originals/keno/runtime/spine-canvas-4.3.13/spine-canvas.min.js": "sha384-pKr8Sj1HV6ooWUOF10/6OYtXi6ZRK05fQGlFQwkD9Rlbrjh9Vum/pzmpHoFjdoIs"
+  },
+  "notShipped": [
+    "art-s17/d-beam-strip.png",
+    "art-s17/d-deck.jpg",
+    "art-s17/d-slate.png",
+    "art-s17/kit-backdrop-phone.jpg",
+    "art-s17/kit-btn-plate-on.png",
+    "art-s17/kit-btn-plate.png",
+    "art-s17/kit-fire-core.png",
+    "art-s17/kit-fire-ring.png",
+    "art-s17/kit-panel.png",
+    "art-s17/kit-risk-bar.png",
+    "art-s17/kit-risk-on.png",
+    "art/s11/backdrop/desktop-s11-half.png",
+    "art/s11/backdrop/phone-s11.png",
+    "ui-v2/kit/bet-cap.png",
+    "ui-v2/kit/bet-stepper-bar.png",
+    "ui-v2/kit/chart-scroll-h.png",
+    "ui-v2/kit/chart-scroll-v.png",
+    "ui-v2/kit/desk-bar.png",
+    "ui-v2/kit/money-strip.png",
+    "ui-v2/kit/paycell-highlight.png",
+    "ui-v2/kit/pill-disabled.png",
+    "ui-v2/kit/pill-normal.png",
+    "ui-v2/kit/pill-pressed.png",
+    "ui-v2/kit/round-normal.png",
+    "ui-v2/kit/round-pressed.png",
+    "ui-v2/kit/top-plate.png"
+  ],
+  "documentSha256": "40cece6adea3bdb6caad20322f1fd415753eca11a921f0c93b66a335d85f4752",
+  "files": {
+    "SOURCE-NOTICES.txt": "5d6ba57ed2cdb040547fb57e609deed126abbb9ebf2175bedbdbc27cbf0b8b38",
+    "art-b1/desk/art-s16/states/boat_rig_a.webp": "841a2a4c1fc96428c7cfe6d3d7bba014827133b87ad699e6ce6f1530460359b3",
+    "art-b1/desk/art-s16/states/boat_rig_b.webp": "eb0dbaaa9eb7d1f64af1cdf13a3ddc1cfe303f0b18ac30623d136104766cc483",
+    "art-b1/desk/art-s16/states/boat_rig_c.webp": "5f18fcfc294473f922ef516d5627a622884a2b2cd826eab997f65702d80c6bfb",
+    "art-b1/desk/art-s16/states/boat_rig_d.webp": "dff11f000ac71d19de99ba6aefe4cf1588ea5df6d75958aadf852686aae35c47",
+    "art-b1/desk/art-s16/states/boat_wreck_strip_a.webp": "86a3f5bb5f471feee441449e567899237d1847805aa2654c9f9941d37f9469ad",
+    "art-b1/desk/art-s16/states/boat_wreck_strip_b.webp": "af5d739552c708cea8b6621295cad2a4b6b0cfe7f8646653a516b3ac1b535567",
+    "art-b1/desk/art-s16/states/boat_wreck_strip_c.webp": "3d31ed4d4bd7f803485e2daf95e18374911f668c4b9ef2879202b1ec1d9e3e4b",
+    "art-b1/desk/art-s16/states/boat_wreck_strip_d.webp": "3648c4cd7bfb8ba08bdd362c94de0b19036c2cd7c42ff8050815fe94e0f5d258",
+    "art-b1/desk/art-s16/states/plank_a.webp": "706d33da628768c2e4fceb228c3ebad36b2b00677302dc7b443cb3b9fcbec867",
+    "art-b1/desk/art-s16/states/plank_b.webp": "4e6dcd308fc1950bd63e7a0e7e590d7710700b09af4abb94ccde1332e16d135c",
+    "art-b1/desk/art-s16/states/plank_c.webp": "978bf9b4f5e3a899b80c15836770e1cb7d0a943cc5b255a1c863fb45c1885aca",
+    "art-b1/desk/art-s17/nautilus/nau-backdrop-desktop.webp": "09fd288ccba347070d65cc520197b3aeb6aa1715c66779746d3bc17f33e039ee",
+    "art-b1/desk/art/s13/ambient/ambient_crab_strip.webp": "bac9e0c1bb112788389ed658ec6e846d19dbf4c464bf2e104278f267f4bdf5af",
+    "art-b1/desk/art/s13/ambient/ambient_flag_strip.webp": "ff076e9f0dd12bdd480b3d0f52f55f96c94334d2e90d3cebc1c6e776ea9c7107",
+    "art-b1/desk/art/s8/crop/boat_foam.webp": "8e7e8505e8799fca400fa334592db070d53e37e81ccc05d9c7fbea1618eb0f9c",
+    "art-b1/desk/art/s8/crop/boat_hull.webp": "5f56087ae6fd857b89d2b44d0602993ba1e1d2fbfafabdecface695057f3134e",
+    "art-b1/desk/art/s8/crop/boat_idle.webp": "6020279bc749a93f90f71216f6de2a27dd1b6e7e7417b478e5a1ca1f50ce91a7",
+    "art-b1/desk/art/s8/crop/boat_rig.webp": "e15fe42736618ac2d4b9335486e4ea28e373bc2f860c82d5fc9968d0f35ff6c2",
+    "art-b1/desk/art/s8/crop/boat_ripple.webp": "a3e1f4810f1af7c359591b5d8f8670625802103e3e0311f9b75572574200bb2e",
+    "art-b1/desk/art/s8/crop/boat_water_shadow.webp": "f7cb66e8ca7e42d84c55d2cc50a6e5e9e3b54b481c7e5215dcacdbbaf766d122",
+    "art-b1/desk/art/s8/crop/boat_wreck_strip.webp": "2f65f28152cfbe9bdea40cabf6863c0c6569151f8175dbf7defc59a912a0697f",
+    "art-b1/desk/art/s8/crop/chest_closed.webp": "cafa2b6c2e39c699d884c5e7153545fcb143231b13c3f597ec5a3b0a3f862e7b",
+    "art-b1/desk/art/s8/crop/chest_foam.webp": "436d43c0b6a9789d2d1e2a7c4916799608d10579618eff80261b02c9f74e35fe",
+    "art-b1/desk/art/s8/crop/chest_lid_open_strip.webp": "62e32ad9b56c2a1f564b57aefd43514ba541a713ca5f11a4a8b0d235ac6be544",
+    "art-b1/desk/art/s8/crop/chest_surface_foam_strip.webp": "7a9a886adde156a68fb3888cdfee64a6dda01b84f32391e2d62a9bc5c308b2bd",
+    "art-b1/desk/art/s8/crop/chest_water_shadow.webp": "4725fe3fc026a6bc8517c5bd7dbba1ec540a3f382cb946972aeb0b51934e5eaa",
+    "art-b1/desk/art/s8/crop/pick_splash_strip.webp": "c67e3efa04748cf15d522974d0f96fc501e740def6778f38b234ec775df36cd7",
+    "art-b1/desk/art/s8/crop/raft_a_break_strip.webp": "30ea38fb6bc39d6198e1d3e5939242119ec7cc66dafed85cc7ba5fea63efa80e",
+    "art-b1/desk/art/s8/crop/raft_a_foam.webp": "97342118f23ace9a7168c1730a6829e146c35991ea4ae9eb1b1ff32b0216a28a",
+    "art-b1/desk/art/s8/crop/raft_a_idle.webp": "a094f2cc4c4c3e0873a53d5ecec32384b0ee29c7bece9067874d30d6cc06ce7b",
+    "art-b1/desk/art/s8/crop/raft_a_return_strip.webp": "dd6c7697de01297502b53663a48870bc16ec99d9a02b8781c0d3492da302ed11",
+    "art-b1/desk/art/s8/crop/raft_b_break_strip.webp": "1b30c4ffdca8fdb8c252e7fa25302c02de87ec14b2d4bd541f652caa9f94b2f3",
+    "art-b1/desk/art/s8/crop/raft_b_foam.webp": "6499a5fe1729540d0059aa01ee487486486bdf5efe077a25d9d3115a8f59bf3d",
+    "art-b1/desk/art/s8/crop/raft_b_idle.webp": "8b7a22fe2a499b3d88041677b264f037aac4f8bcb4ea6bb54a81ab5f44cec698",
+    "art-b1/desk/art/s8/crop/raft_b_return_strip.webp": "a286a44c93b79e3af8ada246e4b914c2ceb112fb90d3aa3b02d5dd057a295c9e",
+    "art-b1/desk/art/s8/crop/raft_c_break_strip.webp": "2087041ebf0b8c03676be18a0f485de77de553f98eb50cfd6ff70c56d1669a18",
+    "art-b1/desk/art/s8/crop/raft_c_foam.webp": "cf68afcc5042b88cfe5108851c49e5136677c2fcee0092f8ce968ac3a6f04ae4",
+    "art-b1/desk/art/s8/crop/raft_c_idle.webp": "5a372837ff0abc395365e7cb219bc30a02d77374d9944e6bcc79ea20d062b16e",
+    "art-b1/desk/art/s8/crop/raft_c_return_strip.webp": "2298f34f0768861a7dbcb3f8efbd16482c540974bf2253a373f830cf2cc86195",
+    "art-b1/desk/art/s8/crop/raft_shadow.webp": "4022387f609c57576b48f6dc93e2eef4673da8225f5ddf415e75783f679cf952",
+    "art-b1/kit/art-s17/kit-flag-hit.webp": "bd39aecb58830ac68a9527825c5f58bd4afb85473007a351cff3a2a26bb31a26",
+    "art-b1/kit/art-s17/kit-flag-miss.webp": "061da5cb7bb1763034d4500a05e5fbf66bebe09752f303ceaadbf41a4d89dc89",
+    "art-b1/kit/art-s17/kit-flag-plain.webp": "1ee342c315c8acfbba3792f03b735ed18f0762523f53fcad62c21bb37872e942",
+    "art-b1/kit/art-s17/nautilus/nau-bar.webp": "c48cf4f58dfa4f067aac524e47548d314e634ab0b5b1ad1aba304a031136d17e",
+    "art-b1/kit/art-s17/nautilus/nau-chart-cell.webp": "846812b0a07a799cc334b27a423660ecaddf7367aff9ed210493c6190b7c8325",
+    "art-b1/kit/art-s17/nautilus/nau-chart.webp": "ac78e1e7f4c6a0f92f40cfc18c258b7c35e42b1b6fe4482fa738015ff03916ed",
+    "art-b1/kit/art-s17/nautilus/nau-fire-core.webp": "a3e41d1bf8f243d24134cb0de7653c1a3f0d8c6c7311fb560d28511586cb3aae",
+    "art-b1/kit/art-s17/nautilus/nau-fire-wheel.webp": "7f6cef95a3cf6b25cc69d174e28568bc64d1edd0018339290d30d8bafc92031a",
+    "art-b1/kit/art-s17/nautilus/nau-plate-on.webp": "05259f9a7db3c7555997aca704cd1d7438d5a8bd7d02a261ef7d0255ed44c216",
+    "art-b1/kit/art-s17/nautilus/nau-plate.webp": "30c9dde0fb6a52ca07a128d16b536ae7a77295d6c66a6704de0880c3fc9ab8cd",
+    "art-b1/kit/art-s17/nautilus/nau-risk-rail.webp": "ab8ae9dfacc711b03125a7fe4a2acf537ecd8ec9e242538f0363285c9fa63c7e",
+    "art-b1/kit/art-s17/nautilus/nau-round-on.webp": "01795435d78784afe9a06155974d329425864bd6bc11c4cf29956ef795b3b70a",
+    "art-b1/kit/art-s17/nautilus/nau-round.webp": "f602629497c84ae1cebf09853ca26ff375ba324bf547e4d057d8e0b461ff1368",
+    "art-b1/kit/art/s13/rig/swoob_rig_v2_s13.webp": "7baa50fb1390afd9859f695c7522c2e6d63c88c82dafe6725c522031740a5366",
+    "art-b1/masks/water-layout.webp": "8fd93dd0dc67b304d9c9bfff687dc4b2022f40b824b63fb2f383c17a8efecbaf",
+    "art-b1/masks/water-light-desktop.webp": "4fd41f5163bb8c2ecb12a500dee912574839c70d48bae2f9c2cfa902f8bfaa60",
+    "art-b1/masks/water-light-phone.webp": "0f954ac7039095027915d5b5ca42df60e2e8c8730f7f0f6a91bcdafdd0f35637",
+    "art-b1/phone/art-s16/states/boat_rig_a.webp": "16d45695decb553fb410a49852a61ecffb659060eeedab9260e492c3ad0e3055",
+    "art-b1/phone/art-s16/states/boat_rig_b.webp": "ec50ffa218bdeb1ce6dd178cdfc2a0f26ad29d92bd73368bb8df1f053af626d0",
+    "art-b1/phone/art-s16/states/boat_rig_c.webp": "f1d0935197ca16c05ae605781896509760b9b4980d0f40586ad5b659e19e5b76",
+    "art-b1/phone/art-s16/states/boat_rig_d.webp": "c88f2e58e841d97b98d9b78b4c767b73ea850b5d2535e27f5cef1d5360dcf7ab",
+    "art-b1/phone/art-s16/states/boat_wreck_strip_a.webp": "68c4a7c1ad393c1e78a3fd084d9fcd794d712ac54b45eba261cbcaef9694bb96",
+    "art-b1/phone/art-s16/states/boat_wreck_strip_b.webp": "a49fb885f9c85d008a88d8b900acfff149670ebadb6dc1536d13b8caa5815194",
+    "art-b1/phone/art-s16/states/boat_wreck_strip_c.webp": "fe342178b8a0e77d27c0bea5086c5adcb374dfd65b3b007226efa25fbedca816",
+    "art-b1/phone/art-s16/states/boat_wreck_strip_d.webp": "154747c78edadcaf95858a16196a397d37a9e264ff305a27290e4100367e6c2b",
+    "art-b1/phone/art-s16/states/plank_a.webp": "dd3b01c2b72706461b8db7920b025bc693295c388c86fe31b891d448b8a43869",
+    "art-b1/phone/art-s16/states/plank_b.webp": "e776860ef7c0ff466f5c68db57a4a1212ddae47345942607cd77b31cd9343882",
+    "art-b1/phone/art-s16/states/plank_c.webp": "4965e85ea07df54be1d5b60feaf2cab8ca42e721e01a6f2a4063a32a7f5f2e83",
+    "art-b1/phone/art-s17/nautilus/nau-backdrop-phone.webp": "a7b858a5c00594545f0422ba621fcdadcb052005d2ba9b895f9d5c91273b8899",
+    "art-b1/phone/art/s11/backdrop/desktop-s11-half.webp": "5f02bd5cf1bd192b684dbd78f2ddbdb25b580e29a30017d300d86ae90ecd5bdf",
+    "art-b1/phone/art/s11/backdrop/phone-s11.webp": "aabeccbc6c2a744c81f30b8f444a1a60da872a0062812ca38a3faebb31a343d9",
+    "art-b1/phone/art/s13/ambient/ambient_crab_strip.webp": "bac9e0c1bb112788389ed658ec6e846d19dbf4c464bf2e104278f267f4bdf5af",
+    "art-b1/phone/art/s13/ambient/ambient_flag_strip.webp": "ff076e9f0dd12bdd480b3d0f52f55f96c94334d2e90d3cebc1c6e776ea9c7107",
+    "art-b1/phone/art/s13/rig/swoob_rig_v2_s13.webp": "b03133a2446004f8f43bec9478ad0b947707d3c66f4915a609996406e6d5ce5f",
+    "art-b1/phone/art/s8/crop/boat_foam.webp": "e3d3f317e5023fdbb6c2edafd29684b2126b4029a10c61979f7fe56d707cab7d",
+    "art-b1/phone/art/s8/crop/boat_hull.webp": "424e3855a3591fc62244bdf5e232a9f860de0158455fb7dd5ec2bce0d4ce5995",
+    "art-b1/phone/art/s8/crop/boat_idle.webp": "0628c51ac5c5a1871525aea349204fa3b525616bca525db9538fbd2ecc88c072",
+    "art-b1/phone/art/s8/crop/boat_rig.webp": "b166adf7d484b792e0ac605c83dc546348b5b69e1a1157d79128336f3a4fa6ee",
+    "art-b1/phone/art/s8/crop/boat_ripple.webp": "5a78fdef64a976507fc32c6590de358af91765f9ebb8511c982134da2f6fffaa",
+    "art-b1/phone/art/s8/crop/boat_water_shadow.webp": "5c8edea26f913a3f00ee35d4d0a6e43dcae2fa50b72495addf2d744b6ac947a6",
+    "art-b1/phone/art/s8/crop/boat_wreck_strip.webp": "d397b54fc3a6cbc6b8758d53481cb9345395bb13584761fc3a2e697f9b334f72",
+    "art-b1/phone/art/s8/crop/chest_closed.webp": "7562f383f15dde55d89aa9bdda6ae3c71d252088e1c61d7b31d3a0095da36e8f",
+    "art-b1/phone/art/s8/crop/chest_foam.webp": "c02a913a5c84caac2dcfa541971adef1afe1a61a26cd6a46eac0efc39bcf1088",
+    "art-b1/phone/art/s8/crop/chest_lid_open_strip.webp": "45ead8cf96d34c00c61b81669927f0c81d28e368d4e2aa0964f3a0f6919ed575",
+    "art-b1/phone/art/s8/crop/chest_surface_foam_strip.webp": "b75706ed95bb553d6f9625c064eaa892bf190994c30bca6c95554a04db1ecb71",
+    "art-b1/phone/art/s8/crop/chest_water_shadow.webp": "307ee57835f34b22ad502a794591736443c8701bee2a93949947c73188ae96ea",
+    "art-b1/phone/art/s8/crop/pick_splash_strip.webp": "e29df7b5a2731e37133efc7a251c0e71dd9ea7011b84f12c80009874ed551dad",
+    "art-b1/phone/art/s8/crop/raft_a_break_strip.webp": "68dad578e444bcd75f096b8b093c9e7ac8de9c45a55d6b7dd2e0b905e19f6754",
+    "art-b1/phone/art/s8/crop/raft_a_foam.webp": "d7362fe8a95c70b546823f403fb8cd120fb760c1dac4de50c93546a2f5dc8e41",
+    "art-b1/phone/art/s8/crop/raft_a_idle.webp": "b135ed1d91d7759702136ef8cc85bc12af9d489b91024ddac188237099cbb028",
+    "art-b1/phone/art/s8/crop/raft_a_return_strip.webp": "70eaf1ea0dcf2a58dbda35d283454d270da3b4c58550ff4ae35449681574f1c6",
+    "art-b1/phone/art/s8/crop/raft_b_break_strip.webp": "5b5a3047bccde906a8b7a45af91b5fc6dab67f114b71af5046db8c96d27c9729",
+    "art-b1/phone/art/s8/crop/raft_b_foam.webp": "32851d8a3c0daa2520e430c41d1a0a3b1e1a128e08b6ecb51e808dc6e57da35b",
+    "art-b1/phone/art/s8/crop/raft_b_idle.webp": "a685615b8f5077ebbef70e27015037cecc3dae4c463928a3c0017650cd97dc59",
+    "art-b1/phone/art/s8/crop/raft_b_return_strip.webp": "fc9a52a860093175e52e44a680f9a730a2e4414a1b1059f81bdfdd24523cc1e2",
+    "art-b1/phone/art/s8/crop/raft_c_break_strip.webp": "57a76c6426fd70980ea828a1745a5f496bcd9a66ddeffa7887d37f720739ac30",
+    "art-b1/phone/art/s8/crop/raft_c_foam.webp": "d4584a1b01e6ea7fff0ca1b2f8c17c55cdf2a5f7d375db285c5654f24a6ea4de",
+    "art-b1/phone/art/s8/crop/raft_c_idle.webp": "a1650718a7164e1f78364d8c1b50dcd5e33fa191817b04de9976dbff1c354e39",
+    "art-b1/phone/art/s8/crop/raft_c_return_strip.webp": "d586303f45ea645e1f560830a469e803a31314b5391506c6fd102ae7fcd27a2e",
+    "art-b1/phone/art/s8/crop/raft_shadow.webp": "4022387f609c57576b48f6dc93e2eef4673da8225f5ddf415e75783f679cf952",
+    "art-s17/nautilus/nau-backdrop-desktop.jpg": "57225d94c9b95c030dcd03cde2f00faffcc1fb625aa1df0464686a915a600389",
+    "art/r3/deck/chest_coins.png": "3a47403b7c1be066385b64dbd805aef6fa75ff60208db7076e8d066d600aceac",
+    "art/r3/fx/muzzle_0.png": "ac6c3de199f38e3ee234c42bf52b5ad50e871b1988bbe54333288667367c7fb8",
+    "art/r3/fx/muzzle_1.png": "519a23420d1fc6d9344bdb82725d4e96d61ee96dbaec310980ffdedb39ff36dd",
+    "art/r3/fx/muzzle_2.png": "efe819b50cd532713962d1bd952ee0910c73152f0ddcdd5ad68f7798b0e8d888",
+    "art/r3/fx/shell_0.png": "4d8fefb6dffc013b515d9564240f0c5bb97f302154c0c919f75c97d40fcf02e8",
+    "art/r3/fx/splash_0.png": "0d57472681fa2f5d1bad45e373c41b7a6a1bba2666a797324a3eec61b2cfcc93",
+    "art/r3/fx/splash_1.png": "e097640318e75abba924a05b713295a2d259b53636b4c77a4c3c0ee2408f56b8",
+    "art/r3/fx/splash_2.png": "4da354f5325abd8c592a84a1206b18cb7e3d131a23dec701be6b1f943c86165f",
+    "art/r3/fx/splash_3.png": "01920f0fa5402e2becf58d7ab93d5bd30b233192efa8bdad92d42cd24ec972a7",
+    "audio-b1/aac/amb_harbour_loop.m4a": "803b8dad3bae660d508847a5476db3f48adf44d257e8deea085e0fe52a0ebb4f",
+    "audio-b1/aac/mus_a_cozy_harbour_loop.m4a": "d1dd24630c646e8629014fd7b2a5ca82d2422dc6b1370497aebf7230ca3c5c36",
+    "audio-b1/aac/mus_b_playful_adventure_loop.m4a": "0b0d9a4f4561af5ce144eb2721e6880a0ef64b6df999a478d7c304b9ed8abdd0",
+    "audio-b1/opus/amb_harbour_loop.opus": "e77c8588505941890b6119ec1cc9c89dfe79ce3e811ca79c1f74aea627ce67bc",
+    "audio-b1/opus/mus_a_cozy_harbour_loop.opus": "c14e28d56dc1fa48d7e6db32013b950f847eb6bdb2144995ae098f4a3ae80565",
+    "audio-b1/opus/mus_b_playful_adventure_loop.opus": "f70a469be26ad2c1156f32a91a42d9a0dda2a3e42e7db70fc4717955aa0a89fa",
+    "audio-b1/sfx/sfx_01_raft_press.wav": "034bc3148ffe8ed2fdad805d743583700c91dc8fb3abd35212120a9037137211",
+    "audio-b1/sfx/sfx_02_raft_break.wav": "04cb572d55b3c19f9576fb68c52eec139913e647cefb70d5818feddbea2e70ff",
+    "audio-b1/sfx/sfx_03_boat_land.wav": "76deab730e56f59a0cb18281c36d794ee4d853772d42c6cf228f496d45ac91cd",
+    "audio-b1/sfx/sfx_04_cannon.wav": "77e5aaee62b8ff0ff4ee9bddf502dc21f5d7fc71e27d5de76f7317a14772f997",
+    "audio-b1/sfx/sfx_05_boat_hit.wav": "38fad491d7c03c71eee7a59f940be4dc28872ff915fea4d68ec2e25dfc7011ac",
+    "audio-b1/sfx/sfx_06_boat_sink.wav": "597d4425434328dfa65c811b7da03acd1ad86d4fd30b20494c181c4d097e3bf0",
+    "audio-b1/sfx/sfx_07_chest_surface.wav": "96d7a61329f36ec756456f970740285c4fd47d45bcf1c4552735172496a1c643",
+    "audio-b1/sfx/sfx_08a_lid_hinge.wav": "989efd440f695ea1087a2d2cfa5a5332d71135b3d89f8bd015b14f4bece9dbac",
+    "audio-b1/sfx/sfx_08b_coin_jingle.wav": "e4dc0d1ec45210df7a6b2f1e8842a23f9b19473ffca5d2dbdc21ad7a6cf51865",
+    "audio-b1/sfx/sfx_08c_lid_hinge_turbo.wav": "6837d29affc276b131e5b2b268c7dba45cdc8dacd02103ff4a0762a0f4a03338",
+    "fonts/Rubik-OFL.txt": "472cbe7c25441df63e9c7864b43eb3c0f4b3df950c66a76224e6cfe1eae843fb",
+    "fonts/b1/lilitaone-b1.woff2": "d9a8f5a5c576599e129f3a6720f01a73ab69ccd5b5fdb045e50555746b158857",
+    "fonts/b1/rubik-wght-b1.woff2": "7836c758ebf4af52d1e3cba248dc8584c5c3d690d5a4a38b873964c64b3a7d7c",
+    "framework/arcade.b1.css": "3359a1b5dcc7145368c0e478409647b78e0d9b13e0eabc1fa759c49092e43261",
+    "framework/cabinet.js": "a02210d6b81fe0cd32ad389213c607f1fc51e695db5aa8ff0e9988f6739d8b31",
+    "framework/fair.js": "d6ffe587672964b8f14ad22030bd4e43b920854dba97049a727de1da256b4f8a",
+    "framework/motion.js": "24389f0e3bce8a75d11c5d66de5643fe69bfb3142345fc1a25678f7c38389dec",
+    "framework/rank.js": "cb4bbb54240b8a5211ffb916e4a31e7ee6c7cf84f7afff492168316949dba852",
+    "framework/store.js": "f41276a46f9e5308876b11d6a7ea33090492a96d47a2ddcf46e418d688310b3a",
+    "framework/timing.js": "72db2b37be20dc44fba7b6b7ad358752f16fafe5feaa647e6cc323675527655b",
+    "js/ambient.js": "dff6d43a8cb16b4611ed02e670bb2732d035d25ff9e3cc25d7128ced0532280b",
+    "js/board-fx.js": "d00c1df5f723f762dc2f71d24f4ecf4365d0b933cc0abbb2fff31f0689a28f80",
+    "js/cannon-rig.js": "96ad64b696ae723ed864a6fb457faedc9cff678ff3ca0676ea60d769dbe15036",
+    "js/cannon.js": "4a83f02510fae54b8cf7e25c397d89a71782ece13baaee680e423be6b3b22051",
+    "js/chest-ceremony.js": "2bab1c4b213b66812a922005a29abaf1544afc70832a82fe891dac34d8da07dd",
+    "js/game.js": "ba19eb429b1d0af0c071f5cb5c8b709484f4ee05e6313422e0aad5613fd7b3f1",
+    "js/keno-audio.js": "95151e70f9f5710c48bac1e5941c65716df6f196e0fe722051a901d7e5cf7bf7",
+    "js/math.js": "d4eb6acb6f89086252696d214f1e900ba22133c39b9b3471d51acc880c5c7051",
+    "js/pay-disclosure.js": "93008c617e385c864a7a134f6b5ea7916f029ba1e3ec6f18f13a57c834c333b4",
+    "js/rig-data.js": "896111cc56346de1b6f942ca158fb3fbd0daea0acfc3840c50e7bddd0fc05fd8",
+    "js/rm.js": "28ef9514969916542c26c0c9487f988ee160364e66e9536c031c573f00a6707f",
+    "js/round-host.js": "93f9a8b4463f1265ff8bd830d4d238c96bd7b9d4e937410f2624b08f76d04f75",
+    "js/s13-water-masks.js": "f41315d147bed76e4946c159f9a913818814c2982dd753d910946e63eaa10814",
+    "js/s8-art-data.js": "c7a48f53dd2bde6374fec8f659dc833e9a0af8dc0f322167704cba6a08335b64",
+    "runtime/spine-canvas-4.3.13/LICENSE": "435774fb793b0f67892899fc934f98009e64fd90ad3ab964117274e279a0f50e",
+    "runtime/spine-canvas-4.3.13/SOURCE.txt": "a54a6a6a5c91f25cb7de947dd4e7906ba8356a60afd04b43e046f6a93d623cec",
+    "runtime/spine-canvas-4.3.13/spine-canvas.min.js": "416be22ccc6ca7f8312ddd8c93dcf155757e27709119ef902d628d9fbcabd92a",
+    "styles.b1.css": "8665ff7a8604fc9c03048586cc3c8db55c909f4a4d8716057177b26725ac7d90",
+    "ui-s17/look-n.b1.css": "759804ccddd9af1c5b9107b027884317304033818f2003c04b2eb8bdc220117a",
+    "ui-s17/look-n.js": "5777e5fa351bd35ef91376137b2103b790db36d59fb17381d7968b8655e4b1e2",
+    "ui-s17/looks.b1.css": "06180151335c2c0d9c15f185ad97889fa131e9292b02c9203fedb263da0ec60f",
+    "ui-s17/looks.js": "05558ac6c0fb5198127f66640951488a413bef06d93f67c63bb44d369b825bb6",
+    "ui-v2/v2.b1.css": "2d7cef953e14ef9266fcf3c61afc58f98f8c04de793c1985d58d2abe3a8bcc65",
+    "ui-v2/v2.js": "5179970eb4b7c322010aab21080f42d63626493e38f37d41dbcc8d807c95ef0d"
+  }
+}

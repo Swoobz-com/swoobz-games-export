@@ -1,0 +1,64 @@
+== HEAD vs prev
+parseStakeMicro    identical
+stakeRungFor       identical
+fmtMicro           identical
+wagerRequestOpen   identical
+lossLimitMicro     identical
+lossLimitReached   identical
+parseRounds        identical
+nextPace           MISSING(old)
+createPace         identical
+paceFace           identical
+paceNote           identical
+createWheelSpin    DIFFERENT
+const MICRO_PER_UNIT       identical
+const BET_NOTE_MS          identical
+const AUTO_ROUNDS_MIN      identical
+const AUTO_ROUNDS_MAX      identical
+const AUTO_ROUNDS_DIGITS   identical
+const LOSS_OFF             identical
+const WHEEL_SPIN_MS        identical
+const WHEEL_RUN_TURN_MS    identical
+const WHEEL_COAST_MS       identical
+const WHEEL_REST_DEG       DIFFERENT: export const WHEEL_REST_DEG = 45; -> export const WHEEL_REST_DEG = 36;
+commit() lines only in old: []
+commit() lines only in new: ["\t\t\tlastTyped = micro;"]
+range() identical: true
+public/originals/keno/js/game.js                     byte-identical
+public/originals/keno/js/round-host.js               byte-identical
+public/originals/keno/js/math.js                     byte-identical
+lib/casino/keno/keno-math.ts                         byte-identical
+lib/casino/keno/keno-constants.json                  byte-identical
+lib/casino/keno/keno-draw.ts                         byte-identical
+== HEAD vs base
+parseStakeMicro    identical
+stakeRungFor       identical
+fmtMicro           identical
+wagerRequestOpen   identical
+lossLimitMicro     identical
+lossLimitReached   identical
+parseRounds        identical
+nextPace           MISSING(old)
+createPace         identical
+paceFace           identical
+paceNote           identical
+createWheelSpin    DIFFERENT
+const MICRO_PER_UNIT       identical
+const BET_NOTE_MS          identical
+const AUTO_ROUNDS_MIN      identical
+const AUTO_ROUNDS_MAX      identical
+const AUTO_ROUNDS_DIGITS   identical
+const LOSS_OFF             identical
+const WHEEL_SPIN_MS        identical
+const WHEEL_RUN_TURN_MS    DIFFERENT: undefined -> export const WHEEL_RUN_TURN_MS = 900;
+const WHEEL_COAST_MS       DIFFERENT: undefined -> export const WHEEL_COAST_MS = 1000;
+const WHEEL_REST_DEG       DIFFERENT: undefined -> export const WHEEL_REST_DEG = 36;
+commit() lines only in old: ["\t\t\t\tsay(\"Change it between rounds\");"]
+commit() lines only in new: ["\t\t\tlastTyped = micro;","\t\t\t\tsay(","\t\t\t\t\troundOn()","\t\t\t\t\t\t? \"Change it between rounds\"","\t\t\t\t\t\t: \"That bet is not open right now\","]
+range() identical: true
+public/originals/keno/js/game.js                     byte-identical
+public/originals/keno/js/round-host.js               byte-identical
+public/originals/keno/js/math.js                     byte-identical
+lib/casino/keno/keno-math.ts                         byte-identical
+lib/casino/keno/keno-constants.json                  byte-identical
+lib/casino/keno/keno-draw.ts                         byte-identical

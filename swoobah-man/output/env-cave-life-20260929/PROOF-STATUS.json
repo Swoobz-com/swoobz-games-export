@@ -1,0 +1,20 @@
+{
+  "stage": "B five-second prototype",
+  "maker_agent_id": "aa5082357bd3aa634",
+  "maker_reported_model": "claude-opus-5-5[1m]",
+  "orchestrator_verdict": "PARTIAL / NOT ACCEPTED for full render; source hashes confirmed, extremes viewed, two admitted defects and unreliable checks require bounded review",
+  "built": ["fA", "fB", "fE", "R-a", "R-b", "R-c main rock only", "E1 four sparks", "P1"],
+  "not_built_yet": ["P2", "E2", "R-c edge bubble", "24-second composed preview"],
+  "admitted_defects": ["eruption glow overlaps 27 hotspot pixels up to +15 L*", "tracked spark travel smaller than planned"],
+  "measurement_gaps": ["cap lag disagrees with intended model", "rock exposed-region ghost detector often null", "RM board differences need separation of ambient from pellet gameplay", "global hotspot maximum excludes reported event violation"],
+  "independent_reviews": {
+    "technical": {"agent": "verotty", "id": "a52789d442d756272", "selector": "opus", "jev_probability": 0.93, "jev_confidence": 0.9, "status": "completed; verdict and evidence saved in verify-proof/ or judge-proof/ respectively; see STAGE-B-REPAIR.md for reconciled findings"},
+    "visual": {"agent": "aliveness-director", "id": "a2a3d0f5f761489b0", "selector": "opus", "jev_probability": 0.93, "jev_confidence": 0.9, "status": "completed; verdict and evidence saved in verify-proof/ or judge-proof/ respectively; see STAGE-B-REPAIR.md for reconciled findings"}
+  },
+  "source_md5_checked": {
+    "xlplay.js": "546b89d6c02bd12c95f62058bf3257a5",
+    "boardxl.js": "a22e946b82a50fdab16510217fd0b4f9",
+    "boardxl-map.js": "b1d51d8b7d3be695056cda058806c7c5"
+  },
+  "decision": "Both reviews reconciled: technical FAIL (one major hotspot self-exclusion, not missing root lag/spark travel); visual REPAIR FIRST (rock ghost rim, deforming orb, plume outline static, phone eruption clarity). Codotty resumed on opus for one bounded stage-B repair via STAGE-B-REPAIR.md; outcome pending. No 24-second render yet."
+}

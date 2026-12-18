@@ -1,0 +1,1270 @@
+{
+  "canvas": [
+    432,
+    488
+  ],
+  "tileFrame": [
+    40,
+    168,
+    352,
+    320
+  ],
+  "pad": 2,
+  "note": "box = [x,y,w,h] in canvas px; css = % of the tile frame (place the cropped image inside a tile-sized box exactly where the full canvas put it); strips: frames left->right, each frameW wide, background-size = frames*100% x 100%.",
+  "boatWaterlineMeasured": {
+    "canvas": [
+      222.5,
+      364.0
+    ],
+    "how": "centre of boat_ripple alpha bbox (ripple ring at the water plane)"
+  },
+  "files": {
+    "boat_foam.png": {
+      "src": "art/s8/v2/out/boat_foam.png",
+      "canvas": [
+        432,
+        488
+      ],
+      "tileFrame": [
+        40,
+        168,
+        352,
+        320
+      ],
+      "box": [
+        114,
+        292,
+        232,
+        142
+      ],
+      "empty": false,
+      "runtime": true,
+      "frames": 1,
+      "frameW": 232,
+      "frameH": 142,
+      "css": {
+        "left": "21.0227%",
+        "top": "38.7500%",
+        "width": "65.9091%",
+        "height": "44.3750%",
+        "backgroundSize": "100% 100%"
+      },
+      "anchors": {
+        "waterline": {
+          "canvas": [
+            222.5,
+            364.0
+          ],
+          "local": [
+            108.5,
+            72.0
+          ],
+          "localPct": [
+            "46.7672%",
+            "50.7042%"
+          ],
+          "tilePct": [
+            "51.8466%",
+            "61.2500%"
+          ],
+          "kind": "boat hull waterline centre (centre of boat_ripple alpha bbox (ripple ring at the water plane))"
+        }
+      }
+    },
+    "boat_hull.png": {
+      "src": "art/s8/v2/out/boat_hull.png",
+      "canvas": [
+        432,
+        488
+      ],
+      "tileFrame": [
+        40,
+        168,
+        352,
+        320
+      ],
+      "box": [
+        105,
+        194,
+        255,
+        238
+      ],
+      "empty": false,
+      "runtime": true,
+      "frames": 1,
+      "frameW": 255,
+      "frameH": 238,
+      "css": {
+        "left": "18.4659%",
+        "top": "8.1250%",
+        "width": "72.4432%",
+        "height": "74.3750%",
+        "backgroundSize": "100% 100%"
+      },
+      "anchors": {
+        "waterline": {
+          "canvas": [
+            222.5,
+            364.0
+          ],
+          "local": [
+            117.5,
+            170.0
+          ],
+          "localPct": [
+            "46.0784%",
+            "71.4286%"
+          ],
+          "tilePct": [
+            "51.8466%",
+            "61.2500%"
+          ],
+          "kind": "boat hull waterline centre (centre of boat_ripple alpha bbox (ripple ring at the water plane))"
+        }
+      }
+    },
+    "boat_idle.png": {
+      "src": "art/s8/v2/out/boat_idle.png",
+      "canvas": [
+        432,
+        488
+      ],
+      "tileFrame": [
+        40,
+        168,
+        352,
+        320
+      ],
+      "box": [
+        105,
+        15,
+        255,
+        419
+      ],
+      "empty": false,
+      "runtime": false,
+      "frames": 1,
+      "frameW": 255,
+      "frameH": 419,
+      "css": {
+        "left": "18.4659%",
+        "top": "-47.8125%",
+        "width": "72.4432%",
+        "height": "130.9375%",
+        "backgroundSize": "100% 100%"
+      },
+      "anchors": {
+        "waterline": {
+          "canvas": [
+            222.5,
+            364.0
+          ],
+          "local": [
+            117.5,
+            349.0
+          ],
+          "localPct": [
+            "46.0784%",
+            "83.2936%"
+          ],
+          "tilePct": [
+            "51.8466%",
+            "61.2500%"
+          ],
+          "kind": "boat hull waterline centre (centre of boat_ripple alpha bbox (ripple ring at the water plane))"
+        }
+      }
+    },
+    "boat_rig.png": {
+      "src": "art/s8/v2/out/boat_rig.png",
+      "canvas": [
+        432,
+        488
+      ],
+      "tileFrame": [
+        40,
+        168,
+        352,
+        320
+      ],
+      "box": [
+        124,
+        15,
+        232,
+        305
+      ],
+      "empty": false,
+      "runtime": true,
+      "frames": 1,
+      "frameW": 232,
+      "frameH": 305,
+      "css": {
+        "left": "23.8636%",
+        "top": "-47.8125%",
+        "width": "65.9091%",
+        "height": "95.3125%",
+        "backgroundSize": "100% 100%"
+      },
+      "anchors": {
+        "waterline": {
+          "canvas": [
+            222.5,
+            364.0
+          ],
+          "local": [
+            98.5,
+            349.0
+          ],
+          "localPct": [
+            "42.4569%",
+            "114.4262%"
+          ],
+          "tilePct": [
+            "51.8466%",
+            "61.2500%"
+          ],
+          "kind": "boat hull waterline centre (centre of boat_ripple alpha bbox (ripple ring at the water plane))"
+        },
+        "rigPivot": {
+          "canvas": [
+            276.5,
+            260.8
+          ],
+          "local": [
+            152.5,
+            245.8
+          ],
+          "localPct": [
+            "65.7328%",
+            "80.5902%"
+          ],
+          "tilePct": [
+            "67.1875%",
+            "29.0000%"
+          ],
+          "kind": "rig rotation pivot (HANDOFF v2 value)"
+        }
+      }
+    },
+    "boat_ripple.png": {
+      "src": "art/s8/v2/out/boat_ripple.png",
+      "canvas": [
+        432,
+        488
+      ],
+      "tileFrame": [
+        40,
+        168,
+        352,
+        320
+      ],
+      "box": [
+        90,
+        316,
+        266,
+        97
+      ],
+      "empty": false,
+      "runtime": true,
+      "frames": 1,
+      "frameW": 266,
+      "frameH": 97,
+      "css": {
+        "left": "14.2045%",
+        "top": "46.2500%",
+        "width": "75.5682%",
+        "height": "30.3125%",
+        "backgroundSize": "100% 100%"
+      },
+      "anchors": {
+        "waterline": {
+          "canvas": [
+            222.5,
+            364.0
+          ],
+          "local": [
+            132.5,
+            48.0
+          ],
+          "localPct": [
+            "49.8120%",
+            "49.4845%"
+          ],
+          "tilePct": [
+            "51.8466%",
+            "61.2500%"
+          ],
+          "kind": "boat hull waterline centre (centre of boat_ripple alpha bbox (ripple ring at the water plane))"
+        }
+      }
+    },
+    "boat_water_shadow.png": {
+      "src": "art/s8/v2/out/boat_water_shadow.png",
+      "canvas": [
+        432,
+        488
+      ],
+      "tileFrame": [
+        40,
+        168,
+        352,
+        320
+      ],
+      "box": [
+        52,
+        295,
+        341,
+        171
+      ],
+      "empty": false,
+      "runtime": true,
+      "frames": 1,
+      "frameW": 341,
+      "frameH": 171,
+      "css": {
+        "left": "3.4091%",
+        "top": "39.6875%",
+        "width": "96.8750%",
+        "height": "53.4375%",
+        "backgroundSize": "100% 100%"
+      },
+      "anchors": {
+        "waterline": {
+          "canvas": [
+            222.5,
+            364.0
+          ],
+          "local": [
+            170.5,
+            69.0
+          ],
+          "localPct": [
+            "50.0000%",
+            "40.3509%"
+          ],
+          "tilePct": [
+            "51.8466%",
+            "61.2500%"
+          ],
+          "kind": "boat hull waterline centre (centre of boat_ripple alpha bbox (ripple ring at the water plane))"
+        }
+      }
+    },
+    "boat_wreck_strip.png": {
+      "src": "art/s8/v4/out/boat_wreck_strip.png",
+      "canvas": [
+        432,
+        488
+      ],
+      "tileFrame": [
+        40,
+        168,
+        352,
+        320
+      ],
+      "box": [
+        98,
+        15,
+        266,
+        473
+      ],
+      "empty": false,
+      "runtime": true,
+      "frames": 5,
+      "frameW": 266,
+      "frameH": 473,
+      "css": {
+        "left": "16.4773%",
+        "top": "-47.8125%",
+        "width": "75.5682%",
+        "height": "147.8125%",
+        "backgroundSize": "500% 100%"
+      },
+      "anchors": {
+        "waterline": {
+          "canvas": [
+            222.5,
+            364.0
+          ],
+          "local": [
+            124.5,
+            349.0
+          ],
+          "localPct": [
+            "46.8045%",
+            "73.7844%"
+          ],
+          "tilePct": [
+            "51.8466%",
+            "61.2500%"
+          ],
+          "kind": "boat hull waterline centre (centre of boat_ripple alpha bbox (ripple ring at the water plane))"
+        }
+      }
+    },
+    "chest_closed.png": {
+      "src": "art/s8/v4/out/chest_closed.png",
+      "canvas": [
+        432,
+        488
+      ],
+      "tileFrame": [
+        40,
+        168,
+        352,
+        320
+      ],
+      "box": [
+        53,
+        177,
+        315,
+        289
+      ],
+      "empty": false,
+      "runtime": true,
+      "frames": 1,
+      "frameW": 315,
+      "frameH": 289,
+      "css": {
+        "left": "3.6932%",
+        "top": "2.8125%",
+        "width": "89.4886%",
+        "height": "90.3125%",
+        "backgroundSize": "100% 100%"
+      },
+      "anchors": {}
+    },
+    "chest_foam.png": {
+      "src": "art/s8/v4/out/chest_foam.png",
+      "canvas": [
+        432,
+        488
+      ],
+      "tileFrame": [
+        40,
+        168,
+        352,
+        320
+      ],
+      "box": [
+        66,
+        324,
+        295,
+        117
+      ],
+      "empty": false,
+      "runtime": true,
+      "frames": 1,
+      "frameW": 295,
+      "frameH": 117,
+      "css": {
+        "left": "7.3864%",
+        "top": "48.7500%",
+        "width": "83.8068%",
+        "height": "36.5625%",
+        "backgroundSize": "100% 100%"
+      },
+      "anchors": {}
+    },
+    "chest_lid_open_strip.png": {
+      "src": "art/s8/v4/out/chest_lid_open_strip.png",
+      "canvas": [
+        432,
+        488
+      ],
+      "tileFrame": [
+        40,
+        168,
+        352,
+        320
+      ],
+      "box": [
+        51,
+        51,
+        337,
+        415
+      ],
+      "empty": false,
+      "runtime": true,
+      "frames": 6,
+      "frameW": 337,
+      "frameH": 415,
+      "css": {
+        "left": "3.1250%",
+        "top": "-36.5625%",
+        "width": "95.7386%",
+        "height": "129.6875%",
+        "backgroundSize": "600% 100%"
+      },
+      "anchors": {}
+    },
+    "chest_surface_foam_strip.png": {
+      "src": "art/s8/v4/out/chest_surface_foam_strip.png",
+      "canvas": [
+        432,
+        488
+      ],
+      "tileFrame": [
+        40,
+        168,
+        352,
+        320
+      ],
+      "box": [
+        50,
+        337,
+        307,
+        111
+      ],
+      "empty": false,
+      "runtime": true,
+      "frames": 6,
+      "frameW": 307,
+      "frameH": 111,
+      "css": {
+        "left": "2.8409%",
+        "top": "52.8125%",
+        "width": "87.2159%",
+        "height": "34.6875%",
+        "backgroundSize": "600% 100%"
+      },
+      "anchors": {}
+    },
+    "chest_water_shadow.png": {
+      "src": "art/s8/v4/out/chest_water_shadow.png",
+      "canvas": [
+        432,
+        488
+      ],
+      "tileFrame": [
+        40,
+        168,
+        352,
+        320
+      ],
+      "box": [
+        48,
+        341,
+        332,
+        147
+      ],
+      "empty": false,
+      "runtime": true,
+      "frames": 1,
+      "frameW": 332,
+      "frameH": 147,
+      "css": {
+        "left": "2.2727%",
+        "top": "54.0625%",
+        "width": "94.3182%",
+        "height": "45.9375%",
+        "backgroundSize": "100% 100%"
+      },
+      "anchors": {}
+    },
+    "pick_splash_strip.png": {
+      "src": "art/s8/v2/out/pick_splash_strip.png",
+      "canvas": [
+        432,
+        488
+      ],
+      "tileFrame": [
+        40,
+        168,
+        352,
+        320
+      ],
+      "box": [
+        46,
+        251,
+        353,
+        182
+      ],
+      "empty": false,
+      "runtime": true,
+      "frames": 6,
+      "frameW": 353,
+      "frameH": 182,
+      "css": {
+        "left": "1.7045%",
+        "top": "25.9375%",
+        "width": "100.2841%",
+        "height": "56.8750%",
+        "backgroundSize": "600% 100%"
+      },
+      "anchors": {}
+    },
+    "raft_a_break_strip.png": {
+      "src": "art/s8/v3/out/raft_a_break_strip.png",
+      "canvas": [
+        432,
+        488
+      ],
+      "tileFrame": [
+        40,
+        168,
+        352,
+        320
+      ],
+      "box": [
+        26,
+        240,
+        394,
+        248
+      ],
+      "empty": false,
+      "runtime": true,
+      "frames": 8,
+      "frameW": 394,
+      "frameH": 248,
+      "css": {
+        "left": "-3.9773%",
+        "top": "22.5000%",
+        "width": "111.9318%",
+        "height": "77.5000%",
+        "backgroundSize": "800% 100%"
+      },
+      "anchors": {
+        "waterline": {
+          "canvas": [
+            216.0,
+            476
+          ],
+          "local": [
+            190.0,
+            236
+          ],
+          "localPct": [
+            "48.2234%",
+            "95.1613%"
+          ],
+          "tilePct": [
+            "50.0000%",
+            "96.2500%"
+          ],
+          "kind": "raft waterline, canvas y 476 (x = canvas centre)"
+        }
+      }
+    },
+    "raft_a_foam.png": {
+      "src": "art/s8/v3/out/raft_a_foam.png",
+      "canvas": [
+        432,
+        488
+      ],
+      "tileFrame": [
+        40,
+        168,
+        352,
+        320
+      ],
+      "box": [
+        48,
+        391,
+        368,
+        81
+      ],
+      "empty": false,
+      "runtime": true,
+      "frames": 1,
+      "frameW": 368,
+      "frameH": 81,
+      "css": {
+        "left": "2.2727%",
+        "top": "69.6875%",
+        "width": "104.5455%",
+        "height": "25.3125%",
+        "backgroundSize": "100% 100%"
+      },
+      "anchors": {
+        "waterline": {
+          "canvas": [
+            216.0,
+            476
+          ],
+          "local": [
+            168.0,
+            85
+          ],
+          "localPct": [
+            "45.6522%",
+            "104.9383%"
+          ],
+          "tilePct": [
+            "50.0000%",
+            "96.2500%"
+          ],
+          "kind": "raft waterline, canvas y 476 (x = canvas centre)"
+        }
+      }
+    },
+    "raft_a_idle.png": {
+      "src": "art/s8/v3/out/raft_a_idle.png",
+      "canvas": [
+        432,
+        488
+      ],
+      "tileFrame": [
+        40,
+        168,
+        352,
+        320
+      ],
+      "box": [
+        40,
+        240,
+        376,
+        240
+      ],
+      "empty": false,
+      "runtime": true,
+      "frames": 1,
+      "frameW": 376,
+      "frameH": 240,
+      "css": {
+        "left": "0.0000%",
+        "top": "22.5000%",
+        "width": "106.8182%",
+        "height": "75.0000%",
+        "backgroundSize": "100% 100%"
+      },
+      "anchors": {
+        "waterline": {
+          "canvas": [
+            216.0,
+            476
+          ],
+          "local": [
+            176.0,
+            236
+          ],
+          "localPct": [
+            "46.8085%",
+            "98.3333%"
+          ],
+          "tilePct": [
+            "50.0000%",
+            "96.2500%"
+          ],
+          "kind": "raft waterline, canvas y 476 (x = canvas centre)"
+        }
+      }
+    },
+    "raft_a_return_strip.png": {
+      "src": "art/s8/v3/out/raft_a_return_strip.png",
+      "canvas": [
+        432,
+        488
+      ],
+      "tileFrame": [
+        40,
+        168,
+        352,
+        320
+      ],
+      "box": [
+        27,
+        240,
+        393,
+        248
+      ],
+      "empty": false,
+      "runtime": true,
+      "frames": 5,
+      "frameW": 393,
+      "frameH": 248,
+      "css": {
+        "left": "-3.6932%",
+        "top": "22.5000%",
+        "width": "111.6477%",
+        "height": "77.5000%",
+        "backgroundSize": "500% 100%"
+      },
+      "anchors": {
+        "waterline": {
+          "canvas": [
+            216.0,
+            476
+          ],
+          "local": [
+            189.0,
+            236
+          ],
+          "localPct": [
+            "48.0916%",
+            "95.1613%"
+          ],
+          "tilePct": [
+            "50.0000%",
+            "96.2500%"
+          ],
+          "kind": "raft waterline, canvas y 476 (x = canvas centre)"
+        }
+      }
+    },
+    "raft_b_break_strip.png": {
+      "src": "art/s8/v3/out/raft_b_break_strip.png",
+      "canvas": [
+        432,
+        488
+      ],
+      "tileFrame": [
+        40,
+        168,
+        352,
+        320
+      ],
+      "box": [
+        23,
+        236,
+        379,
+        252
+      ],
+      "empty": false,
+      "runtime": true,
+      "frames": 8,
+      "frameW": 379,
+      "frameH": 252,
+      "css": {
+        "left": "-4.8295%",
+        "top": "21.2500%",
+        "width": "107.6705%",
+        "height": "78.7500%",
+        "backgroundSize": "800% 100%"
+      },
+      "anchors": {
+        "waterline": {
+          "canvas": [
+            216.0,
+            476
+          ],
+          "local": [
+            193.0,
+            240
+          ],
+          "localPct": [
+            "50.9235%",
+            "95.2381%"
+          ],
+          "tilePct": [
+            "50.0000%",
+            "96.2500%"
+          ],
+          "kind": "raft waterline, canvas y 476 (x = canvas centre)"
+        }
+      }
+    },
+    "raft_b_foam.png": {
+      "src": "art/s8/v3/out/raft_b_foam.png",
+      "canvas": [
+        432,
+        488
+      ],
+      "tileFrame": [
+        40,
+        168,
+        352,
+        320
+      ],
+      "box": [
+        182,
+        456,
+        153,
+        23
+      ],
+      "empty": false,
+      "runtime": true,
+      "frames": 1,
+      "frameW": 153,
+      "frameH": 23,
+      "css": {
+        "left": "40.3409%",
+        "top": "90.0000%",
+        "width": "43.4659%",
+        "height": "7.1875%",
+        "backgroundSize": "100% 100%"
+      },
+      "anchors": {
+        "waterline": {
+          "canvas": [
+            216.0,
+            476
+          ],
+          "local": [
+            34.0,
+            20
+          ],
+          "localPct": [
+            "22.2222%",
+            "86.9565%"
+          ],
+          "tilePct": [
+            "50.0000%",
+            "96.2500%"
+          ],
+          "kind": "raft waterline, canvas y 476 (x = canvas centre)"
+        }
+      }
+    },
+    "raft_b_idle.png": {
+      "src": "art/s8/v3/out/raft_b_idle.png",
+      "canvas": [
+        432,
+        488
+      ],
+      "tileFrame": [
+        40,
+        168,
+        352,
+        320
+      ],
+      "box": [
+        37,
+        236,
+        359,
+        251
+      ],
+      "empty": false,
+      "runtime": true,
+      "frames": 1,
+      "frameW": 359,
+      "frameH": 251,
+      "css": {
+        "left": "-0.8523%",
+        "top": "21.2500%",
+        "width": "101.9886%",
+        "height": "78.4375%",
+        "backgroundSize": "100% 100%"
+      },
+      "anchors": {
+        "waterline": {
+          "canvas": [
+            216.0,
+            476
+          ],
+          "local": [
+            179.0,
+            240
+          ],
+          "localPct": [
+            "49.8607%",
+            "95.6175%"
+          ],
+          "tilePct": [
+            "50.0000%",
+            "96.2500%"
+          ],
+          "kind": "raft waterline, canvas y 476 (x = canvas centre)"
+        }
+      }
+    },
+    "raft_b_return_strip.png": {
+      "src": "art/s8/v3/out/raft_b_return_strip.png",
+      "canvas": [
+        432,
+        488
+      ],
+      "tileFrame": [
+        40,
+        168,
+        352,
+        320
+      ],
+      "box": [
+        24,
+        236,
+        377,
+        252
+      ],
+      "empty": false,
+      "runtime": true,
+      "frames": 5,
+      "frameW": 377,
+      "frameH": 252,
+      "css": {
+        "left": "-4.5455%",
+        "top": "21.2500%",
+        "width": "107.1023%",
+        "height": "78.7500%",
+        "backgroundSize": "500% 100%"
+      },
+      "anchors": {
+        "waterline": {
+          "canvas": [
+            216.0,
+            476
+          ],
+          "local": [
+            192.0,
+            240
+          ],
+          "localPct": [
+            "50.9284%",
+            "95.2381%"
+          ],
+          "tilePct": [
+            "50.0000%",
+            "96.2500%"
+          ],
+          "kind": "raft waterline, canvas y 476 (x = canvas centre)"
+        }
+      }
+    },
+    "raft_c_break_strip.png": {
+      "src": "art/s8/v3/out/raft_c_break_strip.png",
+      "canvas": [
+        432,
+        488
+      ],
+      "tileFrame": [
+        40,
+        168,
+        352,
+        320
+      ],
+      "box": [
+        25,
+        238,
+        373,
+        250
+      ],
+      "empty": false,
+      "runtime": true,
+      "frames": 8,
+      "frameW": 373,
+      "frameH": 250,
+      "css": {
+        "left": "-4.2614%",
+        "top": "21.8750%",
+        "width": "105.9659%",
+        "height": "78.1250%",
+        "backgroundSize": "800% 100%"
+      },
+      "anchors": {
+        "waterline": {
+          "canvas": [
+            216.0,
+            476
+          ],
+          "local": [
+            191.0,
+            238
+          ],
+          "localPct": [
+            "51.2064%",
+            "95.2000%"
+          ],
+          "tilePct": [
+            "50.0000%",
+            "96.2500%"
+          ],
+          "kind": "raft waterline, canvas y 476 (x = canvas centre)"
+        }
+      }
+    },
+    "raft_c_foam.png": {
+      "src": "art/s8/v3/out/raft_c_foam.png",
+      "canvas": [
+        432,
+        488
+      ],
+      "tileFrame": [
+        40,
+        168,
+        352,
+        320
+      ],
+      "box": [
+        40,
+        447,
+        221,
+        25
+      ],
+      "empty": false,
+      "runtime": true,
+      "frames": 1,
+      "frameW": 221,
+      "frameH": 25,
+      "css": {
+        "left": "0.0000%",
+        "top": "87.1875%",
+        "width": "62.7841%",
+        "height": "7.8125%",
+        "backgroundSize": "100% 100%"
+      },
+      "anchors": {
+        "waterline": {
+          "canvas": [
+            216.0,
+            476
+          ],
+          "local": [
+            176.0,
+            29
+          ],
+          "localPct": [
+            "79.6380%",
+            "116.0000%"
+          ],
+          "tilePct": [
+            "50.0000%",
+            "96.2500%"
+          ],
+          "kind": "raft waterline, canvas y 476 (x = canvas centre)"
+        }
+      }
+    },
+    "raft_c_idle.png": {
+      "src": "art/s8/v3/out/raft_c_idle.png",
+      "canvas": [
+        432,
+        488
+      ],
+      "tileFrame": [
+        40,
+        168,
+        352,
+        320
+      ],
+      "box": [
+        38,
+        238,
+        354,
+        247
+      ],
+      "empty": false,
+      "runtime": true,
+      "frames": 1,
+      "frameW": 354,
+      "frameH": 247,
+      "css": {
+        "left": "-0.5682%",
+        "top": "21.8750%",
+        "width": "100.5682%",
+        "height": "77.1875%",
+        "backgroundSize": "100% 100%"
+      },
+      "anchors": {
+        "waterline": {
+          "canvas": [
+            216.0,
+            476
+          ],
+          "local": [
+            178.0,
+            238
+          ],
+          "localPct": [
+            "50.2825%",
+            "96.3563%"
+          ],
+          "tilePct": [
+            "50.0000%",
+            "96.2500%"
+          ],
+          "kind": "raft waterline, canvas y 476 (x = canvas centre)"
+        }
+      }
+    },
+    "raft_c_return_strip.png": {
+      "src": "art/s8/v3/out/raft_c_return_strip.png",
+      "canvas": [
+        432,
+        488
+      ],
+      "tileFrame": [
+        40,
+        168,
+        352,
+        320
+      ],
+      "box": [
+        26,
+        238,
+        371,
+        250
+      ],
+      "empty": false,
+      "runtime": true,
+      "frames": 5,
+      "frameW": 371,
+      "frameH": 250,
+      "css": {
+        "left": "-3.9773%",
+        "top": "21.8750%",
+        "width": "105.3977%",
+        "height": "78.1250%",
+        "backgroundSize": "500% 100%"
+      },
+      "anchors": {
+        "waterline": {
+          "canvas": [
+            216.0,
+            476
+          ],
+          "local": [
+            190.0,
+            238
+          ],
+          "localPct": [
+            "51.2129%",
+            "95.2000%"
+          ],
+          "tilePct": [
+            "50.0000%",
+            "96.2500%"
+          ],
+          "kind": "raft waterline, canvas y 476 (x = canvas centre)"
+        }
+      }
+    },
+    "raft_shadow.png": {
+      "src": "art/s8/v2/out/raft_shadow.png",
+      "canvas": [
+        432,
+        488
+      ],
+      "tileFrame": [
+        40,
+        168,
+        352,
+        320
+      ],
+      "box": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "empty": true,
+      "runtime": true,
+      "frames": 1,
+      "frameW": 1,
+      "frameH": 1,
+      "css": {
+        "left": "-11.3636%",
+        "top": "-52.5000%",
+        "width": "0.2841%",
+        "height": "0.3125%",
+        "backgroundSize": "100% 100%"
+      },
+      "anchors": {}
+    }
+  },
+  "memory": {
+    "runtime": {
+      "frames": 77,
+      "decodedBeforeMiB": 61.923,
+      "decodedAfterMiB": 24.817,
+      "pngBytesBefore": 6284325,
+      "pngBytesAfter": 5591706
+    },
+    "allIncludingReference": {
+      "frames": 78,
+      "decodedBeforeMiB": 62.728,
+      "decodedAfterMiB": 25.224,
+      "pngBytesBefore": 6425380,
+      "pngBytesAfter": 5702228
+    }
+  }
+}

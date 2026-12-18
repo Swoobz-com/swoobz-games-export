@@ -1,0 +1,100 @@
+{
+ "label": "desktop_1x",
+ "viewport": "1600x900@1",
+ "cpuThrottle": 1,
+ "rows": {
+  "idle": {
+   "frames": 1409,
+   "fpsMean": 231,
+   "p50ms": 4.2,
+   "p95ms": 4.3,
+   "p99ms": 8.4,
+   "worstMs": 16.7,
+   "over20ms_pct": 0,
+   "over33ms_pct": 0
+  },
+  "ALL": {
+   "frames": 22409,
+   "fpsMean": 223.7,
+   "p50ms": 4.2,
+   "p95ms": 4.3,
+   "p99ms": 8.4,
+   "worstMs": 283.4,
+   "over20ms_pct": 0.2,
+   "over33ms_pct": 0.2
+  },
+  "run": {
+   "frames": 14824,
+   "fpsMean": 230.4,
+   "p50ms": 4.2,
+   "p95ms": 4.3,
+   "p99ms": 8.3,
+   "worstMs": 283.4,
+   "over20ms_pct": 0.1,
+   "over33ms_pct": 0.1
+  },
+  "ghost-strike": {
+   "frames": 2008,
+   "fpsMean": 224.9,
+   "p50ms": 4.2,
+   "p95ms": 8.3,
+   "p99ms": 8.4,
+   "worstMs": 20.8,
+   "over20ms_pct": 0,
+   "over33ms_pct": 0
+  },
+  "warden-approach": {
+   "frames": 1602,
+   "fpsMean": 232.5,
+   "p50ms": 4.2,
+   "p95ms": 4.3,
+   "p99ms": 8.4,
+   "worstMs": 20.8,
+   "over20ms_pct": 0.1,
+   "over33ms_pct": 0
+  },
+  "warden-withdraw": {
+   "frames": 1117,
+   "fpsMean": 232.3,
+   "p50ms": 4.2,
+   "p95ms": 4.3,
+   "p99ms": 8.4,
+   "worstMs": 16.7,
+   "over20ms_pct": 0,
+   "over33ms_pct": 0
+  },
+  "celebrate": {
+   "frames": 512,
+   "fpsMean": 157.1,
+   "p50ms": 4.2,
+   "p95ms": 4.3,
+   "p99ms": 116.7,
+   "worstMs": 233.3,
+   "over20ms_pct": 1.8,
+   "over33ms_pct": 1.6
+  },
+  "settled": {
+   "frames": 858,
+   "fpsMean": 156.8,
+   "p50ms": 4.2,
+   "p95ms": 4.3,
+   "p99ms": 116.7,
+   "worstMs": 141.8,
+   "over20ms_pct": 2,
+   "over33ms_pct": 2
+  },
+  "warden-search": {
+   "frames": 79,
+   "fpsMean": 225.7,
+   "p50ms": 4.2,
+   "p95ms": 8.3,
+   "p99ms": 8.4,
+   "worstMs": 8.4,
+   "over20ms_pct": 0,
+   "over33ms_pct": 0
+  }
+ },
+ "errs": [
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ]
+}

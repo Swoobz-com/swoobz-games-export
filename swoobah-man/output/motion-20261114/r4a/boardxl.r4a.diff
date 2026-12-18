@@ -1,0 +1,86 @@
+--- a/js/boardxl.js
++++ b/js/boardxl.js
+@@ -255,6 +255,20 @@
+     return 1 + CAM_DRIFT_DEPTH * Math.sin(camDriftMs / CAM_DRIFT_PERIOD_MS * 6.2832);
+   }
+ 
++  /* r4a PUNCH: xlplay's zoom m >= 1 about a plate-px pivot, over the drift; base size untouched.
++   * Live camera only (like the drift), never reduced motion. */
++  var punchM = 1, punchX = 0, punchY = 0, punchAlways = false;
++  function camPunch(m, px, py) { punchM = m > 1 ? m : 1; punchX = px; punchY = py; }
++  function punchLive() { return punchM !== 1 && (driftIsLive || punchAlways) && !prefersReducedMotion(); }
++  function punch(cw, ch) {
++    var v = view, s = v.scale, k = punchM;
++    if (!punchLive()) return v;
++    v.scale = s * k; v.w *= k; v.h *= k;
++    v.x -= punchX * s * (k - 1); v.y -= punchY * s * (k - 1);
++    if (CAM.on) { if (v.w > cw) v.x = Math.min(0, Math.max(cw - v.w, v.x)); if (v.h > ch) v.y = Math.min(0, Math.max(ch - v.h, v.y)); }
++    return v;
++  }
++
+   function layout(cw, ch) {
+     var s = Math.min(cw / PLATE_W, ch / PLATE_H);
+     if (CAM.on) s *= CAM.zoom;
+@@ -279,7 +293,7 @@
+     if (!CAM.on) {
+       view.x = Math.round((cw - view.w) / 2);
+       view.y = Math.round((ch - view.h) / 2);
+-      return view;
++      return punch(cw, ch);
+     }
+     /* the focus point at the middle of the window, then clamped so the plate can never leave a
+      * gap: an edge of the world is a hard stop, not a black band. An axis the plate is smaller
+@@ -290,7 +304,7 @@
+       : Math.min(0, Math.max(cw - view.w, cw / 2 - CAM.fx * s));
+     view.y = view.h <= ch ? Math.round((ch - view.h) / 2)
+       : Math.min(0, Math.max(ch - view.h, ch / 2 - CAM.fy * s));
+-    return view;
++    return punch(cw, ch);
+   }
+ 
+   /** S38: the ONLY camera API. `{on, zoom, fx, fy}` in PLATE pixels; omitted keys keep their
+@@ -899,7 +913,9 @@
+    *  the direct path -- HEAD's lights -- whenever the drift is not live or no slot holds. */
+   function drawPathLights(ctx) {
+     var i, j, xy, s;
+-    if (lightsMode === 'layer' && driftIsLive && !CAM.on && spritesPossible() && ctx.canvas && (HAS_BITMAP || lightsSrc === 'canvas' || HAS_OFFSCREEN)) {
++    // r4a: a punch frame is off the drift curve: direct path
++    if (punchLive()) { lightLayer.lastScale = 0; lightLayer.ds = 0; }
++    else if (lightsMode === 'layer' && driftIsLive && !CAM.on && spritesPossible() && ctx.canvas && (HAS_BITMAP || lightsSrc === 'canvas' || HAS_OFFSCREEN)) {
+       laneTable();
+       var cw = ctx.canvas.width, ch = ctx.canvas.height;
+       var slopeKnown = lightLayer.lastScale !== 0;
+@@ -993,8 +1009,9 @@
+   function drawBoardMarks(ctx, t, eaten) {
+     var i, j, xy, s;
+     warmSprites();
+-    drawPathLights(ctx);
+-    var F = marksFx, now = F ? F.clock() : 0, rm = F ? !!F.rm : false;
++    var F = marksFx;
++    ctx.save(); ctx.globalAlpha *= 1 - (F && F.dimPath || 0); drawPathLights(ctx); ctx.restore();   // r4a dim
++    var now = F ? F.clock() : 0, rm = F ? !!F.rm : false;
+     var lt = F ? now - F.lightAt : -1, lighting = lt >= 0 && lt < FX_LIGHT_MS, N = MOVE.cols * MOVE.rows;
+     if (F) drawFlare(ctx, now, rm);
+     for (j = 0; j < MOVE.rows; j++) for (i = 0; i < MOVE.cols; i++) {
+@@ -1232,11 +1249,12 @@
+     if (!lanternsReady()) return;
+     ctx.save();
+     ctx.globalCompositeOperation = 'lighter';
++    var lk = 1 - (marksFx && marksFx.dimLantern || 0);   // r4a
+     for (var i = 0; i < LANTERNS.length; i++) {
+       var c = lanternClasses[i];
+       if (!c) continue;
+       var L = LANTERNS[i];
+-      ctx.globalAlpha = lanternAlpha(t, L.p);
++      ctx.globalAlpha = lanternAlpha(t, L.p) * lk;
+       ctx.drawImage(c.img, view.x + L.x * view.scale - c.R, view.y + L.y * view.scale - c.R);
+     }
+     ctx.restore();
+@@ -1290,6 +1308,7 @@
+      * window.pinDrift(0) calls, and it is what makes every gate see the un-drifted board. */
+     camClock: camClock,
+     camDriftZoom: camDriftZoom,
++    camPunch: camPunch, __punchAlways: function (v) { punchAlways = !!v; },
+     CAM_DRIFT_DEPTH: CAM_DRIFT_DEPTH, CAM_DRIFT_PERIOD_MS: CAM_DRIFT_PERIOD_MS,
+     /* S45 round 3 — the path-light layer's instrument seam (read-only counters + the A/B switch).
+      * __lightsLayer() = {mode, builds, blits, direct, refused, scaleB, pmax, w, h, n, lagPx,

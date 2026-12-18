@@ -1,0 +1,270 @@
+<title>Swoobah Man tot live</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  color-scheme: dark;
+  --ground:#141015; --panel:#1e1820; --panel-2:#272029; --line:#3a303b;
+  --ink:#f1e8de; --muted:#a8999f; --faint:#6f6268;
+  --lava:#ff7a3d; --ok:#7fd49a; --wait:#f2b85b; --now:#ff7a3d; --later:#8d7f86; --s46:#6fd6e6;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font:15px/1.6 var(--body);margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:20px;padding-block:32px 90px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.12}
+h1{font-size:clamp(30px,4.4vw,48px);font-weight:800;letter-spacing:-.01em}
+h2{font-size:clamp(22px,2.6vw,28px);font-weight:800}
+h3{font-size:16px;font-weight:600;font-family:var(--body)}
+p{margin:0}
+a{color:var(--s46)}
+code{font:13px var(--mono);color:var(--ink);background:var(--panel-2);padding:1px 5px;border-radius:4px}
+.eyebrow{font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.lede{max-width:66ch;color:var(--muted);margin-top:12px;font-size:16px}
+.lede b{color:var(--ink);font-weight:600}
+.muted{color:var(--muted)}
+
+/* route */
+.route{margin-top:30px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;position:relative}
+@media (max-width:900px){.route{grid-template-columns:1fr}}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 14px 16px;display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit}
+.step:hover{border-color:var(--muted)}
+.step.now{border-color:var(--now);box-shadow:0 0 0 1px var(--now) inset}
+.step .k{font:500 12px var(--mono);color:var(--faint);display:flex;justify-content:space-between;gap:8px}
+.step h3{font-family:var(--display);font-size:19px;font-weight:800}
+.step p{color:var(--muted);font-size:13.5px;line-height:1.5}
+.pill{font:500 11px var(--mono);letter-spacing:.04em;padding:2px 7px;border-radius:999px;border:1px solid currentColor;white-space:nowrap;align-self:flex-start}
+.pill.now{color:var(--now)} .pill.wait{color:var(--wait)} .pill.later{color:var(--later)} .pill.ok{color:var(--ok)}
+
+/* sections */
+section{margin-top:64px;scroll-margin-top:20px}
+.sec-head{display:flex;gap:12px 16px;align-items:baseline;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.quote{margin-top:14px;font-family:var(--display);font-weight:600;font-size:clamp(17px,2vw,21px);color:var(--ink);max-width:60ch;line-height:1.35}
+.quote::before{content:"“";color:var(--lava)} .quote::after{content:"”";color:var(--lava)}
+.quote-by{font:500 12px var(--mono);color:var(--faint);margin-top:4px}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;margin-top:22px;align-items:start}
+@media (max-width:900px){.two{grid-template-columns:1fr}}
+.items{display:flex;flex-direction:column;gap:0}
+.item{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.item:first-child{border-top:0}
+.item .id{font:500 13px var(--mono);color:var(--lava);padding-top:2px}
+.item h3{margin-bottom:3px}
+.item p{color:var(--muted);font-size:14.5px}
+.item p b{color:var(--ink);font-weight:600}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.box h3{font:500 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-bottom:10px}
+.rules{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.rules li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;font-size:14.5px;color:var(--muted)}
+.rules li b{color:var(--ink);font-weight:600}
+.rules .n{font:600 13px var(--mono);color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:6px;min-width:26px;height:24px;display:grid;place-items:center;padding:0 4px}
+
+/* B0 */
+.b0{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
+@media (max-width:900px){.b0{grid-template-columns:1fr}}
+.opt{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.opt img{display:block;width:100%;height:auto;aspect-ratio:1568/847;object-fit:cover;background:#000}
+.opt .zoom{border-top:1px solid var(--line);aspect-ratio:515/288}
+.opt .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px}
+.opt .tag{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.opt h3{font-family:var(--display);font-size:18px;font-weight:800}
+.opt p{color:var(--muted);font-size:14px}
+.meter{display:flex;align-items:center;gap:10px;margin-top:4px}
+.meter .bar{flex:1;height:8px;background:var(--panel-2);border-radius:4px;position:relative;overflow:visible}
+.meter .fill{height:100%;border-radius:4px;background:var(--muted)}
+.meter .goal{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.meter .v{font:600 14px var(--mono);font-variant-numeric:tabular-nums;min-width:5ch;text-align:right}
+.opt.pass .fill{background:var(--ok)} .opt.fail .fill{background:var(--warn,#ff8f7a)}
+.opt small{font:400 12px var(--mono);color:var(--faint)}
+
+/* table */
+.tbl-wrap{overflow-x:auto;margin-top:18px}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:14.5px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--faint);font-weight:500}
+td.k{font:600 13px var(--mono);color:var(--lava);white-space:nowrap}
+td .muted{font-size:13.5px}
+.link-card{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:22px;background:var(--panel);border:1px solid var(--s46);border-radius:10px;padding:14px 18px}
+.link-card p{color:var(--muted);max-width:70ch}
+.link-card a{font-weight:600;text-decoration:none;border:1px solid var(--s46);border-radius:6px;padding:7px 12px;white-space:nowrap}
+.link-card a:hover{background:color-mix(in srgb,var(--s46) 15%,transparent)}
+.foot{margin-top:64px;color:var(--faint);font-size:13px;max-width:92ch}
+</style>
+
+<div class="wrap">
+  <p class="eyebrow">Swoobah Man · werkplan · stand 24 sep 2026</p>
+  <h1>Wat er nog moet gebeuren tot live</h1>
+  <p class="lede">De game is <b>af en speelbaar</b>. Wat nog ontbreekt is de laatste laag: de snelheidspatch, en daarna het levend maken van de mat, de kleuren en de beweging van de cast. Hieronder staat het in de volgorde waarin we het doen, met bij elke stap wat jij moet beslissen.</p>
+
+  <nav class="route" aria-label="Volgorde">
+    <a class="step now" href="#s45"><span class="k">1<span class="pill now">nu bezig</span></span><h3>S45 snelheid</h3><p>De figuren uit een geheugen tekenen in plaats van elk frame opnieuw.</p></a>
+    <a class="step" href="#c"><span class="k">2<span class="pill wait">wacht op S45</span></span><h3>C · levende mat</h3><p>Lavavonken, ademende lava, gloeiende rand. Geen misselijkheid.</p></a>
+    <a class="step" href="#b"><span class="k">3<span class="pill wait">wacht op jou</span></span><h3>B · kleur en licht</h3><p>Wie draagt het licht: de lane of de lava?</p></a>
+    <a class="step" href="#a"><span class="k">4<span class="pill later">later</span></span><h3>A · beweging cast</h3><p>Elk figuur op Mario Party-niveau, één voor één.</p></a>
+    <a class="step" href="#s48"><span class="k">5<span class="pill later">als laatste</span></span><h3>S48 kwaliteit</h3><p>Betere telefoon, mooiere graphics. Geld verandert nooit.</p></a>
+  </nav>
+
+  <!-- S45 -->
+  <section id="s45">
+    <div class="sec-head"><h2>1 · S45, de snelheidspatch</h2><span class="pill now">ronde 20 staat klaar</span></div>
+    <div class="two">
+      <div class="items">
+        <div class="item"><span class="id">wat</span><div><h3>Figuren uit een geheugen tekenen</h3><p>Het grote bord tekent de figuren nu elk frame opnieuw. Met de patch komen ze uit een geheugen. Zo blijft het spel ook op zwakkere computers vloeiend.</p></div></div>
+        <div class="item"><span class="id">stand</span><div><h3>De code is goed, de meting nog niet rond</h3><p>Ronde 19: alles wat de controleur opnieuw draaide was <b>groen</b>. Hij keurde af omdat een paar van zijn eigen meetregels niet klopten, en omdat de pc te druk was om alles te meten. Jouw drie keuzes van 23 sep staan in de werkinstructie voor ronde 20: de grens wordt <b>72 MiB</b>, de meetregels worden gerepareerd en de telefoon-test die niks meet gaat eruit.</p></div></div>
+        <div class="item"><span class="id">daarna</span><div><h3>Stille pc, één commit, nieuwe referentie</h3><p>Is ronde 20 groen bij beide controleurs, dan volgt één meting van ~40 minuten op een stille pc. Daarna gaat alles in één keer in git en nemen we de referentie van het grote bord opnieuw op.</p></div></div>
+      </div>
+      <div class="box">
+        <h3>Nodig van jou, nu</h3>
+        <ul class="rules">
+          <li><span class="n">E1</span><span><b>Ja of nee op het extra testje.</b> Een nep-versie met 2,5× zoveel geheugen per figuur moet rood worden, zodat we zien dat de 72 MiB-grens echt iets vangt. Zeg je nee, dan is die grens deze ronde niet bewezen.</span></li>
+          <li><span class="n">pc</span><span><b>Maak de pc rustig:</b> andere Claude-sessies met scripts, Blender, extra Chrome- en VS Code-vensters dicht. Ronde 18 en 19 liepen daarop vast.</span></li>
+          <li><span class="n">GO</span><span><b>Het startsein.</b> De bouwer doet maximaal 3 uur, daarna volgt de dubbele controle.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- C -->
+  <section id="c">
+    <div class="sec-head"><h2>2 · Track C, de levende mat</h2><span class="pill wait">wacht op S45</span></div>
+    <p class="quote">ik wil ook dat je de mat levendig maakt met lava vonken etc maar geen motion sickness het moet echt levend worden</p>
+    <p class="quote-by">Tim, 14 sep</p>
+    <div class="two">
+      <div class="items">
+        <div class="item"><span class="id">C1</span><div><h3>Lavavonken</h3><p>Geen deeltjessysteem, dat is verboden. Het worden <b>maximaal 24 vaste plekken</b> op de lava. Daar springt af en toe een vonkje op: 3 plaatjes, korter dan 0,4 s, maximaal 6 px. Er zijn er nooit meer dan 3 tegelijk te zien, nooit twee binnen 250 ms, en nooit boven een looppad.</p></div></div>
+        <div class="item"><span class="id">C2</span><div><h3>Lava die ademt</h3><p>Nu ademt alle lava in één ritme van 4,2 s. Straks krijgt elke plas een eigen traag ritme van <b>6 tot 9 s</b>, zodat het leest als losse poelen.</p></div></div>
+        <div class="item"><span class="id">C3</span><div><h3>Hittetrilling</h3><p>Geen waas-laag, want die is afgewezen. Alleen de gloed rond lantaarns en vonken trilt heel langzaam: minder dan 0,3 keer per seconde, maximaal 1 px.</p></div></div>
+        <div class="item"><span class="id">C4</span><div><h3>Gloeiende korstrand</h3><p>De rand tussen lava en steen flikkert zacht, precies tegen het ritme van de figuren in, zodat ze nooit samen pulseren.</p></div></div>
+        <div class="item"><span class="id">C5</span><div><h3>Nieuwe test</h3><p><code>_qa-alive-mat.mjs</code> controleert elke regel hiernaast automatisch en moet ook rood worden als we expres een regel breken.</p></div></div>
+      </div>
+      <div class="box">
+        <h3>Regels tegen misselijkheid</h3>
+        <ul class="rules">
+          <li><span class="n">1</span><span>De <b>camera beweegt nooit</b> voor sfeer. Geen schommelen, geen parallax.</span></li>
+          <li><span class="n">2</span><span>Wat beweegt is <b>klein en lokaal</b>: minder dan 1,5 % van de schermhoogte per seconde en minder dan 4 % van het scherm tegelijk.</span></li>
+          <li><span class="n">3</span><span>Op de looppaden is sfeerbeweging bijna onzichtbaar: maximaal ΔL* 3.</span></li>
+          <li><span class="n">4</span><span>Het hele beeld wordt nooit meer dan 6,8 % lichter of donkerder.</span></li>
+          <li><span class="n">5</span><span><b>Niets knippert 0,5 tot 3 keer per seconde</b> op meer dan 4 % van het scherm. Dat is de band waar mensen misselijk van worden.</span></li>
+          <li><span class="n">6</span><span>Staat “minder beweging” aan op je apparaat? Dan staat alles stil.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- B -->
+  <section id="b">
+    <div class="sec-head"><h2>3 · Track B, kleur en licht</h2><span class="pill wait">wacht op jouw keuze B0</span></div>
+    <p class="quote">dat de art er ook bij past kwa kleuren contrast</p>
+    <p class="quote-by">Tim, 14 sep</p>
+    <p class="lede">In de Mario Party-referentie is het <b>looppad het lichtste</b> vlak en steken de figuren er duidelijk tegen af. Bij ons is de lava het lichtste en vallen de figuren weg tegen de ondergrond. Het doel is een contrast van minstens <b>2,5 : 1</b> tussen figuur en ondergrond. Op hetzelfde frame gemeten:</p>
+    <div class="b0">
+      <figure class="opt fail" style="margin:0">
+        <img src="img/current-board.webp" alt="Het bord zoals het nu is: donkere looppaden, lichte lava" loading="lazy">
+        <img class="zoom" src="img/zoom-current.webp" alt="Uitsnede van de huidige cast op het bord" loading="lazy">
+        <div class="body"><span class="tag">nu</span><h3>Zoals het nu is</h3><p>Donkere lane, lichte lava. De figuren vallen weg.</p>
+          <div class="meter"><div class="bar"><div class="fill" style="width:35.2%"></div><div class="goal" style="left:83.3%"></div></div><span class="v">1,06</span></div><small>contrast figuur : ondergrond · streep = doel 2,5</small></div>
+      </figure>
+      <figure class="opt fail" style="margin:0">
+        <img src="img/option-i-cast-lift.webp" alt="Optie i: de lane blijft donker, de figuren zijn lichter gemaakt" loading="lazy">
+        <img class="zoom" src="img/zoom-option-i.webp" alt="Uitsnede van optie i" loading="lazy">
+        <div class="body"><span class="tag">optie i</span><h3>Lane donker, cast lichter</h3><p>De goedgekeurde look blijft staan, alleen de figuren worden opgelicht. De dief is het felst.</p>
+          <div class="meter"><div class="bar"><div class="fill" style="width:78.7%"></div><div class="goal" style="left:83.3%"></div></div><span class="v">2,36</span></div><small>net onder het doel · spookjes blijven uit elkaar (ΔE 27,9)</small></div>
+      </figure>
+      <figure class="opt pass" style="margin:0">
+        <img src="img/option-ii-lane-light.webp" alt="Optie ii: de looppaden dragen het licht, de lava is de donkere massa" loading="lazy">
+        <img class="zoom" src="img/zoom-option-ii.webp" alt="Uitsnede van optie ii" loading="lazy">
+        <div class="body"><span class="tag">optie ii</span><h3>De lane draagt het licht</h3><p>Het bord wordt herschilderd: looppaden licht, lava en korst donker. De cast blijft zoals hij is.</p>
+          <div class="meter"><div class="bar"><div class="fill" style="width:88.6%"></div><div class="goal" style="left:83.3%"></div></div><span class="v">2,66</span></div><small>boven het doel · verandert de goedgekeurde look</small></div>
+      </figure>
+    </div>
+    <div class="two">
+      <div class="items">
+        <div class="item"><span class="id">B0</span><div><h3>Jouw keuze: i of ii</h3><p>Het volledige vergelijkingsblad staat op <code>output/for-tim-20260915/b0/B0.html</code>.</p></div></div>
+        <div class="item"><span class="id">B1</span><div><h3>Palet vastleggen en bord herstemmen</h3><p>Na je keuze legt het kleurteam het nieuwe palet vast en wordt de bordplaat opnieuw ingekleurd. In dezelfde ronde kiezen we of de warden <b>brons of obsidiaan</b> wordt.</p></div></div>
+        <div class="item"><span class="id">B2</span><div><h3>Controle op echte beelden</h3><p>Leest het als één geheel? Blijven de spookjes uit elkaar te houden (ΔE ≥ 20)? Klopt de lavagloed op de rand? Verandert het bord, dan nemen we de referentie pas opnieuw op nadat jij hebt gekeken.</p></div></div>
+      </div>
+      <div class="box">
+        <h3>Waarom B vóór A</h3>
+        <p class="muted" style="font-size:14.5px">Kleur en licht bepalen hoe elk figuur eruitziet. Als we eerst de beweging bouwen en daarna de kleuren omgooien, moeten we alle zes figuren opnieuw nakijken. Daarom eerst het licht, dan de beweging.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- A -->
+  <section id="a">
+    <div class="sec-head"><h2>4 · Track A, beweging van de cast</h2><span class="pill later">na B</span></div>
+    <p class="quote">kan je zorgen dat alle motions net zo smooth zijn als mario party kwa rigging motion etc</p>
+    <p class="quote-by">Tim, 14 sep</p>
+    <div class="link-card"><p><b style="color:var(--ink)">Alle huidige bewegingen van alle characters staan op een aparte pagina</b>: 163 clips op één klok, met filmstrips en per character het plan.</p><a href="https://claude.ai/artifact/CmXNwxDfHzYLRNX4KyWzYo" target="_blank" rel="noopener">Open cast-motions →</a></div>
+    <div class="two">
+      <div class="items">
+        <div class="item"><span class="id">A0</span><div><h3>Twee regels van Tim voor iedereen</h3><p><b>Verhoudingen kloppen:</b> alle zes figuren naast elkaar in een hoogtetabel op bordformaat. De warden is groot, de vier spookjes zijn even groot en de dief heeft spelersformaat. <b>Eigen bewegingen:</b> geen cyaan in een andere kleur. Elk figuur krijgt een eigen ritme en een eigen tic.</p></div></div>
+        <div class="item"><span class="id">A1</span><div><h3>Het recept (al goedgekeurd)</h3><p>De nieuwe cyaan-idle: <b>1,7 s</b> per ademhaling, heupen leiden, hoofd ~100 ms later, de onderkant golft na in 6 lagen, mat. Dat is de meetlat voor de rest.</p></div></div>
+        <div class="item"><span class="id">A2</span><div><h3>Eén voor één</h3><p>Violet, dan pink, dan white, dan de dief, dan de warden (trager en zwaarder). Na elk figuur krijg je een preview en zeg jij ja of nee.</p></div></div>
+        <div class="item"><span class="id">A3</span><div><h3>Zachte overgangen</h3><p>100–150 ms mengen tussen stilstaan, bewegen en power. Geen harde sprongen meer.</p></div></div>
+        <div class="item"><span class="id">A4</span><div><h3>Naveren fijner afstellen</h3><p>Aanloop 150–200 ms, actie 100 ms, uitdeinen 250 ms, en de mantel die 80–160 ms later volgt. Gemeten op echte opnames op 60 fps.</p></div></div>
+      </div>
+      <div class="box">
+        <h3>Nodig van jou, voor A</h3>
+        <ul class="rules">
+          <li><span class="n">W</span><span><b>Loopje van de dief:</b> Tim’s glijbeweging (één stoot, dan uitglijden) of jouw links-rechts-stap met zwaaiende armen? Of glijden mét een links-rechts-wiegen?</span></li>
+          <li><span class="n">V</span><span><b>Vizierfoutje</b> van de dief (springt bij elke herhaling van het loopje): nu repareren of pas in A. Het is klein en raakt alleen het beeld.</span></li>
+          <li><span class="n">✓</span><span>Per figuur: preview bekijken, ja of nee.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- S48 -->
+  <section id="s48">
+    <div class="sec-head"><h2>5 · S48, kwaliteitsladder</h2><span class="pill later">helemaal als laatste</span></div>
+    <div class="two">
+      <div class="items">
+        <div class="item"><span class="id">wat</span><div><h3>Betere telefoon, mooiere graphics</h3><p>Drie of vier vaste treden: geheugen, resolutie, aantal frames van de figuren en mat-effecten. Een meter kijkt of het toestel het bijhoudt. Tijdens het spelen gaat het alleen omlaag, omhoog pas bij een nieuwe ronde.</p></div></div>
+        <div class="item"><span class="id">grens</span><div><h3>Alleen het beeld schaalt</h3><p>Inzet, winst en uitkomst zijn op elke trede precies gelijk.</p></div></div>
+      </div>
+      <div class="box"><h3>Waarom als laatste</h3><p class="muted" style="font-size:14.5px">Tim: eerst alles bouwen, dan de treden. Je kunt pas kiezen wat je op een zwakke telefoon weglaat als je weet wat er allemaal is.</p></div>
+    </div>
+  </section>
+
+  <!-- rules -->
+  <section id="vast">
+    <div class="sec-head"><h2>Wat altijd blijft staan</h2></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Regel</th><th>Wat het betekent</th></tr></thead>
+        <tbody>
+          <tr><td class="k">stipjes</td><td>Ze zweven op hun vakje en verdwijnen als de dief eroverheen gaat. Geen opraap-animatie, geen magneet. Vastgezet door Tim.</td></tr>
+          <tr><td class="k">eerlijk beeld</td><td>Geen enkele animatie, geen licht en geen geluid wordt groter of feller bij een hogere inzet, winst of reeks.</td></tr>
+          <tr><td class="k">geen deeltjes</td><td>Geen vonkenregen, confetti of fonkelstof. Alles wat leeft is vast getekend en loopt op een klok.</td></tr>
+          <tr><td class="k">camera</td><td>Maximaal ±0,5 % in- en uitzoomen per 15 s. Nooit schudden, schuiven of draaien.</td></tr>
+          <tr><td class="k">3 Hz</td><td>Niets op het scherm knippert sneller dan 3 keer per seconde (epilepsieveilig).</td></tr>
+          <tr><td class="k">vloeiend</td><td>Het spel blijft vloeiend op 60 fps. Elke nieuwe laag moet door de snelheidsmeting.</td></tr>
+          <tr><td class="k">twee controles</td><td>Eén bouwer en twee controleurs die elkaar niet zien. Pas als ze allebei groen geven gaat het in git. Zijn ze het oneens, dan beslis jij.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- decisions -->
+  <section id="keuzes">
+    <div class="sec-head"><h2>Jouw beslissingen</h2><p class="eyebrow">op volgorde van wanneer ze nodig zijn</p></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Vraag</th><th>Nodig voor</th><th>Wanneer</th></tr></thead>
+        <tbody>
+          <tr><td class="k">E1</td><td>Ja of nee op het extra testje (nep-versie met 30 MiB per figuur moet rood worden)</td><td>S45 ronde 20</td><td><span class="pill now">nu</span></td></tr>
+          <tr><td class="k">GO</td><td>Pc rustig maken, dan startsein</td><td>S45 ronde 20</td><td><span class="pill now">nu</span></td></tr>
+          <tr><td class="k">Q</td><td>Een stil moment van ~40 min: één sessie, Chrome dicht, Parsec uit, één scherm</td><td>S45 afronden</td><td><span class="pill wait">na ronde 20</span></td></tr>
+          <tr><td class="k">B0</td><td>Wie draagt het licht: optie i (cast lichter) of optie ii (lane licht)</td><td>Track B</td><td><span class="pill wait">mag nu al</span></td></tr>
+          <tr><td class="k">W</td><td>Loopje dief: glijden, stappen, of glijden met wiegen</td><td>Track A</td><td><span class="pill wait">mag nu al</span></td></tr>
+          <tr><td class="k">V</td><td>Vizierfoutje dief nu of in A</td><td>klein, los</td><td><span class="pill later">wanneer je wilt</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <p class="foot">Bronnen: <code>swoobah-man/docs/S47-ALIVE-BRIEF.md</code> (tracks A, B, C en de regels tegen misselijkheid), <code>docs/TEAM-BRIEF-S-TO-LIVE.md</code>, <code>docs/S47-A-THIEF-WALK-BRIEF.md</code>, <code>output/perf-s45-20260913/RESUME-2026-09-23.md</code> en <code>round20/BRIEF-R20.md</code> (S45), <code>output/for-tim-20260915/b0/</code> (beelden en metingen B0: contrast figuur : ondergrond 1,06 / 2,36 / 2,66).</p>
+</div>

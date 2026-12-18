@@ -1,0 +1,72 @@
+{
+ "request": {
+  "model": "jev-latest",
+  "state": {
+   "goal": "Colourful, playful, clear PARTY game on a lava Pac-Man board; board may be spectacular but player (orange-hooded thief) and ghosts must be instantly followable at game size (desktop 1:1 and phone). User prefers direction C: saturated orange lava with concentrated bright spots and calmer large surfaces, clear walk route, cast contrast vs immediate background, cave walls quieter than the playfield. Rule: no repair for residuals invisible at game size.",
+   "observations_at_game_size": {
+    "now": "reference: textured lava with flowing darker veins and depth rims; cast contrast vs ring WCAG 2.2-3.3; walls fairly saturated and busy.",
+    "A": "darker lane and walls, lava untouched (keeps painted vein detail and pool depth rims), cast lifted: WCAG vs ring 3.5-5.4 (best); cast looks slightly paler, cyan ghost and bronze warden drift toward pale/cream but 0% clipping; overall still reads like the current board, a bit darker, less party.",
+    "B": "lighter lane, lava flattened (texture sd L 12.7 -> 5.9) into flat orange slabs, lava grade bleeds onto stone rims and bevels; not brown; cast contrast DROPS below now (violet 1.56, white 1.89, cyan 1.96 WCAG vs ring); looks washed.",
+    "C": "cast contrast better than now (WCAG 2.4-4.1), walls clearly quieter (wall L 8.6 vs playfield 32.8), lava saturated and not brown, hotspots concentrated (hotspot L 72 vs big 54). BUT visible at 1:1: lava grade bleeds orange onto raised stone rims/bevels so blocks read as orange slabs; painted lava vein pattern erased (texture sd 12.7 -> 5.7) so pools read as flat red-orange cut-outs with crude yellow blobs; boulders in lava wash out; some hotspots sit at the pool edge next to the lane right behind a ghost's head; wall grade turns glowing mushrooms and wall into muddy olive-brown sepia."
+   },
+   "warden": "bronze: tan/bronze robe with gold trim, same colour family as the beige white ghost and the mauve stone; obsidian: near-black robe with gold trim and red visor, the only dark cast member, luminance close to lane (dL ~3) but strong silhouette via gold rim + red visor; would pop hard against orange lava."
+  },
+  "questions": {
+   "recommend": {
+    "type": "choice",
+    "instructions": "Given the observations, which lighting variant should be recommended to the user as the direction to take forward (after a short fix list), balancing readability and appeal together?",
+    "criteria": {
+     "A": "variant A",
+     "B": "variant B",
+     "C": "variant C",
+     "now": "keep the current grade"
+    }
+   },
+   "show_unfixed": {
+    "type": "noul",
+    "instructions": "Is the recommended variant C, exactly as currently rendered, fit to show the user without first fixing the game-size-visible defects (orange bleed onto stone bevels, erased lava vein detail)?"
+   },
+   "warden": {
+    "type": "choice",
+    "instructions": "Which warden colour reads better for a party game where the hunter must be instantly distinguishable from the ghosts, the lane and the lava, under variant C light?",
+    "criteria": {
+     "bronze": "bronze warden #503f50 w_dark 1.00",
+     "obsidian": "obsidian warden #2A2230 w_dark 0.05"
+    }
+   }
+  }
+ },
+ "response": {
+  "model": "jev-1.13.0",
+  "answers": {
+   "recommend": {
+    "type": "choice",
+    "choice": "C",
+    "confidence": 0.4,
+    "probabilities": {
+     "A": 0.42,
+     "now": 0.02,
+     "C": 0.56,
+     "B": 0.0
+    }
+   },
+   "show_unfixed": {
+    "type": "noul",
+    "noul": 0.1
+   },
+   "warden": {
+    "type": "choice",
+    "choice": "obsidian",
+    "confidence": 0.95,
+    "probabilities": {
+     "obsidian": 0.98,
+     "bronze": 0.02
+    }
+   }
+  },
+  "usage": {
+   "input_tokens": 1094,
+   "output_tokens": 96
+  }
+ }
+}

@@ -1,0 +1,1663 @@
+{
+ "what": "spec v5 rows on the r3 SHEETS + json (rigotty self-check; awaiting gateotty)",
+ "rows": {
+  "X1": {
+   "what": "tears: holes at alpha >= 128, every new sheet cell",
+   "value": 1.506,
+   "bound": "<= 0.5 game px^2",
+   "PASS": false,
+   "class": "HARD"
+  },
+  "X2": {
+   "what": "islands (G5-1) on every new sheet cell, alpha >= 64 / >= 128",
+   "value": [
+    0,
+    0
+   ],
+   "bound": "0 / 0",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "X5": {
+   "what": "cell clip on the new sheet cells (re-read from disk); cell fixed to r2 (thief 128x124, cyan 128x140)",
+   "value": 0,
+   "bound": "0 px",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "X5b": {
+   "what": "poses needing more room than the r2 cell (render canvas vs cell, before cropping)",
+   "value": {
+    "thief": 0,
+    "cyan": 0
+   },
+   "bound": "0 (never clipped silently)",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "X4": {
+   "what": "ground: thief alpha coverage below the ground line on the new sheet cells (the raw-json alpha>=64 reading is in gv-new / the ASSERT render); cyan hem coverage below the ground line",
+   "value": {
+    "thief_sheet_max": 0.318,
+    "cyan_sheet_max": 0.0,
+    "thief_raw_json_a64_max": 0.3333
+   },
+   "bound": "<= 0.40 game px",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "X3": {
+   "what": "cut edges G5-3 (R9 COMP hidden at rest + idle AND rim contrast more than 10 below the slot outline), every new thief pose; incl. B-4 (stub r +112 / +120), H-12 (r +-115), C-5 (r +-150)",
+   "value": {
+    "hidden_straight_runs": 53,
+    "defects": [
+     [
+      "caught/front n4 (076ff8cdfae4)",
+      "F_stub-L",
+      3.489,
+      -22.2
+     ],
+     [
+      "caught/front n7 (1c136f8d2425)",
+      "F_stub-L",
+      3.905,
+      -25.3
+     ],
+     [
+      "caught/front n2 (202a04fc4e61)",
+      "F_stub-L",
+      3.489,
+      -24.4
+     ],
+     [
+      "move_in_from_b/front j2,n0,wf1 (21a684b48f14)",
+      "F_stub-L",
+      3.473,
+      -31.9
+     ],
+     [
+      "caught/front n3 (22bdb3a2fe4c)",
+      "F_stub-L",
+      4.013,
+      -25.9
+     ],
+     [
+      "hit/front n14 (29743d735de0)",
+      "F_stub-L",
+      3.059,
+      -30.9
+     ],
+     [
+      "hit/front n0 (2c2fe9337dd2)",
+      "F_stub-L",
+      3.019,
+      -32.6
+     ],
+     [
+      "caught/front n9 (2ee607d45132)",
+      "F_stub-L",
+      3.904,
+      -24.7
+     ],
+     [
+      "caught/front n10 (3843ba8a0bd5)",
+      "F_stub-L",
+      4.126,
+      -26.3
+     ],
+     [
+      "caught/front n1 (42576a1c885c)",
+      "F_stub-L",
+      3.587,
+      -26.3
+     ],
+     [
+      "caught/front n11 (502699c4527c)",
+      "F_stub-L",
+      3.655,
+      -25.3
+     ],
+     [
+      "move_in_from_b/front j0,n0,wf0; move_in_from_b/front j1,n0,wf0 (584178940bd5)",
+      "F_stub-L",
+      3.617,
+      -32.4
+     ],
+     [
+      "caught/front n6 (590550ca1d6a)",
+      "F_stub-L",
+      3.661,
+      -25.8
+     ],
+     [
+      "caught/front n5 (778307b42b59)",
+      "F_stub-L",
+      4.62,
+      -26.4
+     ],
+     [
+      "idle_break_b/front n23 (8397069c0f96)",
+      "F_stub-L",
+      2.09,
+      -33.8
+     ],
+     [
+      "idle_break_b/front n7 (a761e4f046be)",
+      "F_stub-L",
+      3.929,
+      -30.6
+     ],
+     [
+      "idle_break_b/front n7 (a761e4f046be)",
+      "F_body",
+      2.507,
+      -10.8
+     ],
+     [
+      "idle_break_b/front n2 (b3a259cd1ba5)",
+      "F_stub-L",
+      4.031,
+      -32.3
+     ],
+     [
+      "hit/front n1 (b90a75c7ab3b)",
+      "F_stub-L",
+      3.253,
+      -28.0
+     ],
+     [
+      "idle_break_b/front n9 (cb7a9d5d3847)",
+      "F_stub-L",
+      3.957,
+      -30.8
+     ],
+     [
+      "hit/front n7 (d9c39584102d)",
+      "F_stub-L",
+      2.09,
+      -27.8
+     ],
+     [
+      "caught/front n8 (e19634ad8cbf)",
+      "F_stub-L",
+      4.009,
+      -25.0
+     ],
+     [
+      "idle_break_b/front n8 (ef9bd6893843)",
+      "F_stub-L",
+      3.505,
+      -31.6
+     ],
+     [
+      "idle_break_b/front n6 (f8ff867416ba)",
+      "F_stub-L",
+      3.916,
+      -31.2
+     ]
+    ],
+    "runs": [
+     [
+      "caught/front n4 (076ff8cdfae4)",
+      "F_stub-L",
+      2.312,
+      20.9,
+      36.8
+     ],
+     [
+      "caught/front n4 (076ff8cdfae4)",
+      "F_stub-L",
+      3.489,
+      -22.2,
+      -28.6
+     ],
+     [
+      "caught/front n7 (1c136f8d2425)",
+      "F_stub-L",
+      3.905,
+      -25.3,
+      -30.1
+     ],
+     [
+      "caught/front n2 (202a04fc4e61)",
+      "F_stub-L",
+      3.489,
+      -24.4,
+      -30.0
+     ],
+     [
+      "move_in_from_b/front j2,n0,wf1 (21a684b48f14)",
+      "F_stub-L",
+      3.473,
+      -31.9,
+      -38.4
+     ],
+     [
+      "caught/front n3 (22bdb3a2fe4c)",
+      "F_stub-L",
+      2.263,
+      20.5,
+      43.3
+     ],
+     [
+      "caught/front n3 (22bdb3a2fe4c)",
+      "F_stub-L",
+      4.013,
+      -25.9,
+      -31.5
+     ],
+     [
+      "idle_break_b/front n11 (295b892eea0c)",
+      "F_stub-L",
+      2.184,
+      2.5,
+      24.9
+     ],
+     [
+      "hit/front n14 (29743d735de0)",
+      "F_stub-L",
+      3.059,
+      -30.9,
+      -37.9
+     ],
+     [
+      "move_in_from_b/front j4,n1,wf2 (297c0766a994)",
+      "F_stub-L",
+      2.351,
+      -5.2,
+      27.0
+     ],
+     [
+      "idle_break_b/front n24 (29df5e059388)",
+      "F_stub-L",
+      2.42,
+      -2.1,
+      -0.1
+     ],
+     [
+      "hit/front n0 (2c2fe9337dd2)",
+      "F_stub-L",
+      3.019,
+      -32.6,
+      -39.6
+     ],
+     [
+      "caught/front n9 (2ee607d45132)",
+      "F_stub-L",
+      2.363,
+      18.2,
+      35.2
+     ],
+     [
+      "caught/front n9 (2ee607d45132)",
+      "F_stub-L",
+      3.904,
+      -24.7,
+      -29.7
+     ],
+     [
+      "idle_break_b/side n4 (376c2c44268c)",
+      "S_cloak-R",
+      3.916,
+      7.3,
+      null
+     ],
+     [
+      "idle_break_b/side n4 (376c2c44268c)",
+      "S_cloak-R",
+      3.498,
+      -2.8,
+      null
+     ],
+     [
+      "caught/front n10 (3843ba8a0bd5)",
+      "F_stub-L",
+      2.417,
+      19.2,
+      42.4
+     ],
+     [
+      "caught/front n10 (3843ba8a0bd5)",
+      "F_stub-L",
+      4.126,
+      -26.3,
+      -30.8
+     ],
+     [
+      "idle_break_b/side n3 (3b0d879cb562)",
+      "S_cloak-R",
+      2.506,
+      null,
+      null
+     ],
+     [
+      "caught/front n1 (42576a1c885c)",
+      "F_stub-L",
+      2.149,
+      18.6,
+      50.8
+     ],
+     [
+      "caught/front n1 (42576a1c885c)",
+      "F_stub-L",
+      3.587,
+      -26.3,
+      -31.2
+     ],
+     [
+      "caught/front n11 (502699c4527c)",
+      "F_stub-L",
+      2.197,
+      18.9,
+      50.5
+     ],
+     [
+      "caught/front n11 (502699c4527c)",
+      "F_stub-L",
+      3.655,
+      -25.3,
+      -29.2
+     ],
+     [
+      "move_in_from_b/front j0,n0,wf0; move_in_from_b/front j1,n0,w",
+      "F_stub-L",
+      3.617,
+      -32.4,
+      -37.9
+     ],
+     [
+      "caught/front n6 (590550ca1d6a)",
+      "F_stub-L",
+      2.264,
+      18.7,
+      64.6
+     ],
+     [
+      "caught/front n6 (590550ca1d6a)",
+      "F_stub-L",
+      3.661,
+      -25.8,
+      -29.9
+     ],
+     [
+      "idle_break_b/side n6 (5f4df269593c)",
+      "S_cloak-R",
+      4.961,
+      3.1,
+      11.0
+     ],
+     [
+      "idle_break_b/front n5 (6181282e5f17)",
+      "F_body",
+      2.267,
+      null,
+      null
+     ],
+     [
+      "caught/front n5 (778307b42b59)",
+      "F_stub-L",
+      4.62,
+      -26.4,
+      -31.7
+     ],
+     [
+      "move_in_from_b/front j3,n1,wf1 (7f0f71eabd9e)",
+      "F_stub-L",
+      2.124,
+      -2.6,
+      36.9
+     ],
+     [
+      "idle_break_b/front n23 (8397069c0f96)",
+      "F_stub-L",
+      2.198,
+      3.0,
+      35.0
+     ],
+     [
+      "idle_break_b/front n23 (8397069c0f96)",
+      "F_stub-L",
+      2.09,
+      -33.8,
+      -41.4
+     ],
+     [
+      "idle_break_b/front n7 (a761e4f046be)",
+      "F_stub-L",
+      3.929,
+      -30.6,
+      -36.2
+     ],
+     [
+      "idle_break_b/front n7 (a761e4f046be)",
+      "F_body",
+      2.507,
+      -10.8,
+      -18.9
+     ],
+     [
+      "hit/front n6 (a94e814e655f)",
+      "F_stub-L",
+      2.24,
+      3.1,
+      7.2
+     ],
+     [
+      "idle_break_b/side n10 (b0b856dda481)",
+      "S_cloak-R",
+      6.264,
+      0.8,
+      4.8
+     ],
+     [
+      "idle_break_b/front n2 (b3a259cd1ba5)",
+      "F_stub-L",
+      4.031,
+      -32.3,
+      -37.9
+     ],
+     [
+      "hit/front n1 (b90a75c7ab3b)",
+      "F_stub-R",
+      2.588,
+      4.1,
+      -7.3
+     ],
+     [
+      "hit/front n1 (b90a75c7ab3b)",
+      "F_stub-L",
+      3.253,
+      -28.0,
+      -33.6
+     ],
+     [
+      "idle_break_b/side n9 (bfbfbe932af0)",
+      "S_cloak-R",
+      6.118,
+      -4.1,
+      5.4
+     ],
+     [
+      "idle_break_b/front n9 (cb7a9d5d3847)",
+      "F_stub-L",
+      3.957,
+      -30.8,
+      -36.5
+     ],
+     [
+      "idle_break_b/side n8 (d1428dd569cc)",
+      "S_cloak-R",
+      2.687,
+      null,
+      null
+     ],
+     [
+      "idle_break_b/side n7 (d4d0d9b70d2f)",
+      "S_cloak-R",
+      5.291,
+      -3.9,
+      3.3
+     ],
+     [
+      "hit/front n7 (d9c39584102d)",
+      "F_stub-L",
+      2.09,
+      -27.8,
+      -33.1
+     ],
+     [
+      "caught/front n8 (e19634ad8cbf)",
+      "F_stub-L",
+      2.246,
+      16.5,
+      29.3
+     ],
+     [
+      "caught/front n8 (e19634ad8cbf)",
+      "F_stub-L",
+      4.009,
+      -25.0,
+      -30.6
+     ],
+     [
+      "hit/front n4 (e3f19ea6942b)",
+      "F_stub-L",
+      2.088,
+      4.2,
+      13.7
+     ],
+     [
+      "idle_break_b/front n8 (ef9bd6893843)",
+      "F_stub-L",
+      2.123,
+      3.3,
+      32.9
+     ],
+     [
+      "idle_break_b/front n8 (ef9bd6893843)",
+      "F_stub-L",
+      3.505,
+      -31.6,
+      -36.7
+     ],
+     [
+      "idle_break_b/front n8 (ef9bd6893843)",
+      "F_body",
+      3.216,
+      -7.8,
+      -16.0
+     ],
+     [
+      "idle_break_b/front n6 (f8ff867416ba)",
+      "F_stub-L",
+      3.916,
+      -31.2,
+      -36.5
+     ],
+     [
+      "idle_break_b/front n6 (f8ff867416ba)",
+      "F_body",
+      2.828,
+      -9.8,
+      -18.7
+     ],
+     [
+      "hit/front n8 (f9dfd2b3a9d5)",
+      "F_stub-L",
+      2.088,
+      2.4,
+      9.1
+     ]
+    ]
+   },
+   "bound": "0 defects",
+   "PASS": false,
+   "class": "HARD"
+  },
+  "X10": {
+   "what": "A7 in the W3 wording (G5-4) on every new side pose with an exposed near stub (main crossing >= 3.0 px, both R12 readings)",
+   "value": {
+    "poses": 7,
+    "fails": {}
+   },
+   "bound": "0 fails",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "X2b": {
+   "what": "islands G5-1 on the RAW json (gateotty instrument, new thief poses; ruling a: an alpha >= 128 island counts only if also separate at alpha >= 64 or >= 9 hi-res px)",
+   "value": {
+    "a64": [],
+    "a128_reported": [
+     [
+      "idle_break_a/back n13 (1f5572608761)",
+      [
+       [
+        1,
+        129
+       ]
+      ]
+     ]
+    ],
+    "defects": []
+   },
+   "bound": "0 defects",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "X6": {
+   "what": "containment: thief visor glow (alpha >= 64) outside its visor clip polygon, every new F / S thief pose (front, 3/4, profile heads); cyan pupil off the white, eye off the dome (alpha >= 128), mouth outside the dome (alpha >= 64), every new F / S cyan pose",
+   "value": {
+    "thief_visor_outside_clip_hires_px": 0,
+    "thief_poses_checked": 198,
+    "cyan_pupil_off_white_px2": 0.0,
+    "cyan_eye_off_dome_px2": 0.0,
+    "worst_cyan_pose": null,
+    "cyan_mouth_outside_dome_hires_px": 0,
+    "cyan_poses_checked": 83
+   },
+   "bound": "0 / 0 / 0 / 0",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "X7": {
+   "what": "no far arm: no S_stub-R key / slot / draw-order entry in any new side pose (json)",
+   "value": 0,
+   "bound": "0",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "X8": {
+   "what": "side hood tip: every S_hood-tip rotate key <= +5 deg vs setup (json); B1 tip P (gateotty instrument)",
+   "value": {
+    "tip_key_max_deg": 5.0,
+    "tip_P_max_px": 4.75
+   },
+   "bound": "key <= +5; P <= 5.0 px",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "X9": {
+   "what": "no hood-34-notip / visor-34 in any new SIDE cell (json)",
+   "value": 0,
+   "bound": "0",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "X11": {
+   "what": "no vibration: at most ONE visor dip per record (the smirk / the squint / the hit slit / the caught squint), the hit shake extremes on f12 / f16 / f21 / f25 with same-side spacing >= 334 ms; move_hit: one shake per 556 ms cycle (by construction)",
+   "value": {
+    "visor_dips": {
+     "idle_break_a/F": [],
+     "idle_break_a/S": [],
+     "idle_break_b/F": [
+      17
+     ],
+     "idle_break_b/S": [
+      17
+     ],
+     "hit/F": [],
+     "caught/F": []
+    },
+    "hit_hood_extremes_f": [
+     12,
+     16,
+     21,
+     25
+    ],
+    "same_side_spacing_ms": [
+     375,
+     375
+    ]
+   },
+   "bound": "<= 1 dip; >= 334 ms",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "X12": {
+   "what": "no talking (M1-M5 as amended in v4 \u00a72.2) on the new cyan records: one o accent 3 f, grin held (spook f6-f24 = 633 ms, s 1.10 stepped with the swap), smile at both ends (the float before and after is smile), strike never grins",
+   "value": {
+    "strike/front": {
+     "runs": [
+      [
+       "mouth-smile",
+       2
+      ],
+      [
+       "mouth-o",
+       3
+      ],
+      [
+       "mouth-smile",
+       10
+      ]
+     ],
+     "scales": [
+      1.0
+     ],
+     "M2": true,
+     "M3_grin_hold": true,
+     "M4_o": true,
+     "grin": false
+    },
+    "strike/side": {
+     "runs": [
+      [
+       "mouth-smile",
+       15
+      ]
+     ],
+     "scales": [
+      1.0
+     ],
+     "M2": true,
+     "M3_grin_hold": true,
+     "M4_o": true,
+     "grin": false
+    },
+    "spook/front": {
+     "runs": [
+      [
+       "mouth-smile",
+       3
+      ],
+      [
+       "mouth-o",
+       3
+      ],
+      [
+       "mouth-grin",
+       19
+      ],
+      [
+       "mouth-smile",
+       4
+      ]
+     ],
+     "scales": [
+      1.0,
+      1.1
+     ],
+     "M2": true,
+     "M3_grin_hold": true,
+     "M4_o": true,
+     "grin": true
+    },
+    "spook/side": {
+     "runs": [
+      [
+       "mouth-smile",
+       3
+      ],
+      [
+       "mouth-o",
+       3
+      ],
+      [
+       "mouth-grin",
+       19
+      ],
+      [
+       "mouth-smile",
+       4
+      ]
+     ],
+     "scales": [
+      1.0,
+      1.1
+     ],
+     "M2": true,
+     "M3_grin_hold": true,
+     "M4_o": true,
+     "grin": true
+    }
+   },
+   "bound": "0 violations",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "A-1 / B-1": {
+   "what": "break f0 == idle f0 of the view (the same pose id, pixels byte-identical)",
+   "value": {
+    "idle_break_a/front f0 == idle f0 (pid, pixels)": [
+     true,
+     0
+    ],
+    "idle_break_a/side f0 == idle f0 (pid, pixels)": [
+     true,
+     0
+    ],
+    "idle_break_a/back f0 == idle f0 (pid, pixels)": [
+     true,
+     0
+    ],
+    "idle_break_b/front f0 == idle f0 (pid, pixels)": [
+     true,
+     0
+    ],
+    "idle_break_b/side f0 == idle f0 (pid, pixels)": [
+     true,
+     0
+    ]
+   },
+   "bound": "identical",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "A-2 / B-1 / H-2": {
+   "what": "break f29 / hit f29 vs idle f0 (1x outline)",
+   "value": {
+    "idle_break_a/front f29 vs idle f0 outline": 0.409,
+    "idle_break_a/side f29 vs idle f0 outline": 0.409,
+    "idle_break_a/back f29 vs idle f0 outline": 0.409,
+    "idle_break_b/front f29 vs idle f0 outline": 0.409,
+    "idle_break_b/side f29 vs idle f0 outline": 0.409,
+    "hit/front f29 vs idle front f0 outline": 0.409
+   },
+   "bound": "<= 0.5 game px",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "S-3": {
+   "what": "strike f14 vs the float cell shown at 500 ms (ff 9), every view (1x outline)",
+   "value": {
+    "strike/front f14 vs float ff9 outline": 0.818,
+    "strike/side f14 vs float ff9 outline": 0.818,
+    "strike/back f14 vs float ff9 outline": 0.818
+   },
+   "bound": "<= 1.0 game px",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "P-2": {
+   "what": "spook f28 == the float cell ff 4 of the same view (pose id + pixels); the engine sets phase 1/3 after the record (s49_sim + PR-4)",
+   "value": {
+    "spook/front f28 == float ff4 (pid, pixels)": [
+     true,
+     0
+    ],
+    "spook/side f28 == float ff4 (pid, pixels)": [
+     true,
+     0
+    ],
+    "spook/back f28 == float ff4 (pid, pixels)": [
+     true,
+     0
+    ]
+   },
+   "bound": "<= 0.5 px (here 0)",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "X15": {
+   "what": "hand-offs <= 1.0 px outline except the declared CUTs (hit f0, strike f0, spook f0, the T4 input frame): break / hit ends, strike tail, spook land, move_hit at the contacts, move_in_from_b rejoining move_in",
+   "value": {
+    "idle_break_a/front f0 == idle f0 (pid, pixels)": [
+     true,
+     0
+    ],
+    "idle_break_a/front f29 vs idle f0 outline": 0.409,
+    "idle_break_a/side f0 == idle f0 (pid, pixels)": [
+     true,
+     0
+    ],
+    "idle_break_a/side f29 vs idle f0 outline": 0.409,
+    "idle_break_a/back f0 == idle f0 (pid, pixels)": [
+     true,
+     0
+    ],
+    "idle_break_a/back f29 vs idle f0 outline": 0.409,
+    "idle_break_b/front f0 == idle f0 (pid, pixels)": [
+     true,
+     0
+    ],
+    "idle_break_b/front f29 vs idle f0 outline": 0.409,
+    "idle_break_b/side f0 == idle f0 (pid, pixels)": [
+     true,
+     0
+    ],
+    "idle_break_b/side f29 vs idle f0 outline": 0.409,
+    "hit/front f29 vs idle front f0 outline": 0.409,
+    "strike/front f14 vs float ff9 outline": 0.818,
+    "spook/front f28 == float ff4 (pid, pixels)": [
+     true,
+     0
+    ],
+    "strike/side f14 vs float ff9 outline": 0.818,
+    "spook/side f28 == float ff4 (pid, pixels)": [
+     true,
+     0
+    ],
+    "strike/back f14 vs float ff9 outline": 0.818,
+    "spook/back f28 == float ff4 (pid, pixels)": [
+     true,
+     0
+    ],
+    "move_hit/front wf0 vs move wf0 outline (visor differs)": 0.0,
+    "move_hit/front wf8 vs move wf8 outline (visor differs)": 0.0,
+    "move_hit/side wf0 vs move wf0 outline (visor differs)": 0.0,
+    "move_hit/side wf8 vs move wf8 outline (visor differs)": 0.0,
+    "move_hit/back wf0 vs move wf0 outline (visor differs)": 0.0,
+    "move_hit/back wf8 vs move wf8 outline (visor differs)": 0.0,
+    "move_in_from_b/front j5-12 == move_in (pid)": true,
+    "move_in_from_b/front j0 vs break B f25 outline (the input cut, T4)": 6.403,
+    "move_in_from_b/side j5-12 == move_in (pid)": true,
+    "move_in_from_b/side j0 vs break B f25 outline (the input cut, T4)": 8.037
+   },
+   "bound": "<= 1.0 game px",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "A-3": {
+   "what": "front head attachments: look_f_r on f5-f12, plain f13-f15, look_f_l f16-f23, plain f24-f29 (the attachment keys)",
+   "value": "-----RRRRRRRR---LLLLLLLL------",
+   "bound": "-----RRRRRRRR---LLLLLLLL------",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "A-4": {
+   "what": "smirk: one visor dip 0.8 -> 0.45 -> 0.9 -> 1.0 (front)",
+   "value": {
+    "visor_h": [
+     1.0,
+     0.9,
+     0.8,
+     0.8,
+     0.8,
+     0.8,
+     0.8,
+     0.8,
+     0.8,
+     0.8,
+     0.8,
+     0.8,
+     0.8,
+     0.8,
+     0.8,
+     0.8,
+     0.8,
+     0.8,
+     0.8,
+     0.713,
+     0.45,
+     0.45,
+     0.45,
+     0.45,
+     0.5,
+     0.65,
+     0.9,
+     0.944,
+     0.975,
+     0.994
+    ],
+    "dips_at_f": []
+   },
+   "bound": "one dip (X11)",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "A-5": {
+   "what": "the peeks read on both sides: hood-top x, A2a hold (f9) vs A2b hold (f20), front",
+   "value": [
+    2.45,
+    -3.27,
+    5.73
+   ],
+   "bound": ">= 4 px",
+   "PASS": true,
+   "class": "TARGET"
+  },
+  "A-6": {
+   "what": "smirk eye height at 1x vs the A2b eye (visor glow rows, f21 vs f17)",
+   "value": [
+    8.18,
+    5.32,
+    0.65
+   ],
+   "bound": "<= 0.6 x",
+   "PASS": false,
+   "class": "TARGET"
+  },
+  "B-2": {
+   "what": "break B draw-order keys: stub-L above cloak-L (F) / the hood (S) exactly on f4-f25 (stepped at f3.5 / f25.5)",
+   "value": {
+    "front": "----DDDDDDDDDDDDDDDDDDDDDD----",
+    "side": "----DDDDDDDDDDDDDDDDDDDDDD----"
+   },
+   "bound": "----DDDDDDDDDDDDDDDDDDDDDD----",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "B-3": {
+   "what": "B2 contact: the stub-L tip overlaps the hood outline on f12-f22",
+   "value": "not measured this round (needs a stub-tip / hood-outline isolation)",
+   "bound": ">= 1.0 px",
+   "PASS": null,
+   "class": "TARGET"
+  },
+  "B-5": {
+   "what": "visor in break B: the tug close + reopen, plus exactly one squint dip (f17-f18)",
+   "value": {
+    "idle_break_b/F": [
+     17
+    ],
+    "idle_break_b/S": [
+     17
+    ]
+   },
+   "bound": "the dips: the tug + the squint",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "B-6": {
+   "what": "move_in_from_b cell k == move_in cell k on body, hood and visor, every k (channels); lane half in stage proof",
+   "value": {
+    "front": [],
+    "side": []
+   },
+   "bound": "exact",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "B-7": {
+   "what": "the back view never shows B (no back idle_break_b record; the selector plays A in the back)",
+   "value": false,
+   "bound": "absent",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "H-3": {
+   "what": "recoil extreme on f3 = 125 ms (the body squash minimum; after every bible ghost contact 30 / 67 / 90 / 110 ms)",
+   "value": [
+    3,
+    0.93
+   ],
+   "bound": "f3",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "H-5": {
+   "what": "the duck reads: H1 hood top below rest (idle f0) | H1 vs celebrate K0 IoU (alpha >= 128)",
+   "value": [
+    3.68,
+    0.831
+   ],
+   "bound": ">= 3.5 px | DIAG <= 0.85",
+   "PASS": true,
+   "class": "TARGET"
+  },
+  "H-6": {
+   "what": "move_hit wf k == move wf k on body translate / rotation, both cloaks, both hems, both stubs, every k; EVERY channel except the visor at wf 0 / 8 (channels); lift (extra ground rows written by the r3 solver)",
+   "value": {
+    "front": {
+     "channel_diffs": [],
+     "extra_lift_rows": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "side": {
+     "channel_diffs": [],
+     "extra_lift_rows": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "back": {
+     "channel_diffs": [],
+     "extra_lift_rows": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "bound": "exact; 0 extra rows",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "H-10": {
+   "what": "hit visor: standing one dip 0.40 -> 0.30 -> 1.0 (monotonic reopen); walking constant",
+   "value": {
+    "hit": [
+     0.4,
+     0.344,
+     0.311,
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.4,
+     0.5,
+     0.523,
+     0.575,
+     0.627,
+     0.65,
+     0.666,
+     0.703,
+     0.747,
+     0.784,
+     0.8,
+     0.816,
+     0.85,
+     0.884,
+     0.9,
+     0.936,
+     0.964,
+     0.984,
+     0.996
+    ],
+    "move_hit_F": [
+     0.35
+    ],
+    "move_hit_S": [
+     0.4
+    ]
+   },
+   "bound": "monotonic after f3; one value walking",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "H-11": {
+   "what": "shake extremes f12 / f16 / f21 / f25, same-side periods",
+   "value": {
+    "extremes_f": [
+     12,
+     16,
+     21,
+     25
+    ],
+    "periods_ms": [
+     375,
+     375
+    ]
+   },
+   "bound": ">= 334 ms",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "S-1": {
+   "what": "strike contact (K2 slam) on f2 = 67 ms",
+   "value": "67 ms (f2 @30)",
+   "bound": "<= TIK_STRIKE_MS 180",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "S-2": {
+   "what": "strike f0-f4 in the FRONT record only; S / B f0-f4 = copies of their f5",
+   "value": {
+    "side": true,
+    "back": true
+   },
+   "bound": "one pose each",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "S-5 / P-7a": {
+   "what": "top in every strike / spook cell (alpha >= 128, above the ground line)",
+   "value": {
+    "strike/front": 55.227,
+    "strike/side": 55.227,
+    "strike/back": 55.227,
+    "spook/front": 55.227,
+    "spook/side": 55.227,
+    "spook/back": 55.227
+   },
+   "bound": "<= 55.4 game px",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "S-6": {
+   "what": "from f5 the side pupils never point backward",
+   "value": [],
+   "bound": "0 cells",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "P-7b": {
+   "what": "stretch: the body scale y of the pop (spook) / the slam (strike); 15 % is violet alone",
+   "value": {
+    "spook_body_sy_max": 1.12,
+    "strike_body_sy_max": 1.1
+   },
+   "bound": "<= 1.12",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "S-5b / P-7d": {
+   "what": "silhouette heights (front, sub-pixel alpha >= 128; the body stretch plus the hem flare the spec keys, hem6 -1.5 at N1)",
+   "value": {
+    "strike": [
+     40.65,
+     49.8
+    ],
+    "spook": [
+     42.15,
+     51.74
+    ],
+    "rest": 44.97,
+    "spook_max_over_rest": 1.15,
+    "strike_f2_K2": 49.45,
+    "spook_f4_N1": 51.27
+   },
+   "bound": "K2 49.5 / N1 50.4 (spec estimates)",
+   "PASS": null,
+   "class": "DIAG"
+  },
+  "P-1": {
+   "what": "pop apex on f4 (body sy max), held f4-f9",
+   "value": {
+    "sy_max_f": 4,
+    "hold_frames_sy_ge_1.11": [
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ]
+   },
+   "bound": ">= 150 ms hold",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "P-3": {
+   "what": "bounce periods (hover apex to apex, land to land)",
+   "value": {
+    "apexes_f": [
+     9,
+     20
+    ],
+    "lands_f": [
+     13,
+     28
+    ]
+   },
+   "bound": ">= 334 ms",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "P-4": {
+   "what": "spook mouth: smile | o f3-f5 | grin s 1.10 f6-f24 | smile f25-f28",
+   "value": [
+    [
+     "mouth-smile",
+     3
+    ],
+    [
+     "mouth-o",
+     3
+    ],
+    [
+     "mouth-grin",
+     19
+    ],
+    [
+     "mouth-smile",
+     4
+    ]
+   ],
+   "bound": "M1-M5",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "S-4": {
+   "what": "strike mouth: smile f0-f1 | o f2-f4 | smile f5-f14; never a grin; mouth scale 1,1",
+   "value": [
+    [
+     "mouth-smile",
+     2
+    ],
+    [
+     "mouth-o",
+     3
+    ],
+    [
+     "mouth-smile",
+     10
+    ]
+   ],
+   "bound": "M1-M5",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "P-7c": {
+   "what": "spook side face x on the spook keys N0-N3 (f0-f20); f21-f28 ease into the own +0.8 of the float (the float value, not a spook key)",
+   "value": {
+    "f0_f20_max": 0.0,
+    "f21_f28": [
+     0.013,
+     0.05,
+     0.113,
+     0.2,
+     0.312,
+     0.45,
+     0.613,
+     0.8
+    ]
+   },
+   "bound": "<= +0.65 (R5-solved)",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "X16": {
+   "what": "rest unchanged: sheets.json board_px_tall (thief), cyan REST height (identity I1-I3 cover the setup)",
+   "value": {
+    "thief_board_px_tall": 55.0,
+    "cyan_rest_gpx": 44.973
+   },
+   "bound": "thief 55; cyan 45.00 +- 0.41",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "X18": {
+   "what": "existing records untouched: every r2 pose / cell identical except the D4 cell (identity I1-I3)",
+   "value": true,
+   "bound": "PASS",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "X17": {
+   "what": "engine switch-offs (E7): the sheets carry every squash / lift; the engine adds none (spec for codotty, engine not touched here; the proof emulator adds none)",
+   "value": "declared",
+   "bound": "E-11 / E-12",
+   "PASS": null,
+   "class": "DIAG"
+  }
+ },
+ "diag": {
+  "per_record_ground": {
+   "thief idle_break_a/front": {
+    "cells": 30,
+    "ground_max_gpx": 0.314
+   },
+   "thief idle_break_a/side": {
+    "cells": 30,
+    "ground_max_gpx": 0.292
+   },
+   "thief idle_break_a/back": {
+    "cells": 30,
+    "ground_max_gpx": 0.318
+   },
+   "thief idle_break_b/front": {
+    "cells": 30,
+    "ground_max_gpx": 0.308
+   },
+   "thief idle_break_b/side": {
+    "cells": 30,
+    "ground_max_gpx": 0.122
+   },
+   "thief move_in_from_b/front": {
+    "cells": 13,
+    "ground_max_gpx": 0.257
+   },
+   "thief move_in_from_b/side": {
+    "cells": 13,
+    "ground_max_gpx": 0.281
+   },
+   "thief hit/front": {
+    "cells": 30,
+    "ground_max_gpx": 0.294
+   },
+   "thief move_hit/front": {
+    "cells": 16,
+    "ground_max_gpx": 0.106
+   },
+   "thief move_hit/side": {
+    "cells": 16,
+    "ground_max_gpx": 0.265
+   },
+   "thief move_hit/back": {
+    "cells": 16,
+    "ground_max_gpx": 0.308
+   },
+   "thief caught/front": {
+    "cells": 12,
+    "ground_max_gpx": 0.016
+   },
+   "cyan strike/front": {
+    "cells": 15,
+    "ground_max_gpx": 0.0
+   },
+   "cyan strike/side": {
+    "cells": 15,
+    "ground_max_gpx": 0.0
+   },
+   "cyan strike/back": {
+    "cells": 15,
+    "ground_max_gpx": 0.0
+   },
+   "cyan spook/front": {
+    "cells": 29,
+    "ground_max_gpx": 0.0
+   },
+   "cyan spook/side": {
+    "cells": 29,
+    "ground_max_gpx": 0.0
+   },
+   "cyan spook/back": {
+    "cells": 29,
+    "ground_max_gpx": 0.0
+   }
+  },
+  "visor_h_per_record": {
+   "idle_break_a/F": {
+    "visor_h": [
+     1.0,
+     0.9,
+     0.8,
+     0.8,
+     0.8,
+     0.8,
+     0.8,
+     0.8,
+     0.8,
+     0.8,
+     0.8,
+     0.8,
+     0.8,
+     0.8,
+     0.8,
+     0.8,
+     0.8,
+     0.8,
+     0.8,
+     0.713,
+     0.45,
+     0.45,
+     0.45,
+     0.45,
+     0.5,
+     0.65,
+     0.9,
+     0.944,
+     0.975,
+     0.994
+    ],
+    "dips_at_f": []
+   },
+   "idle_break_a/S": {
+    "visor_h": [
+     0.75,
+     0.725,
+     0.7,
+     0.656,
+     0.625,
+     0.606,
+     0.6,
+     0.6,
+     0.6,
+     0.6,
+     0.6,
+     0.6,
+     0.6,
+     0.6,
+     0.6,
+     0.6,
+     0.6,
+     0.6,
+     0.6,
+     0.6,
+     0.6,
+     0.6,
+     0.6,
+     0.6,
+     0.617,
+     0.667,
+     0.75,
+     0.75,
+     0.75,
+     0.75
+    ],
+    "dips_at_f": []
+   },
+   "idle_break_b/F": {
+    "visor_h": [
+     1.0,
+     0.974,
+     0.951,
+     0.933,
+     0.918,
+     0.908,
+     0.902,
+     0.9,
+     0.886,
+     0.844,
+     0.774,
+     0.676,
+     0.55,
+     0.55,
+     0.55,
+     0.55,
+     0.55,
+     0.35,
+     0.35,
+     0.55,
+     0.55,
+     0.55,
+     0.55,
+     0.747,
+     0.887,
+     0.972,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "dips_at_f": [
+     17
+    ]
+   },
+   "idle_break_b/S": {
+    "visor_h": [
+     0.75,
+     0.75,
+     0.75,
+     0.75,
+     0.75,
+     0.75,
+     0.75,
+     0.75,
+     0.74,
+     0.71,
+     0.66,
+     0.59,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.318,
+     0.318,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.609,
+     0.688,
+     0.734,
+     0.75,
+     0.75,
+     0.75,
+     0.75
+    ],
+    "dips_at_f": [
+     17
+    ]
+   },
+   "hit/F": {
+    "visor_h": [
+     0.4,
+     0.344,
+     0.311,
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.4,
+     0.5,
+     0.523,
+     0.575,
+     0.627,
+     0.65,
+     0.666,
+     0.703,
+     0.747,
+     0.784,
+     0.8,
+     0.816,
+     0.85,
+     0.884,
+     0.9,
+     0.936,
+     0.964,
+     0.984,
+     0.996
+    ],
+    "dips_at_f": []
+   },
+   "caught/F": {
+    "visor_h": [
+     0.6,
+     0.537,
+     0.35,
+     0.344,
+     0.339,
+     0.333,
+     0.328,
+     0.322,
+     0.317,
+     0.311,
+     0.306,
+     0.3
+    ],
+    "dips_at_f": []
+   }
+  }
+ },
+ "bytes": {
+  "thief": {
+   "cells": 728,
+   "decoded_MiB_all_playable": 44.08,
+   "new_records_MiB": 16.11,
+   "without_optional_MiB": 43.35,
+   "optional_MiB": 0.73
+  },
+  "cyan": {
+   "cells": 460,
+   "decoded_MiB_all_playable": 31.45,
+   "new_records_MiB": 9.02,
+   "without_optional_MiB": 31.45,
+   "optional_MiB": 0.0
+  }
+ }
+}

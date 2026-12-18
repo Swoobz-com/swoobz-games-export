@@ -1,0 +1,7100 @@
+{
+ "360x664": {
+  "ladder": [
+   "100000",
+   "250000",
+   "500000",
+   "1000000",
+   "2000000",
+   "5000000",
+   "10000000",
+   "25000000",
+   "50000000",
+   "100000000"
+  ],
+  "idleGeo": {
+   "betVal": [
+    150,
+    592.5,
+    60,
+    27
+   ],
+   "b": [
+    164.7,
+    604.5,
+    30.6,
+    15
+   ],
+   "bFont": "15px"
+  },
+  "editGeo": {
+   "input": [
+    150,
+    592.5,
+    60,
+    27
+   ],
+   "betVal": [
+    150,
+    592.5,
+    60,
+    27
+   ],
+   "font": "16px",
+   "onTop": true,
+   "focused": true,
+   "selected": true,
+   "value": "1.00",
+   "bShown": "hidden/block/1",
+   "inView": true,
+   "w": 60,
+   "h": 27,
+   "noteText": "0.10 to 100.00",
+   "inputMode": "decimal",
+   "type": "text"
+  },
+  "typed": [
+   {
+    "typed": "",
+    "expect": "1000000",
+    "wager": null,
+    "shown": "1.00",
+    "onLadder": false,
+    "ok": false,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 0,
+    "valueInField": ""
+   },
+   {
+    "typed": "-5",
+    "expect": null,
+    "wager": null,
+    "shown": "1.00",
+    "onLadder": false,
+    "ok": false,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 0,
+    "valueInField": "-5"
+   },
+   {
+    "typed": "abc",
+    "expect": null,
+    "wager": null,
+    "shown": "1.00",
+    "onLadder": false,
+    "ok": false,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 0,
+    "valueInField": "abc"
+   },
+   {
+    "typed": "1e2",
+    "expect": null,
+    "wager": null,
+    "shown": "1.00",
+    "onLadder": false,
+    "ok": false,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 0,
+    "valueInField": "1e2"
+   },
+   {
+    "typed": "1E2",
+    "expect": null,
+    "wager": null,
+    "shown": "1.00",
+    "onLadder": false,
+    "ok": false,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 0,
+    "valueInField": "1E2"
+   },
+   {
+    "typed": "2,50",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Rounded down to 2.00",
+    "sets": 1,
+    "valueInField": "2,50"
+   },
+   {
+    "typed": "0.55",
+    "expect": "500000",
+    "wager": "500000",
+    "shown": "0.50",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Rounded down to 0.50",
+    "sets": 2,
+    "valueInField": "0.55"
+   },
+   {
+    "typed": "0.10",
+    "expect": "100000",
+    "wager": "100000",
+    "shown": "0.10",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "",
+    "sets": 3,
+    "valueInField": "0.10"
+   },
+   {
+    "typed": "0.1",
+    "expect": "100000",
+    "wager": "100000",
+    "shown": "0.10",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "",
+    "sets": 3,
+    "valueInField": "0.1"
+   },
+   {
+    "typed": "100",
+    "expect": "100000000",
+    "wager": "100000000",
+    "shown": "100.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "",
+    "sets": 4,
+    "valueInField": "100"
+   },
+   {
+    "typed": "100.00",
+    "expect": "100000000",
+    "wager": "100000000",
+    "shown": "100.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "",
+    "sets": 4,
+    "valueInField": "100.00"
+   },
+   {
+    "typed": "101",
+    "expect": "100000000",
+    "wager": "100000000",
+    "shown": "100.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Highest here is 100.00",
+    "sets": 4,
+    "valueInField": "101"
+   },
+   {
+    "typed": "9999999",
+    "expect": "100000000",
+    "wager": "100000000",
+    "shown": "100.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Highest here is 100.00",
+    "sets": 4,
+    "valueInField": "9999999"
+   },
+   {
+    "typed": "99999999",
+    "expect": "100000000",
+    "wager": "100000000",
+    "shown": "100.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 4,
+    "valueInField": "99999999"
+   },
+   {
+    "typed": "0",
+    "expect": "100000",
+    "wager": "100000",
+    "shown": "0.10",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Lowest bet is 0.10",
+    "sets": 5,
+    "valueInField": "0"
+   },
+   {
+    "typed": "0.0000001",
+    "expect": "100000",
+    "wager": "100000",
+    "shown": "0.10",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 5,
+    "valueInField": "0.0000001"
+   },
+   {
+    "typed": ".5",
+    "expect": "500000",
+    "wager": "500000",
+    "shown": "0.50",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "",
+    "sets": 6,
+    "valueInField": ".5"
+   },
+   {
+    "typed": "5.",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "",
+    "sets": 7,
+    "valueInField": "5."
+   },
+   {
+    "typed": " 3 ",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Rounded down to 2.00",
+    "sets": 8,
+    "valueInField": " 3 "
+   },
+   {
+    "typed": "1.2.3",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "1.2.3"
+   },
+   {
+    "typed": "+5",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "+5"
+   },
+   {
+    "typed": "0x10",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "0x10"
+   },
+   {
+    "typed": "٣",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "٣"
+   },
+   {
+    "typed": "5 5",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "5 5"
+   },
+   {
+    "typed": "1_0",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "1_0"
+   },
+   {
+    "typed": "Infinity",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "Infinity"
+   },
+   {
+    "typed": "NaN",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "NaN"
+   },
+   {
+    "typed": "２",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "２"
+   },
+   {
+    "typed": "0.30",
+    "expect": "250000",
+    "wager": "250000",
+    "shown": "0.25",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Rounded down to 0.25",
+    "sets": 9,
+    "valueInField": "0.30"
+   },
+   {
+    "typed": "0.29",
+    "expect": "250000",
+    "wager": "250000",
+    "shown": "0.25",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Rounded down to 0.25",
+    "sets": 9,
+    "valueInField": "0.29"
+   },
+   {
+    "typed": "7.5",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Rounded down to 5.00",
+    "sets": 10,
+    "valueInField": "7.5"
+   },
+   {
+    "typed": "999999999999",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "999999999999"
+   },
+   {
+    "typed": "1e400",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "1e400"
+   },
+   {
+    "typed": "--5",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "--5"
+   },
+   {
+    "typed": "5e-1",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "5e-1"
+   },
+   {
+    "typed": "<b>",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "<b>"
+   },
+   {
+    "typed": "'; drop",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "'; drop"
+   },
+   {
+    "typed": "​5",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "​5"
+   },
+   {
+    "typed": "00000007",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "00000007"
+   },
+   {
+    "typed": "999999999999…(3000)",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50"
+   },
+   {
+    "typed": "111111111111…(202)",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50"
+   },
+   {
+    "typed": "0.0000000000…(503)",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50"
+   }
+  ],
+  "paths": {
+   "blurTab": {
+    "shown": "2.00",
+    "wager": "2000000",
+    "sets": [
+     "2000000",
+     "500000",
+     "100000",
+     "100000000",
+     "100000",
+     "500000",
+     "5000000",
+     "2000000",
+     "250000",
+     "5000000",
+     "1000000",
+     "2000000"
+    ],
+    "editing": false,
+    "focused": false,
+    "note": "",
+    "value": "2",
+    "label": "Bet 2.00. Tap to type a bet.",
+    "dis": "false"
+   },
+   "blurTap": {
+    "shown": "5.00",
+    "wager": "5000000",
+    "sets": [
+     "2000000",
+     "500000",
+     "100000",
+     "100000000",
+     "100000",
+     "500000",
+     "5000000",
+     "2000000",
+     "250000",
+     "5000000",
+     "1000000",
+     "2000000",
+     "5000000"
+    ],
+    "editing": false,
+    "focused": false,
+    "note": "",
+    "value": "5",
+    "label": "Bet 5.00. Tap to type a bet.",
+    "dis": "false"
+   },
+   "typed5ThenPlus": {
+    "shown": "10.00",
+    "wager": "10000000",
+    "sets": [
+     "2000000",
+     "500000",
+     "100000",
+     "100000000",
+     "100000",
+     "500000",
+     "5000000",
+     "2000000",
+     "250000",
+     "5000000",
+     "1000000",
+     "2000000",
+     "5000000",
+     "1000000",
+     "5000000"
+    ],
+    "editing": false,
+    "focused": false,
+    "note": "",
+    "value": "5",
+    "label": "Bet 10.00. Tap to type a bet.",
+    "dis": "false"
+   },
+   "typed5ThenMinus": {
+    "shown": "2.00",
+    "wager": "2000000",
+    "sets": [
+     "2000000",
+     "500000",
+     "100000",
+     "100000000",
+     "100000",
+     "500000",
+     "5000000",
+     "2000000",
+     "250000",
+     "5000000",
+     "1000000",
+     "2000000",
+     "5000000",
+     "1000000",
+     "5000000",
+     "5000000"
+    ],
+    "editing": false,
+    "focused": false,
+    "note": "",
+    "value": "5",
+    "label": "Bet 2.00. Tap to type a bet.",
+    "dis": "false"
+   },
+   "escape77": {
+    "pre": {
+     "shown": "2.00",
+     "wager": "2000000",
+     "sets": [
+      "2000000",
+      "500000",
+      "100000",
+      "100000000",
+      "100000",
+      "500000",
+      "5000000",
+      "2000000",
+      "250000",
+      "5000000",
+      "1000000",
+      "2000000",
+      "5000000",
+      "1000000",
+      "5000000",
+      "5000000"
+     ],
+     "editing": true,
+     "focused": true,
+     "note": "0.10 to 100.00",
+     "value": "77",
+     "label": "Bet 2.00. Tap to type a bet.",
+     "dis": "false"
+    },
+    "post": {
+     "shown": "2.00",
+     "wager": "2000000",
+     "sets": [
+      "2000000",
+      "500000",
+      "100000",
+      "100000000",
+      "100000",
+      "500000",
+      "5000000",
+      "2000000",
+      "250000",
+      "5000000",
+      "1000000",
+      "2000000",
+      "5000000",
+      "1000000",
+      "5000000",
+      "5000000"
+     ],
+     "editing": false,
+     "focused": false,
+     "note": "",
+     "value": "77",
+     "label": "Bet 2.00. Tap to type a bet.",
+     "dis": "false"
+    }
+   },
+   "emptyEnter": {
+    "shown": "2.00",
+    "wager": "2000000",
+    "sets": [
+     "2000000",
+     "500000",
+     "100000",
+     "100000000",
+     "100000",
+     "500000",
+     "5000000",
+     "2000000",
+     "250000",
+     "5000000",
+     "1000000",
+     "2000000",
+     "5000000",
+     "1000000",
+     "5000000",
+     "5000000"
+    ],
+    "editing": false,
+    "focused": false,
+    "note": "Type an amount like 2.50",
+    "value": "",
+    "label": "Bet 2.00. Tap to type a bet.",
+    "dis": "false"
+   },
+   "noteAfter7": {
+    "shown": "5.00",
+    "wager": "5000000",
+    "sets": [
+     "2000000",
+     "500000",
+     "100000",
+     "100000000",
+     "100000",
+     "500000",
+     "5000000",
+     "2000000",
+     "250000",
+     "5000000",
+     "1000000",
+     "2000000",
+     "5000000",
+     "1000000",
+     "5000000",
+     "5000000",
+     "5000000"
+    ],
+    "editing": false,
+    "focused": false,
+    "note": "Rounded down to 5.00",
+    "value": "7",
+    "label": "Bet 5.00. Tap to type a bet.",
+    "dis": "false"
+   },
+   "noteAt2000": "Rounded down to 5.00",
+   "noteAt2900": ""
+  },
+  "notes": {
+   "range": {
+    "shown": true,
+    "text": "0.10 to 100.00",
+    "font": "11px",
+    "pe": "none",
+    "box": [
+     135.1,
+     578,
+     224.9,
+     592
+    ],
+    "inView": true,
+    "vs": {
+     "FIRE": {
+      "gap": 2,
+      "overlapPx2": 0
+     },
+     "AUTO": {
+      "gap": 31.1,
+      "overlapPx2": 0
+     },
+     "SPEED": {
+      "gap": 31.1,
+      "overlapPx2": 0
+     },
+     "BALANCE": {
+      "gap": 39,
+      "overlapPx2": 0
+     },
+     "DEC": {
+      "gap": -5,
+      "overlapPx2": 74.6
+     },
+     "INC": {
+      "gap": -5,
+      "overlapPx2": 74.6
+     },
+     "RANDOM": {
+      "gap": 12,
+      "overlapPx2": 0
+     },
+     "CLEAR": {
+      "gap": 12,
+      "overlapPx2": 0
+     },
+     "CHARTPLATE": {
+      "gap": 85,
+      "overlapPx2": 0
+     },
+     "HEADPLATE": {
+      "gap": 512,
+      "overlapPx2": 0
+     }
+    },
+    "chartTextGap": 90,
+    "hit": {
+     "FIRE": "5/5",
+     "AUTO": "5/5",
+     "SPEED": "5/5",
+     "DEC": "5/5",
+     "INC": "5/5"
+    }
+   },
+   "down": {
+    "shown": true,
+    "text": "Rounded down to 5.00",
+    "font": "11px",
+    "pe": "none",
+    "box": [
+     112.7,
+     578,
+     247.3,
+     592
+    ],
+    "inView": true,
+    "vs": {
+     "FIRE": {
+      "gap": 2,
+      "overlapPx2": 0
+     },
+     "AUTO": {
+      "gap": 8.7,
+      "overlapPx2": 0
+     },
+     "SPEED": {
+      "gap": 8.7,
+      "overlapPx2": 0
+     },
+     "BALANCE": {
+      "gap": 39,
+      "overlapPx2": 0
+     },
+     "DEC": {
+      "gap": -5,
+      "overlapPx2": 186.4
+     },
+     "INC": {
+      "gap": -5,
+      "overlapPx2": 186.4
+     },
+     "RANDOM": {
+      "gap": 12,
+      "overlapPx2": 0
+     },
+     "CLEAR": {
+      "gap": 12,
+      "overlapPx2": 0
+     },
+     "CHARTPLATE": {
+      "gap": 85,
+      "overlapPx2": 0
+     },
+     "HEADPLATE": {
+      "gap": 512,
+      "overlapPx2": 0
+     }
+    },
+    "chartTextGap": 90,
+    "hit": {
+     "FIRE": "5/5",
+     "AUTO": "5/5",
+     "SPEED": "5/5",
+     "DEC": "5/5",
+     "INC": "5/5"
+    }
+   },
+   "min": {
+    "shown": true,
+    "text": "Lowest bet is 0.10",
+    "font": "11px",
+    "pe": "none",
+    "box": [
+     125.1,
+     578,
+     234.9,
+     592
+    ],
+    "inView": true,
+    "vs": {
+     "FIRE": {
+      "gap": 2,
+      "overlapPx2": 0
+     },
+     "AUTO": {
+      "gap": 21.1,
+      "overlapPx2": 0
+     },
+     "SPEED": {
+      "gap": 21.1,
+      "overlapPx2": 0
+     },
+     "BALANCE": {
+      "gap": 39,
+      "overlapPx2": 0
+     },
+     "DEC": {
+      "gap": -5,
+      "overlapPx2": 124.3
+     },
+     "INC": {
+      "gap": -5,
+      "overlapPx2": 124.3
+     },
+     "RANDOM": {
+      "gap": 12,
+      "overlapPx2": 0
+     },
+     "CLEAR": {
+      "gap": 12,
+      "overlapPx2": 0
+     },
+     "CHARTPLATE": {
+      "gap": 85,
+      "overlapPx2": 0
+     },
+     "HEADPLATE": {
+      "gap": 512,
+      "overlapPx2": 0
+     }
+    },
+    "chartTextGap": 90,
+    "hit": {
+     "FIRE": "5/5",
+     "AUTO": "5/5",
+     "SPEED": "5/5",
+     "DEC": "5/5",
+     "INC": "5/5"
+    }
+   },
+   "max": {
+    "shown": true,
+    "text": "Highest here is 100.00",
+    "font": "11px",
+    "pe": "none",
+    "box": [
+     112.6,
+     578,
+     247.4,
+     592
+    ],
+    "inView": true,
+    "vs": {
+     "FIRE": {
+      "gap": 2,
+      "overlapPx2": 0
+     },
+     "AUTO": {
+      "gap": 8.6,
+      "overlapPx2": 0
+     },
+     "SPEED": {
+      "gap": 8.6,
+      "overlapPx2": 0
+     },
+     "BALANCE": {
+      "gap": 39,
+      "overlapPx2": 0
+     },
+     "DEC": {
+      "gap": -5,
+      "overlapPx2": 186.8
+     },
+     "INC": {
+      "gap": -5,
+      "overlapPx2": 186.8
+     },
+     "RANDOM": {
+      "gap": 12,
+      "overlapPx2": 0
+     },
+     "CLEAR": {
+      "gap": 12,
+      "overlapPx2": 0
+     },
+     "CHARTPLATE": {
+      "gap": 85,
+      "overlapPx2": 0
+     },
+     "HEADPLATE": {
+      "gap": 512,
+      "overlapPx2": 0
+     }
+    },
+    "chartTextGap": 90,
+    "hit": {
+     "FIRE": "5/5",
+     "AUTO": "5/5",
+     "SPEED": "5/5",
+     "DEC": "5/5",
+     "INC": "5/5"
+    }
+   },
+   "invalid": {
+    "shown": true,
+    "text": "Type an amount like 2.50",
+    "font": "11px",
+    "pe": "none",
+    "box": [
+     106.2,
+     578,
+     253.8,
+     592
+    ],
+    "inView": true,
+    "vs": {
+     "FIRE": {
+      "gap": 2,
+      "overlapPx2": 0
+     },
+     "AUTO": {
+      "gap": 2.2,
+      "overlapPx2": 0
+     },
+     "SPEED": {
+      "gap": 2.2,
+      "overlapPx2": 0
+     },
+     "BALANCE": {
+      "gap": 39,
+      "overlapPx2": 0
+     },
+     "DEC": {
+      "gap": -5,
+      "overlapPx2": 190
+     },
+     "INC": {
+      "gap": -5,
+      "overlapPx2": 190
+     },
+     "RANDOM": {
+      "gap": 12,
+      "overlapPx2": 0
+     },
+     "CLEAR": {
+      "gap": 12,
+      "overlapPx2": 0
+     },
+     "CHARTPLATE": {
+      "gap": 85,
+      "overlapPx2": 0
+     },
+     "HEADPLATE": {
+      "gap": 512,
+      "overlapPx2": 0
+     }
+    },
+    "chartTextGap": 90,
+    "hit": {
+     "FIRE": "5/5",
+     "AUTO": "5/5",
+     "SPEED": "5/5",
+     "DEC": "5/5",
+     "INC": "5/5"
+    }
+   }
+  },
+  "kbd": {
+   "innerHeight": 364,
+   "editing": true,
+   "inputBox": [
+    150,
+    292.5,
+    210,
+    319.5
+   ],
+   "inView": true,
+   "onTop": true,
+   "focused": true
+  },
+  "kbdNote": {
+   "shown": true,
+   "text": "0.10 to 100.00",
+   "font": "11px",
+   "pe": "none",
+   "box": [
+    135.1,
+    278,
+    224.9,
+    292
+   ],
+   "inView": true,
+   "vs": {
+    "FIRE": {
+     "gap": 2,
+     "overlapPx2": 0
+    },
+    "AUTO": {
+     "gap": 31.1,
+     "overlapPx2": 0
+    },
+    "SPEED": {
+     "gap": 31.1,
+     "overlapPx2": 0
+    },
+    "BALANCE": {
+     "gap": 39,
+     "overlapPx2": 0
+    },
+    "DEC": {
+     "gap": -5,
+     "overlapPx2": 74.6
+    },
+    "INC": {
+     "gap": -5,
+     "overlapPx2": 74.6
+    },
+    "RANDOM": {
+     "gap": 12,
+     "overlapPx2": 0
+    },
+    "CLEAR": {
+     "gap": 12,
+     "overlapPx2": 0
+    },
+    "CHARTPLATE": {
+     "gap": 85,
+     "overlapPx2": 0
+    },
+    "HEADPLATE": {
+     "gap": 212,
+     "overlapPx2": 0
+    }
+   },
+   "chartTextGap": 90,
+   "hit": {
+    "FIRE": "5/5",
+    "AUTO": "5/5",
+    "SPEED": "5/5",
+    "DEC": "5/5",
+    "INC": "5/5"
+   }
+  },
+  "locks": {
+   "roundOpenField": {
+    "before": "100000000",
+    "afterStart": "100000000",
+    "editingAfterStart": false,
+    "noteAfterStart": "",
+    "opensDuringRound": false,
+    "wagerDuring": "100000000",
+    "dis": "true"
+   }
+  },
+  "errs": []
+ },
+ "375x667": {
+  "ladder": [
+   "100000",
+   "250000",
+   "500000",
+   "1000000",
+   "2000000",
+   "5000000",
+   "10000000",
+   "25000000",
+   "50000000",
+   "100000000"
+  ],
+  "idleGeo": {
+   "betVal": [
+    157.5,
+    595.5,
+    60,
+    27
+   ],
+   "b": [
+    162.4,
+    607.5,
+    50.2,
+    15
+   ],
+   "bFont": "15px"
+  },
+  "editGeo": {
+   "input": [
+    157.5,
+    595.5,
+    60,
+    27
+   ],
+   "betVal": [
+    157.5,
+    595.5,
+    60,
+    27
+   ],
+   "font": "16px",
+   "onTop": true,
+   "focused": true,
+   "selected": true,
+   "value": "100.00",
+   "bShown": "hidden/block/1",
+   "inView": true,
+   "w": 60,
+   "h": 27,
+   "noteText": "0.10 to 100.00",
+   "inputMode": "decimal",
+   "type": "text"
+  },
+  "typed": [
+   {
+    "typed": "",
+    "expect": "100000000",
+    "wager": null,
+    "shown": "100.00",
+    "onLadder": false,
+    "ok": false,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 0,
+    "valueInField": ""
+   },
+   {
+    "typed": "-5",
+    "expect": null,
+    "wager": null,
+    "shown": "100.00",
+    "onLadder": false,
+    "ok": false,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 0,
+    "valueInField": "-5"
+   },
+   {
+    "typed": "abc",
+    "expect": null,
+    "wager": null,
+    "shown": "100.00",
+    "onLadder": false,
+    "ok": false,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 0,
+    "valueInField": "abc"
+   },
+   {
+    "typed": "1e2",
+    "expect": null,
+    "wager": null,
+    "shown": "100.00",
+    "onLadder": false,
+    "ok": false,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 0,
+    "valueInField": "1e2"
+   },
+   {
+    "typed": "1E2",
+    "expect": null,
+    "wager": null,
+    "shown": "100.00",
+    "onLadder": false,
+    "ok": false,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 0,
+    "valueInField": "1E2"
+   },
+   {
+    "typed": "2,50",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Rounded down to 2.00",
+    "sets": 1,
+    "valueInField": "2,50"
+   },
+   {
+    "typed": "0.55",
+    "expect": "500000",
+    "wager": "500000",
+    "shown": "0.50",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Rounded down to 0.50",
+    "sets": 2,
+    "valueInField": "0.55"
+   },
+   {
+    "typed": "0.10",
+    "expect": "100000",
+    "wager": "100000",
+    "shown": "0.10",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "",
+    "sets": 3,
+    "valueInField": "0.10"
+   },
+   {
+    "typed": "0.1",
+    "expect": "100000",
+    "wager": "100000",
+    "shown": "0.10",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "",
+    "sets": 3,
+    "valueInField": "0.1"
+   },
+   {
+    "typed": "100",
+    "expect": "100000000",
+    "wager": "100000000",
+    "shown": "100.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "",
+    "sets": 4,
+    "valueInField": "100"
+   },
+   {
+    "typed": "100.00",
+    "expect": "100000000",
+    "wager": "100000000",
+    "shown": "100.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "",
+    "sets": 4,
+    "valueInField": "100.00"
+   },
+   {
+    "typed": "101",
+    "expect": "100000000",
+    "wager": "100000000",
+    "shown": "100.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Highest here is 100.00",
+    "sets": 4,
+    "valueInField": "101"
+   },
+   {
+    "typed": "9999999",
+    "expect": "100000000",
+    "wager": "100000000",
+    "shown": "100.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Highest here is 100.00",
+    "sets": 4,
+    "valueInField": "9999999"
+   },
+   {
+    "typed": "99999999",
+    "expect": "100000000",
+    "wager": "100000000",
+    "shown": "100.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 4,
+    "valueInField": "99999999"
+   },
+   {
+    "typed": "0",
+    "expect": "100000",
+    "wager": "100000",
+    "shown": "0.10",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Lowest bet is 0.10",
+    "sets": 5,
+    "valueInField": "0"
+   },
+   {
+    "typed": "0.0000001",
+    "expect": "100000",
+    "wager": "100000",
+    "shown": "0.10",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 5,
+    "valueInField": "0.0000001"
+   },
+   {
+    "typed": ".5",
+    "expect": "500000",
+    "wager": "500000",
+    "shown": "0.50",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "",
+    "sets": 6,
+    "valueInField": ".5"
+   },
+   {
+    "typed": "5.",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "",
+    "sets": 7,
+    "valueInField": "5."
+   },
+   {
+    "typed": " 3 ",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Rounded down to 2.00",
+    "sets": 8,
+    "valueInField": " 3 "
+   },
+   {
+    "typed": "1.2.3",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "1.2.3"
+   },
+   {
+    "typed": "+5",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "+5"
+   },
+   {
+    "typed": "0x10",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "0x10"
+   },
+   {
+    "typed": "٣",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "٣"
+   },
+   {
+    "typed": "5 5",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "5 5"
+   },
+   {
+    "typed": "1_0",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "1_0"
+   },
+   {
+    "typed": "Infinity",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "Infinity"
+   },
+   {
+    "typed": "NaN",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "NaN"
+   },
+   {
+    "typed": "２",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "２"
+   },
+   {
+    "typed": "0.30",
+    "expect": "250000",
+    "wager": "250000",
+    "shown": "0.25",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Rounded down to 0.25",
+    "sets": 9,
+    "valueInField": "0.30"
+   },
+   {
+    "typed": "0.29",
+    "expect": "250000",
+    "wager": "250000",
+    "shown": "0.25",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Rounded down to 0.25",
+    "sets": 9,
+    "valueInField": "0.29"
+   },
+   {
+    "typed": "7.5",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Rounded down to 5.00",
+    "sets": 10,
+    "valueInField": "7.5"
+   },
+   {
+    "typed": "999999999999",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "999999999999"
+   },
+   {
+    "typed": "1e400",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "1e400"
+   },
+   {
+    "typed": "--5",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "--5"
+   },
+   {
+    "typed": "5e-1",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "5e-1"
+   },
+   {
+    "typed": "<b>",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "<b>"
+   },
+   {
+    "typed": "'; drop",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "'; drop"
+   },
+   {
+    "typed": "​5",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "​5"
+   },
+   {
+    "typed": "00000007",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "00000007"
+   },
+   {
+    "typed": "999999999999…(3000)",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50"
+   },
+   {
+    "typed": "111111111111…(202)",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50"
+   },
+   {
+    "typed": "0.0000000000…(503)",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50"
+   }
+  ],
+  "paths": {
+   "blurTab": {
+    "shown": "2.00",
+    "wager": "2000000",
+    "sets": [
+     "2000000",
+     "500000",
+     "100000",
+     "100000000",
+     "100000",
+     "500000",
+     "5000000",
+     "2000000",
+     "250000",
+     "5000000",
+     "1000000",
+     "2000000"
+    ],
+    "editing": false,
+    "focused": false,
+    "note": "",
+    "value": "2",
+    "label": "Bet 2.00. Tap to type a bet.",
+    "dis": "false"
+   },
+   "blurTap": {
+    "shown": "5.00",
+    "wager": "5000000",
+    "sets": [
+     "2000000",
+     "500000",
+     "100000",
+     "100000000",
+     "100000",
+     "500000",
+     "5000000",
+     "2000000",
+     "250000",
+     "5000000",
+     "1000000",
+     "2000000",
+     "5000000"
+    ],
+    "editing": false,
+    "focused": false,
+    "note": "",
+    "value": "5",
+    "label": "Bet 5.00. Tap to type a bet.",
+    "dis": "false"
+   },
+   "typed5ThenPlus": {
+    "shown": "10.00",
+    "wager": "10000000",
+    "sets": [
+     "2000000",
+     "500000",
+     "100000",
+     "100000000",
+     "100000",
+     "500000",
+     "5000000",
+     "2000000",
+     "250000",
+     "5000000",
+     "1000000",
+     "2000000",
+     "5000000",
+     "1000000",
+     "5000000"
+    ],
+    "editing": false,
+    "focused": false,
+    "note": "",
+    "value": "5",
+    "label": "Bet 10.00. Tap to type a bet.",
+    "dis": "false"
+   },
+   "typed5ThenMinus": {
+    "shown": "2.00",
+    "wager": "2000000",
+    "sets": [
+     "2000000",
+     "500000",
+     "100000",
+     "100000000",
+     "100000",
+     "500000",
+     "5000000",
+     "2000000",
+     "250000",
+     "5000000",
+     "1000000",
+     "2000000",
+     "5000000",
+     "1000000",
+     "5000000",
+     "5000000"
+    ],
+    "editing": false,
+    "focused": false,
+    "note": "",
+    "value": "5",
+    "label": "Bet 2.00. Tap to type a bet.",
+    "dis": "false"
+   },
+   "escape77": {
+    "pre": {
+     "shown": "2.00",
+     "wager": "2000000",
+     "sets": [
+      "2000000",
+      "500000",
+      "100000",
+      "100000000",
+      "100000",
+      "500000",
+      "5000000",
+      "2000000",
+      "250000",
+      "5000000",
+      "1000000",
+      "2000000",
+      "5000000",
+      "1000000",
+      "5000000",
+      "5000000"
+     ],
+     "editing": true,
+     "focused": true,
+     "note": "0.10 to 100.00",
+     "value": "77",
+     "label": "Bet 2.00. Tap to type a bet.",
+     "dis": "false"
+    },
+    "post": {
+     "shown": "2.00",
+     "wager": "2000000",
+     "sets": [
+      "2000000",
+      "500000",
+      "100000",
+      "100000000",
+      "100000",
+      "500000",
+      "5000000",
+      "2000000",
+      "250000",
+      "5000000",
+      "1000000",
+      "2000000",
+      "5000000",
+      "1000000",
+      "5000000",
+      "5000000"
+     ],
+     "editing": false,
+     "focused": false,
+     "note": "",
+     "value": "77",
+     "label": "Bet 2.00. Tap to type a bet.",
+     "dis": "false"
+    }
+   },
+   "emptyEnter": {
+    "shown": "2.00",
+    "wager": "2000000",
+    "sets": [
+     "2000000",
+     "500000",
+     "100000",
+     "100000000",
+     "100000",
+     "500000",
+     "5000000",
+     "2000000",
+     "250000",
+     "5000000",
+     "1000000",
+     "2000000",
+     "5000000",
+     "1000000",
+     "5000000",
+     "5000000"
+    ],
+    "editing": false,
+    "focused": false,
+    "note": "Type an amount like 2.50",
+    "value": "",
+    "label": "Bet 2.00. Tap to type a bet.",
+    "dis": "false"
+   },
+   "noteAfter7": {
+    "shown": "5.00",
+    "wager": "5000000",
+    "sets": [
+     "2000000",
+     "500000",
+     "100000",
+     "100000000",
+     "100000",
+     "500000",
+     "5000000",
+     "2000000",
+     "250000",
+     "5000000",
+     "1000000",
+     "2000000",
+     "5000000",
+     "1000000",
+     "5000000",
+     "5000000",
+     "5000000"
+    ],
+    "editing": false,
+    "focused": false,
+    "note": "Rounded down to 5.00",
+    "value": "7",
+    "label": "Bet 5.00. Tap to type a bet.",
+    "dis": "false"
+   },
+   "noteAt2000": "Rounded down to 5.00",
+   "noteAt2900": ""
+  },
+  "notes": {
+   "range": {
+    "shown": true,
+    "text": "0.10 to 100.00",
+    "font": "11px",
+    "pe": "none",
+    "box": [
+     142.6,
+     581,
+     232.4,
+     595
+    ],
+    "inView": true,
+    "vs": {
+     "FIRE": {
+      "gap": 2,
+      "overlapPx2": 0
+     },
+     "AUTO": {
+      "gap": 31.1,
+      "overlapPx2": 0
+     },
+     "SPEED": {
+      "gap": 31.1,
+      "overlapPx2": 0
+     },
+     "BALANCE": {
+      "gap": 39,
+      "overlapPx2": 0
+     },
+     "DEC": {
+      "gap": -5,
+      "overlapPx2": 74.6
+     },
+     "INC": {
+      "gap": -5,
+      "overlapPx2": 74.6
+     },
+     "RANDOM": {
+      "gap": 12,
+      "overlapPx2": 0
+     },
+     "CLEAR": {
+      "gap": 12,
+      "overlapPx2": 0
+     },
+     "CHARTPLATE": {
+      "gap": 85,
+      "overlapPx2": 0
+     },
+     "HEADPLATE": {
+      "gap": 515,
+      "overlapPx2": 0
+     }
+    },
+    "chartTextGap": 90,
+    "hit": {
+     "FIRE": "5/5",
+     "AUTO": "5/5",
+     "SPEED": "5/5",
+     "DEC": "5/5",
+     "INC": "5/5"
+    }
+   },
+   "down": {
+    "shown": true,
+    "text": "Rounded down to 5.00",
+    "font": "11px",
+    "pe": "none",
+    "box": [
+     120.2,
+     581,
+     254.8,
+     595
+    ],
+    "inView": true,
+    "vs": {
+     "FIRE": {
+      "gap": 2,
+      "overlapPx2": 0
+     },
+     "AUTO": {
+      "gap": 8.7,
+      "overlapPx2": 0
+     },
+     "SPEED": {
+      "gap": 8.7,
+      "overlapPx2": 0
+     },
+     "BALANCE": {
+      "gap": 39,
+      "overlapPx2": 0
+     },
+     "DEC": {
+      "gap": -5,
+      "overlapPx2": 186.4
+     },
+     "INC": {
+      "gap": -5,
+      "overlapPx2": 186.4
+     },
+     "RANDOM": {
+      "gap": 12,
+      "overlapPx2": 0
+     },
+     "CLEAR": {
+      "gap": 12,
+      "overlapPx2": 0
+     },
+     "CHARTPLATE": {
+      "gap": 85,
+      "overlapPx2": 0
+     },
+     "HEADPLATE": {
+      "gap": 515,
+      "overlapPx2": 0
+     }
+    },
+    "chartTextGap": 90,
+    "hit": {
+     "FIRE": "5/5",
+     "AUTO": "5/5",
+     "SPEED": "5/5",
+     "DEC": "5/5",
+     "INC": "5/5"
+    }
+   },
+   "min": {
+    "shown": true,
+    "text": "Lowest bet is 0.10",
+    "font": "11px",
+    "pe": "none",
+    "box": [
+     132.6,
+     581,
+     242.4,
+     595
+    ],
+    "inView": true,
+    "vs": {
+     "FIRE": {
+      "gap": 2,
+      "overlapPx2": 0
+     },
+     "AUTO": {
+      "gap": 21.1,
+      "overlapPx2": 0
+     },
+     "SPEED": {
+      "gap": 21.1,
+      "overlapPx2": 0
+     },
+     "BALANCE": {
+      "gap": 39,
+      "overlapPx2": 0
+     },
+     "DEC": {
+      "gap": -5,
+      "overlapPx2": 124.3
+     },
+     "INC": {
+      "gap": -5,
+      "overlapPx2": 124.3
+     },
+     "RANDOM": {
+      "gap": 12,
+      "overlapPx2": 0
+     },
+     "CLEAR": {
+      "gap": 12,
+      "overlapPx2": 0
+     },
+     "CHARTPLATE": {
+      "gap": 85,
+      "overlapPx2": 0
+     },
+     "HEADPLATE": {
+      "gap": 515,
+      "overlapPx2": 0
+     }
+    },
+    "chartTextGap": 90,
+    "hit": {
+     "FIRE": "5/5",
+     "AUTO": "5/5",
+     "SPEED": "5/5",
+     "DEC": "5/5",
+     "INC": "5/5"
+    }
+   },
+   "max": {
+    "shown": true,
+    "text": "Highest here is 100.00",
+    "font": "11px",
+    "pe": "none",
+    "box": [
+     120.1,
+     581,
+     254.9,
+     595
+    ],
+    "inView": true,
+    "vs": {
+     "FIRE": {
+      "gap": 2,
+      "overlapPx2": 0
+     },
+     "AUTO": {
+      "gap": 8.6,
+      "overlapPx2": 0
+     },
+     "SPEED": {
+      "gap": 8.6,
+      "overlapPx2": 0
+     },
+     "BALANCE": {
+      "gap": 39,
+      "overlapPx2": 0
+     },
+     "DEC": {
+      "gap": -5,
+      "overlapPx2": 186.8
+     },
+     "INC": {
+      "gap": -5,
+      "overlapPx2": 186.8
+     },
+     "RANDOM": {
+      "gap": 12,
+      "overlapPx2": 0
+     },
+     "CLEAR": {
+      "gap": 12,
+      "overlapPx2": 0
+     },
+     "CHARTPLATE": {
+      "gap": 85,
+      "overlapPx2": 0
+     },
+     "HEADPLATE": {
+      "gap": 515,
+      "overlapPx2": 0
+     }
+    },
+    "chartTextGap": 90,
+    "hit": {
+     "FIRE": "5/5",
+     "AUTO": "5/5",
+     "SPEED": "5/5",
+     "DEC": "5/5",
+     "INC": "5/5"
+    }
+   },
+   "invalid": {
+    "shown": true,
+    "text": "Type an amount like 2.50",
+    "font": "11px",
+    "pe": "none",
+    "box": [
+     113.7,
+     581,
+     261.3,
+     595
+    ],
+    "inView": true,
+    "vs": {
+     "FIRE": {
+      "gap": 2,
+      "overlapPx2": 0
+     },
+     "AUTO": {
+      "gap": 2.2,
+      "overlapPx2": 0
+     },
+     "SPEED": {
+      "gap": 2.2,
+      "overlapPx2": 0
+     },
+     "BALANCE": {
+      "gap": 39,
+      "overlapPx2": 0
+     },
+     "DEC": {
+      "gap": -5,
+      "overlapPx2": 190
+     },
+     "INC": {
+      "gap": -5,
+      "overlapPx2": 190
+     },
+     "RANDOM": {
+      "gap": 12,
+      "overlapPx2": 0
+     },
+     "CLEAR": {
+      "gap": 12,
+      "overlapPx2": 0
+     },
+     "CHARTPLATE": {
+      "gap": 85,
+      "overlapPx2": 0
+     },
+     "HEADPLATE": {
+      "gap": 515,
+      "overlapPx2": 0
+     }
+    },
+    "chartTextGap": 90,
+    "hit": {
+     "FIRE": "5/5",
+     "AUTO": "5/5",
+     "SPEED": "5/5",
+     "DEC": "5/5",
+     "INC": "5/5"
+    }
+   }
+  },
+  "kbd": {
+   "innerHeight": 367,
+   "editing": true,
+   "inputBox": [
+    244.5,
+    328.8,
+    308.5,
+    337.3
+   ],
+   "inView": true,
+   "onTop": true,
+   "focused": true
+  },
+  "kbdNote": {
+   "shown": true,
+   "text": "0.10 to 100.00",
+   "font": "11px",
+   "pe": "none",
+   "box": [
+    254,
+    318,
+    299,
+    325
+   ],
+   "inView": true,
+   "vs": {
+    "FIRE": {
+     "gap": 38,
+     "overlapPx2": 0
+    },
+    "AUTO": {
+     "gap": 37.5,
+     "overlapPx2": 0
+    },
+    "SPEED": {
+     "gap": 65.5,
+     "overlapPx2": 0
+    },
+    "BALANCE": {
+     "gap": 22,
+     "overlapPx2": 0
+    },
+    "DEC": {
+     "gap": 9.5,
+     "overlapPx2": 0
+    },
+    "INC": {
+     "gap": 9.5,
+     "overlapPx2": 0
+    },
+    "RANDOM": {
+     "gap": 204.5,
+     "overlapPx2": 0
+    },
+    "CLEAR": {
+     "gap": 149.5,
+     "overlapPx2": 0
+    },
+    "CHARTPLATE": {
+     "gap": -2,
+     "overlapPx2": 89.9
+    },
+    "HEADPLATE": {
+     "gap": 252,
+     "overlapPx2": 0
+    }
+   },
+   "chartTextGap": 2,
+   "hit": {
+    "FIRE": "5/5",
+    "AUTO": "5/5",
+    "SPEED": "1/5",
+    "DEC": "5/5",
+    "INC": "5/5"
+   }
+  },
+  "locks": {
+   "roundOpenField": {
+    "before": "100000000",
+    "afterStart": "100000000",
+    "editingAfterStart": false,
+    "noteAfterStart": "",
+    "opensDuringRound": false,
+    "wagerDuring": "100000000",
+    "dis": "true"
+   }
+  },
+  "errs": []
+ },
+ "390x844": {
+  "ladder": [
+   "100000",
+   "250000",
+   "500000",
+   "1000000",
+   "2000000",
+   "5000000",
+   "10000000",
+   "25000000",
+   "50000000",
+   "100000000"
+  ],
+  "idleGeo": {
+   "betVal": [
+    157,
+    747.5,
+    76,
+    29
+   ],
+   "b": [
+    166,
+    759.5,
+    58,
+    17
+   ],
+   "bFont": "17px"
+  },
+  "editGeo": {
+   "input": [
+    157,
+    747.5,
+    76,
+    29
+   ],
+   "betVal": [
+    157,
+    747.5,
+    76,
+    29
+   ],
+   "font": "16px",
+   "onTop": true,
+   "focused": true,
+   "selected": true,
+   "value": "100.00",
+   "bShown": "hidden/block/1",
+   "inView": true,
+   "w": 76,
+   "h": 29,
+   "noteText": "0.10 to 100.00",
+   "inputMode": "decimal",
+   "type": "text"
+  },
+  "typed": [
+   {
+    "typed": "",
+    "expect": "100000000",
+    "wager": null,
+    "shown": "100.00",
+    "onLadder": false,
+    "ok": false,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 0,
+    "valueInField": ""
+   },
+   {
+    "typed": "-5",
+    "expect": null,
+    "wager": null,
+    "shown": "100.00",
+    "onLadder": false,
+    "ok": false,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 0,
+    "valueInField": "-5"
+   },
+   {
+    "typed": "abc",
+    "expect": null,
+    "wager": null,
+    "shown": "100.00",
+    "onLadder": false,
+    "ok": false,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 0,
+    "valueInField": "abc"
+   },
+   {
+    "typed": "1e2",
+    "expect": null,
+    "wager": null,
+    "shown": "100.00",
+    "onLadder": false,
+    "ok": false,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 0,
+    "valueInField": "1e2"
+   },
+   {
+    "typed": "1E2",
+    "expect": null,
+    "wager": null,
+    "shown": "100.00",
+    "onLadder": false,
+    "ok": false,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 0,
+    "valueInField": "1E2"
+   },
+   {
+    "typed": "2,50",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Rounded down to 2.00",
+    "sets": 1,
+    "valueInField": "2,50"
+   },
+   {
+    "typed": "0.55",
+    "expect": "500000",
+    "wager": "500000",
+    "shown": "0.50",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Rounded down to 0.50",
+    "sets": 2,
+    "valueInField": "0.55"
+   },
+   {
+    "typed": "0.10",
+    "expect": "100000",
+    "wager": "100000",
+    "shown": "0.10",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "",
+    "sets": 3,
+    "valueInField": "0.10"
+   },
+   {
+    "typed": "0.1",
+    "expect": "100000",
+    "wager": "100000",
+    "shown": "0.10",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "",
+    "sets": 3,
+    "valueInField": "0.1"
+   },
+   {
+    "typed": "100",
+    "expect": "100000000",
+    "wager": "100000000",
+    "shown": "100.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "",
+    "sets": 4,
+    "valueInField": "100"
+   },
+   {
+    "typed": "100.00",
+    "expect": "100000000",
+    "wager": "100000000",
+    "shown": "100.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "",
+    "sets": 4,
+    "valueInField": "100.00"
+   },
+   {
+    "typed": "101",
+    "expect": "100000000",
+    "wager": "100000000",
+    "shown": "100.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Highest here is 100.00",
+    "sets": 4,
+    "valueInField": "101"
+   },
+   {
+    "typed": "9999999",
+    "expect": "100000000",
+    "wager": "100000000",
+    "shown": "100.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Highest here is 100.00",
+    "sets": 4,
+    "valueInField": "9999999"
+   },
+   {
+    "typed": "99999999",
+    "expect": "100000000",
+    "wager": "100000000",
+    "shown": "100.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 4,
+    "valueInField": "99999999"
+   },
+   {
+    "typed": "0",
+    "expect": "100000",
+    "wager": "100000",
+    "shown": "0.10",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Lowest bet is 0.10",
+    "sets": 5,
+    "valueInField": "0"
+   },
+   {
+    "typed": "0.0000001",
+    "expect": "100000",
+    "wager": "100000",
+    "shown": "0.10",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 5,
+    "valueInField": "0.0000001"
+   },
+   {
+    "typed": ".5",
+    "expect": "500000",
+    "wager": "500000",
+    "shown": "0.50",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "",
+    "sets": 6,
+    "valueInField": ".5"
+   },
+   {
+    "typed": "5.",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "",
+    "sets": 7,
+    "valueInField": "5."
+   },
+   {
+    "typed": " 3 ",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Rounded down to 2.00",
+    "sets": 8,
+    "valueInField": " 3 "
+   },
+   {
+    "typed": "1.2.3",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "1.2.3"
+   },
+   {
+    "typed": "+5",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "+5"
+   },
+   {
+    "typed": "0x10",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "0x10"
+   },
+   {
+    "typed": "٣",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "٣"
+   },
+   {
+    "typed": "5 5",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "5 5"
+   },
+   {
+    "typed": "1_0",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "1_0"
+   },
+   {
+    "typed": "Infinity",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "Infinity"
+   },
+   {
+    "typed": "NaN",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "NaN"
+   },
+   {
+    "typed": "２",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "２"
+   },
+   {
+    "typed": "0.30",
+    "expect": "250000",
+    "wager": "250000",
+    "shown": "0.25",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Rounded down to 0.25",
+    "sets": 9,
+    "valueInField": "0.30"
+   },
+   {
+    "typed": "0.29",
+    "expect": "250000",
+    "wager": "250000",
+    "shown": "0.25",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Rounded down to 0.25",
+    "sets": 9,
+    "valueInField": "0.29"
+   },
+   {
+    "typed": "7.5",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Rounded down to 5.00",
+    "sets": 10,
+    "valueInField": "7.5"
+   },
+   {
+    "typed": "999999999999",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "999999999999"
+   },
+   {
+    "typed": "1e400",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "1e400"
+   },
+   {
+    "typed": "--5",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "--5"
+   },
+   {
+    "typed": "5e-1",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "5e-1"
+   },
+   {
+    "typed": "<b>",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "<b>"
+   },
+   {
+    "typed": "'; drop",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "'; drop"
+   },
+   {
+    "typed": "​5",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "​5"
+   },
+   {
+    "typed": "00000007",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "00000007"
+   },
+   {
+    "typed": "999999999999…(3000)",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50"
+   },
+   {
+    "typed": "111111111111…(202)",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50"
+   },
+   {
+    "typed": "0.0000000000…(503)",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50"
+   }
+  ],
+  "paths": {
+   "blurTab": {
+    "shown": "2.00",
+    "wager": "2000000",
+    "sets": [
+     "2000000",
+     "500000",
+     "100000",
+     "100000000",
+     "100000",
+     "500000",
+     "5000000",
+     "2000000",
+     "250000",
+     "5000000",
+     "1000000",
+     "2000000"
+    ],
+    "editing": false,
+    "focused": false,
+    "note": "",
+    "value": "2",
+    "label": "Bet 2.00. Tap to type a bet.",
+    "dis": "false"
+   },
+   "blurTap": {
+    "shown": "5.00",
+    "wager": "5000000",
+    "sets": [
+     "2000000",
+     "500000",
+     "100000",
+     "100000000",
+     "100000",
+     "500000",
+     "5000000",
+     "2000000",
+     "250000",
+     "5000000",
+     "1000000",
+     "2000000",
+     "5000000"
+    ],
+    "editing": false,
+    "focused": false,
+    "note": "",
+    "value": "5",
+    "label": "Bet 5.00. Tap to type a bet.",
+    "dis": "false"
+   },
+   "typed5ThenPlus": {
+    "shown": "10.00",
+    "wager": "10000000",
+    "sets": [
+     "2000000",
+     "500000",
+     "100000",
+     "100000000",
+     "100000",
+     "500000",
+     "5000000",
+     "2000000",
+     "250000",
+     "5000000",
+     "1000000",
+     "2000000",
+     "5000000",
+     "1000000",
+     "5000000"
+    ],
+    "editing": false,
+    "focused": false,
+    "note": "",
+    "value": "5",
+    "label": "Bet 10.00. Tap to type a bet.",
+    "dis": "false"
+   },
+   "typed5ThenMinus": {
+    "shown": "2.00",
+    "wager": "2000000",
+    "sets": [
+     "2000000",
+     "500000",
+     "100000",
+     "100000000",
+     "100000",
+     "500000",
+     "5000000",
+     "2000000",
+     "250000",
+     "5000000",
+     "1000000",
+     "2000000",
+     "5000000",
+     "1000000",
+     "5000000",
+     "5000000"
+    ],
+    "editing": false,
+    "focused": false,
+    "note": "",
+    "value": "5",
+    "label": "Bet 2.00. Tap to type a bet.",
+    "dis": "false"
+   },
+   "escape77": {
+    "pre": {
+     "shown": "2.00",
+     "wager": "2000000",
+     "sets": [
+      "2000000",
+      "500000",
+      "100000",
+      "100000000",
+      "100000",
+      "500000",
+      "5000000",
+      "2000000",
+      "250000",
+      "5000000",
+      "1000000",
+      "2000000",
+      "5000000",
+      "1000000",
+      "5000000",
+      "5000000"
+     ],
+     "editing": true,
+     "focused": true,
+     "note": "0.10 to 100.00",
+     "value": "77",
+     "label": "Bet 2.00. Tap to type a bet.",
+     "dis": "false"
+    },
+    "post": {
+     "shown": "2.00",
+     "wager": "2000000",
+     "sets": [
+      "2000000",
+      "500000",
+      "100000",
+      "100000000",
+      "100000",
+      "500000",
+      "5000000",
+      "2000000",
+      "250000",
+      "5000000",
+      "1000000",
+      "2000000",
+      "5000000",
+      "1000000",
+      "5000000",
+      "5000000"
+     ],
+     "editing": false,
+     "focused": false,
+     "note": "",
+     "value": "77",
+     "label": "Bet 2.00. Tap to type a bet.",
+     "dis": "false"
+    }
+   },
+   "emptyEnter": {
+    "shown": "2.00",
+    "wager": "2000000",
+    "sets": [
+     "2000000",
+     "500000",
+     "100000",
+     "100000000",
+     "100000",
+     "500000",
+     "5000000",
+     "2000000",
+     "250000",
+     "5000000",
+     "1000000",
+     "2000000",
+     "5000000",
+     "1000000",
+     "5000000",
+     "5000000"
+    ],
+    "editing": false,
+    "focused": false,
+    "note": "Type an amount like 2.50",
+    "value": "",
+    "label": "Bet 2.00. Tap to type a bet.",
+    "dis": "false"
+   },
+   "noteAfter7": {
+    "shown": "5.00",
+    "wager": "5000000",
+    "sets": [
+     "2000000",
+     "500000",
+     "100000",
+     "100000000",
+     "100000",
+     "500000",
+     "5000000",
+     "2000000",
+     "250000",
+     "5000000",
+     "1000000",
+     "2000000",
+     "5000000",
+     "1000000",
+     "5000000",
+     "5000000",
+     "5000000"
+    ],
+    "editing": false,
+    "focused": false,
+    "note": "Rounded down to 5.00",
+    "value": "7",
+    "label": "Bet 5.00. Tap to type a bet.",
+    "dis": "false"
+   },
+   "noteAt2000": "Rounded down to 5.00",
+   "noteAt2900": ""
+  },
+  "notes": {
+   "range": {
+    "shown": true,
+    "text": "0.10 to 100.00",
+    "font": "11px",
+    "pe": "none",
+    "box": [
+     150.1,
+     732,
+     239.9,
+     746
+    ],
+    "inView": true,
+    "vs": {
+     "FIRE": {
+      "gap": 2,
+      "overlapPx2": 0
+     },
+     "AUTO": {
+      "gap": 48.1,
+      "overlapPx2": 0
+     },
+     "SPEED": {
+      "gap": 48.1,
+      "overlapPx2": 0
+     },
+     "BALANCE": {
+      "gap": 48,
+      "overlapPx2": 0
+     },
+     "DEC": {
+      "gap": -6,
+      "overlapPx2": 41.6
+     },
+     "INC": {
+      "gap": -6,
+      "overlapPx2": 41.6
+     },
+     "RANDOM": {
+      "gap": 37,
+      "overlapPx2": 0
+     },
+     "CLEAR": {
+      "gap": 37,
+      "overlapPx2": 0
+     },
+     "CHARTPLATE": {
+      "gap": 131,
+      "overlapPx2": 0
+     },
+     "HEADPLATE": {
+      "gap": 666,
+      "overlapPx2": 0
+     }
+    },
+    "chartTextGap": 139.5,
+    "hit": {
+     "FIRE": "5/5",
+     "AUTO": "5/5",
+     "SPEED": "5/5",
+     "DEC": "5/5",
+     "INC": "5/5"
+    }
+   },
+   "down": {
+    "shown": true,
+    "text": "Rounded down to 5.00",
+    "font": "11px",
+    "pe": "none",
+    "box": [
+     127.7,
+     732,
+     262.3,
+     746
+    ],
+    "inView": true,
+    "vs": {
+     "FIRE": {
+      "gap": 2,
+      "overlapPx2": 0
+     },
+     "AUTO": {
+      "gap": 25.7,
+      "overlapPx2": 0
+     },
+     "SPEED": {
+      "gap": 25.7,
+      "overlapPx2": 0
+     },
+     "BALANCE": {
+      "gap": 48,
+      "overlapPx2": 0
+     },
+     "DEC": {
+      "gap": -6,
+      "overlapPx2": 175.7
+     },
+     "INC": {
+      "gap": -6,
+      "overlapPx2": 175.7
+     },
+     "RANDOM": {
+      "gap": 37,
+      "overlapPx2": 0
+     },
+     "CLEAR": {
+      "gap": 37,
+      "overlapPx2": 0
+     },
+     "CHARTPLATE": {
+      "gap": 131,
+      "overlapPx2": 0
+     },
+     "HEADPLATE": {
+      "gap": 666,
+      "overlapPx2": 0
+     }
+    },
+    "chartTextGap": 139.5,
+    "hit": {
+     "FIRE": "5/5",
+     "AUTO": "5/5",
+     "SPEED": "5/5",
+     "DEC": "5/5",
+     "INC": "5/5"
+    }
+   },
+   "min": {
+    "shown": true,
+    "text": "Lowest bet is 0.10",
+    "font": "11px",
+    "pe": "none",
+    "box": [
+     140.1,
+     732,
+     249.9,
+     746
+    ],
+    "inView": true,
+    "vs": {
+     "FIRE": {
+      "gap": 2,
+      "overlapPx2": 0
+     },
+     "AUTO": {
+      "gap": 38.1,
+      "overlapPx2": 0
+     },
+     "SPEED": {
+      "gap": 38.1,
+      "overlapPx2": 0
+     },
+     "BALANCE": {
+      "gap": 48,
+      "overlapPx2": 0
+     },
+     "DEC": {
+      "gap": -6,
+      "overlapPx2": 101.2
+     },
+     "INC": {
+      "gap": -6,
+      "overlapPx2": 101.2
+     },
+     "RANDOM": {
+      "gap": 37,
+      "overlapPx2": 0
+     },
+     "CLEAR": {
+      "gap": 37,
+      "overlapPx2": 0
+     },
+     "CHARTPLATE": {
+      "gap": 131,
+      "overlapPx2": 0
+     },
+     "HEADPLATE": {
+      "gap": 666,
+      "overlapPx2": 0
+     }
+    },
+    "chartTextGap": 139.5,
+    "hit": {
+     "FIRE": "5/5",
+     "AUTO": "5/5",
+     "SPEED": "5/5",
+     "DEC": "5/5",
+     "INC": "5/5"
+    }
+   },
+   "max": {
+    "shown": true,
+    "text": "Highest here is 100.00",
+    "font": "11px",
+    "pe": "none",
+    "box": [
+     127.6,
+     732,
+     262.4,
+     746
+    ],
+    "inView": true,
+    "vs": {
+     "FIRE": {
+      "gap": 2,
+      "overlapPx2": 0
+     },
+     "AUTO": {
+      "gap": 25.6,
+      "overlapPx2": 0
+     },
+     "SPEED": {
+      "gap": 25.6,
+      "overlapPx2": 0
+     },
+     "BALANCE": {
+      "gap": 48,
+      "overlapPx2": 0
+     },
+     "DEC": {
+      "gap": -6,
+      "overlapPx2": 176.2
+     },
+     "INC": {
+      "gap": -6,
+      "overlapPx2": 176.2
+     },
+     "RANDOM": {
+      "gap": 37,
+      "overlapPx2": 0
+     },
+     "CLEAR": {
+      "gap": 37,
+      "overlapPx2": 0
+     },
+     "CHARTPLATE": {
+      "gap": 131,
+      "overlapPx2": 0
+     },
+     "HEADPLATE": {
+      "gap": 666,
+      "overlapPx2": 0
+     }
+    },
+    "chartTextGap": 139.5,
+    "hit": {
+     "FIRE": "5/5",
+     "AUTO": "5/5",
+     "SPEED": "5/5",
+     "DEC": "5/5",
+     "INC": "5/5"
+    }
+   },
+   "invalid": {
+    "shown": true,
+    "text": "Type an amount like 2.50",
+    "font": "11px",
+    "pe": "none",
+    "box": [
+     121.2,
+     732,
+     268.8,
+     746
+    ],
+    "inView": true,
+    "vs": {
+     "FIRE": {
+      "gap": 2,
+      "overlapPx2": 0
+     },
+     "AUTO": {
+      "gap": 19.2,
+      "overlapPx2": 0
+     },
+     "SPEED": {
+      "gap": 19.2,
+      "overlapPx2": 0
+     },
+     "BALANCE": {
+      "gap": 48,
+      "overlapPx2": 0
+     },
+     "DEC": {
+      "gap": -6,
+      "overlapPx2": 214.5
+     },
+     "INC": {
+      "gap": -6,
+      "overlapPx2": 214.5
+     },
+     "RANDOM": {
+      "gap": 37,
+      "overlapPx2": 0
+     },
+     "CLEAR": {
+      "gap": 37,
+      "overlapPx2": 0
+     },
+     "CHARTPLATE": {
+      "gap": 131,
+      "overlapPx2": 0
+     },
+     "HEADPLATE": {
+      "gap": 666,
+      "overlapPx2": 0
+     }
+    },
+    "chartTextGap": 139.5,
+    "hit": {
+     "FIRE": "5/5",
+     "AUTO": "5/5",
+     "SPEED": "5/5",
+     "DEC": "5/5",
+     "INC": "5/5"
+    }
+   }
+  },
+  "kbd": {
+   "innerHeight": 544,
+   "editing": true,
+   "inputBox": [
+    165,
+    472.5,
+    225,
+    499.5
+   ],
+   "inView": true,
+   "onTop": true,
+   "focused": true
+  },
+  "kbdNote": {
+   "shown": true,
+   "text": "0.10 to 100.00",
+   "font": "11px",
+   "pe": "none",
+   "box": [
+    150.1,
+    458,
+    239.9,
+    472
+   ],
+   "inView": true,
+   "vs": {
+    "FIRE": {
+     "gap": 2,
+     "overlapPx2": 0
+    },
+    "AUTO": {
+     "gap": 31.1,
+     "overlapPx2": 0
+    },
+    "SPEED": {
+     "gap": 31.1,
+     "overlapPx2": 0
+    },
+    "BALANCE": {
+     "gap": 39,
+     "overlapPx2": 0
+    },
+    "DEC": {
+     "gap": -5,
+     "overlapPx2": 74.6
+    },
+    "INC": {
+     "gap": -5,
+     "overlapPx2": 74.6
+    },
+    "RANDOM": {
+     "gap": 12,
+     "overlapPx2": 0
+    },
+    "CLEAR": {
+     "gap": 12,
+     "overlapPx2": 0
+    },
+    "CHARTPLATE": {
+     "gap": 85,
+     "overlapPx2": 0
+    },
+    "HEADPLATE": {
+     "gap": 392,
+     "overlapPx2": 0
+    }
+   },
+   "chartTextGap": 90,
+   "hit": {
+    "FIRE": "5/5",
+    "AUTO": "5/5",
+    "SPEED": "5/5",
+    "DEC": "5/5",
+    "INC": "5/5"
+   }
+  },
+  "locks": {
+   "roundOpenField": {
+    "before": "100000000",
+    "afterStart": "100000000",
+    "editingAfterStart": false,
+    "noteAfterStart": "",
+    "opensDuringRound": false,
+    "wagerDuring": "100000000",
+    "dis": "true"
+   }
+  },
+  "errs": []
+ },
+ "412x915": {
+  "ladder": [
+   "100000",
+   "250000",
+   "500000",
+   "1000000",
+   "2000000",
+   "5000000",
+   "10000000",
+   "25000000",
+   "50000000",
+   "100000000"
+  ],
+  "idleGeo": {
+   "betVal": [
+    168,
+    818.5,
+    76,
+    29
+   ],
+   "b": [
+    177,
+    830.5,
+    58,
+    17
+   ],
+   "bFont": "17px"
+  },
+  "editGeo": {
+   "input": [
+    168,
+    818.5,
+    76,
+    29
+   ],
+   "betVal": [
+    168,
+    818.5,
+    76,
+    29
+   ],
+   "font": "16px",
+   "onTop": true,
+   "focused": true,
+   "selected": true,
+   "value": "100.00",
+   "bShown": "hidden/block/1",
+   "inView": true,
+   "w": 76,
+   "h": 29,
+   "noteText": "0.10 to 100.00",
+   "inputMode": "decimal",
+   "type": "text"
+  },
+  "typed": [
+   {
+    "typed": "",
+    "expect": "100000000",
+    "wager": null,
+    "shown": "100.00",
+    "onLadder": false,
+    "ok": false,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 0,
+    "valueInField": ""
+   },
+   {
+    "typed": "-5",
+    "expect": null,
+    "wager": null,
+    "shown": "100.00",
+    "onLadder": false,
+    "ok": false,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 0,
+    "valueInField": "-5"
+   },
+   {
+    "typed": "abc",
+    "expect": null,
+    "wager": null,
+    "shown": "100.00",
+    "onLadder": false,
+    "ok": false,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 0,
+    "valueInField": "abc"
+   },
+   {
+    "typed": "1e2",
+    "expect": null,
+    "wager": null,
+    "shown": "100.00",
+    "onLadder": false,
+    "ok": false,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 0,
+    "valueInField": "1e2"
+   },
+   {
+    "typed": "1E2",
+    "expect": null,
+    "wager": null,
+    "shown": "100.00",
+    "onLadder": false,
+    "ok": false,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 0,
+    "valueInField": "1E2"
+   },
+   {
+    "typed": "2,50",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Rounded down to 2.00",
+    "sets": 1,
+    "valueInField": "2,50"
+   },
+   {
+    "typed": "0.55",
+    "expect": "500000",
+    "wager": "500000",
+    "shown": "0.50",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Rounded down to 0.50",
+    "sets": 2,
+    "valueInField": "0.55"
+   },
+   {
+    "typed": "0.10",
+    "expect": "100000",
+    "wager": "100000",
+    "shown": "0.10",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "",
+    "sets": 3,
+    "valueInField": "0.10"
+   },
+   {
+    "typed": "0.1",
+    "expect": "100000",
+    "wager": "100000",
+    "shown": "0.10",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "",
+    "sets": 3,
+    "valueInField": "0.1"
+   },
+   {
+    "typed": "100",
+    "expect": "100000000",
+    "wager": "100000000",
+    "shown": "100.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "",
+    "sets": 4,
+    "valueInField": "100"
+   },
+   {
+    "typed": "100.00",
+    "expect": "100000000",
+    "wager": "100000000",
+    "shown": "100.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "",
+    "sets": 4,
+    "valueInField": "100.00"
+   },
+   {
+    "typed": "101",
+    "expect": "100000000",
+    "wager": "100000000",
+    "shown": "100.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Highest here is 100.00",
+    "sets": 4,
+    "valueInField": "101"
+   },
+   {
+    "typed": "9999999",
+    "expect": "100000000",
+    "wager": "100000000",
+    "shown": "100.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Highest here is 100.00",
+    "sets": 4,
+    "valueInField": "9999999"
+   },
+   {
+    "typed": "99999999",
+    "expect": "100000000",
+    "wager": "100000000",
+    "shown": "100.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 4,
+    "valueInField": "99999999"
+   },
+   {
+    "typed": "0",
+    "expect": "100000",
+    "wager": "100000",
+    "shown": "0.10",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Lowest bet is 0.10",
+    "sets": 5,
+    "valueInField": "0"
+   },
+   {
+    "typed": "0.0000001",
+    "expect": "100000",
+    "wager": "100000",
+    "shown": "0.10",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 5,
+    "valueInField": "0.0000001"
+   },
+   {
+    "typed": ".5",
+    "expect": "500000",
+    "wager": "500000",
+    "shown": "0.50",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "",
+    "sets": 6,
+    "valueInField": ".5"
+   },
+   {
+    "typed": "5.",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "",
+    "sets": 7,
+    "valueInField": "5."
+   },
+   {
+    "typed": " 3 ",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Rounded down to 2.00",
+    "sets": 8,
+    "valueInField": " 3 "
+   },
+   {
+    "typed": "1.2.3",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "1.2.3"
+   },
+   {
+    "typed": "+5",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "+5"
+   },
+   {
+    "typed": "0x10",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "0x10"
+   },
+   {
+    "typed": "٣",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "٣"
+   },
+   {
+    "typed": "5 5",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "5 5"
+   },
+   {
+    "typed": "1_0",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "1_0"
+   },
+   {
+    "typed": "Infinity",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "Infinity"
+   },
+   {
+    "typed": "NaN",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "NaN"
+   },
+   {
+    "typed": "２",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "２"
+   },
+   {
+    "typed": "0.30",
+    "expect": "250000",
+    "wager": "250000",
+    "shown": "0.25",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Rounded down to 0.25",
+    "sets": 9,
+    "valueInField": "0.30"
+   },
+   {
+    "typed": "0.29",
+    "expect": "250000",
+    "wager": "250000",
+    "shown": "0.25",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Rounded down to 0.25",
+    "sets": 9,
+    "valueInField": "0.29"
+   },
+   {
+    "typed": "7.5",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Rounded down to 5.00",
+    "sets": 10,
+    "valueInField": "7.5"
+   },
+   {
+    "typed": "999999999999",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "999999999999"
+   },
+   {
+    "typed": "1e400",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "1e400"
+   },
+   {
+    "typed": "--5",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "--5"
+   },
+   {
+    "typed": "5e-1",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "5e-1"
+   },
+   {
+    "typed": "<b>",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "<b>"
+   },
+   {
+    "typed": "'; drop",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "'; drop"
+   },
+   {
+    "typed": "​5",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "​5"
+   },
+   {
+    "typed": "00000007",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "00000007"
+   },
+   {
+    "typed": "999999999999…(3000)",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50"
+   },
+   {
+    "typed": "111111111111…(202)",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50"
+   },
+   {
+    "typed": "0.0000000000…(503)",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50"
+   }
+  ],
+  "paths": {
+   "blurTab": {
+    "shown": "2.00",
+    "wager": "2000000",
+    "sets": [
+     "2000000",
+     "500000",
+     "100000",
+     "100000000",
+     "100000",
+     "500000",
+     "5000000",
+     "2000000",
+     "250000",
+     "5000000",
+     "1000000",
+     "2000000"
+    ],
+    "editing": false,
+    "focused": false,
+    "note": "",
+    "value": "2",
+    "label": "Bet 2.00. Tap to type a bet.",
+    "dis": "false"
+   },
+   "blurTap": {
+    "shown": "5.00",
+    "wager": "5000000",
+    "sets": [
+     "2000000",
+     "500000",
+     "100000",
+     "100000000",
+     "100000",
+     "500000",
+     "5000000",
+     "2000000",
+     "250000",
+     "5000000",
+     "1000000",
+     "2000000",
+     "5000000"
+    ],
+    "editing": false,
+    "focused": false,
+    "note": "",
+    "value": "5",
+    "label": "Bet 5.00. Tap to type a bet.",
+    "dis": "false"
+   },
+   "typed5ThenPlus": {
+    "shown": "10.00",
+    "wager": "10000000",
+    "sets": [
+     "2000000",
+     "500000",
+     "100000",
+     "100000000",
+     "100000",
+     "500000",
+     "5000000",
+     "2000000",
+     "250000",
+     "5000000",
+     "1000000",
+     "2000000",
+     "5000000",
+     "1000000",
+     "5000000"
+    ],
+    "editing": false,
+    "focused": false,
+    "note": "",
+    "value": "5",
+    "label": "Bet 10.00. Tap to type a bet.",
+    "dis": "false"
+   },
+   "typed5ThenMinus": {
+    "shown": "2.00",
+    "wager": "2000000",
+    "sets": [
+     "2000000",
+     "500000",
+     "100000",
+     "100000000",
+     "100000",
+     "500000",
+     "5000000",
+     "2000000",
+     "250000",
+     "5000000",
+     "1000000",
+     "2000000",
+     "5000000",
+     "1000000",
+     "5000000",
+     "5000000"
+    ],
+    "editing": false,
+    "focused": false,
+    "note": "",
+    "value": "5",
+    "label": "Bet 2.00. Tap to type a bet.",
+    "dis": "false"
+   },
+   "escape77": {
+    "pre": {
+     "shown": "2.00",
+     "wager": "2000000",
+     "sets": [
+      "2000000",
+      "500000",
+      "100000",
+      "100000000",
+      "100000",
+      "500000",
+      "5000000",
+      "2000000",
+      "250000",
+      "5000000",
+      "1000000",
+      "2000000",
+      "5000000",
+      "1000000",
+      "5000000",
+      "5000000"
+     ],
+     "editing": true,
+     "focused": true,
+     "note": "0.10 to 100.00",
+     "value": "77",
+     "label": "Bet 2.00. Tap to type a bet.",
+     "dis": "false"
+    },
+    "post": {
+     "shown": "2.00",
+     "wager": "2000000",
+     "sets": [
+      "2000000",
+      "500000",
+      "100000",
+      "100000000",
+      "100000",
+      "500000",
+      "5000000",
+      "2000000",
+      "250000",
+      "5000000",
+      "1000000",
+      "2000000",
+      "5000000",
+      "1000000",
+      "5000000",
+      "5000000"
+     ],
+     "editing": false,
+     "focused": false,
+     "note": "",
+     "value": "77",
+     "label": "Bet 2.00. Tap to type a bet.",
+     "dis": "false"
+    }
+   },
+   "emptyEnter": {
+    "shown": "2.00",
+    "wager": "2000000",
+    "sets": [
+     "2000000",
+     "500000",
+     "100000",
+     "100000000",
+     "100000",
+     "500000",
+     "5000000",
+     "2000000",
+     "250000",
+     "5000000",
+     "1000000",
+     "2000000",
+     "5000000",
+     "1000000",
+     "5000000",
+     "5000000"
+    ],
+    "editing": false,
+    "focused": false,
+    "note": "Type an amount like 2.50",
+    "value": "",
+    "label": "Bet 2.00. Tap to type a bet.",
+    "dis": "false"
+   },
+   "noteAfter7": {
+    "shown": "5.00",
+    "wager": "5000000",
+    "sets": [
+     "2000000",
+     "500000",
+     "100000",
+     "100000000",
+     "100000",
+     "500000",
+     "5000000",
+     "2000000",
+     "250000",
+     "5000000",
+     "1000000",
+     "2000000",
+     "5000000",
+     "1000000",
+     "5000000",
+     "5000000",
+     "5000000"
+    ],
+    "editing": false,
+    "focused": false,
+    "note": "Rounded down to 5.00",
+    "value": "7",
+    "label": "Bet 5.00. Tap to type a bet.",
+    "dis": "false"
+   },
+   "noteAt2000": "Rounded down to 5.00",
+   "noteAt2900": ""
+  },
+  "notes": {
+   "range": {
+    "shown": true,
+    "text": "0.10 to 100.00",
+    "font": "11px",
+    "pe": "none",
+    "box": [
+     161.1,
+     803,
+     250.9,
+     817
+    ],
+    "inView": true,
+    "vs": {
+     "FIRE": {
+      "gap": 2,
+      "overlapPx2": 0
+     },
+     "AUTO": {
+      "gap": 48.1,
+      "overlapPx2": 0
+     },
+     "SPEED": {
+      "gap": 48.1,
+      "overlapPx2": 0
+     },
+     "BALANCE": {
+      "gap": 48,
+      "overlapPx2": 0
+     },
+     "DEC": {
+      "gap": -6,
+      "overlapPx2": 41.6
+     },
+     "INC": {
+      "gap": -6,
+      "overlapPx2": 41.6
+     },
+     "RANDOM": {
+      "gap": 37,
+      "overlapPx2": 0
+     },
+     "CLEAR": {
+      "gap": 37,
+      "overlapPx2": 0
+     },
+     "CHARTPLATE": {
+      "gap": 131,
+      "overlapPx2": 0
+     },
+     "HEADPLATE": {
+      "gap": 737,
+      "overlapPx2": 0
+     }
+    },
+    "chartTextGap": 139.5,
+    "hit": {
+     "FIRE": "5/5",
+     "AUTO": "5/5",
+     "SPEED": "5/5",
+     "DEC": "5/5",
+     "INC": "5/5"
+    }
+   },
+   "down": {
+    "shown": true,
+    "text": "Rounded down to 5.00",
+    "font": "11px",
+    "pe": "none",
+    "box": [
+     138.7,
+     803,
+     273.3,
+     817
+    ],
+    "inView": true,
+    "vs": {
+     "FIRE": {
+      "gap": 2,
+      "overlapPx2": 0
+     },
+     "AUTO": {
+      "gap": 25.7,
+      "overlapPx2": 0
+     },
+     "SPEED": {
+      "gap": 25.7,
+      "overlapPx2": 0
+     },
+     "BALANCE": {
+      "gap": 48,
+      "overlapPx2": 0
+     },
+     "DEC": {
+      "gap": -6,
+      "overlapPx2": 175.7
+     },
+     "INC": {
+      "gap": -6,
+      "overlapPx2": 175.7
+     },
+     "RANDOM": {
+      "gap": 37,
+      "overlapPx2": 0
+     },
+     "CLEAR": {
+      "gap": 37,
+      "overlapPx2": 0
+     },
+     "CHARTPLATE": {
+      "gap": 131,
+      "overlapPx2": 0
+     },
+     "HEADPLATE": {
+      "gap": 737,
+      "overlapPx2": 0
+     }
+    },
+    "chartTextGap": 139.5,
+    "hit": {
+     "FIRE": "5/5",
+     "AUTO": "5/5",
+     "SPEED": "5/5",
+     "DEC": "5/5",
+     "INC": "5/5"
+    }
+   },
+   "min": {
+    "shown": true,
+    "text": "Lowest bet is 0.10",
+    "font": "11px",
+    "pe": "none",
+    "box": [
+     151.1,
+     803,
+     260.9,
+     817
+    ],
+    "inView": true,
+    "vs": {
+     "FIRE": {
+      "gap": 2,
+      "overlapPx2": 0
+     },
+     "AUTO": {
+      "gap": 38.1,
+      "overlapPx2": 0
+     },
+     "SPEED": {
+      "gap": 38.1,
+      "overlapPx2": 0
+     },
+     "BALANCE": {
+      "gap": 48,
+      "overlapPx2": 0
+     },
+     "DEC": {
+      "gap": -6,
+      "overlapPx2": 101.2
+     },
+     "INC": {
+      "gap": -6,
+      "overlapPx2": 101.2
+     },
+     "RANDOM": {
+      "gap": 37,
+      "overlapPx2": 0
+     },
+     "CLEAR": {
+      "gap": 37,
+      "overlapPx2": 0
+     },
+     "CHARTPLATE": {
+      "gap": 131,
+      "overlapPx2": 0
+     },
+     "HEADPLATE": {
+      "gap": 737,
+      "overlapPx2": 0
+     }
+    },
+    "chartTextGap": 139.5,
+    "hit": {
+     "FIRE": "5/5",
+     "AUTO": "5/5",
+     "SPEED": "5/5",
+     "DEC": "5/5",
+     "INC": "5/5"
+    }
+   },
+   "max": {
+    "shown": true,
+    "text": "Highest here is 100.00",
+    "font": "11px",
+    "pe": "none",
+    "box": [
+     138.6,
+     803,
+     273.4,
+     817
+    ],
+    "inView": true,
+    "vs": {
+     "FIRE": {
+      "gap": 2,
+      "overlapPx2": 0
+     },
+     "AUTO": {
+      "gap": 25.6,
+      "overlapPx2": 0
+     },
+     "SPEED": {
+      "gap": 25.6,
+      "overlapPx2": 0
+     },
+     "BALANCE": {
+      "gap": 48,
+      "overlapPx2": 0
+     },
+     "DEC": {
+      "gap": -6,
+      "overlapPx2": 176.2
+     },
+     "INC": {
+      "gap": -6,
+      "overlapPx2": 176.2
+     },
+     "RANDOM": {
+      "gap": 37,
+      "overlapPx2": 0
+     },
+     "CLEAR": {
+      "gap": 37,
+      "overlapPx2": 0
+     },
+     "CHARTPLATE": {
+      "gap": 131,
+      "overlapPx2": 0
+     },
+     "HEADPLATE": {
+      "gap": 737,
+      "overlapPx2": 0
+     }
+    },
+    "chartTextGap": 139.5,
+    "hit": {
+     "FIRE": "5/5",
+     "AUTO": "5/5",
+     "SPEED": "5/5",
+     "DEC": "5/5",
+     "INC": "5/5"
+    }
+   },
+   "invalid": {
+    "shown": true,
+    "text": "Type an amount like 2.50",
+    "font": "11px",
+    "pe": "none",
+    "box": [
+     132.2,
+     803,
+     279.8,
+     817
+    ],
+    "inView": true,
+    "vs": {
+     "FIRE": {
+      "gap": 2,
+      "overlapPx2": 0
+     },
+     "AUTO": {
+      "gap": 19.2,
+      "overlapPx2": 0
+     },
+     "SPEED": {
+      "gap": 19.2,
+      "overlapPx2": 0
+     },
+     "BALANCE": {
+      "gap": 48,
+      "overlapPx2": 0
+     },
+     "DEC": {
+      "gap": -6,
+      "overlapPx2": 214.5
+     },
+     "INC": {
+      "gap": -6,
+      "overlapPx2": 214.5
+     },
+     "RANDOM": {
+      "gap": 37,
+      "overlapPx2": 0
+     },
+     "CLEAR": {
+      "gap": 37,
+      "overlapPx2": 0
+     },
+     "CHARTPLATE": {
+      "gap": 131,
+      "overlapPx2": 0
+     },
+     "HEADPLATE": {
+      "gap": 737,
+      "overlapPx2": 0
+     }
+    },
+    "chartTextGap": 139.5,
+    "hit": {
+     "FIRE": "5/5",
+     "AUTO": "5/5",
+     "SPEED": "5/5",
+     "DEC": "5/5",
+     "INC": "5/5"
+    }
+   }
+  },
+  "kbd": {
+   "innerHeight": 615,
+   "editing": true,
+   "inputBox": [
+    176,
+    543.5,
+    236,
+    570.5
+   ],
+   "inView": true,
+   "onTop": true,
+   "focused": true
+  },
+  "kbdNote": {
+   "shown": true,
+   "text": "0.10 to 100.00",
+   "font": "11px",
+   "pe": "none",
+   "box": [
+    161.1,
+    529,
+    250.9,
+    543
+   ],
+   "inView": true,
+   "vs": {
+    "FIRE": {
+     "gap": 2,
+     "overlapPx2": 0
+    },
+    "AUTO": {
+     "gap": 31.1,
+     "overlapPx2": 0
+    },
+    "SPEED": {
+     "gap": 31.1,
+     "overlapPx2": 0
+    },
+    "BALANCE": {
+     "gap": 39,
+     "overlapPx2": 0
+    },
+    "DEC": {
+     "gap": -5,
+     "overlapPx2": 74.6
+    },
+    "INC": {
+     "gap": -5,
+     "overlapPx2": 74.6
+    },
+    "RANDOM": {
+     "gap": 18.1,
+     "overlapPx2": 0
+    },
+    "CLEAR": {
+     "gap": 18.1,
+     "overlapPx2": 0
+    },
+    "CHARTPLATE": {
+     "gap": 85,
+     "overlapPx2": 0
+    },
+    "HEADPLATE": {
+     "gap": 463,
+     "overlapPx2": 0
+    }
+   },
+   "chartTextGap": 90,
+   "hit": {
+    "FIRE": "5/5",
+    "AUTO": "5/5",
+    "SPEED": "5/5",
+    "DEC": "5/5",
+    "INC": "5/5"
+   }
+  },
+  "locks": {
+   "roundOpenField": {
+    "before": "100000000",
+    "afterStart": "100000000",
+    "editingAfterStart": false,
+    "noteAfterStart": "",
+    "opensDuringRound": false,
+    "wagerDuring": "100000000",
+    "dis": "true"
+   }
+  },
+  "errs": []
+ },
+ "430x932": {
+  "ladder": [
+   "100000",
+   "250000",
+   "500000",
+   "1000000",
+   "2000000",
+   "5000000",
+   "10000000",
+   "25000000",
+   "50000000",
+   "100000000"
+  ],
+  "idleGeo": {
+   "betVal": [
+    177,
+    835.5,
+    76,
+    29
+   ],
+   "b": [
+    186,
+    847.5,
+    58,
+    17
+   ],
+   "bFont": "17px"
+  },
+  "editGeo": {
+   "input": [
+    177,
+    835.5,
+    76,
+    29
+   ],
+   "betVal": [
+    177,
+    835.5,
+    76,
+    29
+   ],
+   "font": "16px",
+   "onTop": true,
+   "focused": true,
+   "selected": true,
+   "value": "100.00",
+   "bShown": "hidden/block/1",
+   "inView": true,
+   "w": 76,
+   "h": 29,
+   "noteText": "0.10 to 100.00",
+   "inputMode": "decimal",
+   "type": "text"
+  },
+  "typed": [
+   {
+    "typed": "",
+    "expect": "100000000",
+    "wager": null,
+    "shown": "100.00",
+    "onLadder": false,
+    "ok": false,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 0,
+    "valueInField": ""
+   },
+   {
+    "typed": "-5",
+    "expect": null,
+    "wager": null,
+    "shown": "100.00",
+    "onLadder": false,
+    "ok": false,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 0,
+    "valueInField": "-5"
+   },
+   {
+    "typed": "abc",
+    "expect": null,
+    "wager": null,
+    "shown": "100.00",
+    "onLadder": false,
+    "ok": false,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 0,
+    "valueInField": "abc"
+   },
+   {
+    "typed": "1e2",
+    "expect": null,
+    "wager": null,
+    "shown": "100.00",
+    "onLadder": false,
+    "ok": false,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 0,
+    "valueInField": "1e2"
+   },
+   {
+    "typed": "1E2",
+    "expect": null,
+    "wager": null,
+    "shown": "100.00",
+    "onLadder": false,
+    "ok": false,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 0,
+    "valueInField": "1E2"
+   },
+   {
+    "typed": "2,50",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Rounded down to 2.00",
+    "sets": 1,
+    "valueInField": "2,50"
+   },
+   {
+    "typed": "0.55",
+    "expect": "500000",
+    "wager": "500000",
+    "shown": "0.50",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Rounded down to 0.50",
+    "sets": 2,
+    "valueInField": "0.55"
+   },
+   {
+    "typed": "0.10",
+    "expect": "100000",
+    "wager": "100000",
+    "shown": "0.10",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "",
+    "sets": 3,
+    "valueInField": "0.10"
+   },
+   {
+    "typed": "0.1",
+    "expect": "100000",
+    "wager": "100000",
+    "shown": "0.10",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "",
+    "sets": 3,
+    "valueInField": "0.1"
+   },
+   {
+    "typed": "100",
+    "expect": "100000000",
+    "wager": "100000000",
+    "shown": "100.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "",
+    "sets": 4,
+    "valueInField": "100"
+   },
+   {
+    "typed": "100.00",
+    "expect": "100000000",
+    "wager": "100000000",
+    "shown": "100.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "",
+    "sets": 4,
+    "valueInField": "100.00"
+   },
+   {
+    "typed": "101",
+    "expect": "100000000",
+    "wager": "100000000",
+    "shown": "100.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Highest here is 100.00",
+    "sets": 4,
+    "valueInField": "101"
+   },
+   {
+    "typed": "9999999",
+    "expect": "100000000",
+    "wager": "100000000",
+    "shown": "100.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Highest here is 100.00",
+    "sets": 4,
+    "valueInField": "9999999"
+   },
+   {
+    "typed": "99999999",
+    "expect": "100000000",
+    "wager": "100000000",
+    "shown": "100.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 4,
+    "valueInField": "99999999"
+   },
+   {
+    "typed": "0",
+    "expect": "100000",
+    "wager": "100000",
+    "shown": "0.10",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Lowest bet is 0.10",
+    "sets": 5,
+    "valueInField": "0"
+   },
+   {
+    "typed": "0.0000001",
+    "expect": "100000",
+    "wager": "100000",
+    "shown": "0.10",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 5,
+    "valueInField": "0.0000001"
+   },
+   {
+    "typed": ".5",
+    "expect": "500000",
+    "wager": "500000",
+    "shown": "0.50",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "",
+    "sets": 6,
+    "valueInField": ".5"
+   },
+   {
+    "typed": "5.",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "",
+    "sets": 7,
+    "valueInField": "5."
+   },
+   {
+    "typed": " 3 ",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Rounded down to 2.00",
+    "sets": 8,
+    "valueInField": " 3 "
+   },
+   {
+    "typed": "1.2.3",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "1.2.3"
+   },
+   {
+    "typed": "+5",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "+5"
+   },
+   {
+    "typed": "0x10",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "0x10"
+   },
+   {
+    "typed": "٣",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "٣"
+   },
+   {
+    "typed": "5 5",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "5 5"
+   },
+   {
+    "typed": "1_0",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "1_0"
+   },
+   {
+    "typed": "Infinity",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "Infinity"
+   },
+   {
+    "typed": "NaN",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "NaN"
+   },
+   {
+    "typed": "２",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "２"
+   },
+   {
+    "typed": "0.30",
+    "expect": "250000",
+    "wager": "250000",
+    "shown": "0.25",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Rounded down to 0.25",
+    "sets": 9,
+    "valueInField": "0.30"
+   },
+   {
+    "typed": "0.29",
+    "expect": "250000",
+    "wager": "250000",
+    "shown": "0.25",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Rounded down to 0.25",
+    "sets": 9,
+    "valueInField": "0.29"
+   },
+   {
+    "typed": "7.5",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Rounded down to 5.00",
+    "sets": 10,
+    "valueInField": "7.5"
+   },
+   {
+    "typed": "999999999999",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "999999999999"
+   },
+   {
+    "typed": "1e400",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "1e400"
+   },
+   {
+    "typed": "--5",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "--5"
+   },
+   {
+    "typed": "5e-1",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "5e-1"
+   },
+   {
+    "typed": "<b>",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "<b>"
+   },
+   {
+    "typed": "'; drop",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "'; drop"
+   },
+   {
+    "typed": "​5",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "​5"
+   },
+   {
+    "typed": "00000007",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "00000007"
+   },
+   {
+    "typed": "999999999999…(3000)",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50"
+   },
+   {
+    "typed": "111111111111…(202)",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50"
+   },
+   {
+    "typed": "0.0000000000…(503)",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50"
+   }
+  ],
+  "paths": {
+   "blurTab": {
+    "shown": "2.00",
+    "wager": "2000000",
+    "sets": [
+     "2000000",
+     "500000",
+     "100000",
+     "100000000",
+     "100000",
+     "500000",
+     "5000000",
+     "2000000",
+     "250000",
+     "5000000",
+     "1000000",
+     "2000000"
+    ],
+    "editing": false,
+    "focused": false,
+    "note": "",
+    "value": "2",
+    "label": "Bet 2.00. Tap to type a bet.",
+    "dis": "false"
+   },
+   "blurTap": {
+    "shown": "5.00",
+    "wager": "5000000",
+    "sets": [
+     "2000000",
+     "500000",
+     "100000",
+     "100000000",
+     "100000",
+     "500000",
+     "5000000",
+     "2000000",
+     "250000",
+     "5000000",
+     "1000000",
+     "2000000",
+     "5000000"
+    ],
+    "editing": false,
+    "focused": false,
+    "note": "",
+    "value": "5",
+    "label": "Bet 5.00. Tap to type a bet.",
+    "dis": "false"
+   },
+   "typed5ThenPlus": {
+    "shown": "10.00",
+    "wager": "10000000",
+    "sets": [
+     "2000000",
+     "500000",
+     "100000",
+     "100000000",
+     "100000",
+     "500000",
+     "5000000",
+     "2000000",
+     "250000",
+     "5000000",
+     "1000000",
+     "2000000",
+     "5000000",
+     "1000000",
+     "5000000"
+    ],
+    "editing": false,
+    "focused": false,
+    "note": "",
+    "value": "5",
+    "label": "Bet 10.00. Tap to type a bet.",
+    "dis": "false"
+   },
+   "typed5ThenMinus": {
+    "shown": "2.00",
+    "wager": "2000000",
+    "sets": [
+     "2000000",
+     "500000",
+     "100000",
+     "100000000",
+     "100000",
+     "500000",
+     "5000000",
+     "2000000",
+     "250000",
+     "5000000",
+     "1000000",
+     "2000000",
+     "5000000",
+     "1000000",
+     "5000000",
+     "5000000"
+    ],
+    "editing": false,
+    "focused": false,
+    "note": "",
+    "value": "5",
+    "label": "Bet 2.00. Tap to type a bet.",
+    "dis": "false"
+   },
+   "escape77": {
+    "pre": {
+     "shown": "2.00",
+     "wager": "2000000",
+     "sets": [
+      "2000000",
+      "500000",
+      "100000",
+      "100000000",
+      "100000",
+      "500000",
+      "5000000",
+      "2000000",
+      "250000",
+      "5000000",
+      "1000000",
+      "2000000",
+      "5000000",
+      "1000000",
+      "5000000",
+      "5000000"
+     ],
+     "editing": true,
+     "focused": true,
+     "note": "0.10 to 100.00",
+     "value": "77",
+     "label": "Bet 2.00. Tap to type a bet.",
+     "dis": "false"
+    },
+    "post": {
+     "shown": "2.00",
+     "wager": "2000000",
+     "sets": [
+      "2000000",
+      "500000",
+      "100000",
+      "100000000",
+      "100000",
+      "500000",
+      "5000000",
+      "2000000",
+      "250000",
+      "5000000",
+      "1000000",
+      "2000000",
+      "5000000",
+      "1000000",
+      "5000000",
+      "5000000"
+     ],
+     "editing": false,
+     "focused": false,
+     "note": "",
+     "value": "77",
+     "label": "Bet 2.00. Tap to type a bet.",
+     "dis": "false"
+    }
+   },
+   "emptyEnter": {
+    "shown": "2.00",
+    "wager": "2000000",
+    "sets": [
+     "2000000",
+     "500000",
+     "100000",
+     "100000000",
+     "100000",
+     "500000",
+     "5000000",
+     "2000000",
+     "250000",
+     "5000000",
+     "1000000",
+     "2000000",
+     "5000000",
+     "1000000",
+     "5000000",
+     "5000000"
+    ],
+    "editing": false,
+    "focused": false,
+    "note": "Type an amount like 2.50",
+    "value": "",
+    "label": "Bet 2.00. Tap to type a bet.",
+    "dis": "false"
+   },
+   "noteAfter7": {
+    "shown": "5.00",
+    "wager": "5000000",
+    "sets": [
+     "2000000",
+     "500000",
+     "100000",
+     "100000000",
+     "100000",
+     "500000",
+     "5000000",
+     "2000000",
+     "250000",
+     "5000000",
+     "1000000",
+     "2000000",
+     "5000000",
+     "1000000",
+     "5000000",
+     "5000000",
+     "5000000"
+    ],
+    "editing": false,
+    "focused": false,
+    "note": "Rounded down to 5.00",
+    "value": "7",
+    "label": "Bet 5.00. Tap to type a bet.",
+    "dis": "false"
+   },
+   "noteAt2000": "Rounded down to 5.00",
+   "noteAt2900": ""
+  },
+  "notes": {
+   "range": {
+    "shown": true,
+    "text": "0.10 to 100.00",
+    "font": "11px",
+    "pe": "none",
+    "box": [
+     170.1,
+     820,
+     259.9,
+     834
+    ],
+    "inView": true,
+    "vs": {
+     "FIRE": {
+      "gap": 2,
+      "overlapPx2": 0
+     },
+     "AUTO": {
+      "gap": 48.1,
+      "overlapPx2": 0
+     },
+     "SPEED": {
+      "gap": 48.1,
+      "overlapPx2": 0
+     },
+     "BALANCE": {
+      "gap": 48,
+      "overlapPx2": 0
+     },
+     "DEC": {
+      "gap": -6,
+      "overlapPx2": 41.6
+     },
+     "INC": {
+      "gap": -6,
+      "overlapPx2": 41.6
+     },
+     "RANDOM": {
+      "gap": 37,
+      "overlapPx2": 0
+     },
+     "CLEAR": {
+      "gap": 37,
+      "overlapPx2": 0
+     },
+     "CHARTPLATE": {
+      "gap": 131,
+      "overlapPx2": 0
+     },
+     "HEADPLATE": {
+      "gap": 754,
+      "overlapPx2": 0
+     }
+    },
+    "chartTextGap": 139.5,
+    "hit": {
+     "FIRE": "5/5",
+     "AUTO": "5/5",
+     "SPEED": "5/5",
+     "DEC": "5/5",
+     "INC": "5/5"
+    }
+   },
+   "down": {
+    "shown": true,
+    "text": "Rounded down to 5.00",
+    "font": "11px",
+    "pe": "none",
+    "box": [
+     147.7,
+     820,
+     282.3,
+     834
+    ],
+    "inView": true,
+    "vs": {
+     "FIRE": {
+      "gap": 2,
+      "overlapPx2": 0
+     },
+     "AUTO": {
+      "gap": 25.7,
+      "overlapPx2": 0
+     },
+     "SPEED": {
+      "gap": 25.7,
+      "overlapPx2": 0
+     },
+     "BALANCE": {
+      "gap": 48,
+      "overlapPx2": 0
+     },
+     "DEC": {
+      "gap": -6,
+      "overlapPx2": 175.7
+     },
+     "INC": {
+      "gap": -6,
+      "overlapPx2": 175.7
+     },
+     "RANDOM": {
+      "gap": 37,
+      "overlapPx2": 0
+     },
+     "CLEAR": {
+      "gap": 37,
+      "overlapPx2": 0
+     },
+     "CHARTPLATE": {
+      "gap": 131,
+      "overlapPx2": 0
+     },
+     "HEADPLATE": {
+      "gap": 754,
+      "overlapPx2": 0
+     }
+    },
+    "chartTextGap": 139.5,
+    "hit": {
+     "FIRE": "5/5",
+     "AUTO": "5/5",
+     "SPEED": "5/5",
+     "DEC": "5/5",
+     "INC": "5/5"
+    }
+   },
+   "min": {
+    "shown": true,
+    "text": "Lowest bet is 0.10",
+    "font": "11px",
+    "pe": "none",
+    "box": [
+     160.1,
+     820,
+     269.9,
+     834
+    ],
+    "inView": true,
+    "vs": {
+     "FIRE": {
+      "gap": 2,
+      "overlapPx2": 0
+     },
+     "AUTO": {
+      "gap": 38.1,
+      "overlapPx2": 0
+     },
+     "SPEED": {
+      "gap": 38.1,
+      "overlapPx2": 0
+     },
+     "BALANCE": {
+      "gap": 48,
+      "overlapPx2": 0
+     },
+     "DEC": {
+      "gap": -6,
+      "overlapPx2": 101.2
+     },
+     "INC": {
+      "gap": -6,
+      "overlapPx2": 101.2
+     },
+     "RANDOM": {
+      "gap": 37,
+      "overlapPx2": 0
+     },
+     "CLEAR": {
+      "gap": 37,
+      "overlapPx2": 0
+     },
+     "CHARTPLATE": {
+      "gap": 131,
+      "overlapPx2": 0
+     },
+     "HEADPLATE": {
+      "gap": 754,
+      "overlapPx2": 0
+     }
+    },
+    "chartTextGap": 139.5,
+    "hit": {
+     "FIRE": "5/5",
+     "AUTO": "5/5",
+     "SPEED": "5/5",
+     "DEC": "5/5",
+     "INC": "5/5"
+    }
+   },
+   "max": {
+    "shown": true,
+    "text": "Highest here is 100.00",
+    "font": "11px",
+    "pe": "none",
+    "box": [
+     147.6,
+     820,
+     282.4,
+     834
+    ],
+    "inView": true,
+    "vs": {
+     "FIRE": {
+      "gap": 2,
+      "overlapPx2": 0
+     },
+     "AUTO": {
+      "gap": 25.6,
+      "overlapPx2": 0
+     },
+     "SPEED": {
+      "gap": 25.6,
+      "overlapPx2": 0
+     },
+     "BALANCE": {
+      "gap": 48,
+      "overlapPx2": 0
+     },
+     "DEC": {
+      "gap": -6,
+      "overlapPx2": 176.2
+     },
+     "INC": {
+      "gap": -6,
+      "overlapPx2": 176.2
+     },
+     "RANDOM": {
+      "gap": 37,
+      "overlapPx2": 0
+     },
+     "CLEAR": {
+      "gap": 37,
+      "overlapPx2": 0
+     },
+     "CHARTPLATE": {
+      "gap": 131,
+      "overlapPx2": 0
+     },
+     "HEADPLATE": {
+      "gap": 754,
+      "overlapPx2": 0
+     }
+    },
+    "chartTextGap": 139.5,
+    "hit": {
+     "FIRE": "5/5",
+     "AUTO": "5/5",
+     "SPEED": "5/5",
+     "DEC": "5/5",
+     "INC": "5/5"
+    }
+   },
+   "invalid": {
+    "shown": true,
+    "text": "Type an amount like 2.50",
+    "font": "11px",
+    "pe": "none",
+    "box": [
+     141.2,
+     820,
+     288.8,
+     834
+    ],
+    "inView": true,
+    "vs": {
+     "FIRE": {
+      "gap": 2,
+      "overlapPx2": 0
+     },
+     "AUTO": {
+      "gap": 19.2,
+      "overlapPx2": 0
+     },
+     "SPEED": {
+      "gap": 19.2,
+      "overlapPx2": 0
+     },
+     "BALANCE": {
+      "gap": 48,
+      "overlapPx2": 0
+     },
+     "DEC": {
+      "gap": -6,
+      "overlapPx2": 214.5
+     },
+     "INC": {
+      "gap": -6,
+      "overlapPx2": 214.5
+     },
+     "RANDOM": {
+      "gap": 37,
+      "overlapPx2": 0
+     },
+     "CLEAR": {
+      "gap": 37,
+      "overlapPx2": 0
+     },
+     "CHARTPLATE": {
+      "gap": 131,
+      "overlapPx2": 0
+     },
+     "HEADPLATE": {
+      "gap": 754,
+      "overlapPx2": 0
+     }
+    },
+    "chartTextGap": 139.5,
+    "hit": {
+     "FIRE": "5/5",
+     "AUTO": "5/5",
+     "SPEED": "5/5",
+     "DEC": "5/5",
+     "INC": "5/5"
+    }
+   }
+  },
+  "kbd": {
+   "innerHeight": 632,
+   "editing": true,
+   "inputBox": [
+    185,
+    560.5,
+    245,
+    587.5
+   ],
+   "inView": true,
+   "onTop": true,
+   "focused": true
+  },
+  "kbdNote": {
+   "shown": true,
+   "text": "0.10 to 100.00",
+   "font": "11px",
+   "pe": "none",
+   "box": [
+    170.1,
+    546,
+    259.9,
+    560
+   ],
+   "inView": true,
+   "vs": {
+    "FIRE": {
+     "gap": 2,
+     "overlapPx2": 0
+    },
+    "AUTO": {
+     "gap": 31.1,
+     "overlapPx2": 0
+    },
+    "SPEED": {
+     "gap": 31.1,
+     "overlapPx2": 0
+    },
+    "BALANCE": {
+     "gap": 39,
+     "overlapPx2": 0
+    },
+    "DEC": {
+     "gap": -5,
+     "overlapPx2": 74.6
+    },
+    "INC": {
+     "gap": -5,
+     "overlapPx2": 74.6
+    },
+    "RANDOM": {
+     "gap": 27.1,
+     "overlapPx2": 0
+    },
+    "CLEAR": {
+     "gap": 27.1,
+     "overlapPx2": 0
+    },
+    "CHARTPLATE": {
+     "gap": 85,
+     "overlapPx2": 0
+    },
+    "HEADPLATE": {
+     "gap": 480,
+     "overlapPx2": 0
+    }
+   },
+   "chartTextGap": 90,
+   "hit": {
+    "FIRE": "5/5",
+    "AUTO": "5/5",
+    "SPEED": "5/5",
+    "DEC": "5/5",
+    "INC": "5/5"
+   }
+  },
+  "locks": {
+   "roundOpenField": {
+    "before": "100000000",
+    "afterStart": "100000000",
+    "editingAfterStart": false,
+    "noteAfterStart": "",
+    "opensDuringRound": false,
+    "wagerDuring": "100000000",
+    "dis": "true"
+   }
+  },
+  "errs": []
+ },
+ "1440x900": {
+  "ladder": [
+   "100000",
+   "250000",
+   "500000",
+   "1000000",
+   "2000000",
+   "5000000",
+   "10000000",
+   "25000000",
+   "50000000",
+   "100000000"
+  ],
+  "idleGeo": {
+   "betVal": [
+    846,
+    785,
+    136,
+    18
+   ],
+   "b": [
+    902.1,
+    785,
+    61.4,
+    18
+   ],
+   "bFont": "18px"
+  },
+  "editGeo": {
+   "input": [
+    846,
+    785,
+    136,
+    18
+   ],
+   "betVal": [
+    846,
+    785,
+    136,
+    18
+   ],
+   "font": "16px",
+   "onTop": true,
+   "focused": true,
+   "selected": true,
+   "value": "100.00",
+   "bShown": "hidden/block/1",
+   "inView": true,
+   "w": 136,
+   "h": 18,
+   "noteText": "0.10 to 100.00",
+   "inputMode": "decimal",
+   "type": "text"
+  },
+  "typed": [
+   {
+    "typed": "",
+    "expect": "100000000",
+    "wager": null,
+    "shown": "100.00",
+    "onLadder": false,
+    "ok": false,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 0,
+    "valueInField": ""
+   },
+   {
+    "typed": "-5",
+    "expect": null,
+    "wager": null,
+    "shown": "100.00",
+    "onLadder": false,
+    "ok": false,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 0,
+    "valueInField": "-5"
+   },
+   {
+    "typed": "abc",
+    "expect": null,
+    "wager": null,
+    "shown": "100.00",
+    "onLadder": false,
+    "ok": false,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 0,
+    "valueInField": "abc"
+   },
+   {
+    "typed": "1e2",
+    "expect": null,
+    "wager": null,
+    "shown": "100.00",
+    "onLadder": false,
+    "ok": false,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 0,
+    "valueInField": "1e2"
+   },
+   {
+    "typed": "1E2",
+    "expect": null,
+    "wager": null,
+    "shown": "100.00",
+    "onLadder": false,
+    "ok": false,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 0,
+    "valueInField": "1E2"
+   },
+   {
+    "typed": "2,50",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Rounded down to 2.00",
+    "sets": 1,
+    "valueInField": "2,50"
+   },
+   {
+    "typed": "0.55",
+    "expect": "500000",
+    "wager": "500000",
+    "shown": "0.50",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Rounded down to 0.50",
+    "sets": 2,
+    "valueInField": "0.55"
+   },
+   {
+    "typed": "0.10",
+    "expect": "100000",
+    "wager": "100000",
+    "shown": "0.10",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "",
+    "sets": 3,
+    "valueInField": "0.10"
+   },
+   {
+    "typed": "0.1",
+    "expect": "100000",
+    "wager": "100000",
+    "shown": "0.10",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "",
+    "sets": 3,
+    "valueInField": "0.1"
+   },
+   {
+    "typed": "100",
+    "expect": "100000000",
+    "wager": "100000000",
+    "shown": "100.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "",
+    "sets": 4,
+    "valueInField": "100"
+   },
+   {
+    "typed": "100.00",
+    "expect": "100000000",
+    "wager": "100000000",
+    "shown": "100.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "",
+    "sets": 4,
+    "valueInField": "100.00"
+   },
+   {
+    "typed": "101",
+    "expect": "100000000",
+    "wager": "100000000",
+    "shown": "100.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Highest here is 100.00",
+    "sets": 4,
+    "valueInField": "101"
+   },
+   {
+    "typed": "9999999",
+    "expect": "100000000",
+    "wager": "100000000",
+    "shown": "100.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Highest here is 100.00",
+    "sets": 4,
+    "valueInField": "9999999"
+   },
+   {
+    "typed": "99999999",
+    "expect": "100000000",
+    "wager": "100000000",
+    "shown": "100.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 4,
+    "valueInField": "99999999"
+   },
+   {
+    "typed": "0",
+    "expect": "100000",
+    "wager": "100000",
+    "shown": "0.10",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Lowest bet is 0.10",
+    "sets": 5,
+    "valueInField": "0"
+   },
+   {
+    "typed": "0.0000001",
+    "expect": "100000",
+    "wager": "100000",
+    "shown": "0.10",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 5,
+    "valueInField": "0.0000001"
+   },
+   {
+    "typed": ".5",
+    "expect": "500000",
+    "wager": "500000",
+    "shown": "0.50",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "",
+    "sets": 6,
+    "valueInField": ".5"
+   },
+   {
+    "typed": "5.",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "",
+    "sets": 7,
+    "valueInField": "5."
+   },
+   {
+    "typed": " 3 ",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Rounded down to 2.00",
+    "sets": 8,
+    "valueInField": " 3 "
+   },
+   {
+    "typed": "1.2.3",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "1.2.3"
+   },
+   {
+    "typed": "+5",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "+5"
+   },
+   {
+    "typed": "0x10",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "0x10"
+   },
+   {
+    "typed": "٣",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "٣"
+   },
+   {
+    "typed": "5 5",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "5 5"
+   },
+   {
+    "typed": "1_0",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "1_0"
+   },
+   {
+    "typed": "Infinity",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "Infinity"
+   },
+   {
+    "typed": "NaN",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "NaN"
+   },
+   {
+    "typed": "２",
+    "expect": "2000000",
+    "wager": "2000000",
+    "shown": "2.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 8,
+    "valueInField": "２"
+   },
+   {
+    "typed": "0.30",
+    "expect": "250000",
+    "wager": "250000",
+    "shown": "0.25",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Rounded down to 0.25",
+    "sets": 9,
+    "valueInField": "0.30"
+   },
+   {
+    "typed": "0.29",
+    "expect": "250000",
+    "wager": "250000",
+    "shown": "0.25",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Rounded down to 0.25",
+    "sets": 9,
+    "valueInField": "0.29"
+   },
+   {
+    "typed": "7.5",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Rounded down to 5.00",
+    "sets": 10,
+    "valueInField": "7.5"
+   },
+   {
+    "typed": "999999999999",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "999999999999"
+   },
+   {
+    "typed": "1e400",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "1e400"
+   },
+   {
+    "typed": "--5",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "--5"
+   },
+   {
+    "typed": "5e-1",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "5e-1"
+   },
+   {
+    "typed": "<b>",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "<b>"
+   },
+   {
+    "typed": "'; drop",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "'; drop"
+   },
+   {
+    "typed": "​5",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "​5"
+   },
+   {
+    "typed": "00000007",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50",
+    "sets": 10,
+    "valueInField": "00000007"
+   },
+   {
+    "typed": "999999999999…(3000)",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50"
+   },
+   {
+    "typed": "111111111111…(202)",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50"
+   },
+   {
+    "typed": "0.0000000000…(503)",
+    "expect": "5000000",
+    "wager": "5000000",
+    "shown": "5.00",
+    "onLadder": true,
+    "ok": true,
+    "editing": false,
+    "note": "Type an amount like 2.50"
+   }
+  ],
+  "paths": {
+   "blurTab": {
+    "shown": "2.00",
+    "wager": "2000000",
+    "sets": [
+     "2000000",
+     "500000",
+     "100000",
+     "100000000",
+     "100000",
+     "500000",
+     "5000000",
+     "2000000",
+     "250000",
+     "5000000",
+     "1000000",
+     "2000000"
+    ],
+    "editing": false,
+    "focused": false,
+    "note": "",
+    "value": "2",
+    "label": "Bet 2.00. Tap to type a bet.",
+    "dis": "false"
+   },
+   "blurTap": {
+    "shown": "5.00",
+    "wager": "5000000",
+    "sets": [
+     "2000000",
+     "500000",
+     "100000",
+     "100000000",
+     "100000",
+     "500000",
+     "5000000",
+     "2000000",
+     "250000",
+     "5000000",
+     "1000000",
+     "2000000",
+     "5000000"
+    ],
+    "editing": false,
+    "focused": false,
+    "note": "",
+    "value": "5",
+    "label": "Bet 5.00. Tap to type a bet.",
+    "dis": "false"
+   },
+   "typed5ThenPlus": {
+    "shown": "10.00",
+    "wager": "10000000",
+    "sets": [
+     "2000000",
+     "500000",
+     "100000",
+     "100000000",
+     "100000",
+     "500000",
+     "5000000",
+     "2000000",
+     "250000",
+     "5000000",
+     "1000000",
+     "2000000",
+     "5000000",
+     "1000000",
+     "5000000"
+    ],
+    "editing": false,
+    "focused": false,
+    "note": "",
+    "value": "5",
+    "label": "Bet 10.00. Tap to type a bet.",
+    "dis": "false"
+   },
+   "typed5ThenMinus": {
+    "shown": "2.00",
+    "wager": "2000000",
+    "sets": [
+     "2000000",
+     "500000",
+     "100000",
+     "100000000",
+     "100000",
+     "500000",
+     "5000000",
+     "2000000",
+     "250000",
+     "5000000",
+     "1000000",
+     "2000000",
+     "5000000",
+     "1000000",
+     "5000000",
+     "5000000"
+    ],
+    "editing": false,
+    "focused": false,
+    "note": "",
+    "value": "5",
+    "label": "Bet 2.00. Tap to type a bet.",
+    "dis": "false"
+   },
+   "escape77": {
+    "pre": {
+     "shown": "2.00",
+     "wager": "2000000",
+     "sets": [
+      "2000000",
+      "500000",
+      "100000",
+      "100000000",
+      "100000",
+      "500000",
+      "5000000",
+      "2000000",
+      "250000",
+      "5000000",
+      "1000000",
+      "2000000",
+      "5000000",
+      "1000000",
+      "5000000",
+      "5000000"
+     ],
+     "editing": true,
+     "focused": true,
+     "note": "0.10 to 100.00",
+     "value": "77",
+     "label": "Bet 2.00. Tap to type a bet.",
+     "dis": "false"
+    },
+    "post": {
+     "shown": "2.00",
+     "wager": "2000000",
+     "sets": [
+      "2000000",
+      "500000",
+      "100000",
+      "100000000",
+      "100000",
+      "500000",
+      "5000000",
+      "2000000",
+      "250000",
+      "5000000",
+      "1000000",
+      "2000000",
+      "5000000",
+      "1000000",
+      "5000000",
+      "5000000"
+     ],
+     "editing": false,
+     "focused": false,
+     "note": "",
+     "value": "77",
+     "label": "Bet 2.00. Tap to type a bet.",
+     "dis": "false"
+    }
+   },
+   "emptyEnter": {
+    "shown": "2.00",
+    "wager": "2000000",
+    "sets": [
+     "2000000",
+     "500000",
+     "100000",
+     "100000000",
+     "100000",
+     "500000",
+     "5000000",
+     "2000000",
+     "250000",
+     "5000000",
+     "1000000",
+     "2000000",
+     "5000000",
+     "1000000",
+     "5000000",
+     "5000000"
+    ],
+    "editing": false,
+    "focused": false,
+    "note": "Type an amount like 2.50",
+    "value": "",
+    "label": "Bet 2.00. Tap to type a bet.",
+    "dis": "false"
+   },
+   "noteAfter7": {
+    "shown": "5.00",
+    "wager": "5000000",
+    "sets": [
+     "2000000",
+     "500000",
+     "100000",
+     "100000000",
+     "100000",
+     "500000",
+     "5000000",
+     "2000000",
+     "250000",
+     "5000000",
+     "1000000",
+     "2000000",
+     "5000000",
+     "1000000",
+     "5000000",
+     "5000000",
+     "5000000"
+    ],
+    "editing": false,
+    "focused": false,
+    "note": "Rounded down to 5.00",
+    "value": "7",
+    "label": "Bet 5.00. Tap to type a bet.",
+    "dis": "false"
+   },
+   "noteAt2000": "Rounded down to 5.00",
+   "noteAt2900": ""
+  },
+  "notes": {
+   "range": {
+    "shown": true,
+    "text": "0.10 to 100.00",
+    "font": "11px",
+    "pe": "none",
+    "box": [
+     869.1,
+     770,
+     958.9,
+     784
+    ],
+    "inView": true,
+    "vs": {
+     "FIRE": {
+      "gap": 96.1,
+      "overlapPx2": 0
+     },
+     "AUTO": {
+      "gap": 81.1,
+      "overlapPx2": 0
+     },
+     "SPEED": {
+      "gap": 217.1,
+      "overlapPx2": 0
+     },
+     "BALANCE": {
+      "gap": 42,
+      "overlapPx2": 0
+     },
+     "DEC": {
+      "gap": 23.1,
+      "overlapPx2": 0
+     },
+     "INC": {
+      "gap": 23.1,
+      "overlapPx2": 0
+     },
+     "RANDOM": {
+      "gap": 485.1,
+      "overlapPx2": 0
+     },
+     "CLEAR": {
+      "gap": 229.1,
+      "overlapPx2": 0
+     },
+     "CHARTPLATE": {
+      "gap": 1,
+      "overlapPx2": 0
+     },
+     "HEADPLATE": {
+      "gap": 704,
+      "overlapPx2": 0
+     }
+    },
+    "chartTextGap": 9,
+    "hit": {
+     "FIRE": "5/5",
+     "AUTO": "5/5",
+     "SPEED": "5/5",
+     "DEC": "5/5",
+     "INC": "5/5"
+    }
+   },
+   "down": {
+    "shown": true,
+    "text": "Rounded down to 5.00",
+    "font": "11px",
+    "pe": "none",
+    "box": [
+     846.7,
+     770,
+     981.3,
+     784
+    ],
+    "inView": true,
+    "vs": {
+     "FIRE": {
+      "gap": 73.7,
+      "overlapPx2": 0
+     },
+     "AUTO": {
+      "gap": 58.7,
+      "overlapPx2": 0
+     },
+     "SPEED": {
+      "gap": 194.7,
+      "overlapPx2": 0
+     },
+     "BALANCE": {
+      "gap": 42,
+      "overlapPx2": 0
+     },
+     "DEC": {
+      "gap": 0.7,
+      "overlapPx2": 0
+     },
+     "INC": {
+      "gap": 0.7,
+      "overlapPx2": 0
+     },
+     "RANDOM": {
+      "gap": 462.7,
+      "overlapPx2": 0
+     },
+     "CLEAR": {
+      "gap": 206.7,
+      "overlapPx2": 0
+     },
+     "CHARTPLATE": {
+      "gap": 1,
+      "overlapPx2": 0
+     },
+     "HEADPLATE": {
+      "gap": 704,
+      "overlapPx2": 0
+     }
+    },
+    "chartTextGap": 9,
+    "hit": {
+     "FIRE": "5/5",
+     "AUTO": "5/5",
+     "SPEED": "5/5",
+     "DEC": "5/5",
+     "INC": "5/5"
+    }
+   },
+   "min": {
+    "shown": true,
+    "text": "Lowest bet is 0.10",
+    "font": "11px",
+    "pe": "none",
+    "box": [
+     859.1,
+     770,
+     968.9,
+     784
+    ],
+    "inView": true,
+    "vs": {
+     "FIRE": {
+      "gap": 86.1,
+      "overlapPx2": 0
+     },
+     "AUTO": {
+      "gap": 71.1,
+      "overlapPx2": 0
+     },
+     "SPEED": {
+      "gap": 207.1,
+      "overlapPx2": 0
+     },
+     "BALANCE": {
+      "gap": 42,
+      "overlapPx2": 0
+     },
+     "DEC": {
+      "gap": 13.1,
+      "overlapPx2": 0
+     },
+     "INC": {
+      "gap": 13.1,
+      "overlapPx2": 0
+     },
+     "RANDOM": {
+      "gap": 475.1,
+      "overlapPx2": 0
+     },
+     "CLEAR": {
+      "gap": 219.1,
+      "overlapPx2": 0
+     },
+     "CHARTPLATE": {
+      "gap": 1,
+      "overlapPx2": 0
+     },
+     "HEADPLATE": {
+      "gap": 704,
+      "overlapPx2": 0
+     }
+    },
+    "chartTextGap": 9,
+    "hit": {
+     "FIRE": "5/5",
+     "AUTO": "5/5",
+     "SPEED": "5/5",
+     "DEC": "5/5",
+     "INC": "5/5"
+    }
+   },
+   "max": {
+    "shown": true,
+    "text": "Highest here is 100.00",
+    "font": "11px",
+    "pe": "none",
+    "box": [
+     846.6,
+     770,
+     981.4,
+     784
+    ],
+    "inView": true,
+    "vs": {
+     "FIRE": {
+      "gap": 73.6,
+      "overlapPx2": 0
+     },
+     "AUTO": {
+      "gap": 58.6,
+      "overlapPx2": 0
+     },
+     "SPEED": {
+      "gap": 194.6,
+      "overlapPx2": 0
+     },
+     "BALANCE": {
+      "gap": 42,
+      "overlapPx2": 0
+     },
+     "DEC": {
+      "gap": 0.6,
+      "overlapPx2": 0
+     },
+     "INC": {
+      "gap": 0.6,
+      "overlapPx2": 0
+     },
+     "RANDOM": {
+      "gap": 462.6,
+      "overlapPx2": 0
+     },
+     "CLEAR": {
+      "gap": 206.6,
+      "overlapPx2": 0
+     },
+     "CHARTPLATE": {
+      "gap": 1,
+      "overlapPx2": 0
+     },
+     "HEADPLATE": {
+      "gap": 704,
+      "overlapPx2": 0
+     }
+    },
+    "chartTextGap": 9,
+    "hit": {
+     "FIRE": "5/5",
+     "AUTO": "5/5",
+     "SPEED": "5/5",
+     "DEC": "5/5",
+     "INC": "5/5"
+    }
+   },
+   "invalid": {
+    "shown": true,
+    "text": "Type an amount like 2.50",
+    "font": "11px",
+    "pe": "none",
+    "box": [
+     840.2,
+     770,
+     987.8,
+     784
+    ],
+    "inView": true,
+    "vs": {
+     "FIRE": {
+      "gap": 67.2,
+      "overlapPx2": 0
+     },
+     "AUTO": {
+      "gap": 52.2,
+      "overlapPx2": 0
+     },
+     "SPEED": {
+      "gap": 188.2,
+      "overlapPx2": 0
+     },
+     "BALANCE": {
+      "gap": 42,
+      "overlapPx2": 0
+     },
+     "DEC": {
+      "gap": -5.8,
+      "overlapPx2": 69.1
+     },
+     "INC": {
+      "gap": -5.8,
+      "overlapPx2": 69.1
+     },
+     "RANDOM": {
+      "gap": 456.2,
+      "overlapPx2": 0
+     },
+     "CLEAR": {
+      "gap": 200.2,
+      "overlapPx2": 0
+     },
+     "CHARTPLATE": {
+      "gap": 1,
+      "overlapPx2": 0
+     },
+     "HEADPLATE": {
+      "gap": 704,
+      "overlapPx2": 0
+     }
+    },
+    "chartTextGap": 9,
+    "hit": {
+     "FIRE": "5/5",
+     "AUTO": "5/5",
+     "SPEED": "5/5",
+     "DEC": "5/5",
+     "INC": "5/5"
+    }
+   }
+  },
+  "kbd": {
+   "innerHeight": 560,
+   "editing": true,
+   "inputBox": [
+    846,
+    485,
+    982,
+    503
+   ],
+   "inView": true,
+   "onTop": true,
+   "focused": true
+  },
+  "kbdNote": {
+   "shown": true,
+   "text": "0.10 to 100.00",
+   "font": "11px",
+   "pe": "none",
+   "box": [
+    869.1,
+    470,
+    958.9,
+    484
+   ],
+   "inView": true,
+   "vs": {
+    "FIRE": {
+     "gap": 96.1,
+     "overlapPx2": 0
+    },
+    "AUTO": {
+     "gap": 81.1,
+     "overlapPx2": 0
+    },
+    "SPEED": {
+     "gap": 217.1,
+     "overlapPx2": 0
+    },
+    "BALANCE": {
+     "gap": 42,
+     "overlapPx2": 0
+    },
+    "DEC": {
+     "gap": 23.1,
+     "overlapPx2": 0
+    },
+    "INC": {
+     "gap": 23.1,
+     "overlapPx2": 0
+    },
+    "RANDOM": {
+     "gap": 485.1,
+     "overlapPx2": 0
+    },
+    "CLEAR": {
+     "gap": 229.1,
+     "overlapPx2": 0
+    },
+    "CHARTPLATE": {
+     "gap": 1,
+     "overlapPx2": 0
+    },
+    "HEADPLATE": {
+     "gap": 404,
+     "overlapPx2": 0
+    }
+   },
+   "chartTextGap": 9,
+   "hit": {
+    "FIRE": "5/5",
+    "AUTO": "5/5",
+    "SPEED": "5/5",
+    "DEC": "5/5",
+    "INC": "5/5"
+   }
+  },
+  "locks": {
+   "roundOpenField": {
+    "before": "100000000",
+    "afterStart": "100000000",
+    "editingAfterStart": false,
+    "noteAfterStart": "",
+    "opensDuringRound": false,
+    "wagerDuring": "100000000",
+    "dis": "true"
+   }
+  },
+  "errs": []
+ }
+}

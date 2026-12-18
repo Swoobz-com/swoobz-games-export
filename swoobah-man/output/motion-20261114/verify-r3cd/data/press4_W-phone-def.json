@@ -1,0 +1,606 @@
+{
+ "dev": "phone",
+ "port": "5891",
+ "pg": "def",
+ "all": [
+  {
+   "id": "bet-down",
+   "cls": "",
+   "dir": "",
+   "vis": true,
+   "dis": false,
+   "box": [
+    12,
+    51.5,
+    44,
+    44
+   ]
+  },
+  {
+   "id": "bet-up",
+   "cls": "",
+   "dir": "",
+   "vis": true,
+   "dis": false,
+   "box": [
+    152,
+    51.5,
+    44,
+    44
+   ]
+  },
+  {
+   "id": "go",
+   "cls": "go",
+   "dir": "",
+   "vis": true,
+   "dis": false,
+   "box": [
+    206,
+    51.5,
+    118,
+    44
+   ]
+  },
+  {
+   "id": "helpbtn",
+   "cls": "",
+   "dir": "",
+   "vis": true,
+   "dis": false,
+   "box": [
+    334,
+    51.5,
+    44,
+    44
+   ]
+  },
+  {
+   "id": "",
+   "cls": "k up",
+   "dir": "up",
+   "vis": true,
+   "dis": false,
+   "box": [
+    163,
+    684.2,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "",
+   "cls": "k lf",
+   "dir": "left",
+   "vis": true,
+   "dis": false,
+   "box": [
+    91,
+    719.2,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "",
+   "cls": "k rt",
+   "dir": "right",
+   "vis": true,
+   "dis": false,
+   "box": [
+    235,
+    719.2,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "",
+   "cls": "k dn",
+   "dir": "down",
+   "vis": true,
+   "dis": false,
+   "box": [
+    163,
+    754.2,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "helpclose",
+   "cls": "",
+   "dir": "",
+   "vis": false,
+   "dis": false,
+   "box": [
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "controls": {
+  "bet-down": {
+   "i0": {
+    "box": [
+     12,
+     51.5,
+     44,
+     44
+    ],
+    "cls": "",
+    "tr": "none",
+    "dis": false,
+    "txt": "−"
+   },
+   "syncCls": "prs",
+   "f1": {
+    "box": [
+     12.41,
+     51.91,
+     43.19,
+     43.19
+    ],
+    "cls": "prs",
+    "tr": "matrix(0.981558, 0, 0, 0.981558, 0, 0)",
+    "dis": false,
+    "txt": "−"
+   },
+   "f3": {
+    "box": [
+     12.8,
+     52.3,
+     42.4,
+     42.4
+    ],
+    "cls": "prs",
+    "tr": "matrix(0.96365, 0, 0, 0.96365, 0, 0)",
+    "dis": false,
+    "txt": "−"
+   },
+   "iN": {
+    "box": [
+     12,
+     51.5,
+     44,
+     44
+    ],
+    "cls": "",
+    "tr": "none",
+    "dis": false,
+    "txt": "−"
+   },
+   "moved": false,
+   "clsChanged": false
+  },
+  "bet-up": {
+   "i0": {
+    "box": [
+     152,
+     51.5,
+     44,
+     44
+    ],
+    "cls": "",
+    "tr": "none",
+    "dis": false,
+    "txt": "+"
+   },
+   "syncCls": "prs",
+   "f1": {
+    "box": [
+     152.41,
+     51.91,
+     43.19,
+     43.19
+    ],
+    "cls": "prs",
+    "tr": "matrix(0.981558, 0, 0, 0.981558, 0, 0)",
+    "dis": false,
+    "txt": "+"
+   },
+   "f3": {
+    "box": [
+     152.8,
+     52.3,
+     42.4,
+     42.4
+    ],
+    "cls": "prs",
+    "tr": "matrix(0.96365, 0, 0, 0.96365, 0, 0)",
+    "dis": false,
+    "txt": "+"
+   },
+   "iN": {
+    "box": [
+     152,
+     51.5,
+     44,
+     44
+    ],
+    "cls": "",
+    "tr": "none",
+    "dis": false,
+    "txt": "+"
+   },
+   "moved": false,
+   "clsChanged": false
+  },
+  "help": {
+   "i0": {
+    "box": [
+     334,
+     51.5,
+     44,
+     44
+    ],
+    "cls": "",
+    "tr": "none",
+    "dis": false,
+    "txt": "?"
+   },
+   "syncCls": "prs",
+   "f1": {
+    "box": [
+     334.41,
+     51.91,
+     43.19,
+     43.19
+    ],
+    "cls": "prs",
+    "tr": "matrix(0.981558, 0, 0, 0.981558, 0, 0)",
+    "dis": false,
+    "txt": "?"
+   },
+   "f3": {
+    "box": [
+     334.8,
+     52.3,
+     42.4,
+     42.4
+    ],
+    "cls": "prs",
+    "tr": "matrix(0.96365, 0, 0, 0.96365, 0, 0)",
+    "dis": false,
+    "txt": "?"
+   },
+   "iN": {
+    "box": [
+     334,
+     51.5,
+     44,
+     44
+    ],
+    "cls": "",
+    "tr": "none",
+    "dis": false,
+    "txt": "?"
+   },
+   "moved": false,
+   "clsChanged": false
+  },
+  "helpclose": {
+   "i0": {
+    "box": [
+     18,
+     778,
+     83.7,
+     44
+    ],
+    "cls": "",
+    "tr": "none",
+    "dis": false,
+    "txt": "GOT IT"
+   },
+   "syncCls": "prs",
+   "f1": {
+    "box": [
+     18.77,
+     778.41,
+     82.16,
+     43.19
+    ],
+    "cls": "prs",
+    "tr": "matrix(0.981558, 0, 0, 0.981558, 0, 0)",
+    "dis": false,
+    "txt": "GOT IT"
+   },
+   "f3": {
+    "box": [
+     19.52,
+     778.8,
+     80.66,
+     42.4
+    ],
+    "cls": "prs",
+    "tr": "matrix(0.96365, 0, 0, 0.96365, 0, 0)",
+    "dis": false,
+    "txt": "GOT IT"
+   },
+   "iN": {
+    "box": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "cls": "",
+    "tr": "none",
+    "dis": false,
+    "txt": "GOT IT"
+   },
+   "moved": true,
+   "clsChanged": false
+  },
+  "pad-up": {
+   "i0": {
+    "box": [
+     163,
+     684.2,
+     64,
+     64
+    ],
+    "cls": "k up",
+    "tr": "none",
+    "dis": false,
+    "txt": "↑"
+   },
+   "syncCls": "k up prs",
+   "f1": {
+    "box": [
+     163.59,
+     684.79,
+     62.82,
+     62.82
+    ],
+    "cls": "k up prs",
+    "tr": "matrix(0.981558, 0, 0, 0.981558, 0, 0)",
+    "dis": false,
+    "txt": "↑"
+   },
+   "f3": {
+    "box": [
+     164.16,
+     685.37,
+     61.67,
+     61.67
+    ],
+    "cls": "k up prs",
+    "tr": "matrix(0.96365, 0, 0, 0.96365, 0, 0)",
+    "dis": false,
+    "txt": "↑"
+   },
+   "iN": {
+    "box": [
+     163,
+     684.2,
+     64,
+     64
+    ],
+    "cls": "k up",
+    "tr": "none",
+    "dis": false,
+    "txt": "↑"
+   },
+   "moved": false,
+   "clsChanged": false
+  },
+  "pad-left": {
+   "i0": {
+    "box": [
+     91,
+     719.2,
+     64,
+     64
+    ],
+    "cls": "k lf",
+    "tr": "none",
+    "dis": false,
+    "txt": "←"
+   },
+   "syncCls": "k lf prs",
+   "f1": {
+    "box": [
+     91.59,
+     719.79,
+     62.82,
+     62.82
+    ],
+    "cls": "k lf prs",
+    "tr": "matrix(0.981558, 0, 0, 0.981558, 0, 0)",
+    "dis": false,
+    "txt": "←"
+   },
+   "f3": {
+    "box": [
+     92.16,
+     720.37,
+     61.67,
+     61.67
+    ],
+    "cls": "k lf prs",
+    "tr": "matrix(0.96365, 0, 0, 0.96365, 0, 0)",
+    "dis": false,
+    "txt": "←"
+   },
+   "iN": {
+    "box": [
+     91,
+     719.2,
+     64,
+     64
+    ],
+    "cls": "k lf",
+    "tr": "none",
+    "dis": false,
+    "txt": "←"
+   },
+   "moved": false,
+   "clsChanged": false
+  },
+  "pad-right": {
+   "i0": {
+    "box": [
+     235,
+     719.2,
+     64,
+     64
+    ],
+    "cls": "k rt",
+    "tr": "none",
+    "dis": false,
+    "txt": "→"
+   },
+   "syncCls": "k rt prs",
+   "f1": {
+    "box": [
+     235.59,
+     719.79,
+     62.82,
+     62.82
+    ],
+    "cls": "k rt prs",
+    "tr": "matrix(0.981558, 0, 0, 0.981558, 0, 0)",
+    "dis": false,
+    "txt": "→"
+   },
+   "f3": {
+    "box": [
+     236.16,
+     720.37,
+     61.67,
+     61.67
+    ],
+    "cls": "k rt prs",
+    "tr": "matrix(0.96365, 0, 0, 0.96365, 0, 0)",
+    "dis": false,
+    "txt": "→"
+   },
+   "iN": {
+    "box": [
+     235,
+     719.2,
+     64,
+     64
+    ],
+    "cls": "k rt",
+    "tr": "none",
+    "dis": false,
+    "txt": "→"
+   },
+   "moved": false,
+   "clsChanged": false
+  },
+  "pad-down": {
+   "i0": {
+    "box": [
+     163,
+     754.2,
+     64,
+     64
+    ],
+    "cls": "k dn",
+    "tr": "none",
+    "dis": false,
+    "txt": "↓"
+   },
+   "syncCls": "k dn prs",
+   "f1": {
+    "box": [
+     163.59,
+     754.79,
+     62.82,
+     62.82
+    ],
+    "cls": "k dn prs",
+    "tr": "matrix(0.981558, 0, 0, 0.981558, 0, 0)",
+    "dis": false,
+    "txt": "↓"
+   },
+   "f3": {
+    "box": [
+     164.16,
+     755.37,
+     61.67,
+     61.67
+    ],
+    "cls": "k dn prs",
+    "tr": "matrix(0.96365, 0, 0, 0.96365, 0, 0)",
+    "dis": false,
+    "txt": "↓"
+   },
+   "iN": {
+    "box": [
+     163,
+     754.2,
+     64,
+     64
+    ],
+    "cls": "k dn",
+    "tr": "none",
+    "dis": false,
+    "txt": "↓"
+   },
+   "moved": false,
+   "clsChanged": false
+  },
+  "go": {
+   "i0": {
+    "box": [
+     206,
+     51.5,
+     118,
+     44
+    ],
+    "cls": "go",
+    "tr": "none",
+    "dis": false,
+    "txt": "PLAY"
+   },
+   "syncCls": "go prs",
+   "f1": {
+    "box": [
+     207.09,
+     51.91,
+     115.82,
+     43.19
+    ],
+    "cls": "go prs",
+    "tr": "matrix(0.981558, 0, 0, 0.981558, 0, 0)",
+    "dis": false,
+    "txt": "PLAY"
+   },
+   "f3": {
+    "box": [
+     208.14,
+     52.3,
+     113.71,
+     42.4
+    ],
+    "cls": "go prs",
+    "tr": "matrix(0.96365, 0, 0, 0.96365, 0, 0)",
+    "dis": false,
+    "txt": "PLAY"
+   },
+   "iN": {
+    "box": [
+     206,
+     51.5,
+     118,
+     44
+    ],
+    "cls": "go",
+    "tr": "none",
+    "dis": true,
+    "txt": "PLAY"
+   },
+   "moved": false,
+   "clsChanged": false
+  }
+ },
+ "errs": [
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found) @http://127.0.0.1:5891/favicon.ico"
+ ]
+}

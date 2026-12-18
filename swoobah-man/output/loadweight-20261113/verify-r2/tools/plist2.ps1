@@ -1,0 +1,1 @@
+Get-CimInstance Win32_Process -Filter "Name='node.exe'" | Where-Object { $_.CommandLine -match 'vfault|_qa-lava|serve.mjs 587' } | ForEach-Object { $c = $_.CommandLine; $i = $c.LastIndexOf('scratchpad'); if ($i -gt 0) { $c = $c.Substring($i) }; "$($_.ProcessId) $c" }

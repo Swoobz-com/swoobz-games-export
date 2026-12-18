@@ -1,0 +1,151 @@
+--- C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/output/loadweight-20261113/r1/boardxl.pre-r1.js	2026-11-13 23:26:10.177785600 +0100
++++ js/boardxl.js	2026-11-13 23:56:26.621343900 +0100
+@@ -481,7 +481,8 @@
+       var a = PELLET_ART[k]; a.img = new Image();
+       a.img.onload = function () { a.ready = true; warmedFor = null; warmSprites(); };
+       a.img.onerror = function () { console.error('BoardXL: could not load ' + a.src + ' — pellets stay discs'); };
+-      a.img.src = a.src;
++      var IT = typeof window !== 'undefined' ? window.SwoobahImgTier : null;   /* load weight r1: opt-in ?img= tier, PNG when off */
++      if (IT && IT.active) IT.setSrc(a.img, a.src); else a.img.src = a.src;
+     });
+   }
+ 
+@@ -500,7 +501,8 @@
+       if (cb) cb();
+     };
+     plate.onerror = function () { console.error('BoardXL: could not load ' + PLATE_SRC); };
+-    plate.src = PLATE_SRC;
++    var IT = typeof window !== 'undefined' ? window.SwoobahImgTier : null;     /* load weight r1: opt-in ?img= tier, PNG when off */
++    if (IT && IT.active) IT.setSrc(plate, PLATE_SRC); else plate.src = PLATE_SRC;
+     loadPellets();
+   }
+ 
+@@ -1261,3 +1263,128 @@
+     },
+   };
+ })(typeof window !== 'undefined' ? window : globalThis);
++/* LOAD WEIGHT r1 (2026-11-13) . THE IMAGE TIER SWITCH. Opt-in only: `?img=webp90|webp80|webp70|sd90|sd80`.
++ * Without the parameter, or with any value that is not a key of TIERS, `active` is false and every loader keeps its
++ * own `img.src = <png>` line: the default page makes the same requests and draws the same pixels as before.
++ * With a tier on, a loader hands its PNG path to setSrc(): the request goes to `<dir>/_img/<tier>/<name>.webp`, in the
++ * PNG's OWN folder (so the env loader's assets/env-world/ rule still holds), and a WebP that is missing or does not
++ * decode falls back to that file's PNG, never to a blank. Nothing from the URL reaches a path: the parameter is only
++ * looked up in TIERS, the folder name is TIERS' own constant, and only plain relative paths ending in .png are mapped.
++ * sd tiers are half resolution. The half-size image is redrawn at the PNG's own size (assets/_img/sd-dims.json,
++ * written by the encoder) and handed back in the SAME Image element, so naturalWidth/Height and every source rect
++ * the game uses stay as they were: layout untouched, and decoded memory equal to the PNG's. */
++(function (root) {
++  'use strict';
++  var TIERS = {
++    webp90: { dir: 'webp90', sd: false }, webp80: { dir: 'webp80', sd: false }, webp70: { dir: 'webp70', sd: false },
++    sd90: { dir: 'sd90', sd: true }, sd80: { dir: 'sd80', sd: true }
++  };
++  var DIMS_URL = 'assets/_img/sd-dims.json';
++  var SEG = /^[A-Za-z0-9_\-][A-Za-z0-9_.\-]*$/;
++  var search = (root.location && typeof root.location.search === 'string') ? root.location.search : '';
++  var m = /[?&]img=([^&#]*)/.exec(search);
++  var name = m && Object.prototype.hasOwnProperty.call(TIERS, m[1]) ? m[1] : null;
++  var tier = name ? TIERS[name] : null;
++  var stats = { tier: name, mapped: 0, webp: 0, sdScaled: 0, fallback: [] };
++
++  /* the tier copy of one PNG path, or null (tier off, or not a plain relative .png path: then the PNG is loaded) */
++  function tierUrl(src) {
++    if (!tier || typeof src !== 'string' || !/\.png$/.test(src)) return null;
++    var seg = src.split('/');
++    for (var i = 0; i < seg.length; i++) if (!SEG.test(seg[i])) return null;
++    var file = seg.pop();
++    return seg.concat('_img', tier.dir, file.slice(0, -4) + '.webp').join('/');
++  }
++
++  var dims = null, dimsState = 0, dimsWait = [];      /* 0 not asked, 1 in flight, 2 in, 3 failed */
++  function withDims(cb) {
++    if (dimsState >= 2) { cb(dims); return; }
++    dimsWait.push(cb);
++    if (dimsState === 1) return;
++    dimsState = 1;
++    var done = function (d) {
++      dims = d; dimsState = d ? 2 : 3;
++      var w = dimsWait; dimsWait = [];
++      for (var i = 0; i < w.length; i++) w[i](dims);
++    };
++    try {
++      var x = new XMLHttpRequest();
++      x.open('GET', DIMS_URL, true);
++      x.onload = function () {
++        var d = null;
++        if (x.status >= 200 && x.status < 300) { try { d = JSON.parse(x.responseText); } catch (e) { d = null; } }
++        done(d && typeof d === 'object' ? d : null);
++      };
++      x.onerror = function () { done(null); };
++      x.send();
++    } catch (e) { done(null); }
++  }
++
++  /* RGBA ImageData -> 32-bit BMP (BITMAPV4HEADER, BI_BITFIELDS with an alpha mask, top-down rows, pixels at byte 124) */
++  function toBmp(id) {
++    var W = id.width, H = id.height, n = W * H * 4, buf = new ArrayBuffer(124 + n), dv = new DataView(buf);
++    dv.setUint16(0, 0x4d42, true); dv.setUint32(2, buf.byteLength, true); dv.setUint32(10, 124, true);
++    dv.setUint32(14, 108, true); dv.setInt32(18, W, true); dv.setInt32(22, -H, true);
++    dv.setUint16(26, 1, true); dv.setUint16(28, 32, true); dv.setUint32(30, 3, true); dv.setUint32(34, n, true);
++    dv.setUint32(54, 0x00ff0000, true); dv.setUint32(58, 0x0000ff00, true); dv.setUint32(62, 0x000000ff, true); dv.setUint32(66, 0xff000000, true);
++    dv.setUint32(70, 0x73524742, true);
++    var s = new Uint32Array(id.data.buffer, id.data.byteOffset, W * H), d = new Uint32Array(buf, 124, W * H);
++    for (var i = 0; i < s.length; i++) { var v = s[i]; d[i] = (v & 0xff00ff00) | ((v & 0xff) << 16) | ((v >>> 16) & 0xff); }
++    return new root.Blob([buf], { type: 'image/bmp' });
++  }
++
++  /* in place of `im.src = src`: the loader's own onload/onerror are set first and fire exactly as for the PNG */
++  function setSrc(im, src) {
++    var t = tierUrl(src);
++    if (!t) { im.src = src; return; }
++    stats.mapped += 1;
++    var userLoad = im.onload, userErr = im.onerror;
++    var restore = function () { im.onload = userLoad; im.onerror = userErr; };
++    var fallback = function (why) {
++      stats.fallback.push(src + ' (' + why + ')');
++      console.warn('SwoobahImgTier: ' + t + ' ' + why + '; loading ' + src);
++      restore();
++      im.src = src;
++    };
++    if (!tier.sd) {
++      im.onload = function () { stats.webp += 1; restore(); if (userLoad) userLoad.call(im); };
++      im.onerror = function () { fallback('did not load'); };
++      im.src = t;
++      return;
++    }
++    /* sd: the half-size file is decoded in a SEPARATE Image and the game's own element gets exactly one src, the
++     * full-size copy. The game never sees a half-size or half-loaded state in its element (r1 4g run: buildLitSprites
++     * reads a sibling sheet's naturalWidth outside that sheet's onload, and caught one mid-swap). */
++    var half = new root.Image();
++    var cancelled = function () { return im.getAttribute('src') !== null || im.onload !== userLoad || im.onerror !== userErr; };
++    half.onload = function () {
++      withDims(function (d) {
++        if (cancelled()) return;                        /* the loader cancelled or replaced this request meanwhile */
++        var wh = d && Object.prototype.hasOwnProperty.call(d, src) ? d[src] : null;
++        if (!wh || !(wh[0] > 0) || !(wh[1] > 0)) { fallback('has no size in ' + DIMS_URL); return; }
++        var u;
++        try {
++          var c = root.document.createElement('canvas');
++          c.width = wh[0]; c.height = wh[1];
++          var g = c.getContext('2d', { willReadFrequently: true });
++          g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
++          g.drawImage(half, 0, 0, wh[0], wh[1]);
++          /* handed back as an uncompressed 32-bit BMP: same pixels as a canvas.toBlob PNG (measured 0 of 16.9 M
++           * bytes apart on the plate) for a third of the cost, and synchronous, so it never waits for an idle slot */
++          u = root.URL.createObjectURL(toBmp(g.getImageData(0, 0, wh[0], wh[1])));
++        } catch (e) { fallback('could not be scaled up (' + (e && e.message) + ')'); return; }
++        im.onload = function () { root.URL.revokeObjectURL(u); stats.webp += 1; stats.sdScaled += 1; restore(); if (userLoad) userLoad.call(im); };
++        im.onerror = function () { root.URL.revokeObjectURL(u); fallback('scaled copy did not decode'); };
++        im.src = u;
++      });
++    };
++    half.onerror = function () { if (!cancelled()) fallback('did not load'); };
++    half.src = t;
++  }
++
++  if (tier && tier.sd) withDims(function () {});        /* ask for the size table at once, beside the first images */
++  root.SwoobahImgTier = {
++    active: !!tier, tier: name, tierUrl: tierUrl, setSrc: setSrc,
++    stats: function () { return { tier: stats.tier, mapped: stats.mapped, webp: stats.webp, sdScaled: stats.sdScaled, fallback: stats.fallback.slice() }; }
++  };
++})(typeof window !== 'undefined' ? window : globalThis);

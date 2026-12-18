@@ -1,0 +1,170 @@
+{
+ "export_determinism_png_bytes": {
+  "ex_thief": {
+   "poses": 41,
+   "of": 282,
+   "png_bytes_differ": [],
+   "PASS": true,
+   "what": "same renderer, second process, second byte copy of export/: determinism only (NOT a cross-renderer tolerance)"
+  },
+  "ex_cyan": {
+   "poses": 29,
+   "of": 197,
+   "png_bytes_differ": [],
+   "PASS": true,
+   "what": "same renderer, second process, second byte copy of export/: determinism only (NOT a cross-renderer tolerance)"
+  }
+ },
+ "controls": {
+  "ground_must_fail": {
+   "pose": "fefa990d21e1",
+   "state": "celebrate f7 (side R)",
+   "raw_lift_keys_zeroed_below_a64": 3.0833,
+   "raw_below_a128": 3,
+   "shipped_below_a64": 0.25,
+   "control_fails_as_required": true
+  },
+  "shear_must_fail": {
+   "pose": "a2a9a5793f6b",
+   "px_differing_shearY12_vs_0": 47987,
+   "renderer_honours_shear": true
+  },
+  "l4_poses": [
+   "022532874ee7",
+   "0763b7662763",
+   "0c2b99dfb23a",
+   "2af067155be4",
+   "40ac91e7f84f",
+   "4397a4fd8bb3",
+   "452a86cb3af5",
+   "46e0473e5ceb",
+   "504f83fbd340",
+   "575afdfdae72",
+   "59e9223c0655",
+   "69d49d58b73b",
+   "6cae618c96cb",
+   "7cc7a1c7ffdc",
+   "9088eea566c6",
+   "9851cb4e9d6d",
+   "a2a9a5793f6b",
+   "aa52264315b7",
+   "ad086f024782",
+   "b94f4accd08e",
+   "c69d55fef179",
+   "db49a44d7294",
+   "e280bc516bdd",
+   "e64565cc1291",
+   "e8cd2dcd05db",
+   "f84d1fc5e445",
+   "fefa990d21e1",
+   "ff49b26b1724",
+   "ffbdf7f2f653"
+  ],
+  "cyan_r5_control": [
+   "r5ctl_21",
+   "r5ctl_22",
+   "r5ctl_23",
+   "r5ctl_24",
+   "r5ctl_25",
+   "r5ctl_26",
+   "r5ctl_27",
+   "r5ctl_28",
+   "r5ctl_29",
+   "r5ctl_30",
+   "r5ctl_31",
+   "r5ctl_32",
+   "r5ctl_33"
+  ],
+  "cyan_v3_grin": {
+   "perk_pid": "34a6a0c9bd16",
+   "renders": [
+    "g_front_110",
+    "g_front_100",
+    "g_side_r2"
+   ],
+   "images": "export images with plates-v3/cyan/images/mouth-grin(-side).png swapped back in (scratch only)"
+  },
+  "repair_spots": [
+   {
+    "label": "walk S 8",
+    "why": "side walk wf8: near cloak hidden top-rear corner behind the hood (r3 L2, plates-v4b pull-in)",
+    "r3": "df71224919fb",
+    "r3c": "b94f4accd08e",
+    "skin": "side",
+    "arm": false
+   },
+   {
+    "label": "walk S 1",
+    "why": "side walk wf1: near-arm shadow halo in front of the reach (r3 L1, plates-v4b stub-L)",
+    "r3": "441e9b3f150e",
+    "r3c": "e64565cc1291",
+    "skin": "side",
+    "arm": false
+   },
+   {
+    "label": "I-5 turn f2 + walk wf3",
+    "why": "turn f2 + walk wf3: the near arm grazing the front edge (r3 A7, key R4)",
+    "r3": "101dba8f6a54",
+    "r3c": "c55da2645980",
+    "skin": "side",
+    "arm": false
+   },
+   {
+    "label": "stopc B 2 W1",
+    "why": "back stop (c) f2 from W1: collar side edge beside the hood (N3 B_cloak, R10): pose UNCHANGED, the edge shows at rest through the hood fringe -> outline under R9",
+    "r3": "7bc6125e4b11",
+    "r3c": "7bc6125e4b11",
+    "skin": "back",
+    "arm": false
+   },
+   {
+    "label": "walk F 11 LA-F-R",
+    "why": "front look-ahead R wf11: collar corner at the hood junction (N3 F_cloak-R, R10): pose UNCHANGED, the corner shows in idle -> outline under R9",
+    "r3": "afb5091f3d2b",
+    "r3c": "afb5091f3d2b",
+    "skin": "front",
+    "arm": false
+   },
+   {
+    "label": "stopc S 0 W4",
+    "why": "side stop (c) f0 from W4: far cloak hem edge (N3 S_cloak-R, plates-v4b)",
+    "r3": "61426617f591",
+    "r3c": "9557a1a3f0f7",
+    "skin": "side",
+    "arm": false
+   },
+   {
+    "label": "I-5 turn f1 + walk wf1",
+    "why": "turn f1 + walk wf1: far cloak front edge after the halo removal (R10): the edge shows in 7 side idle frames -> outline under R9, no key",
+    "r3": "6dd51b49b062",
+    "r3c": "bb3e3cb1d88a",
+    "skin": "side",
+    "arm": false
+   },
+   {
+    "label": "thief-main celebrate f1 (front)",
+    "why": "R3c \u00b7 celebrate f1: the raised sleeve underside (gateotty r3b L2): still hidden at rest + idle (orange), now carries the painted light rim (plates-v4c) -> painted outline under R11",
+    "r3": "4ffd42bb6cd8",
+    "r3c": "4ffd42bb6cd8",
+    "skin": "front",
+    "arm": false
+   },
+   {
+    "label": "I-5 turn f3 + walk wf3",
+    "why": "R3c \u00b7 turn f3 + walk wf3: the near arm grazing the cloak front edge (gateotty r3b A7 2.917 px): Q2 key eased to -0.5 deg (R12); magenta = arm px outside the figure",
+    "r3": "1ed2563b1246",
+    "r3c": "6f1f7f94b920",
+    "skin": "side",
+    "arm": true
+   },
+   {
+    "label": "I-5 turn f1 + walk wf1",
+    "why": "R3c TRADE \u00b7 turn f1 + walk wf1 at Q2 -0.5 deg: a wide arm crossing (main neck 5.75 px) whose upper tip thins to a 1-hi-res-px sliver along the cloak edge, touching it in two short separate places (0.58 / 0.33 px) -> A7 literal FAIL (magenta = arm px outside the figure)",
+    "r3": "6dd51b49b062",
+    "r3c": "bb3e3cb1d88a",
+    "skin": "side",
+    "arm": true
+   }
+  ]
+ }
+}

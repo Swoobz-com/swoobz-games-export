@@ -1,0 +1,555 @@
+{
+  "mode": "main",
+  "pairsLaunched": 8,
+  "accepted": 1,
+  "rejected": 7,
+  "medianD": -2.1,
+  "maxAbsN": 0.6,
+  "over": 0,
+  "allowed": 0,
+  "conditions": {
+    "a": false,
+    "b": false,
+    "c": false,
+    "d": false
+  },
+  "verdict": "RED",
+  "pairs": [
+    {
+      "k": 1,
+      "launches": [
+        {
+          "tree": "head",
+          "cell": "desktop-4x-s38",
+          "p95": 7.5,
+          "valid": true,
+          "hz": 238,
+          "chromeExeBeforeLaunch": 24,
+          "validity": {
+            "valid": true,
+            "reasons": []
+          },
+          "injectDrawMs": 0,
+          "cpuHogWorkers": 0
+        },
+        {
+          "tree": "r14",
+          "cell": "desktop-4x-s38",
+          "p95": 12.3,
+          "valid": true,
+          "hz": 238,
+          "chromeExeBeforeLaunch": 23,
+          "validity": {
+            "valid": true,
+            "reasons": []
+          },
+          "injectDrawMs": 0,
+          "cpuHogWorkers": 0
+        },
+        {
+          "tree": "head",
+          "cell": "desktop-4x-s41",
+          "p95": 9.4,
+          "valid": true,
+          "hz": 238,
+          "chromeExeBeforeLaunch": 23,
+          "validity": {
+            "valid": true,
+            "reasons": []
+          },
+          "injectDrawMs": 0,
+          "cpuHogWorkers": 0
+        },
+        {
+          "tree": "r14",
+          "cell": "desktop-4x-s41",
+          "p95": 23.7,
+          "valid": true,
+          "hz": 238,
+          "chromeExeBeforeLaunch": 24,
+          "validity": {
+            "valid": true,
+            "reasons": []
+          },
+          "injectDrawMs": 0,
+          "cpuHogWorkers": 0
+        }
+      ],
+      "N": 4.8,
+      "D": 14.3,
+      "sameHz": true,
+      "allValid": true,
+      "accepted": false,
+      "rejection": "|N| 4.8 > 1.0 ms"
+    },
+    {
+      "k": 2,
+      "launches": [
+        {
+          "tree": "head",
+          "cell": "desktop-4x-s38",
+          "p95": 10.9,
+          "valid": true,
+          "hz": 238,
+          "chromeExeBeforeLaunch": 23,
+          "validity": {
+            "valid": true,
+            "reasons": []
+          },
+          "injectDrawMs": 0,
+          "cpuHogWorkers": 0
+        },
+        {
+          "tree": "r14",
+          "cell": "desktop-4x-s38",
+          "p95": 14.9,
+          "valid": true,
+          "hz": 238,
+          "chromeExeBeforeLaunch": 26,
+          "validity": {
+            "valid": true,
+            "reasons": []
+          },
+          "injectDrawMs": 0,
+          "cpuHogWorkers": 0
+        },
+        {
+          "tree": "head",
+          "cell": "desktop-4x-s41",
+          "p95": 15.1,
+          "valid": true,
+          "hz": 238,
+          "chromeExeBeforeLaunch": 33,
+          "validity": {
+            "valid": true,
+            "reasons": []
+          },
+          "injectDrawMs": 0,
+          "cpuHogWorkers": 0
+        },
+        {
+          "tree": "r14",
+          "cell": "desktop-4x-s41",
+          "p95": 15.4,
+          "valid": true,
+          "hz": 238,
+          "chromeExeBeforeLaunch": 25,
+          "validity": {
+            "valid": true,
+            "reasons": []
+          },
+          "injectDrawMs": 0,
+          "cpuHogWorkers": 0
+        }
+      ],
+      "N": 4,
+      "D": 0.3,
+      "sameHz": true,
+      "allValid": true,
+      "accepted": false,
+      "rejection": "|N| 4 > 1.0 ms"
+    },
+    {
+      "k": 3,
+      "launches": [
+        {
+          "tree": "head",
+          "cell": "desktop-4x-s38",
+          "p95": 9.2,
+          "valid": true,
+          "hz": 238,
+          "chromeExeBeforeLaunch": 24,
+          "validity": {
+            "valid": true,
+            "reasons": []
+          },
+          "injectDrawMs": 0,
+          "cpuHogWorkers": 0
+        },
+        {
+          "tree": "r14",
+          "cell": "desktop-4x-s38",
+          "p95": 11.2,
+          "valid": true,
+          "hz": 238,
+          "chromeExeBeforeLaunch": 25,
+          "validity": {
+            "valid": true,
+            "reasons": []
+          },
+          "injectDrawMs": 0,
+          "cpuHogWorkers": 0
+        },
+        {
+          "tree": "head",
+          "cell": "desktop-4x-s41",
+          "p95": 11.7,
+          "valid": true,
+          "hz": 238,
+          "chromeExeBeforeLaunch": 24,
+          "validity": {
+            "valid": true,
+            "reasons": []
+          },
+          "injectDrawMs": 0,
+          "cpuHogWorkers": 0
+        },
+        {
+          "tree": "r14",
+          "cell": "desktop-4x-s41",
+          "p95": 13.8,
+          "valid": true,
+          "hz": 238,
+          "chromeExeBeforeLaunch": 25,
+          "validity": {
+            "valid": true,
+            "reasons": []
+          },
+          "injectDrawMs": 0,
+          "cpuHogWorkers": 0
+        }
+      ],
+      "N": 2,
+      "D": 2.1,
+      "sameHz": true,
+      "allValid": true,
+      "accepted": false,
+      "rejection": "|N| 2 > 1.0 ms"
+    },
+    {
+      "k": 4,
+      "launches": [
+        {
+          "tree": "head",
+          "cell": "desktop-4x-s38",
+          "p95": 8.1,
+          "valid": true,
+          "hz": 238,
+          "chromeExeBeforeLaunch": 26,
+          "validity": {
+            "valid": true,
+            "reasons": []
+          },
+          "injectDrawMs": 0,
+          "cpuHogWorkers": 0
+        },
+        {
+          "tree": "r14",
+          "cell": "desktop-4x-s38",
+          "p95": 10.8,
+          "valid": true,
+          "hz": 238,
+          "chromeExeBeforeLaunch": 25,
+          "validity": {
+            "valid": true,
+            "reasons": []
+          },
+          "injectDrawMs": 0,
+          "cpuHogWorkers": 0
+        },
+        {
+          "tree": "head",
+          "cell": "desktop-4x-s41",
+          "p95": 12.9,
+          "valid": true,
+          "hz": 238,
+          "chromeExeBeforeLaunch": 29,
+          "validity": {
+            "valid": true,
+            "reasons": []
+          },
+          "injectDrawMs": 0,
+          "cpuHogWorkers": 0
+        },
+        {
+          "tree": "r14",
+          "cell": "desktop-4x-s41",
+          "p95": 13.6,
+          "valid": true,
+          "hz": 238,
+          "chromeExeBeforeLaunch": 39,
+          "validity": {
+            "valid": true,
+            "reasons": []
+          },
+          "injectDrawMs": 0,
+          "cpuHogWorkers": 0
+        }
+      ],
+      "N": 2.7,
+      "D": 0.7,
+      "sameHz": true,
+      "allValid": true,
+      "accepted": false,
+      "rejection": "|N| 2.7 > 1.0 ms"
+    },
+    {
+      "k": 5,
+      "launches": [
+        {
+          "tree": "head",
+          "cell": "desktop-4x-s38",
+          "p95": 7.8,
+          "valid": true,
+          "hz": 238,
+          "chromeExeBeforeLaunch": 32,
+          "validity": {
+            "valid": true,
+            "reasons": []
+          },
+          "injectDrawMs": 0,
+          "cpuHogWorkers": 0
+        },
+        {
+          "tree": "r14",
+          "cell": "desktop-4x-s38",
+          "p95": 15.7,
+          "valid": true,
+          "hz": 238,
+          "chromeExeBeforeLaunch": 27,
+          "validity": {
+            "valid": true,
+            "reasons": []
+          },
+          "injectDrawMs": 0,
+          "cpuHogWorkers": 0
+        },
+        {
+          "tree": "head",
+          "cell": "desktop-4x-s41",
+          "p95": 12.8,
+          "valid": true,
+          "hz": 238,
+          "chromeExeBeforeLaunch": 38,
+          "validity": {
+            "valid": true,
+            "reasons": []
+          },
+          "injectDrawMs": 0,
+          "cpuHogWorkers": 0
+        },
+        {
+          "tree": "r14",
+          "cell": "desktop-4x-s41",
+          "p95": 18.4,
+          "valid": true,
+          "hz": 238,
+          "chromeExeBeforeLaunch": 27,
+          "validity": {
+            "valid": true,
+            "reasons": []
+          },
+          "injectDrawMs": 0,
+          "cpuHogWorkers": 0
+        }
+      ],
+      "N": 7.9,
+      "D": 5.6,
+      "sameHz": true,
+      "allValid": true,
+      "accepted": false,
+      "rejection": "|N| 7.9 > 1.0 ms"
+    },
+    {
+      "k": 6,
+      "launches": [
+        {
+          "tree": "head",
+          "cell": "desktop-4x-s38",
+          "p95": 13.7,
+          "valid": true,
+          "hz": 238,
+          "chromeExeBeforeLaunch": 28,
+          "validity": {
+            "valid": true,
+            "reasons": []
+          },
+          "injectDrawMs": 0,
+          "cpuHogWorkers": 0
+        },
+        {
+          "tree": "r14",
+          "cell": "desktop-4x-s38",
+          "p95": 15.8,
+          "valid": true,
+          "hz": 238,
+          "chromeExeBeforeLaunch": 27,
+          "validity": {
+            "valid": true,
+            "reasons": []
+          },
+          "injectDrawMs": 0,
+          "cpuHogWorkers": 0
+        },
+        {
+          "tree": "head",
+          "cell": "desktop-4x-s41",
+          "p95": 12.7,
+          "valid": true,
+          "hz": 238,
+          "chromeExeBeforeLaunch": 30,
+          "validity": {
+            "valid": true,
+            "reasons": []
+          },
+          "injectDrawMs": 0,
+          "cpuHogWorkers": 0
+        },
+        {
+          "tree": "r14",
+          "cell": "desktop-4x-s41",
+          "p95": 15.3,
+          "valid": true,
+          "hz": 238,
+          "chromeExeBeforeLaunch": 39,
+          "validity": {
+            "valid": true,
+            "reasons": []
+          },
+          "injectDrawMs": 0,
+          "cpuHogWorkers": 0
+        }
+      ],
+      "N": 2.1,
+      "D": 2.6,
+      "sameHz": true,
+      "allValid": true,
+      "accepted": false,
+      "rejection": "|N| 2.1 > 1.0 ms"
+    },
+    {
+      "k": 7,
+      "launches": [
+        {
+          "tree": "head",
+          "cell": "desktop-4x-s38",
+          "p95": 10.9,
+          "valid": true,
+          "hz": 238,
+          "chromeExeBeforeLaunch": 29,
+          "validity": {
+            "valid": true,
+            "reasons": []
+          },
+          "injectDrawMs": 0,
+          "cpuHogWorkers": 0
+        },
+        {
+          "tree": "r14",
+          "cell": "desktop-4x-s38",
+          "p95": 10.3,
+          "valid": true,
+          "hz": 238,
+          "chromeExeBeforeLaunch": 28,
+          "validity": {
+            "valid": true,
+            "reasons": []
+          },
+          "injectDrawMs": 0,
+          "cpuHogWorkers": 0
+        },
+        {
+          "tree": "head",
+          "cell": "desktop-4x-s41",
+          "p95": 14.9,
+          "valid": true,
+          "hz": 238,
+          "chromeExeBeforeLaunch": 41,
+          "validity": {
+            "valid": true,
+            "reasons": []
+          },
+          "injectDrawMs": 0,
+          "cpuHogWorkers": 0
+        },
+        {
+          "tree": "r14",
+          "cell": "desktop-4x-s41",
+          "p95": 12.8,
+          "valid": true,
+          "hz": 238,
+          "chromeExeBeforeLaunch": 30,
+          "validity": {
+            "valid": true,
+            "reasons": []
+          },
+          "injectDrawMs": 0,
+          "cpuHogWorkers": 0
+        }
+      ],
+      "N": -0.6,
+      "D": -2.1,
+      "sameHz": true,
+      "allValid": true,
+      "accepted": true,
+      "rejection": null
+    },
+    {
+      "k": 8,
+      "launches": [
+        {
+          "tree": "head",
+          "cell": "desktop-4x-s38",
+          "p95": 7.9,
+          "valid": true,
+          "hz": 238,
+          "chromeExeBeforeLaunch": 30,
+          "validity": {
+            "valid": true,
+            "reasons": []
+          },
+          "injectDrawMs": 0,
+          "cpuHogWorkers": 0
+        },
+        {
+          "tree": "r14",
+          "cell": "desktop-4x-s38",
+          "p95": 11.7,
+          "valid": true,
+          "hz": 238,
+          "chromeExeBeforeLaunch": 29,
+          "validity": {
+            "valid": true,
+            "reasons": []
+          },
+          "injectDrawMs": 0,
+          "cpuHogWorkers": 0
+        },
+        {
+          "tree": "head",
+          "cell": "desktop-4x-s41",
+          "p95": 13.2,
+          "valid": true,
+          "hz": 238,
+          "chromeExeBeforeLaunch": 28,
+          "validity": {
+            "valid": true,
+            "reasons": []
+          },
+          "injectDrawMs": 0,
+          "cpuHogWorkers": 0
+        },
+        {
+          "tree": "r14",
+          "cell": "desktop-4x-s41",
+          "p95": 15.3,
+          "valid": true,
+          "hz": 238,
+          "chromeExeBeforeLaunch": 29,
+          "validity": {
+            "valid": true,
+            "reasons": []
+          },
+          "injectDrawMs": 0,
+          "cpuHogWorkers": 0
+        }
+      ],
+      "N": 3.8,
+      "D": 2.1,
+      "sameHz": true,
+      "allValid": true,
+      "accepted": false,
+      "rejection": "|N| 3.8 > 1.0 ms"
+    }
+  ]
+}

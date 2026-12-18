@@ -1,0 +1,566 @@
+{
+ "v6src": "zone1/engine/source-snapshot/envworld.v6-9ddd9ab0.js",
+ "v7manifestMd5": "6af6c764b7756425c3d61658e6613825",
+ "inlineV6": {
+  "flashSpots": [
+   [
+    2039,
+    770,
+    62,
+    1
+   ],
+   [
+    2072,
+    716,
+    78,
+    0.7
+   ]
+  ],
+  "laneRect": [
+   36,
+   0,
+   57,
+   21
+  ],
+  "laneRowStart": 0,
+  "t2MulFN1": 1.35,
+  "periodMulFN1": 1.55,
+  "steamClamp": [
+   2292,
+   2408
+  ],
+  "steamGlowAlpha": 0.09,
+  "steamPassV6": "front",
+  "steamClockOffset": 11
+ },
+ "checked": 42,
+ "unequal": [
+  "POOLS.P03.box (v6 table) vs v7 manifest masks/box",
+  "POOLS.P10.box (v6 table) vs v7 manifest masks/box"
+ ],
+ "structuralDiffPaths": [],
+ "rows": [
+  {
+   "name": "POOLS.P03.rows",
+   "v6": {
+    "ay": 4.6,
+    "lam": 128,
+    "per": 15500,
+    "ph": 0.4,
+    "dir": 1,
+    "ax": 2.2,
+    "lamx": 172,
+    "perx": 22500,
+    "phx": 2
+   },
+   "v7": {
+    "ay": 4.6,
+    "lam": 128,
+    "per": 15500,
+    "ph": 0.4,
+    "dir": 1,
+    "ax": 2.2,
+    "lamx": 172,
+    "perx": 22500,
+    "phx": 2
+   },
+   "equal": true
+  },
+  {
+   "name": "POOLS.P03.cols",
+   "v6": {
+    "ax": 4,
+    "lam": 158,
+    "per": 18500,
+    "ph": 1.7,
+    "dir": -1,
+    "ay": 1.9,
+    "lamy": 190,
+    "pery": 27000,
+    "phy": 4.1
+   },
+   "v7": {
+    "ax": 4,
+    "lam": 158,
+    "per": 18500,
+    "ph": 1.7,
+    "dir": -1,
+    "ay": 1.9,
+    "lamy": 190,
+    "pery": 27000,
+    "phy": 4.1
+   },
+   "equal": true
+  },
+  {
+   "name": "POOLS.P03.bubbles",
+   "v6": [
+    {
+     "x": 1950,
+     "y": 300,
+     "off": 3400
+    },
+    {
+     "x": 2120,
+     "y": 380,
+     "off": 9600
+    }
+   ],
+   "v7": [
+    {
+     "x": 1950,
+     "y": 300,
+     "off": 3400
+    },
+    {
+     "x": 2120,
+     "y": 380,
+     "off": 9600
+    }
+   ],
+   "equal": true
+  },
+  {
+   "name": "POOLS.P03.bubblePeriod",
+   "v6": 12600,
+   "v7": 12600,
+   "equal": true
+  },
+  {
+   "name": "POOLS.P03.bubbleMaxR",
+   "v6": 9,
+   "v7": 9,
+   "equal": true
+  },
+  {
+   "name": "POOLS.P03.phaseMs",
+   "v6": 0,
+   "v7": 0,
+   "equal": true
+  },
+  {
+   "name": "POOLS.P03.box (v6 table) vs v7 manifest masks/box",
+   "v6": [
+    1868,
+    187,
+    2204,
+    422
+   ],
+   "v7": "(not in v7 pool entry)",
+   "equal": false
+  },
+  {
+   "name": "POOLS.P10.rows",
+   "v6": {
+    "ay": 5.6,
+    "lam": 148,
+    "per": 21000,
+    "ph": 2.6,
+    "dir": 1,
+    "ax": 2.7,
+    "lamx": 205,
+    "perx": 29000,
+    "phx": 0.7
+   },
+   "v7": {
+    "ay": 5.6,
+    "lam": 148,
+    "per": 21000,
+    "ph": 2.6,
+    "dir": 1,
+    "ax": 2.7,
+    "lamx": 205,
+    "perx": 29000,
+    "phx": 0.7
+   },
+   "equal": true
+  },
+  {
+   "name": "POOLS.P10.cols",
+   "v6": {
+    "ax": 4.9,
+    "lam": 176,
+    "per": 24500,
+    "ph": 5.1,
+    "dir": 1,
+    "ay": 2.4,
+    "lamy": 230,
+    "pery": 33000,
+    "phy": 1.3
+   },
+   "v7": {
+    "ax": 4.9,
+    "lam": 176,
+    "per": 24500,
+    "ph": 5.1,
+    "dir": 1,
+    "ay": 2.4,
+    "lamy": 230,
+    "pery": 33000,
+    "phy": 1.3
+   },
+   "equal": true
+  },
+  {
+   "name": "POOLS.P10.bubbles",
+   "v6": [
+    {
+     "x": 2205,
+     "y": 868,
+     "off": 7400
+    }
+   ],
+   "v7": [
+    {
+     "x": 2205,
+     "y": 868,
+     "off": 7400
+    }
+   ],
+   "equal": true
+  },
+  {
+   "name": "POOLS.P10.bubblePeriod",
+   "v6": 13800,
+   "v7": 13800,
+   "equal": true
+  },
+  {
+   "name": "POOLS.P10.bubbleMaxR",
+   "v6": 8,
+   "v7": 8,
+   "equal": true
+  },
+  {
+   "name": "POOLS.P10.phaseMs",
+   "v6": 16,
+   "v7": 16,
+   "equal": true
+  },
+  {
+   "name": "POOLS.P10.box (v6 table) vs v7 manifest masks/box",
+   "v6": [
+    1896,
+    546,
+    2317,
+    944
+   ],
+   "v7": "(not in v7 pool entry)",
+   "equal": false
+  },
+  {
+   "name": "pool id set",
+   "v6": [
+    "P03",
+    "P10"
+   ],
+   "v7": [
+    "P03",
+    "P10"
+   ],
+   "equal": true
+  },
+  {
+   "name": "E1.x",
+   "v6": 2039,
+   "v7": 2039,
+   "equal": true
+  },
+  {
+   "name": "E1.y",
+   "v6": 746,
+   "v7": 746,
+   "equal": true
+  },
+  {
+   "name": "E1.firstMs",
+   "v6": 2300,
+   "v7": 2300,
+   "equal": true
+  },
+  {
+   "name": "E1.periodMs",
+   "v6": 9600,
+   "v7": 9600,
+   "equal": true
+  },
+  {
+   "name": "E1.jitterMs",
+   "v6": 900,
+   "v7": 900,
+   "equal": true
+  },
+  {
+   "name": "E1.sigs",
+   "v6": [
+    {
+     "n": 4,
+     "lean": -6,
+     "swell": 900,
+     "stag": 60
+    },
+    {
+     "n": 6,
+     "lean": 9,
+     "swell": 760,
+     "stag": 44
+    },
+    {
+     "n": 3,
+     "lean": -15,
+     "swell": 1000,
+     "stag": 86
+    },
+    {
+     "n": 5,
+     "lean": 3,
+     "swell": 830,
+     "stag": 54
+    },
+    {
+     "n": 3,
+     "lean": 11,
+     "swell": 950,
+     "stag": 72
+    },
+    {
+     "n": 6,
+     "lean": -11,
+     "swell": 710,
+     "stag": 40
+    },
+    {
+     "n": 5,
+     "lean": 14,
+     "swell": 880,
+     "stag": 66
+    }
+   ],
+   "v7": [
+    {
+     "n": 4,
+     "lean": -6,
+     "swell": 900,
+     "stag": 60
+    },
+    {
+     "n": 6,
+     "lean": 9,
+     "swell": 760,
+     "stag": 44
+    },
+    {
+     "n": 3,
+     "lean": -15,
+     "swell": 1000,
+     "stag": 86
+    },
+    {
+     "n": 5,
+     "lean": 3,
+     "swell": 830,
+     "stag": 54
+    },
+    {
+     "n": 3,
+     "lean": 11,
+     "swell": 950,
+     "stag": 72
+    },
+    {
+     "n": 6,
+     "lean": -11,
+     "swell": 710,
+     "stag": 40
+    },
+    {
+     "n": 5,
+     "lean": 14,
+     "swell": 880,
+     "stag": 66
+    }
+   ],
+   "equal": true
+  },
+  {
+   "name": "E1.riseMin",
+   "v6": 77,
+   "v7": 77,
+   "equal": true
+  },
+  {
+   "name": "E1.riseMax",
+   "v6": 93,
+   "v7": 93,
+   "equal": true
+  },
+  {
+   "name": "E1.dxMin",
+   "v6": -42,
+   "v7": -42,
+   "equal": true
+  },
+  {
+   "name": "E1.dxMax",
+   "v6": 26,
+   "v7": 26,
+   "equal": true
+  },
+  {
+   "name": "E1.reactsWith (v6 manifest)",
+   "v6": [
+    "S15"
+   ],
+   "v7": [
+    "S15"
+   ],
+   "equal": true
+  },
+  {
+   "name": "E1.flash.spots",
+   "v6": [
+    [
+     2039,
+     770,
+     62,
+     1
+    ],
+    [
+     2072,
+     716,
+     78,
+     0.7
+    ]
+   ],
+   "v7": [
+    [
+     2039,
+     770,
+     62,
+     1
+    ],
+    [
+     2072,
+     716,
+     78,
+     0.7
+    ]
+   ],
+   "equal": true
+  },
+  {
+   "name": "E1.flash.laneRect",
+   "v6": [
+    36,
+    0,
+    57,
+    21
+   ],
+   "v7": [
+    36,
+    0,
+    57,
+    21
+   ],
+   "equal": true
+  },
+  {
+   "name": "F-N1.capGlowScale",
+   "v6": 0.34,
+   "v7": 0.34,
+   "equal": true
+  },
+  {
+   "name": "F-N1.capGlowRadius",
+   "v6": 0.7,
+   "v7": 0.7,
+   "equal": true
+  },
+  {
+   "name": "F-N1.t2Mul",
+   "v6": 1.35,
+   "v7": 1.35,
+   "equal": true
+  },
+  {
+   "name": "F-N1.periodMul",
+   "v6": 1.55,
+   "v7": 1.55,
+   "equal": true
+  },
+  {
+   "name": "group keys (v6 tables) vs v7 groups",
+   "v6": [
+    "F-N1"
+   ],
+   "v7": [
+    "F-N1"
+   ],
+   "equal": true
+  },
+  {
+   "name": "FN1-stem1.ampScale",
+   "v6": 0.3,
+   "v7": 0.3,
+   "equal": true
+  },
+  {
+   "name": "layers with ampScale",
+   "v6": [
+    "FN1-stem1"
+   ],
+   "v7": [
+    "FN1-stem1"
+   ],
+   "equal": true
+  },
+  {
+   "name": "ST2.x",
+   "v6": 2330,
+   "v7": 2330,
+   "equal": true
+  },
+  {
+   "name": "ST2.y",
+   "v6": 255,
+   "v7": 255,
+   "equal": true
+  },
+  {
+   "name": "ST2.clampX",
+   "v6": [
+    2292,
+    2408
+   ],
+   "v7": [
+    2292,
+    2408
+   ],
+   "equal": true
+  },
+  {
+   "name": "ST2.glowAlpha",
+   "v6": 0.09,
+   "v7": 0.09,
+   "equal": true
+  },
+  {
+   "name": "ST2.pass",
+   "v6": "front",
+   "v7": "front",
+   "equal": true
+  },
+  {
+   "name": "ST2.phaseMs (v6 had none -> 0)",
+   "v6": 0,
+   "v7": 0,
+   "equal": true
+  },
+  {
+   "name": "v6 manifest == v7 manifest minus added keys (deep)",
+   "v6": true,
+   "v7": true,
+   "equal": true
+  }
+ ]
+}

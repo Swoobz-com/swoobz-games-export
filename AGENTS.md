@@ -350,6 +350,35 @@ you replace the shim with a real implementation. Do this to make sampled audio p
 
 ---
 
+## Model routing (tier aliases, 2026-09-13)
+
+The source of truth is [`~/.claude/agents/AGENTS.md` §1](C:/Users/Erstr/.claude/agents/AGENTS.md). This project declares only tier aliases; the launcher resolves each alias for native or fleet mode.
+
+| Alias | Required role |
+|---|---|
+| `opus` | Orchestration, spec/planning, money and other critical paths, 3D/rigging/geometry, and the full primary verification pass. |
+| `sonnet` | Implementation, refactors, and tests. |
+| `haiku` | Research, lookups, trivial tasks, and documentation. |
+| `fable` | Targeted diff-only second opinion after the primary verification pass. It does not reopen the repository or rerun the suite. |
+
+Rules:
+- Agent definitions name exactly one tier alias, subject only to the carve-outs defined in the global source of truth. Never put a concrete model ID or effort suffix in a project instruction or agent file.
+- The launcher owns native/fleet model mapping and effort. A route failure is a blocker; it never authorizes automatic substitution, fallback, rollback, or a concrete-ID override in this repo.
+- The orchestrator plans, delegates, and integrates, but never bulk-codes.
+- Where dual verification applies, the `opus` pass runs the full proof and the separate `fable` pass receives only the changed hunks, acceptance criteria, relevant before/after evidence, and minimal adjacent context. Both must agree; disagreement or insufficient evidence returns to the maker.
+- Naming two aliases in one frontmatter field does not dispatch two agents. The orchestrator launches each required pass separately.
+- `.fleet-backup/restore.ps1` and the concrete IDs retained under `.fleet-backup/` are historical recovery evidence, not current routing instructions. Never run the restore automatically or treat it as permission to substitute models.
+
+[`.fleet-backup/MODEL-MAP.md`](.fleet-backup/MODEL-MAP.md) is a historical migration ledger. Current routing always comes from the global source of truth above.
+
+## Reading discipline (binding for the orchestrator)
+
+- The orchestrator does not read source files to understand them. It delegates reading to a subagent and asks for conclusions plus file:line references, never pasted content.
+- Direct Read only for HANDOFF, AGENTS.md, and files under 200 lines it is about to edit itself. Anything larger: offset/limit, or delegate.
+- Never re-read a file already read this session; never read a file to verify an edit that succeeded.
+- Bash output always piped through head/tail/grep. Never cat a file.
+- Subagent reports return conclusions and references, not file contents.
+
 ## 8. Working rules for agents
 
 - **Change money constants → keep the self-check, `*.test.ts`, and Monte-Carlo green**,

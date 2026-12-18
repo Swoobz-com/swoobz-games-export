@@ -1,0 +1,29 @@
+--- C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/output/motion-20261114/r3c/xlplay.pre-r3c.js	2026-11-19 20:37:03.034920800 +0100
++++ js/xlplay.js	2026-11-19 21:27:57.907196400 +0100
+@@ -7752,8 +7752,7 @@
+       if (n >> 1 === 2) { g.translate(x, y); g.rotate(0.1); g.translate(-x, -y); }
+       try {
+         if (warmStep === 0) {
+-          // the hunter's sheets go up first, at the 'high' quality he is drawn with: warmed after the
+-          // player/sign/rope they came up differently and 1c read ~0.3 dE00 lower (r3a/BUILD-LOG)
++          // the hunter's sheets first, at the 'high' quality he is drawn with
+           if (n === 0) { g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+             PLAYER_ART_KEYS.forEach(function (k) { [art.hunter[k], art.loom[k], art.hunterWarm[k], art.loomWarm[k]].forEach(function (h) {
+               if (h) g.drawImage(h, 0, 0, PLAYER_ART_BOX, PLAYER_ART_BOX, x - s, y - s, 2 * s, 2 * s); }); });
+@@ -7777,7 +7776,15 @@
+     }
+     warmStep++;
+   }
+-  fx.warm = function (g) { if (warmStep < 6 && !roundRunning() && !play.hunter) warmSlice(g); };
++  /* r3c: start WARM_AFTER_MS (wall time) after all art is in, not during load: slow warm frames there
++   * hit the 50 ms dt cap, shift the load-time clock and with it 1c's lava-flicker phase (r3c/BUILD-LOG). */
++  var WARM_AFTER_MS = 1500, warmFrom = 0;
++  fx.warm = function (g) {
++    if (warmStep > 5 || roundRunning() || play.hunter) return;
++    if (!root.SwoobahXLPlay.__artReady().all) { warmFrom = 0; return; }
++    var t = performance.now(); if (!warmFrom) warmFrom = t;
++    if (t - warmFrom > WARM_AFTER_MS) warmSlice(g);
++  };
+ 
+   /** Everything this layer puts on the board, in one call, over the board. Paint ownership is
+    *  exception-safe: a failed canvas call cannot strand depth/deadline state across later paints. */

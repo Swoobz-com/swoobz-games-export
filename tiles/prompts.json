@@ -1,0 +1,254 @@
+{
+  "_readme": "One entry per game. 'prompt' builds the NO-NAME tile (style + negative blocks are appended by the script). 'title_style' steers the WITH-NAME edit, which adds the title onto the no-name image. 'refs' are local images passed to the model so a recurring character stays on-model. Edit freely, then re-run with --force --only <slug>.",
+  "format": {
+    "aspect_ratio": "1:1",
+    "resolution": "2K",
+    "note": "No lobby code in this export defines a tile ratio (originals-lobby/originalsCatalog.ts is not included), so 1:1 per the brief."
+  },
+  "style_block": "Square 1:1 premium casino-lobby game tile. One strong focal point slightly above centre, clear silhouette, cinematic ambient lighting: warm key light, atmospheric depth with haze, volumetric light and soft background bokeh. Rich, saturated but controlled palette with strong contrast between hero subject and background, so it pops in a grid of dozens of tiles. Polished AAA game key-art finish, crisp detail, clean edges, inviting and warm. The scene runs edge to edge with no separate band, strip, box edge or empty area; the lower part of the frame is simply a little calmer (less detail, no key subject) so a title can sit there later.",
+  "negative_block": "Absolutely no text, letters, numbers, glyphs, kanji, logos, watermarks, signatures, UI panels, buttons or borders anywhere in the image. No third-party brands. No extra, missing or fused fingers, no distorted or melted faces, no stock-photo look, no clutter.",
+  "title_edit_template": "Add the game title \"{NAME}\" to this image as premium casino-game logo typography: {TITLE_STYLE}. Place it centred in the lower third, large, bold and perfectly legible at small thumbnail size, spelled exactly \"{NAME}\" letter for letter. Integrate it into the scene: it catches the scene's light, casts a soft shadow and has a subtle glow, with enough contrast against the background. Keep everything else in the image exactly as it is: same composition, characters, colours and lighting. Do not add a reflection, mirror image or ghost copy of the title. Add no other text, letters, numbers or logos.",
+  "games": [
+    {
+      "slug": "abyss-line",
+      "name": "ABYSS LINE",
+      "folder": "originals/assay (+ assay-run)",
+      "built": true,
+      "theme": "Coin-collection mines game in a deep-sea trench: the wreck of the Golden Sledge at 3800 m. Pick a trail of tiles, safe tiles load the haul, a sea-mine busts it.",
+      "palette": "abyssal navy and teal darkness; cyan = player light, gold = value, red = danger",
+      "key_elements": [
+        "small submarine casting a cyan light cone",
+        "gold doubloons spilling from a treasure chest",
+        "tethered spiked sea-mines with red glow",
+        "sunken galleon wreck"
+      ],
+      "prompt": "Deep-sea treasure scene at the bottom of an ocean trench. A small rounded submarine with a glowing cyan headlight hovers upper left and casts a bright cyan cone of light down onto the hero: an open treasure chest on the seabed overflowing with shining gold doubloons that spill across the sand, glinting warmly. Behind it the ghostly hull of a sunken wooden galleon rises out of the gloom. Two spiked round sea-mines on chains float in the mid-ground, each with a faint red warning glow, adding danger. A bulging rope haul-net full of gold coins hangs from the wreck. Soft god-rays filter down from far above, marine snow drifts through the water, deep navy and teal darkness everywhere else so the gold and cyan glow. Stylised semi-realistic 3D game art.",
+      "title_style": "chunky carved gold metal letters with a cyan inner edge glow, slightly weathered like salvaged treasure, with a few tiny bubbles rising off them"
+    },
+    {
+      "slug": "standoff",
+      "name": "STANDOFF",
+      "folder": "streetfighter (package frozen-requiem)",
+      "built": true,
+      "theme": "Rock-paper-scissors rebuilt as a Mortal Kombat / Street Fighter duel: STRIKE beats THROW, THROW beats BLOCK, BLOCK beats STRIKE. A ten-boss conquest ladder, final boss RONIN ZERO.",
+      "palette": "cold near-black ink, one hot accent (amber-red impact light), steel highlights",
+      "key_elements": [
+        "two fighters mid-clash",
+        "fist versus open palm (the RPS triangle)",
+        "impact shockwave and sparks",
+        "gothic cathedral arena, armored ronin boss"
+      ],
+      "prompt": "Arcade fighting-game key art, the exact frame of impact. Inside a dark gothic cathedral arena at night, two fighters collide in the centre: on the left a lean masked street fighter in a dark wrapped gi throws a blazing straight punch, on the right an armored ronin boss in a black lacquered horned samurai helmet catches it with an open armored palm. Where fist meets palm a ring-shaped shockwave of hot amber-red light explodes outward with sparks and dust, freezing the moment like hit-stop. Tall stained-glass windows glow faintly behind, cold blue moonlight rims both fighters, the floor is wet stone reflecting the impact flash. Near-black cold palette with one hot accent. Dynamic low camera, strong diagonal composition, cinematic stylised 3D fighting-game render, anatomically correct hands with five fingers.",
+      "title_style": "heavy condensed slab letters in brushed steel, cracked down the middle by the impact, edges lit hot amber-red, like a fighting-game title card"
+    },
+    {
+      "slug": "swoob-keno",
+      "name": "SWOOB KENO",
+      "folder": "swoob-keno",
+      "built": true,
+      "theme": "40/10/10 keno in a tropical pirate harbour: your picks are boats moored on a timber raft deck in the lagoon, and the fort's four bronze cannons fire the instant a drawn ball hits one of yours.",
+      "palette": "turquoise lagoon, warm timber, bronze, sunny midday, colourful sails",
+      "key_elements": [
+        "raft deck grid of round tiles with chunky toy boats",
+        "bronze cannons on fort bastions firing",
+        "glowing drawn keno ball",
+        "leaping dolphin, palms, kraken tentacle"
+      ],
+      "prompt": "Top-down three-quarter view of a bright tropical pirate harbour at midday, polished stylised 3D render in a playful Supercell / Mario Party register with soft global illumination and one warm sun. In the centre a square timber raft deck floats in a turquoise lagoon, laid out as a neat grid of round barrel-lid tiles; several chunky toy sailboats with colourful sails are moored on the tiles, casting soft shadows on the deck. A single glowing golden ball arcs down out of the sky toward one boat, leaving a sparkling trail. At the corners, wooden fort bastions with bronze cannons fire puffs of white smoke toward the raft. Palm trees, a sandy shore, a dolphin leaping out of the sparkling water on the right, the tip of a friendly purple kraken tentacle curling up at the lower left edge, gulls in the sky. Chunky proportions, no hard low-poly facets, not photoreal, no people.",
+      "title_style": "playful chunky bubble letters carved from sun-bleached wood with golden rope trim and a glossy treasure-gold face, slightly bouncy baseline"
+    },
+    {
+      "slug": "wacker-mole",
+      "name": "WACKER MOLE",
+      "folder": "wacker-mole",
+      "built": true,
+      "theme": "Mines wearing a whack-a-mole costume: crew members pop out of holes holding a multiplier sign; whack, skip or collect. Hit the fox and the stake is gone, hidden behind a cartoon fight cloud.",
+      "palette": "16-bit night: deep purple-blue sky, warm streetlight orange, bright crew colours",
+      "key_elements": [
+        "row of holes on a night rooftop",
+        "cute uniformed animal crew popping up with blank signs",
+        "big wooden mallet mid-swing",
+        "cartoon fight cloud with stars, a sly fox"
+      ],
+      "prompt": "Detailed 16-bit pixel-art game scene, crisp pixels, rich limited palette. A city rooftop at night under a big glowing moon and a purple-blue starry sky, a skyline of lit windows behind. On the rooftop a row of round holes; out of them pop a cute crew of animals all wearing the same little blue uniform caps: a rabbit, a panda and a gecko, each holding up a small blank wooden sign. A big wooden mallet swings down from the upper right toward the middle hole with motion lines. On the right a cartoon fight cloud of dust bursts with little stars and swirls, and a sly orange fox peeks out of the last hole with a grin. Warm orange streetlight glow from below, playful and inviting.",
+      "title_style": "chunky 16-bit pixel-art arcade letters, bright yellow with a thick dark outline and an orange drop shadow, a tiny pixel mallet tilted against the last letter"
+    },
+    {
+      "slug": "trap-castle",
+      "name": "TRAP CASTLE",
+      "folder": "maze-runner (working title TRAP CASTLE)",
+      "built": true,
+      "theme": "Squid-Game glass bridge in a Japanese castle: runners descend a serpentine maze of panels, pioneering risky tiles or following safe ones; a hidden trap drops you. Cash out or reach the goal.",
+      "palette": "deep indigo night, warm paper-lantern amber, gold leaf, one red danger flash",
+      "key_elements": [
+        "serpentine bridge of glass panels over a dark abyss",
+        "shoji doors and paper lanterns",
+        "runner silhouettes",
+        "one trap-door panel dropping with red light"
+      ],
+      "prompt": "Interior of a vast Japanese feudal castle at night, cinematic stylised illustration with ink-and-gold accents. Through open shoji paper doors in the foreground we look down onto a serpentine bridge of glowing glass panels that zigzags down level after level into a dark misty abyss. Small runner silhouettes in hooded robes stand on the panels; one panel in the centre has just split open as a trap door, dropping away with a burst of red light from below, while the safe panels glow soft gold. Rows of warm paper lanterns hang along dark lacquered wooden beams, gold-leaf painted folding screens line the walls, a few cherry petals drift through the air. Deep indigo shadows against warm amber lantern light, strong sense of depth and height, tense but inviting.",
+      "title_style": "bold brush-stroke calligraphic Latin letters in black ink with gold-leaf edges, set on a narrow lacquered red wooden plaque, lantern light glinting on it"
+    },
+    {
+      "slug": "swoobah-man",
+      "title_seed": 77,
+      "name": "SWOOBAH MAN",
+      "folder": "swoobah-man",
+      "built": true,
+      "theme": "The Pac-Man-shaped Original: the Swoob mascot runs a maze carved into a living volcanic cave, collecting glowing pellets while pursuers close in.",
+      "palette": "volcanic black rock, molten orange lava, golden pellet glow, the mascot's royal blue and orange",
+      "key_elements": [
+        "the Swoob mascot running (blue fuzzy bird, orange beanie, orange sunglasses)",
+        "maze corridors of cobblestone walls",
+        "lava channels and sparks",
+        "glowing golden pellets"
+      ],
+      "refs": [
+        "tiles/_refs/swoob-mascot.jpg"
+      ],
+      "prompt": "Use the attached image only as the character reference for the mascot: a round fuzzy royal-blue bird with a small orange beak, a chunky orange knit beanie, big orange square sunglasses, a plain cream knit sweater (no lettering on it) and white-orange sneakers. Keep him exactly on-model. Scene: a top-down three-quarter view of a maze carved into a glowing volcanic cave. Corridors bordered by dark cobblestone walls, rivers of molten orange lava running between the walls with drifting sparks and soft steam. The mascot runs happily along the central corridor toward the viewer, gobbling a row of glowing golden pellets that light his path; a big pulsing golden power orb sits just ahead of him. Further back in the maze, two shadowy rival critters with glowing eyes give chase. Warm lava light from below, deep shadows, stylised 3D render with soft fur detail.",
+      "title_style": "chunky rounded arcade letters in molten gold with glowing lava-orange cracks and a dark volcanic stone outline"
+    },
+    {
+      "slug": "swoobbird",
+      "name": "SWOOBBIRD",
+      "folder": "angryswoob (design + art only, NOT BUILT; working title)",
+      "built": false,
+      "theme": "Angry-Birds-shaped Original: fire the balled-up Swoob from a slingshot at a fox fortress; every fox you take out climbs the multiplier; the loot wagon is where you cash out. A giant dormant swoob sleeps behind the castle.",
+      "palette": "sunny meadow greens, warm wood, sky blue, gold loot, the mascot's blue and orange",
+      "key_elements": [
+        "slingshot with the mascot balled up in a cannonball tuck",
+        "fox fortress of planks and stone",
+        "loot wagon of gold",
+        "giant sleeping swoob behind the castle"
+      ],
+      "refs": [
+        "tiles/_refs/swoob-mascot.jpg"
+      ],
+      "prompt": "Use the attached image only as the character reference for the mascot: a round fuzzy royal-blue bird with a small orange beak, an orange knit beanie, big orange square sunglasses and a plain cream knit sweater (no lettering). Here he is balled up in a tight cannonball tuck, knees hugged in, loaded in the leather pouch of a big wooden slingshot that is pulled back in the left foreground, ready to fire. On the right, on a grassy hill, a wobbly fortress of wooden planks and stone blocks with mischievous orange foxes peeking out of its windows and towers. Next to the slingshot a small wooden loot wagon overflows with gold coins. Behind the fortress a gigantic dormant blue swoob sleeps peacefully, a hint of looming threat. Bright sunny afternoon, fluffy clouds, warm light, stylised 3D render with soft fur and wood detail.",
+      "title_style": "bold cartoon letters carved from wood planks with an orange glossy face and a thick dark outline, slightly tilted as if launched"
+    },
+    {
+      "slug": "automat",
+      "name": "AUTOMAT",
+      "folder": "originals/vending (+ vending-run)",
+      "built": true,
+      "theme": "The multiplier vending machine: buy 1-10 packs, each resolves against one public prize table; 1 in 20 vends a GOLD pack (5x-100x).",
+      "palette": "dim room at night, warm-white porcelain, black ink line, cyan neon, gold foil",
+      "key_elements": [
+        "porcelain vending machine covered in one continuous ink doodle line",
+        "cyan neon header glow",
+        "foil-wrapped packs on spiral coils",
+        "a glowing gold pack dropping into the tray"
+      ],
+      "prompt": "A dim, cosy room at night. Centred, a tall warm-white porcelain vending machine, its whole body covered in one unbroken hand-drawn black ink line that loops and wanders in calm abstract shapes, outline only, like a continuous-line mural. Its header glows with an empty cyan neon light tube shape. Behind the glass front, rows of spiral metal coils hold small foil-wrapped packs in silver and pearl. One pack in the middle is wrapped in gleaming gold foil and is just dropping off its coil into the lit delivery tray below, radiating warm golden light. Soft cyan glow spills onto the floor, warm lamp light from the side, gentle reflections on the porcelain, shallow depth of field. Elegant, calm, premium.",
+      "title_style": "large clean geometric uppercase letters made of glowing cyan neon tubes with a soft glow halo, floating in front of the lower part of the machine and spanning most of the image width (not on the small header sign)"
+    },
+    {
+      "slug": "swoobz-vending",
+      "name": "SWOOBZ VENDING",
+      "folder": "swoobz-vending",
+      "built": true,
+      "theme": "A premium dark vending machine that vends cosmetic card packs (no money path): pick A1/A2/A3, watch the vend, open the pack into a 3-card reveal.",
+      "palette": "black glass chassis, teal, violet and gold pack tiers, friendly warm hall light",
+      "key_elements": [
+        "black glass vending machine with coil shelves",
+        "three pack tiers (teal, violet, gold)",
+        "glowing hatch",
+        "three holographic cards fanning out"
+      ],
+      "prompt": "A sleek premium black-glass vending machine stands in a softly lit hall with a warm gradient back wall. Behind its glass, three shelves of spiral coils hold trading-card packs in three tiers: teal packs, violet packs and one row of gleaming gold packs. A narrow control column on the right has glowing round keypad buttons without markings. At the bottom a wide hatch flap glows warm white; a pack has just landed there and above it three holographic collectible cards fan out in mid-air with an iridescent shimmer and soft light rays. Polished reflections on the black chassis, friendly and inviting, stylised 3D product render.",
+      "title_style": "modern bold rounded sans letters in holographic iridescent foil with a soft white glow, like a premium pack wrapper"
+    },
+    {
+      "slug": "pulse",
+      "name": "PULSE",
+      "folder": "originals/pulse (+ pulse-run)",
+      "built": true,
+      "theme": "Crash-curve game: the multiplier climbs as a heartbeat line on a 2087 holographic cardiac monitor; cash out before the crash.",
+      "palette": "cool cyan, ice blue and deep teal, with a warm white-gold spark at the curve tip",
+      "key_elements": [
+        "glowing heartbeat line turning into a steep rising curve",
+        "holographic monitor panels",
+        "near-future lab",
+        "bright spark at the curve tip"
+      ],
+      "prompt": "A near-future holographic cardiac monitor station in a dark sci-fi lab. Floating glass hologram panels and thin grid lines surround the centre, where a bright glowing heartbeat line runs from the lower left: a few steady pulse beats that suddenly turn into a steep, rising exponential curve climbing toward the upper right. At the tip of the curve a brilliant warm white-gold spark flares with a soft bloom, the focal point. Faint tick marks and graph gridlines without numbers, subtle reflections on a glossy floor, light haze and depth. Cool cyan, ice blue and deep teal palette, with the single warm spark as contrast. Clean, precise, premium.",
+      "title_style": "sleek wide futuristic letters made of glowing cyan light lines, with a heartbeat blip running through the middle of the word"
+    },
+    {
+      "slug": "rich-fisherman",
+      "name": "RICH FISHERMAN",
+      "folder": "originals/oo_fisher (+ oo-fisher-run)",
+      "built": true,
+      "theme": "Grind-loop fishing game: cast, bite, reel, catch rarer fish; trips of several casts, then cash out; upgrade rod, boat and bait to reach deeper water.",
+      "palette": "golden dawn, misty lilac mountains, calm teal water, jewel-coloured rare fish",
+      "key_elements": [
+        "small wooden boat with a fisherman casting",
+        "calm lake with subtle hex tiles",
+        "rare glowing fish leaping",
+        "dawn over pine mountains"
+      ],
+      "prompt": "Stylised low-poly 3D scene of a calm mountain lake at golden dawn. A small wooden rowing boat floats in the centre, a cheerful fisherman in a yellow raincoat and hat stands in it, rod bent as he reels in a big glowing golden fish that bursts out of the water with sparkling droplets. Two smaller rare fish in jewel colours, violet and teal, leap nearby. The water surface is subtly tiled in soft hexagonal facets that catch the warm light. Pine-covered mountains and lilac morning mist in the background, the sun rising behind them with warm god-rays. Calm, warm and inviting, clean faceted shapes, rich colour.",
+      "title_style": "bold rounded letters in polished gold with a teal enamel outline, like a fishing-trophy plaque, a small fishing hook curling off the last letter"
+    },
+    {
+      "slug": "oo-rei",
+      "name": "OO-REI",
+      "folder": "originals/oo_rei (+ oo-rei-run)",
+      "built": true,
+      "theme": "Anime-cinematic 5x3 slot: Rei, a silver-haired talisman bearer, stands before the reels in the rice paddies; an ancient earth spirit looms behind during the Spirit Bonus.",
+      "palette": "amber and gold accents, warm golden-hour paddies, misty greens, no cyan",
+      "key_elements": [
+        "silver-haired heroine Rei holding glowing paper talismans",
+        "rice paddies at golden hour",
+        "colossal ancient earth spirit in the mist",
+        "amber spirit aura"
+      ],
+      "prompt": "Anime cinematic key art, high-end illustration. In the foreground a young woman with long flowing silver hair, Rei, a calm and determined talisman bearer in a dark layered kimono-style outfit with an amber sash, holds up a fan of plain paper talismans that glow warm amber, each marked only with a simple red circle seal. Behind her, terraced rice paddies shine like mirrors in golden-hour light. Rising out of the mist in the background, a colossal ancient earth spirit, a moss-covered stone giant with glowing amber eyes and trees growing from its shoulders, looms protectively. Amber spirit motes swirl around her. Warm amber and gold accent palette, no cyan, beautiful well-drawn face and hands, cinematic depth.",
+      "title_style": "elegant brush-calligraphy-inspired Latin letters in warm amber gold with an ink-wash shadow, as if painted on dry talisman paper"
+    },
+    {
+      "slug": "rug-or-riches",
+      "name": "RUG OR RICHES",
+      "folder": "originals/vault (+ vault-run)",
+      "built": true,
+      "theme": "The degen crypto-ape Mines game: open lockbox tiles for riches and moon tiles, avoid the rug. Cash out any time.",
+      "palette": "neon night city, magenta and violet, gold coins, the ape's orange jacket, red danger",
+      "key_elements": [
+        "the ape mascot pumping his fists",
+        "grid of lockbox tiles",
+        "opened tiles with gold coins and a moon",
+        "one tile revealing a rug being pulled"
+      ],
+      "refs": [
+        "tiles/_refs/rug-ape.jpg"
+      ],
+      "prompt": "Use the attached image only as the character reference for the mascot: a cool ape with dark fur, a plain navy baseball cap with no lettering, orange mirrored aviator sunglasses and an orange puffer jacket with black straps. Keep him on-model, in the same bold-outline cartoon illustration style. He stands behind a glowing game board, pumping both fists in excitement. The board in front of him is a 5x5 grid of chunky metal lockbox tiles; several are popped open and burst with spilling gold coins, one reveals a glowing silver moon, and one in the corner reveals a red patterned rug being yanked away. Behind him a neon night city skyline in magenta and violet, a small rocket streaking up toward a big full moon. Bold, energetic, fun, high contrast. Full-bleed composition: the scene fills the entire square edge to edge; it is NOT a card, poster, sticker or framed picture placed inside the image, no inset border, no blurred copy of the scene around it, no black background from the reference.",
+      "title_style": "bold graffiti-style letters, the word RICHES in shiny gold coin metal and RUG OR in hot neon red, thick black outline, slight comic tilt"
+    },
+    {
+      "slug": "swoobz-bonanza",
+      "name": "SWOOBZ BONANZA",
+      "folder": "C:/Users/Erstr/OneDrive/Documents/Notitie-agent (tumble.html)",
+      "built": true,
+      "theme": "Sweet-Bonanza-class 6x5 pay-anywhere tumble slot: 8+ matching symbols anywhere pay, winners pop and new ones tumble in; multiplier bombs in free spins; streetwear animal premiums on a golden-hour street corner.",
+      "palette": "golden-hour orange and peach street light, warm brick, candy-bright symbol tiles (purple, lilac, grey, red), bomb glow orange, rainbow scatter",
+      "key_elements": [
+        "four streetwear animals in hoodies and sunglasses (sloth in pink beanie, grey cat in tux, panda in black beanie, fox)",
+        "tumbling cascade of rounded symbol tiles",
+        "glowing black multiplier bombs with orange swirl",
+        "rainbow scatter tile, golden-hour street corner with striped awning"
+      ],
+      "refs": [
+        "tiles/_refs/bonanza-cast.jpg",
+        "tiles/_refs/bonanza-bg.jpg"
+      ],
+      "title_refs": [
+        "tiles/_refs/bonanza-logo.jpg"
+      ],
+      "prompt": "Image 1 is the game's symbol cast and Image 2 is the game's background; use them only as character and style references and keep the four animals exactly on-model: a sloth in a pink beanie and black hoodie, a grey-and-white cat in a black tuxedo jacket with bow tie, a panda in a black beanie and dark jacket, and an orange fox in a black hoodie, all wearing black sunglasses, in the same clean flat-shaded cartoon style with soft outlines. Scene: a cheerful golden-hour street corner like Image 2, a brick corner shop with a striped peach-and-red awning, warm low sun raking across the walls. In the centre the four animals strike cool confident poses together, the fox front and centre. Around and above them a joyful cascade of rounded glossy symbol tiles tumbles down from the sky like falling candy, some popping in soft bursts of sparkle as they land, two glowing round black bombs with orange swirl fuses blazing among them, and one rainbow-striped tile glowing brightest. Warm, sunny, playful, premium.\nFull-bleed composition filling the whole square edge to edge; not a card or framed picture, no grid, no reel frame.",
+      "title_style": "match the game's own logo in Image 2: chunky rounded white letters with a thick chocolate-brown outline for SWOOBZ, where the two O's are a glossy orange interlocking chain-link, and the word BONANZA below in bold rounded orange letters with a brown outline; glossy and candy-like"
+    }
+  ]
+}

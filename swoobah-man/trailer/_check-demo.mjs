@@ -1,0 +1,13 @@
+import puppeteer from 'puppeteer-core';
+const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--no-sandbox'] });
+const p = await b.newPage(); const bad = []; const errs = [];
+p.on('response', r => { if (r.status() >= 400) bad.push(r.status() + ' ' + r.url()); });
+p.on('pageerror', e => errs.push(String(e).slice(0, 160)));
+p.on('console', m => { if (m.type() === 'error') errs.push(m.text().slice(0, 160)); });
+await p.goto('http://localhost:5199/boardxl.html', { waitUntil: 'networkidle0', timeout: 60000 });
+await new Promise(r => setTimeout(r, 4000));
+const t = await p.evaluate(() => document.title);
+const n = await p.evaluate(() => performance.getEntriesByType('resource').length);
+await p.screenshot({ path: 'C:/Users/Erstr/OneDrive/Bureaublad/SWOOBIEMAN-cmo-demo-check.png' });
+await b.close();
+console.log('title:', t, '| resources:', n, '| 404s:', bad.length, '| errors:', errs.length); bad.slice(0,10).forEach(x => console.log('  ', x)); errs.slice(0,10).forEach(x => console.log('  ERR', x));

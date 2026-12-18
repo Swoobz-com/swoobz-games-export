@@ -1,0 +1,10 @@
+import puppeteer from 'puppeteer-core';
+const browser = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--no-sandbox', '--force-device-scale-factor=1'] });
+const page = await browser.newPage(); await page.setViewport({ width: 1600, height: 900 });
+await page.goto('http://127.0.0.1:5188/boardxl.html', { waitUntil: 'load' });
+await page.waitForFunction('window.SwoobahXLPlay && window.SwoobahXLPlay.__artReady && window.SwoobahXLPlay.__artReady().all === true', { timeout: 30000 });
+await page.keyboard.press('Space'); await new Promise(r => setTimeout(r, 250));
+await page.keyboard.down('ArrowRight'); await new Promise(r => setTimeout(r, 900)); await page.keyboard.up('ArrowRight');
+await new Promise(r => setTimeout(r, 600));
+await page.screenshot({ path: 'output/blender/E5-board.png' });
+await browser.close(); console.log('shot');

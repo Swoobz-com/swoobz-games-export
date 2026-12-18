@@ -1,0 +1,460 @@
+--- envworld.b9c2ecc4.js	2026-11-07 09:48:51.983852100 +0100
++++ envworld.4e534cb3.js	2026-11-07 09:54:13.967361100 +0100
+@@ -1,4 +1,4 @@
+-/* ENVWORLD -- the modular living environment, zone 1 (top-right quadrant of the XL board).
++/* ENVWORLD -- the modular living environment of the XL board, zone by zone (zone 1 top-right, zone 2 top-middle; assets/env-world/zones.json).
+  *
+  * LOADED ONLY UNDER ?env=new. boardxl.html injects this file from script, the way xlplay.js injects
+  * castset-s41.js: a static <script> tag on the DEFAULT url once moved 694 rope-coil pixels (js/xlplay.js:1808),
+@@ -45,11 +45,18 @@
+  * (v7d corrects the v7c claim: v7c capped five lists, not every one.)
+  *
+  * v7d (M1d, closing the M1c second opinion): these manifest lists have a length cap (MAX_*): layers, pools, vents, events, bubbles, cleanPatches, flowExclude per mask, flash spots, sigs, reactsWith;
+- * masks are bounded by pools, since every mask is a lava mask that needs its own pools[] entry. zones.json (the shipped index) is NOT capped. No THROW OR REJECTION in a load step can leave the env
+- * neither ready nor failed (a promise, XHR or plate that never settles still can: there is no load watchdog yet): a throw in one zone's buildStatic or in any of its
++ * masks are bounded by pools, since every mask is a lava mask that needs its own pools[] entry (zones.json: see v8). No THROW OR REJECTION in a load step can leave the env
++ * neither ready nor failed (hangs: see v8): a throw in one zone's buildStatic or in any of its
+  * async load callbacks drops only that zone, each plate waiter runs in its own try, and a throw or a lost bitmap in the global steps (settle, buildSprites) fails closed to the old board. The lantern guard
+  * checks that boardxl.js still exports lanternAlpha before it calls it. The draw loop allocates nothing new per frame (reused zone and event arrays, plain loops, the lane-clip key parsed once).
+- * zoneReach counts the whole event (sprite half-size, dome-top offset, ripple ring) and, when the manifest gives a box, an event must lie inside it (without one the box is derived from the events, so that check cannot fail). Zone 1 draws exactly what v7c drew.
++ * zoneReach counts the whole event (sprite half-size, dome-top offset, ripple ring) and an event must lie inside the manifest box. Zone 1 draws exactly what v7c drew.
++ *
++ * v8 (B2: zone 2 + the M1d backlog): zones.json has at most MAX_ZONES entries and all zones together at most MAX_TOTAL_EVENTS events (the planner's input). Every manifest must give a box. A LOAD WATCHDOG
++ * (one timer, LOAD_STALL_MS) ends a load in which nothing settles for a whole window: before the index or during the global steps it fails closed, otherwise every unfinished zone is dropped and
++ * the rest load; with it, no load step can leave the env neither ready nor failed (throws, rejections AND hangs), and anything that lands afterwards is a no-op that closes its bitmap. The JSON loader
++ * calls back once; a throw in the index callback is one abort; abort clears every zone's ready, asks the host for one repaint and never lets a throwing host callback escape. flowExclude takes
++ * code-cut polygons (poly, plate px) next to footprint files; a moving stone may give its contact ring its own box (ringBox). zoneReach and the draw code read the same event consts; the canvas-px
++ * part of the reach (stroke minimum, anti-alias) is ZONE_CANVAS_PAD_PX in zoneNear. A lantern guard pending for LANTERN_PENDING_WARN_MS while unreduced warns once. Zone 1's manifest is unchanged.
+  */
+ (function (root) {
+   'use strict';
+@@ -168,10 +175,25 @@
+   var MAX_FLOW_EXCLUDE = 24;           /* flowExclude footprints per mask; zone 1 has 5 on one mask, zone 2 plans 1 (S01 in P05): one decoded alpha PNG each, dilated once at load */
+   var MAX_FLASH_SPOTS = 16;            /* flash spots per event; zone 1 has 2: one additive blit each on every flash frame (verotty measured 20,000 spots = 69.9 ms per env frame) */
+   var MAX_SIGS = 32;                   /* signatures per event; zone 1 has 7: one is picked per eruption, the transient window and the validation loop over all of them at load */
++  var MAX_ZONES = 12;                  /* B2 (M1d m-1): zones.json entries. The plan has 9 zones (Z1-Z9); 12 leaves room for 3 more. Each zone is one manifest XHR plus its images, so the index alone cannot ask for more than this */
++  var MAX_TOTAL_EVENTS = 24;           /* B2 (M1d second opinion on m-1): the planner's cost grows with the events of ALL zones (12 x N possible), not with the zones: zones are planned in index order and a zone whose
++                                        * events would take the total past this is dropped whole (dropReady). 24 = 2 per planned zone with headroom; the planner + audit cost at 24 is still to be measured (open B2 item) */
++  var LOAD_STALL_MS = 30000;           /* B2 (M1d m-2): the load watchdog. The load fails closed when NOTHING progresses (no JSON, image, bitmap or plate settles) for this long; a slow but healthy load keeps
++                                        * progressing, so it is never cut off for being slow overall. PROVISIONAL: the derivation from the longest progress gap of a throttled phone load is an open B2 item (BUILD-LOG-B2) */
++  var LANTERN_PENDING_WARN_MS = 10000; /* B2 (M1d second opinion INFO 4): a lantern guard still 'pending' this long while the env is NOT reduced logs one warning (the board answers its mean although nothing is reduced) */
++  var MAX_POLY_PTS = 32;               /* B2: points of a flowExclude polygon (a code-cut in plate px, e.g. the B07 slab in P02) */
++  /* B2 (M1d second opinion INFO 2): the event geometry that BOTH the draw code (sparkOf, sparkPos, drawSparks, drawE1Back) and zoneReach read, so a change to one cannot shrink the other's cover */
++  var SPARK_SZ_MIN = 0.78, SPARK_SZ_VAR = 0.42;   /* spark sprite scale 0.78-1.20 (sparkOf) */
++  var SPARK_SPRITE_HALF = 3.75;        /* the spark sprite's half-size / its core radius (24 / 6.4, halo included; drawSparks) */
++  var SPARK_WOB_AMP = 1.4;             /* plate px: the spark's lateral wobble (sparkPos) */
++  var EV_BURST_R = 31, EV_BURST_W = 2.4, EV_SETTLE_R = 44, EV_SETTLE_W = 1.2, EV_RIPPLE_MIN_W_CPX = 0.8;   /* drawE1Back: burst ripple to r 31 (stroke 2.4), settle ripple r 31 -> 44 (stroke 1.2), every stroke >= 0.8 CANVAS px */
++  var EV_CRATER_RX = 11, EV_CRATER_RY = 9.6, EV_CRATER_W = 3.2;   /* drawE1Back: the healing crater ring */
++  var ZONE_CANVAS_PAD_PX = 2;          /* CANVAS px added around a zone's box in zoneNear: the canvas-px part of the reach (half the 0.8 px minimum stroke + 1 px anti-alias = 1.4, rounded up), kept out of the plate-px reach so it is exact at every scale */
+   var MAX_REACTS = 16;                 /* reactsWith ids per event; zone 1 has 1, zone 2 plans 1 (S01): an indexOf over the list for every stone of the zone on every frame */
+-  var EV_SPARK_HALF_PX = SPARK_R * 1.2 * 3.75, SPARK_WOB_PX = 1.4, EV_AA_PX = 1;      /* zoneReach of an event (drawSparks): the largest spark sprite's half-size = core radius x the largest size (0.78 + 0.42) x 3.75
+-                                                                                         * = 25.2 plate px, the lateral wobble amplitude of sparkPos, one px of anti-alias */
+-  var EV_RING_REACH_PX = 44 + 2.4 / 2 + 1 + 1;      /* zoneReach of an event (drawE1Back): the settle ripple grows to r 44 (lerp(31, 44)), at most half its 2.4 px stroke, 1 px of the 0.8 canvas-px minimum stroke at small scales, 1 px anti-alias */
++  var EV_SPARK_HALF_PX = SPARK_R * (SPARK_SZ_MIN + SPARK_SZ_VAR) * SPARK_SPRITE_HALF, SPARK_WOB_PX = SPARK_WOB_AMP;      /* zoneReach of an event (drawSparks), from the SAME consts the draw code reads: the largest spark sprite's
++                                                                                         * half-size = core radius x the largest size x the sprite ratio = 25.2 plate px, and the lateral wobble of sparkPos */
++  var EV_RING_REACH_PX = Math.max(EV_BURST_R + EV_BURST_W / 2, EV_SETTLE_R + EV_SETTLE_W / 2, EV_CRATER_RX + EV_CRATER_W / 2, EV_DOME_R1 * 1.2);      /* zoneReach of an event (drawE1Back): the widest ring in PLATE px
++                                                                                         * (the settle ripple, 44.6); its 0.8 canvas-px minimum stroke and the anti-alias are canvas px: ZONE_CANVAS_PAD_PX */
+   var BUBBLE_REACH_PAD_PX = 11;       /* a bubble can paint this far past bubbleMaxR x 1.9 (its ripple at the end of the pop): jitter +-8 plate px + about 3 px of stroke and anti-alias */
+   var PLANNER_SKIP_WARN_SHARE = 0.25;  /* the planner skips an eruption it cannot place; an event that loses more than this share of its scanned windows is starved and logs one warning (measured: zone 1 skips 0 %, a sane second zone 0-7 %) */
+   var RANGE_EV_FIRST_MS = [0, 600000], RANGE_EV_OFFSET_MS = [-600000, 600000], RANGE_EV_PERIOD_MS = [2000, 600000];   /* event schedule (first start >= 0 after the offset; a period shorter than 2 s cannot hold one run plus rest) */
+@@ -319,7 +341,8 @@
+     x.open('GET', url, true);
+     x.onload = function () {
+       if (x.status !== 200) { cb({ status: x.status }); return; }
+-      try { cb(null, JSON.parse(x.responseText)); } catch (e) { cb(e); }
++      var v; try { v = JSON.parse(x.responseText); } catch (e) { cb(e); return; }
++      cb(null, v);      /* B2 (M1d i-2): parse first, call once; a throw in cb is the caller's (both callers guard their own body) */
+     };
+     x.onerror = function () { cb({ status: 0 }); };
+     x.send();
+@@ -343,7 +366,8 @@
+   function validateManifest(man, zid) {
+     if (man.version !== undefined && man.version !== 1) bad('version ' + JSON.stringify(man.version));
+     if (man.zone !== undefined && man.zone !== zid) bad('zone ' + JSON.stringify(man.zone) + ' is not the index id ' + zid);
+-    if (man.box !== undefined) { if (!numArr(man.box, 4) || !(man.box[0] < man.box[2] && man.box[1] < man.box[3])) bad('box'); xy({ x: man.box[0], y: man.box[1] }, 'box'); xy({ x: man.box[2], y: man.box[3] }, 'box'); }
++    if (man.box === undefined) bad('box is required (B2, M1d m-3: [x0, y0, x1, y1] in plate px; every event and bubble must lie in it)');
++    if (!numArr(man.box, 4) || !(man.box[0] < man.box[2] && man.box[1] < man.box[3])) bad('box'); xy({ x: man.box[0], y: man.box[1] }, 'box'); xy({ x: man.box[2], y: man.box[3] }, 'box');
+     var pa = listOf(man, 'cleanPatches'), ma = listOf(man, 'masks'), la = listOf(man, 'layers'), va = listOf(man, 'vents'), ea = listOf(man, 'events'), po = listOf(man, 'pools');
+     capLen(la, MAX_LAYERS, 'layers'); capLen(po, MAX_POOLS, 'pools'); capLen(va, MAX_VENTS, 'vents'); capLen(ea, MAX_EVENTS, 'events');       /* M1c minor 4 */
+     capLen(pa, MAX_PATCHES, 'cleanPatches');       /* M1d: the lists v7c left uncapped (masks are bounded by pools: each is a lava mask with its own pools[] entry) */
+@@ -354,7 +378,15 @@
+       if (MASK_KINDS.indexOf(m.kind) < 0) bad(w + '.kind ' + JSON.stringify(m.kind)); if (m.kind === 'lava') lava[m.id] = 1;
+       if (m.flowExclude !== undefined && !Array.isArray(m.flowExclude)) bad(w + '.flowExclude must be a list');
+       if (m.flowExclude !== undefined) capLen(m.flowExclude, MAX_FLOW_EXCLUDE, w + '.flowExclude');
+-      (m.flowExclude || []).forEach(function (ex, i) { var wx = w + '.flowExclude[' + i + ']'; if (!ex || typeof ex.file !== 'string' || !ex.file) bad(wx + '.file'); xy(ex, wx); optR(ex, 'dilate', RANGE_DILATE_PX, wx); });
++      (m.flowExclude || []).forEach(function (ex, i) {
++        var wx = w + '.flowExclude[' + i + ']'; if (!ex || typeof ex !== 'object') bad(wx);
++        if (ex.poly !== undefined) {      /* B2: a code-cut polygon in plate px (no file), e.g. the B07 slab inside P02 */
++          if (ex.file !== undefined) bad(wx + ': poly OR file, not both');
++          if (!Array.isArray(ex.poly) || ex.poly.length < 3) bad(wx + '.poly must be a list of >= 3 [x, y]'); capLen(ex.poly, MAX_POLY_PTS, wx + '.poly');
++          ex.poly.forEach(function (pt, k) { if (!numArr(pt, 2)) bad(wx + '.poly[' + k + ']'); xy({ x: pt[0], y: pt[1] }, wx + '.poly[' + k + ']'); });
++        } else { if (typeof ex.file !== 'string' || !ex.file) bad(wx + '.file'); xy(ex, wx); }
++        optR(ex, 'dilate', RANGE_DILATE_PX, wx);
++      });
+     });
+     var lay = uniq(la, 'layers'), byId = {}, groupsUsed = {};
+     la.forEach(function (l) { byId[l.id] = l; });
+@@ -369,6 +401,10 @@
+       if (kind === 'cap') { if (!isId(l.parent) || !byId[l.parent] || (byId[l.parent].kind || 'stone') !== 'stem') bad(w + '.parent ' + JSON.stringify(l.parent) + ' is not a stem of this zone'); }
+       else if (l.parent !== undefined && l.parent !== null) bad(w + '.parent: only a cap follows a parent');
+       if (l.ampScale !== undefined) { if (kind !== 'stem') bad(w + '.ampScale on a ' + kind + ' (only a stem reads it)'); inR(l.ampScale, RANGE_AMP_SCALE, w + '.ampScale'); }
++      if (l.ringBox !== undefined) {      /* B2 (S01 ruling): the contact ring's box in the sprite's own px, instead of opaqueBox(alpha > 60); checked against the decoded size in assembleZone */
++        if (kind !== 'stone' || l.sheet !== undefined) bad(w + '.ringBox: only a moving (unbaked) stone has a ring box');
++        if (!numArr(l.ringBox, 4) || !(l.ringBox[0] >= 0 && l.ringBox[1] >= 0 && l.ringBox[0] < l.ringBox[2] && l.ringBox[1] < l.ringBox[3] && l.ringBox[2] <= RANGE_SPRITE_PX[1] && l.ringBox[3] <= RANGE_SPRITE_PX[1])) bad(w + '.ringBox must be [x0, y0, x1, y1] with x0 < x1, y0 < y1');
++      }
+       optR(mo, 'amp_px', RANGE_AMP_PX, w + '.motion'); optR(mo, 'tilt_deg', RANGE_TILT_DEG, w + '.motion'); optR(mo, 'hz', RANGE_STONE_HZ, w + '.motion');
+       if (mo.period_s !== undefined && mo.period_s !== 0) inR(mo.period_s, RANGE_PERIOD_S, w + '.motion.period_s');
+       if (l.sheet !== undefined) {
+@@ -452,7 +488,7 @@
+    * (no lantern formula can be trusted): load() then fails closed to the old board. Any throw = ERROR, said once; at load that also fails closed, after load the copy stays in use. Every outcome but 'pending'
+    * is final (lanternGuardDone): once final, the per-frame retry is one boolean test; while 'pending' (board reduced) the whole probe runs every frame (a typeof, an isNum, one B.lanternAlpha call, no allocation). The probe point (t 0, phase 0) is the bottom of the breath, LANTERN_BREATH_MIN = the mean - 0.05: an unreduced board cannot
+    * answer the mean there, so 'pending' really means "the board is reduced". */
+-  var lanternGuardDone = false;
++  var lanternGuardDone = false, lanternPendSince = -1, lanternPendWarned = false;
+   function lanternGuard() {
+     if (lanternGuardDone) return;
+     try {
+@@ -465,7 +501,14 @@
+       }
+       var p0 = B.lanternAlpha(0, 0);
+       if (!isNum(p0)) { S.lanternGuard = 'DRIFT'; S.lanternDrift = true; lanternGuardDone = true; console.error('EnvWorld: LANTERN GUARD: boardxl.js lanternAlpha answers ' + p0 + '; the lantern constants of the env cannot follow it'); return; }
+-      if (Math.abs(p0 - LANTERN_MEAN) < 1e-12) { S.lanternGuard = 'pending (the board is reduced)'; return; }
++      if (Math.abs(p0 - LANTERN_MEAN) < 1e-12) {
++        S.lanternGuard = 'pending (the board is reduced)';
++        /* B2 (INFO 4): pending while the env itself is NOT reduced is suspicious (the board answers its mean anyway); after LANTERN_PENDING_WARN_MS of that, one warning, never again */
++        if (reduced) lanternPendSince = -1;
++        else if (lanternPendSince < 0) lanternPendSince = nowMs();
++        else if (!lanternPendWarned && nowMs() - lanternPendSince > LANTERN_PENDING_WARN_MS) { lanternPendWarned = true; S.notes.push('lantern guard pending > ' + LANTERN_PENDING_WARN_MS + ' ms while unreduced'); console.warn('EnvWorld: LANTERN GUARD: boardxl.js lanternAlpha has answered its mean for ' + LANTERN_PENDING_WARN_MS + ' ms although reduced motion is off; the lantern formula is not checked (the env keeps its own copy)'); }
++        return;
++      }
+       var worst = 0;
+       for (var ti = 0; ti < 40; ti++) for (var pi = 0; pi < 12; pi++) {
+         var t = ti * 65, ph = pi / 12 + 0.013 * pi, d = Math.abs(lanternAlphaHeld(t, ph, 1) - B.lanternAlpha(t, ph));
+@@ -482,23 +525,51 @@
+ 
+   function load(cb) {
+     S.loadStartMs = nowMs();
+-    var plate = { img: null, err: null, done: false, waiters: [] };
++    var plate = { img: null, err: null, done: false, waiters: [] }, stage = 'zones.json', settling = false;
++    var tell = function (ok) { if (!cb) return; try { cb(ok); } catch (e) { console.error('EnvWorld: the host load callback threw', e); } };      /* B2 (M1d i-3): a host callback that throws is said, never left uncaught */
+     var abort = function (what) {
+       if (S.aborted || S.ready) return;
+       S.aborted = true; S.failed = what; console.error('EnvWorld: could not load ' + what + '; staying on the old board');
+-      S.zones.forEach(function (Z) { try { zoneRelease(Z); } catch (e) { /* a half-built zone: what could be freed is freed */ } }); if (cb) cb(false);
++      S.zones.forEach(function (Z) { Z.ready = false; try { zoneRelease(Z); } catch (e) { console.error('EnvWorld: releasing zone ' + Z.id + ' after the abort threw', e); } });      /* B2 (M1d i-1, i-3): no zone stays 'ready' in the census */
++      wdStop(); needPaint();      /* B2 (M1d i-6): the host repaints once now, so the old board on screen is a fresh paint and not the one from before the abort */
++      tell(false);
+     };
++    /* B2 (M1d m-2): THE LOAD WATCHDOG. One timer; progress() is called by every load callback that settles (JSON, image, bitmap, plate, sprite). When nothing has progressed for LOAD_STALL_MS:
++     * (one window, checked at its end, so a stall is caught between 1 and 2 x LOAD_STALL_MS after the last progress) before the index is in, or while the global steps run, the load fails closed (abort); otherwise every zone that has not finished fails (its own fail(): the zone is dropped, the others go on)
++     * and the load settles with the zones that did finish. Anything that lands after that is a no-op: a finished zone ignores its callbacks, and settle / the sprite callback return on S.aborted. */
++    var wdCount = 0, wdSeen = -1, wdTimer = null, hasTimer = typeof root.setTimeout === 'function';      /* a COUNTER, not a clock: a window with no progress event is a stall whatever the clock does */
++    var progress = function () { wdCount++; };
++    function wdStop() { if (wdTimer !== null && typeof root.clearTimeout === 'function') root.clearTimeout(wdTimer); wdTimer = null; }
++    function wdArm(ms) { if (hasTimer && !S.ready && !S.aborted) wdTimer = root.setTimeout(wdTick, Math.max(1, ms)); }
++    function wdTick() {
++      wdTimer = null;
++      if (S.ready || S.aborted) return;
++      if (wdCount !== wdSeen) { wdSeen = wdCount; wdArm(LOAD_STALL_MS); return; }      /* something settled in this window: watch the next one (a stall is caught 1-2 windows after the last progress) */
++      var what = 'load timed out (nothing settled for ' + LOAD_STALL_MS + ' ms, stage: ' + stage + ')';
++      if (stage === 'zones.json' || settling) { abort(what); return; }
++      progress();
++      S.zones.forEach(function (Z) { if (Z.wdFail) { try { Z.wdFail(what); } catch (e) { console.error('EnvWorld: zone ' + Z.id + ' could not be failed by the watchdog', e); } } });
++      wdArm(LOAD_STALL_MS);      /* the zones' done() may start the global steps; they get their own full window */
++    }
++    wdArm(LOAD_STALL_MS);
+     lanternGuard();
+     if (S.lanternGuard === 'FATAL' || S.lanternGuard === 'ERROR') { abort('the lantern guard (' + S.lanternGuard + ')'); return; }      /* M1d major 1: a global step, so it fails closed */
+     loadImage(B.PLATE_SRC, function (e, im) {
++      progress();
+       plate.done = true; if (e) plate.err = e; else plate.img = im;
+       /* M1d major 1: each waiter in its own try, so one bad waiter cannot stop the others; a waiter that throws anyway drops its own zone (w.fail), so no zone is left unfinished */
+       var w = plate.waiters; plate.waiters = [];
+       for (var wi = 0; wi < w.length; wi++) { try { w[wi].go(); } catch (err) { try { w[wi].fail('plate waiter: ' + (err && err.message)); } catch (err2) { console.error('EnvWorld: a plate waiter failed twice', err2); } } }
+     });
+     loadJSON(INDEX_URL, function (err, idx) {
++      progress();
++      try { indexed(err, idx); } catch (e) { abort('zones.json (' + (e && e.message) + ')'); }      /* B2 (M1d second opinion INFO 1): a throw in the index callback ends in ONE abort, never uncaught */
++    });
++    function indexed(err, idx) {
++      if (S.aborted) return;
+       if (err) { abort('zones.json (' + httpWhat(err) + ')'); return; }
+       if (!idx || !Array.isArray(idx.zones) || !idx.zones.length) { abort('zones.json (no zones)'); return; }
++      if (idx.zones.length > MAX_ZONES) { abort('zones.json (' + idx.zones.length + ' zones, max ' + MAX_ZONES + ')'); return; }      /* B2 (M1d m-1) */
+       var seen = {}, i;
+       for (i = 0; i < idx.zones.length; i++) {
+         var ze = idx.zones[i];
+@@ -511,11 +582,13 @@
+         S.zones.push(Z); S.zoneById[Z.id] = Z;
+       });
+       var left = S.zones.length;
+-      S.zones.forEach(function (Z) { loadZone(Z, plate, function () { if (--left === 0) settle(); }); });
+-    });
++      stage = 'zones';
++      S.zones.forEach(function (Z) { loadZone(Z, plate, function () { if (--left === 0) settle(); }, progress); });
++    }
+     /* M1d major 1: settle runs the global steps; any throw in them (or a sprite bitmap that fails or rejects) fails closed to the old board, so a throw or rejection always ends ready or failed, never neither; a step that never settles is not covered (no watchdog yet) */
+     function settle() {
+-      if (S.aborted) return;
++      if (S.aborted || settling) return;
++      settling = true; stage = 'global steps'; progress();
+       try { settleSteps(); } catch (e) { abort('the global load steps (' + (e && e.message) + ')'); }
+     }
+     function settleSteps() {
+@@ -524,17 +597,25 @@
+       if (!okZ.length) { abort('no zone (' + S.zones.map(function (Z) { return Z.id + ': ' + Z.failed; }).join('; ') + ')'); return; }
+       /* M1b minor 6: the global steps run PER ZONE; a throw or a failed check drops only the offending zone (dropReady), never every zone. Only when no zone is left does the page stay on the old board. */
+       okZ = deriveTransientWindow(okZ);
++      okZ = capEvents(okZ);
+       okZ = planZones(okZ);
+       if (!okZ.length) { abort('no zone after the global checks (' + S.zones.map(function (Z) { return Z.id + ': ' + Z.failed; }).join('; ') + ')'); return; }
+       buildSprites(function () {
+         if (S.aborted) return;
+-        S.spritesReady = true; S.ready = true; S.loadMs = nowMs() - S.loadStartMs;
++        S.spritesReady = true; S.ready = true; S.loadMs = nowMs() - S.loadStartMs; wdStop();
+         if (S.zones.length > okZ.length) S.notes.push('zones not loaded: ' + S.zones.filter(function (Z) { return !Z.ready; }).map(function (Z) { return Z.id; }).join(', '));
+-        if (cb) cb(true);
+-      }, function (what) { abort('sprites (' + what + ')'); });
++        tell(true);
++      }, function (what) { abort('sprites (' + what + ')'); }, progress);
+     }
+   }
+ 
++  /* B2 (M1d second opinion on m-1): the planner's input is bounded by the events of ALL zones. Zones are taken in index order; a zone whose events would take the total past MAX_TOTAL_EVENTS is dropped whole. */
++  function capEvents(okZ) {
++    var n = 0, keep = [];
++    okZ.forEach(function (Z) { if (n + Z.events.length > MAX_TOTAL_EVENTS) dropReady(Z, 'its ' + Z.events.length + ' events would take the total to ' + (n + Z.events.length) + ' (max ' + MAX_TOTAL_EVENTS + ')'); else { n += Z.events.length; keep.push(Z); } });
++    return keep;
++  }
++
+   /* F7: the window after which a suppression interval can be forgotten is DERIVED from the loaded zones: the longest event run, every bubble period (a bubble recurs every period, a start is never older than that), + a margin.
+    * The assertion checks it against every transient the zones really have. v7b (M1b minor 6): checked PER ZONE; a zone that fails is dropped, the others keep running. */
+   function zoneTransientMax(Z) {
+@@ -670,8 +751,9 @@
+   }
+ 
+   /* one zone: manifest -> images -> bitmaps -> assemble. Any failure drops THIS zone whole (zoneRelease) and calls done; it never throws into another zone. */
+-  function loadZone(Z, plate, done) {
++  function loadZone(Z, plate, done, progress) {
+     var finished = false, t0z = nowMs();
++    progress = progress || function () {};
+     var end = function () { if (finished) return; finished = true; done(); };
+     var fail = function (what) {
+       if (finished) return;
+@@ -681,8 +763,10 @@
+       end();
+     };
+     /* M1d major 1: every async step of the zone runs through guard(), so a throw in any of them (assembly, buildStatic, a bitmap callback, the plate waiter) drops THIS zone and still calls done */
+-    var guard = function (what, fn) { return function () { try { return fn.apply(null, arguments); } catch (e) { fail(what + ': ' + (e && e.message)); } }; };
+-    loadJSON(Z.url, guard('manifest', function (err, man) {
++    /* B2: a callback that lands after the zone finished (failed, e.g. by the watchdog) is a no-op */
++    var guard = function (what, fn) { return function () { if (finished) return; try { return fn.apply(null, arguments); } catch (e) { fail(what + ': ' + (e && e.message)); } }; };
++    Z.wdFail = fail;      /* the load watchdog fails an unfinished zone through this (a finished zone ignores it) */
++    var onManifest = guard('manifest', function (err, man) {
+       if (S.aborted) { end(); return; }
+       if (err) { fail(Z.url + ' (' + httpWhat(err) + ')'); return; }
+       if (!man || typeof man !== 'object' || Array.isArray(man)) { fail(Z.url + ' (not an object)'); return; }
+@@ -695,7 +779,7 @@
+       ma.forEach(function (m) {
+         jobs.push({ key: 'mask:' + m.id, url: Z.base + m.file, meta: m, kind: 'mask' });
+         /* flowExclude: footprints (alpha PNGs, plate x/y, dilate in plate px) that the lava flow must never move: the bank cobbles that were cut out of the plate */
+-        (m.flowExclude || []).forEach(function (ex, xi) { jobs.push({ key: 'flowex:' + m.id + ':' + xi, url: Z.base + ex.file, meta: m, ex: ex, kind: 'flowexclude' }); });
++        (m.flowExclude || []).forEach(function (ex, xi) { if (ex.poly === undefined) jobs.push({ key: 'flowex:' + m.id + ':' + xi, url: Z.base + ex.file, meta: m, ex: ex, kind: 'flowexclude' }); });      /* a poly (B2) loads nothing */
+       });
+       la.forEach(function (l) {
+         if (l.sheet) {
+@@ -713,7 +797,7 @@
+         jobs.forEach(function (j) {
+           if (j.kind !== 'layer' && j.kind !== 'patch' && j.kind !== 'sheetframe') return;
+           pending++;
+-          root.createImageBitmap(j.img).then(function (bm) { j.bm = bm; Z.bitmaps.push(bm); one(); }, function () { badUrl = badUrl || j.url; one(); });
++          root.createImageBitmap(j.img).then(function (bm) { progress(); if (finished || Z.dead) { if (bm && bm.close) bm.close(); return; } j.bm = bm; Z.bitmaps.push(bm); one(); }, function () { progress(); badUrl = badUrl || j.url; one(); });      /* B2 (M1d i-4): a late bitmap of a finished zone is closed */
+         });
+         pending++; one();            /* releases the guard when there were no bitmaps to wait for */
+       });
+@@ -723,7 +807,7 @@
+           if (S.aborted) { zoneRelease(Z); end(); return; }
+           if (!plate.img) { fail('plate ' + B.PLATE_SRC); return; }
+           try { assembleZone(Z, jobs, plate.img); } catch (e) { fail(e.message); return; }
+-          try { buildStatic(Z, function () { if (finished) return; Z.ready = true; Z.loadMs = nowMs() - t0z; S.buildMs.push({ what: 'zone ' + Z.id + ' (load, pools, masks, native crops)', ms: Z.loadMs }); end(); }); }
++          try { buildStatic(Z, function () { if (finished) return; Z.ready = true; Z.loadMs = nowMs() - t0z; S.buildMs.push({ what: 'zone ' + Z.id + ' (load, pools, masks, native crops)', ms: Z.loadMs }); end(); }, progress); }
+           catch (e) { fail('static layer: ' + (e && e.message)); }      /* M1d major 1: v7c called buildStatic outside any try */
+         });
+         if (plate.done) go(); else plate.waiters.push({ go: go, fail: fail });
+@@ -731,15 +815,18 @@
+       if (!left) { next(); return; }
+       jobs.forEach(function (j) {
+         loadImage(j.url, function (e, im) {
++          progress(); if (finished) return;
+           if (e) badUrl = badUrl || j.url; else j.img = im;
+           if (--left === 0) next();
+         });
+       });
+-    }));
++    });
++    loadJSON(Z.url, function (err, man) { progress(); onManifest(err, man); });      /* after onManifest exists, even for a loader that answers synchronously */
+   }
+ 
+-  /* drop a zone whole: its bitmaps, its caches, its census surfaces; nothing half-registered */
++  /* drop a zone whole: its bitmaps, its caches, its census surfaces; nothing half-registered. A released zone is DEAD: a bitmap of it that lands later is closed (B2) */
+   function zoneRelease(Z) {
++    Z.dead = true; Z.wdFail = null;
+     if (Z.cache) evictZone(Z, true);
+     Z.bitmaps.forEach(function (b) { if (b && b.close) { try { b.close(); } catch (e) { /* already closed */ } } });
+     Z.bitmaps.length = 0;
+@@ -766,6 +853,8 @@
+           x: m.x | 0, y: m.y | 0, w: j.img.naturalWidth, h: j.img.naturalHeight, pivot: m.pivot || [m.x + j.img.naturalWidth / 2, m.y + j.img.naturalHeight], motion: m.motion || {}, bm: j.bm,
+           ampScale: num(m.ampScale, 1), gcfg: (man.groups && man.groups[m.group || m.id]) || {} };
+         L.ob = opaqueBox(j.img);
++        if (m.ringBox !== undefined) { if (!(m.ringBox[2] <= L.w && m.ringBox[3] <= L.h)) bad('layer ' + L.id + '.ringBox ' + JSON.stringify(m.ringBox) + ' does not fit its ' + L.w + ' x ' + L.h + ' sprite'); L.rb = m.ringBox.slice(); }
++        else L.rb = L.ob;      /* the ring hangs off this box: the manifest's ringBox, else the opaque box (zone 1) */
+         L.passEff = L.pass;
+         if (Z.layerById[L.id]) bad('layer id ' + L.id + ' repeats');
+         Z.layers.push(L); Z.layerById[L.id] = L; addSurface(Z.id + ':layer:' + L.id, 'layer-' + L.kind, L.w, L.h);
+@@ -798,6 +887,7 @@
+     Z.vents = (man.vents || []).map(function (v) { return parseVent(Z, v); });
+     Z.events = (man.events || []).map(function (e) { return parseEvent(Z, e); });
+     jobs.forEach(function (j) { if (j.kind === 'flowexclude') (Z.flowExclude[j.meta.id] = Z.flowExclude[j.meta.id] || []).push({ img: j.img, x: j.ex.x, y: j.ex.y, dilate: j.ex.dilate }); });
++    (man.masks || []).forEach(function (m) { (m.flowExclude || []).forEach(function (ex) { if (ex.poly !== undefined) (Z.flowExclude[m.id] = Z.flowExclude[m.id] || []).push({ poly: ex.poly, dilate: ex.dilate }); }); });      /* B2: code-cut polygons */
+     buildPools(Z, jobs, man, plateImg);
+     Z.box = zoneBox(Z, man);
+     Object.keys(Z.pools).forEach(function (id) { Z.pools[id].cfg.bubbles.forEach(function (b, i) { inBox(b, Z.box, 'pool ' + id + '.bubbles[' + i + ']'); }); });       /* M1c minor 3: also when the box is derived */
+@@ -810,7 +900,7 @@
+ 
+   /* the zone's box in plate px: the manifest's, else the union of everything it draws */
+   function zoneBox(Z, man) {
+-    if (numArr(man.box, 4)) return man.box.slice();
++    if (numArr(man.box, 4)) return man.box.slice();      /* B2: always (box is required by validateManifest); the union below is kept only for a caller that skips validation */
+     var b = [1e9, 1e9, -1e9, -1e9], grow = function (x0, y0, x1, y1) { b[0] = Math.min(b[0], x0); b[1] = Math.min(b[1], y0); b[2] = Math.max(b[2], x1); b[3] = Math.max(b[3], y1); };
+     Z.patches.forEach(function (p) { grow(p.x, p.y, p.x + p.w, p.y + p.h); });
+     Z.layers.forEach(function (L) { grow(L.x, L.y, L.x + L.w, L.y + L.h); });
+@@ -831,8 +921,8 @@
+       (c.flash ? c.flash.spots : []).forEach(function (sp) { out(sp[0] - sp[2], sp[1] - sp[2] * 0.8, sp[0] + sp[2], sp[1] + sp[2] * 0.8); });
+       /* M1d minor 5: the sparks (centre c.x + dx x q + the 1.4 px wobble, at the dome top c.y - EV_DOME_R1 x 0.7 minus the rise; q runs 0..1, so 0 is in the band) plus the sprite half-size, and the dome /
+        * ripple / crater around (c.x, c.y), whose widest ring is the settle ripple */
+-      var sx = SPARK_WOB_PX + EV_SPARK_HALF_PX + EV_AA_PX, ring = EV_RING_REACH_PX;
+-      out(c.x + Math.min(-ring, Math.min(0, c.dxMin) - sx), c.y + Math.min(-ring, -EV_DOME_R1 * 0.7 - c.riseMax - EV_SPARK_HALF_PX - EV_AA_PX),
++      var sx = SPARK_WOB_PX + EV_SPARK_HALF_PX, ring = EV_RING_REACH_PX;
++      out(c.x + Math.min(-ring, Math.min(0, c.dxMin) - sx), c.y + Math.min(-ring, -EV_DOME_R1 * 0.7 - c.riseMax - EV_SPARK_HALF_PX),
+         c.x + Math.max(ring, Math.max(0, c.dxMax) + sx), c.y + ring);
+     });
+     var groups = {};
+@@ -904,7 +994,7 @@
+ 
+   /* STATIC LAYER. The clean patches never change, so they are composited ONCE into a plate-resolution bitmap (async, then blitted: 1 draw per frame instead of one per patch). Until the bitmap lands the patches are
+    * drawn singly, so there is never a frame without them. It goes UNDER the flow. v7: the zone is not counted ready until the bitmap has landed, so the first env paint already draws the composite. */
+-  function buildStatic(Z, then) {
++  function buildStatic(Z, then, progressOf) {
+     if (!Z.patches.length) { then(); return; }
+     var u = [1e9, 1e9, -1e9, -1e9];
+     Z.patches.forEach(function (q) { u[0] = Math.min(u[0], q.x); u[1] = Math.min(u[1], q.y); u[2] = Math.max(u[2], q.x + q.w); u[3] = Math.max(u[3], q.y + q.h); });
+@@ -912,7 +1002,8 @@
+     Z.patches.forEach(function (q) { ug.drawImage(q.bm, q.x - u[0], q.y - u[1]); });
+     addSurface(Z.id + ':static-under', 'static-layer', uc.width, uc.height);
+     if (!root.createImageBitmap) { then(); return; }
+-    root.createImageBitmap(uc).then(function (bm) { Z.staticUnder = { bm: bm, x: u[0], y: u[1], w: uc.width, h: uc.height }; Z.bitmaps.push(bm); then(); }, function (e) { console.error('EnvWorld: createImageBitmap failed', e); then(); });
++    root.createImageBitmap(uc).then(function (bm) { if (progressOf) progressOf(); if (Z.dead) { if (bm && bm.close) bm.close(); return; } Z.staticUnder = { bm: bm, x: u[0], y: u[1], w: uc.width, h: uc.height }; Z.bitmaps.push(bm); then(); },
++      function (e) { if (progressOf) progressOf(); console.error('EnvWorld: createImageBitmap failed', e); then(); });
+   }
+ 
+   /* ── pool masks. The manifest gives 8-bit alpha = lava membership; without it, the plate's own colour rule. ── */
+@@ -975,6 +1066,13 @@
+     if (!list || !list.length) return;
+     var c = mkCanvas(mk.w, mk.h), g = c.getContext('2d'), n = 0;
+     list.forEach(function (e) {
++      if (e.poly) {      /* B2: a polygon in plate px, filled, and dilated EXACTLY by a round-joined stroke of width 2 x dilate (the lane cut's method) */
++        var Rp = e.dilate != null ? +e.dilate : 10;
++        g.save(); g.fillStyle = '#fff'; g.strokeStyle = '#fff'; g.lineJoin = 'round'; g.lineWidth = 2 * Rp; g.beginPath();
++        for (var k = 0; k < e.poly.length; k++) { var px = e.poly[k][0] - mk.ox, py = e.poly[k][1] - mk.oy; if (k) g.lineTo(px, py); else g.moveTo(px, py); }
++        g.closePath(); g.fill(); if (Rp > 0) g.stroke(); g.restore(); n++;
++        return;
++      }
+       var w = e.img.naturalWidth, h = e.img.naturalHeight, t = mkCanvas(w, h), tg = t.getContext('2d', { willReadFrequently: true });
+       tg.drawImage(e.img, 0, 0);
+       var id = tg.getImageData(0, 0, w, h), d = id.data;
+@@ -1061,13 +1159,14 @@
+ 
+   /* ───────────────────────────── scale-independent sprites (bitmaps, built once) ───────────────────────────── */
+   /* M1d major 1: `failed` is called once when a sprite bitmap cannot be made (no createImageBitmap, or it rejects); v7c waited for it forever. A synchronous throw goes to the caller (settle), which fails closed. */
+-  function buildSprites(done, failed) {
++  function buildSprites(done, failed, progress) {
+     var todo = 0, fin = false, lost = null;
+     var put = function (name, canvas) {
+       todo++;
+       if (!root.createImageBitmap) { lost = lost || 'no createImageBitmap'; return; }
+       root.createImageBitmap(canvas).then(function (bm) {
+-        if (lost) { bm.close(); return; }
++        if (progress) progress();
++        if (lost || S.aborted) { if (bm && bm.close) bm.close(); return; }      /* B2 (M1d i-4 / second opinion INFO 6): after an abort (a sync throw in here, a timeout, another sprite) a late sprite is closed, never registered */
+         S.sprites[name] = bm; addSurface('sprite:' + name, 'sprite', bm.width, bm.height);
+         if (--todo === 0 && fin) done();
+         needPaint();      /* the same order as bmpOf */
+@@ -1156,8 +1255,8 @@
+ 
+   /* is the zone's box (grown by `margin` plate px) on the canvas? */
+   function zoneNear(Z, cw, ch, margin) {
+-    var b = Z.box, s = view.scale;
+-    return !(view.x + (b[0] - margin) * s > cw || view.y + (b[1] - margin) * s > ch || view.x + (b[2] + margin) * s < 0 || view.y + (b[3] + margin) * s < 0);
++    var b = Z.box, s = view.scale, P = ZONE_CANVAS_PAD_PX;      /* B2: the plate-px margin (reach) and the canvas-px pad (stroke, anti-alias) in their own units */
++    return !(view.x + (b[0] - margin) * s - P > cw || view.y + (b[1] - margin) * s - P > ch || view.x + (b[2] + margin) * s + P < 0 || view.y + (b[3] + margin) * s + P < 0);
+   }
+   /* once per frame: a layout change releases every cache; then each ready zone builds its cache when it is near and releases it when it is far. Fills `active` (the zones that hold a cache) in place.
+    * M1d minor 2: one reused array and a plain loop, so nothing is allocated per frame. */
+@@ -1240,12 +1339,12 @@
+     var slot = slots[j], u = n > 1 ? hs[j] / (n - 1) : 0.5, H = cf.riseMin + (cf.riseMax - cf.riseMin) * (0.01 + 0.98 * u);   /* evenly spaced apex heights (>= 3.2 plate px apart for 6 sparks), shuffled */
+     var dx = c + (n > 1 ? (slot / (n - 1) - 0.5) * W : 0) + (hash01(i * 17 + j, 3) - 0.5) * 4;
+     dx = Math.max(cf.dxMin, Math.min(cf.dxMax, dx));
+-    return { sz: 0.78 + 0.42 * hash01(i * 23 + j, 47), a: Math.atan2(dx, H) * 180 / Math.PI, H: H, dx: dx, life: SPARK_LIFE_MIN + SPARK_LIFE_VAR * hash01(i * 7 + j, 11), k: SPARK_DRAG_MIN + (SPARK_DRAG_MAX - SPARK_DRAG_MIN) * hash01(i * 5 + j, 53), hold: 0.1 + 0.3 * hash01(i * 3 + j, 59), launch: j * sig.stag * SPARK_STAG_MUL + 150 * hash01(i * 19 + j, 61), wob: hash01(i * 3 + j, 19) * TAU };
++    return { sz: SPARK_SZ_MIN + SPARK_SZ_VAR * hash01(i * 23 + j, 47), a: Math.atan2(dx, H) * 180 / Math.PI, H: H, dx: dx, life: SPARK_LIFE_MIN + SPARK_LIFE_VAR * hash01(i * 7 + j, 11), k: SPARK_DRAG_MIN + (SPARK_DRAG_MAX - SPARK_DRAG_MIN) * hash01(i * 5 + j, 53), hold: 0.1 + 0.3 * hash01(i * 3 + j, 59), launch: j * sig.stag * SPARK_STAG_MUL + 150 * hash01(i * 19 + j, 61), wob: hash01(i * 3 + j, 19) * TAU };
+   }
+   function sparkPos(sp, tau) {          /* tau ms after launch -> plate offset from the dome top, envelope 0..1 */
+     var k = sp.k, q = (1 - Math.exp(-k * Math.min(tau, sp.life) / 1000)) / (1 - Math.exp(-k * sp.life / 1000));
+     var v = tau / sp.life, env = v < 0 || v >= 1 ? 0 : (v < sp.hold ? 1 : Math.pow(1 - (v - sp.hold) / (1 - sp.hold), 2));
+-    return { x: sp.dx * q + 1.4 * Math.sin(tau / 190 + sp.wob) * q, y: -sp.H * q, env: env, v: v };
++    return { x: sp.dx * q + SPARK_WOB_AMP * Math.sin(tau / 190 + sp.wob) * q, y: -sp.H * q, env: env, v: v };
+   }
+ 
+   /* ─────────────────────────────────── drawing ─────────────────────────────────── */
+@@ -1356,7 +1455,7 @@
+   }
+   function drawRipple(ctx, x, y, r, a, w) {          /* the pop: an expanding hot ring */
+     var s = view.scale; a *= TW; if (a <= 0) return;
+-    ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = 'rgb(255,140,20)'; ctx.lineWidth = Math.max(0.8, w * s);
++    ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = 'rgb(255,140,20)'; ctx.lineWidth = Math.max(EV_RIPPLE_MIN_W_CPX, w * s);
+     ctx.beginPath(); ctx.ellipse(X(x), Y(y), r * s, r * s * 0.82, 0, 0, TAU); ctx.stroke(); ctx.restore();
+   }
+ 
+@@ -1387,11 +1486,11 @@
+       drawDome(ctx, c.x, c.y, EV_DOME_R1 + 0.7 * Math.sin((u - t1) * 0.13), 1);
+     } else if (u < t2 + EV_SETTLE_MS) {
+       var v = (u - t2) / EV_SETTLE_MS;
+-      if (u < t2 + EV_BURST_MS) drawRipple(ctx, c.x, c.y, lerp(EV_DOME_R1, 31, (u - t2) / EV_BURST_MS), 0.85 * (1 - (u - t2) / EV_BURST_MS) + 0.1, 2.4);
+-      else drawRipple(ctx, c.x, c.y, lerp(31, 44, (u - t2 - EV_BURST_MS) / (EV_SETTLE_MS - EV_BURST_MS)), 0.35 * (1 - v) * (1 - v), 1.2);
++      if (u < t2 + EV_BURST_MS) drawRipple(ctx, c.x, c.y, lerp(EV_DOME_R1, EV_BURST_R, (u - t2) / EV_BURST_MS), 0.85 * (1 - (u - t2) / EV_BURST_MS) + 0.1, EV_BURST_W);
++      else drawRipple(ctx, c.x, c.y, lerp(EV_BURST_R, EV_SETTLE_R, (u - t2 - EV_BURST_MS) / (EV_SETTLE_MS - EV_BURST_MS)), 0.35 * (1 - v) * (1 - v), EV_SETTLE_W);
+       /* the crater: a dark ring that heals */
+-      var s = view.scale; ctx.save(); ctx.globalAlpha = TW * 0.42 * (1 - v) * (1 - v); ctx.strokeStyle = 'rgb(60,8,12)'; ctx.lineWidth = Math.max(1, 3.2 * s);
+-      ctx.beginPath(); ctx.ellipse(X(c.x), Y(c.y), 11 * s, 9.6 * s, 0, 0, TAU); ctx.stroke(); ctx.restore();
++      var s = view.scale; ctx.save(); ctx.globalAlpha = TW * 0.42 * (1 - v) * (1 - v); ctx.strokeStyle = 'rgb(60,8,12)'; ctx.lineWidth = Math.max(1, EV_CRATER_W * s);
++      ctx.beginPath(); ctx.ellipse(X(c.x), Y(c.y), EV_CRATER_RX * s, EV_CRATER_RY * s, 0, 0, TAU); ctx.stroke(); ctx.restore();
+     }
+   }
+ 
+@@ -1402,7 +1501,7 @@
+       var k = sparkOf(ev, j), tau = ev.ub - k.launch;
+       if (tau < 0) continue;
+       var p = sparkPos(k, tau); if (p.env <= 0) continue;
+-      var r = SPARK_R * k.sz * (1 - 0.3 * p.v) * s * 3.75;         /* the sprite's half-size is 3.75 x its core radius (24 / 6.4), halo included */
++      var r = SPARK_R * k.sz * (1 - 0.3 * p.v) * s * SPARK_SPRITE_HALF;         /* the sprite's half-size is 3.75 x its core radius (24 / 6.4), halo included */
+       ctx.globalAlpha = p.env * TW;
+       ctx.drawImage(sp, X(c.x + p.x) - r, Y(domeTop + p.y) - r, 2 * r, 2 * r);
+     }
+@@ -1465,7 +1564,7 @@
+   function drawStoneRing(ctx, L, pose, t) {
+     /* the ring hangs off the VISIBLE body (opaque bbox): a flat ellipse at the stone's foot, a little wider than it; the stone covers its upper half,
+      * so what shows is a dark contact shadow and a thin hot rim on the lava around the foot, and it rides the bob and the tilt */
+-    var s = view.scale, ob = L.ob, bw = ob[2] - ob[0], bh = ob[3] - ob[1];
++    var s = view.scale, ob = L.rb || L.ob, bw = ob[2] - ob[0], bh = ob[3] - ob[1];      /* B2: the ring box (manifest ringBox, else the opaque box) */
+     var fx = L.x + (ob[0] + ob[2]) * 0.5 + pose.rot * bh * 0.3, fy = L.y + ob[3] - bh * 0.2 + pose.dy * 0.35;
+     var rx = bw * RING_RX * s, ry = Math.max(bh * 0.26, bw * 0.2) * RING_RY * s, cx = X(fx), cy = Y(fy);
+     ctx.save();

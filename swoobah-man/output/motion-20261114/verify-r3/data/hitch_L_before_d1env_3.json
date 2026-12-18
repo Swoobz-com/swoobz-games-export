@@ -1,0 +1,146 @@
+{
+ "label": "L_before_d1env_3",
+ "sigs": [],
+ "firsts": [],
+ "url": "http://127.0.0.1:5883/boardxl.html?env=new",
+ "cpu": 1,
+ "rows": {
+  "idle": {
+   "frames": 170,
+   "p50": 17.6,
+   "p99": 18.6,
+   "worst": 53.3,
+   "over50": 1
+  },
+  "ALL": {
+   "frames": 2352,
+   "p50": 17.6,
+   "p99": 18.5,
+   "worst": 174.4,
+   "over50": 4
+  },
+  "run": {
+   "frames": 1441,
+   "p50": 17.6,
+   "p99": 18.5,
+   "worst": 105.3,
+   "over50": 2
+  },
+  "warden-approach": {
+   "frames": 146,
+   "p50": 17.6,
+   "p99": 18.5,
+   "worst": 18.5,
+   "over50": 0
+  },
+  "warden-withdraw": {
+   "frames": 98,
+   "p50": 17.6,
+   "p99": 174.4,
+   "worst": 174.4,
+   "over50": 1
+  },
+  "warden-search": {
+   "frames": 20,
+   "p50": 17.7,
+   "p99": 18.4,
+   "worst": 18.4,
+   "over50": 0
+  },
+  "celebrate": {
+   "frames": 142,
+   "p50": 17.6,
+   "p99": 18.6,
+   "worst": 18.8,
+   "over50": 0
+  },
+  "settled": {
+   "frames": 222,
+   "p50": 17.6,
+   "p99": 18.5,
+   "worst": 18.5,
+   "over50": 0
+  },
+  "ghost-strike": {
+   "frames": 113,
+   "p50": 17.6,
+   "p99": 18.6,
+   "worst": 18.7,
+   "over50": 0
+  }
+ },
+ "spikes": [
+  {
+   "i": 113,
+   "ts": 6219.3,
+   "t0": 6223.2,
+   "tag": "idle",
+   "heap": 5217177,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0.1,
+   "eback": 3.6,
+   "marks": 1.1,
+   "emid": 0,
+   "pdraw": 0.2,
+   "efront": 0.1,
+   "dt": 53.3,
+   "heapPrev": 5217177
+  },
+  {
+   "i": 251,
+   "ts": 8676,
+   "t0": 8680.8,
+   "tag": "run",
+   "heap": 5240388,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0.1,
+   "eback": 2.8,
+   "marks": 3.3,
+   "emid": 0.1,
+   "pdraw": 3.7,
+   "efront": 0.1,
+   "dt": 105.3,
+   "heapPrev": 5596423
+  },
+  {
+   "i": 419,
+   "ts": 11723.4,
+   "t0": 11727.1,
+   "tag": "warden-withdraw",
+   "heap": 5658137,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0,
+   "eback": 2.8,
+   "marks": 0.8,
+   "emid": 0.1,
+   "pdraw": 2.6,
+   "efront": 0.1,
+   "dt": 174.4,
+   "heapPrev": 5658137
+  },
+  {
+   "i": 633,
+   "ts": 15653.9,
+   "t0": 15658.8,
+   "tag": "run",
+   "heap": 6199525,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0,
+   "eback": 3.2,
+   "marks": 2.9,
+   "emid": 0,
+   "pdraw": 3.6,
+   "efront": 0,
+   "dt": 104.6,
+   "heapPrev": 6199525
+  }
+ ],
+ "longtasks": [],
+ "errs": [
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ]
+}

@@ -1,0 +1,3062 @@
+{
+ "360x664": {
+  "states": [
+   {
+    "step": "initial",
+    "id": "v2Turbo",
+    "label": "Speed Normal, 1 of 3. Tap for Turbo. Same odds.",
+    "title": "Speed Normal, 1 of 3. Tap for Turbo. Same odds.",
+    "pressed": "false",
+    "dpace": "normal",
+    "btnBox": [
+     256,
+     584,
+     94,
+     44
+    ],
+    "btnSW": [
+     94,
+     94,
+     44,
+     44
+    ],
+    "btnOverflow": "visible",
+    "kids": [
+     {
+      "cls": "",
+      "text": "Speed",
+      "fs": "10px",
+      "box": [
+       274,
+       589.5,
+       34.9,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 35,
+      "cw": 35,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-pips",
+      "text": "",
+      "fs": "12px",
+      "box": [
+       312.9,
+       592,
+       19,
+       5
+      ],
+      "overflow": "visible",
+      "sw": 19,
+      "cw": 19,
+      "textOutside": false,
+      "textLines": 3
+     },
+     {
+      "cls": "",
+      "text": "Normal",
+      "fs": "13px",
+      "box": [
+       279.8,
+       599.5,
+       46.5,
+       13
+      ],
+      "overflow": "visible",
+      "sw": 46,
+      "cw": 46,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-next",
+      "text": "next: Turbo",
+      "fs": "10px",
+      "box": [
+       275.8,
+       612.5,
+       54.4,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 54,
+      "cw": 54,
+      "textOutside": false,
+      "textLines": 1
+     }
+    ],
+    "covered": [],
+    "innerOverflowsBtn": false,
+    "autoState": {
+     "text": "",
+     "hidden": true,
+     "kind": "turbo",
+     "visible": false
+    },
+    "html": {
+     "next": "normal",
+     "inForce": "normal",
+     "cls": "gfx v2on s8"
+    },
+    "vw": 360
+   },
+   {
+    "step": "tap1",
+    "id": "v2Turbo",
+    "label": "Speed Turbo, 2 of 3. Tap for Instant. Same odds.",
+    "title": "Speed Turbo, 2 of 3. Tap for Instant. Same odds.",
+    "pressed": "true",
+    "dpace": "turbo",
+    "btnBox": [
+     256,
+     584,
+     94,
+     44
+    ],
+    "btnSW": [
+     94,
+     94,
+     44,
+     44
+    ],
+    "btnOverflow": "visible",
+    "kids": [
+     {
+      "cls": "",
+      "text": "Speed",
+      "fs": "10px",
+      "box": [
+       273.1,
+       589.5,
+       34.9,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 35,
+      "cw": 35,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-pips",
+      "text": "",
+      "fs": "12px",
+      "box": [
+       313.9,
+       592,
+       19,
+       5
+      ],
+      "overflow": "visible",
+      "sw": 19,
+      "cw": 19,
+      "textOutside": false,
+      "textLines": 3
+     },
+     {
+      "cls": "",
+      "text": "Turbo",
+      "fs": "13px",
+      "box": [
+       284,
+       599.5,
+       37.9,
+       13
+      ],
+      "overflow": "visible",
+      "sw": 38,
+      "cw": 38,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-next",
+      "text": "next: Instant",
+      "fs": "10px",
+      "box": [
+       272.1,
+       612.5,
+       61.8,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 62,
+      "cw": 62,
+      "textOutside": false,
+      "textLines": 1
+     }
+    ],
+    "covered": [],
+    "innerOverflowsBtn": false,
+    "autoState": {
+     "text": "turbo · presentation only",
+     "hidden": false,
+     "kind": "turbo",
+     "visible": false
+    },
+    "html": {
+     "next": "turbo",
+     "inForce": "turbo",
+     "cls": "gfx v2on s8 turbo"
+    },
+    "vw": 360
+   },
+   {
+    "step": "tap2",
+    "id": "v2Turbo",
+    "label": "Speed Instant, 3 of 3. Tap for Normal. Same odds.",
+    "title": "Speed Instant, 3 of 3. Tap for Normal. Same odds.",
+    "pressed": "true",
+    "dpace": "instant",
+    "btnBox": [
+     256,
+     584,
+     94,
+     44
+    ],
+    "btnSW": [
+     94,
+     94,
+     44,
+     44
+    ],
+    "btnOverflow": "visible",
+    "kids": [
+     {
+      "cls": "",
+      "text": "Speed",
+      "fs": "10px",
+      "box": [
+       273.2,
+       589.5,
+       34.9,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 35,
+      "cw": 35,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-pips",
+      "text": "",
+      "fs": "12px",
+      "box": [
+       313.8,
+       592,
+       19,
+       5
+      ],
+      "overflow": "visible",
+      "sw": 19,
+      "cw": 19,
+      "textOutside": false,
+      "textLines": 3
+     },
+     {
+      "cls": "",
+      "text": "Instant",
+      "fs": "13px",
+      "box": [
+       279.1,
+       599.5,
+       47.8,
+       13
+      ],
+      "overflow": "visible",
+      "sw": 48,
+      "cw": 48,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-next",
+      "text": "next: Normal",
+      "fs": "10px",
+      "box": [
+       272.3,
+       612.5,
+       61.4,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 61,
+      "cw": 61,
+      "textOutside": false,
+      "textLines": 1
+     }
+    ],
+    "covered": [],
+    "innerOverflowsBtn": false,
+    "autoState": {
+     "text": "instant · presentation only",
+     "hidden": false,
+     "kind": "turbo",
+     "visible": false
+    },
+    "html": {
+     "next": "instant",
+     "inForce": "instant",
+     "cls": "gfx v2on s8 turbo instant"
+    },
+    "vw": 360
+   },
+   {
+    "step": "tap3",
+    "id": "v2Turbo",
+    "label": "Speed Normal, 1 of 3. Tap for Turbo. Same odds.",
+    "title": "Speed Normal, 1 of 3. Tap for Turbo. Same odds.",
+    "pressed": "false",
+    "dpace": "normal",
+    "btnBox": [
+     256,
+     584,
+     94,
+     44
+    ],
+    "btnSW": [
+     94,
+     94,
+     44,
+     44
+    ],
+    "btnOverflow": "visible",
+    "kids": [
+     {
+      "cls": "",
+      "text": "Speed",
+      "fs": "10px",
+      "box": [
+       274,
+       589.5,
+       34.9,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 35,
+      "cw": 35,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-pips",
+      "text": "",
+      "fs": "12px",
+      "box": [
+       312.9,
+       592,
+       19,
+       5
+      ],
+      "overflow": "visible",
+      "sw": 19,
+      "cw": 19,
+      "textOutside": false,
+      "textLines": 3
+     },
+     {
+      "cls": "",
+      "text": "Normal",
+      "fs": "13px",
+      "box": [
+       279.8,
+       599.5,
+       46.5,
+       13
+      ],
+      "overflow": "visible",
+      "sw": 46,
+      "cw": 46,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-next",
+      "text": "next: Turbo",
+      "fs": "10px",
+      "box": [
+       275.8,
+       612.5,
+       54.4,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 54,
+      "cw": 54,
+      "textOutside": false,
+      "textLines": 1
+     }
+    ],
+    "covered": [],
+    "innerOverflowsBtn": false,
+    "autoState": {
+     "text": "",
+     "hidden": true,
+     "kind": "turbo",
+     "visible": false
+    },
+    "html": {
+     "next": "normal",
+     "inForce": "normal",
+     "cls": "gfx v2on s8"
+    },
+    "vw": 360
+   },
+   {
+    "step": "tap4",
+    "id": "v2Turbo",
+    "label": "Speed Turbo, 2 of 3. Tap for Instant. Same odds.",
+    "title": "Speed Turbo, 2 of 3. Tap for Instant. Same odds.",
+    "pressed": "true",
+    "dpace": "turbo",
+    "btnBox": [
+     256,
+     584,
+     94,
+     44
+    ],
+    "btnSW": [
+     94,
+     94,
+     44,
+     44
+    ],
+    "btnOverflow": "visible",
+    "kids": [
+     {
+      "cls": "",
+      "text": "Speed",
+      "fs": "10px",
+      "box": [
+       273.1,
+       589.5,
+       34.9,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 35,
+      "cw": 35,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-pips",
+      "text": "",
+      "fs": "12px",
+      "box": [
+       313.9,
+       592,
+       19,
+       5
+      ],
+      "overflow": "visible",
+      "sw": 19,
+      "cw": 19,
+      "textOutside": false,
+      "textLines": 3
+     },
+     {
+      "cls": "",
+      "text": "Turbo",
+      "fs": "13px",
+      "box": [
+       284,
+       599.5,
+       37.9,
+       13
+      ],
+      "overflow": "visible",
+      "sw": 38,
+      "cw": 38,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-next",
+      "text": "next: Instant",
+      "fs": "10px",
+      "box": [
+       272.1,
+       612.5,
+       61.8,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 62,
+      "cw": 62,
+      "textOutside": false,
+      "textLines": 1
+     }
+    ],
+    "covered": [],
+    "innerOverflowsBtn": false,
+    "autoState": {
+     "text": "turbo · presentation only",
+     "hidden": false,
+     "kind": "turbo",
+     "visible": false
+    },
+    "html": {
+     "next": "turbo",
+     "inForce": "turbo",
+     "cls": "gfx v2on s8 turbo"
+    },
+    "vw": 360
+   }
+  ],
+  "errs": []
+ },
+ "375x667": {
+  "states": [
+   {
+    "step": "initial",
+    "id": "v2Turbo",
+    "label": "Speed Normal, 1 of 3. Tap for Turbo. Same odds.",
+    "title": "Speed Normal, 1 of 3. Tap for Turbo. Same odds.",
+    "pressed": "false",
+    "dpace": "normal",
+    "btnBox": [
+     263.5,
+     587,
+     101.5,
+     44
+    ],
+    "btnSW": [
+     102,
+     102,
+     44,
+     44
+    ],
+    "btnOverflow": "visible",
+    "kids": [
+     {
+      "cls": "",
+      "text": "Speed",
+      "fs": "10px",
+      "box": [
+       285.3,
+       592.5,
+       34.9,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 35,
+      "cw": 35,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-pips",
+      "text": "",
+      "fs": "12px",
+      "box": [
+       324.2,
+       595,
+       19,
+       5
+      ],
+      "overflow": "visible",
+      "sw": 19,
+      "cw": 19,
+      "textOutside": false,
+      "textLines": 3
+     },
+     {
+      "cls": "",
+      "text": "Normal",
+      "fs": "13px",
+      "box": [
+       291,
+       602.5,
+       46.5,
+       13
+      ],
+      "overflow": "visible",
+      "sw": 46,
+      "cw": 46,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-next",
+      "text": "next: Turbo",
+      "fs": "10px",
+      "box": [
+       287,
+       615.5,
+       54.4,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 54,
+      "cw": 54,
+      "textOutside": false,
+      "textLines": 1
+     }
+    ],
+    "covered": [],
+    "innerOverflowsBtn": false,
+    "autoState": {
+     "text": "",
+     "hidden": true,
+     "kind": "turbo",
+     "visible": false
+    },
+    "html": {
+     "next": "normal",
+     "inForce": "normal",
+     "cls": "gfx v2on s8"
+    },
+    "vw": 375
+   },
+   {
+    "step": "tap1",
+    "id": "v2Turbo",
+    "label": "Speed Turbo, 2 of 3. Tap for Instant. Same odds.",
+    "title": "Speed Turbo, 2 of 3. Tap for Instant. Same odds.",
+    "pressed": "true",
+    "dpace": "turbo",
+    "btnBox": [
+     263.5,
+     587,
+     101.5,
+     44
+    ],
+    "btnSW": [
+     102,
+     102,
+     44,
+     44
+    ],
+    "btnOverflow": "visible",
+    "kids": [
+     {
+      "cls": "",
+      "text": "Speed",
+      "fs": "10px",
+      "box": [
+       284.3,
+       592.5,
+       34.9,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 35,
+      "cw": 35,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-pips",
+      "text": "",
+      "fs": "12px",
+      "box": [
+       325.2,
+       595,
+       19,
+       5
+      ],
+      "overflow": "visible",
+      "sw": 19,
+      "cw": 19,
+      "textOutside": false,
+      "textLines": 3
+     },
+     {
+      "cls": "",
+      "text": "Turbo",
+      "fs": "13px",
+      "box": [
+       295.3,
+       602.5,
+       37.9,
+       13
+      ],
+      "overflow": "visible",
+      "sw": 38,
+      "cw": 38,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-next",
+      "text": "next: Instant",
+      "fs": "10px",
+      "box": [
+       283.3,
+       615.5,
+       61.8,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 62,
+      "cw": 62,
+      "textOutside": false,
+      "textLines": 1
+     }
+    ],
+    "covered": [],
+    "innerOverflowsBtn": false,
+    "autoState": {
+     "text": "turbo · presentation only",
+     "hidden": false,
+     "kind": "turbo",
+     "visible": false
+    },
+    "html": {
+     "next": "turbo",
+     "inForce": "turbo",
+     "cls": "gfx v2on s8 turbo"
+    },
+    "vw": 375
+   },
+   {
+    "step": "tap2",
+    "id": "v2Turbo",
+    "label": "Speed Instant, 3 of 3. Tap for Normal. Same odds.",
+    "title": "Speed Instant, 3 of 3. Tap for Normal. Same odds.",
+    "pressed": "true",
+    "dpace": "instant",
+    "btnBox": [
+     263.5,
+     587,
+     101.5,
+     44
+    ],
+    "btnSW": [
+     102,
+     102,
+     44,
+     44
+    ],
+    "btnOverflow": "visible",
+    "kids": [
+     {
+      "cls": "",
+      "text": "Speed",
+      "fs": "10px",
+      "box": [
+       284.4,
+       592.5,
+       34.9,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 35,
+      "cw": 35,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-pips",
+      "text": "",
+      "fs": "12px",
+      "box": [
+       325.1,
+       595,
+       19,
+       5
+      ],
+      "overflow": "visible",
+      "sw": 19,
+      "cw": 19,
+      "textOutside": false,
+      "textLines": 3
+     },
+     {
+      "cls": "",
+      "text": "Instant",
+      "fs": "13px",
+      "box": [
+       290.3,
+       602.5,
+       47.8,
+       13
+      ],
+      "overflow": "visible",
+      "sw": 48,
+      "cw": 48,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-next",
+      "text": "next: Normal",
+      "fs": "10px",
+      "box": [
+       283.6,
+       615.5,
+       61.4,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 61,
+      "cw": 61,
+      "textOutside": false,
+      "textLines": 1
+     }
+    ],
+    "covered": [],
+    "innerOverflowsBtn": false,
+    "autoState": {
+     "text": "instant · presentation only",
+     "hidden": false,
+     "kind": "turbo",
+     "visible": false
+    },
+    "html": {
+     "next": "instant",
+     "inForce": "instant",
+     "cls": "gfx v2on s8 turbo instant"
+    },
+    "vw": 375
+   },
+   {
+    "step": "tap3",
+    "id": "v2Turbo",
+    "label": "Speed Normal, 1 of 3. Tap for Turbo. Same odds.",
+    "title": "Speed Normal, 1 of 3. Tap for Turbo. Same odds.",
+    "pressed": "false",
+    "dpace": "normal",
+    "btnBox": [
+     263.5,
+     587,
+     101.5,
+     44
+    ],
+    "btnSW": [
+     102,
+     102,
+     44,
+     44
+    ],
+    "btnOverflow": "visible",
+    "kids": [
+     {
+      "cls": "",
+      "text": "Speed",
+      "fs": "10px",
+      "box": [
+       285.3,
+       592.5,
+       34.9,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 35,
+      "cw": 35,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-pips",
+      "text": "",
+      "fs": "12px",
+      "box": [
+       324.2,
+       595,
+       19,
+       5
+      ],
+      "overflow": "visible",
+      "sw": 19,
+      "cw": 19,
+      "textOutside": false,
+      "textLines": 3
+     },
+     {
+      "cls": "",
+      "text": "Normal",
+      "fs": "13px",
+      "box": [
+       291,
+       602.5,
+       46.5,
+       13
+      ],
+      "overflow": "visible",
+      "sw": 46,
+      "cw": 46,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-next",
+      "text": "next: Turbo",
+      "fs": "10px",
+      "box": [
+       287,
+       615.5,
+       54.4,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 54,
+      "cw": 54,
+      "textOutside": false,
+      "textLines": 1
+     }
+    ],
+    "covered": [],
+    "innerOverflowsBtn": false,
+    "autoState": {
+     "text": "",
+     "hidden": true,
+     "kind": "turbo",
+     "visible": false
+    },
+    "html": {
+     "next": "normal",
+     "inForce": "normal",
+     "cls": "gfx v2on s8"
+    },
+    "vw": 375
+   },
+   {
+    "step": "tap4",
+    "id": "v2Turbo",
+    "label": "Speed Turbo, 2 of 3. Tap for Instant. Same odds.",
+    "title": "Speed Turbo, 2 of 3. Tap for Instant. Same odds.",
+    "pressed": "true",
+    "dpace": "turbo",
+    "btnBox": [
+     263.5,
+     587,
+     101.5,
+     44
+    ],
+    "btnSW": [
+     102,
+     102,
+     44,
+     44
+    ],
+    "btnOverflow": "visible",
+    "kids": [
+     {
+      "cls": "",
+      "text": "Speed",
+      "fs": "10px",
+      "box": [
+       284.3,
+       592.5,
+       34.9,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 35,
+      "cw": 35,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-pips",
+      "text": "",
+      "fs": "12px",
+      "box": [
+       325.2,
+       595,
+       19,
+       5
+      ],
+      "overflow": "visible",
+      "sw": 19,
+      "cw": 19,
+      "textOutside": false,
+      "textLines": 3
+     },
+     {
+      "cls": "",
+      "text": "Turbo",
+      "fs": "13px",
+      "box": [
+       295.3,
+       602.5,
+       37.9,
+       13
+      ],
+      "overflow": "visible",
+      "sw": 38,
+      "cw": 38,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-next",
+      "text": "next: Instant",
+      "fs": "10px",
+      "box": [
+       283.3,
+       615.5,
+       61.8,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 62,
+      "cw": 62,
+      "textOutside": false,
+      "textLines": 1
+     }
+    ],
+    "covered": [],
+    "innerOverflowsBtn": false,
+    "autoState": {
+     "text": "turbo · presentation only",
+     "hidden": false,
+     "kind": "turbo",
+     "visible": false
+    },
+    "html": {
+     "next": "turbo",
+     "inForce": "turbo",
+     "cls": "gfx v2on s8 turbo"
+    },
+    "vw": 375
+   }
+  ],
+  "errs": []
+ },
+ "390x844": {
+  "states": [
+   {
+    "step": "initial",
+    "id": "v2Turbo",
+    "label": "Speed Normal, 1 of 3. Tap for Turbo. Same odds.",
+    "title": "Speed Normal, 1 of 3. Tap for Turbo. Same odds.",
+    "pressed": "false",
+    "dpace": "normal",
+    "btnBox": [
+     288,
+     740,
+     92,
+     44
+    ],
+    "btnSW": [
+     92,
+     92,
+     44,
+     44
+    ],
+    "btnOverflow": "visible",
+    "kids": [
+     {
+      "cls": "",
+      "text": "Speed",
+      "fs": "10px",
+      "box": [
+       305,
+       745.5,
+       34.9,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 35,
+      "cw": 35,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-pips",
+      "text": "",
+      "fs": "12px",
+      "box": [
+       343.9,
+       748,
+       19,
+       5
+      ],
+      "overflow": "visible",
+      "sw": 19,
+      "cw": 19,
+      "textOutside": false,
+      "textLines": 3
+     },
+     {
+      "cls": "",
+      "text": "Normal",
+      "fs": "13px",
+      "box": [
+       310.8,
+       755.5,
+       46.5,
+       13
+      ],
+      "overflow": "visible",
+      "sw": 46,
+      "cw": 46,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-next",
+      "text": "next: Turbo",
+      "fs": "10px",
+      "box": [
+       306.8,
+       768.5,
+       54.4,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 54,
+      "cw": 54,
+      "textOutside": false,
+      "textLines": 1
+     }
+    ],
+    "covered": [],
+    "innerOverflowsBtn": false,
+    "autoState": {
+     "text": "",
+     "hidden": true,
+     "kind": "turbo",
+     "visible": false
+    },
+    "html": {
+     "next": "normal",
+     "inForce": "normal",
+     "cls": "gfx v2on s8"
+    },
+    "vw": 390
+   },
+   {
+    "step": "tap1",
+    "id": "v2Turbo",
+    "label": "Speed Turbo, 2 of 3. Tap for Instant. Same odds.",
+    "title": "Speed Turbo, 2 of 3. Tap for Instant. Same odds.",
+    "pressed": "true",
+    "dpace": "turbo",
+    "btnBox": [
+     288,
+     740,
+     92,
+     44
+    ],
+    "btnSW": [
+     92,
+     92,
+     44,
+     44
+    ],
+    "btnOverflow": "visible",
+    "kids": [
+     {
+      "cls": "",
+      "text": "Speed",
+      "fs": "10px",
+      "box": [
+       304.1,
+       745.5,
+       34.9,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 35,
+      "cw": 35,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-pips",
+      "text": "",
+      "fs": "12px",
+      "box": [
+       344.9,
+       748,
+       19,
+       5
+      ],
+      "overflow": "visible",
+      "sw": 19,
+      "cw": 19,
+      "textOutside": false,
+      "textLines": 3
+     },
+     {
+      "cls": "",
+      "text": "Turbo",
+      "fs": "13px",
+      "box": [
+       315,
+       755.5,
+       37.9,
+       13
+      ],
+      "overflow": "visible",
+      "sw": 38,
+      "cw": 38,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-next",
+      "text": "next: Instant",
+      "fs": "10px",
+      "box": [
+       303.1,
+       768.5,
+       61.8,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 62,
+      "cw": 62,
+      "textOutside": false,
+      "textLines": 1
+     }
+    ],
+    "covered": [],
+    "innerOverflowsBtn": false,
+    "autoState": {
+     "text": "turbo · presentation only",
+     "hidden": false,
+     "kind": "turbo",
+     "visible": false
+    },
+    "html": {
+     "next": "turbo",
+     "inForce": "turbo",
+     "cls": "gfx v2on s8 turbo"
+    },
+    "vw": 390
+   },
+   {
+    "step": "tap2",
+    "id": "v2Turbo",
+    "label": "Speed Instant, 3 of 3. Tap for Normal. Same odds.",
+    "title": "Speed Instant, 3 of 3. Tap for Normal. Same odds.",
+    "pressed": "true",
+    "dpace": "instant",
+    "btnBox": [
+     288,
+     740,
+     92,
+     44
+    ],
+    "btnSW": [
+     92,
+     92,
+     44,
+     44
+    ],
+    "btnOverflow": "visible",
+    "kids": [
+     {
+      "cls": "",
+      "text": "Speed",
+      "fs": "10px",
+      "box": [
+       304.2,
+       745.5,
+       34.9,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 35,
+      "cw": 35,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-pips",
+      "text": "",
+      "fs": "12px",
+      "box": [
+       344.8,
+       748,
+       19,
+       5
+      ],
+      "overflow": "visible",
+      "sw": 19,
+      "cw": 19,
+      "textOutside": false,
+      "textLines": 3
+     },
+     {
+      "cls": "",
+      "text": "Instant",
+      "fs": "13px",
+      "box": [
+       310.1,
+       755.5,
+       47.8,
+       13
+      ],
+      "overflow": "visible",
+      "sw": 48,
+      "cw": 48,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-next",
+      "text": "next: Normal",
+      "fs": "10px",
+      "box": [
+       303.3,
+       768.5,
+       61.4,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 61,
+      "cw": 61,
+      "textOutside": false,
+      "textLines": 1
+     }
+    ],
+    "covered": [],
+    "innerOverflowsBtn": false,
+    "autoState": {
+     "text": "instant · presentation only",
+     "hidden": false,
+     "kind": "turbo",
+     "visible": false
+    },
+    "html": {
+     "next": "instant",
+     "inForce": "instant",
+     "cls": "gfx v2on s8 turbo instant"
+    },
+    "vw": 390
+   },
+   {
+    "step": "tap3",
+    "id": "v2Turbo",
+    "label": "Speed Normal, 1 of 3. Tap for Turbo. Same odds.",
+    "title": "Speed Normal, 1 of 3. Tap for Turbo. Same odds.",
+    "pressed": "false",
+    "dpace": "normal",
+    "btnBox": [
+     288,
+     740,
+     92,
+     44
+    ],
+    "btnSW": [
+     92,
+     92,
+     44,
+     44
+    ],
+    "btnOverflow": "visible",
+    "kids": [
+     {
+      "cls": "",
+      "text": "Speed",
+      "fs": "10px",
+      "box": [
+       305,
+       745.5,
+       34.9,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 35,
+      "cw": 35,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-pips",
+      "text": "",
+      "fs": "12px",
+      "box": [
+       343.9,
+       748,
+       19,
+       5
+      ],
+      "overflow": "visible",
+      "sw": 19,
+      "cw": 19,
+      "textOutside": false,
+      "textLines": 3
+     },
+     {
+      "cls": "",
+      "text": "Normal",
+      "fs": "13px",
+      "box": [
+       310.8,
+       755.5,
+       46.5,
+       13
+      ],
+      "overflow": "visible",
+      "sw": 46,
+      "cw": 46,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-next",
+      "text": "next: Turbo",
+      "fs": "10px",
+      "box": [
+       306.8,
+       768.5,
+       54.4,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 54,
+      "cw": 54,
+      "textOutside": false,
+      "textLines": 1
+     }
+    ],
+    "covered": [],
+    "innerOverflowsBtn": false,
+    "autoState": {
+     "text": "",
+     "hidden": true,
+     "kind": "turbo",
+     "visible": false
+    },
+    "html": {
+     "next": "normal",
+     "inForce": "normal",
+     "cls": "gfx v2on s8"
+    },
+    "vw": 390
+   },
+   {
+    "step": "tap4",
+    "id": "v2Turbo",
+    "label": "Speed Turbo, 2 of 3. Tap for Instant. Same odds.",
+    "title": "Speed Turbo, 2 of 3. Tap for Instant. Same odds.",
+    "pressed": "true",
+    "dpace": "turbo",
+    "btnBox": [
+     288,
+     740,
+     92,
+     44
+    ],
+    "btnSW": [
+     92,
+     92,
+     44,
+     44
+    ],
+    "btnOverflow": "visible",
+    "kids": [
+     {
+      "cls": "",
+      "text": "Speed",
+      "fs": "10px",
+      "box": [
+       304.1,
+       745.5,
+       34.9,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 35,
+      "cw": 35,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-pips",
+      "text": "",
+      "fs": "12px",
+      "box": [
+       344.9,
+       748,
+       19,
+       5
+      ],
+      "overflow": "visible",
+      "sw": 19,
+      "cw": 19,
+      "textOutside": false,
+      "textLines": 3
+     },
+     {
+      "cls": "",
+      "text": "Turbo",
+      "fs": "13px",
+      "box": [
+       315,
+       755.5,
+       37.9,
+       13
+      ],
+      "overflow": "visible",
+      "sw": 38,
+      "cw": 38,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-next",
+      "text": "next: Instant",
+      "fs": "10px",
+      "box": [
+       303.1,
+       768.5,
+       61.8,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 62,
+      "cw": 62,
+      "textOutside": false,
+      "textLines": 1
+     }
+    ],
+    "covered": [],
+    "innerOverflowsBtn": false,
+    "autoState": {
+     "text": "turbo · presentation only",
+     "hidden": false,
+     "kind": "turbo",
+     "visible": false
+    },
+    "html": {
+     "next": "turbo",
+     "inForce": "turbo",
+     "cls": "gfx v2on s8 turbo"
+    },
+    "vw": 390
+   }
+  ],
+  "errs": []
+ },
+ "412x915": {
+  "states": [
+   {
+    "step": "initial",
+    "id": "v2Turbo",
+    "label": "Speed Normal, 1 of 3. Tap for Turbo. Same odds.",
+    "title": "Speed Normal, 1 of 3. Tap for Turbo. Same odds.",
+    "pressed": "false",
+    "dpace": "normal",
+    "btnBox": [
+     299,
+     811,
+     103,
+     44
+    ],
+    "btnSW": [
+     103,
+     103,
+     44,
+     44
+    ],
+    "btnOverflow": "visible",
+    "kids": [
+     {
+      "cls": "",
+      "text": "Speed",
+      "fs": "10px",
+      "box": [
+       335.6,
+       816.5,
+       34.9,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 35,
+      "cw": 35,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-pips",
+      "text": "",
+      "fs": "12px",
+      "box": [
+       374.5,
+       819,
+       19,
+       5
+      ],
+      "overflow": "visible",
+      "sw": 19,
+      "cw": 19,
+      "textOutside": false,
+      "textLines": 3
+     },
+     {
+      "cls": "",
+      "text": "Normal",
+      "fs": "13px",
+      "box": [
+       335.6,
+       826.5,
+       46.5,
+       13
+      ],
+      "overflow": "visible",
+      "sw": 46,
+      "cw": 46,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-next",
+      "text": "next: Turbo",
+      "fs": "10px",
+      "box": [
+       335.6,
+       839.5,
+       54.4,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 54,
+      "cw": 54,
+      "textOutside": false,
+      "textLines": 1
+     }
+    ],
+    "covered": [],
+    "innerOverflowsBtn": false,
+    "autoState": {
+     "text": "",
+     "hidden": true,
+     "kind": "turbo",
+     "visible": false
+    },
+    "html": {
+     "next": "normal",
+     "inForce": "normal",
+     "cls": "gfx v2on s8"
+    },
+    "vw": 412
+   },
+   {
+    "step": "tap1",
+    "id": "v2Turbo",
+    "label": "Speed Turbo, 2 of 3. Tap for Instant. Same odds.",
+    "title": "Speed Turbo, 2 of 3. Tap for Instant. Same odds.",
+    "pressed": "true",
+    "dpace": "turbo",
+    "btnBox": [
+     299,
+     811,
+     103,
+     44
+    ],
+    "btnSW": [
+     103,
+     103,
+     44,
+     44
+    ],
+    "btnOverflow": "visible",
+    "kids": [
+     {
+      "cls": "",
+      "text": "Speed",
+      "fs": "10px",
+      "box": [
+       333.6,
+       816.5,
+       34.9,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 35,
+      "cw": 35,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-pips",
+      "text": "",
+      "fs": "12px",
+      "box": [
+       374.4,
+       819,
+       19,
+       5
+      ],
+      "overflow": "visible",
+      "sw": 19,
+      "cw": 19,
+      "textOutside": false,
+      "textLines": 3
+     },
+     {
+      "cls": "",
+      "text": "Turbo",
+      "fs": "13px",
+      "box": [
+       333.6,
+       826.5,
+       37.9,
+       13
+      ],
+      "overflow": "visible",
+      "sw": 38,
+      "cw": 38,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-next",
+      "text": "next: Instant",
+      "fs": "10px",
+      "box": [
+       333.6,
+       839.5,
+       61.8,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 62,
+      "cw": 62,
+      "textOutside": false,
+      "textLines": 1
+     }
+    ],
+    "covered": [],
+    "innerOverflowsBtn": false,
+    "autoState": {
+     "text": "turbo · presentation only",
+     "hidden": false,
+     "kind": "turbo",
+     "visible": false
+    },
+    "html": {
+     "next": "turbo",
+     "inForce": "turbo",
+     "cls": "gfx v2on s8 turbo"
+    },
+    "vw": 412
+   },
+   {
+    "step": "tap2",
+    "id": "v2Turbo",
+    "label": "Speed Instant, 3 of 3. Tap for Normal. Same odds.",
+    "title": "Speed Instant, 3 of 3. Tap for Normal. Same odds.",
+    "pressed": "true",
+    "dpace": "instant",
+    "btnBox": [
+     299,
+     811,
+     103,
+     44
+    ],
+    "btnSW": [
+     103,
+     103,
+     44,
+     44
+    ],
+    "btnOverflow": "visible",
+    "kids": [
+     {
+      "cls": "",
+      "text": "Speed",
+      "fs": "10px",
+      "box": [
+       333.8,
+       816.5,
+       34.9,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 35,
+      "cw": 35,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-pips",
+      "text": "",
+      "fs": "12px",
+      "box": [
+       374.4,
+       819,
+       19,
+       5
+      ],
+      "overflow": "visible",
+      "sw": 19,
+      "cw": 19,
+      "textOutside": false,
+      "textLines": 3
+     },
+     {
+      "cls": "",
+      "text": "Instant",
+      "fs": "13px",
+      "box": [
+       333.8,
+       826.5,
+       47.8,
+       13
+      ],
+      "overflow": "visible",
+      "sw": 48,
+      "cw": 48,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-next",
+      "text": "next: Normal",
+      "fs": "10px",
+      "box": [
+       333.8,
+       839.5,
+       61.4,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 61,
+      "cw": 61,
+      "textOutside": false,
+      "textLines": 1
+     }
+    ],
+    "covered": [],
+    "innerOverflowsBtn": false,
+    "autoState": {
+     "text": "instant · presentation only",
+     "hidden": false,
+     "kind": "turbo",
+     "visible": false
+    },
+    "html": {
+     "next": "instant",
+     "inForce": "instant",
+     "cls": "gfx v2on s8 turbo instant"
+    },
+    "vw": 412
+   },
+   {
+    "step": "tap3",
+    "id": "v2Turbo",
+    "label": "Speed Normal, 1 of 3. Tap for Turbo. Same odds.",
+    "title": "Speed Normal, 1 of 3. Tap for Turbo. Same odds.",
+    "pressed": "false",
+    "dpace": "normal",
+    "btnBox": [
+     299,
+     811,
+     103,
+     44
+    ],
+    "btnSW": [
+     103,
+     103,
+     44,
+     44
+    ],
+    "btnOverflow": "visible",
+    "kids": [
+     {
+      "cls": "",
+      "text": "Speed",
+      "fs": "10px",
+      "box": [
+       335.6,
+       816.5,
+       34.9,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 35,
+      "cw": 35,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-pips",
+      "text": "",
+      "fs": "12px",
+      "box": [
+       374.5,
+       819,
+       19,
+       5
+      ],
+      "overflow": "visible",
+      "sw": 19,
+      "cw": 19,
+      "textOutside": false,
+      "textLines": 3
+     },
+     {
+      "cls": "",
+      "text": "Normal",
+      "fs": "13px",
+      "box": [
+       335.6,
+       826.5,
+       46.5,
+       13
+      ],
+      "overflow": "visible",
+      "sw": 46,
+      "cw": 46,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-next",
+      "text": "next: Turbo",
+      "fs": "10px",
+      "box": [
+       335.6,
+       839.5,
+       54.4,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 54,
+      "cw": 54,
+      "textOutside": false,
+      "textLines": 1
+     }
+    ],
+    "covered": [],
+    "innerOverflowsBtn": false,
+    "autoState": {
+     "text": "",
+     "hidden": true,
+     "kind": "turbo",
+     "visible": false
+    },
+    "html": {
+     "next": "normal",
+     "inForce": "normal",
+     "cls": "gfx v2on s8"
+    },
+    "vw": 412
+   },
+   {
+    "step": "tap4",
+    "id": "v2Turbo",
+    "label": "Speed Turbo, 2 of 3. Tap for Instant. Same odds.",
+    "title": "Speed Turbo, 2 of 3. Tap for Instant. Same odds.",
+    "pressed": "true",
+    "dpace": "turbo",
+    "btnBox": [
+     299,
+     811,
+     103,
+     44
+    ],
+    "btnSW": [
+     103,
+     103,
+     44,
+     44
+    ],
+    "btnOverflow": "visible",
+    "kids": [
+     {
+      "cls": "",
+      "text": "Speed",
+      "fs": "10px",
+      "box": [
+       333.6,
+       816.5,
+       34.9,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 35,
+      "cw": 35,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-pips",
+      "text": "",
+      "fs": "12px",
+      "box": [
+       374.4,
+       819,
+       19,
+       5
+      ],
+      "overflow": "visible",
+      "sw": 19,
+      "cw": 19,
+      "textOutside": false,
+      "textLines": 3
+     },
+     {
+      "cls": "",
+      "text": "Turbo",
+      "fs": "13px",
+      "box": [
+       333.6,
+       826.5,
+       37.9,
+       13
+      ],
+      "overflow": "visible",
+      "sw": 38,
+      "cw": 38,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-next",
+      "text": "next: Instant",
+      "fs": "10px",
+      "box": [
+       333.6,
+       839.5,
+       61.8,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 62,
+      "cw": 62,
+      "textOutside": false,
+      "textLines": 1
+     }
+    ],
+    "covered": [],
+    "innerOverflowsBtn": false,
+    "autoState": {
+     "text": "turbo · presentation only",
+     "hidden": false,
+     "kind": "turbo",
+     "visible": false
+    },
+    "html": {
+     "next": "turbo",
+     "inForce": "turbo",
+     "cls": "gfx v2on s8 turbo"
+    },
+    "vw": 412
+   }
+  ],
+  "errs": []
+ },
+ "430x932": {
+  "states": [
+   {
+    "step": "initial",
+    "id": "v2Turbo",
+    "label": "Speed Normal, 1 of 3. Tap for Turbo. Same odds.",
+    "title": "Speed Normal, 1 of 3. Tap for Turbo. Same odds.",
+    "pressed": "false",
+    "dpace": "normal",
+    "btnBox": [
+     308,
+     828,
+     112,
+     44
+    ],
+    "btnSW": [
+     112,
+     112,
+     44,
+     44
+    ],
+    "btnOverflow": "visible",
+    "kids": [
+     {
+      "cls": "",
+      "text": "Speed",
+      "fs": "10px",
+      "box": [
+       349.1,
+       833.5,
+       34.9,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 35,
+      "cw": 35,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-pips",
+      "text": "",
+      "fs": "12px",
+      "box": [
+       388,
+       836,
+       19,
+       5
+      ],
+      "overflow": "visible",
+      "sw": 19,
+      "cw": 19,
+      "textOutside": false,
+      "textLines": 3
+     },
+     {
+      "cls": "",
+      "text": "Normal",
+      "fs": "13px",
+      "box": [
+       349.1,
+       843.5,
+       46.5,
+       13
+      ],
+      "overflow": "visible",
+      "sw": 46,
+      "cw": 46,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-next",
+      "text": "next: Turbo",
+      "fs": "10px",
+      "box": [
+       349.1,
+       856.5,
+       54.4,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 54,
+      "cw": 54,
+      "textOutside": false,
+      "textLines": 1
+     }
+    ],
+    "covered": [],
+    "innerOverflowsBtn": false,
+    "autoState": {
+     "text": "",
+     "hidden": true,
+     "kind": "turbo",
+     "visible": false
+    },
+    "html": {
+     "next": "normal",
+     "inForce": "normal",
+     "cls": "gfx v2on s8"
+    },
+    "vw": 430
+   },
+   {
+    "step": "tap1",
+    "id": "v2Turbo",
+    "label": "Speed Turbo, 2 of 3. Tap for Instant. Same odds.",
+    "title": "Speed Turbo, 2 of 3. Tap for Instant. Same odds.",
+    "pressed": "true",
+    "dpace": "turbo",
+    "btnBox": [
+     308,
+     828,
+     112,
+     44
+    ],
+    "btnSW": [
+     112,
+     112,
+     44,
+     44
+    ],
+    "btnOverflow": "visible",
+    "kids": [
+     {
+      "cls": "",
+      "text": "Speed",
+      "fs": "10px",
+      "box": [
+       347.1,
+       833.5,
+       34.9,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 35,
+      "cw": 35,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-pips",
+      "text": "",
+      "fs": "12px",
+      "box": [
+       387.9,
+       836,
+       19,
+       5
+      ],
+      "overflow": "visible",
+      "sw": 19,
+      "cw": 19,
+      "textOutside": false,
+      "textLines": 3
+     },
+     {
+      "cls": "",
+      "text": "Turbo",
+      "fs": "13px",
+      "box": [
+       347.1,
+       843.5,
+       37.9,
+       13
+      ],
+      "overflow": "visible",
+      "sw": 38,
+      "cw": 38,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-next",
+      "text": "next: Instant",
+      "fs": "10px",
+      "box": [
+       347.1,
+       856.5,
+       61.8,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 62,
+      "cw": 62,
+      "textOutside": false,
+      "textLines": 1
+     }
+    ],
+    "covered": [],
+    "innerOverflowsBtn": false,
+    "autoState": {
+     "text": "turbo · presentation only",
+     "hidden": false,
+     "kind": "turbo",
+     "visible": false
+    },
+    "html": {
+     "next": "turbo",
+     "inForce": "turbo",
+     "cls": "gfx v2on s8 turbo"
+    },
+    "vw": 430
+   },
+   {
+    "step": "tap2",
+    "id": "v2Turbo",
+    "label": "Speed Instant, 3 of 3. Tap for Normal. Same odds.",
+    "title": "Speed Instant, 3 of 3. Tap for Normal. Same odds.",
+    "pressed": "true",
+    "dpace": "instant",
+    "btnBox": [
+     308,
+     828,
+     112,
+     44
+    ],
+    "btnSW": [
+     112,
+     112,
+     44,
+     44
+    ],
+    "btnOverflow": "visible",
+    "kids": [
+     {
+      "cls": "",
+      "text": "Speed",
+      "fs": "10px",
+      "box": [
+       347.3,
+       833.5,
+       34.9,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 35,
+      "cw": 35,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-pips",
+      "text": "",
+      "fs": "12px",
+      "box": [
+       387.9,
+       836,
+       19,
+       5
+      ],
+      "overflow": "visible",
+      "sw": 19,
+      "cw": 19,
+      "textOutside": false,
+      "textLines": 3
+     },
+     {
+      "cls": "",
+      "text": "Instant",
+      "fs": "13px",
+      "box": [
+       347.3,
+       843.5,
+       47.8,
+       13
+      ],
+      "overflow": "visible",
+      "sw": 48,
+      "cw": 48,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-next",
+      "text": "next: Normal",
+      "fs": "10px",
+      "box": [
+       347.3,
+       856.5,
+       61.4,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 61,
+      "cw": 61,
+      "textOutside": false,
+      "textLines": 1
+     }
+    ],
+    "covered": [],
+    "innerOverflowsBtn": false,
+    "autoState": {
+     "text": "instant · presentation only",
+     "hidden": false,
+     "kind": "turbo",
+     "visible": false
+    },
+    "html": {
+     "next": "instant",
+     "inForce": "instant",
+     "cls": "gfx v2on s8 turbo instant"
+    },
+    "vw": 430
+   },
+   {
+    "step": "tap3",
+    "id": "v2Turbo",
+    "label": "Speed Normal, 1 of 3. Tap for Turbo. Same odds.",
+    "title": "Speed Normal, 1 of 3. Tap for Turbo. Same odds.",
+    "pressed": "false",
+    "dpace": "normal",
+    "btnBox": [
+     308,
+     828,
+     112,
+     44
+    ],
+    "btnSW": [
+     112,
+     112,
+     44,
+     44
+    ],
+    "btnOverflow": "visible",
+    "kids": [
+     {
+      "cls": "",
+      "text": "Speed",
+      "fs": "10px",
+      "box": [
+       349.1,
+       833.5,
+       34.9,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 35,
+      "cw": 35,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-pips",
+      "text": "",
+      "fs": "12px",
+      "box": [
+       388,
+       836,
+       19,
+       5
+      ],
+      "overflow": "visible",
+      "sw": 19,
+      "cw": 19,
+      "textOutside": false,
+      "textLines": 3
+     },
+     {
+      "cls": "",
+      "text": "Normal",
+      "fs": "13px",
+      "box": [
+       349.1,
+       843.5,
+       46.5,
+       13
+      ],
+      "overflow": "visible",
+      "sw": 46,
+      "cw": 46,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-next",
+      "text": "next: Turbo",
+      "fs": "10px",
+      "box": [
+       349.1,
+       856.5,
+       54.4,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 54,
+      "cw": 54,
+      "textOutside": false,
+      "textLines": 1
+     }
+    ],
+    "covered": [],
+    "innerOverflowsBtn": false,
+    "autoState": {
+     "text": "",
+     "hidden": true,
+     "kind": "turbo",
+     "visible": false
+    },
+    "html": {
+     "next": "normal",
+     "inForce": "normal",
+     "cls": "gfx v2on s8"
+    },
+    "vw": 430
+   },
+   {
+    "step": "tap4",
+    "id": "v2Turbo",
+    "label": "Speed Turbo, 2 of 3. Tap for Instant. Same odds.",
+    "title": "Speed Turbo, 2 of 3. Tap for Instant. Same odds.",
+    "pressed": "true",
+    "dpace": "turbo",
+    "btnBox": [
+     308,
+     828,
+     112,
+     44
+    ],
+    "btnSW": [
+     112,
+     112,
+     44,
+     44
+    ],
+    "btnOverflow": "visible",
+    "kids": [
+     {
+      "cls": "",
+      "text": "Speed",
+      "fs": "10px",
+      "box": [
+       347.1,
+       833.5,
+       34.9,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 35,
+      "cw": 35,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-pips",
+      "text": "",
+      "fs": "12px",
+      "box": [
+       387.9,
+       836,
+       19,
+       5
+      ],
+      "overflow": "visible",
+      "sw": 19,
+      "cw": 19,
+      "textOutside": false,
+      "textLines": 3
+     },
+     {
+      "cls": "",
+      "text": "Turbo",
+      "fs": "13px",
+      "box": [
+       347.1,
+       843.5,
+       37.9,
+       13
+      ],
+      "overflow": "visible",
+      "sw": 38,
+      "cw": 38,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-next",
+      "text": "next: Instant",
+      "fs": "10px",
+      "box": [
+       347.1,
+       856.5,
+       61.8,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 62,
+      "cw": 62,
+      "textOutside": false,
+      "textLines": 1
+     }
+    ],
+    "covered": [],
+    "innerOverflowsBtn": false,
+    "autoState": {
+     "text": "turbo · presentation only",
+     "hidden": false,
+     "kind": "turbo",
+     "visible": false
+    },
+    "html": {
+     "next": "turbo",
+     "inForce": "turbo",
+     "cls": "gfx v2on s8 turbo"
+    },
+    "vw": 430
+   }
+  ],
+  "errs": []
+ },
+ "1440x900": {
+  "states": [
+   {
+    "step": "initial",
+    "id": "v2Turbo",
+    "label": "Speed Normal, 1 of 3. Tap for Turbo. Same odds.",
+    "title": "Speed Normal, 1 of 3. Tap for Turbo. Same odds.",
+    "pressed": "false",
+    "dpace": "normal",
+    "btnBox": [
+     1176,
+     770,
+     124,
+     48
+    ],
+    "btnSW": [
+     124,
+     124,
+     48,
+     48
+    ],
+    "btnOverflow": "visible",
+    "kids": [
+     {
+      "cls": "",
+      "text": "Speed",
+      "fs": "10px",
+      "box": [
+       1224,
+       777.5,
+       34.9,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 35,
+      "cw": 35,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-pips",
+      "text": "",
+      "fs": "14px",
+      "box": [
+       1262.9,
+       780,
+       19,
+       5
+      ],
+      "overflow": "visible",
+      "sw": 19,
+      "cw": 19,
+      "textOutside": false,
+      "textLines": 3
+     },
+     {
+      "cls": "",
+      "text": "Normal",
+      "fs": "13px",
+      "box": [
+       1224,
+       787.5,
+       46.5,
+       13
+      ],
+      "overflow": "visible",
+      "sw": 46,
+      "cw": 46,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-next",
+      "text": "next: Turbo",
+      "fs": "10px",
+      "box": [
+       1224,
+       800.5,
+       54.4,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 54,
+      "cw": 54,
+      "textOutside": false,
+      "textLines": 1
+     }
+    ],
+    "covered": [],
+    "innerOverflowsBtn": false,
+    "autoState": {
+     "text": "",
+     "hidden": true,
+     "kind": "turbo",
+     "visible": false
+    },
+    "html": {
+     "next": "normal",
+     "inForce": "normal",
+     "cls": "gfx v2on s8"
+    },
+    "vw": 1440
+   },
+   {
+    "step": "tap1",
+    "id": "v2Turbo",
+    "label": "Speed Turbo, 2 of 3. Tap for Instant. Same odds.",
+    "title": "Speed Turbo, 2 of 3. Tap for Instant. Same odds.",
+    "pressed": "true",
+    "dpace": "turbo",
+    "btnBox": [
+     1176,
+     770,
+     124,
+     48
+    ],
+    "btnSW": [
+     124,
+     124,
+     48,
+     48
+    ],
+    "btnOverflow": "visible",
+    "kids": [
+     {
+      "cls": "",
+      "text": "Speed",
+      "fs": "10px",
+      "box": [
+       1222.1,
+       777.5,
+       34.9,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 35,
+      "cw": 35,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-pips",
+      "text": "",
+      "fs": "14px",
+      "box": [
+       1262.9,
+       780,
+       19,
+       5
+      ],
+      "overflow": "visible",
+      "sw": 19,
+      "cw": 19,
+      "textOutside": false,
+      "textLines": 3
+     },
+     {
+      "cls": "",
+      "text": "Turbo",
+      "fs": "13px",
+      "box": [
+       1222.1,
+       787.5,
+       37.9,
+       13
+      ],
+      "overflow": "visible",
+      "sw": 38,
+      "cw": 38,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-next",
+      "text": "next: Instant",
+      "fs": "10px",
+      "box": [
+       1222.1,
+       800.5,
+       61.8,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 62,
+      "cw": 62,
+      "textOutside": false,
+      "textLines": 1
+     }
+    ],
+    "covered": [],
+    "innerOverflowsBtn": false,
+    "autoState": {
+     "text": "turbo · presentation only",
+     "hidden": false,
+     "kind": "turbo",
+     "visible": false
+    },
+    "html": {
+     "next": "turbo",
+     "inForce": "turbo",
+     "cls": "gfx v2on s8 turbo"
+    },
+    "vw": 1440
+   },
+   {
+    "step": "tap2",
+    "id": "v2Turbo",
+    "label": "Speed Instant, 3 of 3. Tap for Normal. Same odds.",
+    "title": "Speed Instant, 3 of 3. Tap for Normal. Same odds.",
+    "pressed": "true",
+    "dpace": "instant",
+    "btnBox": [
+     1176,
+     770,
+     124,
+     48
+    ],
+    "btnSW": [
+     124,
+     124,
+     48,
+     48
+    ],
+    "btnOverflow": "visible",
+    "kids": [
+     {
+      "cls": "",
+      "text": "Speed",
+      "fs": "10px",
+      "box": [
+       1222.3,
+       777.5,
+       34.9,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 35,
+      "cw": 35,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-pips",
+      "text": "",
+      "fs": "14px",
+      "box": [
+       1262.9,
+       780,
+       19,
+       5
+      ],
+      "overflow": "visible",
+      "sw": 19,
+      "cw": 19,
+      "textOutside": false,
+      "textLines": 3
+     },
+     {
+      "cls": "",
+      "text": "Instant",
+      "fs": "13px",
+      "box": [
+       1222.3,
+       787.5,
+       47.8,
+       13
+      ],
+      "overflow": "visible",
+      "sw": 48,
+      "cw": 48,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-next",
+      "text": "next: Normal",
+      "fs": "10px",
+      "box": [
+       1222.3,
+       800.5,
+       61.4,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 61,
+      "cw": 61,
+      "textOutside": false,
+      "textLines": 1
+     }
+    ],
+    "covered": [],
+    "innerOverflowsBtn": false,
+    "autoState": {
+     "text": "instant · presentation only",
+     "hidden": false,
+     "kind": "turbo",
+     "visible": false
+    },
+    "html": {
+     "next": "instant",
+     "inForce": "instant",
+     "cls": "gfx v2on s8 turbo instant"
+    },
+    "vw": 1440
+   },
+   {
+    "step": "tap3",
+    "id": "v2Turbo",
+    "label": "Speed Normal, 1 of 3. Tap for Turbo. Same odds.",
+    "title": "Speed Normal, 1 of 3. Tap for Turbo. Same odds.",
+    "pressed": "false",
+    "dpace": "normal",
+    "btnBox": [
+     1176,
+     770,
+     124,
+     48
+    ],
+    "btnSW": [
+     124,
+     124,
+     48,
+     48
+    ],
+    "btnOverflow": "visible",
+    "kids": [
+     {
+      "cls": "",
+      "text": "Speed",
+      "fs": "10px",
+      "box": [
+       1224,
+       777.5,
+       34.9,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 35,
+      "cw": 35,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-pips",
+      "text": "",
+      "fs": "14px",
+      "box": [
+       1262.9,
+       780,
+       19,
+       5
+      ],
+      "overflow": "visible",
+      "sw": 19,
+      "cw": 19,
+      "textOutside": false,
+      "textLines": 3
+     },
+     {
+      "cls": "",
+      "text": "Normal",
+      "fs": "13px",
+      "box": [
+       1224,
+       787.5,
+       46.5,
+       13
+      ],
+      "overflow": "visible",
+      "sw": 46,
+      "cw": 46,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-next",
+      "text": "next: Turbo",
+      "fs": "10px",
+      "box": [
+       1224,
+       800.5,
+       54.4,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 54,
+      "cw": 54,
+      "textOutside": false,
+      "textLines": 1
+     }
+    ],
+    "covered": [],
+    "innerOverflowsBtn": false,
+    "autoState": {
+     "text": "",
+     "hidden": true,
+     "kind": "turbo",
+     "visible": false
+    },
+    "html": {
+     "next": "normal",
+     "inForce": "normal",
+     "cls": "gfx v2on s8"
+    },
+    "vw": 1440
+   },
+   {
+    "step": "tap4",
+    "id": "v2Turbo",
+    "label": "Speed Turbo, 2 of 3. Tap for Instant. Same odds.",
+    "title": "Speed Turbo, 2 of 3. Tap for Instant. Same odds.",
+    "pressed": "true",
+    "dpace": "turbo",
+    "btnBox": [
+     1176,
+     770,
+     124,
+     48
+    ],
+    "btnSW": [
+     124,
+     124,
+     48,
+     48
+    ],
+    "btnOverflow": "visible",
+    "kids": [
+     {
+      "cls": "",
+      "text": "Speed",
+      "fs": "10px",
+      "box": [
+       1222.1,
+       777.5,
+       34.9,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 35,
+      "cw": 35,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-pips",
+      "text": "",
+      "fs": "14px",
+      "box": [
+       1262.9,
+       780,
+       19,
+       5
+      ],
+      "overflow": "visible",
+      "sw": 19,
+      "cw": 19,
+      "textOutside": false,
+      "textLines": 3
+     },
+     {
+      "cls": "",
+      "text": "Turbo",
+      "fs": "13px",
+      "box": [
+       1222.1,
+       787.5,
+       37.9,
+       13
+      ],
+      "overflow": "visible",
+      "sw": 38,
+      "cw": 38,
+      "textOutside": false,
+      "textLines": 1
+     },
+     {
+      "cls": "keno-next",
+      "text": "next: Instant",
+      "fs": "10px",
+      "box": [
+       1222.1,
+       800.5,
+       61.8,
+       10
+      ],
+      "overflow": "visible",
+      "sw": 62,
+      "cw": 62,
+      "textOutside": false,
+      "textLines": 1
+     }
+    ],
+    "covered": [],
+    "innerOverflowsBtn": false,
+    "autoState": {
+     "text": "turbo · presentation only",
+     "hidden": false,
+     "kind": "turbo",
+     "visible": false
+    },
+    "html": {
+     "next": "turbo",
+     "inForce": "turbo",
+     "cls": "gfx v2on s8 turbo"
+    },
+    "vw": 1440
+   }
+  ],
+  "errs": []
+ }
+}

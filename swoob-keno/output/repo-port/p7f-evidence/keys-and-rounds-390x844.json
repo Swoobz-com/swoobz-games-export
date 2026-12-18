@@ -1,0 +1,119 @@
+{
+ "pace": "instant",
+ "holdBody": {
+  "roundsStarted": 1,
+  "keydowns": 189,
+  "repeats": 188,
+  "repeatsPastGameListener": 0,
+  "focus": "BODY"
+ },
+ "holdFire": {
+  "roundsStarted": 1,
+  "keydowns": 202,
+  "repeats": 201,
+  "repeatsPastGameListener": 0,
+  "focus": "v2Fire"
+ },
+ "separatePresses": {
+  "presses": 3,
+  "roundsStarted": 3
+ },
+ "holdStart": {
+  "roundsStarted": 3,
+  "status": "AUTO COMPLETE · 3 rounds · wagered 3.00 · returned 0.72 · net -2.28"
+ },
+ "typed": [
+  {
+   "typed": "5000",
+   "field": "100",
+   "select": "100",
+   "note": "100 rounds is the most.",
+   "start": "Start 100 Rounds",
+   "placeholder": "1 to 100",
+   "aria": "Rounds, 1 to 100"
+  },
+  {
+   "typed": "500",
+   "field": "100",
+   "select": "100",
+   "note": "100 rounds is the most.",
+   "start": "Start 100 Rounds",
+   "placeholder": "1 to 100",
+   "aria": "Rounds, 1 to 100"
+  },
+  {
+   "typed": "101",
+   "field": "100",
+   "select": "100",
+   "note": "100 rounds is the most.",
+   "start": "Start 100 Rounds",
+   "placeholder": "1 to 100",
+   "aria": "Rounds, 1 to 100"
+  },
+  {
+   "typed": "100",
+   "field": "100",
+   "select": "100",
+   "note": "",
+   "start": "Start 100 Rounds",
+   "placeholder": "1 to 100",
+   "aria": "Rounds, 1 to 100"
+  },
+  {
+   "typed": "0100",
+   "field": "100",
+   "select": "100",
+   "note": "",
+   "start": "Start 100 Rounds",
+   "placeholder": "1 to 100",
+   "aria": "Rounds, 1 to 100"
+  },
+  {
+   "typed": "99",
+   "field": "99",
+   "select": "99",
+   "note": "",
+   "start": "Start 99 Rounds",
+   "placeholder": "1 to 100",
+   "aria": "Rounds, 1 to 100"
+  }
+ ],
+ "presets": {
+  "options": [
+   "0",
+   "10",
+   "25",
+   "50",
+   "100",
+   "99"
+  ],
+  "chips": [
+   "0",
+   "10",
+   "25",
+   "50",
+   "100"
+  ]
+ },
+ "storage": {
+  "swoobkeno:points": "\"11500000\"",
+  "swoobkeno:lucky": "[3,7,12,20,33]",
+  "swoobkeno:stats": "{\"rounds\":8,\"bestHits\":{\"hits\":2,\"picks\":5},\"bestMultBps\":\"13600\",\"tally\":{\"3\":8,\"7\":8,\"12\":8,\"20\":8,\"33\":8}}"
+ },
+ "preset100": {
+  "autoLabel": "AUTO 100",
+  "plannedSeen": 100,
+  "playLabel": "STOP<small>1/100</small>"
+ },
+ "injected5000": {
+  "autoLabel": "AUTO 100",
+  "plannedSeen": 100,
+  "playLabel": "STOP<small>0/100</small>"
+ },
+ "typed500run": {
+  "autoLabel": "AUTO 100",
+  "plannedSeen": 100,
+  "playLabel": "STOP<small>0/100</small>"
+ },
+ "errs": []
+}

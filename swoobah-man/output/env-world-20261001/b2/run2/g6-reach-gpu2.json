@@ -1,0 +1,179 @@
+{
+ "cams": {
+  "13,2": {
+   "view": [
+    -1245,
+    0,
+    1.7744295725930137
+   ],
+   "reachRect": [
+    188.51352422774812,
+    -92.4959082022437,
+    2124.86732878154,
+    837.7563286913095
+   ],
+   "n1max": 75651,
+   "frame": [
+    1170,
+    1641
+   ],
+   "diffBbox": [
+    347,
+    37,
+    1169,
+    716
+   ],
+   "framesWithDiff": 76,
+   "outside": false,
+   "sides": [
+    {
+     "side": "left",
+     "measurable": true,
+     "slackCanvasPx": 158.49,
+     "slackPlatePx": 89.32
+    },
+    {
+     "side": "top",
+     "measurable": false,
+     "slackCanvasPx": null,
+     "slackPlatePx": null
+    },
+    {
+     "side": "right",
+     "measurable": false,
+     "slackCanvasPx": null,
+     "slackPlatePx": null
+    },
+    {
+     "side": "bottom",
+     "measurable": true,
+     "slackCanvasPx": 120.76,
+     "slackPlatePx": 68.05
+    }
+   ]
+  },
+  "24,2": {
+   "view": [
+    -1560,
+    0,
+    1.7744295725930137
+   ],
+   "reachRect": [
+    -126.48647577225188,
+    -92.4959082022437,
+    1809.86732878154,
+    837.7563286913095
+   ],
+   "n1max": 339059,
+   "frame": [
+    1170,
+    1641
+   ],
+   "diffBbox": [
+    0,
+    0,
+    1169,
+    1640
+   ],
+   "framesWithDiff": 76,
+   "outside": true,
+   "sides": [
+    {
+     "side": "left",
+     "measurable": false,
+     "slackCanvasPx": null,
+     "slackPlatePx": null
+    },
+    {
+     "side": "top",
+     "measurable": false,
+     "slackCanvasPx": null,
+     "slackPlatePx": null
+    },
+    {
+     "side": "right",
+     "measurable": false,
+     "slackCanvasPx": null,
+     "slackPlatePx": null
+    },
+    {
+     "side": "bottom",
+     "measurable": true,
+     "slackCanvasPx": -803.24,
+     "slackPlatePx": -452.68
+    }
+   ]
+  },
+  "41,1": {
+   "view": [
+    -2428,
+    0,
+    1.7744295725930137
+   ],
+   "reachRect": [
+    -994.4864757722519,
+    -92.4959082022437,
+    941.86732878154,
+    837.7563286913095
+   ],
+   "n1max": 152302,
+   "frame": [
+    1170,
+    1641
+   ],
+   "diffBbox": [
+    0,
+    0,
+    1169,
+    1640
+   ],
+   "framesWithDiff": 76,
+   "outside": true,
+   "sides": [
+    {
+     "side": "left",
+     "measurable": false,
+     "slackCanvasPx": null,
+     "slackPlatePx": null
+    },
+    {
+     "side": "top",
+     "measurable": false,
+     "slackCanvasPx": null,
+     "slackPlatePx": null
+    },
+    {
+     "side": "right",
+     "measurable": true,
+     "slackCanvasPx": -228.13,
+     "slackPlatePx": -128.57
+    },
+    {
+     "side": "bottom",
+     "measurable": true,
+     "slackCanvasPx": -803.24,
+     "slackPlatePx": -452.68
+    }
+   ]
+  }
+ },
+ "zones": [
+  {
+   "id": "zone1",
+   "ready": false,
+   "box": null,
+   "reachPx": null
+  },
+  {
+   "id": "zone2",
+   "ready": true,
+   "box": [
+    860,
+    0,
+    1847,
+    420
+   ],
+   "reachPx": 51
+  }
+ ]
+}

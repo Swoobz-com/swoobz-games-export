@@ -1,0 +1,69 @@
+--- C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/output/env-world-20261001/b2/source-snapshot/envworld.4e534cb3.js	2026-11-07 09:54:13.967361100 +0100
++++ envworld.911f7ebe.js	2026-11-07 11:52:06.109572400 +0100
+@@ -177,9 +177,13 @@
+   var MAX_SIGS = 32;                   /* signatures per event; zone 1 has 7: one is picked per eruption, the transient window and the validation loop over all of them at load */
+   var MAX_ZONES = 12;                  /* B2 (M1d m-1): zones.json entries. The plan has 9 zones (Z1-Z9); 12 leaves room for 3 more. Each zone is one manifest XHR plus its images, so the index alone cannot ask for more than this */
+   var MAX_TOTAL_EVENTS = 24;           /* B2 (M1d second opinion on m-1): the planner's cost grows with the events of ALL zones (12 x N possible), not with the zones: zones are planned in index order and a zone whose
+-                                        * events would take the total past this is dropped whole (dropReady). 24 = 2 per planned zone with headroom; the planner + audit cost at 24 is still to be measured (open B2 item) */
+-  var LOAD_STALL_MS = 30000;           /* B2 (M1d m-2): the load watchdog. The load fails closed when NOTHING progresses (no JSON, image, bitmap or plate settles) for this long; a slow but healthy load keeps
+-                                        * progressing, so it is never cut off for being slow overall. PROVISIONAL: the derivation from the longest progress gap of a throttled phone load is an open B2 item (BUILD-LOG-B2) */
++                                        * events would take the total past this is dropped whole (dropReady). 24 = 2 per planned zone with headroom; MEASURED (B2 run 2, vv-planner-cost.json, Node, one-off at load, best-worst of 5): 24 events in 12 zones 303-362 ms,
++                                        * 16 in 8 zones 179-197 ms, 8 in 8 zones 36-42 ms, zone 1 + zone 2 today (2 events) 1-3 ms; the cost grows faster than linear in the events */
++  var LOAD_STALL_MS = 380000;          /* B2 (M1d m-2): the load watchdog. The load fails closed when NOTHING progresses (no JSON, image, bitmap or plate settles) for this long; a slow but healthy load keeps
++                                        * progressing, so it is never cut off for being slow overall. MEASURED (B2 run 2, F-STALL): a phone load at CDP CPU 4x + Slow 4G (562.5 ms, 180,000 B/s) waits 188 s
++                                        * between two settles: the env's 6 KB pngs queue behind the board's own ~230 resources and its 6.2 MB plate (g6-throttle-nostall.json);
++                                        * the old 30000 failed BOTH zones closed on that healthy load (g6-throttle.json). 380000 = 2 x the longest gap, rounded up; a load slower
++                                        * than that fails closed and the old board stays */
+   var LANTERN_PENDING_WARN_MS = 10000; /* B2 (M1d second opinion INFO 4): a lantern guard still 'pending' this long while the env is NOT reduced logs one warning (the board answers its mean although nothing is reduced) */
+   var MAX_POLY_PTS = 32;               /* B2: points of a flowExclude polygon (a code-cut in plate px, e.g. the B07 slab in P02) */
+   /* B2 (M1d second opinion INFO 2): the event geometry that BOTH the draw code (sparkOf, sparkPos, drawSparks, drawE1Back) and zoneReach read, so a change to one cannot shrink the other's cover */
+@@ -596,6 +600,7 @@
+       var okZ = S.zones.filter(function (Z) { return Z.ready; });
+       if (!okZ.length) { abort('no zone (' + S.zones.map(function (Z) { return Z.id + ': ' + Z.failed; }).join('; ') + ')'); return; }
+       /* M1b minor 6: the global steps run PER ZONE; a throw or a failed check drops only the offending zone (dropReady), never every zone. Only when no zone is left does the page stay on the old board. */
++      okZ = ownPools(okZ);
+       okZ = deriveTransientWindow(okZ);
+       okZ = capEvents(okZ);
+       okZ = planZones(okZ);
+@@ -609,6 +614,17 @@
+     }
+   }
+ 
++  /* B2 run 2 (zone-2 fault gate): a pool id belongs to ONE zone (census pools, innerAlpha and the ownership of the old breath read pools by id). Zones are taken in
++   * index order; a zone that declares a pool id an earlier kept zone already owns is dropped whole, the earlier zone keeps it. */
++  function ownPools(okZ) {
++    var owner = {}, keep = [];
++    okZ.forEach(function (Z) {
++      var clash = Object.keys(Z.pools).filter(function (id) { return owner[id]; });
++      if (clash.length) { dropReady(Z, 'pool ' + clash.join(', ') + ' already belongs to ' + owner[clash[0]]); return; }
++      Object.keys(Z.pools).forEach(function (id) { owner[id] = Z.id; }); keep.push(Z);
++    });
++    return keep;
++  }
+   /* B2 (M1d second opinion on m-1): the planner's input is bounded by the events of ALL zones. Zones are taken in index order; a zone whose events would take the total past MAX_TOTAL_EVENTS is dropped whole. */
+   function capEvents(okZ) {
+     var n = 0, keep = [];
+@@ -1672,6 +1688,8 @@
+   /* ── plants as GROUP CANVASES: each plant group (F-B, F-N1) is rastered into its own small canvases at 30 Hz (stems + caps + root shadows with source-over; the cap glows additively in a second one)
+    * and blitted every frame: 2 draws per group instead of ~9 slices x stems + caps + glows + shadows. tq quantises the clock, so a pinned still is a pure function of the pinned time. ── */
+   var GROUP_PAD = 30;
++  var STEAM_LANE_PAD_PX = 1.5;         /* B2 run 2 (ST1 lane gate): the steam lane cut reaches this many GROUP-canvas px (= canvas px, the group canvas is at the drift-free view scale) past each lane
++                                        * quad, so the quad's anti-aliased boundary pixels are cut in full too; measured: without it lane-ink edge px kept 5.6 L* (desktop) / 8.1 L* (phone) of steam */
+   /* the lane cells whose quad meets a plate box, as plate-px quads [[x,y] x 4] (the same plate mapping as applyLaneCut) */
+   function laneQuadsIn(box) {
+     var out = [], toPlate = function (i, j) { var p = B.moveToCanvas(i, j); return [(p[0] - view.x) / view.scale, (p[1] - view.y) / view.scale]; };
+@@ -1767,7 +1785,13 @@
+         mOx = -g.x0 * cache.cs; mOy = -g.y0 * cache.cs; mS = cache.cs;
+         g.cx.imageSmoothingEnabled = true; g.cx.imageSmoothingQuality = 'high'; g.cx.clearRect(0, 0, g.w, g.h);
+         renderSteam(g.cx, vent, tt);
+-        if (g.laneQuads && g.laneQuads.length) { g.cx.save(); g.cx.globalCompositeOperation = 'destination-out'; g.cx.globalAlpha = 1 - vent.laneAlpha; g.cx.fillStyle = '#000'; g.cx.beginPath(); laneQuadPath(g.cx, g.laneQuads); g.cx.fill(); g.cx.restore(); }   /* minor 5: alpha over lane cells x laneAlpha */
++        if (g.laneQuads && g.laneQuads.length) {
++          if (!g.cut) {          /* B2 run 2: the dilated cut, built once per group (its quads are fixed for the cache's life): the quads filled + stroked (round joins) opaque into a mask */
++            g.cut = mkCanvas(g.w, g.h); var cx2 = g.cut.getContext('2d'); cx2.fillStyle = '#000'; cx2.strokeStyle = '#000'; cx2.lineJoin = 'round'; cx2.lineWidth = 2 * STEAM_LANE_PAD_PX;
++            cx2.beginPath(); laneQuadPath(cx2, g.laneQuads); cx2.fill(); cx2.stroke();
++          }
++          g.cx.save(); g.cx.globalCompositeOperation = 'destination-out'; g.cx.globalAlpha = 1 - vent.laneAlpha; g.cx.drawImage(g.cut, 0, 0); g.cx.restore();
++        }   /* minor 5: alpha over lane cells x laneAlpha */
+         mapView();
+         if (g.bm) g.bm.close();
+         g.bm = g.cv.transferToImageBitmap(); g.tq = tt; log.draws += STEAM_N;

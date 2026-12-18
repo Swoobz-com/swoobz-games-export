@@ -1,0 +1,316 @@
+{
+ "note": "every event (input, turn, release, cash-out, taunt, junction, want, want-cancel) of every R3 lane lands on the SAME 60 fps frame as the R2 lane it is shown next to; same frame count; root position identical per frame",
+ "lanes": {
+  "thief-main": {
+   "events": [
+    [
+     68,
+     "input"
+    ],
+    [
+     142,
+     "want"
+    ],
+    [
+     151,
+     "turn"
+    ],
+    [
+     201,
+     "release"
+    ],
+    [
+     284,
+     "cashout"
+    ]
+   ],
+   "frames": 394,
+   "root_identical_every_frame": true
+  },
+  "cyan-main": {
+   "events": [
+    [
+     102,
+     "input"
+    ],
+    [
+     197,
+     "turn"
+    ],
+    [
+     251,
+     "taunt"
+    ],
+    [
+     351,
+     "release"
+    ]
+   ],
+   "frames": 416,
+   "root_identical_every_frame": true
+  },
+  "I-4 (a)": {
+   "events": [
+    [
+     6,
+     "input"
+    ],
+    [
+     47,
+     "want"
+    ],
+    [
+     55,
+     "turn"
+    ],
+    [
+     80,
+     "release"
+    ]
+   ],
+   "frames": 104,
+   "root_identical_every_frame": true
+  },
+  "I-5 (a)": {
+   "events": [
+    [
+     6,
+     "input"
+    ],
+    [
+     39,
+     "want"
+    ],
+    [
+     47,
+     "turn"
+    ],
+    [
+     48,
+     "want"
+    ],
+    [
+     55,
+     "turn"
+    ],
+    [
+     89,
+     "release"
+    ]
+   ],
+   "frames": 104,
+   "root_identical_every_frame": true
+  },
+  "I-6 (a)": {
+   "events": [
+    [
+     6,
+     "input"
+    ],
+    [
+     30,
+     "want"
+    ],
+    [
+     39,
+     "turn"
+    ],
+    [
+     47,
+     "release"
+    ]
+   ],
+   "frames": 88,
+   "root_identical_every_frame": true
+  },
+  "I-7 (a)": {
+   "events": [
+    [
+     12,
+     "input"
+    ],
+    [
+     20,
+     "release"
+    ]
+   ],
+   "frames": 60,
+   "root_identical_every_frame": true
+  },
+  "I-8 (c)": {
+   "events": [
+    [
+     6,
+     "input"
+    ],
+    [
+     47,
+     "release"
+    ]
+   ],
+   "frames": 88,
+   "root_identical_every_frame": true
+  },
+  "I-9 cash-out": {
+   "events": [
+    [
+     6,
+     "input"
+    ],
+    [
+     47,
+     "cashout"
+    ]
+   ],
+   "frames": 110,
+   "root_identical_every_frame": true
+  },
+  "I-15 want L -> R": {
+   "events": [
+    [
+     5,
+     "input"
+    ],
+    [
+     39,
+     "want"
+    ],
+    [
+     43,
+     "want"
+    ],
+    [
+     46,
+     "turn"
+    ],
+    [
+     71,
+     "release"
+    ]
+   ],
+   "frames": 100,
+   "root_identical_every_frame": true
+  },
+  "I-15 want L -> cancelled": {
+   "events": [
+    [
+     5,
+     "input"
+    ],
+    [
+     39,
+     "want"
+    ],
+    [
+     43,
+     "want-cancel"
+    ],
+    [
+     71,
+     "release"
+    ]
+   ],
+   "frames": 100,
+   "root_identical_every_frame": true
+  },
+  "I-15 LA OFF": {
+   "events": [
+    [
+     5,
+     "input"
+    ],
+    [
+     39,
+     "want"
+    ],
+    [
+     43,
+     "want"
+    ],
+    [
+     46,
+     "turn"
+    ],
+    [
+     71,
+     "release"
+    ]
+   ],
+   "frames": 100,
+   "root_identical_every_frame": true
+  },
+  "I-16 cash-out U": {
+   "events": [
+    [
+     6,
+     "input"
+    ],
+    [
+     47,
+     "cashout"
+    ]
+   ],
+   "frames": 110,
+   "root_identical_every_frame": true
+  },
+  "I-12": {
+   "events": [
+    [
+     8,
+     "input"
+    ],
+    [
+     53,
+     "turn"
+    ],
+    [
+     57,
+     "release"
+    ]
+   ],
+   "frames": 80,
+   "root_identical_every_frame": true
+  },
+  "I-13": {
+   "events": [
+    [
+     8,
+     "input"
+    ],
+    [
+     74,
+     "release"
+    ]
+   ],
+   "frames": 100,
+   "root_identical_every_frame": true
+  },
+  "I-14": {
+   "events": [
+    [
+     6,
+     "input"
+    ],
+    [
+     30,
+     "taunt"
+    ],
+    [
+     51,
+     "junction-in-taunt"
+    ],
+    [
+     105,
+     "release"
+    ]
+   ],
+   "frames": 110,
+   "root_identical_every_frame": true
+  }
+ },
+ "cyan_strip_pose_ids_equal_R2": {
+  "I-12": true,
+  "I-13": true,
+  "I-14": true
+ }
+}

@@ -1,0 +1,10 @@
+{"model":"jev-latest","state":{
+"brief":"Replace the V61 verdict with a WCAG counter. Keep the old 333 ms opposing-pair amplitude metric, unchanged in numbers, but relabel it everywhere as HOUSE-MARGIN (not WCAG). It stays a reported line; do not delete it and do not change its threshold. Its r15 must-fail controls (r13 swap 0.148, lid-at-+100 0.402) are replayed and the expected result is: WCAG PASS, house FAIL.",
+"current_behaviour":"Before S10 the 333 ms metric was the V61 verdict and counted toward the gate RESULT/exit code; its two must-fail controls also counted.",
+"option_keep_counting":"The house-margin lines keep OK/BAD and keep counting toward RESULT (no bar gets weaker; only the label changes). V61 WCAG line is the verdict of record.",
+"option_info_only":"The house-margin lines are printed as INFO only and no longer affect RESULT; only the WCAG lines gate."
+},
+"questions":{
+ "house_margin_mode":{"type":"choice","instructions":"Which reading of the brief is the better implementation for the house-margin lines?","criteria":{"keep_counting":"option_keep_counting","info_only":"option_info_only"}},
+ "needs_judgement":{"type":"noul","instructions":"Is this ambiguous enough that the orchestrator should confirm the choice?"}
+}}

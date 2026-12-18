@@ -1,0 +1,522 @@
+{
+ "md5": "911f7ebefd7b63cda3cc7d25c8380ce9",
+ "stallPatchedMs": 200,
+ "rows": [
+  {
+   "n": 1,
+   "tid": "zone1",
+   "name": "buildStatic: createImageBitmap never settles",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "failed": "no zone (zone1: load timed out (nothing settled for 200 ms, stage: zones))",
+   "zones": [
+    "zone1:DROP"
+   ],
+   "lateClosed": 0,
+   "readyInCensus": 0
+  },
+  {
+   "n": 1,
+   "tid": "zone1",
+   "name": "buildStatic: createImageBitmap settles LATE (after the timeout)",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "failed": "no zone (zone1: load timed out (nothing settled for 200 ms, stage: zones))",
+   "zones": [
+    "zone1:DROP"
+   ],
+   "lateClosed": 1,
+   "readyInCensus": 0
+  },
+  {
+   "n": 1,
+   "tid": "zone1",
+   "name": "zone image bitmap never settles",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "failed": "no zone (zone1: load timed out (nothing settled for 200 ms, stage: zones))",
+   "zones": [
+    "zone1:DROP"
+   ],
+   "lateClosed": 0,
+   "readyInCensus": 0
+  },
+  {
+   "n": 1,
+   "tid": "zone1",
+   "name": "zone image bitmap settles LATE",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "failed": "no zone (zone1: load timed out (nothing settled for 200 ms, stage: zones))",
+   "zones": [
+    "zone1:DROP"
+   ],
+   "lateClosed": 1,
+   "readyInCensus": 0
+  },
+  {
+   "n": 1,
+   "tid": "zone1",
+   "name": "zone image never answers",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "failed": "no zone (zone1: load timed out (nothing settled for 200 ms, stage: zones))",
+   "zones": [
+    "zone1:DROP"
+   ],
+   "lateClosed": 0,
+   "readyInCensus": 0
+  },
+  {
+   "n": 1,
+   "tid": "zone1",
+   "name": "zone manifest XHR never answers",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "failed": "no zone (zone1: load timed out (nothing settled for 200 ms, stage: zones))",
+   "zones": [
+    "zone1:DROP"
+   ],
+   "lateClosed": 0,
+   "readyInCensus": 0
+  },
+  {
+   "n": 1,
+   "tid": "zone1",
+   "name": "sprites: createImageBitmap never settles",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "failed": "load timed out (nothing settled for 200 ms, stage: global steps)",
+   "zones": [
+    "zone1:DROP"
+   ],
+   "lateClosed": 0,
+   "readyInCensus": 0
+  },
+  {
+   "n": 1,
+   "tid": "zone1",
+   "name": "sprites: createImageBitmap settles LATE",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "failed": "load timed out (nothing settled for 200 ms, stage: global steps)",
+   "zones": [
+    "zone1:DROP"
+   ],
+   "lateClosed": 5,
+   "readyInCensus": 0
+  },
+  {
+   "n": 1,
+   "tid": "zone1",
+   "name": "plate never answers",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "failed": "no zone (zone1: load timed out (nothing settled for 200 ms, stage: zones))",
+   "zones": [
+    "zone1:DROP"
+   ],
+   "lateClosed": 0,
+   "readyInCensus": 0
+  },
+  {
+   "n": 1,
+   "tid": "zone1",
+   "name": "zones.json never answers",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "failed": "load timed out (nothing settled for 200 ms, stage: zones.json)",
+   "zones": [],
+   "lateClosed": 0,
+   "readyInCensus": 0
+  },
+  {
+   "n": 1,
+   "tid": "zone1",
+   "name": "control: healthy load",
+   "exp": "ready",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zone1:ready"
+   ],
+   "lateClosed": 0,
+   "readyInCensus": 1
+  },
+  {
+   "n": 2,
+   "tid": "zone1",
+   "name": "buildStatic: createImageBitmap never settles",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zone1:DROP",
+    "ztest:ready"
+   ],
+   "lateClosed": 0,
+   "readyInCensus": 1
+  },
+  {
+   "n": 2,
+   "tid": "ztest",
+   "name": "buildStatic: createImageBitmap never settles",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP"
+   ],
+   "lateClosed": 0,
+   "readyInCensus": 1
+  },
+  {
+   "n": 2,
+   "tid": "zone1",
+   "name": "buildStatic: createImageBitmap settles LATE (after the timeout)",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zone1:DROP",
+    "ztest:ready"
+   ],
+   "lateClosed": 1,
+   "readyInCensus": 1
+  },
+  {
+   "n": 2,
+   "tid": "ztest",
+   "name": "buildStatic: createImageBitmap settles LATE (after the timeout)",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP"
+   ],
+   "lateClosed": 1,
+   "readyInCensus": 1
+  },
+  {
+   "n": 2,
+   "tid": "zone1",
+   "name": "zone image bitmap never settles",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zone1:DROP",
+    "ztest:ready"
+   ],
+   "lateClosed": 0,
+   "readyInCensus": 1
+  },
+  {
+   "n": 2,
+   "tid": "ztest",
+   "name": "zone image bitmap never settles",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP"
+   ],
+   "lateClosed": 0,
+   "readyInCensus": 1
+  },
+  {
+   "n": 2,
+   "tid": "zone1",
+   "name": "zone image bitmap settles LATE",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zone1:DROP",
+    "ztest:ready"
+   ],
+   "lateClosed": 1,
+   "readyInCensus": 1
+  },
+  {
+   "n": 2,
+   "tid": "ztest",
+   "name": "zone image bitmap settles LATE",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP"
+   ],
+   "lateClosed": 1,
+   "readyInCensus": 1
+  },
+  {
+   "n": 2,
+   "tid": "zone1",
+   "name": "zone image never answers",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zone1:DROP",
+    "ztest:ready"
+   ],
+   "lateClosed": 0,
+   "readyInCensus": 1
+  },
+  {
+   "n": 2,
+   "tid": "ztest",
+   "name": "zone image never answers",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP"
+   ],
+   "lateClosed": 0,
+   "readyInCensus": 1
+  },
+  {
+   "n": 2,
+   "tid": "zone1",
+   "name": "zone manifest XHR never answers",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zone1:DROP",
+    "ztest:ready"
+   ],
+   "lateClosed": 0,
+   "readyInCensus": 1
+  },
+  {
+   "n": 2,
+   "tid": "ztest",
+   "name": "zone manifest XHR never answers",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP"
+   ],
+   "lateClosed": 0,
+   "readyInCensus": 1
+  },
+  {
+   "n": 2,
+   "tid": "zone1",
+   "name": "sprites: createImageBitmap never settles",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "failed": "load timed out (nothing settled for 200 ms, stage: global steps)",
+   "zones": [
+    "zone1:DROP",
+    "ztest:DROP"
+   ],
+   "lateClosed": 0,
+   "readyInCensus": 0
+  },
+  {
+   "n": 2,
+   "tid": "zone1",
+   "name": "sprites: createImageBitmap settles LATE",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "failed": "load timed out (nothing settled for 200 ms, stage: global steps)",
+   "zones": [
+    "zone1:DROP",
+    "ztest:DROP"
+   ],
+   "lateClosed": 5,
+   "readyInCensus": 0
+  },
+  {
+   "n": 2,
+   "tid": "zone1",
+   "name": "plate never answers",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "failed": "no zone (zone1: load timed out (nothing settled for 200 ms, stage: zones); ztest: load timed out (nothing sett",
+   "zones": [
+    "zone1:DROP",
+    "ztest:DROP"
+   ],
+   "lateClosed": 0,
+   "readyInCensus": 0
+  },
+  {
+   "n": 2,
+   "tid": "zone1",
+   "name": "zones.json never answers",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "failed": "load timed out (nothing settled for 200 ms, stage: zones.json)",
+   "zones": [],
+   "lateClosed": 0,
+   "readyInCensus": 0
+  },
+  {
+   "n": 2,
+   "tid": "zone1",
+   "name": "control: healthy load",
+   "exp": "ready",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zone1:ready",
+    "ztest:ready"
+   ],
+   "lateClosed": 0,
+   "readyInCensus": 2
+  }
+ ]
+}

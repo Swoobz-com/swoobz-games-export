@@ -1,0 +1,24 @@
+
+== (1) GATE DIFF, r18 shipped probes (47cb627a / 725e9645) -> r19 shipped (dc59b94b / 4eee80f1) ==
+Own diffs: verify/primary/gate-diff-dispagree-r18-r19-vero.diff (1148 lines, 346 removed lines) and
+gate-diff-s44-r18-r19-vero.diff (200 lines). Every removed line carrying failures.push / exit / throw was
+traced to its r19 line. Result: NO unlicensed deletion, widening, downgrade to a log, source-text
+substitution or harness-boolean condition. Each change maps to a ruling:
+  census clauses (demandFailed, demandMsMax, syncBuilds, inBlit, inDemandBuild, decodeDead, building,
+    fillsInPaint): same predicates, now censusClause() at dispagree:769-781; undefined field = named N-A
+    only when grep 0, grep > 0 = RED (dispagree:366-369, :387-391). U7. KEPT.
+  demandSync > 0 (uncontrolled vacuity) -> demandSync == 0 positive assertion in every arm, dispagree:775. U6.
+  rim vacuity -> record walk OR late-cell arm, dispagree:685. U6.
+  __s41DispOff hook true -> dispCache.off true in the direct load AND false in the cached load,
+    dispagree:759-760 (+ record-key arm :1065). U8.
+  nomask conjunction (r18 :732-733, :990, :995) -> nomask (a)(b)(c) in the record-key arm dispagree:1068-1074
+    + lateshift late-cell and phone-rim legs dispagree:786-791, :924-930. ITEM 1 split, both arms gated.
+  whole-probe N-A exit(0) in S44 (r18 :70-74) -> per-clause named rows, checks B-H run (S44:124-130). U7.
+  S44 bounded drain RED exit 1 -> INVALID exit 1 with named row (S44:160-165). U7 / fable item 1.
+  S44 B/C service guards -> same check, N-A only when displayServed greps 0. U7.
+  harness writes into product state (r18 clearRect / d.cells[i]=0 / d.filled-1) and the walk bypass: DELETED
+    as ITEM 1 ordered. Verified absent: no clearRect or cells[...]=0 write in the r19 probe walk.
+Verdict of the gate diff: CLEAN (no BLOCKER). Two MINOR harness-comment defects: dispagree:204-207 still says
+nomask "separately shifts late-fill pixels" (false since r19, the shift is kind lateshift); dispagree:797-800
+says the phone-body arm compares "at offset 0 on the same canvas class" (false, see ESC-2).
+_qa-xl-play.mjs: 0-line diff (md5 28d222d1 per builder; not re-derived by me beyond git status).

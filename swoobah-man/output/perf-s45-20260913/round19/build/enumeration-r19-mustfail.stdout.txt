@@ -1,0 +1,19 @@
+ENUMERATION r19 vs LF HEAD (full sets in product-switch-enumeration-r19.json)
+  urlSwitches {"head": 8, "r19": 8, "added": [], "removed": []}
+  locationSearchSites {"head": 2, "r19": 2}
+  locationHashSites {"head": 0, "r19": 0}
+  localStorage {"head": 0, "r19": 0}
+  sessionStorage {"head": 0, "r19": 0}
+  URLSearchParams {"head": 0, "r19": 0}
+  postMessage {"head": 0, "r19": 0}
+  eval {"head": 0, "r19": 0}
+  newFunction {"head": 0, "r19": 0}
+  globalWrites {"head": 1, "r19": 1, "added": [], "removed": []}
+  globalReads {"head": 14, "r19": 16, "added": ["createImageBitmap", "requestIdleCallback"], "removed": []}
+  dunderExports {"head": 30, "r19": 30, "added": [], "removed": []}
+  dunderPropsAnyValue {"head": 38, "r19": 38, "added": [], "removed": []}
+  dunder exports HEAD: __artReady __blink __breath __castS41 __castSet __castVariant __forceBuster __ghostClip __ghostRect __ghostScreen __ghostsVisible __hunterClip __hunterFacing __hunterLoom __lavaBounce __lavaBounceOff __lavaFlicker __lavaFlickerOff __layersOff __pinClock __placeAt __play __playerClip __playerPose __ropeSpriteReady __s41DispWarm __s41Drawn __setManual __unsubscribeRound __warmReady
+  dunder exports r19 : __artReady __blink __breath __castS41 __castSet __castVariant __forceBuster __ghostClip __ghostRect __ghostScreen __ghostsVisible __hunterClip __hunterFacing __hunterLoom __lavaBounce __lavaBounceOff __lavaFlicker __lavaFlickerOff __layersOff __pinClock __placeAt __play __playerClip __playerPose __ropeSpriteReady __s41DispWarm __s41Drawn __setManual __unsubscribeRound __warmReady
+  closed-list counts (switch forms): {"demandstick": 0, "dispstrip": 3, "dispnomask": 0, "dispready": 0, "dispforcewant": 0, "touchms": 0}
+ITEM 7 cited mutation names: [{"kind": "demandstick", "line": 1927, "filesInComment": ["tools/s45/_probe-dispagree.mjs"], "resolves": true}, {"kind": "strip", "line": 2230, "filesInComment": ["tools/s45/_probe-dispagree.mjs"], "resolves": true}, {"kind": "walkinpaint", "line": 2316, "filesInComment": ["tools/s45/_probe-dispagree.mjs"], "resolves": true}, {"kind": "demandstick", "line": 2607, "filesInComment": ["tools/s45/_probe-dispagree.mjs"], "resolves": true}, {"kind": "nocache", "line": 2762, "filesInComment": ["output/perf-s45-20260913/round19/build/a1c-r19.mjs"], "resolves": true}, {"kind": "strip", "line": 2942, "filesInComment": ["tools/s45/_probe-dispagree.mjs"], "resolves": true}, {"kind": "strip", "line": 2985, "filesInComment": ["tools/s45/_probe-dispagree.mjs"], "resolves": true}, {"kind": "nomask", "line": 3061, "filesInComment": ["tools/s45/_probe-dispagree.mjs"], "resolves": true}, {"kind": "lateshift", "line": 3065, "filesInComment": ["tools/s45/_probe-dispagree.mjs"], "resolves": true}, {"kind": "nomask", "line": 3081, "filesInComment": ["tools/s45/_probe-dispagree.mjs"], "resolves": true}, {"kind": "nocachez", "line": 3119, "filesInComment": ["output/perf-s45-20260913/round19/build/a1c-r19.mjs"], "resolves": false}]
+VERDICT RED ["ITEM 7 orphan mutation names: [{\"kind\": \"nocachez\", \"line\": 3119, \"filesInComment\": [\"output/perf-s45-20260913/round19/build/a1c-r19.mjs\"], \"resolves\": false}]"]

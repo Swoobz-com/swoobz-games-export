@@ -1,0 +1,8 @@
+{"model":"jev-latest","state":{
+"rig_task":"Rebuild the SWOOB KENO Spine cannon + impact rigs on the new d14 plates (art/r3/gun-d14/r2: bronze d14-exact barrel on carriage, painted 3-frame muzzle blast, painted 3-frame hit fire at 1.4 cells, recoiling shadow layer, occluders, phone bastion bottom-left), per gateotty's backlog and artotty's RULING-GUNS incl. R2 residuals; render sheets, self-check the new fire gate.",
+"plate_task":"Free brightness adjustment of two base-patch PNGs so the floor revealed under the recoil is within +3 L* of its neighbours; same filename and position.",
+"policy":"AGENTS.md s1 ALL-CLAUDE: rigotty (Spine rig maker), plateotty (plates), gateotty (rig verifier) on claude-opus-5-5; codotty coding on claude-opus-5-5."},
+"questions":{
+"rig_route":{"type":"choice","instructions":"Who executes `rig_task` under `policy`?","criteria":{"rigotty":"rigotty","plateotty":"plateotty","codotty":"codotty","gateotty":"gateotty"}},
+"plate_route":{"type":"choice","instructions":"Who executes `plate_task` under `policy`?","criteria":{"rigotty":"rigotty","plateotty":"plateotty","codotty":"codotty","gateotty":"gateotty"}},
+"judgement":{"type":"noul","instructions":"Does routing these tasks need judgement beyond the fixed norm in `policy`?"}}}

@@ -1,0 +1,115 @@
+{
+ "A1": {
+  "whole_plate_px_diff_gt0": 1,
+  "max_level": 1.0,
+  "mean_level_in_layer_box": 0.00027412280701754384,
+  "mean_level_in_under_box": 0.00046511627906976747,
+  "px_gt1": 0,
+  "S01_rgb_vs_plate_where_a>0_maxabs": 23.0
+ },
+ "alpha": {
+  "S01_a255": 1107,
+  "S01_partial": 448,
+  "S01_a0": 2093,
+  "U_a255": 1107,
+  "U_partial": 448,
+  "U_a0": 595
+ },
+ "A6": {
+  "claimed_1703_292_1731_313": {
+   "nonlava_px": 246,
+   "frac": 0.418,
+   "meanL": 39.11
+  },
+  "inventory_1738_252_1766_273": {
+   "nonlava_px": 571,
+   "frac": 0.971,
+   "meanL": 19.51
+  },
+  "S01_opaque_bbox_plate": [
+   1696,
+   285,
+   1738,
+   320
+  ],
+  "S01_nonlava_body_bbox_plate": [
+   1707,
+   295,
+   1728,
+   310
+  ],
+  "S01_nonlava_body_px": 246
+ },
+ "A2": {
+  "fringe_px": 448,
+  "fringe_vs_nearest_opaque_rgb_p95": 40.0,
+  "max": 59.0,
+  "fringe_dL_vs_nearest_opaque_mean": 1.3141521810371022,
+  "dL_p95": 8.346320456605568,
+  "fringe_mean_rgb": [
+   0.909,
+   0.115,
+   0.007
+  ],
+  "fringe_min_maxchannel": 0.6588235294117647,
+  "fringe_px_pale(all ch>0.6)": 0,
+  "fringe_px_dark(maxch<0.35)": 0,
+  "fringe_px_nonlava_colour": 0,
+  "fringe_vs_plate_maxabs_rgb": 23.0
+ },
+ "A3_engine_effective_dy_px": [
+  -7.44,
+  5.67
+ ],
+ "A3": {
+  "fill_meanL": 51.90496878205547,
+  "ring_meanL": 43.658044069380225,
+  "fill_stdL": 3.141604690311991,
+  "ring_stdL": 12.612424611873207,
+  "fill_minus_ring_dL": 8.246924712675245,
+  "natural_n": 0,
+  "fill_blur3_peak_minus_ring": 12.013317108154297,
+  "fill_blur3_peak_at_plate": [
+   1694,
+   305
+  ]
+ },
+ "A3_exposed": {
+  "dy0_r0": {
+   "exposed_px": 0,
+   "exposed_meanL_minus_ring": null
+  },
+  "dy-4_r-6": {
+   "exposed_px": 151,
+   "exposed_meanL_minus_ring": 9.03
+  },
+  "dy-4_r6": {
+   "exposed_px": 148,
+   "exposed_meanL_minus_ring": 9.19
+  },
+  "dy4_r-6": {
+   "exposed_px": 151,
+   "exposed_meanL_minus_ring": 6.83
+  },
+  "dy4_r6": {
+   "exposed_px": 147,
+   "exposed_meanL_minus_ring": 6.7
+  },
+  "dy-7.44_r-6": {
+   "exposed_px": 288,
+   "exposed_meanL_minus_ring": 9.6
+  },
+  "dy-7.44_r6": {
+   "exposed_px": 291,
+   "exposed_meanL_minus_ring": 9.65
+  },
+  "dy5.67_r-6": {
+   "exposed_px": 219,
+   "exposed_meanL_minus_ring": 7.1
+  },
+  "dy5.67_r6": {
+   "exposed_px": 215,
+   "exposed_meanL_minus_ring": 7.02
+  }
+ }
+}

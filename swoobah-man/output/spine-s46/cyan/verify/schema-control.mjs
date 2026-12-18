@@ -1,0 +1,6 @@
+import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';import {loadSkeleton,pose,drawSkeleton,createCanvas} from '../renderer-library.mjs';
+const V=path.dirname(fileURLToPath(import.meta.url)),H=path.dirname(V),doc=JSON.parse(fs.readFileSync(path.join(H,'cyan.json'))),a=doc.animations.idle;
+a.attachments={};for(const [skin,slots] of Object.entries(a.deform)){a.attachments[skin]={};for(const [slot,ats] of Object.entries(slots)){a.attachments[skin][slot]={};for(const [at,keys] of Object.entries(ats))a.attachments[skin][slot][at]={deform:keys};}}delete a.deform;
+for(const s of doc.slots)if(s.name!=='body'){s.attachment=null;if(a.slots?.[s.name])delete a.slots[s.name];}
+const file=path.join(V,'schema-control.json');fs.writeFileSync(file,JSON.stringify(doc));const ld=await loadSkeleton({doc,file,imagesDir:path.join(H,'images')});const dir=path.join(V,'schema-control');fs.mkdirSync(dir,{recursive:true});
+for(let f=0;f<51;f++){const sk=pose(ld,{skin:'front',animation:'idle',loop:true},f/30),c=createCanvas(600,560),x=c.getContext('2d');x.translate(300,520);x.scale(5,-5);drawSkeleton(x,ld,sk);fs.writeFileSync(path.join(dir,`${f}.png`),c.toBuffer('image/png'));}

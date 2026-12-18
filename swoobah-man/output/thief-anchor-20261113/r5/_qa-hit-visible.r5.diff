@@ -1,0 +1,245 @@
+--- C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/output/thief-anchor-20261113/r5/_qa-hit-visible.pre-r5.mjs	2026-11-13 19:01:25.342159400 +0100
++++ _qa-hit-visible.mjs	2026-11-13 19:11:13.026389500 +0100
+@@ -20,23 +20,37 @@
+  *        fillRect the footprint is the whole box, corners included, because the board canvas is
+  *        OPAQUE and source-atop therefore clips to nothing.
+  *
+- *   H2 · THE THIEF IS STILL VISIBLE AT THE MOMENT OF THE BLOW (defect D2).
+- *        A tik is forced, the chase is ticked until the ghost strikes, and the frame AFTER
+- *        play.hitAtMs is photographed. The thief's own ink must still be there: his cyan visor
+- *        (r<150, g>140, b>140 — the play gate's own 1c ink) must be present inside his drawn box.
+- *        Under the shipped flat TIK disc, rgba(255,120,60,0.55) over the visor's cyan reads
+- *        rgb(169,167,134) and the test is destroyed, which is exactly what --control paints back.
+- *        S46 r4 (2026-11-13): only cyan px that CHANGE against a repaint of the same instant with
+- *        the thief's sprite left out count (the teal ghost's ink is cyan too and sits in his box
+- *        now); H1a also requires the flash to change > 0 px; the control's disc is painted on the
+- *        RAISED strike (gs.lift), where the ghost's body is drawn since S46 r2.
++ *   H2 · THE THIEF IS STILL ON SCREEN SHORTLY AFTER THE BLOW.
++ *        A tik is forced and the chase is ticked until the ghost strikes. The thief's OWN ink is
++ *        counted H2B_SAMPLE_AFTER_BLOW_MS (240 ms) after play.hitAtMs: every pixel inside his drawn
++ *        box that differs (the H1 threshold, d > 6) between the real frame and a repaint of the
++ *        SAME instant with his sprite left out (repaintNoThief). That count, as a fraction of the
++ *        same count for the same instant UNDISTURBED (the blow undone and the ghosts hidden, same
++ *        clock and box: undisturbedInk), must be >= H2B_MIN_OWN_FRAC (0.50). The fraction is what
++ *        makes it survive a change of resolution: both counts scale with the box.
++ *        OWNER RULING (Tim, 2026-11-13, S46 r5): the game stays as it is; H2b measures the WHOLE
++ *        thief SHORTLY AFTER the blow, not the visor AT the blow. At the blow instant itself (the
++ *        frame after hitAtMs) his own visor shows 0-4 cyan px on this build: the hit flash washes
++ *        it white and the strike ghost covers the rest. That is pre-existing (the build before the
++ *        thief-anchor move reads 0/1) and the old visor check only passed because it counted the
++ *        ghost's teal. It is printed as an INFO line in every run so it stays in sight; "the thief
++ *        more visible at the blow itself" is on the wish list, not in this gate.
++ *        History: S46 r4 (2026-11-13) introduced the thief-not-drawn repaint (the teal ghost's
++ *        ink is cyan too and sits in his box at the blow); H1a also requires the flash to change
++ *        > 0 px.
+  *
+  * THE CONTROL. `--control` does not change js/xlplay.js. After the page has drawn its own finished
+- * frame, this harness paints the two OLD artefacts on top of it — the source-atop fillRect over the
+- * thief's box, and the flat orange arc over the strike — and re-measures. A control that does not
+- * turn both assertions red would mean the instrument is measuring nothing.
++ * frame, this harness paints artefacts on top of it and re-measures: for H1 the shipped source-atop
++ * fillRect over the thief's box; for H2b (S46 r5) an OPAQUE disc in the old TIK colour over his
++ * drawn box (its inscribed circle) at the sample instant, on both repaints as an engine artefact
++ * would be — the D2 failure class, a flat shape over the character, held to the moment H2b looks.
++ * A control that does not turn every aimed assertion red would mean the instrument is measuring
++ * nothing.
+  *
+- * Written to output/hit-visible/: the four crops it judged, and REPORT.json.
++ * Written to output/hit-visible/: the crops it judged (flash-off, flash-on, strike-frame = the H2b
++ * sample instant, blow-instant = the INFO instant), and REPORT.json.
++ *
++ *   node _qa-hit-visible.mjs --env=new  the same, on boardxl.html?env=new (S46 r5)
+  */
+ 
+ import { createServer } from 'node:http';
+@@ -48,6 +62,23 @@
+ const OUT = 'output/hit-visible/';
+ const PORT = 6120 + (process.pid % 60);
+ const CONTROL = process.argv.includes('--control');
++/* S46 r5 · `--env=new` loads boardxl.html?env=new (the zone-1 living environment) instead of the
++ * default page; nothing else changes. */
++const ENV_NEW = process.argv.includes('--env=new');
++/* S46 r5 (2026-11-13, owner ruling) · WHEN and HOW MUCH H2b looks. Both are fixed here, never
++ * derived from a run. Measured on the current build (xlplay md5 3e06693e…), 10 runs per page,
++ * 16 ms steps from the blow, own px as a fraction of the same instant undisturbed (830-946 px of
++ * a 63x63 box), output/thief-anchor-20261113/r5/gate-logs/curve2-summary.txt:
++ *   boardxl.html          0-176 ms (TIK_STRIKE_MS 180 holds the strike ghost over him) 0.021-0.145;
++ *                         192-640 ms 0.882-1.075 in every run
++ *   boardxl.html?env=new  0-176 ms 0.269-0.395; 192-640 ms 1.115-1.335 in every run
++ * 192 ms, the first frame after the strike, is the earliest stable clearly non-zero moment. 240 ms
++ * is three frames past it, so a one-frame shift of the strike's end cannot put the sample inside
++ * the strike. At 240 ms: 0.882-0.927 (median 0.909) on boardxl.html, 1.119-1.128 on ?env=new.
++ * The floor 0.50 sits 0.38 under the lowest of those and above the strike window's highest
++ * reading on either page (0.395). */
++const H2B_SAMPLE_AFTER_BLOW_MS = 240;
++const H2B_MIN_OWN_FRAC = 0.50;
+ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.json': 'application/json', '.woff2': 'font/woff2' };
+ 
+ const server = createServer((q, r) => {
+@@ -93,17 +124,45 @@
+     g.fillStyle = 'rgba(255,240,220,0.55)';
+     g.fillRect(b.x0, b.y0, b.w, b.h); g.restore();
+   }
+-  /* S46 r4 (2026-11-13) · the old disc goes where the strike IS DRAWN now. Since S46 r2 the ghost's
+-   * body is raised off its logical point by gs.lift squares (ghostScreen: during a strike
+-   * TIK_STRIKE_LIFT_CELLS + TIK_STRIKE_GROUND_CELLS, i.e. onto the thief's raised body), and the
+-   * shipped defect was a flat disc over the STRIKE. Painted at the logical point it covered the
+-   * thief's feet, not his visor, and 6-9 cyan px survived: verify-r3 saw --control exit
+-   * "BROKEN CONTROL" 4 runs of 5 (gate-logs/hv-control-repeats.log). */
+-  function paintOldDisc(i) {
+-    var gs = P.__ghostScreen(i);
+-    var ra = 1.85 * gs.sq;
+-    g.save(); g.fillStyle = 'rgba(255,120,60,0.55)';
+-    g.beginPath(); g.arc(gs.x, gs.y - (gs.lift || 0) * gs.sq, ra * (0.6 + 0.5 * gs.squash), 0, Math.PI * 2); g.fill(); g.restore();
++  /* S46 r5 (2026-11-13) · the H2b control: a flat disc in the old TIK colour, OPAQUE, filling the
++   * inscribed circle of his drawn box, painted at the sample instant. (r4 painted the shipped
++   * 0.55-alpha disc on the raised strike; H2b now looks 240 ms after the blow, when the strike is
++   * over, and a translucent disc on BOTH repaints leaves his pixels different from the thief-off
++   * frame, so it could not turn a whole-thief count red.) */
++  function paintCover(b) {
++    g.save(); g.fillStyle = 'rgb(255,120,60)';
++    g.beginPath(); g.arc(b.x0 + b.w / 2, b.y0 + b.h / 2, b.w / 2, 0, Math.PI * 2); g.fill(); g.restore();
++  }
++  /* S46 r5 · the thief's OWN ink inside his drawn box at the current instant: the box is painted
++   * once with his sprite left out (repaintNoThief) and once as shipped, and every px whose RGB
++   * moved by more than 6 (the H1 threshold) is his. COVER paints the control's disc on both. */
++  function ownInk(COVER) {
++    var b = box();
++    var nt = repaintNoThief();
++    if (COVER) paintCover(b);
++    var off = grab(b);
++    P.repaint();
++    if (COVER) paintCover(b);
++    var im = grab(b), n = b.w * b.h, own = 0, ownCyan = 0, cyan = 0, cyanOff = 0;
++    for (var p = 0; p < n; p++) {
++      var r = im.data[p*4], gg = im.data[p*4+1], bb = im.data[p*4+2];
++      var isCyan = r < 150 && gg > 140 && bb > 140;
++      var d = Math.abs(r - off.data[p*4]) + Math.abs(gg - off.data[p*4+1]) + Math.abs(bb - off.data[p*4+2]);
++      if (d > 6) { own++; if (isCyan) ownCyan++; }
++      if (isCyan) cyan++;
++      if (off.data[p*4] < 150 && off.data[p*4+1] > 140 && off.data[p*4+2] > 140) cyanOff++;
++    }
++    return { box: b, n: n, own: own, ownCyan: ownCyan, cyan: cyan, cyanOff: cyanOff, marks: nt.marks, skipped: nt.skipped };
++  }
++  /* S46 r5 · H2b's yardstick: the thief UNDISTURBED at the same instant — the same clock, box,
++   * lava-bounce phase and board, painted with the blow undone (play.hitAtMs far in the past: no
++   * hit clip, no recoil, no flash) and the ghosts hidden, then put back and repainted. A count taken
++   * at the start of the round was tried first and dropped: it moves with wall-clock time (1029 then
++   * 881 px 500 ms apart on boardxl.html, 1205 then 911 on ?env=new; r5/gate-logs/noise-def-vs-envnew.log). */
++  function undisturbedInk() {
++    var pl = P.__play(), keep = pl.hitAtMs;
++    pl.hitAtMs = -1e9; P.__ghostsVisible(false);
++    try { return ownInk(false); } finally { pl.hitAtMs = keep; P.__ghostsVisible(true); P.repaint(); }
+   }
+   /* S46 r4 · ONE repaint of the same instant with the THIEF'S SPRITE left out — the sheet or clip,
+    * the lava bounce and the hit flash, i.e. every drawImage drawPlayer makes — while his spotlight,
+@@ -175,7 +234,8 @@
+       return { box: b, n: n, changed: changed, frac: changed / n, cornerPx: cornerPx, cornerChanged: corners, pngOff: pngOff, pngOn: pngOn };
+     },
+ 
+-    /* H2 — force a tik, run the chase, photograph the frame AFTER the blow lands */
++    /* H2 — force a tik, run the chase, count the thief's own ink H2B_SAMPLE_AFTER_BLOW_MS after
++     * the blow lands (and, for the record only, at the frame after it) */
+     strike: async function (control) {
+       var pl = P.__play();
+       pl.dir = null; pl.want = null; pl.facing = 'D';
+@@ -190,35 +250,20 @@
+         if (!pl.tik) break;
+       }
+       if (!landed) return { landed: null };
++      /* INFO, not gated (owner ruling 2026-11-13): the frame after hitAtMs, the instant the pre-r5
++       * H2b looked at. His own visor px here are 0-4 on this build; printed every run. */
+       P.update(DT); await pump();                 // THE FRAME AFTER hitAtMs
+       pl.facing = 'D';
+-      /* S46 r4 · H2b IS MEASURED AGAINST THE SAME INSTANT WITH THE THIEF NOT DRAWN. The cyan test
+-       * alone cannot tell the thief's visor from the teal ghost's own ink, which since S46 r2 sits
+-       * in his box at the moment of the blow: verify-r3 counted 128 "visor" px with the thief never
+-       * drawn at all (controls/hv-cur-nothief.log). So the same instant is painted twice — once
+-       * without his sprite (repaintNoThief), once as shipped — and only cyan pixels that CHANGED
+-       * between the two (the H1 threshold, d > 6) count as his. The control's disc goes on both,
+-       * as an engine artefact would. */
+-      var b = box();
+-      var nt = repaintNoThief();
+-      if (control) paintOldDisc(0);
+-      var off = grab(b);
+-      P.repaint();
+-      if (control) paintOldDisc(0);
+-      var im = grab(b), n = b.w * b.h, cyan = 0, cyanOwn = 0, cyanOff = 0, ink = 0;
+-      for (var p = 0; p < n; p++) {
+-        var r = im.data[p*4], gg = im.data[p*4+1], bb = im.data[p*4+2];
+-        var isCyan = r < 150 && gg > 140 && bb > 140;
+-        var d = Math.abs(r - off.data[p*4]) + Math.abs(gg - off.data[p*4+1]) + Math.abs(bb - off.data[p*4+2]);
+-        if (isCyan) cyan++;
+-        if (isCyan && d > 6) cyanOwn++;
+-        if (off.data[p*4] < 150 && off.data[p*4+1] > 140 && off.data[p*4+2] > 140) cyanOff++;
+-        if (r > 150 && gg > 60 && gg < 190 && bb < 110) ink++;   // the warm cloak, for the record
+-      }
+-      var gs = P.__ghostScreen(0);
+-      return { landed: landed, box: b, cyan: cyan, cyanOwn: cyanOwn, cyanOff: cyanOff, ink: ink, n: n,
+-               noThief: nt, discAt: [gs.x, gs.y - (gs.lift || 0) * gs.sq], lift: gs.lift,
+-               afterHitMs: pl.clockMs - pl.hitAtMs, squash: gs.squash, strike: gs.strike, png: png(b) };
++      var info = ownInk(false), infoAfterMs = pl.clockMs - pl.hitAtMs;
++      var infoPng = png(info.box), infoRef = undisturbedInk();
++      /* S46 r5 · step the SAME chase on, in the engine's own DT, to H2B_SAMPLE_AFTER_BLOW_MS after
++       * the blow — a fixed moment, never chosen from what the frames show */
++      var steps = 0;
++      while (pl.clockMs - pl.hitAtMs < ${H2B_SAMPLE_AFTER_BLOW_MS} && steps++ < 200) { P.update(DT); await pump(); }
++      pl.facing = 'D';
++      var at = ownInk(control), atPng = png(at.box), ref = undisturbedInk();
++      return { landed: landed, ref: ref, info: info, infoRef: infoRef, infoAfterMs: infoAfterMs,
++               at: at, afterHitMs: pl.clockMs - pl.hitAtMs, tikOpen: !!pl.tik, png: atPng, infoPng: infoPng };
+     },
+ 
+     ready: async function (seed) { return await fresh(seed); },
+@@ -243,11 +288,11 @@
+   const page = await browser.newPage();
+   const errs = [];
+   page.on('pageerror', (e) => errs.push(String(e)));
+-  await page.goto(`http://127.0.0.1:${PORT}/boardxl.html`, { waitUntil: 'load' });
++  await page.goto(`http://127.0.0.1:${PORT}/boardxl.html${ENV_NEW ? '?env=new' : ''}`, { waitUntil: 'load' });
+   await page.waitForFunction('window.SwoobahXLPlay && window.SwoobahBoardXL && window.pinDrift', { timeout: 30000 });
+   await page.evaluate(SETUP);
+   await page.waitForFunction('window.__hv.art().all === true', { timeout: 60000, polling: 200 });
+-  console.log(`  _qa-hit-visible  ·  port ${PORT}${CONTROL ? '  ·  CONTROL (the two shipped defects painted back — both must go RED)' : ''}`);
++  console.log(`  _qa-hit-visible  ·  page boardxl.html${ENV_NEW ? '?env=new' : ''}  ·  port ${PORT}${CONTROL ? '  ·  CONTROL (the shipped flash rectangle and an opaque disc over the thief painted back — every aimed assertion must go RED)' : ''}`);
+   console.log('  art', JSON.stringify(await page.evaluate('window.__hv.art()')));
+ 
+   await page.evaluate('window.__hv.ready(11)');
+@@ -264,15 +309,30 @@
+ 
+   await page.evaluate('window.__hv.ready(11)');
+   const S = await page.evaluate(`window.__hv.strike(${CONTROL})`);
+-  if (S.landed) writeFileSync(OUT + 'strike-frame.png', Buffer.from(S.png.split(',')[1], 'base64'));
++  if (S.landed) {
++    writeFileSync(OUT + 'strike-frame.png', Buffer.from(S.png.split(',')[1], 'base64'));
++    writeFileSync(OUT + 'blow-instant.png', Buffer.from(S.infoPng.split(',')[1], 'base64'));
++  }
+   ok('H2a', 'a forced tik actually lands a blow (play.hitAtMs is set by the chase, not by the harness)',
+      !!S.landed, S.landed ? `struck after ${S.landed.at} ticks · hitAtMs ${Math.round(S.landed.hitAtMs)} · clock ${Math.round(S.landed.clock)}` : 'the chase never reached the player');
+-  ok('H2b', "on the frame after hitAtMs the thief's OWN ink is still on screen: cyan visor px (r<150,g>140,b>140) inside his drawn box that are THERE BECAUSE HE IS DRAWN (changed vs a thief-not-drawn repaint of the same instant) > 0",
+-     !!S.landed && S.cyanOwn > 0 && S.noThief && S.noThief.marks === 1 && S.noThief.skipped > 0,
+-     S.landed ? `${S.cyanOwn} of his own cyan px (${S.cyan} cyan in the box as shipped, ${S.cyanOff} with him not drawn — the ghost's teal) · ` +
+-                `thief-off repaint left out ${S.noThief.skipped} sprite draw(s) (marker found ${S.noThief.marks}×, must be 1) · ` +
+-                `${S.ink} warm-cloak px of ${S.n} box px · ${Math.round(S.afterHitMs)} ms after the blow · ghost squash ${(S.squash || 0).toFixed(3)} · ` +
+-                `strike lift ${(S.lift || 0).toFixed(3)} sq${CONTROL ? ` · control disc at [${S.discAt.map((v) => v.toFixed(1))}]` : ''}`
++  /* S46 r5 · INFO, never gated (owner ruling 2026-11-13): the instant of the blow itself */
++  if (S.landed) {
++    const I = S.info;
++    const line = `INFO  H2-blow  at the blow instant (${Math.round(S.infoAfterMs)} ms after hitAtMs) the thief shows ${I.ownCyan} own visor px ` +
++                 `(cyan r<150,g>140,b>140 that change vs the thief-not-drawn repaint; ${I.cyan} cyan in the box, ${I.cyanOff} with him not drawn) and ` +
++                 `${I.own} own px in all = ${(I.own / Math.max(1, S.infoRef.own)).toFixed(3)} of his ${S.infoRef.own} undisturbed at that instant — not gated, on the wish list`;
++    console.log('  ' + line);
++    results.push({ id: 'H2-blow', what: 'INFO (not gated): own ink at the blow instant', pass: null, detail: line });
++  }
++  const A = S.at, R0 = S.ref;
++  const frac = S.landed && R0.own > 0 ? A.own / R0.own : 0;
++  ok('H2b', `${H2B_SAMPLE_AFTER_BLOW_MS} ms after hitAtMs the WHOLE thief is on screen: his own px in his drawn box (px that differ, d > 6, from a repaint of the same instant with his sprite left out) are >= ${H2B_MIN_OWN_FRAC.toFixed(2)} of his own px at that same instant undisturbed (blow undone, ghosts hidden)`,
++     !!S.landed && R0.own > 0 && R0.marks === 1 && R0.skipped > 0 && A.marks === 1 && A.skipped > 0 &&
++       S.afterHitMs >= H2B_SAMPLE_AFTER_BLOW_MS && S.afterHitMs < H2B_SAMPLE_AFTER_BLOW_MS + 16 && frac >= H2B_MIN_OWN_FRAC,
++     S.landed ? `${A.own} own px of ${A.n} box px at ${Math.round(S.afterHitMs)} ms after the blow = ${frac.toFixed(3)} of ${R0.own} undisturbed (floor ${H2B_MIN_OWN_FRAC.toFixed(2)}) · ` +
++                `${A.ownCyan} of them visor cyan · tik ${S.tikOpen ? 'still open' : 'closed'} · ` +
++                `thief-off repaints left out ${A.skipped} / ${R0.skipped} sprite draw(s), marker found ${A.marks}× / ${R0.marks}× (as shipped / undisturbed, each must be 1)` +
++                `${CONTROL ? ' · control: opaque disc over his drawn box on both repaints' : ''}`
+               : 'no strike');
+ 
+   const clean = errs.length === 0;

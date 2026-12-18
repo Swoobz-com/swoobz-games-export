@@ -1,0 +1,187 @@
+{
+ "md5": "bec92b17259922372bfab3151071be05",
+ "rows": [
+  {
+   "vp": "desktop",
+   "name": "unreduced (expect ok)",
+   "atLoad": {
+    "guard": "ok",
+    "drift": false,
+    "mean": 0.1,
+    "ready": true,
+    "failed": null,
+    "a00": 0.05,
+    "reduced": false
+   },
+   "errsAtLoad": 0,
+   "errsAfter3s": 0,
+   "pageerrors": 0,
+   "consoleErrs": [
+    "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ]
+  },
+  {
+   "vp": "desktop",
+   "name": "reduced at load, then off, then on again (expect pending -> ok)",
+   "atLoad": {
+    "guard": "pending (the board is reduced)",
+    "drift": false,
+    "mean": 0.1,
+    "ready": true,
+    "failed": null,
+    "a00": 0.1,
+    "reduced": true
+   },
+   "errsAtLoad": 0,
+   "afterRmOff": {
+    "guard": "ok",
+    "drift": false,
+    "mean": 0.1,
+    "ready": true,
+    "failed": null,
+    "a00": 0.05,
+    "reduced": false
+   },
+   "afterRmOnAgain": {
+    "guard": "ok",
+    "drift": false,
+    "mean": 0.1,
+    "ready": true,
+    "failed": null,
+    "a00": 0.1,
+    "reduced": true
+   },
+   "errsAfter3s": 0,
+   "pageerrors": 0,
+   "consoleErrs": []
+  },
+  {
+   "vp": "desktop",
+   "name": "CONTROL lanternAlpha removed (expect DRIFT + 1 error)",
+   "atLoad": {
+    "guard": "DRIFT",
+    "drift": false,
+    "mean": 0.1,
+    "ready": true,
+    "failed": null,
+    "a00": null,
+    "reduced": false
+   },
+   "errsAtLoad": 1,
+   "errsAfter3s": 1,
+   "pageerrors": 0,
+   "consoleErrs": [
+    "console: EnvWorld: LANTERN GUARD: boardxl.js no longer exports lanternAlpha; the lantern c"
+   ]
+  },
+  {
+   "vp": "desktop",
+   "name": "CONTROL board formula drifted +0.01 (expect DRIFT + 1 error)",
+   "atLoad": {
+    "guard": "DRIFT",
+    "drift": true,
+    "mean": 0.1,
+    "ready": true,
+    "failed": null,
+    "a00": 0.060000000000000005,
+    "reduced": false
+   },
+   "errsAtLoad": 1,
+   "errsAfter3s": 1,
+   "pageerrors": 0,
+   "consoleErrs": [
+    "console: EnvWorld: LANTERN GUARD: the env copy of the lantern formula differs from boardxl"
+   ]
+  },
+  {
+   "vp": "phone",
+   "name": "unreduced (expect ok)",
+   "atLoad": {
+    "guard": "ok",
+    "drift": false,
+    "mean": 0.1,
+    "ready": true,
+    "failed": null,
+    "a00": 0.05,
+    "reduced": false
+   },
+   "errsAtLoad": 0,
+   "errsAfter3s": 0,
+   "pageerrors": 0,
+   "consoleErrs": []
+  },
+  {
+   "vp": "phone",
+   "name": "reduced at load, then off, then on again (expect pending -> ok)",
+   "atLoad": {
+    "guard": "pending (the board is reduced)",
+    "drift": false,
+    "mean": 0.1,
+    "ready": true,
+    "failed": null,
+    "a00": 0.1,
+    "reduced": true
+   },
+   "errsAtLoad": 0,
+   "afterRmOff": {
+    "guard": "ok",
+    "drift": false,
+    "mean": 0.1,
+    "ready": true,
+    "failed": null,
+    "a00": 0.05,
+    "reduced": false
+   },
+   "afterRmOnAgain": {
+    "guard": "ok",
+    "drift": false,
+    "mean": 0.1,
+    "ready": true,
+    "failed": null,
+    "a00": 0.1,
+    "reduced": true
+   },
+   "errsAfter3s": 0,
+   "pageerrors": 0,
+   "consoleErrs": []
+  },
+  {
+   "vp": "phone",
+   "name": "CONTROL lanternAlpha removed (expect DRIFT + 1 error)",
+   "atLoad": {
+    "guard": "DRIFT",
+    "drift": false,
+    "mean": 0.1,
+    "ready": true,
+    "failed": null,
+    "a00": null,
+    "reduced": false
+   },
+   "errsAtLoad": 1,
+   "errsAfter3s": 1,
+   "pageerrors": 0,
+   "consoleErrs": [
+    "console: EnvWorld: LANTERN GUARD: boardxl.js no longer exports lanternAlpha; the lantern c"
+   ]
+  },
+  {
+   "vp": "phone",
+   "name": "CONTROL board formula drifted +0.01 (expect DRIFT + 1 error)",
+   "atLoad": {
+    "guard": "DRIFT",
+    "drift": true,
+    "mean": 0.1,
+    "ready": true,
+    "failed": null,
+    "a00": 0.060000000000000005,
+    "reduced": false
+   },
+   "errsAtLoad": 1,
+   "errsAfter3s": 1,
+   "pageerrors": 0,
+   "consoleErrs": [
+    "console: EnvWorld: LANTERN GUARD: the env copy of the lantern formula differs from boardxl"
+   ]
+  }
+ ]
+}

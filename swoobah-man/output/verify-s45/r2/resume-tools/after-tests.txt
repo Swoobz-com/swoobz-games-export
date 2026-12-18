@@ -1,0 +1,14 @@
+ok - newer failed attempt supersedes an older passing JSON
+ok - aborted attempt marker supersedes an older passing JSON
+ok - failed-only attempt appears and fails the matrix
+ok - newer success wins ordering and retires an older active failure marker
+ok - tie favors failure and an older success cannot retire a newer failure
+ok - malformed and incomplete result JSON fail closed
+ok - zero-count timing stats fail closed
+ok - negative timing stats fail closed
+ok - impossible percentile order fails while rounded zero durations remain valid
+ok - historical result without raw P95 keeps rounded-P95 fallback
+ok - present invalid raw P95 values fail closed
+ok - cache coverage needs 3 distinct cached-path squares and validates sizes
+PASS 12/12 targeted regressions
+EXIT 0

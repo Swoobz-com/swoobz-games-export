@@ -1,0 +1,119 @@
+{
+ "version": 3,
+ "supersedes": "v2 (ring-fit quadratic + full harmonic residual) - dome still read at 4x",
+ "method": "reference = 2D normalised convolution of the untouched body (sigma 45, rim shadow dropped: L* > local median - 6); fill = ref + 0.80*(v2 fill - ref), i.e. the dome contrast damped to 80%; seam closed with a 3 px nearest-outside residual ramp",
+ "lam": 0.8,
+ "sigma": 45,
+ "ramp_px": 3,
+ "generations": 2,
+ "cost_estimate": 0.075,
+ "fal_model": "fal-ai/flux-pro/v1/fill x2, BOTH REJECTED - no fal spend in v2 or v3",
+ "iou": 1.0,
+ "alpha_identical": true,
+ "rgb_changed_px": 106761,
+ "rgb_changed_outside_mask": 0,
+ "mask_px": 106783,
+ "per_hole": {
+  "eye-L": {
+   "filled_L": 53.4,
+   "disc_above": {
+    "L": 51.65,
+    "n": 7311,
+    "cy": 40.0,
+    "delta_L": 1.75
+   },
+   "disc_below": {
+    "L": 64.29,
+    "n": 25896,
+    "cy": 368.0,
+    "delta_L": -10.89
+   },
+   "delta_L_to_nearer": 1.75,
+   "same_row_mean_delta_L": 2.54,
+   "same_row_worst_delta_L": -4.2,
+   "v2_same_row_worst_delta_L": -7.1,
+   "filled_lab": [
+    53.4,
+    -20.96,
+    -14.87
+   ],
+   "filled_chroma": 26.15,
+   "local_ring_lab": [
+    54.43,
+    -22.39,
+    -15.41
+   ],
+   "local_ring_chroma": 27.57,
+   "dE00_vs_local_ring": 1.25,
+   "chroma_ratio_vs_local_ring": 0.052
+  },
+  "eye-R": {
+   "filled_L": 52.64,
+   "disc_above": {
+    "L": 50.44,
+    "n": 6445,
+    "cy": 40.0,
+    "delta_L": 2.19
+   },
+   "disc_below": {
+    "L": 63.44,
+    "n": 31302,
+    "cy": 368.0,
+    "delta_L": -10.8
+   },
+   "delta_L_to_nearer": 2.19,
+   "same_row_mean_delta_L": 1.84,
+   "same_row_worst_delta_L": -4.95,
+   "v2_same_row_worst_delta_L": -8.17,
+   "filled_lab": [
+    52.64,
+    -19.99,
+    -14.24
+   ],
+   "filled_chroma": 25.11,
+   "local_ring_lab": [
+    53.48,
+    -21.65,
+    -15.99
+   ],
+   "local_ring_chroma": 27.31,
+   "dE00_vs_local_ring": 1.42,
+   "chroma_ratio_vs_local_ring": 0.081
+  },
+  "mouth": {
+   "filled_L": 68.83,
+   "disc_above": {
+    "L": 54.4,
+    "n": 6005,
+    "cy": 271.0,
+    "delta_L": 14.43
+   },
+   "disc_below": {
+    "L": 77.31,
+    "n": 11247,
+    "cy": 483.0,
+    "delta_L": -8.48
+   },
+   "delta_L_to_nearer": 8.48,
+   "same_row_mean_delta_L": 4.24,
+   "same_row_worst_delta_L": -2.37,
+   "v2_same_row_worst_delta_L": -3.78,
+   "filled_lab": [
+    68.83,
+    -29.58,
+    -13.14
+   ],
+   "filled_chroma": 32.49,
+   "local_ring_lab": [
+    67.9,
+    -29.04,
+    -14.33
+   ],
+   "local_ring_chroma": 32.73,
+   "dE00_vs_local_ring": 1.12,
+   "chroma_ratio_vs_local_ring": 0.007
+  }
+ },
+ "worst_delta_L_to_nearer_disc_eyes": 2.19,
+ "ok": false
+}

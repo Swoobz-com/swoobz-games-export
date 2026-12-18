@@ -1,0 +1,137 @@
+{
+ "what": "The 13 non-raft layers of the S13 set (boat, chest, pick splash) exactly as installed in art/s8/crop/. Companion of art/s8/s13_raft_A/ (rafts, variant A). Source of record for tools/s8_crop.py (PRECROPPED).",
+ "note": "ALREADY CROPPED to the manifest box by the S13 post pipeline (preview-s11-harbour/_s11/post_s13_set.py and the R4 chest files); no full 432x488 canvas exists. tools/s8_crop.py copies them byte for byte; box/frames/md5 are pinned here.",
+ "origin": "output/s13-t3-verified/crop/ (MANIFEST.json + HASHES.txt) = preview-s11-harbour/art/s11/objects/crop/",
+ "files": {
+  "boat_foam.png": {
+   "box": [
+    114,
+    292,
+    232,
+    142
+   ],
+   "frames": 1,
+   "md5": "5bca98d66f3dd381898189938422263d"
+  },
+  "boat_hull.png": {
+   "box": [
+    105,
+    194,
+    255,
+    238
+   ],
+   "frames": 1,
+   "md5": "2dcf9eafa818d301f5434e846370ad31"
+  },
+  "boat_idle.png": {
+   "box": [
+    105,
+    15,
+    255,
+    419
+   ],
+   "frames": 1,
+   "md5": "622b32457610841bb5171c9a01931ad8"
+  },
+  "boat_rig.png": {
+   "box": [
+    124,
+    15,
+    232,
+    305
+   ],
+   "frames": 1,
+   "md5": "8f75b8f3d98c9565d3b4d63723af65cd"
+  },
+  "boat_ripple.png": {
+   "box": [
+    90,
+    316,
+    266,
+    97
+   ],
+   "frames": 1,
+   "md5": "9e77a6f153e8b3d8c342d301780953e0"
+  },
+  "boat_water_shadow.png": {
+   "box": [
+    52,
+    295,
+    341,
+    171
+   ],
+   "frames": 1,
+   "md5": "86459bcebf79dba61d2ac59c2686e4e0"
+  },
+  "boat_wreck_strip.png": {
+   "box": [
+    98,
+    15,
+    266,
+    473
+   ],
+   "frames": 5,
+   "md5": "bce73946f181101dc167a707afea29fa"
+  },
+  "chest_closed.png": {
+   "box": [
+    53,
+    177,
+    315,
+    289
+   ],
+   "frames": 1,
+   "md5": "a8a9cd4c9a5502e1c1af24ffc46ac419"
+  },
+  "chest_foam.png": {
+   "box": [
+    66,
+    324,
+    295,
+    117
+   ],
+   "frames": 1,
+   "md5": "96f88f6b202000c938ece618c860de4e"
+  },
+  "chest_lid_open_strip.png": {
+   "box": [
+    51,
+    51,
+    337,
+    415
+   ],
+   "frames": 6,
+   "md5": "31c45827829ab1743c2defbb7193d158"
+  },
+  "chest_surface_foam_strip.png": {
+   "box": [
+    50,
+    337,
+    307,
+    111
+   ],
+   "frames": 6,
+   "md5": "017a29df22196213bdfcdffbffae9117"
+  },
+  "chest_water_shadow.png": {
+   "box": [
+    48,
+    341,
+    332,
+    147
+   ],
+   "frames": 1,
+   "md5": "5ec1041f7ad85500329104b390000b31"
+  },
+  "pick_splash_strip.png": {
+   "box": [
+    46,
+    251,
+    353,
+    182
+   ],
+   "frames": 6,
+   "md5": "2f29d83e6199601d5ee5d873d6641963"
+  }
+ }
+}

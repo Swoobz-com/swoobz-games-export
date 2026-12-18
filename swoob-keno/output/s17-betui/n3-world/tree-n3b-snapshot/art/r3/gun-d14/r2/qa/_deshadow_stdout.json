@@ -1,0 +1,100 @@
+{
+ "bl": {
+  "basepatch_r2": "r2/patch/basepatch_r2_bl.png",
+  "basepatch_r2_offset": [
+   102,
+   1100
+  ],
+  "basepatch_r2_size": [
+   282,
+   257
+  ],
+  "shadow": "r2/patch/shadow_bl.png",
+  "shadow_offset": [
+   102,
+   1108
+  ],
+  "shadow_size": [
+   278,
+   233
+  ],
+  "shadow_colour_rgb": [
+   0,
+   0,
+   25
+  ],
+  "shadow_alpha_max": 0.822,
+  "shadow_parent": "carriage bone (recoils with the cart); draw ABOVE basepatch_r2, BELOW carriage",
+  "seam_outer": {
+   "n": 198,
+   "dL_mean": 4.81,
+   "dL_p90": 14.13,
+   "dE00_mean": 4.89,
+   "dE00_p90": 13.88
+  },
+  "seam_gate": "PASS",
+  "rest_vs_r1_rest_dE00_mean_p95": [
+   2.6,
+   6.98
+  ],
+  "stale_floor_dL_vs_far_neighbours_r1_r2": [
+   14.68,
+   19.25
+  ],
+  "stale_floor_dL_vs_local_band_r1_r2": [
+   3.57,
+   7.32
+  ],
+  "stale_gate_r2": "FAIL",
+  "revealed_px": 3650
+ },
+ "br": {
+  "basepatch_r2": "r2/patch/basepatch_r2_br.png",
+  "basepatch_r2_offset": [
+   2370,
+   1101
+  ],
+  "basepatch_r2_size": [
+   281,
+   255
+  ],
+  "shadow": "r2/patch/shadow_br.png",
+  "shadow_offset": [
+   2378,
+   1108
+  ],
+  "shadow_size": [
+   271,
+   233
+  ],
+  "shadow_colour_rgb": [
+   0,
+   0,
+   17
+  ],
+  "shadow_alpha_max": 0.827,
+  "shadow_parent": "carriage bone (recoils with the cart); draw ABOVE basepatch_r2, BELOW carriage",
+  "seam_outer": {
+   "n": 199,
+   "dL_mean": 4.18,
+   "dL_p90": 11.72,
+   "dE00_mean": 3.99,
+   "dE00_p90": 10.94
+  },
+  "seam_gate": "PASS",
+  "rest_vs_r1_rest_dE00_mean_p95": [
+   2.8,
+   7.91
+  ],
+  "stale_floor_dL_vs_far_neighbours_r1_r2": [
+   16.78,
+   21.0
+  ],
+  "stale_floor_dL_vs_local_band_r1_r2": [
+   1.48,
+   4.79
+  ],
+  "stale_gate_r2": "FAIL",
+  "revealed_px": 4175
+ }
+}

@@ -1,0 +1,16 @@
+{"model":"jev-latest",
+ "state":{"task":"Judge a baked 1x animation proof of NEW actions for a maze game cast (hooded thief = player, sneaky; cyan ghost = springy, enthusiastic). Pick the overall verdict: READY for integration, or NEEDS A NARROW ROUND. Known open maker fails (a missing painted rim on the raised front arm root and a small arm-root gap in hit frames 3-10) are being fixed in parallel and are not counted here.",
+  "observations":[
+   "Idle-break A front: peek right k81-96, head crosses centre, peek left with a smirk squint, catch, back to idle; enter/exit identical to idle; repeated break A is pixel-identical (0 px from the 7th frame on). Side A is only a small hood tilt, back A nearly invisible.",
+   "Idle-break B front: eyes sink 3 px and dim about 45 percent, one squint, hood top drops 2 px and springs 3 px, but the hand stops BESIDE the hood at shoulder height instead of on the brim, so the gesture reads as a raised hand or wave rather than a tug. Side B reads well (hand reaches the visor).",
+   "Thief standing hit: cut to slit visor + duck + both arms flung OUT at shoulder height (not onto the hood as specified); the arms stick out both sides of the striker so the reaction reads under occlusion; then 300 ms completely still (k27-k44), then a visible head shake-off and side-eye k45-k85; exit to idle clean.",
+   "Thief walking hit: the step never stops, slit visor and a head toss per stride; at the walking exit the visor snaps from dim slit to fully open bright eyes in one frame.",
+   "Release during a walking hit snaps the side-walking thief to the front arms-out view in one frame, in plain sight (striker already gone).",
+   "Cyan strike: gather with eyes up, leap, o mouth while the hem drops back onto the thief, hop off with a calm smile; no grin, no gloat; tail hands over to the float within 1 px.",
+   "Cyan spook front: smile, o + stretch tall, grin with teeth, pupils up, bounce, lands into the float without a pop; reads as delight. Spook side: the pop happens behind the thief because the player is drawn over idle ghosts; only the grin and bounce are visible.",
+   "Spook suppressed during the thief hit works: plain float next to the hit thief, while the live game shows a grin beside it.",
+   "Caught: hands-up freeze visible about 50 ms before the warden covers it; afterwards only a slit visor peek and one small mitten beside the warden head; without it the idle smile would peek out.",
+   "Existing records byte-identical to the approved round except one invisible 0.2 px head key; no regression seen."]},
+ "questions":{
+  "verdict":{"type":"choice","instructions":"Overall verdict for the new actions?","criteria":{"READY":"every action reads at 1x in character with no visible pops; only in-game checks remain","NEEDS_A_NARROW_ROUND":"most actions read, but a few specific visible issues (gesture reads wrong, a visible pop) need a small targeted fix before integration","NEEDS_REWORK":"several actions do not read or break character"}},
+  "judgement_needed":{"type":"noul","instructions":"Does this verdict need human taste judgement beyond the listed observations?"}}}

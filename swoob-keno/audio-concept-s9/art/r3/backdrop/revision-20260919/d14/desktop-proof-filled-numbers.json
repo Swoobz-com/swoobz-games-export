@@ -1,0 +1,426 @@
+{
+  "native_source": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoob-keno\\art\\r3\\backdrop\\revision-20260919\\d14\\desktop-proof-native.png",
+  "native_size": [
+    2752,
+    1536
+  ],
+  "mask_rect_xyxy_exclusive": [
+    586,
+    311,
+    2166,
+    1321
+  ],
+  "board_rect_xyxy_exclusive": [
+    632,
+    357,
+    2120,
+    1275
+  ],
+  "mapping": "x_native=x_view*2752/1440; y_native=(y_view-48)*2752/1440; floor low edges, ceil high edges; actual rounded 804px preview vertical discrepancy <0.94px.",
+  "mask_pixels": 1595800,
+  "outside_pixels": 2631272,
+  "feather": "12 native pixels inward linear distance ramp, quantized uint8. Model receives binary support; final paste uses feather.",
+  "timber_window": "HSV H 15..55 deg inclusive, S>=0.20, V>=0.15, float OpenCV HSV",
+  "raft_search_roi": "View bbox [300,332,1140,752], below view y550 exclude x<320 or x>1120 to protect permanent pier shoulders; timber components connected to known raft envelope [330,354,1109,712], dilated Euclidean 8 native px.",
+  "raft_timber_pixels": 502605,
+  "extra_mask_pixels_outside_rectangle": 0,
+  "L_definition": "Rec709 encoded RGB luma .2126R+.7152G+.0722B, range 0..255, not CIE L*.",
+  "ring_definition": "Euclidean distance <=24 native px, whole perimeter, no colour-filtering of denominator. Supplemental 8px band same instrument.",
+  "before": {
+    "ring_8px": {
+      "inside": {
+        "pixels": 41184,
+        "hue_circular_mean_deg": 179.5987091064453,
+        "saturation_mean": 0.4980986714363098,
+        "L_mean": 153.25789876165499,
+        "hp_sigma2_rms": 8.575637379000566
+      },
+      "outside": {
+        "pixels": 41604,
+        "hue_circular_mean_deg": 175.4205322265625,
+        "saturation_mean": 0.5041287541389465,
+        "L_mean": 150.9231783434285,
+        "hp_sigma2_rms": 7.941560238481798
+      },
+      "hue_difference_deg": 4.1781768798828125,
+      "L_difference": 2.334720418226482,
+      "hp_rms_ratio": 1.0798428925145303,
+      "hue_gate": "FAIL",
+      "luminance_gate": "PASS",
+      "hp_gate": "PASS"
+    },
+    "ring_24px": {
+      "inside": {
+        "pixels": 122016,
+        "hue_circular_mean_deg": 179.30117797851562,
+        "saturation_mean": 0.49791914224624634,
+        "L_mean": 157.3781351904668,
+        "hp_sigma2_rms": 8.447058516983798
+      },
+      "outside": {
+        "pixels": 126016,
+        "hue_circular_mean_deg": 173.09329223632812,
+        "saturation_mean": 0.5082824230194092,
+        "L_mean": 149.43107799485776,
+        "hp_sigma2_rms": 8.409164813932994
+      },
+      "hue_difference_deg": 6.2078857421875,
+      "L_difference": 7.947057195609034,
+      "hp_rms_ratio": 1.0045062385967294,
+      "hue_gate": "FAIL",
+      "luminance_gate": "FAIL",
+      "hp_gate": "PASS"
+    },
+    "board": {
+      "bbox_xyxy": [
+        632,
+        357,
+        2120,
+        1275
+      ],
+      "pixels": 1365984,
+      "timber_hue_count": 546022,
+      "timber_gate": "FAIL",
+      "warm_proxy_count": 669378,
+      "water_count": 595008,
+      "water_pct": 43.558928947923256,
+      "water_gate": "FAIL",
+      "largest_timber_component_in_mask_px": 46832
+    },
+    "plateau": {
+      "window": "All horizontal and vertical contiguous 21-pixel runs fully inside native board; std over Rec709 encoded luma, 0..255. Any violating run proves failure, not semantic flatness.",
+      "orientations": {
+        "horizontal": {
+          "tested_21px_windows": 1347624,
+          "windows_std_lt1": 153466,
+          "min_std": 0.2742100404556152,
+          "min_window_start_xy": [
+            1397,
+            477
+          ]
+        },
+        "vertical": {
+          "tested_21px_windows": 1336224,
+          "windows_std_lt1": 86065,
+          "min_std": 0.36090070369093,
+          "min_window_start_xy": [
+            1065,
+            586
+          ]
+        }
+      },
+      "gate": "FAIL"
+    }
+  },
+  "jev": {
+    "model": "jev-1.13.0",
+    "answers": {
+      "fill_class": {
+        "type": "choice",
+        "choice": "structural_water_inpaint",
+        "confidence": 0.91,
+        "probabilities": {
+          "recut": 0.01,
+          "structural_water_inpaint": 0.94,
+          "flat_guided_field": 0.05
+        }
+      },
+      "identity_conflict": {
+        "type": "noul",
+        "noul": 0.94
+      }
+    },
+    "usage": {
+      "input_tokens": 516,
+      "output_tokens": 73
+    }
+  },
+  "fill_class": "a: structural caustic texture continuation; class c checked first: anchor and proof both contain rafts, no clean underlying source.",
+  "diagnostic_returned_resolution": {
+    "size": [
+      1440,
+      800
+    ],
+    "source_transform": "Native original downsampled to 1440x800 for comparison with returned generation; no generated upscale. Not the requested native deliverable.",
+    "board_bbox_xyxy": [
+      330,
+      185,
+      1110,
+      665
+    ],
+    "ring_units": "24 RETURNED pixels, not 24 native pixels; native gates missing.",
+    "before": {
+      "ring_8px": {
+        "inside": {
+          "pixels": 21376,
+          "hue_circular_mean_deg": 179.42335510253906,
+          "saturation_mean": 0.49847179651260376,
+          "L_mean": 155.44367673091318,
+          "hp_sigma2_rms": 10.392919185712898
+        },
+        "outside": {
+          "pixels": 21796,
+          "hue_circular_mean_deg": 173.9821319580078,
+          "saturation_mean": 0.506450355052948,
+          "L_mean": 150.3542941090108,
+          "hp_sigma2_rms": 9.337977556940714
+        },
+        "hue_difference_deg": 5.44122314453125,
+        "L_difference": 5.089382621902388,
+        "hp_rms_ratio": 1.1129732452599512,
+        "hue_gate": "FAIL",
+        "luminance_gate": "FAIL",
+        "hp_gate": "PASS"
+      },
+      "ring_24px": {
+        "inside": {
+          "pixels": 62592,
+          "hue_circular_mean_deg": 179.5458221435547,
+          "saturation_mean": 0.4946618974208832,
+          "L_mean": 161.1063669574386,
+          "hp_sigma2_rms": 10.713715027512698
+        },
+        "outside": {
+          "pixels": 66592,
+          "hue_circular_mean_deg": 173.38571166992188,
+          "saturation_mean": 0.5106068253517151,
+          "L_mean": 146.66971830249878,
+          "hp_sigma2_rms": 10.642367545480974
+        },
+        "hue_difference_deg": 6.1601104736328125,
+        "L_difference": 14.43664865493983,
+        "hp_rms_ratio": 1.0067040986628977,
+        "hue_gate": "FAIL",
+        "luminance_gate": "FAIL",
+        "hp_gate": "PASS"
+      },
+      "board": {
+        "bbox_xyxy": [
+          330,
+          185,
+          1110,
+          665
+        ],
+        "pixels": 374400,
+        "timber_hue_count": 148913,
+        "timber_gate": "FAIL",
+        "warm_proxy_count": 183124,
+        "water_count": 163656,
+        "water_pct": 43.71153846153846,
+        "water_gate": "FAIL",
+        "largest_timber_component_in_mask_px": 12749
+      },
+      "plateau": {
+        "window": "All horizontal and vertical contiguous 21-pixel runs fully inside returned-resolution board; std over Rec709 encoded luma, 0..255. Any violating run proves failure, not semantic flatness.",
+        "orientations": {
+          "horizontal": {
+            "tested_21px_windows": 364800,
+            "windows_std_lt1": 26798,
+            "min_std": 0.27813916144721335,
+            "min_window_start_xy": [
+              537,
+              591
+            ]
+          },
+          "vertical": {
+            "tested_21px_windows": 358800,
+            "windows_std_lt1": 12289,
+            "min_std": 0.32912023589982925,
+            "min_window_start_xy": [
+              630,
+              459
+            ]
+          }
+        },
+        "gate": "FAIL"
+      }
+    },
+    "after": {
+      "ring_8px": {
+        "inside": {
+          "pixels": 21376,
+          "hue_circular_mean_deg": 173.4936981201172,
+          "saturation_mean": 0.4990181028842926,
+          "L_mean": 155.9908644086826,
+          "hp_sigma2_rms": 10.492817338960926
+        },
+        "outside": {
+          "pixels": 21796,
+          "hue_circular_mean_deg": 173.9821319580078,
+          "saturation_mean": 0.506450355052948,
+          "L_mean": 150.3542941090108,
+          "hp_sigma2_rms": 9.389957335724134
+        },
+        "hue_difference_deg": 0.488433837890625,
+        "L_difference": 5.636570299671803,
+        "hp_rms_ratio": 1.117451013226754,
+        "hue_gate": "PASS",
+        "luminance_gate": "FAIL",
+        "hp_gate": "PASS"
+      },
+      "ring_24px": {
+        "inside": {
+          "pixels": 62592,
+          "hue_circular_mean_deg": 174.43960571289062,
+          "saturation_mean": 0.4629928469657898,
+          "L_mean": 163.40229215235172,
+          "hp_sigma2_rms": 11.66220138186604
+        },
+        "outside": {
+          "pixels": 66592,
+          "hue_circular_mean_deg": 173.38571166992188,
+          "saturation_mean": 0.5106068253517151,
+          "L_mean": 146.66971830249878,
+          "hp_sigma2_rms": 10.657326653242212
+        },
+        "hue_difference_deg": 1.05389404296875,
+        "L_difference": 16.73257384985294,
+        "hp_rms_ratio": 1.094289568230333,
+        "hue_gate": "PASS",
+        "luminance_gate": "FAIL",
+        "hp_gate": "PASS"
+      },
+      "board": {
+        "bbox_xyxy": [
+          330,
+          185,
+          1110,
+          665
+        ],
+        "pixels": 374400,
+        "timber_hue_count": 5820,
+        "timber_gate": "FAIL",
+        "warm_proxy_count": 5783,
+        "water_count": 351459,
+        "water_pct": 93.87259615384616,
+        "water_gate": "FAIL",
+        "largest_timber_component_in_mask_px": 9841
+      },
+      "plateau": {
+        "window": "All horizontal and vertical contiguous 21-pixel runs fully inside returned-resolution board; std over Rec709 encoded luma, 0..255. Any violating run proves failure, not semantic flatness.",
+        "orientations": {
+          "horizontal": {
+            "tested_21px_windows": 364800,
+            "windows_std_lt1": 120033,
+            "min_std": 0.0,
+            "min_window_start_xy": [
+              857,
+              380
+            ]
+          },
+          "vertical": {
+            "tested_21px_windows": 358800,
+            "windows_std_lt1": 36764,
+            "min_std": 0.06930869746993401,
+            "min_window_start_xy": [
+              420,
+              500
+            ]
+          }
+        },
+        "gate": "FAIL"
+      }
+    },
+    "outside_mask_diff_pixels": 0,
+    "outside_mask_denominator": 717524,
+    "outside_mask_diff_gate": "PASS for diagnostic only, NOT proof for a native filled plate."
+  },
+  "generation": {
+    "endpoint_id": "fal-ai/flux-pro/v1/fill",
+    "request_id": "01a0ba4a-04d3-7dc0-8ee7-05ef3ce13857",
+    "input_fields": {
+      "image_url": "https://v3b.fal.media/files/b/0aab1109/Z9yHDk-LfUvaZdXfgDO2x_desktop-proof-native.png",
+      "mask_url": "https://v3b.fal.media/files/b/0aab1109/H0cqFwbqKy99-TncuXU3Z_fill-model-mask.png",
+      "prompt": "The entire masked area is uninterrupted turquoise lagoon water, naturally continuing the water visible immediately to its left, right and below. Elevated three-quarter view of softly rendered stylized 3D tropical water. Match the surrounding cyan turquoise hue, brightness gradient, translucent shallow-water depth, softly rippling wave detail and irregular underwater sunlight caustics exactly in scale, orientation and softness. Organic softly wavering caustic light threads distributed throughout the entire water area, including its centre; gentle spatial variation, no flat smooth patch. Water only throughout the mask: no wooden objects, no rafts, no tiles, no numerals, no text, no grid, no platforms, no rectangle, no frame, no boats, no beach inside the masked region. Continue the surrounding water as one connected surface, with no visible rectangular boundary.",
+      "seed": 20260919,
+      "num_images": 1,
+      "output_format": "png",
+      "safety_tolerance": "2",
+      "enhance_prompt": false,
+      "sync_mode": false
+    },
+    "input_size": [
+      2752,
+      1536
+    ],
+    "output_size": [
+      1440,
+      800
+    ],
+    "result_url": "https://v3b.fal.media/files/b/0aab110e/8FSiMOGqGQEAJZh9ykDur_9618dbadc16f4436924db494a3bc97c6.png",
+    "actual_file_format": "PNG",
+    "api_content_type": "image/jpeg",
+    "attempts": 1,
+    "second_attempt": "Not run: native capability failed; conservative remaining budget $0.05 cannot cover another full input. No model substitution.",
+    "price_usd_per_megapixel": 0.05,
+    "submitted_megapixels": 4.227072,
+    "returned_megapixels": 1.152,
+    "unrounded_input_based_estimate_usd": 0.2113536,
+    "conservative_budget_reservation_usd": 0.25,
+    "actual_billed_usd": null,
+    "cost_note": "Price tool returned $0.05/MP, no billing record or rounding/input-vs-output basis. $0.25 reserved assuming input MP rounded up; actual debit not verified."
+  },
+  "verdict": "FAIL",
+  "native_after": null,
+  "native_outside_mask_diff_count": null,
+  "native_deliverable_written": false,
+  "residuals": [
+    "Model returned 1440x800 instead of native2752x1536. Upscaling forbidden, so desktop-proof-filled.png deliberately not created.",
+    "Result invents conspicuous circular dark-blue and white rim around the water.",
+    "Exact requested rectangle removes lower ship hulls and beach, leaving severed sails/objects at upper mask edge.",
+    "Water texture is present, but generated caustic scale/orientation does not reproduce original exactly.",
+    "Original proof mirrored top/bottom extensions remain in live preview.",
+    "No independent art approval; these are producer instruments and observations.",
+    "The numeric hue/high-pass passes do not catch the large circular invented rim. Warm-pixel proxy also counts beach/timber remnants, not only rafts. The literal21px flat-run gate already fails on the accepted-style source, so failure alone is not proof of a broad smooth plateau."
+  ],
+  "self_evaluation": {
+    "Task": "Native-resolution mask-driven water fill, $0.30 cap.",
+    "Outcome (PASS/FAIL/PARTIAL)": "FAIL",
+    "What I did right": [
+      "Resolved source filename/dimension mismatch before spending.",
+      "Measured native baseline and masked exactly, detected no raft protrusions.",
+      "Kept rejected generation at returned size, did not hide resolution failure by upscaling.",
+      "No model substitution, no promotion, exact diagnostic outside-mask restoration."
+    ],
+    "What I did wrong": [
+      "Endpoint schema exposes no native-resolution control; I ran without evidence it preserves2752x1536.",
+      "Requested geometry visibly conflicts with intact hulls; announced conflict but spent on a diagnostic rather than escalating before generation.",
+      "Initial context read exceeded output capacity and one Python stdout read failed cp1252.",
+      "Copied browser harness with forward-slash root compared against normalized Windows paths: request containment check returned404, leaving no board. Fixed root with path.normalize; rerun passed."
+    ],
+    "Next steps": [
+      "Owner resolves water-only rectangle versus intact ships/beach.",
+      "Use an explicitly validated native-resolution masked workflow in a separately authorized run.",
+      "Do not promote this candidate."
+    ]
+  },
+  "live_composite": {
+    "html_gfx": true,
+    "current_chrome_captured": true,
+    "live_board": [
+      331,
+      235,
+      1109,
+      715
+    ],
+    "cells": 40,
+    "max_cell_coordinate_error": 0,
+    "profile_location": "OS TEMP; removed in finally",
+    "view_transform": "Generated 1440x800 diagnostic preserved 1:1, reflected50px top/bottom to1440x900; differs from source preview800-vs804 content, diagnostic only.",
+    "path": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoob-keno\\art\\r3\\backdrop\\revision-20260919\\d14\\desktop-proof-filled-live-composite-rejected.png"
+  },
+  "protection_check": {
+    "basis": "Prior d14 producer keep-hashes.json; reused as baseline, not a claim that concurrent changes are mine.",
+    "matching_count": 44,
+    "nonmatching_paths": [],
+    "production_desktop_sha256": "d96d44e5b06af46dbd452ffeb8bcadaf6fa37758184443d32a2b5ac7b49810d3",
+    "production_desktop_written": false,
+    "game_files_written": false
+  },
+  "viewed": {
+    "mask_overlay": true,
+    "returned_generation": true,
+    "live_composite": true,
+    "before_after_live_montage": true
+  }
+}

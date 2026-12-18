@@ -1,0 +1,101 @@
+{
+  "mode": "inject3",
+  "layer": "castDrawPerVsyncMs P95 per distinct rAF timestamp (display frame)",
+  "pairsLaunched": 1,
+  "acceptedPairs": 0,
+  "rejectedPairs": 1,
+  "conditions": {
+    "a": {
+      "pass": false,
+      "accepted": 0,
+      "required": 6
+    },
+    "b": {
+      "pass": false,
+      "medianD": null,
+      "ceilingMs": 0.5
+    },
+    "c": {
+      "pass": false,
+      "over": 0,
+      "allowed": 0,
+      "accepted": 0
+    },
+    "d": {
+      "pass": false,
+      "medianD": null,
+      "maxAbsN": null
+    }
+  },
+  "verdict": "RED",
+  "controlProof": "PASS",
+  "pairs": [
+    {
+      "k": 8,
+      "launches": [
+        {
+          "tree": "head",
+          "cell": "desktop-4x-s38",
+          "p95": 7.6,
+          "valid": true,
+          "hz": 238,
+          "chromeExeBeforeLaunch": 27,
+          "validity": {
+            "valid": true,
+            "reasons": []
+          },
+          "injectDrawMs": 0,
+          "cpuHogWorkers": 0
+        },
+        {
+          "tree": "r14",
+          "cell": "desktop-4x-s38",
+          "p95": 9.2,
+          "valid": true,
+          "hz": 238,
+          "chromeExeBeforeLaunch": 26,
+          "validity": {
+            "valid": true,
+            "reasons": []
+          },
+          "injectDrawMs": 0,
+          "cpuHogWorkers": 0
+        },
+        {
+          "tree": "head",
+          "cell": "desktop-4x-s41",
+          "p95": 12.3,
+          "valid": true,
+          "hz": 238,
+          "chromeExeBeforeLaunch": 26,
+          "validity": {
+            "valid": true,
+            "reasons": []
+          },
+          "injectDrawMs": 0,
+          "cpuHogWorkers": 0
+        },
+        {
+          "tree": "r14",
+          "cell": "desktop-4x-s41",
+          "p95": 17.1,
+          "valid": true,
+          "hz": 238,
+          "chromeExeBeforeLaunch": 27,
+          "validity": {
+            "valid": true,
+            "reasons": []
+          },
+          "injectDrawMs": 3,
+          "cpuHogWorkers": 0
+        }
+      ],
+      "N": 1.6,
+      "D": 4.8,
+      "sameHz": true,
+      "allValid": true,
+      "accepted": false,
+      "rejection": "|N| 1.6 > 1.0 ms"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+ "mode": "live",
+ "vp": "phone",
+ "meta": {
+  "env": "new",
+  "cw": 390,
+  "ch": 547,
+  "dpr": 1,
+  "portrait": true,
+  "md5hint": "n/a"
+ },
+ "rounds": [
+  {
+   "seed": 8,
+   "rf": 3379,
+   "phase": "settled",
+   "capped": false,
+   "vstat": {
+    "frames": 3400,
+    "dropped": 17,
+    "lateMax": 70
+   },
+   "wallS": 57
+  },
+  {
+   "seed": 20,
+   "rf": 2551,
+   "phase": "settled",
+   "capped": false,
+   "vstat": {
+    "frames": 5966,
+    "dropped": 24,
+    "lateMax": 70
+   },
+   "wallS": 42.9
+  }
+ ],
+ "errs": [
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ],
+ "libErrs": []
+}

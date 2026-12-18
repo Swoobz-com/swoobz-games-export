@@ -1,0 +1,4666 @@
+{
+  "afterPlay": {
+    "records": 149,
+    "building": 0,
+    "orphans": [],
+    "shotPairs": 0,
+    "scanTriples": 0,
+    "census": {
+      "figures": {
+        "cyan": {
+          "sheets": 20,
+          "cached": 20,
+          "scale": 2,
+          "sizes": {
+            "47x44": 20,
+            "33x31": 9,
+            "31x29": 9,
+            "36x34": 9,
+            "38x35": 9,
+            "41x38": 9,
+            "44x41": 9
+          },
+          "records": 74,
+          "oneShotRecords": 11,
+          "bytes": 9770280,
+          "rimBytes": 1651752,
+          "srcBytes": 21127680,
+          "mb": 9.32,
+          "srcMb": 20.15
+        },
+        "violet": {
+          "sheets": 20,
+          "cached": 20,
+          "scale": 2,
+          "sizes": {
+            "36x37": 20,
+            "33x34": 10,
+            "31x32": 9,
+            "38x39": 9,
+            "41x42": 9,
+            "44x45": 9,
+            "47x49": 9
+          },
+          "records": 75,
+          "oneShotRecords": 12,
+          "bytes": 10671696,
+          "rimBytes": 1823472,
+          "srcBytes": 23391360,
+          "mb": 10.18,
+          "srcMb": 22.31
+        }
+      },
+      "totalBytes": 20441976,
+      "building": 0,
+      "built": 149,
+      "queued": 0,
+      "paintDepth": 0,
+      "draining": false,
+      "off": false,
+      "keysCap": 24,
+      "builtEver": 237,
+      "maxRatio": 0.5,
+      "retainMs": 250,
+      "demandRetainMs": 1000,
+      "evictedRecords": 88,
+      "cancelledShots": 0,
+      "cancelledQueued": 0,
+      "levers": {
+        "arg": null,
+        "rimHalf": true,
+        "lazyOneShots": true,
+        "bucketRatio": 1.07
+      },
+      "oneShotSync": 111,
+      "oneShotAsync": 0,
+      "syncBuilds": 0,
+      "oneShotQueued": 0,
+      "shotBudgetMs": 3,
+      "shotBuildMsMax": 1.1,
+      "shotSliceMsMax": 3.7,
+      "totalMb": 19.49
+    }
+  },
+  "samples": [
+    {
+      "cam": 0,
+      "clockMs": 8033.333333333333,
+      "drawn": [
+        {
+          "figure": "cyan",
+          "clip": "move",
+          "skin": "front",
+          "frame": 9,
+          "flip": false,
+          "cell": [
+            120,
+            112
+          ],
+          "root": [
+            60,
+            104
+          ],
+          "cellBoard": [
+            60,
+            56
+          ],
+          "rootBoard": [
+            30,
+            52
+          ],
+          "scale": 2,
+          "frames": 24,
+          "fps": 30,
+          "loop": true,
+          "clipMs": 800,
+          "rect": [
+            656,
+            221,
+            35,
+            33
+          ],
+          "sq": 16.03526714044629,
+          "clockMs": 8033.333333333333,
+          "turnMs": -1,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": {
+            "key": "36x34",
+            "cellW": 36,
+            "cellH": 34,
+            "ratioX": 0.6,
+            "ratioY": 0.6071428571428571,
+            "rim": true
+          },
+          "blink": false,
+          "blinkFrame": -1
+        },
+        {
+          "figure": "violet",
+          "clip": "move",
+          "skin": "back",
+          "frame": 21,
+          "flip": false,
+          "cell": [
+            120,
+            124
+          ],
+          "root": [
+            60,
+            116
+          ],
+          "cellBoard": [
+            60,
+            62
+          ],
+          "rootBoard": [
+            30,
+            58
+          ],
+          "scale": 2,
+          "frames": 24,
+          "fps": 30,
+          "loop": true,
+          "clipMs": 800,
+          "rect": [
+            638,
+            375,
+            39,
+            40
+          ],
+          "sq": 17.900177918942507,
+          "clockMs": 8033.333333333333,
+          "turnMs": -1,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": {
+            "key": "41x42",
+            "cellW": 41,
+            "cellH": 42,
+            "ratioX": 0.6833333333333333,
+            "ratioY": 0.6774193548387096,
+            "rim": true
+          },
+          "blink": false,
+          "blinkFrame": -1
+        },
+        null,
+        null
+      ],
+      "ownership": {
+        "records": 149,
+        "building": 22,
+        "orphans": [],
+        "shotPairs": 22,
+        "scanTriples": 0,
+        "census": {
+          "figures": {
+            "cyan": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "33x31": 9,
+                "31x29": 9,
+                "36x34": 9,
+                "38x35": 9,
+                "41x38": 9,
+                "44x41": 9,
+                "47x44": 9
+              },
+              "records": 63,
+              "oneShotRecords": 0,
+              "bytes": 9497304,
+              "rimBytes": 1651752,
+              "srcBytes": 21127680,
+              "mb": 9.06,
+              "srcMb": 20.15
+            },
+            "violet": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "33x34": 10,
+                "31x32": 9,
+                "36x37": 9,
+                "38x39": 9,
+                "41x42": 9,
+                "44x45": 9,
+                "47x49": 9
+              },
+              "records": 64,
+              "oneShotRecords": 1,
+              "bytes": 10495872,
+              "rimBytes": 1823472,
+              "srcBytes": 23391360,
+              "mb": 10.01,
+              "srcMb": 22.31
+            }
+          },
+          "totalBytes": 19993176,
+          "building": 22,
+          "built": 127,
+          "queued": 0,
+          "paintDepth": 0,
+          "draining": false,
+          "off": false,
+          "keysCap": 24,
+          "builtEver": 237,
+          "maxRatio": 0.5,
+          "retainMs": 250,
+          "demandRetainMs": 1000,
+          "evictedRecords": 110,
+          "cancelledShots": 0,
+          "cancelledQueued": 0,
+          "levers": {
+            "arg": null,
+            "rimHalf": true,
+            "lazyOneShots": true,
+            "bucketRatio": 1.07
+          },
+          "oneShotSync": 111,
+          "oneShotAsync": 0,
+          "syncBuilds": 0,
+          "oneShotQueued": 22,
+          "shotBudgetMs": 3,
+          "shotBuildMsMax": 1.1,
+          "shotSliceMsMax": 3.7,
+          "totalMb": 19.07
+        }
+      }
+    },
+    {
+      "cam": 3750,
+      "clockMs": 9033.333333333347,
+      "drawn": [
+        {
+          "figure": "cyan",
+          "clip": "turn",
+          "skin": "side",
+          "frame": 2,
+          "flip": true,
+          "cell": [
+            120,
+            112
+          ],
+          "root": [
+            60,
+            104
+          ],
+          "cellBoard": [
+            60,
+            56
+          ],
+          "rootBoard": [
+            30,
+            52
+          ],
+          "scale": 2,
+          "frames": 3,
+          "fps": 25,
+          "loop": false,
+          "clipMs": 120,
+          "rect": [
+            638.6249432853027,
+            275.6022735084155,
+            36.590479162735804,
+            34.151113885220084
+          ],
+          "sq": 16.770636282920577,
+          "clockMs": 9033.333333333347,
+          "turnMs": 101.2888888888889,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": null,
+          "blink": false,
+          "blinkFrame": -1
+        },
+        {
+          "figure": "violet",
+          "clip": "move",
+          "skin": "back",
+          "frame": 16,
+          "flip": false,
+          "cell": [
+            120,
+            124
+          ],
+          "root": [
+            60,
+            116
+          ],
+          "cellBoard": [
+            60,
+            62
+          ],
+          "rootBoard": [
+            30,
+            58
+          ],
+          "scale": 2,
+          "frames": 24,
+          "fps": 30,
+          "loop": true,
+          "clipMs": 800,
+          "rect": [
+            641,
+            305,
+            37,
+            38
+          ],
+          "sq": 17.237866585487325,
+          "clockMs": 9033.333333333347,
+          "turnMs": -1,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": {
+            "key": "38x39",
+            "cellW": 38,
+            "cellH": 39,
+            "ratioX": 0.6333333333333333,
+            "ratioY": 0.6290322580645161,
+            "rim": true
+          },
+          "blink": false,
+          "blinkFrame": -1
+        },
+        null,
+        null
+      ],
+      "ownership": {
+        "records": 159,
+        "building": 19,
+        "orphans": [],
+        "shotPairs": 19,
+        "scanTriples": 0,
+        "census": {
+          "figures": {
+            "cyan": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "36x34": 20,
+                "33x31": 9,
+                "31x29": 9,
+                "38x35": 9,
+                "41x38": 9,
+                "44x41": 9,
+                "47x44": 9
+              },
+              "records": 74,
+              "oneShotRecords": 11,
+              "bytes": 9658872,
+              "rimBytes": 1651752,
+              "srcBytes": 21127680,
+              "mb": 9.21,
+              "srcMb": 20.15
+            },
+            "violet": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "41x42": 12,
+                "33x34": 9,
+                "31x32": 9,
+                "36x37": 9,
+                "38x39": 9,
+                "44x45": 9,
+                "47x49": 9
+              },
+              "records": 66,
+              "oneShotRecords": 3,
+              "bytes": 10544400,
+              "rimBytes": 1823472,
+              "srcBytes": 23391360,
+              "mb": 10.06,
+              "srcMb": 22.31
+            }
+          },
+          "totalBytes": 20203272,
+          "building": 19,
+          "built": 140,
+          "queued": 0,
+          "paintDepth": 0,
+          "draining": false,
+          "off": false,
+          "keysCap": 24,
+          "builtEver": 251,
+          "maxRatio": 0.5,
+          "retainMs": 250,
+          "demandRetainMs": 1000,
+          "evictedRecords": 111,
+          "cancelledShots": 0,
+          "cancelledQueued": 0,
+          "levers": {
+            "arg": null,
+            "rimHalf": true,
+            "lazyOneShots": true,
+            "bucketRatio": 1.07
+          },
+          "oneShotSync": 125,
+          "oneShotAsync": 0,
+          "syncBuilds": 0,
+          "oneShotQueued": 19,
+          "shotBudgetMs": 3,
+          "shotBuildMsMax": 1.1,
+          "shotSliceMsMax": 3.7,
+          "totalMb": 19.27
+        }
+      }
+    },
+    {
+      "cam": 0,
+      "clockMs": 10000.000000000031,
+      "drawn": [
+        {
+          "figure": "cyan",
+          "clip": "move",
+          "skin": "side",
+          "frame": 22,
+          "flip": true,
+          "cell": [
+            120,
+            112
+          ],
+          "root": [
+            60,
+            104
+          ],
+          "cellBoard": [
+            60,
+            56
+          ],
+          "rootBoard": [
+            30,
+            52
+          ],
+          "scale": 2,
+          "frames": 24,
+          "fps": 30,
+          "loop": true,
+          "clipMs": 800,
+          "rect": [
+            582,
+            275,
+            37,
+            35
+          ],
+          "sq": 16.731738536912985,
+          "clockMs": 10000.000000000031,
+          "turnMs": -1,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": {
+            "key": "38x35",
+            "cellW": 38,
+            "cellH": 35,
+            "ratioX": 0.6333333333333333,
+            "ratioY": 0.625,
+            "rim": true
+          },
+          "blink": false,
+          "blinkFrame": -1
+        },
+        {
+          "figure": "violet",
+          "clip": "move",
+          "skin": "back",
+          "frame": 10,
+          "flip": false,
+          "cell": [
+            120,
+            124
+          ],
+          "root": [
+            60,
+            116
+          ],
+          "cellBoard": [
+            60,
+            62
+          ],
+          "rootBoard": [
+            30,
+            58
+          ],
+          "scale": 2,
+          "frames": 24,
+          "fps": 30,
+          "loop": true,
+          "clipMs": 800,
+          "rect": [
+            650,
+            239,
+            35,
+            36
+          ],
+          "sq": 16.246841365986747,
+          "clockMs": 10000.000000000031,
+          "turnMs": -1,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": {
+            "key": "36x37",
+            "cellW": 36,
+            "cellH": 37,
+            "ratioX": 0.6,
+            "ratioY": 0.5967741935483871,
+            "rim": true
+          },
+          "blink": false,
+          "blinkFrame": -1
+        },
+        null,
+        null
+      ],
+      "ownership": {
+        "records": 168,
+        "building": 28,
+        "orphans": [],
+        "shotPairs": 28,
+        "scanTriples": 0,
+        "census": {
+          "figures": {
+            "cyan": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "33x31": 9,
+                "31x29": 9,
+                "36x34": 10,
+                "38x35": 9,
+                "41x38": 9,
+                "44x41": 9,
+                "47x44": 9
+              },
+              "records": 64,
+              "oneShotRecords": 1,
+              "bytes": 9511992,
+              "rimBytes": 1651752,
+              "srcBytes": 21127680,
+              "mb": 9.07,
+              "srcMb": 20.15
+            },
+            "violet": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "38x39": 14,
+                "33x34": 9,
+                "31x32": 9,
+                "36x37": 9,
+                "41x42": 17,
+                "44x45": 9,
+                "47x49": 9
+              },
+              "records": 76,
+              "oneShotRecords": 13,
+              "bytes": 10736640,
+              "rimBytes": 1823472,
+              "srcBytes": 23391360,
+              "mb": 10.24,
+              "srcMb": 22.31
+            }
+          },
+          "totalBytes": 20248632,
+          "building": 28,
+          "built": 140,
+          "queued": 0,
+          "paintDepth": 0,
+          "draining": false,
+          "off": false,
+          "keysCap": 24,
+          "builtEver": 264,
+          "maxRatio": 0.5,
+          "retainMs": 250,
+          "demandRetainMs": 1000,
+          "evictedRecords": 124,
+          "cancelledShots": 0,
+          "cancelledQueued": 0,
+          "levers": {
+            "arg": null,
+            "rimHalf": true,
+            "lazyOneShots": true,
+            "bucketRatio": 1.07
+          },
+          "oneShotSync": 138,
+          "oneShotAsync": 0,
+          "syncBuilds": 0,
+          "oneShotQueued": 28,
+          "shotBudgetMs": 3,
+          "shotBuildMsMax": 1.1,
+          "shotSliceMsMax": 3.7,
+          "totalMb": 19.31
+        }
+      }
+    },
+    {
+      "cam": 3750,
+      "clockMs": 10966.666666666715,
+      "drawn": [
+        {
+          "figure": "cyan",
+          "clip": "turn",
+          "skin": "front",
+          "frame": 2,
+          "flip": false,
+          "cell": [
+            120,
+            112
+          ],
+          "root": [
+            60,
+            104
+          ],
+          "cellBoard": [
+            60,
+            56
+          ],
+          "rootBoard": [
+            30,
+            52
+          ],
+          "scale": 2,
+          "frames": 3,
+          "fps": 25,
+          "loop": false,
+          "clipMs": 120,
+          "rect": [
+            525.8207035690759,
+            280.4734824591561,
+            36.761641407118006,
+            34.31086531331014
+          ],
+          "sq": 16.849085644929087,
+          "clockMs": 10966.666666666715,
+          "turnMs": 90.17777777777772,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": null,
+          "blink": false,
+          "blinkFrame": -1
+        },
+        {
+          "figure": "violet",
+          "clip": "move",
+          "skin": "side",
+          "frame": 3,
+          "flip": false,
+          "cell": [
+            120,
+            124
+          ],
+          "root": [
+            60,
+            116
+          ],
+          "cellBoard": [
+            60,
+            62
+          ],
+          "rootBoard": [
+            30,
+            58
+          ],
+          "scale": 2,
+          "frames": 24,
+          "fps": 30,
+          "loop": true,
+          "clipMs": 800,
+          "rect": [
+            689,
+            218,
+            35,
+            36
+          ],
+          "sq": 16.09483655606459,
+          "clockMs": 10966.666666666715,
+          "turnMs": -1,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": {
+            "key": "36x37",
+            "cellW": 36,
+            "cellH": 37,
+            "ratioX": 0.6,
+            "ratioY": 0.5967741935483871,
+            "rim": true
+          },
+          "blink": false,
+          "blinkFrame": -1
+        },
+        null,
+        null
+      ],
+      "ownership": {
+        "records": 155,
+        "building": 15,
+        "orphans": [],
+        "shotPairs": 15,
+        "scanTriples": 0,
+        "census": {
+          "figures": {
+            "cyan": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "38x35": 16,
+                "33x31": 9,
+                "31x29": 9,
+                "36x34": 10,
+                "41x38": 9,
+                "44x41": 9,
+                "47x44": 9
+              },
+              "records": 71,
+              "oneShotRecords": 8,
+              "bytes": 9623712,
+              "rimBytes": 1651752,
+              "srcBytes": 21127680,
+              "mb": 9.18,
+              "srcMb": 20.15
+            },
+            "violet": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "33x34": 9,
+                "31x32": 9,
+                "36x37": 9,
+                "38x39": 15,
+                "41x42": 9,
+                "44x45": 9,
+                "47x49": 9
+              },
+              "records": 69,
+              "oneShotRecords": 6,
+              "bytes": 10589112,
+              "rimBytes": 1823472,
+              "srcBytes": 23391360,
+              "mb": 10.1,
+              "srcMb": 22.31
+            }
+          },
+          "totalBytes": 20212824,
+          "building": 15,
+          "built": 140,
+          "queued": 0,
+          "paintDepth": 0,
+          "draining": false,
+          "off": false,
+          "keysCap": 24,
+          "builtEver": 277,
+          "maxRatio": 0.5,
+          "retainMs": 250,
+          "demandRetainMs": 1000,
+          "evictedRecords": 137,
+          "cancelledShots": 0,
+          "cancelledQueued": 0,
+          "levers": {
+            "arg": null,
+            "rimHalf": true,
+            "lazyOneShots": true,
+            "bucketRatio": 1.07
+          },
+          "oneShotSync": 151,
+          "oneShotAsync": 0,
+          "syncBuilds": 0,
+          "oneShotQueued": 15,
+          "shotBudgetMs": 3,
+          "shotBuildMsMax": 1.1,
+          "shotSliceMsMax": 3.7,
+          "totalMb": 19.28
+        }
+      }
+    },
+    {
+      "cam": 0,
+      "clockMs": 8033.333333333333,
+      "drawn": [
+        {
+          "figure": "cyan",
+          "clip": "move",
+          "skin": "front",
+          "frame": 9,
+          "flip": false,
+          "cell": [
+            120,
+            112
+          ],
+          "root": [
+            60,
+            104
+          ],
+          "cellBoard": [
+            60,
+            56
+          ],
+          "rootBoard": [
+            30,
+            52
+          ],
+          "scale": 2,
+          "frames": 24,
+          "fps": 30,
+          "loop": true,
+          "clipMs": 800,
+          "rect": [
+            656,
+            221,
+            35,
+            33
+          ],
+          "sq": 16.03526714044629,
+          "clockMs": 8033.333333333333,
+          "turnMs": -1,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": {
+            "key": "36x34",
+            "cellW": 36,
+            "cellH": 34,
+            "ratioX": 0.6,
+            "ratioY": 0.6071428571428571,
+            "rim": true
+          },
+          "blink": false,
+          "blinkFrame": -1
+        },
+        {
+          "figure": "violet",
+          "clip": "move",
+          "skin": "back",
+          "frame": 21,
+          "flip": false,
+          "cell": [
+            120,
+            124
+          ],
+          "root": [
+            60,
+            116
+          ],
+          "cellBoard": [
+            60,
+            62
+          ],
+          "rootBoard": [
+            30,
+            58
+          ],
+          "scale": 2,
+          "frames": 24,
+          "fps": 30,
+          "loop": true,
+          "clipMs": 800,
+          "rect": [
+            638,
+            375,
+            39,
+            40
+          ],
+          "sq": 17.900177918942507,
+          "clockMs": 8033.333333333333,
+          "turnMs": -1,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": {
+            "key": "41x42",
+            "cellW": 41,
+            "cellH": 42,
+            "ratioX": 0.6833333333333333,
+            "ratioY": 0.6774193548387096,
+            "rim": true
+          },
+          "blink": false,
+          "blinkFrame": -1
+        },
+        null,
+        null
+      ],
+      "ownership": {
+        "records": 163,
+        "building": 21,
+        "orphans": [],
+        "shotPairs": 21,
+        "scanTriples": 0,
+        "census": {
+          "figures": {
+            "cyan": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "33x31": 9,
+                "31x29": 9,
+                "36x34": 10,
+                "38x35": 13,
+                "41x38": 9,
+                "44x41": 9,
+                "47x44": 9
+              },
+              "records": 68,
+              "oneShotRecords": 5,
+              "bytes": 9575832,
+              "rimBytes": 1651752,
+              "srcBytes": 21127680,
+              "mb": 9.13,
+              "srcMb": 20.15
+            },
+            "violet": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "36x37": 20,
+                "33x34": 9,
+                "31x32": 9,
+                "38x39": 9,
+                "41x42": 9,
+                "44x45": 9,
+                "47x49": 9
+              },
+              "records": 74,
+              "oneShotRecords": 11,
+              "bytes": 10658232,
+              "rimBytes": 1823472,
+              "srcBytes": 23391360,
+              "mb": 10.16,
+              "srcMb": 22.31
+            }
+          },
+          "totalBytes": 20234064,
+          "building": 21,
+          "built": 142,
+          "queued": 0,
+          "paintDepth": 0,
+          "draining": false,
+          "off": false,
+          "keysCap": 24,
+          "builtEver": 292,
+          "maxRatio": 0.5,
+          "retainMs": 250,
+          "demandRetainMs": 1000,
+          "evictedRecords": 150,
+          "cancelledShots": 0,
+          "cancelledQueued": 0,
+          "levers": {
+            "arg": null,
+            "rimHalf": true,
+            "lazyOneShots": true,
+            "bucketRatio": 1.07
+          },
+          "oneShotSync": 166,
+          "oneShotAsync": 0,
+          "syncBuilds": 0,
+          "oneShotQueued": 21,
+          "shotBudgetMs": 3,
+          "shotBuildMsMax": 1.1,
+          "shotSliceMsMax": 3.7,
+          "totalMb": 19.3
+        }
+      }
+    },
+    {
+      "cam": 3750,
+      "clockMs": 9033.333333333347,
+      "drawn": [
+        {
+          "figure": "cyan",
+          "clip": "turn",
+          "skin": "side",
+          "frame": 2,
+          "flip": true,
+          "cell": [
+            120,
+            112
+          ],
+          "root": [
+            60,
+            104
+          ],
+          "cellBoard": [
+            60,
+            56
+          ],
+          "rootBoard": [
+            30,
+            52
+          ],
+          "scale": 2,
+          "frames": 3,
+          "fps": 25,
+          "loop": false,
+          "clipMs": 120,
+          "rect": [
+            639,
+            276,
+            36,
+            34
+          ],
+          "sq": 16.770636282920577,
+          "clockMs": 9033.333333333347,
+          "turnMs": 101.2888888888889,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": {
+            "key": "36x34",
+            "cellW": 36,
+            "cellH": 34,
+            "ratioX": 0.6,
+            "ratioY": 0.6071428571428571,
+            "rim": false
+          },
+          "blink": false,
+          "blinkFrame": -1
+        },
+        {
+          "figure": "violet",
+          "clip": "move",
+          "skin": "back",
+          "frame": 16,
+          "flip": false,
+          "cell": [
+            120,
+            124
+          ],
+          "root": [
+            60,
+            116
+          ],
+          "cellBoard": [
+            60,
+            62
+          ],
+          "rootBoard": [
+            30,
+            58
+          ],
+          "scale": 2,
+          "frames": 24,
+          "fps": 30,
+          "loop": true,
+          "clipMs": 800,
+          "rect": [
+            641,
+            305,
+            37,
+            38
+          ],
+          "sq": 17.237866585487325,
+          "clockMs": 9033.333333333347,
+          "turnMs": -1,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": {
+            "key": "38x39",
+            "cellW": 38,
+            "cellH": 39,
+            "ratioX": 0.6333333333333333,
+            "ratioY": 0.6290322580645161,
+            "rim": true
+          },
+          "blink": false,
+          "blinkFrame": -1
+        },
+        null,
+        null
+      ],
+      "ownership": {
+        "records": 160,
+        "building": 21,
+        "orphans": [],
+        "shotPairs": 21,
+        "scanTriples": 0,
+        "census": {
+          "figures": {
+            "cyan": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "36x34": 20,
+                "33x31": 9,
+                "31x29": 9,
+                "38x35": 10,
+                "41x38": 9,
+                "44x41": 9,
+                "47x44": 9
+              },
+              "records": 75,
+              "oneShotRecords": 12,
+              "bytes": 9674832,
+              "rimBytes": 1651752,
+              "srcBytes": 21127680,
+              "mb": 9.23,
+              "srcMb": 20.15
+            },
+            "violet": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "41x42": 10,
+                "33x34": 9,
+                "31x32": 9,
+                "36x37": 9,
+                "38x39": 9,
+                "44x45": 9,
+                "47x49": 9
+              },
+              "records": 64,
+              "oneShotRecords": 1,
+              "bytes": 10503072,
+              "rimBytes": 1823472,
+              "srcBytes": 23391360,
+              "mb": 10.02,
+              "srcMb": 22.31
+            }
+          },
+          "totalBytes": 20177904,
+          "building": 21,
+          "built": 139,
+          "queued": 0,
+          "paintDepth": 0,
+          "draining": false,
+          "off": false,
+          "keysCap": 24,
+          "builtEver": 303,
+          "maxRatio": 0.5,
+          "retainMs": 250,
+          "demandRetainMs": 1000,
+          "evictedRecords": 164,
+          "cancelledShots": 0,
+          "cancelledQueued": 0,
+          "levers": {
+            "arg": null,
+            "rimHalf": true,
+            "lazyOneShots": true,
+            "bucketRatio": 1.07
+          },
+          "oneShotSync": 177,
+          "oneShotAsync": 0,
+          "syncBuilds": 0,
+          "oneShotQueued": 21,
+          "shotBudgetMs": 3,
+          "shotBuildMsMax": 1.1,
+          "shotSliceMsMax": 3.7,
+          "totalMb": 19.24
+        }
+      }
+    },
+    {
+      "cam": 0,
+      "clockMs": 10000.000000000031,
+      "drawn": [
+        {
+          "figure": "cyan",
+          "clip": "move",
+          "skin": "side",
+          "frame": 22,
+          "flip": true,
+          "cell": [
+            120,
+            112
+          ],
+          "root": [
+            60,
+            104
+          ],
+          "cellBoard": [
+            60,
+            56
+          ],
+          "rootBoard": [
+            30,
+            52
+          ],
+          "scale": 2,
+          "frames": 24,
+          "fps": 30,
+          "loop": true,
+          "clipMs": 800,
+          "rect": [
+            582,
+            275,
+            37,
+            35
+          ],
+          "sq": 16.731738536912985,
+          "clockMs": 10000.000000000031,
+          "turnMs": -1,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": {
+            "key": "38x35",
+            "cellW": 38,
+            "cellH": 35,
+            "ratioX": 0.6333333333333333,
+            "ratioY": 0.625,
+            "rim": true
+          },
+          "blink": false,
+          "blinkFrame": -1
+        },
+        {
+          "figure": "violet",
+          "clip": "move",
+          "skin": "back",
+          "frame": 10,
+          "flip": false,
+          "cell": [
+            120,
+            124
+          ],
+          "root": [
+            60,
+            116
+          ],
+          "cellBoard": [
+            60,
+            62
+          ],
+          "rootBoard": [
+            30,
+            58
+          ],
+          "scale": 2,
+          "frames": 24,
+          "fps": 30,
+          "loop": true,
+          "clipMs": 800,
+          "rect": [
+            650,
+            239,
+            35,
+            36
+          ],
+          "sq": 16.246841365986747,
+          "clockMs": 10000.000000000031,
+          "turnMs": -1,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": {
+            "key": "36x37",
+            "cellW": 36,
+            "cellH": 37,
+            "ratioX": 0.6,
+            "ratioY": 0.5967741935483871,
+            "rim": true
+          },
+          "blink": false,
+          "blinkFrame": -1
+        },
+        null,
+        null
+      ],
+      "ownership": {
+        "records": 170,
+        "building": 29,
+        "orphans": [],
+        "shotPairs": 29,
+        "scanTriples": 0,
+        "census": {
+          "figures": {
+            "cyan": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "33x31": 9,
+                "31x29": 9,
+                "36x34": 10,
+                "38x35": 10,
+                "41x38": 9,
+                "44x41": 9,
+                "47x44": 9
+              },
+              "records": 65,
+              "oneShotRecords": 2,
+              "bytes": 9527952,
+              "rimBytes": 1651752,
+              "srcBytes": 21127680,
+              "mb": 9.09,
+              "srcMb": 20.15
+            },
+            "violet": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "38x39": 12,
+                "41x42": 19,
+                "33x34": 9,
+                "31x32": 9,
+                "36x37": 9,
+                "44x45": 9,
+                "47x49": 9
+              },
+              "records": 76,
+              "oneShotRecords": 13,
+              "bytes": 10742400,
+              "rimBytes": 1823472,
+              "srcBytes": 23391360,
+              "mb": 10.24,
+              "srcMb": 22.31
+            }
+          },
+          "totalBytes": 20270352,
+          "building": 29,
+          "built": 141,
+          "queued": 0,
+          "paintDepth": 0,
+          "draining": false,
+          "off": false,
+          "keysCap": 24,
+          "builtEver": 316,
+          "maxRatio": 0.5,
+          "retainMs": 250,
+          "demandRetainMs": 1000,
+          "evictedRecords": 175,
+          "cancelledShots": 0,
+          "cancelledQueued": 0,
+          "levers": {
+            "arg": null,
+            "rimHalf": true,
+            "lazyOneShots": true,
+            "bucketRatio": 1.07
+          },
+          "oneShotSync": 190,
+          "oneShotAsync": 0,
+          "syncBuilds": 0,
+          "oneShotQueued": 29,
+          "shotBudgetMs": 3,
+          "shotBuildMsMax": 1.1,
+          "shotSliceMsMax": 3.7,
+          "totalMb": 19.33
+        }
+      }
+    },
+    {
+      "cam": 3750,
+      "clockMs": 10966.666666666715,
+      "drawn": [
+        {
+          "figure": "cyan",
+          "clip": "turn",
+          "skin": "front",
+          "frame": 2,
+          "flip": false,
+          "cell": [
+            120,
+            112
+          ],
+          "root": [
+            60,
+            104
+          ],
+          "cellBoard": [
+            60,
+            56
+          ],
+          "rootBoard": [
+            30,
+            52
+          ],
+          "scale": 2,
+          "frames": 3,
+          "fps": 25,
+          "loop": false,
+          "clipMs": 120,
+          "rect": [
+            526,
+            280,
+            37,
+            35
+          ],
+          "sq": 16.849085644929087,
+          "clockMs": 10966.666666666715,
+          "turnMs": 90.17777777777772,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": {
+            "key": "38x35",
+            "cellW": 38,
+            "cellH": 35,
+            "ratioX": 0.6333333333333333,
+            "ratioY": 0.625,
+            "rim": false
+          },
+          "blink": false,
+          "blinkFrame": -1
+        },
+        {
+          "figure": "violet",
+          "clip": "move",
+          "skin": "side",
+          "frame": 3,
+          "flip": false,
+          "cell": [
+            120,
+            124
+          ],
+          "root": [
+            60,
+            116
+          ],
+          "cellBoard": [
+            60,
+            62
+          ],
+          "rootBoard": [
+            30,
+            58
+          ],
+          "scale": 2,
+          "frames": 24,
+          "fps": 30,
+          "loop": true,
+          "clipMs": 800,
+          "rect": [
+            689,
+            218,
+            35,
+            36
+          ],
+          "sq": 16.09483655606459,
+          "clockMs": 10966.666666666715,
+          "turnMs": -1,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": {
+            "key": "36x37",
+            "cellW": 36,
+            "cellH": 37,
+            "ratioX": 0.6,
+            "ratioY": 0.5967741935483871,
+            "rim": true
+          },
+          "blink": false,
+          "blinkFrame": -1
+        },
+        null,
+        null
+      ],
+      "ownership": {
+        "records": 157,
+        "building": 18,
+        "orphans": [],
+        "shotPairs": 18,
+        "scanTriples": 0,
+        "census": {
+          "figures": {
+            "cyan": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "38x35": 13,
+                "33x31": 9,
+                "31x29": 9,
+                "36x34": 10,
+                "41x38": 9,
+                "44x41": 9,
+                "47x44": 9
+              },
+              "records": 68,
+              "oneShotRecords": 5,
+              "bytes": 9575832,
+              "rimBytes": 1651752,
+              "srcBytes": 21127680,
+              "mb": 9.13,
+              "srcMb": 20.15
+            },
+            "violet": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "33x34": 9,
+                "31x32": 9,
+                "36x37": 9,
+                "38x39": 17,
+                "41x42": 9,
+                "44x45": 9,
+                "47x49": 9
+              },
+              "records": 71,
+              "oneShotRecords": 8,
+              "bytes": 10624680,
+              "rimBytes": 1823472,
+              "srcBytes": 23391360,
+              "mb": 10.13,
+              "srcMb": 22.31
+            }
+          },
+          "totalBytes": 20200512,
+          "building": 18,
+          "built": 139,
+          "queued": 0,
+          "paintDepth": 0,
+          "draining": false,
+          "off": false,
+          "keysCap": 24,
+          "builtEver": 327,
+          "maxRatio": 0.5,
+          "retainMs": 250,
+          "demandRetainMs": 1000,
+          "evictedRecords": 188,
+          "cancelledShots": 0,
+          "cancelledQueued": 0,
+          "levers": {
+            "arg": null,
+            "rimHalf": true,
+            "lazyOneShots": true,
+            "bucketRatio": 1.07
+          },
+          "oneShotSync": 201,
+          "oneShotAsync": 0,
+          "syncBuilds": 0,
+          "oneShotQueued": 18,
+          "shotBudgetMs": 3,
+          "shotBuildMsMax": 1.1,
+          "shotSliceMsMax": 3.7,
+          "totalMb": 19.26
+        }
+      }
+    },
+    {
+      "cam": 0,
+      "clockMs": 8033.333333333333,
+      "drawn": [
+        {
+          "figure": "cyan",
+          "clip": "move",
+          "skin": "front",
+          "frame": 9,
+          "flip": false,
+          "cell": [
+            120,
+            112
+          ],
+          "root": [
+            60,
+            104
+          ],
+          "cellBoard": [
+            60,
+            56
+          ],
+          "rootBoard": [
+            30,
+            52
+          ],
+          "scale": 2,
+          "frames": 24,
+          "fps": 30,
+          "loop": true,
+          "clipMs": 800,
+          "rect": [
+            656,
+            221,
+            35,
+            33
+          ],
+          "sq": 16.03526714044629,
+          "clockMs": 8033.333333333333,
+          "turnMs": -1,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": {
+            "key": "36x34",
+            "cellW": 36,
+            "cellH": 34,
+            "ratioX": 0.6,
+            "ratioY": 0.6071428571428571,
+            "rim": true
+          },
+          "blink": false,
+          "blinkFrame": -1
+        },
+        {
+          "figure": "violet",
+          "clip": "move",
+          "skin": "back",
+          "frame": 21,
+          "flip": false,
+          "cell": [
+            120,
+            124
+          ],
+          "root": [
+            60,
+            116
+          ],
+          "cellBoard": [
+            60,
+            62
+          ],
+          "rootBoard": [
+            30,
+            58
+          ],
+          "scale": 2,
+          "frames": 24,
+          "fps": 30,
+          "loop": true,
+          "clipMs": 800,
+          "rect": [
+            638,
+            375,
+            39,
+            40
+          ],
+          "sq": 17.900177918942507,
+          "clockMs": 8033.333333333333,
+          "turnMs": -1,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": {
+            "key": "41x42",
+            "cellW": 41,
+            "cellH": 42,
+            "ratioX": 0.6833333333333333,
+            "ratioY": 0.6774193548387096,
+            "rim": true
+          },
+          "blink": false,
+          "blinkFrame": -1
+        },
+        null,
+        null
+      ],
+      "ownership": {
+        "records": 167,
+        "building": 28,
+        "orphans": [],
+        "shotPairs": 28,
+        "scanTriples": 0,
+        "census": {
+          "figures": {
+            "cyan": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "33x31": 9,
+                "31x29": 9,
+                "36x34": 10,
+                "38x35": 17,
+                "41x38": 9,
+                "44x41": 9,
+                "47x44": 9
+              },
+              "records": 72,
+              "oneShotRecords": 9,
+              "bytes": 9639672,
+              "rimBytes": 1651752,
+              "srcBytes": 21127680,
+              "mb": 9.19,
+              "srcMb": 20.15
+            },
+            "violet": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "36x37": 13,
+                "33x34": 9,
+                "31x32": 9,
+                "38x39": 9,
+                "41x42": 9,
+                "44x45": 9,
+                "47x49": 9
+              },
+              "records": 67,
+              "oneShotRecords": 4,
+              "bytes": 10546344,
+              "rimBytes": 1823472,
+              "srcBytes": 23391360,
+              "mb": 10.06,
+              "srcMb": 22.31
+            }
+          },
+          "totalBytes": 20186016,
+          "building": 28,
+          "built": 139,
+          "queued": 0,
+          "paintDepth": 0,
+          "draining": false,
+          "off": false,
+          "keysCap": 24,
+          "builtEver": 338,
+          "maxRatio": 0.5,
+          "retainMs": 250,
+          "demandRetainMs": 1000,
+          "evictedRecords": 199,
+          "cancelledShots": 0,
+          "cancelledQueued": 0,
+          "levers": {
+            "arg": null,
+            "rimHalf": true,
+            "lazyOneShots": true,
+            "bucketRatio": 1.07
+          },
+          "oneShotSync": 212,
+          "oneShotAsync": 0,
+          "syncBuilds": 0,
+          "oneShotQueued": 28,
+          "shotBudgetMs": 3,
+          "shotBuildMsMax": 1.1,
+          "shotSliceMsMax": 3.7,
+          "totalMb": 19.25
+        }
+      }
+    },
+    {
+      "cam": 3750,
+      "clockMs": 9033.333333333347,
+      "drawn": [
+        {
+          "figure": "cyan",
+          "clip": "turn",
+          "skin": "side",
+          "frame": 2,
+          "flip": true,
+          "cell": [
+            120,
+            112
+          ],
+          "root": [
+            60,
+            104
+          ],
+          "cellBoard": [
+            60,
+            56
+          ],
+          "rootBoard": [
+            30,
+            52
+          ],
+          "scale": 2,
+          "frames": 3,
+          "fps": 25,
+          "loop": false,
+          "clipMs": 120,
+          "rect": [
+            639,
+            276,
+            36,
+            34
+          ],
+          "sq": 16.770636282920577,
+          "clockMs": 9033.333333333347,
+          "turnMs": 101.2888888888889,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": {
+            "key": "36x34",
+            "cellW": 36,
+            "cellH": 34,
+            "ratioX": 0.6,
+            "ratioY": 0.6071428571428571,
+            "rim": false
+          },
+          "blink": false,
+          "blinkFrame": -1
+        },
+        {
+          "figure": "violet",
+          "clip": "move",
+          "skin": "back",
+          "frame": 16,
+          "flip": false,
+          "cell": [
+            120,
+            124
+          ],
+          "root": [
+            60,
+            116
+          ],
+          "cellBoard": [
+            60,
+            62
+          ],
+          "rootBoard": [
+            30,
+            58
+          ],
+          "scale": 2,
+          "frames": 24,
+          "fps": 30,
+          "loop": true,
+          "clipMs": 800,
+          "rect": [
+            641,
+            305,
+            37,
+            38
+          ],
+          "sq": 17.237866585487325,
+          "clockMs": 9033.333333333347,
+          "turnMs": -1,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": {
+            "key": "38x39",
+            "cellW": 38,
+            "cellH": 39,
+            "ratioX": 0.6333333333333333,
+            "ratioY": 0.6290322580645161,
+            "rim": true
+          },
+          "blink": false,
+          "blinkFrame": -1
+        },
+        null,
+        null
+      ],
+      "ownership": {
+        "records": 167,
+        "building": 26,
+        "orphans": [],
+        "shotPairs": 26,
+        "scanTriples": 0,
+        "census": {
+          "figures": {
+            "cyan": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "36x34": 16,
+                "33x31": 9,
+                "31x29": 9,
+                "38x35": 10,
+                "41x38": 9,
+                "44x41": 9,
+                "47x44": 9
+              },
+              "records": 71,
+              "oneShotRecords": 8,
+              "bytes": 9616080,
+              "rimBytes": 1651752,
+              "srcBytes": 21127680,
+              "mb": 9.17,
+              "srcMb": 20.15
+            },
+            "violet": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "33x34": 9,
+                "31x32": 9,
+                "36x37": 16,
+                "38x39": 9,
+                "41x42": 9,
+                "44x45": 9,
+                "47x49": 9
+              },
+              "records": 70,
+              "oneShotRecords": 7,
+              "bytes": 10594296,
+              "rimBytes": 1823472,
+              "srcBytes": 23391360,
+              "mb": 10.1,
+              "srcMb": 22.31
+            }
+          },
+          "totalBytes": 20210376,
+          "building": 26,
+          "built": 141,
+          "queued": 0,
+          "paintDepth": 0,
+          "draining": false,
+          "off": false,
+          "keysCap": 24,
+          "builtEver": 351,
+          "maxRatio": 0.5,
+          "retainMs": 250,
+          "demandRetainMs": 1000,
+          "evictedRecords": 210,
+          "cancelledShots": 0,
+          "cancelledQueued": 0,
+          "levers": {
+            "arg": null,
+            "rimHalf": true,
+            "lazyOneShots": true,
+            "bucketRatio": 1.07
+          },
+          "oneShotSync": 225,
+          "oneShotAsync": 0,
+          "syncBuilds": 0,
+          "oneShotQueued": 26,
+          "shotBudgetMs": 3,
+          "shotBuildMsMax": 1.1,
+          "shotSliceMsMax": 3.7,
+          "totalMb": 19.27
+        }
+      }
+    },
+    {
+      "cam": 0,
+      "clockMs": 10000.000000000031,
+      "drawn": [
+        {
+          "figure": "cyan",
+          "clip": "move",
+          "skin": "side",
+          "frame": 22,
+          "flip": true,
+          "cell": [
+            120,
+            112
+          ],
+          "root": [
+            60,
+            104
+          ],
+          "cellBoard": [
+            60,
+            56
+          ],
+          "rootBoard": [
+            30,
+            52
+          ],
+          "scale": 2,
+          "frames": 24,
+          "fps": 30,
+          "loop": true,
+          "clipMs": 800,
+          "rect": [
+            582,
+            275,
+            37,
+            35
+          ],
+          "sq": 16.731738536912985,
+          "clockMs": 10000.000000000031,
+          "turnMs": -1,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": {
+            "key": "38x35",
+            "cellW": 38,
+            "cellH": 35,
+            "ratioX": 0.6333333333333333,
+            "ratioY": 0.625,
+            "rim": true
+          },
+          "blink": false,
+          "blinkFrame": -1
+        },
+        {
+          "figure": "violet",
+          "clip": "move",
+          "skin": "back",
+          "frame": 10,
+          "flip": false,
+          "cell": [
+            120,
+            124
+          ],
+          "root": [
+            60,
+            116
+          ],
+          "cellBoard": [
+            60,
+            62
+          ],
+          "rootBoard": [
+            30,
+            58
+          ],
+          "scale": 2,
+          "frames": 24,
+          "fps": 30,
+          "loop": true,
+          "clipMs": 800,
+          "rect": [
+            650,
+            239,
+            35,
+            36
+          ],
+          "sq": 16.246841365986747,
+          "clockMs": 10000.000000000031,
+          "turnMs": -1,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": {
+            "key": "36x37",
+            "cellW": 36,
+            "cellH": 37,
+            "ratioX": 0.6,
+            "ratioY": 0.5967741935483871,
+            "rim": true
+          },
+          "blink": false,
+          "blinkFrame": -1
+        },
+        null,
+        null
+      ],
+      "ownership": {
+        "records": 175,
+        "building": 28,
+        "orphans": [],
+        "shotPairs": 28,
+        "scanTriples": 0,
+        "census": {
+          "figures": {
+            "cyan": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "33x31": 9,
+                "31x29": 9,
+                "36x34": 14,
+                "38x35": 10,
+                "41x38": 9,
+                "44x41": 9,
+                "47x44": 9
+              },
+              "records": 69,
+              "oneShotRecords": 6,
+              "bytes": 9586704,
+              "rimBytes": 1651752,
+              "srcBytes": 21127680,
+              "mb": 9.14,
+              "srcMb": 20.15
+            },
+            "violet": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "41x42": 17,
+                "33x34": 9,
+                "31x32": 9,
+                "36x37": 16,
+                "38x39": 9,
+                "44x45": 9,
+                "47x49": 9
+              },
+              "records": 78,
+              "oneShotRecords": 15,
+              "bytes": 10759608,
+              "rimBytes": 1823472,
+              "srcBytes": 23391360,
+              "mb": 10.26,
+              "srcMb": 22.31
+            }
+          },
+          "totalBytes": 20346312,
+          "building": 28,
+          "built": 147,
+          "queued": 0,
+          "paintDepth": 0,
+          "draining": false,
+          "off": false,
+          "keysCap": 24,
+          "builtEver": 363,
+          "maxRatio": 0.5,
+          "retainMs": 250,
+          "demandRetainMs": 1000,
+          "evictedRecords": 216,
+          "cancelledShots": 0,
+          "cancelledQueued": 0,
+          "levers": {
+            "arg": null,
+            "rimHalf": true,
+            "lazyOneShots": true,
+            "bucketRatio": 1.07
+          },
+          "oneShotSync": 237,
+          "oneShotAsync": 0,
+          "syncBuilds": 0,
+          "oneShotQueued": 28,
+          "shotBudgetMs": 3,
+          "shotBuildMsMax": 1.1,
+          "shotSliceMsMax": 3.7,
+          "totalMb": 19.4
+        }
+      }
+    },
+    {
+      "cam": 3750,
+      "clockMs": 10966.666666666715,
+      "drawn": [
+        {
+          "figure": "cyan",
+          "clip": "turn",
+          "skin": "front",
+          "frame": 2,
+          "flip": false,
+          "cell": [
+            120,
+            112
+          ],
+          "root": [
+            60,
+            104
+          ],
+          "cellBoard": [
+            60,
+            56
+          ],
+          "rootBoard": [
+            30,
+            52
+          ],
+          "scale": 2,
+          "frames": 3,
+          "fps": 25,
+          "loop": false,
+          "clipMs": 120,
+          "rect": [
+            526,
+            280,
+            37,
+            35
+          ],
+          "sq": 16.849085644929087,
+          "clockMs": 10966.666666666715,
+          "turnMs": 90.17777777777772,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": {
+            "key": "38x35",
+            "cellW": 38,
+            "cellH": 35,
+            "ratioX": 0.6333333333333333,
+            "ratioY": 0.625,
+            "rim": false
+          },
+          "blink": false,
+          "blinkFrame": -1
+        },
+        {
+          "figure": "violet",
+          "clip": "move",
+          "skin": "side",
+          "frame": 3,
+          "flip": false,
+          "cell": [
+            120,
+            124
+          ],
+          "root": [
+            60,
+            116
+          ],
+          "cellBoard": [
+            60,
+            62
+          ],
+          "rootBoard": [
+            30,
+            58
+          ],
+          "scale": 2,
+          "frames": 24,
+          "fps": 30,
+          "loop": true,
+          "clipMs": 800,
+          "rect": [
+            689,
+            218,
+            35,
+            36
+          ],
+          "sq": 16.09483655606459,
+          "clockMs": 10966.666666666715,
+          "turnMs": -1,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": {
+            "key": "36x37",
+            "cellW": 36,
+            "cellH": 37,
+            "ratioX": 0.6,
+            "ratioY": 0.5967741935483871,
+            "rim": true
+          },
+          "blink": false,
+          "blinkFrame": -1
+        },
+        null,
+        null
+      ],
+      "ownership": {
+        "records": 163,
+        "building": 17,
+        "orphans": [],
+        "shotPairs": 17,
+        "scanTriples": 0,
+        "census": {
+          "figures": {
+            "cyan": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "33x31": 9,
+                "31x29": 9,
+                "36x34": 10,
+                "38x35": 10,
+                "41x38": 9,
+                "44x41": 9,
+                "47x44": 9
+              },
+              "records": 65,
+              "oneShotRecords": 2,
+              "bytes": 9527952,
+              "rimBytes": 1651752,
+              "srcBytes": 21127680,
+              "mb": 9.09,
+              "srcMb": 20.15
+            },
+            "violet": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "38x39": 17,
+                "33x34": 9,
+                "31x32": 9,
+                "36x37": 16,
+                "41x42": 12,
+                "44x45": 9,
+                "47x49": 9
+              },
+              "records": 81,
+              "oneShotRecords": 18,
+              "bytes": 10798560,
+              "rimBytes": 1823472,
+              "srcBytes": 23391360,
+              "mb": 10.3,
+              "srcMb": 22.31
+            }
+          },
+          "totalBytes": 20326512,
+          "building": 17,
+          "built": 146,
+          "queued": 0,
+          "paintDepth": 0,
+          "draining": false,
+          "off": false,
+          "keysCap": 24,
+          "builtEver": 374,
+          "maxRatio": 0.5,
+          "retainMs": 250,
+          "demandRetainMs": 1000,
+          "evictedRecords": 228,
+          "cancelledShots": 0,
+          "cancelledQueued": 0,
+          "levers": {
+            "arg": null,
+            "rimHalf": true,
+            "lazyOneShots": true,
+            "bucketRatio": 1.07
+          },
+          "oneShotSync": 248,
+          "oneShotAsync": 0,
+          "syncBuilds": 0,
+          "oneShotQueued": 17,
+          "shotBudgetMs": 3,
+          "shotBuildMsMax": 1.1,
+          "shotSliceMsMax": 3.7,
+          "totalMb": 19.38
+        }
+      }
+    },
+    {
+      "cam": 0,
+      "clockMs": 8033.333333333333,
+      "drawn": [
+        {
+          "figure": "cyan",
+          "clip": "move",
+          "skin": "front",
+          "frame": 9,
+          "flip": false,
+          "cell": [
+            120,
+            112
+          ],
+          "root": [
+            60,
+            104
+          ],
+          "cellBoard": [
+            60,
+            56
+          ],
+          "rootBoard": [
+            30,
+            52
+          ],
+          "scale": 2,
+          "frames": 24,
+          "fps": 30,
+          "loop": true,
+          "clipMs": 800,
+          "rect": [
+            656,
+            221,
+            35,
+            33
+          ],
+          "sq": 16.03526714044629,
+          "clockMs": 8033.333333333333,
+          "turnMs": -1,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": {
+            "key": "36x34",
+            "cellW": 36,
+            "cellH": 34,
+            "ratioX": 0.6,
+            "ratioY": 0.6071428571428571,
+            "rim": true
+          },
+          "blink": false,
+          "blinkFrame": -1
+        },
+        {
+          "figure": "violet",
+          "clip": "move",
+          "skin": "back",
+          "frame": 21,
+          "flip": false,
+          "cell": [
+            120,
+            124
+          ],
+          "root": [
+            60,
+            116
+          ],
+          "cellBoard": [
+            60,
+            62
+          ],
+          "rootBoard": [
+            30,
+            58
+          ],
+          "scale": 2,
+          "frames": 24,
+          "fps": 30,
+          "loop": true,
+          "clipMs": 800,
+          "rect": [
+            638,
+            375,
+            39,
+            40
+          ],
+          "sq": 17.900177918942507,
+          "clockMs": 8033.333333333333,
+          "turnMs": -1,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": {
+            "key": "41x42",
+            "cellW": 41,
+            "cellH": 42,
+            "ratioX": 0.6833333333333333,
+            "ratioY": 0.6774193548387096,
+            "rim": true
+          },
+          "blink": false,
+          "blinkFrame": -1
+        },
+        null,
+        null
+      ],
+      "ownership": {
+        "records": 166,
+        "building": 18,
+        "orphans": [],
+        "shotPairs": 18,
+        "scanTriples": 0,
+        "census": {
+          "figures": {
+            "cyan": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "38x35": 20,
+                "33x31": 9,
+                "31x29": 9,
+                "36x34": 10,
+                "41x38": 9,
+                "44x41": 9,
+                "47x44": 9
+              },
+              "records": 75,
+              "oneShotRecords": 12,
+              "bytes": 9687552,
+              "rimBytes": 1651752,
+              "srcBytes": 21127680,
+              "mb": 9.24,
+              "srcMb": 20.15
+            },
+            "violet": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "36x37": 13,
+                "33x34": 9,
+                "31x32": 9,
+                "38x39": 12,
+                "41x42": 12,
+                "44x45": 9,
+                "47x49": 9
+              },
+              "records": 73,
+              "oneShotRecords": 10,
+              "bytes": 10661688,
+              "rimBytes": 1823472,
+              "srcBytes": 23391360,
+              "mb": 10.17,
+              "srcMb": 22.31
+            }
+          },
+          "totalBytes": 20349240,
+          "building": 18,
+          "built": 148,
+          "queued": 0,
+          "paintDepth": 0,
+          "draining": false,
+          "off": false,
+          "keysCap": 24,
+          "builtEver": 391,
+          "maxRatio": 0.5,
+          "retainMs": 250,
+          "demandRetainMs": 1000,
+          "evictedRecords": 243,
+          "cancelledShots": 0,
+          "cancelledQueued": 0,
+          "levers": {
+            "arg": null,
+            "rimHalf": true,
+            "lazyOneShots": true,
+            "bucketRatio": 1.07
+          },
+          "oneShotSync": 265,
+          "oneShotAsync": 0,
+          "syncBuilds": 0,
+          "oneShotQueued": 18,
+          "shotBudgetMs": 3,
+          "shotBuildMsMax": 1.1,
+          "shotSliceMsMax": 3.7,
+          "totalMb": 19.41
+        }
+      }
+    },
+    {
+      "cam": 3750,
+      "clockMs": 9033.333333333347,
+      "drawn": [
+        {
+          "figure": "cyan",
+          "clip": "turn",
+          "skin": "side",
+          "frame": 2,
+          "flip": true,
+          "cell": [
+            120,
+            112
+          ],
+          "root": [
+            60,
+            104
+          ],
+          "cellBoard": [
+            60,
+            56
+          ],
+          "rootBoard": [
+            30,
+            52
+          ],
+          "scale": 2,
+          "frames": 3,
+          "fps": 25,
+          "loop": false,
+          "clipMs": 120,
+          "rect": [
+            639,
+            276,
+            36,
+            34
+          ],
+          "sq": 16.770636282920577,
+          "clockMs": 9033.333333333347,
+          "turnMs": 101.2888888888889,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": {
+            "key": "36x34",
+            "cellW": 36,
+            "cellH": 34,
+            "ratioX": 0.6,
+            "ratioY": 0.6071428571428571,
+            "rim": false
+          },
+          "blink": false,
+          "blinkFrame": -1
+        },
+        {
+          "figure": "violet",
+          "clip": "move",
+          "skin": "back",
+          "frame": 16,
+          "flip": false,
+          "cell": [
+            120,
+            124
+          ],
+          "root": [
+            60,
+            116
+          ],
+          "cellBoard": [
+            60,
+            62
+          ],
+          "rootBoard": [
+            30,
+            58
+          ],
+          "scale": 2,
+          "frames": 24,
+          "fps": 30,
+          "loop": true,
+          "clipMs": 800,
+          "rect": [
+            641,
+            305,
+            37,
+            38
+          ],
+          "sq": 17.237866585487325,
+          "clockMs": 9033.333333333347,
+          "turnMs": -1,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": {
+            "key": "38x39",
+            "cellW": 38,
+            "cellH": 39,
+            "ratioX": 0.6333333333333333,
+            "ratioY": 0.6290322580645161,
+            "rim": true
+          },
+          "blink": false,
+          "blinkFrame": -1
+        },
+        null,
+        null
+      ],
+      "ownership": {
+        "records": 157,
+        "building": 13,
+        "orphans": [],
+        "shotPairs": 13,
+        "scanTriples": 0,
+        "census": {
+          "figures": {
+            "cyan": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "36x34": 20,
+                "33x31": 9,
+                "31x29": 9,
+                "38x35": 10,
+                "41x38": 9,
+                "44x41": 9,
+                "47x44": 9
+              },
+              "records": 75,
+              "oneShotRecords": 12,
+              "bytes": 9674832,
+              "rimBytes": 1651752,
+              "srcBytes": 21127680,
+              "mb": 9.23,
+              "srcMb": 20.15
+            },
+            "violet": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "41x42": 12,
+                "33x34": 9,
+                "31x32": 9,
+                "36x37": 9,
+                "38x39": 12,
+                "44x45": 9,
+                "47x49": 9
+              },
+              "records": 69,
+              "oneShotRecords": 6,
+              "bytes": 10597752,
+              "rimBytes": 1823472,
+              "srcBytes": 23391360,
+              "mb": 10.11,
+              "srcMb": 22.31
+            }
+          },
+          "totalBytes": 20272584,
+          "building": 13,
+          "built": 144,
+          "queued": 0,
+          "paintDepth": 0,
+          "draining": false,
+          "off": false,
+          "keysCap": 24,
+          "builtEver": 404,
+          "maxRatio": 0.5,
+          "retainMs": 250,
+          "demandRetainMs": 1000,
+          "evictedRecords": 260,
+          "cancelledShots": 0,
+          "cancelledQueued": 0,
+          "levers": {
+            "arg": null,
+            "rimHalf": true,
+            "lazyOneShots": true,
+            "bucketRatio": 1.07
+          },
+          "oneShotSync": 278,
+          "oneShotAsync": 0,
+          "syncBuilds": 0,
+          "oneShotQueued": 13,
+          "shotBudgetMs": 3,
+          "shotBuildMsMax": 1.1,
+          "shotSliceMsMax": 3.7,
+          "totalMb": 19.33
+        }
+      }
+    },
+    {
+      "cam": 0,
+      "clockMs": 10000.000000000031,
+      "drawn": [
+        {
+          "figure": "cyan",
+          "clip": "move",
+          "skin": "side",
+          "frame": 22,
+          "flip": true,
+          "cell": [
+            120,
+            112
+          ],
+          "root": [
+            60,
+            104
+          ],
+          "cellBoard": [
+            60,
+            56
+          ],
+          "rootBoard": [
+            30,
+            52
+          ],
+          "scale": 2,
+          "frames": 24,
+          "fps": 30,
+          "loop": true,
+          "clipMs": 800,
+          "rect": [
+            582,
+            275,
+            37,
+            35
+          ],
+          "sq": 16.731738536912985,
+          "clockMs": 10000.000000000031,
+          "turnMs": -1,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": {
+            "key": "38x35",
+            "cellW": 38,
+            "cellH": 35,
+            "ratioX": 0.6333333333333333,
+            "ratioY": 0.625,
+            "rim": true
+          },
+          "blink": false,
+          "blinkFrame": -1
+        },
+        {
+          "figure": "violet",
+          "clip": "move",
+          "skin": "back",
+          "frame": 10,
+          "flip": false,
+          "cell": [
+            120,
+            124
+          ],
+          "root": [
+            60,
+            116
+          ],
+          "cellBoard": [
+            60,
+            62
+          ],
+          "rootBoard": [
+            30,
+            58
+          ],
+          "scale": 2,
+          "frames": 24,
+          "fps": 30,
+          "loop": true,
+          "clipMs": 800,
+          "rect": [
+            650,
+            239,
+            35,
+            36
+          ],
+          "sq": 16.246841365986747,
+          "clockMs": 10000.000000000031,
+          "turnMs": -1,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": {
+            "key": "36x37",
+            "cellW": 36,
+            "cellH": 37,
+            "ratioX": 0.6,
+            "ratioY": 0.5967741935483871,
+            "rim": true
+          },
+          "blink": false,
+          "blinkFrame": -1
+        },
+        null,
+        null
+      ],
+      "ownership": {
+        "records": 162,
+        "building": 23,
+        "orphans": [],
+        "shotPairs": 23,
+        "scanTriples": 0,
+        "census": {
+          "figures": {
+            "cyan": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "33x31": 9,
+                "31x29": 9,
+                "36x34": 10,
+                "38x35": 10,
+                "41x38": 9,
+                "44x41": 9,
+                "47x44": 9
+              },
+              "records": 65,
+              "oneShotRecords": 2,
+              "bytes": 9527952,
+              "rimBytes": 1651752,
+              "srcBytes": 21127680,
+              "mb": 9.09,
+              "srcMb": 20.15
+            },
+            "violet": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "38x39": 15,
+                "33x34": 9,
+                "31x32": 9,
+                "36x37": 9,
+                "41x42": 14,
+                "44x45": 9,
+                "47x49": 9
+              },
+              "records": 74,
+              "oneShotRecords": 11,
+              "bytes": 10692432,
+              "rimBytes": 1823472,
+              "srcBytes": 23391360,
+              "mb": 10.2,
+              "srcMb": 22.31
+            }
+          },
+          "totalBytes": 20220384,
+          "building": 23,
+          "built": 139,
+          "queued": 0,
+          "paintDepth": 0,
+          "draining": false,
+          "off": false,
+          "keysCap": 24,
+          "builtEver": 415,
+          "maxRatio": 0.5,
+          "retainMs": 250,
+          "demandRetainMs": 1000,
+          "evictedRecords": 276,
+          "cancelledShots": 0,
+          "cancelledQueued": 0,
+          "levers": {
+            "arg": null,
+            "rimHalf": true,
+            "lazyOneShots": true,
+            "bucketRatio": 1.07
+          },
+          "oneShotSync": 289,
+          "oneShotAsync": 0,
+          "syncBuilds": 0,
+          "oneShotQueued": 23,
+          "shotBudgetMs": 3,
+          "shotBuildMsMax": 1.1,
+          "shotSliceMsMax": 3.7,
+          "totalMb": 19.28
+        }
+      }
+    },
+    {
+      "cam": 3750,
+      "clockMs": 10966.666666666715,
+      "drawn": [
+        {
+          "figure": "cyan",
+          "clip": "turn",
+          "skin": "front",
+          "frame": 2,
+          "flip": false,
+          "cell": [
+            120,
+            112
+          ],
+          "root": [
+            60,
+            104
+          ],
+          "cellBoard": [
+            60,
+            56
+          ],
+          "rootBoard": [
+            30,
+            52
+          ],
+          "scale": 2,
+          "frames": 3,
+          "fps": 25,
+          "loop": false,
+          "clipMs": 120,
+          "rect": [
+            526,
+            280,
+            37,
+            35
+          ],
+          "sq": 16.849085644929087,
+          "clockMs": 10966.666666666715,
+          "turnMs": 90.17777777777772,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": {
+            "key": "38x35",
+            "cellW": 38,
+            "cellH": 35,
+            "ratioX": 0.6333333333333333,
+            "ratioY": 0.625,
+            "rim": false
+          },
+          "blink": false,
+          "blinkFrame": -1
+        },
+        {
+          "figure": "violet",
+          "clip": "move",
+          "skin": "side",
+          "frame": 3,
+          "flip": false,
+          "cell": [
+            120,
+            124
+          ],
+          "root": [
+            60,
+            116
+          ],
+          "cellBoard": [
+            60,
+            62
+          ],
+          "rootBoard": [
+            30,
+            58
+          ],
+          "scale": 2,
+          "frames": 24,
+          "fps": 30,
+          "loop": true,
+          "clipMs": 800,
+          "rect": [
+            689,
+            218,
+            35,
+            36
+          ],
+          "sq": 16.09483655606459,
+          "clockMs": 10966.666666666715,
+          "turnMs": -1,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": {
+            "key": "36x37",
+            "cellW": 36,
+            "cellH": 37,
+            "ratioX": 0.6,
+            "ratioY": 0.5967741935483871,
+            "rim": true
+          },
+          "blink": false,
+          "blinkFrame": -1
+        },
+        null,
+        null
+      ],
+      "ownership": {
+        "records": 151,
+        "building": 12,
+        "orphans": [],
+        "shotPairs": 12,
+        "scanTriples": 0,
+        "census": {
+          "figures": {
+            "cyan": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "38x35": 19,
+                "33x31": 9,
+                "31x29": 9,
+                "36x34": 10,
+                "41x38": 9,
+                "44x41": 9,
+                "47x44": 9
+              },
+              "records": 74,
+              "oneShotRecords": 11,
+              "bytes": 9671592,
+              "rimBytes": 1651752,
+              "srcBytes": 21127680,
+              "mb": 9.22,
+              "srcMb": 20.15
+            },
+            "violet": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "33x34": 9,
+                "31x32": 9,
+                "36x37": 9,
+                "38x39": 11,
+                "41x42": 9,
+                "44x45": 9,
+                "47x49": 9
+              },
+              "records": 65,
+              "oneShotRecords": 2,
+              "bytes": 10517976,
+              "rimBytes": 1823472,
+              "srcBytes": 23391360,
+              "mb": 10.03,
+              "srcMb": 22.31
+            }
+          },
+          "totalBytes": 20189568,
+          "building": 12,
+          "built": 139,
+          "queued": 0,
+          "paintDepth": 0,
+          "draining": false,
+          "off": false,
+          "keysCap": 24,
+          "builtEver": 426,
+          "maxRatio": 0.5,
+          "retainMs": 250,
+          "demandRetainMs": 1000,
+          "evictedRecords": 287,
+          "cancelledShots": 0,
+          "cancelledQueued": 0,
+          "levers": {
+            "arg": null,
+            "rimHalf": true,
+            "lazyOneShots": true,
+            "bucketRatio": 1.07
+          },
+          "oneShotSync": 300,
+          "oneShotAsync": 0,
+          "syncBuilds": 0,
+          "oneShotQueued": 12,
+          "shotBudgetMs": 3,
+          "shotBuildMsMax": 1.1,
+          "shotSliceMsMax": 3.7,
+          "totalMb": 19.25
+        }
+      }
+    },
+    {
+      "cam": 0,
+      "clockMs": 8033.333333333333,
+      "drawn": [
+        {
+          "figure": "cyan",
+          "clip": "move",
+          "skin": "front",
+          "frame": 9,
+          "flip": false,
+          "cell": [
+            120,
+            112
+          ],
+          "root": [
+            60,
+            104
+          ],
+          "cellBoard": [
+            60,
+            56
+          ],
+          "rootBoard": [
+            30,
+            52
+          ],
+          "scale": 2,
+          "frames": 24,
+          "fps": 30,
+          "loop": true,
+          "clipMs": 800,
+          "rect": [
+            656,
+            221,
+            35,
+            33
+          ],
+          "sq": 16.03526714044629,
+          "clockMs": 8033.333333333333,
+          "turnMs": -1,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": {
+            "key": "36x34",
+            "cellW": 36,
+            "cellH": 34,
+            "ratioX": 0.6,
+            "ratioY": 0.6071428571428571,
+            "rim": true
+          },
+          "blink": false,
+          "blinkFrame": -1
+        },
+        {
+          "figure": "violet",
+          "clip": "move",
+          "skin": "back",
+          "frame": 21,
+          "flip": false,
+          "cell": [
+            120,
+            124
+          ],
+          "root": [
+            60,
+            116
+          ],
+          "cellBoard": [
+            60,
+            62
+          ],
+          "rootBoard": [
+            30,
+            58
+          ],
+          "scale": 2,
+          "frames": 24,
+          "fps": 30,
+          "loop": true,
+          "clipMs": 800,
+          "rect": [
+            638,
+            375,
+            39,
+            40
+          ],
+          "sq": 17.900177918942507,
+          "clockMs": 8033.333333333333,
+          "turnMs": -1,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": {
+            "key": "41x42",
+            "cellW": 41,
+            "cellH": 42,
+            "ratioX": 0.6833333333333333,
+            "ratioY": 0.6774193548387096,
+            "rim": true
+          },
+          "blink": false,
+          "blinkFrame": -1
+        },
+        null,
+        null
+      ],
+      "ownership": {
+        "records": 161,
+        "building": 22,
+        "orphans": [],
+        "shotPairs": 22,
+        "scanTriples": 0,
+        "census": {
+          "figures": {
+            "cyan": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "33x31": 9,
+                "31x29": 9,
+                "36x34": 10,
+                "38x35": 11,
+                "41x38": 9,
+                "44x41": 9,
+                "47x44": 9
+              },
+              "records": 66,
+              "oneShotRecords": 3,
+              "bytes": 9543912,
+              "rimBytes": 1651752,
+              "srcBytes": 21127680,
+              "mb": 9.1,
+              "srcMb": 20.15
+            },
+            "violet": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "36x37": 19,
+                "33x34": 9,
+                "31x32": 9,
+                "38x39": 9,
+                "41x42": 9,
+                "44x45": 9,
+                "47x49": 9
+              },
+              "records": 73,
+              "oneShotRecords": 10,
+              "bytes": 10642248,
+              "rimBytes": 1823472,
+              "srcBytes": 23391360,
+              "mb": 10.15,
+              "srcMb": 22.31
+            }
+          },
+          "totalBytes": 20186160,
+          "building": 22,
+          "built": 139,
+          "queued": 0,
+          "paintDepth": 0,
+          "draining": false,
+          "off": false,
+          "keysCap": 24,
+          "builtEver": 437,
+          "maxRatio": 0.5,
+          "retainMs": 250,
+          "demandRetainMs": 1000,
+          "evictedRecords": 298,
+          "cancelledShots": 0,
+          "cancelledQueued": 0,
+          "levers": {
+            "arg": null,
+            "rimHalf": true,
+            "lazyOneShots": true,
+            "bucketRatio": 1.07
+          },
+          "oneShotSync": 311,
+          "oneShotAsync": 0,
+          "syncBuilds": 0,
+          "oneShotQueued": 22,
+          "shotBudgetMs": 3,
+          "shotBuildMsMax": 1.1,
+          "shotSliceMsMax": 3.7,
+          "totalMb": 19.25
+        }
+      }
+    },
+    {
+      "cam": 3750,
+      "clockMs": 9033.333333333347,
+      "drawn": [
+        {
+          "figure": "cyan",
+          "clip": "turn",
+          "skin": "side",
+          "frame": 2,
+          "flip": true,
+          "cell": [
+            120,
+            112
+          ],
+          "root": [
+            60,
+            104
+          ],
+          "cellBoard": [
+            60,
+            56
+          ],
+          "rootBoard": [
+            30,
+            52
+          ],
+          "scale": 2,
+          "frames": 3,
+          "fps": 25,
+          "loop": false,
+          "clipMs": 120,
+          "rect": [
+            639,
+            276,
+            36,
+            34
+          ],
+          "sq": 16.770636282920577,
+          "clockMs": 9033.333333333347,
+          "turnMs": 101.2888888888889,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": {
+            "key": "36x34",
+            "cellW": 36,
+            "cellH": 34,
+            "ratioX": 0.6,
+            "ratioY": 0.6071428571428571,
+            "rim": false
+          },
+          "blink": false,
+          "blinkFrame": -1
+        },
+        {
+          "figure": "violet",
+          "clip": "move",
+          "skin": "back",
+          "frame": 16,
+          "flip": false,
+          "cell": [
+            120,
+            124
+          ],
+          "root": [
+            60,
+            116
+          ],
+          "cellBoard": [
+            60,
+            62
+          ],
+          "rootBoard": [
+            30,
+            58
+          ],
+          "scale": 2,
+          "frames": 24,
+          "fps": 30,
+          "loop": true,
+          "clipMs": 800,
+          "rect": [
+            641,
+            305,
+            37,
+            38
+          ],
+          "sq": 17.237866585487325,
+          "clockMs": 9033.333333333347,
+          "turnMs": -1,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": {
+            "key": "38x39",
+            "cellW": 38,
+            "cellH": 39,
+            "ratioX": 0.6333333333333333,
+            "ratioY": 0.6290322580645161,
+            "rim": true
+          },
+          "blink": false,
+          "blinkFrame": -1
+        },
+        null,
+        null
+      ],
+      "ownership": {
+        "records": 161,
+        "building": 21,
+        "orphans": [],
+        "shotPairs": 21,
+        "scanTriples": 0,
+        "census": {
+          "figures": {
+            "cyan": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "36x34": 20,
+                "33x31": 9,
+                "31x29": 9,
+                "38x35": 10,
+                "41x38": 9,
+                "44x41": 9,
+                "47x44": 9
+              },
+              "records": 75,
+              "oneShotRecords": 12,
+              "bytes": 9674832,
+              "rimBytes": 1651752,
+              "srcBytes": 21127680,
+              "mb": 9.23,
+              "srcMb": 20.15
+            },
+            "violet": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "41x42": 10,
+                "33x34": 9,
+                "31x32": 9,
+                "36x37": 10,
+                "38x39": 9,
+                "44x45": 9,
+                "47x49": 9
+              },
+              "records": 65,
+              "oneShotRecords": 2,
+              "bytes": 10519056,
+              "rimBytes": 1823472,
+              "srcBytes": 23391360,
+              "mb": 10.03,
+              "srcMb": 22.31
+            }
+          },
+          "totalBytes": 20193888,
+          "building": 21,
+          "built": 140,
+          "queued": 0,
+          "paintDepth": 0,
+          "draining": false,
+          "off": false,
+          "keysCap": 24,
+          "builtEver": 449,
+          "maxRatio": 0.5,
+          "retainMs": 250,
+          "demandRetainMs": 1000,
+          "evictedRecords": 309,
+          "cancelledShots": 0,
+          "cancelledQueued": 0,
+          "levers": {
+            "arg": null,
+            "rimHalf": true,
+            "lazyOneShots": true,
+            "bucketRatio": 1.07
+          },
+          "oneShotSync": 323,
+          "oneShotAsync": 0,
+          "syncBuilds": 0,
+          "oneShotQueued": 21,
+          "shotBudgetMs": 3,
+          "shotBuildMsMax": 1.1,
+          "shotSliceMsMax": 3.7,
+          "totalMb": 19.26
+        }
+      }
+    },
+    {
+      "cam": 0,
+      "clockMs": 10000.000000000031,
+      "drawn": [
+        {
+          "figure": "cyan",
+          "clip": "move",
+          "skin": "side",
+          "frame": 22,
+          "flip": true,
+          "cell": [
+            120,
+            112
+          ],
+          "root": [
+            60,
+            104
+          ],
+          "cellBoard": [
+            60,
+            56
+          ],
+          "rootBoard": [
+            30,
+            52
+          ],
+          "scale": 2,
+          "frames": 24,
+          "fps": 30,
+          "loop": true,
+          "clipMs": 800,
+          "rect": [
+            582,
+            275,
+            37,
+            35
+          ],
+          "sq": 16.731738536912985,
+          "clockMs": 10000.000000000031,
+          "turnMs": -1,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": {
+            "key": "38x35",
+            "cellW": 38,
+            "cellH": 35,
+            "ratioX": 0.6333333333333333,
+            "ratioY": 0.625,
+            "rim": true
+          },
+          "blink": false,
+          "blinkFrame": -1
+        },
+        {
+          "figure": "violet",
+          "clip": "move",
+          "skin": "back",
+          "frame": 10,
+          "flip": false,
+          "cell": [
+            120,
+            124
+          ],
+          "root": [
+            60,
+            116
+          ],
+          "cellBoard": [
+            60,
+            62
+          ],
+          "rootBoard": [
+            30,
+            58
+          ],
+          "scale": 2,
+          "frames": 24,
+          "fps": 30,
+          "loop": true,
+          "clipMs": 800,
+          "rect": [
+            650,
+            239,
+            35,
+            36
+          ],
+          "sq": 16.246841365986747,
+          "clockMs": 10000.000000000031,
+          "turnMs": -1,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": {
+            "key": "36x37",
+            "cellW": 36,
+            "cellH": 37,
+            "ratioX": 0.6,
+            "ratioY": 0.5967741935483871,
+            "rim": true
+          },
+          "blink": false,
+          "blinkFrame": -1
+        },
+        null,
+        null
+      ],
+      "ownership": {
+        "records": 170,
+        "building": 31,
+        "orphans": [],
+        "shotPairs": 31,
+        "scanTriples": 0,
+        "census": {
+          "figures": {
+            "cyan": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "33x31": 9,
+                "31x29": 9,
+                "36x34": 10,
+                "38x35": 10,
+                "41x38": 9,
+                "44x41": 9,
+                "47x44": 9
+              },
+              "records": 65,
+              "oneShotRecords": 2,
+              "bytes": 9527952,
+              "rimBytes": 1651752,
+              "srcBytes": 21127680,
+              "mb": 9.09,
+              "srcMb": 20.15
+            },
+            "violet": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "41x42": 19,
+                "33x34": 9,
+                "31x32": 9,
+                "36x37": 10,
+                "38x39": 9,
+                "44x45": 9,
+                "47x49": 9
+              },
+              "records": 74,
+              "oneShotRecords": 11,
+              "bytes": 10705032,
+              "rimBytes": 1823472,
+              "srcBytes": 23391360,
+              "mb": 10.21,
+              "srcMb": 22.31
+            }
+          },
+          "totalBytes": 20232984,
+          "building": 31,
+          "built": 139,
+          "queued": 0,
+          "paintDepth": 0,
+          "draining": false,
+          "off": false,
+          "keysCap": 24,
+          "builtEver": 459,
+          "maxRatio": 0.5,
+          "retainMs": 250,
+          "demandRetainMs": 1000,
+          "evictedRecords": 320,
+          "cancelledShots": 0,
+          "cancelledQueued": 0,
+          "levers": {
+            "arg": null,
+            "rimHalf": true,
+            "lazyOneShots": true,
+            "bucketRatio": 1.07
+          },
+          "oneShotSync": 333,
+          "oneShotAsync": 0,
+          "syncBuilds": 0,
+          "oneShotQueued": 31,
+          "shotBudgetMs": 3,
+          "shotBuildMsMax": 1.1,
+          "shotSliceMsMax": 3.7,
+          "totalMb": 19.3
+        }
+      }
+    },
+    {
+      "cam": 3750,
+      "clockMs": 10966.666666666715,
+      "drawn": [
+        {
+          "figure": "cyan",
+          "clip": "turn",
+          "skin": "front",
+          "frame": 2,
+          "flip": false,
+          "cell": [
+            120,
+            112
+          ],
+          "root": [
+            60,
+            104
+          ],
+          "cellBoard": [
+            60,
+            56
+          ],
+          "rootBoard": [
+            30,
+            52
+          ],
+          "scale": 2,
+          "frames": 3,
+          "fps": 25,
+          "loop": false,
+          "clipMs": 120,
+          "rect": [
+            526,
+            280,
+            37,
+            35
+          ],
+          "sq": 16.849085644929087,
+          "clockMs": 10966.666666666715,
+          "turnMs": 90.17777777777772,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": {
+            "key": "38x35",
+            "cellW": 38,
+            "cellH": 35,
+            "ratioX": 0.6333333333333333,
+            "ratioY": 0.625,
+            "rim": false
+          },
+          "blink": false,
+          "blinkFrame": -1
+        },
+        {
+          "figure": "violet",
+          "clip": "move",
+          "skin": "side",
+          "frame": 3,
+          "flip": false,
+          "cell": [
+            120,
+            124
+          ],
+          "root": [
+            60,
+            116
+          ],
+          "cellBoard": [
+            60,
+            62
+          ],
+          "rootBoard": [
+            30,
+            58
+          ],
+          "scale": 2,
+          "frames": 24,
+          "fps": 30,
+          "loop": true,
+          "clipMs": 800,
+          "rect": [
+            689,
+            218,
+            35,
+            36
+          ],
+          "sq": 16.09483655606459,
+          "clockMs": 10966.666666666715,
+          "turnMs": -1,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": {
+            "key": "36x37",
+            "cellW": 36,
+            "cellH": 37,
+            "ratioX": 0.6,
+            "ratioY": 0.5967741935483871,
+            "rim": true
+          },
+          "blink": false,
+          "blinkFrame": -1
+        },
+        null,
+        null
+      ],
+      "ownership": {
+        "records": 160,
+        "building": 14,
+        "orphans": [],
+        "shotPairs": 14,
+        "scanTriples": 0,
+        "census": {
+          "figures": {
+            "cyan": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "38x35": 16,
+                "33x31": 9,
+                "31x29": 9,
+                "36x34": 10,
+                "41x38": 9,
+                "44x41": 9,
+                "47x44": 9
+              },
+              "records": 71,
+              "oneShotRecords": 8,
+              "bytes": 9623712,
+              "rimBytes": 1651752,
+              "srcBytes": 21127680,
+              "mb": 9.18,
+              "srcMb": 20.15
+            },
+            "violet": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "38x39": 20,
+                "33x34": 9,
+                "31x32": 9,
+                "36x37": 10,
+                "41x42": 9,
+                "44x45": 9,
+                "47x49": 9
+              },
+              "records": 75,
+              "oneShotRecords": 12,
+              "bytes": 10694016,
+              "rimBytes": 1823472,
+              "srcBytes": 23391360,
+              "mb": 10.2,
+              "srcMb": 22.31
+            }
+          },
+          "totalBytes": 20317728,
+          "building": 14,
+          "built": 146,
+          "queued": 0,
+          "paintDepth": 0,
+          "draining": false,
+          "off": false,
+          "keysCap": 24,
+          "builtEver": 476,
+          "maxRatio": 0.5,
+          "retainMs": 250,
+          "demandRetainMs": 1000,
+          "evictedRecords": 330,
+          "cancelledShots": 0,
+          "cancelledQueued": 0,
+          "levers": {
+            "arg": null,
+            "rimHalf": true,
+            "lazyOneShots": true,
+            "bucketRatio": 1.07
+          },
+          "oneShotSync": 350,
+          "oneShotAsync": 0,
+          "syncBuilds": 0,
+          "oneShotQueued": 14,
+          "shotBudgetMs": 3,
+          "shotBuildMsMax": 1.1,
+          "shotSliceMsMax": 3.7,
+          "totalMb": 19.38
+        }
+      }
+    },
+    {
+      "cam": 0,
+      "clockMs": 8033.333333333333,
+      "drawn": [
+        {
+          "figure": "cyan",
+          "clip": "move",
+          "skin": "front",
+          "frame": 9,
+          "flip": false,
+          "cell": [
+            120,
+            112
+          ],
+          "root": [
+            60,
+            104
+          ],
+          "cellBoard": [
+            60,
+            56
+          ],
+          "rootBoard": [
+            30,
+            52
+          ],
+          "scale": 2,
+          "frames": 24,
+          "fps": 30,
+          "loop": true,
+          "clipMs": 800,
+          "rect": [
+            656,
+            221,
+            35,
+            33
+          ],
+          "sq": 16.03526714044629,
+          "clockMs": 8033.333333333333,
+          "turnMs": -1,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": {
+            "key": "36x34",
+            "cellW": 36,
+            "cellH": 34,
+            "ratioX": 0.6,
+            "ratioY": 0.6071428571428571,
+            "rim": true
+          },
+          "blink": false,
+          "blinkFrame": -1
+        },
+        {
+          "figure": "violet",
+          "clip": "move",
+          "skin": "back",
+          "frame": 21,
+          "flip": false,
+          "cell": [
+            120,
+            124
+          ],
+          "root": [
+            60,
+            116
+          ],
+          "cellBoard": [
+            60,
+            62
+          ],
+          "rootBoard": [
+            30,
+            58
+          ],
+          "scale": 2,
+          "frames": 24,
+          "fps": 30,
+          "loop": true,
+          "clipMs": 800,
+          "rect": [
+            638,
+            375,
+            39,
+            40
+          ],
+          "sq": 17.900177918942507,
+          "clockMs": 8033.333333333333,
+          "turnMs": -1,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": {
+            "key": "41x42",
+            "cellW": 41,
+            "cellH": 42,
+            "ratioX": 0.6833333333333333,
+            "ratioY": 0.6774193548387096,
+            "rim": true
+          },
+          "blink": false,
+          "blinkFrame": -1
+        },
+        null,
+        null
+      ],
+      "ownership": {
+        "records": 163,
+        "building": 23,
+        "orphans": [],
+        "shotPairs": 23,
+        "scanTriples": 0,
+        "census": {
+          "figures": {
+            "cyan": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "33x31": 9,
+                "31x29": 9,
+                "36x34": 10,
+                "38x35": 14,
+                "41x38": 9,
+                "44x41": 9,
+                "47x44": 9
+              },
+              "records": 69,
+              "oneShotRecords": 6,
+              "bytes": 9591792,
+              "rimBytes": 1651752,
+              "srcBytes": 21127680,
+              "mb": 9.15,
+              "srcMb": 20.15
+            },
+            "violet": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "36x37": 17,
+                "33x34": 9,
+                "31x32": 9,
+                "38x39": 9,
+                "41x42": 9,
+                "44x45": 9,
+                "47x49": 9
+              },
+              "records": 71,
+              "oneShotRecords": 8,
+              "bytes": 10610280,
+              "rimBytes": 1823472,
+              "srcBytes": 23391360,
+              "mb": 10.12,
+              "srcMb": 22.31
+            }
+          },
+          "totalBytes": 20202072,
+          "building": 23,
+          "built": 140,
+          "queued": 0,
+          "paintDepth": 0,
+          "draining": false,
+          "off": false,
+          "keysCap": 24,
+          "builtEver": 488,
+          "maxRatio": 0.5,
+          "retainMs": 250,
+          "demandRetainMs": 1000,
+          "evictedRecords": 348,
+          "cancelledShots": 0,
+          "cancelledQueued": 0,
+          "levers": {
+            "arg": null,
+            "rimHalf": true,
+            "lazyOneShots": true,
+            "bucketRatio": 1.07
+          },
+          "oneShotSync": 362,
+          "oneShotAsync": 0,
+          "syncBuilds": 0,
+          "oneShotQueued": 23,
+          "shotBudgetMs": 3,
+          "shotBuildMsMax": 1.1,
+          "shotSliceMsMax": 3.7,
+          "totalMb": 19.27
+        }
+      }
+    },
+    {
+      "cam": 3750,
+      "clockMs": 9033.333333333347,
+      "drawn": [
+        {
+          "figure": "cyan",
+          "clip": "turn",
+          "skin": "side",
+          "frame": 2,
+          "flip": true,
+          "cell": [
+            120,
+            112
+          ],
+          "root": [
+            60,
+            104
+          ],
+          "cellBoard": [
+            60,
+            56
+          ],
+          "rootBoard": [
+            30,
+            52
+          ],
+          "scale": 2,
+          "frames": 3,
+          "fps": 25,
+          "loop": false,
+          "clipMs": 120,
+          "rect": [
+            639,
+            276,
+            36,
+            34
+          ],
+          "sq": 16.770636282920577,
+          "clockMs": 9033.333333333347,
+          "turnMs": 101.2888888888889,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": {
+            "key": "36x34",
+            "cellW": 36,
+            "cellH": 34,
+            "ratioX": 0.6,
+            "ratioY": 0.6071428571428571,
+            "rim": false
+          },
+          "blink": false,
+          "blinkFrame": -1
+        },
+        {
+          "figure": "violet",
+          "clip": "move",
+          "skin": "back",
+          "frame": 16,
+          "flip": false,
+          "cell": [
+            120,
+            124
+          ],
+          "root": [
+            60,
+            116
+          ],
+          "cellBoard": [
+            60,
+            62
+          ],
+          "rootBoard": [
+            30,
+            58
+          ],
+          "scale": 2,
+          "frames": 24,
+          "fps": 30,
+          "loop": true,
+          "clipMs": 800,
+          "rect": [
+            641,
+            305,
+            37,
+            38
+          ],
+          "sq": 17.237866585487325,
+          "clockMs": 9033.333333333347,
+          "turnMs": -1,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": {
+            "key": "38x39",
+            "cellW": 38,
+            "cellH": 39,
+            "ratioX": 0.6333333333333333,
+            "ratioY": 0.6290322580645161,
+            "rim": true
+          },
+          "blink": false,
+          "blinkFrame": -1
+        },
+        null,
+        null
+      ],
+      "ownership": {
+        "records": 162,
+        "building": 21,
+        "orphans": [],
+        "shotPairs": 21,
+        "scanTriples": 0,
+        "census": {
+          "figures": {
+            "cyan": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "36x34": 20,
+                "33x31": 9,
+                "31x29": 9,
+                "38x35": 10,
+                "41x38": 9,
+                "44x41": 9,
+                "47x44": 9
+              },
+              "records": 75,
+              "oneShotRecords": 12,
+              "bytes": 9674832,
+              "rimBytes": 1651752,
+              "srcBytes": 21127680,
+              "mb": 9.23,
+              "srcMb": 20.15
+            },
+            "violet": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "41x42": 10,
+                "33x34": 9,
+                "31x32": 9,
+                "36x37": 11,
+                "38x39": 9,
+                "44x45": 9,
+                "47x49": 9
+              },
+              "records": 66,
+              "oneShotRecords": 3,
+              "bytes": 10535040,
+              "rimBytes": 1823472,
+              "srcBytes": 23391360,
+              "mb": 10.05,
+              "srcMb": 22.31
+            }
+          },
+          "totalBytes": 20209872,
+          "building": 21,
+          "built": 141,
+          "queued": 0,
+          "paintDepth": 0,
+          "draining": false,
+          "off": false,
+          "keysCap": 24,
+          "builtEver": 501,
+          "maxRatio": 0.5,
+          "retainMs": 250,
+          "demandRetainMs": 1000,
+          "evictedRecords": 360,
+          "cancelledShots": 0,
+          "cancelledQueued": 0,
+          "levers": {
+            "arg": null,
+            "rimHalf": true,
+            "lazyOneShots": true,
+            "bucketRatio": 1.07
+          },
+          "oneShotSync": 375,
+          "oneShotAsync": 0,
+          "syncBuilds": 0,
+          "oneShotQueued": 21,
+          "shotBudgetMs": 3,
+          "shotBuildMsMax": 1.1,
+          "shotSliceMsMax": 3.7,
+          "totalMb": 19.27
+        }
+      }
+    },
+    {
+      "cam": 0,
+      "clockMs": 10000.000000000031,
+      "drawn": [
+        {
+          "figure": "cyan",
+          "clip": "move",
+          "skin": "side",
+          "frame": 22,
+          "flip": true,
+          "cell": [
+            120,
+            112
+          ],
+          "root": [
+            60,
+            104
+          ],
+          "cellBoard": [
+            60,
+            56
+          ],
+          "rootBoard": [
+            30,
+            52
+          ],
+          "scale": 2,
+          "frames": 24,
+          "fps": 30,
+          "loop": true,
+          "clipMs": 800,
+          "rect": [
+            582,
+            275,
+            37,
+            35
+          ],
+          "sq": 16.731738536912985,
+          "clockMs": 10000.000000000031,
+          "turnMs": -1,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": {
+            "key": "38x35",
+            "cellW": 38,
+            "cellH": 35,
+            "ratioX": 0.6333333333333333,
+            "ratioY": 0.625,
+            "rim": true
+          },
+          "blink": false,
+          "blinkFrame": -1
+        },
+        {
+          "figure": "violet",
+          "clip": "move",
+          "skin": "back",
+          "frame": 10,
+          "flip": false,
+          "cell": [
+            120,
+            124
+          ],
+          "root": [
+            60,
+            116
+          ],
+          "cellBoard": [
+            60,
+            62
+          ],
+          "rootBoard": [
+            30,
+            58
+          ],
+          "scale": 2,
+          "frames": 24,
+          "fps": 30,
+          "loop": true,
+          "clipMs": 800,
+          "rect": [
+            650,
+            239,
+            35,
+            36
+          ],
+          "sq": 16.246841365986747,
+          "clockMs": 10000.000000000031,
+          "turnMs": -1,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": {
+            "key": "36x37",
+            "cellW": 36,
+            "cellH": 37,
+            "ratioX": 0.6,
+            "ratioY": 0.5967741935483871,
+            "rim": true
+          },
+          "blink": false,
+          "blinkFrame": -1
+        },
+        null,
+        null
+      ],
+      "ownership": {
+        "records": 170,
+        "building": 26,
+        "orphans": [],
+        "shotPairs": 26,
+        "scanTriples": 0,
+        "census": {
+          "figures": {
+            "cyan": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "33x31": 9,
+                "31x29": 9,
+                "36x34": 10,
+                "38x35": 10,
+                "41x38": 9,
+                "44x41": 9,
+                "47x44": 9
+              },
+              "records": 65,
+              "oneShotRecords": 2,
+              "bytes": 9527952,
+              "rimBytes": 1651752,
+              "srcBytes": 21127680,
+              "mb": 9.09,
+              "srcMb": 20.15
+            },
+            "violet": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "38x39": 13,
+                "41x42": 19,
+                "33x34": 9,
+                "31x32": 9,
+                "36x37": 11,
+                "44x45": 9,
+                "47x49": 9
+              },
+              "records": 79,
+              "oneShotRecords": 16,
+              "bytes": 10792152,
+              "rimBytes": 1823472,
+              "srcBytes": 23391360,
+              "mb": 10.29,
+              "srcMb": 22.31
+            }
+          },
+          "totalBytes": 20320104,
+          "building": 26,
+          "built": 144,
+          "queued": 0,
+          "paintDepth": 0,
+          "draining": false,
+          "off": false,
+          "keysCap": 24,
+          "builtEver": 515,
+          "maxRatio": 0.5,
+          "retainMs": 250,
+          "demandRetainMs": 1000,
+          "evictedRecords": 371,
+          "cancelledShots": 0,
+          "cancelledQueued": 0,
+          "levers": {
+            "arg": null,
+            "rimHalf": true,
+            "lazyOneShots": true,
+            "bucketRatio": 1.07
+          },
+          "oneShotSync": 389,
+          "oneShotAsync": 0,
+          "syncBuilds": 0,
+          "oneShotQueued": 26,
+          "shotBudgetMs": 3,
+          "shotBuildMsMax": 1.1,
+          "shotSliceMsMax": 3.7,
+          "totalMb": 19.38
+        }
+      }
+    },
+    {
+      "cam": 3750,
+      "clockMs": 10966.666666666715,
+      "drawn": [
+        {
+          "figure": "cyan",
+          "clip": "turn",
+          "skin": "front",
+          "frame": 2,
+          "flip": false,
+          "cell": [
+            120,
+            112
+          ],
+          "root": [
+            60,
+            104
+          ],
+          "cellBoard": [
+            60,
+            56
+          ],
+          "rootBoard": [
+            30,
+            52
+          ],
+          "scale": 2,
+          "frames": 3,
+          "fps": 25,
+          "loop": false,
+          "clipMs": 120,
+          "rect": [
+            526,
+            280,
+            37,
+            35
+          ],
+          "sq": 16.849085644929087,
+          "clockMs": 10966.666666666715,
+          "turnMs": 90.17777777777772,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": {
+            "key": "38x35",
+            "cellW": 38,
+            "cellH": 35,
+            "ratioX": 0.6333333333333333,
+            "ratioY": 0.625,
+            "rim": false
+          },
+          "blink": false,
+          "blinkFrame": -1
+        },
+        {
+          "figure": "violet",
+          "clip": "move",
+          "skin": "side",
+          "frame": 3,
+          "flip": false,
+          "cell": [
+            120,
+            124
+          ],
+          "root": [
+            60,
+            116
+          ],
+          "cellBoard": [
+            60,
+            62
+          ],
+          "rootBoard": [
+            30,
+            58
+          ],
+          "scale": 2,
+          "frames": 24,
+          "fps": 30,
+          "loop": true,
+          "clipMs": 800,
+          "rect": [
+            689,
+            218,
+            35,
+            36
+          ],
+          "sq": 16.09483655606459,
+          "clockMs": 10966.666666666715,
+          "turnMs": -1,
+          "moveInMs": -1,
+          "moveOutMs": -1,
+          "disp": {
+            "key": "36x37",
+            "cellW": 36,
+            "cellH": 37,
+            "ratioX": 0.6,
+            "ratioY": 0.5967741935483871,
+            "rim": true
+          },
+          "blink": false,
+          "blinkFrame": -1
+        },
+        null,
+        null
+      ],
+      "ownership": {
+        "records": 156,
+        "building": 13,
+        "orphans": [],
+        "shotPairs": 13,
+        "scanTriples": 0,
+        "census": {
+          "figures": {
+            "cyan": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "38x35": 16,
+                "33x31": 9,
+                "31x29": 9,
+                "36x34": 10,
+                "41x38": 9,
+                "44x41": 9,
+                "47x44": 9
+              },
+              "records": 71,
+              "oneShotRecords": 8,
+              "bytes": 9623712,
+              "rimBytes": 1651752,
+              "srcBytes": 21127680,
+              "mb": 9.18,
+              "srcMb": 20.15
+            },
+            "violet": {
+              "sheets": 20,
+              "cached": 20,
+              "scale": 2,
+              "sizes": {
+                "33x34": 9,
+                "31x32": 9,
+                "36x37": 11,
+                "38x39": 16,
+                "41x42": 9,
+                "44x45": 9,
+                "47x49": 9
+              },
+              "records": 72,
+              "oneShotRecords": 9,
+              "bytes": 10638864,
+              "rimBytes": 1823472,
+              "srcBytes": 23391360,
+              "mb": 10.15,
+              "srcMb": 22.31
+            }
+          },
+          "totalBytes": 20262576,
+          "building": 13,
+          "built": 143,
+          "queued": 0,
+          "paintDepth": 0,
+          "draining": false,
+          "off": false,
+          "keysCap": 24,
+          "builtEver": 528,
+          "maxRatio": 0.5,
+          "retainMs": 250,
+          "demandRetainMs": 1000,
+          "evictedRecords": 385,
+          "cancelledShots": 0,
+          "cancelledQueued": 0,
+          "levers": {
+            "arg": null,
+            "rimHalf": true,
+            "lazyOneShots": true,
+            "bucketRatio": 1.07
+          },
+          "oneShotSync": 402,
+          "oneShotAsync": 0,
+          "syncBuilds": 0,
+          "oneShotQueued": 13,
+          "shotBudgetMs": 3,
+          "shotBuildMsMax": 1.1,
+          "shotSliceMsMax": 3.7,
+          "totalMb": 19.32
+        }
+      }
+    }
+  ],
+  "final": {
+    "records": 148,
+    "building": 0,
+    "orphans": [],
+    "shotPairs": 0,
+    "scanTriples": 0,
+    "census": {
+      "figures": {
+        "cyan": {
+          "sheets": 20,
+          "cached": 20,
+          "scale": 2,
+          "sizes": {
+            "38x35": 20,
+            "33x31": 9,
+            "31x29": 9,
+            "36x34": 9,
+            "41x38": 9,
+            "44x41": 9,
+            "47x44": 9
+          },
+          "records": 74,
+          "oneShotRecords": 11,
+          "bytes": 9672864,
+          "rimBytes": 1651752,
+          "srcBytes": 21127680,
+          "mb": 9.22,
+          "srcMb": 20.15
+        },
+        "violet": {
+          "sheets": 20,
+          "cached": 20,
+          "scale": 2,
+          "sizes": {
+            "36x37": 20,
+            "33x34": 9,
+            "31x32": 9,
+            "38x39": 9,
+            "41x42": 9,
+            "44x45": 9,
+            "47x49": 9
+          },
+          "records": 74,
+          "oneShotRecords": 11,
+          "bytes": 10658232,
+          "rimBytes": 1823472,
+          "srcBytes": 23391360,
+          "mb": 10.16,
+          "srcMb": 22.31
+        }
+      },
+      "totalBytes": 20331096,
+      "building": 0,
+      "built": 148,
+      "queued": 0,
+      "paintDepth": 0,
+      "draining": false,
+      "off": false,
+      "keysCap": 24,
+      "builtEver": 541,
+      "maxRatio": 0.5,
+      "retainMs": 250,
+      "demandRetainMs": 1000,
+      "evictedRecords": 393,
+      "cancelledShots": 0,
+      "cancelledQueued": 0,
+      "levers": {
+        "arg": null,
+        "rimHalf": true,
+        "lazyOneShots": true,
+        "bucketRatio": 1.07
+      },
+      "oneShotSync": 415,
+      "oneShotAsync": 0,
+      "syncBuilds": 0,
+      "oneShotQueued": 0,
+      "shotBudgetMs": 3,
+      "shotBuildMsMax": 1.1,
+      "shotSliceMsMax": 3.7,
+      "totalMb": 19.39
+    }
+  }
+}

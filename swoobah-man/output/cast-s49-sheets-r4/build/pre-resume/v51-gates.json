@@ -1,0 +1,1099 @@
+{
+ "what": "spec v5.1 rows on the r4 export json + sheets (rigotty self-check; awaiting gateotty)",
+ "rows": {
+  "H-13": {
+   "what": "clutch contact: hit f6-f10, each stub alpha >= 128 lies >= 1.0 game px inside the F_hood alpha >= 128 outline (EDT depth, isolation renders of the slots on the RAW r4 json, SS 12); >= 10 game px^2 of mitt outside the hood; solve target 1.5-2.5",
+   "value": {
+    "depth_R_L_gpx": {
+     "6": [
+      1.167,
+      1.0
+     ],
+     "7": [
+      1.424,
+      1.387
+     ],
+     "8": [
+      1.586,
+      1.557
+     ],
+     "9": [
+      1.795,
+      1.795
+     ],
+     "10": [
+      2.058,
+      2.05
+     ]
+    },
+    "outside_R_L_gpx2": {
+     "6": [
+      42.32,
+      46.85
+     ],
+     "7": [
+      39.15,
+      44.17
+     ],
+     "8": [
+      37.61,
+      42.84
+     ],
+     "9": [
+      35.99,
+      41.35
+     ],
+     "10": [
+      34.43,
+      39.83
+     ]
+    },
+    "frames_in_1.5_2.5": [
+     8,
+     9,
+     10
+    ]
+   },
+   "bound": ">= 1.0 px both sides; >= 10 px^2",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "H-15": {
+   "what": "the stub ROOT BAND (plate rows 3-20, the rest of the plate alpha 0) never overlaps F_hood alpha >= 64 on hit f5-f12 (hi-res px at SS 12)",
+   "value": {
+    "overlap_R_L_hires_px": {
+     "5": [
+      0,
+      0
+     ],
+     "6": [
+      0,
+      0
+     ],
+     "7": [
+      0,
+      0
+     ],
+     "8": [
+      0,
+      0
+     ],
+     "9": [
+      0,
+      0
+     ],
+     "10": [
+      0,
+      0
+     ],
+     "11": [
+      0,
+      0
+     ],
+     "12": [
+      0,
+      0
+     ]
+    },
+    "clearance_R_L_gpx": {
+     "5": [
+      0.559,
+      1.112
+     ],
+     "6": [
+      0.3,
+      1.031
+     ],
+     "7": [
+      0.186,
+      1.083
+     ],
+     "8": [
+      0.354,
+      1.096
+     ],
+     "9": [
+      0.417,
+      1.031
+     ],
+     "10": [
+      0.471,
+      1.161
+     ],
+     "11": [
+      0.972,
+      2.451
+     ],
+     "12": [
+      1.261,
+      4.773
+     ]
+    }
+   },
+   "bound": "0 px",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "B-3": {
+   "what": "break B front f7-f22: stub-L alpha >= 128 lies >= 1.0 game px inside the F_hood alpha >= 128 outline (as H-13)",
+   "value": {
+    "7": 1.799,
+    "8": 1.82,
+    "9": 1.833,
+    "10": 1.88,
+    "11": 2.016,
+    "12": 2.098,
+    "13": 2.098,
+    "14": 2.098,
+    "15": 2.098,
+    "16": 2.098,
+    "17": 2.098,
+    "18": 2.098,
+    "19": 2.098,
+    "20": 2.098,
+    "21": 2.098,
+    "22": 2.098
+   },
+   "bound": ">= 1.0 px",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "B-9": {
+   "what": "break B front f4-f25: the stub-L root band never overlaps F_hood alpha >= 64",
+   "value": {
+    "overlap_hires_px": {
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 0,
+     "11": 0,
+     "12": 0,
+     "13": 0,
+     "14": 0,
+     "15": 0,
+     "16": 0,
+     "17": 0,
+     "18": 0,
+     "19": 0,
+     "20": 0,
+     "21": 0,
+     "22": 0,
+     "23": 0,
+     "24": 0,
+     "25": 0
+    },
+    "clearance_gpx": {
+     "4": 1.491,
+     "5": 0.768,
+     "6": 0.425,
+     "7": 0.417,
+     "8": 0.417,
+     "9": 0.417,
+     "10": 0.417,
+     "11": 0.417,
+     "12": 0.417,
+     "13": 0.417,
+     "14": 0.417,
+     "15": 0.417,
+     "16": 0.417,
+     "17": 0.417,
+     "18": 0.417,
+     "19": 0.417,
+     "20": 0.417,
+     "21": 0.417,
+     "22": 0.417,
+     "23": 1.74,
+     "24": 2.44,
+     "25": 2.357
+    }
+   },
+   "bound": "0 px",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "B-3 reach": {
+   "what": "break B front f3: stub-L x F_hood = 0 (the reach eases in before the contact)",
+   "value": 0.0,
+   "bound": "0",
+   "PASS": true,
+   "class": "DIAG"
+  },
+  "B-3b": {
+   "what": "the grip rides the hood: the stub-L tip in F_hood bone space over f12-f22 (spread, board px = rig units) and its world y f7 -> f12",
+   "value": {
+    "hood_space_spread_board_px": 0.0,
+    "world_y_f7_f12": [
+     37.643,
+     37.538,
+     37.325,
+     36.801,
+     36.271,
+     35.533
+    ]
+   },
+   "bound": "spread <= 0.5; y falls",
+   "PASS": true,
+   "class": "TARGET"
+  },
+  "B-3c": {
+   "what": "the mitt top sits above the visor glow top (alpha >= 64) on f12-f22 (game px, + = above)",
+   "value": {
+    "12": 1.167,
+    "13": 1.167,
+    "14": 1.167,
+    "15": 1.167,
+    "16": 1.167,
+    "17": 2.167,
+    "18": 2.167,
+    "19": 1.167,
+    "20": 1.167,
+    "21": 1.25,
+    "22": 1.25
+   },
+   "bound": ">= 2 px",
+   "PASS": false,
+   "class": "TARGET"
+  },
+  "H-14": {
+   "what": "hit f0-f4 and f13-f29 keep the r3 channels (json compare of the exported bones); pixels vs the plates-v5 re-bake of the r3 keys. DECLARED: the orchestrator-forwarded X1 key route (stubs x -+0.5 mirrored, f1-f15, 0.5 at f1 / f15) is the ONLY json difference allowed on f1-f4 / f13-f15 (literal reading: these 7 frames differ)",
+   "value": {
+    "json": {
+     "0": "same pose id",
+     "1": {
+      "bones_differing": [
+       "F_stub-L",
+       "F_stub-R"
+      ],
+      "stub_tx_delta": {
+       "F_stub-L": 0.25,
+       "F_stub-R": -0.25
+      },
+      "route_expected": {
+       "F_stub-R": -0.25,
+       "F_stub-L": 0.25
+      },
+      "only_the_route": true
+     },
+     "2": {
+      "bones_differing": [
+       "F_stub-L",
+       "F_stub-R"
+      ],
+      "stub_tx_delta": {
+       "F_stub-L": 0.5,
+       "F_stub-R": -0.5
+      },
+      "route_expected": {
+       "F_stub-R": -0.5,
+       "F_stub-L": 0.5
+      },
+      "only_the_route": true
+     },
+     "3": {
+      "bones_differing": [
+       "F_stub-L",
+       "F_stub-R"
+      ],
+      "stub_tx_delta": {
+       "F_stub-L": 0.5,
+       "F_stub-R": -0.5
+      },
+      "route_expected": {
+       "F_stub-R": -0.5,
+       "F_stub-L": 0.5
+      },
+      "only_the_route": true
+     },
+     "4": {
+      "bones_differing": [
+       "F_stub-L",
+       "F_stub-R"
+      ],
+      "stub_tx_delta": {
+       "F_stub-L": 0.5,
+       "F_stub-R": -0.5
+      },
+      "route_expected": {
+       "F_stub-R": -0.5,
+       "F_stub-L": 0.5
+      },
+      "only_the_route": true
+     },
+     "13": {
+      "bones_differing": [
+       "F_stub-L",
+       "F_stub-R"
+      ],
+      "stub_tx_delta": {
+       "F_stub-L": 0.5,
+       "F_stub-R": -0.5
+      },
+      "route_expected": {
+       "F_stub-R": -0.5,
+       "F_stub-L": 0.5
+      },
+      "only_the_route": true
+     },
+     "14": {
+      "bones_differing": [
+       "F_stub-L",
+       "F_stub-R"
+      ],
+      "stub_tx_delta": {
+       "F_stub-L": 0.5,
+       "F_stub-R": -0.5
+      },
+      "route_expected": {
+       "F_stub-R": -0.5,
+       "F_stub-L": 0.5
+      },
+      "only_the_route": true
+     },
+     "15": {
+      "bones_differing": [
+       "F_stub-L",
+       "F_stub-R"
+      ],
+      "stub_tx_delta": {
+       "F_stub-L": 0.25,
+       "F_stub-R": -0.25
+      },
+      "route_expected": {
+       "F_stub-R": -0.25,
+       "F_stub-L": 0.25
+      },
+      "only_the_route": true
+     },
+     "16": "same pose id",
+     "17": "same pose id",
+     "18": "same pose id",
+     "19": "same pose id",
+     "20": "same pose id",
+     "21": "same pose id",
+     "22": "same pose id",
+     "23": "same pose id",
+     "24": "same pose id",
+     "25": "same pose id",
+     "26": "same pose id",
+     "27": "same pose id",
+     "28": "same pose id",
+     "29": "same pose id"
+    },
+    "frames_differing_literal": [
+     1,
+     2,
+     3,
+     4,
+     13,
+     14,
+     15
+    ],
+    "pixels_route_frames": {
+     "1": {
+      "max_abs_d": 255,
+      "changed_px": 727,
+      "outline_dist_gpx": 0.409
+     },
+     "2": {
+      "max_abs_d": 255,
+      "changed_px": 777,
+      "outline_dist_gpx": 0.579
+     },
+     "3": {
+      "max_abs_d": 255,
+      "changed_px": 775,
+      "outline_dist_gpx": 0.579
+     },
+     "4": {
+      "max_abs_d": 255,
+      "changed_px": 778,
+      "outline_dist_gpx": 0.579
+     },
+     "13": {
+      "max_abs_d": 255,
+      "changed_px": 756,
+      "outline_dist_gpx": 0.409
+     },
+     "14": {
+      "max_abs_d": 255,
+      "changed_px": 769,
+      "outline_dist_gpx": 0.579
+     },
+     "15": {
+      "max_abs_d": 255,
+      "changed_px": 732,
+      "outline_dist_gpx": 0.409
+     }
+    }
+   },
+   "bound": "exact except the forwarded route",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "H-6": {
+   "what": "move_hit wf k == move wf k in the EXPORTED json on every bone except the visor / hood / hood-tip and the body scale (the squash): cloaks, hems (incl. the side drape shear), stubs, body translate (the ground lift) / rotate; F / S / B, every wf",
+   "value": {
+    "front": [],
+    "side": [],
+    "back": []
+   },
+   "bound": "exact",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "H-10": {
+   "what": "walking visor constant, 0.55 on F and S (v5.1 D4); the standing hit keeps its one dip (v5 H-10, stage v5)",
+   "value": {
+    "front": [
+     0.55
+    ],
+    "side": [
+     0.55
+    ]
+   },
+   "bound": "[0.55] each",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "X1 (changed records)": {
+   "what": "tears on the sheet cells of the changed records (alpha >= 128 enclosed background)",
+   "value": {
+    "hit/front": 0.335,
+    "idle_break_b/front": 0.335,
+    "move_in_from_b/front": 0.167,
+    "caught/front": 0.0,
+    "move_hit/front": 0.167,
+    "move_hit/side": 0.167
+   },
+   "bound": "<= 0.5 game px^2",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "H-16": {
+   "what": "no dead hold: every hit cell f5-f12 differs from the cell before it at 1x (px with max-channel |d| > 24; sheet cell area-resampled to game px on a dark floor)",
+   "value": {
+    "5": 182,
+    "6": 91,
+    "7": 32,
+    "8": 71,
+    "9": 79,
+    "10": 83,
+    "11": 510,
+    "12": 601
+   },
+   "bound": ">= 1 px each",
+   "PASS": true,
+   "class": "TARGET"
+  },
+  "H-5b": {
+   "what": "IoU (alpha >= 128, sheet cells) of hit f7-f10 vs celebrate K0 (H-5 f3 stays)",
+   "value": {
+    "7": 0.848,
+    "8": 0.853,
+    "9": 0.855,
+    "10": 0.856
+   },
+   "bound": "report; expect < 0.831",
+   "PASS": null,
+   "class": "DIAG"
+  },
+  "H-20": {
+   "what": "release pop (X15 outline instrument): move_hit wf k -> move_out_wN cell 0 vs plain walk wf k -> the same stop cell, every wf, per view [wf, bucket, hit pop, plain pop, excess] (game px)",
+   "value": {
+    "side": [
+     [
+      0,
+      "w1",
+      5.956,
+      5.956,
+      0.0
+     ],
+     [
+      1,
+      "w1",
+      5.458,
+      6.609,
+      -1.151
+     ],
+     [
+      2,
+      "w1",
+      4.111,
+      6.468,
+      -2.357
+     ],
+     [
+      3,
+      "w2",
+      3.659,
+      6.082,
+      -2.423
+     ],
+     [
+      4,
+      "w2",
+      3.273,
+      6.082,
+      -2.809
+     ],
+     [
+      5,
+      "w2",
+      3.116,
+      6.04,
+      -2.924
+     ],
+     [
+      6,
+      "w3",
+      3.495,
+      6.04,
+      -2.545
+     ],
+     [
+      7,
+      "w3",
+      4.664,
+      6.082,
+      -1.418
+     ],
+     [
+      8,
+      "w3",
+      5.956,
+      5.956,
+      0.0
+     ],
+     [
+      9,
+      "w3",
+      7.144,
+      6.609,
+      0.535
+     ],
+     [
+      10,
+      "w3",
+      7.409,
+      6.468,
+      0.941
+     ],
+     [
+      11,
+      "w4",
+      7.773,
+      6.082,
+      1.691
+     ],
+     [
+      12,
+      "w4",
+      7.783,
+      6.082,
+      1.701
+     ],
+     [
+      13,
+      "w4",
+      7.409,
+      6.04,
+      1.369
+     ],
+     [
+      14,
+      "w1",
+      7.062,
+      6.04,
+      1.022
+     ],
+     [
+      15,
+      "w1",
+      6.351,
+      6.082,
+      0.269
+     ]
+    ],
+    "front": [
+     [
+      0,
+      "w1",
+      2.744,
+      2.744,
+      0.0
+     ],
+     [
+      1,
+      "w1",
+      2.045,
+      2.864,
+      -0.819
+     ],
+     [
+      2,
+      "w1",
+      1.687,
+      2.893,
+      -1.206
+     ],
+     [
+      3,
+      "w2",
+      1.736,
+      3.273,
+      -1.537
+     ],
+     [
+      4,
+      "w2",
+      2.385,
+      4.091,
+      -1.706
+     ],
+     [
+      5,
+      "w2",
+      2.587,
+      3.495,
+      -0.908
+     ],
+     [
+      6,
+      "w3",
+      2.587,
+      3.298,
+      -0.711
+     ],
+     [
+      7,
+      "w3",
+      2.385,
+      2.893,
+      -0.508
+     ],
+     [
+      8,
+      "w3",
+      2.744,
+      2.744,
+      0.0
+     ],
+     [
+      9,
+      "w3",
+      2.045,
+      2.864,
+      -0.819
+     ],
+     [
+      10,
+      "w3",
+      1.636,
+      2.893,
+      -1.257
+     ],
+     [
+      11,
+      "w4",
+      1.736,
+      3.273,
+      -1.537
+     ],
+     [
+      12,
+      "w4",
+      2.619,
+      4.091,
+      -1.472
+     ],
+     [
+      13,
+      "w4",
+      2.619,
+      3.495,
+      -0.876
+     ],
+     [
+      14,
+      "w1",
+      2.744,
+      3.298,
+      -0.554
+     ],
+     [
+      15,
+      "w1",
+      2.619,
+      2.95,
+      -0.331
+     ]
+    ],
+    "back": [
+     [
+      0,
+      "w1",
+      2.587,
+      2.587,
+      0.0
+     ],
+     [
+      1,
+      "w1",
+      1.636,
+      2.488,
+      -0.852
+     ],
+     [
+      2,
+      "w1",
+      1.636,
+      2.587,
+      -0.951
+     ],
+     [
+      3,
+      "w2",
+      1.475,
+      2.893,
+      -1.418
+     ],
+     [
+      4,
+      "w2",
+      2.203,
+      3.682,
+      -1.479
+     ],
+     [
+      5,
+      "w2",
+      2.488,
+      3.273,
+      -0.785
+     ],
+     [
+      6,
+      "w3",
+      2.587,
+      2.95,
+      -0.363
+     ],
+     [
+      7,
+      "w3",
+      2.314,
+      2.744,
+      -0.43
+     ],
+     [
+      8,
+      "w3",
+      2.587,
+      2.587,
+      0.0
+     ],
+     [
+      9,
+      "w3",
+      1.636,
+      2.587,
+      -0.951
+     ],
+     [
+      10,
+      "w3",
+      1.636,
+      2.744,
+      -1.108
+     ],
+     [
+      11,
+      "w4",
+      1.636,
+      2.893,
+      -1.257
+     ],
+     [
+      12,
+      "w4",
+      2.203,
+      3.682,
+      -1.479
+     ],
+     [
+      13,
+      "w4",
+      2.488,
+      3.298,
+      -0.81
+     ],
+     [
+      14,
+      "w1",
+      2.587,
+      2.978,
+      -0.391
+     ],
+     [
+      15,
+      "w1",
+      2.314,
+      2.744,
+      -0.43
+     ]
+    ]
+   },
+   "bound": "excess <= 1.2 px",
+   "PASS": false,
+   "class": "TARGET"
+  },
+  "H-21": {
+   "what": "the walking-hit eye still reads narrowed: visor glow height (sheet cells, the A-6 glow mask) move_hit / move, every wf",
+   "value": {
+    "front": {
+     "max_ratio": 0.652,
+     "min_ratio": 0.565,
+     "per_wf": [
+      0.565,
+      0.591,
+      0.609,
+      0.652,
+      0.652,
+      0.652,
+      0.609,
+      0.636,
+      0.565,
+      0.636,
+      0.609,
+      0.652,
+      0.652,
+      0.652,
+      0.652,
+      0.591
+     ]
+    },
+    "side": {
+     "max_ratio": 0.9,
+     "min_ratio": 0.81,
+     "per_wf": [
+      0.857,
+      0.9,
+      0.857,
+      0.81,
+      0.81,
+      0.857,
+      0.85,
+      0.9,
+      0.857,
+      0.85,
+      0.81,
+      0.857,
+      0.81,
+      0.857,
+      0.9,
+      0.9
+     ]
+    }
+   },
+   "bound": "<= 0.65 x",
+   "PASS": false,
+   "class": "TARGET"
+  },
+  "X15 (changed records)": {
+   "what": "hand-offs of the re-keyed records (1x outline, game px)",
+   "value": {
+    "hit f29 vs idle f0": 0.409,
+    "break B front f29 vs idle f0": 0.409,
+    "break B front f0 == idle f0 (pid)": true,
+    "move_in_from_b front j0 vs break B f25 (the T4 input cut)": 8.1,
+    "move_hit/front wf0 vs move wf0 (outline)": 0.0,
+    "move_hit/front wf8 vs move wf8 (outline)": 0.0,
+    "move_hit/side wf0 vs move wf0 (outline)": 0.0,
+    "move_hit/side wf8 vs move wf8 (outline)": 0.0
+   },
+   "bound": "<= 0.5 (A-2 / H-2) / <= 1.0",
+   "PASS": true,
+   "class": "HARD"
+  }
+ },
+ "diag": {
+  "x1_per_cell": {
+   "hit/front": {
+    "max": 0.335,
+    "per_cell": [
+     0.0,
+     0.167,
+     0.167,
+     0.167,
+     0.167,
+     0.167,
+     0.167,
+     0.167,
+     0.167,
+     0.167,
+     0.167,
+     0.0,
+     0.335,
+     0.0,
+     0.0,
+     0.167,
+     0.167,
+     0.0,
+     0.167,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.167,
+     0.167,
+     0.167
+    ]
+   },
+   "idle_break_b/front": {
+    "max": 0.335,
+    "per_cell": [
+     0.167,
+     0.167,
+     0.0,
+     0.167,
+     0.167,
+     0.335,
+     0.335,
+     0.167,
+     0.167,
+     0.0,
+     0.0,
+     0.167,
+     0.167,
+     0.167,
+     0.167,
+     0.167,
+     0.167,
+     0.167,
+     0.167,
+     0.167,
+     0.167,
+     0.167,
+     0.167,
+     0.0,
+     0.0,
+     0.167,
+     0.167,
+     0.0,
+     0.167,
+     0.167
+    ]
+   },
+   "move_in_from_b/front": {
+    "max": 0.167,
+    "per_cell": [
+     0.0,
+     0.0,
+     0.167,
+     0.167,
+     0.167,
+     0.0,
+     0.167,
+     0.167,
+     0.0,
+     0.0,
+     0.167,
+     0.167,
+     0.0
+    ]
+   },
+   "caught/front": {
+    "max": 0.0,
+    "per_cell": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "move_hit/front": {
+    "max": 0.167,
+    "per_cell": [
+     0.167,
+     0.0,
+     0.0,
+     0.0,
+     0.167,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.167,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "move_hit/side": {
+    "max": 0.167,
+    "per_cell": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.167,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "v51_values": {
+   "hit": {
+    "CL": 158.0,
+    "CLe": 164.0,
+    "dR": 1.0,
+    "dL": 1.0,
+    "ease_cl": "out"
+   },
+   "bB": {
+    "B1": 155.0,
+    "B2": 158.0
+   },
+   "on": true,
+   "bB_tweak": {
+    "dr_dx_dy": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "weights": {
+     "4": 1.0,
+     "3": 0.5,
+     "5": 0.5
+    }
+   }
+  }
+ }
+}

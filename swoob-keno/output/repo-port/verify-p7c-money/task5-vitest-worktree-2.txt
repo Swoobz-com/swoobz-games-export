@@ -1,0 +1,23 @@
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+
+ RUN  v3.2.6 C:/Users/Erstr/swoobz-keno/app/platform
+
+ ✓ lib/originals/keno-game-contract.params-read.test.ts (4 tests) 7ms
+ ✓ lib/originals/perf/keno-payload-budget.test.ts (6 tests) 2125ms
+   ✓ keno phone payload budget > the first-load set covers the document's whole static module graph  714ms
+   ✓ keno phone payload budget > a phone first load stays at or under 1000000 bytes, document included  561ms
+   ✓ keno phone payload budget > every shipped file is under its per-file cap  756ms
+ ✓ lib/casino/originals-tile-rtp.test.ts (16 tests) 70ms
+ ✓ lib/originals/keno-game-contract.test.ts (55 tests) 315ms
+stdout | lib/originals/keno-rtp-montecarlo.test.ts > keno RTP Monte-Carlo through resolvePayout (fast) > 40/40 rows hold the exact RTP and the hit distribution
+keno MC fast {"rows":40,"roundsPerRow":2000,"worstZ":9.176756463418583,"worstZRow":"low/10","outside196":2,"normalRows":19,"worstChiZ":1.8886955615025196,"worstChiRow":"medium/8","pooledChi2":152.53704160394918,"pooledDf":156,"pooledChiZ":-0.15977768415202687}
+
+ ✓ lib/originals/keno-rtp-montecarlo.test.ts (1 test) 18583ms
+   ✓ keno RTP Monte-Carlo through resolvePayout (fast) > 40/40 rows hold the exact RTP and the hit distribution  18580ms
+ ✓ app/casino/keno/page.test.tsx (3 tests) 5ms
+
+ Test Files  6 passed (6)
+      Tests  85 passed (85)
+   Start at  16:09:30
+   Duration  31.74s (transform 20.24s, setup 729ms, collect 52.71s, tests 21.10s, environment 3ms, prepare 6.30s)
+

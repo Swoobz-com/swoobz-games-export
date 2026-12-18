@@ -1,0 +1,267 @@
+[
+ {
+  "name": "env-png",
+  "in": "assets/env-world/zone1/layers/S08.png",
+  "thrown": null,
+  "sevTypes": [
+   "string"
+  ],
+  "sevCalls": 2,
+  "requests": [
+   "/assets/env-world/zone1/layers/_img/ship/S08.webp"
+  ]
+ },
+ {
+  "name": "upper-PNG",
+  "in": "assets/env-world/zone1/layers/S08.PNG",
+  "thrown": null,
+  "sevTypes": [
+   "string"
+  ],
+  "sevCalls": 1,
+  "requests": [
+   "/assets/env-world/zone1/layers/S08.PNG"
+  ]
+ },
+ {
+  "name": "query-v",
+  "in": "assets/env-world/zone1/layers/S08.png?v=2",
+  "thrown": null,
+  "sevTypes": [
+   "string"
+  ],
+  "sevCalls": 1,
+  "requests": [
+   "/assets/env-world/zone1/layers/S08.png?v=2"
+  ]
+ },
+ {
+  "name": "hash",
+  "in": "assets/env-world/zone1/layers/S08.png#x",
+  "thrown": null,
+  "sevTypes": [
+   "string"
+  ],
+  "sevCalls": 1,
+  "requests": [
+   "/assets/env-world/zone1/layers/S08.png"
+  ]
+ },
+ {
+  "name": "trailing-space",
+  "in": "assets/env-world/zone1/layers/S08.png ",
+  "thrown": null,
+  "sevTypes": [
+   "string"
+  ],
+  "sevCalls": 1,
+  "requests": [
+   "/assets/env-world/zone1/layers/S08.png"
+  ]
+ },
+ {
+  "name": "abs-slash",
+  "in": "/assets/env-world/zone1/layers/S08.png",
+  "thrown": null,
+  "sevTypes": [
+   "string"
+  ],
+  "sevCalls": 1,
+  "requests": [
+   "/assets/env-world/zone1/layers/S08.png"
+  ]
+ },
+ {
+  "name": "empty-seg",
+  "in": "assets/env-world//zone1/layers/S08.png",
+  "thrown": null,
+  "sevTypes": [
+   "string"
+  ],
+  "sevCalls": 1,
+  "requests": [
+   "/assets/env-world//zone1/layers/S08.png"
+  ]
+ },
+ {
+  "name": "dotdot-out",
+  "in": "assets/env-world/zone1/../../../characterpacman/board-plate-XL.png",
+  "thrown": null,
+  "sevTypes": [
+   "string"
+  ],
+  "sevCalls": 1,
+  "requests": [
+   "/characterpacman/board-plate-XL.png"
+  ]
+ },
+ {
+  "name": "enc-dotdot",
+  "in": "assets/env-world/zone1/layers/%2e%2e/S08.png",
+  "thrown": null,
+  "sevTypes": [
+   "string"
+  ],
+  "sevCalls": 1,
+  "requests": [
+   "/assets/env-world/zone1/S08.png"
+  ]
+ },
+ {
+  "name": "evil-origin",
+  "in": "http://evil.example/a.png",
+  "thrown": null,
+  "sevTypes": [
+   "string"
+  ],
+  "sevCalls": 1,
+  "requests": [
+   "http://evil.example/a.png"
+  ]
+ },
+ {
+  "name": "proto-rel",
+  "in": "//evil.example/a.png",
+  "thrown": null,
+  "sevTypes": [
+   "string"
+  ],
+  "sevCalls": 1,
+  "requests": [
+   "http://evil.example/a.png"
+  ]
+ },
+ {
+  "name": "plate",
+  "in": "characterpacman/board-plate-XL.png",
+  "thrown": null,
+  "sevTypes": [
+   "string"
+  ],
+  "sevCalls": 1,
+  "requests": [
+   "/characterpacman/_img/ship/board-plate-XL.webp"
+  ]
+ },
+ {
+  "name": "plate-upper",
+  "in": "characterpacman/board-plate-XL.PNG",
+  "thrown": null,
+  "sevTypes": [
+   "string"
+  ],
+  "sevCalls": 1,
+  "requests": [
+   "/characterpacman/board-plate-XL.PNG"
+  ]
+ },
+ {
+  "name": "plate-query",
+  "in": "characterpacman/board-plate-XL.png?x=1",
+  "thrown": null,
+  "sevTypes": [
+   "string"
+  ],
+  "sevCalls": 1,
+  "requests": [
+   "/characterpacman/board-plate-XL.png?x=1"
+  ]
+ },
+ {
+  "name": "other-png",
+  "in": "assets/pellets/dot.png",
+  "thrown": null,
+  "sevTypes": [
+   "string"
+  ],
+  "sevCalls": 1,
+  "requests": [
+   "/assets/pellets/dot.png"
+  ]
+ },
+ {
+  "name": "long-300",
+  "in": "assets/env-world/zone1/layers/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "thrown": null,
+  "sevTypes": [
+   "string"
+  ],
+  "sevCalls": 2,
+  "requests": [
+   "/assets/env-world/zone1/layers/_img/ship/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "/assets/env-world/zone1/layers/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  ]
+ },
+ {
+  "name": "js-not-png",
+  "in": "assets/env-world/zone1/layers/S08.js",
+  "thrown": null,
+  "sevTypes": [
+   "string"
+  ],
+  "sevCalls": 1,
+  "requests": [
+   "/assets/env-world/zone1/layers/S08.js"
+  ]
+ },
+ {
+  "name": "nonstr-undefined",
+  "in": "@undefined",
+  "thrown": null,
+  "sevTypes": [],
+  "sevCalls": 0,
+  "requests": [
+   "/undefined"
+  ]
+ },
+ {
+  "name": "nonstr-null",
+  "in": "@null",
+  "thrown": null,
+  "sevTypes": [],
+  "sevCalls": 0,
+  "requests": [
+   "/null"
+  ]
+ },
+ {
+  "name": "nonstr-123",
+  "in": "@123",
+  "thrown": null,
+  "sevTypes": [],
+  "sevCalls": 0,
+  "requests": [
+   "/123"
+  ]
+ },
+ {
+  "name": "nonstr-true",
+  "in": "@true",
+  "thrown": null,
+  "sevTypes": [],
+  "sevCalls": 0,
+  "requests": [
+   "/true"
+  ]
+ },
+ {
+  "name": "nonstr-obj",
+  "in": "@({toString:function(){return \"assets/env-world/zone1/layers/S08.png\"}})",
+  "thrown": null,
+  "sevTypes": [],
+  "sevCalls": 0,
+  "requests": [
+   "/assets/env-world/zone1/layers/S08.png"
+  ]
+ },
+ {
+  "name": "nonstr-arr",
+  "in": "@[\"assets/env-world/zone1/layers/S08.png\"]",
+  "thrown": null,
+  "sevTypes": [],
+  "sevCalls": 0,
+  "requests": [
+   "/assets/env-world/zone1/layers/S08.png"
+  ]
+ }
+]

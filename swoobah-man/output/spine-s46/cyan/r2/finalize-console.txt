@@ -1,0 +1,50 @@
+{
+  "md5": "1dc5663d61d71f4f5181d79cdd0b7d92",
+  "rim": {
+    "layer": "body isolation with ORIGINAL images",
+    "window": "rows 180:260 at 600x560; 35px inward from alpha128 left/right outer edges; compared phase0 vs f13 (right near) / f38 (left near)",
+    "definition": "Equivalent bright-band width, sum alpha * clip((Lstar-60)/5,0,1); source-pixel units; threshold is an explicit appearance proxy, not physical 3D width",
+    "width_source_px_left_right": {
+      "0": [
+        3.0350634997298416,
+        2.8058565499543784
+      ],
+      "13": [
+        2.450828263850559,
+        3.1406400070412284
+      ],
+      "38": [
+        3.119739132843472,
+        2.3786320375181824
+      ]
+    },
+    "f13_vs0_percent_left_right": [
+      -19.249522651874884,
+      11.93159561533157
+    ],
+    "f38_vs0_percent_left_right": [
+      2.7899130651193094,
+      -15.226170861911758
+    ]
+  },
+  "lag_reference_conflict": {
+    "upper30_head_vs_body_hip_ms": 124.38276289686937,
+    "same_upper30_head_vs_lower35_hip_ms": 20.3055925505823,
+    "lower35_proxy_vs_body_hip_ms": 104.0771703462872,
+    "body_reference_accepts_head_delay_ms": [
+      100,
+      150
+    ],
+    "lower35_reference_requires_body_relative_head_delay_ms": [
+      204.0771703462872,
+      254.0771703462872
+    ],
+    "conclusion": "The same coherent head signal cannot lie in both disjoint lag intervals while the accepted trailing hem remains in the lower35 hip mask. No verifier thresholds or source instruments were edited. Request one physical hip reference rather than deforming upper/lower head against each other to win two masks."
+  },
+  "mcp_proof": {
+    "frames": 51,
+    "duration_s": 1.7,
+    "max_RGBA_hi_delta": 0
+  },
+  "sources_unchanged": true
+}

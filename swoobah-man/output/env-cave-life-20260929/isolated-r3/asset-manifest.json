@@ -1,0 +1,144 @@
+{
+ "files": {
+  "masks/fA-cutout-rgba.png": "313eed255ae70ebf3d0c24712553f353",
+  "masks/fA.npz": "f2d479b8252cd1152e4ea541def1e79d",
+  "masks/fB-cutout-rgba.png": "d16d1b30f6120af9bf9c0ce2c2d10f82",
+  "masks/fB.npz": "1469d821aa72327e10b47fadebe3f8ba",
+  "masks/fE-cutout-rgba.png": "b3982f68300653eb56c22e30927714a3",
+  "masks/fE.npz": "34418503d1d8a5251bdbcaa655ae96d2",
+  "masks/P1.npz": "d637d93a12b91184c7b8fa55159459f6",
+  "masks/rock-R-a-desktop.npz": "2c0da69f8d224797348e99751661b3c1",
+  "masks/rock-R-a-phone.npz": "491c1e5655ecfdf63abae6e840cc5940",
+  "masks/rock-R-b-desktop.npz": "117d2768a37098f970de995653445252",
+  "masks/rock-R-b-phone.npz": "4852bdb4792d440ecca18f3c18260365",
+  "masks/rock-R-c-desktop.npz": "ec8bcd300c772d3ba7d15a83bd3af737",
+  "plates/fA-plate.png": "47a18eed55e728da84df856f242a6dc2",
+  "plates/fB-plate.png": "65984b93c4e25df9ff9b2aefbcb648d9",
+  "plates/fE-plate.png": "a3ded87575eead74a0558267e841f00e",
+  "plates/P1-wall-plate.png": "a87d6a1ed9ee98fd30fcea1106a3b8d3",
+  "plates/rock-R-a-desktop-plate.png": "b2ae3fd758b10b244d371ba4fb05cf87",
+  "plates/rock-R-a-phone-plate.png": "fd13decc8d3fdbea6e3acc89d4951d04",
+  "plates/rock-R-b-desktop-plate.png": "b13edcc1b959da24d458eda16be18816",
+  "plates/rock-R-b-phone-plate.png": "1d3b199ee29fabf1e9e698a5c1c16e8f",
+  "plates/rock-R-c-desktop-plate.png": "d0328ee0a0c0823eca2b2d1723256330"
+ },
+ "transforms": {
+  "desktop_to_phone_px": "x_p = 3.2157 x_d -2758.6074, y_p = 3.2157 y_d",
+  "roi": "every array is in the ROI frame; ROI origin (x0, y0) in desktop px is stored as roi"
+ },
+ "e1_site": {
+  "site": [
+   1149,
+   411
+  ],
+  "moved_px": 53.23,
+  "from": [
+   1126.0,
+   363.0
+  ],
+  "margins_px": {
+   "hot": 1.71,
+   "walk": 23.12,
+   "nonpool_incl_boulders": 3.47,
+   "actor_all_720": 13.27,
+   "ring_hot": 2.21,
+   "ring_nonpool": 1.67
+  },
+  "phone_visible": true,
+  "footprint_radius_px": 5.59,
+  "ring_radius_px": 9.1,
+  "candidates_ok": 1364,
+  "hotspot_margin_requested_px": 2.0,
+  "hotspot_margin_met": false,
+  "search": "every pool px inside the phone camera AND the fixed crop; walk>=3, non-pool incl. boulders>=3, actors>=6; max hotspot margin",
+  "actor_union": "every actor pixel (sprites, shadows, separation rings) over all 720 frames of the 12 s cast loop"
+ },
+ "wisp_params": {
+  "spawn_ms": 1700.0,
+  "life_ms": 5000.0,
+  "v": 7.0,
+  "a0": 0.55,
+  "sig0": [
+   3.0,
+   2.4
+  ],
+  "sig_k": [
+   0.12,
+   0.08
+  ],
+  "sway": 0.12,
+  "sway_ms": 4000.0,
+  "fade_h": [
+   22.0,
+   35.0
+  ],
+  "start": [
+   1331.0,
+   90.0
+  ],
+  "lean": 0.05
+ },
+ "fungi_fA": {
+  "roi": [
+   396,
+   44,
+   474,
+   90
+  ],
+  "stems": 6,
+  "anchor_px": 23,
+  "rigid_pieces": 4,
+  "anchor_px_per_stem": {
+   "1": 5,
+   "2": 5,
+   "3": 2,
+   "4": 2,
+   "5": 4,
+   "6": 5
+  }
+ },
+ "fungi_fE": {
+  "roi": [
+   26,
+   530,
+   148,
+   672
+  ],
+  "stems": 14,
+  "anchor_px": 89,
+  "rigid_pieces": 9,
+  "anchor_px_per_stem": {
+   "1": 8,
+   "2": 19,
+   "3": 4,
+   "4": 9,
+   "5": 3,
+   "6": 3,
+   "7": 3,
+   "8": 6,
+   "9": 4,
+   "10": 6,
+   "11": 12,
+   "12": 3,
+   "13": 5,
+   "14": 4
+  }
+ },
+ "fungi_fB": {
+  "roi": [
+   1286,
+   78,
+   1352,
+   150
+  ],
+  "stems": 4,
+  "anchor_px": 26,
+  "rigid_pieces": 3,
+  "anchor_px_per_stem": {
+   "1": 4,
+   "2": 7,
+   "3": 6,
+   "4": 9
+  }
+ }
+}

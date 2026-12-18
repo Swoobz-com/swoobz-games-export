@@ -1,0 +1,34 @@
+2026-09-23T00:48:57Z  HEAD LF tree in-repo C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man\output\perf-s45-20260913\round18\verify\primary\head-tree-vero md5 18650781923c1e7ad875167239c99625 asserted (54 s); r18 local md5 1f21c299cc69fc0069374903de22be67
+2026-09-23T00:49:07Z  RUN R1ATTRIB-r18 script=r1-attrib.mjs args=[] ctl= tree=r18 vmd5=1f21c299cc69fc0069374903de22be67 exit=0 secs=7 box-before=[cpu=93% chrome.exe=28]
+2026-09-23T00:49:15Z  RUN R1ATTRIB-head script=r1-attrib.mjs args=[] ctl= tree=HEAD vmd5=18650781923c1e7ad875167239c99625 exit=0 secs=6 box-before=[cpu=94% chrome.exe=27]
+2026-09-23T00:49:15Z  SERVED s44-r18-noservice port 5903 md5 1f21c299cc69fc0069374903de22be67 asserted
+2026-09-23T00:49:46Z  RUN s44-r18-noservice script=probe-s44-vero.mjs args=[--control=noservice] ctl= tree=r18 vmd5=1f21c299cc69fc0069374903de22be67 exit=1 secs=29 box-before=[cpu=93% chrome.exe=28]
+2026-09-23T00:49:46Z     | S44 served xlplay md5 1f21c299cc69fc0069374903de22be67 (asserted) chrome.exe before launch 28
+2026-09-23T00:49:46Z     | SYMBOL census window.SwoobahXLPlay.__castS41 typeof=function grep=1
+2026-09-23T00:49:46Z     | SYMBOL warm-drain window.SwoobahXLPlay.__s41DispWarm typeof=function grep=4
+2026-09-23T00:49:46Z     | SYMBOL per-paint-source window.SwoobahXLPlay.__s41Drawn typeof=function grep=2
+2026-09-23T00:49:46Z     | SYMBOL late-pending-drain window.SwoobahXLPlay.__castS41().dispCache.latePending typeof=number grep=1
+2026-09-23T00:49:46Z     | SYMBOL record-fill-drain window.SwoobahXLPlay.__castS41().dispCache.fillQueued typeof=number grep=3
+2026-09-23T00:49:46Z     | SYMBOL late-fill-drain window.SwoobahXLPlay.__castS41().dispCache.lateQueued typeof=number grep=1
+2026-09-23T00:49:46Z     | S44 display refresh {"medianDeltaMs":4.3,"hz":233}
+2026-09-23T00:49:46Z     | FAIL A cache: both figures cached, nothing in flight  {"cyanMb":0.35,"violetMb":0.32}
+2026-09-23T00:49:46Z     | FAIL B cyan idle: every sampled frame-key was served from EITHER the late display cache or a full record  {"servedKeys":0,"ofKeys":30,"servedSamples":0,"ofSamples":143,"sources":["direct"],"withRim":0}
+2026-09-23T00:49:46Z     | FAIL C cyan move: every sampled frame-key was served from EITHER the late display cache or a full record  {"servedKeys":0,"ofKeys":24,"servedSamples":0,"ofSamples":105,"sources":["direct"]}
+2026-09-23T00:49:46Z     | FAIL B violet idle: every sampled frame-key was served from EITHER the late display cache or a full record  {"servedKeys":0,"ofKeys":30,"servedSamples":0,"ofSamples":143,"sources":["direct"],"withRim":0}
+2026-09-23T00:49:46Z     | FAIL C violet move: every sampled frame-key was served from EITHER the late display cache or a full record  {"servedKeys":0,"ofKeys":24,"servedSamples":0,"ofSamples":105,"sources":["direct"]}
+2026-09-23T00:49:46Z     | RED - 5 failure(s) · pageerrors 0
+2026-09-23T00:49:54Z  RUN item5-control script=item5-vero.mjs args=[] ctl= tree=r18 vmd5=1f21c299cc69fc0069374903de22be67 exit=0 secs=6 box-before=[cpu=79% chrome.exe=29]
+2026-09-23T00:49:54Z     | {
+2026-09-23T00:51:21Z  RUN A4-head-main script=a4c-vero.mjs args=[] ctl= tree=HEAD vmd5=18650781923c1e7ad875167239c99625 exit=0 secs=85 box-before=[cpu=60% chrome.exe=29]
+2026-09-23T00:51:21Z     | {
+2026-09-23T00:52:43Z  RUN A4-r18-main script=a4c-vero.mjs args=[] ctl= tree=r18 vmd5=1f21c299cc69fc0069374903de22be67 exit=0 secs=80 box-before=[cpu=99% chrome.exe=25]
+2026-09-23T00:52:43Z     | {
+2026-09-23T00:54:05Z  RUN A2-r18-split script=a2c-vero.mjs args=[] ctl=split tree=r18 vmd5=1f21c299cc69fc0069374903de22be67 exit=0 secs=80 box-before=[cpu=82% chrome.exe=24]
+2026-09-23T00:54:05Z     | {
+2026-09-23T00:55:30Z  RUN A2-r18-splitnocache script=a2c-vero.mjs args=[] ctl=splitnocache tree=r18 vmd5=1f21c299cc69fc0069374903de22be67 exit=0 secs=82 box-before=[cpu=100% chrome.exe=17]
+2026-09-23T00:55:30Z     | {
+2026-09-23T00:56:55Z  RUN A4-head-main2 script=a4c-vero.mjs args=[] ctl= tree=HEAD vmd5=18650781923c1e7ad875167239c99625 exit=0 secs=84 box-before=[cpu=85% chrome.exe=32]
+2026-09-23T00:56:55Z     | {
+2026-09-23T00:58:15Z  RUN A4-r18-main2 script=a4c-vero.mjs args=[] ctl= tree=r18 vmd5=1f21c299cc69fc0069374903de22be67 exit=0 secs=78 box-before=[cpu=80% chrome.exe=30]
+2026-09-23T00:58:15Z     | {
+2026-09-23T00:58:19Z  HEAD tree removed in finally (exists after: false)

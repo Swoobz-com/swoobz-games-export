@@ -1,0 +1,250 @@
+{
+ "picks": {
+  "start": {
+   "pick": "start__el1.wav",
+   "passed": 3,
+   "of": 7,
+   "second": "start__mi_0.wav"
+  },
+  "dot": {
+   "pick": "dot__el0.wav",
+   "passed": 4,
+   "of": 8,
+   "second": "dot__mm0.mp3"
+  },
+  "power": {
+   "pick": "power__el2.wav",
+   "passed": 1,
+   "of": 8,
+   "second": null
+  },
+  "rope": {
+   "pick": "rope__el1.wav",
+   "passed": 4,
+   "of": 8,
+   "second": "rope__el2.wav"
+  },
+  "ropeLive": {
+   "pick": "ropeLive__el1.wav",
+   "passed": 2,
+   "of": 8,
+   "second": "ropeLive__el2.wav"
+  },
+  "cashout": {
+   "pick": "cashout__el1.wav",
+   "passed": 3,
+   "of": 8,
+   "second": "cashout__el0.wav"
+  },
+  "strike": {
+   "pick": "strike__mi_2.wav",
+   "passed": 2,
+   "of": 8,
+   "second": "strike__el0.wav"
+  },
+  "step": {
+   "pick": "step__mm0.mp3",
+   "passed": 5,
+   "of": 8,
+   "second": "step__el0.wav"
+  },
+  "search": {
+   "pick": "search__el2.wav",
+   "passed": 1,
+   "of": 8,
+   "second": null
+  },
+  "lunge": {
+   "pick": "lunge__mm0.mp3",
+   "passed": 6,
+   "of": 8,
+   "second": "lunge__el2.wav"
+  },
+  "caught": {
+   "pick": "caught__mi_2.wav",
+   "passed": 4,
+   "of": 8,
+   "second": "caught__mi_1.wav"
+  },
+  "withdraw": {
+   "pick": "withdraw__el2.wav",
+   "passed": 3,
+   "of": 8,
+   "second": "withdraw__el0.wav"
+  }
+ },
+ "music": {
+  "musBoard__elm.mp3": {
+   "bpm": 120.0,
+   "R8": 0.544,
+   "Rbeat": 0.133,
+   "sec": 60.0,
+   "clip": 0,
+   "cands": 96,
+   "seam_db": 4.23,
+   "seam_median_db": 4.82,
+   "start_s": 14.221,
+   "loop_s": 32.0,
+   "drift_ms": [
+    -0.4,
+    2.1,
+    -5.6,
+    3.6
+   ],
+   "rms_spread_db": 4.0,
+   "fail": [],
+   "rank": [
+    0,
+    false,
+    0.8778279651790478
+   ]
+  },
+  "musBoard__sam0.wav": {
+   "bpm": 120.0,
+   "R8": 0.686,
+   "Rbeat": 0.187,
+   "sec": 48.0,
+   "clip": 0,
+   "cands": 48,
+   "seam_db": 2.93,
+   "seam_median_db": 3.06,
+   "start_s": 7.209,
+   "loop_s": 32.0,
+   "drift_ms": [
+    1.0,
+    -3.4,
+    0.5,
+    1.2
+   ],
+   "rms_spread_db": 10.5,
+   "fail": [],
+   "rank": [
+    0,
+    true,
+    0.958292397322345
+   ]
+  },
+  "musBoard__sam1.wav": {
+   "bpm": 120.0,
+   "R8": 0.867,
+   "Rbeat": 0.372,
+   "sec": 48.0,
+   "clip": 0,
+   "cands": 47,
+   "seam_db": 5.72,
+   "seam_median_db": 6.22,
+   "start_s": 13.462,
+   "loop_s": 32.0,
+   "drift_ms": [
+    1.6,
+    1.6,
+    -1.2,
+    -0.2
+   ],
+   "rms_spread_db": 10.2,
+   "fail": [],
+   "rank": [
+    0,
+    true,
+    0.9196634485603078
+   ]
+  },
+  "musChase__elm.mp3": {
+   "bpm": 140.0,
+   "R8": 0.941,
+   "Rbeat": 0.099,
+   "sec": 60.0,
+   "clip": 0,
+   "cands": 136,
+   "seam_db": 3.34,
+   "seam_median_db": 4.76,
+   "start_s": 9.192,
+   "loop_s": 27.429,
+   "drift_ms": [
+    0.5,
+    -0.3,
+    -0.4,
+    -0.3
+   ],
+   "rms_spread_db": 3.2,
+   "fail": [],
+   "rank": [
+    0,
+    false,
+    0.7027251661603262
+   ]
+  },
+  "musChase__sam0.wav": {
+   "bpm": 140.0,
+   "R8": 0.682,
+   "Rbeat": 0.111,
+   "sec": 48.0,
+   "clip": 0,
+   "cands": 79,
+   "seam_db": 4.61,
+   "seam_median_db": 5.61,
+   "start_s": 4.893,
+   "loop_s": 27.429,
+   "drift_ms": [
+    0.2,
+    -0.7,
+    0.2,
+    2.9
+   ],
+   "rms_spread_db": 20.0,
+   "fail": [
+    "uneven"
+   ],
+   "rank": [
+    1,
+    true,
+    0.8214237282111718
+   ]
+  },
+  "musChase__sam1.wav": {
+   "bpm": 140.01,
+   "R8": 0.853,
+   "Rbeat": 0.131,
+   "sec": 48.0,
+   "clip": 48,
+   "cands": 79,
+   "seam_db": 7.18,
+   "seam_median_db": 7.82,
+   "start_s": 6.395,
+   "loop_s": 27.427,
+   "drift_ms": [
+    1.2,
+    -1.4,
+    -0.2,
+    1.7
+   ],
+   "rms_spread_db": 19.5,
+   "fail": [
+    "clip",
+    "uneven"
+   ],
+   "rank": [
+    2,
+    true,
+    0.9183659771290394
+   ]
+  }
+ },
+ "best_music": {
+  "musBoard": "musBoard__elm.mp3",
+  "musChase": "musChase__elm.mp3"
+ },
+ "size": {
+  "sfx": 43506,
+  "music": {
+   "musBoard": {
+    "opus_48k_mono": 201240,
+    "opus_64k_stereo": 282289
+   },
+   "musChase": {
+    "opus_48k_mono": 165647,
+    "opus_64k_stereo": 227999
+   }
+  }
+ }
+}

@@ -1,0 +1,308 @@
+--- boardxl.pre-r3b.html	2026-11-19 16:17:10.789474300 +0100
++++ C:/Users/Erstr/swoobz-work/scratch-hud/swoobah-man/boardxl.html	2026-11-19 16:39:58.263827100 +0100
+@@ -35,7 +35,7 @@
+      inside whatever box it is given, and a box that already matches proves
+      nothing about that. */
+   #stage { flex: 1 1 auto; min-height: 0; padding: 16px; display: flex;
+-    align-items: center; justify-content: center; }
++    align-items: center; justify-content: center; position: relative; }
+   canvas { display: block; background: #0b0a0e; border-radius: 6px;
+     box-shadow: 0 18px 60px rgba(0,0,0,.7); }
+   footer { flex: 0 0 auto; padding: 8px 16px; border-top: 1px solid #211e2a; color: #6c6880; }
+@@ -52,8 +52,16 @@
+   .hud .v.meter { color: #ffd166; }
+   .hud .v.volt { color: #00f0ff; }
+   .hud .v.dead { color: #5a6070; }
+-  #banner { margin-left: auto; letter-spacing: .12em; color: #ff5d5d; min-height: 18px; }
+-  #banner.good { color: #ffd166; }
++  /* R3B: the result is a pill at the foot of the board, read at a glance. One fixed
++     entrance for every result (RG-C5); copy is the game's own string. */
++  #banner { position: absolute; left: 0; right: 0; bottom: 34px; margin: 0 auto; z-index: 5;
++    width: max-content; max-width: calc(100% - 48px); padding: 10px 22px 10px calc(22px + .18em);
++    font-size: 15px; font-weight: 700; letter-spacing: .18em; color: #d8d6e0; white-space: nowrap;
++    background: rgba(10,9,14,.9); border: 1px solid #2e2a3a; border-radius: 999px;
++    box-shadow: 0 14px 40px rgba(0,0,0,.55); pointer-events: none; }
++  #banner:empty { display: none; }
++  #banner.good { color: #ffd166; border-color: rgba(255,209,102,.4); }
++  #banner.bust { color: #ff5d5d; border-color: rgba(255,93,93,.35); }
+   .bet { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+   .bet button { font: inherit; letter-spacing: .1em; color: #d8d6e0; background: #16131d;
+     border: 1px solid #2e2a3a; border-radius: 4px; padding: 3px 12px; cursor: pointer; }
+@@ -61,6 +69,37 @@
+   .bet button.go { border-color: #00f0ff; color: #00f0ff; }
+   .bet .amt { min-width: 84px; text-align: center; color: #ffd166; }
+ 
++  /* R3B · FEEL. Press answers on pointer-down (.dn, set by a capture listener) and springs
++     back with a small overshoot. Transitions retarget from the live value, so a second
++     press mid-release never jumps. :active (keys) only on fine pointers: on touch Chrome
++     holds it ~150 ms past the lift, which would delay the release. */
++  .bet button, #helpsheet button { position: relative; }
++  .bet button, #helpsheet button, #pad .k { touch-action: manipulation; -webkit-tap-highlight-color: transparent;
++    transition: transform 320ms cubic-bezier(.3,1.6,.5,1), opacity 160ms ease; }
++  :is(.bet button, #helpsheet button, #pad .k)::after { content: ''; position: absolute; inset: 0;
++    border-radius: inherit; background: #fff; opacity: 0; pointer-events: none; transition: opacity 200ms ease; }
++  :is(.bet button.go, #pad .k)::after { background: #00f0ff; }
++  :is(.bet button, #helpsheet button, #pad .k).dn:not(:disabled) { transform: scale(.96);
++    transition-duration: 90ms, 160ms; transition-timing-function: cubic-bezier(.2,0,0,1), ease; }
++  :is(.bet button, #helpsheet button, #pad .k).dn:not(:disabled)::after { opacity: .16; transition-duration: 0s; }
++  @media (hover: hover) and (pointer: fine) {
++    :is(.bet button, #helpsheet button):not(:disabled):hover::after { opacity: .07; }
++    :is(.bet button, #helpsheet button):not(:disabled):active { transform: scale(.96);
++      transition-duration: 90ms, 160ms; transition-timing-function: cubic-bezier(.2,0,0,1), ease; }
++    :is(.bet button, #helpsheet button):not(:disabled):active::after { opacity: .16; transition-duration: 0s; }
++  }
++  :is(.bet button, #helpsheet button, #pad .k):focus-visible { outline: 2px solid #00f0ff; outline-offset: 2px; }
++  /* number roll: the real span keeps the game's string; .ov is an aria-hidden copy that moves */
++  .rb { position: relative; display: flex; transform-origin: 0 50%; contain: layout paint; }
++  .ov { position: absolute; inset: 0; overflow: hidden; white-space: pre; pointer-events: none; }
++  .ov .b, .ov .g { display: inline-block; }
++  .ov .b { position: relative; }
++  .ov .o { position: absolute; left: 0; top: 0; }
++  .rl { opacity: 0; }
++  @media (prefers-reduced-motion: reduce) {
++    .bet button, #helpsheet button, #pad .k { transform: none !important; transition: opacity 160ms ease !important; }
++  }
++
+   /* ── S38 · THE PORTRAIT FRAME ─────────────────────────────────────────────
+    * Same DOM, re-homed. `.grp` is `display:contents` on the desktop, so the six
+    * readout cells are flex children of `.hud` in exactly the order they were
+@@ -99,7 +138,7 @@
+   body.is-portrait .bet button { padding: 0; height: 44px; min-width: 44px; font-size: 15px; }
+   body.is-portrait .bet button.go { flex: 1 1 auto; letter-spacing: .18em; }
+   body.is-portrait .bet .amt { font-size: 16px; min-width: 76px; }
+-  body.is-portrait #helpbtn { display: block; width: 36px; }
++  body.is-portrait #helpbtn { display: block; width: 44px; }
+ 
+   /* THE BOARD WINDOW — edge to edge, no padding, no radius, no shadow. What is
+    * inside it is a follow-camera on the same landscape plate (js/xlmobile.js). */
+@@ -126,16 +165,10 @@
+      window, over the world, where nothing else is reading. */
+   /* A CENTRED PILL, not a band across the world: the ceremony is an object at the
+      board's foot, in the same muted register as everything else. Empty = gone. */
+-  body.is-portrait #banner { position: fixed; left: 50%; transform: translateX(-50%);
+-    top: auto; margin: 0; bottom: calc(var(--padh) + var(--legendh) + 12px);
+-    /* a fixed box anchored at left:50% shrink-to-fits into the HALF screen that is
+-       left of the right edge, which wrapped "THE BUSTER GOT YOU" onto two lines and
+-       made the pill a slab. max-content sizes it to the sentence instead. */
+-    width: max-content; max-width: calc(100vw - 32px); text-align: center; font-size: 13px;
+-    letter-spacing: .12em; pointer-events: none; z-index: 5; }
+-  body.is-portrait #banner:empty { display: none; }
+-  body.is-portrait #banner:not(:empty) { padding: 8px 18px; border-radius: 999px;
+-    background: rgba(8,7,11,.86); border: 1px solid #2e2a3a; }
++  /* R3B: centred by auto margins (max-content keeps it one line), so transform is free for the entrance */
++  body.is-portrait #banner { position: fixed; top: auto; bottom: calc(var(--padh) + var(--legendh) + 12px);
++    max-width: calc(100vw - 32px); font-size: 14px; letter-spacing: .14em;
++    padding: 9px 18px 9px calc(18px + .14em); }
+ 
+   /* THE THUMB PAD. Four discrete intents, because setWant() queues a turn and
+      the thief walks on by himself — an analogue stick would be a grip that buys
+@@ -161,7 +194,7 @@
+   #helpsheet h3 { margin: 0 0 8px; font-size: 12px; letter-spacing: .18em; color: #ffd166; }
+   #helpsheet p { margin: 0 0 8px; color: #b9b4c8; }
+   #helpsheet button { font: inherit; color: #d8d6e0; background: #16131d; border: 1px solid #2e2a3a;
+-    border-radius: 4px; padding: 8px 18px; margin-top: 6px; }
++    border-radius: 4px; padding: 8px 18px; margin-top: 6px; min-height: 44px; }
+ </style>
+ </head>
+ <body>
+@@ -172,25 +205,24 @@
+     <span class="warn" id="warn"></span>
+     <span class="count" id="count"></span>
+   </header>
+-  <div id="stage"><canvas id="screen"></canvas></div>
++  <div id="stage"><canvas id="screen"></canvas><div id="banner" role="status" aria-live="polite"></div></div>
+   <footer>
+     <div class="hud">
+       <div class="grp" id="grp-money">
+-        <div class="cell"><span class="k">METER</span><span class="v meter" id="hud-meter">0.000x</span></div>
+-        <div class="cell"><span class="k">WORTH</span><span class="v" id="hud-value">0.00</span></div>
+-        <div class="cell"><span class="k">BALANCE</span><span class="v" id="hud-balance">0.00</span></div>
++        <div class="cell"><span class="k">METER</span><span class="rb"><span class="v meter" id="hud-meter">0.000x</span></span></div>
++        <div class="cell"><span class="k">WORTH</span><span class="rb"><span class="v" id="hud-value">0.00</span></span></div>
++        <div class="cell"><span class="k">BALANCE</span><span class="rb"><span class="v" id="hud-balance">0.00</span></span></div>
+       </div>
+       <div class="grp" id="grp-legend">
+         <div class="cell"><span class="k"><i class="lg">DOTS LEFT</i><i class="sm">DOTS</i></span><span class="v" id="hud-dots">466</span></div>
+         <div class="cell"><span class="k">BOARDS</span><span class="v" id="hud-boards">0</span></div>
+         <div class="cell"><span class="k">ROPE</span><span class="v dead" id="hud-rope"><i class="lg" id="hud-rope-long">NOT DROPPED</i><i class="sm" id="hud-rope-short">NONE</i></span></div>
+       </div>
+-      <div id="banner"></div>
+     </div>
+     <div class="bet">
+-      <button id="bet-down" type="button">&minus;</button>
+-      <span class="amt" id="bet-amt">10.00</span>
+-      <button id="bet-up" type="button">+</button>
++      <button id="bet-down" type="button" aria-label="lower bet">&minus;</button>
++      <span class="rb"><span class="amt" id="bet-amt">10.00</span></span>
++      <button id="bet-up" type="button" aria-label="raise bet">+</button>
+       <button id="go" class="go" type="button">PLAY</button>
+       <button id="helpbtn" type="button" aria-label="how to play">?</button>
+       <span class="legend" style="margin-left:14px">
+@@ -376,14 +408,95 @@
+   var elUp = document.getElementById('bet-up');
+   var elDown = document.getElementById('bet-down');
+ 
++  /* ── R3B · THE FEEL LAYER ─────────────────────────────────────────────────
++   * Strings only. roll() puts the game's string in the real span at once (so
++   * textContent is never anything else) and lets an aria-hidden overlay move the
++   * changed characters from the old string to the new one. A change mid-roll
++   * starts each glyph from where it is on screen, so nothing queues or jumps.
++   * Every timing is a constant: nothing scales with stake, win or streak. */
++  var RM = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
++  var EZ = 'cubic-bezier(.22,1,.36,1)', ROLL_MS = 160, PULSE_MS = 180, FLICK_MS = 240, BANNER_MS = 160;
++  function calm() { return RM.matches || document.hidden || !document.body.animate; }
++  function prog(a) { return a.effect.getComputedTiming().progress || 0; }
++  /* +1 if b reads larger than a, -1 if smaller: a character compare, no arithmetic */
++  function dirOf(a, b) {
++    if (a.length !== b.length) return b.length > a.length ? 1 : -1;
++    for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return b[i] > a[i] ? 1 : -1;
++    return 0;
++  }
++  function R(el) { return { el: el, box: el.parentNode, s: el.textContent, ov: null, n: 0, fx: null, K: null }; }
++  function settle(r) { if (r.ov) { r.box.removeChild(r.ov); r.ov = null; } r.el.classList.remove('rl'); r.n = 0; }
++  function glyph(b, ch) { var g = document.createElement('span'); g.className = 'g'; g.textContent = ch; b.appendChild(g); return g; }
++  function move(r, g, y0, y1, o0, o1, out) {
++    var ov = r.ov, a = g.animate([{ transform: 'translateY(' + y0 + '%)', opacity: o0 },
++      { transform: 'translateY(' + y1 + '%)', opacity: o1 }], { duration: ROLL_MS, easing: EZ, fill: 'forwards' });
++    r.n++; g._a = a; g._k = [y0, y1, o0, o1];
++    a.onfinish = function () { if (r.ov !== ov) return; g._a = null; if (out) g.remove(); if (--r.n <= 0) settle(r); };
++  }
++  function roll(r, s) {
++    if (s === r.s) return 0;
++    var old = r.s, d = dirOf(old, s), y = d < 0 ? -1 : 1, per = old.length === s.length, A, Z, i, b, f, k, p;
++    r.s = s; r.el.textContent = s;
++    if (calm()) { settle(r); return d; }
++    if (r.ov && (!per || r.ov.children.length !== s.length)) settle(r);
++    A = per ? old.split('') : [old]; Z = per ? s.split('') : [s];
++    if (!r.ov) {
++      r.ov = document.createElement('span');
++      r.ov.className = r.el.className + ' ov';
++      r.ov.setAttribute('aria-hidden', 'true');
++      for (i = 0; i < A.length; i++) { b = document.createElement('span'); b.className = 'b'; b._f = glyph(b, A[i]); r.ov.appendChild(b); }
++      r.box.appendChild(r.ov); r.el.classList.add('rl');
++    }
++    for (i = 0; i < Z.length; i++) {
++      if (A[i] === Z[i]) continue;
++      b = r.ov.children[i]; f = b._f;
++      var y0 = 0, o0 = 1;
++      if (f._a) { k = f._k; p = prog(f._a); y0 = k[0] + (k[1] - k[0]) * p; o0 = k[2] + (k[3] - k[2]) * p; f._a.cancel(); f._a = null; r.n--; }
++      f.className = 'g o';
++      move(r, f, y0, -60 * y, o0, 0, true);
++      b._f = glyph(b, Z[i]);
++      move(r, b._f, 60 * y, 0, 0, 1, false);
++    }
++    return d;
++  }
++  /* the meter box: a short pulse per step up, one flick back on a strike (no colour) */
++  function boxFx(r, up) {
++    var a = r.fx, from = [1, 0, 1, 0], K = r.K, p, j, t;
++    if (a && a.playState === 'running') {
++      p = prog(a);
++      for (j = 1; j < K.length - 1 && p > K[j][3]; j++);
++      t = (p - K[j - 1][3]) / (K[j][3] - K[j - 1][3]);
++      from = [0, 1, 2].map(function (c) { return K[j - 1][c] + (K[j][c] - K[j - 1][c]) * t; }).concat(0);
++      a.cancel();
++    }
++    r.K = K = up ? [from, [1.05, 0, 1, .3], [1, 0, 1, 1]] : [from, [1, -4, .45, .25], [1, 0, 1, 1]];
++    r.fx = r.box.animate(K.map(function (k) { return { transform: 'translateX(' + k[1] + 'px) scale(' + k[0] + ')', opacity: k[2], offset: k[3] }; }),
++      { duration: up ? PULSE_MS : FLICK_MS, easing: EZ });
++  }
++  var rM = R(elMeter), rV = R(elValue), rB = R(elBalance), rA = R(elAmt);
++  var seen = {}, wasRun = false, lastBanner = null, gateT = 0;
++  function put(el, key, v) { if (seen[key] !== v) { seen[key] = v; el.textContent = v; } }
++  /* INTEGRITY (audit 2026-11-14 §4): the round turns 'settled' at the bust while the
++   * warden is still walking in. While a warden presentation or the round-start breath
++   * runs, the button stays the dim PLAY a fake approach shows. Optional exports. */
++  function busy() {
++    return !!((typeof P.hunterBusy === 'function' && P.hunterBusy()) ||
++      (typeof P.breathBusy === 'function' && P.breathBusy()));
++  }
++
+   function renderHud() {
+-    var h = P.hud();
+-    elMeter.textContent = window.SwoobahXL.formatMultiplier(h.multiplierBps);
+-    elMeter.className = 'v meter' + (h.whole ? '' : ' dead');
+-    elValue.textContent = P.formatUnits(h.valueLamports);
+-    elBalance.textContent = P.formatUnits(h.balanceLamports);
+-    elDots.textContent = String(h.dotsLeft);
+-    elBoards.textContent = String(h.boardsCleared);
++    var h = P.hud(), run = P.roundRunning();
++    var dm = roll(rM, window.SwoobahXL.formatMultiplier(h.multiplierBps));
++    if (dm && run && wasRun && !calm()) boxFx(rM, dm > 0);
++    wasRun = run;
++    elMeter.classList.toggle('dead', !h.whole);
++    roll(rV, P.formatUnits(h.valueLamports));
++    roll(rB, P.formatUnits(h.balanceLamports));
++    put(elDots, 'dots', String(h.dotsLeft));
++    put(elBoards, 'boards', String(h.boardsCleared));
++    var ropeKey = (h.ropeLive ? 'L' : '') + (P.ropeDropped() ? 'D' : '');
++    if (seen.rope !== ropeKey) {
++      seen.rope = ropeKey;
+     /* Swoobz brand standard: no em-dashes in user-facing copy. The middot is the
+      * catalogue's separator and it is already used by the line beside this one. */
+     /* S38: the SAME fact in two lengths. The long one is the desktop line, unchanged
+@@ -396,22 +509,33 @@
+       : (P.ropeDropped() ? 'DEAD < 1.000x' : 'NONE');
+     elRope.appendChild(elRopeLong); elRope.appendChild(elRopeShort);
+     elRope.className = 'v' + (h.ropeLive ? ' meter' : ' dead');
++    }
+     var b = P.banner();
+-    elBanner.textContent = b;
+-    elBanner.className = /CASHED|CAP/.test(b) ? 'good' : '';
+-    var st = P.roundState();
+-    var betting = st.phase.kind === 'bet-entry' || st.phase.kind === 'settled';
+-    elAmt.textContent = P.formatUnits(st.wagerLamports);
+-    elGo.textContent = st.phase.kind === 'settled' ? 'NEW ROUND' : 'PLAY';
+-    elGo.disabled = !betting;
+-    elUp.disabled = !betting;
+-    elDown.disabled = !betting;
++    if (b !== lastBanner) {
++      lastBanner = b;
++      elBanner.textContent = b;
++      elBanner.className = /CASHED|CAP/.test(b) ? 'good' : (/GOT YOU/.test(b) ? 'bust' : '');
++      /* the same entrance for 2x, 50x and a loss; reduced motion gets a plain fade */
++      if (b && !document.hidden && elBanner.animate) elBanner.animate(RM.matches
++        ? [{ opacity: 0 }, { opacity: 1 }]
++        : [{ opacity: 0, transform: 'scale(1.15)' }, { opacity: 1, transform: 'none' }],
++        { duration: BANNER_MS, easing: EZ });
++    }
++    var st = P.roundState(), hold = busy();
++    var settled = st.phase.kind === 'settled';
++    var betting = !hold && (st.phase.kind === 'bet-entry' || settled);
++    roll(rA, P.formatUnits(st.wagerLamports));
++    put(elGo, 'go', settled && !hold ? 'NEW ROUND' : 'PLAY');
++    if (elGo.disabled === betting) elGo.disabled = elUp.disabled = elDown.disabled = !betting;
++    /* an idle page has no frame loop; look again until the hold lets go */
++    if (hold && !gateT) gateT = setTimeout(function () { gateT = 0; renderHud(); }, 50);
+   }
+ 
+   /* ── THE BET ───────────────────────────────────────────────────────────
+    * The presets and the floor are published by the round module; this page
+    * picks from them and never invents an amount. */
+   function stepWager(delta) {
++    if (busy()) return;
+     var R = window.SwoobahXLRound;
+     var st = P.roundState();
+     if (st.phase.kind === 'settled') R.newRound(st);
+@@ -422,7 +546,20 @@
+     P.setWager(presets[i]);
+     sync();
+   }
+-  function go() { P.startRound().then(function () { sync(); }); }
++  /* SPACE reaches go() without the button, so the hold covers it too */
++  function go() { if (busy()) return; P.startRound().then(function () { sync(); }); }
++
++  /* press state on pointer-down, the same frame, for touch too (:active can lag on touch) */
++  var pressed = null;
++  function release() { if (pressed) { pressed.classList.remove('dn'); pressed = null; } }
++  document.addEventListener('pointerdown', function (e) {
++    var t = e.target && e.target.closest ? e.target.closest('button') : null;
++    release();
++    if (t && !t.disabled) { pressed = t; t.classList.add('dn'); }
++  }, true);
++  document.addEventListener('pointerup', release, true);
++  document.addEventListener('pointercancel', release, true);
++  window.addEventListener('blur', release);
+ 
+   elGo.addEventListener('click', go);
+   elUp.addEventListener('click', function () { stepWager(1); });

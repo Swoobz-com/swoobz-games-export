@@ -1,0 +1,128 @@
+[
+ {
+  "id": "u01",
+  "desc": "stakeRungFor: new line with a float literal comparison (harmless, no anchor touched)",
+  "verdict": "SURVIVED",
+  "note": "",
+  "code": 0,
+  "failedCount": 0,
+  "passed": 76,
+  "failedNames": []
+ },
+ {
+  "id": "u02",
+  "desc": "lossLimitMicro: new line BigInt(setting - 0) unused",
+  "verdict": "SURVIVED",
+  "note": "",
+  "code": 0,
+  "failedCount": 0,
+  "passed": 76,
+  "failedNames": []
+ },
+ {
+  "id": "u03",
+  "desc": "parseStakeMicro: new line Math[\"floor\"](2.5) unused",
+  "verdict": "SURVIVED",
+  "note": "",
+  "code": 0,
+  "failedCount": 0,
+  "passed": 76,
+  "failedNames": []
+ },
+ {
+  "id": "u04",
+  "desc": "parseStakeMicro: new line JSON.parse float plus (unused)",
+  "verdict": "SURVIVED",
+  "note": "",
+  "code": 0,
+  "failedCount": 0,
+  "passed": 76,
+  "failedNames": []
+ },
+ {
+  "id": "u05",
+  "desc": "fmtMicro: new line 1e0 - 1 unused",
+  "verdict": "SURVIVED",
+  "note": "",
+  "code": 0,
+  "failedCount": 0,
+  "passed": 76,
+  "failedNames": []
+ },
+ {
+  "id": "u06",
+  "desc": "wagerRequestOpen: new line 0.5 < 1 unused",
+  "verdict": "SURVIVED",
+  "note": "",
+  "code": 0,
+  "failedCount": 0,
+  "passed": 76,
+  "failedNames": []
+ },
+ {
+  "id": "u07",
+  "desc": "lossLimitReached: new line 0.1 + 0.2 === 0.3 unused",
+  "verdict": "SURVIVED",
+  "note": "",
+  "code": 0,
+  "failedCount": 0,
+  "passed": 76,
+  "failedNames": []
+ },
+ {
+  "id": "u08",
+  "desc": "commit(): new line typed - 0 unused",
+  "verdict": "SURVIVED",
+  "note": "",
+  "code": 0,
+  "failedCount": 0,
+  "passed": 76,
+  "failedNames": []
+ },
+ {
+  "id": "u09",
+  "desc": "range(): new line 2.5 - 1 unused",
+  "verdict": "SURVIVED",
+  "note": "",
+  "code": 0,
+  "failedCount": 0,
+  "passed": 76,
+  "failedNames": []
+ },
+ {
+  "id": "u10",
+  "desc": "commit(): new line Number.MAX_SAFE_INTEGER > 0 (Number keyword) unused",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 1,
+  "passed": 75,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > the stake and loss-limit functions make no number of an"
+  ]
+ },
+ {
+  "id": "u11",
+  "desc": "commit(): new line typed * 1000000 unused (multiplication)",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 1,
+  "passed": 75,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > no float arithmetic on an amount: every *, /, %, |, ~ a"
+  ]
+ },
+ {
+  "id": "u12",
+  "desc": "range(): new line 7 | 0 unused (bitwise)",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 1,
+  "passed": 75,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > no float arithmetic on an amount: every *, /, %, |, ~ a"
+  ]
+ }
+]

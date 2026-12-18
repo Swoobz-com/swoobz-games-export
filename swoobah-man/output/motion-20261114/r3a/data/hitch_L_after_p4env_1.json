@@ -1,0 +1,269 @@
+{
+ "label": "L_after_p4env_1",
+ "sigs": [],
+ "firsts": [],
+ "url": "http://127.0.0.1:5871/boardxl.html?env=new",
+ "cpu": 4,
+ "rows": {
+  "idle": {
+   "frames": 172,
+   "p50": 17.6,
+   "p99": 18.6,
+   "worst": 18.8,
+   "over50": 0
+  },
+  "ALL": {
+   "frames": 4858,
+   "p50": 17.6,
+   "p99": 18.6,
+   "worst": 139.2,
+   "over50": 10
+  },
+  "run": {
+   "frames": 3231,
+   "p50": 17.6,
+   "p99": 18.5,
+   "worst": 89.3,
+   "over50": 2
+  },
+  "ghost-strike": {
+   "frames": 645,
+   "p50": 17.6,
+   "p99": 35.3,
+   "worst": 71.5,
+   "over50": 4
+  },
+  "celebrate": {
+   "frames": 130,
+   "p50": 17.6,
+   "p99": 18.8,
+   "worst": 35.2,
+   "over50": 0
+  },
+  "settled": {
+   "frames": 241,
+   "p50": 17.6,
+   "p99": 18.4,
+   "worst": 18.9,
+   "over50": 0
+  },
+  "warden-approach": {
+   "frames": 250,
+   "p50": 17.6,
+   "p99": 35.7,
+   "worst": 53.1,
+   "over50": 1
+  },
+  "warden-withdraw": {
+   "frames": 169,
+   "p50": 17.5,
+   "p99": 70.8,
+   "worst": 139.2,
+   "over50": 3
+  },
+  "warden-search": {
+   "frames": 20,
+   "p50": 17.4,
+   "p99": 18.1,
+   "worst": 18.1,
+   "over50": 0
+  }
+ },
+ "spikes": [
+  {
+   "i": 174,
+   "ts": 6165.5,
+   "t0": 6184.1,
+   "tag": "run",
+   "heap": 5492137,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0.3,
+   "eback": 1.8,
+   "marks": 6,
+   "emid": 0.2,
+   "pdraw": 3,
+   "efront": 0.3,
+   "dt": 89.3,
+   "heapPrev": 5492137
+  },
+  {
+   "i": 178,
+   "ts": 6308.8,
+   "t0": 6324.6,
+   "tag": "run",
+   "heap": 5821477,
+   "upd": 1.2,
+   "eupd": 0,
+   "bdraw": 0,
+   "eback": 1.1,
+   "marks": 4.5,
+   "emid": 0.2,
+   "pdraw": 4.2,
+   "efront": 0.1,
+   "dt": 53.1,
+   "heapPrev": 5821477
+  },
+  {
+   "i": 1157,
+   "ts": 23645.5,
+   "t0": 23658.7,
+   "tag": "ghost-strike",
+   "heap": 8900985,
+   "upd": 0.4,
+   "eupd": 0,
+   "bdraw": 0.2,
+   "eback": 9.8,
+   "marks": 3.1,
+   "emid": 0.2,
+   "pdraw": 4.1,
+   "efront": 0.3,
+   "dt": 69.5,
+   "heapPrev": 7137383
+  },
+  {
+   "i": 1162,
+   "ts": 23785.7,
+   "t0": 23831.7,
+   "tag": "ghost-strike",
+   "heap": 8504809,
+   "upd": 0.2,
+   "eupd": 0,
+   "bdraw": 0.2,
+   "eback": 10.7,
+   "marks": 3.5,
+   "emid": 0.2,
+   "pdraw": 6.1,
+   "efront": 0.4,
+   "dt": 71.5,
+   "heapPrev": 6089637
+  },
+  {
+   "i": 1219,
+   "ts": 24895.5,
+   "t0": 24905.7,
+   "tag": "ghost-strike",
+   "heap": 8080500,
+   "upd": 0,
+   "eupd": 0.1,
+   "bdraw": 0.2,
+   "eback": 8.2,
+   "marks": 3.2,
+   "emid": 0.1,
+   "pdraw": 3.5,
+   "efront": 0.4,
+   "dt": 70,
+   "heapPrev": 8080500
+  },
+  {
+   "i": 1508,
+   "ts": 30067.9,
+   "t0": 30142.3,
+   "tag": "ghost-strike",
+   "heap": 7136738,
+   "upd": 0.2,
+   "eupd": 0,
+   "bdraw": 0.2,
+   "eback": 1,
+   "marks": 4.2,
+   "emid": 0.3,
+   "pdraw": 3.5,
+   "efront": 0,
+   "dt": 69.8,
+   "heapPrev": 6573418
+  },
+  {
+   "i": 1802,
+   "ts": 35298.2,
+   "t0": 35303.1,
+   "tag": "warden-withdraw",
+   "heap": 7631669,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0.2,
+   "eback": 1.9,
+   "marks": 4,
+   "emid": 0.2,
+   "pdraw": 3.4,
+   "efront": 0,
+   "dt": 139.2,
+   "heapPrev": 7631669
+  },
+  {
+   "i": 2443,
+   "ts": 46807.4,
+   "t0": 46877.6,
+   "tag": "warden-withdraw",
+   "heap": 6848584,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0.2,
+   "eback": 9.1,
+   "marks": 5.3,
+   "emid": 0.2,
+   "pdraw": 6,
+   "efront": 0,
+   "dt": 69.9,
+   "heapPrev": 10039236
+  },
+  {
+   "i": 2457,
+   "ts": 47104.9,
+   "t0": 47173.5,
+   "tag": "warden-withdraw",
+   "heap": 6843896,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0.2,
+   "eback": 6.7,
+   "marks": 7.4,
+   "emid": 0.1,
+   "pdraw": 8.3,
+   "efront": 0,
+   "dt": 70.8,
+   "heapPrev": 8055407
+  },
+  {
+   "i": 2536,
+   "ts": 48586.8,
+   "t0": 48644.8,
+   "tag": "warden-approach",
+   "heap": 7417335,
+   "upd": 0.2,
+   "eupd": 0,
+   "bdraw": 0,
+   "eback": 7.4,
+   "marks": 3.3,
+   "emid": 0.1,
+   "pdraw": 3.5,
+   "efront": 0,
+   "dt": 53.1,
+   "heapPrev": 9310359
+  }
+ ],
+ "longtasks": [
+  [
+   23788.6,
+   83
+  ],
+  [
+   30067.9,
+   77
+  ],
+  [
+   46811,
+   69
+  ],
+  [
+   47116.1,
+   60
+  ],
+  [
+   48586.9,
+   60
+  ]
+ ],
+ "errs": [
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ]
+}

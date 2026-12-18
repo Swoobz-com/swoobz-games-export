@@ -1,0 +1,21 @@
+## S4-desktop-def frames 23648 rounds 7 L1(moving&enabled-or-NEWROUND) 0 enabledNEWROUND_while_moving 0 enabled->warden within 1 frame 0 hb_mismatch 0 errs []
+   rounds with warden stages: {'approach': 6, 'search': 5, 'withdraw': 6, 'approach2': 2, 'lunge': 2, 'caught': 2} | warden approach sequences: 28
+   r0 eat/click seed 2 start=PLAY/en okStart=False combo=None -> catch catch enable +0.0 ms after caught
+   r1 cash/click seed 23 start=NEW ROUND/en okStart=True combo=catch:click -> cash cash enable +0.0 ms after banner
+   r2 eat/click seed 20 start=NEW ROUND/en okStart=True combo=cash:click -> cash CAPPED cash enable +0.0 ms after banner
+   r3 eat/space seed 40 start=NEW ROUND/en okStart=True combo=cash:space -> cash CAPPED cash enable +0.0 ms after banner
+   r4 eat/space seed 39 start=NEW ROUND/en okStart=True combo=cash:space -> cash CAPPED cash enable +0.0 ms after banner
+   r5 eat/click seed 11 start=NEW ROUND/en okStart=True combo=cash:click -> catch catch enable +0.0 ms after caught
+   r6 cash/space seed 8 start=NEW ROUND/en okStart=True combo=catch:space -> cash cash enable +0.0 ms after banner
+   covered start combos (button enabled NEW ROUND, round really started): ['cash:click', 'cash:space', 'catch:click', 'catch:space']
+## S4-desktop-env frames 41346 rounds 8 L1(moving&enabled-or-NEWROUND) 0 enabledNEWROUND_while_moving 0 enabled->warden within 1 frame 0 hb_mismatch 0 errs []
+   rounds with warden stages: {'approach': 8, 'withdraw': 8, 'search': 8, 'lunge': 3, 'caught': 3} | warden approach sequences: 45
+   r0 eat/click seed 2 start=PLAY/en okStart=False combo=None -> cash CAPPED cash enable +0.0 ms after banner
+   r1 eat/click seed 20 start=NEW ROUND/en okStart=True combo=cash:click -> cash CAPPED cash enable +0.0 ms after banner
+   r2 eat/space seed 40 start=NEW ROUND/en okStart=True combo=cash:space -> catch catch enable +0.0 ms after caught
+   r3 eat/click seed 39 start=NEW ROUND/en okStart=True combo=catch:click -> cash CAPPED cash enable +0.0 ms after banner
+   r4 eat/space seed 11 start=NEW ROUND/en okStart=True combo=cash:space -> cash CAPPED cash enable +0.0 ms after banner
+   r5 eat/click seed 4 start=NEW ROUND/en okStart=True combo=cash:click -> cash CAPPED cash enable +0.0 ms after banner
+   r6 eat/space seed 5 start=NEW ROUND/en okStart=True combo=cash:space -> catch catch enable +0.0 ms after caught
+   r7 cash/space seed 23 start=NEW ROUND/en okStart=True combo=catch:space -> catch catch enable +0.0 ms after caught
+   covered start combos (button enabled NEW ROUND, round really started): ['cash:click', 'cash:space', 'catch:click', 'catch:space']

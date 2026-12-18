@@ -1,0 +1,16 @@
+newflag A {"ready":true,"settled":true,"zones":["zone1:true@1611","zone2:true@1622"]}
+newflag A2 {"ready":true,"settled":true,"zones":["zone1:true@1734","zone2:true@1748"]}
+newflag B {"ready":true,"settled":true,"zones":["zone1:true@1657","zone2:true@6198"]}
+newflag N1 {"ready":true,"settled":true,"zones":["zone1:true@1538","zone2:false@null"]}
+newflag N2 {"ready":true,"settled":true,"zones":["zone1:true@1551","zone2:false@null"]}
+newflag N1 vs N2 STRIP ["0/0","0/0","0/0"]
+newflag N1 vs N2 ["0/0","0/0","0/0"]
+newflag A vs A2 STRIP ["0/0","0/0","0/0"]
+newflag A vs A2 ["0/0","0/0","0/0"]
+newflag A vs B STRIP ["0/0","0/0","0/0"]
+newflag A vs B ["0/0","0/0","0/0"]
+newflag A vs N1 STRIP ["0/0","0/0","0/0"]
+newflag A vs N1 ["45437/131","45702/132","45639/126"]
+newflag B vs N1 STRIP ["0/0","0/0","0/0"]
+newflag B vs N1 ["45437/131","45702/132","45639/126"]
+EXIT 0

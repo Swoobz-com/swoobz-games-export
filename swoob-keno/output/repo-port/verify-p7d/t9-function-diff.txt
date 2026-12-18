@@ -1,0 +1,23 @@
+﻿parseStakeMicro    identical 399
+stakeRungFor       identical 620
+fmtMicro           identical 347
+wagerRequestOpen   identical 166
+lossLimitMicro     identical 277
+lossLimitReached   identical 128
+parseRounds        identical 260
+nextPace           MISSING(old) undefined
+createPace         identical 761
+paceFace           identical 954
+commit() lines only in old: [ '\t\t\t\tsay("Change it between rounds");' ]
+commit() lines only in new: [
+  '\t\t\t\tsay(',
+  '\t\t\t\t\troundOn()',
+  '\t\t\t\t\t\t? "Change it between rounds"',
+  '\t\t\t\t\t\t: "That bet is not open right now",'
+]
+public/originals/keno/js/game.js                     byte-identical
+public/originals/keno/js/round-host.js               byte-identical
+public/originals/keno/js/math.js                     byte-identical
+lib/casino/keno/keno-math.ts                         byte-identical
+lib/casino/keno/keno-constants.json                  byte-identical
+lib/casino/keno/keno-draw.ts                         byte-identical

@@ -1,0 +1,5 @@
+s = open("warmround4.mjs", encoding="utf-8").read()
+s = s.replace("v.setMarksFx = function (fx) { window.__fx = fx; return o.call(this, fx); };", "v.setMarksFx = function (fx) { window.__fx = fx; Object.defineProperty(fx, \"warm\", { configurable: true, get() { return window.__wrapWarm || function () {}; }, set(f) { window.__origWarm = f; } }); return o.call(this, fx); };")
+s = s.replace("const fx = window.__fx, orig = fx.warm; window.__fwd = 0; window.__wmode = \"off\";", "const orig = window.__origWarm; window.__fwd = 0; window.__wmode = \"off\";")
+s = s.replace("fx.warm = function (g) { if (window.__wmode === \"on\") { window.__fwd++; return orig(g); } };", "window.__wrapWarm = function (g) { if (window.__wmode === \"on\") { window.__fwd++; return orig(g); } };")
+open("warmround4.mjs", "w", encoding="utf-8").write(s)

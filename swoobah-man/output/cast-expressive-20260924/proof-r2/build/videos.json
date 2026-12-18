@@ -1,0 +1,383 @@
+{
+ "I-15": {
+  "frames": 100,
+  "seconds": 1.667,
+  "rig": "thief",
+  "layout": [
+   [
+    "R2 want L -> R",
+    "R2 LA OFF (counterfactual)",
+    "R2 want L -> cancelled"
+   ]
+  ],
+  "titles": {
+   "R2 want L -> R": "R2 want L -> R",
+   "R2 LA OFF (counterfactual)": "R2 LA OFF (counterfactual)",
+   "R2 want L -> cancelled": "R2 want L -> cancelled"
+  },
+  "note": "NEW \u00b7 want L 111 ms before the junction cell, 67 ms later changed to R (left panel) or cancelled (right panel); middle = the left run with the look-ahead OFF: body frames identical",
+  "view_scale_game_px_per_plate_px": 0.7198,
+  "tile_px_1x": 22.5,
+  "lane_cellpx_1x_range": [
+   21.22,
+   23.4
+  ],
+  "contact": "I-15-contact.png",
+  "crop_plate_px": [
+   1230.9,
+   140.4,
+   1418.1,
+   511.0
+  ]
+ },
+ "thief-main": {
+  "frames": 394,
+  "seconds": 6.567,
+  "rig": "thief",
+  "layout": [
+   [
+    "V1",
+    "R2",
+    "LIVE"
+   ]
+  ],
+  "titles": {
+   "V1": "PROOF v1 \u00b7 lane B \u00b7 556 ms",
+   "R2": "ROUND 2 \u00b7 556 ms \u00b7 grade C",
+   "LIVE": "LIVE sheet today (lane C)"
+  },
+  "note": "",
+  "view_scale_game_px_per_plate_px": 0.7009,
+  "tile_px_1x": 22.5,
+  "lane_cellpx_1x_range": [
+   22.39,
+   24.38
+  ],
+  "contact": null,
+  "crop_plate_px": [
+   1812.0,
+   409.2,
+   2221.9,
+   754.6
+  ]
+ },
+ "cyan-main": {
+  "frames": 416,
+  "seconds": 6.933,
+  "rig": "cyan",
+  "layout": [
+   [
+    "V1",
+    "R2",
+    "LIVE"
+   ]
+  ],
+  "titles": {
+   "V1": "PROOF v1 cyan",
+   "R2": "ROUND 2 cyan \u00b7 2.00 t \u00b7 mouths",
+   "LIVE": "LIVE Blender ghost today"
+  },
+  "note": "",
+  "view_scale_game_px_per_plate_px": 0.6423,
+  "tile_px_1x": 22.5,
+  "lane_cellpx_1x_range": [
+   22.04,
+   25.1
+  ],
+  "contact": null,
+  "crop_plate_px": [
+   1630.0,
+   585.1,
+   1997.5,
+   1137.9
+  ]
+ },
+ "I-4": {
+  "frames": 104,
+  "seconds": 1.733,
+  "rig": "thief",
+  "layout": [
+   [
+    "v1 (a)",
+    "R2 (a)"
+   ]
+  ],
+  "titles": {
+   "v1 (a)": "v1 (a)",
+   "R2 (a)": "R2 (a)"
+  },
+  "note": "thief turn L->D with the walk at W3 on the turn cell: R2 = look-ahead LA-S-cam over the last 139 ms, then the turn",
+  "view_scale_game_px_per_plate_px": 0.7007,
+  "tile_px_1x": 22.5,
+  "lane_cellpx_1x_range": [
+   22.44,
+   23.41
+  ],
+  "contact": "I-4-contact.png",
+  "crop_plate_px": [
+   1811.6,
+   409.2,
+   2093.9,
+   632.6
+  ]
+ },
+ "I-5": {
+  "frames": 104,
+  "seconds": 1.733,
+  "rig": "thief",
+  "layout": [
+   [
+    "v1 (a)",
+    "R2 (a)"
+   ]
+  ],
+  "titles": {
+   "v1 (a)": "v1 (a)",
+   "R2 (a)": "R2 (a)"
+  },
+  "note": "thief zig-zag: the second turn comes 139 ms after the first, inside the turn clip, so NO look-ahead plays for it",
+  "view_scale_game_px_per_plate_px": 0.7139,
+  "tile_px_1x": 22.5,
+  "lane_cellpx_1x_range": [
+   22.43,
+   22.84
+  ],
+  "contact": "I-5-contact.png",
+  "crop_plate_px": [
+   756.9,
+   292.7,
+   1136.5,
+   435.5
+  ]
+ },
+ "I-6": {
+  "frames": 88,
+  "seconds": 1.467,
+  "rig": "thief",
+  "layout": [
+   [
+    "v1 (a)",
+    "R2 (a)"
+   ]
+  ],
+  "titles": {
+   "v1 (a)": "v1 (a)",
+   "R2 (a)": "R2 (a)"
+  },
+  "note": "thief stop during the turn (first cell after the corner = turn f3): R2 = the 9 f skid-settle",
+  "view_scale_game_px_per_plate_px": 0.7007,
+  "tile_px_1x": 22.5,
+  "lane_cellpx_1x_range": [
+   22.46,
+   22.81
+  ],
+  "contact": "I-6-contact.png",
+  "crop_plate_px": [
+   1812.0,
+   409.2,
+   2029.9,
+   556.5
+  ]
+ },
+ "I-7": {
+  "frames": 60,
+  "seconds": 1.0,
+  "rig": "thief",
+  "layout": [
+   [
+    "v1 (a)",
+    "R2 (a)"
+   ]
+  ],
+  "titles": {
+   "v1 (a)": "v1 (a)",
+   "R2 (a)": "R2 (a)"
+  },
+  "note": "thief release inside the start (first cell = start f3): R2 = the 9 f skid-settle",
+  "view_scale_game_px_per_plate_px": 0.7042,
+  "tile_px_1x": 22.5,
+  "lane_cellpx_1x_range": [
+   22.49,
+   22.51
+  ],
+  "contact": "I-7-contact.png",
+  "crop_plate_px": [
+   2100.2,
+   413.6,
+   2221.6,
+   524.3
+  ]
+ },
+ "I-8": {
+  "frames": 88,
+  "seconds": 1.467,
+  "rig": "thief",
+  "layout": [
+   [
+    "v1 (c)",
+    "R2 (c)"
+   ]
+  ],
+  "titles": {
+   "v1 (c)": "v1 (c)",
+   "R2 (c)": "R2 (c)"
+  },
+  "note": "thief walk W2 -> stop, (c) soft-bone mix (bucket W2): v1 (c) | R2 (c) with the 9 f stop and the trailing walk",
+  "view_scale_game_px_per_plate_px": 0.7033,
+  "tile_px_1x": 22.5,
+  "lane_cellpx_1x_range": [
+   22.46,
+   22.54
+  ],
+  "contact": "I-8-contact.png",
+  "crop_plate_px": [
+   1972.2,
+   411.7,
+   2221.7,
+   524.3
+  ]
+ },
+ "I-9": {
+  "frames": 110,
+  "seconds": 1.833,
+  "rig": "thief",
+  "layout": [
+   [
+    "v1 (a)",
+    "R2"
+   ]
+  ],
+  "titles": {
+   "v1 (a)": "v1 (a)",
+   "R2": "R2"
+  },
+  "note": "thief cash-out while walking L at W2: R2 = the front K0 take on the event frame (one clip for every facing)",
+  "view_scale_game_px_per_plate_px": 0.7033,
+  "tile_px_1x": 22.5,
+  "lane_cellpx_1x_range": [
+   22.46,
+   22.54
+  ],
+  "contact": "I-9-contact.png",
+  "crop_plate_px": [
+   1972.2,
+   411.7,
+   2221.7,
+   524.3
+  ]
+ },
+ "I-16": {
+  "frames": 110,
+  "seconds": 1.833,
+  "rig": "thief",
+  "layout": [
+   [
+    "R2"
+   ]
+  ],
+  "titles": {
+   "R2": "R2"
+  },
+  "note": "NEW \u00b7 thief cash-out while walking U (W2): the back view snaps to the front K0 take on the event frame",
+  "view_scale_game_px_per_plate_px": 0.7054,
+  "tile_px_1x": 22.5,
+  "lane_cellpx_1x_range": [
+   21.81,
+   23.23
+  ],
+  "contact": "I-16-contact.png",
+  "crop_plate_px": [
+   1228.0,
+   263.7,
+   1327.0,
+   548.3
+  ]
+ },
+ "I-12": {
+  "frames": 80,
+  "seconds": 1.333,
+  "rig": "cyan",
+  "layout": [
+   [
+    "v1",
+    "R2"
+   ]
+  ],
+  "titles": {
+   "v1": "v1",
+   "R2": "R2"
+  },
+  "note": "cyan stop at the corner cell (turn f2): the new alert stop face (wide eyes + smile)",
+  "view_scale_game_px_per_plate_px": 0.655,
+  "tile_px_1x": 22.5,
+  "lane_cellpx_1x_range": [
+   22.48,
+   22.52
+  ],
+  "contact": "I-12-contact.png",
+  "crop_plate_px": [
+   1734.2,
+   588.2,
+   1933.4,
+   714.8
+  ]
+ },
+ "I-13": {
+  "frames": 100,
+  "seconds": 1.667,
+  "rig": "cyan",
+  "layout": [
+   [
+    "v1",
+    "R2"
+   ]
+  ],
+  "titles": {
+   "v1": "v1",
+   "R2": "R2"
+  },
+  "note": "cyan float -> stop at F3 (peak): the new alert stop face",
+  "view_scale_game_px_per_plate_px": 0.6379,
+  "tile_px_1x": 22.5,
+  "lane_cellpx_1x_range": [
+   21.89,
+   23.14
+  ],
+  "contact": "I-13-contact.png",
+  "crop_plate_px": [
+   1836.0,
+   586.9,
+   1960.8,
+   889.9
+  ]
+ },
+ "I-14": {
+  "frames": 110,
+  "seconds": 1.833,
+  "rig": "cyan",
+  "layout": [
+   [
+    "v1",
+    "R2"
+   ]
+  ],
+  "titles": {
+   "v1": "v1",
+   "R2": "R2"
+  },
+  "note": "cyan junction during a taunt: grin taunt, U1 gleeful wind-up (no sneer)",
+  "view_scale_game_px_per_plate_px": 0.6543,
+  "tile_px_1x": 22.5,
+  "lane_cellpx_1x_range": [
+   22.45,
+   23.41
+  ],
+  "contact": "I-14-contact.png",
+  "crop_plate_px": [
+   1734.1,
+   588.1,
+   1952.7,
+   843.7
+  ]
+ }
+}

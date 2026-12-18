@@ -1,0 +1,20 @@
+{"state": {
+  "model_facts": {
+    "opus": "Opus 5.5 at HIGH effort: deep reasoning, careful verification, 3D/Blender work (built SN1); mid cost.",
+    "sonnet": "Sonnet 5.5 at HIGH effort: strong bulk coding and checks against measurable criteria; cheapest and fastest. Wrote envworld.js (1257 lines) and its fix round; inpaintotty-on-sonnet did the accepted ST2/ST3 repairs.",
+    "fable": "Fable 5.1 at MEDIUM effort: most capable of the three but at medium effort; most expensive. Produced the original F-N1 art and cuts."
+  },
+  "tasks": {
+    "t13_engine": "codotty: in js/envworld.js replace the reduced-motion/start ramp with a continuous MOTION PHASE clock: motion time advances at a rate that drops to 0 instantly when reduced motion turns on (every continuous effect holds its current pose: flow, plants, S15, SN1 baked sequence, steam), transient effects (sparks, bubbles, eruption flash) fade out within ~0.4 s and no new events start; when it turns off the phase resumes from the held value with a speed ramp (no pose jump); SN1 frame index follows the phase (no frame-0 overlay), ring stays matched; seamless SN1 loop wrap; cleanup of stale comments and a dead key. Animation timing math, moderate code, strict measurable no-pop criteria, regression risk on default URL and gameplay.",
+    "t14_fn1_fringe": "Asset fix: soften the hard orange cut-out fringe baked into the F-N1 mushroom cap/stem PNGs into soft light, keeping the warm glowing look (not duller), same file names/sizes/positions. Image work, taste, measurable edge metrics.",
+    "t15_sn1_rim": "Blender re-render of the SN1 floating stone frames/ring: replace the uniform orange outline with a local hot contact edge where the stone meets the lava, with variation, keeping the dark stone form; same 24 frames, sizes, positions, seamless loop. 3D/lighting work + taste + measurable checks.",
+    "t16_verify": "verotty targeted re-verification of t13-t15: startup and full end of the motion ramp, reduced motion on/off at several moments, SN1 last-to-first frame, stone contour/ring/occlusion, no regression of gameplay, default URL hash and bank masks; art at game size. Adversarial, default FAIL.",
+    "t17_second_opinion": "diff-only second opinion on the t13 code delta against the user's rules; must not be the maker's model (sonnet if t13 is sonnet)."
+  }},
+ "questions": {
+  "t13": {"type":"choice","instructions":"Pick the best model for `tasks.t13_engine` using `model_facts`, weighing animation-timing reasoning, amount of code, measurability, regression risk and cost.","criteria":{"opus":"Opus 5.5 high","sonnet":"Sonnet 5.5 high","fable":"Fable 5.1 medium"}},
+  "t14": {"type":"choice","instructions":"Pick the best model for `tasks.t14_fn1_fringe` using `model_facts`, weighing taste, measurability and cost.","criteria":{"opus":"Opus 5.5 high","sonnet":"Sonnet 5.5 high","fable":"Fable 5.1 medium"}},
+  "t15": {"type":"choice","instructions":"Pick the best model for `tasks.t15_sn1_rim` using `model_facts`, weighing 3D lighting work, taste, measurability and cost.","criteria":{"opus":"Opus 5.5 high","sonnet":"Sonnet 5.5 high","fable":"Fable 5.1 medium"}},
+  "t16": {"type":"choice","instructions":"Pick the best model for `tasks.t16_verify` using `model_facts`, weighing adversarial depth, measurability and cost.","criteria":{"opus":"Opus 5.5 high","sonnet":"Sonnet 5.5 high","fable":"Fable 5.1 medium"}},
+  "t17": {"type":"choice","instructions":"Pick the best model for `tasks.t17_second_opinion` using `model_facts`, weighing ability to catch rationalised flaws from a diff alone and cost. Ignore the maker rule; code enforces it.","criteria":{"opus":"Opus 5.5 high","sonnet":"Sonnet 5.5 high","fable":"Fable 5.1 medium"}}
+ }}

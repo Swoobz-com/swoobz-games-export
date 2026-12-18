@@ -1,0 +1,91 @@
+{
+ "raw": "mus_a_take1.mp3",
+ "kind": "music",
+ "crossfade_ms": 30.0,
+ "bpm_measured": 88.024,
+ "beat_phase_s": 0.02,
+ "downbeat_scores": [
+  4.4,
+  6.0,
+  3.3,
+  4.2
+ ],
+ "bars": 16,
+ "loop_len_samples_grid": 2093968,
+ "candidate_starts_s": [
+  0.702
+ ],
+ "loop_start_grid_s": 0.70163,
+ "loop_start_s": 0.70258,
+ "loop_end_s": 44.32569,
+ "loop_len_samples": 2093909,
+ "loop_len_s": 43.6231,
+ "zero_cross_found": [
+  false,
+  false
+ ],
+ "zc_shift_ms": [
+  0.96,
+  -0.27
+ ],
+ "before_bake": {
+  "seam_step_L_R": [
+   0.0268,
+   0.00219
+  ],
+  "seam_maxdx_5ms_L_R": [
+   0.05787,
+   0.07462
+  ],
+  "p99_9_dx_L_R": [
+   0.03904,
+   0.04468
+  ],
+  "click_ratio": 1.67,
+  "rms_before_minus_after_dB": -6.14,
+  "centroid_before_after_Hz": [
+   88,
+   302
+  ],
+  "centroid_diff_pct": 70.9,
+  "st3s_range_dB": 2.7,
+  "st3s_max_over_mean_dB": 1.4,
+  "beat_interval_across_seam_ms": 671.6,
+  "beat_ms_expected": 681.6
+ },
+ "baked": true,
+ "after_bake": {
+  "seam_step_L_R": [
+   0.00412,
+   0.0052
+  ],
+  "seam_maxdx_5ms_L_R": [
+   0.02154,
+   0.02909
+  ],
+  "p99_9_dx_L_R": [
+   0.03898,
+   0.04459
+  ],
+  "click_ratio": 0.652,
+  "rms_before_minus_after_dB": -5.77,
+  "centroid_before_after_Hz": [
+   88,
+   296
+  ],
+  "centroid_diff_pct": 70.3,
+  "st3s_range_dB": 2.7,
+  "st3s_max_over_mean_dB": 1.4,
+  "beat_interval_across_seam_ms": 681.6,
+  "beat_ms_expected": 681.6,
+  "level_end_vs_natural_leadin_dB": -0.85,
+  "level_after_end_vs_after_start_dB": -0.09,
+  "sim_after_end_vs_after_start": 0.933,
+  "sim_reference_same_phrase_8_bars_apart_median": 0.958
+ },
+ "lufs": {
+  "I_LUFS": -17.1,
+  "LRA_LU": 1.7,
+  "truepeak_dBFS": -1.3
+ }
+}

@@ -1,0 +1,15 @@
+    if (@H@) {
+      var __bw = Math.round(2 * r), __bx = Math.round(x - r), __by = Math.round(y - lift - r);
+      var __src = document.createElement("canvas"); __src.width = __bw; __src.height = __bw;
+      __src.getContext("2d").putImageData(ctx.getImageData(__bx, __by, __bw, __bw), 0, 0);
+      var __sm = document.createElement("canvas"); __sm.width = @N@; __sm.height = @N@;
+      var __smc = __sm.getContext("2d"); __smc.imageSmoothingEnabled = true; __smc.imageSmoothingQuality = "high";
+      __smc.drawImage(__src, 0, 0, @N@, @N@);
+      var __sp = document.createElement("canvas"); __sp.width = PLAYER_ART_BOX; __sp.height = PLAYER_ART_BOX;
+      var __spc = __sp.getContext("2d");
+      __spc.drawImage(sheet, sx, sy, PLAYER_ART_BOX, PLAYER_ART_BOX, 0, 0, PLAYER_ART_BOX, PLAYER_ART_BOX);
+      __spc.globalCompositeOperation = "source-in"; __spc.imageSmoothingEnabled = true;
+      __spc.drawImage(__sm, 0, 0, @N@, @N@, 0, 0, PLAYER_ART_BOX, PLAYER_ART_BOX);
+      ctx.drawImage(__sp, 0, 0, PLAYER_ART_BOX, PLAYER_ART_BOX, x - r, y - lift - r, 2 * r, 2 * r);
+      ctx.restore(); return;
+    }

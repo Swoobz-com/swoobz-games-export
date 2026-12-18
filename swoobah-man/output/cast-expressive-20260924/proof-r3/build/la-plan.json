@@ -1,0 +1,228 @@
+{
+ "thief-main": {
+  "la_frames": [
+   143,
+   144,
+   145,
+   146,
+   147,
+   148,
+   149,
+   150
+  ],
+  "rows": [
+   {
+    "corner": 10,
+    "k_want": 142,
+    "k_turn": 151,
+    "k_free": 142,
+    "k_LA": 143,
+    "lead_frames": 8,
+    "lead_ms": 133.3,
+    "plays": true,
+    "variants": [
+     [
+      143,
+      "LA-S-cam"
+     ]
+    ]
+   }
+  ],
+  "fails": [],
+  "PASS": true
+ },
+ "I-4 (a)": {
+  "la_frames": [
+   47,
+   48,
+   49,
+   50,
+   51,
+   52,
+   53,
+   54
+  ],
+  "rows": [
+   {
+    "corner": 6,
+    "k_want": 47,
+    "k_turn": 55,
+    "k_free": 47,
+    "k_LA": 47,
+    "lead_frames": 8,
+    "lead_ms": 133.3,
+    "plays": true,
+    "variants": [
+     [
+      47,
+      "LA-S-cam"
+     ]
+    ]
+   }
+  ],
+  "fails": [],
+  "PASS": true
+ },
+ "I-5 (a)": {
+  "la_frames": [
+   39,
+   40,
+   41,
+   42,
+   43,
+   44,
+   45,
+   46
+  ],
+  "rows": [
+   {
+    "corner": 5,
+    "k_want": 39,
+    "k_turn": 47,
+    "k_free": 39,
+    "k_LA": 39,
+    "lead_frames": 8,
+    "lead_ms": 133.3,
+    "plays": true,
+    "variants": [
+     [
+      39,
+      "LA-S-cam"
+     ]
+    ]
+   },
+   {
+    "corner": 6,
+    "k_want": 48,
+    "k_turn": 55,
+    "k_free": 70,
+    "k_LA": null,
+    "lead_frames": 0,
+    "lead_ms": 0.0,
+    "plays": false,
+    "variants": []
+   }
+  ],
+  "fails": [],
+  "PASS": true
+ },
+ "I-6 (a)": {
+  "la_frames": [
+   31,
+   32,
+   33,
+   34,
+   35,
+   36,
+   37,
+   38
+  ],
+  "rows": [
+   {
+    "corner": 4,
+    "k_want": 30,
+    "k_turn": 39,
+    "k_free": 30,
+    "k_LA": 31,
+    "lead_frames": 8,
+    "lead_ms": 133.3,
+    "plays": true,
+    "variants": [
+     [
+      31,
+      "LA-S-cam"
+     ]
+    ]
+   }
+  ],
+  "fails": [],
+  "PASS": true
+ },
+ "I-7 (a)": {
+  "la_frames": [],
+  "rows": [],
+  "fails": [],
+  "PASS": true
+ },
+ "I-8 (c)": {
+  "la_frames": [],
+  "rows": [],
+  "fails": [],
+  "PASS": true
+ },
+ "I-9 cash-out": {
+  "la_frames": [],
+  "rows": [],
+  "fails": [],
+  "PASS": true
+ },
+ "I-15 want L -> R": {
+  "la_frames": [
+   39,
+   40,
+   41,
+   42,
+   43,
+   44,
+   45
+  ],
+  "rows": [
+   {
+    "corner": 5,
+    "k_want": 39,
+    "k_turn": 46,
+    "k_free": 39,
+    "k_LA": 39,
+    "lead_frames": 7,
+    "lead_ms": 116.7,
+    "plays": true,
+    "variants": [
+     [
+      39,
+      "LA-F-L"
+     ],
+     [
+      43,
+      "LA-F-R"
+     ]
+    ]
+   }
+  ],
+  "fails": [],
+  "PASS": true
+ },
+ "I-15 want L -> cancelled": {
+  "la_frames": [
+   39,
+   40,
+   41,
+   42
+  ],
+  "rows": [
+   {
+    "corner": 5,
+    "k_want": 39,
+    "k_turn": 46,
+    "k_free": 39,
+    "k_LA": 39,
+    "lead_frames": 7,
+    "lead_ms": 116.7,
+    "plays": true,
+    "variants": [
+     [
+      39,
+      "LA-F-L"
+     ]
+    ]
+   }
+  ],
+  "fails": [],
+  "PASS": true
+ },
+ "I-16 cash-out U": {
+  "la_frames": [],
+  "rows": [],
+  "fails": [],
+  "PASS": true
+ }
+}

@@ -1,0 +1,1103 @@
+{
+ "runtime": "@esotericsoftware/spine-core 4.3.13",
+ "files": {
+  "cannon_bl.json": {
+   "load": "ok",
+   "durations_s": {
+    "idle": 1,
+    "fire": 0.32,
+    "fire_turbo": 0.145,
+    "fire_reduced": 0.1,
+    "muzzle_a": 0.2917,
+    "muzzle_b": 0.2917
+   },
+   "frames_at_30fps": {
+    "idle": 30,
+    "fire": 10,
+    "fire_turbo": 4,
+    "fire_reduced": 3,
+    "muzzle_a": 9,
+    "muzzle_b": 9
+   },
+   "fire": {
+    "anticipation_at_FIRE": {
+     "pct_L": 2,
+     "barrel_up_deg": 1.5
+    },
+    "recoil_peak": {
+     "ms_from_FIRE": 80,
+     "pct_L": -18,
+     "plate_px": -34.29
+    },
+    "kick_max": {
+     "ms_from_FIRE": 80,
+     "barrel_up_deg": 3
+    },
+    "overshoot": {
+     "ms_from_FIRE": 200,
+     "pct_L": 4
+    },
+    "settle_static_ms_from_FIRE": 259.5,
+    "clip_start_ms_from_FIRE": -60,
+    "clip_end_ms_from_FIRE": 260
+   },
+   "fire_turbo": {
+    "anticipation_at_FIRE": {
+     "pct_L": 2,
+     "barrel_up_deg": 1.5
+    },
+    "recoil_peak": {
+     "ms_from_FIRE": 40,
+     "pct_L": -18,
+     "plate_px": -34.29
+    },
+    "kick_max": {
+     "ms_from_FIRE": 40,
+     "barrel_up_deg": 3
+    },
+    "overshoot": {
+     "ms_from_FIRE": 75,
+     "pct_L": 4
+    },
+    "settle_static_ms_from_FIRE": 105,
+    "clip_start_ms_from_FIRE": -40,
+    "clip_end_ms_from_FIRE": 105
+   },
+   "fire_reduced_max_travel_pct_L": 0,
+   "muzzle_a_attachments_ms_from_FIRE": [
+    [
+     "muzzle_flash_0",
+     0,
+     42
+    ],
+    [
+     "muzzle_flash_1",
+     42,
+     125
+    ],
+    [
+     "muzzle_flash_2",
+     125,
+     292
+    ]
+   ],
+   "fire_reduced_muzzle_ms_from_FIRE": [
+    [
+     "muzzle_flash_0",
+     0,
+     100.5
+    ]
+   ],
+   "muzzle_a_alpha_scale_24fps_mid": [
+    [
+     20.8,
+     "muzzle_flash_0",
+     1,
+     1.9052
+    ],
+    [
+     62.5,
+     "muzzle_flash_1",
+     1,
+     1.9052
+    ],
+    [
+     104.2,
+     "muzzle_flash_1",
+     1,
+     1.9052
+    ],
+    [
+     145.8,
+     "muzzle_flash_2",
+     0.875,
+     1.9618
+    ],
+    [
+     187.5,
+     "muzzle_flash_2",
+     0.625,
+     2.0591
+    ],
+    [
+     229.2,
+     "muzzle_flash_2",
+     0.375,
+     2.1354
+    ],
+    [
+     270.8,
+     "muzzle_flash_2",
+     0.125,
+     2.1833
+    ],
+    [
+     312.5,
+     null,
+     0,
+     2.191
+    ]
+   ],
+   "mouth_bone_to_barrel_plate_mouth_px_max": 0.0001066,
+   "V30": {
+    "normal_all10_same_gun": {
+     "60Hz": {
+      "maxDeviation_units": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "ticksCompared": 224,
+      "shots": 10,
+      "shots_missing_a_muzzle_frame_on_screen": 0
+     },
+     "144Hz": {
+      "maxDeviation_units": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "ticksCompared": 537,
+      "shots": 10,
+      "shots_missing_a_muzzle_frame_on_screen": 0
+     },
+     "30Hz": {
+      "maxDeviation_units": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "ticksCompared": 112,
+      "shots": 10,
+      "shots_missing_a_muzzle_frame_on_screen": 0
+     },
+     "jitter": {
+      "maxDeviation_units": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "ticksCompared": 160,
+      "shots": 10,
+      "shots_missing_a_muzzle_frame_on_screen": 0
+     }
+    },
+    "normal_sparse_0_3_4_8": {
+     "60Hz": {
+      "maxDeviation_units": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "ticksCompared": 204,
+      "shots": 4,
+      "shots_missing_a_muzzle_frame_on_screen": 0
+     },
+     "144Hz": {
+      "maxDeviation_units": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "ticksCompared": 488,
+      "shots": 4,
+      "shots_missing_a_muzzle_frame_on_screen": 0
+     },
+     "30Hz": {
+      "maxDeviation_units": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "ticksCompared": 102,
+      "shots": 4,
+      "shots_missing_a_muzzle_frame_on_screen": 0
+     },
+     "jitter": {
+      "maxDeviation_units": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "ticksCompared": 145,
+      "shots": 4,
+      "shots_missing_a_muzzle_frame_on_screen": 0
+     }
+    },
+    "turbo_all10_same_gun": {
+     "60Hz": {
+      "maxDeviation_units": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "ticksCompared": 120,
+      "shots": 10,
+      "shots_missing_a_muzzle_frame_on_screen": 0
+     },
+     "144Hz": {
+      "maxDeviation_units": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "ticksCompared": 287,
+      "shots": 10,
+      "shots_missing_a_muzzle_frame_on_screen": 0
+     },
+     "30Hz": {
+      "maxDeviation_units": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "ticksCompared": 61,
+      "shots": 10,
+      "shots_missing_a_muzzle_frame_on_screen": 0
+     },
+     "jitter": {
+      "maxDeviation_units": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "ticksCompared": 86,
+      "shots": 10,
+      "shots_missing_a_muzzle_frame_on_screen": 0
+     }
+    },
+    "turbo_sparse_1_2_5_6_7": {
+     "60Hz": {
+      "maxDeviation_units": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "ticksCompared": 93,
+      "shots": 5,
+      "shots_missing_a_muzzle_frame_on_screen": 0
+     },
+     "144Hz": {
+      "maxDeviation_units": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "ticksCompared": 223,
+      "shots": 5,
+      "shots_missing_a_muzzle_frame_on_screen": 0
+     },
+     "30Hz": {
+      "maxDeviation_units": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "ticksCompared": 47,
+      "shots": 5,
+      "shots_missing_a_muzzle_frame_on_screen": 0
+     },
+     "jitter": {
+      "maxDeviation_units": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "ticksCompared": 68,
+      "shots": 5,
+      "shots_missing_a_muzzle_frame_on_screen": 0
+     }
+    },
+    "reduced_turbo_all10": {
+     "60Hz": {
+      "maxDeviation_units": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "ticksCompared": 118,
+      "shots": 10,
+      "shots_missing_a_muzzle_frame_on_screen": 0
+     },
+     "144Hz": {
+      "maxDeviation_units": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "ticksCompared": 282,
+      "shots": 10,
+      "shots_missing_a_muzzle_frame_on_screen": 0
+     },
+     "30Hz": {
+      "maxDeviation_units": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "ticksCompared": 60,
+      "shots": 10,
+      "shots_missing_a_muzzle_frame_on_screen": 0
+     },
+     "jitter": {
+      "maxDeviation_units": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "ticksCompared": 84,
+      "shots": 10,
+      "shots_missing_a_muzzle_frame_on_screen": 0
+     }
+    }
+   },
+   "V30_controls_must_fail": {
+    "S2_start_in_tick_without_trackTime_turbo_jitter": {
+     "maxDeviation_units": 22.07,
+     "attachmentMismatches": 47,
+     "truncatedClips": 0,
+     "ticksCompared": 87,
+     "shots": 10,
+     "shots_missing_a_muzzle_frame_on_screen": 0
+    },
+    "S3_trackTime_set_in_timer_before_update_turbo_60Hz": {
+     "maxDeviation_units": 22.63,
+     "attachmentMismatches": 16,
+     "truncatedClips": 0,
+     "ticksCompared": 121,
+     "shots": 10,
+     "shots_missing_a_muzzle_frame_on_screen": 0
+    },
+    "S3_trackTime_set_in_timer_before_update_normal_jitter": {
+     "maxDeviation_units": 17.03,
+     "attachmentMismatches": 21,
+     "truncatedClips": 0,
+     "ticksCompared": 160,
+     "shots": 10,
+     "shots_missing_a_muzzle_frame_on_screen": 0
+    },
+    "defaultMix_0_1_normal_60Hz": {
+     "maxDeviation_units": 4.99,
+     "attachmentMismatches": 0,
+     "truncatedClips": 0,
+     "ticksCompared": 224,
+     "shots": 10,
+     "shots_missing_a_muzzle_frame_on_screen": 0
+    },
+    "normal_fire_at_turbo_spacing_60Hz": {
+     "maxDeviation_units": 0,
+     "attachmentMismatches": 0,
+     "truncatedClips": 9,
+     "ticksCompared": 121,
+     "shots": 10,
+     "shots_missing_a_muzzle_frame_on_screen": 0
+    }
+   },
+   "V32": {
+    "idle": {
+     "static_after_end": true,
+     "gun_at_setup_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "fire": {
+     "static_after_end": true,
+     "gun_at_setup_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "fire_turbo": {
+     "static_after_end": true,
+     "gun_at_setup_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "fire_reduced": {
+     "static_after_end": true,
+     "gun_at_setup_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "muzzle_a": {
+     "static_after_end": true,
+     "gun_at_setup_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "muzzle_b": {
+     "static_after_end": true,
+     "gun_at_setup_at_end": true,
+     "fx_hidden_at_end": true
+    }
+   }
+  },
+  "cannon_br.json": {
+   "load": "ok",
+   "durations_s": {
+    "idle": 1,
+    "fire": 0.32,
+    "fire_turbo": 0.145,
+    "fire_reduced": 0.1,
+    "muzzle_a": 0.2917,
+    "muzzle_b": 0.2917
+   },
+   "frames_at_30fps": {
+    "idle": 30,
+    "fire": 10,
+    "fire_turbo": 4,
+    "fire_reduced": 3,
+    "muzzle_a": 9,
+    "muzzle_b": 9
+   },
+   "fire": {
+    "anticipation_at_FIRE": {
+     "pct_L": 2,
+     "barrel_up_deg": 1.5
+    },
+    "recoil_peak": {
+     "ms_from_FIRE": 80,
+     "pct_L": -18,
+     "plate_px": -34.44
+    },
+    "kick_max": {
+     "ms_from_FIRE": 80,
+     "barrel_up_deg": 3
+    },
+    "overshoot": {
+     "ms_from_FIRE": 200,
+     "pct_L": 4
+    },
+    "settle_static_ms_from_FIRE": 259.5,
+    "clip_start_ms_from_FIRE": -60,
+    "clip_end_ms_from_FIRE": 260
+   },
+   "fire_turbo": {
+    "anticipation_at_FIRE": {
+     "pct_L": 2,
+     "barrel_up_deg": 1.5
+    },
+    "recoil_peak": {
+     "ms_from_FIRE": 40,
+     "pct_L": -18,
+     "plate_px": -34.44
+    },
+    "kick_max": {
+     "ms_from_FIRE": 40,
+     "barrel_up_deg": 3
+    },
+    "overshoot": {
+     "ms_from_FIRE": 75,
+     "pct_L": 4
+    },
+    "settle_static_ms_from_FIRE": 105,
+    "clip_start_ms_from_FIRE": -40,
+    "clip_end_ms_from_FIRE": 105
+   },
+   "fire_reduced_max_travel_pct_L": 0,
+   "muzzle_a_attachments_ms_from_FIRE": [
+    [
+     "muzzle_flash_0",
+     0,
+     42
+    ],
+    [
+     "muzzle_flash_1",
+     42,
+     125
+    ],
+    [
+     "muzzle_flash_2",
+     125,
+     292
+    ]
+   ],
+   "fire_reduced_muzzle_ms_from_FIRE": [
+    [
+     "muzzle_flash_0",
+     0,
+     100.5
+    ]
+   ],
+   "muzzle_a_alpha_scale_24fps_mid": [
+    [
+     20.8,
+     "muzzle_flash_0",
+     1,
+     1.9135
+    ],
+    [
+     62.5,
+     "muzzle_flash_1",
+     1,
+     1.9135
+    ],
+    [
+     104.2,
+     "muzzle_flash_1",
+     1,
+     1.9135
+    ],
+    [
+     145.8,
+     "muzzle_flash_2",
+     0.875,
+     1.9704
+    ],
+    [
+     187.5,
+     "muzzle_flash_2",
+     0.625,
+     2.0681
+    ],
+    [
+     229.2,
+     "muzzle_flash_2",
+     0.375,
+     2.1447
+    ],
+    [
+     270.8,
+     "muzzle_flash_2",
+     0.125,
+     2.1928
+    ],
+    [
+     312.5,
+     null,
+     0,
+     2.2006
+    ]
+   ],
+   "mouth_bone_to_barrel_plate_mouth_px_max": 0.00007514,
+   "V32": {
+    "idle": {
+     "static_after_end": true,
+     "gun_at_setup_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "fire": {
+     "static_after_end": true,
+     "gun_at_setup_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "fire_turbo": {
+     "static_after_end": true,
+     "gun_at_setup_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "fire_reduced": {
+     "static_after_end": true,
+     "gun_at_setup_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "muzzle_a": {
+     "static_after_end": true,
+     "gun_at_setup_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "muzzle_b": {
+     "static_after_end": true,
+     "gun_at_setup_at_end": true,
+     "fx_hidden_at_end": true
+    }
+   }
+  },
+  "cannon_phone.json": {
+   "load": "ok",
+   "durations_s": {
+    "idle": 1,
+    "fire": 0.32,
+    "fire_turbo": 0.145,
+    "fire_reduced": 0.1,
+    "muzzle_a": 0.2917,
+    "muzzle_b": 0.2917
+   },
+   "frames_at_30fps": {
+    "idle": 30,
+    "fire": 10,
+    "fire_turbo": 4,
+    "fire_reduced": 3,
+    "muzzle_a": 9,
+    "muzzle_b": 9
+   },
+   "fire": {
+    "anticipation_at_FIRE": {
+     "pct_L": 2,
+     "barrel_up_deg": 1.5
+    },
+    "recoil_peak": {
+     "ms_from_FIRE": 80,
+     "pct_L": -18,
+     "plate_px": -34.29
+    },
+    "kick_max": {
+     "ms_from_FIRE": 80,
+     "barrel_up_deg": 3
+    },
+    "overshoot": {
+     "ms_from_FIRE": 200,
+     "pct_L": 4
+    },
+    "settle_static_ms_from_FIRE": 259.5,
+    "clip_start_ms_from_FIRE": -60,
+    "clip_end_ms_from_FIRE": 260
+   },
+   "fire_turbo": {
+    "anticipation_at_FIRE": {
+     "pct_L": 2,
+     "barrel_up_deg": 1.5
+    },
+    "recoil_peak": {
+     "ms_from_FIRE": 40,
+     "pct_L": -18,
+     "plate_px": -34.29
+    },
+    "kick_max": {
+     "ms_from_FIRE": 40,
+     "barrel_up_deg": 3
+    },
+    "overshoot": {
+     "ms_from_FIRE": 75,
+     "pct_L": 4
+    },
+    "settle_static_ms_from_FIRE": 105,
+    "clip_start_ms_from_FIRE": -40,
+    "clip_end_ms_from_FIRE": 105
+   },
+   "fire_reduced_max_travel_pct_L": 0,
+   "muzzle_a_attachments_ms_from_FIRE": [
+    [
+     "muzzle_flash_0",
+     0,
+     42
+    ],
+    [
+     "muzzle_flash_1",
+     42,
+     125
+    ],
+    [
+     "muzzle_flash_2",
+     125,
+     292
+    ]
+   ],
+   "fire_reduced_muzzle_ms_from_FIRE": [
+    [
+     "muzzle_flash_0",
+     0,
+     100.5
+    ]
+   ],
+   "muzzle_a_alpha_scale_24fps_mid": [
+    [
+     20.8,
+     "muzzle_flash_0",
+     1,
+     1.9052
+    ],
+    [
+     62.5,
+     "muzzle_flash_1",
+     1,
+     1.9052
+    ],
+    [
+     104.2,
+     "muzzle_flash_1",
+     1,
+     1.9052
+    ],
+    [
+     145.8,
+     "muzzle_flash_2",
+     0.875,
+     1.9618
+    ],
+    [
+     187.5,
+     "muzzle_flash_2",
+     0.625,
+     2.0591
+    ],
+    [
+     229.2,
+     "muzzle_flash_2",
+     0.375,
+     2.1354
+    ],
+    [
+     270.8,
+     "muzzle_flash_2",
+     0.125,
+     2.1833
+    ],
+    [
+     312.5,
+     null,
+     0,
+     2.191
+    ]
+   ],
+   "mouth_bone_to_barrel_plate_mouth_px_max": 0.0001066,
+   "V30": {
+    "normal_all10_same_gun": {
+     "60Hz": {
+      "maxDeviation_units": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "ticksCompared": 224,
+      "shots": 10,
+      "shots_missing_a_muzzle_frame_on_screen": 0
+     },
+     "144Hz": {
+      "maxDeviation_units": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "ticksCompared": 537,
+      "shots": 10,
+      "shots_missing_a_muzzle_frame_on_screen": 0
+     },
+     "30Hz": {
+      "maxDeviation_units": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "ticksCompared": 112,
+      "shots": 10,
+      "shots_missing_a_muzzle_frame_on_screen": 0
+     },
+     "jitter": {
+      "maxDeviation_units": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "ticksCompared": 160,
+      "shots": 10,
+      "shots_missing_a_muzzle_frame_on_screen": 0
+     }
+    },
+    "normal_sparse_0_3_4_8": {
+     "60Hz": {
+      "maxDeviation_units": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "ticksCompared": 204,
+      "shots": 4,
+      "shots_missing_a_muzzle_frame_on_screen": 0
+     },
+     "144Hz": {
+      "maxDeviation_units": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "ticksCompared": 488,
+      "shots": 4,
+      "shots_missing_a_muzzle_frame_on_screen": 0
+     },
+     "30Hz": {
+      "maxDeviation_units": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "ticksCompared": 102,
+      "shots": 4,
+      "shots_missing_a_muzzle_frame_on_screen": 0
+     },
+     "jitter": {
+      "maxDeviation_units": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "ticksCompared": 145,
+      "shots": 4,
+      "shots_missing_a_muzzle_frame_on_screen": 0
+     }
+    },
+    "turbo_all10_same_gun": {
+     "60Hz": {
+      "maxDeviation_units": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "ticksCompared": 120,
+      "shots": 10,
+      "shots_missing_a_muzzle_frame_on_screen": 0
+     },
+     "144Hz": {
+      "maxDeviation_units": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "ticksCompared": 287,
+      "shots": 10,
+      "shots_missing_a_muzzle_frame_on_screen": 0
+     },
+     "30Hz": {
+      "maxDeviation_units": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "ticksCompared": 61,
+      "shots": 10,
+      "shots_missing_a_muzzle_frame_on_screen": 0
+     },
+     "jitter": {
+      "maxDeviation_units": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "ticksCompared": 86,
+      "shots": 10,
+      "shots_missing_a_muzzle_frame_on_screen": 0
+     }
+    },
+    "turbo_sparse_1_2_5_6_7": {
+     "60Hz": {
+      "maxDeviation_units": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "ticksCompared": 93,
+      "shots": 5,
+      "shots_missing_a_muzzle_frame_on_screen": 0
+     },
+     "144Hz": {
+      "maxDeviation_units": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "ticksCompared": 223,
+      "shots": 5,
+      "shots_missing_a_muzzle_frame_on_screen": 0
+     },
+     "30Hz": {
+      "maxDeviation_units": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "ticksCompared": 47,
+      "shots": 5,
+      "shots_missing_a_muzzle_frame_on_screen": 0
+     },
+     "jitter": {
+      "maxDeviation_units": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "ticksCompared": 68,
+      "shots": 5,
+      "shots_missing_a_muzzle_frame_on_screen": 0
+     }
+    },
+    "reduced_turbo_all10": {
+     "60Hz": {
+      "maxDeviation_units": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "ticksCompared": 118,
+      "shots": 10,
+      "shots_missing_a_muzzle_frame_on_screen": 0
+     },
+     "144Hz": {
+      "maxDeviation_units": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "ticksCompared": 282,
+      "shots": 10,
+      "shots_missing_a_muzzle_frame_on_screen": 0
+     },
+     "30Hz": {
+      "maxDeviation_units": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "ticksCompared": 60,
+      "shots": 10,
+      "shots_missing_a_muzzle_frame_on_screen": 0
+     },
+     "jitter": {
+      "maxDeviation_units": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "ticksCompared": 84,
+      "shots": 10,
+      "shots_missing_a_muzzle_frame_on_screen": 0
+     }
+    }
+   },
+   "V30_controls_must_fail": {
+    "S2_start_in_tick_without_trackTime_turbo_jitter": {
+     "maxDeviation_units": 18.98,
+     "attachmentMismatches": 47,
+     "truncatedClips": 0,
+     "ticksCompared": 87,
+     "shots": 10,
+     "shots_missing_a_muzzle_frame_on_screen": 0
+    },
+    "S3_trackTime_set_in_timer_before_update_turbo_60Hz": {
+     "maxDeviation_units": 19.47,
+     "attachmentMismatches": 16,
+     "truncatedClips": 0,
+     "ticksCompared": 121,
+     "shots": 10,
+     "shots_missing_a_muzzle_frame_on_screen": 0
+    },
+    "S3_trackTime_set_in_timer_before_update_normal_jitter": {
+     "maxDeviation_units": 14.42,
+     "attachmentMismatches": 21,
+     "truncatedClips": 0,
+     "ticksCompared": 160,
+     "shots": 10,
+     "shots_missing_a_muzzle_frame_on_screen": 0
+    },
+    "defaultMix_0_1_normal_60Hz": {
+     "maxDeviation_units": 4.455,
+     "attachmentMismatches": 0,
+     "truncatedClips": 0,
+     "ticksCompared": 224,
+     "shots": 10,
+     "shots_missing_a_muzzle_frame_on_screen": 0
+    },
+    "normal_fire_at_turbo_spacing_60Hz": {
+     "maxDeviation_units": 0,
+     "attachmentMismatches": 0,
+     "truncatedClips": 9,
+     "ticksCompared": 121,
+     "shots": 10,
+     "shots_missing_a_muzzle_frame_on_screen": 0
+    }
+   },
+   "V32": {
+    "idle": {
+     "static_after_end": true,
+     "gun_at_setup_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "fire": {
+     "static_after_end": true,
+     "gun_at_setup_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "fire_turbo": {
+     "static_after_end": true,
+     "gun_at_setup_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "fire_reduced": {
+     "static_after_end": true,
+     "gun_at_setup_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "muzzle_a": {
+     "static_after_end": true,
+     "gun_at_setup_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "muzzle_b": {
+     "static_after_end": true,
+     "gun_at_setup_at_end": true,
+     "fx_hidden_at_end": true
+    }
+   }
+  },
+  "impact.json": {
+   "load": "ok",
+   "durations_s": {
+    "hit": 0.25,
+    "splash": 0.3
+   },
+   "hit_fire_ms": [
+    [
+     "fire_hit_0",
+     0,
+     42
+    ],
+    [
+     "fire_hit_1",
+     42,
+     125
+    ],
+    [
+     "fire_hit_2",
+     125,
+     250
+    ]
+   ],
+   "hit_core_ms": [
+    [
+     "fire_core_add",
+     0,
+     42
+    ]
+   ],
+   "hit_scale_alpha_24fps_mid": [
+    [
+     20.8,
+     "fire_hit_0",
+     0.8,
+     1
+    ],
+    [
+     62.5,
+     "fire_hit_1",
+     1,
+     1
+    ],
+    [
+     104.2,
+     "fire_hit_1",
+     1,
+     1
+    ],
+    [
+     145.8,
+     "fire_hit_2",
+     1,
+     1
+    ],
+    [
+     187.5,
+     "fire_hit_2",
+     1,
+     0.833
+    ],
+    [
+     229.2,
+     "fire_hit_2",
+     1,
+     0.278
+    ],
+    [
+     270.8,
+     null,
+     1,
+     0
+    ]
+   ],
+   "hit_attachment_diameter_cells_at_scale_1": 1.4,
+   "splash_ms": [
+    [
+     "splash_0",
+     0,
+     60
+    ],
+    [
+     "splash_1",
+     60,
+     120
+    ],
+    [
+     "splash_2",
+     120,
+     180.5
+    ],
+    [
+     "splash_3",
+     180.5,
+     300.5
+    ]
+   ],
+   "V31": {
+    "reuse_hit_splash_hit": {
+     "60Hz": {
+      "maxDeviation": 0,
+      "attachmentMismatches": 0
+     },
+     "144Hz": {
+      "maxDeviation": 0,
+      "attachmentMismatches": 0
+     },
+     "30Hz": {
+      "maxDeviation": 0,
+      "attachmentMismatches": 0
+     },
+     "jitter": {
+      "maxDeviation": 0,
+      "attachmentMismatches": 0
+     }
+    },
+    "hit1_at_0_38_vs_hit10_at_3_44": {
+     "60Hz": {
+      "hit1": {
+       "maxDeviation": 0,
+       "attachmentMismatches": 0
+      },
+      "hit10": {
+       "maxDeviation": 0,
+       "attachmentMismatches": 0
+      }
+     },
+     "jitter": {
+      "hit1": {
+       "maxDeviation": 0,
+       "attachmentMismatches": 0
+      },
+      "hit10": {
+       "maxDeviation": 0,
+       "attachmentMismatches": 0
+      }
+     }
+    },
+    "inputs": "the impact rig has one skin, 0 events, 0 constraints and no parameter: its only inputs are (animation name, start time)"
+   },
+   "V32": {
+    "hit": {
+     "static_after_end": true,
+     "fx_hidden_at_end": true
+    },
+    "splash": {
+     "static_after_end": true,
+     "fx_hidden_at_end": true
+    }
+   }
+  }
+ },
+ "animation_blocks_identical_bl_br_phone": true,
+ "animation_block_md5": {
+  "bl": "3ec5b48e872e",
+  "br": "3ec5b48e872e",
+  "phone": "3ec5b48e872e"
+ }
+}

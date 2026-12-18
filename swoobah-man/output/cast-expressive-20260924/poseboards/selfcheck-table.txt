@@ -1,0 +1,182 @@
+# Self-check at the KEYED values (rigotty instrument; gateotty re-measures). Units: tears in px at 4x (1 game px = 16 px at 4x)
+# unless marked px2 (game px^2); expo_* = hidden-at-rest texels the pose uncovers (game px^2, minus rest); must-read in GAME px
+# (thief figure 45 px tall; board px = game x 55/45); pass = >= 2.0 game px (thief target 2.5 board), handoff <= 1 px.
+rig	action	pose	view	holes_4x	notch_4x	seam_4x	exposure / face	flags	must-reads	verdict
+thief	idle	I1	front	1	3	0	body=2.29 stub=11.25 cloak=14.46 hood=23.98	stub hidden fill shows 11.2px2 (smooth at 4x)	top_dx vs setup = 0.69 game px (0.85 board) [spec 3.2] FAIL; stubR_d vs setup = 2.85 game px (3.48 board) [spec 2.5] PASS; vis_d vs setup = 2.05 game px (2.51 board) [spec 2.5] PASS	FAIL
+thief	idle	I1	side	0	8	0	body=0.0 stub=0.0 cloak=25.89 hood=2.79	-	tip_d vs setup = 3.61 game px (4.41 board) [spec 3.7] PASS; vis_h vs setup = 2.25 game px (2.75 board) [spec 3.2] PASS	PASS
+thief	idle	I1	back	0	6	0	body=0.0 stub=10.62 cloak=15.85 hood=0.0	stub hidden fill shows 10.6px2 (smooth at 4x), collar cloak-fill flap 15.8px2	top_dx vs setup = 0.74 game px (0.91 board) [spec 3.2] FAIL; stubR_d vs setup = 3.4 game px (4.16 board) [spec 2.5] PASS	FAIL
+thief	idle	Ip	front	1	9	0	body=1.71 stub=11.27 cloak=13.07 hood=24.36	stub hidden fill shows 11.3px2 (smooth at 4x)	-	-
+thief	idle	Ip	side	0	8	0	body=0.0 stub=0.0 cloak=24.34 hood=3.05	-	-	-
+thief	idle	Ip	back	0	8	0	body=0.0 stub=10.56 cloak=14.56 hood=0.0	stub hidden fill shows 10.6px2 (smooth at 4x), collar cloak-fill flap 14.6px2	-	-
+thief	idle	I2	front	1	9	0	body=0.71 stub=11.38 cloak=11.88 hood=25.29	stub hidden fill shows 11.4px2 (smooth at 4x)	top_d vs I1 = 2.26 game px (2.77 board) [spec 1.3] info	-
+thief	idle	I2	side	0	2	0	body=0.0 stub=0.0 cloak=23.45 hood=3.37	-	top_d vs I1 = 2.06 game px (2.52 board) [spec 1.3] info	-
+thief	idle	I2	back	0	5	0	body=0.0 stub=10.61 cloak=13.35 hood=0.0	stub hidden fill shows 10.6px2 (smooth at 4x), collar cloak-fill flap 13.3px2	top_d vs I1 = 2.26 game px (2.76 board) [spec 1.3] info	-
+thief	breakA	A1	front	1	12	0	body=2.33 stub=11.36 cloak=12.26 hood=21.64	stub hidden fill shows 11.4px2 (smooth at 4x)	top_dx vs I1 = 0.56 game px (0.68 board) [spec 1.3] antic dir ok	-
+thief	breakA	A1	side	0	3	0	body=0.0 stub=0.0 cloak=23.1 hood=3.18	-	top_dx vs I1 = 0.11 game px (0.13 board) [spec 1.3] antic dir ok	-
+thief	breakA	A1	back	0	9	0	body=0.0 stub=10.65 cloak=13.58 hood=0.0	stub hidden fill shows 10.7px2 (smooth at 4x), collar cloak-fill flap 13.6px2	top_dx vs I1 = 0.44 game px (0.53 board) [spec 1.3] antic dir ok	-
+thief	breakA	A2a	front	3	12	0	body=5.09 stub=11.97 cloak=7.74 hood=37.85	stub hidden fill shows 12.0px2 (smooth at 4x)	top_dx vs setup = 2.27 game px (2.77 board) [spec 4.7] PASS; top_dx vs A1 = 2.13 game px (2.61 board) [spec 3.5] PASS; vis_d vs setup = 2.44 game px (2.99 board) [spec 3.0] PASS	PASS
+thief	breakA	A2a	side	0	11	0	body=0.11 stub=0.0 cloak=36.28 hood=3.94	-	tip_d vs setup = 4.51 game px (5.51 board) [spec 4.7] PASS; vis_h vs setup = 3.5 game px (4.28 board) [spec 5.2] PASS	PASS
+thief	breakA	A2a	back	0	13	0	body=0.0 stub=10.35 cloak=8.55 hood=0.0	stub hidden fill shows 10.3px2 (smooth at 4x)	top_dx vs setup = 2.44 game px (2.98 board) [spec 4.7] PASS; stub_d vs setup = 3.72 game px (4.54 board) [spec 3.1] PASS	PASS
+thief	breakA	A2b	front	0	15	0	body=4.48 stub=11.43 cloak=6.88 hood=37.97	stub hidden fill shows 11.4px2 (smooth at 4x)	top_dx vs A2a = 4.49 game px (5.49 board) [spec 9.4] PASS; vis_d vs setup = 2.42 game px (2.96 board) [spec 3.0] PASS	PASS
+thief	breakA	A2b	side	0	0	0	body=0.18 stub=0.0 cloak=15.92 hood=4.26	-	tip_d vs A2a = 8.93 game px (10.92 board) [spec 9.5] PASS; vis_h vs setup = 3.25 game px (3.97 board) [spec 5.2] PASS	PASS
+thief	breakA	A2b	back	0	5	0	body=0.0 stub=11.14 cloak=8.5 hood=0.0	stub hidden fill shows 11.1px2 (smooth at 4x)	top_dx vs A2a = 4.77 game px (5.83 board) [spec 9.4] PASS; stub_d vs setup = 3.36 game px (4.11 board) [spec 3.1] PASS	PASS
+thief	breakA	A3	front	1	10	0	body=0.16 stub=17.63 cloak=16.71 hood=26.2	stub hidden fill shows 17.6px2 (smooth at 4x)	top_dx vs A2b = 3.32 game px (4.06 board) [spec 7.9] PASS; vis_d vs setup = 2.07 game px (2.53 board) [spec 2.5] PASS	PASS
+thief	breakA	A3	side	0	7	0	body=0.0 stub=0.0 cloak=26.83 hood=2.83	-	tip_d vs A2b = 7.99 game px (9.76 board) [spec 8.0] PASS; vis_h vs setup = 2.25 game px (2.75 board) [spec 3.2] PASS	PASS
+thief	breakA	A3	back	0	16	0	body=0.0 stub=16.25 cloak=18.55 hood=0.0	stub hidden fill shows 16.2px2 (smooth at 4x), collar cloak-fill flap 18.6px2	top_dx vs A2b = 3.52 game px (4.3 board) [spec 7.9] PASS; stubR_d vs setup = 3.58 game px (4.37 board) [spec 2.5] PASS	PASS
+thief	breakB	B1	front	2	86	0	body=4.72 stub=38.5 cloak=11.13 hood=33.16	stub cut edge shows (jagged socket) 38.5px2	stubL_d vs I1 = 20.07 game px (24.53 board) [spec 5.8] PASS; vis_d vs setup = 2.19 game px (2.68 board) [spec 2.7] PASS	PASS
+thief	breakB	B1	side	0	0	0	body=0.0 stub=0.0 cloak=75.08 hood=0.45	-	stubL_d vs I1 = 25.85 game px (31.6 board) [spec 9.0] PASS; vis_h vs setup = 2.0 game px (2.44 board) [spec 3.2] PASS	PASS
+thief	breakB	B1	back	0	86	0	body=4.09 stub=36.41 cloak=11.72 hood=0.0	stub cut edge shows (jagged socket) 36.4px2, dark under-robe 4.1px2, collar cloak-fill flap 11.7px2	stubL_d vs I1 = 18.98 game px (23.2 board) [spec 5.8] PASS	PASS
+thief	breakB	B2	front	4	89	0	body=1.19 stub=38.51 cloak=0.11 hood=42.67	stub cut edge shows (jagged socket) 38.5px2	top_dy vs setup = 3.75 game px (4.58 board) [spec 3.5] PASS; vis_h vs setup = 0.25 game px (0.31 board) [spec 3.7] FAIL	FAIL
+thief	breakB	B2	side	0	0	0	body=0.0 stub=0.0 cloak=65.91 hood=1.28	-	top_dy vs setup = 3.0 game px (3.67 board) [spec 3.5] PASS; vis_h vs setup = 0.0 game px (0.0 board) [spec 3.5] FAIL	FAIL
+thief	breakB	B2	back	1	92	0	body=0.11 stub=36.42 cloak=1.0 hood=0.0	stub cut edge shows (jagged socket) 36.4px2	top_dy vs setup = 3.5 game px (4.28 board) [spec 3.5] PASS	PASS
+thief	breakB	B3	front	0	17	0	body=4.64 stub=14.97 cloak=26.94 hood=24.22	stub hidden fill shows 15.0px2 (smooth at 4x)	top_dy vs B2 = 4.25 game px (5.19 board) [spec 4.3] PASS; vis_d vs setup = 2.03 game px (2.48 board) [spec 2.5] PASS	PASS
+thief	breakB	B3	side	0	10	0	body=0.0 stub=0.0 cloak=43.88 hood=2.86	-	top_dy vs B2 = 3.5 game px (4.28 board) [spec 4.3] PASS; vis_h vs setup = 2.25 game px (2.75 board) [spec 3.2] PASS	PASS
+thief	breakB	B3	back	0	9	0	body=0.0 stub=14.2 cloak=28.8 hood=0.0	stub hidden fill shows 14.2px2 (smooth at 4x), collar cloak-fill flap 28.8px2	top_dy vs B2 = 4.0 game px (4.89 board) [spec 4.3] PASS	PASS
+thief	move	W1	front	6	2	0	body=19.96 stub=3.98 cloak=1.79 hood=30.94	-	vis_d vs setup = 2.1 game px (2.57 board) [spec 2.5] PASS	PASS
+thief	move	W1	side	0	2	0	body=0.0 stub=0.0 cloak=79.44 hood=1.73	-	hemw_d vs W2 = 3.25 game px (3.97 board) [spec 5.6] PASS; vis_h vs setup = 1.75 game px (2.14 board) [spec 2.6] FAIL	FAIL
+thief	move	W1	back	0	10	0	body=0.0 stub=3.7 cloak=2.05 hood=0.0	-	-	-
+thief	move	W2	front	4	8	0	body=16.79 stub=0.0 cloak=1.5 hood=29.91	-	top_dy vs W1 = 1.5 game px (1.83 board) [spec 1.6] info	-
+thief	move	W2	side	0	0	0	body=0.0 stub=0.0 cloak=3.48 hood=1.71	-	top_dy vs W1 = 1.25 game px (1.53 board) [spec 1.6] info	-
+thief	move	W2	back	0	8	0	body=0.0 stub=0.0 cloak=0.9 hood=0.0	-	top_dy vs W1 = 1.5 game px (1.83 board) [spec 1.6] info	-
+thief	move	W3	front	3	5	0	body=18.08 stub=4.11 cloak=2.76 hood=30.82	-	hem_d vs W1 = 2.25 game px (2.75 board) [spec 4.2] PASS	PASS
+thief	move	W3	side	0	5	0	body=0.0 stub=0.0 cloak=85.2 hood=1.73	-	hemw_d vs W4 = 3.5 game px (4.28 board) [spec 5.6] PASS	PASS
+thief	move	W3	back	0	9	0	body=0.0 stub=3.52 cloak=2.12 hood=0.0	-	hem_d vs W1 = 2.26 game px (2.77 board) [spec 4.2] PASS; top_dx vs W1 = 2.33 game px (2.85 board) [spec 2.6] PASS	PASS
+thief	move	W4	front	4	2	0	body=16.63 stub=0.0 cloak=1.46 hood=29.9	-	-	-
+thief	move	W4	side	0	0	0	body=0.0 stub=0.0 cloak=3.75 hood=1.71	-	-	-
+thief	move	W4	back	0	16	0	body=0.0 stub=0.0 cloak=0.92 hood=0.0	-	-	-
+thief	start	S1	front	4	8	0	body=12.88 stub=2.58 cloak=10.44 hood=29.97	-	top_dy vs W1 = 2.0 game px (2.44 board) [spec 3.4] PASS; vis_d vs setup = 2.0 game px (2.45 board) [spec 2.5] PASS	PASS
+thief	start	S1	side	0	11	0	body=0.0 stub=0.0 cloak=78.16 hood=1.69	-	tip_d vs I1 = 5.34 game px (6.53 board) [spec 7.1] PASS; vis_h vs setup = 1.75 game px (2.14 board) [spec 2.6] FAIL	FAIL
+thief	start	S1	back	0	17	0	body=0.0 stub=4.91 cloak=9.57 hood=0.0	-	top_dy vs W1 = 2.5 game px (3.06 board) [spec 3.4] PASS	PASS
+thief	start	S2	front	6	2	0	body=27.05 stub=0.05 cloak=0.64 hood=29.94	-	hemw_d vs S1 = 2.25 game px (2.75 board) [spec 3.3] PASS	PASS
+thief	start	S2	side	0	5	0	body=0.0 stub=0.0 cloak=36.23 hood=1.7	-	tip_d vs S1 = 3.36 game px (4.11 board) [spec 3.4] PASS	PASS
+thief	start	S2	back	0	8	0	body=0.0 stub=0.0 cloak=0.0 hood=0.0	-	hemw_d vs S1 = 2.5 game px (3.06 board) [spec 3.3] PASS	PASS
+thief	start	S3	front	4	8	0	body=16.79 stub=0.0 cloak=1.5 hood=29.91	-	top_d vs W2 = 0.0 game px (0.0 board) [spec 0.0] PASS	-
+thief	start	S3	side	0	0	0	body=0.0 stub=0.0 cloak=3.48 hood=1.71	-	top_d vs W2 = 0.0 game px (0.0 board) [spec 0.0] PASS	-
+thief	start	S3	back	0	8	0	body=0.0 stub=0.0 cloak=0.9 hood=0.0	-	top_d vs W2 = 0.0 game px (0.0 board) [spec 0.0] PASS	-
+thief	stop	X1	front	0	3	0	body=6.88 stub=10.1 cloak=0.48 hood=29.59	stub hidden fill shows 10.1px2 (smooth at 4x)	top_dy vs setup = 2.5 game px (3.06 board) [spec 3.1] PASS; vis_d vs setup = 1.98 game px (2.42 board) [spec 2.5] FAIL	FAIL
+thief	stop	X1	side	0	5	0	body=0.74 stub=0.0 cloak=17.13 hood=1.73	dark under-robe 0.7px2	tip_d vs W1 = 2.76 game px (3.37 board) [spec 5.7] PASS; vis_h vs setup = 1.75 game px (2.14 board) [spec 2.6] FAIL	FAIL
+thief	stop	X1	back	0	0	0	body=0.0 stub=0.11 cloak=0.0 hood=0.0	-	top_dy vs setup = 2.5 game px (3.06 board) [spec 2.7] PASS	PASS
+thief	stop	X2	front	8	15	0	body=36.16 stub=1.83 cloak=0.3 hood=37.38	-	hemw_d vs X1 = 2.5 game px (3.06 board) [spec 4.2] PASS; vis_d vs setup = 2.31 game px (2.83 board) [spec 3.0] PASS	PASS
+thief	stop	X2	side	0	7	0	body=1.42 stub=0.0 cloak=25.67 hood=4.21	dark under-robe 1.4px2	tip_d vs X1 = 2.14 game px (2.61 board) [spec 2.9] PASS; vis_h vs setup = 3.25 game px (3.97 board) [spec 5.2] PASS	PASS
+thief	stop	X2	back	0	11	0	body=0.64 stub=0.5 cloak=1.36 hood=0.0	dark under-robe 0.6px2	hemw_d vs X1 = 2.5 game px (3.06 board) [spec 3.3] PASS	PASS
+thief	stop	X3	front	1	15	0	body=0.0 stub=17.39 cloak=17.34 hood=24.18	stub hidden fill shows 17.4px2 (smooth at 4x)	top_dy vs X2 = 4.5 game px (5.5 board) [spec 3.3] PASS; hem_d vs X2 = 3.88 game px (4.75 board) [spec 3.8] PASS; vis_d vs setup = 2.01 game px (2.46 board) [spec 2.5] PASS	PASS
+thief	stop	X3	side	0	16	0	body=0.07 stub=0.0 cloak=9.66 hood=2.29	-	tip_d vs X2 = 4.14 game px (5.06 board) [spec 4.9] PASS; vis_h vs setup = 2.25 game px (2.75 board) [spec 3.2] PASS	PASS
+thief	stop	X3	back	0	12	0	body=0.0 stub=4.9 cloak=13.53 hood=0.0	collar cloak-fill flap 13.5px2	top_dy vs X2 = 5.25 game px (6.42 board) [spec 3.3] PASS; hem_d vs X2 = 2.75 game px (3.36 board) [spec 3.8] PASS	PASS
+thief	turn	Q0-L	front	6	2	0	body=19.96 stub=3.98 cloak=1.79 hood=33.37	-	vis_d vs W1 = 2.27 game px (2.78 board) [spec 3.0] PASS	PASS
+thief	turn	Q0-U	front	6	2	0	body=19.96 stub=3.98 cloak=1.79 hood=32.87	-	vis_d vs W1 = 3.04 game px (3.71 board) [spec 1.0] info	-
+thief	turn	Q0s-D	side	0	2	0	body=0.0 stub=0.0 cloak=79.44 hood=5.68	-	vis_h vs W1 = 2.5 game px (3.06 board) [spec 6.5] PASS	PASS
+thief	turn	Q0s-U	side	0	2	0	body=0.0 stub=0.0 cloak=79.44 hood=4.14	-	vis_d vs W1 = 1.47 game px (1.8 board) [spec 1.8] info	-
+thief	turn	Q0s-rev	side	0	2	0	body=0.0 stub=0.0 cloak=79.44 hood=6.33	-	vis_h vs W1 = 3.25 game px (3.97 board) [spec 2.6] info	-
+thief	turn	Q0-none	back	0	10	0	body=0.0 stub=3.7 cloak=2.05 hood=0.0	-	-	-
+thief	turn	Q1	front	6	16	0	body=40.6 stub=5.46 cloak=10.43 hood=30.9	stub hidden fill shows 5.5px2 (smooth at 4x)	hem_d vs W1 = 3.01 game px (3.68 board) [spec 3.2] PASS	PASS
+thief	turn	Q1	side	0	13	0	body=0.0 stub=0.0 cloak=123.14 hood=1.71	-	hemw_d vs W1 = 3.0 game px (3.67 board) [spec 4.8] PASS	PASS
+thief	turn	Q1	back	0	12	0	body=0.0 stub=1.96 cloak=3.06 hood=0.0	-	hem_d vs W1 = 2.83 game px (3.46 board) [spec 3.2] PASS	PASS
+thief	turn	Q2	front	5	4	0	body=16.5 stub=0.0 cloak=1.42 hood=30.11	-	hem_d vs Q1 = 4.74 game px (5.8 board) [spec 4.7] PASS	PASS
+thief	turn	Q2	side	0	0	0	body=0.0 stub=0.0 cloak=11.86 hood=1.73	-	hemw_d vs Q1 = 6.5 game px (7.94 board) [spec 3.4] PASS	PASS
+thief	turn	Q2	back	1	13	0	body=0.0 stub=0.41 cloak=5.86 hood=0.0	-	hem_d vs Q1 = 4.16 game px (5.08 board) [spec 4.7] PASS	PASS
+thief	turn	Te-Q1	side	0	14	0	body=0.33 stub=0.0 cloak=87.36 hood=1.71	-	hem_d vs W1 = 3.25 game px (3.97 board) [spec 3.8] info	-
+thief	turn	Te-Q2	side	0	1	0	body=0.0 stub=0.0 cloak=35.28 hood=1.72	-	-	-
+thief	turn	Tf-Q1	front	5	12	0	body=5.29 stub=5.75 cloak=20.23 hood=30.92	stub hidden fill shows 5.8px2 (smooth at 4x)	hem_d vs W1 = 1.41 game px (1.73 board) [spec 3.2] info	-
+thief	turn	Tf-Q1	back	0	11	0	body=0.0 stub=2.0 cloak=0.0 hood=0.0	-	hem_d vs W1 = 1.86 game px (2.27 board) [spec 3.2] info	-
+thief	turn	Tf-Q2	front	7	0	0	body=28.97 stub=0.0 cloak=0.67 hood=30.14	-	-	-
+thief	turn	Tf-Q2	back	1	1	0	body=0.0 stub=0.27 cloak=8.08 hood=0.0	-	-	-
+thief	celebrate	K1	front	3	0	0	body=16.31 stub=0.0 cloak=0.65 hood=39.66	-	top_dy vs setup = 3.5 game px (4.28 board) [spec 3.8] PASS; vis_h vs setup = 5.25 game px (6.42 board) [spec 4.1] PASS	PASS
+thief	celebrate	K1	side	0	0	0	body=0.14 stub=0.0 cloak=7.12 hood=5.71	-	top_dy vs setup = 2.25 game px (2.75 board) [spec 2.75] PASS; vis_h vs setup = 4.75 game px (5.81 board) [spec 7.1] PASS	PASS
+thief	celebrate	K1	back	0	15	0	body=0.0 stub=0.0 cloak=0.0 hood=0.0	-	top_dy vs setup = 3.5 game px (4.28 board) [spec 3.8] PASS	PASS
+thief	celebrate	spin	side	0	10	0	body=0.94 stub=0.0 cloak=34.94 hood=5.79	dark under-robe 0.9px2	hem_d vs setup = 4.24 game px (5.19 board) [spec 4.7] PASS; stub_d vs setup = 6.05 game px (7.39 board) [spec 4.7] PASS	PASS
+thief	celebrate	spin	back	0	12	0	body=0.0 stub=0.84 cloak=1.56 hood=0.0	-	-	-
+thief	celebrate	K2	back	0	18	0	body=0.0 stub=7.46 cloak=5.32 hood=0.0	stub hidden fill shows 7.5px2 (smooth at 4x)	hem_d vs setup = 3.37 game px (4.11 board) [spec 5.7] PASS	PASS
+thief	celebrate	K3	front	0	59	0	body=2.1 stub=22.4 cloak=15.02 hood=50.59	stub hidden fill shows 22.4px2 (smooth at 4x)	top_dx vs setup = 2.54 game px (3.11 board) [spec 4.0] PASS; stubR_d vs setup = 3.05 game px (3.73 board) [spec 3.2] PASS; vis_d vs setup = 2.51 game px (3.07 board) [spec 3.0] PASS	PASS
+cyan	idle	C1	front	0	3	0	eye_out_dome=0 pupil_off_eye=10.69 overflow=0.0	pupil off the eye white 10.7px2	-	-
+cyan	idle	C1	side	0	3	0	eye_out_dome=0 pupil_off_eye=10.0 overflow=0.0	pupil off the eye white 10.0px2	-	-
+cyan	idle	C1	back	0	3	0	eye_out_dome=None pupil_off_eye=None overflow=0.0	-	-	-
+cyan	idle	C2	front	0	0	0	eye_out_dome=0 pupil_off_eye=10.75 overflow=0.0	pupil off the eye white 10.8px2	pup_d vs setup = 2.24 game px [spec 2.2] PASS	PASS
+cyan	idle	C2	side	0	0	0	eye_out_dome=1 pupil_off_eye=10.06 overflow=0.0	pupil off the eye white 10.1px2	pup_d vs setup = 2.21 game px [spec 2.2] PASS	PASS
+cyan	idle	C2	back	0	0	0	eye_out_dome=None pupil_off_eye=None overflow=0.0	-	-	-
+cyan	idle	C3	front	0	1	0	eye_out_dome=0 pupil_off_eye=10.88 overflow=0.0	pupil off the eye white 10.9px2	-	-
+cyan	idle	C3	side	0	1	0	eye_out_dome=0 pupil_off_eye=10.19 overflow=0.0	pupil off the eye white 10.2px2	-	-
+cyan	idle	C3	back	0	1	0	eye_out_dome=None pupil_off_eye=None overflow=0.0	-	-	-
+cyan	idle	C4	front	0	0	0	eye_out_dome=0 pupil_off_eye=10.69 overflow=0.0	pupil off the eye white 10.7px2	top_dx vs C2 = 1.14 game px [spec 2.4] FAIL	FAIL
+cyan	idle	C4	side	0	0	0	eye_out_dome=0 pupil_off_eye=10.19 overflow=0.0	pupil off the eye white 10.2px2	top_dx vs C2 = 1.14 game px [spec 2.4] FAIL	FAIL
+cyan	idle	C4	back	0	0	0	eye_out_dome=None pupil_off_eye=None overflow=0.0	-	top_dx vs C2 = 1.14 game px [spec 2.4] FAIL	FAIL
+cyan	scan	SC1	front	0	0	0	eye_out_dome=0 pupil_off_eye=0.25 overflow=0.0	-	pup_d vs C1 = 1.6 game px [spec 1.2] antic dir ok	-
+cyan	scan	SC1	side	0	0	0	eye_out_dome=0 pupil_off_eye=1.75 overflow=0.0	-	-	-
+cyan	scan	SC1	back	0	0	0	eye_out_dome=None pupil_off_eye=None overflow=0.0	-	-	-
+cyan	scan	SC2a	front	0	0	0	eye_out_dome=0 pupil_off_eye=4.5 overflow=0.0	pupil off the eye white 4.5px2	tilt_d vs setup = 3.15 game px [spec 3.0] PASS; pup_d vs setup = 3.76 game px [spec 2.5] PASS	PASS
+cyan	scan	SC2a	side	0	0	0	eye_out_dome=0 pupil_off_eye=1.81 overflow=0.0	-	tilt_d vs setup = 1.51 game px [spec 2.2] FAIL; pupE_d vs setup = 2.0 game px [spec 2.0] FAIL	FAIL
+cyan	scan	SC2a	back	0	0	0	eye_out_dome=None pupil_off_eye=None overflow=0.0	-	tilt_d vs setup = 3.15 game px [spec 3.0] PASS	PASS
+cyan	scan	SC2b	front	0	0	0	eye_out_dome=0 pupil_off_eye=4.5 overflow=0.0	pupil off the eye white 4.5px2	tilt_d vs SC2a = 6.6 game px [spec 6.0] PASS; pup_d vs SC2a = 7.23 game px [spec 5.0] PASS	PASS
+cyan	scan	SC2b	side	0	1	0	eye_out_dome=2 pupil_off_eye=10.62 overflow=0.0	pupil off the eye white 10.6px2	tilt_d vs SC2a = 3.01 game px [spec 2.2] PASS; pup_d vs setup = 3.05 game px [spec 3.0] PASS	PASS
+cyan	scan	SC2b	back	0	0	0	eye_out_dome=None pupil_off_eye=None overflow=0.0	-	tilt_d vs SC2a = 6.6 game px [spec 6.0] PASS	PASS
+cyan	scan	SC3	front	0	2	0	eye_out_dome=0 pupil_off_eye=10.81 overflow=0.0	pupil off the eye white 10.8px2	tilt_d vs SC2b = 3.14 game px [spec 2.3] PASS; pup_d vs setup = 2.24 game px [spec 2.2] PASS	PASS
+cyan	scan	SC3	side	0	0	0	eye_out_dome=0 pupil_off_eye=10.31 overflow=0.0	pupil off the eye white 10.3px2	-	-
+cyan	scan	SC3	back	0	2	0	eye_out_dome=None pupil_off_eye=None overflow=0.0	-	tilt_d vs SC2b = 3.14 game px [spec 2.3] PASS	PASS
+cyan	perk	P1	front	0	0	0	eye_out_dome=0 pupil_off_eye=10.38 overflow=0.0	pupil off the eye white 10.4px2	top_dy vs setup = 1.75 game px [spec 1.65] antic dir ok	-
+cyan	perk	P1	side	0	0	0	eye_out_dome=0 pupil_off_eye=10.12 overflow=0.0	pupil off the eye white 10.1px2	top_dy vs setup = 1.75 game px [spec 1.65] antic dir ok	-
+cyan	perk	P1	back	0	0	0	eye_out_dome=None pupil_off_eye=None overflow=0.0	-	top_dy vs setup = 1.75 game px [spec 1.65] antic dir ok	-
+cyan	perk	P2	front	0	0	0	eye_out_dome=0 pupil_off_eye=12.62 overflow=0.0	pupil off the eye white 12.6px2	top_dy vs setup = 2.5 game px [spec 2.6] PASS; top_dy vs P1 = 4.25 game px [spec 3.95] PASS; pup_d vs setup = 4.54 game px [spec 4.25] PASS	PASS
+cyan	perk	P2	side	0	16	0	eye_out_dome=22 pupil_off_eye=11.88 overflow=0.0	eye corner outside dome 1.4px2, pupil off the eye white 11.9px2	top_dy vs setup = 2.5 game px [spec 2.6] PASS; pup_d vs setup = 4.5 game px [spec 4.25] PASS	PASS
+cyan	perk	P2	back	0	0	0	eye_out_dome=None pupil_off_eye=None overflow=0.0	-	top_dy vs setup = 2.5 game px [spec 2.6] PASS	PASS
+cyan	perk	P3	front	0	0	0	eye_out_dome=0 pupil_off_eye=10.75 overflow=0.0	pupil off the eye white 10.8px2	top_dy vs P2 = 2.5 game px [spec 2.6] PASS; pup_d vs setup = 2.45 game px [spec 2.4] PASS	PASS
+cyan	perk	P3	side	0	0	0	eye_out_dome=0 pupil_off_eye=10.19 overflow=0.0	pupil off the eye white 10.2px2	-	-
+cyan	perk	P3	back	0	0	0	eye_out_dome=None pupil_off_eye=None overflow=0.0	-	top_dy vs P2 = 2.5 game px [spec 2.6] PASS	PASS
+cyan	float	F0	front	0	0	0	eye_out_dome=0 pupil_off_eye=0.0 overflow=0.0	-	top_dy vs F1 = 4.25 game px [spec 4.25] PASS; pupE_d vs setup = 1.96 game px [spec 2.0] FAIL; pup_d vs setup = 0.96 game px [spec 2.0] info	FAIL
+cyan	float	F0	side	0	0	0	eye_out_dome=4 pupil_off_eye=1.81 overflow=0.0	-	top_dy vs F1 = 4.25 game px [spec 4.25] PASS; pup_d vs setup = 1.28 game px [spec 3.8] FAIL	FAIL
+cyan	float	F0	back	0	0	0	eye_out_dome=None pupil_off_eye=None overflow=0.0	-	top_dy vs F1 = 4.25 game px [spec 4.25] PASS	PASS
+cyan	float	F1	front	0	2	0	eye_out_dome=0 pupil_off_eye=0.0 overflow=0.0	-	-	-
+cyan	float	F1	side	0	1	0	eye_out_dome=14 pupil_off_eye=1.75 overflow=0.0	eye corner outside dome 0.9px2	-	-
+cyan	float	F1	back	0	2	0	eye_out_dome=None pupil_off_eye=None overflow=0.0	-	-	-
+cyan	float	F2	front	0	0	0	eye_out_dome=0 pupil_off_eye=0.0 overflow=0.0	-	width_d vs F1 = 4.25 game px [spec 4.3] PASS	PASS
+cyan	float	F2	side	0	0	0	eye_out_dome=1 pupil_off_eye=1.75 overflow=0.0	-	width_d vs F1 = 4.25 game px [spec 4.3] PASS	PASS
+cyan	float	F2	back	0	0	0	eye_out_dome=None pupil_off_eye=None overflow=0.0	-	width_d vs F1 = 4.25 game px [spec 4.3] PASS	PASS
+cyan	float	F3	front	0	0	0	eye_out_dome=0 pupil_off_eye=0.0 overflow=0.0	-	top_dy vs F1 = 4.75 game px [spec 4.75] PASS	PASS
+cyan	float	F3	side	0	0	0	eye_out_dome=3 pupil_off_eye=1.75 overflow=0.0	-	top_dy vs F1 = 4.75 game px [spec 4.75] PASS	PASS
+cyan	float	F3	back	0	0	0	eye_out_dome=None pupil_off_eye=None overflow=0.0	-	top_dy vs F1 = 4.75 game px [spec 4.75] PASS	PASS
+cyan	start	T1	front	0	1	0	eye_out_dome=0 pupil_off_eye=0.0 overflow=0.0	-	top_dy vs setup = 3.5 game px [spec 3.6] PASS; pupE_d vs setup = 2.12 game px [spec 2.0] PASS	PASS
+cyan	start	T1	side	0	5	0	eye_out_dome=5 pupil_off_eye=1.81 overflow=0.0	-	width_d vs setup = 2.0 game px [spec 3.5] PASS	PASS
+cyan	start	T1	back	0	1	0	eye_out_dome=None pupil_off_eye=None overflow=0.0	-	top_dy vs setup = 3.5 game px [spec 3.6] PASS	PASS
+cyan	start	T2	front	0	0	0	eye_out_dome=0 pupil_off_eye=0.0 overflow=0.0	-	bot_d vs T1 = 7.25 game px [spec 2.0] PASS	PASS
+cyan	start	T2	side	0	4	0	eye_out_dome=5 pupil_off_eye=1.75 overflow=0.0	-	bot_d vs T1 = 7.64 game px [spec 2.5] PASS	PASS
+cyan	start	T2	back	0	0	0	eye_out_dome=None pupil_off_eye=None overflow=0.0	-	bot_d vs T1 = 7.0 game px [spec 2.0] PASS	PASS
+cyan	start	T3	front	0	0	0	eye_out_dome=0 pupil_off_eye=0.0 overflow=0.0	-	-	-
+cyan	start	T3	side	0	0	0	eye_out_dome=4 pupil_off_eye=1.81 overflow=0.0	-	-	-
+cyan	start	T3	back	0	0	0	eye_out_dome=None pupil_off_eye=None overflow=0.0	-	-	-
+cyan	stop	B1	front	0	2	0	eye_out_dome=0 pupil_off_eye=0.0 overflow=0.0	-	top_dy vs setup = 2.75 game px [spec 2.7] PASS; pupE_d vs setup = 1.85 game px [spec 2.0] FAIL	FAIL
+cyan	stop	B1	side	0	4	0	eye_out_dome=6 pupil_off_eye=1.81 overflow=0.0	-	top_dy vs setup = 2.75 game px [spec 2.7] PASS	PASS
+cyan	stop	B1	back	0	2	0	eye_out_dome=None pupil_off_eye=None overflow=0.0	-	top_dy vs setup = 2.75 game px [spec 2.7] PASS	PASS
+cyan	stop	B2	front	0	0	0	eye_out_dome=0 pupil_off_eye=0.0 overflow=0.0	-	bot_d vs setup = 6.75 game px [spec 2.0] PASS	PASS
+cyan	stop	B2	side	0	2	0	eye_out_dome=7 pupil_off_eye=1.75 overflow=0.0	-	bot_d vs setup = 4.63 game px [spec 2.5] PASS	PASS
+cyan	stop	B2	back	0	0	0	eye_out_dome=None pupil_off_eye=None overflow=0.0	-	bot_d vs setup = 6.75 game px [spec 2.0] PASS	PASS
+cyan	stop	B3	front	0	0	0	eye_out_dome=0 pupil_off_eye=10.81 overflow=0.0	pupil off the eye white 10.8px2	bot_d vs B2 = 9.5 game px [spec 2.8] PASS; pup_d vs B2 = 5.67 game px [spec 2.4] PASS	PASS
+cyan	stop	B3	side	0	0	0	eye_out_dome=0 pupil_off_eye=10.19 overflow=0.0	pupil off the eye white 10.2px2	bot_d vs B2 = 7.8 game px [spec 3.5] PASS	PASS
+cyan	stop	B3	back	0	0	0	eye_out_dome=None pupil_off_eye=None overflow=0.0	-	bot_d vs B2 = 9.5 game px [spec 2.8] PASS	PASS
+cyan	turn	N1	front	0	0	0	eye_out_dome=0 pupil_off_eye=0.0 overflow=0.0	-	bot_d vs setup = 6.27 game px [spec 2.0] PASS; pupE_d vs setup = 1.96 game px [spec 2.0] FAIL	FAIL
+cyan	turn	N1	side	0	9	0	eye_out_dome=4 pupil_off_eye=1.88 overflow=0.0	-	botw_d vs setup = 2.0 game px [spec 2.6] PASS	PASS
+cyan	turn	N1	back	0	0	0	eye_out_dome=None pupil_off_eye=None overflow=0.0	-	bot_d vs setup = 6.27 game px [spec 2.0] PASS	PASS
+cyan	turn	N2	front	0	1	0	eye_out_dome=0 pupil_off_eye=0.0 overflow=0.0	-	top_dy vs setup = 3.5 game px [spec 3.6] PASS	PASS
+cyan	turn	N2	side	0	21	0	eye_out_dome=4 pupil_off_eye=1.88 overflow=0.0	-	top_dy vs setup = 3.5 game px [spec 3.6] PASS	PASS
+cyan	turn	N2	back	0	1	0	eye_out_dome=None pupil_off_eye=None overflow=0.0	-	top_dy vs setup = 3.5 game px [spec 3.6] PASS	PASS
+cyan	turn	N3	front	0	0	0	eye_out_dome=0 pupil_off_eye=0.0 overflow=0.0	-	top_dy vs N2 = 5.25 game px [spec 5.4] PASS	PASS
+cyan	turn	N3	side	0	2	0	eye_out_dome=4 pupil_off_eye=1.69 overflow=0.0	-	top_dy vs N2 = 5.25 game px [spec 5.4] PASS	PASS
+cyan	turn	N3	back	0	0	0	eye_out_dome=None pupil_off_eye=None overflow=0.0	-	top_dy vs N2 = 5.25 game px [spec 5.4] PASS	PASS
+cyan	taunt	U1	front	0	1	0	eye_out_dome=0 pupil_off_eye=4.38 overflow=0.0	pupil off the eye white 4.4px2	top_dy vs setup = 4.0 game px [spec 3.6] PASS; pup_d vs setup = 3.81 game px [spec 2.5] PASS	PASS
+cyan	taunt	U1	side	0	0	0	eye_out_dome=3 pupil_off_eye=10.38 overflow=0.0	pupil off the eye white 10.4px2	top_dy vs setup = 4.0 game px [spec 3.6] PASS	PASS
+cyan	taunt	U1	back	0	1	0	eye_out_dome=None pupil_off_eye=None overflow=0.0	-	top_dy vs setup = 4.0 game px [spec 3.6] PASS	PASS
+cyan	taunt	hop1	front	0	2	0	eye_out_dome=0 pupil_off_eye=4.69 overflow=2.5	pupil off the eye white 4.7px2, overflows 60x56 cell by 2.5px	top_dy vs setup = 6.5 game px [spec 6.6] PASS	PASS
+cyan	taunt	hop1	side	0	0	0	eye_out_dome=7 pupil_off_eye=10.12 overflow=2.5	pupil off the eye white 10.1px2, overflows 60x56 cell by 2.5px	top_dy vs setup = 6.5 game px [spec 6.6] PASS	PASS
+cyan	taunt	hop1	back	0	0	0	eye_out_dome=None pupil_off_eye=None overflow=2.5	overflows 60x56 cell by 2.5px	top_dy vs setup = 6.5 game px [spec 6.6] PASS	PASS
+cyan	taunt	land1	front	0	2	0	eye_out_dome=0 pupil_off_eye=4.44 overflow=0.0	pupil off the eye white 4.4px2	-	-
+cyan	taunt	land1	side	0	3	0	eye_out_dome=6 pupil_off_eye=10.0 overflow=0.0	pupil off the eye white 10.0px2	-	-
+cyan	taunt	land1	back	0	0	0	eye_out_dome=None pupil_off_eye=None overflow=0.0	-	-	-
+cyan	taunt	hop2	front	0	2	0	eye_out_dome=0 pupil_off_eye=4.62 overflow=3.0	pupil off the eye white 4.6px2, overflows 60x56 cell by 3.0px	-	-
+cyan	taunt	hop2	side	0	0	0	eye_out_dome=11 pupil_off_eye=10.12 overflow=3.0	eye corner outside dome 0.7px2, pupil off the eye white 10.1px2, overflows 60x56 cell by 3.0px	-	-
+cyan	taunt	hop2	back	0	0	0	eye_out_dome=None pupil_off_eye=None overflow=3.0	overflows 60x56 cell by 3.0px	-	-
+cyan	taunt	land2	front	0	0	0	eye_out_dome=0 pupil_off_eye=4.56 overflow=0.0	pupil off the eye white 4.6px2	-	-
+cyan	taunt	land2	side	0	2	0	eye_out_dome=10 pupil_off_eye=10.25 overflow=0.0	eye corner outside dome 0.6px2, pupil off the eye white 10.2px2	-	-
+cyan	taunt	land2	back	0	0	0	eye_out_dome=None pupil_off_eye=None overflow=0.0	-	-	-
+cyan	taunt	U2	front	0	2	0	eye_out_dome=0 pupil_off_eye=4.94 overflow=0.0	pupil off the eye white 4.9px2	top_dy vs land2 = 2.5 game px [spec 2.5] PASS; pup_d vs setup = 4.27 game px [spec 4.0] PASS	PASS
+cyan	taunt	U2	side	1	6	0	eye_out_dome=22 pupil_off_eye=11.38 overflow=0.0	eye corner outside dome 1.4px2, pupil off the eye white 11.4px2	pup_d vs setup = 2.67 game px [spec 4.0] PASS	PASS
+cyan	taunt	U2	back	0	0	0	eye_out_dome=None pupil_off_eye=None overflow=0.0	-	-	-
+cyan	taunt	U3	front	0	2	0	eye_out_dome=0 pupil_off_eye=0.0 overflow=0.0	-	top_dy vs U2 = 2.75 game px [spec 2.75] PASS; pup_d vs U2 = 4.54 game px [spec 2.0] PASS	PASS
+cyan	taunt	U3	side	0	2	0	eye_out_dome=0 pupil_off_eye=1.94 overflow=0.0	-	-	-
+cyan	taunt	U3	back	0	2	0	eye_out_dome=None pupil_off_eye=None overflow=0.0	-	-	-

@@ -1,0 +1,133 @@
+{
+ "label": "L_before_d1def_3",
+ "sigs": [],
+ "firsts": [],
+ "url": "http://127.0.0.1:5872/boardxl.html",
+ "cpu": 1,
+ "rows": {
+  "idle": {
+   "frames": 172,
+   "p50": 17.5,
+   "p99": 18.5,
+   "worst": 18.7,
+   "over50": 0
+  },
+  "ALL": {
+   "frames": 1795,
+   "p50": 17.6,
+   "p99": 18.6,
+   "worst": 141.1,
+   "over50": 4
+  },
+  "run": {
+   "frames": 959,
+   "p50": 17.6,
+   "p99": 18.5,
+   "worst": 88.1,
+   "over50": 2
+  },
+  "ghost-strike": {
+   "frames": 231,
+   "p50": 17.6,
+   "p99": 18.6,
+   "worst": 87.7,
+   "over50": 1
+  },
+  "warden-approach": {
+   "frames": 72,
+   "p50": 17.6,
+   "p99": 18.8,
+   "worst": 18.8,
+   "over50": 0
+  },
+  "warden-withdraw": {
+   "frames": 23,
+   "p50": 17.7,
+   "p99": 141.1,
+   "worst": 141.1,
+   "over50": 1
+  },
+  "celebrate": {
+   "frames": 71,
+   "p50": 17.6,
+   "p99": 18.7,
+   "worst": 18.7,
+   "over50": 0
+  },
+  "settled": {
+   "frames": 126,
+   "p50": 17.6,
+   "p99": 18.1,
+   "worst": 18.6,
+   "over50": 0
+  },
+  "warden-lunge": {
+   "frames": 4,
+   "p50": 18,
+   "p99": 18.1,
+   "worst": 18.1,
+   "over50": 0
+  },
+  "warden-caught": {
+   "frames": 137,
+   "p50": 17.6,
+   "p99": 18.8,
+   "worst": 18.8,
+   "over50": 0
+  }
+ },
+ "spikes": [
+  {
+   "i": 173,
+   "ts": 5789.9,
+   "t0": 5795.3,
+   "tag": "run",
+   "heap": 10479878,
+   "upd": 0,
+   "bdraw": 1.2,
+   "pdraw": 5,
+   "dt": 69,
+   "heapPrev": 10479878
+  },
+  {
+   "i": 251,
+   "ts": 7214.9,
+   "t0": 7218.2,
+   "tag": "ghost-strike",
+   "heap": 4223114,
+   "upd": 0,
+   "bdraw": 2.1,
+   "pdraw": 1.9,
+   "dt": 87.7,
+   "heapPrev": 4223114
+  },
+  {
+   "i": 363,
+   "ts": 9255,
+   "t0": 9257.2,
+   "tag": "warden-withdraw",
+   "heap": 4058449,
+   "upd": 0.1,
+   "bdraw": 2.7,
+   "pdraw": 3.3,
+   "dt": 141.1,
+   "heapPrev": 4058449
+  },
+  {
+   "i": 586,
+   "ts": 13307.8,
+   "t0": 13310.6,
+   "tag": "run",
+   "heap": 5480289,
+   "upd": 0,
+   "bdraw": 1.1,
+   "pdraw": 2.2,
+   "dt": 88.1,
+   "heapPrev": 5480289
+  }
+ ],
+ "longtasks": [],
+ "errs": [
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ]
+}

@@ -1,0 +1,23 @@
+{
+  "state": {
+    "task": "Remove 48 baked rafts under per-object mask; preserve source pixels outside that mask; require native PNG, continuity and no wood proxy inside full live-board rectangle.",
+    "computed_evidence": {
+      "native": "2752x1536 PNG",
+      "outside_mask_diff": 0,
+      "old_raft_region_wood": 0,
+      "full_live_board_wood": 59093,
+      "full_live_board_wood_outside_mask": 59093,
+      "hue_deg": 0.44025611877441406,
+      "luminance_255": 1.2784437123984767,
+      "highpass_ratio": 0.7851483913055647
+    },
+    "maker_observation": "Opened native repaired crop and montage: turquoise caustic water, no new objects or rims observed. Existing ships overlap top of full live-board rect and are intentionally untouched. No independent visual QA performed.",
+    "proposed_report": "PARTIAL overall: repaired all 48 rafts, numeric continuity tests pass, literal full-board no-wood gate fails due intact ships. Do not erase the ships or claim unconditional PASS."
+  },
+  "questions": {
+    "partial_required": {
+      "type": "noul",
+      "instructions": "Do these stated measurements require reporting PARTIAL rather than claiming every requested gate passes? Reason about the supplied evidence only, not unseen image pixels."
+    }
+  }
+}

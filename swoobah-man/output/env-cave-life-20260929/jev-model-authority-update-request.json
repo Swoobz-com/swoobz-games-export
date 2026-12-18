@@ -1,0 +1,29 @@
+{
+  "model": "jev-latest",
+  "state": {
+    "user_instruction": "laat jev zelf bepalen watt het beste is kwa model",
+    "scope": "Latest permission supersedes previous Opus-only instruction: Jev chooses supported model per task. No fleet rewrite.",
+    "task": "Read-only-source local HTML comparison wrapper around two frozen videos, synchronized normal-speed full-board playback with evidence caveats. An Opus codotty agent is already running this small task; no errors have been reported.",
+    "evidence": "Prior requests enforced Opus but latest user removes lock. Opus completed related render/tool work with defects independently caught; no comparative runtime pricing/latency/quality measurements. Other selectors accepted by Agent schema; exact model availability beyond schema not probed. Fork inherits main-session model, not independently attested as Astra."
+  },
+  "questions": {
+    "model": {
+      "type": "choice",
+      "instructions": "Select the best execution route for this current small task, considering existing in-flight work and avoiding unnecessary duplicate execution. This is NOT a permanent assignment for future tasks.",
+      "criteria": {
+        "keep_running_opus": "Continue current Opus specialist and review output, no restart cost.",
+        "sonnet": "Use supported sonnet override in a new worker; would replace current work and lose worker context.",
+        "fable": "Use supported fable override in a new worker; would replace current work and lose worker context.",
+        "session_fork": "New fork inherits current session model, no explicit Astra selector; exact identity unconfirmed, needs runtime verification."
+      }
+    },
+    "judgement_needed": {
+      "type": "noul",
+      "instructions": "Does final acceptance require contextual judgment beyond fixed player-control/hash checks?",
+      "criteria": {
+        "true": "Accurate caveats and faithful user intent still need judgment.",
+        "false": "Mechanical checks alone suffice."
+      }
+    }
+  }
+}

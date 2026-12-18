@@ -1,0 +1,128 @@
+{
+  "when": "2026-09-21T23:00:26.963Z",
+  "port": 5603,
+  "control": null,
+  "lsbMax": 1,
+  "demandMsCeil": 6,
+  "launches": [
+    {
+      "cast": "s41",
+      "viewport": "desktop",
+      "treeMd5": "18650781923c1e7ad875167239c99625",
+      "chromeExeBeforeLaunch": 30,
+      "osDisplays": "[{\"Name\":\"Parsec Virtual Display Adapter\",\"CurrentHorizontalResolution\":3440,\"CurrentVerticalResolution\":1440,\"CurrentRefreshRate\":60,\"Status\":\"OK\"},{\"Name\":\"AMD Radeon(TM) Graphics\",\"CurrentHorizontalResolution\":null,\"CurrentVerticalResolution\":null,\"CurrentRefreshRate\":null,\"Status\":\"OK\"},{\"Name\":\"NVIDIA GeForce RTX 4070 SUPER\",\"CurrentHorizontalResolution\":5120,\"CurrentVerticalResolution\":1440,\"CurrentRefreshRate\":239,\"Status\":\"OK\"}]",
+      "mutantMd5": null
+    }
+  ],
+  "xlplay": "18650781923c1e7ad875167239c99625",
+  "boardxl": "a22e946b82a50fdab16510217fd0b4f9",
+  "declaredSymbols": [
+    {
+      "path": "window.SwoobahXLPlay.__castS41",
+      "clause": "s41-census",
+      "absent": "na"
+    },
+    {
+      "path": "window.SwoobahXLPlay.__s41DispWarm",
+      "clause": "record-and-late-warm",
+      "absent": "na"
+    },
+    {
+      "path": "window.SwoobahXLPlay.__s41DispOff",
+      "clause": "cached-vs-direct-pair",
+      "absent": "na"
+    },
+    {
+      "path": "window.SwoobahCastS41.__sheets",
+      "clause": "record-and-late-enumeration",
+      "absent": "na"
+    }
+  ],
+  "symbolRows": {
+    "s41": [
+      {
+        "path": "window.SwoobahXLPlay.__castS41",
+        "clause": "s41-census",
+        "absent": "na",
+        "type": "function",
+        "present": true,
+        "grepCount": 1
+      },
+      {
+        "path": "window.SwoobahXLPlay.__s41DispWarm",
+        "clause": "record-and-late-warm",
+        "absent": "na",
+        "type": "function",
+        "present": true,
+        "grepCount": 2
+      },
+      {
+        "path": "window.SwoobahXLPlay.__s41DispOff",
+        "clause": "cached-vs-direct-pair",
+        "absent": "na",
+        "type": "undefined",
+        "present": false,
+        "grepCount": 0
+      },
+      {
+        "path": "window.SwoobahCastS41.__sheets",
+        "clause": "record-and-late-enumeration",
+        "absent": "na",
+        "type": "function",
+        "present": true,
+        "grepCount": 3
+      }
+    ]
+  },
+  "absences": [
+    {
+      "cast": "s41",
+      "clause": "cached-vs-direct-pair",
+      "symbol": "window.SwoobahXLPlay.__s41DispOff",
+      "grepCount": 0,
+      "status": "N-A asserted absence"
+    }
+  ],
+  "casts": {
+    "s41": {
+      "status": "N-A asserted absence",
+      "symbols": [
+        {
+          "path": "window.SwoobahXLPlay.__castS41",
+          "clause": "s41-census",
+          "absent": "na",
+          "type": "function",
+          "present": true,
+          "grepCount": 1
+        },
+        {
+          "path": "window.SwoobahXLPlay.__s41DispWarm",
+          "clause": "record-and-late-warm",
+          "absent": "na",
+          "type": "function",
+          "present": true,
+          "grepCount": 2
+        },
+        {
+          "path": "window.SwoobahXLPlay.__s41DispOff",
+          "clause": "cached-vs-direct-pair",
+          "absent": "na",
+          "type": "undefined",
+          "present": false,
+          "grepCount": 0
+        },
+        {
+          "path": "window.SwoobahCastS41.__sheets",
+          "clause": "record-and-late-enumeration",
+          "absent": "na",
+          "type": "function",
+          "present": true,
+          "grepCount": 3
+        }
+      ],
+      "errs": []
+    }
+  },
+  "failures": [],
+  "verdict": "GREEN"
+}

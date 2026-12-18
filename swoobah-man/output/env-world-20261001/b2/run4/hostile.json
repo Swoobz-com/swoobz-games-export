@@ -1,0 +1,139 @@
+{
+ "engine": "worktree",
+ "cases": [
+  {
+   "name": "idx-v01",
+   "kind": "index",
+   "val": "\"../../serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:manifest path \"assets/env-world/../../serve.mjs\" (not a plain path und"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5493/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 90,
+   "netOutside": [],
+   "nReqEnv": 89,
+   "pageErrs": [],
+   "beh": [],
+   "pix": [
+    {
+     "pin": 4200,
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "pin": 24382,
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ok": false,
+   "sec": 4
+  },
+  {
+   "name": "lay-v05",
+   "kind": "layer",
+   "val": "\"https://example.invalid/m.png\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (layer:S01 path \"assets/env-world"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5493/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "pix": [
+    {
+     "pin": 4200,
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "pin": 24382,
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ok": false,
+   "sec": 4
+  },
+  {
+   "name": "mask-v01",
+   "kind": "mask",
+   "val": "\"../../serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (mask:P04 path \"assets/env-world/"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5493/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 3
+  }
+ ],
+ "ctl": {
+  "nReq": 402,
+  "nonEnv": 306,
+  "zones": [
+   "zone1:true",
+   "zone2:true"
+  ]
+ },
+ "ref404": {
+  "zones": [
+   "zone1:true",
+   "zone2:false"
+  ]
+ },
+ "summary": {
+  "n": 3,
+  "ok": 0,
+  "outside": [
+   "idx-v01",
+   "lay-v05",
+   "mask-v01"
+  ]
+ }
+}

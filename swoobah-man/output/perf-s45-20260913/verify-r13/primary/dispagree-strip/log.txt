@@ -1,0 +1,29 @@
+s41 cam0-f0 px 0 max 0 cached-records 2 direct-records 0
+s41 cam0-f1 px 0 max 0 cached-records 2 direct-records 0
+s41 cam0-f30 px 0 max 0 cached-records 2 direct-records 0
+s41 cam0-f59 px 0 max 0 cached-records 2 direct-records 0
+s41 cam0-f88 px 0 max 0 cached-records 2 direct-records 0
+s41 cam0-f89 px 0 max 0 cached-records 2 direct-records 0
+s41 cam3750-f0 px 0 max 0 cached-records 2 direct-records 0
+s41 cam3750-f1 px 0 max 0 cached-records 2 direct-records 0
+s41 cam3750-f30 px 0 max 0 cached-records 2 direct-records 0
+s41 cam3750-f59 px 0 max 0 cached-records 2 direct-records 0
+s41 cam3750-f88 px 0 max 0 cached-records 2 direct-records 0
+s41 cam3750-f89 px 0 max 0 cached-records 2 direct-records 0
+all-cells: 1539 body cells + 726 rim cells over 137 records / 40 sheets | maxRecVsKer 85 maxRecVsRef 85 maxRimRecVsKer 128 | cells >= 2 LSB: 191 body, 126 rim, 191 vs reference | unfilled cells skipped: 0 body, 0 rim (round 12: never drawn from)
+s38 cam0-f0 px 0 max 0 cached-records 0 direct-records 0
+s38 cam0-f1 px 0 max 0 cached-records 0 direct-records 0
+s38 cam0-f30 px 0 max 0 cached-records 0 direct-records 0
+s38 cam0-f59 px 0 max 0 cached-records 0 direct-records 0
+s38 cam0-f88 px 0 max 0 cached-records 0 direct-records 0
+s38 cam0-f89 px 0 max 0 cached-records 0 direct-records 0
+s38 cam3750-f0 px 0 max 0 cached-records 0 direct-records 0
+s38 cam3750-f1 px 0 max 0 cached-records 0 direct-records 0
+s38 cam3750-f30 px 0 max 0 cached-records 0 direct-records 0
+s38 cam3750-f59 px 0 max 0 cached-records 0 direct-records 0
+s38 cam3750-f88 px 0 max 0 cached-records 0 direct-records 0
+s38 cam3750-f89 px 0 max 0 cached-records 0 direct-records 0
+--- _probe-dispagree RED (control=strip) ---
+  FAIL s41 all-cells: record vs kernel max |delta| 85 on 191 of 1539 cells (must be <= 1)
+  FAIL s41 all-cells: record vs ONE clean reference resample max |delta| 85 on 191 of 1539 cells (must be <= 1)
+  FAIL s41 all-cells: RIM record vs rim kernel max |delta| 128 on 126 of 726 rim cells (must be <= 1)

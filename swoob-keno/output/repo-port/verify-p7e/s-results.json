@@ -1,0 +1,174 @@
+[
+ {
+  "id": "sc1",
+  "desc": "CONTROL: re-spacing of the tab-hidden line",
+  "verdict": "SURVIVED",
+  "note": "",
+  "code": 0,
+  "failedCount": 0,
+  "passed": 76,
+  "failedNames": []
+ },
+ {
+  "id": "s1",
+  "desc": "stop on win: >= changed to >",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 1,
+  "passed": 75,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > the BUILT autoplay loop and its loss limit > stop on win stops at a win of exactly the chosen multipl"
+  ]
+ },
+ {
+  "id": "s2",
+  "desc": "balance-below-bet stop removed",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 1,
+  "passed": 75,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > the BUILT autoplay loop and its loss limit > a balance under the bet stops the run before the round i"
+  ]
+ },
+ {
+  "id": "s3",
+  "desc": "hidden-tab stop removed",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 1,
+  "passed": 75,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > the BUILT autoplay loop and its loss limit > a hidden tab stops the run before its next round"
+  ]
+ },
+ {
+  "id": "s4",
+  "desc": "mine: balance below bet < changed to <=",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 1,
+  "passed": 75,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > the BUILT autoplay loop and its loss limit > a balance under the bet stops the run before the round i"
+  ]
+ },
+ {
+  "id": "s5",
+  "desc": "mine: stop on win with Off (0) now stops: o>0 changed to o>=0",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 4,
+  "passed": 72,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > the BUILT autoplay loop and its loss limit > a set limit stops the run when it is reached: 5 bets of ",
+   "lib/casino/keno/keno-console.test.ts > the BUILT autoplay loop and its loss limit > Off never stops the run on loss: every planned round pla",
+   "lib/casino/keno/keno-console.test.ts > the BUILT autoplay loop and its loss limit > a balance under the bet stops the run before the round i",
+   "lib/casino/keno/keno-console.test.ts > the BUILT autoplay loop and its loss limit > a hidden tab stops the run before its next round"
+  ]
+ },
+ {
+  "id": "s6",
+  "desc": "mine: balance-target stop removed",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 6,
+  "passed": 70,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > the BUILT autoplay loop and its loss limit > a set limit stops the run when it is reached: 5 bets of ",
+   "lib/casino/keno/keno-console.test.ts > the BUILT autoplay loop and its loss limit > Off never stops the run on loss: every planned round pla",
+   "lib/casino/keno/keno-console.test.ts > the BUILT autoplay loop and its loss limit > an unset or malformed limit starts no run: nothing plays",
+   "lib/casino/keno/keno-console.test.ts > the BUILT autoplay loop and its loss limit > stop on win stops at a win of exactly the chosen multipl"
+  ]
+ },
+ {
+  "id": "s7",
+  "desc": "mine: balance-target stop > changed to >=",
+  "verdict": "SURVIVED",
+  "note": "",
+  "code": 0,
+  "failedCount": 0,
+  "passed": 76,
+  "failedNames": []
+ },
+ {
+  "id": "s8",
+  "desc": "mine: return not counted (r.returned+=a.payout removed)",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 6,
+  "passed": 70,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > the BUILT autoplay loop and its loss limit > a set limit stops the run when it is reached: 5 bets of ",
+   "lib/casino/keno/keno-console.test.ts > the BUILT autoplay loop and its loss limit > Off never stops the run on loss: every planned round pla",
+   "lib/casino/keno/keno-console.test.ts > the BUILT autoplay loop and its loss limit > an unset or malformed limit starts no run: nothing plays",
+   "lib/casino/keno/keno-console.test.ts > the BUILT autoplay loop and its loss limit > stop on win stops at a win of exactly the chosen multipl"
+  ]
+ },
+ {
+  "id": "s9",
+  "desc": "mine: stop-on-win multiple off by one (BigInt(o) to BigInt(o+1))",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 1,
+  "passed": 75,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > the BUILT autoplay loop and its loss limit > stop on win stops at a win of exactly the chosen multipl"
+  ]
+ },
+ {
+  "id": "s10",
+  "desc": "mine: user STOP ignored (!r.stopRequested removed from the loop)",
+  "verdict": "SURVIVED",
+  "note": "",
+  "code": 0,
+  "failedCount": 0,
+  "passed": 76,
+  "failedNames": []
+ },
+ {
+  "id": "s11",
+  "desc": "mine: post-round loss-limit check removed (the second Ht)",
+  "verdict": "SURVIVED",
+  "note": "",
+  "code": 0,
+  "failedCount": 0,
+  "passed": 76,
+  "failedNames": []
+ },
+ {
+  "id": "s12",
+  "desc": "mine: round unavailable no longer stops",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 6,
+  "passed": 70,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > the BUILT autoplay loop and its loss limit > a set limit stops the run when it is reached: 5 bets of ",
+   "lib/casino/keno/keno-console.test.ts > the BUILT autoplay loop and its loss limit > Off never stops the run on loss: every planned round pla",
+   "lib/casino/keno/keno-console.test.ts > the BUILT autoplay loop and its loss limit > an unset or malformed limit starts no run: nothing plays",
+   "lib/casino/keno/keno-console.test.ts > the BUILT autoplay loop and its loss limit > stop on win stops at a win of exactly the chosen multipl"
+  ]
+ },
+ {
+  "id": "s13",
+  "desc": "mine: wager in the loss total uses the start bet (r.wagered+=a.wager to +=0n)",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 1,
+  "passed": 75,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > the BUILT autoplay loop and its loss limit > a set limit stops the run when it is reached: 5 bets of "
+  ]
+ }
+]

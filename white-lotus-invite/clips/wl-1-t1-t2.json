@@ -1,0 +1,24 @@
+{
+ "shot": "wl-1",
+ "title": "arrival",
+ "endpoint": "minimax/h3-max/reference-to-video",
+ "request_id": "01a08272-0e28-7b71-aded-d79da024798f",
+ "seconds": 51.6,
+ "seed": 7002,
+ "seed_source": "returned by fal",
+ "video_url": "https://v3b.fal.media/files/b/0aa9a316/QGAPe4X6N5KWpdqfnQXNr_minimax-h3.mp4",
+ "expanded_prompt": "subject_definitions:\n<Subject 1> is the large white lotus floating on dark water in <Picture 1>, featuring water droplets on translucent petals, a glowing candle inside, and a small ivory envelope sealed with a white lotus wax emblem, set against mist and a full moon.\n\nsummary:\n[reference generation] A continuous cinematic macro shot tracks across misty water toward a closed glowing bud. The bud settles and partially unfolds into <Subject 1>, revealing the hidden envelope inside.\n\nretention_analysis:\n<Subject 1> (appears in [Shot 1]): partially_preserved - the target preserves the lotus design, envelope, candle glow, dark water, mist, and moonlight, but alters its initial state to a closed bud that opens only halfway.\n\ndetailed_description:\nThe target video is in a hyper-realistic cinematic macro style, featuring cold blue-white moonlight, shallow depth of field, crushed blacks, and bloom on the highlights.\n\n[Shot 1] The continuous shot opens low and steady at water level, showing only mirror-black still water and thin curling mist. The cold reflection of a full moon trembles on the surface. The camera glides forward toward a faint warm glow in the fog. A glowing, closed white lotus bud, the initial state of <Subject 1>, drifts into the frame, sending soft ripples across the black water. The camera settles directly in front of the floating bud. Slowly, the outer translucent petals begin to unfold one by one. Warm candle light spills out between the opening petals, pushing the curling mist away. The shot ends with the flower half open, just beginning to reveal the small ivory envelope and its white lotus wax seal nestled safely in the glowing center.\n\noverall_soundscape:\nA quiet, mysterious atmosphere with gentle water ripples and a soft ambient night breeze.\n\nnon_diegetic_music:\nSlow, deliberate ambient drones with subtle ethereal tones, maintaining a sacred and quiet mood.",
+ "input": {
+  "prompt": "Image 1 is a single large white lotus floating on still black water at night: real translucent petals with veins and water droplets, a warm candle glow inside the flower, a full moon and thin mist behind, and in the heart of the lotus a small ivory envelope sealed with a disc of white wax stamped with a lotus emblem. The envelope carries no writing. The shot opens on black water and mist only, the moon's reflection trembling. The camera glides low and steady across the water toward a faint warm glow in the mist; the closed white lotus bud from Image 1 drifts into frame, glowing from within, ripples spreading from it. As the camera settles in front of it the outer petals begin to unfold one by one, light spilling out between them, mist curling away from the flower. The shot ends with the lotus half open and the sealed envelope just becoming visible inside.\n\nLook: hyper-realistic cinematic macro cinematography, shot on a cinema camera with anamorphic lenses at water level, shallow depth of field, cold blue-white moonlight from above and one warm candle glow inside the lotus, thin mist drifting, mirror-black water with soft ripples, filmic colour grade, crushed blacks, bloom on the highlights. Mysterious, sacred, quiet, deliberate; one continuous camera move per shot. Nothing looks rendered or animated. No text, no letters, no glyphs, no writing anywhere, no hands, no people, no faces, no UI, no watermark, no CGI look, no cartoon, no film grain.",
+  "duration": 10,
+  "resolution": "768P",
+  "prompt_expansion_mode": "quality",
+  "enable_safety_checker": false,
+  "aspect_ratio": "16:9",
+  "reference_image_urls": [
+   "https://v3b.fal.media/files/b/0aa9a312/KzbTI2DRW-g33FU10rdcR_key-1.jpg"
+  ],
+  "seed": 7002
+ },
+ "file": "clips\\wl-1-t1-t2.mp4"
+}

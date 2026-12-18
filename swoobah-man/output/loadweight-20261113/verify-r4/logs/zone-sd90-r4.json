@@ -1,0 +1,41 @@
+{
+ "hang": "assets/env-world/zone2/.*_img/sd90/.*[.]webp",
+ "fast": true,
+ "samples": [
+  [
+   2.3,
+   "[{\"id\":\"zone1\",\"ready\":false,\"failed\":null,\"finished\":false,\"inflight\":87},{\"id\":\"zone2\",\"ready\":false,\"failed\":null,\"finished\":false,\"inflight\":7}]"
+  ],
+  [
+   6.5,
+   "[{\"id\":\"zone1\",\"ready\":true,\"failed\":null,\"finished\":true,\"inflight\":0},{\"id\":\"zone2\",\"ready\":false,\"failed\":\"load timed out (no progress for 410000 ms, 905 ms measured; stage: zone zone2)\",\"finished\":true,\"inflight\":0}]"
+  ],
+  [
+   9.1,
+   "[{\"id\":\"zone1\",\"ready\":true,\"failed\":null,\"finished\":true,\"inflight\":0},{\"id\":\"zone2\",\"ready\":false,\"failed\":\"load timed out (no progress for 410000 ms, 905 ms measured; stage: zone zone2)\",\"finished\":true,\"inflight\":0}]"
+  ]
+ ],
+ "cons": [
+  "EnvWorld: zone zone2: could not load load timed out (no progress for 410000 ms, 905 ms measured; stage: zone zone2); this zone stays on the old board (the other zones are not affected)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ],
+ "errs": [],
+ "z2": {
+  "id": "zone2",
+  "ready": false,
+  "failed": "load timed out (no progress for 410000 ms, 905 ms measured; stage: zone zone2)",
+  "finished": true,
+  "inflight": 0
+ },
+ "zone1ReadyS": 3.9,
+ "zone2DoneS": 4.9,
+ "fallbacks": 0,
+ "server": {
+  "zone2Webp": 6,
+  "zone2Hung": 6,
+  "hungClosedByClient": 6,
+  "zone2Png": 0,
+  "total": 239
+ },
+ "zone2PngPaths": []
+}

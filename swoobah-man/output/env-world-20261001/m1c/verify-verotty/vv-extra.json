@@ -1,0 +1,195 @@
+{
+ "md5": "2779e7d626fb8c09b074161b9c5362b2",
+ "f7_zone1": 14000,
+ "f7_bubble20s": 20200,
+ "f7_bubble60s_period600s": 60200,
+ "m0": {
+  "census": {
+   "transientMax": null,
+   "planner": {
+    "gate": "hard",
+    "minGap": null,
+    "minPop": null,
+    "rej": 0,
+    "shf": 0
+   },
+   "zones": [
+    {
+     "id": "ztest",
+     "ready": true,
+     "reach": 87,
+     "bm": 160,
+     "km": 640,
+     "cache": true,
+     "why": null
+    }
+   ],
+   "MiB": 3.123,
+   "ready": true,
+   "failed": null,
+   "mode": "new"
+  },
+  "sniff": {
+   "calls": 20793,
+   "nonFinite": 0,
+   "alphaBad": 0,
+   "alphaMax": 1,
+   "byMethod": {},
+   "samples": []
+  },
+  "errs": [],
+  "notes": [
+   "transient window: no transient in the loaded zones; window = Infinity (safe: no suppression interval is forgotten)"
+  ]
+ },
+ "plannerRuntime": {
+  "ztest": {
+   "n": 150,
+   "planned": 120,
+   "plannedOk": 120,
+   "bad": 0,
+   "skipped": 30,
+   "skipDrawn": 0
+  },
+  "zone1": {
+   "n": 60,
+   "drawnAtPlannedStart": 60
+  }
+ },
+ "bubbleReach": {
+  "bubble900pxAway": {
+   "id": "ztest",
+   "ready": false,
+   "reach": null,
+   "bm": null,
+   "km": null,
+   "cache": false,
+   "why": "assets/env-world/ztest/manifest.json (pool P03.bubbles[0] lies outside the zone box [340,506,990,1400])"
+  },
+  "normal": {
+   "id": "ztest",
+   "ready": true,
+   "reach": 87,
+   "bm": 160,
+   "km": 640,
+   "cache": true,
+   "why": null
+  }
+ },
+ "planAuditThrow": {
+  "state": {
+   "ready": true,
+   "failed": null,
+   "mode": "new",
+   "zones": [
+    "zone1:true:",
+    "ztest:false:planner audit: verotty-injected planAudit fault"
+   ]
+  },
+  "errs": [
+   "console: EnvWorld: zone ztest: planner audit: verotty-injected planAudit fault; this zone stays on the old board (the other zones are not affected)"
+  ]
+ },
+ "marginView": {
+  "x": -3208,
+  "y": 0,
+  "s": 1.7715319884686413,
+  "cw": 1170,
+  "ch": 1641,
+  "X0": 1810.8620227473732,
+  "X1": 2471.307336529925,
+  "Y0": 0,
+  "Y1": 926.316888818092
+ },
+ "margin": {
+  "view": {
+   "x": -3208,
+   "y": 0,
+   "s": 1.7715319884686413,
+   "cw": 1170,
+   "ch": 1641,
+   "X0": 1810.8620227473732,
+   "X1": 2471.307336529925,
+   "Y0": 0,
+   "Y1": 926.316888818092
+  },
+  "boxTop": 1176,
+  "dx": 0,
+  "dy": 0,
+  "v7b": {
+   "id": "ztest",
+   "ready": true,
+   "reach": 384,
+   "bm": 384,
+   "km": 864,
+   "cache": true,
+   "why": null
+  },
+  "v7": {
+   "id": "ztest",
+   "ready": true,
+   "cache": false,
+   "why": null
+  },
+  "diff_v7b_vs_none": {
+   "px": 999,
+   "max": 142,
+   "total": 1919970
+  },
+  "diff_v7_vs_none": {
+   "px": 201854,
+   "max": 29,
+   "total": 1919970
+  },
+  "diff_v7b_vs_v7": {
+   "px": 202853,
+   "max": 142,
+   "total": 1919970
+  }
+ },
+ "bigArrays_normal": {
+  "back": {
+   "p50": 0.30000001192092896,
+   "p95": 2.9000000953674316,
+   "max": 29,
+   "n": 90
+  },
+  "mid": {
+   "p95": 0.10000002384185791
+  },
+  "front": {
+   "p95": 0.2999999523162842
+  },
+  "loadMs": 2158.4
+ },
+ "bigArrays_bubbles20000": {
+  "back": {
+   "p50": 0.30000001192092896,
+   "p95": 2.5999999046325684,
+   "max": 3.799999952316284,
+   "n": 90
+  },
+  "mid": {
+   "p95": 0.10000002384185791
+  },
+  "front": {
+   "p95": 0.19999998807907104
+  },
+  "loadMs": 1952.5
+ },
+ "bigArrays_events40": {
+  "back": {
+   "p50": 0.30000001192092896,
+   "p95": 2.0999999046325684,
+   "max": 2.700000047683716,
+   "n": 90
+  },
+  "mid": {
+   "p95": 0.10000002384185791
+  },
+  "front": {
+   "p95": 0.19999998807907104
+  },
+  "loadMs": 1690.2
+ }
+}

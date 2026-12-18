@@ -1,0 +1,272 @@
+{
+ "base_plate": "art/r3/backdrop/desktop-d14.png (2752x1536), CSS background, NOT redrawn by the rig",
+ "draw_order_bottom_to_top": [
+  "basepatch_<g> (static)",
+  "carriage_<g> (recoil)",
+  "barrel_<g> (option B, recoil)",
+  "occluder_<g> (static)",
+  "muzzle / puff FX"
+ ],
+ "view_mapping": {
+  "desktop_1440x900": {
+   "scale": 0.59635,
+   "offset": [
+    -100.58,
+    -8.0
+   ],
+   "note": "screen = offset + backdrop_px * scale; .ground swells translateY +-6 px"
+  },
+  "phone_412x915": {
+   "scale": 0.60612,
+   "offset": [
+    -628.02,
+    -8.0
+   ],
+   "note": "screen = offset + backdrop_px * scale; .ground swells translateY +-6 px"
+  },
+  "phone_393x852": {
+   "scale": 0.5651,
+   "offset": [
+    -581.08,
+    -8.0
+   ],
+   "note": "screen = offset + backdrop_px * scale; .ground swells translateY +-6 px"
+  },
+  "phone_390x844": {
+   "scale": 0.5599,
+   "offset": [
+    -575.42,
+    -8.0
+   ],
+   "note": "screen = offset + backdrop_px * scale; .ground swells translateY +-6 px"
+  }
+ },
+ "guns": {
+  "bl": {
+   "replaces_old_corner": "bl (the old tl/tr/left/right corners have no painted gun on d14: drop them on desktop)",
+   "plates": {
+    "basepatch": [
+     "basepatch_bl.png",
+     [
+      124,
+      1122
+     ],
+     [
+      238,
+      214
+     ]
+    ],
+    "carriage": [
+     "carriage_bl.png",
+     [
+      127,
+      1125
+     ],
+     [
+      233,
+      209
+     ]
+    ],
+    "occluder": [
+     "occluder_bl.png",
+     [
+      130,
+      1232
+     ],
+     [
+      248,
+      130
+     ]
+    ],
+    "barrel_optionB": [
+     "barrel/barrel_bl.png",
+     [
+      144,
+      1101
+     ],
+     [
+      220,
+      185
+     ]
+    ]
+   },
+   "MIRROR": 1,
+   "modeA_carriage_only": {
+    "POINTS_plate_local": [
+     [
+      172.4,
+      32.4
+     ],
+     [
+      4.8,
+      123.0
+     ]
+    ],
+    "M_backdrop": [
+     299.4,
+     1157.4
+    ],
+    "K_backdrop": [
+     131.8,
+     1248.0
+    ],
+    "L_px": 190.5,
+    "axis_image": [
+     0.8796,
+     -0.4757
+    ],
+    "axis_deg_image": -28.41,
+    "note": "M = front face of the carriage on the trunnion line (shell spawn / muzzle FX anchor), K = rear face. Recoil = the whole truck carriage rolls back along the axis (it is how a truck carriage recoils); barrel \"rise\" becomes a <=1.5 deg tilt of the carriage about the rear axle hub.",
+    "rear_axle_hub_backdrop": [
+     235,
+     1308
+    ],
+    "trunnion_mid_backdrop": [
+     276.0,
+     1170.0
+    ]
+   },
+   "modeB_with_barrel": {
+    "POINTS_plate_local_barrel": [
+     [
+      205.4,
+      20.8
+     ],
+     [
+      3.9,
+      156.1
+     ]
+    ],
+    "M_backdrop": [
+     349.4,
+     1121.8
+    ],
+    "K_backdrop": [
+     147.9,
+     1257.1
+    ],
+    "L_px": 246.1,
+    "axis_image": [
+     0.8236,
+     -0.5672
+    ],
+    "axis_deg_image": -34.55,
+    "angle_vs_carriage_axis_deg": 6.15,
+    "note": "barrel = GENERATED (nano-banana-pro/edit), not painted in d14: owner call. Barrel recoils -18 % L along ITS axis and kicks +4 deg about the trunnion; carriage can stay or roll <= 6 % L."
+   }
+  },
+  "br": {
+   "replaces_old_corner": "br (the old tl/tr/left/right corners have no painted gun on d14: drop them on desktop)",
+   "plates": {
+    "basepatch": [
+     "basepatch_br.png",
+     [
+      2392,
+      1123
+     ],
+     [
+      237,
+      212
+     ]
+    ],
+    "carriage": [
+     "carriage_br.png",
+     [
+      2395,
+      1126
+     ],
+     [
+      231,
+      208
+     ]
+    ],
+    "occluder": [
+     "occluder_br.png",
+     [
+      2377,
+      1236
+     ],
+     [
+      247,
+      126
+     ]
+    ],
+    "barrel_optionB": [
+     "barrel/barrel_br.png",
+     [
+      2390,
+      1101
+     ],
+     [
+      221,
+      164
+     ]
+    ]
+   },
+   "MIRROR": -1,
+   "modeA_carriage_only": {
+    "POINTS_plate_local": [
+     [
+      56.8,
+      33.1
+     ],
+     [
+      225.4,
+      123.6
+     ]
+    ],
+    "M_backdrop": [
+     2451.8,
+     1159.1
+    ],
+    "K_backdrop": [
+     2620.4,
+     1249.6
+    ],
+    "L_px": 191.3,
+    "axis_image": [
+     -0.8811,
+     -0.473
+    ],
+    "axis_deg_image": -151.77,
+    "note": "M = front face of the carriage on the trunnion line (shell spawn / muzzle FX anchor), K = rear face. Recoil = the whole truck carriage rolls back along the axis (it is how a truck carriage recoils); barrel \"rise\" becomes a <=1.5 deg tilt of the carriage about the rear axle hub.",
+    "rear_axle_hub_backdrop": [
+     2515,
+     1308
+    ],
+    "trunnion_mid_backdrop": [
+     2475.0,
+     1171.5
+    ]
+   },
+   "modeB_with_barrel": {
+    "POINTS_plate_local_barrel": [
+     [
+      12.8,
+      22.1
+     ],
+     [
+      216.4,
+      147.5
+     ]
+    ],
+    "M_backdrop": [
+     2402.8,
+     1123.1
+    ],
+    "K_backdrop": [
+     2606.4,
+     1248.5
+    ],
+    "L_px": 242.6,
+    "axis_image": [
+     -0.8467,
+     -0.532
+    ],
+    "axis_deg_image": -147.86,
+    "angle_vs_carriage_axis_deg": 3.89,
+    "note": "barrel = GENERATED (nano-banana-pro/edit), not painted in d14: owner call. Barrel recoils -18 % L along ITS axis and kicks +4 deg about the trunnion; carriage can stay or roll <= 6 % L."
+   }
+  }
+ }
+}

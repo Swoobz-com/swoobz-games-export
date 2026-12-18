@@ -1,0 +1,326 @@
+2026-09-23T14:28:37Z A4 driver start plan=head::-p1,r19::-p1,r19::-p2,head::-p2,r19:budgetdown:-b105:a4c-vero-bud.mjs:10.5,head:cA4:-p1 HEAD LF tree output\perf-s45-20260913\round19\verify\primary\head-tree-a4-1790173668520 md5 18650781923c1e7ad875167239c99625 r19 ade7362d8b37447756d702e7128b9265
+2026-09-23T14:31:50Z A4 A4-head-main-p1 tree=head served=18650781923c1e7ad875167239c99625 treeMd5=18650781923c1e7ad875167239c99625 cpu=100 chrome.exe=9 hz=30 pageErrors=0 secs=150.2 paints/s=28.1099 paints/sLast10=38.636 gapLast10=67ms | observed2fig=21.677 MiB (records 22730460 B/364 + late 0 B/0) proj6=65.032 MiB growthLast10=0% | lateMax=null lateEvictedArm=0 evictedLast10=0 hitsLast10=0 lateFill/sLast10=0 firstDemand/sLast10=0 directBody/paint=0 directRim/paint=0 allTimeDistinct=5502 allTimeMiB=21.677 lateMissesArm=0 walkInPaint=null cachedEqWalked=null
+2026-09-23T14:35:29Z A4 A4-r19-main-p1 tree=r19 served=ade7362d8b37447756d702e7128b9265 treeMd5=ade7362d8b37447756d702e7128b9265 cpu=100 chrome.exe=9 hz=59 pageErrors=0 secs=150.4 paints/s=33.5711 paints/sLast10=29.048 gapLast10=183ms | observed2fig=23.997 MiB (records 32580 B/2 + late 25130364 B/4268) proj6=71.992 MiB growthLast10=-0.004% | lateMax=23.969 lateEvictedArm=2008 evictedLast10=194 hitsLast10=958 lateFill/sLast10=17.5456 firstDemand/sLast10=15.2062 directBody/paint=0.3356 directRim/paint=0.3121 allTimeDistinct=5924 allTimeMiB=32.473 lateMissesArm=6071 walkInPaint=0 cachedEqWalked=true
+2026-09-23T14:41:50Z A4 A4-r19-main-p2 tree=r19 served=ade7362d8b37447756d702e7128b9265 treeMd5=ade7362d8b37447756d702e7128b9265 cpu=100 chrome.exe=10 hz=30 pageErrors=0 secs=319.5 paints/s=2.291 paints/sLast10=0 gapLast10=0ms | observed2fig=12.814 MiB (records 260640 B/2 + late 13176196 B/2267) proj6=38.443 MiB growthLast10=0% | lateMax=23.751 lateEvictedArm=0 evictedLast10=0 hitsLast10=0 lateFill/sLast10=0 firstDemand/sLast10=0 directBody/paint=0 directRim/paint=0 allTimeDistinct=2303 allTimeMiB=12.751 lateMissesArm=1554 walkInPaint=0 cachedEqWalked=true
+2026-09-23T14:44:59Z A4 A4-head-main-p2 tree=head served=18650781923c1e7ad875167239c99625 treeMd5=18650781923c1e7ad875167239c99625 cpu=100 chrome.exe=10 hz=30 pageErrors=0 secs=150.3 paints/s=36.0794 paints/sLast10=35.167 gapLast10=67ms | observed2fig=21.677 MiB (records 22730460 B/364 + late 0 B/0) proj6=65.032 MiB growthLast10=0% | lateMax=null lateEvictedArm=0 evictedLast10=0 hitsLast10=0 lateFill/sLast10=0 firstDemand/sLast10=0 directBody/paint=0 directRim/paint=0 allTimeDistinct=5502 allTimeMiB=21.677 lateMissesArm=0 walkInPaint=null cachedEqWalked=null
+2026-09-23T14:48:06Z A4 A4-r19-budgetdown-b105 tree=r19 served=999d138b25f10495a719183b09f81708 treeMd5=ade7362d8b37447756d702e7128b9265 cpu=100 chrome.exe=19 hz=30 pageErrors=0 secs=150.1 paints/s=27.9993 paints/sLast10=14.189 gapLast10=2650.1ms | observed2fig=20.987 MiB (records 260640 B/2 + late 21745324 B/3813) proj6=62.96 MiB growthLast10=-0.055% | lateMax=20.751 lateEvictedArm=1566 evictedLast10=131 hitsLast10=411 lateFill/sLast10=10.6172 firstDemand/sLast10=6.8466 directBody/paint=0.4615 directRim/paint=0.3706 allTimeDistinct=5172 allTimeMiB=27.734 lateMissesArm=5127 walkInPaint=0 cachedEqWalked=true
+2026-09-23T14:55:09Z A4 A4-head-cA4-p1 INVALID exit=null signal=SIGTERM cpu=100 chrome=38 tail=
+2026-09-23T14:55:15Z A4 driver end; HEAD tree removed (exists after: false)
+2026-09-23T14:56:19Z HEAD LF tree output\perf-s45-20260913\round19\verify\primary\head-tree-gates-1790175344142 md5 18650781923c1e7ad875167239c99625
+2026-09-23T14:56:58Z GATE s44head:main tree=LF-HEAD md5=18650781923c1e7ad875167239c99625 exit=0 signal=null 36s cpu=100% chrome.exe-before=26 out=s44head-main-1790175379441
+2026-09-23T14:56:58Z    | N-A {"clause":"late-pending-drain","symbol":"window.SwoobahXLPlay.__castS41().dispCache.latePending","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T14:56:58Z    | N-A {"clause":"record-fill-drain","symbol":"window.SwoobahXLPlay.__castS41().dispCache.fillQueued","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T14:56:58Z    | N-A {"clause":"late-fill-drain","symbol":"window.SwoobahXLPlay.__castS41().dispCache.lateQueued","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T14:56:58Z    | S44 display refresh {"medianDeltaMs":16.6,"hz":60}
+2026-09-23T14:56:58Z    | U1 B cyan idle: keys served on the FIRST sample 0 / ONLY after the 80 ms retry 0 [] / of 30; retries 30
+2026-09-23T14:56:58Z    | N-A {"clause":"B cyan idle: late-or-record service guard","symbol":"displayServed","typeof":"boolean","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T14:56:58Z    | U1 C cyan move: keys served on the FIRST sample 0 / ONLY after the 80 ms retry 0 [] / of 24; retries 24
+2026-09-23T14:56:58Z    | N-A {"clause":"C cyan move: late-or-record service guard","symbol":"displayServed","typeof":"boolean","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T14:56:58Z    | U1 B violet idle: keys served on the FIRST sample 0 / ONLY after the 80 ms retry 0 [] / of 30; retries 30
+2026-09-23T14:56:58Z    | N-A {"clause":"B violet idle: late-or-record service guard","symbol":"displayServed","typeof":"boolean","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T14:56:58Z    | U1 C violet move: keys served on the FIRST sample 0 / ONLY after the 80 ms retry 0 [] / of 24; retries 24
+2026-09-23T14:56:58Z    | N-A {"clause":"C violet move: late-or-record service guard","symbol":"displayServed","typeof":"boolean","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T14:56:58Z    | N-A {"clause":"H fillsInPaint (no lazy cell fill in a paint)","symbol":"fillsInPaint","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T14:56:58Z    | N-A {"clause":"H kernel-cost ceiling (builtEver / copyCells)","symbol":"builtEver","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T14:56:58Z    | N-A {"clause":"H decodeDead (round-11 counter)","symbol":"decodeDead","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T14:56:58Z    | N-A {"clause":"H scratchBlits (round-11 counter)","symbol":"scratchBlits","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T14:56:58Z    | U1 TOTALS: keys served on the FIRST sample 0, ONLY after the 80 ms retry 0, of 108
+2026-09-23T14:56:58Z    | GREEN-with-N-A - S44 engine evidence complete · pageerrors 0
+2026-09-23T14:56:58Z    | Hz 60 cpu 93 chrome 26
+2026-09-23T14:58:45Z GATE head:both tree=LF-HEAD md5=18650781923c1e7ad875167239c99625 exit=1 signal=null 105s cpu=100% chrome.exe-before=26 out=head-both-1790175418752
+2026-09-23T14:58:45Z    | all-cells: 3234 body cells + 0 rim cells over 280 records / 40 sheets | maxRecVsKer 85 maxRecVsRef 85 maxRimRecVsKer 0 | cells >= 2 LSB: 575 body, 0 rim, 575 vs reference | unfilled cells skipped: 0 body, 0 rim (round 12: never drawn from)
+2026-09-23T14:58:45Z    | N-A {"utc":"2026-09-23T14:57:18.858Z","cast":"s41","clause":"late-cell arm","symbol":"dispLate","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T14:58:45Z    | record budget (ITEM 5): {"harnessWalkedAllocated":22730460,"strips":364}
+2026-09-23T14:58:45Z    | N-A {"utc":"2026-09-23T14:57:18.861Z","cast":"s41","clause":"census.recordBytesCached","symbol":"recordBytesCached","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T14:58:45Z    | N-A {"utc":"2026-09-23T14:57:18.862Z","cast":"s41","clause":"ITEM 5 walk in paint","symbol":"recordByteWalkItersInPaint","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T14:58:45Z    | N-A {"utc":"2026-09-23T14:57:32.468Z","cast":"s41","clause":"census.demandFailed","symbol":"demandFailed","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T14:58:45Z    | N-A {"utc":"2026-09-23T14:57:32.470Z","cast":"s41","clause":"census.demandMsMax","symbol":"demandMsMax","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T14:58:45Z    | N-A {"utc":"2026-09-23T14:57:32.471Z","cast":"s41","clause":"census.inBlit","symbol":"inBlit","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T14:58:45Z    | N-A {"utc":"2026-09-23T14:57:32.472Z","cast":"s41","clause":"census.inDemandBuild","symbol":"inDemandBuild","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T14:58:45Z    | N-A {"utc":"2026-09-23T14:57:32.473Z","cast":"s41","clause":"census.demandSync","symbol":"demandSync","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T14:58:45Z    | N-A {"utc":"2026-09-23T14:57:32.474Z","cast":"s41","clause":"census.decodeDead","symbol":"decodeDead","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T14:58:45Z    | N-A {"utc":"2026-09-23T14:57:32.475Z","cast":"s41","clause":"census.scratchBlits","symbol":"scratchBlits","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T14:58:45Z    | N-A {"utc":"2026-09-23T14:57:32.475Z","cast":"s41","clause":"census.fillsInPaint","symbol":"fillsInPaint","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T14:58:45Z    | record-key arm: {"keys":30,"invalidKeys":30,"nullSource":0,"recordKeys":0,"redKeys":0,"redRecordBlank":0,"redRecordCells":0,"blankTotal":0,"maskReads":0,"sources":{"(absent)":30},"recordsBefore":[{"fig":"cyan","clip":"blink","skin":"front","w":36,"h":34,"frames":3},{"fig":"cyan","clip":"blink","skin":"side","w":36,"h":34,"frames":3},{"fig":"cyan","clip":"idle","skin":"back","w":33,"h":31,"frames":30},{"fig":"cyan","clip":"idle","skin":"back","w":31,"h":29,"frames":30},{"fig":"cyan","clip":"idle","skin":"back","w":36,"h":34,"frames":30},{"fig":"cyan","clip":"idle","skin":"back","w":38,"h":35,"frames":30},{"fig":"cyan","clip":"idle","skin":"back","w":41,"h":38,"frames":30},{"fig":"cyan","clip"...
+2026-09-23T14:58:45Z    | N-A {"utc":"2026-09-23T14:57:51.614Z","cast":"s41","clause":"record-key arm per-draw source gates (ITEM 1 b, ITEM 6)","symbol":"displaySource","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T14:58:45Z    | phone arm: 2 body cells, dpr 2.625 | max |delta| vs the kernel 34 | records retained on the phone 0 | widths cyan/move#22 112x104 (rect 111.57530655663157x104.13695278618947), violet/move#10 125x129 (rect 124.54233780631766x128.69374906652826)
+2026-09-23T14:58:45Z    | phone resident rim arm: 0 key(s), 0 filled cells, 0 differing, max 0 | widths
+2026-09-23T14:58:45Z    | N-A {"utc":"2026-09-23T14:58:45.610Z","cast":"s41","clause":"phone-rim LSB (resident rim strips / late bitmaps)","symbol":"rimCells","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T14:58:45Z    | --- _probe-dispagree RED  --- named N-A rows 13 wait rows 0
+2026-09-23T14:58:45Z    | N-A late-cell arm dispLate typeof=undefined grep=0 N-A asserted absence
+2026-09-23T14:58:45Z    | N-A census.recordBytesCached recordBytesCached typeof=undefined grep=0 N-A asserted absence
+2026-09-23T14:58:45Z    | N-A ITEM 5 walk in paint recordByteWalkItersInPaint typeof=undefined grep=0 N-A asserted absence
+2026-09-23T14:58:45Z    | N-A census.demandFailed demandFailed typeof=undefined grep=0 N-A asserted absence
+2026-09-23T14:58:45Z    | N-A census.demandMsMax demandMsMax typeof=undefined grep=0 N-A asserted absence
+2026-09-23T14:58:45Z    | N-A census.inBlit inBlit typeof=undefined grep=0 N-A asserted absence
+2026-09-23T14:58:45Z    | N-A census.inDemandBuild inDemandBuild typeof=undefined grep=0 N-A asserted absence
+2026-09-23T14:58:45Z    | N-A census.demandSync demandSync typeof=undefined grep=0 N-A asserted absence
+2026-09-23T14:58:45Z    | N-A census.decodeDead decodeDead typeof=undefined grep=0 N-A asserted absence
+2026-09-23T14:58:45Z    | N-A census.scratchBlits scratchBlits typeof=undefined grep=0 N-A asserted absence
+2026-09-23T14:58:45Z    | N-A census.fillsInPaint fillsInPaint typeof=undefined grep=0 N-A asserted absence
+2026-09-23T14:58:45Z    | N-A record-key arm per-draw source gates (ITEM 1 b, ITEM 6) displaySource typeof=undefined grep=0 N-A asserted absence
+2026-09-23T14:58:45Z    | N-A phone-rim LSB (resident rim strips / late bitmaps) rimCells typeof=undefined grep=0 N-A asserted absence
+2026-09-23T14:58:45Z    | FAIL s41 all-cells: record vs kernel max |delta| 85 on 575 of 3234 cells (must be <= 1)
+2026-09-23T14:58:45Z    | FAIL s41 all-cells: record vs ONE clean reference resample max |delta| 85 on 575 of 3234 cells (must be <= 1)
+2026-09-23T14:58:45Z    | FAIL s41 all-cells: 280 records walked under shipped S41_DISP_RECORDS_MAX=2
+2026-09-23T14:58:45Z    | FAIL s41: no RIM cells were walked in the record walk (0) or the late-cell arm (n/a) - the rim half of the law is vacuous
+2026-09-23T14:58:45Z    | FAIL s41 cam0-f0: max |delta| 78 over 1376 px (floor 2), bbox [641,224,688,412]
+2026-09-23T14:58:45Z    | FAIL s41 cam0-f1: max |delta| 79 over 1379 px (floor 2), bbox [639,224,686,413]
+2026-09-23T14:58:45Z    | FAIL INVALID: s41 cam0-f30: the cached and direct loads painted a different figure/clip/frame/rect (U8: never skipped)
+2026-09-23T14:58:45Z    | FAIL s41 cam0-f30: max |delta| 93 over 1303 px (floor 2), bbox [644,277,675,338]
+2026-09-23T14:58:45Z    | FAIL INVALID: s41 cam0-f59: the cached and direct loads painted a different figure/clip/frame/rect (U8: never skipped)
+2026-09-23T14:58:45Z    | FAIL s41 cam0-f59: max |delta| 123 over 1319 px (floor 2), bbox [585,245,682,305]
+2026-09-23T14:58:45Z    | FAIL INVALID: s41 cam0-f88: the cached and direct loads painted a different figure/clip/frame/rect (U8: never skipped)
+2026-09-23T14:58:45Z    | FAIL s41 cam0-f88: max |delta| 173 over 1301 px (floor 2), bbox [532,221,721,311]
+2026-09-23T14:58:45Z    | FAIL INVALID: s41 cam0-f89: the cached and direct loads painted a different figure/clip/frame/rect (U8: never skipped)
+2026-09-23T14:58:45Z    | FAIL s41 cam0-f89: max |delta| 96 over 1267 px (floor 2), bbox [530,221,723,314]
+2026-09-23T14:58:45Z    | FAIL INVALID: s41 cam3750-f0: the cached and direct loads painted a different figure/clip/frame/rect (U8: never skipped)
+2026-09-23T14:58:45Z    | FAIL s41 cam3750-f0: max |delta| 84 over 1348 px (floor 2), bbox [640,223,687,412]
+2026-09-23T14:58:45Z    | FAIL INVALID: s41 cam3750-f1: the cached and direct loads painted a different figure/clip/frame/rect (U8: never skipped)
+2026-09-23T14:58:45Z    | FAIL s41 cam3750-f1: max |delta| 78 over 1362 px (floor 2), bbox [638,223,685,413]
+2026-09-23T14:58:45Z    | FAIL INVALID: s41 cam3750-f30: the cached and direct loads painted a different figure/clip/frame/rect (U8: never skipped)
+2026-09-23T14:58:45Z    | FAIL s41 cam3750-f30: max |delta| 101 over 1316 px (floor 2), bbox [643,276,674,338]
+2026-09-23T14:58:45Z    | FAIL INVALID: s41 cam3750-f59: the cached and direct loads painted a different figure/clip/frame/rect (U8: never skipped)
+2026-09-23T14:58:45Z    | FAIL s41 cam3750-f59: max |delta| 139 over 1321 px (floor 2), bbox [583,244,680,305]
+2026-09-23T14:58:45Z    | FAIL INVALID: s41 cam3750-f88: the cached and direct loads painted a different figure/clip/frame/rect (U8: never skipped)
+2026-09-23T14:58:45Z    | FAIL s41 cam3750-f88: max |delta| 104 over 1285 px (floor 2), bbox [530,221,720,311]
+2026-09-23T14:58:45Z    | FAIL INVALID: s41 cam3750-f89: the cached and direct loads painted a different figure/clip/frame/rect (U8: never skipped)
+2026-09-23T14:58:45Z    | FAIL s41 cam3750-f89: max |delta| 127 over 1307 px (floor 2), bbox [528,220,722,313]
+2026-09-23T14:58:45Z    | FAIL INVALID: record-key arm 30 key(s) differ in width/frame/rect between the loads (U8: never skipped)
+2026-09-23T14:58:45Z    | FAIL phone arm: screen-context body resample vs the kernel max |delta| 34 (stated bound 1)
+2026-09-23T14:58:45Z    | launches: desktop-cached:cpu99/chrome27/flagstrue/served18650781 desktop-direct:cpu93/chrome26/flagstrue/served18650781 desktop-recordkey-cached:cpu99/chrome27/flagstrue/served18650781 desktop-recordkey-direct:cpu99/chrome28/flagstrue/served18650781 desktop-cached:cpu93/chrome28/flagstrue/served18650781 desktop-direct:cpu91/chrome29/flagstrue/served18650781 phone:cpu91/chrome28/flagstrue/served18650781 phone-forced-cacheable-rim:cpu94/chrome27/flagstrue/served18650781
+2026-09-23T14:58:45Z    | Hz per launch: desktop-cached=60 desktop-direct=60 desktop-recordkey-cached=60 desktop-recordkey-direct=60 desktop-cached=60 desktop-direct=60 phone=60 phone-forced-cacheable-rim=60
+2026-09-23T15:00:47Z GATE r19:both tree=r19 md5=ade7362d8b37447756d702e7128b9265 exit=0 signal=null 120s cpu=91% chrome.exe-before=26 out=r19-both-1790175525977
+2026-09-23T15:00:47Z    | all-cells: 48 body cells + 0 rim cells over 2 records / 2 sheets | maxRecVsKer 0 maxRecVsRef 0 maxRimRecVsKer 0 | cells >= 2 LSB: 0 body, 0 rim, 0 vs reference | unfilled cells skipped: 0 body, 0 rim (round 12: never drawn from)
+2026-09-23T15:00:47Z    | late-cells: 392 resident bitmaps (body 185 rim 207 ) max 0 cells >=2 0
+2026-09-23T15:00:47Z    | record budget (ITEM 5): {"recordBytesCached":260640,"recordBytesWalkedProduct":260640,"harnessWalkedAllocated":260640,"strips":2,"walkIters":1680,"walkItersInPaint":0,"directCells":191,"directRimCells":210}
+2026-09-23T15:00:47Z    | record-key arm: {"keys":30,"invalidKeys":0,"nullSource":0,"recordKeys":1,"redKeys":0,"redRecordBlank":0,"redRecordCells":0,"blankTotal":0,"maskReads":0,"sources":{"direct":29,"record":1},"recordsBefore":[{"fig":"cyan","clip":"blink","skin":"front","w":35,"h":33,"filled":1,"frames":3},{"fig":"cyan","clip":"idle","skin":"front","w":35,"h":33,"filled":1,"frames":30}],"directOff":true}
+2026-09-23T15:00:47Z    | phone arm: 2 body cells, dpr 2.625 | max |delta| vs the kernel 0 | records retained on the phone 0 | widths cyan/move#23 112x105 (rect 112x105), violet/move#11 125x129 (rect 125x129)
+2026-09-23T15:00:47Z    | phone resident rim arm: 24 key(s), 24 filled cells, 0 differing, max 0 | widths cyan/move/front late 112x105#8, cyan/move/front late 112x105#9, cyan/move/front late 112x105#10, cyan/move/front late 112x105#11, cyan/move/front late 112x105#17, cyan/move/front late 113x105#18, cyan/move/front late 113x105#19, cyan/move/front late 113x105#20, cyan/move/front late 113x105#21, cyan/move/front late 113x105#22, cyan/move/front late 113x105#23, cyan/move/front late 113x105#0, cyan/move/front late 113x105#1, cyan/move/front late 113x105#2, cyan/move/front late 113x105#3, cyan/move/front late 113x105#4, cyan/move/front late 113x105#5, cyan/move/front late 115x107#6, cyan/move/front late 115x107#7, cya...
+2026-09-23T15:00:47Z    | --- _probe-dispagree GREEN  --- named N-A rows 0 wait rows 0
+2026-09-23T15:00:47Z    | launches: desktop-cached:cpu97/chrome26/flagstrue/servedade7362d desktop-direct:cpu99/chrome28/flagstrue/servedade7362d desktop-recordkey-cached:cpu94/chrome26/flagstrue/servedade7362d desktop-recordkey-direct:cpu96/chrome26/flagstrue/servedade7362d desktop-cached:cpu99/chrome25/flagstrue/servedade7362d desktop-direct:cpu100/chrome26/flagstrue/servedade7362d phone:cpu100/chrome27/flagstrue/servedade7362d phone-forced-cacheable-rim:cpu94/chrome26/flagstrue/servedade7362d
+2026-09-23T15:00:47Z    | Hz per launch: desktop-cached=60 desktop-direct=60 desktop-recordkey-cached=60 desktop-recordkey-direct=60 desktop-cached=60 desktop-direct=60 phone=60 phone-forced-cacheable-rim=60
+2026-09-23T15:04:24Z GATE r19:nomask tree=r19 md5=ade7362d8b37447756d702e7128b9265 exit=1 signal=null 213s cpu=100% chrome.exe-before=19 out=r19-nomask-1790175647629
+2026-09-23T15:04:24Z    | all-cells: 48 body cells + 0 rim cells over 2 records / 2 sheets | maxRecVsKer 0 maxRecVsRef 0 maxRimRecVsKer 0 | cells >= 2 LSB: 0 body, 0 rim, 0 vs reference | unfilled cells skipped: 0 body, 0 rim (round 12: never drawn from)
+2026-09-23T15:04:24Z    | late-cells: 389 resident bitmaps (body 182 rim 207 ) max 0 cells >=2 0
+2026-09-23T15:04:24Z    | record budget (ITEM 5): {"recordBytesCached":260640,"recordBytesWalkedProduct":260640,"harnessWalkedAllocated":260640,"strips":2,"walkIters":1680,"walkItersInPaint":0,"directCells":193,"directRimCells":216}
+2026-09-23T15:04:24Z    | record-key arm: {"keys":30,"invalidKeys":0,"nullSource":0,"recordKeys":30,"redKeys":29,"redRecordBlank":29,"redRecordCells":29,"blankTotal":30,"maskReads":33,"sources":{"record":30},"recordsBefore":[{"fig":"cyan","clip":"blink","skin":"front","w":35,"h":33,"filled":1,"frames":3},{"fig":"cyan","clip":"idle","skin":"front","w":35,"h":33,"filled":1,"frames":30}],"directOff":true}
+2026-09-23T15:04:24Z    | nomask-control coverage (record-key arm): PRODUCT mask reads 33 | PRODUCT blank blits 30 | RED keys 29 | RED keys with source record AND blank-blit delta >= 1 29 | RED record cells 29
+2026-09-23T15:04:24Z    | nomask control FIRED through the PRODUCT blit: 30 blank blits, 29 RED record-served key(s), 29 RED record cell(s)
+2026-09-23T15:04:24Z    | phone arm: 2 body cells, dpr 2.625 | max |delta| vs the kernel 28 | records retained on the phone 0 | widths cyan/move#0 112x105 (rect 112x105), violet/move#12 125x129 (rect 125x129)
+2026-09-23T15:04:24Z    | phone resident rim arm: 24 key(s), 24 filled cells, 0 differing, max 0 | widths cyan/move/front late 112x105#8, cyan/move/front late 112x105#9, cyan/move/front late 112x105#10, cyan/move/front late 112x105#11, cyan/move/front late 112x105#17, cyan/move/front late 113x105#18, cyan/move/front late 113x105#19, cyan/move/front late 113x105#20, cyan/move/front late 113x105#21, cyan/move/front late 113x105#22, cyan/move/front late 113x105#23, cyan/move/front late 113x105#0, cyan/move/front late 113x105#1, cyan/move/front late 113x105#2, cyan/move/front late 113x105#3, cyan/move/front late 113x105#4, cyan/move/front late 113x105#5, cyan/move/front late 115x107#6, cyan/move/front late 115x107#7, cya...
+2026-09-23T15:04:24Z    | --- _probe-dispagree RED (control=nomask) --- named N-A rows 0 wait rows 0
+2026-09-23T15:04:24Z    | FAIL record-key arm: 29 key(s) with max |delta| >= 2 between the cached and the direct load
+2026-09-23T15:04:24Z    | FAIL phone arm: screen-context body resample vs the kernel max |delta| 28 (stated bound 1)
+2026-09-23T15:04:24Z    | launches: desktop-cached:cpu100/chrome19/flagstrue/servedade7362d desktop-direct:cpu100/chrome18/flagstrue/servedade7362d desktop-recordkey-cached:cpu100/chrome26/flagstrue/servedade7362d desktop-recordkey-direct:cpu100/chrome20/flagstrue/servedade7362d phone:cpu100/chrome19/flagstrue/servedade7362d phone-forced-cacheable-rim:cpu100/chrome27/flagstrue/servedade7362d
+2026-09-23T15:04:24Z    | Hz per launch: desktop-cached=60 desktop-direct=60 desktop-recordkey-cached=60 desktop-recordkey-direct=60 phone=60 phone-forced-cacheable-rim=60
+2026-09-23T15:06:27Z GATE a7:nodeadline@0 tree=r19 md5=ade7362d8b37447756d702e7128b9265 exit=0 signal=null 121s cpu=100% chrome.exe-before=27 out=a7-nodeadline@0-1790175864106
+2026-09-23T15:06:27Z    | {"criterion":"A7","tag":"a7-nodeadline@0-1790175864106","control":"nodeadline","treeMd5":"ade7362d8b37447756d702e7128b9265","servedMd5":"723edfa2c23305750626a90768087314","xlplaySource":"C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\js\\xlplay.js","throttle":4,"settleMs":0,"chromeExeBeforeLaunch":27,"displayRefresh":{"medianDeltaMs":16.9,"hz":59},"pageErrors":0,"pageErrorMessages":[],"grepFillSlice":12,"schedulerCallsSeen":545,"slicesTimed":500,"windowSec":47.6,"fixedN":500,"p50":1,"p95":4,"p99":5.1,"max":12.9,"overLine":25,"lineMs":4,"status":"GREEN-ARM"}
+2026-09-23T15:08:14Z GATE a7:nodeadline@10000 tree=r19 md5=ade7362d8b37447756d702e7128b9265 exit=0 signal=null 103s cpu=100% chrome.exe-before=26 out=a7-nodeadline@10000-1790175987860
+2026-09-23T15:08:14Z    | {"criterion":"A7","tag":"a7-nodeadline@10000-1790175987860","control":"nodeadline","treeMd5":"ade7362d8b37447756d702e7128b9265","servedMd5":"723edfa2c23305750626a90768087314","xlplaySource":"C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\js\\xlplay.js","throttle":4,"settleMs":10000,"chromeExeBeforeLaunch":26,"displayRefresh":{"medianDeltaMs":16.8,"hz":60},"pageErrors":0,"pageErrorMessages":[],"grepFillSlice":12,"schedulerCallsSeen":673,"slicesTimed":500,"windowSec":51.1,"fixedN":500,"p50":0.6,"p95":3.8,"p99":6.7,"max":15.3,"overLine":21,"lineMs":4,"status":"GREEN-ARM"}
+2026-09-23T15:10:11Z GATE a7:@0 tree=r19 md5=ade7362d8b37447756d702e7128b9265 exit=0 signal=null 113s cpu=100% chrome.exe-before=26 out=a7-@0-1790176094844
+2026-09-23T15:10:11Z    | {"criterion":"A7","tag":"a7-@0-1790176094844","control":null,"treeMd5":"ade7362d8b37447756d702e7128b9265","servedMd5":"ade7362d8b37447756d702e7128b9265","xlplaySource":"C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\js\\xlplay.js","throttle":4,"settleMs":0,"chromeExeBeforeLaunch":21,"displayRefresh":{"medianDeltaMs":17.1,"hz":58},"pageErrors":0,"pageErrorMessages":[],"grepFillSlice":12,"schedulerCallsSeen":548,"slicesTimed":500,"windowSec":59.9,"fixedN":500,"p50":1.6,"p95":2.4,"p99":3.7,"max":7.8,"overLine":5,"lineMs":4,"status":"GREEN-ARM"}
+2026-09-23T15:12:03Z GATE r19:main tree=r19 md5=ade7362d8b37447756d702e7128b9265 exit=0 signal=null 107s cpu=100% chrome.exe-before=27 out=r19-main-1790176211975
+2026-09-23T15:12:03Z    | all-cells: 48 body cells + 0 rim cells over 2 records / 2 sheets | maxRecVsKer 0 maxRecVsRef 0 maxRimRecVsKer 0 | cells >= 2 LSB: 0 body, 0 rim, 0 vs reference | unfilled cells skipped: 0 body, 0 rim (round 12: never drawn from)
+2026-09-23T15:12:03Z    | late-cells: 390 resident bitmaps (body 183 rim 207 ) max 0 cells >=2 0
+2026-09-23T15:12:03Z    | record budget (ITEM 5): {"recordBytesCached":260640,"recordBytesWalkedProduct":260640,"harnessWalkedAllocated":260640,"strips":2,"walkIters":1680,"walkItersInPaint":0,"directCells":195,"directRimCells":218}
+2026-09-23T15:12:03Z    | record-key arm: {"keys":30,"invalidKeys":0,"nullSource":0,"recordKeys":1,"redKeys":0,"redRecordBlank":0,"redRecordCells":0,"blankTotal":0,"maskReads":0,"sources":{"direct":29,"record":1},"recordsBefore":[{"fig":"cyan","clip":"blink","skin":"front","w":35,"h":33,"filled":1,"frames":3},{"fig":"cyan","clip":"idle","skin":"front","w":35,"h":33,"filled":1,"frames":30}],"directOff":true}
+2026-09-23T15:12:03Z    | phone arm: 2 body cells, dpr 2.625 | max |delta| vs the kernel 0 | records retained on the phone 0 | widths cyan/move#23 112x105 (rect 112x105), violet/move#11 125x129 (rect 125x129)
+2026-09-23T15:12:03Z    | phone resident rim arm: 24 key(s), 24 filled cells, 0 differing, max 0 | widths cyan/move/front late 112x105#8, cyan/move/front late 112x105#9, cyan/move/front late 112x105#10, cyan/move/front late 112x105#11, cyan/move/front late 112x105#17, cyan/move/front late 113x105#18, cyan/move/front late 113x105#19, cyan/move/front late 113x105#20, cyan/move/front late 113x105#21, cyan/move/front late 113x105#22, cyan/move/front late 113x105#23, cyan/move/front late 113x105#0, cyan/move/front late 113x105#1, cyan/move/front late 113x105#2, cyan/move/front late 113x105#3, cyan/move/front late 113x105#4, cyan/move/front late 113x105#5, cyan/move/front late 115x107#6, cyan/move/front late 115x107#7, cya...
+2026-09-23T15:12:03Z    | --- _probe-dispagree GREEN  --- named N-A rows 0 wait rows 0
+2026-09-23T15:12:03Z    | launches: desktop-cached:cpu100/chrome27/flagstrue/servedade7362d desktop-direct:cpu100/chrome28/flagstrue/servedade7362d desktop-recordkey-cached:cpu100/chrome27/flagstrue/servedade7362d desktop-recordkey-direct:cpu100/chrome18/flagstrue/servedade7362d phone:cpu100/chrome28/flagstrue/servedade7362d phone-forced-cacheable-rim:cpu100/chrome30/flagstrue/servedade7362d
+2026-09-23T15:12:03Z    | Hz per launch: desktop-cached=60 desktop-direct=60 desktop-recordkey-cached=60 desktop-recordkey-direct=60 phone=60 phone-forced-cacheable-rim=60
+2026-09-23T15:12:27Z GATE s44r19:main tree=r19 md5=ade7362d8b37447756d702e7128b9265 exit=0 signal=null 21s cpu=100% chrome.exe-before=27 out=s44r19-main-1790176323789
+2026-09-23T15:12:27Z    | S44 display refresh {"medianDeltaMs":16.6,"hz":60}
+2026-09-23T15:12:27Z    | U1 B cyan idle: keys served on the FIRST sample 23 / ONLY after the 80 ms retry 7 [2,3,4,9,12,21,25] / of 30; retries 7
+2026-09-23T15:12:27Z    | U1 C cyan move: keys served on the FIRST sample 24 / ONLY after the 80 ms retry 0 [] / of 24; retries 0
+2026-09-23T15:12:27Z    | U1 B violet idle: keys served on the FIRST sample 30 / ONLY after the 80 ms retry 0 [] / of 30; retries 0
+2026-09-23T15:12:27Z    | U1 C violet move: keys served on the FIRST sample 24 / ONLY after the 80 ms retry 0 [] / of 24; retries 0
+2026-09-23T15:12:27Z    | U1 TOTALS: keys served on the FIRST sample 101, ONLY after the 80 ms retry 7, of 108
+2026-09-23T15:12:27Z    | GREEN - S44 engine evidence complete · pageerrors 0
+2026-09-23T15:12:27Z    | Hz 60 cpu 100 chrome 27
+2026-09-23T15:12:29Z HEAD LF tree removed (exists after: false)
+2026-09-23T15:13:13Z A4 driver start plan=r19::-p3 HEAD LF tree output\perf-s45-20260913\round19\verify\primary\head-tree-a4-1790176350302 md5 18650781923c1e7ad875167239c99625 r19 ade7362d8b37447756d702e7128b9265
+2026-09-23T15:16:13Z A4 A4-r19-main-p3 tree=r19 served=ade7362d8b37447756d702e7128b9265 treeMd5=ade7362d8b37447756d702e7128b9265 cpu=99 chrome.exe=17 hz=58 pageErrors=0 secs=150.2 paints/s=42.1182 paints/sLast10=40.095 gapLast10=83.3ms | observed2fig=23.993 MiB (records 260640 B/2 + late 24898244 B/4267) proj6=71.98 MiB growthLast10=-0.017% | lateMax=23.751 lateEvictedArm=2206 evictedLast10=231 hitsLast10=1276 lateFill/sLast10=20.8846 firstDemand/sLast10=16.5501 directBody/paint=0.3366 directRim/paint=0.2801 allTimeDistinct=6136 allTimeMiB=33.671 lateMissesArm=6613 walkInPaint=0 cachedEqWalked=true
+2026-09-23T15:16:17Z A4 driver end; HEAD tree removed (exists after: false)
+2026-09-23T15:17:06Z A4 driver start plan=r19:budgetdown:-b105p2:a4c-vero-bud.mjs:10.5:150,r19::-p4:::150,r19:budgetdown:-b108:a4c-vero-bud.mjs:10.8:150,r19::-long300:::300 HEAD LF tree output\perf-s45-20260913\round19\verify\primary\head-tree-a4-1790176589639 md5 18650781923c1e7ad875167239c99625 r19 ade7362d8b37447756d702e7128b9265
+2026-09-23T15:20:05Z A4 A4-r19-budgetdown-b105p2 tree=r19 served=999d138b25f10495a719183b09f81708 treeMd5=ade7362d8b37447756d702e7128b9265 cpu=97 chrome.exe=16 hz=60 pageErrors=0 secs=150.3 paints/s=45.777 paints/sLast10=44.346 gapLast10=117.1ms | observed2fig=20.987 MiB (records 371520 B/3 + late 21634900 B/3661) proj6=62.961 MiB growthLast10=-0.038% | lateMax=20.646 lateEvictedArm=3927 evictedLast10=461 hitsLast10=1281 lateFill/sLast10=33.3333 firstDemand/sLast10=14.3559 directBody/paint=0.4789 directRim/paint=0.3814 allTimeDistinct=6257 allTimeMiB=34.293 lateMissesArm=8166 walkInPaint=0 cachedEqWalked=true
+2026-09-23T15:23:05Z A4 A4-r19-main-p4 tree=r19 served=ade7362d8b37447756d702e7128b9265 treeMd5=ade7362d8b37447756d702e7128b9265 cpu=97 chrome.exe=16 hz=60 pageErrors=0 secs=150.2 paints/s=49.049 paints/sLast10=51.803 gapLast10=50.1ms | observed2fig=23.987 MiB (records 260640 B/2 + late 24891144 B/4312) proj6=71.96 MiB growthLast10=-0.048% | lateMax=23.751 lateEvictedArm=2667 evictedLast10=360 hitsLast10=1477 lateFill/sLast10=37.0444 firstDemand/sLast10=11.9849 directBody/paint=0.4876 directRim/paint=0.4168 allTimeDistinct=6376 allTimeMiB=34.959 lateMissesArm=7655 walkInPaint=0 cachedEqWalked=true
+2026-09-23T15:26:08Z A4 A4-r19-budgetdown-b108 tree=r19 served=59f2d85b2123be4af9b2c441736d6632 treeMd5=ade7362d8b37447756d702e7128b9265 cpu=100 chrome.exe=18 hz=60 pageErrors=0 secs=150.3 paints/s=41.7346 paints/sLast10=39.194 gapLast10=133.1ms | observed2fig=21.57 MiB (records 260640 B/2 + late 22356788 B/3817) proj6=64.709 MiB growthLast10=0% | lateMax=21.351 lateEvictedArm=3465 evictedLast10=534 hitsLast10=955 lateFill/sLast10=46.169 firstDemand/sLast10=13.4578 directBody/paint=0.6992 directRim/paint=0.6065 allTimeDistinct=6275 allTimeMiB=34.379 lateMissesArm=7548 walkInPaint=0 cachedEqWalked=true
+2026-09-23T15:31:43Z A4 A4-r19-main-long300 tree=r19 served=ade7362d8b37447756d702e7128b9265 treeMd5=ade7362d8b37447756d702e7128b9265 cpu=100 chrome.exe=16 hz=30 pageErrors=0 secs=300.6 paints/s=24.305 paints/sLast10=0 gapLast10=0ms | observed2fig=23.995 MiB (records 260640 B/2 + late 24900208 B/4249) proj6=71.986 MiB growthLast10=0% | lateMax=23.751 lateEvictedArm=3727 evictedLast10=0 hitsLast10=0 lateFill/sLast10=0 firstDemand/sLast10=0 directBody/paint=0 directRim/paint=0 allTimeDistinct=6496 allTimeMiB=35.458 lateMissesArm=8151 walkInPaint=0 cachedEqWalked=true
+2026-09-23T15:31:49Z A4 driver end; HEAD tree removed (exists after: false)
+2026-09-23T15:33:15Z GATE r19:lateshift tree=r19 md5=ade7362d8b37447756d702e7128b9265 exit=1 signal=null 75s cpu=100% chrome.exe-before=0 out=r19-lateshift-1790177517631
+2026-09-23T15:33:15Z    | all-cells: 6 body cells + 0 rim cells over 2 records / 2 sheets | maxRecVsKer 0 maxRecVsRef 0 maxRimRecVsKer 0 | cells >= 2 LSB: 0 body, 0 rim, 0 vs reference | unfilled cells skipped: 0 body, 0 rim (round 12: never drawn from)
+2026-09-23T15:33:15Z    | late-cells: 421 resident bitmaps (body 218 rim 203 ) max 255 cells >=2 421
+2026-09-23T15:33:15Z    | record budget (ITEM 5): {"recordBytesCached":32580,"recordBytesWalkedProduct":32580,"harnessWalkedAllocated":32580,"strips":2,"walkIters":1680,"walkItersInPaint":0,"directCells":222,"directRimCells":206}
+2026-09-23T15:33:15Z    | lateshift-control coverage: 421 late cell(s) >= floor
+2026-09-23T15:33:15Z    | record-key arm: {"keys":30,"invalidKeys":0,"nullSource":0,"recordKeys":1,"redKeys":0,"redRecordBlank":0,"redRecordCells":0,"blankTotal":0,"maskReads":0,"sources":{"direct":29,"record":1},"recordsBefore":[{"fig":"cyan","clip":"blink","skin":"front","w":35,"h":33,"filled":1,"frames":3},{"fig":"cyan","clip":"idle","skin":"front","w":35,"h":33,"filled":1,"frames":30}],"directOff":true}
+2026-09-23T15:33:15Z    | phone arm: 2 body cells, dpr 2.625 | max |delta| vs the kernel 0 | records retained on the phone 0 | widths cyan/move#23 112x105 (rect 112x105), violet/move#11 125x129 (rect 125x129)
+2026-09-23T15:33:15Z    | phone resident rim arm: 24 key(s), 24 filled cells, 24 differing, max 255 | widths cyan/move/front late 112x105#8, cyan/move/front late 112x105#9, cyan/move/front late 112x105#10, cyan/move/front late 112x105#11, cyan/move/front late 112x105#17, cyan/move/front late 113x105#18, cyan/move/front late 113x105#19, cyan/move/front late 113x105#20, cyan/move/front late 113x105#21, cyan/move/front late 113x105#22, cyan/move/front late 113x105#23, cyan/move/front late 113x105#0, cyan/move/front late 113x105#1, cyan/move/front late 113x105#2, cyan/move/front late 113x105#3, cyan/move/front late 113x105#4, cyan/move/front late 113x105#5, cyan/move/front late 115x107#6, cyan/move/front late 115x107#7, ...
+2026-09-23T15:33:15Z    | --- _probe-dispagree RED (control=lateshift) --- named N-A rows 0 wait rows 0
+2026-09-23T15:33:15Z    | FAIL s41 late-cell arm: bitmap vs kernel max |delta| 255 on 421 of 421 cells
+2026-09-23T15:33:15Z    | FAIL s41 cam0-f0: max |delta| 85 over 1229 px (floor 2), bbox [642,225,687,411]
+2026-09-23T15:33:15Z    | FAIL s41 cam0-f1: max |delta| 86 over 1224 px (floor 2), bbox [640,225,685,411]
+2026-09-23T15:33:15Z    | FAIL s41 cam0-f30: max |delta| 73 over 1171 px (floor 2), bbox [644,277,675,338]
+2026-09-23T15:33:15Z    | FAIL s41 cam0-f59: max |delta| 83 over 1161 px (floor 2), bbox [586,246,681,305]
+2026-09-23T15:33:15Z    | FAIL s41 cam3750-f0: max |delta| 85 over 1227 px (floor 2), bbox [641,224,686,411]
+2026-09-23T15:33:15Z    | FAIL s41 cam3750-f1: max |delta| 86 over 1223 px (floor 2), bbox [639,224,684,411]
+2026-09-23T15:33:15Z    | FAIL s41 cam3750-f30: max |delta| 73 over 1171 px (floor 2), bbox [643,277,674,338]
+2026-09-23T15:33:15Z    | FAIL s41 cam3750-f59: max |delta| 81 over 1162 px (floor 2), bbox [584,245,680,304]
+2026-09-23T15:33:15Z    | FAIL s41 cam3750-f88: max |delta| 82 over 1155 px (floor 2), bbox [531,222,719,310]
+2026-09-23T15:33:15Z    | FAIL s41 cam3750-f89: max |delta| 98 over 1167 px (floor 2), bbox [529,222,721,312]
+2026-09-23T15:33:15Z    | FAIL phone rim arm: resident rim bitmap vs harness reference max |delta| 255 (must be <= 1)
+2026-09-23T15:33:15Z    | launches: desktop-cached:cpu97/chrome0/flagstrue/servedade7362d desktop-direct:cpu99/chrome0/flagstrue/servedade7362d desktop-recordkey-cached:cpu94/chrome0/flagstrue/servedade7362d desktop-recordkey-direct:cpu99/chrome19/flagstrue/servedade7362d phone:cpu100/chrome21/flagstrue/servedade7362d phone-forced-cacheable-rim:cpu100/chrome24/flagstrue/servedade7362d
+2026-09-23T15:33:15Z    | Hz per launch: desktop-cached=60 desktop-direct=60 desktop-recordkey-cached=60 desktop-recordkey-direct=60 phone=60 phone-forced-cacheable-rim=60
+2026-09-23T15:34:04Z GATE r19:directnooff tree=r19 md5=ade7362d8b37447756d702e7128b9265 exit=1 signal=null 47s cpu=99% chrome.exe-before=23 out=r19-directnooff-1790177595202
+2026-09-23T15:34:04Z    | all-cells: 48 body cells + 0 rim cells over 2 records / 2 sheets | maxRecVsKer 0 maxRecVsRef 0 maxRimRecVsKer 0 | cells >= 2 LSB: 0 body, 0 rim, 0 vs reference | unfilled cells skipped: 0 body, 0 rim (round 12: never drawn from)
+2026-09-23T15:34:04Z    | late-cells: 369 resident bitmaps (body 174 rim 195 ) max 0 cells >=2 0
+2026-09-23T15:34:04Z    | record budget (ITEM 5): {"recordBytesCached":260640,"recordBytesWalkedProduct":260640,"harnessWalkedAllocated":260640,"strips":2,"walkIters":1680,"walkItersInPaint":0,"directCells":178,"directRimCells":198}
+2026-09-23T15:34:04Z    | record-key arm: {"keys":30,"invalidKeys":0,"nullSource":0,"recordKeys":1,"redKeys":0,"redRecordBlank":0,"redRecordCells":0,"blankTotal":0,"maskReads":0,"sources":{"direct":29,"record":1},"recordsBefore":[{"fig":"cyan","clip":"blink","skin":"front","w":35,"h":33,"filled":1,"frames":3},{"fig":"cyan","clip":"idle","skin":"front","w":35,"h":33,"filled":1,"frames":30}],"directOff":false}
+2026-09-23T15:34:04Z    | --- _probe-dispagree RED (control=directnooff) --- named N-A rows 0 wait rows 0
+2026-09-23T15:34:04Z    | FAIL s41 cam0-f0: the DIRECT arm still used a record (2)
+2026-09-23T15:34:04Z    | FAIL s41 cam0-f1: the DIRECT arm still used a record (2)
+2026-09-23T15:34:04Z    | FAIL s41 cam0-f30: the DIRECT arm still used a record (2)
+2026-09-23T15:34:04Z    | FAIL s41 cam0-f59: the DIRECT arm still used a record (2)
+2026-09-23T15:34:04Z    | FAIL s41 cam3750-f0: the DIRECT arm still used a record (2)
+2026-09-23T15:34:04Z    | FAIL s41 cam3750-f1: the DIRECT arm still used a record (2)
+2026-09-23T15:34:04Z    | FAIL s41 cam3750-f30: the DIRECT arm still used a record (2)
+2026-09-23T15:34:04Z    | FAIL s41 cam3750-f59: the DIRECT arm still used a record (2)
+2026-09-23T15:34:04Z    | FAIL s41 cam3750-f88: the DIRECT arm still used a record (2)
+2026-09-23T15:34:04Z    | FAIL s41 cam3750-f89: the DIRECT arm still used a record (2)
+2026-09-23T15:34:04Z    | FAIL s41: dispCache.off is false in the DIRECT load - the DIRECT arm is not forced (U8: must be true)
+2026-09-23T15:34:04Z    | FAIL record-key arm: dispCache.off is false in the DIRECT load (U8: must be true)
+2026-09-23T15:34:04Z    | launches: desktop-cached:cpu100/chrome23/flagstrue/servedade7362d desktop-direct:cpu91/chrome21/flagstrue/servedade7362d desktop-recordkey-cached:cpu97/chrome22/flagstrue/servedade7362d desktop-recordkey-direct:cpu100/chrome22/flagstrue/servedade7362d
+2026-09-23T15:34:04Z    | Hz per launch: desktop-cached=60 desktop-direct=60 desktop-recordkey-cached=60 desktop-recordkey-direct=60
+2026-09-23T15:35:10Z GATE r19:require tree=r19 md5=ade7362d8b37447756d702e7128b9265 exit=1 signal=null 64s cpu=100% chrome.exe-before=24 out=r19-require-1790177644302
+2026-09-23T15:35:10Z    | all-cells: 6 body cells + 0 rim cells over 2 records / 2 sheets | maxRecVsKer 0 maxRecVsRef 0 maxRimRecVsKer 0 | cells >= 2 LSB: 0 body, 0 rim, 0 vs reference | unfilled cells skipped: 0 body, 0 rim (round 12: never drawn from)
+2026-09-23T15:35:10Z    | late-cells: 401 resident bitmaps (body 208 rim 193 ) max 0 cells >=2 0
+2026-09-23T15:35:10Z    | record budget (ITEM 5): {"recordBytesCached":32580,"recordBytesWalkedProduct":32580,"harnessWalkedAllocated":32580,"strips":2,"walkIters":1680,"walkItersInPaint":0,"directCells":214,"directRimCells":198}
+2026-09-23T15:35:10Z    | record-key arm: {"keys":30,"invalidKeys":0,"nullSource":0,"recordKeys":1,"redKeys":0,"redRecordBlank":0,"redRecordCells":0,"blankTotal":0,"maskReads":0,"sources":{"direct":29,"record":1},"recordsBefore":[{"fig":"cyan","clip":"blink","skin":"front","w":35,"h":33,"filled":1,"frames":3},{"fig":"cyan","clip":"idle","skin":"front","w":35,"h":33,"filled":1,"frames":30}],"directOff":true}
+2026-09-23T15:35:10Z    | phone arm: 2 body cells, dpr 2.625 | max |delta| vs the kernel 34 | records retained on the phone 0 | widths cyan/move#22 112x105 (rect 112x105), violet/move#10 125x129 (rect 125x129)
+2026-09-23T15:35:10Z    | phone resident rim arm: 24 key(s), 24 filled cells, 0 differing, max 0 | widths cyan/move/front late 112x105#8, cyan/move/front late 112x105#9, cyan/move/front late 112x105#10, cyan/move/front late 112x105#11, cyan/move/front late 112x105#17, cyan/move/front late 113x105#18, cyan/move/front late 113x105#19, cyan/move/front late 113x105#20, cyan/move/front late 113x105#21, cyan/move/front late 113x105#22, cyan/move/front late 113x105#23, cyan/move/front late 113x105#0, cyan/move/front late 113x105#1, cyan/move/front late 113x105#2, cyan/move/front late 113x105#3, cyan/move/front late 113x105#4, cyan/move/side late 111x104#1, cyan/move/side late 111x104#3, cyan/move/side late 111x104#6, cyan/m...
+2026-09-23T15:35:10Z    | --- _probe-dispagree RED  --- named N-A rows 0 wait rows 0
+2026-09-23T15:35:10Z    | FAIL declared required symbol absent: window.__vero19Misdeclared clause=declared-symbol-control grep=0
+2026-09-23T15:35:10Z    | FAIL phone arm: screen-context body resample vs the kernel max |delta| 34 (stated bound 1)
+2026-09-23T15:35:10Z    | launches: desktop-cached:cpu97/chrome24/flagstrue/servedade7362d desktop-direct:cpu94/chrome22/flagstrue/servedade7362d desktop-recordkey-cached:cpu97/chrome21/flagstrue/servedade7362d desktop-recordkey-direct:cpu88/chrome22/flagstrue/servedade7362d phone:cpu93/chrome22/flagstrue/servedade7362d phone-forced-cacheable-rim:cpu90/chrome22/flagstrue/servedade7362d
+2026-09-23T15:35:10Z    | Hz per launch: desktop-cached=60 desktop-direct=60 desktop-recordkey-cached=60 desktop-recordkey-direct=60 phone=60 phone-forced-cacheable-rim=60
+2026-09-23T15:35:19Z GATE s44r19:require tree=r19 md5=ade7362d8b37447756d702e7128b9265 exit=1 signal=null 7s cpu=91% chrome.exe-before=21 out=s44r19-require-1790177710717
+2026-09-23T15:35:19Z    | FAIL declared required symbol absent [{"path":"window.__vero19Misdeclared","clause":"declared-symbol-control","absent":"required","type":"undefined","present":false,"grepCount":0}]
+2026-09-23T15:35:50Z GATE s44r19:noservice tree=r19 md5=ade7362d8b37447756d702e7128b9265 exit=1 signal=null 29s cpu=97% chrome.exe-before=21 out=s44r19-noservice-1790177719565
+2026-09-23T15:35:50Z    | S44 display refresh {"medianDeltaMs":16.7,"hz":60}
+2026-09-23T15:35:50Z    | U1 B cyan idle: keys served on the FIRST sample 0 / ONLY after the 80 ms retry 0 [] / of 30; retries 30
+2026-09-23T15:35:50Z    | FAIL B cyan idle: every sampled frame-key was served from EITHER the late display cache or a full record  {"servedKeys":0,"ofKeys":30,"servedSamples":0,"ofSamples":143,"sources":["direct"],"withRim":0}
+2026-09-23T15:35:50Z    | U1 C cyan move: keys served on the FIRST sample 0 / ONLY after the 80 ms retry 0 [] / of 24; retries 24
+2026-09-23T15:35:50Z    | FAIL C cyan move: every sampled frame-key was served from EITHER the late display cache or a full record  {"servedKeys":0,"ofKeys":24,"servedSamples":0,"ofSamples":105,"sources":["direct"]}
+2026-09-23T15:35:50Z    | U1 B violet idle: keys served on the FIRST sample 0 / ONLY after the 80 ms retry 0 [] / of 30; retries 30
+2026-09-23T15:35:50Z    | FAIL B violet idle: every sampled frame-key was served from EITHER the late display cache or a full record  {"servedKeys":0,"ofKeys":30,"servedSamples":0,"ofSamples":143,"sources":["direct"],"withRim":0}
+2026-09-23T15:35:50Z    | U1 C violet move: keys served on the FIRST sample 0 / ONLY after the 80 ms retry 0 [] / of 24; retries 24
+2026-09-23T15:35:50Z    | FAIL C violet move: every sampled frame-key was served from EITHER the late display cache or a full record  {"servedKeys":0,"ofKeys":24,"servedSamples":0,"ofSamples":105,"sources":["direct"]}
+2026-09-23T15:35:50Z    | U1 TOTALS: keys served on the FIRST sample 0, ONLY after the 80 ms retry 0, of 108
+2026-09-23T15:35:50Z    | RED - 4 failure(s) · pageerrors 0
+2026-09-23T15:35:50Z    | Hz 60 cpu 93 chrome 21
+2026-09-23T15:36:01Z GATE r19:brokenwarm tree=r19 md5=ade7362d8b37447756d702e7128b9265 exit=1 signal=null 10s cpu=69% chrome.exe-before=22 out=r19-brokenwarm-1790177750301
+2026-09-23T15:36:01Z    | PRESENT-AND-BROKEN {"cast":"s41","clause":"record-and-late-warm","symbol":"window.SwoobahXLPlay.__s41DispWarm","status":"RED present-and-broken","error":"PRODUCT brokenwarm control fired"}
+2026-09-23T15:36:01Z    | --- _probe-dispagree RED (control=brokenwarm) --- named N-A rows 0 wait rows 0
+2026-09-23T15:36:01Z    | FAIL declared symbol PRESENT-AND-BROKEN: window.SwoobahXLPlay.__s41DispWarm threw on s41: PRODUCT brokenwarm control fired
+2026-09-23T15:36:01Z    | launches: desktop-cached:cpu88/chrome22/flagstrue/servedade7362d
+2026-09-23T15:36:01Z    | Hz per launch: desktop-cached=60
+2026-09-23T15:36:50Z GATE r19:walkinpaint tree=r19 md5=ade7362d8b37447756d702e7128b9265 exit=1 signal=null 47s cpu=96% chrome.exe-before=21 out=r19-walkinpaint-1790177761825
+2026-09-23T15:36:50Z    | all-cells: 48 body cells + 0 rim cells over 2 records / 2 sheets | maxRecVsKer 0 maxRecVsRef 0 maxRimRecVsKer 0 | cells >= 2 LSB: 0 body, 0 rim, 0 vs reference | unfilled cells skipped: 0 body, 0 rim (round 12: never drawn from)
+2026-09-23T15:36:50Z    | late-cells: 371 resident bitmaps (body 174 rim 197 ) max 0 cells >=2 0
+2026-09-23T15:36:50Z    | record budget (ITEM 5): {"recordBytesCached":260640,"recordBytesWalkedProduct":260640,"harnessWalkedAllocated":260640,"strips":2,"walkIters":16520,"walkItersInPaint":14840,"directCells":182,"directRimCells":202}
+2026-09-23T15:36:50Z    | record-key arm: {"keys":30,"invalidKeys":0,"nullSource":0,"recordKeys":1,"redKeys":0,"redRecordBlank":0,"redRecordCells":0,"blankTotal":0,"maskReads":0,"sources":{"direct":29,"record":1},"recordsBefore":[{"fig":"cyan","clip":"blink","skin":"front","w":35,"h":33,"filled":1,"frames":3},{"fig":"cyan","clip":"idle","skin":"front","w":35,"h":33,"filled":1,"frames":30}],"directOff":true}
+2026-09-23T15:36:50Z    | --- _probe-dispagree RED (control=walkinpaint) --- named N-A rows 0 wait rows 0
+2026-09-23T15:36:50Z    | FAIL ITEM 5: record-byte sheet-walk iterations inside a paint 14840 on an arm with 384 late misses (must be 0)
+2026-09-23T15:36:50Z    | launches: desktop-cached:cpu97/chrome21/flagstrue/servedade7362d desktop-direct:cpu100/chrome20/flagstrue/servedade7362d desktop-recordkey-cached:cpu94/chrome20/flagstrue/servedade7362d desktop-recordkey-direct:cpu90/chrome21/flagstrue/servedade7362d
+2026-09-23T15:36:50Z    | Hz per launch: desktop-cached=60 desktop-direct=60 desktop-recordkey-cached=60 desktop-recordkey-direct=60
+2026-09-23T15:37:35Z GATE r19:twoghost tree=r19 md5=ade7362d8b37447756d702e7128b9265 exit=0 signal=null 43s cpu=97% chrome.exe-before=21 out=r19-twoghost-1790177810446
+2026-09-23T15:37:35Z    | all-cells: 48 body cells + 24 rim cells over 2 records / 2 sheets | maxRecVsKer 0 maxRecVsRef 0 maxRimRecVsKer 0 | cells >= 2 LSB: 0 body, 0 rim, 0 vs reference | unfilled cells skipped: 0 body, 0 rim (round 12: never drawn from)
+2026-09-23T15:37:35Z    | late-cells: 454 resident bitmaps (body 228 rim 226 ) max 0 cells >=2 0
+2026-09-23T15:37:35Z    | record budget (ITEM 5): {"recordBytesCached":371520,"recordBytesWalkedProduct":371520,"harnessWalkedAllocated":371520,"strips":3,"walkIters":1680,"walkItersInPaint":0,"directCells":276,"directRimCells":266}
+2026-09-23T15:37:35Z    | record-key arm: {"keys":30,"invalidKeys":0,"nullSource":0,"recordKeys":1,"redKeys":0,"redRecordBlank":0,"redRecordCells":0,"blankTotal":0,"maskReads":0,"sources":{"direct":29,"record":1},"recordsBefore":[{"fig":"cyan","clip":"blink","skin":"front","w":35,"h":33,"filled":1,"frames":3},{"fig":"cyan","clip":"idle","skin":"front","w":35,"h":33,"filled":1,"frames":30}],"directOff":true}
+2026-09-23T15:37:35Z    | --- _probe-dispagree GREEN (control=twoghost) --- named N-A rows 0 wait rows 0
+2026-09-23T15:37:35Z    | launches: desktop-cached:cpu87/chrome21/flagstrue/servedade7362d desktop-direct:cpu93/chrome21/flagstrue/servedade7362d desktop-recordkey-cached:cpu100/chrome21/flagstrue/servedade7362d desktop-recordkey-direct:cpu93/chrome21/flagstrue/servedade7362d
+2026-09-23T15:37:35Z    | Hz per launch: desktop-cached=60 desktop-direct=60 desktop-recordkey-cached=60 desktop-recordkey-direct=60
+2026-09-23T15:38:15Z GATE r19:demandwarm tree=r19 md5=ade7362d8b37447756d702e7128b9265 exit=0 signal=null 38s cpu=68% chrome.exe-before=21 out=r19-demandwarm-1790177855337
+2026-09-23T15:38:15Z    | all-cells: 48 body cells + 0 rim cells over 2 records / 2 sheets | maxRecVsKer 0 maxRecVsRef 0 maxRimRecVsKer 0 | cells >= 2 LSB: 0 body, 0 rim, 0 vs reference | unfilled cells skipped: 0 body, 0 rim (round 12: never drawn from)
+2026-09-23T15:38:15Z    | late-cells: 349 resident bitmaps (body 163 rim 186 ) max 0 cells >=2 0
+2026-09-23T15:38:15Z    | record budget (ITEM 5): {"recordBytesCached":260640,"recordBytesWalkedProduct":260640,"harnessWalkedAllocated":260640,"strips":2,"walkIters":1680,"walkItersInPaint":0,"directCells":170,"directRimCells":193}
+2026-09-23T15:38:15Z    | record-key arm: {"keys":30,"invalidKeys":0,"nullSource":0,"recordKeys":1,"redKeys":0,"redRecordBlank":0,"redRecordCells":0,"blankTotal":0,"maskReads":0,"sources":{"direct":29,"record":1},"recordsBefore":[{"fig":"cyan","clip":"idle","skin":"front","w":35,"h":33,"filled":1,"frames":30}],"directOff":true}
+2026-09-23T15:38:15Z    | --- _probe-dispagree GREEN (control=demandwarm) --- named N-A rows 0 wait rows 0
+2026-09-23T15:38:15Z    | launches: desktop-cached:cpu63/chrome22/flagstrue/servedade7362d desktop-direct:cpu74/chrome21/flagstrue/servedade7362d desktop-recordkey-cached:cpu85/chrome21/flagstrue/servedade7362d desktop-recordkey-direct:cpu82/chrome20/flagstrue/servedade7362d
+2026-09-23T15:38:15Z    | Hz per launch: desktop-cached=60 desktop-direct=60 desktop-recordkey-cached=60 desktop-recordkey-direct=60
+2026-09-23T15:38:53Z HEAD LF tree output\perf-s45-20260913\round19\verify\primary\head-tree-gates-1790177517630 md5 18650781923c1e7ad875167239c99625
+2026-09-23T15:40:02Z GATE head:require tree=LF-HEAD md5=18650781923c1e7ad875167239c99625 exit=1 signal=null 67s cpu=71% chrome.exe-before=21 out=head-require-1790177933847
+2026-09-23T15:40:02Z    | all-cells: 3234 body cells + 0 rim cells over 280 records / 40 sheets | maxRecVsKer 85 maxRecVsRef 85 maxRimRecVsKer 0 | cells >= 2 LSB: 575 body, 0 rim, 575 vs reference | unfilled cells skipped: 0 body, 0 rim (round 12: never drawn from)
+2026-09-23T15:40:02Z    | N-A {"utc":"2026-09-23T15:39:12.771Z","cast":"s41","clause":"late-cell arm","symbol":"dispLate","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T15:40:02Z    | record budget (ITEM 5): {"harnessWalkedAllocated":22730460,"strips":364}
+2026-09-23T15:40:02Z    | N-A {"utc":"2026-09-23T15:39:12.774Z","cast":"s41","clause":"census.recordBytesCached","symbol":"recordBytesCached","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T15:40:02Z    | N-A {"utc":"2026-09-23T15:39:12.775Z","cast":"s41","clause":"ITEM 5 walk in paint","symbol":"recordByteWalkItersInPaint","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T15:40:02Z    | N-A {"utc":"2026-09-23T15:39:24.908Z","cast":"s41","clause":"census.demandFailed","symbol":"demandFailed","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T15:40:02Z    | N-A {"utc":"2026-09-23T15:39:24.910Z","cast":"s41","clause":"census.demandMsMax","symbol":"demandMsMax","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T15:40:02Z    | N-A {"utc":"2026-09-23T15:39:24.911Z","cast":"s41","clause":"census.inBlit","symbol":"inBlit","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T15:40:02Z    | N-A {"utc":"2026-09-23T15:39:24.912Z","cast":"s41","clause":"census.inDemandBuild","symbol":"inDemandBuild","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T15:40:02Z    | N-A {"utc":"2026-09-23T15:39:24.912Z","cast":"s41","clause":"census.demandSync","symbol":"demandSync","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T15:40:02Z    | N-A {"utc":"2026-09-23T15:39:24.913Z","cast":"s41","clause":"census.decodeDead","symbol":"decodeDead","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T15:40:02Z    | N-A {"utc":"2026-09-23T15:39:24.914Z","cast":"s41","clause":"census.scratchBlits","symbol":"scratchBlits","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T15:40:02Z    | N-A {"utc":"2026-09-23T15:39:24.915Z","cast":"s41","clause":"census.fillsInPaint","symbol":"fillsInPaint","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T15:40:02Z    | record-key arm: {"keys":30,"invalidKeys":30,"nullSource":0,"recordKeys":0,"redKeys":0,"redRecordBlank":0,"redRecordCells":0,"blankTotal":0,"maskReads":0,"sources":{"(absent)":30},"recordsBefore":[{"fig":"cyan","clip":"blink","skin":"front","w":36,"h":34,"frames":3},{"fig":"cyan","clip":"blink","skin":"side","w":36,"h":34,"frames":3},{"fig":"cyan","clip":"idle","skin":"back","w":33,"h":31,"frames":30},{"fig":"cyan","clip":"idle","skin":"back","w":31,"h":29,"frames":30},{"fig":"cyan","clip":"idle","skin":"back","w":36,"h":34,"frames":30},{"fig":"cyan","clip":"idle","skin":"back","w":38,"h":35,"frames":30},{"fig":"cyan","clip":"idle","skin":"back","w":41,"h":38,"frames":30},{"fig":"cyan","clip"...
+2026-09-23T15:40:02Z    | N-A {"utc":"2026-09-23T15:39:40.042Z","cast":"s41","clause":"record-key arm per-draw source gates (ITEM 1 b, ITEM 6)","symbol":"displaySource","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T15:40:02Z    | phone arm: 2 body cells, dpr 2.625 | max |delta| vs the kernel 0 | records retained on the phone 0 | widths cyan/move#23 112x104 (rect 111.78059729066612x104.32855747128838), violet/move#11 125x129 (rect 124.77148696786355x128.93053653345902)
+2026-09-23T15:40:02Z    | phone resident rim arm: 0 key(s), 0 filled cells, 0 differing, max 0 | widths
+2026-09-23T15:40:02Z    | N-A {"utc":"2026-09-23T15:40:02.660Z","cast":"s41","clause":"phone-rim LSB (resident rim strips / late bitmaps)","symbol":"rimCells","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T15:40:02Z    | --- _probe-dispagree RED  --- named N-A rows 13 wait rows 0
+2026-09-23T15:40:02Z    | N-A late-cell arm dispLate typeof=undefined grep=0 N-A asserted absence
+2026-09-23T15:40:02Z    | N-A census.recordBytesCached recordBytesCached typeof=undefined grep=0 N-A asserted absence
+2026-09-23T15:40:02Z    | N-A ITEM 5 walk in paint recordByteWalkItersInPaint typeof=undefined grep=0 N-A asserted absence
+2026-09-23T15:40:02Z    | N-A census.demandFailed demandFailed typeof=undefined grep=0 N-A asserted absence
+2026-09-23T15:40:02Z    | N-A census.demandMsMax demandMsMax typeof=undefined grep=0 N-A asserted absence
+2026-09-23T15:40:02Z    | N-A census.inBlit inBlit typeof=undefined grep=0 N-A asserted absence
+2026-09-23T15:40:02Z    | N-A census.inDemandBuild inDemandBuild typeof=undefined grep=0 N-A asserted absence
+2026-09-23T15:40:02Z    | N-A census.demandSync demandSync typeof=undefined grep=0 N-A asserted absence
+2026-09-23T15:40:02Z    | N-A census.decodeDead decodeDead typeof=undefined grep=0 N-A asserted absence
+2026-09-23T15:40:02Z    | N-A census.scratchBlits scratchBlits typeof=undefined grep=0 N-A asserted absence
+2026-09-23T15:40:02Z    | N-A census.fillsInPaint fillsInPaint typeof=undefined grep=0 N-A asserted absence
+2026-09-23T15:40:02Z    | N-A record-key arm per-draw source gates (ITEM 1 b, ITEM 6) displaySource typeof=undefined grep=0 N-A asserted absence
+2026-09-23T15:40:02Z    | N-A phone-rim LSB (resident rim strips / late bitmaps) rimCells typeof=undefined grep=0 N-A asserted absence
+2026-09-23T15:40:02Z    | FAIL declared required symbol absent: window.__vero19Misdeclared clause=declared-symbol-control grep=0
+2026-09-23T15:40:02Z    | FAIL s41 all-cells: record vs kernel max |delta| 85 on 575 of 3234 cells (must be <= 1)
+2026-09-23T15:40:02Z    | FAIL s41 all-cells: record vs ONE clean reference resample max |delta| 85 on 575 of 3234 cells (must be <= 1)
+2026-09-23T15:40:02Z    | FAIL s41 all-cells: 280 records walked under shipped S41_DISP_RECORDS_MAX=2
+2026-09-23T15:40:02Z    | FAIL s41: no RIM cells were walked in the record walk (0) or the late-cell arm (n/a) - the rim half of the law is vacuous
+2026-09-23T15:40:02Z    | FAIL s41 cam0-f0: max |delta| 78 over 1376 px (floor 2), bbox [641,224,688,412]
+2026-09-23T15:40:02Z    | FAIL s41 cam0-f1: max |delta| 79 over 1379 px (floor 2), bbox [639,224,686,413]
+2026-09-23T15:40:02Z    | FAIL INVALID: s41 cam0-f30: the cached and direct loads painted a different figure/clip/frame/rect (U8: never skipped)
+2026-09-23T15:40:02Z    | FAIL s41 cam0-f30: max |delta| 93 over 1303 px (floor 2), bbox [644,277,675,338]
+2026-09-23T15:40:02Z    | FAIL INVALID: s41 cam0-f59: the cached and direct loads painted a different figure/clip/frame/rect (U8: never skipped)
+2026-09-23T15:40:02Z    | FAIL s41 cam0-f59: max |delta| 123 over 1319 px (floor 2), bbox [585,245,682,305]
+2026-09-23T15:40:02Z    | FAIL INVALID: s41 cam0-f88: the cached and direct loads painted a different figure/clip/frame/rect (U8: never skipped)
+2026-09-23T15:40:02Z    | FAIL s41 cam0-f88: max |delta| 173 over 1301 px (floor 2), bbox [532,221,721,311]
+2026-09-23T15:40:02Z    | FAIL INVALID: s41 cam0-f89: the cached and direct loads painted a different figure/clip/frame/rect (U8: never skipped)
+2026-09-23T15:40:02Z    | FAIL s41 cam0-f89: max |delta| 96 over 1267 px (floor 2), bbox [530,221,723,314]
+2026-09-23T15:40:02Z    | FAIL INVALID: s41 cam3750-f0: the cached and direct loads painted a different figure/clip/frame/rect (U8: never skipped)
+2026-09-23T15:40:02Z    | FAIL s41 cam3750-f0: max |delta| 84 over 1348 px (floor 2), bbox [640,223,687,412]
+2026-09-23T15:40:02Z    | FAIL INVALID: s41 cam3750-f1: the cached and direct loads painted a different figure/clip/frame/rect (U8: never skipped)
+2026-09-23T15:40:02Z    | FAIL s41 cam3750-f1: max |delta| 78 over 1362 px (floor 2), bbox [638,223,685,413]
+2026-09-23T15:40:02Z    | FAIL INVALID: s41 cam3750-f30: the cached and direct loads painted a different figure/clip/frame/rect (U8: never skipped)
+2026-09-23T15:40:02Z    | FAIL s41 cam3750-f30: max |delta| 101 over 1316 px (floor 2), bbox [643,276,674,338]
+2026-09-23T15:40:02Z    | FAIL INVALID: s41 cam3750-f59: the cached and direct loads painted a different figure/clip/frame/rect (U8: never skipped)
+2026-09-23T15:40:02Z    | FAIL s41 cam3750-f59: max |delta| 139 over 1321 px (floor 2), bbox [583,244,680,305]
+2026-09-23T15:40:02Z    | FAIL INVALID: s41 cam3750-f88: the cached and direct loads painted a different figure/clip/frame/rect (U8: never skipped)
+2026-09-23T15:40:02Z    | FAIL s41 cam3750-f88: max |delta| 104 over 1285 px (floor 2), bbox [530,221,720,311]
+2026-09-23T15:40:02Z    | FAIL INVALID: s41 cam3750-f89: the cached and direct loads painted a different figure/clip/frame/rect (U8: never skipped)
+2026-09-23T15:40:02Z    | FAIL s41 cam3750-f89: max |delta| 127 over 1307 px (floor 2), bbox [528,220,722,313]
+2026-09-23T15:40:02Z    | FAIL INVALID: record-key arm 30 key(s) differ in width/frame/rect between the loads (U8: never skipped)
+2026-09-23T15:40:02Z    | launches: desktop-cached:cpu93/chrome21/flagstrue/served18650781 desktop-direct:cpu69/chrome19/flagstrue/served18650781 desktop-recordkey-cached:cpu84/chrome19/flagstrue/served18650781 desktop-recordkey-direct:cpu71/chrome19/flagstrue/served18650781 phone:cpu91/chrome20/flagstrue/served18650781 phone-forced-cacheable-rim:cpu80/chrome20/flagstrue/served18650781
+2026-09-23T15:40:02Z    | Hz per launch: desktop-cached=60 desktop-direct=60 desktop-recordkey-cached=60 desktop-recordkey-direct=60 phone=60 phone-forced-cacheable-rim=60
+2026-09-23T15:40:12Z GATE s44head:require tree=LF-HEAD md5=18650781923c1e7ad875167239c99625 exit=1 signal=null 7s cpu=77% chrome.exe-before=20 out=s44head-require-1790178002963
+2026-09-23T15:40:12Z    | FAIL declared required symbol absent [{"path":"window.__vero19Misdeclared","clause":"declared-symbol-control","absent":"required","type":"undefined","present":false,"grepCount":0}]
+2026-09-23T15:40:14Z HEAD LF tree removed (exists after: false)
+2026-09-23T15:41:00Z A4 driver start plan=r19:a3force:-long:a3c-vero.mjs::150,head::-p1:a1c-vero.mjs::50,r19::-p1:a1c-vero.mjs::50,r19:nocache:-p1:a1c-vero.mjs::50,r19:cA1:-c:a1c-vero.mjs::50 HEAD LF tree output\perf-s45-20260913\round19\verify\primary\head-tree-a4-1790178020917 md5 18650781923c1e7ad875167239c99625 r19 ade7362d8b37447756d702e7128b9265
+2026-09-23T15:44:00Z A4 A3C-r19-a3force-long tree=r19 served=097b0ad2619df5a666c214f9489ec91a treeMd5=ade7362d8b37447756d702e7128b9265 cpu=51 chrome.exe=19 hz=30 pageErrors=0 secs=151.2 paints/s=41.552 paints/sLast10=29.814 gapLast10=149.9ms | observed2fig=23.975 MiB (records 260640 B/2 + late 24879452 B/4446) proj6=71.926 MiB growthLast10=-0.028% | lateMax=23.751 lateEvictedArm=2542 evictedLast10=364 hitsLast10=652 lateFill/sLast10=49.5406 firstDemand/sLast10=28.013 directBody/paint=0.9426 directRim/paint=0.8338 allTimeDistinct=6454 allTimeMiB=34.802 lateMissesArm=7829 walkInPaint=0 cachedEqWalked=true
+2026-09-23T15:45:22Z A4 A1C-head-main-p1 tree=head served=18650781923c1e7ad875167239c99625 treeMd5=18650781923c1e7ad875167239c99625 cpu=63 chrome.exe=19 hz=30 pageErrors=0 secs=50.2 paints/s=46.5681 paints/sLast10=49.289 gapLast10=50.4ms | observed2fig=21.146 MiB (records 22172760 B/331 + late 0 B/0) proj6=63.437 MiB growthLast10=0% | lateMax=null lateEvictedArm=0 evictedLast10=0 hitsLast10=0 lateFill/sLast10=0 firstDemand/sLast10=0 directBody/paint=0 directRim/paint=0 allTimeDistinct=5403 allTimeMiB=21.146 lateMissesArm=0 walkInPaint=null cachedEqWalked=null
+2026-09-23T15:46:39Z A4 A1C-r19-main-p1 tree=r19 served=ade7362d8b37447756d702e7128b9265 treeMd5=ade7362d8b37447756d702e7128b9265 cpu=85 chrome.exe=18 hz=30 pageErrors=0 secs=50.2 paints/s=49.5955 paints/sLast10=40.963 gapLast10=83.2ms | observed2fig=20.217 MiB (records 260640 B/2 + late 20938808 B/3792) proj6=60.652 MiB growthLast10=12.749% | lateMax=23.751 lateEvictedArm=0 evictedLast10=0 hitsLast10=995 lateFill/sLast10=46.9845 firstDemand/sLast10=46.9845 directBody/paint=0.8 directRim/paint=0.7518 allTimeDistinct=3816 allTimeMiB=20.084 lateMissesArm=3777 walkInPaint=0 cachedEqWalked=true
+2026-09-23T15:47:55Z A4 A1C-r19-nocache-p1 tree=r19 served=36c5a9243925bd55e4384a560dc00dd4 treeMd5=ade7362d8b37447756d702e7128b9265 cpu=91 chrome.exe=18 hz=60 pageErrors=0 secs=50.2 paints/s=54.6501 paints/sLast10=52.491 gapLast10=83.6ms | observed2fig=0 MiB (records 0 B/0 + late 0 B/0) proj6=0 MiB growthLast10=null% | lateMax=24 lateEvictedArm=0 evictedLast10=0 hitsLast10=0 lateFill/sLast10=0 firstDemand/sLast10=49.1301 directBody/paint=2.0584 directRim/paint=1.9115 allTimeDistinct=3889 allTimeMiB=20.452 lateMissesArm=10718 walkInPaint=0 cachedEqWalked=true
+2026-09-23T15:49:12Z A4 A1C-r19-cA1-c tree=r19 served=b71e467e496c90d8581438c1ddc2072c treeMd5=ade7362d8b37447756d702e7128b9265 cpu=63 chrome.exe=18 hz=60 pageErrors=0 secs=50.2 paints/s=51.2452 paints/sLast10=48.452 gapLast10=70.8ms | observed2fig=20.611 MiB (records 260640 B/2 + late 21351172 B/3865) proj6=61.832 MiB growthLast10=13.144% | lateMax=23.751 lateEvictedArm=0 evictedLast10=0 hitsLast10=1251 lateFill/sLast10=49.2435 firstDemand/sLast10=49.2435 directBody/paint=0.7224 directRim/paint=0.6939 allTimeDistinct=3898 allTimeMiB=20.517 lateMissesArm=3551 walkInPaint=0 cachedEqWalked=true
+2026-09-23T15:49:14Z A4 driver end; HEAD tree removed (exists after: false)

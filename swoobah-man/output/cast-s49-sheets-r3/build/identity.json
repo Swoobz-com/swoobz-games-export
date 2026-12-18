@@ -1,0 +1,114 @@
+{
+ "what": "every r2 pose unchanged in the r3 export (JSON, render, sheet cell), except the declared D4 cell",
+ "I1_json": {
+  "thief": {
+   "removed_r2_animations": [
+    "p_6d483fad14cf"
+   ],
+   "source_md5": "e717e87e0c2b1d7299579f2c31c6d02a",
+   "completed_md5": "bbf6cf1daa91a734d5e212f2cceecf69",
+   "non_animation_keys_identical": {
+    "skeleton": true,
+    "bones": true,
+    "slots": true,
+    "skins": true
+   },
+   "source_animations": 368,
+   "source_entries_text_identical": 368,
+   "source_order_kept": true,
+   "added_animations": 224,
+   "r3_minus_added_equals_r2_minus_removed_bytes": true,
+   "images_identical": true,
+   "PASS": true
+  },
+  "cyan": {
+   "removed_r2_animations": [],
+   "source_md5": "1c47967f6c21d63ee5b2ecae9e4ee253",
+   "completed_md5": "46dfe6e08627ff5e0a7655f995938e9e",
+   "non_animation_keys_identical": {
+    "skeleton": true,
+    "bones": true,
+    "slots": true,
+    "skins": true,
+    "physics": true
+   },
+   "source_animations": 324,
+   "source_entries_text_identical": 324,
+   "source_order_kept": true,
+   "added_animations": 119,
+   "r3_minus_added_equals_r2_minus_removed_bytes": true,
+   "images_identical": true,
+   "PASS": true
+  }
+ },
+ "I2_render": {
+  "thief": {
+   "sheet_res": {
+    "poses": 367,
+    "poses_with_any_pixel_diff": 0,
+    "pixels_differing": 0,
+    "png_bytes_identical": 367
+   },
+   "proof_res": {
+    "poses": 367,
+    "poses_with_any_pixel_diff": 0,
+    "pixels_differing": 0,
+    "png_bytes_identical": 367
+   },
+   "PASS": true
+  },
+  "cyan": {
+   "sheet_res": {
+    "poses": 323,
+    "poses_with_any_pixel_diff": 0,
+    "pixels_differing": 0,
+    "png_bytes_identical": 323
+   },
+   "proof_res": {
+    "poses": 323,
+    "poses_with_any_pixel_diff": 0,
+    "pixels_differing": 0,
+    "png_bytes_identical": 323
+   },
+   "PASS": true
+  }
+ },
+ "I3_r2_sheet_cells": {
+  "r2_cells": 796,
+  "compared": 795,
+  "d4_cell_replaced": [
+   [
+    "figures",
+    "thief",
+    "look_f_l",
+    "front",
+    4
+   ]
+  ],
+  "r2_cell_pose_missing_in_r3": [],
+  "max_abs_rgba_diff": 0,
+  "worst": null,
+  "r2_cell_geometry": {
+   "thief": [
+    128,
+    124
+   ],
+   "cyan": [
+    128,
+    140
+   ]
+  },
+  "r3_cell_geometry": {
+   "thief": [
+    128,
+    124
+   ],
+   "cyan": [
+    128,
+    140
+   ]
+  },
+  "PASS": true
+ },
+ "PASS": true
+}

@@ -1,0 +1,190 @@
+{
+ "instrument": "gateotty proof-r3b-verify tools (byte copies in proof-r3c/gvtools, PROVENANCE.json); run by rigotty on the r3c export",
+ "export_thief_md5": "06d90288ce0cf7aad10ff69a35c83571",
+ "poses_rendered": 282,
+ "sweep_ease_deg": null,
+ "rows": {
+  "A7 (gateotty method, every side pose)": {
+   "poses_exposed": 13,
+   "fails": {
+    "turn f1 + walk wf1 (bb3e3cb1d88a)": {
+     "labels": [
+      "turn f1 + walk wf1"
+     ],
+     "C": 1.25,
+     "exposed_px2": 4.6319,
+     "neck_v1": [
+      0.583,
+      0.333,
+      5.75
+     ],
+     "base_v4": [
+      0.5,
+      0.25,
+      5.667
+     ],
+     "maker_r3b_v2": [
+      0.75,
+      6.25
+     ]
+    }
+   },
+   "min_neck_v1": 0.333,
+   "min_base_v4": 0.25,
+   "PASS": false
+  },
+  "A7 turn f2 / f3 / f4 side poses": {
+   "turn f0 + walk wf0 (f94602b5747f)": {
+    "C_near": -0.8333,
+    "near_exposed_px2": 0.0,
+    "A7_neck_v1": [],
+    "A7_base_v4": []
+   },
+   "turn f0 + walk wf1 (7a809cc305ea)": {
+    "C_near": -0.5,
+    "near_exposed_px2": 0.0,
+    "A7_neck_v1": [],
+    "A7_base_v4": []
+   },
+   "turn f1 + walk wf1 (bb3e3cb1d88a)": {
+    "C_near": 1.25,
+    "near_exposed_px2": 4.6319,
+    "A7_neck_v1": [
+     0.583,
+     0.333,
+     5.75
+    ],
+    "A7_base_v4": [
+     0.5,
+     0.25,
+     5.667
+    ]
+   },
+   "turn f1 + walk wf2 (aef8aa442dab)": {
+    "C_near": 0.5,
+    "near_exposed_px2": 1.1389,
+    "A7_neck_v1": [
+     4.0
+    ],
+    "A7_base_v4": [
+     3.917
+    ]
+   },
+   "turn f2 + walk wf2 (7ccb77f692c2)": {
+    "C_near": 1.5,
+    "near_exposed_px2": 6.6736,
+    "A7_neck_v1": [
+     7.0
+    ],
+    "A7_base_v4": [
+     7.0
+    ]
+   },
+   "turn f2 + walk wf3 (c55da2645980)": {
+    "C_near": -0.3333,
+    "near_exposed_px2": 0.0,
+    "A7_neck_v1": [],
+    "A7_base_v4": []
+   },
+   "turn f3 + walk wf3 (6f1f7f94b920)": {
+    "C_near": 0.0,
+    "near_exposed_px2": 0.0,
+    "A7_neck_v1": [],
+    "A7_base_v4": []
+   },
+   "turn f3 + walk wf4 (a35905d873fc)": {
+    "C_near": -2.75,
+    "near_exposed_px2": 0.0,
+    "A7_neck_v1": [],
+    "A7_base_v4": []
+   },
+   "turn f4 + walk wf4 (4e8f2b7f7a9b)": {
+    "C_near": -3.0833,
+    "near_exposed_px2": 0.0,
+    "A7_neck_v1": [],
+    "A7_base_v4": []
+   },
+   "turn f4 + walk wf5 (17d451497a0e)": {
+    "C_near": -6.4167,
+    "near_exposed_px2": 0.0,
+    "A7_neck_v1": [],
+    "A7_base_v4": []
+   },
+   "turn f5 + walk wf6 (59e9223c0655)": {
+    "C_near": -8.1667,
+    "near_exposed_px2": 0.0,
+    "A7_neck_v1": [],
+    "A7_base_v4": []
+   }
+  },
+  "A1 near peak clearance C, walk wf14-wf2 (gateotty C_near)": {
+   "per_wf": {
+    "14": -3.0,
+    "15": 0.0,
+    "0": 1.5833,
+    "1": 2.0833,
+    "2": 1.3333
+   },
+   "max": 2.0833,
+   "margin_vs_2.0": 0.0833,
+   "PASS": true
+  },
+  "L2 COMP reading (R9) + R11 rim, every export pose": {
+   "hidden_runs": [
+    {
+     "pose": "celebrate f1 (front) (4ffd42bb6cd8)",
+     "slot": "F_stub-L",
+     "extent_px": 2.642,
+     "hires_px": 29,
+     "rim_run": [
+      59.4,
+      34.2,
+      29
+     ],
+     "rim_rest_of_slot_outline": [
+      35.3,
+      36.7,
+      211
+     ],
+     "median_delta": -2.5,
+     "class": "PAINTED OUTLINE"
+    }
+   ],
+   "cuts": [],
+   "PASS": true
+  },
+  "L2 TOP reading (reported, withdrawn as R9 by gateotty)": {
+   "poses_with_runs": 4
+  },
+  "L1 islands (every export pose)": {
+   "a64_poses": 0,
+   "a128_poses": [
+    [
+     "export-only (43a2cd277dee)",
+     [
+      [
+       1,
+       129
+      ]
+     ]
+    ]
+   ]
+  },
+  "G ground a>=64 (every export pose)": {
+   "max_px": 0.3333
+  },
+  "L3 / CLIP / canvas edge": {
+   "hole_max_a128_px2": 0.3056,
+   "clip_max_px2": 0.0,
+   "canvas_edge_poses": 0
+  },
+  "A8 near reach": {
+   "C_max": 2.0833,
+   "exposed_max_px2": 10.5
+  },
+  "A5 / A6": {
+   "root_cover_min": 1.0,
+   "covered_share_min": 0.8518
+  }
+ }
+}

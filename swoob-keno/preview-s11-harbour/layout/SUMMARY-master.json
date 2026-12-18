@@ -1,0 +1,1254 @@
+{
+ "d1920": {
+  "viewport": {
+   "width": 1920,
+   "height": 1080,
+   "deviceScaleFactor": 1
+  },
+  "S": 74.757,
+  "tileW": 82.233,
+  "pref": 95.568,
+  "shoreScreenY": 370.18,
+  "layoutNote": "",
+  "backdropXf": {
+   "s": 0.7135416666666666,
+   "ox": -21.83,
+   "oy": -8
+  },
+  "boardRect": [
+   604.07,
+   407.8,
+   1315.93,
+   899.64
+  ],
+  "topRowCellTop": 407.8,
+  "bottomRowCellBottom": 899.64,
+  "tallest": {
+   "raftsIdle": 423,
+   "boatsIdle(40 boats, 20 poses)": 371,
+   "pickBeat(any opacity)": 351,
+   "pickBeat(fully opaque, t>=45ms)": 351,
+   "chestOpenAtRest(40 chests)": 393,
+   "coinSpray(derived: cellTop - rise)": 325.0
+  },
+  "riseAboveCellTop_S": {
+   "idleMasts": 0.492,
+   "pickBeat": 0.76,
+   "chestLid": 0.198,
+   "coinSpray": 1.108
+  },
+  "objectEnvelopeUnion": [
+   603,
+   351,
+   1324,
+   903
+  ],
+  "ui": {
+   "marquee": [
+    650,
+    8,
+    1270,
+    64
+   ],
+   "title": [
+    667,
+    24,
+    794.88,
+    48
+   ],
+   "status": [
+    802.88,
+    28.03,
+    1126.19,
+    43.97
+   ],
+   "roundNo": [
+    1134.19,
+    28.03,
+    1253,
+    43.97
+   ],
+   "bottomZone": [
+    520,
+    943.2,
+    1400,
+    1015.2
+   ],
+   "actionPlaque": [
+    520,
+    943.2,
+    1400,
+    1015.2
+   ],
+   "controls": [
+    529,
+    944.2,
+    745,
+    1032.2
+   ],
+   "play": [
+    593,
+    944.2,
+    681,
+    1032.2
+   ],
+   "quick": [
+    529,
+    966.2,
+    587,
+    1010.2
+   ],
+   "clear": [
+    687,
+    966.2,
+    745,
+    1010.2
+   ],
+   "money": [
+    757,
+    957.95,
+    1265,
+    1018.45
+   ],
+   "runControls": [
+    1277,
+    964.2,
+    1383,
+    1012.2
+   ],
+   "turbo": [
+    1279,
+    964.2,
+    1327,
+    1012.2
+   ],
+   "auto": [
+    1335,
+    964.2,
+    1383,
+    1012.2
+   ],
+   "ladderHint": [
+    603.07,
+    905.64,
+    1316.93,
+    935.64
+   ],
+   "stageWrap": [
+    603.07,
+    406.8,
+    1316.93,
+    935.64
+   ],
+   "board": [
+    604.07,
+    407.8,
+    1315.93,
+    899.64
+   ],
+   "drawer": [
+    -340,
+    96,
+    0,
+    968
+   ],
+   "drawerTab": [
+    -1,
+    470,
+    45,
+    594
+   ],
+   "drawerBody": [
+    -330,
+    107,
+    -11,
+    957
+   ],
+   "drawerUtilities": [
+    -330,
+    107,
+    -11,
+    209
+   ]
+  },
+  "drawerOpen": {
+   "expanded": "true",
+   "drawer": [
+    0,
+    96,
+    340,
+    968
+   ],
+   "body": [
+    10,
+    107,
+    329,
+    957
+   ],
+   "tab": [
+    339,
+    470,
+    385,
+    594
+   ],
+   "buttons": [
+    {
+     "id": "rankchip",
+     "rect": [
+      10,
+      109,
+      113,
+      153
+     ]
+    },
+    {
+     "id": "mute",
+     "rect": [
+      119,
+      107,
+      167,
+      155
+     ]
+    },
+    {
+     "id": "rustig",
+     "rect": [
+      173,
+      107,
+      221,
+      155
+     ]
+    },
+    {
+     "id": "openHistory",
+     "rect": [
+      227,
+      107,
+      275,
+      155
+     ]
+    },
+    {
+     "id": "openFair",
+     "rect": [
+      281,
+      107,
+      329,
+      155
+     ]
+    },
+    {
+     "id": "openInfo",
+     "rect": [
+      10,
+      161,
+      58,
+      209
+     ]
+    },
+    {
+     "id": "musicAB",
+     "rect": [
+      119,
+      161,
+      167,
+      209
+     ]
+    }
+   ]
+  },
+  "canvases": [
+   {
+    "cls": "rig-gun",
+    "id": "",
+    "rect": [
+     28,
+     620,
+     1892,
+     966
+    ],
+    "visible": true,
+    "parent": "ground"
+   }
+  ],
+  "rig": "spine",
+  "shipsOnScreen(current plate)": {
+   "ship_L": [
+    509.8,
+    34.8,
+    805.9,
+    364.5
+   ],
+   "ship_R": [
+    1119.8,
+    59.8,
+    1382.4,
+    363.0
+   ]
+  },
+  "shipClearance(current plate)": {
+   "ship_L": {
+    "overlapsTopRowColumns": [
+     1,
+     2,
+     3
+    ],
+    "hullBottomScreenY": 364.5,
+    "clearance_px": {
+     "idleMasts": 6.5,
+     "pickBeatTallest": -13.5,
+     "chestOpenLid": 28.5,
+     "coinSprayApex(derived)": -39.5
+    }
+   },
+   "ship_R": {
+    "overlapsTopRowColumns": [
+     6,
+     7,
+     8
+    ],
+    "hullBottomScreenY": 363.0,
+    "clearance_px": {
+     "idleMasts": 8.0,
+     "pickBeatTallest": -12.0,
+     "chestOpenLid": 30.0,
+     "coinSprayApex(derived)": -38.0
+    }
+   }
+  },
+  "cellsNotFullyOnWater": [],
+  "visibleBackdropRect": [
+   30.6,
+   11.2,
+   2721.4,
+   1524.8
+  ]
+ },
+ "d1440": {
+  "viewport": {
+   "width": 1440,
+   "height": 900,
+   "deviceScaleFactor": 1
+  },
+  "S": 59.652,
+  "tileW": 65.617,
+  "pref": 95.568,
+  "shoreScreenY": 308.07,
+  "layoutNote": "",
+  "backdropXf": {
+   "s": 0.5963541666666666,
+   "ox": -100.58,
+   "oy": -8
+  },
+  "boardRect": [
+   430.53,
+   338.3,
+   1009.47,
+   730.47
+  ],
+  "topRowCellTop": 338.3,
+  "bottomRowCellBottom": 730.47,
+  "tallest": {
+   "raftsIdle": 350,
+   "boatsIdle(40 boats, 20 poses)": 309,
+   "pickBeat(any opacity)": 293,
+   "pickBeat(fully opaque, t>=45ms)": 293,
+   "chestOpenAtRest(40 chests)": 327,
+   "coinSpray(derived: cellTop - rise)": 272.3
+  },
+  "riseAboveCellTop_S": {
+   "idleMasts": 0.491,
+   "pickBeat": 0.759,
+   "chestLid": 0.189,
+   "coinSpray": 1.106
+  },
+  "objectEnvelopeUnion": [
+   429,
+   293,
+   1015,
+   734
+  ],
+  "ui": {
+   "marquee": [
+    410,
+    8,
+    1030,
+    64
+   ],
+   "title": [
+    427,
+    24,
+    554.88,
+    48
+   ],
+   "status": [
+    562.88,
+    28.03,
+    886.19,
+    43.97
+   ],
+   "roundNo": [
+    894.19,
+    28.03,
+    1013,
+    43.97
+   ],
+   "bottomZone": [
+    288,
+    774,
+    1152,
+    846
+   ],
+   "actionPlaque": [
+    288,
+    774,
+    1152,
+    846
+   ],
+   "controls": [
+    297,
+    775,
+    513,
+    863
+   ],
+   "play": [
+    361,
+    775,
+    449,
+    863
+   ],
+   "quick": [
+    297,
+    797,
+    355,
+    841
+   ],
+   "clear": [
+    455,
+    797,
+    513,
+    841
+   ],
+   "money": [
+    525,
+    788.75,
+    1017,
+    849.25
+   ],
+   "runControls": [
+    1029,
+    795,
+    1135,
+    843
+   ],
+   "turbo": [
+    1031,
+    795,
+    1079,
+    843
+   ],
+   "auto": [
+    1087,
+    795,
+    1135,
+    843
+   ],
+   "ladderHint": [
+    429.53,
+    736.47,
+    1010.47,
+    766.47
+   ],
+   "stageWrap": [
+    429.53,
+    337.3,
+    1010.47,
+    766.47
+   ],
+   "board": [
+    430.53,
+    338.3,
+    1009.47,
+    730.47
+   ],
+   "drawer": [
+    -340,
+    96,
+    0,
+    788
+   ],
+   "drawerTab": [
+    -1,
+    380,
+    45,
+    504
+   ],
+   "drawerBody": [
+    -330,
+    107,
+    -11,
+    777
+   ],
+   "drawerUtilities": [
+    -330,
+    107,
+    -11,
+    209
+   ]
+  },
+  "drawerOpen": {
+   "expanded": "true",
+   "drawer": [
+    0,
+    96,
+    340,
+    788
+   ],
+   "body": [
+    10,
+    107,
+    329,
+    777
+   ],
+   "tab": [
+    339,
+    380,
+    385,
+    504
+   ],
+   "buttons": [
+    {
+     "id": "rankchip",
+     "rect": [
+      10,
+      109,
+      113,
+      153
+     ]
+    },
+    {
+     "id": "mute",
+     "rect": [
+      119,
+      107,
+      167,
+      155
+     ]
+    },
+    {
+     "id": "rustig",
+     "rect": [
+      173,
+      107,
+      221,
+      155
+     ]
+    },
+    {
+     "id": "openHistory",
+     "rect": [
+      227,
+      107,
+      275,
+      155
+     ]
+    },
+    {
+     "id": "openFair",
+     "rect": [
+      281,
+      107,
+      329,
+      155
+     ]
+    },
+    {
+     "id": "openInfo",
+     "rect": [
+      10,
+      161,
+      58,
+      209
+     ]
+    },
+    {
+     "id": "musicAB",
+     "rect": [
+      119,
+      161,
+      167,
+      209
+     ]
+    }
+   ]
+  },
+  "canvases": [
+   {
+    "cls": "rig-gun",
+    "id": "",
+    "rect": [
+     -8,
+     516,
+     1448,
+     806
+    ],
+    "visible": true,
+    "parent": "ground"
+   }
+  ],
+  "rig": "spine",
+  "shipsOnScreen(current plate)": {
+   "ship_L": [
+    343.7,
+    27.8,
+    591.2,
+    303.3
+   ],
+   "ship_R": [
+    853.6,
+    48.7,
+    1073.0,
+    302.1
+   ]
+  },
+  "shipClearance(current plate)": {
+   "ship_L": {
+    "overlapsTopRowColumns": [
+     1,
+     2,
+     3
+    ],
+    "hullBottomScreenY": 303.3,
+    "clearance_px": {
+     "idleMasts": 5.7,
+     "pickBeatTallest": -10.3,
+     "chestOpenLid": 23.7,
+     "coinSprayApex(derived)": -31.0
+    }
+   },
+   "ship_R": {
+    "overlapsTopRowColumns": [
+     6,
+     7,
+     8
+    ],
+    "hullBottomScreenY": 302.1,
+    "clearance_px": {
+     "idleMasts": 6.9,
+     "pickBeatTallest": -8.1,
+     "chestOpenLid": 24.9,
+     "coinSprayApex(derived)": -29.8
+    }
+   }
+  },
+  "cellsNotFullyOnWater": [],
+  "visibleBackdropRect": [
+   168.7,
+   13.4,
+   2583.3,
+   1522.6
+  ]
+ },
+ "pixel7": {
+  "viewport": {
+   "width": 412,
+   "height": 915,
+   "deviceScaleFactor": 2.625,
+   "isMobile": true,
+   "hasTouch": true
+  },
+  "S": 50.487,
+  "tileW": 55.536,
+  "pref": 64.509,
+  "shoreScreenY": 85.0,
+  "layoutNote": "hero above the top",
+  "backdropXf": {
+   "s": 0.781541066892464,
+   "ox": -869.4,
+   "oy": -285.45
+  },
+  "boardRect": [
+   60.16,
+   110.69,
+   351.84,
+   652.02
+  ],
+  "topRowCellTop": 110.69,
+  "bottomRowCellBottom": 652.02,
+  "tallest": {
+   "raftsIdle": 120,
+   "boatsIdle(40 boats, 20 poses)": 84,
+   "pickBeat(any opacity)": 71,
+   "pickBeat(fully opaque, t>=45ms)": 72,
+   "chestOpenAtRest(40 chests)": 100,
+   "coinSpray(derived: cellTop - rise)": 54.8
+  },
+  "riseAboveCellTop_S": {
+   "idleMasts": 0.529,
+   "pickBeat": 0.786,
+   "chestLid": 0.212,
+   "coinSpray": 1.107
+  },
+  "objectEnvelopeUnion": [
+   58,
+   71,
+   357,
+   655
+  ],
+  "ui": {
+   "marquee": [
+    63,
+    5,
+    349,
+    55
+   ],
+   "title": [
+    74,
+    20.5,
+    169.91,
+    38.5
+   ],
+   "status": [
+    179.91,
+    23.45,
+    338,
+    35.55
+   ],
+   "bottomZone": [
+    158,
+    765,
+    404,
+    907
+   ],
+   "actionPlaque": [
+    158,
+    765,
+    404,
+    907
+   ],
+   "controls": [
+    167,
+    735,
+    395,
+    801
+   ],
+   "play": [
+    248,
+    735,
+    314,
+    801
+   ],
+   "quick": [
+    182,
+    746,
+    229,
+    790
+   ],
+   "clear": [
+    333,
+    746,
+    380,
+    790
+   ],
+   "money": [
+    167,
+    804,
+    395,
+    852
+   ],
+   "turbo": [
+    5,
+    6,
+    53,
+    54
+   ],
+   "auto": [
+    359,
+    6,
+    407,
+    54
+   ],
+   "ladderHint": [
+    59.16,
+    657.02,
+    352.84,
+    699.02
+   ],
+   "ladderCap": [
+    136.43,
+    699.02,
+    275.57,
+    720.95
+   ],
+   "stageWrap": [
+    59.16,
+    109.69,
+    352.84,
+    720.95
+   ],
+   "board": [
+    60.16,
+    110.69,
+    351.84,
+    652.02
+   ],
+   "drawer": [
+    -340,
+    70,
+    0,
+    749
+   ],
+   "drawerTab": [
+    -1,
+    688,
+    45,
+    732
+   ],
+   "drawerBody": [
+    -330,
+    81,
+    -11,
+    738
+   ],
+   "drawerUtilities": [
+    -330,
+    81,
+    -11,
+    233
+   ]
+  },
+  "drawerOpen": {
+   "expanded": "true",
+   "drawer": [
+    0,
+    70,
+    340,
+    749
+   ],
+   "body": [
+    10,
+    81,
+    329,
+    738
+   ],
+   "tab": [
+    339,
+    688,
+    385,
+    732
+   ],
+   "buttons": [
+    {
+     "id": "rankchip",
+     "rect": [
+      10,
+      81,
+      329,
+      125
+     ]
+    },
+    {
+     "id": "mute",
+     "rect": [
+      10,
+      131,
+      58,
+      179
+     ]
+    },
+    {
+     "id": "rustig",
+     "rect": [
+      227,
+      131,
+      275,
+      179
+     ]
+    },
+    {
+     "id": "openHistory",
+     "rect": [
+      281,
+      131,
+      329,
+      179
+     ]
+    },
+    {
+     "id": "openFair",
+     "rect": [
+      10,
+      185,
+      58,
+      233
+     ]
+    },
+    {
+     "id": "openInfo",
+     "rect": [
+      227,
+      185,
+      275,
+      233
+     ]
+    },
+    {
+     "id": "musicAB",
+     "rect": [
+      281,
+      185,
+      329,
+      233
+     ]
+    }
+   ]
+  },
+  "canvases": [
+   {
+    "cls": "rig-gun rig-gun-phone",
+    "id": "",
+    "rect": [
+     0,
+     729,
+     155.05,
+     915.28
+    ],
+    "visible": true,
+    "parent": ""
+   }
+  ],
+  "rig": "spine",
+  "shipsOnScreen(current plate)": {
+   "ship_L": [
+    -287.2,
+    -238.6,
+    37.2,
+    122.5
+   ],
+   "ship_R": [
+    381.1,
+    -211.2,
+    668.7,
+    121.0
+   ]
+  },
+  "shipClearance(current plate)": {
+   "ship_L": {
+    "overlapsTopRowColumns": [],
+    "note": "no top-row column under this ship"
+   },
+   "ship_R": {
+    "overlapsTopRowColumns": [],
+    "note": "no top-row column under this ship"
+   }
+  },
+  "cellsNotFullyOnWater": [],
+  "visibleBackdropRect": [
+   1112.4,
+   365.2,
+   1639.6,
+   1536.0
+  ]
+ },
+ "iphone14pro": {
+  "viewport": {
+   "width": 393,
+   "height": 852,
+   "deviceScaleFactor": 3,
+   "isMobile": true,
+   "hasTouch": true
+  },
+  "S": 45.469,
+  "tileW": 50.016,
+  "pref": 61.4,
+  "shoreScreenY": 78.66,
+  "layoutNote": "hero above the top",
+  "backdropXf": {
+   "s": 0.7281964436917866,
+   "ox": -805.5,
+   "oy": -266.51
+  },
+  "boardRect": [
+   64.46,
+   101.89,
+   328.54,
+   588.98
+  ],
+  "topRowCellTop": 101.89,
+  "bottomRowCellBottom": 588.98,
+  "tallest": {
+   "raftsIdle": 110,
+   "boatsIdle(40 boats, 20 poses)": 79,
+   "pickBeat(any opacity)": 67,
+   "pickBeat(fully opaque, t>=45ms)": 68,
+   "chestOpenAtRest(40 chests)": 92,
+   "coinSpray(derived: cellTop - rise)": 51.9
+  },
+  "riseAboveCellTop_S": {
+   "idleMasts": 0.503,
+   "pickBeat": 0.767,
+   "chestLid": 0.218,
+   "coinSpray": 1.1
+  },
+  "objectEnvelopeUnion": [
+   62,
+   67,
+   333,
+   593
+  ],
+  "ui": {
+   "marquee": [
+    58,
+    5,
+    335,
+    55
+   ],
+   "title": [
+    69,
+    20.5,
+    164.91,
+    38.5
+   ],
+   "status": [
+    174.91,
+    23.45,
+    324,
+    35.55
+   ],
+   "bottomZone": [
+    158,
+    702,
+    385,
+    844
+   ],
+   "actionPlaque": [
+    158,
+    702,
+    385,
+    844
+   ],
+   "controls": [
+    167,
+    672,
+    376,
+    738
+   ],
+   "play": [
+    238.5,
+    672,
+    304.5,
+    738
+   ],
+   "quick": [
+    177.25,
+    683,
+    224.25,
+    727
+   ],
+   "clear": [
+    318.75,
+    683,
+    365.75,
+    727
+   ],
+   "money": [
+    167,
+    741,
+    376,
+    789
+   ],
+   "turbo": [
+    5,
+    6,
+    53,
+    54
+   ],
+   "auto": [
+    340,
+    6,
+    388,
+    54
+   ],
+   "ladderHint": [
+    63.46,
+    593.98,
+    329.54,
+    635.98
+   ],
+   "ladderCap": [
+    126.93,
+    635.98,
+    266.07,
+    657.92
+   ],
+   "stageWrap": [
+    63.46,
+    100.89,
+    329.54,
+    657.92
+   ],
+   "board": [
+    64.46,
+    101.89,
+    328.54,
+    588.98
+   ],
+   "drawer": [
+    -337.97,
+    70,
+    0,
+    686
+   ],
+   "drawerTab": [
+    -1,
+    625,
+    45,
+    669
+   ],
+   "drawerBody": [
+    -327.97,
+    81,
+    -11,
+    675
+   ],
+   "drawerUtilities": [
+    -327.97,
+    81,
+    -11,
+    233
+   ]
+  },
+  "drawerOpen": {
+   "expanded": "true",
+   "drawer": [
+    0,
+    70,
+    337.97,
+    686
+   ],
+   "body": [
+    10,
+    81,
+    326.97,
+    675
+   ],
+   "tab": [
+    336.97,
+    625,
+    382.97,
+    669
+   ],
+   "buttons": [
+    {
+     "id": "rankchip",
+     "rect": [
+      10,
+      81,
+      326.97,
+      125
+     ]
+    },
+    {
+     "id": "mute",
+     "rect": [
+      10,
+      131,
+      58,
+      179
+     ]
+    },
+    {
+     "id": "rustig",
+     "rect": [
+      224.97,
+      131,
+      272.97,
+      179
+     ]
+    },
+    {
+     "id": "openHistory",
+     "rect": [
+      278.97,
+      131,
+      326.97,
+      179
+     ]
+    },
+    {
+     "id": "openFair",
+     "rect": [
+      10,
+      185,
+      58,
+      233
+     ]
+    },
+    {
+     "id": "openInfo",
+     "rect": [
+      224.97,
+      185,
+      272.97,
+      233
+     ]
+    },
+    {
+     "id": "musicAB",
+     "rect": [
+      278.97,
+      185,
+      326.97,
+      233
+     ]
+    }
+   ]
+  },
+  "canvases": [
+   {
+    "cls": "rig-gun rig-gun-phone",
+    "id": "",
+    "rect": [
+     0,
+     664,
+     156,
+     852
+    ],
+    "visible": true,
+    "parent": ""
+   }
+  ],
+  "rig": "spine",
+  "shipsOnScreen(current plate)": {
+   "ship_L": [
+    -263.0,
+    -222.8,
+    39.2,
+    113.6
+   ],
+   "ship_R": [
+    359.6,
+    -197.3,
+    627.6,
+    112.2
+   ]
+  },
+  "shipClearance(current plate)": {
+   "ship_L": {
+    "overlapsTopRowColumns": [],
+    "note": "no top-row column under this ship"
+   },
+   "ship_R": {
+    "overlapsTopRowColumns": [],
+    "note": "no top-row column under this ship"
+   }
+  },
+  "cellsNotFullyOnWater": [],
+  "visibleBackdropRect": [
+   1106.2,
+   366.0,
+   1645.8,
+   1536.0
+  ]
+ }
+}

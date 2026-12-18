@@ -1,0 +1,23 @@
+// B1: device-px scale of every canvas drawImage source during load + one round. node tools/canvscale.mjs <port> <vp>
+import { createRequire } from 'node:module'; import { mkdtemp } from 'node:fs/promises'; import { tmpdir } from 'node:os'; import { join } from 'node:path';
+const puppeteer = createRequire('C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/package.json')('puppeteer-core');
+const [port, vp = 'iphone'] = process.argv.slice(2);
+const VPS = { iphone: { width: 390, height: 844, deviceScaleFactor: 3, isMobile: true, hasTouch: true }, 'pro-max': { width: 430, height: 932, deviceScaleFactor: 3, isMobile: true, hasTouch: true }, d1440: { width: 1440, height: 900, deviceScaleFactor: 1 }, d1920: { width: 1920, height: 1080, deviceScaleFactor: 1 } };
+const V = VPS[vp];
+const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: 'new', userDataDir: await mkdtemp(join(tmpdir(), 'b1c-')), args: ['--no-sandbox'] });
+const p = await b.newPage(); await p.setViewport(V);
+await p.evaluateOnNewDocument(() => { window.__trace = []; addEventListener('swoob:ui', e => window.__trace.push({ ui: e.detail.type })); addEventListener('swoob:presentation-trace', e => window.__trace.push(e.detail));
+  window.__ds = {}; const o = CanvasRenderingContext2D.prototype.drawImage;
+  CanvasRenderingContext2D.prototype.drawImage = function (img, ...a) { try { const m = this.getTransform(); let k = Math.sqrt(Math.abs(m.a * m.d - m.b * m.c));
+    if (a.length === 8) k *= Math.sqrt((a[6] * a[7]) / (a[2] * a[3]));
+    else if (a.length === 4) k *= Math.sqrt((a[2] * a[3]) / ((img.naturalWidth || img.width) * (img.naturalHeight || img.height)));
+    const c = this.canvas, r = c.getBoundingClientRect(); if (r.width > 0 && c.width > 0) k *= r.width * devicePixelRatio / c.width;
+    const key = (img.currentSrc || img.src || img.constructor.name || '').replace(location.origin, '').slice(0, 80) + ' [' + (c.className || c.id || 'offscreen') + ']';
+    const e = window.__ds[key] || (window.__ds[key] = { max: 0, n: 0 }); e.n++; if (k > e.max) e.max = k; } catch { /* none */ } return o.call(this, img, ...a); }; });
+await p.goto(`http://127.0.0.1:${port}/?look=n`, { waitUntil: 'networkidle0' });
+await p.waitForFunction(() => window.__lkn && document.fonts.status === 'loaded'); await new Promise(r => setTimeout(r, 1200));
+const tap = async s => { const r = await p.evaluate(s => { const e = document.querySelector(s).getBoundingClientRect(); return [e.left + e.width / 2, e.top + e.height / 2]; }, s); if (V.hasTouch) await p.touchscreen.tap(...r); else await p.mouse.click(...r); await new Promise(r => setTimeout(r, 150)); };
+for (const n of [2, 7, 13, 19, 26, 31, 38, 40, 1, 9]) await tap(`#board .cell[data-n="${n}"]`);
+await tap('#v2Fire'); const t0 = Date.now(); while (Date.now() - t0 < 40000 && !(await p.evaluate(() => window.__trace.some(t => t.type === 'round-settled' || t.ui === 'rearm')))) await new Promise(r => setTimeout(r, 200));
+console.log(vp, JSON.stringify(await p.evaluate(() => window.__ds), null, 0));
+await b.close();

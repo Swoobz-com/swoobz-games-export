@@ -1,0 +1,1078 @@
+{
+ "cases": [
+  {
+   "name": "ctl-all-ok",
+   "expect": {
+    "z1": "ready",
+    "z2": "ready"
+   },
+   "note": null,
+   "st": {
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "lane cut: 18 lane cells subtracted from the flow of 989,241",
+     "lane cut: 5 lane cells subtracted from the flow of 1331,234",
+     "flow exclude: 1 footprints subtracted from the flow of 1331,234",
+     "lane cut: 21 lane cells subtracted from the flow of 1512,239",
+     "flow exclude: 1 footprints subtracted from the flow of 1512,239"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null
+     },
+     {
+      "id": "zone2",
+      "ready": true,
+      "failed": null
+     }
+    ],
+    "mode": "new",
+    "protoKeys": [],
+    "evCount": 1
+   },
+   "errs": [],
+   "nErrConsole": 0,
+   "pix": [
+    {
+     "pin": 4200,
+     "ref": "ctl-all-ok",
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "pin": 24382,
+     "ref": "ctl-all-ok",
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "pixRef": "B",
+   "bad": [],
+   "ok": true,
+   "sec": 5
+  },
+  {
+   "name": "ctl-z2-404",
+   "expect": {
+    "z1": "ready",
+    "z2": "dropped"
+   },
+   "note": null,
+   "st": {
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "assets/env-world/zone2/manifest.json (HTTP 404)"
+     }
+    ],
+    "mode": "new",
+    "protoKeys": [],
+    "evCount": 1
+   },
+   "errs": [
+    "console: EnvWorld: zone zone2: could not load assets/env-world/zone2/manifest.json (HTTP 404); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "nErrConsole": 2,
+   "pix": [
+    {
+     "pin": 4200,
+     "ref": "ctl-z2-404",
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "pin": 24382,
+     "ref": "ctl-z2-404",
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "pixRef": "N",
+   "bad": [],
+   "ok": true,
+   "sec": 4
+  },
+  {
+   "name": "idx-invalid-json",
+   "expect": {
+    "env": "failclosed"
+   },
+   "note": null,
+   "st": {
+    "ready": false,
+    "failed": "zones.json (Expected property name or '}' in JSON at position 1 (line 1 column 2))",
+    "notes": [],
+    "zones": [],
+    "mode": "old",
+    "protoKeys": [],
+    "evCount": 0
+   },
+   "errs": [
+    "console: EnvWorld: could not load zones.json (Expected property name or '}' in JSON at position 1 (line 1 column 2)); staying on the old board"
+   ],
+   "nErrConsole": 1,
+   "pix": [
+    {
+     "pin": 4200,
+     "ref": "D",
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "pin": 24382,
+     "ref": "D",
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "pixRef": "D",
+   "bad": [],
+   "ok": true,
+   "sec": 9
+  },
+  {
+   "name": "idx-dup-id",
+   "expect": {
+    "env": "failclosed"
+   },
+   "note": null,
+   "st": {
+    "ready": false,
+    "failed": "zones.json (entry 2 is not {id, manifest} or repeats an id)",
+    "notes": [],
+    "zones": [],
+    "mode": "old",
+    "protoKeys": [],
+    "evCount": 0
+   },
+   "errs": [
+    "console: EnvWorld: could not load zones.json (entry 2 is not {id, manifest} or repeats an id); staying on the old board"
+   ],
+   "nErrConsole": 1,
+   "bad": [],
+   "ok": true,
+   "sec": 2
+  },
+  {
+   "name": "idx-13-zones",
+   "expect": {
+    "env": "failclosed"
+   },
+   "note": null,
+   "st": {
+    "ready": false,
+    "failed": "zones.json (13 zones, max 12)",
+    "notes": [],
+    "zones": [],
+    "mode": "old",
+    "protoKeys": [],
+    "evCount": 0
+   },
+   "errs": [
+    "console: EnvWorld: could not load zones.json (13 zones, max 12); staying on the old board"
+   ],
+   "nErrConsole": 1,
+   "bad": [],
+   "ok": true,
+   "sec": 2
+  },
+  {
+   "name": "idx-12-zones",
+   "expect": {
+    "z1": "ready",
+    "z2": "ready"
+   },
+   "note": null,
+   "st": {
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "lane cut: 18 lane cells subtracted from the flow of 989,241",
+     "lane cut: 5 lane cells subtracted from the flow of 1331,234",
+     "flow exclude: 1 footprints subtracted from the flow of 1331,234",
+     "lane cut: 21 lane cells subtracted from the flow of 1512,239",
+     "flow exclude: 1 footprints subtracted from the flow of 1512,239",
+     "zones not loaded: zx0, zx1, zx2, zx3, zx4, zx5, zx6, zx7, zx8, zx9"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null
+     },
+     {
+      "id": "zone2",
+      "ready": true,
+      "failed": null
+     },
+     {
+      "id": "zx0",
+      "ready": false,
+      "failed": "assets/env-world/zonex0/manifest.json (HTTP 404)"
+     },
+     {
+      "id": "zx1",
+      "ready": false,
+      "failed": "assets/env-world/zonex1/manifest.json (HTTP 404)"
+     },
+     {
+      "id": "zx2",
+      "ready": false,
+      "failed": "assets/env-world/zonex2/manifest.json (HTTP 404)"
+     },
+     {
+      "id": "zx3",
+      "ready": false,
+      "failed": "assets/env-world/zonex3/manifest.json (HTTP 404)"
+     },
+     {
+      "id": "zx4",
+      "ready": false,
+      "failed": "assets/env-world/zonex4/manifest.json (HTTP 404)"
+     },
+     {
+      "id": "zx5",
+      "ready": false,
+      "failed": "assets/env-world/zonex5/manifest.json (HTTP 404)"
+     },
+     {
+      "id": "zx6",
+      "ready": false,
+      "failed": "assets/env-world/zonex6/manifest.json (HTTP 404)"
+     },
+     {
+      "id": "zx7",
+      "ready": false,
+      "failed": "assets/env-world/zonex7/manifest.json (HTTP 404)"
+     },
+     {
+      "id": "zx8",
+      "ready": false,
+      "failed": "assets/env-world/zonex8/manifest.json (HTTP 404)"
+     },
+     {
+      "id": "zx9",
+      "ready": false,
+      "failed": "assets/env-world/zonex9/manifest.json (HTTP 404)"
+     }
+    ],
+    "mode": "new",
+    "protoKeys": [],
+    "evCount": 1
+   },
+   "errs": [
+    "console: EnvWorld: zone zx0: could not load assets/env-world/zonex0/manifest.json (HTTP 404); this zone stays on the old board (the other zones are not affected)",
+    "console: EnvWorld: zone zx1: could not load assets/env-world/zonex1/manifest.json (HTTP 404); this zone stays on the old board (the other zones are not affected)",
+    "console: EnvWorld: zone zx2: could not load assets/env-world/zonex2/manifest.json (HTTP 404); this zone stays on the old board (the other zones are not affected)",
+    "console: EnvWorld: zone zx3: could not load assets/env-world/zonex3/manifest.json (HTTP 404); this zone stays on the old board (the other zones are not affected)",
+    "console: EnvWorld: zone zx4: could not load assets/env-world/zonex4/manifest.json (HTTP 404); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "nErrConsole": 20,
+   "bad": [],
+   "ok": true,
+   "sec": 2
+  },
+  {
+   "name": "idx-proto-id",
+   "expect": {
+    "env": "failclosed"
+   },
+   "note": null,
+   "st": {
+    "ready": false,
+    "failed": "zones.json (entry 2 is not {id, manifest} or repeats an id)",
+    "notes": [],
+    "zones": [],
+    "mode": "old",
+    "protoKeys": [],
+    "evCount": 0
+   },
+   "errs": [
+    "console: EnvWorld: could not load zones.json (entry 2 is not {id, manifest} or repeats an id); staying on the old board"
+   ],
+   "nErrConsole": 1,
+   "bad": [],
+   "ok": true,
+   "sec": 2
+  },
+  {
+   "name": "idx-traversal",
+   "expect": {
+    "z1": "ready",
+    "z2": "dropped"
+   },
+   "note": null,
+   "st": {
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "manifest path \"assets/env-world/../../serve.mjs\" (not a plain path under assets/env-world/)"
+     }
+    ],
+    "mode": "new",
+    "protoKeys": [],
+    "evCount": 1
+   },
+   "errs": [
+    "console: EnvWorld: zone zone2: could not load manifest path \"assets/env-world/../../serve.mjs\" (not a plain path under assets/env-world/); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "nErrConsole": 1,
+   "travRequests": [],
+   "escaped": false,
+   "bad": [],
+   "ok": true,
+   "sec": 2
+  },
+  {
+   "name": "idx-absolute-url",
+   "expect": {
+    "z1": "ready",
+    "z2": "dropped"
+   },
+   "note": null,
+   "st": {
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "manifest path \"assets/env-world/https://example.invalid/m.json\" (not a plain path under assets/env-world/)"
+     }
+    ],
+    "mode": "new",
+    "protoKeys": [],
+    "evCount": 1
+   },
+   "errs": [
+    "console: EnvWorld: zone zone2: could not load manifest path \"assets/env-world/https://example.invalid/m.json\" (not a plain path under assets/env-world/); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "nErrConsole": 1,
+   "travRequests": [],
+   "escaped": false,
+   "bad": [],
+   "ok": true,
+   "sec": 2
+  },
+  {
+   "name": "man-array",
+   "expect": {
+    "z1": "ready",
+    "z2": "dropped"
+   },
+   "note": null,
+   "st": {
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "assets/env-world/zone2/manifest.json (not an object)"
+     }
+    ],
+    "mode": "new",
+    "protoKeys": [],
+    "evCount": 1
+   },
+   "errs": [
+    "console: EnvWorld: zone zone2: could not load assets/env-world/zone2/manifest.json (not an object); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "nErrConsole": 1,
+   "bad": [],
+   "ok": true,
+   "sec": 2
+  },
+  {
+   "name": "man-no-box",
+   "expect": {
+    "z1": "ready",
+    "z2": "dropped"
+   },
+   "note": null,
+   "st": {
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "assets/env-world/zone2/manifest.json (box is required (B2, M1d m-3: [x0, y0, x1, y1] in plate px; every event "
+     }
+    ],
+    "mode": "new",
+    "protoKeys": [],
+    "evCount": 1
+   },
+   "errs": [
+    "console: EnvWorld: zone zone2: could not load assets/env-world/zone2/manifest.json (box is required (B2, M1d m-3: [x0, y0, x1, y1] in plate px; every event and bubble must lie in it)); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "nErrConsole": 1,
+   "bad": [],
+   "ok": true,
+   "sec": 2
+  },
+  {
+   "name": "man-poly-33pts",
+   "expect": {
+    "z1": "ready",
+    "z2": "dropped"
+   },
+   "note": null,
+   "st": {
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "assets/env-world/zone2/manifest.json (mask P02.flowExclude[0].poly has 33 entries (max 32))"
+     }
+    ],
+    "mode": "new",
+    "protoKeys": [],
+    "evCount": 1
+   },
+   "errs": [
+    "console: EnvWorld: zone zone2: could not load assets/env-world/zone2/manifest.json (mask P02.flowExclude[0].poly has 33 entries (max 32)); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "nErrConsole": 1,
+   "bad": [],
+   "ok": true,
+   "sec": 2
+  },
+  {
+   "name": "man-ringbox-big",
+   "expect": {
+    "z1": "ready",
+    "z2": "dropped"
+   },
+   "note": null,
+   "st": {
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "layer S01.ringBox [0,0,99,99] does not fit its 32 x 25 sprite"
+     }
+    ],
+    "mode": "new",
+    "protoKeys": [],
+    "evCount": 1
+   },
+   "errs": [
+    "console: EnvWorld: zone zone2: could not load layer S01.ringBox [0,0,99,99] does not fit its 32 x 25 sprite; this zone stays on the old board (the other zones are not affected)"
+   ],
+   "nErrConsole": 1,
+   "bad": [],
+   "ok": true,
+   "sec": 2
+  },
+  {
+   "name": "man-layers-121",
+   "expect": {
+    "z1": "ready",
+    "z2": "dropped"
+   },
+   "note": null,
+   "st": {
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "assets/env-world/zone2/manifest.json (layers has 121 entries (max 120))"
+     }
+    ],
+    "mode": "new",
+    "protoKeys": [],
+    "evCount": 1
+   },
+   "errs": [
+    "console: EnvWorld: zone zone2: could not load assets/env-world/zone2/manifest.json (layers has 121 entries (max 120)); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "nErrConsole": 1,
+   "bad": [],
+   "ok": true,
+   "sec": 2
+  },
+  {
+   "name": "man-pool-owned-P03",
+   "expect": {
+    "z1": "ready",
+    "z2": "dropped"
+   },
+   "note": null,
+   "st": {
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 18 lane cells subtracted from the flow of 989,241",
+     "lane cut: 5 lane cells subtracted from the flow of 1331,234",
+     "flow exclude: 1 footprints subtracted from the flow of 1331,234",
+     "lane cut: 21 lane cells subtracted from the flow of 1512,239",
+     "flow exclude: 1 footprints subtracted from the flow of 1512,239",
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zone zone2 dropped: pool P03 already belongs to zone1",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "pool P03 already belongs to zone1"
+     }
+    ],
+    "mode": "new",
+    "protoKeys": [],
+    "evCount": 1
+   },
+   "errs": [
+    "console: EnvWorld: zone zone2: pool P03 already belongs to zone1; this zone stays on the old board (the other zones are not affected)"
+   ],
+   "nErrConsole": 1,
+   "pix": [
+    {
+     "pin": 4200,
+     "ref": "ctl-z2-404",
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "pin": 24382,
+     "ref": "ctl-z2-404",
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "pixRef": "N",
+   "bad": [],
+   "ok": true,
+   "sec": 4
+  },
+  {
+   "name": "man-pool-owned-P10",
+   "expect": {
+    "z1": "ready",
+    "z2": "dropped"
+   },
+   "note": null,
+   "st": {
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 18 lane cells subtracted from the flow of 989,241",
+     "lane cut: 5 lane cells subtracted from the flow of 1331,234",
+     "flow exclude: 1 footprints subtracted from the flow of 1331,234",
+     "lane cut: 21 lane cells subtracted from the flow of 1512,239",
+     "flow exclude: 1 footprints subtracted from the flow of 1512,239",
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zone zone2 dropped: pool P10 already belongs to zone1",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "pool P10 already belongs to zone1"
+     }
+    ],
+    "mode": "new",
+    "protoKeys": [],
+    "evCount": 1
+   },
+   "errs": [
+    "console: EnvWorld: zone zone2: pool P10 already belongs to zone1; this zone stays on the old board (the other zones are not affected)"
+   ],
+   "nErrConsole": 1,
+   "bad": [],
+   "ok": true,
+   "sec": 2
+  },
+  {
+   "name": "man-traversal-layer",
+   "expect": {
+    "z1": "ready",
+    "z2": "dropped"
+   },
+   "note": null,
+   "st": {
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "assets/env-world/zone2/manifest.json (layer:S01 path \"assets/env-world/zone2/../../../serve.mjs\" is not a plai"
+     }
+    ],
+    "mode": "new",
+    "protoKeys": [],
+    "evCount": 1
+   },
+   "errs": [
+    "console: EnvWorld: zone zone2: could not load assets/env-world/zone2/manifest.json (layer:S01 path \"assets/env-world/zone2/../../../serve.mjs\" is not a plain path under assets/env-world/); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "nErrConsole": 1,
+   "travRequests": [],
+   "escaped": false,
+   "bad": [],
+   "ok": true,
+   "sec": 2
+  },
+  {
+   "name": "man-traversal-mask",
+   "expect": {
+    "z1": "ready",
+    "z2": "dropped"
+   },
+   "note": null,
+   "st": {
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "assets/env-world/zone2/manifest.json (mask:P04 path \"assets/env-world/zone2/../../../js/lavatiles.js\" is not a"
+     }
+    ],
+    "mode": "new",
+    "protoKeys": [],
+    "evCount": 1
+   },
+   "errs": [
+    "console: EnvWorld: zone zone2: could not load assets/env-world/zone2/manifest.json (mask:P04 path \"assets/env-world/zone2/../../../js/lavatiles.js\" is not a plain path under assets/env-world/); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "nErrConsole": 1,
+   "travRequests": [],
+   "escaped": false,
+   "bad": [],
+   "ok": true,
+   "sec": 2
+  },
+  {
+   "name": "man-events-13",
+   "expect": {
+    "z1": "ready",
+    "z2": "dropped"
+   },
+   "note": null,
+   "st": {
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "assets/env-world/zone2/manifest.json (events has 13 entries (max 12))"
+     }
+    ],
+    "mode": "new",
+    "protoKeys": [],
+    "evCount": 1
+   },
+   "errs": [
+    "console: EnvWorld: zone zone2: could not load assets/env-world/zone2/manifest.json (events has 13 entries (max 12)); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "nErrConsole": 1,
+   "bad": [],
+   "ok": true,
+   "sec": 2
+  },
+  {
+   "name": "asset-404-clean_S01-under_png",
+   "expect": {
+    "z1": "ready",
+    "z2": "dropped"
+   },
+   "note": null,
+   "st": {
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "assets/env-world/zone2/clean/S01-under.png"
+     }
+    ],
+    "mode": "new",
+    "protoKeys": [],
+    "evCount": 1
+   },
+   "errs": [
+    "console: EnvWorld: zone zone2: could not load assets/env-world/zone2/clean/S01-under.png; this zone stays on the old board (the other zones are not affected)"
+   ],
+   "nErrConsole": 2,
+   "bad": [],
+   "ok": true,
+   "sec": 2
+  },
+  {
+   "name": "asset-404-clean_ST1-wall_png",
+   "expect": {
+    "z1": "ready",
+    "z2": "dropped"
+   },
+   "note": null,
+   "st": {
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "assets/env-world/zone2/clean/ST1-wall.png"
+     }
+    ],
+    "mode": "new",
+    "protoKeys": [],
+    "evCount": 1
+   },
+   "errs": [
+    "console: EnvWorld: zone zone2: could not load assets/env-world/zone2/clean/ST1-wall.png; this zone stays on the old board (the other zones are not affected)"
+   ],
+   "nErrConsole": 2,
+   "bad": [],
+   "ok": true,
+   "sec": 2
+  },
+  {
+   "name": "asset-404-masks_P04_png",
+   "expect": {
+    "z1": "ready",
+    "z2": "dropped"
+   },
+   "note": null,
+   "st": {
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "assets/env-world/zone2/masks/P04.png"
+     }
+    ],
+    "mode": "new",
+    "protoKeys": [],
+    "evCount": 1
+   },
+   "errs": [
+    "console: EnvWorld: zone zone2: could not load assets/env-world/zone2/masks/P04.png; this zone stays on the old board (the other zones are not affected)"
+   ],
+   "nErrConsole": 2,
+   "bad": [],
+   "ok": true,
+   "sec": 2
+  },
+  {
+   "name": "asset-404-masks_P02_png",
+   "expect": {
+    "z1": "ready",
+    "z2": "dropped"
+   },
+   "note": null,
+   "st": {
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "assets/env-world/zone2/masks/P02.png"
+     }
+    ],
+    "mode": "new",
+    "protoKeys": [],
+    "evCount": 1
+   },
+   "errs": [
+    "console: EnvWorld: zone zone2: could not load assets/env-world/zone2/masks/P02.png; this zone stays on the old board (the other zones are not affected)"
+   ],
+   "nErrConsole": 2,
+   "bad": [],
+   "ok": true,
+   "sec": 2
+  },
+  {
+   "name": "asset-404-masks_P05_png",
+   "expect": {
+    "z1": "ready",
+    "z2": "dropped"
+   },
+   "note": null,
+   "st": {
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "assets/env-world/zone2/masks/P05.png"
+     }
+    ],
+    "mode": "new",
+    "protoKeys": [],
+    "evCount": 1
+   },
+   "errs": [
+    "console: EnvWorld: zone zone2: could not load assets/env-world/zone2/masks/P05.png; this zone stays on the old board (the other zones are not affected)"
+   ],
+   "nErrConsole": 2,
+   "bad": [],
+   "ok": true,
+   "sec": 2
+  },
+  {
+   "name": "asset-404-layers_S01_png",
+   "expect": {
+    "z1": "ready",
+    "z2": "dropped"
+   },
+   "note": null,
+   "st": {
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "assets/env-world/zone2/layers/S01.png"
+     }
+    ],
+    "mode": "new",
+    "protoKeys": [],
+    "evCount": 1
+   },
+   "errs": [
+    "console: EnvWorld: zone zone2: could not load assets/env-world/zone2/layers/S01.png; this zone stays on the old board (the other zones are not affected)"
+   ],
+   "nErrConsole": 2,
+   "bad": [],
+   "ok": true,
+   "sec": 2
+  }
+ ],
+ "refs": {}
+}

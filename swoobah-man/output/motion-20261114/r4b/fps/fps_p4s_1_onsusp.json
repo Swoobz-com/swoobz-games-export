@@ -1,0 +1,47 @@
+{
+ "label": "p4s_1",
+ "mode": "onsusp",
+ "cpu": 4,
+ "audio": {
+  "ctorMs": 40.900000005960464,
+  "made": 1,
+  "state": "suspended",
+  "on": true,
+  "rises": 268
+ },
+ "rows": {
+  "idle": {
+   "frames": 171,
+   "fpsMean": 56.8,
+   "p50ms": 17.6,
+   "p95ms": 18.1,
+   "worstMs": 18.7,
+   "over50ms": 0
+  },
+  "ALL": {
+   "frames": 2811,
+   "fpsMean": 55.8,
+   "p50ms": 17.6,
+   "p95ms": 18.1,
+   "worstMs": 157.7,
+   "over50ms": 8
+  },
+  "run": {
+   "frames": 2332,
+   "fpsMean": 55.8,
+   "p50ms": 17.6,
+   "p95ms": 18.1,
+   "worstMs": 157.7,
+   "over50ms": 6
+  },
+  "settled": {
+   "frames": 308,
+   "fpsMean": 54.9,
+   "p50ms": 17.6,
+   "p95ms": 18.1,
+   "worstMs": 123.5,
+   "over50ms": 2
+  }
+ },
+ "errs": []
+}

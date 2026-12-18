@@ -1,0 +1,99 @@
+{
+ "desktop_current": {
+  "frames": 600,
+  "general": {
+   "candidates": 62311,
+   "max_transitions_per_1s_any_px": 16,
+   "union_px_ge7_any_window": 6347,
+   "box_wcag_1024x768_default_341x256_max_union_ge7_px": 5642,
+   "box_wcag_1024x768_default_quarter_allowance_px": 21824
+  },
+  "red": {
+   "candidates": 119652,
+   "max_transitions_per_1s_any_px": 14,
+   "union_px_ge7_any_window": 525,
+   "box_wcag_1024x768_default_341x256_max_union_ge7_px": 462,
+   "box_wcag_1024x768_default_quarter_allowance_px": 21824
+  }
+ },
+ "desktop_livelier": {
+  "frames": 600,
+  "general": {
+   "candidates": 62830,
+   "max_transitions_per_1s_any_px": 16,
+   "union_px_ge7_any_window": 6358,
+   "box_wcag_1024x768_default_341x256_max_union_ge7_px": 5652,
+   "box_wcag_1024x768_default_quarter_allowance_px": 21824
+  },
+  "red": {
+   "candidates": 120279,
+   "max_transitions_per_1s_any_px": 14,
+   "union_px_ge7_any_window": 549,
+   "box_wcag_1024x768_default_341x256_max_union_ge7_px": 474,
+   "box_wcag_1024x768_default_quarter_allowance_px": 21824
+  }
+ },
+ "desktop_failing_px_livelier_not_current": {
+  "general": 121,
+  "red": 116
+ },
+ "desktop_failing_px_current_not_livelier": {
+  "general": 110,
+  "red": 92
+ },
+ "desktop_failing_px_livelier_not_current_inside_new_layer_union+2": {
+  "general": 12,
+  "red": 57
+ },
+ "phonecrop_current": {
+  "frames": 600,
+  "general": {
+   "candidates": 40204,
+   "max_transitions_per_1s_any_px": 16,
+   "union_px_ge7_any_window": 2782,
+   "box_10deg_at_20cm_css_211x159_max_union_ge7_px": 1937,
+   "box_10deg_at_20cm_css_quarter_allowance_px": 8387,
+   "box_10deg_at_10cm_css_106x79_max_union_ge7_px": 1170,
+   "box_10deg_at_10cm_css_quarter_allowance_px": 2093
+  },
+  "red": {
+   "candidates": 24703,
+   "max_transitions_per_1s_any_px": 14,
+   "union_px_ge7_any_window": 573,
+   "box_10deg_at_20cm_css_211x159_max_union_ge7_px": 361,
+   "box_10deg_at_20cm_css_quarter_allowance_px": 8387,
+   "box_10deg_at_10cm_css_106x79_max_union_ge7_px": 183,
+   "box_10deg_at_10cm_css_quarter_allowance_px": 2093
+  }
+ },
+ "phonecrop_livelier": {
+  "frames": 600,
+  "general": {
+   "candidates": 40436,
+   "max_transitions_per_1s_any_px": 16,
+   "union_px_ge7_any_window": 2782,
+   "box_10deg_at_20cm_css_211x159_max_union_ge7_px": 1935,
+   "box_10deg_at_20cm_css_quarter_allowance_px": 8387,
+   "box_10deg_at_10cm_css_106x79_max_union_ge7_px": 1166,
+   "box_10deg_at_10cm_css_quarter_allowance_px": 2093
+  },
+  "red": {
+   "candidates": 24744,
+   "max_transitions_per_1s_any_px": 14,
+   "union_px_ge7_any_window": 578,
+   "box_10deg_at_20cm_css_211x159_max_union_ge7_px": 350,
+   "box_10deg_at_20cm_css_quarter_allowance_px": 8387,
+   "box_10deg_at_10cm_css_106x79_max_union_ge7_px": 201,
+   "box_10deg_at_10cm_css_quarter_allowance_px": 2093
+  }
+ },
+ "phonecrop_failing_px_livelier_not_current": {
+  "general": 73,
+  "red": 111
+ },
+ "phonecrop_failing_px_current_not_livelier": {
+  "general": 73,
+  "red": 106
+ },
+ "assumptions": "validation-5s verotty vf_flash.py thresholds re-implemented unchanged: >=10% rel.-lum reversals with darker <0.80, or >=20 red units ((R-G-B)*320 with R/(R+G+B)>=0.8); fail = >=7 reversals in a 60-frame window; area = worst box of the union over ALL windows (upper bound). Desktop box = WCAG 341x256 at 1024x768 default viewing. Phone crop = CSS px (desktop x 1.0719), 10-degree field at 20 cm and 10 cm on an assumed ~460 ppi (dpr 3) panel. Not a device measurement; no medical-safety claim."
+}

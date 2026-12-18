@@ -1,0 +1,63 @@
+{
+  "period_s": 1.7,
+  "fps": 30,
+  "keys_per_second": 120,
+  "key_eps_s": 0.004166666666666667,
+  "hip_amplitude_fraction": 0.027,
+  "head_amplitude_fraction": 0.015,
+  "head_lag_s": 0.12,
+  "torso_lag_s": 0.06,
+  "breath_period_s": 0.85,
+  "breath_y_rig": 0.2,
+  "breath_width": 0.003,
+  "face_scale_x": [
+    0.986,
+    1.0
+  ],
+  "axis_target_degrees_unverified": 4,
+  "rim_warp_rig": 0.4,
+  "segments": 6,
+  "physics": {
+    "inertia": 1,
+    "strength": 700,
+    "damping": 0.35,
+    "mass": 1,
+    "fps": 120,
+    "x": 1,
+    "limit": 5000,
+    "mix": 1
+  },
+  "warmup_cycles": 20,
+  "cell_px": [
+    150,
+    140
+  ],
+  "root_px": [
+    75,
+    130
+  ],
+  "render_oversample": 4,
+  "source_scale": 2.5,
+  "rig_to_source": 1.25,
+  "alpha_threshold": 128,
+  "figure_height_rig": 90.0,
+  "round": 2,
+  "r2": {
+    "head_amp": 0.015,
+    "head_lag": 0.12,
+    "torso_amp": 0.021,
+    "torso_lag": 0.085,
+    "face_yaw_slide_fraction": 0.01,
+    "face_scaleX_min": 0.986,
+    "rim_width_modulation": 0.42,
+    "rim_rendered_width_target": 0.125,
+    "hem_yaw_lean_degrees": 0.03,
+    "period": 1.7,
+    "rate": 120,
+    "EPS": 0.004166666666666667,
+    "images": "images (original, not images-matte-v2)"
+  },
+  "r1_reference": "r1/cast-config.json",
+  "current_builder": "build_cyan.py -> build_r2.py",
+  "frozen_chain_source": "r1/cyan.json; chain constraints, weights and bake source unchanged; tiny0.03degree visual hem deform on top"
+}

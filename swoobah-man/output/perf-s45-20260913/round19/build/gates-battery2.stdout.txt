@@ -1,0 +1,287 @@
+2026-09-23T12:35:38Z  GATE r19:demandwarm tree=r19 served-md5=ade7362d8b37447756d702e7128b9265 exit=0 207s cpu=100% chrome.exe-before=16 out=C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man\output\perf-s45-20260913\round19\build\gates\r19-demandwarm-1790166725671
+2026-09-23T12:35:38Z     | all-cells: 48 body cells + 0 rim cells over 2 records / 2 sheets | maxRecVsKer 0 maxRecVsRef 0 maxRimRecVsKer 0 | cells >= 2 LSB: 0 body, 0 rim, 0 vs reference | unfilled cells skipped: 0 body, 0 rim (round 12: never drawn from)
+2026-09-23T12:35:38Z     | late-cells: 311 resident bitmaps (body 145 rim 166 ) max 0 cells >=2 0
+2026-09-23T12:35:38Z     | record budget (ITEM 5): {"recordBytesCached":260640,"recordBytesWalkedProduct":260640,"harnessWalkedAllocated":260640,"strips":2,"walkIters":1680,"walkItersInPaint":0,"directCells":157,"directRimCells":177}
+2026-09-23T12:35:38Z     | record-key arm: {"keys":30,"invalidKeys":0,"nullSource":0,"recordKeys":1,"redKeys":0,"redRecordBlank":0,"redRecordCells":0,"blankTotal":0,"maskReads":0,"sources":{"direct":29,"record":1},"recordsBefore":[{"fig":"cyan","clip":"blink","skin":"front","w":35,"h":33,"filled":1,"frames":3},{"fig":"cyan","clip":"idle","skin":"front","w":35,"h":33,"filled":1,"frames":30}],"directOff":true}
+2026-09-23T12:35:38Z     | --- _probe-dispagree GREEN (control=demandwarm) --- named N-A rows 0 wait rows 0
+2026-09-23T12:35:38Z     | launches: desktop-cached:cpu100/chrome17/flagstrue desktop-direct:cpu100/chrome17/flagstrue desktop-recordkey-cached:cpu100/chrome17/flagstrue desktop-recordkey-direct:cpu100/chrome17/flagstrue
+2026-09-23T12:35:38Z     | probed Hz per launch: desktop-cached=60Hz(cpu100,chrome17,flagstrue) desktop-direct=60Hz(cpu100,chrome17,flagstrue) desktop-recordkey-cached=60Hz(cpu100,chrome17,flagstrue) desktop-recordkey-direct=60Hz(cpu100,chrome17,flagstrue)
+2026-09-23T12:39:20Z  GATE r19:main tree=r19 served-md5=ade7362d8b37447756d702e7128b9265 exit=0 214s cpu=100% chrome.exe-before=17 out=C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man\output\perf-s45-20260913\round19\build\gates\r19-main-1790166938779
+2026-09-23T12:39:20Z     | all-cells: 48 body cells + 0 rim cells over 2 records / 2 sheets | maxRecVsKer 0 maxRecVsRef 0 maxRimRecVsKer 0 | cells >= 2 LSB: 0 body, 0 rim, 0 vs reference | unfilled cells skipped: 0 body, 0 rim (round 12: never drawn from)
+2026-09-23T12:39:20Z     | late-cells: 331 resident bitmaps (body 154 rim 177 ) max 0 cells >=2 0
+2026-09-23T12:39:20Z     | record budget (ITEM 5): {"recordBytesCached":260640,"recordBytesWalkedProduct":260640,"harnessWalkedAllocated":260640,"strips":2,"walkIters":1680,"walkItersInPaint":0,"directCells":161,"directRimCells":184}
+2026-09-23T12:39:20Z     | record-key arm: {"keys":30,"invalidKeys":0,"nullSource":0,"recordKeys":1,"redKeys":0,"redRecordBlank":0,"redRecordCells":0,"blankTotal":0,"maskReads":0,"sources":{"direct":29,"record":1},"recordsBefore":[{"fig":"cyan","clip":"blink","skin":"front","w":35,"h":33,"filled":1,"frames":3},{"fig":"cyan","clip":"idle","skin":"front","w":35,"h":33,"filled":1,"frames":30}],"directOff":true}
+2026-09-23T12:39:20Z     | phone arm: 2 body cells, dpr 2.625 | max |delta| vs the kernel 0 | records retained on the phone 0 | widths cyan/move#1 112x105 (rect 112x105), violet/move#13 125x129 (rect 125x129)
+2026-09-23T12:39:20Z     | phone resident rim arm: 24 key(s), 24 filled cells, 0 differing, max 0 | widths cyan/move/front late 112x105#8, cyan/move/front late 112x105#9, cyan/move/front late 112x105#10, cyan/move/front late 112x105#11, cyan/move/front late 112x105#17, cyan/move/front late 113x105#18, cyan/move/front late 113x105#19, cyan/move/front late 113x105#20, cyan/move/front late 113x105#21, cyan/move/front late 113x...
+2026-09-23T12:39:20Z     | --- _probe-dispagree GREEN  --- named N-A rows 0 wait rows 0
+2026-09-23T12:39:20Z     | launches: desktop-cached:cpu100/chrome17/flagstrue desktop-direct:cpu100/chrome19/flagstrue desktop-recordkey-cached:cpu100/chrome23/flagstrue desktop-recordkey-direct:cpu100/chrome22/flagstrue phone:cpu100/chrome21/flagstrue phone-forced-cacheable-rim:cpu100/chrome22/flagstrue
+2026-09-23T12:39:20Z     | probed Hz per launch: desktop-cached=60Hz(cpu100,chrome17,flagstrue) desktop-direct=60Hz(cpu100,chrome19,flagstrue) desktop-recordkey-cached=60Hz(cpu100,chrome23,flagstrue) desktop-recordkey-direct=60Hz(cpu100,chrome22,flagstrue) phone=60Hz(cpu100,chrome21,flagstrue) phone-forced-cacheable-rim=60Hz(cpu100,chrome22,flagstrue)
+2026-09-23T12:43:16Z  GATE r19:nomask tree=r19 served-md5=ade7362d8b37447756d702e7128b9265 exit=1 228s cpu=100% chrome.exe-before=19 out=C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man\output\perf-s45-20260913\round19\build\gates\r19-nomask-1790167160474
+2026-09-23T12:43:16Z     | all-cells: 48 body cells + 0 rim cells over 2 records / 2 sheets | maxRecVsKer 0 maxRecVsRef 0 maxRimRecVsKer 0 | cells >= 2 LSB: 0 body, 0 rim, 0 vs reference | unfilled cells skipped: 0 body, 0 rim (round 12: never drawn from)
+2026-09-23T12:43:16Z     | late-cells: 335 resident bitmaps (body 154 rim 181 ) max 0 cells >=2 0
+2026-09-23T12:43:16Z     | record budget (ITEM 5): {"recordBytesCached":260640,"recordBytesWalkedProduct":260640,"harnessWalkedAllocated":260640,"strips":2,"walkIters":1680,"walkItersInPaint":0,"directCells":160,"directRimCells":186}
+2026-09-23T12:43:16Z     | record-key arm: {"keys":30,"invalidKeys":0,"nullSource":0,"recordKeys":30,"redKeys":29,"redRecordBlank":29,"redRecordCells":29,"blankTotal":30,"maskReads":33,"sources":{"record":30},"recordsBefore":[{"fig":"cyan","clip":"blink","skin":"front","w":35,"h":33,"filled":1,"frames":3},{"fig":"cyan","clip":"idle","skin":"front","w":35,"h":33,"filled":1,"frames":30}],"directOff":true}
+2026-09-23T12:43:16Z     | nomask-control coverage (record-key arm): PRODUCT mask reads 33 | PRODUCT blank blits 30 | RED keys 29 | RED keys with source record AND blank-blit delta >= 1 29 | RED record cells 29
+2026-09-23T12:43:16Z     | phone arm: 2 body cells, dpr 2.625 | max |delta| vs the kernel 28 | records retained on the phone 0 | widths cyan/move#0 112x105 (rect 112x105), violet/move#12 125x129 (rect 125x129)
+2026-09-23T12:43:16Z     | phone resident rim arm: 24 key(s), 24 filled cells, 0 differing, max 0 | widths cyan/move/front late 112x105#8, cyan/move/front late 112x105#9, cyan/move/front late 112x105#10, cyan/move/front late 112x105#11, cyan/move/front late 112x105#17, cyan/move/front late 113x105#18, cyan/move/front late 113x105#19, cyan/move/front late 113x105#20, cyan/move/front late 113x105#21, cyan/move/front late 113x...
+2026-09-23T12:43:16Z     | --- _probe-dispagree RED (control=nomask) --- named N-A rows 0 wait rows 0
+2026-09-23T12:43:16Z     |   FAIL record-key arm: 29 key(s) with max |delta| >= 2 between the cached and the direct load
+2026-09-23T12:43:16Z     |   FAIL phone arm: screen-context body resample vs the kernel max |delta| 28 (stated bound 1)
+2026-09-23T12:43:16Z     | launches: desktop-cached:cpu100/chrome19/flagstrue desktop-direct:cpu100/chrome13/flagstrue desktop-recordkey-cached:cpu100/chrome5/flagstrue desktop-recordkey-direct:cpu100/chrome2/flagstrue phone:cpu100/chrome0/flagstrue phone-forced-cacheable-rim:cpu100/chrome0/flagstrue
+2026-09-23T12:43:16Z     | probed Hz per launch: desktop-cached=60Hz(cpu100,chrome19,flagstrue) desktop-direct=60Hz(cpu100,chrome13,flagstrue) desktop-recordkey-cached=60Hz(cpu100,chrome5,flagstrue) desktop-recordkey-direct=60Hz(cpu100,chrome2,flagstrue) phone=60Hz(cpu100,chrome0,flagstrue) phone-forced-cacheable-rim=60Hz(cpu100,chrome0,flagstrue)
+2026-09-23T12:46:23Z  GATE r19:lateshift tree=r19 served-md5=ade7362d8b37447756d702e7128b9265 exit=1 181s cpu=100% chrome.exe-before=0 out=C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man\output\perf-s45-20260913\round19\build\gates\r19-lateshift-1790167396204
+2026-09-23T12:46:23Z     | all-cells: 48 body cells + 0 rim cells over 2 records / 2 sheets | maxRecVsKer 0 maxRecVsRef 0 maxRimRecVsKer 0 | cells >= 2 LSB: 0 body, 0 rim, 0 vs reference | unfilled cells skipped: 0 body, 0 rim (round 12: never drawn from)
+2026-09-23T12:46:23Z     | late-cells: 344 resident bitmaps (body 162 rim 182 ) max 255 cells >=2 344
+2026-09-23T12:46:23Z     | record budget (ITEM 5): {"recordBytesCached":260640,"recordBytesWalkedProduct":260640,"harnessWalkedAllocated":260640,"strips":2,"walkIters":1680,"walkItersInPaint":0,"directCells":169,"directRimCells":189}
+2026-09-23T12:46:23Z     | lateshift-control coverage: 344 late cell(s) >= floor
+2026-09-23T12:46:23Z     | record-key arm: {"keys":30,"invalidKeys":0,"nullSource":0,"recordKeys":1,"redKeys":0,"redRecordBlank":0,"redRecordCells":0,"blankTotal":0,"maskReads":0,"sources":{"direct":29,"record":1},"recordsBefore":[{"fig":"cyan","clip":"blink","skin":"front","w":35,"h":33,"filled":1,"frames":3},{"fig":"cyan","clip":"idle","skin":"front","w":35,"h":33,"filled":1,"frames":30}],"directOff":true}
+2026-09-23T12:46:23Z     | phone arm: 2 body cells, dpr 2.625 | max |delta| vs the kernel 0 | records retained on the phone 0 | widths cyan/move#20 111x104 (rect 111x104), violet/move#8 124x128 (rect 124x128)
+2026-09-23T12:46:23Z     | phone resident rim arm: 24 key(s), 24 filled cells, 24 differing, max 255 | widths cyan/move/front late 112x105#8, cyan/move/front late 112x105#9, cyan/move/front late 112x105#10, cyan/move/front late 112x105#11, cyan/move/front late 112x105#17, cyan/move/front late 113x105#18, cyan/move/front late 113x105#19, cyan/move/front late 113x105#20, cyan/move/front late 113x105#21, cyan/move/front late 1...
+2026-09-23T12:46:23Z     | --- _probe-dispagree RED (control=lateshift) --- named N-A rows 0 wait rows 0
+2026-09-23T12:46:23Z     |   FAIL s41 late-cell arm: bitmap vs kernel max |delta| 255 on 344 of 344 cells
+2026-09-23T12:46:23Z     |   FAIL s41 cam0-f0: max |delta| 85 over 1229 px (floor 2), bbox [642,225,687,411]
+2026-09-23T12:46:23Z     |   FAIL s41 cam0-f1: max |delta| 86 over 1224 px (floor 2), bbox [640,225,685,411]
+2026-09-23T12:46:23Z     |   FAIL s41 cam0-f30: max |delta| 73 over 1171 px (floor 2), bbox [644,277,675,338]
+2026-09-23T12:46:23Z     |   FAIL s41 cam3750-f0: max |delta| 85 over 1227 px (floor 2), bbox [641,224,686,411]
+2026-09-23T12:46:23Z     |   FAIL s41 cam3750-f1: max |delta| 86 over 1223 px (floor 2), bbox [639,224,684,411]
+2026-09-23T12:46:23Z     |   FAIL s41 cam3750-f30: max |delta| 73 over 1171 px (floor 2), bbox [643,277,674,338]
+2026-09-23T12:46:23Z     |   FAIL s41 cam3750-f59: max |delta| 81 over 1162 px (floor 2), bbox [584,245,680,304]
+2026-09-23T12:46:23Z     |   FAIL s41 cam3750-f88: max |delta| 82 over 1155 px (floor 2), bbox [531,222,719,310]
+2026-09-23T12:46:23Z     |   FAIL s41 cam3750-f89: max |delta| 98 over 1167 px (floor 2), bbox [529,222,721,312]
+2026-09-23T12:46:23Z     |   FAIL phone rim arm: resident rim bitmap vs harness reference max |delta| 255 (must be <= 1)
+2026-09-23T12:46:23Z     | launches: desktop-cached:cpu100/chrome0/flagstrue desktop-direct:cpu100/chrome14/flagstrue desktop-recordkey-cached:cpu100/chrome9/flagstrue desktop-recordkey-direct:cpu100/chrome0/flagstrue phone:cpu100/chrome0/flagstrue phone-forced-cacheable-rim:cpu100/chrome2/flagstrue
+2026-09-23T12:46:23Z     | probed Hz per launch: desktop-cached=60Hz(cpu100,chrome0,flagstrue) desktop-direct=60Hz(cpu100,chrome14,flagstrue) desktop-recordkey-cached=60Hz(cpu100,chrome9,flagstrue) desktop-recordkey-direct=60Hz(cpu100,chrome0,flagstrue) phone=nullHz(cpu100,chrome0,flagstrue) phone-forced-cacheable-rim=60Hz(cpu100,chrome2,flagstrue)
+2026-09-23T12:48:40Z  GATE r19:walkinpaint tree=r19 served-md5=ade7362d8b37447756d702e7128b9265 exit=1 130s cpu=100% chrome.exe-before=24 out=C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man\output\perf-s45-20260913\round19\build\gates\r19-walkinpaint-1790167583546
+2026-09-23T12:48:40Z     | all-cells: 48 body cells + 0 rim cells over 2 records / 2 sheets | maxRecVsKer 0 maxRecVsRef 0 maxRimRecVsKer 0 | cells >= 2 LSB: 0 body, 0 rim, 0 vs reference | unfilled cells skipped: 0 body, 0 rim (round 12: never drawn from)
+2026-09-23T12:48:40Z     | late-cells: 341 resident bitmaps (body 160 rim 181 ) max 0 cells >=2 0
+2026-09-23T12:48:40Z     | record budget (ITEM 5): {"recordBytesCached":260640,"recordBytesWalkedProduct":260640,"harnessWalkedAllocated":260640,"strips":2,"walkIters":15320,"walkItersInPaint":13640,"directCells":169,"directRimCells":188}
+2026-09-23T12:48:40Z     | record-key arm: {"keys":30,"invalidKeys":0,"nullSource":0,"recordKeys":1,"redKeys":0,"redRecordBlank":0,"redRecordCells":0,"blankTotal":0,"maskReads":0,"sources":{"direct":29,"record":1},"recordsBefore":[{"fig":"cyan","clip":"blink","skin":"front","w":35,"h":33,"filled":1,"frames":3},{"fig":"cyan","clip":"idle","skin":"front","w":35,"h":33,"filled":1,"frames":30}],"directOff":true}
+2026-09-23T12:48:40Z     | --- _probe-dispagree RED (control=walkinpaint) --- named N-A rows 0 wait rows 0
+2026-09-23T12:48:40Z     |   FAIL ITEM 5: record-byte sheet-walk iterations inside a paint 13640 on an arm with 357 late misses (must be 0)
+2026-09-23T12:48:40Z     | launches: desktop-cached:cpu100/chrome41/flagstrue desktop-direct:cpu100/chrome22/flagstrue desktop-recordkey-cached:cpu100/chrome2/flagstrue desktop-recordkey-direct:cpu100/chrome5/flagstrue
+2026-09-23T12:48:40Z     | probed Hz per launch: desktop-cached=60Hz(cpu100,chrome41,flagstrue) desktop-direct=60Hz(cpu100,chrome22,flagstrue) desktop-recordkey-cached=60Hz(cpu100,chrome2,flagstrue) desktop-recordkey-direct=60Hz(cpu100,chrome5,flagstrue)
+2026-09-23T12:51:15Z  GATE r19:twoghost tree=r19 served-md5=ade7362d8b37447756d702e7128b9265 exit=0 150s cpu=100% chrome.exe-before=7 out=C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man\output\perf-s45-20260913\round19\build\gates\r19-twoghost-1790167720038
+2026-09-23T12:51:15Z     | all-cells: 48 body cells + 0 rim cells over 2 records / 2 sheets | maxRecVsKer 0 maxRecVsRef 0 maxRimRecVsKer 0 | cells >= 2 LSB: 0 body, 0 rim, 0 vs reference | unfilled cells skipped: 0 body, 0 rim (round 12: never drawn from)
+2026-09-23T12:51:15Z     | late-cells: 426 resident bitmaps (body 206 rim 220 ) max 0 cells >=2 0
+2026-09-23T12:51:15Z     | record budget (ITEM 5): {"recordBytesCached":260640,"recordBytesWalkedProduct":260640,"harnessWalkedAllocated":260640,"strips":2,"walkIters":1680,"walkItersInPaint":0,"directCells":260,"directRimCells":282}
+2026-09-23T12:51:15Z     | record-key arm: {"keys":30,"invalidKeys":0,"nullSource":0,"recordKeys":1,"redKeys":0,"redRecordBlank":0,"redRecordCells":0,"blankTotal":0,"maskReads":0,"sources":{"direct":29,"record":1},"recordsBefore":[{"fig":"cyan","clip":"blink","skin":"front","w":35,"h":33,"filled":1,"frames":3},{"fig":"cyan","clip":"idle","skin":"front","w":35,"h":33,"filled":1,"frames":30}],"directOff":true}
+2026-09-23T12:51:15Z     | twoghost (ITEM 6): {"g0":{"fig":"cyan","clip":"idle","frame":0,"w":35,"src":"record"},"g2":{"fig":"cyan","clip":"idle","frame":16,"w":39,"src":"direct"}}
+2026-09-23T12:51:15Z     | ITEM 6 must-fail FIRED: two ghosts of figure cyan in ONE paint report two sources: ghost 0 record (w35), ghost 2 direct (w39)
+2026-09-23T12:51:15Z     | --- _probe-dispagree GREEN (control=twoghost) --- named N-A rows 0 wait rows 0
+2026-09-23T12:51:15Z     | launches: desktop-cached:cpu100/chrome2/flagstrue desktop-direct:cpu100/chrome5/flagstrue desktop-recordkey-cached:cpu100/chrome5/flagstrue desktop-recordkey-direct:cpu100/chrome7/flagstrue
+2026-09-23T12:51:15Z     | probed Hz per launch: desktop-cached=60Hz(cpu100,chrome2,flagstrue) desktop-direct=60Hz(cpu100,chrome5,flagstrue) desktop-recordkey-cached=60Hz(cpu100,chrome5,flagstrue) desktop-recordkey-direct=60Hz(cpu100,chrome7,flagstrue)
+2026-09-23T12:53:37Z  GATE r19:directnooff tree=r19 served-md5=ade7362d8b37447756d702e7128b9265 exit=1 134s cpu=100% chrome.exe-before=8 out=C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man\output\perf-s45-20260913\round19\build\gates\r19-directnooff-1790167875266
+2026-09-23T12:53:37Z     | all-cells: 48 body cells + 0 rim cells over 2 records / 2 sheets | maxRecVsKer 0 maxRecVsRef 0 maxRimRecVsKer 0 | cells >= 2 LSB: 0 body, 0 rim, 0 vs reference | unfilled cells skipped: 0 body, 0 rim (round 12: never drawn from)
+2026-09-23T12:53:37Z     | late-cells: 332 resident bitmaps (body 155 rim 177 ) max 0 cells >=2 0
+2026-09-23T12:53:37Z     | record budget (ITEM 5): {"recordBytesCached":260640,"recordBytesWalkedProduct":260640,"harnessWalkedAllocated":260640,"strips":2,"walkIters":1680,"walkItersInPaint":0,"directCells":161,"directRimCells":182}
+2026-09-23T12:53:37Z     | record-key arm: {"keys":30,"invalidKeys":0,"nullSource":0,"recordKeys":1,"redKeys":0,"redRecordBlank":0,"redRecordCells":0,"blankTotal":0,"maskReads":0,"sources":{"direct":29,"record":1},"recordsBefore":[{"fig":"cyan","clip":"blink","skin":"front","w":35,"h":33,"filled":1,"frames":3},{"fig":"cyan","clip":"idle","skin":"front","w":35,"h":33,"filled":1,"frames":30}],"directOff":false}
+2026-09-23T12:53:37Z     | --- _probe-dispagree RED (control=directnooff) --- named N-A rows 0 wait rows 0
+2026-09-23T12:53:37Z     |   FAIL s41 cam0-f0: the DIRECT arm still used a record (2)
+2026-09-23T12:53:37Z     |   FAIL s41 cam0-f1: the DIRECT arm still used a record (2)
+2026-09-23T12:53:37Z     |   FAIL s41 cam0-f30: the DIRECT arm still used a record (2)
+2026-09-23T12:53:37Z     |   FAIL s41 cam3750-f0: the DIRECT arm still used a record (2)
+2026-09-23T12:53:37Z     |   FAIL s41 cam3750-f1: the DIRECT arm still used a record (2)
+2026-09-23T12:53:37Z     |   FAIL s41 cam3750-f30: the DIRECT arm still used a record (2)
+2026-09-23T12:53:37Z     |   FAIL s41 cam3750-f59: the DIRECT arm still used a record (2)
+2026-09-23T12:53:37Z     |   FAIL s41 cam3750-f88: the DIRECT arm still used a record (2)
+2026-09-23T12:53:37Z     |   FAIL s41 cam3750-f89: the DIRECT arm still used a record (2)
+2026-09-23T12:53:37Z     |   FAIL s41: dispCache.off is false in the DIRECT load - the DIRECT arm is not forced (U8: must be true)
+2026-09-23T12:53:37Z     |   FAIL record-key arm: dispCache.off is false in the DIRECT load (U8: must be true)
+2026-09-23T12:53:37Z     | launches: desktop-cached:cpu100/chrome5/flagstrue desktop-direct:cpu100/chrome5/flagstrue desktop-recordkey-cached:cpu100/chrome7/flagstrue desktop-recordkey-direct:cpu100/chrome5/flagstrue
+2026-09-23T12:53:37Z     | probed Hz per launch: desktop-cached=60Hz(cpu100,chrome5,flagstrue) desktop-direct=60Hz(cpu100,chrome5,flagstrue) desktop-recordkey-cached=60Hz(cpu100,chrome7,flagstrue) desktop-recordkey-direct=60Hz(cpu100,chrome5,flagstrue)
+2026-09-23T12:54:28Z  GATE r19:brokenwarm tree=r19 served-md5=ade7362d8b37447756d702e7128b9265 exit=1 45s cpu=100% chrome.exe-before=2 out=C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man\output\perf-s45-20260913\round19\build\gates\r19-brokenwarm-1790168017338
+2026-09-23T12:54:28Z     | PRESENT-AND-BROKEN {"cast":"s41","clause":"record-and-late-warm","symbol":"window.SwoobahXLPlay.__s41DispWarm","status":"RED present-and-broken","error":"PRODUCT brokenwarm control fired"}
+2026-09-23T12:54:28Z     | --- _probe-dispagree RED (control=brokenwarm) --- named N-A rows 0 wait rows 0
+2026-09-23T12:54:28Z     |   FAIL declared symbol PRESENT-AND-BROKEN: window.SwoobahXLPlay.__s41DispWarm threw on s41: PRODUCT brokenwarm control fired
+2026-09-23T12:54:28Z     | launches: desktop-cached:cpu100/chrome1/flagstrue
+2026-09-23T12:54:29Z     | probed Hz per launch: desktop-cached=60Hz(cpu100,chrome1,flagstrue)
+2026-09-23T12:55:58Z  GATE r19:requires38 tree=r19 served-md5=ade7362d8b37447756d702e7128b9265 exit=1 83s cpu=100% chrome.exe-before=2 out=C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man\output\perf-s45-20260913\round19\build\gates\r19-requires38-1790168069000
+2026-09-23T12:55:58Z     | --- _probe-dispagree RED  --- named N-A rows 0 wait rows 0
+2026-09-23T12:55:58Z     |   FAIL declared required symbol absent: window.__vero19Misdeclared clause=declared-symbol-control grep=0
+2026-09-23T12:55:58Z     |   FAIL s38 cam0-f1: max |delta| 188 over 999 px (floor 2), bbox [926,517,957,557]
+2026-09-23T12:55:58Z     |   FAIL s38 cam0-f30: max |delta| 34 over 729 px (floor 2), bbox [1061,517,1089,556]
+2026-09-23T12:55:58Z     |   FAIL s38 cam0-f88: max |delta| 170 over 877 px (floor 2), bbox [1163,519,1191,558]
+2026-09-23T12:55:58Z     |   FAIL s38 cam0-f89: max |delta| 164 over 880 px (floor 2), bbox [1163,519,1190,558]
+2026-09-23T12:55:58Z     |   FAIL s38 cam3750-f0: max |delta| 185 over 1056 px (floor 2), bbox [920,516,952,558]
+2026-09-23T12:55:58Z     |   FAIL s38 cam3750-f1: max |delta| 189 over 1005 px (floor 2), bbox [926,518,957,558]
+2026-09-23T12:55:58Z     |   FAIL s38 cam3750-f30: max |delta| 29 over 757 px (floor 2), bbox [1062,518,1090,557]
+2026-09-23T12:55:58Z     |   FAIL s38 cam3750-f88: max |delta| 173 over 901 px (floor 2), bbox [1164,520,1192,559]
+2026-09-23T12:55:58Z     |   FAIL s38 cam3750-f89: max |delta| 157 over 908 px (floor 2), bbox [1164,520,1192,559]
+2026-09-23T12:55:58Z     | launches: desktop-cached:cpu100/chrome2/flagstrue desktop-direct:cpu100/chrome9/flagstrue
+2026-09-23T12:55:58Z     | probed Hz per launch: desktop-cached=60Hz(cpu100,chrome2,flagstrue) desktop-direct=60Hz(cpu100,chrome9,flagstrue)
+2026-09-23T12:56:41Z  GATE s44r19:main tree=r19 served-md5=ade7362d8b37447756d702e7128b9265 exit=0 37s cpu=100% chrome.exe-before=8 out=C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man\output\perf-s45-20260913\round19\build\gates\s44r19-main-1790168158650
+2026-09-23T12:56:41Z     | ok   A cache: both figures cached, nothing in flight  {"cyanMb":0.4,"violetMb":0.56}
+2026-09-23T12:56:41Z     | ok   B cyan idle 30 @ 30 fps by clock x 0.9 Hz + phase: all 30 cells within one period, 0 mismatches  {"frames":30,"fps":30,"distinct":30,"mismatches":0,"disp":null,"rim":null}
+2026-09-23T12:56:41Z     | U1 B cyan idle: keys served on the FIRST sample 30 / ONLY after the 80 ms retry 0 [] / of 30; retries 0
+2026-09-23T12:56:41Z     | ok   B cyan idle: every sampled frame-key was served from EITHER the late display cache or a full record  {"servedKeys":30,"ofKeys":30,"servedSamples":81,"ofSamples":113,"sources":["late","direct"],"withRim":0}
+2026-09-23T12:56:41Z     | ok   C cyan move 24 cells by the odometer (2 tiles a loop), 0 mismatches, all cells over 4 tiles  {"frames":24,"fps":30,"distinct":24,"mismatches":0}
+2026-09-23T12:56:41Z     | U1 C cyan move: keys served on the FIRST sample 24 / ONLY after the 80 ms retry 0 [] / of 24; retries 0
+2026-09-23T12:56:41Z     | ok   C cyan move: every sampled frame-key was served from EITHER the late display cache or a full record  {"servedKeys":24,"ofKeys":24,"servedSamples":81,"ofSamples":81,"sources":["record"]}
+2026-09-23T12:56:41Z     | ok   D cyan power 12 @ 30 looping over 400 ms: 12 distinct, 2 wraps in a 1 s spook, 0 mismatches  {"frames":12,"fps":30,"clipMs":400,"distinct":12,"wraps":2,"mismatches":0}
+2026-09-23T12:56:41Z     | ok   E cyan move_in fires at the first step after ghostsInit: stamp == the step's clock, cells 0/1/2 over 100 ms, then move  {"stamp":30033.333333333332,"clock":30033.333333333332,"dir":[-1,0],"rows":["0:move_in#0","40:move_in#1","70:move_in#2","99:move_in#2","100:move#13","133:move#13"]}
+2026-09-23T12:56:41Z     | ok   F cyan move_out STAMPED by the walker on the strike arrival (moveOutMs 0/40/70 in the record) while the paint shows power (strike outranks)  {"walker":{"clock":40033.333333333336,"dir":null,"moveOutAtMs":40033.333333333336,"strikeAtMs":40033.333333333336,"tik":{"ghost":0,"strikeAtMs":40033.333333333336},"onThief":true},"rows":["0:power#0 out=0","40:power#1 out=40.0","70:power#2 out=70.0"]}
+2026-09-23T12:56:41Z     | ok   F cyan move_out from the walker record (dir null + moveOutAtMs): cells 0/1/2 over 100 ms, then idle  ["0:move_out#0","40:move_out#1","70:move_out#2","99:move_out#2","100:idle#14","133:idle#15"]
+2026-09-23T12:56:41Z     | ok   G cyan blink overlay cells 0/1/2 at 40 ms each (3 @ 25 fps), off at 120  ["0:0","20:0","40:1","60:1","80:2","100:2","120:-"]
+2026-09-23T12:56:41Z     | ok   B violet idle 30 @ 30 fps by clock x 0.9 Hz + phase: all 30 cells within one period, 0 mismatches  {"frames":30,"fps":30,"distinct":30,"mismatches":0,"disp":null,"rim":null}
+2026-09-23T12:56:41Z     | U1 B violet idle: keys served on the FIRST sample 30 / ONLY after the 80 ms retry 0 [] / of 30; retries 0
+2026-09-23T12:56:41Z     | ok   B violet idle: every sampled frame-key was served from EITHER the late display cache or a full record  {"servedKeys":30,"ofKeys":30,"servedSamples":113,"ofSamples":113,"sources":["late"],"withRim":0}
+2026-09-23T12:56:41Z     | ok   C violet move 24 cells by the odometer (2 tiles a loop), 0 mismatches, all cells over 4 tiles  {"frames":24,"fps":30,"distinct":24,"mismatches":0}
+2026-09-23T12:56:41Z     | U1 C violet move: keys served on the FIRST sample 24 / ONLY after the 80 ms retry 0 [] / of 24; retries 0
+2026-09-23T12:56:41Z     | ok   C violet move: every sampled frame-key was served from EITHER the late display cache or a full record  {"servedKeys":24,"ofKeys":24,"servedSamples":75,"ofSamples":81,"sources":["record","direct","late"]}
+2026-09-23T12:56:41Z     | ok   D violet power 12 @ 30 looping over 400 ms: 12 distinct, 2 wraps in a 1 s spook, 0 mismatches  {"frames":12,"fps":30,"clipMs":400,"distinct":12,"wraps":2,"mismatches":0}
+2026-09-23T12:56:41Z     | ok   E violet move_in fires at the first step after ghostsInit: stamp == the step's clock, cells 0/1/2 over 100 ms, then move  {"stamp":30033.333333333332,"clock":30033.333333333332,"dir":[-1,0],"rows":["0:move_in#0","40:move_in#1","70:move_in#2","99:move_in#2","100:move#1","133:move#1"]}
+2026-09-23T12:56:41Z     | ok   F violet move_out STAMPED by the walker on the strike arrival (moveOutMs 0/40/70 in the record) while the paint shows power (strike outranks)  {"walker":{"clock":40033.333333333336,"dir":null,"moveOutAtMs":40033.333333333336,"strikeAtMs":40033.333333333336,"tik":{"ghost":1,"strikeAtMs":40033.333333333336},"onThief":true},"rows":["0:power#0 out=0","40:power#1 out=40.0","70:power#2 out=70.0"]}
+2026-09-23T12:56:41Z     | ok   F violet move_out from the walker record (dir null + moveOutAtMs): cells 0/1/2 over 100 ms, then idle  ["0:move_out#0","40:move_out#1","70:move_out#2","99:move_out#2","100:idle#22","133:idle#23"]
+2026-09-23T12:56:41Z     | ok   G violet blink overlay cells 0/1/2 at 40 ms each (3 @ 25 fps), off at 120  ["0:0","20:0","40:1","60:1","80:2","100:2","120:-"]
+2026-09-23T12:56:41Z     | ok   H purity: 24 states forward / reversed / forward — max |delta| < 2 is read-back, >= 2 fails  24/24 below floor
+2026-09-23T12:56:41Z     | ok   H warm-up delta is confined to the two named first-cache cyan idle states (a third state fails)  [{"label":"0 idle+0","diff":{"px":821327,"maxDelta":100,"bbox":[108,0,1345,746]}},{"label":"0 idle+250","diff":{"px":821241,"maxDelta":100,"bbox":[108,0,1345,746]}}]
+2026-09-23T12:56:41Z     | ok   H NO LAZY CELL FILL RAN INSIDE A PAINT: fillsInPaint 0 (must be 0; 0 cells were filled over the probe, 0 of them in an off-paint slice, and 0 proving cells of BUILDS ran in a paint, which is the sanctioned class). Cache builds during the probe are one-shots only (lever b), and the 0 builds that ran cost 0 kernel cells against a ceiling of 8 (0 records x 8) - a ceiling that excludes blit fills...
+2026-09-23T12:56:41Z     | ok   H the round-11 counters are live: decodeDead 0 (must be 0), scratchBlits 255 (must be > 0 — the direct path was exercised), rimRecords 0  {"decodeRejected":0,"decodeRetried":0,"rimScratchBlits":216,"rimUnproved":0,"evictBy":{"lru":0,"stale":0,"decode":0,"other":0},"copyCells":2}
+2026-09-23T12:56:41Z     | U1 TOTALS: keys served on the FIRST sample 108, ONLY after the 80 ms retry 0, of 108
+2026-09-23T12:56:41Z     | S44 checks scored 23, named N-A rows 0
+2026-09-23T12:56:41Z     | GREEN - S44 engine evidence complete · pageerrors 0
+2026-09-23T12:56:41Z     | probed Hz 60 cpu 100 chrome.exe 8 flags ["--window-size=1616,1020","--force-color-profile=srgb","--disable-lcd-text","--disable-features=CalculateNativeWinOcclusion","--disable-backgrounding-occluded-windows","--disable-renderer-backgrounding","--disable-background-timer-throttling"]
+2026-09-23T12:57:40Z  GATE s44r19:noservice tree=r19 served-md5=ade7362d8b37447756d702e7128b9265 exit=1 54s cpu=100% chrome.exe-before=4 out=C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man\output\perf-s45-20260913\round19\build\gates\s44r19-noservice-1790168201204
+2026-09-23T12:57:40Z     | ok   A cache: both figures cached, nothing in flight  {"cyanMb":0.55,"violetMb":0.75}
+2026-09-23T12:57:40Z     | ok   B cyan idle 30 @ 30 fps by clock x 0.9 Hz + phase: all 30 cells within one period, 0 mismatches  {"frames":30,"fps":30,"distinct":30,"mismatches":0,"disp":null,"rim":null}
+2026-09-23T12:57:40Z     | U1 B cyan idle: keys served on the FIRST sample 0 / ONLY after the 80 ms retry 0 [] / of 30; retries 30
+2026-09-23T12:57:40Z     | FAIL B cyan idle: every sampled frame-key was served from EITHER the late display cache or a full record  {"servedKeys":0,"ofKeys":30,"servedSamples":0,"ofSamples":143,"sources":["direct"],"withRim":0}
+2026-09-23T12:57:40Z     | ok   C cyan move 24 cells by the odometer (2 tiles a loop), 0 mismatches, all cells over 4 tiles  {"frames":24,"fps":30,"distinct":24,"mismatches":0}
+2026-09-23T12:57:40Z     | U1 C cyan move: keys served on the FIRST sample 0 / ONLY after the 80 ms retry 0 [] / of 24; retries 24
+2026-09-23T12:57:40Z     | FAIL C cyan move: every sampled frame-key was served from EITHER the late display cache or a full record  {"servedKeys":0,"ofKeys":24,"servedSamples":0,"ofSamples":105,"sources":["direct"]}
+2026-09-23T12:57:40Z     | ok   D cyan power 12 @ 30 looping over 400 ms: 12 distinct, 2 wraps in a 1 s spook, 0 mismatches  {"frames":12,"fps":30,"clipMs":400,"distinct":12,"wraps":2,"mismatches":0}
+2026-09-23T12:57:40Z     | ok   E cyan move_in fires at the first step after ghostsInit: stamp == the step's clock, cells 0/1/2 over 100 ms, then move  {"stamp":30033.333333333332,"clock":30033.333333333332,"dir":[-1,0],"rows":["0:move_in#0","40:move_in#1","70:move_in#2","99:move_in#2","100:move#13","133:move#13"]}
+2026-09-23T12:57:40Z     | ok   F cyan move_out STAMPED by the walker on the strike arrival (moveOutMs 0/40/70 in the record) while the paint shows power (strike outranks)  {"walker":{"clock":40033.333333333336,"dir":null,"moveOutAtMs":40033.333333333336,"strikeAtMs":40033.333333333336,"tik":{"ghost":0,"strikeAtMs":40033.333333333336},"onThief":true},"rows":["0:power#0 out=0","40:power#1 out=40.0","70:power#2 out=70.0"]}
+2026-09-23T12:57:40Z     | ok   F cyan move_out from the walker record (dir null + moveOutAtMs): cells 0/1/2 over 100 ms, then idle  ["0:move_out#0","40:move_out#1","70:move_out#2","99:move_out#2","100:idle#14","133:idle#15"]
+2026-09-23T12:57:40Z     | ok   G cyan blink overlay cells 0/1/2 at 40 ms each (3 @ 25 fps), off at 120  ["0:0","20:0","40:1","60:1","80:2","100:2","120:-"]
+2026-09-23T12:57:40Z     | ok   B violet idle 30 @ 30 fps by clock x 0.9 Hz + phase: all 30 cells within one period, 0 mismatches  {"frames":30,"fps":30,"distinct":30,"mismatches":0,"disp":null,"rim":null}
+2026-09-23T12:57:40Z     | U1 B violet idle: keys served on the FIRST sample 0 / ONLY after the 80 ms retry 0 [] / of 30; retries 30
+2026-09-23T12:57:40Z     | FAIL B violet idle: every sampled frame-key was served from EITHER the late display cache or a full record  {"servedKeys":0,"ofKeys":30,"servedSamples":0,"ofSamples":143,"sources":["direct"],"withRim":0}
+2026-09-23T12:57:40Z     | ok   C violet move 24 cells by the odometer (2 tiles a loop), 0 mismatches, all cells over 4 tiles  {"frames":24,"fps":30,"distinct":24,"mismatches":0}
+2026-09-23T12:57:40Z     | U1 C violet move: keys served on the FIRST sample 0 / ONLY after the 80 ms retry 0 [] / of 24; retries 24
+2026-09-23T12:57:40Z     | FAIL C violet move: every sampled frame-key was served from EITHER the late display cache or a full record  {"servedKeys":0,"ofKeys":24,"servedSamples":0,"ofSamples":105,"sources":["direct"]}
+2026-09-23T12:57:40Z     | ok   D violet power 12 @ 30 looping over 400 ms: 12 distinct, 2 wraps in a 1 s spook, 0 mismatches  {"frames":12,"fps":30,"clipMs":400,"distinct":12,"wraps":2,"mismatches":0}
+2026-09-23T12:57:40Z     | ok   E violet move_in fires at the first step after ghostsInit: stamp == the step's clock, cells 0/1/2 over 100 ms, then move  {"stamp":30033.333333333332,"clock":30033.333333333332,"dir":[-1,0],"rows":["0:move_in#0","40:move_in#1","70:move_in#2","99:move_in#2","100:move#1","133:move#1"]}
+2026-09-23T12:57:40Z     | ok   F violet move_out STAMPED by the walker on the strike arrival (moveOutMs 0/40/70 in the record) while the paint shows power (strike outranks)  {"walker":{"clock":40033.333333333336,"dir":null,"moveOutAtMs":40033.333333333336,"strikeAtMs":40033.333333333336,"tik":{"ghost":1,"strikeAtMs":40033.333333333336},"onThief":true},"rows":["0:power#0 out=0","40:power#1 out=40.0","70:power#2 out=70.0"]}
+2026-09-23T12:57:40Z     | ok   F violet move_out from the walker record (dir null + moveOutAtMs): cells 0/1/2 over 100 ms, then idle  ["0:move_out#0","40:move_out#1","70:move_out#2","99:move_out#2","100:idle#22","133:idle#23"]
+2026-09-23T12:57:40Z     | ok   G violet blink overlay cells 0/1/2 at 40 ms each (3 @ 25 fps), off at 120  ["0:0","20:0","40:1","60:1","80:2","100:2","120:-"]
+2026-09-23T12:57:40Z     | ok   R4/R5 late-or-record service guard must go RED when PRODUCT serves 0 cells from either source  {"red":["B cyan idle: every sampled frame-key was served from EITHER the late display cache or a full record","C cyan move: every sampled frame-key was served from EITHER the late display cache or a full record","B violet idle: every sampled frame-key was served from EITHER the late display cache or...
+2026-09-23T12:57:40Z     | ok   H purity: 24 states forward / reversed / forward — max |delta| < 2 is read-back, >= 2 fails  24/24 below floor
+2026-09-23T12:57:40Z     | ok   H warm-up delta is confined to the two named first-cache cyan idle states (a third state fails)  [{"label":"0 idle+0","diff":{"px":821327,"maxDelta":100,"bbox":[108,0,1345,746]}},{"label":"0 idle+250","diff":{"px":821241,"maxDelta":100,"bbox":[108,0,1345,746]}}]
+2026-09-23T12:57:40Z     | ok   H NO LAZY CELL FILL RAN INSIDE A PAINT: fillsInPaint 0 (must be 0; 0 cells were filled over the probe, 0 of them in an off-paint slice, and 0 proving cells of BUILDS ran in a paint, which is the sanctioned class). Cache builds during the probe are one-shots only (lever b), and the 0 builds that ran cost 0 kernel cells against a ceiling of 8 (0 records x 8) - a ceiling that excludes blit fills...
+2026-09-23T12:57:40Z     | ok   H the round-11 counters are live: decodeDead 0 (must be 0), scratchBlits 2392 (must be > 0 — the direct path was exercised), rimRecords 0  {"decodeRejected":0,"decodeRetried":0,"rimScratchBlits":1988,"rimUnproved":0,"evictBy":{"lru":0,"stale":0,"decode":0,"other":0},"copyCells":2}
+2026-09-23T12:57:40Z     | U1 TOTALS: keys served on the FIRST sample 0, ONLY after the 80 ms retry 0, of 108
+2026-09-23T12:57:40Z     | S44 checks scored 24, named N-A rows 0
+2026-09-23T12:57:40Z     | RED - 4 failure(s) · pageerrors 0
+2026-09-23T12:57:40Z     | probed Hz 60 cpu 100 chrome.exe 4 flags ["--window-size=1616,1020","--force-color-profile=srgb","--disable-lcd-text","--disable-features=CalculateNativeWinOcclusion","--disable-backgrounding-occluded-windows","--disable-renderer-backgrounding","--disable-background-timer-throttling"]
+2026-09-23T12:58:07Z  GATE s44r19:require tree=r19 served-md5=ade7362d8b37447756d702e7128b9265 exit=1 21s cpu=100% chrome.exe-before=2 out=C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man\output\perf-s45-20260913\round19\build\gates\s44r19-require-1790168260849
+2026-09-23T12:58:07Z     | FAIL declared required symbol absent [{"path":"window.__vero19Misdeclared","clause":"declared-symbol-control","absent":"required","type":"undefined","present":false,"grepCount":0}]
+2026-09-23T12:59:08Z  HEAD LF worktree created C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man\output\perf-s45-20260913\round19\build\head-tree-gates-1790166725670 xlplay md5 18650781923c1e7ad875167239c99625 (asserted 18650781923c1e7ad875167239c99625)
+2026-09-23T13:05:36Z  GATE head:main tree=LF-HEAD served-md5=18650781923c1e7ad875167239c99625 exit=1 382s cpu=100% chrome.exe-before=9 out=C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man\output\perf-s45-20260913\round19\build\gates\head-main-1790168348351
+2026-09-23T13:05:36Z     | all-cells: 3234 body cells + 0 rim cells over 280 records / 40 sheets | maxRecVsKer 85 maxRecVsRef 85 maxRimRecVsKer 0 | cells >= 2 LSB: 575 body, 0 rim, 575 vs reference | unfilled cells skipped: 0 body, 0 rim (round 12: never drawn from)
+2026-09-23T13:05:36Z     | N-A {"utc":"2026-09-23T12:59:47.761Z","cast":"s41","clause":"late-cell arm","symbol":"dispLate","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T13:05:36Z     | record budget (ITEM 5): {"harnessWalkedAllocated":22730460,"strips":364}
+2026-09-23T13:05:36Z     | N-A {"utc":"2026-09-23T12:59:47.783Z","cast":"s41","clause":"census.recordBytesCached","symbol":"recordBytesCached","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T13:05:36Z     | N-A {"utc":"2026-09-23T12:59:47.785Z","cast":"s41","clause":"ITEM 5 walk in paint","symbol":"recordByteWalkItersInPaint","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T13:05:36Z     | N-A {"utc":"2026-09-23T13:00:53.535Z","cast":"s41","clause":"census.demandFailed","symbol":"demandFailed","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T13:05:36Z     | N-A {"utc":"2026-09-23T13:00:53.537Z","cast":"s41","clause":"census.demandMsMax","symbol":"demandMsMax","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T13:05:36Z     | N-A {"utc":"2026-09-23T13:00:53.538Z","cast":"s41","clause":"census.inBlit","symbol":"inBlit","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T13:05:36Z     | N-A {"utc":"2026-09-23T13:00:53.539Z","cast":"s41","clause":"census.inDemandBuild","symbol":"inDemandBuild","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T13:05:36Z     | N-A {"utc":"2026-09-23T13:00:53.540Z","cast":"s41","clause":"census.demandSync","symbol":"demandSync","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T13:05:36Z     | N-A {"utc":"2026-09-23T13:00:53.541Z","cast":"s41","clause":"census.decodeDead","symbol":"decodeDead","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T13:05:36Z     | N-A {"utc":"2026-09-23T13:00:53.542Z","cast":"s41","clause":"census.scratchBlits","symbol":"scratchBlits","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T13:05:36Z     | N-A {"utc":"2026-09-23T13:00:53.543Z","cast":"s41","clause":"census.fillsInPaint","symbol":"fillsInPaint","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T13:05:36Z     | WAIT-EXPIRED {"utc":"2026-09-23T13:02:06.932Z","cast":"s41","clause":"warm-complete-stable","expr":"(function(){var w=window.SwoobahXLPlay.__warmReady();var k=JSON.stringify(w);if(w.ghosts<16){window.__s45WarmK=null;return false;}var t=performance.now();if(window.__s45WarmK!==k){window.__s45WarmK=k;window.__s45WarmT=t;return false;}return t-window.__s45WarmT>500;})()","timeoutMs":60000,"symbols":[...
+2026-09-23T13:05:36Z     | WAIT-EXPIRED {"utc":"2026-09-23T13:04:05.804Z","cast":"s41","clause":"warm-complete-stable","expr":"(function(){var w=window.SwoobahXLPlay.__warmReady();var k=JSON.stringify(w);if(w.ghosts<16){window.__s45WarmK=null;return false;}var t=performance.now();if(window.__s45WarmK!==k){window.__s45WarmK=k;window.__s45WarmT=t;return false;}return t-window.__s45WarmT>500;})()","timeoutMs":60000,"symbols":[...
+2026-09-23T13:05:36Z     | phone arm: 2 body cells, dpr 2.625 | max |delta| vs the kernel 0 | records retained on the phone 0 | widths cyan/move#23 112x104 (rect 111.5479568882803x104.11142642906161), violet/move#11 125x129 (rect 124.51180962100699x128.66220327504055)
+2026-09-23T13:05:36Z     | phone resident rim arm: 0 key(s), 0 filled cells, 0 differing, max 0 | widths 
+2026-09-23T13:05:36Z     | N-A {"utc":"2026-09-23T13:05:15.390Z","cast":"s41","clause":"phone-rim LSB (resident rim strips / late bitmaps)","symbol":"rimCells","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T13:05:36Z     | --- _probe-dispagree RED  --- named N-A rows 12 wait rows 2
+2026-09-23T13:05:36Z     |   N-A late-cell arm dispLate typeof=undefined grep=0 N-A asserted absence
+2026-09-23T13:05:36Z     |   N-A census.recordBytesCached recordBytesCached typeof=undefined grep=0 N-A asserted absence
+2026-09-23T13:05:36Z     |   N-A ITEM 5 walk in paint recordByteWalkItersInPaint typeof=undefined grep=0 N-A asserted absence
+2026-09-23T13:05:36Z     |   N-A census.demandFailed demandFailed typeof=undefined grep=0 N-A asserted absence
+2026-09-23T13:05:36Z     |   N-A census.demandMsMax demandMsMax typeof=undefined grep=0 N-A asserted absence
+2026-09-23T13:05:36Z     |   N-A census.inBlit inBlit typeof=undefined grep=0 N-A asserted absence
+2026-09-23T13:05:36Z     |   N-A census.inDemandBuild inDemandBuild typeof=undefined grep=0 N-A asserted absence
+2026-09-23T13:05:36Z     |   N-A census.demandSync demandSync typeof=undefined grep=0 N-A asserted absence
+2026-09-23T13:05:36Z     |   N-A census.decodeDead decodeDead typeof=undefined grep=0 N-A asserted absence
+2026-09-23T13:05:36Z     |   N-A census.scratchBlits scratchBlits typeof=undefined grep=0 N-A asserted absence
+2026-09-23T13:05:36Z     |   N-A census.fillsInPaint fillsInPaint typeof=undefined grep=0 N-A asserted absence
+2026-09-23T13:05:36Z     |   N-A phone-rim LSB (resident rim strips / late bitmaps) rimCells typeof=undefined grep=0 N-A asserted absence
+2026-09-23T13:05:36Z     |   FAIL s41 all-cells: record vs kernel max |delta| 85 on 575 of 3234 cells (must be <= 1)
+2026-09-23T13:05:36Z     |   FAIL s41 all-cells: record vs ONE clean reference resample max |delta| 85 on 575 of 3234 cells (must be <= 1)
+2026-09-23T13:05:36Z     |   FAIL s41 all-cells: 280 records walked under shipped S41_DISP_RECORDS_MAX=2
+2026-09-23T13:05:36Z     |   FAIL s41: no RIM cells were walked in the record walk (0) or the late-cell arm (n/a) - the rim half of the law is vacuous
+2026-09-23T13:05:36Z     |   FAIL s41 cam0-f0: max |delta| 78 over 1376 px (floor 2), bbox [641,224,688,412]
+2026-09-23T13:05:36Z     |   FAIL s41 cam0-f1: max |delta| 79 over 1379 px (floor 2), bbox [639,224,686,413]
+2026-09-23T13:05:36Z     |   FAIL INVALID: s41 cam0-f30: the cached and direct loads painted a different figure/clip/frame/rect (U8: never skipped)
+2026-09-23T13:05:36Z     |   FAIL s41 cam0-f30: max |delta| 93 over 1303 px (floor 2), bbox [644,277,675,338]
+2026-09-23T13:05:36Z     |   FAIL INVALID: s41 cam0-f59: the cached and direct loads painted a different figure/clip/frame/rect (U8: never skipped)
+2026-09-23T13:05:36Z     |   FAIL s41 cam0-f59: max |delta| 123 over 1319 px (floor 2), bbox [585,245,682,305]
+2026-09-23T13:05:36Z     |   FAIL INVALID: s41 cam0-f88: the cached and direct loads painted a different figure/clip/frame/rect (U8: never skipped)
+2026-09-23T13:05:36Z     |   FAIL s41 cam0-f88: max |delta| 173 over 1301 px (floor 2), bbox [532,221,721,311]
+2026-09-23T13:05:36Z     |   FAIL INVALID: s41 cam0-f89: the cached and direct loads painted a different figure/clip/frame/rect (U8: never skipped)
+2026-09-23T13:05:36Z     |   FAIL s41 cam0-f89: max |delta| 96 over 1267 px (floor 2), bbox [530,221,723,314]
+2026-09-23T13:05:36Z     |   FAIL INVALID: s41 cam3750-f0: the cached and direct loads painted a different figure/clip/frame/rect (U8: never skipped)
+2026-09-23T13:05:36Z     |   FAIL s41 cam3750-f0: max |delta| 84 over 1348 px (floor 2), bbox [640,223,687,412]
+2026-09-23T13:05:36Z     |   FAIL INVALID: s41 cam3750-f1: the cached and direct loads painted a different figure/clip/frame/rect (U8: never skipped)
+2026-09-23T13:05:36Z     |   FAIL s41 cam3750-f1: max |delta| 78 over 1362 px (floor 2), bbox [638,223,685,413]
+2026-09-23T13:05:36Z     |   FAIL INVALID: s41 cam3750-f30: the cached and direct loads painted a different figure/clip/frame/rect (U8: never skipped)
+2026-09-23T13:05:36Z     |   FAIL s41 cam3750-f30: max |delta| 101 over 1316 px (floor 2), bbox [643,276,674,338]
+2026-09-23T13:05:36Z     |   FAIL INVALID: s41 cam3750-f59: the cached and direct loads painted a different figure/clip/frame/rect (U8: never skipped)
+2026-09-23T13:05:36Z     |   FAIL s41 cam3750-f59: max |delta| 139 over 1321 px (floor 2), bbox [583,244,680,305]
+2026-09-23T13:05:36Z     |   FAIL INVALID: s41 cam3750-f88: the cached and direct loads painted a different figure/clip/frame/rect (U8: never skipped)
+2026-09-23T13:05:36Z     |   FAIL s41 cam3750-f88: max |delta| 104 over 1285 px (floor 2), bbox [530,221,720,311]
+2026-09-23T13:05:36Z     |   FAIL INVALID: s41 cam3750-f89: the cached and direct loads painted a different figure/clip/frame/rect (U8: never skipped)
+2026-09-23T13:05:36Z     |   FAIL s41 cam3750-f89: max |delta| 127 over 1307 px (floor 2), bbox [528,220,722,313]
+2026-09-23T13:05:36Z     |   FAIL INVALID: bounded wait expired (s41 clause warm-complete-stable): (function(){var w=window.SwoobahXLPlay.__warmReady();var k=JSON.stringify(w);if(w.ghosts<16){window.__s45WarmK=null;return false;}var t=performance.now();if(window.__s45WarmK!==k){window.__s45WarmK=k;window.__s45WarmT=t;return false;}return t-window.__s45WarmT>500;})()
+2026-09-23T13:05:36Z     |   FAIL INVALID: bounded wait expired (s41 clause warm-complete-stable): (function(){var w=window.SwoobahXLPlay.__warmReady();var k=JSON.stringify(w);if(w.ghosts<16){window.__s45WarmK=null;return false;}var t=performance.now();if(window.__s45WarmK!==k){window.__s45WarmK=k;window.__s45WarmT=t;return false;}return t-window.__s45WarmT>500;})()
+2026-09-23T13:05:36Z     |   FAIL INVALID: record-key arm did not run ({"c":null,"d":null})
+2026-09-23T13:05:36Z     | launches: desktop-cached:cpu100/chrome8/flagstrue desktop-direct:cpu100/chrome4/flagstrue desktop-recordkey-cached:cpu100/chrome0/flagstrue desktop-recordkey-direct:cpu100/chrome10/flagstrue phone:cpu100/chrome0/flagstrue phone-forced-cacheable-rim:cpu100/chrome10/flagstrue
+2026-09-23T13:05:36Z     | probed Hz per launch: desktop-cached=60Hz(cpu100,chrome8,flagstrue) desktop-direct=60Hz(cpu100,chrome4,flagstrue) desktop-recordkey-cached=n/aHz(cpu100,chrome0,flagstrue) desktop-recordkey-direct=n/aHz(cpu100,chrome10,flagstrue) phone=60Hz(cpu100,chrome0,flagstrue) phone-forced-cacheable-rim=60Hz(cpu100,chrome10,flagstrue)
+2026-09-23T13:06:39Z  GATE head:requires38 tree=LF-HEAD served-md5=18650781923c1e7ad875167239c99625 exit=1 58s cpu=100% chrome.exe-before=8 out=C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man\output\perf-s45-20260913\round19\build\gates\head-requires38-1790168736714
+2026-09-23T13:06:39Z     | --- _probe-dispagree RED  --- named N-A rows 0 wait rows 0
+2026-09-23T13:06:39Z     |   FAIL declared required symbol absent: window.__vero19Misdeclared clause=declared-symbol-control grep=0
+2026-09-23T13:06:39Z     | launches: desktop-cached:cpu100/chrome4/flagstrue desktop-direct:cpu100/chrome1/flagstrue
+2026-09-23T13:06:39Z     | probed Hz per launch: desktop-cached=60Hz(cpu100,chrome4,flagstrue) desktop-direct=60Hz(cpu100,chrome1,flagstrue)
+2026-09-23T13:07:52Z  GATE s44head:main tree=LF-HEAD served-md5=18650781923c1e7ad875167239c99625 exit=1 70s cpu=100% chrome.exe-before=3 out=C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man\output\perf-s45-20260913\round19\build\gates\s44head-main-1790168799017
+2026-09-23T13:07:52Z     | N-A {"clause":"late-pending-drain","symbol":"window.SwoobahXLPlay.__castS41().dispCache.latePending","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T13:07:52Z     | N-A {"clause":"record-fill-drain","symbol":"window.SwoobahXLPlay.__castS41().dispCache.fillQueued","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T13:07:52Z     | N-A {"clause":"late-fill-drain","symbol":"window.SwoobahXLPlay.__castS41().dispCache.lateQueued","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T13:07:52Z     | ok   A cache: both figures cached, nothing in flight  {"cyanMb":9.21,"violetMb":10.4}
+2026-09-23T13:07:52Z     | ok   B cyan idle 30 @ 30 fps by clock x 0.9 Hz + phase: all 30 cells within one period, 0 mismatches  {"frames":30,"fps":30,"distinct":30,"mismatches":0,"disp":"36x34","rim":true}
+2026-09-23T13:07:52Z     | U1 B cyan idle: keys served on the FIRST sample 0 / ONLY after the 80 ms retry 0 [] / of 30; retries 30
+2026-09-23T13:07:52Z     | N-A {"clause":"B cyan idle: late-or-record service guard","symbol":"displayServed","typeof":"boolean","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T13:07:52Z     | ok   C cyan move 24 cells by the odometer (2 tiles a loop), 0 mismatches, all cells over 4 tiles  {"frames":24,"fps":30,"distinct":24,"mismatches":0}
+2026-09-23T13:07:52Z     | U1 C cyan move: keys served on the FIRST sample 0 / ONLY after the 80 ms retry 0 [] / of 24; retries 24
+2026-09-23T13:07:52Z     | N-A {"clause":"C cyan move: late-or-record service guard","symbol":"displayServed","typeof":"boolean","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T13:07:52Z     | ok   D cyan power 12 @ 30 looping over 400 ms: 12 distinct, 2 wraps in a 1 s spook, 0 mismatches  {"frames":12,"fps":30,"clipMs":400,"distinct":12,"wraps":2,"mismatches":0}
+2026-09-23T13:07:52Z     | ok   E cyan move_in fires at the first step after ghostsInit: stamp == the step's clock, cells 0/1/2 over 100 ms, then move  {"stamp":30033.333333333332,"clock":30033.333333333332,"dir":[-1,0],"rows":["0:move_in#0","40:move_in#1","70:move_in#2","99:move_in#2","100:move#13","133:move#13"]}
+2026-09-23T13:07:52Z     | ok   F cyan move_out STAMPED by the walker on the strike arrival (moveOutMs 0/40/70 in the record) while the paint shows power (strike outranks)  {"walker":{"clock":40033.333333333336,"dir":null,"moveOutAtMs":40033.333333333336,"strikeAtMs":40033.333333333336,"tik":{"ghost":0,"strikeAtMs":40033.333333333336},"onThief":true},"rows":["0:power#0 out=0","40:power#1 out=40.0","70:power#2 out=70.0"]}
+2026-09-23T13:07:52Z     | ok   F cyan move_out from the walker record (dir null + moveOutAtMs): cells 0/1/2 over 100 ms, then idle  ["0:move_out#0","40:move_out#1","70:move_out#2","99:move_out#2","100:idle#14","133:idle#15"]
+2026-09-23T13:07:52Z     | ok   G cyan blink overlay cells 0/1/2 at 40 ms each (3 @ 25 fps), off at 120  ["0:0","20:0","40:1","60:1","80:2","100:2","120:-"]
+2026-09-23T13:07:52Z     | ok   B violet idle 30 @ 30 fps by clock x 0.9 Hz + phase: all 30 cells within one period, 0 mismatches  {"frames":30,"fps":30,"distinct":30,"mismatches":0,"disp":"41x42","rim":true}
+2026-09-23T13:07:52Z     | U1 B violet idle: keys served on the FIRST sample 0 / ONLY after the 80 ms retry 0 [] / of 30; retries 30
+2026-09-23T13:07:52Z     | N-A {"clause":"B violet idle: late-or-record service guard","symbol":"displayServed","typeof":"boolean","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T13:07:52Z     | ok   C violet move 24 cells by the odometer (2 tiles a loop), 0 mismatches, all cells over 4 tiles  {"frames":24,"fps":30,"distinct":24,"mismatches":0}
+2026-09-23T13:07:52Z     | U1 C violet move: keys served on the FIRST sample 0 / ONLY after the 80 ms retry 0 [] / of 24; retries 24
+2026-09-23T13:07:52Z     | N-A {"clause":"C violet move: late-or-record service guard","symbol":"displayServed","typeof":"boolean","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T13:07:52Z     | ok   D violet power 12 @ 30 looping over 400 ms: 12 distinct, 2 wraps in a 1 s spook, 0 mismatches  {"frames":12,"fps":30,"clipMs":400,"distinct":12,"wraps":2,"mismatches":0}
+2026-09-23T13:07:52Z     | ok   E violet move_in fires at the first step after ghostsInit: stamp == the step's clock, cells 0/1/2 over 100 ms, then move  {"stamp":30033.333333333332,"clock":30033.333333333332,"dir":[-1,0],"rows":["0:move_in#0","40:move_in#1","70:move_in#2","99:move_in#2","100:move#1","133:move#1"]}
+2026-09-23T13:07:52Z     | ok   F violet move_out STAMPED by the walker on the strike arrival (moveOutMs 0/40/70 in the record) while the paint shows power (strike outranks)  {"walker":{"clock":40033.333333333336,"dir":null,"moveOutAtMs":40033.333333333336,"strikeAtMs":40033.333333333336,"tik":{"ghost":1,"strikeAtMs":40033.333333333336},"onThief":true},"rows":["0:power#0 out=0","40:power#1 out=40.0","70:power#2 out=70.0"]}
+2026-09-23T13:07:52Z     | ok   F violet move_out from the walker record (dir null + moveOutAtMs): cells 0/1/2 over 100 ms, then idle  ["0:move_out#0","40:move_out#1","70:move_out#2","99:move_out#2","100:idle#22","133:idle#23"]
+2026-09-23T13:07:52Z     | ok   G violet blink overlay cells 0/1/2 at 40 ms each (3 @ 25 fps), off at 120  ["0:0","20:0","40:1","60:1","80:2","100:2","120:-"]
+2026-09-23T13:07:52Z     | ok   H purity: 24 states forward / reversed / forward — max |delta| < 2 is read-back, >= 2 fails  24/24 below floor
+2026-09-23T13:07:52Z     | ok   H warm-up delta is confined to the two named first-cache cyan idle states (a third state fails)  [{"label":"0 idle+0","diff":{"px":821760,"maxDelta":100,"bbox":[108,0,1345,746]}},{"label":"0 idle+250","diff":{"px":821800,"maxDelta":100,"bbox":[108,0,1345,746]}}]
+2026-09-23T13:07:52Z     | N-A {"clause":"H fillsInPaint (no lazy cell fill in a paint)","symbol":"fillsInPaint","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T13:07:52Z     | FAIL H (fillsInPaint N-A on this tree) the rest of the build-cost conjunction: oneShotSync delta 22 >= one-shot records 22, building 0, oneShotAsync 0, syncBuilds 0, keys within cap true, kernel cells by builds 0 <= NaN  {"oneShotSync":55}
+2026-09-23T13:07:52Z     | N-A {"clause":"H decodeDead (round-11 counter)","symbol":"decodeDead","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T13:07:52Z     | N-A {"clause":"H scratchBlits (round-11 counter)","symbol":"scratchBlits","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T13:07:52Z     | U1 TOTALS: keys served on the FIRST sample 0, ONLY after the 80 ms retry 0, of 108
+2026-09-23T13:07:52Z     | S44 checks scored 18, named N-A rows 10 [late-pending-drain (window.SwoobahXLPlay.__castS41().dispCache.latePending typeof undefined grep 0); record-fill-drain (window.SwoobahXLPlay.__castS41().dispCache.fillQueued typeof undefined grep 0); late-fill-drain (window.SwoobahXLPlay.__castS41().dispCache.lateQueued typeof undefined grep 0); B cyan idle: late-or-record service guard (displayServed typeo...
+2026-09-23T13:07:52Z     | RED - 1 failure(s) · pageerrors 0
+2026-09-23T13:07:52Z     | probed Hz 60 cpu 100 chrome.exe 3 flags ["--window-size=1616,1020","--force-color-profile=srgb","--disable-lcd-text","--disable-features=CalculateNativeWinOcclusion","--disable-backgrounding-occluded-windows","--disable-renderer-backgrounding","--disable-background-timer-throttling"]
+2026-09-23T13:08:17Z  GATE s44head:require tree=LF-HEAD served-md5=18650781923c1e7ad875167239c99625 exit=1 19s cpu=100% chrome.exe-before=4 out=C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man\output\perf-s45-20260913\round19\build\gates\s44head-require-1790168872720
+2026-09-23T13:08:17Z     | FAIL declared required symbol absent [{"path":"window.__vero19Misdeclared","clause":"declared-symbol-control","absent":"required","type":"undefined","present":false,"grepCount":0}]
+2026-09-23T13:08:20Z  HEAD LF worktree removed (exists after: false)

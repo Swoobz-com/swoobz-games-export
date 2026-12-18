@@ -1,0 +1,570 @@
+{
+ "tag": "inject",
+ "port": 5245,
+ "substr": "cyan",
+ "secs": 40,
+ "inject": true,
+ "samples": [
+  {
+   "t": 3344,
+   "building": 0,
+   "rimRecords": 18,
+   "rimDeferred": 5,
+   "rimDecodeRejected": 0,
+   "rimDecodeDead": 0,
+   "rimUnproved": 0,
+   "rimScratchBlits": 12,
+   "rimCellFills": 9,
+   "scratchBlits": 5,
+   "builtEver": 57,
+   "rebuilt": 0,
+   "paintSeq": 17,
+   "totalMb": 3.2,
+   "injected": 0
+  },
+  {
+   "t": 8355,
+   "building": 0,
+   "rimRecords": 29,
+   "rimDeferred": 11,
+   "rimDecodeRejected": 4,
+   "rimDecodeDead": 1,
+   "rimUnproved": 0,
+   "rimScratchBlits": 954,
+   "rimCellFills": 169,
+   "scratchBlits": 21,
+   "builtEver": 90,
+   "rebuilt": 0,
+   "paintSeq": 1047,
+   "totalMb": 3.94,
+   "injected": 4
+  },
+  {
+   "t": 13359,
+   "building": 0,
+   "rimRecords": 43,
+   "rimDeferred": 26,
+   "rimDecodeRejected": 8,
+   "rimDecodeDead": 1,
+   "rimUnproved": 0,
+   "rimScratchBlits": 2041,
+   "rimCellFills": 288,
+   "scratchBlits": 36,
+   "builtEver": 127,
+   "rebuilt": 1,
+   "paintSeq": 2131,
+   "totalMb": 4.72,
+   "injected": 8
+  },
+  {
+   "t": 18374,
+   "building": 0,
+   "rimRecords": 66,
+   "rimDeferred": 46,
+   "rimDecodeRejected": 15,
+   "rimDecodeDead": 3,
+   "rimUnproved": 0,
+   "rimScratchBlits": 2875,
+   "rimCellFills": 430,
+   "scratchBlits": 53,
+   "builtEver": 178,
+   "rebuilt": 12,
+   "paintSeq": 3211,
+   "totalMb": 5.8,
+   "injected": 15
+  },
+  {
+   "t": 23385,
+   "building": 0,
+   "rimRecords": 86,
+   "rimDeferred": 64,
+   "rimDecodeRejected": 16,
+   "rimDecodeDead": 4,
+   "rimUnproved": 0,
+   "rimScratchBlits": 3900,
+   "rimCellFills": 574,
+   "scratchBlits": 68,
+   "builtEver": 224,
+   "rebuilt": 46,
+   "paintSeq": 4285,
+   "totalMb": 4.83,
+   "injected": 16
+  },
+  {
+   "t": 28391,
+   "building": 0,
+   "rimRecords": 100,
+   "rimDeferred": 71,
+   "rimDecodeRejected": 17,
+   "rimDecodeDead": 5,
+   "rimUnproved": 0,
+   "rimScratchBlits": 4949,
+   "rimCellFills": 763,
+   "scratchBlits": 80,
+   "builtEver": 250,
+   "rebuilt": 57,
+   "paintSeq": 5383,
+   "totalMb": 5.33,
+   "injected": 17
+  },
+  {
+   "t": 33393,
+   "building": 0,
+   "rimRecords": 112,
+   "rimDeferred": 82,
+   "rimDecodeRejected": 17,
+   "rimDecodeDead": 5,
+   "rimUnproved": 0,
+   "rimScratchBlits": 5979,
+   "rimCellFills": 853,
+   "scratchBlits": 93,
+   "builtEver": 280,
+   "rebuilt": 74,
+   "paintSeq": 6462,
+   "totalMb": 4.99,
+   "injected": 17
+  },
+  {
+   "t": 38400,
+   "building": 0,
+   "rimRecords": 120,
+   "rimDeferred": 95,
+   "rimDecodeRejected": 17,
+   "rimDecodeDead": 5,
+   "rimUnproved": 0,
+   "rimScratchBlits": 6952,
+   "rimCellFills": 999,
+   "scratchBlits": 108,
+   "builtEver": 309,
+   "rebuilt": 98,
+   "paintSeq": 7536,
+   "totalMb": 4.6,
+   "injected": 17
+  }
+ ],
+ "errs": [],
+ "patchedSheets": 6,
+ "quiesce": {
+  "t": 47418,
+  "building": 0,
+  "rimRecords": 129,
+  "rimDeferred": 111,
+  "rimDecodeRejected": 17,
+  "rimDecodeDead": 5,
+  "rimUnproved": 0,
+  "rimScratchBlits": 7965,
+  "rimCellFills": 1083,
+  "scratchBlits": 121,
+  "builtEver": 341,
+  "rebuilt": 124,
+  "paintSeq": 8590,
+  "totalMb": 4.66,
+  "injected": 17
+ },
+ "quiesce2": {
+  "t": 51426,
+  "building": 0,
+  "rimRecords": 129,
+  "rimDeferred": 111,
+  "rimDecodeRejected": 17,
+  "rimDecodeDead": 5,
+  "rimUnproved": 0,
+  "rimScratchBlits": 7965,
+  "rimCellFills": 1083,
+  "scratchBlits": 121,
+  "builtEver": 341,
+  "rebuilt": 124,
+  "paintSeq": 8590,
+  "totalMb": 4.66,
+  "injected": 17
+ },
+ "shotMd5": "c060774377ec050520f3c5707038588b",
+ "sheets": [
+  {
+   "fig": "cyan",
+   "clip": "idle",
+   "skin": "back",
+   "rimAsked": true,
+   "rimReady": false,
+   "rimDead": true,
+   "rimFails": 3,
+   "records": [
+    {
+     "key": "34x32",
+     "hasRim": false,
+     "rimFilled": 0
+    },
+    {
+     "key": "33x31",
+     "hasRim": false,
+     "rimFilled": 0
+    },
+    {
+     "key": "32x30",
+     "hasRim": false,
+     "rimFilled": 0
+    },
+    {
+     "key": "31x29",
+     "hasRim": false,
+     "rimFilled": 0
+    }
+   ]
+  },
+  {
+   "fig": "cyan",
+   "clip": "idle",
+   "skin": "front",
+   "rimAsked": false,
+   "rimReady": false,
+   "rimDead": false,
+   "rimFails": 2,
+   "records": [
+    {
+     "key": "44x41",
+     "hasRim": false,
+     "rimFilled": 0
+    },
+    {
+     "key": "43x40",
+     "hasRim": false,
+     "rimFilled": 0
+    },
+    {
+     "key": "45x42",
+     "hasRim": false,
+     "rimFilled": 0
+    },
+    {
+     "key": "46x43",
+     "hasRim": false,
+     "rimFilled": 0
+    }
+   ]
+  },
+  {
+   "fig": "cyan",
+   "clip": "idle",
+   "skin": "side",
+   "rimAsked": true,
+   "rimReady": false,
+   "rimDead": true,
+   "rimFails": 3,
+   "records": [
+    {
+     "key": "42x39",
+     "hasRim": false,
+     "rimFilled": 0
+    },
+    {
+     "key": "44x41",
+     "hasRim": false,
+     "rimFilled": 0
+    },
+    {
+     "key": "41x38",
+     "hasRim": false,
+     "rimFilled": 0
+    },
+    {
+     "key": "43x40",
+     "hasRim": false,
+     "rimFilled": 0
+    }
+   ]
+  },
+  {
+   "fig": "cyan",
+   "clip": "move",
+   "skin": "back",
+   "rimAsked": true,
+   "rimReady": false,
+   "rimDead": true,
+   "rimFails": 3,
+   "records": [
+    {
+     "key": "36x34",
+     "hasRim": false,
+     "rimFilled": 0
+    },
+    {
+     "key": "35x33",
+     "hasRim": false,
+     "rimFilled": 0
+    },
+    {
+     "key": "34x32",
+     "hasRim": false,
+     "rimFilled": 0
+    },
+    {
+     "key": "33x31",
+     "hasRim": false,
+     "rimFilled": 0
+    }
+   ]
+  },
+  {
+   "fig": "cyan",
+   "clip": "move",
+   "skin": "front",
+   "rimAsked": true,
+   "rimReady": false,
+   "rimDead": true,
+   "rimFails": 3,
+   "records": [
+    {
+     "key": "41x38",
+     "hasRim": false,
+     "rimFilled": 0
+    },
+    {
+     "key": "34x32",
+     "hasRim": false,
+     "rimFilled": 0
+    },
+    {
+     "key": "33x31",
+     "hasRim": false,
+     "rimFilled": 0
+    },
+    {
+     "key": "35x33",
+     "hasRim": false,
+     "rimFilled": 0
+    }
+   ]
+  },
+  {
+   "fig": "cyan",
+   "clip": "move",
+   "skin": "side",
+   "rimAsked": true,
+   "rimReady": false,
+   "rimDead": true,
+   "rimFails": 3,
+   "records": [
+    {
+     "key": "36x34",
+     "hasRim": false,
+     "rimFilled": 0
+    },
+    {
+     "key": "35x33",
+     "hasRim": false,
+     "rimFilled": 0
+    },
+    {
+     "key": "34x32",
+     "hasRim": false,
+     "rimFilled": 0
+    },
+    {
+     "key": "33x31",
+     "hasRim": false,
+     "rimFilled": 0
+    }
+   ]
+  },
+  {
+   "fig": "violet",
+   "clip": "idle",
+   "skin": "back",
+   "rimAsked": true,
+   "rimReady": true,
+   "rimDead": false,
+   "rimFails": 0,
+   "records": [
+    {
+     "key": "37x38",
+     "hasRim": true,
+     "rimFilled": 6
+    },
+    {
+     "key": "36x37",
+     "hasRim": true,
+     "rimFilled": 15
+    },
+    {
+     "key": "35x36",
+     "hasRim": true,
+     "rimFilled": 2
+    },
+    {
+     "key": "34x35",
+     "hasRim": true,
+     "rimFilled": 0
+    }
+   ]
+  },
+  {
+   "fig": "violet",
+   "clip": "idle",
+   "skin": "front",
+   "rimAsked": true,
+   "rimReady": true,
+   "rimDead": false,
+   "rimFails": 0,
+   "records": [
+    {
+     "key": "40x41",
+     "hasRim": true,
+     "rimFilled": 0
+    },
+    {
+     "key": "35x36",
+     "hasRim": true,
+     "rimFilled": 7
+    },
+    {
+     "key": "34x35",
+     "hasRim": true,
+     "rimFilled": 0
+    },
+    {
+     "key": "36x37",
+     "hasRim": true,
+     "rimFilled": 0
+    }
+   ]
+  },
+  {
+   "fig": "violet",
+   "clip": "idle",
+   "skin": "side",
+   "rimAsked": true,
+   "rimReady": true,
+   "rimDead": false,
+   "rimFails": 0,
+   "records": [
+    {
+     "key": "34x35",
+     "hasRim": true,
+     "rimFilled": 0
+    },
+    {
+     "key": "33x34",
+     "hasRim": true,
+     "rimFilled": 0
+    },
+    {
+     "key": "32x33",
+     "hasRim": true,
+     "rimFilled": 0
+    },
+    {
+     "key": "31x32",
+     "hasRim": true,
+     "rimFilled": 0
+    }
+   ]
+  },
+  {
+   "fig": "violet",
+   "clip": "move",
+   "skin": "back",
+   "rimAsked": true,
+   "rimReady": true,
+   "rimDead": false,
+   "rimFails": 0,
+   "records": [
+    {
+     "key": "34x35",
+     "hasRim": true,
+     "rimFilled": 24
+    },
+    {
+     "key": "33x34",
+     "hasRim": true,
+     "rimFilled": 24
+    },
+    {
+     "key": "32x33",
+     "hasRim": true,
+     "rimFilled": 13
+    },
+    {
+     "key": "31x32",
+     "hasRim": true,
+     "rimFilled": 0
+    }
+   ]
+  },
+  {
+   "fig": "violet",
+   "clip": "move",
+   "skin": "front",
+   "rimAsked": true,
+   "rimReady": true,
+   "rimDead": false,
+   "rimFails": 0,
+   "records": [
+    {
+     "key": "32x33",
+     "hasRim": true,
+     "rimFilled": 5
+    },
+    {
+     "key": "31x32",
+     "hasRim": true,
+     "rimFilled": 0
+    },
+    {
+     "key": "33x34",
+     "hasRim": true,
+     "rimFilled": 15
+    },
+    {
+     "key": "34x35",
+     "hasRim": true,
+     "rimFilled": 0
+    }
+   ]
+  },
+  {
+   "fig": "violet",
+   "clip": "move",
+   "skin": "side",
+   "rimAsked": true,
+   "rimReady": true,
+   "rimDead": false,
+   "rimFails": 0,
+   "records": [
+    {
+     "key": "35x36",
+     "hasRim": true,
+     "rimFilled": 24
+    },
+    {
+     "key": "33x34",
+     "hasRim": true,
+     "rimFilled": 24
+    },
+    {
+     "key": "32x33",
+     "hasRim": true,
+     "rimFilled": 0
+    },
+    {
+     "key": "34x35",
+     "hasRim": true,
+     "rimFilled": 0
+    }
+   ]
+  }
+ ],
+ "verdict": {
+  "rimBearingSheets": 12,
+  "patchedSheets": 6,
+  "rimDecodeRejected": 17,
+  "rimDecodeDead": 5,
+  "deadSheetsSeen": 5,
+  "rejectionsStopped": true,
+  "rimRecordsAtEnd": 129,
+  "buildingAtEnd": 0,
+  "askedButNeitherReadyNorDead": 0,
+  "rimScratchPerPaint": 0.929,
+  "shotMd5": "c060774377ec050520f3c5707038588b",
+  "pageErrors": 0
+ }
+}

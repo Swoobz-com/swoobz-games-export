@@ -1,0 +1,113 @@
+{
+ "MODE": "full",
+ "opened": {
+  "lossValue": "off",
+  "lossOptions": [
+   "off*",
+   "1",
+   "5",
+   "10",
+   "25"
+  ],
+  "chipChecked": [
+   "off*",
+   "1",
+   "5",
+   "10",
+   "25"
+  ],
+  "hint": "Choose how many rounds.",
+  "go": "Choose rounds",
+  "goDisabled": "true",
+  "auto": "Fire the cannons, 5 numbers, 1.00"
+ },
+ "rounds10": {
+  "lossValue": "off",
+  "lossOptions": [
+   "off*",
+   "1",
+   "5",
+   "10",
+   "25"
+  ],
+  "chipChecked": [
+   "off*",
+   "1",
+   "5",
+   "10",
+   "25"
+  ],
+  "hint": "Runs 10 rounds, no loss limit. Tap STOP to end it.",
+  "go": "Start 10 Rounds",
+  "goDisabled": "false",
+  "auto": "Fire the cannons, auto · 10 rounds"
+ },
+ "goOffStarted": {
+  "auto": true,
+  "roundStarts": 1,
+  "label": "Stop autoplay after this round"
+ },
+ "runs": [
+  {
+   "limitBets": "1",
+   "pre": "Runs 300 rounds. FIRE turns into STOP.",
+   "rounds": 94,
+   "firstRoundWhereLossReachedLimit": 94,
+   "stoppedAfter": 94,
+   "netLossBets": 1.14,
+   "minPrefixLossBets": -15.07,
+   "maxLossBeforeLastBets": 0.81,
+   "lastState": {
+    "played": 94,
+    "planned": 300,
+    "wager": "1000000"
+   }
+  },
+  {
+   "limitBets": "5",
+   "pre": "Runs 300 rounds. FIRE turns into STOP.",
+   "rounds": 24,
+   "firstRoundWhereLossReachedLimit": 24,
+   "stoppedAfter": 24,
+   "netLossBets": 5.37,
+   "minPrefixLossBets": -2.19,
+   "maxLossBeforeLastBets": 4.97,
+   "lastState": {
+    "played": 24,
+    "planned": 300,
+    "wager": "1000000"
+   }
+  },
+  {
+   "limitBets": "10",
+   "pre": "Runs 300 rounds. FIRE turns into STOP.",
+   "rounds": 185,
+   "firstRoundWhereLossReachedLimit": 185,
+   "stoppedAfter": 185,
+   "netLossBets": 10.03,
+   "minPrefixLossBets": -29.98,
+   "maxLossBeforeLastBets": 9.03,
+   "lastState": {
+    "played": 185,
+    "planned": 300,
+    "wager": "1000000"
+   }
+  },
+  {
+   "limitBets": "25",
+   "pre": "Runs 300 rounds. FIRE turns into STOP.",
+   "rounds": 197,
+   "firstRoundWhereLossReachedLimit": null,
+   "stoppedAfter": 197,
+   "netLossBets": -10.03,
+   "minPrefixLossBets": -37.32,
+   "maxLossBeforeLastBets": 4.92,
+   "lastState": {
+    "played": 197,
+    "planned": 300,
+    "wager": "1000000"
+   }
+  }
+ ],
+ "errs": []
+}

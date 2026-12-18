@@ -1,0 +1,1636 @@
+{
+ "G1_reassembly": {
+  "front": {
+   "alpha_iou_a>0": 1.0,
+   "alpha_iou_a>=128": 0.9999045690953832,
+   "alpha_max_abs_diff": 7.599592208862305e-06,
+   "rgb_vs_source_max_abs": 255.0,
+   "rgb_vs_source_mean_abs": 6.8133,
+   "rgb_vs_source_interior_max_abs": 0.8352942421703631,
+   "rgb_vs_source_interior_mean_abs": 0.0447,
+   "rgb_vs_source_rimband_mean_abs": 60.751,
+   "rimband_px": 16886,
+   "silhouette_px": 151446,
+   "rgb_vs_despilled_plate_max_abs": 1.0000075995917541,
+   "rgb_vs_despilled_plate_mean_abs": 0.1332,
+   "px_dL*>2_vs_source_pct": 4.909
+  },
+  "left": {
+   "alpha_iou_a>0": 1.0,
+   "alpha_iou_a>=128": 0.9999615792466459,
+   "alpha_max_abs_diff": 7.599592208862305e-06,
+   "rgb_vs_source_max_abs": 255.0,
+   "rgb_vs_source_mean_abs": 7.5435,
+   "rgb_vs_source_interior_max_abs": 1.1223525143370807,
+   "rgb_vs_source_interior_mean_abs": 0.0282,
+   "rgb_vs_source_rimband_mean_abs": 60.753,
+   "rimband_px": 16691,
+   "silhouette_px": 134866,
+   "rgb_vs_despilled_plate_max_abs": 1.6099172830581665,
+   "rgb_vs_despilled_plate_mean_abs": 0.1313,
+   "px_dL*>2_vs_source_pct": 5.128
+  },
+  "back": {
+   "alpha_iou_a>0": 1.0,
+   "alpha_iou_a>=128": 0.9999451641647816,
+   "alpha_max_abs_diff": 7.599592208862305e-06,
+   "rgb_vs_source_max_abs": 255.0,
+   "rgb_vs_source_mean_abs": 6.5554,
+   "rgb_vs_source_interior_max_abs": 1.430511474609375e-05,
+   "rgb_vs_source_interior_mean_abs": 0.0,
+   "rgb_vs_source_rimband_mean_abs": 60.156,
+   "rimband_px": 16391,
+   "silhouette_px": 150412,
+   "rgb_vs_despilled_plate_max_abs": 1.0000075995917541,
+   "rgb_vs_despilled_plate_mean_abs": 0.0882,
+   "px_dL*>2_vs_source_pct": 4.417
+  },
+  "right": {
+   "alpha_iou_a>0": 1.0,
+   "alpha_iou_a>=128": 0.9999615792466459,
+   "alpha_max_abs_diff": 7.599592208862305e-06,
+   "rgb_vs_source_max_abs": 255.0,
+   "rgb_vs_source_mean_abs": 7.5435,
+   "rgb_vs_source_interior_max_abs": 0.8392156763750975,
+   "rgb_vs_source_interior_mean_abs": 0.0282,
+   "rgb_vs_source_rimband_mean_abs": 60.754,
+   "rimband_px": 16691,
+   "silhouette_px": 134866,
+   "rgb_vs_despilled_plate_max_abs": 1.745221100605164,
+   "rgb_vs_despilled_plate_mean_abs": 0.1312,
+   "px_dL*>2_vs_source_pct": 5.128
+  }
+ },
+ "G1_rim": {
+  "front": {
+   "source_rim_hue_deg": 95.5,
+   "shipped_rim_hue_deg": 64.1,
+   "interior_hue_deg": 59.3
+  },
+  "left": {
+   "source_rim_hue_deg": 99.3,
+   "shipped_rim_hue_deg": 63.7,
+   "interior_hue_deg": 56.2
+  },
+  "back": {
+   "source_rim_hue_deg": 89.8,
+   "shipped_rim_hue_deg": 61.6,
+   "interior_hue_deg": 56.0
+  },
+  "right": {
+   "source_rim_hue_deg": 99.3,
+   "shipped_rim_hue_deg": 63.7,
+   "interior_hue_deg": 56.2
+  }
+ },
+ "G2_headroom": {
+  "front": {
+   "cloak-L +15": {
+    "holes_px": 56,
+    "holes_floor_line_px": 55,
+    "holes_interior_px": 1,
+    "largest_interior_hole_px": 1,
+    "hole_components": 4,
+    "largest_hole_px": 33,
+    "cracks_px": 78,
+    "crack_components_ge6px": 3,
+    "largest_crack_px": 45,
+    "hairline_px": 35,
+    "motion_edges": {
+     "cloak-L": {
+      "posed_edge_dL_p90": 16.22,
+      "rest_cut_dL_p90": 16.68,
+      "plate_local_contrast_dL_p90": 20.45,
+      "outline_above_local_contrast": false
+     }
+    }
+   },
+   "cloak-L -15": {
+    "holes_px": 55,
+    "holes_floor_line_px": 55,
+    "holes_interior_px": 0,
+    "largest_interior_hole_px": 0,
+    "hole_components": 3,
+    "largest_hole_px": 33,
+    "cracks_px": 28,
+    "crack_components_ge6px": 1,
+    "largest_crack_px": 6,
+    "hairline_px": 9,
+    "motion_edges": {
+     "cloak-L": {
+      "posed_edge_dL_p90": 25.07,
+      "rest_cut_dL_p90": 16.68,
+      "plate_local_contrast_dL_p90": 20.45,
+      "outline_above_local_contrast": true
+     }
+    }
+   },
+   "cloak-R +15": {
+    "holes_px": 32,
+    "holes_floor_line_px": 29,
+    "holes_interior_px": 3,
+    "largest_interior_hole_px": 3,
+    "hole_components": 6,
+    "largest_hole_px": 15,
+    "cracks_px": 22,
+    "crack_components_ge6px": 0,
+    "largest_crack_px": 2,
+    "hairline_px": 7,
+    "motion_edges": {
+     "cloak-R": {
+      "posed_edge_dL_p90": 27.65,
+      "rest_cut_dL_p90": 23.11,
+      "plate_local_contrast_dL_p90": 19.34,
+      "outline_above_local_contrast": true
+     }
+    }
+   },
+   "cloak-R -15": {
+    "holes_px": 32,
+    "holes_floor_line_px": 27,
+    "holes_interior_px": 5,
+    "largest_interior_hole_px": 5,
+    "hole_components": 5,
+    "largest_hole_px": 15,
+    "cracks_px": 30,
+    "crack_components_ge6px": 1,
+    "largest_crack_px": 12,
+    "hairline_px": 23,
+    "motion_edges": {
+     "cloak-R": {
+      "posed_edge_dL_p90": 21.8,
+      "rest_cut_dL_p90": 23.11,
+      "plate_local_contrast_dL_p90": 19.34,
+      "outline_above_local_contrast": true
+     }
+    }
+   },
+   "stub-L +30": {
+    "holes_px": 0,
+    "holes_floor_line_px": 0,
+    "holes_interior_px": 0,
+    "largest_interior_hole_px": 0,
+    "hole_components": 0,
+    "largest_hole_px": 0,
+    "cracks_px": 5,
+    "crack_components_ge6px": 0,
+    "largest_crack_px": 3,
+    "hairline_px": 6,
+    "motion_edges": {
+     "stub-L": {
+      "posed_edge_dL_p90": 3.63,
+      "rest_cut_dL_p90": 3.86,
+      "plate_local_contrast_dL_p90": 7.05,
+      "outline_above_local_contrast": false
+     }
+    }
+   },
+   "stub-L -30": {
+    "holes_px": 0,
+    "holes_floor_line_px": 0,
+    "holes_interior_px": 0,
+    "largest_interior_hole_px": 0,
+    "hole_components": 0,
+    "largest_hole_px": 0,
+    "cracks_px": 37,
+    "crack_components_ge6px": 2,
+    "largest_crack_px": 13,
+    "hairline_px": 0,
+    "motion_edges": {
+     "stub-L": {
+      "posed_edge_dL_p90": 7.25,
+      "rest_cut_dL_p90": 3.86,
+      "plate_local_contrast_dL_p90": 7.05,
+      "outline_above_local_contrast": true
+     }
+    }
+   },
+   "stub-R +30": {
+    "holes_px": 0,
+    "holes_floor_line_px": 0,
+    "holes_interior_px": 0,
+    "largest_interior_hole_px": 0,
+    "hole_components": 0,
+    "largest_hole_px": 0,
+    "cracks_px": 24,
+    "crack_components_ge6px": 1,
+    "largest_crack_px": 11,
+    "hairline_px": 0,
+    "motion_edges": {
+     "stub-R": {
+      "posed_edge_dL_p90": 2.2,
+      "rest_cut_dL_p90": 2.91,
+      "plate_local_contrast_dL_p90": 4.54,
+      "outline_above_local_contrast": false
+     }
+    }
+   },
+   "stub-R -30": {
+    "holes_px": 0,
+    "holes_floor_line_px": 0,
+    "holes_interior_px": 0,
+    "largest_interior_hole_px": 0,
+    "hole_components": 0,
+    "largest_hole_px": 0,
+    "cracks_px": 1,
+    "crack_components_ge6px": 0,
+    "largest_crack_px": 1,
+    "hairline_px": 15,
+    "motion_edges": {
+     "stub-R": {
+      "posed_edge_dL_p90": 1.8,
+      "rest_cut_dL_p90": 2.91,
+      "plate_local_contrast_dL_p90": 4.54,
+      "outline_above_local_contrast": false
+     }
+    }
+   },
+   "hood +10": {
+    "holes_px": 0,
+    "holes_floor_line_px": 0,
+    "holes_interior_px": 0,
+    "largest_interior_hole_px": 0,
+    "hole_components": 0,
+    "largest_hole_px": 0,
+    "cracks_px": 50,
+    "crack_components_ge6px": 0,
+    "largest_crack_px": 5,
+    "hairline_px": 74,
+    "motion_edges": {
+     "hood": {
+      "posed_edge_dL_p90": 17.14,
+      "rest_cut_dL_p90": 2.12,
+      "plate_local_contrast_dL_p90": 8.3,
+      "outline_above_local_contrast": true
+     }
+    }
+   },
+   "hood -10": {
+    "holes_px": 0,
+    "holes_floor_line_px": 0,
+    "holes_interior_px": 0,
+    "largest_interior_hole_px": 0,
+    "hole_components": 0,
+    "largest_hole_px": 0,
+    "cracks_px": 60,
+    "crack_components_ge6px": 1,
+    "largest_crack_px": 13,
+    "hairline_px": 94,
+    "motion_edges": {
+     "hood": {
+      "posed_edge_dL_p90": 15.44,
+      "rest_cut_dL_p90": 2.12,
+      "plate_local_contrast_dL_p90": 8.3,
+      "outline_above_local_contrast": true
+     }
+    }
+   },
+   "visor x+3": {
+    "holes_px": 0,
+    "holes_floor_line_px": 0,
+    "holes_interior_px": 0,
+    "largest_interior_hole_px": 0,
+    "hole_components": 0,
+    "largest_hole_px": 0,
+    "cracks_px": 0,
+    "crack_components_ge6px": 0,
+    "largest_crack_px": 0,
+    "hairline_px": 0,
+    "motion_edges": {}
+   },
+   "visor x-3": {
+    "holes_px": 0,
+    "holes_floor_line_px": 0,
+    "holes_interior_px": 0,
+    "largest_interior_hole_px": 0,
+    "hole_components": 0,
+    "largest_hole_px": 0,
+    "cracks_px": 0,
+    "crack_components_ge6px": 0,
+    "largest_crack_px": 0,
+    "hairline_px": 0,
+    "motion_edges": {}
+   },
+   "visor y+3": {
+    "holes_px": 0,
+    "holes_floor_line_px": 0,
+    "holes_interior_px": 0,
+    "largest_interior_hole_px": 0,
+    "hole_components": 0,
+    "largest_hole_px": 0,
+    "cracks_px": 0,
+    "crack_components_ge6px": 0,
+    "largest_crack_px": 0,
+    "hairline_px": 0,
+    "motion_edges": {}
+   },
+   "visor y-3": {
+    "holes_px": 0,
+    "holes_floor_line_px": 0,
+    "holes_interior_px": 0,
+    "largest_interior_hole_px": 0,
+    "hole_components": 0,
+    "largest_hole_px": 0,
+    "cracks_px": 0,
+    "crack_components_ge6px": 0,
+    "largest_crack_px": 0,
+    "hairline_px": 0,
+    "motion_edges": {}
+   },
+   "COMBINED": {
+    "holes_px": 84,
+    "holes_floor_line_px": 84,
+    "holes_interior_px": 0,
+    "largest_interior_hole_px": 0,
+    "hole_components": 8,
+    "largest_hole_px": 33,
+    "cracks_px": 109,
+    "crack_components_ge6px": 3,
+    "largest_crack_px": 9,
+    "hairline_px": 146,
+    "motion_edges": {
+     "cloak-L": {
+      "posed_edge_dL_p90": 21.75,
+      "rest_cut_dL_p90": 16.68,
+      "plate_local_contrast_dL_p90": 20.45,
+      "outline_above_local_contrast": true
+     },
+     "cloak-R": {
+      "posed_edge_dL_p90": 26.64,
+      "rest_cut_dL_p90": 23.11,
+      "plate_local_contrast_dL_p90": 19.34,
+      "outline_above_local_contrast": true
+     },
+     "stub-L": {
+      "posed_edge_dL_p90": 1.62,
+      "rest_cut_dL_p90": 3.86,
+      "plate_local_contrast_dL_p90": 7.05,
+      "outline_above_local_contrast": false
+     },
+     "stub-R": {
+      "posed_edge_dL_p90": 1.93,
+      "rest_cut_dL_p90": 2.91,
+      "plate_local_contrast_dL_p90": 4.54,
+      "outline_above_local_contrast": false
+     },
+     "hood": {
+      "posed_edge_dL_p90": 11.6,
+      "rest_cut_dL_p90": 2.12,
+      "plate_local_contrast_dL_p90": 8.3,
+      "outline_above_local_contrast": true
+     }
+    }
+   },
+   "COMBINED-mirror": {
+    "holes_px": 82,
+    "holes_floor_line_px": 82,
+    "holes_interior_px": 0,
+    "largest_interior_hole_px": 0,
+    "hole_components": 7,
+    "largest_hole_px": 33,
+    "cracks_px": 142,
+    "crack_components_ge6px": 5,
+    "largest_crack_px": 12,
+    "hairline_px": 94,
+    "motion_edges": {
+     "cloak-L": {
+      "posed_edge_dL_p90": 22.89,
+      "rest_cut_dL_p90": 16.68,
+      "plate_local_contrast_dL_p90": 20.45,
+      "outline_above_local_contrast": true
+     },
+     "cloak-R": {
+      "posed_edge_dL_p90": 31.39,
+      "rest_cut_dL_p90": 23.11,
+      "plate_local_contrast_dL_p90": 19.34,
+      "outline_above_local_contrast": true
+     },
+     "stub-L": {
+      "posed_edge_dL_p90": 1.42,
+      "rest_cut_dL_p90": 3.86,
+      "plate_local_contrast_dL_p90": 7.05,
+      "outline_above_local_contrast": false
+     },
+     "stub-R": {
+      "posed_edge_dL_p90": 1.12,
+      "rest_cut_dL_p90": 2.91,
+      "plate_local_contrast_dL_p90": 4.54,
+      "outline_above_local_contrast": false
+     },
+     "hood": {
+      "posed_edge_dL_p90": 13.28,
+      "rest_cut_dL_p90": 2.12,
+      "plate_local_contrast_dL_p90": 8.3,
+      "outline_above_local_contrast": true
+     }
+    }
+   }
+  },
+  "left": {
+   "cloak-L +15": {
+    "holes_px": 0,
+    "holes_floor_line_px": 0,
+    "holes_interior_px": 0,
+    "largest_interior_hole_px": 0,
+    "hole_components": 0,
+    "largest_hole_px": 0,
+    "cracks_px": 48,
+    "crack_components_ge6px": 2,
+    "largest_crack_px": 21,
+    "hairline_px": 8,
+    "motion_edges": {
+     "cloak-L": {
+      "posed_edge_dL_p90": 13.35,
+      "rest_cut_dL_p90": 4.65,
+      "plate_local_contrast_dL_p90": 7.7,
+      "outline_above_local_contrast": true
+     }
+    }
+   },
+   "cloak-L -15": {
+    "holes_px": 0,
+    "holes_floor_line_px": 0,
+    "holes_interior_px": 0,
+    "largest_interior_hole_px": 0,
+    "hole_components": 0,
+    "largest_hole_px": 0,
+    "cracks_px": 234,
+    "crack_components_ge6px": 2,
+    "largest_crack_px": 204,
+    "hairline_px": 13,
+    "motion_edges": {
+     "cloak-L": {
+      "posed_edge_dL_p90": 12.21,
+      "rest_cut_dL_p90": 4.65,
+      "plate_local_contrast_dL_p90": 7.7,
+      "outline_above_local_contrast": true
+     }
+    }
+   },
+   "cloak-R +15": {
+    "holes_px": 0,
+    "holes_floor_line_px": 0,
+    "holes_interior_px": 0,
+    "largest_interior_hole_px": 0,
+    "hole_components": 0,
+    "largest_hole_px": 0,
+    "cracks_px": 244,
+    "crack_components_ge6px": 3,
+    "largest_crack_px": 200,
+    "hairline_px": 0,
+    "motion_edges": {
+     "cloak-R": {
+      "posed_edge_dL_p90": 1.36,
+      "rest_cut_dL_p90": 5.48,
+      "plate_local_contrast_dL_p90": 6.92,
+      "outline_above_local_contrast": false
+     }
+    }
+   },
+   "cloak-R -15": {
+    "holes_px": 0,
+    "holes_floor_line_px": 0,
+    "holes_interior_px": 0,
+    "largest_interior_hole_px": 0,
+    "hole_components": 0,
+    "largest_hole_px": 0,
+    "cracks_px": 18,
+    "crack_components_ge6px": 0,
+    "largest_crack_px": 3,
+    "hairline_px": 0,
+    "motion_edges": {
+     "cloak-R": {
+      "posed_edge_dL_p90": 2.04,
+      "rest_cut_dL_p90": 5.48,
+      "plate_local_contrast_dL_p90": 6.92,
+      "outline_above_local_contrast": false
+     }
+    }
+   },
+   "stub-L +30": {
+    "holes_px": 0,
+    "holes_floor_line_px": 0,
+    "holes_interior_px": 0,
+    "largest_interior_hole_px": 0,
+    "hole_components": 0,
+    "largest_hole_px": 0,
+    "cracks_px": 0,
+    "crack_components_ge6px": 0,
+    "largest_crack_px": 0,
+    "hairline_px": 0,
+    "motion_edges": {
+     "stub-L": {
+      "posed_edge_dL_p90": 4.41,
+      "rest_cut_dL_p90": 3.84,
+      "plate_local_contrast_dL_p90": 5.0,
+      "outline_above_local_contrast": false
+     }
+    }
+   },
+   "stub-L -30": {
+    "holes_px": 0,
+    "holes_floor_line_px": 0,
+    "holes_interior_px": 0,
+    "largest_interior_hole_px": 0,
+    "hole_components": 0,
+    "largest_hole_px": 0,
+    "cracks_px": 0,
+    "crack_components_ge6px": 0,
+    "largest_crack_px": 0,
+    "hairline_px": 0,
+    "motion_edges": {
+     "stub-L": {
+      "posed_edge_dL_p90": 3.47,
+      "rest_cut_dL_p90": 3.84,
+      "plate_local_contrast_dL_p90": 5.0,
+      "outline_above_local_contrast": false
+     }
+    }
+   },
+   "hood +10": {
+    "holes_px": 0,
+    "holes_floor_line_px": 0,
+    "holes_interior_px": 0,
+    "largest_interior_hole_px": 0,
+    "hole_components": 0,
+    "largest_hole_px": 0,
+    "cracks_px": 35,
+    "crack_components_ge6px": 0,
+    "largest_crack_px": 3,
+    "hairline_px": 152,
+    "motion_edges": {
+     "hood": {
+      "posed_edge_dL_p90": 11.27,
+      "rest_cut_dL_p90": 1.24,
+      "plate_local_contrast_dL_p90": 8.42,
+      "outline_above_local_contrast": true
+     }
+    }
+   },
+   "hood -10": {
+    "holes_px": 0,
+    "holes_floor_line_px": 0,
+    "holes_interior_px": 0,
+    "largest_interior_hole_px": 0,
+    "hole_components": 0,
+    "largest_hole_px": 0,
+    "cracks_px": 66,
+    "crack_components_ge6px": 2,
+    "largest_crack_px": 17,
+    "hairline_px": 95,
+    "motion_edges": {
+     "hood": {
+      "posed_edge_dL_p90": 18.79,
+      "rest_cut_dL_p90": 1.24,
+      "plate_local_contrast_dL_p90": 8.42,
+      "outline_above_local_contrast": true
+     }
+    }
+   },
+   "visor x+3": {
+    "holes_px": 0,
+    "holes_floor_line_px": 0,
+    "holes_interior_px": 0,
+    "largest_interior_hole_px": 0,
+    "hole_components": 0,
+    "largest_hole_px": 0,
+    "cracks_px": 0,
+    "crack_components_ge6px": 0,
+    "largest_crack_px": 0,
+    "hairline_px": 0,
+    "motion_edges": {}
+   },
+   "visor x-3": {
+    "holes_px": 0,
+    "holes_floor_line_px": 0,
+    "holes_interior_px": 0,
+    "largest_interior_hole_px": 0,
+    "hole_components": 0,
+    "largest_hole_px": 0,
+    "cracks_px": 0,
+    "crack_components_ge6px": 0,
+    "largest_crack_px": 0,
+    "hairline_px": 0,
+    "motion_edges": {}
+   },
+   "visor y+3": {
+    "holes_px": 0,
+    "holes_floor_line_px": 0,
+    "holes_interior_px": 0,
+    "largest_interior_hole_px": 0,
+    "hole_components": 0,
+    "largest_hole_px": 0,
+    "cracks_px": 0,
+    "crack_components_ge6px": 0,
+    "largest_crack_px": 0,
+    "hairline_px": 0,
+    "motion_edges": {}
+   },
+   "visor y-3": {
+    "holes_px": 0,
+    "holes_floor_line_px": 0,
+    "holes_interior_px": 0,
+    "largest_interior_hole_px": 0,
+    "hole_components": 0,
+    "largest_hole_px": 0,
+    "cracks_px": 0,
+    "crack_components_ge6px": 0,
+    "largest_crack_px": 0,
+    "hairline_px": 0,
+    "motion_edges": {}
+   },
+   "COMBINED": {
+    "holes_px": 1,
+    "holes_floor_line_px": 1,
+    "holes_interior_px": 0,
+    "largest_interior_hole_px": 0,
+    "hole_components": 1,
+    "largest_hole_px": 1,
+    "cracks_px": 77,
+    "crack_components_ge6px": 2,
+    "largest_crack_px": 17,
+    "hairline_px": 184,
+    "motion_edges": {
+     "cloak-L": {
+      "posed_edge_dL_p90": 32.18,
+      "rest_cut_dL_p90": 4.65,
+      "plate_local_contrast_dL_p90": 7.7,
+      "outline_above_local_contrast": true
+     },
+     "cloak-R": {
+      "posed_edge_dL_p90": 4.39,
+      "rest_cut_dL_p90": 5.48,
+      "plate_local_contrast_dL_p90": 6.92,
+      "outline_above_local_contrast": false
+     },
+     "stub-L": {
+      "posed_edge_dL_p90": 4.02,
+      "rest_cut_dL_p90": 3.84,
+      "plate_local_contrast_dL_p90": 5.0,
+      "outline_above_local_contrast": false
+     },
+     "hood": {
+      "posed_edge_dL_p90": 15.44,
+      "rest_cut_dL_p90": 1.24,
+      "plate_local_contrast_dL_p90": 8.42,
+      "outline_above_local_contrast": true
+     }
+    }
+   },
+   "COMBINED-mirror": {
+    "holes_px": 0,
+    "holes_floor_line_px": 0,
+    "holes_interior_px": 0,
+    "largest_interior_hole_px": 0,
+    "hole_components": 0,
+    "largest_hole_px": 0,
+    "cracks_px": 74,
+    "crack_components_ge6px": 0,
+    "largest_crack_px": 5,
+    "hairline_px": 181,
+    "motion_edges": {
+     "cloak-L": {
+      "posed_edge_dL_p90": 33.68,
+      "rest_cut_dL_p90": 4.65,
+      "plate_local_contrast_dL_p90": 7.7,
+      "outline_above_local_contrast": true
+     },
+     "cloak-R": {
+      "posed_edge_dL_p90": 6.52,
+      "rest_cut_dL_p90": 5.48,
+      "plate_local_contrast_dL_p90": 6.92,
+      "outline_above_local_contrast": false
+     },
+     "stub-L": {
+      "posed_edge_dL_p90": 3.85,
+      "rest_cut_dL_p90": 3.84,
+      "plate_local_contrast_dL_p90": 5.0,
+      "outline_above_local_contrast": false
+     },
+     "hood": {
+      "posed_edge_dL_p90": 21.27,
+      "rest_cut_dL_p90": 1.24,
+      "plate_local_contrast_dL_p90": 8.42,
+      "outline_above_local_contrast": true
+     }
+    }
+   }
+  },
+  "back": {
+   "cloak-L +15": {
+    "holes_px": 0,
+    "holes_floor_line_px": 0,
+    "holes_interior_px": 0,
+    "largest_interior_hole_px": 0,
+    "hole_components": 0,
+    "largest_hole_px": 0,
+    "cracks_px": 16,
+    "crack_components_ge6px": 0,
+    "largest_crack_px": 2,
+    "hairline_px": 2,
+    "motion_edges": {
+     "cloak-L": {
+      "posed_edge_dL_p90": 2.83,
+      "rest_cut_dL_p90": 4.21,
+      "plate_local_contrast_dL_p90": 3.38,
+      "outline_above_local_contrast": false
+     }
+    }
+   },
+   "cloak-L -15": {
+    "holes_px": 9,
+    "holes_floor_line_px": 0,
+    "holes_interior_px": 9,
+    "largest_interior_hole_px": 5,
+    "hole_components": 3,
+    "largest_hole_px": 5,
+    "cracks_px": 49,
+    "crack_components_ge6px": 2,
+    "largest_crack_px": 19,
+    "hairline_px": 13,
+    "motion_edges": {
+     "cloak-L": {
+      "posed_edge_dL_p90": 31.57,
+      "rest_cut_dL_p90": 4.21,
+      "plate_local_contrast_dL_p90": 3.38,
+      "outline_above_local_contrast": true
+     }
+    }
+   },
+   "cloak-R +15": {
+    "holes_px": 7,
+    "holes_floor_line_px": 0,
+    "holes_interior_px": 7,
+    "largest_interior_hole_px": 5,
+    "hole_components": 3,
+    "largest_hole_px": 5,
+    "cracks_px": 38,
+    "crack_components_ge6px": 2,
+    "largest_crack_px": 20,
+    "hairline_px": 8,
+    "motion_edges": {
+     "cloak-R": {
+      "posed_edge_dL_p90": 16.43,
+      "rest_cut_dL_p90": 1.82,
+      "plate_local_contrast_dL_p90": 3.29,
+      "outline_above_local_contrast": true
+     }
+    }
+   },
+   "cloak-R -15": {
+    "holes_px": 2,
+    "holes_floor_line_px": 2,
+    "holes_interior_px": 0,
+    "largest_interior_hole_px": 0,
+    "hole_components": 1,
+    "largest_hole_px": 2,
+    "cracks_px": 19,
+    "crack_components_ge6px": 0,
+    "largest_crack_px": 3,
+    "hairline_px": 81,
+    "motion_edges": {
+     "cloak-R": {
+      "posed_edge_dL_p90": 1.72,
+      "rest_cut_dL_p90": 1.82,
+      "plate_local_contrast_dL_p90": 3.29,
+      "outline_above_local_contrast": false
+     }
+    }
+   },
+   "stub-L +30": {
+    "holes_px": 2,
+    "holes_floor_line_px": 0,
+    "holes_interior_px": 2,
+    "largest_interior_hole_px": 2,
+    "hole_components": 1,
+    "largest_hole_px": 2,
+    "cracks_px": 17,
+    "crack_components_ge6px": 1,
+    "largest_crack_px": 9,
+    "hairline_px": 0,
+    "motion_edges": {
+     "stub-L": {
+      "posed_edge_dL_p90": 0.88,
+      "rest_cut_dL_p90": 1.09,
+      "plate_local_contrast_dL_p90": 3.54,
+      "outline_above_local_contrast": false
+     }
+    }
+   },
+   "stub-L -30": {
+    "holes_px": 0,
+    "holes_floor_line_px": 0,
+    "holes_interior_px": 0,
+    "largest_interior_hole_px": 0,
+    "hole_components": 0,
+    "largest_hole_px": 0,
+    "cracks_px": 2,
+    "crack_components_ge6px": 0,
+    "largest_crack_px": 1,
+    "hairline_px": 7,
+    "motion_edges": {
+     "stub-L": {
+      "posed_edge_dL_p90": 0.64,
+      "rest_cut_dL_p90": 1.09,
+      "plate_local_contrast_dL_p90": 3.54,
+      "outline_above_local_contrast": false
+     }
+    }
+   },
+   "stub-R +30": {
+    "holes_px": 0,
+    "holes_floor_line_px": 0,
+    "holes_interior_px": 0,
+    "largest_interior_hole_px": 0,
+    "hole_components": 0,
+    "largest_hole_px": 0,
+    "cracks_px": 6,
+    "crack_components_ge6px": 0,
+    "largest_crack_px": 4,
+    "hairline_px": 12,
+    "motion_edges": {
+     "stub-R": {
+      "posed_edge_dL_p90": 0.64,
+      "rest_cut_dL_p90": 2.13,
+      "plate_local_contrast_dL_p90": 3.44,
+      "outline_above_local_contrast": false
+     }
+    }
+   },
+   "stub-R -30": {
+    "holes_px": 8,
+    "holes_floor_line_px": 0,
+    "holes_interior_px": 8,
+    "largest_interior_hole_px": 5,
+    "hole_components": 3,
+    "largest_hole_px": 5,
+    "cracks_px": 21,
+    "crack_components_ge6px": 1,
+    "largest_crack_px": 10,
+    "hairline_px": 1,
+    "motion_edges": {
+     "stub-R": {
+      "posed_edge_dL_p90": 2.42,
+      "rest_cut_dL_p90": 2.13,
+      "plate_local_contrast_dL_p90": 3.44,
+      "outline_above_local_contrast": false
+     }
+    }
+   },
+   "hood +10": {
+    "holes_px": 1,
+    "holes_floor_line_px": 0,
+    "holes_interior_px": 1,
+    "largest_interior_hole_px": 1,
+    "hole_components": 1,
+    "largest_hole_px": 1,
+    "cracks_px": 42,
+    "crack_components_ge6px": 0,
+    "largest_crack_px": 4,
+    "hairline_px": 50,
+    "motion_edges": {
+     "hood": {
+      "posed_edge_dL_p90": 13.91,
+      "rest_cut_dL_p90": 1.2,
+      "plate_local_contrast_dL_p90": 5.0,
+      "outline_above_local_contrast": true
+     }
+    }
+   },
+   "hood -10": {
+    "holes_px": 1,
+    "holes_floor_line_px": 0,
+    "holes_interior_px": 1,
+    "largest_interior_hole_px": 1,
+    "hole_components": 1,
+    "largest_hole_px": 1,
+    "cracks_px": 44,
+    "crack_components_ge6px": 1,
+    "largest_crack_px": 6,
+    "hairline_px": 55,
+    "motion_edges": {
+     "hood": {
+      "posed_edge_dL_p90": 14.22,
+      "rest_cut_dL_p90": 1.2,
+      "plate_local_contrast_dL_p90": 5.0,
+      "outline_above_local_contrast": true
+     }
+    }
+   },
+   "COMBINED": {
+    "holes_px": 2,
+    "holes_floor_line_px": 0,
+    "holes_interior_px": 2,
+    "largest_interior_hole_px": 1,
+    "hole_components": 2,
+    "largest_hole_px": 1,
+    "cracks_px": 129,
+    "crack_components_ge6px": 4,
+    "largest_crack_px": 30,
+    "hairline_px": 63,
+    "motion_edges": {
+     "cloak-L": {
+      "posed_edge_dL_p90": 3.33,
+      "rest_cut_dL_p90": 4.21,
+      "plate_local_contrast_dL_p90": 3.38,
+      "outline_above_local_contrast": false
+     },
+     "cloak-R": {
+      "posed_edge_dL_p90": 26.19,
+      "rest_cut_dL_p90": 1.82,
+      "plate_local_contrast_dL_p90": 3.29,
+      "outline_above_local_contrast": true
+     },
+     "stub-L": {
+      "posed_edge_dL_p90": 0.65,
+      "rest_cut_dL_p90": 1.09,
+      "plate_local_contrast_dL_p90": 3.54,
+      "outline_above_local_contrast": false
+     },
+     "stub-R": {
+      "posed_edge_dL_p90": 3.47,
+      "rest_cut_dL_p90": 2.13,
+      "plate_local_contrast_dL_p90": 3.44,
+      "outline_above_local_contrast": true
+     },
+     "hood": {
+      "posed_edge_dL_p90": 11.44,
+      "rest_cut_dL_p90": 1.2,
+      "plate_local_contrast_dL_p90": 5.0,
+      "outline_above_local_contrast": true
+     }
+    }
+   },
+   "COMBINED-mirror": {
+    "holes_px": 7,
+    "holes_floor_line_px": 0,
+    "holes_interior_px": 7,
+    "largest_interior_hole_px": 5,
+    "hole_components": 2,
+    "largest_hole_px": 5,
+    "cracks_px": 101,
+    "crack_components_ge6px": 1,
+    "largest_crack_px": 30,
+    "hairline_px": 173,
+    "motion_edges": {
+     "cloak-L": {
+      "posed_edge_dL_p90": 31.57,
+      "rest_cut_dL_p90": 4.21,
+      "plate_local_contrast_dL_p90": 3.38,
+      "outline_above_local_contrast": true
+     },
+     "cloak-R": {
+      "posed_edge_dL_p90": 3.57,
+      "rest_cut_dL_p90": 1.82,
+      "plate_local_contrast_dL_p90": 3.29,
+      "outline_above_local_contrast": true
+     },
+     "stub-L": {
+      "posed_edge_dL_p90": 0.47,
+      "rest_cut_dL_p90": 1.09,
+      "plate_local_contrast_dL_p90": 3.54,
+      "outline_above_local_contrast": false
+     },
+     "stub-R": {
+      "posed_edge_dL_p90": 0.46,
+      "rest_cut_dL_p90": 2.13,
+      "plate_local_contrast_dL_p90": 3.44,
+      "outline_above_local_contrast": false
+     },
+     "hood": {
+      "posed_edge_dL_p90": 12.76,
+      "rest_cut_dL_p90": 1.2,
+      "plate_local_contrast_dL_p90": 5.0,
+      "outline_above_local_contrast": true
+     }
+    }
+   }
+  },
+  "right": {
+   "cloak-L +15": {
+    "holes_px": 0,
+    "holes_floor_line_px": 0,
+    "holes_interior_px": 0,
+    "largest_interior_hole_px": 0,
+    "hole_components": 0,
+    "largest_hole_px": 0,
+    "cracks_px": 22,
+    "crack_components_ge6px": 0,
+    "largest_crack_px": 3,
+    "hairline_px": 0,
+    "motion_edges": {
+     "cloak-L": {
+      "posed_edge_dL_p90": 1.81,
+      "rest_cut_dL_p90": 5.03,
+      "plate_local_contrast_dL_p90": 6.92,
+      "outline_above_local_contrast": false
+     }
+    }
+   },
+   "cloak-L -15": {
+    "holes_px": 0,
+    "holes_floor_line_px": 0,
+    "holes_interior_px": 0,
+    "largest_interior_hole_px": 0,
+    "hole_components": 0,
+    "largest_hole_px": 0,
+    "cracks_px": 238,
+    "crack_components_ge6px": 3,
+    "largest_crack_px": 199,
+    "hairline_px": 0,
+    "motion_edges": {
+     "cloak-L": {
+      "posed_edge_dL_p90": 1.55,
+      "rest_cut_dL_p90": 5.03,
+      "plate_local_contrast_dL_p90": 6.92,
+      "outline_above_local_contrast": false
+     }
+    }
+   },
+   "cloak-R +15": {
+    "holes_px": 0,
+    "holes_floor_line_px": 0,
+    "holes_interior_px": 0,
+    "largest_interior_hole_px": 0,
+    "hole_components": 0,
+    "largest_hole_px": 0,
+    "cracks_px": 234,
+    "crack_components_ge6px": 2,
+    "largest_crack_px": 204,
+    "hairline_px": 14,
+    "motion_edges": {
+     "cloak-R": {
+      "posed_edge_dL_p90": 12.61,
+      "rest_cut_dL_p90": 4.59,
+      "plate_local_contrast_dL_p90": 7.7,
+      "outline_above_local_contrast": true
+     }
+    }
+   },
+   "cloak-R -15": {
+    "holes_px": 0,
+    "holes_floor_line_px": 0,
+    "holes_interior_px": 0,
+    "largest_interior_hole_px": 0,
+    "hole_components": 0,
+    "largest_hole_px": 0,
+    "cracks_px": 52,
+    "crack_components_ge6px": 2,
+    "largest_crack_px": 20,
+    "hairline_px": 8,
+    "motion_edges": {
+     "cloak-R": {
+      "posed_edge_dL_p90": 13.22,
+      "rest_cut_dL_p90": 4.59,
+      "plate_local_contrast_dL_p90": 7.7,
+      "outline_above_local_contrast": true
+     }
+    }
+   },
+   "stub-R +30": {
+    "holes_px": 0,
+    "holes_floor_line_px": 0,
+    "holes_interior_px": 0,
+    "largest_interior_hole_px": 0,
+    "hole_components": 0,
+    "largest_hole_px": 0,
+    "cracks_px": 0,
+    "crack_components_ge6px": 0,
+    "largest_crack_px": 0,
+    "hairline_px": 0,
+    "motion_edges": {
+     "stub-R": {
+      "posed_edge_dL_p90": 3.57,
+      "rest_cut_dL_p90": 4.3,
+      "plate_local_contrast_dL_p90": 5.0,
+      "outline_above_local_contrast": false
+     }
+    }
+   },
+   "stub-R -30": {
+    "holes_px": 0,
+    "holes_floor_line_px": 0,
+    "holes_interior_px": 0,
+    "largest_interior_hole_px": 0,
+    "hole_components": 0,
+    "largest_hole_px": 0,
+    "cracks_px": 0,
+    "crack_components_ge6px": 0,
+    "largest_crack_px": 0,
+    "hairline_px": 0,
+    "motion_edges": {
+     "stub-R": {
+      "posed_edge_dL_p90": 4.38,
+      "rest_cut_dL_p90": 4.3,
+      "plate_local_contrast_dL_p90": 5.0,
+      "outline_above_local_contrast": false
+     }
+    }
+   },
+   "hood +10": {
+    "holes_px": 0,
+    "holes_floor_line_px": 0,
+    "holes_interior_px": 0,
+    "largest_interior_hole_px": 0,
+    "hole_components": 0,
+    "largest_hole_px": 0,
+    "cracks_px": 55,
+    "crack_components_ge6px": 2,
+    "largest_crack_px": 17,
+    "hairline_px": 96,
+    "motion_edges": {
+     "hood": {
+      "posed_edge_dL_p90": 16.84,
+      "rest_cut_dL_p90": 1.3,
+      "plate_local_contrast_dL_p90": 8.42,
+      "outline_above_local_contrast": true
+     }
+    }
+   },
+   "hood -10": {
+    "holes_px": 0,
+    "holes_floor_line_px": 0,
+    "holes_interior_px": 0,
+    "largest_interior_hole_px": 0,
+    "hole_components": 0,
+    "largest_hole_px": 0,
+    "cracks_px": 35,
+    "crack_components_ge6px": 0,
+    "largest_crack_px": 3,
+    "hairline_px": 156,
+    "motion_edges": {
+     "hood": {
+      "posed_edge_dL_p90": 11.19,
+      "rest_cut_dL_p90": 1.3,
+      "plate_local_contrast_dL_p90": 8.42,
+      "outline_above_local_contrast": true
+     }
+    }
+   },
+   "visor x+3": {
+    "holes_px": 0,
+    "holes_floor_line_px": 0,
+    "holes_interior_px": 0,
+    "largest_interior_hole_px": 0,
+    "hole_components": 0,
+    "largest_hole_px": 0,
+    "cracks_px": 0,
+    "crack_components_ge6px": 0,
+    "largest_crack_px": 0,
+    "hairline_px": 0,
+    "motion_edges": {}
+   },
+   "visor x-3": {
+    "holes_px": 0,
+    "holes_floor_line_px": 0,
+    "holes_interior_px": 0,
+    "largest_interior_hole_px": 0,
+    "hole_components": 0,
+    "largest_hole_px": 0,
+    "cracks_px": 0,
+    "crack_components_ge6px": 0,
+    "largest_crack_px": 0,
+    "hairline_px": 0,
+    "motion_edges": {}
+   },
+   "visor y+3": {
+    "holes_px": 0,
+    "holes_floor_line_px": 0,
+    "holes_interior_px": 0,
+    "largest_interior_hole_px": 0,
+    "hole_components": 0,
+    "largest_hole_px": 0,
+    "cracks_px": 0,
+    "crack_components_ge6px": 0,
+    "largest_crack_px": 0,
+    "hairline_px": 0,
+    "motion_edges": {}
+   },
+   "visor y-3": {
+    "holes_px": 0,
+    "holes_floor_line_px": 0,
+    "holes_interior_px": 0,
+    "largest_interior_hole_px": 0,
+    "hole_components": 0,
+    "largest_hole_px": 0,
+    "cracks_px": 0,
+    "crack_components_ge6px": 0,
+    "largest_crack_px": 0,
+    "hairline_px": 0,
+    "motion_edges": {}
+   },
+   "COMBINED": {
+    "holes_px": 0,
+    "holes_floor_line_px": 0,
+    "holes_interior_px": 0,
+    "largest_interior_hole_px": 0,
+    "hole_components": 0,
+    "largest_hole_px": 0,
+    "cracks_px": 73,
+    "crack_components_ge6px": 1,
+    "largest_crack_px": 7,
+    "hairline_px": 188,
+    "motion_edges": {
+     "cloak-L": {
+      "posed_edge_dL_p90": 6.49,
+      "rest_cut_dL_p90": 5.03,
+      "plate_local_contrast_dL_p90": 6.92,
+      "outline_above_local_contrast": false
+     },
+     "cloak-R": {
+      "posed_edge_dL_p90": 33.53,
+      "rest_cut_dL_p90": 4.59,
+      "plate_local_contrast_dL_p90": 7.7,
+      "outline_above_local_contrast": true
+     },
+     "stub-R": {
+      "posed_edge_dL_p90": 4.83,
+      "rest_cut_dL_p90": 4.3,
+      "plate_local_contrast_dL_p90": 5.0,
+      "outline_above_local_contrast": false
+     },
+     "hood": {
+      "posed_edge_dL_p90": 20.94,
+      "rest_cut_dL_p90": 1.3,
+      "plate_local_contrast_dL_p90": 8.42,
+      "outline_above_local_contrast": true
+     }
+    }
+   },
+   "COMBINED-mirror": {
+    "holes_px": 1,
+    "holes_floor_line_px": 1,
+    "holes_interior_px": 0,
+    "largest_interior_hole_px": 0,
+    "hole_components": 1,
+    "largest_hole_px": 1,
+    "cracks_px": 69,
+    "crack_components_ge6px": 2,
+    "largest_crack_px": 17,
+    "hairline_px": 186,
+    "motion_edges": {
+     "cloak-L": {
+      "posed_edge_dL_p90": 4.61,
+      "rest_cut_dL_p90": 5.03,
+      "plate_local_contrast_dL_p90": 6.92,
+      "outline_above_local_contrast": false
+     },
+     "cloak-R": {
+      "posed_edge_dL_p90": 32.54,
+      "rest_cut_dL_p90": 4.59,
+      "plate_local_contrast_dL_p90": 7.7,
+      "outline_above_local_contrast": true
+     },
+     "stub-R": {
+      "posed_edge_dL_p90": 3.07,
+      "rest_cut_dL_p90": 4.3,
+      "plate_local_contrast_dL_p90": 5.0,
+      "outline_above_local_contrast": false
+     },
+     "hood": {
+      "posed_edge_dL_p90": 15.12,
+      "rest_cut_dL_p90": 1.3,
+      "plate_local_contrast_dL_p90": 8.42,
+      "outline_above_local_contrast": true
+     }
+    }
+   }
+  }
+ },
+ "G2b_seams": {
+  "front": {
+   "body": {
+    "segments": 24,
+    "seam_dL_p50": 6.46,
+    "seam_dL_p90": 8.25,
+    "plate_dL_p50": 6.17,
+    "plate_dL_p90": 9.42,
+    "seam_dhue_p50": 1.88,
+    "seam_dhue_p90": 6.57,
+    "plate_dhue_p50": 4.63,
+    "plate_dhue_p90": 27.19,
+    "pass_L": true,
+    "pass_hue": true,
+    "fill_mean_Lab": [
+     9.5,
+     8.2,
+     8.2
+    ],
+    "plate_band_mean_Lab": [
+     20.8,
+     13.4,
+     22.4
+    ]
+   },
+   "cloak-L": {
+    "segments": 10,
+    "seam_dL_p50": 0.18,
+    "seam_dL_p90": 1.18,
+    "plate_dL_p50": 3.21,
+    "plate_dL_p90": 14.82,
+    "seam_dhue_p50": 0.17,
+    "seam_dhue_p90": 0.3,
+    "plate_dhue_p50": 1.24,
+    "plate_dhue_p90": 6.29,
+    "pass_L": true,
+    "pass_hue": true,
+    "fill_mean_Lab": [
+     45.7,
+     27.9,
+     40.6
+    ],
+    "plate_band_mean_Lab": [
+     36.3,
+     29.3,
+     37.3
+    ]
+   },
+   "cloak-R": {
+    "segments": 11,
+    "seam_dL_p50": 0.24,
+    "seam_dL_p90": 0.4,
+    "plate_dL_p50": 5.36,
+    "plate_dL_p90": 7.43,
+    "seam_dhue_p50": 0.17,
+    "seam_dhue_p90": 0.37,
+    "plate_dhue_p50": 1.05,
+    "plate_dhue_p90": 2.45,
+    "pass_L": true,
+    "pass_hue": true,
+    "fill_mean_Lab": [
+     48.0,
+     27.7,
+     41.9
+    ],
+    "plate_band_mean_Lab": [
+     38.7,
+     30.3,
+     38.6
+    ]
+   },
+   "hood": {
+    "segments": 38,
+    "seam_dL_p50": 0.34,
+    "seam_dL_p90": 0.77,
+    "plate_dL_p50": 2.77,
+    "plate_dL_p90": 3.83,
+    "seam_dhue_p50": 0.69,
+    "seam_dhue_p90": 1.59,
+    "plate_dhue_p50": 2.87,
+    "plate_dhue_p90": 6.57,
+    "pass_L": true,
+    "pass_hue": true,
+    "fill_mean_Lab": [
+     23.1,
+     -17.2,
+     5.9
+    ],
+    "plate_band_mean_Lab": [
+     22.0,
+     -16.1,
+     6.0
+    ]
+   },
+   "stub-L": {
+    "segments": 5,
+    "seam_dL_p50": 0.36,
+    "seam_dL_p90": 0.85,
+    "plate_dL_p50": 2.95,
+    "plate_dL_p90": 3.78,
+    "seam_dhue_p50": 0.41,
+    "seam_dhue_p90": 0.44,
+    "plate_dhue_p50": 2.89,
+    "plate_dhue_p90": 4.35,
+    "pass_L": true,
+    "pass_hue": true,
+    "fill_mean_Lab": [
+     45.4,
+     29.5,
+     40.1
+    ],
+    "plate_band_mean_Lab": [
+     37.9,
+     32.5,
+     38.2
+    ]
+   },
+   "stub-R": {
+    "segments": 9,
+    "seam_dL_p50": 0.43,
+    "seam_dL_p90": 0.82,
+    "plate_dL_p50": 2.71,
+    "plate_dL_p90": 5.18,
+    "seam_dhue_p50": 0.22,
+    "seam_dhue_p90": 0.63,
+    "plate_dhue_p50": 1.13,
+    "plate_dhue_p90": 1.7,
+    "pass_L": true,
+    "pass_hue": true,
+    "fill_mean_Lab": [
+     48.7,
+     31.1,
+     43.4
+    ],
+    "plate_band_mean_Lab": [
+     42.9,
+     33.6,
+     41.5
+    ]
+   }
+  },
+  "left": {
+   "cloak-L": {
+    "segments": 43,
+    "seam_dL_p50": 0.14,
+    "seam_dL_p90": 0.58,
+    "plate_dL_p50": 0.48,
+    "plate_dL_p90": 5.45,
+    "seam_dhue_p50": 0.13,
+    "seam_dhue_p90": 0.66,
+    "plate_dhue_p50": 0.89,
+    "plate_dhue_p90": 2.26,
+    "pass_L": true,
+    "pass_hue": true,
+    "fill_mean_Lab": [
+     46.0,
+     28.5,
+     40.1
+    ],
+    "plate_band_mean_Lab": [
+     41.8,
+     30.3,
+     39.2
+    ]
+   },
+   "hood": {
+    "segments": 21,
+    "seam_dL_p50": 4.74,
+    "seam_dL_p90": 12.48,
+    "plate_dL_p50": 8.51,
+    "plate_dL_p90": 33.29,
+    "seam_dhue_p50": 1.17,
+    "seam_dhue_p90": 4.85,
+    "plate_dhue_p50": 2.26,
+    "plate_dhue_p90": 33.83,
+    "pass_L": true,
+    "pass_hue": true,
+    "fill_mean_Lab": [
+     40.3,
+     -20.6,
+     5.6
+    ],
+    "plate_band_mean_Lab": [
+     47.5,
+     -12.9,
+     11.9
+    ]
+   }
+  },
+  "back": {
+   "cloak-L": {
+    "segments": 13,
+    "seam_dL_p50": 0.12,
+    "seam_dL_p90": 0.42,
+    "plate_dL_p50": 2.78,
+    "plate_dL_p90": 3.33,
+    "seam_dhue_p50": 0.11,
+    "seam_dhue_p90": 0.4,
+    "plate_dhue_p50": 1.0,
+    "plate_dhue_p90": 1.61,
+    "pass_L": true,
+    "pass_hue": true,
+    "fill_mean_Lab": [
+     45.3,
+     27.5,
+     40.3
+    ],
+    "plate_band_mean_Lab": [
+     42.1,
+     28.1,
+     38.2
+    ]
+   },
+   "cloak-R": {
+    "segments": 12,
+    "seam_dL_p50": 0.08,
+    "seam_dL_p90": 0.56,
+    "plate_dL_p50": 1.72,
+    "plate_dL_p90": 2.08,
+    "seam_dhue_p50": 0.17,
+    "seam_dhue_p90": 0.5,
+    "plate_dhue_p50": 0.98,
+    "plate_dhue_p90": 1.94,
+    "pass_L": true,
+    "pass_hue": true,
+    "fill_mean_Lab": [
+     38.2,
+     27.0,
+     37.0
+    ],
+    "plate_band_mean_Lab": [
+     30.4,
+     29.2,
+     32.8
+    ]
+   },
+   "stub-L": {
+    "segments": 7,
+    "seam_dL_p50": 0.49,
+    "seam_dL_p90": 1.2,
+    "plate_dL_p50": 2.81,
+    "plate_dL_p90": 4.61,
+    "seam_dhue_p50": 0.08,
+    "seam_dhue_p90": 0.25,
+    "plate_dhue_p50": 1.4,
+    "plate_dhue_p90": 2.59,
+    "pass_L": true,
+    "pass_hue": true,
+    "fill_mean_Lab": [
+     44.2,
+     29.8,
+     39.0
+    ],
+    "plate_band_mean_Lab": [
+     41.4,
+     31.9,
+     39.6
+    ]
+   },
+   "stub-R": {
+    "segments": 7,
+    "seam_dL_p50": 0.59,
+    "seam_dL_p90": 0.72,
+    "plate_dL_p50": 3.54,
+    "plate_dL_p90": 5.91,
+    "seam_dhue_p50": 0.21,
+    "seam_dhue_p90": 0.39,
+    "plate_dhue_p50": 0.46,
+    "plate_dhue_p90": 2.21,
+    "pass_L": true,
+    "pass_hue": true,
+    "fill_mean_Lab": [
+     36.1,
+     28.5,
+     35.1
+    ],
+    "plate_band_mean_Lab": [
+     33.6,
+     29.5,
+     34.8
+    ]
+   }
+  }
+ },
+ "G3_game_size": {
+  "sheet_match": {
+   "front": "D",
+   "left": "R",
+   "back": "U",
+   "right": "L"
+  },
+  "visor_offset_px_in_sheet": {
+   "L": -23.5,
+   "R": 22.0
+  },
+  "front": {
+   "ours_wh": [
+    37,
+    45
+   ],
+   "live_wh": [
+    35,
+    45
+   ]
+  },
+  "left": {
+   "ours_wh": [
+    30,
+    45
+   ],
+   "live_wh": [
+    34,
+    45
+   ]
+  },
+  "back": {
+   "ours_wh": [
+    37,
+    45
+   ],
+   "live_wh": [
+    37,
+    45
+   ]
+  },
+  "right": {
+   "ours_wh": [
+    30,
+    45
+   ],
+   "live_wh": [
+    34,
+    45
+   ]
+  }
+ }
+}

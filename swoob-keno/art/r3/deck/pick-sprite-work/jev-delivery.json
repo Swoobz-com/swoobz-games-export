@@ -1,0 +1,54 @@
+{
+  "request": {
+    "model": "jev-latest",
+    "state": {
+      "task": "Deliver d14 raft and pick boat sprites; reuse at exact frozen8x5 cells over native d14 proof; report any failure honestly.",
+      "observations": [
+        "Existing 6-row background grid does not register to 5-row live grid. Cannot hide old rafts while keeping transparent sprites and exact cell geometry.",
+        "Upper live row also crosses galleon hulls; existing backdrop is not a clean board plate.",
+        "Inherited mirrored48px top/bottom is diagnostic mapping only.",
+        "Boats extend above their clickable cells; a live integration must allow visible overflow without changing click targets.",
+        "Exact d14 camera/material/light needs independent art review."
+      ],
+      "numbers": {
+        "sliver_proxy_pixels": 26179,
+        "numeral_contrast_min_idle": 11.162929888046147,
+        "numeral_contrast_min_lit": 10.364105996024703,
+        "lit_idle_boundary_min": 3.0627789933938,
+        "silhouette_iou": 1,
+        "green_edge_mean": 0,
+        "sail_L": 53.762245118334924
+      },
+      "camera_observation": "NOT VERIFIED: front ends look thicker and face more upright than d14. Three-quarter class observed, not independent art approval.",
+      "producer_skull_observation": "Viewed complete boat-actual-scale.png at native pixels. White skull and eye sockets readable; tiny pennant skull not required."
+    },
+    "questions": {
+      "report_partial": {
+        "type": "noul",
+        "instructions": "Given these supplied observations, should the overall delivery be labelled PARTIAL rather than PASS, because occluding the baked old raft grid failed and exact camera matching remains unverified?"
+      },
+      "not_independent_visual_qa": {
+        "type": "noul",
+        "instructions": "Does this evidence lack an independent visual judge of exact d14 art/camera/light match, even though producer measurements and visual observations are available?"
+      }
+    }
+  },
+  "response": {
+    "model": "jev-1.13.0",
+    "answers": {
+      "report_partial": {
+        "type": "noul",
+        "noul": 0.88
+      },
+      "not_independent_visual_qa": {
+        "type": "noul",
+        "noul": 0.94
+      }
+    },
+    "usage": {
+      "input_tokens": 716,
+      "output_tokens": 43
+    }
+  },
+  "scope": "Text-consistency only. Not independent visual approval. Noul has no separate confidence."
+}

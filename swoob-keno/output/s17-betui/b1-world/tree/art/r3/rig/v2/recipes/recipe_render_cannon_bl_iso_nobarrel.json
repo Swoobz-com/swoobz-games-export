@@ -1,0 +1,35 @@
+{
+ "file": "C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoob-keno/art/r3/rig/v2/render/_json/cannon_bl_iso_nobarrel.json",
+ "verbose": false,
+ "steps": [
+  {
+   "tool": "spine_load"
+  },
+  {
+   "tool": "spine_render_sequence",
+   "animation": "round_normal",
+   "outDir": "C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoob-keno/art/r3/rig/v2/render/_2x/iso_nobarrel_round_normal_bl",
+   "prefix": "f",
+   "fps": 30,
+   "width": 1280,
+   "height": 1280,
+   "scale": 2.0,
+   "fitSetupPose": true,
+   "background": "transparent",
+   "imagesDir": "C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoob-keno/art/r3/rig/v2/images"
+  },
+  {
+   "tool": "spine_render_sequence",
+   "animation": "round_turbo",
+   "outDir": "C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoob-keno/art/r3/rig/v2/render/_2x/iso_nobarrel_round_turbo_bl",
+   "prefix": "f",
+   "fps": 30,
+   "width": 1280,
+   "height": 1280,
+   "scale": 2.0,
+   "fitSetupPose": true,
+   "background": "transparent",
+   "imagesDir": "C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoob-keno/art/r3/rig/v2/images"
+  }
+ ]
+}

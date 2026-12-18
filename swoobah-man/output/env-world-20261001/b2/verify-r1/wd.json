@@ -1,0 +1,172 @@
+{
+ "cases": {
+  "W1-hang-zones-json": {
+   "name": "W1-hang-zones-json",
+   "exp": "failclosed-timeout",
+   "settledAfterMs": 8631,
+   "state": {
+    "ready": false,
+    "failed": "load timed out (nothing settled for 4000 ms, stage: zones.json)",
+    "zones": []
+   },
+   "tag": "failclosed-timeout",
+   "pix": [
+    {
+     "vs": "D",
+     "pin": 4200,
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "vs": "D",
+     "pin": 24382,
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "errs": [
+    "console: EnvWorld: could not load load timed out (nothing settled for 4000 ms, stage: zones.json); staying on the old board"
+   ],
+   "ok": true
+  },
+  "W2-hang-z2-manifest": {
+   "name": "W2-hang-z2-manifest",
+   "exp": "z2-dropped-timeout",
+   "settledAfterMs": 8283,
+   "state": {
+    "ready": true,
+    "failed": null,
+    "zones": [
+     "zone1:true:",
+     "zone2:false:load timed out (nothing settled for 4000 ms, stage: zones)"
+    ]
+   },
+   "tag": "z2-dropped-timeout",
+   "pix": [
+    {
+     "vs": "N",
+     "pin": 4200,
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "vs": "N",
+     "pin": 24382,
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "errs": [
+    "console: EnvWorld: zone zone2: could not load load timed out (nothing settled for 4000 ms, stage: zones); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "ok": true
+  },
+  "W3-hang-z2-mask-P05": {
+   "name": "W3-hang-z2-mask-P05",
+   "exp": "z2-dropped-timeout",
+   "exception": [
+    "Navigation timeout of 30000 ms exceeded"
+   ]
+  },
+  "W4-slow-but-progressing": {
+   "name": "W4-slow-but-progressing",
+   "exp": "all-ready",
+   "settledAfterMs": 15454,
+   "state": {
+    "ready": true,
+    "failed": null,
+    "zones": [
+     "zone1:true:",
+     "zone2:true:"
+    ]
+   },
+   "tag": "all-ready",
+   "pix": [
+    {
+     "vs": "B",
+     "pin": 4200,
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "vs": "B",
+     "pin": 24382,
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "errs": [],
+   "ok": true
+  },
+  "W5-late-after-drop": {
+   "name": "W5-late-after-drop",
+   "exp": "z2-dropped-timeout",
+   "settledAfterMs": 8431,
+   "state": {
+    "ready": true,
+    "failed": null,
+    "zones": [
+     "zone1:true:",
+     "zone2:false:load timed out (nothing settled for 4000 ms, stage: zones)"
+    ]
+   },
+   "tag": "z2-dropped-timeout",
+   "after": {
+    "ready": true,
+    "zones": [
+     "zone1:true",
+     "zone2:false"
+    ],
+    "surfaces": 0
+   },
+   "pix": [
+    {
+     "vs": "N",
+     "pin": 4200,
+     "diffPx": 1071,
+     "max": 11
+    },
+    {
+     "vs": "N",
+     "pin": 24382,
+     "diffPx": 1055,
+     "max": 11
+    }
+   ],
+   "errs": [
+    "console: EnvWorld: zone zone2: could not load load timed out (nothing settled for 4000 ms, stage: zones); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "ok": true
+  },
+  "W6-ctl-no-hang-patched": {
+   "name": "W6-ctl-no-hang-patched",
+   "exp": "all-ready",
+   "settledAfterMs": 2277,
+   "state": {
+    "ready": true,
+    "failed": null,
+    "zones": [
+     "zone1:true:",
+     "zone2:true:"
+    ]
+   },
+   "tag": "all-ready",
+   "pix": [
+    {
+     "vs": "B",
+     "pin": 4200,
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "vs": "B",
+     "pin": 24382,
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "errs": [],
+   "ok": true
+  }
+ }
+}

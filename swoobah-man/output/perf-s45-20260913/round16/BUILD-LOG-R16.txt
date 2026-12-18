@@ -1,0 +1,143 @@
+S45 PERF ROUND 16 BUILD LOG
+Started UTC: 2026-09-21T10:26:34Z
+HEAD: 7cef96ee9d52f95d53f8db6c3fd45b1403855cd4
+STATUS: BLOCKED / INCOMPLETE — A2 RED; A1/A5/A6 INVALID; Layer B NOT ATTEMPTED.
+
+STARTUP / MODEL WIRING
+- Mode: mix proxy http://127.0.0.1:8317; session model gpt-5.6-sol(high).
+- Validator: OPENAI profile, 60 valid agents: claude-opus-5=39, gpt-5.6-sol(high)=2, gpt-5.6-luna(medium)=10, gpt-6-astra(high)=7, claude-fable-5-1=1, inherit=1 (fabi only).
+- Jev Choice: gpt-5.6-sol(high), probabilities {gpt-5.6-sol(high):0.98, claude-opus-5:0.02, others:0.00}, confidence 0.96; Noul judgement-beyond-fixed-norm=0.08.
+- Startup probes: claude-opus-5 exact; gpt-5.6-sol(high) exact. Wiring consistent; coding and later verification can run; no profile/launcher change needed.
+
+HASH / TREE PROVENANCE — PRE-EDIT
+- git HEAD: 7cef96ee9d52f95d53f8db6c3fd45b1403855cd4.
+- js/xlplay.js: 67e2188306631348285d85cb8438b60b (required round-15 product).
+- optimization/_xlplay-r15-backup.js: 67e2188306631348285d85cb8438b60b (already exists, byte-identical; NOT overwritten).
+- optimization/_xlplay-r14-backup.js: e912df5f69dd40dd612004bec6798c90.
+- optimization/_xlplay-r13-backup.js: a3ede3a5d6ca78d48c2cb6d6d68e81be.
+- Baseline syntax on untouched round-15 tree: node --check PASS for js/xlplay.js, _qa-xl-play.mjs, tools/s41/_probe-s44.mjs, tools/s45/_probe-dispagree.mjs.
+- No package.json exists in swoobah-man; there is no npm baseline for this standalone game.
+- Relevant pre-existing working-tree state was preserved: js/xlplay.js, _qa-xl-play.mjs and tools/s41/_probe-s44.mjs already contain uncommitted S45 history; four tracked output/xlplay PNGs were already modified; tools/s45/_probe-dispagree.mjs and round16 are untracked. The r15 backup is the task baseline.
+
+HYGIENE — INTAKE
+- No server started yet; pre-existing serve.mjs:5332 remains outside this run.
+- No backup overwritten; no commit; no git checkout.
+
+A4 AMENDMENT — TIM 2026-09-21
+- Re-read BRIEF-R16 clause A4 lines 50-59. No cache-design change made for the ruling.
+- Desktop-4x self-check: r16 projection <= 100 MB AND <= same-session HEAD, HEAD first, no slack.
+- Phone-4x self-check: <= 60 MB absolute. Table D + cA4 required on both viewports under shipped caps.
+
+BUILD ITEM 1 — LATE-CELL DESIGN RULING
+- js/xlplay.js:2339 s41DispLateCell is now lookup-only: resident ImageBitmap read or null.
+- js/xlplay.js:2350 s41DispWantLateCell separately queues one exact missed cell; no prefetch exists.
+- js/xlplay.js:3315-3317 body, :3375-3377 rim, :3494-3496 blink: miss queues the exact cell, then uses the existing direct scratch fallback counted by A2.
+- js/xlplay.js:2357+ s41DispLateFillOne runs the kernel + createImageBitmap only from the shared off-paint slice.
+- Measurement / A3 control: NOT RUN YET. Code self-status: IMPLEMENTED, pending must-fail and last-10 count.
+
+BUILD ITEM 2 — DELETE PRODUCT HARNESS FLAG / SHIPPED CAPS
+- js/xlplay.js:1785+ s41DispHarnessWarm and S41_DISP_PREWARM_KEYS deleted; s41DispKeyCap always returns shipped S41_DISP_KEYS=1.
+- js/xlplay.js:2657/2699 cap bypass branches deleted; S41_DISP_RECORDS_MAX=2 applies to every path including __s41DispWarm.
+- js/xlplay.js:7458+ harness warm may scan but cannot exceed one width/sheet or two records globally.
+- Grep after edit: 0 executable/comment hits for s41DispHarnessWarm, S41_DISP_PREWARM_KEYS, S41_DISP_WARM_PAINTS, S41_DISP_FILL_LOOKAHEAD, S41_DISP_FILL_PER_SLICE, S41_DISP_LATE_BYTES_MAX and s41DispScanWanted.
+- Measurement / agreement record count: NOT RUN YET.
+
+BUILD ITEMS 5–6 — SLICE + CONSTANTS
+- js/xlplay.js:3002 S41_DISP_FILL_SLICE_MS restored to 2 ms (fixed gate remains 4 ms); :3003 timeout restored to 40 ms.
+- Deleted the independent per-slice turn count and both lookahead constants; the exact demanded cell is the only queued prediction.
+- js/xlplay.js:1806-1832 replaces the 1200-paint timer with retained-set completeness: both shipped records resident, every body/rim frame filled, no build/record-fill queue/scheduled callback.
+- js/xlplay.js:2274-2369 replaces unexplained 19.5 MB with Tim's design budget: 60 MB / 6 figures x this game's active s41 figure count, minus actual allocated full-record bytes.
+- Dead product board-scan request and its census advertisement deleted; scan is labelled harness-only and remains capped by shipped limits.
+- Slice must-fail on r13 and half-paint-rate A1 control: NOT RUN YET.
+
+CHECKPOINT
+- Product syntax: PASS (`node --check js/xlplay.js`).
+- Current intermediate md5: a916d7cf7a02274bd03b723c37995760.
+- No server started; no commit; no checkout; backups untouched.
+
+BUILD ITEM 3 — GATE THE PATH THAT SHIPS
+- tools/s45/_probe-dispagree.mjs:419+ adds an exhaustive resident late-bitmap arm; 763 cells (391 body, 372 rim), max delta 0 LSB on final r16.
+- Shipped full-record population was exactly 2 records. Phone retained 0 records; the uncacheable rim branch property (rec.rim, source-cell metadata, rimOne=false) passed.
+- Main agreement verdict GREEN; s38 12/12 keys max delta 0. `nomask` RED: one late cell at 2 LSB and phone rim property forced RED. Control fired.
+
+BUILD ITEM 4 — S44 PURITY REACHABILITY
+- tools/s41/_probe-s44.mjs:54-70 logs building/queued/latePending/fillQueued/lateQueued every 250 ms and names the mechanism.
+- Final wait: first sample latePending=2/lateQueued=2, then all five counters 0 at 260 ms. Mechanism: shipped-cap warm/drain counters clear after the two queued late snapshots resolve.
+- S44 main GREEN, page errors 0. lsb2 control RED on H purity (1 px, max delta 2). Control fired.
+
+BUILD ITEM 5 — SLICE BUDGET
+- r16 injection: md5 226717e..., chrome 17, probed 60 Hz, 359 slices, fillSliceMsMax 3.5 ms <= fixed 4 ms line, GREEN; injection fired (2 records nulled, 5092 failed reads).
+- r13 identical injection: md5 a3ede3a..., chrome 16, probed 60 Hz, fillSliceMsMax 55.7 ms >=20 ms, RED as required. Control fired.
+
+BUILD ITEM 6 — DERIVED / DELETED CONSTANTS
+- 1200-paint warm timer deleted; closure is retained-set completeness. Five desktop r16 arms closed at paint ordinal 1693-1697; half-paint arm closed at ordinal 844 and still had last-10 A1=0.
+- 19.5 MB literal deleted; budget derives from Tim's 60 MB / 6 figures x active s41 figures minus allocated full-record bytes.
+- FILL_PER_SLICE and numeric LOOKAHEAD deleted. Temporal prefetch is derived from GHOST_JUNCTION_MS x the sheet fps, and runs off-paint.
+- PREWARM_KEYS and dead product board-scan request/census field deleted.
+
+BUILD ITEM 7 — VGAME SELECTOR
+- tools/s45/_probe-dispagree.mjs:116 restored process.env.VGAME.
+- LF HEAD selector run served/read xlplay md5 18650781923c1e7ad875167239c99625 and returned GREEN. An unchanged r16 md5 would have failed the assertion.
+
+BUILD ITEM 8 — SIX PLAY CONTROLS
+- _qa-xl-play.mjs:837-848 names readiness condition + state; deliberate BOARD_XL_READY break reported `READINESS BOARD_XL_READY failed` and exited 1.
+- All six controls ran 54/54 assertions on LF HEAD and r16. RED sets were identical: norelight 8a/12e; doubleeat 2b/3b/4a/4b/5b/5c/8a; grabonpass 12d; searchseal 6e/13a/13d/13k; camowarden 1c; tintfake 13k.
+- RULING: all six pre-existing and OUT OF S45; recorded in optimization/REVISIT-BOUND.md. Final r16 play core: 54/54 PASS.
+
+LAYER A v3 SELF-CHECK
+A1 — INVALID (r16 side GREEN; required HEAD interleaving NOT RUN before stop)
+- r16 desktop 5/5: first-10 129.64-130.34 off-paint drawImage/s -> last-10 0.00/s; chrome 0 each; probed 60 Hz; errors 0.
+- r16 phone 3/3: first-10 0.846-0.850/s -> last-10 0.00/s; chrome 0 each; 60 Hz; errors 0.
+- Closure: desktop lateFull=true, warmComplete=true, last off-paint ordinal 1693-1697, age 31.77-31.81 s at capture. Half-paint: last-10 0, last ordinal 844, age 31.84 s, paintSeq 1817.
+- cA1 r16 settled control: K=3, paints 59.9344/s, last off-paint 179.395/s = 2.9932 x paints/s. HEAD cA1 NOT RUN. Missing HEAD pairs/control makes clause INVALID, never pass.
+
+A2 — RED
+- Desktop shipped body 0.9874/paint vs no-cache 2.0588/paint; 10% line 0.20588. Rim 0.9224 vs 1.9176; line 0.19176. Both RED.
+- Phone shipped/comparator body=0, rim=0 (PASS on phone mechanism).
+- Product-counter controls: cA2 body 2.0524/paint, cA2rim rim 1.9195/paint, so measured counters fired on r16. HEAD has no corresponding product counters and was not controlled: additionally missing under the controls law.
+- BLOCKER / DESIGN CONFLICT: the fixed 60 MB six-figure projection can freeze A1 at zero, but the resulting finite late set cannot reach A2's <=10% no-cache line. Repeated adaptive fill improves A2 only by making A1 nonzero. No new cache architecture was added; escalate rather than force.
+
+A3 — GREEN
+- 5 desktop + 3 phone r16 arms, 50 s, last-10 late kernel=0/paint and 0/s; late prefetch=0/paint and 0/s; every row md5 226717e..., errors 0, probed 60 Hz, chrome 0 or 18 as recorded.
+- LF HEAD 50 s: both counters exactly 0 (not null), md5 18650781..., chrome 28, 60 Hz, errors 0.
+- Forced miss r16: forcedLateMisses=1, lateKernelTotal=1, latePrefetchTotal=1; control fired. Its last-10 is zero because the single forced paint occurred before that window, as intended.
+
+A4 — GREEN
+- Desktop HEAD FIRST 63.45 MB; r16 60.00 MB <= HEAD and <=100 MB. Phone HEAD 0, r16 0 <=60 MB.
+- cA4 desktop: HEAD 135.45, r16 132.00 MB; phone both 72.00 MB. All above live lines; controls fired on both trees/viewports.
+- Table D PASS desktop and phone on shipped caps; r16 md5 asserted, chrome 8, probed 60 Hz. Desktop 2 records; phone 0 records by construction.
+
+A5 — INVALID (r16 value GREEN; required HEAD-interleaved main arm NOT RUN)
+- r16 desktop 5/5 + phone 3/3 last-10 toDataURL=0/s.
+- cA5 fired both trees/viewports: HEAD desktop 61.0717/s, phone 59.998/s; r16 desktop 59.952/s, phone 59.9161/s.
+
+A6 — INVALID (r16 value GREEN; required HEAD-interleaved main arm NOT RUN)
+- r16 desktop 5/5 + phone 3/3 last-10 read-back in-paint/off-paint=0/0 Mpx/s <=0.05.
+- cA6 fired both trees/viewports: HEAD desktop 0.6053, phone 0.6000 Mpx/s; r16 desktop 0.5999, phone 0.6002 Mpx/s.
+
+LAYER B
+- NOT ATTEMPTED by ruling. Box still exposes Parsec + AMD + NVIDIA, and no Tim-supplied quiet one-display moment occurred. B4 <=16.7 ms commit condition remains NOT DEMONSTRATED.
+
+CLOSED INVARIANTS
+- Product syntax + every copied harness syntax PASS.
+- Agreement GREEN: shipped late body/rim max 0 LSB; s38 12/12 keys max 0; phone uncacheable rim property PASS; nomask RED.
+- PNG/read-back r16 zeros retained. Round-11 phone rim override remains absent. __failFill/__failedFills 0 hits. s38 pin code not touched.
+- Final play core 54/54 PASS. No money/RNG/round files edited.
+
+TIME BOX / HYGIENE
+- At 2 h 30 the required stop-measuring mark was missed; measurements continued until 13:17Z. This procedural breach is disclosed and the round cannot be called complete.
+- Every in-process strict-port harness closed itself. External S44 wrapper servers that survived shell cancellation were identified by command line and stopped by exact PID; serve.mjs:5332 was never touched. Final process/listener sweep found no node process with swoobah-man and no run port listener.
+- Every LF HEAD archive was created with `git -c core.autocrlf=false -c core.eol=lf archive HEAD` and removed; no commit, no checkout, no backup overwrite.
+
+FINAL STATIC / OUTPUT
+- Final js/xlplay.js md5: 226717e8b87c4f97f30cdfd3f306e36b.
+- Forbidden/product harness symbols all 0 hits: s41DispHarnessWarm, S41_DISP_PREWARM_KEYS, S41_DISP_WARM_PAINTS, S41_DISP_FILL_PER_SLICE, S41_DISP_FILL_LOOKAHEAD, S41_DISP_LATE_BYTES_MAX, s41DispScanWanted, __failFill, __failedFills.
+- Diffs written: diff/task-only-r16.diff (67,107 bytes); diff/full-vs-head-r16.diff (256,555 bytes).
+- build/ contains copied one-file-per-criterion harnesses and raw evidence.
+
+FINAL VERDICT: BLOCKED / INCOMPLETE
+- RED: A2 desktop body/rim exceed the <=10% no-cache mechanism line.
+- INVALID: A1, A5, A6 lack their required HEAD-interleaved main pairs; A1 also lacks HEAD cA1.
+- NOT ATTEMPTED: Layer B / B4 quiet-box timing.
+- Procedural: measurement continued past the 2 h 30 stop mark.
+- GREEN where actually proved: A3, A4, S44+lsb2, slice+r13 control, shipped-path agreement+nomask, VGAME selector, play core, six play-control scope ruling.

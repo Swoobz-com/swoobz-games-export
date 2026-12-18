@@ -1,0 +1,36 @@
+# BUILD-LOG -- env-warmth-20260930 (codotty, one rough maker pass)
+Model: session runtime reports claude-opus-5-5[1m]; Jev codotty .99 / opus .97 conf .95 / continue_current_maker (jev-response.json).
+- 11:46 start. Read BRIEF.md. STOP/QUIET markers: none. Reuse (read-only): env-livelier-20260930 scripts/livelier.py + lossless livelier-desktop-10s.ffv1.mkv (REVIEW-READY sha256).
+- 11:51 preview 1: warmth too weak (mean dL* 0.10, 1 % px > 2, cast max 1.1). ONE adjustment: sig 5/16 -> 6/22, gain board .55 -> 1.5, cast .38 -> 1.1, caps 9/6 -> 12/8, cast lower ramp from .40 -> .32.
+- 11:53 preview 2 (media/keyframes/preview-*): warmth visible on stone bevels next to lava, no screen wash (mean dL* 0.38, 5.6 % px > 2, cap 12; cast max 2.7). Sparks drawn over hot pixels (core-on-hot px 2-9 at 3.0 s, emitted). Starting 12 s batch.
+- 11:52 render current start (candidate hash d2c944478216a6aa6f1c5911837c557e; frames 0-599 from the frozen livelier lossless)
+  - 11:52:51 current k=119 9 s
+  - 11:52:55 current k=239 13 s
+  - 11:52:58 current k=359 16 s
+  - 11:53:01 current k=479 19 s
+  - 11:53:04 current k=599 22 s
+  - 11:54:10 current k=719 89 s
+- 11:54 render current DONE 89 s; f0599 re-render == frozen lossless: True
+- 11:54 render new start (WARMTH=1.00; one motion render -> glowOFF/glowON/RM)
+  - 11:55:53 new k=59 96 s
+  - 11:57:34 new k=119 197 s
+  - 11:59:26 new k=179 309 s
+  - 12:01:21 new k=239 424 s
+  - 12:03:21 new k=299 544 s
+  - 12:05:17 new k=359 661 s
+  - 12:07:17 new k=419 780 s
+  - 12:09:17 new k=479 900 s
+  - 12:11:11 new k=539 1014 s
+  - 12:13:02 new k=599 1125 s
+  - 12:14:46 new k=659 1229 s
+  - 12:16:25 new k=719 1328 s
+- 12:16 render new DONE 1329 s: 6 MP4 (glowOFF/glowON/RM x desktop/crop); RM warm board distinct md5 over 720 f: 1
+- 12:16 checks12 static done (evidence/checks12.json)
+- 12:16 checks12 plants done (evidence/checks12.json)
+- 12:17 checks12 cast done (evidence/checks12.json)
+- 12:17 checks12 sparks done (evidence/checks12.json)
+- 12:21 checks12 flash done (evidence/checks12.json)
+- 12:23 checks12 static/plants/cast/sparks/flash done (evidence/checks12.json, sparks-decoded-rows.json, media/keyframes/pair-*).
+- 12:26 KNOWN-LIMITATIONS.md, DELTA.md. Resume/regenerate: set PYTHONDONTWRITEBYTECODE=1; python scripts/render12.py current; python scripts/render12.py new;
+  python scripts/checks12.py static plants cast sparks flash  (delete a media/video/*.mp4 to regenerate it; .part files = interrupted).
+- 12:27 manifest.json written; draft FROZEN for the user's atmosphere judgement. No tuning after this. Own processes: none left.

@@ -1,0 +1,39 @@
+{
+	"src": {
+		"js/math.js": "cac313964ca6fb7f3f96d89dacccdf9c",
+		"framework/fair.js": "0097b9ca346dd7f9802f58fc134ddfe5",
+		"js/round.js": "c35952fd2aaed2eb1dabfed0932f9e10"
+	},
+	"conventions": {
+		"serverSeedHex": "sha256hex(\"keno-parity:\" + i)",
+		"clientSeed": "sha256hex(\"keno-parity-client:\" + i).slice(0, 16)",
+		"nonce": "i",
+		"picks": "pickOrder.slice(0, n), 0-based board numbers",
+		"pickOrder": [
+			37,
+			3,
+			21,
+			14,
+			0,
+			29,
+			8,
+			39,
+			17,
+			25
+		],
+		"wagerMicro": "wagerLadderMicro[i % 10]",
+		"tag": "SWOOBKENO:40/10:classic",
+		"order": "for risk of risks, for n of 1..10, for i of 0..seedsPerCell-1",
+		"line": "risk|n|i|roundKeyHex|drawn.join(',')|hits|multBps|wager|payout + LF"
+	},
+	"fast": {
+		"draws": 10000,
+		"seedsPerCell": 250,
+		"sha256": "cb8534c2814c24fad06d9da14612eef8944235cdfd1d63027f1ff2fbb4c445eb"
+	},
+	"full": {
+		"draws": 10000,
+		"seedsPerCell": 250,
+		"sha256": "cb8534c2814c24fad06d9da14612eef8944235cdfd1d63027f1ff2fbb4c445eb"
+	}
+}

@@ -1,0 +1,11 @@
+{"state": {
+  "model_facts": {
+    "opus": "Opus 5.5 at HIGH effort: deep reasoning, careful verification; mid cost. Opus ran both verifiers that found these defects.",
+    "sonnet": "Sonnet 5.5 at HIGH effort: strong bulk coding and checks against measurable criteria; cheapest and fastest. Sonnet wrote the 1257-line envworld.js now being fixed and knows its structure from its own logs.",
+    "fable": "Fable 5.1 at MEDIUM effort: most capable of the three but at medium effort; most expensive."
+  },
+  "task": "codotty fix round on js/envworld.js (Canvas2D environment module) + one mask asset: (1) BLOCKER subtract five fixed bank-cobble footprints (dilated 9 px, feathered) from the P10 lava flow mask so the flow no longer warps them; (2) fail closed to the old board when the manifest is missing or the network aborts, temporary mode only behind a debug flag; (3) cross-fade steam and the baked SN1 sequence and skip mid-swell bubbles after un-reduce; (4) clamp one plant stem off a lane edge; (5) keep the env clock running while the old path is shown; (6) small art-motion polish: spark apex spread, stem slice kinks, SN1 rim strength, cap glow fringe on phone; (7) remove dead code and update the evidence on the new manifest. All criteria measurable (pixel-stability with flow on/off, fault-injection cases, frame diffs at the un-reduce toggle), moderate code, must not regress a verified default-URL hash and gameplay identity."
+ },
+ "questions": {
+  "t10": {"type":"choice","instructions":"Pick the best model for `task` using `model_facts`, weighing reasoning depth, amount of code, measurability of acceptance, regression risk, and cost.","criteria":{"opus":"Opus 5.5 high","sonnet":"Sonnet 5.5 high","fable":"Fable 5.1 medium"}}
+ }}

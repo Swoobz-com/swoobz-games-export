@@ -1,0 +1,67 @@
+{
+ "sheets": [
+  {
+   "clip": "search",
+   "f0_vs_f29_mad": 0.0,
+   "f0_vs_walk_f0_mad": 0.03202,
+   "sheet": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\output\\blender\\warden_clips\\contact-search.png"
+  },
+  {
+   "clip": "lunge",
+   "f0_vs_f29_mad": 8.14719,
+   "f0_vs_walk_f0_mad": 0.03202,
+   "sheet": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\output\\blender\\warden_clips\\contact-lunge.png"
+  },
+  {
+   "clip": "caught",
+   "f0_vs_f29_mad": 0.0,
+   "f0_vs_walk_f0_mad": 8.12336,
+   "sheet": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\output\\blender\\warden_clips\\contact-caught.png"
+  },
+  {
+   "clip": "withdraw",
+   "f0_vs_f29_mad": 0.0,
+   "f0_vs_walk_f0_mad": 0.03202,
+   "sheet": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\output\\blender\\warden_clips\\contact-withdraw.png"
+  }
+ ],
+ "anchors_mean_abs_diff_per_255": {
+  "D": {
+   "search f0==f29": 0.0,
+   "caught f0==f29": 0.0,
+   "withdraw f0==f29": 0.0,
+   "lunge f29==caught f0": 0.0,
+   "search f0==walk f0": 0.03202,
+   "lunge f0==walk f0": 0.03202,
+   "withdraw f0==walk f0": 0.03202
+  },
+  "U": {
+   "search f0==f29": 0.0,
+   "caught f0==f29": 0.0,
+   "withdraw f0==f29": 0.0,
+   "lunge f29==caught f0": 0.0,
+   "search f0==walk f0": 0.0,
+   "lunge f0==walk f0": 0.0,
+   "withdraw f0==walk f0": 0.0
+  },
+  "L": {
+   "search f0==f29": 0.0,
+   "caught f0==f29": 0.0,
+   "withdraw f0==f29": 0.0,
+   "lunge f29==caught f0": 0.0,
+   "search f0==walk f0": 0.07835,
+   "lunge f0==walk f0": 0.07835,
+   "withdraw f0==walk f0": 0.07835
+  },
+  "R": {
+   "search f0==f29": 0.0,
+   "caught f0==f29": 0.0,
+   "withdraw f0==f29": 0.0,
+   "lunge f29==caught f0": 0.0,
+   "search f0==walk f0": 0.07835,
+   "lunge f0==walk f0": 0.07835,
+   "withdraw f0==walk f0": 0.07835
+  }
+ },
+ "note": "lunge f0 is the walk rest pose and lunge f29 is the CAUGHT ANCHOR, which is why the lunge is the one clip whose f0 and f29 differ: it hands over to the caught loop, and that seam is the row that must read 0.0."
+}

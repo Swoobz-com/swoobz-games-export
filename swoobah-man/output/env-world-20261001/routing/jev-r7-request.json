@@ -1,0 +1,14 @@
+{"state": {
+  "model_facts": {
+    "opus": "Opus 5.5 at HIGH effort: deep reasoning, careful adversarial verification; mid cost. Opus ran round-1 verotty and second opinion; both found real defects that the maker's own self-dispatched verifiers had missed.",
+    "sonnet": "Sonnet 5.5 at HIGH effort: strong bulk coding and checks against measurable criteria; cheapest and fastest. Sonnet is the maker of the code under review.",
+    "fable": "Fable 5.1 at MEDIUM effort: most capable of the three but at medium effort; most expensive."
+  },
+  "tasks": {
+    "t11": "verotty round-2 re-verification of a fix round on a Canvas2D environment module: re-run the round-1 failing checks (cobble pixel stability flow on/off incl. during eruptions, manifest-404/abort fault matrix, un-reduce frame diffs, lane flatness, toggle clock), confirm no regression (default-URL hash vs own baseline, 1500-step gameplay identity, depth, RG-C5), judge the art polish at game size from real-time video. Adversarial, default FAIL, measurable criteria plus some visual judgement.",
+    "t12": "diff-only second opinion on a 598-line delta patch (287 changed lines) of the fix round against the acceptance criteria and the round-1 findings: what would the primary verifier rationalise past. Must run on a different model than the maker (sonnet)."
+  }},
+ "questions": {
+  "t11": {"type":"choice","instructions":"Pick the best model for `tasks.t11` using `model_facts`, weighing adversarial depth, measurability, and cost.","criteria":{"opus":"Opus 5.5 high","sonnet":"Sonnet 5.5 high","fable":"Fable 5.1 medium"}},
+  "t12": {"type":"choice","instructions":"Pick the best model for `tasks.t12` using `model_facts`, weighing ability to catch rationalised flaws from a diff alone, and cost. It cannot be the maker's model sonnet.","criteria":{"opus":"Opus 5.5 high","fable":"Fable 5.1 medium"}}
+ }}

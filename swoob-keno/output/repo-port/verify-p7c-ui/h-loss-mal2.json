@@ -1,0 +1,145 @@
+{
+ "MODE": "mal",
+ "opened": {
+  "lossValue": "off",
+  "lossOptions": [
+   "",
+   "off*",
+   "1",
+   "5",
+   "10",
+   "25"
+  ],
+  "chipChecked": [
+   "off*",
+   "1",
+   "5",
+   "10",
+   "25"
+  ],
+  "hint": "Choose how many rounds.",
+  "go": "Choose rounds",
+  "goDisabled": "true",
+  "auto": "Fire the cannons, 5 numbers, 1.00"
+ },
+ "rounds10": {
+  "lossValue": "off",
+  "lossOptions": [
+   "",
+   "off*",
+   "1",
+   "5",
+   "10",
+   "25"
+  ],
+  "chipChecked": [
+   "off*",
+   "1",
+   "5",
+   "10",
+   "25"
+  ],
+  "hint": "Runs 10 rounds, no loss limit. Tap STOP to end it.",
+  "go": "Start 10 Rounds",
+  "goDisabled": "false",
+  "auto": "Fire the cannons, auto · 10 rounds"
+ },
+ "injectedBogus": {
+  "lossValue": "bogus",
+  "lossOptions": [
+   "",
+   "off",
+   "1",
+   "5",
+   "10",
+   "25",
+   "bogus*"
+  ],
+  "chipChecked": [
+   "off",
+   "1",
+   "5",
+   "10",
+   "25"
+  ],
+  "hint": "Runs 10 rounds. FIRE turns into STOP.",
+  "go": "Start 10 Rounds",
+  "goDisabled": "false",
+  "auto": "Fire the cannons, auto · 10 rounds"
+ },
+ "afterGoBogus": {
+  "lossValue": "bogus",
+  "lossOptions": [
+   "",
+   "off",
+   "1",
+   "5",
+   "10",
+   "25",
+   "bogus*"
+  ],
+  "chipChecked": [
+   "off",
+   "1",
+   "5",
+   "10",
+   "25"
+  ],
+  "hint": "Runs 10 rounds. FIRE turns into STOP.",
+  "go": "Start 10 Rounds",
+  "goDisabled": "false",
+  "auto": "Fire the cannons, auto · 10 rounds",
+  "autoActive": null,
+  "roundState": "idle",
+  "fireLabel": "Fire the cannons, auto · 10 rounds"
+ },
+ "injectedEmpty": {
+  "lossValue": "",
+  "lossOptions": [
+   "*",
+   "off",
+   "1",
+   "5",
+   "10",
+   "25",
+   "bogus"
+  ],
+  "chipChecked": [
+   "off",
+   "1",
+   "5",
+   "10",
+   "25"
+  ],
+  "hint": "Choose a loss limit, or Off.",
+  "go": "Pick a loss limit",
+  "goDisabled": "true",
+  "auto": "Fire the cannons, auto · 10 rounds"
+ },
+ "afterGoEmpty": {
+  "lossValue": "",
+  "lossOptions": [
+   "*",
+   "off",
+   "1",
+   "5",
+   "10",
+   "25",
+   "bogus"
+  ],
+  "chipChecked": [
+   "off",
+   "1",
+   "5",
+   "10",
+   "25"
+  ],
+  "hint": "Choose a loss limit, or Off.",
+  "go": "Pick a loss limit",
+  "goDisabled": "true",
+  "auto": "Fire the cannons, auto · 10 rounds",
+  "roundState": "idle",
+  "fireLabel": "Fire the cannons, auto · 10 rounds"
+ },
+ "errs": []
+}

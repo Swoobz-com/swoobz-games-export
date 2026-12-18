@@ -1,0 +1,146 @@
+PASS backup optimization/_xlplay-r19-backup.js md5 == ade7362d (unchanged, not overwritten) | ade7362d8b37447756d702e7128b9265
+PASS js/xlplay.js: code token stream (comments stripped, whitespace collapsed) identical to ade7362d = COMMENTS ONLY | {"nowLen":144524,"r19Len":144524,"md5Now":"546b89d6c02bd12c95f62058bf3257a5"}
+PASS js/xlplay.js: every changed diff line is a block-comment continuation line (" * ...") | {"changedLines":28,"nonCommentLines":[]}
+PASS grep "0 evictions" in js/xlplay.js == 0 (item 1 must-fail, text part) | 0
+PASS js/xlplay.js budget comment cites VERDICT.txt:169-199 and keeps 12 MiB
+PASS gate diff dispagree-dc59b94b-r20: every removed/changed line sits in a hunk whose replacement cites R20-1..3 or an item/MINOR number | {"removedOrChanged":26,"uncited":[]}
+  dispagree-dc59b94b-r20: 47 hunks, 26 removed/changed lines:
+    - [ITEM 4] if (CONTROL && !['rounding', 'shotsync', 'demandstick', 'strip', 'nomask', 'rimnomask', 'noservice', 'brokenwarm', 'lateshift', 'walkinpaint', 'demandwarm', 'twoghost', 'directnooff'].includes(CONTROL)) throw new Error('
+    - [item 5] * blitted blank. It separately shifts late-fill pixels so the late population in the compulsory
+    - [item 5] * three-leg coverage conjunction is also product-backed. No shipped URL switch exists. */
+    - [item 8] const leaf = (path.match(/[A-Za-z_$][A-Za-z0-9_$]*$/) || [''])[0];
+    - [ITEM 8] return src.split(leaf).length - 1;
+    - [ITEM 4] const syms = (symbols || []).map((p) => ({ path: p, grep: sourceCount(p) }));
+    - [ITEM 4] const absent = syms.length > 0 && syms.every((q) => q.grep === 0);
+    - [ITEM 4] await page.goto('http://127.0.0.1:' + PORT + '/boardxl.html?cast=' + cast + '&drawn=on' + query, { waitUntil: 'load' });
+    - [ITEM 4] if (!A) { report.casts[cast] = { status: 'INVALID wait expired (cached load)' }; continue; }
+    - [ITEM 6] if (!sameKey) report.failures.push(`INVALID: ${cast} ${key}: the cached and direct loads painted a different figure/clip/frame/rect (U8: never skipped)`);
+    - [ITEM 6] if (dd.max >= S38_MAX_DELTA_FLOOR) report.failures.push(cast + ' ' + key + ': max |delta| ' + dd.max + ' over ' + dd.px + ' px (floor ' + S38_MAX_DELTA_FLOOR + '), bbox ' + JSON.stringify(dd.bbox));
+    - [R20-3] * U5: this is NOT R1 (retired). It compares the product body draw with the harness kernel at
+    - [R20-3] * offset 0 on the same canvas class; it stays a gate (add-only), and since round 19 it runs on
+    - [R20-3] * HEAD too (U7), with widths printed per key. */
+    - [R20-3] if (CASTS.includes('s41') && (!CONTROL || CONTROL === 'nomask' || CONTROL === 'lateshift' || CONTROL === 'rimnomask')) {
+    - [ITEM 4] await page.goto('http://127.0.0.1:' + PORT + '/boardxl.html?cast=s41&drawn=on', { waitUntil: 'load' });
+    - [ITEM 4] const ok = await boundedWait(page, 'window.BOARD_XL_READY === true', 60000, 's41', 'phone-body board-ready', ['BOARD_XL_READY'])
+    - [R20-3] if (!phone.cells.length) report.failures.push('phone arm: no ghost body cell was measured - the arm is vacuous');
+    - [R20-3] if (worst > PHONE_LSB_MAX) report.failures.push('phone arm: screen-context body resample vs the kernel max |delta| ' + worst + ' (stated bound ' + PHONE_LSB_MAX + ')');
+    - [ITEM 4] if (CASTS.includes('s41') && (!CONTROL || CONTROL === 'nomask' || CONTROL === 'lateshift' || CONTROL === 'rimnomask')) {
+    - [ITEM 4] await page.goto('http://127.0.0.1:' + PORT + '/boardxl.html?cast=s41&drawn=on', { waitUntil: 'load' });
+    - [ITEM 4] const ok = await boundedWait(page, 'window.BOARD_XL_READY === true', 60000, 's41', 'phone-rim board-ready', ['BOARD_XL_READY'])
+    - [ITEM 6] report.verdict = report.failures.length ? 'RED' : (report.absences.length ? 'GREEN-with-N-A' : 'GREEN');
+    - [ITEM 6] if (invalidKeys) report.failures.push(`INVALID: record-key arm ${invalidKeys} key(s) differ in width/frame/rect between the loads (U8: never skipped)`);
+    - [ITEM 6] if (redKeys > 0) report.failures.push(`record-key arm: ${redKeys} key(s) with max |delta| >= ${S38_MAX_DELTA_FLOOR} between the cached and the direct load`);
+    - [ITEM 8] else if (t.g0.src === t.g2.src) report.failures.push('ITEM 6: two ghosts of one figure drawn by ' + (t.g0.w !== t.g2.w ? 'different widths' : 'the same width') + ' report the SAME source ' + t.g0.src + ' - the per-draw s
+PASS gate diff s44-4eee80f1-r20: every removed/changed line sits in a hunk whose replacement cites R20-1..3 or an item/MINOR number | {"removedOrChanged":7,"uncited":[]}
+  s44-4eee80f1-r20: 10 hunks, 7 removed/changed lines:
+    - [ITEM 4] const rows = (syms || []).map((q) => ({ symbol: q, grep: src.split(q).length - 1 }));
+    - [ITEM 4] const absentAll = rows.length > 0 && rows.every((q) => q.grep === 0);
+    - [ITEM 4] await page.goto(`http://127.0.0.1:${PORT}/boardxl.html?cast=s41&drawn=on`, { waitUntil: 'load' });
+    - [MINOR 10] if (!perDrawSourceGrep) naRow(`B ${fig} idle: late-or-record service guard`,'displayServed',typeof rows[0].displayServed);
+    - [MINOR 10] if (!perDrawSourceGrep) naRow(`C ${fig} move: late-or-record service guard`,'displayServed',typeof rows[0].displayServed);
+    - [ITEM 8] console.log(fails ? `RED - ${fails} failure(s)` : (naRows.length ? 'GREEN-with-N-A' : 'GREEN') + ' - S44 engine evidence complete', '· pageerrors', errs.length);
+    - [ITEM 8] await browser.close();
+PASS R20-3: the two phone-body lines (vacuity guard + harness-vs-harness LSB) are removed; records-on-phone (:852) and page errors (:855) kept | {"goneA":true,"goneB":true,"kept852":true,"kept855":true}
+PASS R20-3: named row "phone-body pixel: permanent documented N-A (R20-3)" is written
+PASS MINOR 1: wholeToken("window.SwoobahXLPlay.__castS41().dispCache.off") == "dispCache.off" (never "off")
+PASS MINOR 1: wholeToken("window.SwoobahXLPlay.__castS41") == "__castS41"
+  grep table (old leaf substring vs whole token), r20 / LF HEAD:
+    __castS41: r20 1 -> 1 | HEAD 1 -> 1
+    __s41DispWarm: r20 4 -> 4 | HEAD 2 -> 2
+    dispCache.off: r20 159 -> 0 | HEAD 121 -> 0   <-- zero/non-zero class CHANGED
+    __s41Drawn: r20 2 -> 2 | HEAD 2 -> 2
+    __sheets: r20 7 -> 7 | HEAD 3 -> 3
+    dispLate: r20 3 -> 3 | HEAD 0 -> 0
+    recordByteWalkItersInPaint: r20 2 -> 2 | HEAD 0 -> 0
+    displaySource: r20 1 -> 1 | HEAD 0 -> 0
+    rimCells: r20 17 -> 14 | HEAD 0 -> 0
+    s41DispWants: r20 7 -> 7 | HEAD 3 -> 3
+    residentCells: r20 1 -> 1 | HEAD 0 -> 0
+    demandFailed: r20 1 -> 1 | HEAD 0 -> 0
+    demandMsMax: r20 2 -> 2 | HEAD 0 -> 0
+    syncBuilds: r20 12 -> 12 | HEAD 4 -> 4
+    inBlit: r20 2 -> 2 | HEAD 0 -> 0
+    inDemandBuild: r20 2 -> 2 | HEAD 0 -> 0
+    demandSync: r20 4 -> 4 | HEAD 0 -> 0
+    decodeDead: r20 1 -> 1 | HEAD 0 -> 0
+    scratchBlits: r20 3 -> 3 | HEAD 0 -> 0
+    building: r20 36 -> 35 | HEAD 4 -> 4
+    fillsInPaint: r20 6 -> 6 | HEAD 0 -> 0
+    recordBytesCached: r20 2 -> 2 | HEAD 0 -> 0
+    warmComplete: r20 1 -> 1 | HEAD 0 -> 0
+    __artReady: r20 3 -> 3 | HEAD 3 -> 3
+    __warmReady: r20 1 -> 1 | HEAD 1 -> 1
+    fillQueued: r20 3 -> 3 | HEAD 0 -> 0
+    roundRunning: r20 13 -> 13 | HEAD 12 -> 12
+    BOARD_XL_READY: r20 2 -> 2 | HEAD 2 -> 2
+    pelletsReady: r20 2 -> 2 | HEAD 2 -> 2
+PASS whole-token grep changes the zero/non-zero class of NO symbol except dispCache.off (the MINOR 1 target) | []
+PASS item 4: BOARD_XL_READY and pelletsReady are NOT xlplay-owned wait symbols (expiry = INVALID, never N-A) | ["__artReady","__warmReady","__castS41","fillQueued","building","roundRunning","warmComplete"]
+PASS item 4: every xlplay-owned wait symbol greps > 0 on r20 (so its expiry on r20 is INVALID) | ["__artReady:3","__warmReady:1","__castS41:1","fillQueued:3","building:35","roundRunning:13","warmComplete:1"]
+PASS item 4: waitforeign symbol window.__s45WaitForeign is not xlplay-owned (its expiry is INVALID) | __s45WaitForeign
+PASS item 4: boundedWait N-A rule requires xlplayOwned && grep 0
+PASS item 4: page.goto is bounded on all three dispagree paths (0 bare page.goto left; 3 await boundedGoto call sites) | 3
+PASS item 4: S44 page.goto bounded with a named INVALID row, and its N-A rule requires xlplayOwned && whole-token grep 0
+PASS MINOR 6 parser: merged --disable-features with all four flags -> ok
+PASS MINOR 6 parser: a later --disable-features without CalculateNativeWinOcclusion -> NOT ok (last wins)
+PASS MINOR 6 parser: missing --disable-renderer-backgrounding -> NOT ok
+PASS MINOR 6 parser: null command line (read-back failed) -> NOT ok
+PASS ITEM 6: HEAD_LF_MD5 in dispagree == 18650781923c1e7ad875167239c99625
+PASS ITEM 6: pair N-A only with served md5 18650781 on s41; r20 served md5 keeps the gate (rect mismatch -> INVALID)
+PASS ITEM 6: the r20 rect-mismatch INVALID line is guarded only by !pairNA (same text as dc59b94b otherwise)
+PASS ITEM 6: headPairNA reads servedMd5G (set from the HTTP-fetched served bytes), never a harness boolean
+PASS ITEM 2 (placement ESCALATED): the one-shot key sits AFTER the harness warm + warm-drain and BEFORE startRound in the cached load; the read-only pre-warm census sits BEFORE the harness warm | {"iPre":55542,"iWarm":55741,"iDrain":56870,"iKey":56933,"iRound":65188}
+PASS ITEM 2: demandwarm FIRED line text present
+PASS ADDENDUM R2: demandwarm has THREE applies (warm, drain, cap) and the cap apply targets the unique record-cap anchor
+PASS ADDENDUM R3/(6): key row prints recordsStarted, oneShotQueued, lateBytes, fillQueued before AND after the key
+PASS ADDENDUM (4): expected readings coded - demandwarm FIRED needs recordsStarted >= 3 AND demandSync rise >= 1; uncontrolled expects 2/2 and 0 -> 0
+PASS ADDENDUM (5): the pre-warm census gates nothing (no failures.push in its line)
+PASS ADDENDUM: product file still 546b89d6 and the three demandwarm applies all resolve on it (served source builds) | 546b89d6c02bd12c95f62058bf3257a5
+PASS ITEM 3: walkinpaint FIRED line present and the old RED line kept
+PASS MINOR 2: 12-key arm null per-draw source -> INVALID
+PASS MINOR 3: twoghost premise asserted (same width -> INVALID)
+PASS MINOR 7: no "GREEN-with-N-A" token left in either probe
+PASS MINOR 10: S44 reads typeof rows[0] only behind a rows.length guard
+PASS ITEM 4: artnever served on all three paths (cached load via SERVED_KINDS, phone census, phone-rim)
+    anchor nomask: r20 1 | LF HEAD 0
+    anchor lateshift: r20 1 | LF HEAD 0
+    anchor strip: r20 1 | LF HEAD 0
+    anchor demandstick: r20 1 | LF HEAD 0
+    anchor forcewant: r20 1 | LF HEAD 1
+    anchor noservice_late: r20 1 | LF HEAD 0
+    anchor walkinpaint: r20 1 | LF HEAD 0
+    anchor demandwarm_warm: r20 1 | LF HEAD 0
+    anchor demandwarm_drain: r20 1 | LF HEAD 1
+    anchor twoghost: r20 1 | LF HEAD 1
+    anchor brokenwarm: r20 1 | LF HEAD 1
+    anchor artnever: r20 1 | LF HEAD 1
+    anchor budgetup: r20 1 | LF HEAD 0
+    anchor nodeadline: r20 1 | LF HEAD 0
+    anchor demandwarm_cap: r20 1 | LF HEAD 0
+    anchor drawEntry_cA1_cA5_cA6: r20 1 | LF HEAD 1
+    anchor cA2: r20 1 | LF HEAD 1
+PASS every served-mutation anchor greps exactly 1 on the r20 product (comment-only edits moved none) | []
+PASS analyzer (synthetic): HEAD 50 s arm with 331 strips -> item-1 must-fail FIRED (unsaturated, never delta-valid)
+PASS analyzer (synthetic): r20 23.99 MiB MEASURED -> PROJECTED 71.97 <= 72.0 GREEN with cA4 budgetup 34.2 MiB -> 102.6 > 72.0 FIRED
+PASS analyzer (synthetic): every A4 row prints MEASURED and PROJECTED labelled
+PASS analyzer (synthetic): DELTA row valid only on the saturated HEAD arm (364 strips / 22730460 B)
+PASS analyzer (synthetic): A7 must-fail 2 of 5 over 4.0 -> FIRED; the LOADED fixed arm makes the 5-arm sample NOT REACHED (never GREEN)
+PASS analyzer (synthetic): budgetup at 23.9 MiB (71.7 <= 72) -> cA4 DID NOT FIRE -> A4 INVALID (never GREEN)
+PASS analyzer (synthetic): A7 must-fail 0 of 5 over -> DID NOT FIRE -> A7 INVALID + escalation (E2)
+PASS analyzer (synthetic): FLAGGED list carries every INVALID / NOT REACHED clause
+PASS analyzer on the ROUND-19 rows: HEAD 50 s arms (331 strips) are never delta-valid and no r19 arm passes U3 without a last-30-s window
+PASS node --check tools/s45/_probe-dispagree.mjs | 
+PASS node --check tools/s41/_probe-s44.mjs | 
+PASS node --check output/perf-s45-20260913/round20/build/a1c-r20.mjs | 
+PASS node --check output/perf-s45-20260913/round20/build/a2c-r20.mjs | 
+PASS node --check output/perf-s45-20260913/round20/build/a3c-r20.mjs | 
+PASS node --check output/perf-s45-20260913/round20/build/a4c-r20.mjs | 
+PASS node --check output/perf-s45-20260913/round20/build/a5c-r20.mjs | 
+PASS node --check output/perf-s45-20260913/round20/build/a6c-r20.mjs | 
+PASS node --check output/perf-s45-20260913/round20/build/a7c-r20.mjs | 
+PASS node --check output/perf-s45-20260913/round20/build/lib-r20.mjs | 
+PASS node --check output/perf-s45-20260913/round20/build/la-run-r20.mjs | 
+PASS node --check output/perf-s45-20260913/round20/build/gates-r20.mjs | 
+PASS node --check output/perf-s45-20260913/round20/build/analyze-la-r20.mjs | 
+PASS node --check output/perf-s45-20260913/round20/build/selfcheck-r20.mjs | 
+SELFCHECK PASS: 63 of 63 checks pass

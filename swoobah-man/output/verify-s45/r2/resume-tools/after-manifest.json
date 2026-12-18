@@ -1,0 +1,29 @@
+{
+  "tools\\s45\\histogram.mjs": {
+    "before_sha256": "d075f8abeb4410c6c12bf997ea65f6cd1a0eb86fc507b71b3ac3f416bd2deec2",
+    "after_sha256": "a614a081a84023d312b96951284fc507059c3fa01c958e556deafc3ce9a1d2b7",
+    "before_bytes": 50099,
+    "after_bytes": 61956
+  },
+  "tools\\s45\\cache-breakdown.mjs": {
+    "before_sha256": "75b0174035d4f1d66155c3741321ff1204d6ef24576b83d6bc7d0bece03a4fb9",
+    "after_sha256": "0498f9fe544f37bcc8f1100dbbd8667923a6151951c508cba4ebc2c3ab52dbdf",
+    "before_bytes": 40159,
+    "after_bytes": 43657
+  },
+  "tools/s45/_resume-tools-regression.mjs": {
+    "before": "absent",
+    "after_sha256": "62e0c1500f9f52604120095ca0b579ce9dba9bc7423d3c5aa362fcc9d197e9fe",
+    "after_bytes": 20543
+  },
+  "task-only.diff": {
+    "sha256": "895ceae57cd0d1fa239bbfdeaf4c674965f57a234164c3c809dbe7d4b29d86d5",
+    "bytes": 59321,
+    "lines": 792
+  },
+  "historical-fixture": {
+    "path": "output/perf-s45/desktop-1x-s38-r2.json",
+    "sha256": "52a6c5753aef5e3f297c1256f47446f8b906790bf699925cd40d75dba083c82b",
+    "modified": false
+  }
+}

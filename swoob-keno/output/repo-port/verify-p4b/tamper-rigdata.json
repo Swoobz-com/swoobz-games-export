@@ -1,0 +1,16 @@
+{
+ "label": "rig-data",
+ "port": "5482",
+ "state": {
+  "roundState": "idle",
+  "rig": "procedural",
+  "spineGlobal": "object",
+  "rigData": "undefined",
+  "marker": null,
+  "href": "about:srcdoc"
+ },
+ "logs": [
+  "error: Failed to find a valid digest in the 'integrity' attribute for resource 'http://127.0.0.1:5482/originals/keno/js/rig-data.js' with computed SHA-384 integrity 'wrtf8UB8ZdiKjtC/I5P2vJvsn3zhNGyAZnZapHWLB0a4pqgYiqx1kcs5pm6GySaE'. The resource has been blocked.",
+  "warn: cannon rig unavailable; procedural cannon Error: failed to load http://127.0.0.1:5482/originals/keno/js/rig-data.js"
+ ]
+}

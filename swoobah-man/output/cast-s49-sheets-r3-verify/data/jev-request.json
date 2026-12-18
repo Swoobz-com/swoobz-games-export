@@ -1,0 +1,12 @@
+{"model":"jev-latest",
+ "state":{"task":"Independent verification of a baked sprite-sheet set (thief + cyan) for a game, round 3 (new actions). HARD rows are gates; default verdict FAIL; PASS only if every HARD row holds on the verifier's own measurement.",
+  "observations":[
+   "md5 of all 294 deliverable files unchanged before/after. Schema matches the engine's loader (figures/clips/skin records with anim, cell, cell_board, file, fps, frames, loop, loop_seconds, root, root_board, scale); cells laid out as horizontal strips of exactly frames x cell width.",
+   "Lineage: all 549 r1 cells and 789 of 790 r2 cells pixel-identical in r3 by pose id; the only removed pose is the ordered D4 cell; json r2 animations 368/368 text-identical, rig images identical.",
+   "Islands 0, clip 0, ground max 0.333 px (<= 0.40), visor/pupil/eye/mouth containment 0 on every new pose; A7 0 fails; tip P 4.75 <= 5.0; durations, contact f2 = 67 ms <= 180, spook 967 ms <= 1000, exits on existing poses, mouth sequences per spec, D1 spook suppression visible in the proof lane.",
+   "HARD X1 FAIL: hit front sheet cells f3-f10 have an enclosed see-through pocket of 0.84-1.51 game px^2 (bound 0.5) at the left stub root; at game size one pixel shows ~56-59 percent background, reading as an armpit notch.",
+   "HARD X3 FAIL: 24 cut-edge defects on the front left stub root (unrimmed plate edge, rim 20-26 luma below the rest of the stub outline) in hit, idle-break B front, caught (optional) and the T4 start; plus 15 literal flags the maker did not list (3/4 hood swapped heads near the threshold, body hem tone, side cloak hem) judged gate-text artefacts or sub-visible.",
+   "Two maker PASS claims refuted at json level: H-6 side walking-hit cloak channels differ from walk (<= 64/255 edge change at 1x), B-6 side T4 start body translate differs by the ground lift (up to 0.67 px).",
+   "A plate-side fix for the stub root is running in parallel; nothing in this round is fixed yet."]},
+ "questions":{"verdict_class":{"type":"choice","instructions":"Which verdict class fits this round's HARD verification?","criteria":{"PASS":"every HARD row holds on the verifier's measurement","PASS_WITH_RESIDUALS":"every HARD row holds; only sub-visible or TARGET/DIAG residuals remain","FAIL":"at least one HARD row fails on the verifier's measurement"}},
+  "x3_player_visible":{"type":"noul","instructions":"At game size, would a player notice the unrimmed stub-root edge during idle-break B (fully unoccluded, 1250 ms)?"}}}

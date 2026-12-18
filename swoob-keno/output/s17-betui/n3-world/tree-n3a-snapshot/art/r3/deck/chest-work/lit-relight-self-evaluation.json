@@ -1,0 +1,27 @@
+{
+  "Task": "Regenerate one exact lit raft under two-generation USD0.30 cap, with measured organic light and a chest composite.",
+  "Outcome": "FAIL: two attempts exhausted the cap; generation2 misses hot centre and hue; production unchanged.",
+  "What I did right": [
+    "Preserved the rejected source with matching full SHA256.",
+    "Used requested model only, stopped at2 failures, no silent grading or model fallback.",
+    "Measured fixed masks with existing BT709 luma definitions; saved masks and viewed final montage and composite.",
+    "Published failed candidates separately and kept production hashes honest."
+  ],
+  "What I did wrong": [
+    "First prompt yielded darker logs despite preservation instruction.",
+    "Second brightness correction overshot centre and did not attain requested hue.",
+    "Exact alpha registration does not preserve internal plank geometry; central seam narrowed.",
+    "Initial bulk instruction reads produced oversized outputs; targeted reads were more useful.",
+    "One long Bash heredoc failed to parse; dedicated Write was needed."
+  ],
+  "Next steps": [
+    "No further generation without a new budget authorization.",
+    "Independent judge should inspect grain, seam width, log rounding and live scale rather than accepting alphaIoU alone.",
+    "If a future authorised run permits calibrated local relighting, preserve original log and seam geometry and compare per-region fields before promotion."
+  ],
+  "durable_lessons": [
+    "Exact alphaIoU can coexist with changed internal topology; retain independent seam and rope landmarks.",
+    "Numeric colour values in edit prompts are intentions, not calibrated guarantees. Measure fixed regions before promotion."
+  ],
+  "memory_scope": "Stored in allowed output folder as JSON. Later developer instruction forbids markdown reports and writes outside output; global markdown memory intentionally not modified."
+}

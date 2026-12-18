@@ -1,0 +1,24 @@
+{
+ "shot": "wl-3",
+ "title": "the petal",
+ "endpoint": "minimax/h3-max/reference-to-video",
+ "request_id": "01a08272-25a7-7802-87ac-aa91cae60312",
+ "seconds": 56.8,
+ "seed": 7002,
+ "seed_source": "returned by fal",
+ "video_url": "https://v3b.fal.media/files/b/0aa9a318/E0C_FyW-QjPGz0cANGXCk_minimax-h3.mp4",
+ "expanded_prompt": "subject_definitions:\n<Subject 1> is the central arrangement in <Picture 1>, featuring a large white lotus flower with water droplets, holding a small ivory envelope with a white wax lotus seal and a lit candle, floating on dark water with a full moon and mist.\n\nsummary:\n[reference generation] The target video features a wide shot of <Subject 1>. A single petal detaches and drifts toward the camera while the main lotus fades into darkness.\n\nretention_analysis:\n<Subject 1> (appears in [Shot 1]): fully_preserved - the target video retains the core design of the white lotus, ivory envelope, wax seal, lit candle, dark water, moon, and mist from <Picture 1>, framing it in a wider composition.\n\ndetailed_description:\nThe target video features a hyper-realistic cinematic style with cold blue-white moonlight, crushed blacks, and anamorphic lens characteristics.\n[Shot 1] The continuous wide shot from above reveals <Subject 1> resting small in the center of a vast, mirror-black water surface. A full moon shines above as thin mist rolls softly over the ripples. The internal candle of <Subject 1> casts the only warm light, illuminating the unwritten ivory envelope and its lotus-stamped wax seal. A single white petal detaches from the main flower of <Subject 1> and drifts slowly down through the frame toward the camera, its edge faintly glowing. As the petal descends, the warm inner glow of <Subject 1> fades away, and the surrounding water darkens into total shadow. Only the detached petal remains visible against the black void until it too fades out. The final second of the video holds on pure blackness with faint lingering mist.\n\noverall_soundscape:\nA quiet, mysterious atmosphere with subtle water ripples and a gentle breeze, fading into complete silence.\n\nnon_diegetic_music:\nA slow, sacred atmospheric drone that gradually fades to silence as the visuals darken.",
+ "input": {
+  "prompt": "Image 1 is a single large white lotus floating on still black water at night: real translucent petals with veins and water droplets, a warm candle glow inside the flower, a full moon and thin mist behind, and in the heart of the lotus a small ivory envelope sealed with a disc of white wax stamped with a lotus emblem. The envelope carries no writing. Wide shot from above, the open lotus from Image 1 small in the centre of a vast black water surface under the moon, its glow the only warm light, mist rolling. A single white petal detaches and drifts down through the frame toward camera in slow descent, glowing at its edge; as it passes, the lotus glow fades and the water darkens until only the petal remains against black, then it too fades. The final second is pure black with faint mist.\n\nLook: hyper-realistic cinematic macro cinematography, shot on a cinema camera with anamorphic lenses at water level, shallow depth of field, cold blue-white moonlight from above and one warm candle glow inside the lotus, thin mist drifting, mirror-black water with soft ripples, filmic colour grade, crushed blacks, bloom on the highlights. Mysterious, sacred, quiet, deliberate; one continuous camera move per shot. Nothing looks rendered or animated. No text, no letters, no glyphs, no writing anywhere, no hands, no people, no faces, no UI, no watermark, no CGI look, no cartoon, no film grain.",
+  "duration": 6,
+  "resolution": "768P",
+  "prompt_expansion_mode": "quality",
+  "enable_safety_checker": false,
+  "aspect_ratio": "16:9",
+  "reference_image_urls": [
+   "https://v3b.fal.media/files/b/0aa9a312/KzbTI2DRW-g33FU10rdcR_key-1.jpg"
+  ],
+  "seed": 7002
+ },
+ "file": "clips\\wl-3-t1-t2.mp4"
+}

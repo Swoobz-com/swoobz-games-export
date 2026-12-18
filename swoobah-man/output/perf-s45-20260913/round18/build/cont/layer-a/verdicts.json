@@ -1,0 +1,54 @@
+{
+  "A1 desktop-4x": {
+    "status": "INVALID (control cA1 did not fire on both trees)",
+    "detail": "pairs [{\"p\":1,\"status\":\"RED\",\"fills\":41.9704,\"bound\":57.16,\"noCacheFirstDemand\":45.7272,\"first10Fills\":26.4107,\"first10OffPaintR17form\":31.2208,\"i\":true,\"ii\":false,\"iiR17\":false,\"iii\":true,\"nonFill\":0,\"evictions\":0,\"headRow\":\"N-A asserted absence [\\\"A1 fill-path attribution (stack name)\\\",\\\"A1 product eviction census\\\"] nonFillOffPaint/s 0\",\"ctx\":\"[chrome.exe 29, 18 Hz][chrome.exe 28, 24 Hz][chrome.exe 34, 30 Hz]\"},{\"p\":2,\"status\":\"GREEN\",\"fills\":23.7115,\"bound\":48.4,\"noCacheFirstDemand\":38.716,\"first10Fills\":26.4499,\"first10OffPaintR17form\":31.6437,\"i\":true,\"ii\":true,\"iiR17\":true,\"iii\":true,\"nonFill\":0,\"evictions\":0,\"headRow\":\"N-A asserted absence [\\\"A1 fill-path attribution (stack name)\\\",\\\"A1 product eviction census\\\"] nonFillOffPaint/s 0\",\"ctx\":\"[chrome.exe 19, 22 Hz][chrome.exe 18, 24 Hz][chrome.exe 23, 27 Hz]\"},{\"p\":3,\"status\":\"INVALID\",\"why\":\"no row (exit 1)\"},{\"p\":4,\"status\":\"INVALID\",\"why\":\"no row (exit 1)\"},{\"p\":5,\"status\":\"INVALID\",\"why\":\"no row (exit undefined)\"}] | cA1 r18 {\"fired\":false,\"why\":\"no row\"} [no row] | cA1 HEAD {\"fired\":false,\"why\":\"no row\"} [no row]"
+  },
+  "A1 phone-4x": {
+    "status": "NOT-RUN (not scheduled on the saturated box)",
+    "detail": "r18 census undefined [no row]; HEAD no row [no row]"
+  },
+  "A2 desktop-4x": {
+    "status": "GREEN",
+    "detail": "pairs [{\"p\":1,\"status\":\"GREEN\",\"bodyPct\":32.62,\"rimPct\":33.37,\"evictedPct\":0,\"classes\":{\"hit\":566,\"pending\":83,\"compulsory\":220},\"comparatorHitClass\":0,\"comparatorPerPaint\":3.826,\"mainHitsPlusDirectPerPaint\":3.618,\"ctx\":\"[chrome.exe 5, 20 Hz][chrome.exe 0, 40 Hz]\"}] | cA2 body {\"delta\":3.155,\"K\":3} [chrome.exe 0, 27 Hz] | cA2rim {\"delta\":3.167,\"K\":3} [chrome.exe 0, 34 Hz] | HEAD N-A asserted absence [\"A2 late-cell demand path: N-A asserted absence (typeof n/a, grep 0)\",\"A2 product direct-cell counter: N-A asserted absence (typeof undefined, grep 0)\",\"A2 product direct-rim counter: N-A asserted absence (typeof undefined, grep 0)\"] [chrome.exe 22, 27 Hz]; cA2 on HEAD: asserted absence in writing (s41DispDirectCells grep 0 on 18650781, the counter the control would move does not exist)"
+  },
+  "A3 desktop-4x": {
+    "status": "INVALID (width-change control produced 0 product evictions in the measured window)",
+    "detail": "main {\"lateFillInPaint\":0,\"lateFillOffPaint\":124,\"lateReserveInPaint\":0,\"lateAnyInPaint\":0,\"lateFillInPaintTotal\":0,\"lateFillOffPaintTotal\":2271,\"forcedLateMisses\":0} [chrome.exe 5, 27 Hz] | cA3 width sweep in window: evictions last10 0, arm 0, {\"lateFillInPaint\":0,\"lateFillOffPaint\":277,\"lateReserveInPaint\":0,\"lateAnyInPaint\":0,\"lateFillInPaintTotal\":0,\"lateFillOffPaintTotal\":2645,\"forcedLateMisses\":0} [chrome.exe 0, 48 Hz] | HEAD reads 0 by asserted absence [\"A3 fill-path attribution\",\"A3 reserve-path attribution\",\"A3 product eviction census\"] (never offered as proof of attachment) [chrome.exe 10, 24 Hz]; HEAD cA3 undefined [no row]"
+  },
+  "ITEM 4 must-fail (width change -> evictions > 0 in the gate arm)": {
+    "status": "RED",
+    "detail": "A3 cA3 arm lateEvicted in the measured last-10 window = 0; arm total 0; A1 arms with 0 fills and 0 evictions would be INVALID (none counted above)"
+  },
+  "A4 desktop-4x": {
+    "status": "INVALID (cA4 did not raise the projection above 65 MB on both trees)",
+    "detail": "pairs [{\"p\":1,\"status\":\"GREEN\",\"r18ProjectionMb\":57.304,\"headProjectionMb\":62.314,\"r18Instrument\":{\"recordBytes\":260640,\"lateBytes\":19768540,\"totalBytes\":20029180,\"recordAllocations\":2,\"lateAllocations\":3598},\"headInstrument\":{\"recordBytes\":21780456,\"lateBytes\":0,\"totalBytes\":21780456,\"recordAllocations\":309,\"lateAllocations\":0},\"headLateHalf\":\"asserted absence [\\\"A4 late half (settled late bitmaps)\\\"]\",\"ctx\":\"[chrome.exe 0, 30 Hz][chrome.exe 0, 34 Hz]\"}] | cA4 r18 55.939 MB [chrome.exe 0, 30 Hz], HEAD 75.563 MB [chrome.exe 0, 27 Hz] | instrument must-fail budgetup (30 MiB/fig): projection 38.558 MB, delta vs same-session mains -18.746 MB, the budget constant it reads back would be 59.751 MB (not used) [chrome.exe 25, 27 Hz]"
+  },
+  "A4 phone-4x (PROVISIONAL 25 MB)": {
+    "status": "NOT-RUN (not scheduled on the saturated box)",
+    "detail": "r18 census undefined projection undefined MB [no row]; HEAD projection undefined MB [no row]"
+  },
+  "A5 desktop-4x": {
+    "status": "NOT-RUN (not scheduled on the saturated box)",
+    "detail": "toDataURL/s: r18 null [no row], HEAD null [no row] (HEAD also reads this, so the clause does not separate the trees) | cA5 r18 null [no row], HEAD null [no row]"
+  },
+  "A5 phone-4x": {
+    "status": "NOT-RUN (not scheduled on the saturated box)",
+    "detail": "toDataURL/s: r18 null [no row], HEAD null [no row] (HEAD also reads this, so the clause does not separate the trees) | cA5 r18 null [no row], HEAD null [no row]"
+  },
+  "A6 desktop-4x": {
+    "status": "NOT-RUN (not scheduled on the saturated box)",
+    "detail": "max(in,off) read-back Mpx/s: r18 null [no row], HEAD null [no row] (HEAD also reads this, so the clause does not separate the trees) | cA6 r18 null [no row], HEAD null [no row]"
+  },
+  "A6 phone-4x": {
+    "status": "NOT-RUN (not scheduled on the saturated box)",
+    "detail": "max(in,off) read-back Mpx/s: r18 null [no row], HEAD null [no row] (HEAD also reads this, so the clause does not separate the trees) | cA6 r18 null [no row], HEAD null [no row]"
+  },
+  "A7 desktop-4x": {
+    "status": "INVALID (r13 backup must-fail read p95 3.1 ms, needs >= 20 ms)",
+    "detail": "arms [{\"tag\":\"A7-r18-main-arm5\",\"p95\":3.6,\"max\":47.2,\"n\":500,\"status\":\"GREEN-ARM\",\"hz\":24,\"chrome\":25},{\"tag\":\"A7-r18-main-arm4\",\"p95\":3.5,\"max\":7.8,\"n\":500,\"status\":\"GREEN-ARM\",\"hz\":60,\"chrome\":15},{\"tag\":\"A7-r18-main-arm3\",\"p95\":3.4,\"max\":11.4,\"n\":500,\"status\":\"GREEN-ARM\",\"hz\":40,\"chrome\":24},{\"tag\":\"A7-r18-main-arm2\",\"p95\":3.1,\"max\":9.8,\"n\":500,\"status\":\"GREEN-ARM\",\"hz\":48,\"chrome\":16},{\"tag\":\"A7-r18-main-arm1\",\"p95\":3.8,\"max\":88.3,\"n\":500,\"status\":\"GREEN-ARM\",\"hz\":48,\"chrome\":0}] | single arm over line (informational): none | HEAD N-A asserted absence (grep s41DispFillSlice 0, scheduler calls seen 0) | r13 must-fail p95 3.1 max 31.7 n 500 [chrome.exe 26, 48 Hz]"
+  },
+  "R1 phone-4x": {
+    "status": "INVALID (cR1 moved no measured key: the phone body is a screen-context draw, not a kernel fill; the same keys read the same values with and without the control) - AND the uncontrolled fixed sample reads RED (real finding, stands)",
+    "detail": "runs [{\"worst\":51,\"status\":\"INVALID (only 10 of 12 fixed keys available)\",\"keys\":[\"body|cyan/move/front|w112xh105|f9 max 51\",\"rim|cyan/move/front|w112xh105|f9 max null\",\"body|cyan/move/front|w112xh105|f10 max 32\",\"rim|cyan/move/front|w112xh105|f10 max null\",\"body|violet/move/back|w125xh129|f21 max 0\",\"rim|violet/move/back|w125xh129|f21 max null\",\"body|violet/move/back|w125xh129|f22 max 0\",\"rim|violet/move/back|w125xh129|f22 max null\",\"body|cyan/turn/side|w116xh108|f2 max 0\",\"rim|cyan/turn/side|w116xh108|f2 max null\"],\"settledForm\":{\"settledKeys\":0,\"of\":10,\"residentCensus\":0,\"vacuityN\":20,\"status\":\"N-A under the vacuity law (resident display cells 0 < 20; the phone retains no display cell by design)\"},\"hz\":60,\"chrome\":24},{\"worst\":51,\"status\":\"RED-RUN\",\"keys\":[\"body|cyan/move/front|w112xh105|f9 max 51\",\"rim|cyan/move/front|w112xh105|f9 max null\",\"body|cyan/move/front|w112xh105|f10 max 32\",\"rim|cyan/move/front|w112xh105|f10 max null\",\"body|violet/move/back|w126xh130|f21 max 0\",\"rim|violet/move/back|w126xh130|f21 max null\",\"body|violet/move/back|w126xh130|f22 max 0\",\"rim|violet/move/back|w126xh130|f22 max null\",\"body|cyan/turn/side|w117xh109|f2 max 0\",\"rim|cyan/turn/side|w117xh109|f2 max null\",\"body|cyan/move/side|w117xh109|f22 max 0\",\"rim|cyan/move/side|w117xh109|f22 max null\"],\"settledForm\":{\"settledKeys\":0,\"of\":12,\"residentCensus\":0,\"vacuityN\":20,\"status\":\"N-A under the vacuity law (resident display cells 0 < 20; the phone retains no display cell by design)\"},\"hz\":40,\"chrome\":30},{\"worst\":51,\"status\":\"INVALID (only 10 of 12 fixed keys available)\",\"keys\":[\"body|cyan/move/front|w112xh105|f9 max 51\",\"rim|cyan/move/front|w112xh105|f9 max null\",\"body|cyan/move/front|w112xh105|f10 max 32\",\"rim|cyan/move/front|w112xh105|f10 max null\",\"body|violet/move/back|w125xh129|f21 max 0\",\"rim|violet/move/back|w125xh129|f21 max null\",\"body|violet/move/back|w125xh129|f22 max 0\",\"rim|violet/move/back|w125xh129|f22 max null\",\"body|cyan/turn/side|w116xh108|f2 max 0\",\"rim|cyan/turn/side|w116xh108|f2 max null\"],\"settledForm\":{\"settledKeys\":0,\"of\":10,\"residentCensus\":0,\"vacuityN\":20,\"status\":\"N-A under the vacuity law (resident display cells 0 < 20; the phone retains no display cell by design)\"},\"hz\":60,\"chrome\":29}] | cR1 r18 worst 51 | cR1 HEAD N-A asserted absence: the pad/kernel path does not exist on this tree (grep function s41DispKernel = 0, s41DispScratch = 0); the cR1 control has no product line to move here | HEAD N-A asserted absence: the pad/kernel path does not exist on this tree (grep function s41DispKernel = 0, s41DispScratch = 0) grepKernel 0"
+  }
+}

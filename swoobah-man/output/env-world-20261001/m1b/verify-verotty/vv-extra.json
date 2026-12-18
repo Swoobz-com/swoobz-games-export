@@ -1,0 +1,150 @@
+{
+ "md5": "60f48e42962c75035d6a264f8d01a981",
+ "f7_zone1": 14000,
+ "f7_bubble20s": 20200,
+ "f7_bubble60s_period600s": 60200,
+ "m0": {
+  "census": {
+   "transientMax": null,
+   "planner": {
+    "gate": "hard",
+    "minGap": null,
+    "minPop": null,
+    "rej": 0,
+    "shf": 0
+   },
+   "zones": [
+    {
+     "id": "ztest",
+     "ready": true,
+     "reach": 87,
+     "bm": 160,
+     "km": 640,
+     "cache": true,
+     "why": null
+    }
+   ],
+   "MiB": 3.123,
+   "ready": true,
+   "failed": null,
+   "mode": "new"
+  },
+  "sniff": {
+   "calls": 20793,
+   "nonFinite": 0,
+   "alphaBad": 0,
+   "alphaMax": 1,
+   "byMethod": {},
+   "samples": []
+  },
+  "errs": [],
+  "notes": [
+   "transient window: no transient in the loaded zones; window = Infinity (safe: no suppression interval is forgotten)"
+  ]
+ },
+ "plannerRuntime": {
+  "ztest": {
+   "n": 150,
+   "planned": 120,
+   "plannedOk": 120,
+   "bad": 0,
+   "skipped": 30,
+   "skipDrawn": 0
+  },
+  "zone1": {
+   "n": 60,
+   "drawnAtPlannedStart": 60
+  }
+ },
+ "bubbleReach": {
+  "bubble900pxAway": {
+   "id": "ztest",
+   "ready": true,
+   "reach": 87,
+   "bm": 160,
+   "km": 640,
+   "cache": true,
+   "why": null
+  },
+  "normal": {
+   "id": "ztest",
+   "ready": true,
+   "reach": 87,
+   "bm": 160,
+   "km": 640,
+   "cache": true,
+   "why": null
+  }
+ },
+ "planAuditThrow": {
+  "state": {
+   "ready": false,
+   "failed": null,
+   "mode": "old",
+   "zones": [
+    "zone1:true:",
+    "ztest:true:"
+   ]
+  },
+  "errs": [
+   "pageerror: verotty-injected planAudit fault"
+  ]
+ },
+ "marginView": {
+  "x": -3208,
+  "y": 0,
+  "s": 1.7715319884686413,
+  "cw": 1170,
+  "ch": 1641,
+  "X0": 1810.8620227473732,
+  "X1": 2471.307336529925,
+  "Y0": 0,
+  "Y1": 926.316888818092
+ },
+ "ERR_margin": "Cannot read properties of undefined (reading 'i')",
+ "bigArrays_normal": {
+  "back": {
+   "p50": 0.40000003576278687,
+   "p95": 4.400000095367432,
+   "max": 30,
+   "n": 90
+  },
+  "mid": {
+   "p95": 0.5
+  },
+  "front": {
+   "p95": 0.30000001192092896
+  },
+  "loadMs": 2158.9
+ },
+ "bigArrays_bubbles20000": {
+  "back": {
+   "p50": 17.799999237060547,
+   "p95": 63.400001525878906,
+   "max": 80.69999694824219,
+   "n": 90
+  },
+  "mid": {
+   "p95": 0.19999998807907104
+  },
+  "front": {
+   "p95": 0.30000001192092896
+  },
+  "loadMs": 2367.6
+ },
+ "bigArrays_events40": {
+  "back": {
+   "p50": 0.30000001192092896,
+   "p95": 4.199999809265137,
+   "max": 30.100000381469727,
+   "n": 90
+  },
+  "mid": {
+   "p95": 0.19999998807907104
+  },
+  "front": {
+   "p95": 0.30000001192092896
+  },
+  "loadMs": 2251.5
+ }
+}

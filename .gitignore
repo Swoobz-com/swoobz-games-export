@@ -38,3 +38,7 @@ generated/
 Thumbs.db
 desktop.ini
 **/_fba-*.mjs
+
+# Secrets (fal.ai key etc.) never go in git
+.env
+**/.env

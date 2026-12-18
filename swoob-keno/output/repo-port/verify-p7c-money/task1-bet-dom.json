@@ -1,0 +1,387 @@
+{
+ "steps": [
+  {
+   "name": "a Enter: 7.3 -> 5.00, rounded down",
+   "ok": true,
+   "detail": {
+    "ed": true,
+    "noteWhileOpen": "0.10 to 100.00",
+    "wager": "5000000",
+    "note": "Rounded down to 5.00",
+    "ev": [
+     "bigint:5000000"
+    ]
+   }
+  },
+  {
+   "name": "b blur: 0.01 -> 0.10, lowest bet",
+   "ok": true,
+   "detail": {
+    "wager": "100000",
+    "note": "Lowest bet is 0.10"
+   }
+  },
+  {
+   "name": "b2 Tab blur: 2,50 -> 2.00",
+   "ok": true,
+   "detail": {
+    "wager": "2000000",
+    "note": "Rounded down to 2.00"
+   }
+  },
+  {
+   "name": "c stepper +: typed 55 commits to 50.00 first, then one step to 100.00",
+   "ok": true,
+   "detail": {
+    "ev": [
+     "bigint:50000000"
+    ],
+    "wager": "100000000",
+    "note": "Rounded down to 50.00"
+   }
+  },
+  {
+   "name": "c2 stepper -: typed 55 commits to 50.00 first, then one step to 25.00",
+   "ok": true,
+   "detail": {
+    "ev": [
+     "bigint:50000000"
+    ],
+    "wager": "25000000"
+   }
+  },
+  {
+   "name": "d Escape: nothing asked, last bet stays",
+   "ok": true,
+   "detail": {
+    "wager": "25000000",
+    "note": ""
+   }
+  },
+  {
+   "name": "e invalid \"abc\": refused, bet unchanged",
+   "ok": true,
+   "detail": {
+    "wager": "25000000",
+    "note": "Type an amount like 2.50",
+    "value": "abc"
+   }
+  },
+  {
+   "name": "e invalid \"1e2\": refused, bet unchanged",
+   "ok": true,
+   "detail": {
+    "wager": "25000000",
+    "note": "Type an amount like 2.50",
+    "value": "1e2"
+   }
+  },
+  {
+   "name": "e invalid \"-5\": refused, bet unchanged",
+   "ok": true,
+   "detail": {
+    "wager": "25000000",
+    "note": "Type an amount like 2.50",
+    "value": "-5"
+   }
+  },
+  {
+   "name": "e invalid \"1.2.3\": refused, bet unchanged",
+   "ok": true,
+   "detail": {
+    "wager": "25000000",
+    "note": "Type an amount like 2.50",
+    "value": "1.2.3"
+   }
+  },
+  {
+   "name": "e invalid \"\": refused, bet unchanged",
+   "ok": true,
+   "detail": {
+    "wager": "25000000",
+    "note": "Type an amount like 2.50",
+    "value": ""
+   }
+  },
+  {
+   "name": "e invalid \"0x10\": refused, bet unchanged",
+   "ok": true,
+   "detail": {
+    "wager": "25000000",
+    "note": "Type an amount like 2.50",
+    "value": "0x10"
+   }
+  },
+  {
+   "name": "e invalid \"٥\": refused, bet unchanged",
+   "ok": true,
+   "detail": {
+    "wager": "25000000",
+    "note": "Type an amount like 2.50",
+    "value": "٥"
+   }
+  },
+  {
+   "name": "e2 long typed number: field cuts at 12 chars, parse refuses more than 7 whole digits",
+   "ok": true,
+   "detail": {
+    "typedValue": "123456789012",
+    "wager": "25000000",
+    "note": "Type an amount like 2.50"
+   }
+  },
+  {
+   "name": "f host cap 5.00: bet lowered by host fit, typed 100 -> 5.00, 'Highest here'",
+   "ok": true,
+   "detail": {
+    "fitted": "5000000",
+    "rangeNote": "0.10 to 5.00",
+    "wager": "5000000",
+    "note": "Highest here is 5.00"
+   }
+  },
+  {
+   "name": "f2 direct set-wager events under cap 5.00: closed, off-ladder and non-bigint all refused",
+   "ok": true,
+   "detail": [
+    "bigint:100000000=>5000000",
+    "bigint:25000000=>5000000",
+    "bigint:3000000=>5000000",
+    "bigint:1500000=>5000000",
+    "bigint:0=>5000000",
+    "bigint:-1000000=>5000000",
+    "number:2000000=>5000000",
+    "string:2000000=>5000000",
+    "object:null=>5000000",
+    "number:1.5=>5000000"
+   ]
+  },
+  {
+   "name": "lead iii (forced host-limit refusal): bet stays 5.00",
+   "ok": true,
+   "detail": {
+    "note": "Change it between rounds",
+    "bet": "5.00"
+   }
+  },
+  {
+   "name": "sweep picks3 no table, Enter: 11646 inputs",
+   "ok": true,
+   "detail": {
+    "n": 11646,
+    "set": 1813,
+    "kept": 7487,
+    "invalid": 2346,
+    "refusedNote": 0,
+    "mismatch": [],
+    "offLadder": [],
+    "eventTypes": {
+     "bigint": 1813
+    }
+   }
+  },
+  {
+   "name": "sweep picks3 cap 25.00, blur: 11646 inputs",
+   "ok": true,
+   "detail": {
+    "n": 11646,
+    "set": 1631,
+    "kept": 7684,
+    "invalid": 2331,
+    "refusedNote": 0,
+    "mismatch": [],
+    "offLadder": [],
+    "eventTypes": {
+     "bigint": 1631
+    }
+   }
+  },
+  {
+   "name": "sweep picks3 cap 0.30, stepper pointerdown: 11646 inputs",
+   "ok": true,
+   "detail": {
+    "n": 11646,
+    "set": 342,
+    "kept": 9021,
+    "invalid": 2283,
+    "refusedNote": 0,
+    "mismatch": [],
+    "offLadder": [],
+    "eventTypes": {
+     "bigint": 342
+    }
+   }
+  },
+  {
+   "name": "sweep no picks, cap 1.00 (cap not applied without picks), Enter: 11646 inputs",
+   "ok": true,
+   "detail": {
+    "n": 11646,
+    "set": 1836,
+    "kept": 7505,
+    "invalid": 2305,
+    "refusedNote": 0,
+    "mismatch": [],
+    "offLadder": [],
+    "eventTypes": {
+     "bigint": 1836
+    }
+   }
+  },
+  {
+   "name": "lead ii: during a 25-round Instant run the bet cannot be opened or changed (gap included)",
+   "ok": true,
+   "detail": {
+    "samples": 3120,
+    "gapSamples": 733,
+    "phases": {
+     "pick": 733,
+     "draw": 964,
+     "settled": 1423
+    },
+    "opens": 0,
+    "decEnabledWhileAuto": 0,
+    "wagerChanges": [],
+    "stakes": [
+     "1000000"
+    ],
+    "status": "AUTO COMPLETE · 25 rounds · wagered 25.00 · returned 31.88 · net +6.88"
+   }
+  },
+  {
+   "name": "lead ii b: during a manual round the field does not open and the wager does not change",
+   "ok": true,
+   "detail": {
+    "opens": 0,
+    "tries": 99,
+    "w0": "1000000",
+    "w1": "1000000"
+   }
+  },
+  {
+   "name": "field open when FIRE is pressed: the round runs at the old bet, the typed 50 is dropped",
+   "ok": true,
+   "detail": {
+    "editingAfter": false,
+    "stake": "1000000",
+    "note": ""
+   }
+  }
+ ],
+ "fails": [],
+ "leadIII": {
+  "forcedHostLimitRefusalNote": "Change it between rounds",
+  "reachableThroughRealBridge": "not reached in any unforced run of this script (see sweep: refusedCount)"
+ },
+ "sweep": [
+  {
+   "segment": "picks3 no table, Enter",
+   "n": 11646,
+   "set": 1813,
+   "kept": 7487,
+   "invalid": 2346,
+   "refusedNote": 0,
+   "notOpened": 0,
+   "mismatch": [],
+   "offLadder": [],
+   "notes": {
+    "Lowest bet is N": 111,
+    "": 119,
+    "Rounded down to N": 6116,
+    "Highest here is N": 2964,
+    "Type an amount like N": 2336
+   },
+   "eventTypes": {
+    "bigint": 1813
+   }
+  },
+  {
+   "segment": "picks3 cap 25.00, blur",
+   "n": 11646,
+   "set": 1631,
+   "kept": 7684,
+   "invalid": 2331,
+   "refusedNote": 0,
+   "notOpened": 0,
+   "mismatch": [],
+   "offLadder": [],
+   "notes": {
+    "Lowest bet is N": 122,
+    "Rounded down to N": 2297,
+    "": 88,
+    "Highest here is N": 6815,
+    "Type an amount like N": 2324
+   },
+   "eventTypes": {
+    "bigint": 1631
+   }
+  },
+  {
+   "segment": "picks3 cap 0.30, stepper pointerdown",
+   "n": 11646,
+   "set": 342,
+   "kept": 9021,
+   "invalid": 2283,
+   "refusedNote": 0,
+   "notOpened": 0,
+   "mismatch": [],
+   "offLadder": [],
+   "notes": {
+    "Lowest bet is N": 120,
+    "Rounded down to N": 136,
+    "Highest here is N": 9076,
+    "": 33,
+    "Type an amount like N": 2281
+   },
+   "eventTypes": {
+    "bigint": 342
+   }
+  },
+  {
+   "segment": "no picks, cap 1.00 (cap not applied without picks), Enter",
+   "n": 11646,
+   "set": 1836,
+   "kept": 7505,
+   "invalid": 2305,
+   "refusedNote": 0,
+   "notOpened": 0,
+   "mismatch": [],
+   "offLadder": [],
+   "notes": {
+    "Lowest bet is N": 112,
+    "Rounded down to N": 6100,
+    "": 133,
+    "Highest here is N": 3007,
+    "Type an amount like N": 2294
+   },
+   "eventTypes": {
+    "bigint": 1836
+   }
+  }
+ ],
+ "sweepTotal": 46584,
+ "leadII": {
+  "samples": 3120,
+  "decEnabledWhileAuto": 0,
+  "decEnabledWhileAutoGap": 0,
+  "editingWhileAuto": 0,
+  "opens": 0,
+  "openTries": 3120,
+  "directTries": 3120,
+  "wagerChanges": [],
+  "gapSamples": 733,
+  "phases": {
+   "pick": 733,
+   "draw": 964,
+   "settled": 1423
+  },
+  "timer": 52040
+ },
+ "pageErrors": {
+  "note": "counts by message; the setPointerCapture errors come from the harness sending synthetic pointerdown events (no active pointer) to the steppers in the sweep, the 404 is the favicon of the harness host page",
+  "counts": {
+   "console: Failed to load resource: the server responded with a status of 404 (Not Found)": 2,
+   "pageerror: NotFoundError: Failed to execute 'setPointerCapture' on 'Element': No active pointer with the given id is found.": 11646
+  }
+ }
+}

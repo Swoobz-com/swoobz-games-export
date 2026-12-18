@@ -1,0 +1,23 @@
+=== framework/arcade.css
+960c960
+<   html.gfx .ground { background: #168fa5 url('../art/r3/backdrop/desktop-d14.png') center / cover no-repeat; }
+---
+>   html.gfx .ground { background: #168fa5 url('../art/s11/backdrop/desktop-s11.png') center / cover no-repeat; }
+965c965
+<   html.gfx .ground { background: #168fa5 url('../art/r3/backdrop/desktop-d14.png') 50% 34% / cover no-repeat; }
+---
+>   html.gfx .ground { background: #168fa5 url('../art/s11/backdrop/desktop-s11.png') 50% 34% / cover no-repeat; }
+=== js/board-fx.js
+585a586
+> const PHONE_PLATE = Object.freeze({ URL: new URL('../art/s11/backdrop/phone-s11.png', import.meta.url).href, X0: 1028, Y0: 289, W: 696, H: 1247 });   // S11 harbour preview
+589,590c590,591
+<   if (b.phone) { g.style.backgroundSize = size; g.style.backgroundPosition = `${(b.ox + I).toFixed(1)}px ${(b.oy + I).toFixed(1)}px`; }
+<   else { g.style.backgroundSize = ''; g.style.backgroundPosition = ''; }   // desktop: the CSS `center / cover` the guns are placed on
+---
+>   if (b.phone) { g.style.backgroundImage = `url("${PHONE_PLATE.URL}")`; g.style.backgroundSize = `${(PHONE_PLATE.W * b.s).toFixed(1)}px ${(PHONE_PLATE.H * b.s).toFixed(1)}px`; g.style.backgroundPosition = `${(b.ox + I + PHONE_PLATE.X0 * b.s).toFixed(1)}px ${(b.oy + I + PHONE_PLATE.Y0 * b.s).toFixed(1)}px`; }   // S11: the phone plate = backdrop window X0,Y0,W,H at native detail
+>   else { g.style.backgroundImage = ''; g.style.backgroundSize = ''; g.style.backgroundPosition = ''; }   // desktop: the CSS `center / cover` the guns are placed on
+=== js/rig-data.js (one 23 KB line; split on commas)
+4c4
+< "texture":"art/r3/rig/v2/swoob_rig_v2.png"
+---
+> "texture":"art/s11/rig/swoob_rig_v2_s11.png"

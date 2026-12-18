@@ -1,0 +1,3 @@
+  const cs = n => "#board .cell[data-n=" + String.fromCharCode(34) + n + String.fromCharCode(34) + "]";
+  for (const n of [2, 7, 13, 19, 26, 31, 38, 4, 9, 22]) { await tap(cs(n)); await sleep(200); }
+  await sleep(300); await tap("#v2Fire");

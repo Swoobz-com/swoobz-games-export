@@ -1,0 +1,1005 @@
+{
+ "cap_usd": 2.5,
+ "calls": [
+  {
+   "id": "mus_a",
+   "take": 1,
+   "endpoint": "elevenlabs/music/v2.5",
+   "request_id": "01a0d83c-31ac-7110-8f64-af7a2866132e",
+   "utc": "2026-09-25T11:03:49.577194Z",
+   "payload": {
+    "prompt": "Instrumental background loop for a cozy cartoon pirate harbour game. 88 BPM, 4/4, D major with a light Mixolydian colour. Warm, relaxed and friendly, with the same even energy from the first bar to the last. Plucked nylon acoustic guitar and pizzicato strings carry a small, memorable two-bar melody, and each phrase is answered by a rest. A soft marimba lightly doubles the melody. A warm, round upright bass plays roots and fifths. A sparse clarinet plays a short answering phrase now and then. Light hand percussion (shaker, soft cajon, small wood block) keeps a gentle pulse. Mixed dry and close, small room, mellow top end, sitting comfortably under game sound effects. Starts straight in the groove with no intro and has no outro or fade-out, so it can be cut into a seamless loop. No vocals, no choir, no humming, no build-up, no drops, no drum fills into new sections, no crescendo, no sudden accents, no cymbal crashes, no brass fanfare, no sea-shanty singing. No sound effects: no cannons, no water, no waves, no seagulls, no coins.",
+    "music_length_ms": 49000,
+    "force_instrumental": true,
+    "output_format": "mp3_48000_192"
+   },
+   "payload_sha256": "6dfbb753f39f6eb1",
+   "retake_reason": null,
+   "wall_s": 11.2,
+   "result_headers": {
+    "x-fal-request-id": "01a0d83c-31ac-7110-8f64-af7a2866132e",
+    "x-fal-billable-units": "1",
+    "x-fal-served-from": "cc5ff024-211a-48c7-81e4-1280a944717f"
+   },
+   "status_body": {
+    "status": "COMPLETED",
+    "request_id": "01a0d83c-31ac-7110-8f64-af7a2866132e",
+    "response_url": "https://queue.fal.run/elevenlabs/music/requests/01a0d83c-31ac-7110-8f64-af7a2866132e",
+    "status_url": "https://queue.fal.run/elevenlabs/music/requests/01a0d83c-31ac-7110-8f64-af7a2866132e/status",
+    "cancel_url": "https://queue.fal.run/elevenlabs/music/requests/01a0d83c-31ac-7110-8f64-af7a2866132e/cancel",
+    "logs": null,
+    "metrics": {
+     "inference_time": 9.89299988746643
+    }
+   },
+   "cost_pro_rata_usd": 0.49,
+   "cost_worst_usd": 0.6,
+   "status": "ok",
+   "file": "mus_a_take1.mp3",
+   "bytes": 1175661,
+   "audio": {
+    "url": "https://v3b.fal.media/files/b/0aabd54e/fOkDNh8ls7mqAwOfewJmW_music_generated.mp3",
+    "content_type": "audio/mpeg",
+    "file_name": "music_generated.mp3",
+    "file_size": 1175661
+   },
+   "billable_units": 1.0,
+   "billed_usd": 0.6
+  },
+  {
+   "id": "mus_b",
+   "take": 1,
+   "endpoint": "elevenlabs/music/v2.5",
+   "request_id": "01a0d83c-a10e-7113-b841-49978c3d71b2",
+   "utc": "2026-09-25T11:04:18.091056Z",
+   "payload": {
+    "prompt": "Instrumental background loop for a playful, friendly cartoon pirate adventure game. 88 BPM, 4/4, D major. Light and cheerful, with even energy throughout. The same small acoustic sound world as a cozy harbour, with a bit more rhythmic motion: pizzicato strings and plucked nylon guitar play a bouncy eighth-note ostinato, a soft marimba adds a light syncopated counter-line, a warm upright bass walks gently, and light hand percussion (shaker, softly tapped tambourine, wood block) keeps it moving. A subtle solo violin carries a short, singable melody with rests between phrases, and a clarinet answers once in a while. Mixed dry and close, mellow and never loud, sitting under game sound effects. Starts straight in the groove with no intro and has no outro or fade-out, so it loops seamlessly. No vocals, no choir, no build-up, no epic or trailer style, no crescendo, no big drums, no cymbal crashes, no brass fanfare, no sudden peaks. No sound effects: no cannons, no water, no waves, no seagulls, no coins.",
+    "music_length_ms": 49000,
+    "force_instrumental": true,
+    "output_format": "mp3_48000_192"
+   },
+   "payload_sha256": "17f1f6a29baf5c79",
+   "retake_reason": null,
+   "wall_s": 11.1,
+   "result_headers": {
+    "x-fal-request-id": "01a0d83c-a10e-7113-b841-49978c3d71b2",
+    "x-fal-billable-units": "1",
+    "x-fal-served-from": "74b1c12a-6a25-421b-a1e6-3678b5097959"
+   },
+   "status_body": {
+    "status": "COMPLETED",
+    "request_id": "01a0d83c-a10e-7113-b841-49978c3d71b2",
+    "response_url": "https://queue.fal.run/elevenlabs/music/requests/01a0d83c-a10e-7113-b841-49978c3d71b2",
+    "status_url": "https://queue.fal.run/elevenlabs/music/requests/01a0d83c-a10e-7113-b841-49978c3d71b2/status",
+    "cancel_url": "https://queue.fal.run/elevenlabs/music/requests/01a0d83c-a10e-7113-b841-49978c3d71b2/cancel",
+    "logs": null,
+    "metrics": {
+     "inference_time": 8.848999977111816
+    }
+   },
+   "cost_pro_rata_usd": 0.49,
+   "cost_worst_usd": 0.6,
+   "status": "ok",
+   "file": "mus_b_take1.mp3",
+   "bytes": 1175661,
+   "audio": {
+    "url": "https://v3b.fal.media/files/b/0aabd551/Yxz6YVZW0u4Zecr9wKv8b_music_generated.mp3",
+    "content_type": "audio/mpeg",
+    "file_name": "music_generated.mp3",
+    "file_size": 1175661
+   },
+   "billable_units": 1.0,
+   "billed_usd": 0.6
+  },
+  {
+   "id": "amb",
+   "take": 1,
+   "endpoint": "fal-ai/elevenlabs/sound-effects/v2",
+   "request_id": "01a0d83c-d23a-79a1-b83b-9b45bc7b40ad",
+   "utc": "2026-09-25T11:04:30.714238Z",
+   "payload": {
+    "text": "Seamless looping ambience of a calm, sunny tropical harbour, heard close to the water: soft, gentle water lapping against floating wooden rafts and a wooden pier, small slow wavelets, a quiet creak of wooden planks and rope now and then, and once in a while a soft flap of loose sailcloth in a light breeze. Even and steady, warm and close. No music, no voices, no birds, no seagulls, no animals, no bells, no engines, no thunder, no big waves.",
+    "duration_seconds": 20,
+    "prompt_influence": 0.45,
+    "loop": true,
+    "output_format": "pcm_48000"
+   },
+   "payload_sha256": "bcae78bba8542b39",
+   "retake_reason": null,
+   "wall_s": 11.2,
+   "result_headers": {
+    "x-fal-billable-units": "20",
+    "x-fal-request-id": "01a0d83c-d23a-79a1-b83b-9b45bc7b40ad",
+    "x-fal-served-from": "80c7452e-b5ce-4124-b3fd-0b9144416f06"
+   },
+   "status_body": {
+    "status": "COMPLETED",
+    "request_id": "01a0d83c-d23a-79a1-b83b-9b45bc7b40ad",
+    "response_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d83c-d23a-79a1-b83b-9b45bc7b40ad",
+    "status_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d83c-d23a-79a1-b83b-9b45bc7b40ad/status",
+    "cancel_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d83c-d23a-79a1-b83b-9b45bc7b40ad/cancel",
+    "logs": null,
+    "metrics": {
+     "inference_time": 7.141999959945679
+    }
+   },
+   "cost_pro_rata_usd": 0.04,
+   "cost_worst_usd": 0.04,
+   "status": "ok",
+   "file": "amb_take1.wav",
+   "bytes": 3840044,
+   "audio": {
+    "url": "https://v3b.fal.media/files/b/0aabd552/20c9j91yv1gI4wKvXbWzX_sound_effect.wav",
+    "content_type": "audio/L16; rate=48000; channels=2",
+    "file_name": "sound_effect.wav",
+    "file_size": 3840044
+   },
+   "billable_units": 20.0,
+   "billed_usd": 0.04
+  },
+  {
+   "id": "sfx_01_raft_press",
+   "take": 1,
+   "endpoint": "fal-ai/elevenlabs/sound-effects/v2",
+   "request_id": "01a0d83d-0420-7723-9733-3f3aea1c6562",
+   "utc": "2026-09-25T11:04:36.754532Z",
+   "payload": {
+    "text": "A single soft, warm wooden tick: a fingertip pressing on a small raft of thick round logs. A short, dull, hollow knock with a tiny rope squeak. Close, dry, gentle, cartoon style, very short, no reverb, silence after.",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.7,
+    "loop": false,
+    "output_format": "pcm_48000"
+   },
+   "payload_sha256": "9a24aa8668d97a67",
+   "retake_reason": null,
+   "wall_s": 4.4,
+   "result_headers": {
+    "x-fal-billable-units": "1",
+    "x-fal-served-from": "80c7452e-b5ce-4124-b3fd-0b9144416f06",
+    "x-fal-request-id": "01a0d83d-0420-7723-9733-3f3aea1c6562"
+   },
+   "status_body": {
+    "status": "COMPLETED",
+    "request_id": "01a0d83d-0420-7723-9733-3f3aea1c6562",
+    "response_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d83d-0420-7723-9733-3f3aea1c6562",
+    "status_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d83d-0420-7723-9733-3f3aea1c6562/status",
+    "cancel_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d83d-0420-7723-9733-3f3aea1c6562/cancel",
+    "logs": null,
+    "metrics": {
+     "inference_time": 2.2339999675750732
+    }
+   },
+   "cost_pro_rata_usd": 0.001,
+   "cost_worst_usd": 0.001,
+   "status": "ok",
+   "file": "sfx_01_raft_press_take1.wav",
+   "bytes": 92204,
+   "audio": {
+    "url": "https://v3b.fal.media/files/b/0aabd553/plvtAmvw-uNaJh_PRbUxW_sound_effect.wav",
+    "content_type": "audio/L16; rate=48000; channels=2",
+    "file_name": "sound_effect.wav",
+    "file_size": 92204
+   },
+   "billable_units": 1.0,
+   "billed_usd": 0.002
+  },
+  {
+   "id": "sfx_02_raft_break",
+   "take": 1,
+   "endpoint": "fal-ai/elevenlabs/sound-effects/v2",
+   "request_id": "01a0d83d-1a88-7322-8f2b-9cb29ccb4016",
+   "utc": "2026-09-25T11:04:42.486095Z",
+   "payload": {
+    "text": "A small wooden raft of round logs breaking apart: one short, crisp wood crack followed by a few tiny splinters and logs knocking apart. Light and toy-like, warm cartoon style, close and dry, no water, short natural tail, silence after.",
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.65,
+    "loop": false,
+    "output_format": "pcm_48000"
+   },
+   "payload_sha256": "4be9e6c34acb82c0",
+   "retake_reason": null,
+   "wall_s": 4.4,
+   "result_headers": {
+    "x-fal-served-from": "88e0e0d6-458a-4c67-a3ed-aedfe3418052",
+    "x-fal-billable-units": "1",
+    "x-fal-request-id": "01a0d83d-1a88-7322-8f2b-9cb29ccb4016"
+   },
+   "status_body": {
+    "status": "COMPLETED",
+    "request_id": "01a0d83d-1a88-7322-8f2b-9cb29ccb4016",
+    "response_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d83d-1a88-7322-8f2b-9cb29ccb4016",
+    "status_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d83d-1a88-7322-8f2b-9cb29ccb4016/status",
+    "cancel_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d83d-1a88-7322-8f2b-9cb29ccb4016/cancel",
+    "logs": null,
+    "metrics": {
+     "inference_time": 1.871999979019165
+    }
+   },
+   "cost_pro_rata_usd": 0.002,
+   "cost_worst_usd": 0.002,
+   "status": "ok",
+   "file": "sfx_02_raft_break_take1.wav",
+   "bytes": 192044,
+   "audio": {
+    "url": "https://v3b.fal.media/files/b/0aabd553/f3RrcEFHboXUQqLBIZMhV_sound_effect.wav",
+    "content_type": "audio/L16; rate=48000; channels=2",
+    "file_name": "sound_effect.wav",
+    "file_size": 192044
+   },
+   "billable_units": 1.0,
+   "billed_usd": 0.002
+  },
+  {
+   "id": "sfx_03_boat_land",
+   "take": 1,
+   "endpoint": "fal-ai/elevenlabs/sound-effects/v2",
+   "request_id": "01a0d83d-3129-7d91-84a0-3d37eed54585",
+   "utc": "2026-09-25T11:04:48.283703Z",
+   "payload": {
+    "text": "A small wooden toy boat dropping into calm, shallow water: one compact splash with a bit of weight, a soft round plop and a short spray settling. Close, cartoon style, no big waves, no music, silence after.",
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.65,
+    "loop": false,
+    "output_format": "pcm_48000"
+   },
+   "payload_sha256": "b487c893fb4e1a78",
+   "retake_reason": null,
+   "wall_s": 4.4,
+   "result_headers": {
+    "x-fal-request-id": "01a0d83d-3129-7d91-84a0-3d37eed54585",
+    "x-fal-served-from": "b6e83d3b-6453-4ad6-a714-89dee9e262ba",
+    "x-fal-billable-units": "1"
+   },
+   "status_body": {
+    "status": "COMPLETED",
+    "request_id": "01a0d83d-3129-7d91-84a0-3d37eed54585",
+    "response_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d83d-3129-7d91-84a0-3d37eed54585",
+    "status_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d83d-3129-7d91-84a0-3d37eed54585/status",
+    "cancel_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d83d-3129-7d91-84a0-3d37eed54585/cancel",
+    "logs": null,
+    "metrics": {
+     "inference_time": 3.01200008392334
+    }
+   },
+   "cost_pro_rata_usd": 0.002,
+   "cost_worst_usd": 0.002,
+   "status": "ok",
+   "file": "sfx_03_boat_land_take1.wav",
+   "bytes": 192044,
+   "audio": {
+    "url": "https://v3b.fal.media/files/b/0aabd554/-ZxrEx-XSU68WGInYWIJR_sound_effect.wav",
+    "content_type": "audio/L16; rate=48000; channels=2",
+    "file_name": "sound_effect.wav",
+    "file_size": 192044
+   },
+   "billable_units": 1.0,
+   "billed_usd": 0.002
+  },
+  {
+   "id": "sfx_04_cannon",
+   "take": 1,
+   "endpoint": "fal-ai/elevenlabs/sound-effects/v2",
+   "request_id": "01a0d83d-47b7-71c2-ac89-0e3634f3e04e",
+   "utc": "2026-09-25T11:04:54.062315Z",
+   "payload": {
+    "text": "A small cartoon pirate cannon firing once: a round, short, warm boom with a soft low thump, then a light wooden-carriage recoil rattle. Pleasant and not harsh, no metallic ring, no explosion debris, no echo tail, no whistle. Dry and close, ends quickly, silence after.",
+    "duration_seconds": 1.2,
+    "prompt_influence": 0.6,
+    "loop": false,
+    "output_format": "pcm_48000"
+   },
+   "payload_sha256": "b32ca0ac683d094d",
+   "retake_reason": null,
+   "wall_s": 4.4,
+   "result_headers": {
+    "x-fal-served-from": "d2ca0a38-9c23-4b72-8351-2bbfe51c3ce7",
+    "x-fal-request-id": "01a0d83d-47b7-71c2-ac89-0e3634f3e04e",
+    "x-fal-billable-units": "2"
+   },
+   "status_body": {
+    "status": "COMPLETED",
+    "request_id": "01a0d83d-47b7-71c2-ac89-0e3634f3e04e",
+    "response_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d83d-47b7-71c2-ac89-0e3634f3e04e",
+    "status_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d83d-47b7-71c2-ac89-0e3634f3e04e/status",
+    "cancel_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d83d-47b7-71c2-ac89-0e3634f3e04e/cancel",
+    "logs": null,
+    "metrics": {
+     "inference_time": 2.491000175476074
+    }
+   },
+   "cost_pro_rata_usd": 0.0024,
+   "cost_worst_usd": 0.0024,
+   "status": "ok",
+   "file": "sfx_04_cannon_take1.wav",
+   "bytes": 230444,
+   "audio": {
+    "url": "https://v3b.fal.media/files/b/0aabd555/my7wSMKSdydHQkvTOx5fv_sound_effect.wav",
+    "content_type": "audio/L16; rate=48000; channels=2",
+    "file_name": "sound_effect.wav",
+    "file_size": 230444
+   },
+   "billable_units": 2.0,
+   "billed_usd": 0.004
+  },
+  {
+   "id": "sfx_05_boat_hit",
+   "take": 1,
+   "endpoint": "fal-ai/elevenlabs/sound-effects/v2",
+   "request_id": "01a0d83d-5daa-7671-bdeb-cdd1d3a3b2af",
+   "utc": "2026-09-25T11:04:59.662094Z",
+   "payload": {
+    "text": "A cannonball hitting a small wooden toy boat: a clear, solid wood contact knock, followed right away by a short crunch of planks breaking. Cartoon style, warm and punchy but not harsh. No explosion, no fire, no metal, no water, short tail, silence after.",
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.65,
+    "loop": false,
+    "output_format": "pcm_48000"
+   },
+   "payload_sha256": "a06490ce173f005c",
+   "retake_reason": null,
+   "wall_s": 4.4,
+   "result_headers": {
+    "x-fal-request-id": "01a0d83d-5daa-7671-bdeb-cdd1d3a3b2af",
+    "x-fal-billable-units": "1",
+    "x-fal-served-from": "4305f250-6c2f-4d1f-87b7-49feee4e9f85"
+   },
+   "status_body": {
+    "status": "COMPLETED",
+    "request_id": "01a0d83d-5daa-7671-bdeb-cdd1d3a3b2af",
+    "response_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d83d-5daa-7671-bdeb-cdd1d3a3b2af",
+    "status_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d83d-5daa-7671-bdeb-cdd1d3a3b2af/status",
+    "cancel_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d83d-5daa-7671-bdeb-cdd1d3a3b2af/cancel",
+    "logs": null,
+    "metrics": {
+     "inference_time": 2.4200000762939453
+    }
+   },
+   "cost_pro_rata_usd": 0.002,
+   "cost_worst_usd": 0.002,
+   "status": "ok",
+   "file": "sfx_05_boat_hit_take1.wav",
+   "bytes": 192044,
+   "audio": {
+    "url": "https://v3b.fal.media/files/b/0aabd555/cvAKTRa6Fc2KlfhdoFcJz_sound_effect.wav",
+    "content_type": "audio/L16; rate=48000; channels=2",
+    "file_name": "sound_effect.wav",
+    "file_size": 192044
+   },
+   "billable_units": 1.0,
+   "billed_usd": 0.002
+  },
+  {
+   "id": "sfx_06_boat_sink",
+   "take": 1,
+   "endpoint": "fal-ai/elevenlabs/sound-effects/v2",
+   "request_id": "01a0d83d-735f-7c43-9411-5189c3e6ee13",
+   "utc": "2026-09-25T11:05:05.228743Z",
+   "payload": {
+    "text": "A small broken wooden boat sinking into calm water: a short, gentle water swirl and a handful of small bubbles gurgling up. Soft and close, cartoon style, no splash impact, no music, fading out naturally within a second.",
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.6,
+    "loop": false,
+    "output_format": "pcm_48000"
+   },
+   "payload_sha256": "236de28cbc7f7406",
+   "retake_reason": null,
+   "wall_s": 4.4,
+   "result_headers": {
+    "x-fal-billable-units": "2",
+    "x-fal-served-from": "cc5ff024-211a-48c7-81e4-1280a944717f",
+    "x-fal-request-id": "01a0d83d-735f-7c43-9411-5189c3e6ee13"
+   },
+   "status_body": {
+    "status": "COMPLETED",
+    "request_id": "01a0d83d-735f-7c43-9411-5189c3e6ee13",
+    "response_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d83d-735f-7c43-9411-5189c3e6ee13",
+    "status_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d83d-735f-7c43-9411-5189c3e6ee13/status",
+    "cancel_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d83d-735f-7c43-9411-5189c3e6ee13/cancel",
+    "logs": null,
+    "metrics": {
+     "inference_time": 3.376999855041504
+    }
+   },
+   "cost_pro_rata_usd": 0.003,
+   "cost_worst_usd": 0.003,
+   "status": "ok",
+   "file": "sfx_06_boat_sink_take1.wav",
+   "bytes": 284204,
+   "audio": {
+    "url": "https://v3b.fal.media/files/b/0aabd556/_X7foul6JMTIGrixt15QC_sound_effect.wav",
+    "content_type": "audio/L16; rate=48000; channels=2",
+    "file_name": "sound_effect.wav",
+    "file_size": 284204
+   },
+   "billable_units": 2.0,
+   "billed_usd": 0.004
+  },
+  {
+   "id": "sfx_07_chest_surface",
+   "take": 1,
+   "endpoint": "fal-ai/elevenlabs/sound-effects/v2",
+   "request_id": "01a0d83d-8a38-7e31-8a3a-97b730be4d76",
+   "utc": "2026-09-25T11:05:11.053360Z",
+   "payload": {
+    "text": "A wooden treasure chest rising up out of calm water: water running and dripping off a wooden box, a soft rising pour that peaks quickly and trickles away, a faint wet wood creak. Close, cartoon style. No splash impact, no bubbles, no coins, no music.",
+    "duration_seconds": 2.0,
+    "prompt_influence": 0.6,
+    "loop": false,
+    "output_format": "pcm_48000"
+   },
+   "payload_sha256": "f469932d4d2a2766",
+   "retake_reason": null,
+   "wall_s": 4.4,
+   "result_headers": {
+    "x-fal-billable-units": "2",
+    "x-fal-served-from": "d2ca0a38-9c23-4b72-8351-2bbfe51c3ce7",
+    "x-fal-request-id": "01a0d83d-8a38-7e31-8a3a-97b730be4d76"
+   },
+   "status_body": {
+    "status": "COMPLETED",
+    "request_id": "01a0d83d-8a38-7e31-8a3a-97b730be4d76",
+    "response_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d83d-8a38-7e31-8a3a-97b730be4d76",
+    "status_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d83d-8a38-7e31-8a3a-97b730be4d76/status",
+    "cancel_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d83d-8a38-7e31-8a3a-97b730be4d76/cancel",
+    "logs": null,
+    "metrics": {
+     "inference_time": 2.8989999294281006
+    }
+   },
+   "cost_pro_rata_usd": 0.004,
+   "cost_worst_usd": 0.004,
+   "status": "ok",
+   "file": "sfx_07_chest_surface_take1.wav",
+   "bytes": 384044,
+   "audio": {
+    "url": "https://v3b.fal.media/files/b/0aabd556/bIKeK4h7zmdxCwbHCg453_sound_effect.wav",
+    "content_type": "audio/L16; rate=48000; channels=2",
+    "file_name": "sound_effect.wav",
+    "file_size": 384044
+   },
+   "billable_units": 2.0,
+   "billed_usd": 0.004
+  },
+  {
+   "id": "sfx_08_lid_open",
+   "take": 1,
+   "endpoint": "fal-ai/elevenlabs/sound-effects/v2",
+   "request_id": "01a0d83d-a0c6-71f2-acea-929678138115",
+   "utc": "2026-09-25T11:05:20.183530Z",
+   "payload": {
+    "text": "A small wooden treasure chest lid opening: a short, subtle brass hinge creak, then a tiny, soft jingle of a few gold coins settling. Light and warm. Not a slot machine, not a cash register, no bells, no fanfare, no chime. Dry and close, short tail, silence after.",
+    "duration_seconds": 1.5,
+    "prompt_influence": 0.65,
+    "loop": false,
+    "output_format": "pcm_48000"
+   },
+   "payload_sha256": "e98645c626fddece",
+   "retake_reason": null,
+   "wall_s": 7.8,
+   "result_headers": {
+    "x-fal-served-from": "cc5ff024-211a-48c7-81e4-1280a944717f",
+    "x-fal-request-id": "01a0d83d-a0c6-71f2-acea-929678138115",
+    "x-fal-billable-units": "2"
+   },
+   "status_body": {
+    "status": "COMPLETED",
+    "request_id": "01a0d83d-a0c6-71f2-acea-929678138115",
+    "response_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d83d-a0c6-71f2-acea-929678138115",
+    "status_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d83d-a0c6-71f2-acea-929678138115/status",
+    "cancel_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d83d-a0c6-71f2-acea-929678138115/cancel",
+    "logs": null,
+    "metrics": {
+     "inference_time": 3.875
+    }
+   },
+   "cost_pro_rata_usd": 0.003,
+   "cost_worst_usd": 0.003,
+   "status": "ok",
+   "file": "sfx_08_lid_open_take1.wav",
+   "bytes": 284204,
+   "audio": {
+    "url": "https://v3b.fal.media/files/b/0aabd557/vPDsBJt6UKaOwhASyKPXy_sound_effect.wav",
+    "content_type": "audio/L16; rate=48000; channels=2",
+    "file_name": "sound_effect.wav",
+    "file_size": 284204
+   },
+   "billable_units": 2.0,
+   "billed_usd": 0.004
+  },
+  {
+   "id": "sfx_04_cannon",
+   "take": 2,
+   "endpoint": "fal-ai/elevenlabs/sound-effects/v2",
+   "request_id": "01a0d83f-b080-7c91-b2f9-918d0f7aecc0",
+   "utc": "2026-09-25T11:07:31.936067Z",
+   "payload": {
+    "text": "A small cartoon pirate cannon firing once: one short, deep, round low thump with a fast attack and a very fast decay, gone within a third of a second, followed by a tiny wooden-carriage recoil click. Warm and soft, pleasant on repetition. Strong low end, no hiss, no roar, no sustained blast, no rumble tail, no metallic ring, no explosion, no echo, no whistle. Dry and close, silence after.",
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.75,
+    "loop": false,
+    "output_format": "pcm_48000"
+   },
+   "payload_sha256": "9c7ae65b9b5cefe4",
+   "retake_reason": "take1: 0% energy below 200 Hz (no low thump), body within -6 dB of peak until 350 ms (> 340 ms cadence), starts mid-sound (first sample 0.58)",
+   "wall_s": 4.4,
+   "result_headers": {
+    "x-fal-request-id": "01a0d83f-b080-7c91-b2f9-918d0f7aecc0",
+    "x-fal-billable-units": "1",
+    "x-fal-served-from": "30805d16-ef46-4ad4-a926-f5a8c579a795"
+   },
+   "status_body": {
+    "status": "COMPLETED",
+    "request_id": "01a0d83f-b080-7c91-b2f9-918d0f7aecc0",
+    "response_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d83f-b080-7c91-b2f9-918d0f7aecc0",
+    "status_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d83f-b080-7c91-b2f9-918d0f7aecc0/status",
+    "cancel_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d83f-b080-7c91-b2f9-918d0f7aecc0/cancel",
+    "logs": null,
+    "metrics": {
+     "inference_time": 3.5959999561309814
+    }
+   },
+   "cost_pro_rata_usd": 0.002,
+   "cost_worst_usd": 0.002,
+   "status": "ok",
+   "file": "sfx_04_cannon_take2.wav",
+   "bytes": 192044,
+   "audio": {
+    "url": "https://v3b.fal.media/files/b/0aabd565/SYWFJtHvCQ3_vmVd62D5B_sound_effect.wav",
+    "content_type": "audio/L16; rate=48000; channels=2",
+    "file_name": "sound_effect.wav",
+    "file_size": 192044
+   },
+   "billable_units": 1.0,
+   "billed_usd": 0.002
+  },
+  {
+   "id": "cannon_a",
+   "take": 1,
+   "endpoint": "fal-ai/elevenlabs/sound-effects/v2",
+   "request_id": "01a0d872-905b-7990-b46c-617921cf813e",
+   "utc": "2026-09-25T12:03:02.712170Z",
+   "payload": {
+    "text": "Single isolated stylized pirate ship cannon shot for a polished, playful game. Immediate rounded punch, a short warm low-mid pressure thump, a compact puff of gunpowder, followed by a subtle wooden carriage knock and a tiny muted metal recoil clunk. Full-bodied and tactile, with a clean, fast decay. Charming miniature naval cannon with convincing weight. Close perspective, centered sound, minimal outdoor reflections. Comfortable and satisfying when repeated in a rapid sequence. No music, voices, ocean ambience, projectile whistle, target impact, debris, ringing metal, sharp rifle crack, huge cinematic explosion or long rumbling reverb. Accent: round and warm, with the emphasis on the pressure wave.",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "loop": false,
+    "output_format": "pcm_48000"
+   },
+   "payload_sha256": "d1867570dd420f5f",
+   "retake_reason": null,
+   "wall_s": 1.1,
+   "result_headers": {
+    "x-fal-billable-units": "0",
+    "x-fal-request-id": "01a0d872-905b-7990-b46c-617921cf813e",
+    "x-fal-served-from": "d2ca0a38-9c23-4b72-8351-2bbfe51c3ce7"
+   },
+   "status_body": {
+    "status": "COMPLETED",
+    "request_id": "01a0d872-905b-7990-b46c-617921cf813e",
+    "response_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d872-905b-7990-b46c-617921cf813e",
+    "status_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d872-905b-7990-b46c-617921cf813e/status",
+    "cancel_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d872-905b-7990-b46c-617921cf813e/cancel",
+    "logs": null,
+    "metrics": {
+     "inference_time": 0.03800010681152344
+    }
+   },
+   "cost_pro_rata_usd": 0.001,
+   "cost_worst_usd": 0.001,
+   "status": "error",
+   "error": {
+    "detail": [
+     {
+      "type": "string_too_long",
+      "loc": [
+       "body",
+       "text"
+      ],
+      "msg": "String should have at most 450 characters",
+      "input": "Single isolated stylized pirate ship cannon shot for a polished, playful game. Immediate rounded punch, a short warm low-mid pressure thump, a compact puff of gunpowder, followed by a subtle wooden carriage knock and a tiny muted metal recoil clunk. Full-bodied and tactile, with a clean, fast decay. Charming miniature naval cannon with convincing weight. Close perspective, centered sound, minimal outdoor reflections. Comfortable and satisfying when repeated in a rapid sequence. No music, voices, ocean ambience, projectile whistle, target impact, debris, ringing metal, sharp rifle crack, huge cinematic explosion or long rumbling reverb. Accent: round and warm, with the emphasis on the pressure wave.",
+      "ctx": {
+       "max_length": 450
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "cannon_b",
+   "take": 1,
+   "endpoint": "fal-ai/elevenlabs/sound-effects/v2",
+   "request_id": "01a0d872-95d5-7b70-ba52-6f49d5f4dc3d",
+   "utc": "2026-09-25T12:03:04.122806Z",
+   "payload": {
+    "text": "Single isolated stylized pirate ship cannon shot for a polished, playful game. Immediate rounded punch, a short warm low-mid pressure thump, a compact puff of gunpowder, followed by a subtle wooden carriage knock and a tiny muted metal recoil clunk. Full-bodied and tactile, with a clean, fast decay. Charming miniature naval cannon with convincing weight. Close perspective, centered sound, minimal outdoor reflections. Comfortable and satisfying when repeated in a rapid sequence. No music, voices, ocean ambience, projectile whistle, target impact, debris, ringing metal, sharp rifle crack, huge cinematic explosion or long rumbling reverb. Accent: a bit drier and sturdier, with a clearer wooden recoil knock.",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "loop": false,
+    "output_format": "pcm_48000"
+   },
+   "payload_sha256": "f1ca06e431d09091",
+   "retake_reason": null,
+   "wall_s": 1.1,
+   "result_headers": {
+    "x-fal-request-id": "01a0d872-95d5-7b70-ba52-6f49d5f4dc3d",
+    "x-fal-billable-units": "0",
+    "x-fal-served-from": "71c0aa88-99fe-4e37-ae27-0e33e0bf6ce4"
+   },
+   "status_body": {
+    "status": "COMPLETED",
+    "request_id": "01a0d872-95d5-7b70-ba52-6f49d5f4dc3d",
+    "response_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d872-95d5-7b70-ba52-6f49d5f4dc3d",
+    "status_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d872-95d5-7b70-ba52-6f49d5f4dc3d/status",
+    "cancel_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d872-95d5-7b70-ba52-6f49d5f4dc3d/cancel",
+    "logs": null,
+    "metrics": {
+     "inference_time": 0.11599993705749512
+    }
+   },
+   "cost_pro_rata_usd": 0.001,
+   "cost_worst_usd": 0.001,
+   "status": "error",
+   "error": {
+    "detail": [
+     {
+      "type": "string_too_long",
+      "loc": [
+       "body",
+       "text"
+      ],
+      "msg": "String should have at most 450 characters",
+      "input": "Single isolated stylized pirate ship cannon shot for a polished, playful game. Immediate rounded punch, a short warm low-mid pressure thump, a compact puff of gunpowder, followed by a subtle wooden carriage knock and a tiny muted metal recoil clunk. Full-bodied and tactile, with a clean, fast decay. Charming miniature naval cannon with convincing weight. Close perspective, centered sound, minimal outdoor reflections. Comfortable and satisfying when repeated in a rapid sequence. No music, voices, ocean ambience, projectile whistle, target impact, debris, ringing metal, sharp rifle crack, huge cinematic explosion or long rumbling reverb. Accent: a bit drier and sturdier, with a clearer wooden recoil knock.",
+      "ctx": {
+       "max_length": 450
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "cannon_c",
+   "take": 1,
+   "endpoint": "fal-ai/elevenlabs/sound-effects/v2",
+   "request_id": "01a0d872-9b22-7802-a92e-d87e25ba70fd",
+   "utc": "2026-09-25T12:03:05.484104Z",
+   "payload": {
+    "text": "Single isolated stylized pirate ship cannon shot for a polished, playful game. Immediate rounded punch, a short warm low-mid pressure thump, a compact puff of gunpowder, followed by a subtle wooden carriage knock and a tiny muted metal recoil clunk. Full-bodied and tactile, with a clean, fast decay. Charming miniature naval cannon with convincing weight. Close perspective, centered sound, minimal outdoor reflections. Comfortable and satisfying when repeated in a rapid sequence. No music, voices, ocean ambience, projectile whistle, target impact, debris, ringing metal, sharp rifle crack, huge cinematic explosion or long rumbling reverb. Accent: a bit brighter, for clear intelligibility on small phone speakers.",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "loop": false,
+    "output_format": "pcm_48000"
+   },
+   "payload_sha256": "36d8de5cfdeb07b7",
+   "retake_reason": null,
+   "wall_s": 1.1,
+   "result_headers": {
+    "x-fal-served-from": "71c0aa88-99fe-4e37-ae27-0e33e0bf6ce4",
+    "x-fal-request-id": "01a0d872-9b22-7802-a92e-d87e25ba70fd",
+    "x-fal-billable-units": "0"
+   },
+   "status_body": {
+    "status": "COMPLETED",
+    "request_id": "01a0d872-9b22-7802-a92e-d87e25ba70fd",
+    "response_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d872-9b22-7802-a92e-d87e25ba70fd",
+    "status_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d872-9b22-7802-a92e-d87e25ba70fd/status",
+    "cancel_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d872-9b22-7802-a92e-d87e25ba70fd/cancel",
+    "logs": null,
+    "metrics": {
+     "inference_time": 0.11599993705749512
+    }
+   },
+   "cost_pro_rata_usd": 0.001,
+   "cost_worst_usd": 0.001,
+   "status": "error",
+   "error": {
+    "detail": [
+     {
+      "type": "string_too_long",
+      "loc": [
+       "body",
+       "text"
+      ],
+      "msg": "String should have at most 450 characters",
+      "input": "Single isolated stylized pirate ship cannon shot for a polished, playful game. Immediate rounded punch, a short warm low-mid pressure thump, a compact puff of gunpowder, followed by a subtle wooden carriage knock and a tiny muted metal recoil clunk. Full-bodied and tactile, with a clean, fast decay. Charming miniature naval cannon with convincing weight. Close perspective, centered sound, minimal outdoor reflections. Comfortable and satisfying when repeated in a rapid sequence. No music, voices, ocean ambience, projectile whistle, target impact, debris, ringing metal, sharp rifle crack, huge cinematic explosion or long rumbling reverb. Accent: a bit brighter, for clear intelligibility on small phone speakers.",
+      "ctx": {
+       "max_length": 450
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "cannon_a",
+   "take": 1,
+   "endpoint": "fal-ai/elevenlabs/sound-effects/v2",
+   "request_id": "01a0d873-6d3e-7560-9182-afefa71d372b",
+   "utc": "2026-09-25T12:03:59.258340Z",
+   "payload": {
+    "text": "Single isolated stylized pirate cannon shot, playful game. Immediate rounded punch, short warm low-mid pressure thump, compact gunpowder puff, then subtle wooden carriage knock and tiny muted metal recoil clunk. Full-bodied, tactile, clean fast decay. Miniature naval cannon, convincing weight. Close, centered, dry. Pleasant repeated rapidly. No music, voices, ocean, whistle, target impact, debris, ringing metal, rifle crack, huge explosion, long reverb. Accent: round and warm, emphasis on the pressure wave.",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "loop": false,
+    "output_format": "pcm_48000"
+   },
+   "payload_sha256": "18fe6331e4aefb8b",
+   "retake_reason": null,
+   "wall_s": 1.1,
+   "result_headers": {
+    "x-fal-request-id": "01a0d873-6d3e-7560-9182-afefa71d372b",
+    "x-fal-served-from": "b700ce0c-bf74-4262-998f-3a31e8cdc4e1",
+    "x-fal-billable-units": "0"
+   },
+   "status_body": {
+    "status": "COMPLETED",
+    "request_id": "01a0d873-6d3e-7560-9182-afefa71d372b",
+    "response_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d873-6d3e-7560-9182-afefa71d372b",
+    "status_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d873-6d3e-7560-9182-afefa71d372b/status",
+    "cancel_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d873-6d3e-7560-9182-afefa71d372b/cancel",
+    "logs": null,
+    "metrics": {
+     "inference_time": 0.046000003814697266
+    }
+   },
+   "cost_pro_rata_usd": 0.001,
+   "cost_worst_usd": 0.001,
+   "status": "error",
+   "error": {
+    "detail": [
+     {
+      "type": "string_too_long",
+      "loc": [
+       "body",
+       "text"
+      ],
+      "msg": "String should have at most 450 characters",
+      "input": "Single isolated stylized pirate cannon shot, playful game. Immediate rounded punch, short warm low-mid pressure thump, compact gunpowder puff, then subtle wooden carriage knock and tiny muted metal recoil clunk. Full-bodied, tactile, clean fast decay. Miniature naval cannon, convincing weight. Close, centered, dry. Pleasant repeated rapidly. No music, voices, ocean, whistle, target impact, debris, ringing metal, rifle crack, huge explosion, long reverb. Accent: round and warm, emphasis on the pressure wave.",
+      "ctx": {
+       "max_length": 450
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "cannon_b",
+   "take": 1,
+   "endpoint": "fal-ai/elevenlabs/sound-effects/v2",
+   "request_id": "01a0d873-7259-7950-bc2f-aeecc96a3502",
+   "utc": "2026-09-25T12:04:00.569491Z",
+   "payload": {
+    "text": "Single isolated stylized pirate cannon shot, playful game. Immediate rounded punch, short warm low-mid pressure thump, compact gunpowder puff, then subtle wooden carriage knock and tiny muted metal recoil clunk. Full-bodied, tactile, clean fast decay. Miniature naval cannon, convincing weight. Close, centered, dry. Pleasant repeated rapidly. No music, voices, ocean, whistle, target impact, debris, ringing metal, rifle crack, huge explosion, long reverb. Accent: drier and sturdier, clearer wooden recoil knock.",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "loop": false,
+    "output_format": "pcm_48000"
+   },
+   "payload_sha256": "eda131d5c599121f",
+   "retake_reason": null,
+   "wall_s": 1.0,
+   "result_headers": {
+    "x-fal-request-id": "01a0d873-7259-7950-bc2f-aeecc96a3502",
+    "x-fal-served-from": "b700ce0c-bf74-4262-998f-3a31e8cdc4e1",
+    "x-fal-billable-units": "0"
+   },
+   "status_body": {
+    "status": "COMPLETED",
+    "request_id": "01a0d873-7259-7950-bc2f-aeecc96a3502",
+    "response_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d873-7259-7950-bc2f-aeecc96a3502",
+    "status_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d873-7259-7950-bc2f-aeecc96a3502/status",
+    "cancel_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d873-7259-7950-bc2f-aeecc96a3502/cancel",
+    "logs": null,
+    "metrics": {
+     "inference_time": 0.04499983787536621
+    }
+   },
+   "cost_pro_rata_usd": 0.001,
+   "cost_worst_usd": 0.001,
+   "status": "error",
+   "error": {
+    "detail": [
+     {
+      "type": "string_too_long",
+      "loc": [
+       "body",
+       "text"
+      ],
+      "msg": "String should have at most 450 characters",
+      "input": "Single isolated stylized pirate cannon shot, playful game. Immediate rounded punch, short warm low-mid pressure thump, compact gunpowder puff, then subtle wooden carriage knock and tiny muted metal recoil clunk. Full-bodied, tactile, clean fast decay. Miniature naval cannon, convincing weight. Close, centered, dry. Pleasant repeated rapidly. No music, voices, ocean, whistle, target impact, debris, ringing metal, rifle crack, huge explosion, long reverb. Accent: drier and sturdier, clearer wooden recoil knock.",
+      "ctx": {
+       "max_length": 450
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "cannon_c",
+   "take": 1,
+   "endpoint": "fal-ai/elevenlabs/sound-effects/v2",
+   "request_id": "01a0d873-778e-7022-841f-6a69b6dbde3d",
+   "utc": "2026-09-25T12:04:01.898976Z",
+   "payload": {
+    "text": "Single isolated stylized pirate cannon shot, playful game. Immediate rounded punch, short warm low-mid pressure thump, compact gunpowder puff, then subtle wooden carriage knock and tiny muted metal recoil clunk. Full-bodied, tactile, clean fast decay. Miniature naval cannon, convincing weight. Close, centered, dry. Pleasant repeated rapidly. No music, voices, ocean, whistle, target impact, debris, ringing metal, rifle crack, huge explosion, long reverb. Accent: brighter, for clarity on small phone speakers.",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "loop": false,
+    "output_format": "pcm_48000"
+   },
+   "payload_sha256": "eed271900904ee2e",
+   "retake_reason": null,
+   "wall_s": 1.1,
+   "result_headers": {
+    "x-fal-billable-units": "0",
+    "x-fal-request-id": "01a0d873-778e-7022-841f-6a69b6dbde3d",
+    "x-fal-served-from": "49f6b39f-3d8f-4138-ab21-b14f218ec30a"
+   },
+   "status_body": {
+    "status": "COMPLETED",
+    "request_id": "01a0d873-778e-7022-841f-6a69b6dbde3d",
+    "response_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d873-778e-7022-841f-6a69b6dbde3d",
+    "status_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d873-778e-7022-841f-6a69b6dbde3d/status",
+    "cancel_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d873-778e-7022-841f-6a69b6dbde3d/cancel",
+    "logs": null,
+    "metrics": {
+     "inference_time": 0.046000003814697266
+    }
+   },
+   "cost_pro_rata_usd": 0.001,
+   "cost_worst_usd": 0.001,
+   "status": "error",
+   "error": {
+    "detail": [
+     {
+      "type": "string_too_long",
+      "loc": [
+       "body",
+       "text"
+      ],
+      "msg": "String should have at most 450 characters",
+      "input": "Single isolated stylized pirate cannon shot, playful game. Immediate rounded punch, short warm low-mid pressure thump, compact gunpowder puff, then subtle wooden carriage knock and tiny muted metal recoil clunk. Full-bodied, tactile, clean fast decay. Miniature naval cannon, convincing weight. Close, centered, dry. Pleasant repeated rapidly. No music, voices, ocean, whistle, target impact, debris, ringing metal, rifle crack, huge explosion, long reverb. Accent: brighter, for clarity on small phone speakers.",
+      "ctx": {
+       "max_length": 450
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "cannon_a",
+   "take": 1,
+   "endpoint": "fal-ai/elevenlabs/sound-effects/v2",
+   "request_id": "01a0d874-0123-7b40-8e84-96aef4a41b5d",
+   "utc": "2026-09-25T12:04:40.470022Z",
+   "payload": {
+    "text": "Isolated stylized pirate cannon shot, playful game. Immediate rounded punch, short warm low-mid pressure thump, compact powder puff, then subtle wooden carriage knock and tiny muted metal clunk. Tactile, full-bodied, fast clean decay. Small cannon, real weight. Close, centered, dry. Pleasant repeated fast. No music, voices, ocean, whistle, impact, debris, ringing metal, rifle crack, big explosion, reverb. Accent: round, warm pressure-wave focus.",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "loop": false,
+    "output_format": "pcm_48000"
+   },
+   "payload_sha256": "808b77df071601db",
+   "retake_reason": null,
+   "wall_s": 4.4,
+   "result_headers": {
+    "x-fal-request-id": "01a0d874-0123-7b40-8e84-96aef4a41b5d",
+    "x-fal-served-from": "b6e83d3b-6453-4ad6-a714-89dee9e262ba",
+    "x-fal-billable-units": "1"
+   },
+   "status_body": {
+    "status": "COMPLETED",
+    "request_id": "01a0d874-0123-7b40-8e84-96aef4a41b5d",
+    "response_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d874-0123-7b40-8e84-96aef4a41b5d",
+    "status_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d874-0123-7b40-8e84-96aef4a41b5d/status",
+    "cancel_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d874-0123-7b40-8e84-96aef4a41b5d/cancel",
+    "logs": null,
+    "metrics": {
+     "inference_time": 3.302000045776367
+    }
+   },
+   "cost_pro_rata_usd": 0.001,
+   "cost_worst_usd": 0.001,
+   "status": "ok",
+   "file": "cannon_a_take1.wav",
+   "bytes": 92204,
+   "audio": {
+    "url": "https://v3b.fal.media/files/b/0aabd6bb/6uHAX5KJKcZcfAo-xQ5AH_sound_effect.wav",
+    "content_type": "audio/L16; rate=48000; channels=2",
+    "file_name": "sound_effect.wav",
+    "file_size": 92204
+   },
+   "billable_units": 1.0,
+   "billed_usd": 0.002
+  },
+  {
+   "id": "cannon_b",
+   "take": 1,
+   "endpoint": "fal-ai/elevenlabs/sound-effects/v2",
+   "request_id": "01a0d874-15c6-7023-bfa6-3a37ab41bfba",
+   "utc": "2026-09-25T12:04:45.785360Z",
+   "payload": {
+    "text": "Isolated stylized pirate cannon shot, playful game. Immediate rounded punch, short warm low-mid pressure thump, compact powder puff, then subtle wooden carriage knock and tiny muted metal clunk. Tactile, full-bodied, fast clean decay. Small cannon, real weight. Close, centered, dry. Pleasant repeated fast. No music, voices, ocean, whistle, impact, debris, ringing metal, rifle crack, big explosion, reverb. Accent: dry, sturdy, clear wooden recoil.",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "loop": false,
+    "output_format": "pcm_48000"
+   },
+   "payload_sha256": "38029f9ff735cae1",
+   "retake_reason": null,
+   "wall_s": 4.4,
+   "result_headers": {
+    "x-fal-billable-units": "1",
+    "x-fal-served-from": "11496c84-a2e8-482e-be90-7abc2fe64105",
+    "x-fal-request-id": "01a0d874-15c6-7023-bfa6-3a37ab41bfba"
+   },
+   "status_body": {
+    "status": "COMPLETED",
+    "request_id": "01a0d874-15c6-7023-bfa6-3a37ab41bfba",
+    "response_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d874-15c6-7023-bfa6-3a37ab41bfba",
+    "status_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d874-15c6-7023-bfa6-3a37ab41bfba/status",
+    "cancel_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d874-15c6-7023-bfa6-3a37ab41bfba/cancel",
+    "logs": null,
+    "metrics": {
+     "inference_time": 3.320000171661377
+    }
+   },
+   "cost_pro_rata_usd": 0.001,
+   "cost_worst_usd": 0.001,
+   "status": "ok",
+   "file": "cannon_b_take1.wav",
+   "bytes": 92204,
+   "audio": {
+    "url": "https://v3b.fal.media/files/b/0aabd6bc/OkoS8_RMNnLcfGkxs3Ag-_sound_effect.wav",
+    "content_type": "audio/L16; rate=48000; channels=2",
+    "file_name": "sound_effect.wav",
+    "file_size": 92204
+   },
+   "billable_units": 1.0,
+   "billed_usd": 0.002
+  },
+  {
+   "id": "cannon_c",
+   "take": 1,
+   "endpoint": "fal-ai/elevenlabs/sound-effects/v2",
+   "request_id": "01a0d874-2abd-7943-8e60-978a97134a53",
+   "utc": "2026-09-25T12:04:51.152211Z",
+   "payload": {
+    "text": "Isolated stylized pirate cannon shot, playful game. Immediate rounded punch, short warm low-mid pressure thump, compact powder puff, then subtle wooden carriage knock and tiny muted metal clunk. Tactile, full-bodied, fast clean decay. Small cannon, real weight. Close, centered, dry. Pleasant repeated fast. No music, voices, ocean, whistle, impact, debris, ringing metal, rifle crack, big explosion, reverb. Accent: brighter, clear on phone speaker.",
+    "duration_seconds": 0.5,
+    "prompt_influence": 0.6,
+    "loop": false,
+    "output_format": "pcm_48000"
+   },
+   "payload_sha256": "c955b6110a6a88f3",
+   "retake_reason": null,
+   "wall_s": 4.4,
+   "result_headers": {
+    "x-fal-billable-units": "1",
+    "x-fal-served-from": "49f6b39f-3d8f-4138-ab21-b14f218ec30a",
+    "x-fal-request-id": "01a0d874-2abd-7943-8e60-978a97134a53"
+   },
+   "status_body": {
+    "status": "COMPLETED",
+    "request_id": "01a0d874-2abd-7943-8e60-978a97134a53",
+    "response_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d874-2abd-7943-8e60-978a97134a53",
+    "status_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d874-2abd-7943-8e60-978a97134a53/status",
+    "cancel_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d874-2abd-7943-8e60-978a97134a53/cancel",
+    "logs": null,
+    "metrics": {
+     "inference_time": 2.5230000019073486
+    }
+   },
+   "cost_pro_rata_usd": 0.001,
+   "cost_worst_usd": 0.001,
+   "status": "ok",
+   "file": "cannon_c_take1.wav",
+   "bytes": 92204,
+   "audio": {
+    "url": "https://v3b.fal.media/files/b/0aabd6bc/eapj6jvqK1zAfK88xVPPP_sound_effect.wav",
+    "content_type": "audio/L16; rate=48000; channels=2",
+    "file_name": "sound_effect.wav",
+    "file_size": 92204
+   },
+   "billable_units": 1.0,
+   "billed_usd": 0.002
+  }
+ ]
+}

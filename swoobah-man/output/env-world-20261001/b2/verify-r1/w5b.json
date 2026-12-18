@@ -1,0 +1,64 @@
+{
+ "N-ref": {
+  "state": [
+   "zone1:true",
+   "zone2:false"
+  ],
+  "errs": 1
+ },
+ "N-wait": {
+  "state": [
+   "zone1:true",
+   "zone2:false"
+  ],
+  "errs": 1,
+  "vsNref": [
+   1071,
+   1055
+  ]
+ },
+ "HANG-wait": {
+  "state": [
+   "zone1:true",
+   "zone2:false"
+  ],
+  "errs": 1,
+  "vsNref": [
+   1071,
+   1055
+  ]
+ },
+ "LATE-wait": {
+  "state": [
+   "zone1:true",
+   "zone2:false"
+  ],
+  "errs": 1,
+  "vsNref": [
+   1071,
+   1055
+  ]
+ },
+ "LATE-nowait": {
+  "state": [
+   "zone1:true",
+   "zone2:false"
+  ],
+  "errs": 1,
+  "vsNref": [
+   0,
+   0
+  ]
+ },
+ "N-ref2": {
+  "state": [
+   "zone1:true",
+   "zone2:false"
+  ],
+  "errs": 1,
+  "vsNref": [
+   0,
+   0
+  ]
+ }
+}

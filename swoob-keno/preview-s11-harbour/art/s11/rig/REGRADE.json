@@ -1,0 +1,78 @@
+{
+ "fit": "per-channel gain = mean(new)/mean(d14) over bastion stone+wood px outside the water mask (bl x60-470 y1000-1536, br x2280-2752 y1000-1536, greens excluded), new = art/s11/backdrop/desktop-s11.png (round 2). Contrast-preserving. Round 3: refit on the round-3 plate.",
+ "gainRGB": {
+  "bl": [
+   0.8156999945640564,
+   0.6973999738693237,
+   0.8064000010490417
+  ],
+  "br": [
+   1.1333999633789062,
+   0.8317999839782715,
+   0.792900025844574
+  ]
+ },
+ "regions": {
+  "barrel_bl": [
+   292,
+   767,
+   220,
+   185
+  ],
+  "barrel_br": [
+   514,
+   767,
+   221,
+   164
+  ],
+  "basepatch_bl": [
+   544,
+   2,
+   282,
+   257
+  ],
+  "basepatch_br": [
+   2,
+   510,
+   281,
+   255
+  ],
+  "bastion_bl": [
+   2,
+   2,
+   540,
+   506
+  ],
+  "carriage_bl": [
+   838,
+   510,
+   233,
+   209
+  ],
+  "carriage_br": [
+   1073,
+   510,
+   231,
+   208
+  ],
+  "occluder_bl": [
+   1490,
+   767,
+   248,
+   130
+  ],
+  "occluder_br": [
+   1740,
+   767,
+   247,
+   126
+  ],
+  "occluder_phone": [
+   737,
+   767,
+   265,
+   164
+  ]
+ },
+ "untouched": "shadow_*, fire_*, muzzle_*, splash_*, spray, anchor; alpha of every region"
+}

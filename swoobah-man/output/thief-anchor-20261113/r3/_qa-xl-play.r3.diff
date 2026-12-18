@@ -1,0 +1,105 @@
+--- output/thief-anchor-20261113/r3/_qa-xl-play.pre-r3.mjs	2026-09-21 21:17:19.687763800 +0200
++++ _qa-xl-play.mjs	2026-11-13 17:23:41.898416800 +0100
+@@ -799,6 +799,34 @@
+   if (CONTROL && servedMd5 === EXPECTED_MD5 && !CONTROLS[CONTROL].runtime) throw new Error(`control ${CONTROL}: served xlplay was not mutated`);
+   console.log(`  served xlplay md5 ${servedMd5}${CONTROL ? ' (deliberate mutant; base asserted)' : ' (asserted)'}`);
+ 
++  /* S46 r3 (2026-11-13) · WHERE THE WARDEN'S BODY IS, read off the SERVED bytes. Since S46 r2 his
++   * contact shadow sits ON his logical point and the whole figure is raised by the one-shadow-rule
++   * drop for his facing (js/xlplay.js drawHunter: `lift = (HUNTER_ART_LIFT_CELLS + hdrop) * s`).
++   * 1c used to probe the logical point, which was his body when the body sat 0.16 squares above it;
++   * it is now his shadow. So 1c probes `y - hdrop * s`, the same body-relative point as before the
++   * move. The drop is NOT copied in as a literal: it is shadowDrop()'s own arithmetic on the
++   * constants and the ART_FOOT_FRAC row in the file the browser actually received (a mutant under
++   * a control), so a re-lift in the engine moves this probe with the picture. None of these
++   * constants is on the module's export object, hence the source read (as _qa-warden-shadow does). */
++  const servedSrc = servedBytes.toString('utf8');
++  const srcNum = (name) => {
++    const m = servedSrc.match(new RegExp('var\\s+' + name + '\\s*=\\s*(-?[0-9.]+)'));
++    if (!m) throw new Error(`constant ${name} not found in served js/xlplay.js`);
++    return Number(m[1]);
++  };
++  const HUNTER_DROP = (() => {
++    const m = servedSrc.match(/\/\* @generated tools\/foot-lines\.py \*\/\s*\n\s*var ART_FOOT_FRAC = ([\s\S]*?);\n/);
++    if (!m) throw new Error('ART_FOOT_FRAC block not found in served js/xlplay.js');
++    const row = JSON.parse(m[1].replace(/'/g, '"')).hunter || {};
++    const lift = srcNum('HUNTER_ART_LIFT_CELLS'), rad = srcNum('HUNTER_ART_RADIUS_CELLS');
++    const ry = srcNum('PLAYER_SHADOW_RY_CELLS') * 1.2, fallback = srcNum('HUNTER_ART_SHADOW_DROP_CELLS');
++    const out = {};
++    for (const k of ['U', 'D', 'L', 'R']) {
++      out[k] = typeof row[k] === 'number' ? (-lift + (2 * row[k] - 1) * rad) + ry : fallback;
++    }
++    return out;
++  })();
++
+   browser = await puppeteer.launch({
+     executablePath: CHROME, headless: true, protocolTimeout: 600000,   // S32: the 13k frame-compare evaluate is long; under machine load (OneDrive syncing the render output) the 180 s default tripped
+     args: ['--no-sandbox', '--force-device-scale-factor=1'],
+@@ -940,7 +968,7 @@
+   console.log('');
+   console.log('  1 · the three circles, measured as ink on the canvas');
+ 
+-  const vis = await page.evaluate(async () => {
++  const vis = await page.evaluate(async (HUNTER_DROP) => {
+     const Q = window.__qa, P = window.SwoobahXLPlay, R = window.SwoobahXLRound;
+     const out = {};
+ 
+@@ -1070,9 +1098,13 @@
+     P.__forceBuster(true, DOT, 'A');
+     Q.step(FR);
+     const probe0 = P.__hunter();
++    /* S46 r3: the facing is read while he is still on the board — it picks the drop row */
++    const hface = P.__hunterFacing();
++    const hdrop = HUNTER_DROP[hface];
++    if (typeof hdrop !== 'number' || !isFinite(hdrop)) throw new Error('1c: no hunter drop for facing ' + hface);
+     P.__resetWalker(); P.__placeAt(28, 23); P.repaint();
+     const hs = P.__cellPx(probe0.col, probe0.row);
+-    const hxy = [probe0.x, probe0.y];
++    const hxy = [probe0.x, probe0.y - hdrop * hs];   // S46 r3: on his raised body, not on his shadow
+     const hr = P.HUNTER_RADIUS_CELLS * hs;
+     const hA = Q.patch(hxy[0], hxy[1], hr + 3);
+     P.__forceBuster(true, DOT, 'A');
+@@ -1082,6 +1114,7 @@
+     out.hunterRepeat = !!probe && probe.x === probe0.x && probe.y === probe0.y &&
+                        probe.col === probe0.col && probe.row === probe0.row;
+     out.hunterCell = [probe0.col, probe0.row];
++    out.hunterFace = hface; out.hunterDrop = hdrop;
+     out.hunterSpawn = probe0.spawn;
+     out.hunterOnLane = window.SwoobahBoardXL.isWalkable(probe0.col, probe0.row);
+     out.hunter = {
+@@ -1095,7 +1128,7 @@
+     out.hunter.contrast = Q.contrast(out.hunter.ink, out.hunter.bg);
+     out.hunter.toConst = Q.dist(out.hunter.ink, out.hunter.want);
+     return out;
+-  });
++  }, HUNTER_DROP);
+ 
+   const rgb = (c) => `rgb(${c[0].toFixed(0)},${c[1].toFixed(0)},${c[2].toFixed(0)})`;
+   try {   // S32 diagnostics: crop what the dead-rope sample saw
+@@ -1179,8 +1212,15 @@
+      * its own must-fail control (`camowarden`) so it cannot be self-passing. */
+     const dL = key === 'hunter' ? _lab(v.ink)[0] - _lab(v.bg)[0] : 0;
+     const dE = key === 'hunter' ? _dE00(v.ink, v.bg) : 0;
++    /* S46 r3 · 2026-11-13 · OWNER RULING (Tim): the dE00 floor of 1c ONLY goes 18 -> 17.
++     * Measured 17.4 after the anchor move (S46 r2 raised the warden onto his drop, the probe follows
++     * him up). The warden's ink is unchanged at rgb(161,84,72); what moved is the backdrop: one
++     * square up the lane is lighter, so the same body separates from it by less. Tim accepted the
++     * raised warden as is. The dL* floor (12), the WCAG 2.0 limb, coverage, declared colour, sample
++     * size, lane and re-summon terms are untouched, and `camowarden` must still drive 1c red. */
++    const HUNTER_DE00_FLOOR = 17;
+     const seen = key === 'hunter'
+-      ? (v.contrast >= 2.0 || (Math.abs(dL) >= 12 && dE >= 18))
++      ? (v.contrast >= 2.0 || (Math.abs(dL) >= 12 && dE >= HUNTER_DE00_FLOOR))
+       : v.contrast >= 2.0;
+     const pass = v.cov.frac >= 0.60 && seen && v.toConst <= 55 && v.cov.px > 100 &&
+                  (key !== 'rope' || (vis.ropeReplayMatched === true && v.ink[3] >= 150)) &&
+@@ -1190,7 +1230,8 @@
+        `covers ${(100 * v.cov.frac).toFixed(1)}% of its own ${v.cov.px}px footprint · ` +
+        `${v.toConst.toFixed(1)} from its declared colour` +
+        (key === 'hunter' ? ` · SEEN AS A DARK OBJECT: dL* ${dL >= 0 ? '+' : ''}${dL.toFixed(1)} ` +
+-                           `(floor +-12) · dE00 ${dE.toFixed(1)} (floor 18) · the WCAG floor 2.0 is ` +
++                           `(floor +-12) · dE00 ${dE.toFixed(1)} (floor ${HUNTER_DE00_FLOOR}, owner ruling 2026-11-13) · ` +
++                           `probed on the raised body, facing ${vis.hunterFace}, drop ${vis.hunterDrop.toFixed(4)} · the WCAG floor 2.0 is ` +
+                            `unreachable below this lane (ceiling 1.91:1), so the disjunction is the claim` : '') +
+        (key === 'rope' ? ` · MEASURED ON THE ROPE'S OWN INK: ${v.ink[3]} px masked from ` +
+                          `${vis.rope.sheet} frame ${vis.rope.sheetFrame} (floor 150) — for reference the ` +

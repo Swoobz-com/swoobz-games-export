@@ -1,0 +1,53 @@
+S44 served xlplay md5 18650781923c1e7ad875167239c99625 (asserted) chrome.exe before launch 3
+S44 launch {"utc":"2026-09-23T13:06:50.364Z","cpuLoad":100,"chromeArgs":["--window-size=1616,1020","--force-color-profile=srgb","--disable-lcd-text","--disable-features=CalculateNativeWinOcclusion","--disable-backgrounding-occluded-windows","--disable-renderer-backgrounding","--disable-background-timer-throttling"],"chromeFlagsOk":true,"osDisplays":"[{\"Name\":\"Parsec Virtual Display Adapter\",\"CurrentHorizontalResolution\":3440,\"CurrentVerticalResolution\":1440,\"CurrentRefreshRate\":60,\"Status\":\"OK\"},{\"Name\":\"AMD Radeon(TM) Graphics\",\"CurrentHorizontalResolution\":null,\"CurrentVerticalResolution\":null,\"CurrentRefreshRate\":null,\"Status\":\"OK\"},{\"Name\":\"NVIDIA GeForce RTX 4070 SUPER\",\"CurrentHorizontalResolution\":5120,\"CurrentVerticalResolution\":1440,\"CurrentRefreshRate\":239,\"Status\":\"OK\"}]"}
+SYMBOL census window.SwoobahXLPlay.__castS41 typeof=function grep=1
+SYMBOL warm-drain window.SwoobahXLPlay.__s41DispWarm typeof=function grep=2
+SYMBOL per-paint-source window.SwoobahXLPlay.__s41Drawn typeof=function grep=2
+SYMBOL late-pending-drain window.SwoobahXLPlay.__castS41().dispCache.latePending typeof=undefined grep=0
+SYMBOL record-fill-drain window.SwoobahXLPlay.__castS41().dispCache.fillQueued typeof=undefined grep=0
+SYMBOL late-fill-drain window.SwoobahXLPlay.__castS41().dispCache.lateQueued typeof=undefined grep=0
+N-A {"clause":"late-pending-drain","symbol":"window.SwoobahXLPlay.__castS41().dispCache.latePending","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+N-A {"clause":"record-fill-drain","symbol":"window.SwoobahXLPlay.__castS41().dispCache.fillQueued","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+N-A {"clause":"late-fill-drain","symbol":"window.SwoobahXLPlay.__castS41().dispCache.lateQueued","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+S44 display refresh {"medianDeltaMs":16.6,"hz":60}
+S44-WAIT {"ms":0,"building":0,"queued":0}
+S44-WAIT-CLEAR mechanism=shipped-cap warm/drain counters all zero {"building":0,"queued":0}
+cache cyan: scale 2 sheets 20 cached 20 records 74 keys ["36x34","33x31","31x29","38x35","41x38","44x41","47x44"] 9.21 MB (2x source decoded 20.15 MB)
+cache violet: scale 2 sheets 20 cached 20 records 85 keys ["41x42","38x39","33x34","31x32","36x37","44x45","47x49"] 10.4 MB (2x source decoded 22.31 MB)
+cache total 19.61 MB · built 159 · building 0 · queued 0 · off false · maxRatio 0.5
+ok   A cache: both figures cached, nothing in flight  {"cyanMb":9.21,"violetMb":10.4}
+ok   B cyan idle 30 @ 30 fps by clock x 0.9 Hz + phase: all 30 cells within one period, 0 mismatches  {"frames":30,"fps":30,"distinct":30,"mismatches":0,"disp":"36x34","rim":true}
+U1 B cyan idle: keys served on the FIRST sample 0 / ONLY after the 80 ms retry 0 [] / of 30; retries 30
+N-A {"clause":"B cyan idle: late-or-record service guard","symbol":"displayServed","typeof":"boolean","grepCount":0,"status":"N-A asserted absence"}
+ok   C cyan move 24 cells by the odometer (2 tiles a loop), 0 mismatches, all cells over 4 tiles  {"frames":24,"fps":30,"distinct":24,"mismatches":0}
+U1 C cyan move: keys served on the FIRST sample 0 / ONLY after the 80 ms retry 0 [] / of 24; retries 24
+N-A {"clause":"C cyan move: late-or-record service guard","symbol":"displayServed","typeof":"boolean","grepCount":0,"status":"N-A asserted absence"}
+ok   D cyan power 12 @ 30 looping over 400 ms: 12 distinct, 2 wraps in a 1 s spook, 0 mismatches  {"frames":12,"fps":30,"clipMs":400,"distinct":12,"wraps":2,"mismatches":0}
+ok   E cyan move_in fires at the first step after ghostsInit: stamp == the step's clock, cells 0/1/2 over 100 ms, then move  {"stamp":30033.333333333332,"clock":30033.333333333332,"dir":[-1,0],"rows":["0:move_in#0","40:move_in#1","70:move_in#2","99:move_in#2","100:move#13","133:move#13"]}
+ok   F cyan move_out STAMPED by the walker on the strike arrival (moveOutMs 0/40/70 in the record) while the paint shows power (strike outranks)  {"walker":{"clock":40033.333333333336,"dir":null,"moveOutAtMs":40033.333333333336,"strikeAtMs":40033.333333333336,"tik":{"ghost":0,"strikeAtMs":40033.333333333336},"onThief":true},"rows":["0:power#0 out=0","40:power#1 out=40.0","70:power#2 out=70.0"]}
+ok   F cyan move_out from the walker record (dir null + moveOutAtMs): cells 0/1/2 over 100 ms, then idle  ["0:move_out#0","40:move_out#1","70:move_out#2","99:move_out#2","100:idle#14","133:idle#15"]
+ok   G cyan blink overlay cells 0/1/2 at 40 ms each (3 @ 25 fps), off at 120  ["0:0","20:0","40:1","60:1","80:2","100:2","120:-"]
+ok   B violet idle 30 @ 30 fps by clock x 0.9 Hz + phase: all 30 cells within one period, 0 mismatches  {"frames":30,"fps":30,"distinct":30,"mismatches":0,"disp":"41x42","rim":true}
+U1 B violet idle: keys served on the FIRST sample 0 / ONLY after the 80 ms retry 0 [] / of 30; retries 30
+N-A {"clause":"B violet idle: late-or-record service guard","symbol":"displayServed","typeof":"boolean","grepCount":0,"status":"N-A asserted absence"}
+ok   C violet move 24 cells by the odometer (2 tiles a loop), 0 mismatches, all cells over 4 tiles  {"frames":24,"fps":30,"distinct":24,"mismatches":0}
+U1 C violet move: keys served on the FIRST sample 0 / ONLY after the 80 ms retry 0 [] / of 24; retries 24
+N-A {"clause":"C violet move: late-or-record service guard","symbol":"displayServed","typeof":"boolean","grepCount":0,"status":"N-A asserted absence"}
+ok   D violet power 12 @ 30 looping over 400 ms: 12 distinct, 2 wraps in a 1 s spook, 0 mismatches  {"frames":12,"fps":30,"clipMs":400,"distinct":12,"wraps":2,"mismatches":0}
+ok   E violet move_in fires at the first step after ghostsInit: stamp == the step's clock, cells 0/1/2 over 100 ms, then move  {"stamp":30033.333333333332,"clock":30033.333333333332,"dir":[-1,0],"rows":["0:move_in#0","40:move_in#1","70:move_in#2","99:move_in#2","100:move#1","133:move#1"]}
+ok   F violet move_out STAMPED by the walker on the strike arrival (moveOutMs 0/40/70 in the record) while the paint shows power (strike outranks)  {"walker":{"clock":40033.333333333336,"dir":null,"moveOutAtMs":40033.333333333336,"strikeAtMs":40033.333333333336,"tik":{"ghost":1,"strikeAtMs":40033.333333333336},"onThief":true},"rows":["0:power#0 out=0","40:power#1 out=40.0","70:power#2 out=70.0"]}
+ok   F violet move_out from the walker record (dir null + moveOutAtMs): cells 0/1/2 over 100 ms, then idle  ["0:move_out#0","40:move_out#1","70:move_out#2","99:move_out#2","100:idle#22","133:idle#23"]
+ok   G violet blink overlay cells 0/1/2 at 40 ms each (3 @ 25 fps), off at 120  ["0:0","20:0","40:1","60:1","80:2","100:2","120:-"]
+ok   H purity: 24 states forward / reversed / forward — max |delta| < 2 is read-back, >= 2 fails  24/24 below floor
+H lsbNote: 0 measured state(s) below floor
+H warm-up vs first measured pass: 2 of 24 states differ [{"label":"0 idle+0","diff":{"px":821760,"maxDelta":100,"bbox":[108,0,1345,746]}},{"label":"0 idle+250","diff":{"px":821800,"maxDelta":100,"bbox":[108,0,1345,746]}}]
+ok   H warm-up delta is confined to the two named first-cache cyan idle states (a third state fails)  [{"label":"0 idle+0","diff":{"px":821760,"maxDelta":100,"bbox":[108,0,1345,746]}},{"label":"0 idle+250","diff":{"px":821800,"maxDelta":100,"bbox":[108,0,1345,746]}}]
+N-A {"clause":"H fillsInPaint (no lazy cell fill in a paint)","symbol":"fillsInPaint","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+FAIL H (fillsInPaint N-A on this tree) the rest of the build-cost conjunction: oneShotSync delta 22 >= one-shot records 22, building 0, oneShotAsync 0, syncBuilds 0, keys within cap true, kernel cells by builds 0 <= NaN  {"oneShotSync":55}
+N-A {"clause":"H decodeDead (round-11 counter)","symbol":"decodeDead","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+N-A {"clause":"H scratchBlits (round-11 counter)","symbol":"scratchBlits","typeof":"undefined","grepCount":0,"status":"N-A asserted absence"}
+U1 TOTALS: keys served on the FIRST sample 0, ONLY after the 80 ms retry 0, of 108
+S44 checks scored 18, named N-A rows 10 [late-pending-drain (window.SwoobahXLPlay.__castS41().dispCache.latePending typeof undefined grep 0); record-fill-drain (window.SwoobahXLPlay.__castS41().dispCache.fillQueued typeof undefined grep 0); late-fill-drain (window.SwoobahXLPlay.__castS41().dispCache.lateQueued typeof undefined grep 0); B cyan idle: late-or-record service guard (displayServed typeof boolean grep 0); C cyan move: late-or-record service guard (displayServed typeof boolean grep 0); B violet idle: late-or-record service guard (displayServed typeof boolean grep 0); C violet move: late-or-record service guard (displayServed typeof boolean grep 0); H fillsInPaint (no lazy cell fill in a paint) (fillsInPaint typeof undefined grep 0); H decodeDead (round-11 counter) (decodeDead typeof undefined grep 0); H scratchBlits (round-11 counter) (scratchBlits typeof undefined grep 0)]
+RED - 1 failure(s) · pageerrors 0
+
+--- stderr ---

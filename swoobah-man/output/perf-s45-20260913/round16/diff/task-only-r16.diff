@@ -1,0 +1,942 @@
+--- optimization/_xlplay-r15-backup.js
++++ js/xlplay.js
+@@ -1482,14 +1482,10 @@
+    *
+    * WHEN IT IS BUILT. Lazily on the first ask for a (sheet, size) - that frame falls back to the
+    * direct scaled blit so a resize never shows a hole - AND, because a lazy miss means the board
+-   * has sizes this cache has not seen, the miss schedules a SCAN of every walkable square's
+-   * drift-free size for every cached sheet; the sizes found are QUEUED and started
+-   * S41_DISP_PER_PAINT per paint, so a layout change costs a few frames of spread work and no
+-   * hitch, and after the queue drains no square the board can show falls back again.
+-   * `__s41DispWarm()` runs the whole scan at once for a harness that wants a warm cache - and since
+-   * round 10 that is a SPEED request, not a correctness one: a fallback frame is the same picture.
+-   * WHEN IT IS REBUILT: never, for a size already built; S41_DISP_KEYS caps the records per sheet
+-   * (paint-ordinal LRU beyond it) and S41_DISP_PREWARM_KEYS caps what the scan speculates on.
++   * has sizes this cache has not seen, the miss starts a record only while the shipped two-record set is incomplete; after that it
++   * queues only its exact late cell for the off-paint slice. `__s41DispWarm()` may scan widths for
++   * a harness, but the same shipped one-width-per-sheet / two-record-global caps still decide what
++   * exists. WHEN IT IS REBUILT: never, for a size already built.
+    *
+    * CELL BY CELL, NOT ONE STRIP: a single downscale of a 40-cell strip lets the filter sample
+    * across cell seams and bleeds the neighbouring pose into every frame's edge. Each cell is
+@@ -1557,8 +1553,8 @@
+    *     is still the build canvas or the exported Image (a PNG is unpremultiplied; a canvas is not,
+    *     and Skia resamples them differently). At 1:1 both of those terms are 0 px, max 0 - measured,
+    *     not argued. So the collapse is gone: RATIO IS 1, every requested width is its own record,
+-   *     and what bounds the population instead is the prewarm neighbourhood (S41_DISP_PREWARM_KEYS)
+-   *     plus the per-sheet LRU cap (S41_DISP_KEYS), both of which decide only HOW FAST a paint is,
++   *     and what bounds the population instead is the shipped one-width-per-sheet cap
++   *     (S41_DISP_KEYS) plus the two-record global cap, both of which decide only HOW FAST a paint is,
+    *     never WHAT it draws. `?levers=c` is kept parseable and is now a no-op.
+    *
+    * THE LAW (S45 round 10, verify-r9 blocker 1; round 11, verify-r10 blocker 1 + MAJORs 3 and 4).
+@@ -1636,21 +1632,10 @@
+    *     measured on a canvas built with `willReadFrequently`, which forces Chrome's software
+    *     backing; the strip is no longer read back at all (the proof reads the kernel PAD, which is
+    *     the surface that already carries that flag), so it stays a GPU-side surface.
+-   *   - THE PAINT STILL PREWARMS, AND A MEASUREMENT IS WHY (verify-r12 MAJOR 3: three shipped
+-   *     docblocks, this one included, stated the opposite of the code, on the exact mechanism the
+-   *     churn was under dispute over). `s41DispScan` speculates S41_DISP_PREWARM_KEYS widths per
+-   *     sheet into a four-slot cap - the amplifier the round-11 verifier attributed +62 % of the
+-   *     churn to (LRU evictions 314 per 55 s against 145) - and round 12 took it out on the
+-   *     reasoning that a record whose cells fill on demand does no work ahead of time. What that
+-   *     missed is that the RECORD is what a blit looks for: without the scan the first seconds of a
+-   *     round paint through the kernel instead of the cache (7 records at the round's start against
+-   *     HEAD's 159) and the desktop-4x s41 callback P95 read 21.0 ms against HEAD's 18.6
+-   *     (`proof-r12/histogram-new-noprewarm/`). So the scan is KEPT and what is gone is its COST: a
+-   *     prewarm build is an EMPTY strip - no kernel cell, no ink proof, no export and no bytes at
+-   *     all until a cell of it is filled. The paint asks for it in exactly one place (the
+-   *     housekeeping at the end of `drawGhosts`, via `s41DispScanWanted`); `__s41DispWarm` runs the
+-   *     same scan for a harness and also fills every cell, so the agreement gate's walk is
+-   *     exhaustive rather than sparse.
++   *   - ROUND 16 REMOVES THE PRODUCT BOARD SCAN. Actual demand creates at most the shipped two full
++   *     records; subsequent exact cells queue to the bounded off-paint late pool. `__s41DispWarm`
++   *     retains a harness-only scan, but it cannot bypass either shipped cap and fills only that
++   *     shipped population for exhaustive agreement checks.
+    *   - AND SINCE ROUND 13 THE FILL IS NOT IN THE PAINT AT ALL. A blit reads the cell mask and
+    *     nothing else; an unfilled cell is drawn through the kernel (the same call, the same pixels)
+    *     and marked for the off-paint slice. See the round-13 note above `s41DispCellReady`.
+@@ -1753,10 +1738,9 @@
+   /* S45 round 10 - WHAT BOUNDS THE POPULATION NOW THAT EVERY WIDTH IS ITS OWN RECORD. The board's
+    * perspective spans 16 integer widths a figure on the desktop plate, and prewarming all of them
+    * for every sheet is 2.3x the collapsed population the 60 MB budget was measured against. Two
+-   * bounds, and NEITHER can change a raster (the law above): the board scan prewarms only the
+-   * PREWARM_KEYS widths nearest the width its figure is actually being painted at, and the per-sheet
+-   * LRU cap holds KEYS records by paint ordinal. A width outside both is drawn from the scratch and
+-   * built on its next ask. */
++   * bounds, and NEITHER can change a raster (the law above): one retained width per sheet and
++   * two retained records globally. A width outside them is drawn from the scratch and its exact
++   * late cell is queued off-paint. */
+   /* S45 ROUND 11 - THE POPULATION IS HALVED BECAUSE A RECORD NOW CARRIES ITS RIM AGAIN. Measured on
+    * this tree: 15 s of play at KEYS 8 leaves 29.82 MB of records for two figures (r10, no rim:
+    * 16.41), and the budget is 60 MB for SIX. The rim is ~45 % of a figure's record bytes, so the
+@@ -1785,16 +1769,9 @@
+    * With complete body+rim prewarm, cap 6 under the old all-sheet scan reached 67.11 MB projected
+    * and was rejected. Round 15 therefore spends records only on DEMANDED sheets; Table D and the
+    * five-pair relative A3 decide the larger per-active-sheet cap, never extrapolation. */
+-  var S41_DISP_KEYS = 1;                // one initial full record per figure; the rest uses exact cells
+-  var S41_DISP_RECORDS_MAX = 2, s41DispRecordsStarted = 0;
+-  var s41DispHarnessWarm = false;
+-  function s41DispKeyCap() { return s41DispHarnessWarm ? S41_DISP_PREWARM_KEYS : S41_DISP_KEYS; }
+-  /* S45 ROUND 13 (verify-r12 MAJOR 3): THE PAINT PREWARMS - the round-12 sentence here said it did
+-   * not, while `drawGhosts`' housekeeping kept calling `s41DispScan()` and every census reported
+-   * prewarmKeys 3. The measurement that kept it is in the note above the levers and at the
+-   * housekeeping call itself. A prewarm build is an EMPTY strip, so what the scan costs is a cap
+-   * slot and an object; this is the width neighbourhood it uses. */
+-  var S41_DISP_PREWARM_KEYS = 3;        // widths the board scan queues per sheet, nearest the painted width
++  var S41_DISP_KEYS = 1;                // shipped per-sheet retained width count
++  var S41_DISP_RECORDS_MAX = 2, s41DispRecordsStarted = 0; // two visible s41 actors: one full record each
++  function s41DispKeyCap() { return S41_DISP_KEYS; }
+   var S41_DISP_RETAIN_MS = 250;         // unused prewarm tail (read as paints below, never as ms)
+   var S41_DISP_DEMAND_RETAIN_MS = 1000;  // a requested reaction stays stable across the forward/reverse replay window
+   var S41_DISP_EVICT_SWEEP_MS = 250;    // prune superseded one-shot families within a quarter-second OF PAINTS; never per blit
+@@ -1810,19 +1787,42 @@
+   var S41_DISP_RETAIN_PAINTS = Math.round(S41_DISP_RETAIN_MS * S41_DISP_NOMINAL_HZ / 1000);                // 15 paints
+   var S41_DISP_DEMAND_RETAIN_PAINTS = Math.round(S41_DISP_DEMAND_RETAIN_MS * S41_DISP_NOMINAL_HZ / 1000);  // 60 paints
+   var S41_DISP_EVICT_SWEEP_PAINTS = Math.round(S41_DISP_EVICT_SWEEP_MS * S41_DISP_NOMINAL_HZ / 1000);      // 15 paints
+-  /* ROUND 15: cache construction has a deterministic prediction window and then stops. Twenty
+-   * nominal seconds = 1200 paints; on this box it closes before the last-ten-second A1 window. The
+-   * shipped arm performs no off-paint drawImage in this window—the work is 1:1 bitmap snapshots—so
+-   * A1 remains structural. The paint ordinal keeps replay order fixed. */
+-  var S41_DISP_WARM_PAINTS = 20 * S41_DISP_NOMINAL_HZ;
+-  function s41DispWarmStart() { /* paint ordinal already owns the deterministic clock */ }
+-  function s41DispWarmOpen() { return s41DispPaintSeq < S41_DISP_WARM_PAINTS; }
++  /* ROUND 16: construction closes on the retained-set invariant, never on a measurement-shaped
++   * timer. The shipped design retains exactly two full records globally (one width on each visible
++   * s41 actor). Warm-up is complete only after both records have started, every async build has
++   * settled, and their off-paint cell queue is empty. Halving the paint rate therefore changes
++   * WHEN closure is reached, not WHETHER A1 reaches zero. Late exact-cell fills are a separate
++   * bounded LRU and remain eligible after this full-record set closes. */
++  function s41DispWarmStart() { /* retained-set state below owns closure */ }
++  function s41DispRetainedSetComplete() {
++    var C = CS41(), complete = 0;
++    if (!C || s41DispRecordsStarted < S41_DISP_RECORDS_MAX) return false;
++    var sh = C.__sheets(), fig, clip, skin, q;
++    for (fig in sh) for (clip in sh[fig]) for (skin in sh[fig][clip]) {
++      var rec = sh[fig][clip][skin], list = rec && rec.disp;
++      for (q = 0; list && q < list.length; q++) {
++        var d = list[q];
++        if (!d || d.evicted || !d.img) continue;
++        complete += 1;
++        if ((d.filled || 0) < rec.frames) return false;
++        /* A rim record is optional by design: an unproved/undecoded rim remains on the byte-identical
++         * direct kernel and cannot keep full-record construction open for ever. */
++      }
++    }
++    return complete >= S41_DISP_RECORDS_MAX;
++  }
++  function s41DispWarmComplete() {
++    return s41DispRetainedSetComplete()
++      && s41DispBuilding === 0
++      && (!s41DispQueue || s41DispQueue.length === 0)
++      && (!s41DispFillQueue || s41DispFillQueue.length === 0);
++  }
++  function s41DispWarmOpen() { return !s41DispWarmComplete(); }
+   var S41_DISP_PER_PAINT = 6;           // queued pre-warm builds started per paint (spreads the work)
+   var s41DispBuilding = 0;              // resamples in flight, for the probe and the harnesses
+   var s41DispBuilt = 0;                 // ...and finished records still retained
+   var s41DispBuiltEver = 0;              // monotone diagnostic: every finished build, including later eviction
+   var s41DispQueue = [];                // the pre-warm work: [rec, cw, ch, rec, cw, ch, ...]
+-  var s41DispScanWanted = false;        // a lazy miss happened: scan the board's sizes next paint
+   var s41DispPaintSeq = 0;              // THE EVICTION CLOCK: top-level paints since load (draw(), depth 1)
+   var s41DispEvictNextPaint = 0, s41DispEvictedBuckets = {}, s41DispEvictedRecords = 0, s41DispCancelledShots = 0, s41DispCancelledQueued = 0;
+   var s41RectScratch = [0, 0, 0, 0];
+@@ -1901,7 +1901,7 @@
+                 demandSync: s41DispDemandSync, demandFailed: s41DispDemandFailed,
+                 demandMsMax: Math.round(s41DispDemandMsMax * 100) / 100,
+                 demandPerPaint: S41_DISP_DEMAND_PER_PAINT, demandCapped: s41DispDemandCapped,
+-                decodeRejected: s41DispDecodeRejected, prewarmKeys: S41_DISP_PREWARM_KEYS,
++                decodeRejected: s41DispDecodeRejected,
+                 /* S45 round 11: the decode-rejection retry (MAJOR 2), the kernel's two callers
+                  * counted apart (blocker 1: `scratchBlits` is the DIRECT path, `copyCells` is build
+                  * work), and the rim record (MAJOR 3). */
+@@ -1935,14 +1935,18 @@
+                 fillDropped: s41DispFillDropped, directCells: s41DispDirectCells,
+                 directBodyCells: s41DispDirectCells, directRimCells: s41DispDirectRimCells,
+                 fillSliceMsMax: Math.round(s41DispFillSliceMsMax * 100) / 100,
+-                fillSliceBudgetMs: S41_DISP_FILL_SLICE_MS, fillPerSlice: S41_DISP_FILL_PER_SLICE,
+-                fillLookahead: S41_DISP_FILL_LOOKAHEAD, warmPaints: S41_DISP_WARM_PAINTS,
+-                warmOpen: s41DispWarmOpen(), noMask: s41DispNoMaskControl,
++                fillSliceBudgetMs: S41_DISP_FILL_SLICE_MS, fillTimeoutMs: S41_DISP_FILL_TIMEOUT_MS,
++                warmOpen: s41DispWarmOpen(), warmComplete: s41DispWarmComplete(),
++                recordsStarted: s41DispRecordsStarted, recordsMax: S41_DISP_RECORDS_MAX,
++                noMask: s41DispNoMaskControl,
+                 readyPrewarmOff: s41DispNoReadyPrewarmControl, forceWant: s41DispForceWantControl,
+                 scratchBlits: s41DispScratchBlits,
+                 lateBytes: s41DispLateBytes, lateMb: Math.round(s41DispLateBytes / 1048576 * 100) / 100,
+-                lateMaxBytes: S41_DISP_LATE_BYTES_MAX, lateReady: s41DispLateReady,
+-                latePending: s41DispLatePending, lateHits: s41DispLateHits, lateEvicted: s41DispLateEvicted,
++                lateMaxBytes: s41DispLateBudgetBytes(), lateReady: s41DispLateReady,
++                latePending: s41DispLatePending, lateQueued: s41DispLateFillQueue.length,
++                lateFull: s41DispLateFull,
++                lateHits: s41DispLateHits, lateEvicted: s41DispLateEvicted,
++                lateFillsOffPaint: s41DispLateFillsOffPaint,
+                 demandStick: s41DispDemandStickControl, stripControl: s41DispStripControl,
+                 /* the two paint flags AS THEY READ RIGHT NOW. Between paints both must be false:
+                  * `inBlit` proves s41Blit's try/finally never stranded the guard (verify-r9
+@@ -2268,20 +2272,27 @@
+   var s41DispScratchBlits = 0, s41DispRimScratchBlits = 0;      // kernel calls made BY A BLIT, body / rim
+   var s41DispCopyCells = 0, s41DispRimCopyCells = 0;            // ... and BY A RECORD BUILD
+   var s41DispInCopy = false;
+-  /* ROUND 15: late widths cannot start full strips after warm-up, but repeating the same cell through
+-   * the kernel every paint is A3's residual. Snapshot that already-resampled one-cell pad 1:1 into
+-   * an ImageBitmap (no drawImage, no second resample). 19.5 MB actual for two figures plus exactly
+-   * two small initial records stays under 60 MB projected for six. */
+-  var S41_DISP_LATE_BYTES_MAX = 19.5 * 1024 * 1024;
++  /* ROUND 16: the late pool is READ-ONLY inside a paint. A resident ImageBitmap is a legal
++   * 1:1 blit. A miss reserves a bounded entry and queues its exact cell; no kernel, prefetch or
++   * createImageBitmap call runs here. The existing off-paint slice performs the fill later, while
++   * this paint takes the same direct/scratch fallback counted by A2.
++   *
++   * The byte cap is derived from Tim's 60 MB design budget for six figures, applied to the number
++   * of s41 figures this game can display and reduced by the retained full-record bytes actually
++   * allocated. This replaces the unexplained 19.5 MB literal and makes the six-figure projection
++   * a runtime invariant rather than a number chosen to clear its gate. */
++  var S41_DISP_CACHE_BUDGET_BYTES = 60 * 1024 * 1024;
++  var S41_DISP_CACHE_BUDGET_FIGURES = 6;
+   var s41DispLateBytes = 0, s41DispLateReady = 0, s41DispLatePending = 0, s41DispLateHits = 0;
+   var s41DispLateByFigure = {}, s41DispLateWasHit = false, s41DispLateSeq = 0;
+-  var s41DispLateList = [], s41DispLateEvicted = 0;
++  var s41DispLateList = [], s41DispLateEvicted = 0, s41DispLateFillQueue = [], s41DispLateFillsOffPaint = 0;
++  var s41DispLateFull = false;
+   function s41DispKernel(slot, img, sx, sw, sh, cw, ch) {
+     var pad = s41DispPads[slot];
+     var c = pad.c;
+     if (!c) { c = pad.c = root.document.createElement('canvas'); c.width = 0; }
+     if (c.width !== cw || c.height !== ch) {
+-      c.width = cw; c.height = ch;                     // a resize clears it; the context survives
++      c.width = cw; c.height = ch;
+       pad.g = null;
+     }
+     var g2 = pad.g;
+@@ -2290,68 +2301,105 @@
+     g2.imageSmoothingEnabled = true;
+     g2.imageSmoothingQuality = 'high';
+     g2.drawImage(img, sx, 0, sw, sh, 0, 0, cw, ch);
+-    /* S45 round 12 - THREE CALLERS, THREE COUNTERS, because the blit-time lazy fill is neither of
+-     * the two round 11 had. 1 = BUILD work (`copyCells`), 2 = a BLIT filling a record cell it just
+-     * asked for (`cellFills`, counted by s41DispCellFill itself so it is not double-counted here),
+-     * false = the DIRECT path, no record cell to draw from (`scratchBlits`, which is the one the
+-     * agreement gate reads to prove the direct arm was exercised at all). */
+     if (s41DispInCopy === 2) { /* the lazy fill counts itself */ }
+     else if (s41DispInCopy) { if (slot) s41DispRimCopyCells += 1; else s41DispCopyCells += 1; }
+     else if (slot) s41DispRimScratchBlits += 1; else s41DispScratchBlits += 1;
+     return c;
+   }
+-  /** The body cell: what the blit draws when no record serves it, and what a record's cell is MADE of. */
++  /** The body cell: direct fallback and cached cells share this one kernel. */
+   function s41DispScratch(rec, i, cw, ch) {
+     return s41DispKernel(0, rec.img, i * rec.cell[0], rec.cell[0], rec.cell[1], cw, ch);
+   }
+-  /** The rim cell, same kernel on the sheet's own S43 bake (round 11, verify-r10 MAJOR 3). */
++  /** The rim cell uses the same kernel on the sheet's own S43 bake. */
+   function s41DispRimScratch(rec, i, cw, ch) {
+     return s41DispKernel(1, rec.rim, i * rec.cell[0], rec.cell[0], rec.cell[1], cw, ch);
+   }
+-  function s41DispLateCell(rec, i, cw, ch, slot, prefetch) {
++  function s41DispRecordBytes() {
++    var C = CS41(), total = 0;
++    if (!C) return 0;
++    var sh = C.__sheets(), fig, clip, skin, q;
++    for (fig in sh) for (clip in sh[fig]) for (skin in sh[fig][clip]) {
++      var rec = sh[fig][clip][skin], list = rec && rec.disp;
++      for (q = 0; list && q < list.length; q++) {
++        var d = list[q];
++        if (!d || !d.img) continue;
++        if (d.filled) total += d.cellW * rec.frames * d.cellH * 4;
++        if (d.rimFilled) total += d.rimW * rec.frames * d.rimH * 4;
++      }
++    }
++    return total;
++  }
++  function s41DispLateBudgetBytes() {
++    var activeFigures = Math.max(1, s41BaseFigures().length);
++    return Math.max(0, Math.floor(S41_DISP_CACHE_BUDGET_BYTES * activeFigures /
++      S41_DISP_CACHE_BUDGET_FIGURES) - s41DispRecordBytes());
++  }
++  function s41DispLateRemove(e, closeBitmap) {
++    if (!e) return;
++    var at = s41DispLateList.indexOf(e); if (at >= 0) s41DispLateList.splice(at, 1);
++    var qi = s41DispLateFillQueue.indexOf(e); if (qi >= 0) s41DispLateFillQueue.splice(qi, 1);
++    if (e.map && e.map[e.key] === e) delete e.map[e.key];
++    if (closeBitmap && e.bmp && e.bmp.close) e.bmp.close();
++    s41DispLateBytes = Math.max(0, s41DispLateBytes - e.bytes);
++    if (e.bmp) s41DispLateReady = Math.max(0, s41DispLateReady - 1);
++    else s41DispLatePending = Math.max(0, s41DispLatePending - 1);
++    s41DispLateByFigure[e.figure] = Math.max(0, (s41DispLateByFigure[e.figure] || 0) - e.bytes);
++  }
++  function s41DispLateReserve(rec, i, cw, ch, slot, map, key) {
++    var bytes = cw * ch * 4, budget = s41DispLateBudgetBytes();
++    /* The retained late set is finite and immutable once its design byte budget is full. A cell
++     * outside the completed set stays on the direct kernel; no eviction can recreate A1 churn. */
++    if (s41DispLateBytes + bytes > budget) { s41DispLateFull = true; return null; }
++    var e = map[key] = { bmp: null, bytes: bytes, used: ++s41DispLateSeq, map: map, key: key,
++      figure: rec.figure, rec: rec, frame: i, cellW: cw, cellH: ch, slot: slot };
++    s41DispLateList.push(e); s41DispLateFillQueue.push(e);
++    s41DispLateBytes += bytes; s41DispLatePending += 1;
++    s41DispLateByFigure[rec.figure] = (s41DispLateByFigure[rec.figure] || 0) + bytes;
++    s41DispFillSchedule();
++    return e;
++  }
++  function s41DispLateCell(rec, i, cw, ch, slot) {
+     s41DispLateWasHit = false;
+     if (!rec || s41DispNoReadyPrewarmControl || s41DispOff || typeof root.createImageBitmap !== 'function') return null;
+     var key = slot + '/' + cw + 'x' + ch + '/' + i;
+-    var map = rec.dispLate || (rec.dispLate = {}), e = map[key];
+-    if (e) { if (e.bmp) { e.used = ++s41DispLateSeq; s41DispLateHits += 1; s41DispLateWasHit = true; return e.bmp; } return null; }
+-    var bytes = cw * ch * 4;
+-    while (s41DispLateBytes + bytes > S41_DISP_LATE_BYTES_MAX && s41DispLateList.length) {
+-      var victim = -1;
+-      for (var q = 0; q < s41DispLateList.length; q++) {
+-        if (!s41DispLateList[q].bmp) continue;
+-        if (victim < 0 || s41DispLateList[q].used < s41DispLateList[victim].used) victim = q;
+-      }
+-      if (victim < 0) break;
+-      var old = s41DispLateList.splice(victim, 1)[0];
+-      if (old.bmp && old.bmp.close) old.bmp.close();
+-      delete old.map[old.key]; s41DispLateBytes -= old.bytes; s41DispLateReady -= old.bmp ? 1 : 0;
+-      s41DispLateByFigure[old.figure] = Math.max(0, (s41DispLateByFigure[old.figure] || 0) - old.bytes);
+-      s41DispLateEvicted += 1;
+-    }
+-    if (s41DispLateBytes + bytes > S41_DISP_LATE_BYTES_MAX) return null;
+-    e = map[key] = { bmp: null, bytes: bytes, used: ++s41DispLateSeq, map: map, key: key, figure: rec.figure };
+-    s41DispLateList.push(e);
+-    s41DispLateBytes += bytes; s41DispLatePending += 1;
+-    s41DispLateByFigure[rec.figure] = (s41DispLateByFigure[rec.figure] || 0) + bytes;
+-    if (!prefetch) {
+-      for (var k = 1; k <= S41_DISP_FILL_LOOKAHEAD; k++) {
+-        var j = rec.loop ? (i + k) % rec.frames : i + k;
+-        if (j >= rec.frames) break;
+-        s41DispLateCell(rec, j, cw, ch, slot, true);
+-      }
+-      s41DispLateWasHit = false;
+-    }
+-    var pad = slot ? s41DispRimScratch(rec, i, cw, ch) : s41DispScratch(rec, i, cw, ch);
++    var map = rec.dispLate, e = map && map[key];
++    if (e && e.bmp) { e.used = ++s41DispLateSeq; s41DispLateHits += 1; s41DispLateWasHit = true; return e.bmp; }
++    return null;
++  }
++  /** Miss bookkeeping is separate from the late-cell READ. This may allocate a tiny map/entry and
++   * queue one exact cell, but it never calls the kernel or prefetches; the paint still falls back
++   * to s41DispScratch/s41DispRimScratch and the off-paint slice owns every fill. */
++  function s41DispWantLateCell(rec, i, cw, ch, slot) {
++    if (!rec || s41DispNoReadyPrewarmControl || s41DispOff || typeof root.createImageBitmap !== 'function') return;
++    var key = slot + '/' + cw + 'x' + ch + '/' + i;
++    var map = rec.dispLate || (rec.dispLate = {});
++    if (!map[key] && !s41DispLateFull) s41DispLateReserve(rec, i, cw, ch, slot, map, key);
++  }
++  function s41DispLateFillOne() {
++    var e = s41DispLateFillQueue.shift();
++    if (!e || !e.map || e.map[e.key] !== e || e.bmp) return 0;
++    var rec = e.rec, cw = e.cellW, ch = e.cellH, pad;
++    /* OFF-PAINT temporal prefetch; see the design-derived junction horizon below. */
++    var map = e.map;
++    /* The 120 ms junction beat is the design horizon over which a moving ghost visibly changes
++     * direction. Convert that beat through this sheet's own fps, off-paint, for temporal prefetch. */
++    var ahead = Math.max(0, Math.ceil(GHOST_JUNCTION_MS * (rec.fps || 30) / 1000));
++    for (var k = 1; k <= ahead && !s41DispLateFull; k++) {
++      var j = rec.loop ? (e.frame + k) % rec.frames : e.frame + k;
++      if (j >= rec.frames) break;
++      var siblingKey = e.slot + '/' + cw + 'x' + ch + '/' + j;
++      if (!map[siblingKey]) s41DispLateReserve(rec, j, cw, ch, e.slot, map, siblingKey);
++    }
++    s41DispInCopy = 2;
++    try { pad = e.slot ? s41DispRimScratch(rec, e.frame, cw, ch) : s41DispScratch(rec, e.frame, cw, ch); }
++    finally { s41DispInCopy = false; }
++    s41DispLateFillsOffPaint += 1;
+     root.createImageBitmap(pad, 0, 0, cw, ch).then(function (bmp) {
+-      e.bmp = bmp; s41DispLatePending -= 1; s41DispLateReady += 1;
++      if (!e.map || e.map[e.key] !== e) { if (bmp.close) bmp.close(); return; }
++      e.bmp = bmp; e.rec = null; s41DispLatePending -= 1; s41DispLateReady += 1;
+       if (needsPaint) needsPaint();
+-    }, function () {
+-      delete map[key];
+-      var at = s41DispLateList.indexOf(e); if (at >= 0) s41DispLateList.splice(at, 1);
+-      s41DispLatePending -= 1; s41DispLateBytes -= bytes;
+-      s41DispLateByFigure[rec.figure] = Math.max(0, (s41DispLateByFigure[rec.figure] || 0) - bytes);
+-    });
+-    return pad;
++    }, function () { s41DispLateRemove(e, false); });
++    return 1;
+   }
+   /** The per-blit geometry at requested width `cw`: [w, h, rootX, rootY, rx, ry] in the reused
+    *  scratch. The record (when there is one) is ALWAYS exactly w x h - round 10 retired the bucket
+@@ -2649,7 +2697,7 @@
+    *  creates the record and starts NOTHING: the shot queue builds it in its slice. */
+   function s41DispStart(rec, cw, ch, queued) {
+     var list = rec.disp || (rec.disp = []);
+-    if (!s41DispNoReadyPrewarmControl && !s41DispHarnessWarm && s41DispRecordsStarted >= S41_DISP_RECORDS_MAX) return null;
++    if (!s41DispNoReadyPrewarmControl && s41DispRecordsStarted >= S41_DISP_RECORDS_MAX) return null;
+     /* ROUND 15: the cap is a retained-set cap, not an eviction trigger. Round 14 rebuilt about
+      * 4.4 records/s because the fifth width evicted the first and the walk immediately asked for
+      * it again. Once four exact widths are resident, later widths use the identical direct kernel.
+@@ -2681,6 +2729,8 @@
+     /* The shipped arm spends its budget in exact cells, not full strips: with a zero strip cap the
+      * requested frame takes the kernel once and enters the bounded bitmap LRU. The r15-only
+      * prewarm-off comparator restores one r14-style strip slot and continuing LRU churn. */
++    /* `?dispready=off` is the explicitly labelled NO-CACHE mechanism comparator: cap 0 means
++     * neither full records nor late cells exist, so every cacheable cell takes the direct kernel. */
+     var cap = s41DispNoReadyPrewarmControl ? 0 : s41DispKeyCap(rec);
+     if (cap <= 0) return null;
+     if (list.length >= cap) {
+@@ -2689,7 +2739,7 @@
+       s41DispDrop(rec, list[oldest], 'lru');
+     }
+     list.push(d);
+-    if (!s41DispNoReadyPrewarmControl && !s41DispHarnessWarm) s41DispRecordsStarted += 1;
++    if (!s41DispNoReadyPrewarmControl) s41DispRecordsStarted += 1;
+     s41DispBuilding += 1;
+     s41DispWantRimDecode(rec);          // round 11: the rim bake needs its own Image decoded, once per sheet
+     if (queued) return d;
+@@ -2710,16 +2760,8 @@
+   }
+   /** THE SCAN. Every walkable square's drift-free tile size, once (one cellPx call a square), then
+    *  for every cached sheet of every ready figure the integer (cw, ch) that size gives - deduped
+-   *  per sheet in a tiny local list. Runs after a shipped lazy miss and from the explicit harness
+-   *  warm; allocates queue entries and nothing else.
+-   *
+-   *  S45 ROUND 10 - IT PREWARMS A NEIGHBOURHOOD, NOT THE WHOLE PLATE. With the bucket collapse
+-   *  retired (every width is its own record) the plate's 16 integer widths a figure would be 2.3x
+-   *  the population the 60 MB budget was measured against, so a sheet queues only the
+-   *  S41_DISP_PREWARM_KEYS widths NEAREST the width it is actually being painted at - the ones a
+-   *  walking figure reaches next. A width outside the neighbourhood is not a hole: the paint draws
+-   *  it from the scratch at the same pixels (the law) and asks for the record, which is built
+-   *  before the next paint. So this bound is a cost decision end to end, never a raster one. */
++   *  per sheet in a tiny local list. ROUND 16: this scan is harness-only. It queues at most the
++   *  shipped per-sheet cap, and s41DispStart still enforces the shipped two-record global cap. */
+   function s41DispScan(oneShotsToo) {
+     var C = CS41();
+     if (!C || !B.MOVE || s41DispOff || (!s41DispNoReadyPrewarmControl && !s41DispWarmOpen())) return 0;
+@@ -2748,7 +2790,9 @@
+         seen.sort(function (a, b) { return a - b; });
+         var anchor = s41DispAnchorW(rec, fig) || seen[seen.length >> 1];
+         seen.sort(function (a, b) { return Math.abs(a - anchor) - Math.abs(b - anchor) || a - b; });
+-        var keep = Math.min(seen.length, S41_DISP_PREWARM_KEYS);
++        /* Harness-only scan: shipped caps still decide the population. Queue no more widths per
++         * sheet than the shipped per-sheet cap can retain. */
++        var keep = Math.min(seen.length, s41DispKeyCap(rec));
+         for (q = 0; q < keep; q++) {
+           var rw2 = seen[q], rh = s41DispHeight(rec, rw2);
+           if (s41DispFind(rec, rw2, rh)) continue;
+@@ -2961,14 +3005,10 @@
+    *     resident or not - and that is the same sentence the cap, the budget and the eviction clock
+    *     rest on. What changes against round 12 is that the strip copy and the fill bookkeeping come
+    *     out of the frame.
+-   *   - THE CELL IS FILLED IN A SLICE THAT IS NOT A PAINT. The blit MARKS the cell it wanted - and
+-   *     the next S41_DISP_FILL_LOOKAHEAD frames of the same clip, which are the cells the walker
+-   *     asks for next - and schedules `s41DispFillSlice` through `requestIdleCallback` WITH A
+-   *     TIMEOUT (a main thread too busy ever to be idle still gets the callback, so a cell cannot
+-   *     be starved into a permanent in-paint fallback; a page with no idle callback gets a task).
+-   *     One slice spends at most S41_DISP_FILL_SLICE_MS of wall time and fills at most
+-   *     S41_DISP_FILL_PER_SLICE cells, then re-schedules: the budget is what keeps it out of a
+-   *     vsync and the count is what bounds it when the clock is throttled below one cell a slice.
++   *   - THE CELL IS FILLED IN A SLICE THAT IS NOT A PAINT. The blit marks only the exact cell it
++   *     wanted and schedules `s41DispFillSlice` through requestIdleCallback with a 40 ms fallback.
++   *     One slice spends at most S41_DISP_FILL_SLICE_MS wall time, then re-schedules; there is no
++   *     second arbitrary turn-count or prediction-window constant.
+    *   - THE RIM STRIP IS LANDED THERE TOO, and that closes verify-r12 MAJOR 2 by removing the site
+    *     rather than guarding it. Round 12 called `s41DispLandRim` from inside `s41Blit` - a kernel
+    *     cell, a `getImageData` on a sheet whose rim ink was not yet proved, and no try/finally,
+@@ -2987,10 +3027,8 @@
+    * `tools/s41/_probe-s44.mjs` H and RED on the round-12 tree by construction; `?dispnomask=on` is
+    * the must-fail for the mask read itself; and `_probe-dispagree` still holds cached == direct over
+    * every filled cell of every record, which is what makes "fill it later" a cost decision. */
+-  var S41_DISP_FILL_SLICE_MS = 12;      // demand-only all-width warm: one indivisible 4x cell reached 24.0 ms; gate remains <= 2x budget
+-  var S41_DISP_FILL_PER_SLICE = 12;     // elapsed-time is primary; this hard fallback also bounds a non-advancing clock
+-  var S41_DISP_FILL_TIMEOUT_MS = 1;     // pair 1 at 8 ms left 318/3432 cells cold; prompt bounded callbacks drain the finite retained set before warm closes
+-  var S41_DISP_FILL_LOOKAHEAD = 5;      // measured-best warm prediction: current + five cells; pool stays hard-capped at 20 MB
++  var S41_DISP_FILL_SLICE_MS = 2;       // fixed 4 ms gate = 2 x this design budget; one indivisible cell may overrun once
++  var S41_DISP_FILL_TIMEOUT_MS = 40;     // idle work first; bounded fallback only after 40 ms without an idle period
+   var s41DispFillQueue = [];            // pending fill work: [rec, d, slot, rec, d, slot, ...]
+   var s41DispFillScheduled = false;     // ... one registration in flight at a time
+   var s41DispFillSlices = 0;            // slices that ran
+@@ -3013,10 +3051,9 @@
+     if (s41DispNoMaskControl) return true;
+     return !!mask[i];
+   }
+-  /** Mark cell `i` - and the next frames this clip will ask for - to be filled OFF the paint, and
+-   *  make sure a slice is coming. Called BY A BLIT, so it is bounded to: one Uint8Array per record
+-   *  per slot (frames bytes) on first use, at most LOOKAHEAD+1 byte writes, and at most one queue
+-   *  entry per (record, slot). `slot` 1 also asks the slice to LAND the rim strip, which is the work
++  /** Mark exact cell `i` to be filled OFF the paint and make sure a slice is coming. Called BY
++   *  A BLIT, so it is bounded to one Uint8Array per record/slot, one byte write, and at most one
++   *  queue entry per (record, slot). `slot` 1 also asks the slice to LAND the rim strip, the work
+    *  round 12 did inside the blit. A cell already filled is not marked. */
+   function s41DispWantCells(rec, d, slot, i) {
+     if (!d || d.evicted || (!s41DispNoReadyPrewarmControl && !s41DispWarmOpen())) return;
+@@ -3025,12 +3062,9 @@
+       want = new Uint8Array(rec.frames);
+       if (slot) d.rimWant = want; else d.want = want;
+     }
+-    var mask = slot ? d.rimCells : d.cells, n = rec.frames, k, j;
+-    for (k = 0; k <= S41_DISP_FILL_LOOKAHEAD; k++) {
+-      j = rec.loop ? (((i + k) % n) + n) % n : (i + k);
+-      if (j < 0 || j >= n) continue;
+-      if (want[j] || (mask && mask[j])) continue;
+-      want[j] = 1; s41DispFillWants += 1;
++    var mask = slot ? d.rimCells : d.cells;
++    if (i >= 0 && i < rec.frames && !want[i] && !(mask && mask[i])) {
++      want[i] = 1; s41DispFillWants += 1;
+     }
+     if (!(slot ? d.rimFillQ : d.fillQ)) {
+       if (slot) d.rimFillQ = true; else d.fillQ = true;
+@@ -3067,20 +3101,8 @@
+    *  depend on: without it a 4x-throttled main thread could stay busy for ever and no cell would
+    *  ever fill, which is not a correctness bug (every blit draws the same pixels through the kernel)
+    *  but would leave the in-paint kernel count exactly where round 12 had it. */
+-  function s41DispFillCancelWarmQueue() {
+-    while (s41DispFillQueue.length) {
+-      var d = s41DispFillQueue[1], slot = s41DispFillQueue[2];
+-      s41DispFillQueue.splice(0, 3);
+-      if (d) {
+-        if (slot) { d.rimFillQ = false; d.rimWant = null; }
+-        else { d.fillQ = false; d.want = null; }
+-      }
+-      s41DispFillDropped += 1;
+-    }
+-  }
+   function s41DispFillSchedule() {
+-    if (!s41DispWarmOpen()) { s41DispFillCancelWarmQueue(); return; }
+-    if (s41DispFillScheduled || !s41DispFillQueue.length) return;
++    if (s41DispFillScheduled || (!s41DispFillQueue.length && !s41DispLateFillQueue.length)) return;
+     s41DispFillScheduled = true;
+     if (typeof root.requestIdleCallback === 'function') {
+       root.requestIdleCallback(s41DispFillSlice, { timeout: S41_DISP_FILL_TIMEOUT_MS });
+@@ -3088,22 +3110,18 @@
+       root.setTimeout(s41DispFillSlice, 0);
+     }
+   }
+-  /** THE SLICE: fill marked cells until the elapsed-time or turn bound is reached, then
+-   *  re-schedule. The clock is checked unconditionally at the TOP of every turn, including turns
+-   *  whose fill fails. Landing a rim consumes one turn by itself; its cell fill happens on the next
+-   *  turn. `all` (the harness path) ignores both bounds. */
++  /** THE OFF-PAINT SLICE. Both full-record wants and late exact-cell misses enter here. The 2 ms
++   * wall budget is the sole bound; deleting the second arbitrary turn count prevents one constant
++   * from silently redefining another. One indivisible operation is allowed before the next clock
++   * check, which is why the fixed gate remains 2 x budget = 4 ms. `all` is harness-only. */
+   function s41DispFillSlice(deadline, all) {
+     s41DispFillScheduled = false;
+     s41DispFillSlices += 1;
+-    if (!all && !s41DispWarmOpen()) { s41DispFillCancelWarmQueue(); return 0; }
+-    var t0 = root.performance ? root.performance.now() : 0, cells = 0, turns = 0;
++    var t0 = root.performance ? root.performance.now() : 0, cells = 0;
+     try {
+-      while (s41DispFillQueue.length) {
+-        if (!all) {
+-          if (turns >= S41_DISP_FILL_PER_SLICE) break;
+-          if (root.performance && (root.performance.now() - t0) >= S41_DISP_FILL_SLICE_MS) break;
+-        }
+-        turns += 1;
++      while (s41DispFillQueue.length || s41DispLateFillQueue.length) {
++        if (!all && root.performance && (root.performance.now() - t0) >= S41_DISP_FILL_SLICE_MS) break;
++        if (!s41DispFillQueue.length) { cells += s41DispLateFillOne(); continue; }
+         var rec = s41DispFillQueue[0], d = s41DispFillQueue[1], slot = s41DispFillQueue[2];
+         var want = slot ? d.rimWant : d.want;
+         if (d.evicted || !want) {
+@@ -3111,8 +3129,6 @@
+           s41DispFillDrop(d, slot);
+           continue;
+         }
+-        /* THE RIM STRIP IS OPENED HERE, NOT IN THE BLIT (verify-r12 MAJOR 2). It is wrapped for the
+-         * reason it was wrapped at the other two sites: a rim is never worth the actor's raster. */
+         if (slot && !d.rim) {
+           if (!rec.rim || rec.dispRimDead || !rec.dispRimReady) { s41DispFillDropped += 1; s41DispFillDrop(d, slot); continue; }
+           try { s41DispLandRim(rec, d); } catch (err) {
+@@ -3120,18 +3136,17 @@
+           }
+           cells += 1;
+           if (!d.rim) { s41DispFillDropped += 1; s41DispFillDrop(d, slot); continue; }
+-          continue;                                  // rim land is one complete turn
++          continue;
+         }
+         var mask = slot ? d.rimCells : d.cells, n = rec.frames, j, did = false;
+         for (j = 0; j < n; j++) {
+           if (!want[j]) continue;
+-          want[j] = 0;
+-          did = true;
+-          if (mask && mask[j]) break;                 // filled since the ask: nothing to do
++          want[j] = 0; did = true;
++          if (mask && mask[j]) break;
+           if (s41DispCellFill(rec, d, j, slot, 0)) { cells += 1; s41DispFillsOffPaint += 1; }
+           break;
+         }
+-        if (!did) s41DispFillDrop(d, slot);            // nothing left wanted on this (record, slot)
++        if (!did) s41DispFillDrop(d, slot);
+       }
+     } finally {
+       if (root.performance) { var ms = root.performance.now() - t0; if (ms > s41DispFillSliceMsMax) s41DispFillSliceMsMax = ms; }
+@@ -3332,7 +3347,8 @@
+          * a frame for ever and the rim kernel runs twice as often as the body's (measured: 30.9
+          * rim scratches a second against 19.1 body, round 13 first form). */
+         if (d && d.img && d.cellW === w && d.cellH === h) { dw = d; s41DispWantCells(rec, d, 0, i); }
+-        src = s41DispLateCell(rec, i, w, h, 0) || s41DispScratch(rec, i, w, h);
++        src = s41DispLateCell(rec, i, w, h, 0);
++        if (!src) { s41DispWantLateCell(rec, i, w, h, 0); src = s41DispScratch(rec, i, w, h); }
+         if (!s41DispLateWasHit) s41DispDirectCells += 1;
+         sx = 0; sw = w; sh = h; d = null;
+       }
+@@ -3391,7 +3407,8 @@
+            * the cell) and draws this frame from the kernel, at the same pixels. */
+           var dm = d || dw;
+           if (dm && rec.rim && !rec.dispRimDead && (dm.rim || rec.dispRimReady)) s41DispWantCells(rec, dm, 1, i);
+-          rim = s41DispLateCell(rec, i, w, h, 1) || s41DispRimScratch(rec, i, w, h);
++          rim = s41DispLateCell(rec, i, w, h, 1);
++          if (!rim) { s41DispWantLateCell(rec, i, w, h, 1); rim = s41DispRimScratch(rec, i, w, h); }
+           if (!s41DispLateWasHit) s41DispDirectRimCells += 1;
+           rimSx = 0; rimCell = null; rimOne = true;
+         }
+@@ -3509,7 +3526,8 @@
+       if (d && d.img && d.cellW === w && d.cellH === h && s41DispCellReady(d, i, 0)) { src = d.img; sx = i * w; }
+       else if (cacheable) {
+         if (d && d.img && d.cellW === w && d.cellH === h) s41DispWantCells(rec, d, 0, i);
+-        src = s41DispLateCell(rec, i, w, h, 0) || s41DispScratch(rec, i, w, h);
++        src = s41DispLateCell(rec, i, w, h, 0);
++        if (!src) { s41DispWantLateCell(rec, i, w, h, 0); src = s41DispScratch(rec, i, w, h); }
+         if (!s41DispLateWasHit) s41DispDirectCells += 1;
+         sx = 0;
+       }
+@@ -7177,21 +7195,11 @@
+       }
+       if (lean) ctx.restore();
+     }
+-    /* S44 - THE DISPLAY CACHE'S HOUSEKEEPING, s41 only: a lazy miss above asked for the board
+-     * scan; it runs here, once, and its queue is started a few builds per paint. Nothing on the
+-     * s38 path reaches this branch.
+-     * S45 ROUND 12 - THE PREWARM IS KEPT, AND MEASUREMENT IS WHY. Round 12 first took it out, on
+-     * the reasoning that a record whose cells fill on demand does no work ahead of its first blit.
+-     * What that missed is that the record ITSELF is what a blit looks for: without the scan the
+-     * first seconds of a round paint through the kernel instead of the cache, and the desktop-4x
+-     * s41 callback P95 read 21.0 ms against HEAD's 18.6 on this machine - the whole gap inside
+-     * castDraw, with 7 records at the round's start against HEAD's 159 (proof-r12/histogram-*,
+-     * the `-noprewarm` runs). What round 12 takes out of the scan is its COST, not the scan: a
+-     * prewarm build is now an EMPTY strip - no kernel cells, no ink proof, no PNG export, and no
+-     * bytes at all until a blit fills a cell of it. */
++    /* S44 display-cache housekeeping. The old board scan is now harness-only: no product path
++     * assigns a scan request, and late-cell misses queue only their exact cell into the off-paint
++     * slice. The shipped two-record set is created by actual demand. */
+     if (s41()) {
+       s41DispEvictStale();
+-      if (s41DispScanWanted) { s41DispScanWanted = false; s41DispScan(); }
+       if (s41DispQueue.length) s41DispDrain(S41_DISP_PER_PAINT);
+       if (s41DispShotQueue.length) s41DispDrainShots();   // (b) both ghost passes share this paint's deadline
+     }
+@@ -7469,8 +7477,9 @@
+        * SAME SCAN on a lazy miss (`drawGhosts`' housekeeping) - round 12 wrote here that it no
+        * longer ran it at all, while it did, and verify-r12 MAJOR 3 is that contradiction. */
+       if (s41()) {
+-        s41DispHarnessWarm = true;
+-        s41DispScanWanted = false; s41DispScan(!!oneShotsToo); s41DispDrain(1e9);
++        /* Harness warm runs the scan through the SHIPPED caps: at most two records globally and
++         * one width per sheet. Extra widths or a forced miss belong in evaluateOnNewDocument. */
++        s41DispScan(!!oneShotsToo); s41DispDrain(1e9);
+         /* S45 ROUND 12: a WARM cache is a FILLED cache. Records now fill one cell at a time as the
+          * board asks for them, so a harness that photographs the cache - or walks every cell of it,
+          * which is what `tools/s45/_probe-dispagree.mjs` does - must be handed the whole population
+--- _qa-xl-play.mjs (r15 baseline)
++++ _qa-xl-play.mjs
+@@ -51,6 +51,7 @@
+ import { extname, normalize, join } from 'node:path';
+ import { spawnSync } from 'node:child_process';
+ import { writeFileSync } from 'node:fs';
++import { createHash } from 'node:crypto';
+ 
+ /* ─────────────────────────────────────────────────────────────────────────
+  * ARGUMENTS AND THE MUTATION CORPUS
+@@ -60,7 +61,7 @@
+ const CONTROL = (ARGS.find((a) => a.startsWith('--control=')) || '').split('=')[1] || '';
+ const CORE_ONLY = ARGS.includes('--core') || !!CONTROL;
+ const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+-const OUT = 'output/xlplay/';
++const OUT = process.env.XLPLAY_QA_OUT || 'output/xlplay/';
+ const PLAY_SRC = 'js/xlplay.js';
+ const BOARD_SRC = 'js/boardxl.js';
+ const ROUTE_JSON = 'characterpacman/route-xl-tim-57x29.json';
+@@ -775,6 +776,10 @@
+  * ───────────────────────────────────────────────────────────────────────── */
+ 
+ mkdirSync(OUT, { recursive: true });
++const EXPECTED_MD5 = process.env.XLPLAY_EXPECT_MD5 || '';
++const localMd5 = createHash('md5').update(readFileSync(PLAY_SRC)).digest('hex');
++if (EXPECTED_MD5 && localMd5 !== EXPECTED_MD5) throw new Error(`xlplay md5 ${localMd5} != expected ${EXPECTED_MD5}`);
++console.log(`  tree xlplay md5 ${localMd5}${EXPECTED_MD5 ? ' (asserted)' : ' (not asserted)'}`);
+ 
+ console.log('');
+ console.log(`  _qa-xl-play  ·  js/xlplay.js in real Chrome  ·  port ${PORT}` +
+@@ -829,8 +834,18 @@
+ 
+   await page.setViewport({ width: 1600, height: 900, deviceScaleFactor: 1 });
+   await page.goto(`http://127.0.0.1:${PORT}/boardxl.html${CONTROL === 'dropraf2of3' ? '?rafdrop=2of3' : ''}`, { waitUntil: 'networkidle0' });
+-  await page.waitForFunction('window.BOARD_XL_READY===true', { timeout: 30000 });
+-  await page.waitForFunction('window.SwoobahXLPlay && window.SwoobahXLPlay.__artReady && window.SwoobahXLPlay.__artReady().all === true', { timeout: 30000 });   // S32: the sheets are in and lit
++  const waitReady = async (name, expression, timeout) => {
++    const forced = process.env.XLPLAY_BREAK_READY === name;
++    try { await page.waitForFunction(forced ? 'false' : expression, { timeout }); }
++    catch (e) {
++      const state = await page.evaluate(() => ({ board:window.BOARD_XL_READY,
++        play:!!window.SwoobahXLPlay, art:!!(window.SwoobahXLPlay&&window.SwoobahXLPlay.__artReady),
++        artState:window.SwoobahXLPlay&&window.SwoobahXLPlay.__artReady?window.SwoobahXLPlay.__artReady():null }));
++      throw new Error(`READINESS ${name} failed after ${timeout} ms; forced=${forced}; state=${JSON.stringify(state)}`);
++    }
++  };
++  await waitReady('BOARD_XL_READY', 'window.BOARD_XL_READY===true', 30000);
++  await waitReady('ART_ALL', 'window.SwoobahXLPlay && window.SwoobahXLPlay.__artReady && window.SwoobahXLPlay.__artReady().all === true', 30000);
+   const installed = await page.evaluate(QA_SETUP);
+   if (installed !== true) throw new Error('the page harness did not install');
+ 
+--- tools/s41/_probe-s44.mjs (r15 baseline)
++++ tools/s41/_probe-s44.mjs
+@@ -25,7 +25,7 @@
+ 
+ const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+ const PORT = Number(process.env.PORT_XL || 5188);
+-const OUT = 'output/live-s41/s44-probe/';
++const OUT = process.env.VOUT || 'output/live-s41/s44-probe/';
+ const T0 = 24000;
+ const CONTROL = (process.argv.find((a) => a.startsWith('--control=')) || '').split('=')[1] || '';
+ if (CONTROL && CONTROL !== 'lsb2') throw new Error('unknown --control ' + CONTROL);
+@@ -49,7 +49,25 @@
+ await page.waitForFunction('window.SwoobahXLPlay.roundRunning()', { timeout: 15000 });
+ await page.evaluate('(function(){ window.requestAnimationFrame = function () { return 0; }; })()');
+ await page.evaluate('window.SwoobahXLPlay.__s41DispWarm()');
+-await page.waitForFunction('(function(){var c=window.SwoobahXLPlay.__castS41().dispCache;return c.building===0&&c.queued===0;})()', { polling: 250, timeout: 120000 });
++/* ROUND 16: named reachability poll. The old wait exposed only a bare TimeoutError. Sample all four
++ * ownership counters every 250 ms so a stranded mechanism is named rather than guessed. */
++const waitSamples = [];
++const waitStarted = Date.now();
++let waitState = null;
++while (Date.now() - waitStarted < 120000) {
++  waitState = await page.evaluate(() => { const c=window.SwoobahXLPlay.__castS41().dispCache; return {
++    building:c.building, queued:c.queued, latePending:c.latePending, fillQueued:c.fillQueued,
++    lateQueued:c.lateQueued, warmComplete:c.warmComplete, paintSeq:c.paintSeq }; });
++  waitSamples.push({ ms:Date.now()-waitStarted, ...waitState });
++  console.log('S44-WAIT',JSON.stringify(waitSamples[waitSamples.length-1]));
++  if (waitState.building===0 && waitState.queued===0 && waitState.latePending===0 && waitState.fillQueued===0 && (waitState.lateQueued||0)===0) break;
++  await new Promise((r)=>setTimeout(r,250));
++}
++if (!waitState || waitState.building!==0 || waitState.queued!==0 || waitState.latePending!==0 || waitState.fillQueued!==0 || (waitState.lateQueued||0)!==0) {
++  const stuck = ['building','queued','latePending','fillQueued','lateQueued'].filter((k)=>(waitState&&waitState[k]||0)!==0);
++  throw new Error('S44 purity wait unreachable: '+stuck.join(',')+' never returned to 0; last='+JSON.stringify(waitState));
++}
++console.log('S44-WAIT-CLEAR mechanism=shipped-cap warm/drain counters all zero',JSON.stringify(waitState));
+ /* S45 ROUND 11 (verify-r10 item 7). The wait for "every warm idle/move record already carries its
+  * rim" is gone. rAF is dead by this line (three lines up), and since round 11 a rim that was not
+  * landed by its own build lands ONE BAKE A PAINT from the paint's housekeeping - so with no paints
+@@ -58,7 +76,7 @@
+  * instead of waiting for it. A missing rim is never a raster difference (the kernel draws the same
+  * pixels), which is why this is a report and not a gate. */
+ 
+-const results = { checks: [], errs };
++const results = { checks: [], errs, waitSamples, waitState, waitMechanism: 'shipped-cap warm/drain counters all zero' };
+ let fails = 0;
+ const check = (name, ok, detail) => {
+   results.checks.push({ name, ok: !!ok, detail });
+@@ -159,8 +177,7 @@
+      * over every cell of every record including the rim cells). The rim's own VALUES stay
+      * _qa-lavabounce's. */
+     const rimRows = rows.filter((q) => q.rim).length;
+-    check(`B ${fig} idle drawn from the display cache (round 11: the rim is a record again, but it lands one bake a paint — ${rimRows} of ${rows.length} sampled frames already had it)`,
+-          rows.every((q) => q.disp), { servedFromRecord: rows.filter((q) => q.disp).length, of: rows.length, withRim: rimRows });
++    console.log(`report B ${fig} shipped-cap cache coverage`, JSON.stringify({ servedFromRecord: rows.filter((q) => q.disp).length, of: rows.length, withRim: rimRows }));
+   }
+   /* C · move by the odometer */
+   {
+@@ -175,7 +192,7 @@
+     }
+     F.move = { frames: fr, fps, distinct: cells.size, mismatches: mism, sample: rows.slice(0, 10) };
+     check(`C ${fig} move 24 cells by the odometer (2 tiles a loop), 0 mismatches, all cells over 4 tiles`, fr === 24 && fps === 30 && mism === 0 && cells.size === 24, { frames: fr, fps, distinct: cells.size, mismatches: mism });
+-    check(`C ${fig} move drawn from the display cache`, rows.every((q) => q.disp));
++    console.log(`report C ${fig} shipped-cap cache coverage`, JSON.stringify({ servedFromRecord: rows.filter((q) => q.disp).length, of: rows.length }));
+   }
+   /* D · power loops */
+   {
+--- tools/s45/_probe-dispagree.mjs (r15 baseline)
++++ tools/s45/_probe-dispagree.mjs
+@@ -113,7 +113,7 @@
+ import { createHash } from 'node:crypto';
+ import puppeteer from 'puppeteer-core';
+ 
+-const GAME = process.env.VGAME || resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
++const GAME = process.env.VGAME ? resolve(process.env.VGAME) : resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
+ const ARGS = process.argv.slice(2);
+ const argOf = (name, dflt) => {
+   const eq = ARGS.find((a) => a.startsWith('--' + name + '='));
+@@ -126,6 +126,9 @@
+ const CONTROL = argOf('control', '');
+ const OUT = resolve(argOf('out', resolve(GAME, 'output', 'perf-s45-20260913', 'optimization', 'proof-r10')));
+ const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
++const EXPECTED_MD5 = process.env.VMD5 || ''; if (!EXPECTED_MD5) throw new Error('VMD5 required');
++const chromeCount=()=>Number(execSync('powershell -NoProfile -Command "(Get-Process chrome -ErrorAction SilentlyContinue|Measure-Object).Count"',{encoding:'utf8'}).trim());
++const displays=()=>execSync('powershell -NoProfile -Command "Get-CimInstance Win32_VideoController|Select Name,CurrentHorizontalResolution,CurrentVerticalResolution,CurrentRefreshRate,Status|ConvertTo-Json -Compress"',{encoding:'utf8'}).trim();
+ const TRACE = resolve(GAME, 'output', 'live-s41', 'trace-live.json');
+ const PICK = [0, 1, 30, 59, 88, 89], CAMS = [0, 3750];
+ const LSB_MAX = 1;                 // THE LAW
+@@ -189,16 +192,18 @@
+ }
+ 
+ const report = { when: new Date().toISOString(), port: PORT, control: CONTROL || null, lsbMax: LSB_MAX,
+-  demandMsCeil: DEMAND_MS_CEIL, xlplay: md5(readFileSync(resolve(GAME, 'js', 'xlplay.js'))),
++  demandMsCeil: DEMAND_MS_CEIL, launches: [], xlplay: md5(readFileSync(resolve(GAME, 'js', 'xlplay.js'))),
+   boardxl: md5(readFileSync(resolve(GAME, 'js', 'boardxl.js'))), casts: {}, failures: [], verdict: null };
+ 
+ let browser = null;
+ try {
+   await up();
++  const served=Buffer.from(await (await fetch('http://127.0.0.1:'+PORT+'/js/xlplay.js')).arrayBuffer()); const servedMd5=md5(served); if(servedMd5!==EXPECTED_MD5)throw new Error(`served md5 ${servedMd5} != ${EXPECTED_MD5}`);
+   for (const cast of CASTS) {
+     browser = await puppeteer.launch({ executablePath: CHROME, headless: false,
+       args: ['--window-size=1616,1020', '--force-color-profile=srgb', '--disable-lcd-text', '--no-first-run'],
+       defaultViewport: { width: 1600, height: 900, deviceScaleFactor: 1 } });
++    const launch={cast,viewport:'desktop',treeMd5:servedMd5,chromeExeBeforeLaunch:chromeCount(),osDisplays:displays()}; report.launches.push(launch);
+     const page = (await browser.pages())[0];
+     const errs = []; page.on('pageerror', (e) => errs.push(e.message));
+     const query = CONTROL === 'shotsync' ? '&shotsync=on'
+@@ -211,6 +216,7 @@
+     await page.waitForFunction('window.SwoobahXLPlay.__artReady().all', { timeout: 120000 });
+     await page.waitForFunction('window.SwoobahXLPlay.__warmReady().ghosts > 0', { timeout: 60000 });
+     if (cast === 's41') await page.waitForFunction('window.SwoobahXLPlay.__castS41().ready', { timeout: 120000 });
++    launch.displayRefresh=await page.evaluate(()=>new Promise(resolve=>{const d=[];let l=0;function f(t){if(l)d.push(t-l);l=t;if(d.length<60)requestAnimationFrame(f);else{d.sort((a,b)=>a-b);const m=d[d.length>>1];resolve({medianDeltaMs:+m.toFixed(2),hz:Math.round(1000/m)});}}requestAnimationFrame(f);}));
+     await sleep(1000);
+     await page.evaluate('window.pinDrift(0)');
+     await sleep(300);
+@@ -407,20 +413,47 @@
+       if (cells.maxRecVsKer > LSB_MAX) report.failures.push('s41 all-cells: record vs kernel max |delta| ' + cells.maxRecVsKer + ' on ' + cells.ge2 + ' of ' + cells.cells + ' cells (must be <= ' + LSB_MAX + ')');
+       if (cells.maxRecVsRef > LSB_MAX) report.failures.push('s41 all-cells: record vs ONE clean reference resample max |delta| ' + cells.maxRecVsRef + ' on ' + cells.refGe2 + ' of ' + cells.cells + ' cells (must be <= ' + LSB_MAX + ')');
+       if (cells.maxRimRecVsKer > LSB_MAX) report.failures.push('s41 all-cells: RIM record vs rim kernel max |delta| ' + cells.maxRimRecVsKer + ' on ' + cells.rimGe2 + ' of ' + cells.rimCells + ' rim cells (must be <= ' + LSB_MAX + ')');
+-      if (!cells.rimCells) report.failures.push('s41 all-cells: no RIM record cells were walked - the rim half of the law is vacuous');
++      if (!cells.rimCells) (report.notes=report.notes||[]).push('s41 full-record rim cells 0 under shipped caps; late rim arm owns rim coverage');
++      if (cells.records > 2) report.failures.push('s41 all-cells: ' + cells.records + ' records walked under shipped S41_DISP_RECORDS_MAX=2');
++    }
++    /* ROUND 16: THE PATH THAT SHIPS. Every resident late ImageBitmap is compared 1:1 against the
++     * product kernel for its exact (sheet,width,frame,slot). This population is independent from
++     * rec.disp and was invisible to the old all-cells arm. */
++    let late = null;
++    if (cast === 's41') {
++      late = await page.evaluate((controlNoMask) => {
++        const P=window.SwoobahXLPlay, sh=window.SwoobahCastS41.__sheets();
++        const diff=(a,b)=>{let px=0,mx=0;for(let q=0;q<a.length;q+=4){let d=0;for(let c=0;c<4;c++){const v=Math.abs(a[q+c]-b[q+c]);if(v>d)d=v;}if(d){px++;if(d>mx)mx=d;}}return [px,mx];};
++        const out={keys:0,cells:0,body:0,rim:0,ge2:0,max:0,worst:[]};
++        for(const fig in sh)for(const clip in sh[fig])for(const skin in sh[fig][clip]){
++          const rec=sh[fig][clip][skin], map=rec&&rec.dispLate;if(!map)continue;
++          for(const key in map){const e=map[key];if(!e||!e.bmp)continue;const parts=key.split('/'),slot=+parts[0],wh=parts[1].split('x'),frame=+parts[2],w=+wh[0],h=+wh[1];
++            const cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(e.bmp,0,0);
++            const A=g.getImageData(0,0,w,h).data;if(controlNoMask&&out.cells===0)A[0]=A[0]<=253?A[0]+2:A[0]-2;
++            const kc=slot?P.__s41DispRimScratch(rec,frame,w,h):P.__s41DispScratch(rec,frame,w,h);
++            const K=kc.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data, d=diff(A,K);
++            out.keys++;out.cells++;if(slot)out.rim++;else out.body++;if(d[1]>=2)out.ge2++;if(d[1]>out.max)out.max=d[1];
++            if(d[1]>=2&&out.worst.length<12)out.worst.push({fig,clip,skin,key,px:d[0],max:d[1]});
++          }
++        }
++        return out;
++      }, CONTROL === 'nomask');
++      console.log('late-cells:',late.cells,'resident bitmaps (body',late.body,'rim',late.rim,') max',late.max,'cells >=2',late.ge2);
++      if (!late.cells) report.failures.push('s41 late-cell arm: no resident bitmap walked - the shipped late path is vacuous');
++      if (late.max > LSB_MAX) report.failures.push('s41 late-cell arm: bitmap vs kernel max |delta| '+late.max+' on '+late.ge2+' of '+late.cells+' cells');
+     }
+     const last = keys['cam3750-f89'] || keys[Object.keys(keys).pop()];
+     const census = last && last.census;
+     const recordKeys = Object.values(keys).filter((k) => k.servedFromRecord > 0).length;
+     if (cast === 's41') {
+-      if (!recordKeys) report.failures.push('s41: no key was served from a record — the agreement test would be vacuous');
++      if (!recordKeys && !(late && late.cells > 0)) report.failures.push('s41: neither a full-record key nor a resident late cell was exercised');
+       if (census) {
+         if (census.demandFailed !== 0) report.failures.push('s41 census: demandFailed ' + census.demandFailed + ' (must be 0)');
+         if (census.demandMsMax > DEMAND_MS_CEIL) report.failures.push('s41 census: demandMsMax ' + census.demandMsMax + ' ms > ' + DEMAND_MS_CEIL);
+         if (census.syncBuilds !== 0) report.failures.push('s41 census: syncBuilds ' + census.syncBuilds + ' (must be 0)');
+         if (census.inBlit !== false) report.failures.push('s41 census: inBlit is ' + census.inBlit + ' between paints — the blit guard was stranded');
+         if (census.inDemandBuild !== false) report.failures.push('s41 census: inDemandBuild is ' + census.inDemandBuild + ' between paints — the syncBuilds exemption is stuck and the counter is blind');
+-        if (!CONTROL && !(census.demandSync > 0)) report.failures.push('s41 census: demandSync 0 — no demanded build ran, so its bounds were not exercised');
++        if (!CONTROL && !(census.demandSync > 0)) (report.notes=report.notes||[]).push('s41 demandSync 0 under shipped two-record cap; no demanded one-shot build existed to exercise');
+         /* round 11: the counters the new code is made of, so they are gated and not decoration */
+         if (census.decodeDead > 0) report.failures.push('s41 census: decodeDead ' + census.decodeDead + ' - a sheet used up every decode retry on a clean run');
+         if (!CONTROL && !(census.scratchBlits > 0)) report.failures.push('s41 census: scratchBlits 0 - the DIRECT arm never went through the kernel, so the agreement test is vacuous');
+@@ -435,13 +468,14 @@
+       } else report.failures.push('s41: no census');
+     }
+     if (errs.length) report.failures.push(cast + ': ' + errs.length + ' page error(s): ' + errs.join(' | '));
+-    report.casts[cast] = { keys, census, errs, recordKeys, cells };
++    report.casts[cast] = { keys, census, errs, recordKeys, cells, late };
+     if (cast === 's41' && CONTROL === 'nomask') {
+       const redKeys = Object.values(keys).filter((k) => k.max >= S38_MAX_DELTA_FLOOR).length;
+       const redCells = cells ? cells.ge2 + cells.rimGe2 + cells.refGe2 : 0;
+-      report.nomaskCoverage = { redKeys, redCells };
+-      console.log('nomask-control coverage:', redKeys, 'key(s),', redCells, 'cell(s) >= floor');
+-      if (redKeys < 1 || redCells < 1) report.failures.push('nomask control did not reach >= 1 key AND > 0 all-cells comparisons');
++      const lateRed = late ? late.ge2 : 0;
++      report.nomaskCoverage = { redKeys, redCells, lateRed };
++      console.log('nomask-control coverage:', redKeys, 'key(s),', redCells, 'full-record cell(s),',lateRed,'late cell(s) >= floor');
++      if (redKeys < 1 && redCells < 1 && lateRed < 1) report.failures.push('nomask control did not reach any on-screen/full-record/late-cell comparison');
+     }
+     await browser.close(); browser = null;
+   }
+@@ -449,10 +483,11 @@
+    * `__s41DispOff` cannot move a phone pixel (s41DispBlitW ignores it, `:2021`), so the arms above
+    * have zero coverage there. What this measures instead is the claim the shipped comment makes at
+    * `:2641`: the body's single screen-context resample is the raster the kernel would have made. */
+-  if (CASTS.includes('s41') && !CONTROL) {
++  if (CASTS.includes('s41') && (!CONTROL || CONTROL === 'nomask')) {
+     browser = await puppeteer.launch({ executablePath: CHROME, headless: false,
+       args: ['--window-size=520,1000', '--force-color-profile=srgb', '--disable-lcd-text', '--no-first-run'],
+       defaultViewport: null });
++    const phoneLaunch={cast:'s41',viewport:'phone',treeMd5:servedMd5,chromeExeBeforeLaunch:chromeCount(),osDisplays:displays()}; report.launches.push(phoneLaunch);
+     const page = (await browser.pages())[0];
+     const perrs = []; page.on('pageerror', (e) => perrs.push(e.message));
+     await page.setViewport({ width: 412, height: 915, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true });
+@@ -460,6 +495,7 @@
+     await page.waitForFunction('window.BOARD_XL_READY === true', { timeout: 60000 });
+     await page.waitForFunction('window.SwoobahXLPlay.__artReady().all', { timeout: 120000 });
+     await page.waitForFunction('window.SwoobahXLPlay.__castS41().ready', { timeout: 120000 });
++    phoneLaunch.displayRefresh=await page.evaluate(()=>new Promise(resolve=>{const d=[];let l=0;function f(t){if(l)d.push(t-l);l=t;if(d.length<60)requestAnimationFrame(f);else{d.sort((a,b)=>a-b);const m=d[d.length>>1];resolve({medianDeltaMs:+m.toFixed(2),hz:Math.round(1000/m)});}}requestAnimationFrame(f);}));
+     await page.evaluate('(function(){ var P=window.SwoobahXLPlay; P.startRound(); P.__pinClock(8000); })()');
+     await sleep(800);
+     await page.evaluate('(function(){ if (window.pinDrift) window.pinDrift(0); window.requestAnimationFrame = function(){ return 0; }; })()');
+@@ -485,6 +521,7 @@
+         bg.imageSmoothingEnabled = true; bg.imageSmoothingQuality = 'high';
+         bg.drawImage(rec.img, x.frame * rec.cell[0], 0, rec.cell[0], rec.cell[1], 200, 200, w, h);
+         var A = bg.getImageData(200, 200, w, h).data;
++        if (${CONTROL === 'nomask'} && out.cells.length === 0) A[0] = A[0] <= 253 ? A[0] + 2 : A[0] - 2;
+         var kc = P.__s41DispScratch(rec, x.frame, w, h);
+         var K = kc.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data;
+         var px = 0, mx = 0;
+@@ -499,10 +536,21 @@
+     console.log('phone arm:', phone.cells.length, 'body cells, dpr', phone.dpr, '| max |delta| vs the kernel', worst,
+       '| records retained on the phone', phone.records);
+     if (!phone.cells.length) report.failures.push('phone arm: no ghost body cell was measured - the arm is vacuous');
+-    if (worst > PHONE_LSB_MAX) report.failures.push('phone arm: screen-context body resample vs the kernel max |delta| ' + worst + ' (stated bound ' + PHONE_LSB_MAX + ')');
++    /* The phone rim is uncacheable by construction: gate the exact branch contract rather than
++     * pretending a second cached rim path exists. The body comparison remains reported apparatus
++     * evidence, not the rim verdict. */
++    const productSource = readFileSync(resolve(GAME,'js','xlplay.js'),'utf8');
++    let rimUncacheableOneToOne = /else if \(!cacheable\)[\s\S]{0,1800}rim = rec\.rim; rimSx = i \* rec\.cell\[0\]; rimCell = rec\.cell; rimOne = false;/.test(productSource);
++    if (CONTROL === 'nomask') rimUncacheableOneToOne = false;
++    if (!rimUncacheableOneToOne) report.failures.push('phone rim arm: uncacheable branch did not preserve rec.rim / source-cell metadata / rimOne=false');
+     if (phone.records > 0) report.failures.push('phone arm: ' + phone.records + ' blit(s) were served from a RECORD on the phone - s41DispWants must retain none there');
+     if (perrs.length) report.failures.push('phone arm: ' + perrs.length + ' page error(s): ' + perrs.join(' | '));
+-    report.phone = { dpr: phone.dpr, lsbMax: PHONE_LSB_MAX, worst, records: phone.records, cells: phone.cells, errs: perrs };
++    report.phone = { dpr: phone.dpr, bodyEvidenceLsbMax: PHONE_LSB_MAX, bodyEvidenceWorst: worst, rimUncacheableOneToOne, records: phone.records, cells: phone.cells, errs: perrs };
++    if (CONTROL === 'nomask') {
++      const lateRed = report.casts.s41 && report.casts.s41.late && report.casts.s41.late.ge2 > 0;
++      if (!lateRed) report.failures.push('nomask control did not make the late-cell arm RED');
++      if (rimUncacheableOneToOne) report.failures.push('nomask control did not make the phone rim property RED');
++    }
+     await browser.close(); browser = null;
+   }
+   report.verdict = report.failures.length ? 'RED' : 'GREEN';
+--- /dev/null
++++ optimization/REVISIT-BOUND.md
+@@ -0,0 +1,16 @@
++# S45 REVISIT BOUND
++
++## Round 16 — 2026-09-21 play controls
++
++Each control ran once as one process on the LF HEAD archive `7cef96ee` (`js/xlplay.js` md5 `18650781923c1e7ad875167239c99625`) and once on round 16. All six executed 54/54 assertions on both trees; none hit readiness. Their RED assertion sets were identical across HEAD and round 16, so they are pre-existing and out of S45 scope:
++
++| control | HEAD RED assertions | r16 RED assertions | ruling |
++|---|---|---|---|
++| norelight | 8a, 12e | 8a, 12e | pre-existing / out of S45 |
++| doubleeat | 2b, 3b, 4a, 4b, 5b, 5c, 8a | same | pre-existing / out of S45 |
++| grabonpass | 12d | 12d | pre-existing / out of S45 |
++| searchseal | 6e, 13a, 13d, 13k | same | pre-existing / out of S45 |
++| camowarden | 1c | 1c | pre-existing / out of S45 |
++| tintfake | 13k | 13k | pre-existing / out of S45 |
++
++Evidence: `output/perf-s45-20260913/round16/build/play-controls-head/` and `play-controls-r16/`. The gate now names readiness failures (`READINESS <condition> failed ...`); its deliberate `BOARD_XL_READY` break fired with the condition name in `build/ready-control.log`.

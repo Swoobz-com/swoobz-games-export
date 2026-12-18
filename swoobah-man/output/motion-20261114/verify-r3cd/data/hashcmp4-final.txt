@@ -1,0 +1,20 @@
+desktop  def  dt  16.667 after-vs-pre   : seeds 8 frames  24434 identical  24434 roundlens-same True EQUAL errs 1/1 nonlocal []
+desktop  def  dt  16.667 after-vs-before: seeds 8 frames  24434 identical  24434 roundlens-same True EQUAL errs 1/1 nonlocal []
+desktop  def  dt       8 after-vs-pre   : seeds 8 frames  47418 identical  47418 roundlens-same True EQUAL errs 1/1 nonlocal []
+desktop  def  dt       8 after-vs-before: seeds 8 frames  47418 identical  47418 roundlens-same True EQUAL errs 1/1 nonlocal []
+desktop  def  dt      33 after-vs-pre   : seeds 8 frames  13948 identical  13948 roundlens-same True EQUAL errs 1/1 nonlocal []
+desktop  def  dt      33 after-vs-before: seeds 8 frames  13948 identical  13948 roundlens-same True EQUAL errs 1/1 nonlocal []
+desktop  env  dt  16.667 after-vs-pre   : seeds 8 frames  24434 identical  24434 roundlens-same True EQUAL errs 1/1 nonlocal []
+desktop  env  dt  16.667 after-vs-before: seeds 8 frames  24434 identical  24434 roundlens-same True EQUAL errs 1/1 nonlocal []
+desktop  env  dt       8 after-vs-pre   : seeds 8 frames  47418 identical  47418 roundlens-same True EQUAL errs 1/1 nonlocal []
+desktop  env  dt       8 after-vs-before: seeds 8 frames  47418 identical  47418 roundlens-same True EQUAL errs 1/1 nonlocal []
+desktop  env  dt      33 after-vs-pre   : seeds 8 frames  13948 identical  13948 roundlens-same True EQUAL errs 1/1 nonlocal []
+desktop  env  dt      33 after-vs-before: seeds 8 frames  13948 identical  13948 roundlens-same True EQUAL errs 1/1 nonlocal []
+phone    def  dt  16.667 after-vs-pre   : seeds 8 frames  24442 identical  24442 roundlens-same True EQUAL errs 1/1 nonlocal []
+phone    def  dt  16.667 after-vs-before: seeds 8 frames  24442 identical  24442 roundlens-same True EQUAL errs 1/1 nonlocal []
+phone    env  dt  16.667 after-vs-pre   : seeds 8 frames  24442 identical  24442 roundlens-same True EQUAL errs 1/1 nonlocal []
+phone    env  dt  16.667 after-vs-before: seeds 8 frames  24442 identical  24442 roundlens-same True EQUAL errs 1/1 nonlocal []
+CONTROL1 (must differ) after dt16.667 vs after dt8: frames 24434 identical 0 -> DIFF (control OK)
+CONTROL2 (must differ) after env page vs before default page dt16.667: frames 24434 identical 24434 -> EQUAL (CONTROL FAILED)
+total frames compared (after vs pre + after vs before): 440968
+ALL-EQUAL

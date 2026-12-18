@@ -1,0 +1,10 @@
+{
+  "freeze": "REVIEW-READY.json is immutable. Orchestrator independently checked119listed files, sizes and sha256: zero mismatches.",
+  "background_resolution": "Producer final notification: last manifest task bd5luit2s completed exit0. No remaining owned background processes. Previously uncaptured outside-write search now reported empty; snapshot left unchanged. This is producer report, not universal forensic proof.",
+  "routing": "jev-review-request.json and jev-review-response.json",
+  "reviews": {
+    "visual": {"id":"a753d49f794925bff", "role":"aliveness-director", "requested_model":"opus", "probability":0.72, "confidence":0.62, "status":"running; outcome pending", "scope":"one25min pass, reviews/visual/ only"},
+    "technical": {"id":"a10cb7114d68772f9", "role":"verotty", "requested_model":"opus", "probability":0.73, "confidence":0.64, "status":"running; outcome pending", "scope":"one30min delta pass, reviews/technical/ only"}
+  },
+  "instruction": "Same frozen ten-second pair, no repair or rerender initiated. Separate visual candidate assessment from full technicalPASS. Actual runtime model not independently attested at dispatch."
+}

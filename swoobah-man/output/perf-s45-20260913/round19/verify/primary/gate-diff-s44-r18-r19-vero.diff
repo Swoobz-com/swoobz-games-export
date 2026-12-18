@@ -1,0 +1,200 @@
+--- output/perf-s45-20260913/round19/build/probe-s44-r18-shipped-725e9645.mjs	2026-09-23 14:02:44.425293400 +0200
++++ tools/s41/_probe-s44.mjs	2026-09-23 15:08:39.632429900 +0200
+@@ -19,7 +19,15 @@
+  *   H  purity: a list of states painted FORWARD, then REVERSED, then FORWARD again — the whole-
+  *      canvas FNV-1a hash of every state identical in all three orders
+  * Headed Chrome (device truth), the page's rAF stubbed, the game never stepped except in E/F.
+- * Never asserts money. Exit 1 on any failure. */
++ * Never asserts money. Exit 1 on any failure.
++ *
++ * S45 ROUND 19 (BRIEF-R19): U7 - absence is per CLAUSE. The absent drain counters (dispCache.latePending
++ * / fillQueued / lateQueued) are read as 0 by ASSERTED absence (typeof undefined AND grep 0 on the served
++ * source) and checks B-H RUN on such a tree; a clause whose own symbol is absent writes a NAMED N-A row
++ * (clause, symbol, typeof, grep); every bounded wait writes a named row on expiry (N-A when its symbols
++ * are asserted absent, INVALID everywhere else, exit 1). U1 - the 80 ms one-retry stays, and every key
++ * now says whether it was served on the FIRST sample or ONLY after the retry, with both totals. The
++ * Chrome flags law is in the launch args. */
+ import { writeFileSync, mkdirSync } from 'node:fs';
+ import { createHash } from 'node:crypto';
+ import { execSync } from 'node:child_process';
+@@ -52,11 +60,31 @@
+ const chromeExeBeforeLaunch = Number(execSync('powershell -NoProfile -Command "(Get-Process chrome -ErrorAction SilentlyContinue|Measure-Object).Count"',{encoding:'utf8'}).trim());
+ console.log('S44 served xlplay md5',servedMd5,'(asserted)','chrome.exe before launch',chromeExeBeforeLaunch);
+ 
++const CHROME_FLAGS = ['--disable-features=CalculateNativeWinOcclusion', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-background-timer-throttling'];
++const LAUNCH_ARGS = ['--window-size=1616,1020', '--force-color-profile=srgb', '--disable-lcd-text', ...CHROME_FLAGS];
++const cpuLoad = (() => { try { return Number(execSync('powershell -NoProfile -Command "(Get-CimInstance Win32_Processor|Measure-Object -Property LoadPercentage -Average).Average"', { encoding: 'utf8' }).trim()); } catch (e) { return -1; } })();
++const osDisplays = (() => { try { return execSync('powershell -NoProfile -Command "Get-CimInstance Win32_VideoController|Select Name,CurrentHorizontalResolution,CurrentVerticalResolution,CurrentRefreshRate,Status|ConvertTo-Json -Compress"', { encoding: 'utf8' }).trim(); } catch (e) { return 'unavailable'; } })();
++console.log('S44 launch', JSON.stringify({ utc: new Date().toISOString(), cpuLoad, chromeArgs: LAUNCH_ARGS, chromeFlagsOk: CHROME_FLAGS.every((f) => LAUNCH_ARGS.includes(f)), osDisplays }));
+ const browser = await puppeteer.launch({
+   executablePath: CHROME, headless: false,
+-  args: ['--window-size=1616,1020', '--force-color-profile=srgb', '--disable-lcd-text'],
++  args: [...LAUNCH_ARGS],
+   defaultViewport: { width: 1600, height: 900, deviceScaleFactor: 1 },
+ });
++/* U7 / fable item 1: a bounded wait names itself on expiry - N-A when every symbol it reads is
++ * asserted absent (grep 0 on the served source), INVALID everywhere else; a crash is not an absence. */
++const waitRows = [];
++const boundedWait = async (expr, ms, clause, syms) => {
++  try { await page.waitForFunction(expr, { timeout: ms }); return true; }
++  catch (e) {
++    const src = servedBytes.toString('utf8');
++    const rows = (syms || []).map((q) => ({ symbol: q, grep: src.split(q).length - 1 }));
++    const absentAll = rows.length > 0 && rows.every((q) => q.grep === 0);
++    const row = { clause, expr, timeoutMs: ms, symbols: rows, status: absentAll ? 'N-A asserted absence (bounded wait expired)' : 'INVALID bounded wait expired', error: String(e && e.message || e).split('\n')[0] };
++    waitRows.push(row); console.log('WAIT-EXPIRED', JSON.stringify(row));
++    if (!absentAll) { writeFileSync(OUT + 's44-probe.json', JSON.stringify({ status: 'INVALID', reason: 'bounded wait expired', row, waitRows }, null, 2)); await browser.close(); process.exit(1); }
++    return false;
++  }
++};
+ const page = (await browser.pages())[0];
+ const errs = [];
+ page.on('pageerror', (e) => { errs.push(e.message); console.log('PAGEERROR', e.message); });
+@@ -72,9 +100,9 @@
+   page.on('request',q=>{if(new URL(q.url()).pathname==='/js/xlplay.js')q.respond({status:200,contentType:'application/javascript',body:src}).catch(()=>{});else q.continue().catch(()=>{});});
+ }
+ await page.goto(`http://127.0.0.1:${PORT}/boardxl.html?cast=s41&drawn=on`, { waitUntil: 'load' });
+-await page.waitForFunction('window.BOARD_XL_READY === true', { timeout: 30000 });
+-await page.waitForFunction('window.SwoobahBoardXL.pelletsReady()', { timeout: 30000 });
+-await page.waitForFunction('window.SwoobahXLPlay.__artReady().all', { timeout: 60000 });
++await boundedWait('window.BOARD_XL_READY === true', 30000, 'board-ready', ['BOARD_XL_READY']);
++await boundedWait('window.SwoobahBoardXL.pelletsReady()', 30000, 'pellets-ready', ['pelletsReady']);
++await boundedWait('window.SwoobahXLPlay.__artReady().all', 60000, 'art-ready', ['__artReady']);
+ const symbolRows=await page.evaluate((decls)=>decls.map(d=>{let type='undefined';try{type=Function('return typeof '+d.path)();}catch(e){type='broken:'+e.message;}return {...d,type,present:type!=='undefined'&&!type.startsWith('broken:')};}),DECLARED_PRODUCT_SYMBOLS);
+ const servedSource=servedBytes.toString('utf8');
+ for(const row of symbolRows){const leaf=(row.path.match(/[A-Za-z_$][A-Za-z0-9_$]*$/)||[''])[0];row.grepCount=leaf?servedSource.split(leaf).length-1:0;console.log('SYMBOL',row.clause,row.path,'typeof='+row.type,'grep='+row.grepCount);}
+@@ -93,17 +121,19 @@
+   await browser.close(); console.log('FAIL declared symbol present in source but unreachable',JSON.stringify(brokenAbsent)); process.exit(1);
+ }
+ const absent=symbolRows.filter(r=>!r.present&&r.absent==='na');
+-if(absent.length){
+-  const early={status:'N-A',reason:'asserted product-symbol absence',symbolRows,servedMd5,servedPageMd5,chromeExeBeforeLaunch,errs};
+-  writeFileSync(OUT+'s44-probe.json',JSON.stringify(early,null,2));
+-  await browser.close(); console.log('N-A asserted absence',JSON.stringify(absent)); process.exit(0);
+-}
+-await page.waitForFunction('window.SwoobahXLPlay.__castS41().ready', { timeout: 60000 });
++/* ROUND 19 U7: NO whole-probe exit. Each asserted absence is a NAMED row for ITS clause; an absent
++ * drain counter reads 0 by asserted absence and checks B-H run on this tree. */
++const naRows=[];
++const naRow=(clause,symbol,type)=>{const src=servedBytes.toString('utf8');const leaf=(symbol.match(/[A-Za-z_$][A-Za-z0-9_$]*$/)||[''])[0];const row={clause,symbol,typeof:type,grepCount:leaf?src.split(leaf).length-1:0,status:'N-A asserted absence'};naRows.push(row);console.log('N-A',JSON.stringify(row));return row;};
++for(const r of absent)naRow(r.clause,r.path,r.type);
++const absentLeaf=new Set(absent.map(r=>(r.path.match(/[A-Za-z_$][A-Za-z0-9_$]*$/)||[''])[0]));
++const drain=(st,k)=>absentLeaf.has(k)?0:st[k];   /* asserted-absent counter = 0; a present one is read strictly */
++await boundedWait('window.SwoobahXLPlay.__castS41().ready', 60000, 's41-ready', ['__castS41']);
+ const displayRefresh = await page.evaluate(()=>new Promise(resolve=>{const d=[];let l=0;function f(t){if(l)d.push(t-l);l=t;if(d.length<60)requestAnimationFrame(f);else{d.sort((a,b)=>a-b);const m=d[d.length>>1];resolve({medianDeltaMs:+m.toFixed(2),hz:Math.round(1000/m)});}}requestAnimationFrame(f);}));
+ console.log('S44 display refresh',JSON.stringify(displayRefresh));
+ await page.evaluate('window.pinDrift(0)');
+ await page.evaluate(`(function(){ var P = window.SwoobahXLPlay; P.startRound(); P.__pinClock(${T0}); })()`);
+-await page.waitForFunction('window.SwoobahXLPlay.roundRunning()', { timeout: 15000 });
++await boundedWait('window.SwoobahXLPlay.roundRunning()', 15000, 'round-running', ['roundRunning']);
+ await page.evaluate('(function(){ window.requestAnimationFrame = function () { return 0; }; })()');
+ await page.evaluate('window.SwoobahXLPlay.__s41DispWarm()');
+ /* ROUND 16: named reachability poll. The old wait exposed only a bare TimeoutError. Sample all four
+@@ -117,20 +147,22 @@
+     lateQueued:c.lateQueued, warmComplete:c.warmComplete, paintSeq:c.paintSeq }; });
+   waitSamples.push({ ms:Date.now()-waitStarted, ...waitState });
+   console.log('S44-WAIT',JSON.stringify(waitSamples[waitSamples.length-1]));
+-  if (waitState.building===0 && waitState.queued===0 && waitState.latePending===0 && waitState.fillQueued===0 && (waitState.lateQueued||0)===0) break;
++  if (waitState.building===0 && waitState.queued===0 && drain(waitState,'latePending')===0 && drain(waitState,'fillQueued')===0 && (drain(waitState,'lateQueued')||0)===0) break;
+   await new Promise((r)=>setTimeout(r,250));
+ }
+-if (!waitState || waitState.building!==0 || waitState.queued!==0 || waitState.latePending!==0 || waitState.fillQueued!==0 || (waitState.lateQueued||0)!==0) {
+-  const stuck = ['building','queued','latePending','fillQueued','lateQueued'].filter((k)=>(waitState&&waitState[k]||0)!==0);
++if (!waitState || waitState.building!==0 || waitState.queued!==0 || drain(waitState,'latePending')!==0 || drain(waitState,'fillQueued')!==0 || (drain(waitState,'lateQueued')||0)!==0) {
++  const stuck = ['building','queued','latePending','fillQueued','lateQueued'].filter((k)=>(waitState&&drain(waitState,k)||0)!==0);
+   const early={status:'N-A',reason:'bounded warm/drain timeout',clause:'S44 purity reachability',timeoutMs:WAIT_MS,stuck,last:waitState,
+     symbolRows,servedMd5,servedPageMd5,chromeExeBeforeLaunch,displayRefresh,errs,waitSamples};
+   writeFileSync(OUT+'s44-probe.json',JSON.stringify(early,null,2));
+   /* Round 18 continuation (added gate): this line is reachable only on a tree that DECLARES every
+    * symbol (an absent tree exited above), so an expired wait here is a stranded mechanism, not an
+    * absence: named row, RED, exit 1 - r17 threw here; the bounded row keeps the name, not a pass. */
+-  early.status='RED'; early.reason='bounded warm/drain timeout on a tree that declares every symbol';
++  /* ROUND 19 (U7 / fable item 1): the expiry is a NAMED row; the drained symbols it still reads are
++   * present on this tree (absent ones read 0 above), so it is INVALID, never a pass; exit 1. */
++  early.status='INVALID'; early.reason='bounded warm/drain timeout on counters present on this tree ('+stuck.join(',')+')';
+   writeFileSync(OUT+'s44-probe.json',JSON.stringify(early,null,2));
+-  console.log('FAIL S44 purity reachability bounded timeout on a declaring tree',JSON.stringify(early)); process.exit(1);
++  console.log('INVALID S44 purity reachability bounded timeout',JSON.stringify(early)); process.exit(1);
+ }
+ console.log('S44-WAIT-CLEAR mechanism=shipped-cap warm/drain counters all zero',JSON.stringify(waitState));
+ /* S45 ROUND 11 (verify-r10 item 7). The wait for "every warm idle/move record already carries its
+@@ -141,7 +173,9 @@
+  * instead of waiting for it. A missing rim is never a raster difference (the kernel draws the same
+  * pixels), which is why this is a report and not a gate. */
+ 
+-const results = { checks: [], errs, servedMd5, servedPageMd5, chromeExeBeforeLaunch, displayRefresh, symbolRows, waitSamples, waitState, waitMechanism: 'shipped-cap warm/drain counters all zero' };
++const results = { checks: [], errs, servedMd5, servedPageMd5, chromeExeBeforeLaunch, cpuLoad, chromeArgs: LAUNCH_ARGS, osDisplays, displayRefresh, symbolRows, naRows, waitRows, waitSamples, waitState, waitMechanism: 'shipped-cap warm/drain counters all zero (asserted-absent counters read 0)', retrySettle: {} };
++/* U7: whether this tree reports the per-draw display source at all (grep on the served source) */
++const perDrawSourceGrep = servedBytes.toString('utf8').split('displayServed').length - 1;
+ let fails = 0;
+ const check = (name, ok, detail) => {
+   results.checks.push({ name, ok: !!ok, detail });
+@@ -249,7 +283,12 @@
+       const r=await paint(G,{...home,dir:null},T0+q.dt); rows.push({dt:q.dt,retry:true,clip:r.clip,frame:r.frame,exp:key,disp:r.disp&&r.disp.key,displaySource:r.displaySource,displayServed:r.displayServed,rim:r.disp&&r.disp.rim});
+     }
+     idleServedKeys=new Set(rows.filter(q=>q.displayServed).map(q=>q.frame));
+-    check(`B ${fig} idle: every sampled frame-key was served from EITHER the late display cache or a full record`,
++    /* U1: per key, served on the FIRST sample or ONLY after the 80 ms retry, with both totals */
++    { const first=new Set(rows.filter(q=>!q.retry&&q.displayServed).map(q=>q.frame)); const onlyRetry=[...idleServedKeys].filter(k=>!first.has(k));
++      results.retrySettle[`B ${fig} idle`]={firstSampleKeys:first.size,onlyAfterRetryKeys:onlyRetry.length,ofKeys:idleKeys.size,onlyAfterRetry:onlyRetry.sort((a,b)=>a-b),retries:rows.filter(q=>q.retry).length};
++      console.log(`U1 B ${fig} idle: keys served on the FIRST sample ${first.size} / ONLY after the 80 ms retry ${onlyRetry.length} [${onlyRetry.sort((a,b)=>a-b).join(',')}] / of ${idleKeys.size}; retries ${rows.filter(q=>q.retry).length}`); }
++    if (!perDrawSourceGrep) naRow(`B ${fig} idle: late-or-record service guard`,'displayServed',typeof rows[0].displayServed);
++    else check(`B ${fig} idle: every sampled frame-key was served from EITHER the late display cache or a full record`,
+           idleServedKeys.size===idleKeys.size && idleServedKeys.size>0,
+           {servedKeys:idleServedKeys.size,ofKeys:idleKeys.size,servedSamples:rows.filter(q=>q.displayServed).length,ofSamples:rows.length,sources:[...new Set(rows.map(q=>q.displaySource))],withRim:rimRows});
+   }
+@@ -273,7 +312,11 @@
+       rows.push({t:q.t,retry:true,clip:r.clip,frame:r.frame,exp:key,disp:r.disp&&r.disp.key,displaySource:r.displaySource,displayServed:r.displayServed});
+     }
+     moveServedKeys=new Set(rows.filter(q=>q.displayServed).map(q=>q.frame));
+-    check(`C ${fig} move: every sampled frame-key was served from EITHER the late display cache or a full record`,
++    { const first=new Set(rows.filter(q=>!q.retry&&q.displayServed).map(q=>q.frame)); const onlyRetry=[...moveServedKeys].filter(k=>!first.has(k));
++      results.retrySettle[`C ${fig} move`]={firstSampleKeys:first.size,onlyAfterRetryKeys:onlyRetry.length,ofKeys:moveKeys.size,onlyAfterRetry:onlyRetry.sort((a,b)=>a-b),retries:rows.filter(q=>q.retry).length};
++      console.log(`U1 C ${fig} move: keys served on the FIRST sample ${first.size} / ONLY after the 80 ms retry ${onlyRetry.length} [${onlyRetry.sort((a,b)=>a-b).join(',')}] / of ${moveKeys.size}; retries ${rows.filter(q=>q.retry).length}`); }
++    if (!perDrawSourceGrep) naRow(`C ${fig} move: late-or-record service guard`,'displayServed',typeof rows[0].displayServed);
++    else check(`C ${fig} move: every sampled frame-key was served from EITHER the late display cache or a full record`,
+           moveServedKeys.size===moveKeys.size && moveServedKeys.size>0,
+           {servedKeys:moveServedKeys.size,ofKeys:moveKeys.size,servedSamples:rows.filter(q=>q.displayServed).length,ofSamples:rows.length,sources:[...new Set(rows.map(q=>q.displaySource))]});
+   }
+@@ -510,6 +553,18 @@
+                        + ((census2.rimCopyCells || 0) - (census.rimCopyCells || 0));
+   const kernelCeil = Math.max(1, recordsMade) * H_CELLS_PER_RECORD;
+   const builtEverDelta = census2.builtEver - census.builtEver;
++  const fillsGrep = servedBytes.toString('utf8').split('fillsInPaint').length - 1;
++  if (!fillsInPaintCounted && fillsGrep === 0) {
++    /* U7: this tree has no fillsInPaint (grep 0): that clause is a named N-A row; the rest of the H
++     * build-cost conjunction is still scored on this tree, as its own named check. */
++    naRow('H fillsInPaint (no lazy cell fill in a paint)', 'fillsInPaint', typeof census2.fillsInPaint);
++    /* the kernel-cost ceiling reads builtEver + copyCells; a tree without them (grep 0) N-As that sub-clause */
++    const ceilAbsent = typeof census2.builtEver === 'undefined' && servedBytes.toString('utf8').split('builtEver').length - 1 === 0;
++    if (ceilAbsent) naRow('H kernel-cost ceiling (builtEver / copyCells)', 'builtEver', typeof census2.builtEver);
++    check(`H (fillsInPaint N-A on this tree) the rest of the build-cost conjunction: oneShotSync delta ${shotSyncDelta} >= one-shot records ${lazyBuilt}, building ${census2.building}, oneShotAsync ${census2.oneShotAsync}, syncBuilds ${census2.syncBuilds}, keys within cap ${capOk}, kernel cells by builds ${ceilAbsent ? 'N-A (builtEver grep 0)' : kernelByBuilds + ' <= ' + kernelCeil}`,
++      shotSyncDelta >= lazyBuilt && census2.building === 0 && census2.oneShotAsync === 0 && census2.syncBuilds === 0 && capOk && (ceilAbsent || kernelByBuilds <= kernelCeil),
++      { oneShotSync: census2.oneShotSync, evictBy: census2.evictBy, builtEver: census2.builtEver, rebuilt: census2.rebuilt });
++  } else
+   check(`H NO LAZY CELL FILL RAN INSIDE A PAINT: fillsInPaint ${fillsInPaintCounted ? fillsInPaint : 'NOT COUNTED BY THIS TREE (a tree that cannot report it cannot pass a gate on it)'} (must be 0; ${cellFillsDelta} cells were filled over the probe, ${fillsOffPaint} of them in an off-paint slice, and ${buildFillsInPaint} proving cells of BUILDS ran in a paint, which is the sanctioned class). Cache builds during the probe are one-shots only (lever b), and the ${builtEverDelta} builds that ran cost ${kernelByBuilds} kernel cells against a ceiling of ${kernelCeil} (${recordsMade} records x ${H_CELLS_PER_RECORD}) - a ceiling that excludes blit fills by construction, so it bounds the round-11 shape and not the churn: ${lazyBuilt} one-shot records appeared and oneShotSync moved ${shotSyncDelta}, built ${census.built} -> ${census2.built} (net, eviction included), rebuilt ${census.rebuilt} -> ${census2.rebuilt} (REPORTED, gated at nothing), oneShotAsync ${census2.oneShotAsync}, building ${census2.building}, syncBuilds ${census2.syncBuilds}, keys within the ${census2.keysCap}-per-sheet cap`,
+         fillsInPaintCounted && fillsInPaint === 0
+         && shotSyncDelta >= lazyBuilt && census2.building === 0 && census2.oneShotAsync === 0
+@@ -531,6 +586,9 @@
+             cellFills: { before: census.cellFills, after: census2.cellFills },
+             cellProofs: { before: census.cellProofs, after: census2.cellProofs } },
+           keys: { cyan: keysOf(census2, 'cyan'), violet: keysOf(census2, 'violet') } });
++  if (typeof census2.decodeDead === 'undefined' && servedBytes.toString('utf8').split('decodeDead').length - 1 === 0) naRow('H decodeDead (round-11 counter)', 'decodeDead', 'undefined');
++  if (typeof census2.scratchBlits === 'undefined' && servedBytes.toString('utf8').split('scratchBlits').length - 1 === 0) naRow('H scratchBlits (round-11 counter)', 'scratchBlits', 'undefined');
++  if (!(typeof census2.decodeDead === 'undefined' && typeof census2.scratchBlits === 'undefined' && servedBytes.toString('utf8').split('scratchBlits').length - 1 === 0))
+   check(`H the round-11 counters are live: decodeDead ${census2.decodeDead} (must be 0), scratchBlits ${census2.scratchBlits} (must be > 0 — the direct path was exercised), rimRecords ${census2.rimRecords}`,
+         census2.decodeDead === 0 && census2.scratchBlits > 0,
+         { decodeRejected: census2.decodeRejected, decodeRetried: census2.decodeRetried,
+@@ -540,6 +598,11 @@
+ }
+ 
+ writeFileSync(OUT + 's44-probe.json', JSON.stringify(results, null, 1));
+-console.log(fails ? `RED - ${fails} failure(s)` : 'GREEN - S44 engine evidence complete', '· pageerrors', errs.length);
++const retryTotals = Object.values(results.retrySettle).reduce((m, q) => ({ first: m.first + q.firstSampleKeys, onlyRetry: m.onlyRetry + q.onlyAfterRetryKeys, keys: m.keys + q.ofKeys }), { first: 0, onlyRetry: 0, keys: 0 });
++results.retryTotals = retryTotals;
++console.log(`U1 TOTALS: keys served on the FIRST sample ${retryTotals.first}, ONLY after the 80 ms retry ${retryTotals.onlyRetry}, of ${retryTotals.keys}`);
++writeFileSync(OUT + 's44-probe.json', JSON.stringify(results, null, 1));
++console.log(`S44 checks scored ${results.checks.length}, named N-A rows ${naRows.length}` + (naRows.length ? ' [' + naRows.map((q) => q.clause + ' (' + q.symbol + ' typeof ' + q.typeof + ' grep ' + q.grepCount + ')').join('; ') + ']' : ''));
++console.log(fails ? `RED - ${fails} failure(s)` : (naRows.length ? 'GREEN-with-N-A' : 'GREEN') + ' - S44 engine evidence complete', '· pageerrors', errs.length);
+ await browser.close();
+ process.exit(fails ? 1 : 0);

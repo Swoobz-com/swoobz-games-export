@@ -1,0 +1,348 @@
+--- tree-n3a-snapshot/ui-s17/look-n.js	2026-11-07 16:00:38.470058200 +0100
++++ tree/ui-s17/look-n.js	2026-11-07 16:58:36.568692400 +0100
+@@ -15,9 +15,10 @@
+ const rm = () => doc.dataset.rm === '1' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const $ = id => document.getElementById(id);
+ const PHONE_MQ = matchMedia('(max-width: 1023px) and (orientation: portrait)');
+-const T = Object.freeze({ HOIST_MS: 240, SLATE_FADE_MS: 160, MONEY_SETTLE_MS: 140, MONEY_FADE_MS: 220, NOTE_MS: 1800, READY_MAX_MS: 2500, READY_QUIET_MS: 350,
+-  BET_PULSE_MS: 90, BET_PULSE_SCALE: 1.08, CREDIT_SETTLE_MS: 220, CREDIT_SETTLE_SCALE: 1.06, STAMP_MS: 160, STAMP_SCALE: 1.18, STAMP_LINES_DELAY_MS: 165 });   // module constants (RG-C5); r4 feel beats are the same for every value   // module constants (RG-C5)
+-const FLAG = Object.freeze({ W: 300, H: 415 });   // kit flag canvas; the rope loop is at (150, 1)
++const T = Object.freeze({ HOIST_MS: 240, MONEY_SETTLE_MS: 140, MONEY_FADE_MS: 220, NOTE_MS: 1800, READY_MAX_MS: 2500, READY_QUIET_MS: 350,
++  BET_PULSE_MS: 90, BET_PULSE_SCALE: 1.08, CREDIT_SETTLE_MS: 220, CREDIT_SETTLE_SCALE: 1.06, STAMP_MS: 160, STAMP_SCALE: 1.18, SWAY_MS: 600, SWAY_DEG: 1.2 });   // module constants (RG-C5); r4 feel beats are the same for every value   // module constants (RG-C5)
++const FLAG = Object.freeze({ W: 300, H: 415 });
++const SWAY_KF = Object.freeze([0, 1, -0.7, 0.42, -0.17, 0].map((k, i, a) => ({ rotate: `${(k * T.SWAY_DEG).toFixed(3)}deg`, offset: i / (a.length - 1), easing: 'ease-in-out' })));   // N3b B2: +-1.2 deg, damped, about 600 ms   // kit flag canvas; the rope loop is at (150, 1)
+ const fmt = micro => { const neg = micro < 0n; const a = neg ? -micro : micro; return `${neg ? '−' : ''}${(a / 1_000_000n).toString().replace(/\B(?=(\d{3})+$)/g, ',')}.${((a % 1_000_000n) / 10_000n).toString().padStart(2, '0')}`; };
+ const signed = micro => (micro > 0n ? '+' : '') + fmt(micro);
+ const mk = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
+@@ -51,7 +52,7 @@
+ <p class="lkn-unitline">Every amount here is demo credits. No real money is played.</p>
+ <button type="button" class="lkn-calm" id="lknCalm" aria-pressed="false"><span>Calm motion: off</span><i>Less movement, same game</i></button>
+ <p>Deposit limits, loss limits and time-outs arrive with cash play.</p>
+-<p>If it stops being fun, stop. Free help: begambleaware.org</p>
++<p>If it stops being fun, stop. <span class="lkn-nw">Free help: begambleaware.org</span></p>
+ <button type="button" class="lkn-close" id="lknClose">Close</button>`;
+ document.body.append(sheet);
+ 
+@@ -136,13 +137,11 @@
+ }
+ let lastSig = '';
+ function slateSet(mode, big, small, l1, l2, tone) {
+-  const sig = [mode, big, small, l1, l2, tone].join('|'); if (sig === lastSig) return; const modeChanged = !lastSig.startsWith(mode + '|'); lastSig = sig;
++  const sig = [mode, big, small, l1, l2, tone].join('|'); if (sig === lastSig) return; lastSig = sig;
+   slate.dataset.mode = mode; slate.dataset.tone = tone || '';
+   const html = `${big}<small>${small}</small>`; if (sBig.innerHTML !== html) { sBig.innerHTML = html; fitBig(); }
+   if (sL1.textContent !== l1) sL1.textContent = l1; if (sL2.textContent !== l2) sL2.textContent = l2;
+-  const stamp = modeChanged && mode === 'result' && tone === 'won' && !!S.result && S.result.payout > S.result.wager && !rm() && !!bigBox.animate;   // r4: a net win only (tone 'won' = net > 0), never a loss or an even round
+-  if (stamp) bigBox.animate([{ transform: `scale(${T.STAMP_SCALE})` }, { transform: 'scale(1)' }], { duration: T.STAMP_MS, easing: 'cubic-bezier(.2,.8,.2,1)' });
+-  if (modeChanged && !rm() && slate.animate) for (const n of [sL1, sL2]) n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: T.SLATE_FADE_MS, delay: stamp ? T.STAMP_LINES_DELAY_MS : 0, fill: 'backwards', easing: 'cubic-bezier(.2,.8,.2,1)' });
++  /* N3b B2: the slate is not in the DOM in look N, so its stamp and its delayed line fade (the dead aftershock) are gone; the settle stamp now plays on the header line (see 'settle') */
+ }
+ function fitBig() {   // the number box never resizes (CLS 0): a long figure is scaled down inside it, never wider
+   sBig.style.scale = ''; const w = bigBox.clientWidth, s = sBig.scrollWidth; if (w > 0 && s > w) sBig.style.scale = String(Math.max(0.55, w / s));
+@@ -230,6 +229,8 @@
+   const f = flags[k]; f.className = 'lkn-flag up ' + (hit ? 'hit' : 'miss'); f.querySelector('b').textContent = String(n);
+   f.setAttribute('aria-label', `${n}, ${hit ? 'hit' : 'no hit'}`); flagsEl.dataset.state = 'flying';
+   if (!rm() && f.animate) f.animate([{ transform: 'translateY(-8px) scaleY(.7)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: T.HOIST_MS, easing: 'cubic-bezier(.2,.8,.2,1)' });   // one hoist, identical for hit and miss
++  /* N3b B2: one damped sway about the rope loop after the hoist (the individual 'rotate' property, so it composes with the hoist transform). Module constants, the same for hit and miss, off under reduced motion / CALM */
++  if (!rm() && f.animate) f.animate(SWAY_KF, { duration: T.SWAY_MS, delay: T.HOIST_MS, easing: 'linear' });
+   return true;
+ }
+ const boardEl = $('board');
+@@ -293,7 +294,10 @@
+       const net = S.result.payout - S.result.wager; sess.rounds++; sess.net += net; if (S.run) { S.run.rounds++; S.run.net += net; }
+       doc.dataset.lknNet = net < 0n ? 'loss' : 'even';   // a net loss settles plainly: no hit glow, no gold chart cell (hit markers stay as facts)
+       doc.dataset.lknPhase = 'settle';
+-      seal.querySelector('.lkn-cap').textContent = 'Receipt'; renderSlate(); renderSheet(); break;
++      seal.querySelector('.lkn-cap').textContent = 'Receipt'; renderSlate(); renderSheet();
++      /* N3b B2: the settle stamp sits on the header line (where the eye is): 1.18 -> 1 over 160 ms, a NET WIN only (payout > bet), fixed constants, never scaled by the amount; off under reduced motion */
++      if (net > 0n && !rm() && hline.animate) hline.animate([{ transform: `scale(${T.STAMP_SCALE})` }, { transform: 'scale(1)' }], { duration: T.STAMP_MS, easing: 'cubic-bezier(.2,.8,.2,1)' });
++      break;
+     }
+     case 'count-end': if (isN()) queueMicrotask(() => {
+       const wv = [...doc.querySelectorAll('#v2Strip .v2-win-v')];
+@@ -457,18 +461,18 @@
+ requestAnimationFrame(layout); setTimeout(layout, 400); setTimeout(layout, 900);
+ 
+ /* ---------- the game's drawers in look D: the copy says what this screen shows, multipliers read "×", amounts are credits ---------- */
+-const COPY = Object.freeze({
+-  fairH: 'Fairness receipt',
+-  fairLead: 'The draw was locked before you pressed FIRE: the server seed was committed as a hash and is shown after the round. This page works the draw out again from the seeds, the round number and your numbers, so a receipt only checks out for the numbers you played. Copy it and check it anywhere.',
+-  infoH: 'How to play · pay table',
+-  infoLead: 'Pick 1 to 10 numbers and press FIRE. The cannons fire 10 balls at the 40 rafts. A ball on one of your numbers opens a chest: a hit. Each ball also raises a flag on the rope: gold with a tick for a hit, grey and torn for a miss. The table shows what each hit count pays, as × your bet (1.00× is your bet back). Risk picks the table: higher risk pays on fewer hit counts and more at the top. RTP is what the game pays back over a very large number of rounds, about 96 credits for every 100 bet. One round can land far above or below that. All amounts are demo credits.',
++const COPY = Object.freeze({   // N3b B1: shortened; the rules that left the lead are in the list under it (RULES), the codes have their own plain lead (codesBox)
++  fairH: 'Fair check',
++  fairLead: 'The draw was locked before you pressed FIRE. This page works it out again from the codes below.',
++  infoH: 'How it pays',
++  infoLead: 'Pick 1 to 10 numbers and press FIRE. The cannons fire 10 balls at the 40 rafts.',
+ });
+ const ORIG = new Map();
+ function setCopy(sel, text) { const n = document.querySelector(sel); if (!n) return; if (!ORIG.has(sel)) ORIG.set(sel, n.textContent); const t = isN() ? text : ORIG.get(sel); if (n.textContent !== t) n.textContent = t; }
+ function applyCopy() { setCopy('#v2Strip > span:first-child em', 'Demo credits'); setCopy('#autoConfig label.check span', 'Stop above my start balance'); setCopy('#dFair h3', COPY.fairH); setCopy('#dFair .lead', COPY.fairLead); setCopy('#dInfo h3', COPY.infoH); setCopy('#dInfo .lead', COPY.infoLead); }
+ const timesX = root => { if (!isN() || !root) return; const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); for (let t; (t = w.nextNode());) { const v = t.nodeValue.replace(/(\d\.\d+)x(?![a-z])/g, '$1×'); if (v !== t.nodeValue) t.nodeValue = v; } };
+-for (const r of document.querySelectorAll('#dInfo .paytable')) new MutationObserver(() => timesX(r)).observe(r, { childList: true, subtree: true, characterData: true });
+-applyCopy(); renderReceipt2(); document.querySelectorAll('#dInfo .paytable').forEach(timesX);
++for (const r of document.querySelectorAll('#dInfo .paytable, #sideDrawer .paytable')) new MutationObserver(() => timesX(r)).observe(r, { childList: true, subtree: true, characterData: true });
++applyCopy(); renderReceipt2(); document.querySelectorAll('#dInfo .paytable, #sideDrawer .paytable').forEach(timesX);
+ new MutationObserver(applyCopy).observe(doc, { attributes: true, attributeFilter: ['data-look'] });
+ 
+ /* r4 feel: the BET value pulses 1 -> 1.08 -> 1 over 90 ms when - or + changes it (the same pulse for every value; off under reduced motion) */
+@@ -480,3 +484,89 @@
+   fire: () => [flB.textContent, flI.textContent].join(' | '), held: () => held.length, layout,
+   sync: () => ({ flags: flags.filter(f => f.classList.contains('up')).length, flagHits: flags.filter(f => f.classList.contains('hit')).length, pegs: pegs.filter(p => p.classList.contains('on')).length,
+     panel: dpT.textContent, line: hline.textContent, reach: [...document.querySelectorAll('#v2Chart .v2-cell.lkn-reach em')].map(e => e.textContent).join('|'), slateBig: sBig.textContent, fire: [flB.textContent, flI.textContent].join(' | '), shown: pace.shown, hits: pace.hits, queued: pace.q.length, mode: S.mode }) };
++
++/* =====================================================================================================================================================
++ * N3b (presentation only). B1: the menu, the Fair Check / receipt, the rules and the play-safe toggle are rebuilt in the pearl + brass kit (CSS: look-n.css
++ * "N3b KIT LAYER"); this block only adds word labels, accessible names, short copy and a few wrapper nodes. B2: Random / Clear get a label child to press.
++ * Nothing here reads or changes an outcome, a payout or a timing of the draw.
++ * ===================================================================================================================================================== */
++/* B2: Random and Clear press like the other plates. The LABEL (a child span) scales; the button box and its hit area never move (N2 F3). v2.js rewrites their text on
++ * every render, so the span is put back after each write (same text, so nothing else changes). */
++for (const id of ['v2Random', 'v2Clear']) {
++  const b = $(id); if (!b) continue;
++  const wrap = () => { if (b.childNodes.length === 1 && b.firstChild.nodeType === 3) { const sp = mk('span', 'lkn-pl'); sp.textContent = b.firstChild.nodeValue; b.replaceChildren(sp); } };
++  wrap(); new MutationObserver(wrap).observe(b, { childList: true });
++}
++/* B1 menu: every control is an icon plus a word. The game writes the sound emoji and "MUSIC A"; the look shows a word label (data-l, drawn by CSS) and sets a matching name. */
++const UTIL = Object.freeze({ mute: 'Sound', rustig: 'Calm motion', openHistory: 'Your rounds', openFair: 'Fair check', openInfo: 'How it pays', musicAB: 'Music' });
++function utilLabels() {
++  if (!isN()) return;
++  for (const [id, word] of Object.entries(UTIL)) {
++    const b = $(id); if (!b) continue; let l = word, name = word;
++    if (id === 'mute') { const on = b.getAttribute('aria-pressed') !== 'false'; l = `Sound: ${on ? 'on' : 'off'}`; }
++    if (id === 'rustig') { const on = b.getAttribute('aria-pressed') === 'true'; l = `Calm: ${on ? 'on' : 'off'}`; name = 'Calm motion'; }
++    if (id === 'musicAB') { const k = b.dataset.lknTrack || ((/MUSIC ([AB])/.exec(b.textContent || '') || [])[1]) || 'A'; b.dataset.lknTrack = k; l = `Music: ${k}`; name = `Music: ${k}, test switch`; }
++    if (b.dataset.l !== l) b.dataset.l = l;
++    if (b.getAttribute('aria-label') !== name) b.setAttribute('aria-label', name);
++  }
++}
++for (const id of Object.keys(UTIL)) {
++  const b = $(id); if (!b) continue;
++  new MutationObserver(() => { if (id === 'musicAB') { const m = /MUSIC ([AB])/.exec(b.textContent || ''); if (m) b.dataset.lknTrack = m[1]; } utilLabels(); })
++    .observe(b, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['aria-pressed'] });
++}
++/* the rank chip says what its points are, in one short line (points are not money and never touch the odds: framework/rank.js) */
++const rankChip = $('rankchip');
++if (rankChip) { const pn = mk('p', 'lkn-ptsnote', 'Points come from play. They earn titles, never better odds.'); pn.id = 'lknPtsNote'; rankChip.after(pn); rankChip.setAttribute('aria-describedby', 'lknPtsNote'); }
++utilLabels();
++
++/* B1 Fair Check: a demo label, a plain lead line, the receipt in two groups (this round | the codes that check it), Share in title case */
++const fairEl = $('dFair');
++if (fairEl) { const demo = mk('p', 'lkn-fairdemo', '<span class="lkn-pill">Demo</span><span>Demo credits, no real money.</span>'); const h = fairEl.querySelector('h3'); if (h) h.after(demo); }
++const CODE_LAB = Object.freeze({ 'Your seed': 'Your seed', 'Server seed': 'Server seed', 'Locked hash': 'Lock (hash)', 'Game tag': 'Game tag', 'Next hash': 'Next lock' });
++const codesBox = mk('div', 'lkn-codes'); codesBox.innerHTML = '<h4>Check this round yourself</h4><p>These codes rebuild the draw. Copy them and check anywhere: the receipt only matches the numbers you played.</p>';
++const codesDl = mk('dl', 'lkn-receipt lkn-receipt-codes'); codesDl.setAttribute('aria-label', 'Codes that check this round'); codesBox.append(codesDl);
++function receiptGroups() {
++  const kids = [...receipt2.children]; codesDl.textContent = ''; let any = false;
++  for (let i = 0; i + 1 < kids.length; i += 2) {
++    const dt = kids[i], dd = kids[i + 1], k = dt.textContent;
++    if (k === 'Re-derived') { dt.textContent = 'Check'; const parts = dd.textContent.split(' · ').map(s => s.replace(/^MATCH$/, 'Matches').replace(/^MISMATCH$/, 'Does not match'));
++      dd.textContent = ''; for (const p of parts) dd.append(mk('span', 'lkn-seg', p)); }
++    else if (dd.textContent.includes(' · ')) { const parts = dd.textContent.split(' · '); dd.textContent = ''; for (const p of parts) dd.append(mk('span', 'lkn-seg', p)); }
++    if (CODE_LAB[k]) { dt.textContent = CODE_LAB[k]; dd.classList.add('lkn-code'); codesDl.append(dt, dd); any = true; }
++  }
++  if (any && !codesBox.isConnected) receipt2.after(codesBox); else if (!any && codesBox.isConnected) codesBox.remove();
++}
++/* runs after renderReceipt2 (that observer was attached first, so it fires first for the same mutation) */
++if (receiptSrc) new MutationObserver(receiptGroups).observe(receiptSrc, { childList: true, subtree: true, characterData: true });
++receiptGroups();
++
++/* B1 rules: a short lead, then the rest of the same rules as a short list (the meaning is unchanged, it is only split) */
++const infoEl = $('dInfo');
++const RULES = Object.freeze([
++  ['Hits', 'A ball on one of your numbers opens a chest: a hit.'],
++  ['Flags', 'Each ball raises a flag on the rope: gold with a tick for a hit, grey and torn for a miss.'],
++  ['Pays', 'The table shows what each hit count pays, as × your bet. 1.00× is your bet back.'],
++  ['Risk', 'Risk picks the table. Higher risk pays on fewer hit counts and more at the top.'],
++  ['RTP', 'Over a very large number of rounds the game pays back about 96 credits for every 100 bet. One round can land far above or below that.'],
++  ['Credits', 'All amounts are demo credits.'],
++]);
++if (infoEl) { const dl = mk('dl', 'lkn-rules'); for (const [k, v] of RULES) { const dt = mk('dt'); dt.textContent = k; const dd = mk('dd'); dd.textContent = v; dl.append(dt, dd); } const lead = infoEl.querySelector('.lead'); if (lead) lead.after(dl); }
++
++/* B1 copy for the rebuilt sheets (stop-slop + humanizer pass: short, concrete, sentence case; Share in title case) */
++const COPY3B = Object.freeze({
++  seedLabel: 'Your seed (change it between rounds)',
++  histH: 'Your rounds', statsH: 'Your numbers', rankH: 'Your ranks',
++  share: 'Share This Round',
++  fairFoot: 'Before each round the server seed is locked as a hash and shown after. In this demo the seed is made on your device; a live host makes and locks it on its server.',
++});
++function applyCopy3b() { setCopy('#dFair .field label', COPY3B.seedLabel); setCopy('#share', COPY3B.share); setCopy('#dFair .footnote', COPY3B.fairFoot); setCopy('#dHistory h3:nth-of-type(1)', COPY3B.histH); setCopy('#dHistory h3:nth-of-type(2)', COPY3B.statsH); setCopy('#dRank h3', COPY3B.rankH); utilLabels(); }
++applyCopy3b(); new MutationObserver(applyCopy3b).observe(doc, { attributes: true, attributeFilter: ['data-look'] });
++
++/* B1 a11y: a sheet opened from INSIDE another open sheet (Your rounds / Fair check / How it pays from the menu) gives focus back to the control that opened it */
++const innerOpener = new Map();
++for (const q of PANELS) new MutationObserver(() => {
++  if (q.open(q.el)) { const a = document.activeElement, host = PANELS.find(r => r !== q && r.open(r.el) && r.el.contains(a)); if (host && !innerOpener.has(q.el)) innerOpener.set(q.el, a); return; }
++  const o = innerOpener.get(q.el); innerOpener.delete(q.el);
++  if (o && o.isConnected) requestAnimationFrame(() => { const a = document.activeElement; if (PANELS.some(r => r.open(r.el) && r.el.contains(o)) && (!a || a === document.body || q.el.contains(a))) o.focus({ preventScroll: true }); });
++}).observe(q.el, { attributes: true, attributeFilter: ['class', 'hidden'] });
+--- tree-n3a-snapshot/ui-s17/look-n.css	2026-11-07 16:00:38.464518600 +0100
++++ tree/ui-s17/look-n.css	2026-11-07 16:58:36.569924900 +0100
+@@ -1563,3 +1563,167 @@
+ html.v2on[data-look="n"]:not(#nza):not(#nzb) .auto-config .lkn-chips-r { gap: 10px !important; }
+ html.v2on[data-look="n"]:not(#nza):not(#nzb) .auto-config .lkn-autobody { padding: 6px 8px 8px !important; }
+ html.v2on[data-look="n"]:not(#nza):not(#nzb) .auto-config label.check input { margin-right: 12px; }
++
++/* =====================================================================================================================================================
++ * N3b KIT LAYER (S17 round n3b, presentation only). Appended last; one more :not(#id) than the N2 layer so it outranks it.
++ * B1: every sheet (menu, Play safe, Fair check, autoplay, How it pays, Your rounds, Your ranks) is the painted kit: the pearl panel is the 9-slice of
++ * nau-chart-cell.png (46 46 46 46 fill, KIT.md) with its brass rim and rivets, stat plates are the same slice at 12-14 px, controls are nau-plate /
++ * nau-round. Lilita One for sheet titles, Rubik for everything else; no monospace. text-wrap: pretty keeps one word off the last line.
++ * B2: the Random / Clear label press. Nothing here touches an outcome, a payout or a draw timing.
++ * ===================================================================================================================================================== */
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) { --k-panel: url('../art-s17/nautilus/nau-chart-cell.png') 46 fill / 22px stretch; --k-stat: url('../art-s17/nautilus/nau-chart-cell.png') 46 fill / 13px stretch;
++  --k-pill: url('../art-s17/nautilus/nau-plate.png') 131 fill / 22px stretch; --k-pill-on: url('../art-s17/nautilus/nau-plate-on.png') 131 fill / 22px stretch; --k-ink: #2c1a0a; --k-cap: #54401f; --k-ring: #5a3c14; }
++
++/* ---- the panel ---- */
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) :is(.lkn-sheet, .drawer, .layout-drawer), html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .auto-config:not([hidden]) {
++  border: 22px solid transparent !important; border-image: var(--k-panel) !important; border-radius: 24px !important; background: none !important;
++  box-shadow: 0 14px 28px rgba(4, 30, 40, .5) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; filter: none !important; color: var(--k-ink) !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) :is(.lkn-sheet, .drawer, .layout-drawer)::before, html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .auto-config::before { content: none !important; display: none !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) :is(.lkn-sheet, .drawer, .layout-drawer, .auto-config) { font-family: 'Rubik', system-ui, sans-serif !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .drawer { padding: 4px 6px 10px !important; scrollbar-width: thin; scrollbar-color: #9a6a28 transparent; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .lkn-sheet:not([hidden]) { padding: 4px 6px 6px !important; max-width: 400px !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) :is(.drawer, .lkn-sheet, .layout-drawer, .auto-config) :is(p, dd, li, .lead, .footnote, label) { text-wrap: pretty; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) :is(.drawer, .lkn-sheet, .layout-drawer, .auto-config) :is(h2, h3, h4) { text-wrap: balance; }
++
++/* ---- titles: Lilita One, sentence case, clear of the round close (44 px row) ---- */
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) :is(.drawer h3, .lkn-sheet h2), html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .auto-config .lkn-autotitle { font: 400 23px/1.1 'Lilita One', 'Rubik', sans-serif !important; letter-spacing: .01em !important; text-transform: none !important;
++  color: var(--k-ink) !important; text-shadow: 0 1px 0 rgba(255, 255, 255, .6) !important; margin: 0 0 6px !important; min-height: 46px; display: flex; align-items: center; padding-right: 54px !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .drawer .close { top: 2px !important; right: 2px !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) :is(.drawer h4, .layout-drawer h4, .lkn-codes h4) { font: 400 18px/1.15 'Lilita One', 'Rubik', sans-serif !important; letter-spacing: .01em !important; text-transform: none !important; color: var(--k-ink) !important; margin: 0 0 4px !important; }
++
++/* ---- body type: Rubik 15 / 14 / 13, ink on pearl ---- */
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .drawer :is(.lead, p, label), html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .lkn-sheet p { font: 400 15px/1.4 'Rubik', system-ui, sans-serif !important; color: var(--k-ink) !important; text-transform: none !important; letter-spacing: 0 !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .drawer .footnote, html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .lkn-sheet .lkn-unitline { font: 400 13px/1.4 'Rubik', system-ui, sans-serif !important; color: var(--k-cap) !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .drawer .lead { margin: 0 0 10px !important; }
++
++/* ---- stat plates: the same pearl in a thin brass rim ---- */
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) :is(.lkn-sheet dl div, .drawer .lkn-receipt, .drawer .stats .stat, .layout-drawer-body .card, .lkn-sheet .lkn-calm, .layout-drawer .rankchip) {
++  border: 13px solid transparent !important; border-image: var(--k-stat) !important; background: none !important; box-shadow: none !important; border-radius: 14px !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .lkn-sheet dl { gap: 8px !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .lkn-sheet dl div { padding: 0 2px !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) :is(.lkn-sheet dt, .drawer .stats .lbl, .drawer .lkn-receipt dt, .lkn-rules dt) { font: 600 12.5px/1.25 'Rubik', system-ui, sans-serif !important; color: var(--k-cap) !important; text-transform: none !important; letter-spacing: 0 !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) :is(.lkn-sheet dd, .drawer .stats .val) { font: 600 17px/1.2 'Rubik', system-ui, sans-serif !important; font-variant-numeric: tabular-nums; color: var(--k-ink) !important; margin: 2px 0 0 !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .drawer .stats { display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .drawer .stats .stat { padding: 0 2px !important; }
++
++/* ---- controls: pills (nau-plate), round buttons (nau-round), a kit toggle, a kit checkbox, a kit input. Every control edge gets a dark ring for >= 3:1 on pearl ---- */
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) :is(.drawer #share, .lkn-sheet .lkn-close), html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .auto-config :is(.lkn-autogo, .lkn-autoclose) { border: 0 solid transparent !important; border-image: var(--k-pill) !important; background: none !important;
++  min-height: 44px !important; height: 44px; padding: 0 22px !important; border-radius: 22px !important; box-shadow: 0 0 0 1.5px var(--k-ring) !important; color: var(--k-ink) !important;
++  font: 600 15px/1 'Rubik', system-ui, sans-serif !important; text-transform: none !important; letter-spacing: 0 !important; }
++html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .auto-config .lkn-autogo:not([aria-disabled="true"]) { border-image: var(--k-pill-on) !important; color: #0b2c33 !important; }
++html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .auto-config .lkn-autogo[aria-disabled="true"] { filter: none !important; color: #4e3d22 !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .drawer #share { margin-top: 10px; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .drawer #share:disabled { opacity: .55; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .drawer .field { margin-top: 10px; display: grid; gap: 5px; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .drawer .field label { font: 600 13px/1.3 'Rubik', system-ui, sans-serif !important; color: var(--k-cap) !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .drawer #clientSeed { height: 48px !important; min-height: 48px; box-sizing: border-box; border: solid transparent !important; border-width: 6px 18px !important; border-image: url('../art-s17/nautilus/nau-plate.png') 131 fill / 24px stretch !important;
++  background: none !important; border-radius: 24px !important; box-shadow: 0 0 0 1.5px var(--k-ring) !important; padding: 0 6px !important; width: 100%;
++  font: 500 15px/1 'Rubik', system-ui, sans-serif !important; font-variant-numeric: tabular-nums; color: var(--k-ink) !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .drawer #clientSeed:focus-visible { outline: 3px solid #0a5e68 !important; outline-offset: 3px !important; }
++/* the toggle: a pearl pill track (teal pill when on), a pearl disc knob; the word on / off says the state too */
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .lkn-sheet .lkn-calm { padding: 2px 6px !important; min-height: 56px; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .lkn-sheet .lkn-calm::before { width: 54px !important; height: 30px !important; box-sizing: border-box; border: 15px solid transparent !important; border-image: url('../art-s17/nautilus/nau-plate.png') 131 fill / 15px stretch !important;
++  background: none !important; border-radius: 15px !important; box-shadow: 0 0 0 1.5px var(--k-ring) !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .lkn-sheet .lkn-calm[aria-pressed="true"]::before { border-image: url('../art-s17/nautilus/nau-plate-on.png') 131 fill / 15px stretch !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .lkn-sheet .lkn-calm::after { right: 33px !important; width: 26px !important; height: 26px !important; margin-top: -13px !important; background: url('../art-s17/nautilus/nau-round.png') center / 100% 100% no-repeat !important;
++  box-shadow: 0 1px 2px rgba(40, 24, 8, .55) !important; border-radius: 50%; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .lkn-sheet .lkn-calm[aria-pressed="true"]::after { transform: translateX(24px) !important; background-image: url('../art-s17/nautilus/nau-round-on.png') !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .lkn-sheet .lkn-calm span { font: 600 15px/1.2 'Rubik', system-ui, sans-serif !important; color: var(--k-ink) !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .lkn-sheet .lkn-calm i { font: 500 13px/1.25 'Rubik', system-ui, sans-serif !important; color: var(--k-cap) !important; }
++/* the checkbox: a pearl disc in brass; checked = the teal disc with a dark tick */
++html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .auto-config input[type="checkbox"] { width: 30px !important; height: 30px !important; border-radius: 50% !important; background: url('../art-s17/nautilus/nau-round.png') center / 100% 100% no-repeat !important; box-shadow: 0 0 0 1.5px var(--k-ring) !important; }
++html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .auto-config input[type="checkbox"]:checked { background-image: url('../art-s17/nautilus/nau-round-on.png') !important; }
++html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .auto-config input[type="checkbox"]:checked::after { left: 11px !important; top: 5px !important; width: 6px !important; height: 13px !important; border-color: #10262b !important; }
++html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .auto-config input[type="checkbox"]:focus-visible { outline: 3px solid #0a5e68 !important; outline-offset: 3px !important; }
++html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .auto-config label.check { color: var(--k-ink) !important; }
++
++/* ---- the autoplay card: same panel, the title in Lilita ---- */
++html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .auto-config:not([hidden]) { padding: 2px 4px 4px !important; }
++html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .auto-config .lkn-autotitle { margin: 0 !important; min-height: 36px; padding-right: 0 !important; }
++html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .auto-config .lkn-chips-t { font: 600 13px/1.25 'Rubik', system-ui, sans-serif !important; color: var(--k-cap) !important; }
++
++/* ---- Fair check ---- */
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .lkn-fairdemo { display: flex !important; align-items: center; gap: 8px; margin: -2px 0 8px !important; font: 500 14px/1.3 'Rubik', system-ui, sans-serif !important; color: var(--k-ink) !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .lkn-pill { flex: none; padding: 4px 10px; border-radius: 999px; background: #0a5e68; color: #fff; font: 700 12.5px/1 'Rubik', system-ui, sans-serif; letter-spacing: .04em; box-shadow: inset 0 0 0 1.5px #063c44; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .drawer .lkn-receipt { margin: 8px 0 !important; padding: 2px 4px !important; column-gap: 12px !important; row-gap: 5px !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .drawer .lkn-receipt dd { font: 600 14px/1.35 'Rubik', system-ui, sans-serif !important; font-variant-numeric: tabular-nums; color: var(--k-ink) !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .drawer .lkn-receipt dd.ok { color: #0a5233 !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .drawer .lkn-receipt dd.bad { color: #8f1a0e !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .drawer .lkn-receipt .lkn-seg { white-space: nowrap; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .drawer .lkn-receipt dd:has(> .lkn-seg) { display: flex; flex-wrap: wrap; column-gap: 12px; row-gap: 2px; }   /* each part stays whole and no line starts with a separator */
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .drawer .lkn-receipt dd.lkn-code { font: 500 13px/1.35 'Rubik', system-ui, sans-serif !important; letter-spacing: .02em; overflow-wrap: anywhere; color: var(--k-ink) !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .drawer .lkn-codes { margin-top: 12px; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .drawer .lkn-codes > p { margin: 0 0 4px !important; font-size: 14px !important; }
++
++/* ---- How it pays: a short lead, the rules as a list, the pay table on pearl ---- */
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .drawer .lkn-rules { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 12px; row-gap: 6px; margin: 0 0 12px; padding: 0; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .drawer .lkn-rules dt { padding-top: 2px; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .drawer .lkn-rules dd { margin: 0; font: 400 14px/1.4 'Rubik', system-ui, sans-serif !important; color: var(--k-ink) !important; text-wrap: pretty; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) :is(.drawer, .layout-drawer) .paytable .row .n { font: 600 13px/1.2 'Rubik', system-ui, sans-serif !important; color: var(--k-ink) !important; text-transform: none !important; letter-spacing: 0 !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) :is(.drawer, .layout-drawer) .paytable .row .c { font: 500 13px/1.2 'Rubik', system-ui, sans-serif !important; font-variant-numeric: tabular-nums; color: var(--k-ink) !important; border: 1px solid rgba(90, 60, 20, .5) !important;
++  background: rgba(255, 255, 255, .42) !important; border-radius: 7px !important; padding: 4px 7px !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) :is(.drawer, .layout-drawer) .paytable .row .c.z { color: #5c4626 !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) :is(.drawer, .layout-drawer) .paytable .row.now .c { background: rgba(232, 181, 78, .5) !important; border-color: #7a5212 !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) :is(.drawer, .layout-drawer) .paytable .row.now .n { color: #0a5e68 !important; font-weight: 700 !important; }
++
++/* ---- Your rounds / Your ranks / the menu rails: pearl pills and rows ---- */
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) :is(.drawer, .layout-drawer) .history .chip { min-height: 44px !important; height: 44px; padding: 0 18px !important; border: 0 solid transparent !important; border-image: var(--k-pill) !important; background: none !important;
++  border-radius: 22px !important; box-shadow: 0 0 0 1.5px var(--k-ring) !important; color: var(--k-ink) !important; font: 600 14px/1 'Rubik', system-ui, sans-serif !important; font-variant-numeric: tabular-nums; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) :is(.drawer, .layout-drawer) .history .chip:is(.win, .big) { border-image: var(--k-pill-on) !important; color: #0b2c33 !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) :is(.drawer, .layout-drawer) .history { display: flex; flex-wrap: wrap; gap: 8px !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) :is(.drawer, .layout-drawer) .history .ladder-hint { font: 400 14px/1.3 'Rubik', system-ui, sans-serif !important; color: var(--k-cap) !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) :is(.drawer, .layout-drawer) .rungs .r { background: none !important; border: 0 !important; border-bottom: 1px solid rgba(90, 60, 20, .35) !important; border-radius: 0 !important; color: var(--k-ink) !important; padding: 6px 2px !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) :is(.drawer, .layout-drawer) .rungs :is(.title, .n) { font: 600 14px/1.2 'Rubik', system-ui, sans-serif !important; color: var(--k-ink) !important; text-transform: none !important; letter-spacing: 0 !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) :is(.drawer, .layout-drawer) .rungs .need { font: 400 13px/1.2 'Rubik', system-ui, sans-serif !important; color: var(--k-cap) !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) :is(.drawer, .layout-drawer) .rungs .tag { font: 600 12px/1 'Rubik', system-ui, sans-serif !important; text-transform: none !important; letter-spacing: 0 !important; color: var(--k-ink) !important; background: rgba(255, 255, 255, .5) !important;
++  border: 1px solid rgba(90, 60, 20, .5) !important; border-radius: 999px !important; padding: 4px 8px !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) :is(.drawer, .layout-drawer) .rungs .r.earned .tag { background: #0a5e68 !important; color: #fff !important; border-color: #063c44 !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) :is(.drawer, .layout-drawer) .rungs .footnote { font: 400 13px/1.35 'Rubik', system-ui, sans-serif !important; color: var(--k-cap) !important; }
++
++/* ---- the menu: a kit panel; every control is an icon plus a word (look-n.js UTIL); the rank plate says what its points are ---- */
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .layout-drawer { width: min(360px, calc(100vw - 24px)) !important; padding: 0 !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .layout-drawer, html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .layout-drawer * { font-family: 'Rubik', system-ui, sans-serif !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .layout-drawer .lkn-drawer-x { top: -6px !important; right: -6px !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) #layoutDrawerBody { padding: 50px 6px 8px !important; gap: 12px !important; scrollbar-width: thin; scrollbar-color: #9a6a28 transparent; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .layout-drawer .drawer-utilities { grid-template-columns: 1fr 1fr !important; gap: 10px !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .layout-drawer .rankchip { grid-column: 1 / -1; display: grid !important; grid-template-columns: 38px minmax(0, 1fr); align-items: center; column-gap: 10px; width: auto !important; min-height: 60px; padding: 0 4px !important; text-align: left; color: var(--k-ink) !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .layout-drawer .rankchip .badge { width: 38px !important; height: 38px !important; display: grid; place-items: center; border-radius: 50%; background: url('../art-s17/nautilus/nau-round.png') center / 100% 100% no-repeat !important; border: 0 !important;
++  color: var(--k-ink) !important; font: 700 15px/1 'Rubik', system-ui, sans-serif !important; box-shadow: none !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .layout-drawer .rankchip .t { display: block; white-space: pre-line; font: 600 14px/1.3 'Rubik', system-ui, sans-serif !important; color: var(--k-ink) !important; text-transform: none !important; letter-spacing: 0 !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .layout-drawer .rankchip .bar { display: block; height: 6px !important; margin-top: 5px; border-radius: 3px; background: rgba(90, 60, 20, .25) !important; box-shadow: inset 0 0 0 1px rgba(90, 60, 20, .5) !important; overflow: hidden; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .layout-drawer .rankchip .bar i { background: #0a5e68 !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .layout-drawer .lkn-ptsnote { grid-column: 1 / -1; margin: -4px 2px 0 !important; font: 400 13px/1.35 'Rubik', system-ui, sans-serif !important; color: var(--k-ink) !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .layout-drawer .drawer-utilities :is(#mute, #rustig, #openHistory, #openFair, #openInfo, #musicAB) { position: relative; display: flex !important; align-items: center; justify-content: flex-start; gap: 8px; width: auto !important; min-width: 0 !important;
++  height: 48px !important; min-height: 48px !important; padding: 0 10px 0 14px !important; border: 0 solid transparent !important; border-image: url('../art-s17/nautilus/nau-plate.png') 131 fill / 24px stretch !important; background: none !important;
++  border-radius: 24px !important; box-shadow: 0 0 0 1.5px var(--k-ring) !important; font-size: 0 !important; color: var(--k-ink) !important; letter-spacing: 0 !important; text-transform: none !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .layout-drawer .drawer-utilities :is(#mute, #rustig, #openHistory, #openFair, #openInfo, #musicAB) > * { display: none !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .layout-drawer .drawer-utilities :is(#mute, #rustig, #openHistory, #openFair, #openInfo, #musicAB)::before { content: ''; flex: none; width: 20px; height: 20px; background: var(--k-ink); -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .layout-drawer .drawer-utilities :is(#mute, #rustig, #openHistory, #openFair, #openInfo, #musicAB)::after { content: attr(data-l); font: 600 14px/1.1 'Rubik', system-ui, sans-serif; color: var(--k-ink); white-space: nowrap; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .layout-drawer .drawer-utilities #rustig[aria-pressed="true"] { border-image: url('../art-s17/nautilus/nau-plate-on.png') 131 fill / 24px stretch !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .layout-drawer .drawer-utilities :is(button):focus-visible { outline: 3px solid #0a5e68 !important; outline-offset: 3px !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .layout-drawer .drawer-utilities :is(button):active { filter: brightness(.94); }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) #sideDrawer #mute::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9h4l5-4v14l-5-4H4z'/%3E%3Cpath d='M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9h4l5-4v14l-5-4H4z'/%3E%3Cpath d='M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11'/%3E%3C/svg%3E"); }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) #sideDrawer #rustig::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9c3-3 6-3 9 0s6 3 9 0M3 15c3-3 6-3 9 0s6 3 9 0'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9c3-3 6-3 9 0s6 3 9 0M3 15c3-3 6-3 9 0s6 3 9 0'/%3E%3C/svg%3E"); }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) #sideDrawer #openHistory::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01'/%3E%3C/svg%3E"); }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) #sideDrawer #openFair::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v16M8 20h8M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v16M8 20h8M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z'/%3E%3C/svg%3E"); }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) #sideDrawer #openInfo::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.7.3-1 .9-1 1.6M12 17h.01'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.7.3-1 .9-1 1.6M12 17h.01'/%3E%3C/svg%3E"); }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) #sideDrawer #musicAB::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18V5l11-2v13'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Ccircle cx='17' cy='16' r='3'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18V5l11-2v13'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Ccircle cx='17' cy='16' r='3'/%3E%3C/svg%3E"); }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .layout-drawer-body .card { padding: 2px 4px 4px !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .layout-drawer-body .card p { font: 400 14px/1.4 'Rubik', system-ui, sans-serif !important; color: var(--k-ink) !important; }
++@media (max-width: 1023px) and (orientation: portrait) { html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .layout-drawer { top: 64px !important; } }
++
++/* ---- B2: Random and Clear press: the label child scales to .92 (the hit box never moves); under reduced motion / CALM it dims instead ---- */
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) #v2 :is(#v2Random, #v2Clear) .lkn-pl { display: inline-block; transition: scale 90ms cubic-bezier(.2, .8, .2, 1), opacity 90ms linear; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) #v2 :is(#v2Random, #v2Clear).pressed .lkn-pl { scale: .92; }
++html[data-look="n"][data-rm="1"]:not(#nza):not(#nzb):not(#nzc) #v2 :is(#v2Random, #v2Clear) .lkn-pl { transition: opacity 90ms linear; }
++html[data-look="n"][data-rm="1"]:not(#nza):not(#nzb):not(#nzc) #v2 :is(#v2Random, #v2Clear).pressed .lkn-pl { scale: none; opacity: .7; }
++@media (prefers-reduced-motion: reduce) { html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) #v2 :is(#v2Random, #v2Clear).pressed .lkn-pl { scale: none; opacity: .7; } }
++
++/* N3b B1 fix pass: the autoplay title sits left like every other sheet title; the play-safe figures stay on one line; case for the game's own lowercase captions */
++html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .auto-config .lkn-autotitle { justify-content: flex-start !important; text-align: left !important; width: 100%; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .lkn-sheet dl { grid-template-columns: 1.3fr 1fr 1fr !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .lkn-sheet dd { font-size: 16px !important; white-space: nowrap !important; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) :is(.drawer .stats .lbl, .rungs > .footnote)::first-letter { text-transform: uppercase; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .lkn-nw { white-space: nowrap; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .layout-drawer .drawer-utilities #rustig { grid-column: auto !important; }
++html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .auto-config .lkn-chip { box-shadow: 0 0 0 1.5px var(--k-ring, #5a3c14) !important; border-radius: 22px !important; }   /* N3b B1: the chip edge holds >= 3:1 on the pearl panel */

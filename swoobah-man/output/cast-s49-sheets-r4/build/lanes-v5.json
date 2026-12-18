@@ -1,0 +1,773 @@
+{
+ "gates": {
+  "A-7": {
+   "what": "input during break A (I-3): the start plays on the input frame, plain move_in (a)",
+   "value": [
+    26,
+    26,
+    [
+     "move_in",
+     "side"
+    ]
+   ],
+   "bound": "first changed frame == input frame; cell move_in",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "B-6 (lane)": {
+   "what": "input in the B hold (I-2): move_in_from_b from the input frame",
+   "value": [
+    41,
+    41,
+    [
+     "move_in_from_b",
+     "side"
+    ]
+   ],
+   "bound": "first changed == input; cell move_in_from_b",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "I-22": {
+   "what": "hit during break B: the hit (front f0) on the hit frame",
+   "value": [
+    36,
+    36,
+    [
+     "hit",
+     "front",
+     false,
+     0
+    ]
+   ],
+   "bound": "first changed == hit frame; hit/front[0]",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "H-1": {
+   "what": "standing hit with the thief facing L (I-17): the hit-frame cell is hit FRONT f0",
+   "value": [
+    "hit",
+    "front",
+    false,
+    0
+   ],
+   "bound": "hit/front[0]",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "H-1b": {
+   "what": "post-hit: idle FRONT f0 on the first frame after the 1250 ms window (clock reset, facing D)",
+   "value": [
+    "idle",
+    "front",
+    false,
+    0
+   ],
+   "bound": "idle/front[0]",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "H-9 / X14": {
+   "what": "switches during a hit change the cell on the input frame (I-17 input, I-18 release, I-19 turn)",
+   "value": {
+    "I-17": [
+     30,
+     30,
+     [
+      "move_hit",
+      "side",
+      false,
+      0
+     ]
+    ],
+    "I-18": [
+     40,
+     40,
+     [
+      "move_out_w1",
+      "side",
+      false,
+      0
+     ]
+    ],
+    "I-19": [
+     35,
+     35,
+     [
+      "move_hit",
+      "back",
+      false,
+      0
+     ]
+    ]
+   },
+   "bound": "first changed frame == event frame",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "H-19": {
+   "what": "I-18 under v5.1 D3 rule (a), side / front / back: the first changed cell is on the release frame and is move_out_wN of the travel view (T6 (c) bucket of the move_hit wf), 0 hit cells after it in the window, 0 view changes, X13 grep 0",
+   "value": {
+    "strips": {
+     "I-18": {
+      "release_k": 40,
+      "first_changed": 40,
+      "cell_before": [
+       "move_hit",
+       "side",
+       false,
+       2
+      ],
+      "cell_at_release": [
+       "move_out_w1",
+       "side",
+       false,
+       0
+      ],
+      "expected": [
+       "move_out_w1",
+       "side",
+       false,
+       0
+      ],
+      "hit_cells_after_in_window": 0,
+      "view_changes_after": 0,
+      "window_frames_after": 45,
+      "PASS": true
+     },
+     "I-18 front": {
+      "release_k": 40,
+      "first_changed": 40,
+      "cell_before": [
+       "move_hit",
+       "front",
+       false,
+       2
+      ],
+      "cell_at_release": [
+       "move_out_w1",
+       "front",
+       false,
+       0
+      ],
+      "expected": [
+       "move_out_w1",
+       "front",
+       false,
+       0
+      ],
+      "hit_cells_after_in_window": 0,
+      "view_changes_after": 0,
+      "window_frames_after": 45,
+      "PASS": true
+     },
+     "I-18 back": {
+      "release_k": 40,
+      "first_changed": 40,
+      "cell_before": [
+       "move_hit",
+       "back",
+       false,
+       2
+      ],
+      "cell_at_release": [
+       "move_out_w1",
+       "back",
+       false,
+       0
+      ],
+      "expected": [
+       "move_out_w1",
+       "back",
+       false,
+       0
+      ],
+      "hit_cells_after_in_window": 0,
+      "view_changes_after": 0,
+      "window_frames_after": 45,
+      "PASS": true
+     }
+    },
+    "grep_hits": []
+   },
+   "bound": "exact",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "H-7": {
+   "what": "walking exit on the first frame with t - hitAt >= 972 ms and wf in {0, 8}; no move_hit at t >= 1250 ms",
+   "value": {
+    "PR-3a": {
+     "first_move_hit": 17,
+     "last_move_hit": 84,
+     "exit_expected": 85,
+     "cell_after_exit": [
+      "move",
+      "side",
+      false,
+      8
+     ],
+     "move_hit_cells_at_or_after_1250ms": []
+    },
+    "PR-3b": {
+     "first_move_hit": 17,
+     "last_move_hit": 84,
+     "exit_expected": 85,
+     "cell_after_exit": [
+      "move",
+      "front",
+      false,
+      8
+     ],
+     "move_hit_cells_at_or_after_1250ms": []
+    }
+   },
+   "bound": "exit == expected, 0 late cells",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "H-8": {
+   "what": "no LA / start / stop / turn overlay while a hit carrier shows (PR-3 lanes); amended v5.1: the release stop is drawn on the frame the carrier ends, never while it shows (I-18 side / front / back)",
+   "value": {
+    "PR-3": 0,
+    "I-18": 0
+   },
+   "bound": "0 cells",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "P-5": {
+   "what": "no spook cell drawn during the thief hit window (script on PR-2 V5 and PR-4b)",
+   "value": {
+    "PR-2": {
+     "spook_frames_inside_the_hit_window": 47,
+     "spook_cells_drawn_there": 0
+    },
+    "PR-4b": {
+     "spook_frames_inside_the_hit_window": 57,
+     "spook_cells_drawn_there": 0
+    }
+   },
+   "bound": "0 cells drawn",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "P-8": {
+   "what": "junction during a spook (I-20): the view swaps at the same n, no turn clip",
+   "value": [
+    [
+     "spook",
+     "side",
+     true,
+     8
+    ],
+    [
+     "spook",
+     "back",
+     false,
+     8
+    ],
+    66
+   ],
+   "bound": "spook before and after, skin changes, n continuous",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "I-21": {
+   "what": "the chase starts during a spook: sprint (the float) outranks the spook on its first frame",
+   "value": [
+    52,
+    52,
+    [
+     "move",
+     "front",
+     false,
+     4
+    ]
+   ],
+   "bound": "first changed == chase frame; cell move",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "P-6": {
+   "what": "the same cells for every spook in a view: PR-4a side vs the I-20 side part (cell indices by frame)",
+   "value": [
+    59,
+    17,
+    true
+   ],
+   "bound": "identical prefix",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "C-1": {
+   "what": "no caught cell before the first frame of the lunge stage",
+   "value": [
+    18,
+    18
+   ],
+   "bound": "first caught frame == lunge start",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "C-3": {
+   "what": "the last caught cell is held (to the round reset): every frame from 458 ms after the lunge start shows f11",
+   "value": [
+    11
+   ],
+   "bound": "only cell 11",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "X13": {
+   "what": "RG-C5: the selectors read no stake / win / tik size / streak / balance / ghost id (grep), and every standing hit plays the same cells (PR-2 vs I-17, the frames before the input)",
+   "value": {
+    "grep_hits": [],
+    "same_cells": true
+   },
+   "bound": "0 hits; identical",
+   "PASS": true,
+   "class": "HARD"
+  },
+  "H-4": {
+   "what": "composed PR-2 (engine order), cyan strike f2-f5: thief pixels outside the cyan silhouette, max distance left / right (1x px)",
+   "value": [
+    [
+     21,
+     7.81,
+     7.81,
+     313
+    ],
+    [
+     22,
+     7.81,
+     7.81,
+     306
+    ],
+    [
+     23,
+     7.07,
+     7.07,
+     271
+    ],
+    [
+     24,
+     7.07,
+     7.07,
+     271
+    ],
+    [
+     25,
+     7.21,
+     6.4,
+     256
+    ],
+    [
+     26,
+     7.21,
+     6.4,
+     256
+    ],
+    [
+     27,
+     7.07,
+     6.4,
+     241
+    ]
+   ],
+   "bound": ">= 2 px on one side",
+   "PASS": true,
+   "class": "TARGET",
+   "note": "the whole thief figure (stubs + cloak flare); stub-only isolation not rendered"
+  },
+  "H-4b": {
+   "what": "v5.1 H-4b: composed PR-2 (engine order), 167-333 ms after the contact: thief pixels outside the cyan silhouette, max distance left / right (1x px); at least one mitt >= 2 px on some frame",
+   "value": [
+    [
+     27,
+     7.07,
+     6.4,
+     241
+    ],
+    [
+     28,
+     7.07,
+     7.21,
+     244
+    ],
+    [
+     29,
+     8.49,
+     7.07,
+     292
+    ],
+    [
+     30,
+     9.9,
+     6.0,
+     291
+    ],
+    [
+     31,
+     10.63,
+     6.71,
+     329
+    ],
+    [
+     32,
+     11.4,
+     6.32,
+     340
+    ],
+    [
+     33,
+     12.81,
+     6.0,
+     386
+    ],
+    [
+     34,
+     13.6,
+     6.08,
+     416
+    ],
+    [
+     35,
+     13.89,
+     5.39,
+     436
+    ],
+    [
+     36,
+     14.76,
+     5.83,
+     470
+    ],
+    [
+     37,
+     13.93,
+     3.61,
+     431
+    ]
+   ],
+   "bound": ">= 2 px",
+   "PASS": true,
+   "class": "TARGET",
+   "note": "the whole thief figure (stub-only isolation not rendered)"
+  },
+  "C-4": {
+   "what": "PR-5 caught hold at 1x: thief (hands) pixels outside the warden outline, max distance left / right (1x px)",
+   "value": [
+    [
+     30,
+     9.43,
+     15.62,
+     380
+    ],
+    [
+     36,
+     8.94,
+     8.0,
+     285
+    ],
+    [
+     42,
+     6.0,
+     11.0,
+     293
+    ],
+    [
+     48,
+     8.0,
+     11.05,
+     330
+    ],
+    [
+     54,
+     7.0,
+     11.05,
+     327
+    ],
+    [
+     60,
+     8.0,
+     11.05,
+     334
+    ],
+    [
+     66,
+     8.0,
+     11.05,
+     334
+    ],
+    [
+     72,
+     7.0,
+     11.05,
+     310
+    ],
+    [
+     78,
+     6.0,
+     11.18,
+     294
+    ],
+    [
+     84,
+     4.0,
+     11.4,
+     248
+    ]
+   ],
+   "bound": ">= 2 px on >= 1 side",
+   "PASS": true,
+   "class": "TARGET (if it misses, drop the clip)"
+  }
+ },
+ "lanes": {
+  "PR-1": {
+   "title": "PR-1 \u00b7 thief standing: idle -> A -> idle -> B (front), then side A / B, back A",
+   "note": "break schedule COMPRESSED to 300 + 1500 k ms parked in both panels (game: 2600 + 4800 k); breaks start on the first idle seam at / after the timer; A on even k, B on odd k, the back always A. Three segments, each with its own clock.",
+   "frames": 630,
+   "video": {
+    "1": "proof/PR-1-1x.mp4",
+    "3": "proof/PR-1-3x.mp4"
+   }
+  },
+  "PR-2": {
+   "title": "PR-2 \u00b7 thief standing, cyan sprints in, strikes, leaves (striker drawn over the thief)",
+   "note": "chase from k10 at 28 c/s, contact k17 (= play.hitAtMs = g.strikeAtMs), 180 ms on the thief, then it walks on R at 3.6 c/s (its first step lands next to the thief: the spook trigger - suppressed in V5 by D1, drawn in LIVE after the strike clip).",
+   "frames": 100,
+   "video": {
+    "1": "proof/PR-2-1x.mp4",
+    "3": "proof/PR-2-3x.mp4"
+   }
+  },
+  "PR-3a": {
+   "title": "PR-3a \u00b7 the same strike on a thief walking L (side)",
+   "note": "input k2, chase from k6, contact k17; the walking hit (move_hit) exits to move at k85 (first frame with t - hitAt >= 972 ms and wf in {0, 8}, marked \u25c6).",
+   "frames": 100,
+   "video": {
+    "1": "proof/PR-3a-1x.mp4",
+    "3": "proof/PR-3a-3x.mp4"
+   }
+  },
+  "PR-3b": {
+   "title": "PR-3b \u00b7 the same strike on a thief walking D (front)",
+   "note": "input k2, chase from k6, contact k17; the walking hit (move_hit) exits to move at k85 (first frame with t - hitAt >= 972 ms and wf in {0, 8}, marked \u25c6).",
+   "frames": 100,
+   "video": {
+    "1": "proof/PR-3b-1x.mp4",
+    "3": "proof/PR-3b-3x.mp4"
+   }
+  },
+  "PR-4a side": {
+   "title": "PR-4a side \u00b7 cyan passes a standing thief within 1 square",
+   "note": "spook trigger k33 (cyan steps onto a square at Manhattan 1); V5: 29 cells = 967 ms, then the float at phase 1/3.",
+   "frames": 100,
+   "video": {
+    "1": "proof/PR-4a-side-1x.mp4",
+    "3": "proof/PR-4a-side-3x.mp4"
+   }
+  },
+  "PR-4a front": {
+   "title": "PR-4a front \u00b7 cyan passes a standing thief within 1 square",
+   "note": "spook trigger k33 (cyan steps onto a square at Manhattan 1); V5: 29 cells = 967 ms, then the float at phase 1/3.",
+   "frames": 100,
+   "video": {
+    "1": "proof/PR-4a-front-1x.mp4",
+    "3": "proof/PR-4a-front-3x.mp4"
+   }
+  },
+  "PR-4b": {
+   "title": "PR-4b \u00b7 the same pass during the thief's hit window: the spook is suppressed (D1)",
+   "note": "thief hit at k15 (300 ms before the trigger; the striker is not drawn in this lane), spook trigger k33: V5 draws the float, LIVE draws the spook grin next to the hit thief.",
+   "frames": 100,
+   "video": {
+    "1": "proof/PR-4b-1x.mp4",
+    "3": "proof/PR-4b-3x.mp4"
+   }
+  },
+  "PR-5": {
+   "title": "PR-5 \u00b7 caught (OPTIONAL, for your decision): the live warden lunge + caught over the V5 caught thief",
+   "note": "warden lunge stage starts k18 (62 ms step, then caught; the lunge clip runs 750 ms across the stage line, then the caught loop). Before k18 the warden waits on the next square (lunge f0) - a staging choice for this lane. The warden is drawn OVER the thief (engine order). LIVE: the S38 thief has no caught clip.",
+   "frames": 90,
+   "video": {
+    "1": "proof/PR-5-1x.mp4",
+    "3": "proof/PR-5-3x.mp4"
+   }
+  }
+ },
+ "strips": {
+  "I-2": {
+   "what": "input L in the B hold (bn 14) -> move_in_from_b (T4 (c))",
+   "event_k": 41,
+   "first_changed": 41,
+   "frames": 96,
+   "video": {
+    "1": "proof/I-2-1x.mp4",
+    "3": "proof/I-2-3x.mp4"
+   }
+  },
+  "I-3": {
+   "what": "input L in the A peek (bn 8) -> move_in (a): the hood pops, \"caught looking\"",
+   "event_k": 26,
+   "first_changed": 26,
+   "frames": 96,
+   "video": {
+    "1": "proof/I-3-1x.mp4",
+    "3": "proof/I-3-3x.mp4"
+   }
+  },
+  "I-22": {
+   "what": "hit during break B (bn 12) -> hit, FRONT, on the hit frame",
+   "event_k": 36,
+   "first_changed": 36,
+   "frames": 96,
+   "video": {
+    "1": "proof/I-22-1x.mp4",
+    "3": "proof/I-22-3x.mp4"
+   }
+  },
+  "I-17": {
+   "what": "standing hit (thief facing L: the hit snaps FRONT), input L at 400 ms -> move_hit side wf 0",
+   "event_k": 30,
+   "first_changed": 30,
+   "frames": 110,
+   "video": {
+    "1": "proof/I-17-1x.mp4",
+    "3": "proof/I-17-3x.mp4"
+   }
+  },
+  "I-18": {
+   "what": "walking hit (side), release at 500 ms -> rule (a): the carrier ends, the side stop move_out_wN (T6 (c) bucket of the move_hit wf) on the release frame; no hit cell after it",
+   "event_k": 40,
+   "first_changed": 40,
+   "frames": 110,
+   "video": {
+    "1": "proof/I-18-1x.mp4",
+    "3": "proof/I-18-3x.mp4"
+   }
+  },
+  "I-18 front": {
+   "what": "walking hit (front), release at 500 ms -> rule (a): the carrier ends, the front stop move_out_wN (T6 (c) bucket of the move_hit wf) on the release frame; no hit cell after it",
+   "event_k": 40,
+   "first_changed": 40,
+   "frames": 110,
+   "video": {
+    "1": "proof/I-18-front-1x.mp4",
+    "3": "proof/I-18-front-3x.mp4"
+   }
+  },
+  "I-18 back": {
+   "what": "walking hit (back), release at 500 ms -> rule (a): the carrier ends, the back stop move_out_wN (T6 (c) bucket of the move_hit wf) on the release frame; no hit cell after it",
+   "event_k": 40,
+   "first_changed": 40,
+   "frames": 110,
+   "video": {
+    "1": "proof/I-18-back-1x.mp4",
+    "3": "proof/I-18-back-3x.mp4"
+   }
+  },
+  "I-19": {
+   "what": "walking hit, turn at the corner -> move_hit in the new view from wf 0 (the view swap hides it)",
+   "event_k": 35,
+   "first_changed": 35,
+   "frames": 90,
+   "video": {
+    "1": "proof/I-19-1x.mp4",
+    "3": "proof/I-19-3x.mp4"
+   }
+  },
+  "I-20": {
+   "what": "junction during a spook: the view swaps at the same n, no turn clip",
+   "event_k": 66,
+   "first_changed": 66,
+   "frames": 100,
+   "video": {
+    "1": "proof/I-20-1x.mp4",
+    "3": "proof/I-20-3x.mp4"
+   }
+  },
+  "I-21": {
+   "what": "the chase starts during a spook: sprint (= the float) outranks the spook on its first frame, then the strike",
+   "event_k": 52,
+   "first_changed": 52,
+   "frames": 100,
+   "video": {
+    "1": "proof/I-21-1x.mp4",
+    "3": "proof/I-21-3x.mp4"
+   }
+  }
+ },
+ "facecard": {
+  "1x": "proof/facecard-1x.png",
+  "3x": "proof/facecard-3x.png"
+ },
+ "r34": {
+  "R3|R4 break B front": {
+   "title": "R3 | R4 \u00b7 break B front (PR-1 front segment: A then B)",
+   "note": "compressed break schedule as PR-1; R4 = the v5.1 tug (the hand on the hood rim f7-f22)",
+   "frames": 240,
+   "video": {
+    "1": "proof/R3-R4-break-B-front-1x.mp4",
+    "3": "proof/R3-R4-break-B-front-3x.mp4"
+   }
+  },
+  "R3|R4 standing hit": {
+   "title": "R3 | R4 \u00b7 standing hit (PR-2): composed and thief only",
+   "note": "R4 = the v5.1 clutch f5-f12 (hands onto the hood sides) + the X1 key route f1-f15",
+   "frames": 100,
+   "video": {
+    "1": "proof/R3-R4-standing-hit-1x.mp4",
+    "3": "proof/R3-R4-standing-hit-3x.mp4"
+   }
+  },
+  "R3|R4 walking hit a": {
+   "title": "R3 | R4 \u00b7 walking hit (side, PR-3a)",
+   "note": "R4 = move_hit visor h 0.55 (softer reopen at the exit), side cloaks = the walk",
+   "frames": 100,
+   "video": {
+    "1": "proof/R3-R4-walking-hit-a-1x.mp4",
+    "3": "proof/R3-R4-walking-hit-a-3x.mp4"
+   }
+  },
+  "R3|R4 walking hit b": {
+   "title": "R3 | R4 \u00b7 walking hit (front, PR-3b)",
+   "note": "R4 = move_hit visor h 0.55 (softer reopen at the exit), side cloaks = the walk",
+   "frames": 100,
+   "video": {
+    "1": "proof/R3-R4-walking-hit-b-1x.mp4",
+    "3": "proof/R3-R4-walking-hit-b-3x.mp4"
+   }
+  },
+  "R3|R4 I-18 release": {
+   "title": "R3 | R4 \u00b7 I-18 (side): release during a walking hit",
+   "note": "R3 = the r3 rule (hit FRONT at the same n); R4 = v5.1 D3 rule (a) as the engine plays it (the travel-view stop on the release frame, no hit cell after it)",
+   "frames": 110,
+   "video": {
+    "1": "proof/R3-R4-I-18-release-1x.mp4",
+    "3": "proof/R3-R4-I-18-release-3x.mp4"
+   }
+  },
+  "R3|R4 I-18 front release": {
+   "title": "R3 | R4 \u00b7 I-18 front (front): release during a walking hit",
+   "note": "R3 = the r3 rule (hit FRONT at the same n); R4 = v5.1 D3 rule (a) as the engine plays it (the travel-view stop on the release frame, no hit cell after it)",
+   "frames": 110,
+   "video": {
+    "1": "proof/R3-R4-I-18-front-release-1x.mp4",
+    "3": "proof/R3-R4-I-18-front-release-3x.mp4"
+   }
+  },
+  "R3|R4 I-18 back release": {
+   "title": "R3 | R4 \u00b7 I-18 back (back): release during a walking hit",
+   "note": "R3 = the r3 rule (hit FRONT at the same n); R4 = v5.1 D3 rule (a) as the engine plays it (the travel-view stop on the release frame, no hit cell after it)",
+   "frames": 110,
+   "video": {
+    "1": "proof/R3-R4-I-18-back-release-1x.mp4",
+    "3": "proof/R3-R4-I-18-back-release-3x.mp4"
+   }
+  }
+ }
+}

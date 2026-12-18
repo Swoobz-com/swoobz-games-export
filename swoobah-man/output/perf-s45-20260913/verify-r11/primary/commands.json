@@ -1,0 +1,150 @@
+{
+ "when": "2026-09-15",
+ "artifact": "js/xlplay.js eaabec481f08fa5dd58f853121325ef9 + tools/s45/_probe-dispagree.mjs + tools/s45/_evict-cancel-r10.mjs + tools/s45/cache-breakdown.mjs + tools/s41/_probe-s44.mjs + the deletion of tools/s45/_evict-cancel-test.mjs + optimization/REVISIT-BOUND.md",
+ "machine": {
+  "chromeExeAtEveryHistogramLaunch": 0,
+  "displayHzInChrome": 181.82,
+  "throttleCheckRange": "4.33-4.49x",
+  "note": "every histogram run valid:true; at this refresh the tool applies a 5.78 ms one-vsync limit so its own verdict is FAIL on both trees - every comparison here is tree-vs-tree at the 16.7 ms S45 gate, interleaved, with the byte-identical s38 arm as the floor"
+ },
+ "trees": {
+  "NEW": "the working tree",
+  "HEAD": "%TEMP%/vr11head = git archive 35e7a62a, LF-normalised, xlplay 18650781923c1e7ad875167239c99625",
+  "K8": "%TEMP%/vr11k8 = r11 code at S41_DISP_KEYS 8 / PREWARM 4, junctioned assets",
+  "R10": "%TEMP%/vr11r10 = optimization/_xlplay-r10-backup.js 08b20f4b, junctioned assets"
+ },
+ "commands": [
+  [
+   "md5sum js/xlplay.js",
+   "eaabec481f08fa5dd58f853121325ef9 - start gate matched; unchanged at the end"
+  ],
+  [
+   "sha256sum both diffs",
+   "8c2a82dc... / 4352ba30... match BRIEF-R11; 33 hunks in task-only; 6 files + the deletion in full"
+  ],
+  [
+   "CR count on 8 files + node --check on 5 JS files",
+   "0 CR everywhere; all parse"
+  ],
+  [
+   "git archive 35e7a62a -> %TEMP%/vr11apply; git apply --check -p1; git apply",
+   "OK then APPLIED; the six files reconstruct to eaabec48/6bfc3b8b/1576f64c/6d970f2b/d22d3985/c0f7832a after CR strip; _evict-cancel-test.mjs gone; all parse"
+  ],
+  [
+   "patch -R -p1 task-only-r11.diff",
+   "08b20f4b3d329d407c2ad43c670c8510 exactly; the reversed copy parses"
+  ],
+  [
+   "git archive 35e7a62a -> %TEMP%/vr11head, LF-normalised",
+   "xlplay 18650781923c1e7ad875167239c99625; boardxl.js a22e946b and boardxl.html 664c71f7 byte-equal to the working tree"
+  ],
+  [
+   "primary/dispagree11v.mjs --port 5210 --casts s41,s38",
+   "GREEN. 12/12 keys 0 px both casts; all-cells 1359 body + 678 rim over 77 records / 33 sheets at 0/0/0, 0 cells >= 2; census syncBuilds 0, demandFailed 0, demandMsMax 0.5, building 0, decodeDead 0, scratchBlits 43, evictBy lru 24 stale 53"
+  ],
+  [
+   "... --control=strip (port 5211)",
+   "RED: 85 body on 196/1359, 128 rim on 66/408 - and all 12 painted keys stayed 0 px / max 0"
+  ],
+  [
+   "... --control=rounding / shotsync / demandstick",
+   "RED: max 167-183 over 4121-4421 px / syncBuilds 8 / inDemandBuild true"
+  ],
+  [
+   "primary/kernelall11.mjs . new 5212 (MY kernel + MY fresh reference, rim added by me)",
+   "81 records / 40 sheets, 1350 body + 702 rim cells: maxRecVsScr 0, maxRecVsRef 0, maxScrVsRef 0, maxRimVsRef 0, maxRimVsScr 0, 0 cells >= 2"
+  ],
+  [
+   "primary/boardtarget11v.mjs 5213 rep1 / rep2 (aimed at the r10 tree's flagged tuples)",
+   "800 scan points, 38 tuples, 79 captured: 0 violations, max 0, 0 paints with any differing pixel, 0 page errors - in BOTH loads"
+  ],
+  [
+   "primary/churn11.mjs <tree> <tag> <port> idle 1 60, four trees",
+   "HEAD 0.40 exports/s + 0.40 ink proofs/s | r10 4.46/4.46 | r11@KEYS8 4.43/7.39 | r11 SHIPPED 7.19/12.90, evictBy lru 314 stale 77, 155.8+150.9 kernel cells/s, 0.43 Mpx/s read-back"
+  ],
+  [
+   "primary/churn11.mjs ... play 4 60",
+   "HEAD 1.0 export/s | r11@KEYS8 4.73 | r11 SHIPPED 7.21, evictBy lru 304 stale 80"
+  ],
+  [
+   "primary/histogram11v{,-head,-k8} --cell desktop-4x-s38/-s41 --rep 1..6 interleaved",
+   "s38 NEW 15.6 vs HEAD 14.7 (median of 3); s41 NEW 19.05 vs HEAD 14.5 (median of 6), castDraw P95 11.95 vs 8.95, 3 of 6 NEW reps over 16.7 ms vs 0 of 6; KEYS8 arm 15.7. chrome.exe 0 at every launch, 181.82 Hz, throttle 4.33-4.49x, all valid"
+  ],
+  [
+   "primary/histogram11v{,-head} --cell phone-4x-s41 --rep 1..3 interleaved",
+   "NEW 8.5/9.1/8.0 (median 8.5) vs HEAD 9.0/9.2/8.9 (median 9.0); vsync P95 11.6 both; castDraw P95 3.9 vs 3.5"
+  ],
+  [
+   "primary/vis11v.mjs x 17 reps, HEAD vs NEW, ports 5242-5275",
+   "s41 12/12 keys, ONE distinct triple each; s38 0 px in 16 of 17 - rep 7 carries the lights-layer event on 5 s38 keys (702/699/796/805 px, max 23-32, x1163-1191 y519-558, layerNew blits 91 vs layerHead 167); pin 3162599807729f39773c3412faac84f4 both trees 17/17; 0 page errors in 68 captures"
+  ],
+  [
+   "primary/phoneprobe11.mjs 5292 (addendum 10)",
+   "canvas 1082x1586 device px, dpr 2.625, transform [+-1,0,0,1], smoothing high on every sprite blit; screen-sized-canvas resample vs __s41DispScratch = 0 px max 0 on both ghosts; __s41DispOff(true) -> 0 px, identical md5; records 0, scratchBlits 8 vs rimScratchBlits 830 over 474 paints"
+  ],
+  [
+   "primary/decodereject11v.mjs 5255 cyan",
+   "reject arm decodeRejected 18, oneShotQueued 0 at all 13 samples, building 0, scratch/paint 0.018 vs clean 0.017 = 1.06x, builtEver 484 vs 483"
+  ],
+  [
+   "primary/decodedead11.mjs 5297 control 40 s / 5298 dead 100 s (addendum 12)",
+   "control: after rAF off building 0 and static. dead: 6 sheets dispDecodeDead at 3 rejections each, 0 records left, nothing blank cached, evictBy.decode 25, scratch/paint 0.93 (49x) - and building 6 AND STATIC after quiesce = one leaked claim per dead sheet"
+  ],
+  [
+   "primary/throw11v.mjs . r11 (port 5294, 7 trials)",
+   "paintDepth 0/0/0 on every trial; the three touch throws 0 differing px; the two visible-draw throws escape by design at 9159 px; 0 page errors"
+  ],
+  [
+   "primary/throwrim11.mjs 5295 and throwrim11b.mjs 5265 (addendum 13)",
+   "the throw fires in s41DispLandRim -> s41DispStrip -> s41DispKernel and is caught; 0 differing px, paintDepth 0/0/0, ctx alpha/composite/smoothing/transform unchanged; arm B leaves building 1 + oneShotQueued 1 and re-queues a body that had already landed"
+  ],
+  [
+   "primary/rimstable11v.mjs both trees (5260/5261)",
+   "NEW same-cell same-width step 3.16% (flicker on) / 2.67% (off); HEAD 2.63% / 9.79%; rim-bearing frames NEW 52/34 vs HEAD 52/51; 0 page errors"
+  ],
+  [
+   "primary/callcount11.mjs both trees (5262/5263), 5 pinned frames",
+   "sprite screen draws 15 per paint on BOTH trees; NEW 6 exact 1:1 / 9 resampling / 9 fractional-dest vs HEAD 0 / 15 / 11; total 1457 vs 1456; resident-touch 4 (first frame 12) vs 3"
+  ],
+  [
+   "CAM_PORT=5250 node _qa-lavabounce.mjs [--cast=s41] [--control=fill]",
+   "s38 5/0 GREEN; s41 5/0 GREEN; --control=fill RED on LB6 only, verdict CORRECT"
+  ],
+  [
+   "node tools/s45/_probe-ticks.mjs s38 5251 / s41 5252",
+   "1 callback per display frame for all 12 s on both casts"
+  ],
+  [
+   "node tools/s45/_evict-cancel-r10.mjs",
+   "GREEN; must-fail caught (decode lateDraws 2, export lateAssign true + lateRepaints 1)"
+  ],
+  [
+   "primary/run-s4411v.mjs -> primary/s4411v.mjs (tracked _probe-s44, OUT repointed), port 5254",
+   "GREEN, 22 checks 0 failed, H purity 24/24, 0 page errors. H detail: builtEver 58 -> 96 (38 builds) while lazyBuilt 7 and oneShotSync delta 12 - the restated assertion cannot see 26 of them"
+  ],
+  [
+   "primary/cache11v.mjs (tracked cache-breakdown, repointed), port 5253",
+   "desktop 9.48 -> 13.4 MB, peak 13.402, projection 40.206 <= 60 UNDER, Table D PASS (78/78 blits used a record, 56 squares 1:1, 0% scale error); per-size cyan 1.579 / violet 1.198 MB; phone 0 records, Table D NOT_APPLICABLE"
+  ],
+  [
+   "primary/blink11v.mjs",
+   "5 ok, 0 failed"
+  ],
+  [
+   "primary/budgetstall11v.mjs . r11 5256 and PLAYMS=250 ... 5257",
+   "both arms: 0/12 keys differ lazy-vs-warm and stall-vs-lazy; shotBuildMsMax 1000.x on the stalled arm"
+  ],
+  [
+   "GP_CAST=s41 primary/ghostpath11v.mjs . 24 r11-s41 5258",
+   "1 distinct raster on ALL 12 keys, 0 diffs, 0 page errors; 4 keys carry 2 disp SIGNATURES only"
+  ],
+  [
+   "GP_CAST=s38 primary/ghostpath11v.mjs . 24 r11-s38 5259",
+   "4 keys carry a second raster at max |d| 1 over 326-357 px, bbox [1000,307]-[1038,345] = the pre-existing +-1 wall-time class"
+  ],
+  [
+   "hygiene: find -newer primary/.session-start",
+   "0 files under js/, tools/, output/live-s41, output/perf-s45, output/blink-s38, output/lanterns-s38, output/xlplay, optimization/, verify-r7..r10, game root. 0 listeners on 52xx after the run. The play gate was NOT run"
+  ]
+ ]
+}

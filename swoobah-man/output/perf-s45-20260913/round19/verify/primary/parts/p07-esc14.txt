@@ -1,0 +1,36 @@
+
+== ESCALATION RULINGS ==
+ESC-1 demandSync must-fail cannot fire -> CRITERION DEFECT (mine, BRIEF-R19 item 3), fix is add-only.
+  Code: the only writer is s41DispBuildDemanded (js/xlplay.js:2584-2613, counter :2613), reached from
+  s41DispFind at :2477 only while s41DispWarmOpen() and only for a queued, decoded ONE-SHOT (it returns
+  false on rec.loop, :2585). Every dispagree pinned key paints a loop clip (idle/move), and the harness
+  calls __s41DispWarm(true) before the capture paints, which drains the shot queue. So no served mutation
+  of ONE line can reach it through those keys; the builder demandwarm v1/v2 GREEN is the expected result.
+  My runs: demandSync 0 on r19 uncontrolled (both casts) and nomask. The positive assertion (== 0,
+  dispagree:775) is sound; only its must-fail premise is wrong. Fix (no user ruling needed beyond yes):
+  add a harness key that paints a one-shot clip (move_in / move_out, which S44 E/F already paint) at a
+  width not yet built, BEFORE the warm, in the cached load, with demandwarm served. REPRODUCED: my
+  demandwarm run (15:38Z, s41) exit 0 GREEN, demandSync 0, syncBuilds 0, warmOpen true, fillQueued 2.
+ESC-2 phone-body arm compares two harness draws -> CRITERION DEFECT (mine: BRIEF-R19 section 2 says
+  "offset 0 on the same canvas"; the code never did that). dispagree:835-836 draws rec.img (the SOURCE
+  sheet) at (200,200) on a screen-sized harness canvas and :837-838 compares it with the harness kernel at
+  (0,0); the product supplies only frame and rect. My readings: r19 0 (cyan#23 / violet#11, twice,
+  15:00Z and 15:12Z), r19 34 (violet#10 w125, 15:35Z, the misdeclared-symbol run, otherwise uncontrolled),
+  r19 nomask 28 (cyan#0, 15:04Z), LF HEAD 34 (cyan#22, fractional rect 111.58, 14:58Z); builder HEAD 85,
+  builder r19 0/28/34. Same instrument, frame-dependent, no product pixel: it is
+  the r18 R1 raster-offset artifact. Consequence: "uncontrolled dispagree on r19 must be GREEN" is
+  GREEN in 2 of my 3 uncontrolled-config s41 launches and RED (34) in the third, by this line alone. Needs the user only because
+  U5 froze the arm as a gate: proposed repair = read the PRODUCT screen pixels at the ghost rect (as the
+  record-key arm does) against the kernel, or replay at (0,0) on a w x h canvas; either is harness-only.
+ESC-3 ?disp=off pair on LF HEAD INVALID -> CRITERION DEFECT (mine, U8 wording), not blocking r19.
+  Reproduced 14:58Z: HEAD cached vs ?disp=off paint different rects on 10/12 board keys (RED 78-173 LSB)
+  and 30/30 record keys (INVALID). HEAD draws records at fractional destinations and the kernel at
+  integer ones (the intended round-11 change), so the pair is undefined on HEAD by construction. Encode
+  the HEAD half as a named N-A-by-construction row carrying those counts; the both-trees law is met by a
+  row. Author-fixable; ratify with the user.
+ESC-4 nodeadline must-fail cannot reach 20 ms -> CRITERION DEFECT (mine, U4 line). Reproduced: served
+  mutant 723edfa2 (deadline break at js/xlplay.js:3163 removed) p95 3.8 ms (settle 10 s, max 15.3,
+  21/500 over 4 ms) and p95 4.0 ms (settle 0 = warm-up window, max 12.9, 25/500 over); unmutated r19 at
+  settle 0 p95 2.4 (max 7.8). The mutant roughly doubles p95 and max but a steady or warm-up queue never
+  holds 20 ms of cells. A7 stays INVALID. Repair: must-fail = the GATE going RED (p95 > 4.0 in 2 of 5
+  arms) with nodeadline + the forcewant width sweep in the SAME arm (long queue), or add a max-slice line.

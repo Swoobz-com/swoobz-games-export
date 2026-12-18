@@ -1,0 +1,22 @@
+== old vs new  desktop
+  errs [] [] restart {'caughtAt': 41, 'phaseBefore': 'bet-entry', 'started': True, 'phaseAfter': 'runup'}
+  fakeA        frames 160/160  factor equal 160/160  in new: oldFormula==1-lanternDim 160/160  drawn-alpha (normalised) max |diff| 2.22e-16, first frame > 1e-12: -1  (3360 draws, 59 dimmed frames, min k 0.4)
+  realA        frames 160/160  factor equal 160/160  in new: oldFormula==1-lanternDim 160/160  drawn-alpha (normalised) max |diff| 2.22e-16, first frame > 1e-12: -1  (3360 draws, 93 dimmed frames, min k 0.4)
+  fakeB        frames 160/160  factor equal 160/160  in new: oldFormula==1-lanternDim 160/160  drawn-alpha (normalised) max |diff| 2.22e-16, first frame > 1e-12: -1  (3360 draws, 83 dimmed frames, min k 0.4)
+  realB        frames 160/160  factor equal 160/160  in new: oldFormula==1-lanternDim 160/160  drawn-alpha (normalised) max |diff| 2.22e-16, first frame > 1e-12: -1  (3360 draws, 160 dimmed frames, min k 0.4)
+  realRestart  frames 88/88  factor equal 88/88  in new: oldFormula==1-lanternDim 88/88  drawn-alpha (normalised) max |diff| 2.22e-16, first frame > 1e-12: -1  (1848 draws, 47 dimmed frames, min k 0.4)
+  CONTROL new fake vs real script A: reveal frame 37; first factor diff 38; first drawn-alpha diff 38 (max 0.605)
+  CONTROL new fake vs real script B: reveal frame 61; first factor diff 62; first drawn-alpha diff 62 (max 0.605)
+  CONTROL comparator old realA vs new fakeA: first drawn-alpha diff 38 (max 0.605)
+  restart in new: frame before PLAY st=caught impD=1 k=0.4; paint after commit, before update: st="" impD=1 kOld=1 kNew=1
+== old vs new  phone
+  errs [] [] restart {'caughtAt': 41, 'phaseBefore': 'bet-entry', 'started': True, 'phaseAfter': 'runup'}
+  fakeA        frames 160/160  factor equal 160/160  in new: oldFormula==1-lanternDim 160/160  drawn-alpha (normalised) max |diff| 2.22e-16, first frame > 1e-12: -1  (3360 draws, 59 dimmed frames, min k 0.4)
+  realA        frames 160/160  factor equal 160/160  in new: oldFormula==1-lanternDim 160/160  drawn-alpha (normalised) max |diff| 2.22e-16, first frame > 1e-12: -1  (3360 draws, 93 dimmed frames, min k 0.4)
+  fakeB        frames 160/160  factor equal 160/160  in new: oldFormula==1-lanternDim 160/160  drawn-alpha (normalised) max |diff| 2.22e-16, first frame > 1e-12: -1  (3360 draws, 83 dimmed frames, min k 0.4)
+  realB        frames 160/160  factor equal 160/160  in new: oldFormula==1-lanternDim 160/160  drawn-alpha (normalised) max |diff| 2.22e-16, first frame > 1e-12: -1  (3360 draws, 160 dimmed frames, min k 0.4)
+  realRestart  frames 88/88  factor equal 88/88  in new: oldFormula==1-lanternDim 88/88  drawn-alpha (normalised) max |diff| 2.22e-16, first frame > 1e-12: -1  (1848 draws, 47 dimmed frames, min k 0.4)
+  CONTROL new fake vs real script A: reveal frame 37; first factor diff 38; first drawn-alpha diff 38 (max 0.605)
+  CONTROL new fake vs real script B: reveal frame 61; first factor diff 62; first drawn-alpha diff 62 (max 0.605)
+  CONTROL comparator old realA vs new fakeA: first drawn-alpha diff 38 (max 0.605)
+  restart in new: frame before PLAY st=caught impD=1 k=0.4; paint after commit, before update: st="" impD=1 kOld=1 kNew=1

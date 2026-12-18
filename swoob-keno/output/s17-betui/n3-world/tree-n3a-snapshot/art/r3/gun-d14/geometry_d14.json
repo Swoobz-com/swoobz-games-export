@@ -1,0 +1,449 @@
+{
+ "source": "art/r3/backdrop/desktop-d14.png",
+ "source_size": [
+  2752,
+  1536
+ ],
+ "units": "backdrop px, y down",
+ "guns": {
+  "bl": {
+   "carriage_png": "carriage_bl.png",
+   "carriage_offset": [
+    127,
+    1125
+   ],
+   "carriage_size": [
+    233,
+    209
+   ],
+   "occluder_png": "occluder_bl.png",
+   "occluder_offset": [
+    130,
+    1232
+   ],
+   "occluder_size": [
+    248,
+    130
+   ],
+   "carriage_bbox": [
+    129,
+    1127,
+    355,
+    1332
+   ],
+   "carriage_area_px": 26431,
+   "wheel_completion_px": 584,
+   "wheel_donor_shift": [
+    98,
+    -53
+   ],
+   "muzzle_dir_image": [
+    0.8796,
+    -0.4757
+   ],
+   "muzzle_angle_deg_image": -28.41,
+   "recoil_dir_image": [
+    -0.8796,
+    0.4757
+   ],
+   "carriage_length_L": 216.1,
+   "recoil_peak_px": 38.9,
+   "trunnion_mid": [
+    276.0,
+    1170.0
+   ],
+   "front_point": [
+    299.4,
+    1157.4
+   ],
+   "hub_front": [
+    333,
+    1255
+   ],
+   "hub_rear": [
+    235,
+    1308
+   ],
+   "fill_crop": [
+    51,
+    1037,
+    384,
+    384,
+    2
+   ],
+   "basepatch_png": "basepatch_bl.png",
+   "basepatch_offset": [
+    124,
+    1122
+   ],
+   "basepatch_size": [
+    238,
+    214
+   ],
+   "edit_registration": {
+    "affine": [
+     [
+      0.9991999864578247,
+      0.0010000000474974513,
+      0.027000000700354576
+     ],
+     [
+      0.00039999998989515007,
+      1.0053000450134277,
+      -1.7626999616622925
+     ]
+    ],
+    "mean_abs_err_on_kept_px": 4.32
+   },
+   "colour_match_gain_offset_rgb": [
+    [
+     0.708,
+     24.5
+    ],
+    [
+     0.685,
+     20.0
+    ],
+    [
+     0.552,
+     33.6
+    ]
+   ],
+   "seam": {
+    "n": 186,
+    "dL_mean": 3.73,
+    "dL_p90": 8.38,
+    "dE00_mean": 3.63,
+    "dE00_p90": 7.88
+   },
+   "seam_control_original": {
+    "n": 197,
+    "dL_mean": 2.93,
+    "dL_p90": 6.46,
+    "dE00_mean": 2.97,
+    "dE00_p90": 6.46
+   },
+   "texture_laplacian_patch_vs_ring": [
+    3.48,
+    5.92
+   ],
+   "seam_gate": "PASS"
+  },
+  "br": {
+   "carriage_png": "carriage_br.png",
+   "carriage_offset": [
+    2395,
+    1126
+   ],
+   "carriage_size": [
+    231,
+    208
+   ],
+   "occluder_png": "occluder_br.png",
+   "occluder_offset": [
+    2377,
+    1236
+   ],
+   "occluder_size": [
+    247,
+    126
+   ],
+   "carriage_bbox": [
+    2397,
+    1128,
+    2624,
+    1332
+   ],
+   "carriage_area_px": 26544,
+   "wheel_completion_px": 607,
+   "wheel_donor_shift": [
+    -95,
+    -51
+   ],
+   "muzzle_dir_image": [
+    -0.8811,
+    -0.473
+   ],
+   "muzzle_angle_deg_image": -151.77,
+   "recoil_dir_image": [
+    0.8811,
+    0.473
+   ],
+   "carriage_length_L": 217.5,
+   "recoil_peak_px": 39.2,
+   "trunnion_mid": [
+    2475.0,
+    1171.5
+   ],
+   "front_point": [
+    2451.8,
+    1159.1
+   ],
+   "hub_front": [
+    2420,
+    1257
+   ],
+   "hub_rear": [
+    2515,
+    1308
+   ],
+   "fill_crop": [
+    2318,
+    1038,
+    384,
+    384,
+    2
+   ],
+   "basepatch_png": "basepatch_br.png",
+   "basepatch_offset": [
+    2392,
+    1123
+   ],
+   "basepatch_size": [
+    237,
+    212
+   ],
+   "edit_registration": {
+    "affine": [
+     [
+      0.9998999834060669,
+      -0.00019999999494757503,
+      0.008700000122189522
+     ],
+     [
+      0.0003000000142492354,
+      1.0063999891281128,
+      -0.05900000035762787
+     ]
+    ],
+    "mean_abs_err_on_kept_px": 3.12
+   },
+   "colour_match_gain_offset_rgb": [
+    [
+     0.838,
+     14.7
+    ],
+    [
+     0.81,
+     12.7
+    ],
+    [
+     0.639,
+     29.1
+    ]
+   ],
+   "seam": {
+    "n": 183,
+    "dL_mean": 2.44,
+    "dL_p90": 5.13,
+    "dE00_mean": 2.56,
+    "dE00_p90": 4.8
+   },
+   "seam_control_original": {
+    "n": 197,
+    "dL_mean": 3.47,
+    "dL_p90": 9.58,
+    "dE00_mean": 3.47,
+    "dE00_p90": 9.9
+   },
+   "texture_laplacian_patch_vs_ring": [
+    3.84,
+    6.28
+   ],
+   "seam_gate": "PASS"
+  }
+ },
+ "views": {
+  "desktop_1440x900": {
+   "scale": 0.59635,
+   "offset": [
+    -100.58,
+    -8.0
+   ],
+   "swell_y": [
+    -6,
+    6
+   ],
+   "guns": {
+    "bl": {
+     "screen_bbox": [
+      -23.7,
+      664.1,
+      111.1,
+      786.3
+     ],
+     "visible_fraction": 0.824,
+     "front_point_screen": [
+      78.0,
+      682.2
+     ],
+     "angle_muzzle_vs_board_centre_deg": 10.5
+    },
+    "br": {
+     "screen_bbox": [
+      1328.9,
+      664.7,
+      1464.2,
+      786.3
+     ],
+     "visible_fraction": 0.821,
+     "front_point_screen": [
+      1361.6,
+      683.2
+     ],
+     "angle_muzzle_vs_board_centre_deg": 10.2
+    }
+   },
+   "visible_backdrop_x": [
+    168.7,
+    2583.3
+   ],
+   "visible_backdrop_y": [
+    13.4,
+    1522.6
+   ]
+  },
+  "phone_412x915": {
+   "scale": 0.60612,
+   "offset": [
+    -628.02,
+    -8.0
+   ],
+   "swell_y": [
+    -6,
+    6
+   ],
+   "guns": {
+    "bl": {
+     "screen_bbox": [
+      -549.8,
+      675.1,
+      -412.8,
+      799.4
+     ],
+     "visible_fraction": 0.0,
+     "front_point_screen": [
+      -446.5,
+      693.5
+     ]
+    },
+    "br": {
+     "screen_bbox": [
+      824.8,
+      675.7,
+      962.4,
+      799.4
+     ],
+     "visible_fraction": 0.0,
+     "front_point_screen": [
+      858.1,
+      694.6
+     ]
+    }
+   },
+   "visible_backdrop_x": [
+    1036.1,
+    1715.9
+   ],
+   "visible_backdrop_y": [
+    13.2,
+    1522.8
+   ]
+  },
+  "phone_393x852": {
+   "scale": 0.5651,
+   "offset": [
+    -581.08,
+    -8.0
+   ],
+   "swell_y": [
+    -6,
+    6
+   ],
+   "guns": {
+    "bl": {
+     "screen_bbox": [
+      -508.2,
+      628.9,
+      -380.5,
+      744.7
+     ],
+     "visible_fraction": 0.0,
+     "front_point_screen": [
+      -411.9,
+      646.1
+     ]
+    },
+    "br": {
+     "screen_bbox": [
+      773.5,
+      629.4,
+      901.8,
+      744.7
+     ],
+     "visible_fraction": 0.0,
+     "front_point_screen": [
+      804.4,
+      647.0
+     ]
+    }
+   },
+   "visible_backdrop_x": [
+    1028.3,
+    1723.7
+   ],
+   "visible_backdrop_y": [
+    14.2,
+    1521.8
+   ]
+  },
+  "phone_390x844": {
+   "scale": 0.5599,
+   "offset": [
+    -575.42,
+    -8.0
+   ],
+   "swell_y": [
+    -6,
+    6
+   ],
+   "guns": {
+    "bl": {
+     "screen_bbox": [
+      -503.2,
+      623.0,
+      -376.7,
+      737.8
+     ],
+     "visible_fraction": 0.0,
+     "front_point_screen": [
+      -407.8,
+      640.0
+     ]
+    },
+    "br": {
+     "screen_bbox": [
+      766.7,
+      623.6,
+      893.8,
+      737.8
+     ],
+     "visible_fraction": 0.0,
+     "front_point_screen": [
+      797.3,
+      641.0
+     ]
+    }
+   },
+   "visible_backdrop_x": [
+    1027.7,
+    1724.3
+   ],
+   "visible_backdrop_y": [
+    14.3,
+    1521.7
+   ]
+  }
+ },
+ "patch_note": "basepatch_* are PATCHES drawn over desktop-d14.png at basepatch_offset (backdrop px); the backdrop is not replaced."
+}

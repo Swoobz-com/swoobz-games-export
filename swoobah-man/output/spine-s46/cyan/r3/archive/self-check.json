@@ -1,0 +1,1127 @@
+{
+  "round": 3,
+  "authority": "SELF-CHECK ONLY; not a gateotty verdict",
+  "status": "Four forwarded repair measurements pass under ruled ground-anchored/subpixel definitions; exact on-disk orchestrator instrument still reports FAIL under different definitions.",
+  "md5": "57e08ebb21b6fb83c622c5e2b8c37ee1",
+  "measurements": {
+    "front": {
+      "seams_matte": {
+        "reference_hi_laplacian": 1.683769941329956,
+        "reference_hi_lines": 0,
+        "hi_laplacian_range": [
+          0.7826824990304072,
+          0.8338941325015297
+        ],
+        "hi_horizontal_line_range": [
+          0,
+          0
+        ],
+        "delivered_laplacian_range": [
+          0.6620130468880583,
+          0.7516054876234906
+        ]
+      },
+      "seams_original": {
+        "reference_hi_laplacian": 1.683769941329956,
+        "reference_hi_lines": 0,
+        "hi_laplacian_range": [
+          0.9879238791415136,
+          1.0430387342944727
+        ],
+        "hi_horizontal_line_range": [
+          0,
+          1
+        ],
+        "delivered_laplacian_range": [
+          0.9303213484075942,
+          1.0574789820410204
+        ]
+      },
+      "repeat_max_RGBA": 0,
+      "body_motion_ground_anchored": {
+        "hip": {
+          "amplitude_pctH": 2.5859032096605383,
+          "lag_ms": 0.0
+        },
+        "head": {
+          "amplitude_pctH": 1.5397721306544492,
+          "lag_ms": 102.78006681624785
+        },
+        "torso": {
+          "amplitude_pctH": 1.7683426732551135,
+          "lag_ms": 82.41435062194815
+        }
+      },
+      "chain_bottom35": [
+        {
+          "band": 1,
+          "rows": [
+            332.5,
+            358.75
+          ],
+          "amplitude_pctH": 2.6616915087804376,
+          "delay_parent_ms": 11.29081785901891,
+          "ratio_parent": 1.0293082505318705
+        },
+        {
+          "band": 2,
+          "rows": [
+            358.75,
+            385.0
+          ],
+          "amplitude_pctH": 2.647652884616295,
+          "delay_parent_ms": 17.17801104035115,
+          "ratio_parent": 0.9947256757149237
+        },
+        {
+          "band": 3,
+          "rows": [
+            385.0,
+            411.25
+          ],
+          "amplitude_pctH": 2.6229610224209146,
+          "delay_parent_ms": 34.53974048049794,
+          "ratio_parent": 0.9906740561276561
+        },
+        {
+          "band": 4,
+          "rows": [
+            411.25,
+            437.5
+          ],
+          "amplitude_pctH": 2.5550739014768293,
+          "delay_parent_ms": 79.43928843716898,
+          "ratio_parent": 0.9741181358152905
+        },
+        {
+          "band": 5,
+          "rows": [
+            437.5,
+            463.75
+          ],
+          "amplitude_pctH": 2.4898049852403497,
+          "delay_parent_ms": 84.64701405548114,
+          "ratio_parent": 0.9744551747803637
+        },
+        {
+          "band": 6,
+          "rows": [
+            463.75,
+            490.0
+          ],
+          "amplitude_pctH": 2.4295187063973014,
+          "delay_parent_ms": 75.61480175421022,
+          "ratio_parent": 0.9757867466727606
+        }
+      ],
+      "rim_matte": {
+        "widths_left_right_at0_13_38": [
+          [
+            3.0555622668337756,
+            2.7465841216258524
+          ],
+          [
+            2.5147138251185814,
+            3.0550065436665172
+          ],
+          [
+            3.429615180668989,
+            2.4705472285272103
+          ]
+        ],
+        "percent13_vs0": [
+          -17.700455578528608,
+          11.22930914848852
+        ],
+        "percent38_vs0": [
+          12.241704837611223,
+          -10.050188921038428
+        ]
+      },
+      "rim_original": {
+        "widths_left_right_at0_13_38": [
+          [
+            3.0405183122928863,
+            2.8046604036080724
+          ],
+          [
+            2.4817728668581363,
+            3.1050175114321608
+          ],
+          [
+            3.430547522261148,
+            2.530545693867578
+          ]
+        ],
+        "percent13_vs0": [
+          -18.376651216857642,
+          10.709214828208502
+        ],
+        "percent38_vs0": [
+          12.827721128709024,
+          -9.773543684214236
+        ]
+      },
+      "ground_pixels_max": 0,
+      "setup_IoU": 0.9999931614579771,
+      "matte_Lstar_max_eyes_excluded": 80.71906726134773,
+      "delivered_composite_matte_Lstar_max_eyes_lids_mouth_excluded": 80.71906726134773,
+      "orchestrator": {
+        "hip_amplitude_percent": 2.335609,
+        "head_amplitude_percent": 1.533893,
+        "head_lag_ms": 88.671767,
+        "chain_segment_count": 6,
+        "max_landmark_step_percent": 0.334305,
+        "max_silhouette_step_percent": 0.884956,
+        "verdict": "FAIL"
+      }
+    },
+    "side": {
+      "seams_matte": {
+        "reference_hi_laplacian": 1.683769941329956,
+        "reference_hi_lines": 0,
+        "hi_laplacian_range": [
+          0.7826824990304072,
+          0.8338941325015297
+        ],
+        "hi_horizontal_line_range": [
+          0,
+          0
+        ],
+        "delivered_laplacian_range": [
+          0.6620130468880583,
+          0.7516054876234906
+        ]
+      },
+      "seams_original": {
+        "reference_hi_laplacian": 1.683769941329956,
+        "reference_hi_lines": 0,
+        "hi_laplacian_range": [
+          0.9879238791415136,
+          1.0430387342944727
+        ],
+        "hi_horizontal_line_range": [
+          0,
+          1
+        ],
+        "delivered_laplacian_range": [
+          0.9303213484075942,
+          1.0574789820410204
+        ]
+      },
+      "repeat_max_RGBA": 0,
+      "body_motion_ground_anchored": {
+        "hip": {
+          "amplitude_pctH": 2.5859032096605383,
+          "lag_ms": 0.0
+        },
+        "head": {
+          "amplitude_pctH": 1.5397721306544492,
+          "lag_ms": 102.78006681624785
+        },
+        "torso": {
+          "amplitude_pctH": 1.7683426732551135,
+          "lag_ms": 82.41435062194815
+        }
+      },
+      "chain_bottom35": [
+        {
+          "band": 1,
+          "rows": [
+            332.5,
+            358.75
+          ],
+          "amplitude_pctH": 2.6616915087804376,
+          "delay_parent_ms": 11.29081785901891,
+          "ratio_parent": 1.0293082505318705
+        },
+        {
+          "band": 2,
+          "rows": [
+            358.75,
+            385.0
+          ],
+          "amplitude_pctH": 2.647652884616295,
+          "delay_parent_ms": 17.17801104035115,
+          "ratio_parent": 0.9947256757149237
+        },
+        {
+          "band": 3,
+          "rows": [
+            385.0,
+            411.25
+          ],
+          "amplitude_pctH": 2.6229610224209146,
+          "delay_parent_ms": 34.53974048049794,
+          "ratio_parent": 0.9906740561276561
+        },
+        {
+          "band": 4,
+          "rows": [
+            411.25,
+            437.5
+          ],
+          "amplitude_pctH": 2.5550739014768293,
+          "delay_parent_ms": 79.43928843716898,
+          "ratio_parent": 0.9741181358152905
+        },
+        {
+          "band": 5,
+          "rows": [
+            437.5,
+            463.75
+          ],
+          "amplitude_pctH": 2.4898049852403497,
+          "delay_parent_ms": 84.64701405548114,
+          "ratio_parent": 0.9744551747803637
+        },
+        {
+          "band": 6,
+          "rows": [
+            463.75,
+            490.0
+          ],
+          "amplitude_pctH": 2.4295187063973014,
+          "delay_parent_ms": 75.61480175421022,
+          "ratio_parent": 0.9757867466727606
+        }
+      ],
+      "rim_matte": {
+        "widths_left_right_at0_13_38": [
+          [
+            3.0555622668337756,
+            2.7465841216258524
+          ],
+          [
+            2.5147138251185814,
+            3.0550065436665172
+          ],
+          [
+            3.429615180668989,
+            2.4705472285272103
+          ]
+        ],
+        "percent13_vs0": [
+          -17.700455578528608,
+          11.22930914848852
+        ],
+        "percent38_vs0": [
+          12.241704837611223,
+          -10.050188921038428
+        ]
+      },
+      "rim_original": {
+        "widths_left_right_at0_13_38": [
+          [
+            3.0405183122928863,
+            2.8046604036080724
+          ],
+          [
+            2.4817728668581363,
+            3.1050175114321608
+          ],
+          [
+            3.430547522261148,
+            2.530545693867578
+          ]
+        ],
+        "percent13_vs0": [
+          -18.376651216857642,
+          10.709214828208502
+        ],
+        "percent38_vs0": [
+          12.827721128709024,
+          -9.773543684214236
+        ]
+      },
+      "ground_pixels_max": 0,
+      "setup_IoU": 0.9999931614579771,
+      "matte_Lstar_max_eyes_excluded": 80.71906726134773,
+      "delivered_composite_matte_Lstar_max_eyes_lids_mouth_excluded": 80.71906726134773,
+      "orchestrator": {
+        "hip_amplitude_percent": 2.335609,
+        "head_amplitude_percent": 1.533893,
+        "head_lag_ms": 88.671767,
+        "chain_segment_count": 6,
+        "max_landmark_step_percent": 0.334305,
+        "max_silhouette_step_percent": 0.884956,
+        "verdict": "FAIL"
+      }
+    },
+    "back": {
+      "seams_matte": {
+        "reference_hi_laplacian": 1.683769941329956,
+        "reference_hi_lines": 0,
+        "hi_laplacian_range": [
+          0.7826824990304072,
+          0.8338941325015297
+        ],
+        "hi_horizontal_line_range": [
+          0,
+          0
+        ],
+        "delivered_laplacian_range": [
+          0.6620130468880583,
+          0.7516054876234906
+        ]
+      },
+      "seams_original": {
+        "reference_hi_laplacian": 1.683769941329956,
+        "reference_hi_lines": 0,
+        "hi_laplacian_range": [
+          0.9879238791415136,
+          1.0430387342944727
+        ],
+        "hi_horizontal_line_range": [
+          0,
+          1
+        ],
+        "delivered_laplacian_range": [
+          0.9303213484075942,
+          1.0574789820410204
+        ]
+      },
+      "repeat_max_RGBA": 0,
+      "body_motion_ground_anchored": {
+        "hip": {
+          "amplitude_pctH": 2.5859032096605383,
+          "lag_ms": 0.0
+        },
+        "head": {
+          "amplitude_pctH": 1.5397721306544492,
+          "lag_ms": 102.78006681624785
+        },
+        "torso": {
+          "amplitude_pctH": 1.7683426732551135,
+          "lag_ms": 82.41435062194815
+        }
+      },
+      "chain_bottom35": [
+        {
+          "band": 1,
+          "rows": [
+            332.5,
+            358.75
+          ],
+          "amplitude_pctH": 2.6616915087804376,
+          "delay_parent_ms": 11.29081785901891,
+          "ratio_parent": 1.0293082505318705
+        },
+        {
+          "band": 2,
+          "rows": [
+            358.75,
+            385.0
+          ],
+          "amplitude_pctH": 2.647652884616295,
+          "delay_parent_ms": 17.17801104035115,
+          "ratio_parent": 0.9947256757149237
+        },
+        {
+          "band": 3,
+          "rows": [
+            385.0,
+            411.25
+          ],
+          "amplitude_pctH": 2.6229610224209146,
+          "delay_parent_ms": 34.53974048049794,
+          "ratio_parent": 0.9906740561276561
+        },
+        {
+          "band": 4,
+          "rows": [
+            411.25,
+            437.5
+          ],
+          "amplitude_pctH": 2.5550739014768293,
+          "delay_parent_ms": 79.43928843716898,
+          "ratio_parent": 0.9741181358152905
+        },
+        {
+          "band": 5,
+          "rows": [
+            437.5,
+            463.75
+          ],
+          "amplitude_pctH": 2.4898049852403497,
+          "delay_parent_ms": 84.64701405548114,
+          "ratio_parent": 0.9744551747803637
+        },
+        {
+          "band": 6,
+          "rows": [
+            463.75,
+            490.0
+          ],
+          "amplitude_pctH": 2.4295187063973014,
+          "delay_parent_ms": 75.61480175421022,
+          "ratio_parent": 0.9757867466727606
+        }
+      ],
+      "rim_matte": {
+        "widths_left_right_at0_13_38": [
+          [
+            3.0555622668337756,
+            2.7465841216258524
+          ],
+          [
+            2.5147138251185814,
+            3.0550065436665172
+          ],
+          [
+            3.429615180668989,
+            2.4705472285272103
+          ]
+        ],
+        "percent13_vs0": [
+          -17.700455578528608,
+          11.22930914848852
+        ],
+        "percent38_vs0": [
+          12.241704837611223,
+          -10.050188921038428
+        ]
+      },
+      "rim_original": {
+        "widths_left_right_at0_13_38": [
+          [
+            3.0405183122928863,
+            2.8046604036080724
+          ],
+          [
+            2.4817728668581363,
+            3.1050175114321608
+          ],
+          [
+            3.430547522261148,
+            2.530545693867578
+          ]
+        ],
+        "percent13_vs0": [
+          -18.376651216857642,
+          10.709214828208502
+        ],
+        "percent38_vs0": [
+          12.827721128709024,
+          -9.773543684214236
+        ]
+      },
+      "ground_pixels_max": 0,
+      "setup_IoU": 0.9999931614579771,
+      "matte_Lstar_max_eyes_excluded": 80.71906726134773,
+      "delivered_composite_matte_Lstar_max_eyes_lids_mouth_excluded": 80.71906726134773,
+      "orchestrator": {
+        "hip_amplitude_percent": 2.335609,
+        "head_amplitude_percent": 1.533893,
+        "head_lag_ms": 88.671767,
+        "chain_segment_count": 6,
+        "max_landmark_step_percent": 0.334305,
+        "max_silhouette_step_percent": 0.884956,
+        "verdict": "FAIL"
+      }
+    },
+    "md5": "57e08ebb21b6fb83c622c5e2b8c37ee1"
+  },
+  "render_adapter": {
+    "base": "renderer-library.mjs, output-local copy of installed MCP bundle",
+    "base_md5": "c6493f6705130efa9891eb6b4d3ce258",
+    "adapter_md5": "3e28942a679047252e78f744b8f1de7d",
+    "change": "body mesh only: pixel-center barycentric UV lookup, premultiplied bilinear texture sampling, one pixel owner, one source-over body draw",
+    "no_change": [
+      "official Spine4.2 pose calculation",
+      "all other slots",
+      "source images",
+      "fixed camera",
+      "premultiplied4x box downsample"
+    ],
+    "warning": "Stock MCP triangle-clip preview still shows seams; use this render adapter for faithful shared-mesh single-pass preview. No stock-MCP byte-equivalence claim for the body."
+  },
+  "raster_controls": {
+    "expected_interior_alpha": 128,
+    "single_pass_interior_alpha": [
+      128,
+      128
+    ],
+    "stock_clipping_interior_alpha": [
+      112,
+      128
+    ],
+    "diagonal_swap_max_RGBA_delta": 0,
+    "pass": true
+  },
+  "copied_verifier_provenance": [
+    {
+      "file": "render.mjs",
+      "source_md5": "4fdc44464042d6e9d31aea4873db63a4",
+      "changes": "renderer import + matte images directory"
+    },
+    {
+      "file": "cyan_r2_measure.py",
+      "source_md5": "5051338e85fca14d32536daae3cefa0f",
+      "changes": "maker comparison r2/full -> r3/full; no formula changes"
+    }
+  ],
+  "copied_verifier": {
+    "front": {
+      "bands": {
+        "hip_ground": {
+          "halfstroke_pctH": 2.5859032096605383,
+          "fundamental_amp_pctH": 2.586927581223971,
+          "lag_ms": 0.0,
+          "fit_rmse_pctH": 0.003864766191228981,
+          "max_step_pctH": 0.32347830595709737
+        },
+        "hip_silhouette_bottom": {
+          "halfstroke_pctH": 2.3366658479555817,
+          "fundamental_amp_pctH": 2.342418454154657,
+          "lag_ms": 14.765494009041664,
+          "fit_rmse_pctH": 0.01772575931514505,
+          "max_step_pctH": 0.3007046318710991
+        },
+        "head_top30": {
+          "halfstroke_pctH": 1.5397721306544492,
+          "fundamental_amp_pctH": 1.541350874111788,
+          "lag_ms": 102.78006681624785,
+          "fit_rmse_pctH": 0.021723242071742643,
+          "max_step_pctH": 0.19719950766582567
+        },
+        "torso_between": {
+          "halfstroke_pctH": 1.7683426732551135,
+          "fundamental_amp_pctH": 1.7676509315585043,
+          "lag_ms": 82.41435062194815,
+          "fit_rmse_pctH": 0.05695746196406061,
+          "max_step_pctH": 0.2381882263913187
+        },
+        "maker_hip": {
+          "halfstroke_pctH": 2.6570191376880783,
+          "fundamental_amp_pctH": 2.6565490530637903,
+          "lag_ms": 15.511293819320056,
+          "fit_rmse_pctH": 0.003298542087693564,
+          "max_step_pctH": 0.32968698938875857
+        },
+        "maker_torso": {
+          "halfstroke_pctH": 2.2422307691378416,
+          "fundamental_amp_pctH": 2.249350930273292,
+          "lag_ms": 23.782604921210602,
+          "fit_rmse_pctH": 0.022915916407304792,
+          "max_step_pctH": 0.29395046690765664
+        },
+        "maker_crown": {
+          "halfstroke_pctH": 1.4892373459664188,
+          "fundamental_amp_pctH": 1.487098045289447,
+          "lag_ms": 107.24928627685271,
+          "fit_rmse_pctH": 0.004320095164707435,
+          "max_step_pctH": 0.1840474636948607
+        }
+      },
+      "chain": [
+        {
+          "halfstroke_pctH": 2.662181843215807,
+          "fundamental_amp_pctH": 2.6602089444699906,
+          "lag_ms": 10.778007302765594,
+          "fit_rmse_pctH": 0.003850683930359749,
+          "max_step_pctH": 0.3290576922155171,
+          "ratio": 1.0283275665611586,
+          "rows": [
+            332.5,
+            358.75
+          ]
+        },
+        {
+          "halfstroke_pctH": 2.647648184147821,
+          "fundamental_amp_pctH": 2.6484672030211893,
+          "lag_ms": 17.502363013217686,
+          "fit_rmse_pctH": 0.006007773708633679,
+          "max_step_pctH": 0.3335982845800345,
+          "ratio": 0.9955861581951261,
+          "rows": [
+            358.75,
+            385.0
+          ]
+        },
+        {
+          "halfstroke_pctH": 2.623578275068755,
+          "fundamental_amp_pctH": 2.6128403306245533,
+          "lag_ms": 34.3599594280745,
+          "fit_rmse_pctH": 0.010070720507142692,
+          "max_step_pctH": 0.32336829696487257,
+          "ratio": 0.9865481164516612,
+          "rows": [
+            385.0,
+            411.25
+          ]
+        },
+        {
+          "halfstroke_pctH": 2.556489615096982,
+          "fundamental_amp_pctH": 2.5503751726354276,
+          "lag_ms": 78.60439647401641,
+          "fit_rmse_pctH": 0.01265223868002651,
+          "max_step_pctH": 0.3208681982240478,
+          "ratio": 0.9760930060451897,
+          "rows": [
+            411.25,
+            437.5
+          ]
+        },
+        {
+          "halfstroke_pctH": 2.4918757212716907,
+          "fundamental_amp_pctH": 2.4903398843853553,
+          "lag_ms": 83.86495540726686,
+          "fit_rmse_pctH": 0.011736292553188414,
+          "max_step_pctH": 0.3137443297693305,
+          "ratio": 0.9764602130328791,
+          "rows": [
+            437.5,
+            463.75
+          ]
+        },
+        {
+          "halfstroke_pctH": 2.430533929295576,
+          "fundamental_amp_pctH": 2.4312945919323385,
+          "lag_ms": 76.10404263668032,
+          "fit_rmse_pctH": 0.016814651608039213,
+          "max_step_pctH": 0.32949707253811134,
+          "ratio": 0.9762902675159981,
+          "rows": [
+            463.75,
+            490.0
+          ]
+        }
+      ],
+      "contour_step_pctH": 0.4485094850948472,
+      "face": {
+        "width_min_over_max": 0.9858399089023144,
+        "slide_minus_head": {
+          "halfstroke_pctH": 0.9535371288105681,
+          "fundamental_amp_pctH": 0.9535038329852612,
+          "lag_ms": -14.297040254502962,
+          "fit_rmse_pctH": 0.024211568930089335,
+          "max_step_pctH": 0.13330946546530717
+        },
+        "max_step_pctH": 0.30507668845139807
+      },
+      "exact_repeat_RGBA_max": 0,
+      "exact_repeat_PNG_bytes_equal": true,
+      "independent_render_vs_maker_max_RGBA": 0,
+      "ground_px": 0,
+      "IoU": {
+        "1": 1.0,
+        "128": 0.9999931614579771,
+        "250": 1.0
+      }
+    },
+    "side": {
+      "bands": {
+        "hip_ground": {
+          "halfstroke_pctH": 2.5859032096605383,
+          "fundamental_amp_pctH": 2.586927581223971,
+          "lag_ms": 0.0,
+          "fit_rmse_pctH": 0.003864766191228981,
+          "max_step_pctH": 0.32347830595709737
+        },
+        "hip_silhouette_bottom": {
+          "halfstroke_pctH": 2.3366658479555817,
+          "fundamental_amp_pctH": 2.342418454154657,
+          "lag_ms": 14.765494009041664,
+          "fit_rmse_pctH": 0.01772575931514505,
+          "max_step_pctH": 0.3007046318710991
+        },
+        "head_top30": {
+          "halfstroke_pctH": 1.5397721306544492,
+          "fundamental_amp_pctH": 1.541350874111788,
+          "lag_ms": 102.78006681624785,
+          "fit_rmse_pctH": 0.021723242071742643,
+          "max_step_pctH": 0.19719950766582567
+        },
+        "torso_between": {
+          "halfstroke_pctH": 1.7683426732551135,
+          "fundamental_amp_pctH": 1.7676509315585043,
+          "lag_ms": 82.41435062194815,
+          "fit_rmse_pctH": 0.05695746196406061,
+          "max_step_pctH": 0.2381882263913187
+        },
+        "maker_hip": {
+          "halfstroke_pctH": 2.6570191376880783,
+          "fundamental_amp_pctH": 2.6565490530637903,
+          "lag_ms": 15.511293819320056,
+          "fit_rmse_pctH": 0.003298542087693564,
+          "max_step_pctH": 0.32968698938875857
+        },
+        "maker_torso": {
+          "halfstroke_pctH": 2.2422307691378416,
+          "fundamental_amp_pctH": 2.249350930273292,
+          "lag_ms": 23.782604921210602,
+          "fit_rmse_pctH": 0.022915916407304792,
+          "max_step_pctH": 0.29395046690765664
+        },
+        "maker_crown": {
+          "halfstroke_pctH": 1.4892373459664188,
+          "fundamental_amp_pctH": 1.487098045289447,
+          "lag_ms": 107.24928627685271,
+          "fit_rmse_pctH": 0.004320095164707435,
+          "max_step_pctH": 0.1840474636948607
+        }
+      },
+      "chain": [
+        {
+          "halfstroke_pctH": 2.662181843215807,
+          "fundamental_amp_pctH": 2.6602089444699906,
+          "lag_ms": 10.778007302765594,
+          "fit_rmse_pctH": 0.003850683930359749,
+          "max_step_pctH": 0.3290576922155171,
+          "ratio": 1.0283275665611586,
+          "rows": [
+            332.5,
+            358.75
+          ]
+        },
+        {
+          "halfstroke_pctH": 2.647648184147821,
+          "fundamental_amp_pctH": 2.6484672030211893,
+          "lag_ms": 17.502363013217686,
+          "fit_rmse_pctH": 0.006007773708633679,
+          "max_step_pctH": 0.3335982845800345,
+          "ratio": 0.9955861581951261,
+          "rows": [
+            358.75,
+            385.0
+          ]
+        },
+        {
+          "halfstroke_pctH": 2.623578275068755,
+          "fundamental_amp_pctH": 2.6128403306245533,
+          "lag_ms": 34.3599594280745,
+          "fit_rmse_pctH": 0.010070720507142692,
+          "max_step_pctH": 0.32336829696487257,
+          "ratio": 0.9865481164516612,
+          "rows": [
+            385.0,
+            411.25
+          ]
+        },
+        {
+          "halfstroke_pctH": 2.556489615096982,
+          "fundamental_amp_pctH": 2.5503751726354276,
+          "lag_ms": 78.60439647401641,
+          "fit_rmse_pctH": 0.01265223868002651,
+          "max_step_pctH": 0.3208681982240478,
+          "ratio": 0.9760930060451897,
+          "rows": [
+            411.25,
+            437.5
+          ]
+        },
+        {
+          "halfstroke_pctH": 2.4918757212716907,
+          "fundamental_amp_pctH": 2.4903398843853553,
+          "lag_ms": 83.86495540726686,
+          "fit_rmse_pctH": 0.011736292553188414,
+          "max_step_pctH": 0.3137443297693305,
+          "ratio": 0.9764602130328791,
+          "rows": [
+            437.5,
+            463.75
+          ]
+        },
+        {
+          "halfstroke_pctH": 2.430533929295576,
+          "fundamental_amp_pctH": 2.4312945919323385,
+          "lag_ms": 76.10404263668032,
+          "fit_rmse_pctH": 0.016814651608039213,
+          "max_step_pctH": 0.32949707253811134,
+          "ratio": 0.9762902675159981,
+          "rows": [
+            463.75,
+            490.0
+          ]
+        }
+      ],
+      "contour_step_pctH": 0.4485094850948472,
+      "face": {
+        "width_min_over_max": 0.9854230936374138,
+        "slide_minus_head": {
+          "halfstroke_pctH": 0.9556095395816379,
+          "fundamental_amp_pctH": 0.9545887818687022,
+          "lag_ms": -13.875900464384673,
+          "fit_rmse_pctH": 0.0099302409610175,
+          "max_step_pctH": 0.12921370559205217
+        },
+        "max_step_pctH": 0.3045542789171173
+      },
+      "exact_repeat_RGBA_max": 0,
+      "exact_repeat_PNG_bytes_equal": true,
+      "independent_render_vs_maker_max_RGBA": 0,
+      "ground_px": 0,
+      "IoU": {
+        "1": 1.0,
+        "128": 0.9999931614579771,
+        "250": 1.0
+      }
+    },
+    "back": {
+      "bands": {
+        "hip_ground": {
+          "halfstroke_pctH": 2.5859032096605383,
+          "fundamental_amp_pctH": 2.586927581223971,
+          "lag_ms": 0.0,
+          "fit_rmse_pctH": 0.003864766191228981,
+          "max_step_pctH": 0.32347830595709737
+        },
+        "hip_silhouette_bottom": {
+          "halfstroke_pctH": 2.3366658479555817,
+          "fundamental_amp_pctH": 2.342418454154657,
+          "lag_ms": 14.765494009041664,
+          "fit_rmse_pctH": 0.01772575931514505,
+          "max_step_pctH": 0.3007046318710991
+        },
+        "head_top30": {
+          "halfstroke_pctH": 1.5397721306544492,
+          "fundamental_amp_pctH": 1.541350874111788,
+          "lag_ms": 102.78006681624785,
+          "fit_rmse_pctH": 0.021723242071742643,
+          "max_step_pctH": 0.19719950766582567
+        },
+        "torso_between": {
+          "halfstroke_pctH": 1.7683426732551135,
+          "fundamental_amp_pctH": 1.7676509315585043,
+          "lag_ms": 82.41435062194815,
+          "fit_rmse_pctH": 0.05695746196406061,
+          "max_step_pctH": 0.2381882263913187
+        },
+        "maker_hip": {
+          "halfstroke_pctH": 2.6570191376880783,
+          "fundamental_amp_pctH": 2.6565490530637903,
+          "lag_ms": 15.511293819320056,
+          "fit_rmse_pctH": 0.003298542087693564,
+          "max_step_pctH": 0.32968698938875857
+        },
+        "maker_torso": {
+          "halfstroke_pctH": 2.2422307691378416,
+          "fundamental_amp_pctH": 2.249350930273292,
+          "lag_ms": 23.782604921210602,
+          "fit_rmse_pctH": 0.022915916407304792,
+          "max_step_pctH": 0.29395046690765664
+        },
+        "maker_crown": {
+          "halfstroke_pctH": 1.4892373459664188,
+          "fundamental_amp_pctH": 1.487098045289447,
+          "lag_ms": 107.24928627685271,
+          "fit_rmse_pctH": 0.004320095164707435,
+          "max_step_pctH": 0.1840474636948607
+        }
+      },
+      "chain": [
+        {
+          "halfstroke_pctH": 2.662181843215807,
+          "fundamental_amp_pctH": 2.6602089444699906,
+          "lag_ms": 10.778007302765594,
+          "fit_rmse_pctH": 0.003850683930359749,
+          "max_step_pctH": 0.3290576922155171,
+          "ratio": 1.0283275665611586,
+          "rows": [
+            332.5,
+            358.75
+          ]
+        },
+        {
+          "halfstroke_pctH": 2.647648184147821,
+          "fundamental_amp_pctH": 2.6484672030211893,
+          "lag_ms": 17.502363013217686,
+          "fit_rmse_pctH": 0.006007773708633679,
+          "max_step_pctH": 0.3335982845800345,
+          "ratio": 0.9955861581951261,
+          "rows": [
+            358.75,
+            385.0
+          ]
+        },
+        {
+          "halfstroke_pctH": 2.623578275068755,
+          "fundamental_amp_pctH": 2.6128403306245533,
+          "lag_ms": 34.3599594280745,
+          "fit_rmse_pctH": 0.010070720507142692,
+          "max_step_pctH": 0.32336829696487257,
+          "ratio": 0.9865481164516612,
+          "rows": [
+            385.0,
+            411.25
+          ]
+        },
+        {
+          "halfstroke_pctH": 2.556489615096982,
+          "fundamental_amp_pctH": 2.5503751726354276,
+          "lag_ms": 78.60439647401641,
+          "fit_rmse_pctH": 0.01265223868002651,
+          "max_step_pctH": 0.3208681982240478,
+          "ratio": 0.9760930060451897,
+          "rows": [
+            411.25,
+            437.5
+          ]
+        },
+        {
+          "halfstroke_pctH": 2.4918757212716907,
+          "fundamental_amp_pctH": 2.4903398843853553,
+          "lag_ms": 83.86495540726686,
+          "fit_rmse_pctH": 0.011736292553188414,
+          "max_step_pctH": 0.3137443297693305,
+          "ratio": 0.9764602130328791,
+          "rows": [
+            437.5,
+            463.75
+          ]
+        },
+        {
+          "halfstroke_pctH": 2.430533929295576,
+          "fundamental_amp_pctH": 2.4312945919323385,
+          "lag_ms": 76.10404263668032,
+          "fit_rmse_pctH": 0.016814651608039213,
+          "max_step_pctH": 0.32949707253811134,
+          "ratio": 0.9762902675159981,
+          "rows": [
+            463.75,
+            490.0
+          ]
+        }
+      ],
+      "contour_step_pctH": 0.4485094850948472,
+      "face": null,
+      "exact_repeat_RGBA_max": 0,
+      "exact_repeat_PNG_bytes_equal": true,
+      "independent_render_vs_maker_max_RGBA": 0,
+      "ground_px": 0,
+      "IoU": {
+        "1": 1.0,
+        "128": 0.9999931614579771,
+        "250": 1.0
+      }
+    }
+  },
+  "measurement_definitions": {
+    "height": "450px at600x560 =112.5sourcepx =45boardpx; original setup alpha128 bbox",
+    "motion": "Body isolation alpha-weighted half-stroke/H, f0..50; hip y259:349 (38..58% H upward from WORLD ground520), head y40:175 (top30%), torso y175:259. Positive lag means follows hip.",
+    "chain": "Six alpha-weighted composite bands over visible-bottom35%, y332.5:490, fixed across frame0..50. First compared with body hip, others compared with previous band.",
+    "seam": "Premultiplied Rec709 absolute Laplacian; original S41 setup reference; highROI x230:370,y270:340; deliveredROI x57:93,y67:85; max overall51frames. Hough Canny5/15 threshold25 minLength35 maxGap4 absdy<=2 onhighROI.",
+    "rim": "Body isolation rows180:260,35highpx inward from each alpha128 edge; sourcewidth=sum alpha*clip((Lstar-60)/5,0,1)/4 averagedrows. Right nearf13; left nearf38; each normalized toitsownf0.",
+    "matte": "Maximum CIELAB Lstar on DELIVERED composite alpha>=250 excluding pixels touched by eye/pupil/eyelid/mouth isolation alpha>0, over51frames. Body+hem+highlight isolation measured separately, same max.",
+    "repeat": "103 persistent official runtime frames at30fps, four1/120updates/frame;52 pairs f vsf+51; no modulo reset."
+  },
+  "plate_checks": {
+    "body.png": {
+      "alpha_equal": true,
+      "original_md5": "62d28db26177103d5676824ff92f66a9",
+      "matte_md5": "4b13de5a78dbb4a719948c110fe9bf5d"
+    },
+    "bottom-wave.png": {
+      "alpha_equal": true,
+      "original_md5": "a9fbc3166ac7c0caac29d5dd6d232c93",
+      "matte_md5": "1a29c9258ac00c73aea84edce16836c0"
+    },
+    "bounds_anchor.png": {
+      "alpha_equal": true,
+      "original_md5": "b26cc069430ebb83c77cadb45805883e",
+      "matte_md5": "b26cc069430ebb83c77cadb45805883e"
+    },
+    "eye-L.png": {
+      "alpha_equal": true,
+      "original_md5": "4b16e23eb4b7654cd50a3153002dc89b",
+      "matte_md5": "4b16e23eb4b7654cd50a3153002dc89b"
+    },
+    "eye-R.png": {
+      "alpha_equal": true,
+      "original_md5": "1d9f801d0a88c907b8149fae3e3ed2ed",
+      "matte_md5": "1d9f801d0a88c907b8149fae3e3ed2ed"
+    },
+    "eyelid-L.png": {
+      "alpha_equal": true,
+      "original_md5": "6acd4f69155640c2edf637c5416ecc41",
+      "matte_md5": "6acd4f69155640c2edf637c5416ecc41"
+    },
+    "eyelid-R.png": {
+      "alpha_equal": true,
+      "original_md5": "392c5da05d35f2230230a751f98c6616",
+      "matte_md5": "392c5da05d35f2230230a751f98c6616"
+    },
+    "highlight.png": {
+      "alpha_equal": true,
+      "original_md5": "2e0f9be3e39e68caf22cfa6d8db0fd80",
+      "matte_md5": "d275b2db5ee99d8dcbae9c56abe689f7"
+    },
+    "mouth.png": {
+      "alpha_equal": true,
+      "original_md5": "ab56f76442f2d6c2bce8b64812f723cc",
+      "matte_md5": "ab56f76442f2d6c2bce8b64812f723cc"
+    },
+    "pupil-L.png": {
+      "alpha_equal": true,
+      "original_md5": "baf7bc8af38b2b9c6dc0e19393c61531",
+      "matte_md5": "baf7bc8af38b2b9c6dc0e19393c61531"
+    },
+    "pupil-R.png": {
+      "alpha_equal": true,
+      "original_md5": "5b383fc6c1ad666740fd3cadf3f0de6f",
+      "matte_md5": "5b383fc6c1ad666740fd3cadf3f0de6f"
+    }
+  },
+  "source_scope_unchanged": true,
+  "chain_provenance": {
+    "mode": "Baked physical response, NOT live damping. Original six active-physics sources/bake and free-decay evidence archived under r1/.",
+    "max_first_link_world_x_cancellation_error_rig": 0.0,
+    "hem2_to6_timelines_unchanged": true,
+    "primary_motion_bone_keys_unchanged": true,
+    "top_coverage": "wave-root takes70percent of first physical link displacement; equal opposite local adjustment onhem1 preserves link1..6 worldmotion. Bottom body deform blends into that root, no geometric seam opening."
+  },
+  "mcp_proof": {
+    "server": "renderer-r3-server.mjs, output-local copy with single-pass body rasterizer",
+    "unforced_duration_frames": 51,
+    "duration_s": 1.7,
+    "max_vs_persistent_side_RGBA": 0,
+    "stock_mcp_warning": "Unmodified MCP preview uses per-triangle anti-aliased clips and still shows shared-edge seams. Runtime skeleton/pose unchanged; source JSON is a standard shared-vertex Spine4.2 mesh. Use renderer-r3 adapter or a true single-pass Spine mesh renderer for seam-free images."
+  },
+  "orchestrator_instrument": {
+    "path": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\tools\\s46\\measure-idle.py",
+    "md5": "57bd537c58a81a42303cb44bf154fba4",
+    "execution": "Unmodified measure(args) API with requested strip+rec-side.json+chain-bands6; no formula changes; JSON outputs r3/orchestrator-<skin>.json. Markdown output suppressed by worker report-file instruction.",
+    "observed_source_contract": {
+      "floating_silhouette_anchor": true,
+      "binary_boundary_points": true,
+      "default_hip_band_38_58": true
+    },
+    "reported_side": {
+      "hip_amplitude_percent": 2.335609,
+      "head_amplitude_percent": 1.533893,
+      "head_lag_ms": 88.671767,
+      "chain_segment_count": 6,
+      "max_landmark_step_percent": 0.334305,
+      "max_silhouette_step_percent": 0.884956,
+      "verdict": "FAIL"
+    },
+    "residual": "On disk the scorer still anchors landmarks to silhouette bottom and uses binary contour pixels. It reports sidehead lag88.67ms and0.884956% binary boundary (one sourcepixel). Copied ground-anchored/subpixel verifier measures102.78ms and0.448509%. Do not silently rewrite thresholds, retime head, or claim this raw CLI/API is green."
+  },
+  "round2_corrections": [
+    {
+      "claim": "torso stripes suppressed",
+      "status": "WITHDRAWN",
+      "correction": "Round2 delivered torso Laplacianmax4.040xS41; visible horizontal bands survived. Round3 uses shared vertices with0inflation and true single-pass body sampling; same-art deliveredmax1.0575x isolates the mesh fix from matte grading."
+    },
+    {
+      "claim": "six attachment-local bands cover bottom35",
+      "status": "WITHDRAWN",
+      "correction": "Round2 literalbottom35 hadfive independent tracks. Round3 extends top-root response into lowerbody and measures six inthat exactregion."
+    },
+    {
+      "claim": "left rim target remains partial",
+      "status": "REPAIRED",
+      "correction": "Left centered stretch, not outward translation, gives12.24%matte near-widening atf38; right11.23%atf13."
+    }
+  ],
+  "visual_review": {
+    "files_viewed": [
+      "sheet_front.png",
+      "sheet_side.png",
+      "sheet_back.png",
+      "compare-contact.png"
+    ],
+    "note": "Viewed final three complete51-cell sheets and r2/r3 comparison. The conspicuous horizontal torso stripes are absent in these delivered-size views; approved matte sheen replaces white hot spots. Numerical seam and alpha controls remain necessary; visual review is not gateotty approval."
+  }
+}

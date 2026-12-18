@@ -1,0 +1,146 @@
+{
+ "newLiterals": [
+  {
+   "lit": "160",
+   "lines": [
+    61
+   ],
+   "src": [
+    "var ZONE_BUILD_MARGIN_PX = 160, ZONE_KEEP_MARGIN_PX = 640;"
+   ]
+  },
+  {
+   "lit": "640",
+   "lines": [
+    61
+   ],
+   "src": [
+    "var ZONE_BUILD_MARGIN_PX = 160, ZONE_KEEP_MARGIN_PX = 640;"
+   ]
+  },
+  {
+   "lit": "1700",
+   "lines": [
+    62
+   ],
+   "src": [
+    "var PLANNER_STAGGER_MS = 1700, PLANNER_MIN_GAP_MS = 1000, PLANNER_SCAN = 96;"
+   ]
+  },
+  {
+   "lit": "96",
+   "lines": [
+    62
+   ],
+   "src": [
+    "var PLANNER_STAGGER_MS = 1700, PLANNER_MIN_GAP_MS = 1000, PLANNER_SCAN = 96;"
+   ]
+  },
+  {
+   "lit": "1e-12",
+   "lines": [
+    281
+   ],
+   "src": [
+    "if (Math.abs(p0 - LANTERN_MEAN) < 1e-12) { S.lanternGuard = 'pending (the board is reduced)'; return; }"
+   ]
+  },
+  {
+   "lit": "65",
+   "lines": [
+    284
+   ],
+   "src": [
+    "var t = ti * 65, ph = pi / 12 + 0.013 * pi, d = Math.abs(lanternAlphaHeld(t, ph, 1) - B.lanternAlpha(t, ph));"
+   ]
+  },
+  {
+   "lit": "0.013",
+   "lines": [
+    284
+   ],
+   "src": [
+    "var t = ti * 65, ph = pi / 12 + 0.013 * pi, d = Math.abs(lanternAlphaHeld(t, ph, 1) - B.lanternAlpha(t, ph));"
+   ]
+  },
+  {
+   "lit": "1e-9",
+   "lines": [
+    287
+   ],
+   "src": [
+    "if (worst > 1e-9) { S.lanternGuard = ''; S.lanternDrift = true; console.error('EnvWorld: LANTERN GUARD: the env copy of the lantern formula differs from boardxl.js lanter"
+   ]
+  },
+  {
+   "lit": "58",
+   "lines": [
+    501,
+    774
+   ],
+   "src": [
+    "Z.vents.forEach(function (v) { grow(v.x - 58, v.y - STEAM_RISE - STEAM_R1 - 14, v.x + 82, v.y + 12); });",
+    "var g = newGroup(Z, '' + (Z.vents.length > 1 ? '' + v.id : ''), '', v.pass, [v.x - 58, v.y - STEAM_RISE - STEAM_R1 - 14, v.x + 82, v.y + 12], [], cs);"
+   ]
+  },
+  {
+   "lit": "82",
+   "lines": [
+    501,
+    774
+   ],
+   "src": [
+    "Z.vents.forEach(function (v) { grow(v.x - 58, v.y - STEAM_RISE - STEAM_R1 - 14, v.x + 82, v.y + 12); });",
+    "var g = newGroup(Z, '' + (Z.vents.length > 1 ? '' + v.id : ''), '', v.pass, [v.x - 58, v.y - STEAM_RISE - STEAM_R1 - 14, v.x + 82, v.y + 12], [], cs);"
+   ]
+  },
+  {
+   "lit": "140",
+   "lines": [
+    502
+   ],
+   "src": [
+    "Z.events.forEach(function (c) { grow(c.x - 60, c.y - 140, c.x + 60, c.y + 30); });"
+   ]
+  },
+  {
+   "lit": "38",
+   "lines": [
+    509
+   ],
+   "src": [
+    "var cl = v.clampX === undefined ? [v.x - 38, v.x + 78] : v.clampX;"
+   ]
+  }
+ ],
+ "mathRandom": {
+  "v6": 0,
+  "v7": []
+ },
+ "wallClock": {
+  "v6": 1,
+  "v7": [
+   "128: function nowMs() { return (root.performance && root.performance.now) ? root.performance.now() : Date.now(); }"
+  ]
+ },
+ "gameStateReads": {
+  "v7": [
+   "348: Z.events.forEach(function (c) { c.sigs.forEach(function (g) { if (!(sigTotal(g) <= transientMaxMs)) bad('transient window ' + transientMaxMs",
+   "349: Object.keys(Z.pools).forEach(function (id) { var cf = Z.pools[id].cfg; if (!(BUBBLE_SWELL_MS + BUBBLE_POP_MS <= cf.bubblePeriod && cf.bubble",
+   "351: if (!(isFinite(transientMaxMs) && transientMaxMs > TRANSIENT_MARGIN_MS)) bad('transient window is not a positive number');",
+   "752: var P = Z.pools[id], W = Math.max(1, Math.ceil(P.nw * cs)), H = Math.max(1, Math.ceil(P.nh * cs));",
+   "755: g.drawImage(P.native, 0, 0, P.nw, P.nh, 0, 0, W, H);",
+   "758: g.drawImage(P.innerCanvas, 0, 0, P.mk.w, P.mk.h, (P.mk.ox - P.rx) * W / P.nw, (P.mk.oy - P.ry) * H / P.nh, P.mk.w * W / P.nw, P.mk.h * H / P",
+   "802: var wP = P.mk.w + 2 * padPx, hP = P.mk.h + 2 * padPx, W = Math.max(2, Math.ceil(wP * res)), H = Math.max(2, Math.ceil(hP * res));",
+   "805: mg.drawImage(P.full, 0, 0, P.mk.w, P.mk.h, padPx * res, padPx * res, P.mk.w * res, P.mk.h * res);",
+   "911: var P = Z.pools[id], pc = Z.cache.pools[id], cs = Z.cache.cs, W = pc.W, H = pc.H, cfg = P.cfg, tg = pc.tg, S0 = pc.S, y, x, n = 0;",
+   "916: var hh = Math.min(pc.stepY, H - y), Yp = P.ry + (y + hh * 0.5) / cs;",
+   "924: var ww = Math.min(pc.stepX, W - x), Xp = P.rx + (x + ww * 0.5) / cs;",
+   "939: var X0 = view.x + P.rx * view.scale, Y0 = view.y + P.ry * view.scale, cw = ctx.canvas.width, ch = ctx.canvas.height;",
+   "941: var tq = qclock(t, FLOW_STEP_MS, P.cfg.phaseMs || 0);",
+   "956: var px = P.mk.ox - h.pad, py = P.mk.oy - h.pad, w = P.mk.w + 2 * h.pad, hh = P.mk.h + 2 * h.pad;",
+   "1548: var g = P.innerCanvas.getContext('', { willReadFrequently: true }), x = Math.round(px - P.mk.ox), y = Math.round(py - P.mk.oy); if (x < 0 ||",
+   "1557: })(typeof window !== 'undefined' ? window : this);"
+  ]
+ }
+}

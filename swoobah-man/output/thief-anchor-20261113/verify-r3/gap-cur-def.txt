@@ -1,0 +1,58 @@
+== cur-def port 5701 
+-- warden (fake, scripts A+B, 8 dots), by clip|facing
+warden search|D                n   44  shadowDy +0.000  boxDy -1.117  footTop +0.119 [-0.239 +0.273]  inkTop +0.214 [-0.113 +0.332]  inkCen -0.029
+warden search|L                n  132  shadowDy +0.000  boxDy -1.426  footTop -0.119 [-0.253 +0.090]  inkTop +0.007 [-0.126 +0.220]  inkCen -0.275
+warden walk|D                  n  138  shadowDy +0.000  boxDy -1.117  footTop -0.026 [-0.220 +0.092]  inkTop +0.067 [-0.140 +0.155]  inkCen -0.219
+warden walk|L                  n  303  shadowDy +0.000  boxDy -1.426  footTop -0.083 [-0.245 +0.096]  inkTop +0.041 [-0.128 +0.228]  inkCen -0.191
+warden walk|R                  n  138  shadowDy +0.000  boxDy -1.442  footTop -0.079 [-0.199 +0.081]  inkTop +0.030 [-0.110 +0.185]  inkCen -0.201
+warden walk|U                  n   61  shadowDy +0.000  boxDy -1.055  footTop -0.037 [-0.251 +0.062]  inkTop +0.052 [-0.158 +0.154]  inkCen -0.188
+warden withdraw|D              n   48  shadowDy +0.000  boxDy -1.117  footTop +0.201 [+0.152 +0.252]  inkTop +0.293 [+0.262 +0.345]  inkCen +0.059
+warden withdraw|L              n   96  shadowDy +0.000  boxDy -1.426  footTop -0.145 [-0.256 +0.087]  inkTop -0.066 [-0.195 +0.249]  inkCen -0.321
+warden withdraw|R              n  208  shadowDy +0.000  boxDy -1.442  footTop -0.217 [-0.390 +0.133]  inkTop -0.032 [-0.243 +0.194]  inkCen -0.292
+warden withdraw|U              n   96  shadowDy +0.000  boxDy -1.055  footTop +0.172 [+0.061 +0.244]  inkTop +0.299 [+0.123 +0.368]  inkCen +0.059
+   misses 0 of 1264
+-- warden real (lunge + caught)
+warden caught/caught|L         n   96  shadowDy +0.000  boxDy -1.426  footTop +0.036 [-0.135 +0.247]  inkTop +0.163 [-0.009 +0.368]  inkCen -0.107
+warden caught/caught|R         n   96  shadowDy +0.000  boxDy -1.442  footTop +0.048 [-0.107 +0.237]  inkTop +0.144 [-0.031 +0.328]  inkCen -0.121
+warden caught/lunge|L          n   43  shadowDy +0.000  boxDy -1.426  footTop +0.155 [+0.060 +0.380]  inkTop +0.279 [+0.186 +0.493]  inkCen +0.031
+warden caught/lunge|R          n   43  shadowDy +0.000  boxDy -1.442  footTop +0.152 [+0.070 +0.362]  inkTop +0.238 [+0.166 +0.454]  inkCen -0.021
+warden lunge/lunge|L           n    4  shadowDy +0.000  boxDy -1.426  footTop +0.085 [+0.066 +0.125]  inkTop +0.221 [+0.190 +0.247]  inkCen -0.088
+warden lunge/lunge|R           n    4  shadowDy +0.000  boxDy -1.442  footTop +0.099 [+0.081 +0.109]  inkTop +0.212 [+0.167 +0.232]  inkCen -0.097
+-- ghosts + thief, by clip|facing (ghosts pooled over the four colours; star = strike pose)
+ghost spook|D                  n   48  shadowDy +0.000  boxDy -1.426  footTop +0.064 [-0.276 +0.232]  inkTop +0.129 [-0.190 +0.293]  inkCen -0.131
+ghost spook|L                  n   48  shadowDy +0.000  boxDy -1.485  footTop +0.038 [-0.307 +0.264]  inkTop +0.124 [-0.249 +0.325]  inkCen -0.136
+ghost spook|R                  n   48  shadowDy +0.000  boxDy -1.455  footTop +0.048 [-0.306 +0.264]  inkTop +0.125 [-0.220 +0.355]  inkCen -0.135
+ghost spook|U                  n   48  shadowDy +0.000  boxDy -1.499  footTop +0.049 [-0.321 +0.280]  inkTop +0.118 [-0.264 +0.371]  inkCen -0.142
+ghost sprint|D                 n   48  shadowDy +0.000  boxDy -1.313  footTop +0.193 [+0.121 +0.315]  inkTop +0.283 [+0.207 +0.407]  inkCen +0.023
+ghost sprint|L                 n   48  shadowDy +0.000  boxDy -1.372  footTop +0.152 [+0.062 +0.256]  inkTop +0.240 [+0.148 +0.348]  inkCen -0.020
+ghost sprint|R                 n   48  shadowDy +0.000  boxDy -1.342  footTop +0.152 [+0.063 +0.255]  inkTop +0.240 [+0.149 +0.347]  inkCen -0.020
+ghost sprint|U                 n   48  shadowDy +0.000  boxDy -1.386  footTop +0.103 [+0.047 +0.181]  inkTop +0.187 [+0.133 +0.272]  inkCen -0.073
+ghost strike*|D                n   48  shadowDy +0.000  boxDy -1.480  footTop +0.020 [-0.072 +0.178]  inkTop +0.098 [-0.015 +0.269]  inkCen -0.162
+ghost strike*|L                n   48  shadowDy +0.000  boxDy -1.480  footTop +0.056 [-0.072 +0.269]  inkTop +0.127 [-0.015 +0.330]  inkCen -0.133
+ghost strike*|R                n   48  shadowDy +0.000  boxDy -1.480  footTop +0.046 [-0.101 +0.239]  inkTop +0.128 [-0.015 +0.330]  inkCen -0.132
+ghost strike*|U                n   48  shadowDy +0.000  boxDy -1.480  footTop +0.070 [-0.072 +0.300]  inkTop +0.157 [+0.014 +0.391]  inkCen -0.103
+ghost taunt|D                  n   48  shadowDy +0.000  boxDy -1.426  footTop +0.057 [-0.133 +0.323]  inkTop +0.133 [-0.075 +0.384]  inkCen -0.127
+ghost taunt|L                  n   48  shadowDy +0.000  boxDy -1.485  footTop +0.052 [-0.192 +0.295]  inkTop +0.133 [-0.106 +0.386]  inkCen -0.127
+ghost taunt|R                  n   48  shadowDy +0.000  boxDy -1.455  footTop +0.066 [-0.191 +0.203]  inkTop +0.125 [-0.105 +0.294]  inkCen -0.135
+ghost taunt|U                  n   48  shadowDy +0.000  boxDy -1.499  footTop +0.052 [-0.235 +0.219]  inkTop +0.133 [-0.149 +0.280]  inkCen -0.127
+ghost walk|D                   n    4  shadowDy +0.000  boxDy -1.426  footTop +0.069 [+0.039 +0.111]  inkTop +0.157 [+0.125 +0.202]  inkCen -0.103
+ghost walk|L                   n    4  shadowDy +0.000  boxDy -1.485  footTop +0.069 [+0.038 +0.112]  inkTop +0.128 [+0.095 +0.173]  inkCen -0.132
+ghost walk|R                   n    4  shadowDy +0.000  boxDy -1.455  footTop +0.069 [+0.039 +0.112]  inkTop +0.157 [+0.125 +0.203]  inkCen -0.103
+ghost walk|U                   n    4  shadowDy +0.000  boxDy -1.499  footTop +0.054 [+0.023 +0.098]  inkTop +0.142 [+0.109 +0.189]  inkCen -0.118
+thief celebrate|D              n   12  shadowDy +0.000  boxDy -1.500  footTop -0.032 [-0.415 +0.027]  inkTop +0.042 [-0.326 +0.115]  inkCen -0.218
+thief celebrate|L              n   12  shadowDy +0.000  boxDy -1.500  footTop -0.032 [-0.356 +0.027]  inkTop +0.042 [-0.268 +0.115]  inkCen -0.218
+thief celebrate|R              n   12  shadowDy +0.000  boxDy -1.500  footTop +0.027 [-0.474 +0.086]  inkTop +0.086 [-0.385 +0.174]  inkCen -0.174
+thief celebrate|U              n   12  shadowDy +0.000  boxDy -1.500  footTop -0.268 [-0.562 -0.209]  inkTop -0.209 [-0.474 -0.150]  inkCen -0.469
+thief hit|D                    n   12  shadowDy +0.000  boxDy -1.500  footTop -0.032 [-0.441 -0.032]  inkTop +0.027 [-0.340 +0.056]  inkCen -0.233
+thief hit|L                    n   12  shadowDy +0.000  boxDy -1.500  footTop -0.002 [-0.217 +0.027]  inkTop +0.086 [-0.135 +0.086]  inkCen -0.174
+thief hit|R                    n   12  shadowDy +0.000  boxDy -1.500  footTop -0.002 [-0.217 +0.027]  inkTop +0.086 [-0.117 +0.115]  inkCen -0.174
+thief hit|U                    n   12  shadowDy +0.000  boxDy -1.500  footTop -0.238 [-0.441 -0.232]  inkTop -0.150 [-0.355 -0.150]  inkCen -0.410
+thief idle_break|D             n   12  shadowDy +0.000  boxDy -1.500  footTop +0.024 [-0.229 +0.050]  inkTop +0.088 [-0.153 +0.100]  inkCen -0.172
+thief idle_break|L             n   12  shadowDy +0.000  boxDy -1.500  footTop +0.012 [-0.203 +0.050]  inkTop +0.088 [-0.127 +0.126]  inkCen -0.172
+thief idle_break|R             n   12  shadowDy +0.000  boxDy -1.500  footTop +0.012 [-0.178 +0.050]  inkTop +0.075 [-0.127 +0.126]  inkCen -0.185
+thief idle_break|U             n   12  shadowDy +0.000  boxDy -1.500  footTop -0.165 [-0.381 -0.051]  inkTop -0.089 [-0.305 +0.024]  inkCen -0.349
+thief walk|D                   n    1  shadowDy +0.000  boxDy -1.500  footTop -0.032 [-0.032 -0.032]  inkTop +0.027 [+0.027 +0.027]  inkCen -0.233
+thief walk|L                   n    1  shadowDy +0.000  boxDy -1.500  footTop +0.027 [+0.027 +0.027]  inkTop +0.086 [+0.086 +0.086]  inkCen -0.174
+thief walk|R                   n    1  shadowDy +0.000  boxDy -1.500  footTop +0.027 [+0.027 +0.027]  inkTop +0.086 [+0.086 +0.086]  inkCen -0.174
+thief walk|U                   n    1  shadowDy +0.000  boxDy -1.500  footTop -0.238 [-0.238 -0.238]  inkTop -0.150 [-0.150 -0.150]  inkCen -0.410
+   misses 0 of 932 ; page errors []

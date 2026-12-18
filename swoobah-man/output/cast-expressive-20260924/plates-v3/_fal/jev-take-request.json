@@ -1,0 +1,8 @@
+{"model":"jev-latest",
+ "state":{"brief":"Side-view thief (hooded 45 px game character, side view faces screen-left) needs a swap attachment: the same hood turned ~25-35 degrees toward the viewer so ONE cyan eye (>= 3 game px) and part of the face opening show; the swap happens on a key frame during a side walk, so the hood silhouette should stay close to the plain side hood to avoid a jump; only the hood region of the edit is used, the body stays the rig's own.",
+ "takes":{
+  "S34":"Turned about 45 degrees: the face opening faces the camera broadly, the near eye full, the far eye visible as a sliver cut by the rim, the full smile visible; the hood rim and silhouette are redrawn as a front-ish three-quarter hood (large rounded front rim), far from the plain side outline; body redrawn (cloak opening added).",
+  "S34b":"Came back MIRRORED (facing screen-right; mirroring back is free). Mostly side-view outline, nearly identical hood silhouette to the plain side hood, the face opening is wider than the plain side sliver and shows one full-height cyan eye and the near end of the smile, plus a 1-2 px cyan sliver at the far edge; turn reads about 20-25 degrees; body kept."}},
+ "questions":{
+  "pick":{"type":"choice","instructions":"Which take better fulfils `brief` as the side-view 3/4 head swap attachment?","criteria":{"S34":"take S34","S34b":"take S34b","neither":"neither take is usable; re-roll"}},
+  "wide_alt":{"type":"noul","instructions":"Is the NON-picked take still worth cutting as an optional bigger glance variant, given that its silhouette jump would be large at a key-frame swap on a 45 px figure?"}}}

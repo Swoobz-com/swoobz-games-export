@@ -1,0 +1,3449 @@
+{
+ "what": "live-play state trace (output/live-s41/trace-live.json, 90 frames at 1000/30 ms, clock from 8000) replayed frame-exact on both builds; the page rAF loop is stubbed; drift pinned (cam 0) and additionally at cam 3750",
+ "frames": {
+  "s38-cam0-f00": {
+   "frame": 0,
+   "clockMs": 8033.33,
+   "camMs": 0,
+   "canvas": [
+    1568,
+    746
+   ],
+   "differing": 694,
+   "total": 1169728,
+   "pct": 0.059,
+   "maxDelta": {
+    "R": 1,
+    "G": 1,
+    "B": 1,
+    "A": 0
+   },
+   "maxAny": 1,
+   "meanAbsOverDiffering": 0.27,
+   "bbox": [
+    251,
+    178,
+    305,
+    231
+   ],
+   "heat8x8": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     71,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     623,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "thiefCell": [
+    35,
+    23
+   ],
+   "thiefLavaCells": 0.17,
+   "thiefOnBounceSquare": true,
+   "ghostNearestLava": {
+    "i": 0,
+    "cell": [
+     21,
+     10
+    ],
+    "lavaCells": 0.97
+   },
+   "layer": {
+    "builds": 7,
+    "blits": 169,
+    "direct": 11
+   },
+   "ghost0": {
+    "cell": [
+     21,
+     10
+    ],
+    "lavaCells": 0.97
+   },
+   "worstWindow": [
+    232,
+    180,
+    96,
+    72,
+    87
+   ],
+   "differingInThiefCrop": 0,
+   "differingInGhostCrop": 0
+  },
+  "s38-cam0-f01": {
+   "frame": 1,
+   "clockMs": 8066.67,
+   "camMs": 0,
+   "canvas": [
+    1568,
+    746
+   ],
+   "differing": 694,
+   "total": 1169728,
+   "pct": 0.059,
+   "maxDelta": {
+    "R": 1,
+    "G": 1,
+    "B": 1,
+    "A": 0
+   },
+   "maxAny": 1,
+   "meanAbsOverDiffering": 0.27,
+   "bbox": [
+    251,
+    178,
+    305,
+    231
+   ],
+   "heat8x8": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     71,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     623,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "thiefCell": [
+    35,
+    23
+   ],
+   "thiefLavaCells": 0.17,
+   "thiefOnBounceSquare": true,
+   "ghostNearestLava": {
+    "i": 0,
+    "cell": [
+     21,
+     10
+    ],
+    "lavaCells": 0.97
+   },
+   "layer": {
+    "builds": 7,
+    "blits": 169,
+    "direct": 12
+   },
+   "ghost0": {
+    "cell": [
+     21,
+     10
+    ],
+    "lavaCells": 0.97
+   },
+   "worstWindow": [
+    232,
+    180,
+    96,
+    72,
+    87
+   ],
+   "differingInThiefCrop": 0,
+   "differingInGhostCrop": 0
+  },
+  "s38-cam0-f30": {
+   "frame": 30,
+   "clockMs": 9033.33,
+   "camMs": 0,
+   "canvas": [
+    1568,
+    746
+   ],
+   "differing": 694,
+   "total": 1169728,
+   "pct": 0.059,
+   "maxDelta": {
+    "R": 1,
+    "G": 1,
+    "B": 1,
+    "A": 0
+   },
+   "maxAny": 1,
+   "meanAbsOverDiffering": 0.27,
+   "bbox": [
+    251,
+    178,
+    305,
+    231
+   ],
+   "heat8x8": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     71,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     623,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "thiefCell": [
+    42,
+    23
+   ],
+   "thiefLavaCells": 0.84,
+   "thiefOnBounceSquare": true,
+   "ghostNearestLava": {
+    "i": 2,
+    "cell": [
+     35,
+     13
+    ],
+    "lavaCells": 1.11
+   },
+   "layer": {
+    "builds": 7,
+    "blits": 169,
+    "direct": 13
+   },
+   "ghost0": {
+    "cell": [
+     20,
+     13
+    ],
+    "lavaCells": 1.41
+   },
+   "worstWindow": [
+    232,
+    180,
+    96,
+    72,
+    87
+   ],
+   "differingInThiefCrop": 0,
+   "differingInGhostCrop": 0
+  },
+  "s38-cam0-f59": {
+   "frame": 59,
+   "clockMs": 10000,
+   "camMs": 0,
+   "canvas": [
+    1568,
+    746
+   ],
+   "differing": 694,
+   "total": 1169728,
+   "pct": 0.059,
+   "maxDelta": {
+    "R": 1,
+    "G": 1,
+    "B": 1,
+    "A": 0
+   },
+   "maxAny": 1,
+   "meanAbsOverDiffering": 0.27,
+   "bbox": [
+    251,
+    178,
+    305,
+    231
+   ],
+   "heat8x8": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     71,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     623,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "thiefCell": [
+    48,
+    23
+   ],
+   "thiefLavaCells": 0.17,
+   "thiefOnBounceSquare": true,
+   "ghostNearestLava": {
+    "i": 0,
+    "cell": [
+     17,
+     13
+    ],
+    "lavaCells": 0.24
+   },
+   "layer": {
+    "builds": 7,
+    "blits": 169,
+    "direct": 14
+   },
+   "ghost0": {
+    "cell": [
+     17,
+     13
+    ],
+    "lavaCells": 0.24
+   },
+   "worstWindow": [
+    232,
+    180,
+    96,
+    72,
+    87
+   ],
+   "differingInThiefCrop": 0,
+   "differingInGhostCrop": 0
+  },
+  "s38-cam0-f88": {
+   "frame": 88,
+   "clockMs": 10966.67,
+   "camMs": 0,
+   "canvas": [
+    1568,
+    746
+   ],
+   "differing": 694,
+   "total": 1169728,
+   "pct": 0.059,
+   "maxDelta": {
+    "R": 1,
+    "G": 1,
+    "B": 1,
+    "A": 0
+   },
+   "maxAny": 1,
+   "meanAbsOverDiffering": 0.27,
+   "bbox": [
+    251,
+    178,
+    305,
+    231
+   ],
+   "heat8x8": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     71,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     623,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "thiefCell": [
+    48,
+    23
+   ],
+   "thiefLavaCells": 0.17,
+   "thiefOnBounceSquare": true,
+   "ghostNearestLava": {
+    "i": 1,
+    "cell": [
+     22,
+     10
+    ],
+    "lavaCells": 0.97
+   },
+   "layer": {
+    "builds": 7,
+    "blits": 169,
+    "direct": 15
+   },
+   "ghost0": {
+    "cell": [
+     13,
+     13
+    ],
+    "lavaCells": 1.47
+   },
+   "worstWindow": [
+    232,
+    180,
+    96,
+    72,
+    87
+   ],
+   "differingInThiefCrop": 0,
+   "differingInGhostCrop": 0
+  },
+  "s38-cam0-f89": {
+   "frame": 89,
+   "clockMs": 11000,
+   "camMs": 0,
+   "canvas": [
+    1568,
+    746
+   ],
+   "differing": 694,
+   "total": 1169728,
+   "pct": 0.059,
+   "maxDelta": {
+    "R": 1,
+    "G": 1,
+    "B": 1,
+    "A": 0
+   },
+   "maxAny": 1,
+   "meanAbsOverDiffering": 0.27,
+   "bbox": [
+    251,
+    178,
+    305,
+    231
+   ],
+   "heat8x8": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     71,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     623,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "thiefCell": [
+    48,
+    23
+   ],
+   "thiefLavaCells": 0.17,
+   "thiefOnBounceSquare": true,
+   "ghostNearestLava": {
+    "i": 1,
+    "cell": [
+     22,
+     10
+    ],
+    "lavaCells": 0.97
+   },
+   "layer": {
+    "builds": 7,
+    "blits": 169,
+    "direct": 16
+   },
+   "ghost0": {
+    "cell": [
+     13,
+     13
+    ],
+    "lavaCells": 1.47
+   },
+   "worstWindow": [
+    232,
+    180,
+    96,
+    72,
+    87
+   ],
+   "differingInThiefCrop": 0,
+   "differingInGhostCrop": 0
+  },
+  "s38-cam3750-f00": {
+   "frame": 0,
+   "clockMs": 8033.33,
+   "camMs": 3750,
+   "canvas": [
+    1568,
+    746
+   ],
+   "differing": 709,
+   "total": 1169728,
+   "pct": 0.061,
+   "maxDelta": {
+    "R": 1,
+    "G": 1,
+    "B": 1,
+    "A": 0
+   },
+   "maxAny": 1,
+   "meanAbsOverDiffering": 0.27,
+   "bbox": [
+    248,
+    177,
+    302,
+    230
+   ],
+   "heat8x8": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     76,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     633,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "thiefCell": [
+    35,
+    23
+   ],
+   "thiefLavaCells": 0.17,
+   "thiefOnBounceSquare": true,
+   "ghostNearestLava": {
+    "i": 0,
+    "cell": [
+     21,
+     10
+    ],
+    "lavaCells": 0.97
+   },
+   "layer": {
+    "builds": 7,
+    "blits": 169,
+    "direct": 17
+   },
+   "ghost0": {
+    "cell": [
+     21,
+     10
+    ],
+    "lavaCells": 0.97
+   },
+   "worstWindow": [
+    216,
+    164,
+    96,
+    72,
+    92
+   ],
+   "differingInThiefCrop": 0,
+   "differingInGhostCrop": 0
+  },
+  "s38-cam3750-f01": {
+   "frame": 1,
+   "clockMs": 8066.67,
+   "camMs": 3750,
+   "canvas": [
+    1568,
+    746
+   ],
+   "differing": 709,
+   "total": 1169728,
+   "pct": 0.061,
+   "maxDelta": {
+    "R": 1,
+    "G": 1,
+    "B": 1,
+    "A": 0
+   },
+   "maxAny": 1,
+   "meanAbsOverDiffering": 0.27,
+   "bbox": [
+    248,
+    177,
+    302,
+    230
+   ],
+   "heat8x8": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     76,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     633,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "thiefCell": [
+    35,
+    23
+   ],
+   "thiefLavaCells": 0.17,
+   "thiefOnBounceSquare": true,
+   "ghostNearestLava": {
+    "i": 0,
+    "cell": [
+     21,
+     10
+    ],
+    "lavaCells": 0.97
+   },
+   "layer": {
+    "builds": 7,
+    "blits": 169,
+    "direct": 18
+   },
+   "ghost0": {
+    "cell": [
+     21,
+     10
+    ],
+    "lavaCells": 0.97
+   },
+   "worstWindow": [
+    216,
+    164,
+    96,
+    72,
+    92
+   ],
+   "differingInThiefCrop": 0,
+   "differingInGhostCrop": 0
+  },
+  "s38-cam3750-f30": {
+   "frame": 30,
+   "clockMs": 9033.33,
+   "camMs": 3750,
+   "canvas": [
+    1568,
+    746
+   ],
+   "differing": 709,
+   "total": 1169728,
+   "pct": 0.061,
+   "maxDelta": {
+    "R": 1,
+    "G": 1,
+    "B": 1,
+    "A": 0
+   },
+   "maxAny": 1,
+   "meanAbsOverDiffering": 0.27,
+   "bbox": [
+    248,
+    177,
+    302,
+    230
+   ],
+   "heat8x8": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     76,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     633,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "thiefCell": [
+    42,
+    23
+   ],
+   "thiefLavaCells": 0.84,
+   "thiefOnBounceSquare": true,
+   "ghostNearestLava": {
+    "i": 2,
+    "cell": [
+     35,
+     13
+    ],
+    "lavaCells": 1.11
+   },
+   "layer": {
+    "builds": 7,
+    "blits": 169,
+    "direct": 19
+   },
+   "ghost0": {
+    "cell": [
+     20,
+     13
+    ],
+    "lavaCells": 1.41
+   },
+   "worstWindow": [
+    216,
+    164,
+    96,
+    72,
+    92
+   ],
+   "differingInThiefCrop": 0,
+   "differingInGhostCrop": 0
+  },
+  "s38-cam3750-f59": {
+   "frame": 59,
+   "clockMs": 10000,
+   "camMs": 3750,
+   "canvas": [
+    1568,
+    746
+   ],
+   "differing": 709,
+   "total": 1169728,
+   "pct": 0.061,
+   "maxDelta": {
+    "R": 1,
+    "G": 1,
+    "B": 1,
+    "A": 0
+   },
+   "maxAny": 1,
+   "meanAbsOverDiffering": 0.27,
+   "bbox": [
+    248,
+    177,
+    302,
+    230
+   ],
+   "heat8x8": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     76,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     633,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "thiefCell": [
+    48,
+    23
+   ],
+   "thiefLavaCells": 0.17,
+   "thiefOnBounceSquare": true,
+   "ghostNearestLava": {
+    "i": 0,
+    "cell": [
+     17,
+     13
+    ],
+    "lavaCells": 0.24
+   },
+   "layer": {
+    "builds": 7,
+    "blits": 169,
+    "direct": 20
+   },
+   "ghost0": {
+    "cell": [
+     17,
+     13
+    ],
+    "lavaCells": 0.24
+   },
+   "worstWindow": [
+    216,
+    164,
+    96,
+    72,
+    92
+   ],
+   "differingInThiefCrop": 0,
+   "differingInGhostCrop": 0
+  },
+  "s38-cam3750-f88": {
+   "frame": 88,
+   "clockMs": 10966.67,
+   "camMs": 3750,
+   "canvas": [
+    1568,
+    746
+   ],
+   "differing": 709,
+   "total": 1169728,
+   "pct": 0.061,
+   "maxDelta": {
+    "R": 1,
+    "G": 1,
+    "B": 1,
+    "A": 0
+   },
+   "maxAny": 1,
+   "meanAbsOverDiffering": 0.27,
+   "bbox": [
+    248,
+    177,
+    302,
+    230
+   ],
+   "heat8x8": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     76,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     633,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "thiefCell": [
+    48,
+    23
+   ],
+   "thiefLavaCells": 0.17,
+   "thiefOnBounceSquare": true,
+   "ghostNearestLava": {
+    "i": 1,
+    "cell": [
+     22,
+     10
+    ],
+    "lavaCells": 0.97
+   },
+   "layer": {
+    "builds": 7,
+    "blits": 169,
+    "direct": 21
+   },
+   "ghost0": {
+    "cell": [
+     13,
+     13
+    ],
+    "lavaCells": 1.47
+   },
+   "worstWindow": [
+    216,
+    164,
+    96,
+    72,
+    92
+   ],
+   "differingInThiefCrop": 0,
+   "differingInGhostCrop": 0
+  },
+  "s38-cam3750-f89": {
+   "frame": 89,
+   "clockMs": 11000,
+   "camMs": 3750,
+   "canvas": [
+    1568,
+    746
+   ],
+   "differing": 709,
+   "total": 1169728,
+   "pct": 0.061,
+   "maxDelta": {
+    "R": 1,
+    "G": 1,
+    "B": 1,
+    "A": 0
+   },
+   "maxAny": 1,
+   "meanAbsOverDiffering": 0.27,
+   "bbox": [
+    248,
+    177,
+    302,
+    230
+   ],
+   "heat8x8": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     76,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     633,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "thiefCell": [
+    48,
+    23
+   ],
+   "thiefLavaCells": 0.17,
+   "thiefOnBounceSquare": true,
+   "ghostNearestLava": {
+    "i": 1,
+    "cell": [
+     22,
+     10
+    ],
+    "lavaCells": 0.97
+   },
+   "layer": {
+    "builds": 7,
+    "blits": 169,
+    "direct": 22
+   },
+   "ghost0": {
+    "cell": [
+     13,
+     13
+    ],
+    "lavaCells": 1.47
+   },
+   "worstWindow": [
+    216,
+    164,
+    96,
+    72,
+    92
+   ],
+   "differingInThiefCrop": 0,
+   "differingInGhostCrop": 0
+  },
+  "s41-cam0-f00": {
+   "frame": 0,
+   "clockMs": 8033.33,
+   "camMs": 0,
+   "canvas": [
+    1568,
+    746
+   ],
+   "differing": 2012,
+   "total": 1169728,
+   "pct": 0.172,
+   "maxDelta": {
+    "R": 73,
+    "G": 71,
+    "B": 54,
+    "A": 0
+   },
+   "maxAny": 73,
+   "meanAbsOverDiffering": 3.33,
+   "bbox": [
+    251,
+    178,
+    688,
+    412
+   ],
+   "heat8x8": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     71,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     623,
+     0,
+     612,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     706,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "thiefCell": [
+    35,
+    23
+   ],
+   "thiefLavaCells": 0.17,
+   "thiefOnBounceSquare": true,
+   "ghostNearestLava": {
+    "i": 0,
+    "cell": [
+     21,
+     10
+    ],
+    "lavaCells": 0.97
+   },
+   "layer": {
+    "builds": 10,
+    "blits": 38,
+    "direct": 403
+   },
+   "ghost0": {
+    "cell": [
+     21,
+     10
+    ],
+    "lavaCells": 0.97
+   },
+   "worstWindow": [
+    616,
+    356,
+    96,
+    72,
+    196
+   ],
+   "differingInThiefCrop": 0,
+   "differingInGhostCrop": 557
+  },
+  "s41-cam0-f01": {
+   "frame": 1,
+   "clockMs": 8066.67,
+   "camMs": 0,
+   "canvas": [
+    1568,
+    746
+   ],
+   "differing": 2025,
+   "total": 1169728,
+   "pct": 0.173,
+   "maxDelta": {
+    "R": 88,
+    "G": 75,
+    "B": 72,
+    "A": 0
+   },
+   "maxAny": 88,
+   "meanAbsOverDiffering": 3.27,
+   "bbox": [
+    251,
+    178,
+    686,
+    413
+   ],
+   "heat8x8": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     71,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     623,
+     0,
+     618,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     713,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "thiefCell": [
+    35,
+    23
+   ],
+   "thiefLavaCells": 0.17,
+   "thiefOnBounceSquare": true,
+   "ghostNearestLava": {
+    "i": 0,
+    "cell": [
+     21,
+     10
+    ],
+    "lavaCells": 0.97
+   },
+   "layer": {
+    "builds": 10,
+    "blits": 38,
+    "direct": 404
+   },
+   "ghost0": {
+    "cell": [
+     21,
+     10
+    ],
+    "lavaCells": 0.97
+   },
+   "worstWindow": [
+    600,
+    356,
+    96,
+    72,
+    183
+   ],
+   "differingInThiefCrop": 0,
+   "differingInGhostCrop": 535
+  },
+  "s41-cam0-f30": {
+   "frame": 30,
+   "clockMs": 9033.33,
+   "camMs": 0,
+   "canvas": [
+    1568,
+    746
+   ],
+   "differing": 1965,
+   "total": 1169728,
+   "pct": 0.168,
+   "maxDelta": {
+    "R": 69,
+    "G": 90,
+    "B": 68,
+    "A": 0
+   },
+   "maxAny": 90,
+   "meanAbsOverDiffering": 3.24,
+   "bbox": [
+    251,
+    178,
+    675,
+    338
+   ],
+   "heat8x8": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     71,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     623,
+     0,
+     37,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     1234,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "thiefCell": [
+    42,
+    23
+   ],
+   "thiefLavaCells": 0.84,
+   "thiefOnBounceSquare": true,
+   "ghostNearestLava": {
+    "i": 2,
+    "cell": [
+     35,
+     13
+    ],
+    "lavaCells": 1.11
+   },
+   "layer": {
+    "builds": 10,
+    "blits": 38,
+    "direct": 405
+   },
+   "ghost0": {
+    "cell": [
+     20,
+     13
+    ],
+    "lavaCells": 1.41
+   },
+   "worstWindow": [
+    616,
+    292,
+    96,
+    72,
+    245
+   ],
+   "differingInThiefCrop": 0,
+   "differingInGhostCrop": 0
+  },
+  "s41-cam0-f59": {
+   "frame": 59,
+   "clockMs": 10000,
+   "camMs": 0,
+   "canvas": [
+    1568,
+    746
+   ],
+   "differing": 1950,
+   "total": 1169728,
+   "pct": 0.167,
+   "maxDelta": {
+    "R": 99,
+    "G": 62,
+    "B": 43,
+    "A": 0
+   },
+   "maxAny": 99,
+   "meanAbsOverDiffering": 2.93,
+   "bbox": [
+    251,
+    178,
+    681,
+    305
+   ],
+   "heat8x8": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     71,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     623,
+     0,
+     633,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     22,
+     601,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "thiefCell": [
+    48,
+    23
+   ],
+   "thiefLavaCells": 0.17,
+   "thiefOnBounceSquare": true,
+   "ghostNearestLava": {
+    "i": 0,
+    "cell": [
+     17,
+     13
+    ],
+    "lavaCells": 0.24
+   },
+   "layer": {
+    "builds": 10,
+    "blits": 38,
+    "direct": 406
+   },
+   "ghost0": {
+    "cell": [
+     17,
+     13
+    ],
+    "lavaCells": 0.24
+   },
+   "worstWindow": [
+    616,
+    228,
+    96,
+    72,
+    245
+   ],
+   "differingInThiefCrop": 0,
+   "differingInGhostCrop": 504
+  },
+  "s41-cam0-f88": {
+   "frame": 88,
+   "clockMs": 10966.67,
+   "camMs": 0,
+   "canvas": [
+    1568,
+    746
+   ],
+   "differing": 1312,
+   "total": 1169728,
+   "pct": 0.112,
+   "maxDelta": {
+    "R": 65,
+    "G": 52,
+    "B": 53,
+    "A": 0
+   },
+   "maxAny": 65,
+   "meanAbsOverDiffering": 3.05,
+   "bbox": [
+    251,
+    178,
+    721,
+    248
+   ],
+   "heat8x8": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     71,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     623,
+     0,
+     618,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "thiefCell": [
+    48,
+    23
+   ],
+   "thiefLavaCells": 0.17,
+   "thiefOnBounceSquare": true,
+   "ghostNearestLava": {
+    "i": 1,
+    "cell": [
+     22,
+     10
+    ],
+    "lavaCells": 0.97
+   },
+   "layer": {
+    "builds": 10,
+    "blits": 38,
+    "direct": 407
+   },
+   "ghost0": {
+    "cell": [
+     13,
+     13
+    ],
+    "lavaCells": 1.47
+   },
+   "worstWindow": [
+    664,
+    196,
+    96,
+    72,
+    233
+   ],
+   "differingInThiefCrop": 0,
+   "differingInGhostCrop": 521
+  },
+  "s41-cam0-f89": {
+   "frame": 89,
+   "clockMs": 11000,
+   "camMs": 0,
+   "canvas": [
+    1568,
+    746
+   ],
+   "differing": 1935,
+   "total": 1169728,
+   "pct": 0.165,
+   "maxDelta": {
+    "R": 80,
+    "G": 70,
+    "B": 53,
+    "A": 0
+   },
+   "maxAny": 80,
+   "meanAbsOverDiffering": 3.11,
+   "bbox": [
+    251,
+    178,
+    723,
+    314
+   ],
+   "heat8x8": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     71,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     623,
+     0,
+     621,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     620,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "thiefCell": [
+    48,
+    23
+   ],
+   "thiefLavaCells": 0.17,
+   "thiefOnBounceSquare": true,
+   "ghostNearestLava": {
+    "i": 1,
+    "cell": [
+     22,
+     10
+    ],
+    "lavaCells": 0.97
+   },
+   "layer": {
+    "builds": 10,
+    "blits": 38,
+    "direct": 408
+   },
+   "ghost0": {
+    "cell": [
+     13,
+     13
+    ],
+    "lavaCells": 1.47
+   },
+   "worstWindow": [
+    664,
+    196,
+    96,
+    72,
+    253
+   ],
+   "differingInThiefCrop": 0,
+   "differingInGhostCrop": 523
+  },
+  "s41-cam3750-f00": {
+   "frame": 0,
+   "clockMs": 8033.33,
+   "camMs": 3750,
+   "canvas": [
+    1568,
+    746
+   ],
+   "differing": 2026,
+   "total": 1169728,
+   "pct": 0.173,
+   "maxDelta": {
+    "R": 73,
+    "G": 71,
+    "B": 54,
+    "A": 0
+   },
+   "maxAny": 73,
+   "meanAbsOverDiffering": 3.32,
+   "bbox": [
+    248,
+    177,
+    687,
+    412
+   ],
+   "heat8x8": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     76,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     633,
+     0,
+     612,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     705,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "thiefCell": [
+    35,
+    23
+   ],
+   "thiefLavaCells": 0.17,
+   "thiefOnBounceSquare": true,
+   "ghostNearestLava": {
+    "i": 0,
+    "cell": [
+     21,
+     10
+    ],
+    "lavaCells": 0.97
+   },
+   "layer": {
+    "builds": 10,
+    "blits": 38,
+    "direct": 409
+   },
+   "ghost0": {
+    "cell": [
+     21,
+     10
+    ],
+    "lavaCells": 0.97
+   },
+   "worstWindow": [
+    616,
+    356,
+    96,
+    72,
+    185
+   ],
+   "differingInThiefCrop": 0,
+   "differingInGhostCrop": 557
+  },
+  "s41-cam3750-f01": {
+   "frame": 1,
+   "clockMs": 8066.67,
+   "camMs": 3750,
+   "canvas": [
+    1568,
+    746
+   ],
+   "differing": 2038,
+   "total": 1169728,
+   "pct": 0.174,
+   "maxDelta": {
+    "R": 88,
+    "G": 75,
+    "B": 72,
+    "A": 0
+   },
+   "maxAny": 88,
+   "meanAbsOverDiffering": 3.25,
+   "bbox": [
+    248,
+    177,
+    685,
+    413
+   ],
+   "heat8x8": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     76,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     633,
+     0,
+     616,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     713,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "thiefCell": [
+    35,
+    23
+   ],
+   "thiefLavaCells": 0.17,
+   "thiefOnBounceSquare": true,
+   "ghostNearestLava": {
+    "i": 0,
+    "cell": [
+     21,
+     10
+    ],
+    "lavaCells": 0.97
+   },
+   "layer": {
+    "builds": 10,
+    "blits": 38,
+    "direct": 410
+   },
+   "ghost0": {
+    "cell": [
+     21,
+     10
+    ],
+    "lavaCells": 0.97
+   },
+   "worstWindow": [
+    616,
+    196,
+    96,
+    72,
+    203
+   ],
+   "differingInThiefCrop": 0,
+   "differingInGhostCrop": 533
+  },
+  "s41-cam3750-f30": {
+   "frame": 30,
+   "clockMs": 9033.33,
+   "camMs": 3750,
+   "canvas": [
+    1568,
+    746
+   ],
+   "differing": 1363,
+   "total": 1169728,
+   "pct": 0.117,
+   "maxDelta": {
+    "R": 58,
+    "G": 43,
+    "B": 31,
+    "A": 0
+   },
+   "maxAny": 58,
+   "meanAbsOverDiffering": 1.73,
+   "bbox": [
+    248,
+    177,
+    674,
+    338
+   ],
+   "heat8x8": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     76,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     633,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     654,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "thiefCell": [
+    42,
+    23
+   ],
+   "thiefLavaCells": 0.84,
+   "thiefOnBounceSquare": true,
+   "ghostNearestLava": {
+    "i": 2,
+    "cell": [
+     35,
+     13
+    ],
+    "lavaCells": 1.11
+   },
+   "layer": {
+    "builds": 10,
+    "blits": 38,
+    "direct": 411
+   },
+   "ghost0": {
+    "cell": [
+     20,
+     13
+    ],
+    "lavaCells": 1.41
+   },
+   "worstWindow": [
+    616,
+    292,
+    96,
+    72,
+    243
+   ],
+   "differingInThiefCrop": 0,
+   "differingInGhostCrop": 0
+  },
+  "s41-cam3750-f59": {
+   "frame": 59,
+   "clockMs": 10000,
+   "camMs": 3750,
+   "canvas": [
+    1568,
+    746
+   ],
+   "differing": 1965,
+   "total": 1169728,
+   "pct": 0.168,
+   "maxDelta": {
+    "R": 99,
+    "G": 62,
+    "B": 43,
+    "A": 0
+   },
+   "maxAny": 99,
+   "meanAbsOverDiffering": 2.91,
+   "bbox": [
+    248,
+    177,
+    680,
+    304
+   ],
+   "heat8x8": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     76,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     633,
+     0,
+     652,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     57,
+     547,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "thiefCell": [
+    48,
+    23
+   ],
+   "thiefLavaCells": 0.17,
+   "thiefOnBounceSquare": true,
+   "ghostNearestLava": {
+    "i": 0,
+    "cell": [
+     17,
+     13
+    ],
+    "lavaCells": 0.24
+   },
+   "layer": {
+    "builds": 10,
+    "blits": 38,
+    "direct": 412
+   },
+   "ghost0": {
+    "cell": [
+     17,
+     13
+    ],
+    "lavaCells": 0.24
+   },
+   "worstWindow": [
+    616,
+    228,
+    96,
+    72,
+    239
+   ],
+   "differingInThiefCrop": 0,
+   "differingInGhostCrop": 504
+  },
+  "s41-cam3750-f88": {
+   "frame": 88,
+   "clockMs": 10966.67,
+   "camMs": 3750,
+   "canvas": [
+    1568,
+    746
+   ],
+   "differing": 1942,
+   "total": 1169728,
+   "pct": 0.166,
+   "maxDelta": {
+    "R": 65,
+    "G": 53,
+    "B": 53,
+    "A": 0
+   },
+   "maxAny": 65,
+   "meanAbsOverDiffering": 3.3,
+   "bbox": [
+    248,
+    177,
+    720,
+    310
+   ],
+   "heat8x8": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     76,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     633,
+     0,
+     619,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     614,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "thiefCell": [
+    48,
+    23
+   ],
+   "thiefLavaCells": 0.17,
+   "thiefOnBounceSquare": true,
+   "ghostNearestLava": {
+    "i": 1,
+    "cell": [
+     22,
+     10
+    ],
+    "lavaCells": 0.97
+   },
+   "layer": {
+    "builds": 10,
+    "blits": 38,
+    "direct": 413
+   },
+   "ghost0": {
+    "cell": [
+     13,
+     13
+    ],
+    "lavaCells": 1.47
+   },
+   "worstWindow": [
+    664,
+    196,
+    96,
+    72,
+    221
+   ],
+   "differingInThiefCrop": 0,
+   "differingInGhostCrop": 522
+  },
+  "s41-cam3750-f89": {
+   "frame": 89,
+   "clockMs": 11000,
+   "camMs": 3750,
+   "canvas": [
+    1568,
+    746
+   ],
+   "differing": 1949,
+   "total": 1169728,
+   "pct": 0.167,
+   "maxDelta": {
+    "R": 80,
+    "G": 70,
+    "B": 53,
+    "A": 0
+   },
+   "maxAny": 80,
+   "meanAbsOverDiffering": 3.1,
+   "bbox": [
+    248,
+    177,
+    722,
+    313
+   ],
+   "heat8x8": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     76,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     633,
+     0,
+     620,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     620,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "thiefCell": [
+    48,
+    23
+   ],
+   "thiefLavaCells": 0.17,
+   "thiefOnBounceSquare": true,
+   "ghostNearestLava": {
+    "i": 1,
+    "cell": [
+     22,
+     10
+    ],
+    "lavaCells": 0.97
+   },
+   "layer": {
+    "builds": 10,
+    "blits": 38,
+    "direct": 414
+   },
+   "ghost0": {
+    "cell": [
+     13,
+     13
+    ],
+    "lavaCells": 1.47
+   },
+   "worstWindow": [
+    664,
+    196,
+    96,
+    72,
+    243
+   ],
+   "differingInThiefCrop": 0,
+   "differingInGhostCrop": 522
+  }
+ },
+ "pick": {
+  "frames": [
+   0,
+   1,
+   30,
+   59,
+   88,
+   89
+  ],
+  "thiefNearLavaFrames": 90,
+  "note": "near = a lava cell within 1.5 lava-grid cells of the thief square"
+ }
+}

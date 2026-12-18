@@ -1,0 +1,76 @@
+{
+  "file": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoob-keno\\art\\r3\\backdrop\\revision-20260921-phone\\proof1-cropped.png",
+  "size": [
+    1239,
+    2752
+  ],
+  "luminance_definition": "BT.709 gamma-encoded RGB luma, 0..255",
+  "pixel_frame": "CSS viewport pixels after center cover-fit; whole plate native pixels",
+  "proxy_definition": "(R>G+8 and G>B+8) OR L<65 OR HSV S<0.12; proxy is not object segmentation",
+  "aspect": 0.45021802325581395,
+  "aspect_relative_error_pct": 0.012259398284031331,
+  "near_black_pct": 0.005279013457964975,
+  "phones": {
+    "pixel7-412x915": {
+      "board": {
+        "x": 25.6,
+        "y": 65,
+        "width": 360.8,
+        "height": 568,
+        "right": 386.4,
+        "bottom": 633
+      },
+      "board_area_css": 204480,
+      "wood_ui_proxy_pixels": 3976,
+      "board_nonwater_proxy_pixels": 5911,
+      "board_water_luma_mean": 200.95230238654153,
+      "water_classified_fraction": 0.9710925273865415,
+      "top_band_luma_std": 33.04944216012718,
+      "top_band_scenery_proxy_pct": 100.0,
+      "highpass_inside": 0.7806635427818931,
+      "highpass_surrounding_water": 0.6593610717584573,
+      "highpass_ratio": 1.1839697188976184,
+      "surrounding_water_samples": 35645,
+      "gates": {
+        "wood_ui_proxy": false,
+        "board_water_luma": false,
+        "top_band_structure_proxy": true,
+        "seam_patch": true,
+        "board_water_coverage_proxy": false
+      }
+    },
+    "iphone14pro-390x844": {
+      "board": {
+        "x": 24.5,
+        "y": 65,
+        "width": 341,
+        "height": 463,
+        "right": 365.5,
+        "bottom": 528
+      },
+      "board_area_css": 158346,
+      "wood_ui_proxy_pixels": 591,
+      "board_nonwater_proxy_pixels": 1317,
+      "board_water_luma_mean": 201.6283964432319,
+      "water_classified_fraction": 0.9916827706415066,
+      "top_band_luma_std": 50.515428853011365,
+      "top_band_scenery_proxy_pct": 100.0,
+      "highpass_inside": 0.6229254816283089,
+      "highpass_surrounding_water": 0.7946291133407646,
+      "highpass_ratio": 0.78391978241197,
+      "surrounding_water_samples": 32155,
+      "gates": {
+        "wood_ui_proxy": false,
+        "board_water_luma": false,
+        "top_band_structure_proxy": true,
+        "seam_patch": true,
+        "board_water_coverage_proxy": true
+      }
+    }
+  },
+  "gates": {
+    "aspect": true,
+    "near_black": true
+  },
+  "all_numeric_gates_pass": false
+}

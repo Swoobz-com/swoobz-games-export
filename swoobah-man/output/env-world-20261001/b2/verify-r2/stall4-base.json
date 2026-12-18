@@ -1,0 +1,190 @@
+{
+ "variant": "base",
+ "hang": "",
+ "samples": [
+  {
+   "t": 2,
+   "wall": 1794421672737,
+   "rs": "interactive",
+   "loadAt": null,
+   "env": "pending",
+   "settled": false,
+   "inflight": 94,
+   "nNotes": 0,
+   "zones": [
+    {
+     "id": "zone1",
+     "ready": false,
+     "joinMs": null,
+     "fin": false,
+     "inflight": 87,
+     "failed": null,
+     "wd": {
+      "progress": 3,
+      "idleTicks": 0,
+      "maxGapMs": 731,
+      "done": false
+     }
+    },
+    {
+     "id": "zone2",
+     "ready": false,
+     "joinMs": null,
+     "fin": false,
+     "inflight": 7,
+     "failed": null,
+     "wd": {
+      "progress": 3,
+      "idleTicks": 0,
+      "maxGapMs": 730,
+      "done": false
+     }
+    }
+   ],
+   "loadMs": 0,
+   "settleMs": null,
+   "rafPerSec": 136,
+   "cdpPendingEnv": 0
+  },
+  {
+   "t": 11,
+   "wall": 1794421681454,
+   "rs": "complete",
+   "loadAt": 3216,
+   "env": "READY",
+   "settled": true,
+   "inflight": 0,
+   "nNotes": 8,
+   "zones": [
+    {
+     "id": "zone1",
+     "ready": true,
+     "joinMs": 2607,
+     "fin": true,
+     "inflight": 0,
+     "failed": null,
+     "wd": {
+      "progress": 171,
+      "idleTicks": 0,
+      "maxGapMs": 1270,
+      "done": true
+     }
+    },
+    {
+     "id": "zone2",
+     "ready": true,
+     "joinMs": 2297,
+     "fin": true,
+     "inflight": 0,
+     "failed": null,
+     "wd": {
+      "progress": 14,
+      "idleTicks": 0,
+      "maxGapMs": 1193,
+      "done": true
+     }
+    }
+   ],
+   "loadMs": 2297.1,
+   "settleMs": 2607,
+   "rafPerSec": 240,
+   "cdpPendingEnv": 0
+  }
+ ],
+ "events": [
+  {
+   "t": 2,
+   "wall": 1794421672736,
+   "s": "navigation started (PORT 5491)"
+  },
+  {
+   "t": 12,
+   "wall": 1794421682461,
+   "s": "env READY [\"zone1:2607\",\"zone2:2297\"]"
+  },
+  {
+   "t": 12,
+   "wall": 1794421682463,
+   "s": "done ready=11233 drop=null"
+  }
+ ],
+ "cdp": [],
+ "docReqs": [
+  {
+   "url": "boardxl.html?env=new",
+   "type": "Document",
+   "t": 767
+  }
+ ],
+ "serverPid": 48308,
+ "tNav": 1794421671228,
+ "probes": [
+  [
+   1794421671247,
+   22
+  ],
+  [
+   1794421674077,
+   374
+  ],
+  [
+   1794421675453,
+   14
+  ],
+  [
+   1794421676468,
+   11
+  ],
+  [
+   1794421677481,
+   12
+  ],
+  [
+   1794421678501,
+   12
+  ],
+  [
+   1794421679517,
+   4
+  ],
+  [
+   1794421680521,
+   4
+  ],
+  [
+   1794421681530,
+   7
+  ]
+ ],
+ "drops": [],
+ "requests": [
+  {
+   "url": "assets/env-world/zones.json",
+   "type": "XHR",
+   "t0": 607,
+   "t1": 822,
+   "end": "finished"
+  },
+  {
+   "url": "assets/env-world/zone1/manifest.json",
+   "type": "XHR",
+   "t0": 822,
+   "t1": 1704,
+   "end": "finished"
+  },
+  {
+   "url": "assets/env-world/zone2/manifest.json",
+   "type": "XHR",
+   "t0": 822,
+   "t1": 1702,
+   "end": "finished"
+  }
+ ],
+ "pendingAtEnd": 0,
+ "pageErrors": [],
+ "readyAtMs": 11233,
+ "dropAtMs": null,
+ "serverLog": [
+  "no log: ENOENT: no such file or directory, open 'C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\output\\env-world-20261001\\b2\\verify-r2\\logs\\hs-base.log'"
+ ]
+}

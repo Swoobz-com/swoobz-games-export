@@ -1,0 +1,4 @@
+MUTATION control (prog += 1e-6 at frame 500) seed7: {"n":4668,"differing":4668,"first":0} seed37: {"n":3182,"differing":3182,"first":0}
+DT control (8 ms vs 16.667 ms) seed7: {"n":4668,"differing":4668,"first":0}
+clean mutation control (prog += 1e-6 at frame 500, same sequence): {"n":4668,"differing":4168,"first":500}
+determinism (dt 8, same sequence, ctl vs x): {"n":12000,"differing":0,"first":-1}

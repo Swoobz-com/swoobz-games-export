@@ -1,0 +1,799 @@
+{
+ "parts": [
+  {
+   "file": "hr-normal.json",
+   "seed": 22,
+   "trials": 400
+  },
+  {
+   "file": "hr-normal_bunch.json",
+   "seed": 24,
+   "trials": 400
+  },
+  {
+   "file": "hr-normal_bunch_mix.json",
+   "seed": 28,
+   "trials": 400
+  },
+  {
+   "file": "hr-normal_stall.json",
+   "seed": 26,
+   "trials": 400
+  },
+  {
+   "file": "hr-turbo.json",
+   "seed": 21,
+   "trials": 400
+  },
+  {
+   "file": "hr-turbo_bunch.json",
+   "seed": 23,
+   "trials": 400
+  },
+  {
+   "file": "hr-turbo_bunch_mix.json",
+   "seed": 27,
+   "trials": 400
+  },
+  {
+   "file": "hr-turbo_stall.json",
+   "seed": 25,
+   "trials": 400
+  },
+  {
+   "file": "hr-turbo_stall_mix.json",
+   "seed": 29,
+   "trials": 400
+  }
+ ],
+ "cases": {
+  "normal_choke_A_max": {
+   "true_peak_worst_dBTP": -3.51,
+   "p99": -4.06,
+   "median": -6.05,
+   "sfx_sum_worst_dBTP_before_bus": 2.68,
+   "drops_per_round_mean": 0.0,
+   "drops_max": 0,
+   "shifted_mean": 0.0,
+   "choked_mean": 0.0,
+   "drops_by_cue_total": {}
+  },
+  "normal_choke_B_max": {
+   "true_peak_worst_dBTP": -3.21,
+   "p99": -3.95,
+   "median": -6.03,
+   "sfx_sum_worst_dBTP_before_bus": 2.81,
+   "drops_per_round_mean": 0.0,
+   "drops_max": 0,
+   "shifted_mean": 0.0,
+   "choked_mean": 0.0,
+   "drops_by_cue_total": {}
+  },
+  "normal_old_A_max": {
+   "true_peak_worst_dBTP": -3.36,
+   "p99": -3.82,
+   "median": -5.94,
+   "sfx_sum_worst_dBTP_before_bus": 2.83,
+   "drops_per_round_mean": 0.0,
+   "drops_max": 0,
+   "shifted_mean": 0.0,
+   "choked_mean": 0.0,
+   "drops_by_cue_total": {}
+  },
+  "normal_old_B_max": {
+   "true_peak_worst_dBTP": -3.69,
+   "p99": -3.98,
+   "median": -5.95,
+   "sfx_sum_worst_dBTP_before_bus": 2.75,
+   "drops_per_round_mean": 0.0,
+   "drops_max": 0,
+   "shifted_mean": 0.0,
+   "choked_mean": 0.0,
+   "drops_by_cue_total": {}
+  },
+  "normal_choke_A_default": {
+   "true_peak_worst_dBTP": -4.03,
+   "p99": -4.27,
+   "median": -6.32,
+   "sfx_sum_worst_dBTP_before_bus": 2.68,
+   "drops_per_round_mean": 0.0,
+   "drops_max": 0,
+   "shifted_mean": 0.0,
+   "choked_mean": 0.0,
+   "drops_by_cue_total": {}
+  },
+  "normal_choke_B_default": {
+   "true_peak_worst_dBTP": -3.95,
+   "p99": -4.29,
+   "median": -6.36,
+   "sfx_sum_worst_dBTP_before_bus": 2.72,
+   "drops_per_round_mean": 0.0,
+   "drops_max": 0,
+   "shifted_mean": 0.0,
+   "choked_mean": 0.0,
+   "drops_by_cue_total": {}
+  },
+  "normal_bunch_choke_A_max": {
+   "true_peak_worst_dBTP": -3.74,
+   "p99": -4.39,
+   "median": -6.52,
+   "sfx_sum_worst_dBTP_before_bus": 2.69,
+   "drops_per_round_mean": 0.08,
+   "drops_max": 6,
+   "shifted_mean": 7.03,
+   "choked_mean": 9.37,
+   "drops_by_cue_total": {
+    "HIT": 11,
+    "CHEST": 11,
+    "SINK": 11
+   }
+  },
+  "normal_bunch_choke_B_max": {
+   "true_peak_worst_dBTP": -2.65,
+   "p99": -4.1,
+   "median": -6.52,
+   "sfx_sum_worst_dBTP_before_bus": 4.23,
+   "drops_per_round_mean": 0.11,
+   "drops_max": 9,
+   "shifted_mean": 6.6,
+   "choked_mean": 9.09,
+   "drops_by_cue_total": {
+    "HIT": 15,
+    "CHEST": 15,
+    "SINK": 15
+   }
+  },
+  "normal_bunch_old_A_max": {
+   "true_peak_worst_dBTP": -3.33,
+   "p99": -4.28,
+   "median": -6.78,
+   "sfx_sum_worst_dBTP_before_bus": 2.72,
+   "drops_per_round_mean": 9.27,
+   "drops_max": 22,
+   "shifted_mean": 0.0,
+   "choked_mean": 0.0,
+   "drops_by_cue_total": {
+    "HIT": 1134,
+    "CHEST": 1132,
+    "SINK": 1164,
+    "HINGE": 277
+   }
+  },
+  "normal_bunch_old_B_max": {
+   "true_peak_worst_dBTP": -3.89,
+   "p99": -4.45,
+   "median": -6.71,
+   "sfx_sum_worst_dBTP_before_bus": 2.92,
+   "drops_per_round_mean": 9.51,
+   "drops_max": 22,
+   "shifted_mean": 0.0,
+   "choked_mean": 0.0,
+   "drops_by_cue_total": {
+    "HIT": 1169,
+    "CHEST": 1171,
+    "SINK": 1196,
+    "HINGE": 268
+   }
+  },
+  "normal_bunch_choke_A_default": {
+   "true_peak_worst_dBTP": -3.78,
+   "p99": -4.52,
+   "median": -6.88,
+   "sfx_sum_worst_dBTP_before_bus": 3.02,
+   "drops_per_round_mean": 0.04,
+   "drops_max": 3,
+   "shifted_mean": 7.0,
+   "choked_mean": 9.46,
+   "drops_by_cue_total": {
+    "HIT": 5,
+    "CHEST": 5,
+    "SINK": 5
+   }
+  },
+  "normal_bunch_choke_B_default": {
+   "true_peak_worst_dBTP": -4.38,
+   "p99": -4.47,
+   "median": -6.89,
+   "sfx_sum_worst_dBTP_before_bus": 2.49,
+   "drops_per_round_mean": 0.03,
+   "drops_max": 6,
+   "shifted_mean": 6.57,
+   "choked_mean": 9.4,
+   "drops_by_cue_total": {
+    "HIT": 5,
+    "CHEST": 4,
+    "SINK": 4
+   }
+  },
+  "normal_bunch_mix_choke_A_max": {
+   "true_peak_worst_dBTP": -4.28,
+   "p99": -4.85,
+   "median": -6.95,
+   "sfx_sum_worst_dBTP_before_bus": 2.32,
+   "drops_per_round_mean": 0.01,
+   "drops_max": 3,
+   "shifted_mean": 2.65,
+   "choked_mean": 4.0,
+   "drops_by_cue_total": {
+    "DRAWN": 1,
+    "HIT": 1,
+    "CHEST": 1,
+    "SINK": 1
+   }
+  },
+  "normal_bunch_mix_choke_B_max": {
+   "true_peak_worst_dBTP": -3.8,
+   "p99": -4.26,
+   "median": -7.05,
+   "sfx_sum_worst_dBTP_before_bus": 2.33,
+   "drops_per_round_mean": 0.02,
+   "drops_max": 3,
+   "shifted_mean": 2.69,
+   "choked_mean": 4.09,
+   "drops_by_cue_total": {
+    "HIT": 3,
+    "CHEST": 3,
+    "SINK": 3
+   }
+  },
+  "normal_bunch_mix_old_A_max": {
+   "true_peak_worst_dBTP": -3.48,
+   "p99": -4.83,
+   "median": -7.11,
+   "sfx_sum_worst_dBTP_before_bus": 2.17,
+   "drops_per_round_mean": 3.73,
+   "drops_max": 14,
+   "shifted_mean": 0.0,
+   "choked_mean": 0.0,
+   "drops_by_cue_total": {
+    "DRAWN": 346,
+    "HIT": 295,
+    "CHEST": 293,
+    "SINK": 294,
+    "HINGE": 264
+   }
+  },
+  "normal_bunch_mix_old_B_max": {
+   "true_peak_worst_dBTP": -3.64,
+   "p99": -4.82,
+   "median": -6.95,
+   "sfx_sum_worst_dBTP_before_bus": 2.13,
+   "drops_per_round_mean": 3.9,
+   "drops_max": 13,
+   "shifted_mean": 0.0,
+   "choked_mean": 0.0,
+   "drops_by_cue_total": {
+    "HIT": 319,
+    "CHEST": 320,
+    "SINK": 327,
+    "HINGE": 249,
+    "DRAWN": 343
+   }
+  },
+  "normal_bunch_mix_choke_A_default": {
+   "true_peak_worst_dBTP": -3.94,
+   "p99": -4.77,
+   "median": -7.35,
+   "sfx_sum_worst_dBTP_before_bus": 2.67,
+   "drops_per_round_mean": 0.0,
+   "drops_max": 0,
+   "shifted_mean": 2.67,
+   "choked_mean": 3.94,
+   "drops_by_cue_total": {}
+  },
+  "normal_bunch_mix_choke_B_default": {
+   "true_peak_worst_dBTP": -4.5,
+   "p99": -5.18,
+   "median": -7.42,
+   "sfx_sum_worst_dBTP_before_bus": 1.98,
+   "drops_per_round_mean": 0.0,
+   "drops_max": 0,
+   "shifted_mean": 2.52,
+   "choked_mean": 3.85,
+   "drops_by_cue_total": {}
+  },
+  "normal_stall_choke_A_max": {
+   "true_peak_worst_dBTP": -3.65,
+   "p99": -4.14,
+   "median": -6.25,
+   "sfx_sum_worst_dBTP_before_bus": 2.67,
+   "drops_per_round_mean": 0.0,
+   "drops_max": 0,
+   "shifted_mean": 0.37,
+   "choked_mean": 0.92,
+   "drops_by_cue_total": {}
+  },
+  "normal_stall_choke_B_max": {
+   "true_peak_worst_dBTP": -3.19,
+   "p99": -3.84,
+   "median": -6.05,
+   "sfx_sum_worst_dBTP_before_bus": 2.69,
+   "drops_per_round_mean": 0.0,
+   "drops_max": 0,
+   "shifted_mean": 0.35,
+   "choked_mean": 0.84,
+   "drops_by_cue_total": {}
+  },
+  "normal_stall_old_A_max": {
+   "true_peak_worst_dBTP": -3.36,
+   "p99": -3.83,
+   "median": -6.1,
+   "sfx_sum_worst_dBTP_before_bus": 2.97,
+   "drops_per_round_mean": 0.7,
+   "drops_max": 3,
+   "shifted_mean": 0.0,
+   "choked_mean": 0.0,
+   "drops_by_cue_total": {
+    "HINGE": 279
+   }
+  },
+  "normal_stall_old_B_max": {
+   "true_peak_worst_dBTP": -2.51,
+   "p99": -3.7,
+   "median": -6.09,
+   "sfx_sum_worst_dBTP_before_bus": 2.81,
+   "drops_per_round_mean": 0.74,
+   "drops_max": 2,
+   "shifted_mean": 0.0,
+   "choked_mean": 0.0,
+   "drops_by_cue_total": {
+    "HINGE": 298
+   }
+  },
+  "normal_stall_choke_A_default": {
+   "true_peak_worst_dBTP": -4.01,
+   "p99": -4.22,
+   "median": -6.39,
+   "sfx_sum_worst_dBTP_before_bus": 2.7,
+   "drops_per_round_mean": 0.0,
+   "drops_max": 0,
+   "shifted_mean": 0.34,
+   "choked_mean": 0.84,
+   "drops_by_cue_total": {}
+  },
+  "normal_stall_choke_B_default": {
+   "true_peak_worst_dBTP": -3.89,
+   "p99": -4.14,
+   "median": -6.22,
+   "sfx_sum_worst_dBTP_before_bus": 2.71,
+   "drops_per_round_mean": 0.0,
+   "drops_max": 0,
+   "shifted_mean": 0.34,
+   "choked_mean": 0.82,
+   "drops_by_cue_total": {}
+  },
+  "turbo_choke_A_max": {
+   "true_peak_worst_dBTP": -2.15,
+   "p99": -2.66,
+   "median": -5.22,
+   "sfx_sum_worst_dBTP_before_bus": 4.47,
+   "drops_per_round_mean": 0.0,
+   "drops_max": 0,
+   "shifted_mean": 0.0,
+   "choked_mean": 0.0,
+   "drops_by_cue_total": {}
+  },
+  "turbo_choke_B_max": {
+   "true_peak_worst_dBTP": -1.98,
+   "p99": -2.72,
+   "median": -5.04,
+   "sfx_sum_worst_dBTP_before_bus": 4.71,
+   "drops_per_round_mean": 0.0,
+   "drops_max": 0,
+   "shifted_mean": 0.0,
+   "choked_mean": 0.0,
+   "drops_by_cue_total": {}
+  },
+  "turbo_old_A_max": {
+   "true_peak_worst_dBTP": -2.5,
+   "p99": -2.84,
+   "median": -5.13,
+   "sfx_sum_worst_dBTP_before_bus": 4.14,
+   "drops_per_round_mean": 0.0,
+   "drops_max": 0,
+   "shifted_mean": 0.0,
+   "choked_mean": 0.0,
+   "drops_by_cue_total": {}
+  },
+  "turbo_old_B_max": {
+   "true_peak_worst_dBTP": -2.67,
+   "p99": -3.15,
+   "median": -5.06,
+   "sfx_sum_worst_dBTP_before_bus": 3.8,
+   "drops_per_round_mean": 0.0,
+   "drops_max": 0,
+   "shifted_mean": 0.0,
+   "choked_mean": 0.0,
+   "drops_by_cue_total": {}
+  },
+  "turbo_choke_A_default": {
+   "true_peak_worst_dBTP": -2.18,
+   "p99": -3.1,
+   "median": -5.33,
+   "sfx_sum_worst_dBTP_before_bus": 4.62,
+   "drops_per_round_mean": 0.0,
+   "drops_max": 0,
+   "shifted_mean": 0.0,
+   "choked_mean": 0.0,
+   "drops_by_cue_total": {}
+  },
+  "turbo_choke_B_default": {
+   "true_peak_worst_dBTP": -2.91,
+   "p99": -3.24,
+   "median": -5.34,
+   "sfx_sum_worst_dBTP_before_bus": 3.84,
+   "drops_per_round_mean": 0.0,
+   "drops_max": 0,
+   "shifted_mean": 0.0,
+   "choked_mean": 0.0,
+   "drops_by_cue_total": {}
+  },
+  "turbo_bunch_choke_A_max": {
+   "true_peak_worst_dBTP": -3.1,
+   "p99": -3.83,
+   "median": -5.97,
+   "sfx_sum_worst_dBTP_before_bus": 2.98,
+   "drops_per_round_mean": 0.2,
+   "drops_max": 12,
+   "shifted_mean": 11.52,
+   "choked_mean": 13.41,
+   "drops_by_cue_total": {
+    "HIT": 27,
+    "CHEST": 25,
+    "SINK": 26
+   }
+  },
+  "turbo_bunch_choke_B_max": {
+   "true_peak_worst_dBTP": -3.27,
+   "p99": -3.76,
+   "median": -5.91,
+   "sfx_sum_worst_dBTP_before_bus": 2.97,
+   "drops_per_round_mean": 0.15,
+   "drops_max": 9,
+   "shifted_mean": 11.85,
+   "choked_mean": 13.91,
+   "drops_by_cue_total": {
+    "HIT": 20,
+    "CHEST": 19,
+    "SINK": 20
+   }
+  },
+  "turbo_bunch_old_A_max": {
+   "true_peak_worst_dBTP": -3.39,
+   "p99": -4.27,
+   "median": -6.4,
+   "sfx_sum_worst_dBTP_before_bus": 3.28,
+   "drops_per_round_mean": 13.97,
+   "drops_max": 23,
+   "shifted_mean": 0.0,
+   "choked_mean": 0.0,
+   "drops_by_cue_total": {
+    "HIT": 1773,
+    "CHEST": 1763,
+    "SINK": 1762,
+    "HINGE": 290
+   }
+  },
+  "turbo_bunch_old_B_max": {
+   "true_peak_worst_dBTP": -2.49,
+   "p99": -4.45,
+   "median": -6.4,
+   "sfx_sum_worst_dBTP_before_bus": 3.8,
+   "drops_per_round_mean": 13.71,
+   "drops_max": 24,
+   "shifted_mean": 0.0,
+   "choked_mean": 0.0,
+   "drops_by_cue_total": {
+    "HIT": 1743,
+    "CHEST": 1730,
+    "SINK": 1736,
+    "HINGE": 276
+   }
+  },
+  "turbo_bunch_choke_A_default": {
+   "true_peak_worst_dBTP": -3.07,
+   "p99": -4.16,
+   "median": -6.16,
+   "sfx_sum_worst_dBTP_before_bus": 3.53,
+   "drops_per_round_mean": 0.09,
+   "drops_max": 9,
+   "shifted_mean": 11.98,
+   "choked_mean": 13.84,
+   "drops_by_cue_total": {
+    "HIT": 12,
+    "CHEST": 12,
+    "SINK": 12
+   }
+  },
+  "turbo_bunch_choke_B_default": {
+   "true_peak_worst_dBTP": -3.69,
+   "p99": -4.12,
+   "median": -6.17,
+   "sfx_sum_worst_dBTP_before_bus": 3.21,
+   "drops_per_round_mean": 0.12,
+   "drops_max": 9,
+   "shifted_mean": 11.78,
+   "choked_mean": 13.79,
+   "drops_by_cue_total": {
+    "HIT": 17,
+    "CHEST": 16,
+    "SINK": 16
+   }
+  },
+  "turbo_bunch_mix_choke_A_max": {
+   "true_peak_worst_dBTP": -2.72,
+   "p99": -4.4,
+   "median": -6.48,
+   "sfx_sum_worst_dBTP_before_bus": 2.29,
+   "drops_per_round_mean": 0.01,
+   "drops_max": 3,
+   "shifted_mean": 4.99,
+   "choked_mean": 5.37,
+   "drops_by_cue_total": {
+    "HIT": 1,
+    "CHEST": 1,
+    "SINK": 1
+   }
+  },
+  "turbo_bunch_mix_choke_B_max": {
+   "true_peak_worst_dBTP": -3.91,
+   "p99": -4.1,
+   "median": -6.48,
+   "sfx_sum_worst_dBTP_before_bus": 2.6,
+   "drops_per_round_mean": 0.01,
+   "drops_max": 3,
+   "shifted_mean": 5.04,
+   "choked_mean": 5.5,
+   "drops_by_cue_total": {
+    "DRAWN": 1,
+    "HIT": 1,
+    "CHEST": 1,
+    "SINK": 1
+   }
+  },
+  "turbo_bunch_mix_old_A_max": {
+   "true_peak_worst_dBTP": -3.72,
+   "p99": -4.39,
+   "median": -6.75,
+   "sfx_sum_worst_dBTP_before_bus": 2.37,
+   "drops_per_round_mean": 5.64,
+   "drops_max": 16,
+   "shifted_mean": 0.0,
+   "choked_mean": 0.0,
+   "drops_by_cue_total": {
+    "HIT": 499,
+    "CHEST": 497,
+    "SINK": 498,
+    "HINGE": 257,
+    "DRAWN": 507
+   }
+  },
+  "turbo_bunch_mix_old_B_max": {
+   "true_peak_worst_dBTP": -3.2,
+   "p99": -4.16,
+   "median": -6.68,
+   "sfx_sum_worst_dBTP_before_bus": 3.71,
+   "drops_per_round_mean": 5.69,
+   "drops_max": 18,
+   "shifted_mean": 0.0,
+   "choked_mean": 0.0,
+   "drops_by_cue_total": {
+    "HIT": 513,
+    "CHEST": 516,
+    "SINK": 514,
+    "HINGE": 241,
+    "DRAWN": 492
+   }
+  },
+  "turbo_bunch_mix_choke_A_default": {
+   "true_peak_worst_dBTP": -3.02,
+   "p99": -4.77,
+   "median": -6.84,
+   "sfx_sum_worst_dBTP_before_bus": 3.78,
+   "drops_per_round_mean": 0.0,
+   "drops_max": 0,
+   "shifted_mean": 4.71,
+   "choked_mean": 5.1,
+   "drops_by_cue_total": {}
+  },
+  "turbo_bunch_mix_choke_B_default": {
+   "true_peak_worst_dBTP": -4.01,
+   "p99": -4.8,
+   "median": -6.92,
+   "sfx_sum_worst_dBTP_before_bus": 2.91,
+   "drops_per_round_mean": 0.01,
+   "drops_max": 3,
+   "shifted_mean": 4.87,
+   "choked_mean": 5.23,
+   "drops_by_cue_total": {
+    "HIT": 1,
+    "CHEST": 1,
+    "SINK": 1,
+    "DRAWN": 2
+   }
+  },
+  "turbo_stall_choke_A_max": {
+   "true_peak_worst_dBTP": -1.98,
+   "p99": -2.88,
+   "median": -5.18,
+   "sfx_sum_worst_dBTP_before_bus": 4.46,
+   "drops_per_round_mean": 0.27,
+   "drops_max": 3,
+   "shifted_mean": 1.57,
+   "choked_mean": 0.73,
+   "drops_by_cue_total": {
+    "CANNON": 109
+   }
+  },
+  "turbo_stall_choke_B_max": {
+   "true_peak_worst_dBTP": -1.86,
+   "p99": -3.1,
+   "median": -5.17,
+   "sfx_sum_worst_dBTP_before_bus": 3.75,
+   "drops_per_round_mean": 0.19,
+   "drops_max": 2,
+   "shifted_mean": 1.65,
+   "choked_mean": 0.67,
+   "drops_by_cue_total": {
+    "CANNON": 77
+   }
+  },
+  "turbo_stall_old_A_max": {
+   "true_peak_worst_dBTP": -2.17,
+   "p99": -2.84,
+   "median": -5.25,
+   "sfx_sum_worst_dBTP_before_bus": 4.33,
+   "drops_per_round_mean": 1.63,
+   "drops_max": 6,
+   "shifted_mean": 0.0,
+   "choked_mean": 0.0,
+   "drops_by_cue_total": {
+    "HIT": 103,
+    "CANNON": 100,
+    "HINGE": 277,
+    "SINK": 88,
+    "CHEST": 83
+   }
+  },
+  "turbo_stall_old_B_max": {
+   "true_peak_worst_dBTP": -1.6,
+   "p99": -3.13,
+   "median": -5.1,
+   "sfx_sum_worst_dBTP_before_bus": 5.1,
+   "drops_per_round_mean": 1.55,
+   "drops_max": 7,
+   "shifted_mean": 0.0,
+   "choked_mean": 0.0,
+   "drops_by_cue_total": {
+    "CANNON": 93,
+    "HIT": 84,
+    "CHEST": 83,
+    "SINK": 81,
+    "HINGE": 278
+   }
+  },
+  "turbo_stall_choke_A_default": {
+   "true_peak_worst_dBTP": -1.9,
+   "p99": -3.11,
+   "median": -5.42,
+   "sfx_sum_worst_dBTP_before_bus": 4.74,
+   "drops_per_round_mean": 0.21,
+   "drops_max": 3,
+   "shifted_mean": 1.58,
+   "choked_mean": 0.67,
+   "drops_by_cue_total": {
+    "CANNON": 85
+   }
+  },
+  "turbo_stall_choke_B_default": {
+   "true_peak_worst_dBTP": -2.18,
+   "p99": -3.13,
+   "median": -5.4,
+   "sfx_sum_worst_dBTP_before_bus": 4.41,
+   "drops_per_round_mean": 0.24,
+   "drops_max": 2,
+   "shifted_mean": 1.57,
+   "choked_mean": 0.67,
+   "drops_by_cue_total": {
+    "CANNON": 96
+   }
+  },
+  "turbo_stall_mix_choke_A_max": {
+   "true_peak_worst_dBTP": -2.83,
+   "p99": -3.49,
+   "median": -6.04,
+   "sfx_sum_worst_dBTP_before_bus": 3.7,
+   "drops_per_round_mean": 0.2,
+   "drops_max": 2,
+   "shifted_mean": 1.5,
+   "choked_mean": 0.22,
+   "drops_by_cue_total": {
+    "CANNON": 79
+   }
+  },
+  "turbo_stall_mix_choke_B_max": {
+   "true_peak_worst_dBTP": -3.15,
+   "p99": -3.43,
+   "median": -5.84,
+   "sfx_sum_worst_dBTP_before_bus": 3.76,
+   "drops_per_round_mean": 0.23,
+   "drops_max": 2,
+   "shifted_mean": 1.57,
+   "choked_mean": 0.21,
+   "drops_by_cue_total": {
+    "CANNON": 90
+   }
+  },
+  "turbo_stall_mix_old_A_max": {
+   "true_peak_worst_dBTP": -2.57,
+   "p99": -3.29,
+   "median": -5.98,
+   "sfx_sum_worst_dBTP_before_bus": 3.69,
+   "drops_per_round_mean": 1.15,
+   "drops_max": 5,
+   "shifted_mean": 0.0,
+   "choked_mean": 0.0,
+   "drops_by_cue_total": {
+    "HINGE": 281,
+    "CANNON": 87,
+    "DRAWN": 27,
+    "CHEST": 23,
+    "SINK": 24,
+    "HIT": 19
+   }
+  },
+  "turbo_stall_mix_old_B_max": {
+   "true_peak_worst_dBTP": -3.14,
+   "p99": -3.59,
+   "median": -5.94,
+   "sfx_sum_worst_dBTP_before_bus": 3.6,
+   "drops_per_round_mean": 1.07,
+   "drops_max": 5,
+   "shifted_mean": 0.0,
+   "choked_mean": 0.0,
+   "drops_by_cue_total": {
+    "CANNON": 70,
+    "HINGE": 282,
+    "HIT": 19,
+    "DRAWN": 19,
+    "CHEST": 23,
+    "SINK": 16
+   }
+  },
+  "turbo_stall_mix_choke_A_default": {
+   "true_peak_worst_dBTP": -3.57,
+   "p99": -4.12,
+   "median": -6.25,
+   "sfx_sum_worst_dBTP_before_bus": 2.93,
+   "drops_per_round_mean": 0.17,
+   "drops_max": 2,
+   "shifted_mean": 1.47,
+   "choked_mean": 0.19,
+   "drops_by_cue_total": {
+    "CANNON": 68
+   }
+  },
+  "turbo_stall_mix_choke_B_default": {
+   "true_peak_worst_dBTP": -2.9,
+   "p99": -3.61,
+   "median": -6.24,
+   "sfx_sum_worst_dBTP_before_bus": 4.19,
+   "drops_per_round_mean": 0.16,
+   "drops_max": 1,
+   "shifted_mean": 1.62,
+   "choked_mean": 0.2,
+   "drops_by_cue_total": {
+    "CANNON": 63
+   }
+  }
+ },
+ "jitter_ms": 17.0,
+ "lag_max_ms": 380.0,
+ "same_frame_p": 0.25,
+ "out_ceil": 0.51,
+ "budget_dBTP": -1.0,
+ "worst_all_max_choke_dBTP": -1.86,
+ "worst_all_max_old_dBTP": -1.6,
+ "worst_default_choke_dBTP": -1.9,
+ "within_budget": true
+}

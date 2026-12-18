@@ -1,0 +1,44 @@
+{
+ "file": "C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoob-keno/art/r3/rig/impact.json",
+ "verbose": false,
+ "steps": [
+  {
+   "tool": "spine_load"
+  },
+  {
+   "tool": "spine_render_sequence",
+   "animation": "hit",
+   "outDir": "C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoob-keno/art/r3/rig/render/_raw/hit",
+   "prefix": "f",
+   "fps": 30,
+   "width": 256,
+   "height": 256,
+   "scale": 1.0,
+   "fitSetupPose": true,
+   "imagesDir": "C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoob-keno/art/r3/rig/images"
+  },
+  {
+   "tool": "spine_render_sequence",
+   "animation": "splash",
+   "outDir": "C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoob-keno/art/r3/rig/render/_raw/splash",
+   "prefix": "f",
+   "fps": 30,
+   "width": 256,
+   "height": 256,
+   "scale": 1.0,
+   "fitSetupPose": true,
+   "imagesDir": "C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoob-keno/art/r3/rig/images"
+  },
+  {
+   "tool": "spine_render_frame",
+   "animation": "hit",
+   "time": 0.07,
+   "atlas": "C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoob-keno/art/r3/rig/swoob_rig.atlas",
+   "width": 480,
+   "height": 480,
+   "scale": 1.6,
+   "fitSetupPose": true,
+   "outFile": "C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoob-keno/art/r3/rig/render/_raw/atlas_probe_hit.png"
+  }
+ ]
+}

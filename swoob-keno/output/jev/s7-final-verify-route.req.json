@@ -1,0 +1,10 @@
+{"model":"jev-latest","state":{
+"code_verify":"Independent 4-axis verification of the SWOOB KENO rig-wiring rounds 3+4 (vendored Spine runtime, cannon-rig.js, gun visibility + bastion fallback, removed old sprites, overshoot, STOP label) on a frozen tree; timing only if CPU < 60 %.",
+"diff_opinion":"Diff-only second opinion on the rounds 3+4 diffs against the acceptance criterion.",
+"rig_delta":"Delta-check of a re-packed Spine rig (new plates, moved smoke frame, new occluder) against the verifier's previous FAIL backlog and the new fire/floor gates.",
+"policy":"AGENTS.md s1 ALL-CLAUDE: verotty (code verifier) and gateotty (rig verifier) on claude-opus-5-5; second-opinion = claude-fable-5-1 diff-only; codotty/rigotty are makers."},
+"questions":{
+"code_route":{"type":"choice","instructions":"Who runs `code_verify`?","criteria":{"verotty":"verotty","gateotty":"gateotty","second_opinion":"second-opinion (fable)","codotty":"codotty"}},
+"diff_route":{"type":"choice","instructions":"Who runs `diff_opinion`?","criteria":{"verotty":"verotty","gateotty":"gateotty","second_opinion":"second-opinion (fable)","codotty":"codotty"}},
+"rig_route":{"type":"choice","instructions":"Who runs `rig_delta`?","criteria":{"verotty":"verotty","gateotty":"gateotty","second_opinion":"second-opinion (fable)","rigotty":"rigotty"}},
+"judgement":{"type":"noul","instructions":"Does routing these tasks need judgement beyond the fixed norm in `policy`?"}}}

@@ -1,0 +1,21 @@
+{
+  "state": {
+    "task": "Build portrait d14 phone backdrop; native 9:16 generation required, final aspect within 2% of 412/915. Fixed board top65 and Pixel7 bottom633; 24px margin. Top pill y5..55. No JS/CSS edits. Native 9:16 center crop to 412:915 preserving empty board water; top scenery in y0..41, lower dock y657 onward. Need report geometric tension: narrow top scenery band. User explicitly authorizes $0.60 and endpoint nano-banana-pro/edit.",
+    "plan": "Generate at 9:16 with guide containing full-width water y41..657 in Pixel7 coordinates; crop horizontally to Pixel7 aspect, never nonuniform scale. Fixed numerical gates in Python, not AI. Look at both DOM composites; independent art approval remains missing."
+  },
+  "questions": {
+    "framing_interpretation": {
+      "type": "choice",
+      "instructions": "Which interpretation of the framing requirements is faithful to the task?",
+      "criteria": {
+        "native_portrait_then_crop": "Native 9:16 generation then a center crop to Pixel7 aspect, no squeezing; this accommodates both constraints.",
+        "ship_9x16_unchanged": "Ship unmodified 9:16 despite explicit 2% Pixel7 aspect gate.",
+        "stretch_landscape": "Squeeze landscape into phone ratio."
+      }
+    },
+    "top_band_tension": {
+      "type": "noul",
+      "instructions": "Does preserving the full board plus 24px margin leave only a shallow scenery band partly covered by the top pill?"
+    }
+  }
+}

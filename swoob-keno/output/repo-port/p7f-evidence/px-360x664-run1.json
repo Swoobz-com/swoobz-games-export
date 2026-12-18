@@ -1,0 +1,381 @@
+{
+ "W": 360,
+ "H": 664,
+ "cases": [
+  {
+   "speed": "normal",
+   "kind": "shot",
+   "wheelAfter": {
+    "running": 0,
+    "kept": 0,
+    "rotate": "none",
+    "state": "settled",
+    "auto": false,
+    "wheel": "turn"
+   },
+   "vsRest": {
+    "w": 144,
+    "h": 144,
+    "diffPx": 0,
+    "maxDelta": 0
+   },
+   "identical": true
+  },
+  {
+   "speed": "normal",
+   "kind": "run-end",
+   "planned": 3,
+   "wheelAfter": {
+    "running": 0,
+    "kept": 0,
+    "rotate": "none",
+    "state": "settled",
+    "auto": false,
+    "wheel": "coast"
+   },
+   "vsRest": {
+    "w": 144,
+    "h": 144,
+    "diffPx": 0,
+    "maxDelta": 0
+   },
+   "identical": true
+  },
+  {
+   "speed": "normal",
+   "kind": "stop-mid-run",
+   "roundsPlayed": 2,
+   "wheelAfter": {
+    "running": 0,
+    "kept": 0,
+    "rotate": "none",
+    "state": "settled",
+    "auto": false,
+    "wheel": "coast"
+   },
+   "vsRest": {
+    "w": 144,
+    "h": 144,
+    "diffPx": 464,
+    "maxDelta": 1
+   },
+   "identical": false
+  },
+  {
+   "speed": "normal",
+   "kind": "stop-in-spinup",
+   "roundsPlayed": 1,
+   "wheelAfter": {
+    "running": 0,
+    "kept": 0,
+    "rotate": "none",
+    "state": "settled",
+    "auto": false,
+    "wheel": "coast"
+   },
+   "vsRest": {
+    "w": 144,
+    "h": 144,
+    "diffPx": 0,
+    "maxDelta": 0
+   },
+   "identical": true
+  },
+  {
+   "speed": "normal",
+   "kind": "rm-mid-run-then-stop",
+   "duringRun": {
+    "wheel": {
+     "running": 0,
+     "kept": 0,
+     "rotate": "none",
+     "state": "drawing",
+     "auto": true,
+     "wheel": "run"
+    },
+    "vsRest": {
+     "w": 144,
+     "h": 144,
+     "diffPx": 0,
+     "maxDelta": 0
+    }
+   },
+   "wheelAfter": {
+    "running": 0,
+    "kept": 0,
+    "rotate": "none",
+    "state": "settled",
+    "auto": false,
+    "wheel": "run"
+   },
+   "vsRest": {
+    "w": 144,
+    "h": 144,
+    "diffPx": 0,
+    "maxDelta": 0
+   },
+   "identical": true
+  },
+  {
+   "speed": "turbo",
+   "kind": "shot",
+   "wheelAfter": {
+    "running": 0,
+    "kept": 0,
+    "rotate": "none",
+    "state": "settled",
+    "auto": false,
+    "wheel": "turn"
+   },
+   "vsRest": {
+    "w": 144,
+    "h": 144,
+    "diffPx": 0,
+    "maxDelta": 0
+   },
+   "identical": true
+  },
+  {
+   "speed": "turbo",
+   "kind": "run-end",
+   "planned": 3,
+   "wheelAfter": {
+    "running": 0,
+    "kept": 0,
+    "rotate": "none",
+    "state": "settled",
+    "auto": false,
+    "wheel": "coast"
+   },
+   "vsRest": {
+    "w": 144,
+    "h": 144,
+    "diffPx": 0,
+    "maxDelta": 0
+   },
+   "identical": true
+  },
+  {
+   "speed": "turbo",
+   "kind": "stop-mid-run",
+   "roundsPlayed": 2,
+   "wheelAfter": {
+    "running": 0,
+    "kept": 0,
+    "rotate": "none",
+    "state": "settled",
+    "auto": false,
+    "wheel": "coast"
+   },
+   "vsRest": {
+    "w": 144,
+    "h": 144,
+    "diffPx": 0,
+    "maxDelta": 0
+   },
+   "identical": true
+  },
+  {
+   "speed": "turbo",
+   "kind": "stop-in-spinup",
+   "roundsPlayed": 1,
+   "wheelAfter": {
+    "running": 0,
+    "kept": 0,
+    "rotate": "none",
+    "state": "settled",
+    "auto": false,
+    "wheel": "coast"
+   },
+   "vsRest": {
+    "w": 144,
+    "h": 144,
+    "diffPx": 0,
+    "maxDelta": 0
+   },
+   "identical": true
+  },
+  {
+   "speed": "turbo",
+   "kind": "rm-mid-run-then-stop",
+   "duringRun": {
+    "wheel": {
+     "running": 0,
+     "kept": 0,
+     "rotate": "none",
+     "state": "drawing",
+     "auto": true,
+     "wheel": "run"
+    },
+    "vsRest": {
+     "w": 144,
+     "h": 144,
+     "diffPx": 0,
+     "maxDelta": 0
+    }
+   },
+   "wheelAfter": {
+    "running": 0,
+    "kept": 0,
+    "rotate": "none",
+    "state": "settled",
+    "auto": false,
+    "wheel": "run"
+   },
+   "vsRest": {
+    "w": 144,
+    "h": 144,
+    "diffPx": 0,
+    "maxDelta": 0
+   },
+   "identical": true
+  },
+  {
+   "speed": "instant",
+   "kind": "shot",
+   "wheelAfter": {
+    "running": 0,
+    "kept": 0,
+    "rotate": "none",
+    "state": "settled",
+    "auto": false,
+    "wheel": "turn"
+   },
+   "vsRest": {
+    "w": 144,
+    "h": 144,
+    "diffPx": 0,
+    "maxDelta": 0
+   },
+   "identical": true
+  },
+  {
+   "speed": "instant",
+   "kind": "run-end",
+   "planned": 3,
+   "wheelAfter": {
+    "running": 0,
+    "kept": 0,
+    "rotate": "none",
+    "state": "settled",
+    "auto": false,
+    "wheel": "coast"
+   },
+   "vsRest": {
+    "w": 144,
+    "h": 144,
+    "diffPx": 464,
+    "maxDelta": 1
+   },
+   "identical": false
+  },
+  {
+   "speed": "instant",
+   "kind": "stop-mid-run",
+   "roundsPlayed": 2,
+   "wheelAfter": {
+    "running": 0,
+    "kept": 0,
+    "rotate": "none",
+    "state": "settled",
+    "auto": false,
+    "wheel": "coast"
+   },
+   "vsRest": {
+    "w": 144,
+    "h": 144,
+    "diffPx": 0,
+    "maxDelta": 0
+   },
+   "identical": true
+  },
+  {
+   "speed": "instant",
+   "kind": "stop-in-spinup",
+   "roundsPlayed": 1,
+   "wheelAfter": {
+    "running": 0,
+    "kept": 0,
+    "rotate": "none",
+    "state": "settled",
+    "auto": false,
+    "wheel": "coast"
+   },
+   "vsRest": {
+    "w": 144,
+    "h": 144,
+    "diffPx": 0,
+    "maxDelta": 0
+   },
+   "identical": true
+  },
+  {
+   "speed": "instant",
+   "kind": "rm-mid-run-then-stop",
+   "duringRun": {
+    "wheel": {
+     "running": 0,
+     "kept": 0,
+     "rotate": "none",
+     "state": "drawing",
+     "auto": true,
+     "wheel": "run"
+    },
+    "vsRest": {
+     "w": 144,
+     "h": 144,
+     "diffPx": 0,
+     "maxDelta": 0
+    }
+   },
+   "wheelAfter": {
+    "running": 0,
+    "kept": 0,
+    "rotate": "none",
+    "state": "settled",
+    "auto": false,
+    "wheel": "run"
+   },
+   "vsRest": {
+    "w": 144,
+    "h": 144,
+    "diffPx": 0,
+    "maxDelta": 0
+   },
+   "identical": true
+  }
+ ],
+ "restRepeat": {
+  "w": 144,
+  "h": 144,
+  "diffPx": 0,
+  "maxDelta": 0
+ },
+ "pickedVsUntouched": {
+  "w": 144,
+  "h": 144,
+  "diffPx": 0,
+  "maxDelta": 0
+ },
+ "controls": {
+  "36": {
+   "w": 144,
+   "h": 144,
+   "diffPx": 14336,
+   "maxDelta": 163
+  },
+  "72": {
+   "w": 144,
+   "h": 144,
+   "diffPx": 15465,
+   "maxDelta": 175
+  },
+  "360": {
+   "w": 144,
+   "h": 144,
+   "diffPx": 472,
+   "maxDelta": 1
+  }
+ },
+ "errs": []
+}

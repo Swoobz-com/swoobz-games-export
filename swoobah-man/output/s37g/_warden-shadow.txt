@@ -1,0 +1,8 @@
+  PASS  W1  the warden HAS a contact shadow: part of his dropped ellipse is not covered by his body
+        ellipse 239 px, 239 of them clear of the body = 100.0% (floor 8%) · square [25,19] at 18.1 px
+  PASS  W2  and it DARKENS the stone it falls on, measured against the same pixels with no Buster
+        shadowed stone 63.6 vs bare 80.5 = 21% darker (floor 15%)
+  PASS  W3  HIS FEET MEET IT: the MEASURED bottom of his drawn body is within a third of a square of the shadow's top edge
+        lift 0.1595 · body bottom 0.682 cells below the square (measured 0.682 at the shipped lift) · shadow top edge 0.658 · GAP +0.024 cells (floor +-0.15) · for reference RAD*FIT would predict a base at 1.496 cells, which is what the OLD warden filled
+
+  3 assertions · 0 failed · GREEN

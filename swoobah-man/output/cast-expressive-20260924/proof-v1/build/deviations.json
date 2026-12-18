@@ -1,0 +1,127 @@
+[
+ {
+  "id": "D1 camera + scale",
+  "what": "One camera per video. The plate is scaled so the MEDIAN cellPx of the lane's cells (boardxl.js cellSize, headless) is 22.5 px at 1x (view scale 0.70 thief lane, 0.643 cyan lane). Both figures use ONE fixed scale of 22.5 px per tile. The lane cells vary with the plate's perspective (thief lane 22.4-24.4 px, cyan lane 22.0-25.1 px at 1x).",
+  "why": "Spec §0.2: one board scale, 22.5 game px per tile. plateotty's board.json camera (0.6432) gives 22.12 px at the median cell of the WHOLE board (34.40 plate px); the lanes used here have median cells of 32.1 (thief) and 35.0 (cyan) plate px, so I pinned each lane's own median. The engine rescales per local cell; the proof keeps the pinned size constant so the size gate is readable."
+ },
+ {
+  "id": "D2 lanes",
+  "what": "Thief: (52,9) L 10 cells to (42,9), turn, D 6 cells to (42,15). Cyan: (36,14) R 6 squares to (42,14), turn, D 9 squares to (42,23). The interruption strips use their own short real lanes; I-5 uses the zig-zag at (18,6)-(13,6)-(13,7)-(9,7).",
+  "why": "The counts are the spec's (10 + corner + 6, and 6 + corner + 9). These are the lanes nearest the board centre that fit them."
+ },
+ {
+  "id": "D3 akimbo",
+  "what": "v2 §3.3 changes I1 stub-R from -15/+15 to -20/+20 (front/back). I carried -20 into every hip-rest key (Ip, I2, A1, A3, B1-B3).",
+  "why": "Changing I1 alone would make the held hand-on-hip swing 5 degrees on every breath."
+ },
+ {
+  "id": "D4 trails",
+  "what": "Walk: per-part trails (stubs +1 f, hood +2, hood-tip / hems +3), with v1's 'own' extremes placed at the trailed key frames. Idle, stop and breaks: the trails listed in v1 Part B. The start and turn overlays have no per-part trail: the overlay decays as one unit.",
+  "why": "Rough proof. With per-part trails, the overlays would not return to 0 at the hand-off frame (they would pop into walk f5)."
+ },
+ {
+  "id": "D5 Q0 visor lead",
+  "what": "The visor lead is baked into the pose over the last cell (139 ms) before the turn cell. It starts on the frame the want is registered, and that frame already shows one frame of lead (ease-out).",
+  "why": "The engine would offset a separate visor layer. The proof has no runtime layer, so the lead is baked; the read is identical."
+ },
+ {
+  "id": "D6 cyan start hand-off",
+  "what": "Start T3 = the float pose at the hand-off phase (0.44, ff5) instead of F0. The float phase origin is the move edge.",
+  "why": "v2 §4.4 moves the float origin to the move edge; the three turn phases 0.172/0.506/0.839 only come out that way. The start ends 0.66 squares in, so a T3 of F0 would pop into ff5."
+ },
+ {
+  "id": "D7 cyan turn (a)/(c)",
+  "what": "(c) = T11 hover carry: the hover follows the continuous float through the turn, and the last key is the float pose at the variant's exit phase. (a) = the v1 cut: no hover in the turn, ends on F0. With the v2 continuous phase, (a) pops at both entry and exit; I-11 shows how much.",
+  "why": "A baked variant knows its entry phase, so it can also end on its exit phase. §5 asks the proof to show what (a) costs."
+ },
+ {
+  "id": "D8 cyan hem chain (bug fix)",
+  "what": "The hem-k keys are LOCAL translates of hem-6/6 (world displacement = k/6 x hem-6).",
+  "why": "My v1 board builder keyed k/6 x hem-6 locally on a parent->child chain, which moves hem-6 by 3.5x the spec value (sum 1/6..6/6 = 3.5). That v1 bug put the hem up to 2.8 px below the ground in the first proof render. UNVERIFIED BUT LIKELY: the v1 boards' hem displacements were 3.5x the table values, which would feed gateotty's 'hem snap 7.25 px' tuck finding; gateotty should re-check."
+ },
+ {
+  "id": "D9 cyan side taunt hops",
+  "what": "Side-view hop face tf +1.0 -> +0.5.",
+  "why": "With eye 1.08 the forward eye sat 0.25-0.38 game px2 outside the dome (plates-v2 residual 4). After the change: 0.0."
+ },
+ {
+  "id": "D10 thief ground post-pass",
+  "what": "v2 §3.2 rule 3, run on every rendered pose. If the lowest alpha>=128 row is more than 0.4 px below the ground, the view's body bone is raised by (depth - 0.3 px), capped at 1.5 board px. 98 of 283 thief poses were lifted: front idle, breaks, celebrate, and side walk / start / stop / turn. Beyond the cap, the cloak and hem rotations of that view are scaled down: celebrate spin side poses x0.61, stop f2 side x0.72, stop f1 / start f0 / turn f0 side x0.85.",
+  "why": "The spec's squash conversion (W1/W3, X1, K1) and the side lean pivot do not cover all poses: the idle I1 tilt and the side cloak throws still dip the hem corners below the ground."
+ },
+ {
+  "id": "D11 T6 soft bones",
+  "what": "The (c) stop mix covers hood-tip, cloak-R/L (collar), both hems and both stubs. Body, hood and visor cut at 100 % on the release frame.",
+  "why": "§5 names hood-tip, hems and stubs as soft and body/hood/visor as response bones. It does not list the collar bones; they are cloth, and the stated purpose is 'instead of a cloak pop'."
+ },
+ {
+  "id": "D12 I-2 direction",
+  "what": "I-2 input is D (not L), so the start stays in the front skin. (c) keeps the break's draw order (stub above cloak) on mix frames 0-1.",
+  "why": "A (c) mix interpolates bones inside ONE skeleton view. B2 is a front pose, and an L input starts in the side skin with different bones and pivots."
+ },
+ {
+  "id": "D13 tempo in strips",
+  "what": "I-4, I-8 and I-9 use the 556 ms walk.",
+  "why": "It is the only tempo where the requested phase lands exactly on a cell: W3 on the turn cell after 6 cells, W2 after 5 cells. The main thief proof shows both tempos."
+ },
+ {
+  "id": "D14 cell-locked stops",
+  "what": "I-6 stops on the first cell after the corner (turn f3, not f2). I-7 stops on the first cell (start f3, not f2). I-12's stop fires on the corner cell (turn f2, not f3).",
+  "why": "The walker stops only on a cell centre. At 7.2 c/s one cell = 139 ms = 3.3 thief frames; at 3.6 c/s the corner arrives 67 ms into the turn = cyan f2."
+ },
+ {
+  "id": "D15 celebrate from a walk",
+  "what": "I-9: the cash-out cuts to the E = L clip's f0 (side I1) and dips to K1 by f3.",
+  "why": "§5 T8 '(a) swap into K1'. The clip is the same for every cash-out (RG-C5), so its f0 is its own entry pose."
+ },
+ {
+  "id": "D16 GIF 30 fps",
+  "what": "GIFs are every second 60 fps frame, at 30 fps. The MP4s are the 60 fps truth.",
+  "why": "A GIF cannot hold a 1.67 cs delay; browsers clamp delays of 1 cs or less to 10 cs."
+ },
+ {
+  "id": "D17 pupils",
+  "what": "p = fraction of the pupil's free travel inside the white (semi-axes 10.0 x 8.8 rig, x0.93 in side), minus pupil radius x ps and a 0.5 rig margin. Both eyes get the same p. The side pupil is keyed from the eye centre (the baked +2.5 rig forward offset is subtracted, v2 1b).",
+  "why": "v2 §4.1 defines p this way, so the pupil stays on the white by construction; measured pupil-off-eye = 0.0 in every clip."
+ },
+ {
+  "id": "D18 lid tilt",
+  "what": "lid-L rotates +tilt and lid-R -tilt (both raise the inner corner for +). The side view uses the same sign.",
+  "why": "The spec defines tilt only as 'inner corner up'."
+ },
+ {
+  "id": "D19 cyan pin",
+  "what": "The unit is solved on the setup pose: 90.0 rig units alpha>=128 = 45.0 game px, i.e. 0.5 game px per rig unit = 1.000 game px per v1 board px. Export factor vs 0.818: 1.222 (the spec's 44.4 figure gives 1.239).",
+  "why": "v2 §2 pins the rest height itself (2.00 tiles in every view). Measured: 2.000 tiles front, side and back."
+ },
+ {
+  "id": "D20 blink",
+  "what": "One blink, in the final idle (8 cyan frames after the stop): lid 1, 1, 0.6, 0.3, then back.",
+  "why": "Shows the new lid at speed; the idle base only (v1 Part D)."
+ },
+ {
+  "id": "D21 perk / scan",
+  "what": "Applied as deltas over the S46 idle base, including its baked deform.",
+  "why": "v1 A4.3: 'values ADD to the base C-frames'."
+ },
+ {
+  "id": "D22 live lanes",
+  "what": "The live lanes draw today's sheets only: frame by distance (thief 12 f / 4 cells, ghost 12 f / 1.5 squares), frame 0 when standing, s41 contact shadow at the cell centre. Engine squash / lean / breath / overshoot and the old shadow drop are NOT emulated.",
+  "why": "They were optional and had to be cheap. They show size, tempo and sprite; they are not a full recreation of today's engine."
+ },
+ {
+  "id": "D23 folder + formats",
+  "what": "Output goes to proof-v1/ (spec §6.1 says proof-rough-r1/). No webm (spec §6.1 lists webm + mp4).",
+  "why": "The orchestrator's brief names proof-v1/ and asks for MP4 (H.264) + GIF."
+ },
+ {
+  "id": "D24 hem rule",
+  "what": "v2 §4.3 (hem clamp <= +0.8 at T2 F/B, B2 B, B1 B) is applied as keyed values; T2 also gets wave-root s 1.08, B2 gets wave-root s 1.06.",
+  "why": "After the D8 fix, the largest keyed hem-6 lift in any clip is +1.0 board px (float F1's own extreme), inside plateotty's rest-identical band of +3; the skirt is not needed as an outline."
+ },
+ {
+  "id": "D25 thief size card",
+  "what": "The size card shows the thief at its setup rest (not idle I1) and the cyan at idle f0 (setup has no lid attachment).",
+  "why": "The rest heights are the pinned quantity; the cyan idle f0 has the same height as its setup, within the idle hover."
+ }
+]

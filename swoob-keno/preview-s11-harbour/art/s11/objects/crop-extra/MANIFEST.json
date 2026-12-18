@@ -1,0 +1,14 @@
+{
+ "generated": "S13 extra 2026-10-02: cannonball, _s11/blender/render_s13_shell.py + _s11/post_s13_shell.py",
+ "files": {
+  "shell_0.png": {
+   "replaces": "art/r3/fx/shell_0.png",
+   "usedBy": "framework/arcade.css .cannon-shell (40 CSS px box, translate -50% -50%, background center / contain) ; js/cannon.js flyShell rotates it 0 -> 180 deg in flight",
+   "frames": 1, "size": [40, 40], "mode": "RGBA",
+   "ball": "alpha > 26 bbox 9..31 x 9..31 (23 px), alpha centroid (20.0, 20.0), 421 px with alpha > 128: all equal to the live file",
+   "look": "dark iron (Principled base 0.05,0.05,0.058, metallic 0.35, roughness 0.42), S13 key / bounce / world light, S8_cam; opaque mean 75,77,79, luma p5/p50/p95/p99 60/72/110/162 (live: olive 110,118,72, luma median 102)",
+   "md5": "5d8d5a8c3c841c14f2e78f38a23342a8"
+  }
+ },
+ "install": "copy shell_0.png over art/r3/fx/shell_0.png; no code or CSS change (same canvas, same centre)."
+}

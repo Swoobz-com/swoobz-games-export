@@ -1,0 +1,458 @@
+{
+ "skeleton": {
+  "hash": "",
+  "spine": "4.3.0",
+  "x": 0,
+  "y": 0,
+  "width": 0,
+  "height": 0,
+  "images": "./images",
+  "audio": "./audio/",
+  "fps": 30
+ },
+ "bones": [
+  {
+   "name": "root"
+  },
+  {
+   "name": "splash",
+   "parent": "root",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "name": "spray",
+   "parent": "root",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "name": "fire",
+   "parent": "root",
+   "x": 0,
+   "y": 0
+  }
+ ],
+ "slots": [
+  {
+   "name": "bounds_anchor",
+   "bone": "root",
+   "color": "ffffff00",
+   "blend": "normal",
+   "attachment": "anchor"
+  },
+  {
+   "name": "splash",
+   "bone": "splash",
+   "blend": "normal"
+  },
+  {
+   "name": "spray",
+   "bone": "spray",
+   "blend": "normal"
+  },
+  {
+   "name": "fire",
+   "bone": "fire",
+   "blend": "normal"
+  },
+  {
+   "name": "core",
+   "bone": "fire",
+   "blend": "additive"
+  }
+ ],
+ "skins": [
+  {
+   "name": "default",
+   "attachments": {
+    "bounds_anchor": {
+     "anchor": {
+      "x": 0,
+      "y": 0,
+      "scaleX": 50,
+      "scaleY": 50,
+      "width": 4,
+      "height": 4
+     }
+    },
+    "splash": {
+     "splash_0": {
+      "scaleX": 0.645161,
+      "scaleY": 0.645161,
+      "width": 160,
+      "height": 160
+     },
+     "splash_1": {
+      "scaleX": 0.645161,
+      "scaleY": 0.645161,
+      "width": 160,
+      "height": 160
+     },
+     "splash_2": {
+      "scaleX": 0.645161,
+      "scaleY": 0.645161,
+      "width": 160,
+      "height": 160
+     },
+     "splash_3": {
+      "scaleX": 0.645161,
+      "scaleY": 0.645161,
+      "width": 160,
+      "height": 160
+     }
+    },
+    "spray": {
+     "spray": {
+      "scaleX": 0.5,
+      "scaleY": 0.5,
+      "width": 160,
+      "height": 160
+     }
+    },
+    "fire": {
+     "fire_hit_0": {
+      "scaleX": 0.546875,
+      "scaleY": 0.546875,
+      "width": 256,
+      "height": 256
+     },
+     "fire_hit_1": {
+      "scaleX": 0.546875,
+      "scaleY": 0.546875,
+      "width": 256,
+      "height": 256
+     },
+     "fire_hit_2": {
+      "scaleX": 0.546875,
+      "scaleY": 0.546875,
+      "width": 256,
+      "height": 256
+     }
+    },
+    "core": {
+     "fire_core_add": {
+      "scaleX": 0.546875,
+      "scaleY": 0.546875,
+      "width": 256,
+      "height": 256
+     }
+    }
+   }
+  }
+ ],
+ "animations": {
+  "hit_pad": {
+   "bones": {
+    "fire": {
+     "scale": [
+      {
+       "time": 0.0,
+       "x": 0.8,
+       "y": 0.8,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.0417,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.25
+      }
+     ]
+    }
+   },
+   "slots": {
+    "splash": {
+     "attachment": [
+      {
+       "time": 0.0,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.25,
+       "name": null,
+       "curve": "stepped"
+      }
+     ]
+    },
+    "spray": {
+     "attachment": [
+      {
+       "time": 0.0,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.25,
+       "name": null,
+       "curve": "stepped"
+      }
+     ]
+    },
+    "fire": {
+     "attachment": [
+      {
+       "time": 0.0,
+       "name": "fire_hit_0",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.0417,
+       "name": "fire_hit_1",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.125,
+       "name": "fire_hit_2",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.25,
+       "name": null,
+       "curve": "stepped"
+      }
+     ],
+     "alpha": [
+      {
+       "time": 0.0,
+       "value": 1,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.175,
+       "value": 1
+      },
+      {
+       "time": 0.25,
+       "value": 0
+      }
+     ]
+    },
+    "core": {
+     "attachment": [
+      {
+       "time": 0.0,
+       "name": "fire_core_add",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.0417,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.25,
+       "name": null,
+       "curve": "stepped"
+      }
+     ]
+    },
+    "bounds_anchor": {
+     "alpha": [
+      {
+       "time": 0,
+       "value": 0
+      },
+      {
+       "time": 2.0,
+       "value": 0
+      }
+     ]
+    }
+   }
+  },
+  "splash_pad": {
+   "bones": {
+    "splash": {
+     "scale": [
+      {
+       "time": 0.0,
+       "x": 0.85,
+       "y": 0.85,
+       "curve": [
+        0.0,
+        0.85,
+        0.1218,
+        1.1,
+        0.0,
+        0.85,
+        0.1218,
+        1.1
+       ]
+      },
+      {
+       "time": 0.21,
+       "x": 1.1,
+       "y": 1.1
+      },
+      {
+       "time": 0.3,
+       "x": 1.1,
+       "y": 1.1
+      }
+     ]
+    },
+    "spray": {
+     "scale": [
+      {
+       "time": 0.0,
+       "x": 0.4,
+       "y": 0.4,
+       "curve": [
+        0.0,
+        0.4,
+        0.0696,
+        1,
+        0.0,
+        0.4,
+        0.0696,
+        1
+       ]
+      },
+      {
+       "time": 0.12
+      },
+      {
+       "time": 0.24,
+       "x": 1.12,
+       "y": 1.12
+      },
+      {
+       "time": 0.3,
+       "x": 1.12,
+       "y": 1.12
+      }
+     ]
+    }
+   },
+   "slots": {
+    "fire": {
+     "attachment": [
+      {
+       "time": 0.0,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.3,
+       "name": null,
+       "curve": "stepped"
+      }
+     ]
+    },
+    "core": {
+     "attachment": [
+      {
+       "time": 0.0,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.3,
+       "name": null,
+       "curve": "stepped"
+      }
+     ]
+    },
+    "splash": {
+     "attachment": [
+      {
+       "time": 0.0,
+       "name": "splash_0",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.06,
+       "name": "splash_1",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.12,
+       "name": "splash_2",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.18,
+       "name": "splash_3",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.3,
+       "name": null,
+       "curve": "stepped"
+      }
+     ],
+     "alpha": [
+      {
+       "time": 0.0,
+       "value": 1
+      },
+      {
+       "time": 0.21,
+       "value": 1
+      },
+      {
+       "time": 0.29,
+       "value": 0
+      },
+      {
+       "time": 0.3,
+       "value": 0
+      }
+     ]
+    },
+    "spray": {
+     "attachment": [
+      {
+       "time": 0.0,
+       "name": "spray",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.25,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.3,
+       "name": null,
+       "curve": "stepped"
+      }
+     ],
+     "alpha": [
+      {
+       "time": 0.0,
+       "value": 0.95
+      },
+      {
+       "time": 0.12,
+       "value": 0.95
+      },
+      {
+       "time": 0.24,
+       "value": 0
+      },
+      {
+       "time": 0.3,
+       "value": 0
+      }
+     ]
+    },
+    "bounds_anchor": {
+     "alpha": [
+      {
+       "time": 0,
+       "value": 0
+      },
+      {
+       "time": 2.0,
+       "value": 0
+      }
+     ]
+    }
+   }
+  }
+ }
+}

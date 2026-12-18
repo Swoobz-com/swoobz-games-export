@@ -1,0 +1,12 @@
+SYMBOL s41 s41-census window.SwoobahXLPlay.__castS41 typeof=function grep=1
+SYMBOL s41 record-and-late-warm window.SwoobahXLPlay.__s41DispWarm typeof=function grep=2
+SYMBOL s41 cached-vs-direct-pair window.SwoobahXLPlay.__s41DispOff typeof=undefined grep=0
+SYMBOL s41 record-and-late-enumeration window.SwoobahCastS41.__sheets typeof=function grep=3
+SYMBOL s41 declared-symbol-control window.__vero18Misdeclared typeof=undefined grep=0
+N-A {"cast":"s41","clause":"cached-vs-direct-pair","symbol":"window.SwoobahXLPlay.__s41DispOff","grepCount":0,"status":"N-A asserted absence"}
+--- _probe-dispagree RED  ---
+  FAIL declared required symbol absent: window.__vero18Misdeclared clause=declared-symbol-control grep=0
+
+--- stderr ---
+
+EXIT=1 SIGNAL=null

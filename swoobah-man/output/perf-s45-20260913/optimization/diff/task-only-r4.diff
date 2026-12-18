@@ -1,0 +1,95 @@
+diff --git a/js/xlplay.js b/js/xlplay.js
+index 3201cf5..07e95a1 100644
+--- a/js/xlplay.js
++++ b/js/xlplay.js
+@@ -1529,7 +1529,8 @@
+   var s41DispLastReq = 0;               // the width the LAST s41Display call was asked for (scratch)
+   var s41DispGeomScratch = [0, 0, 0, 0, 0, 0];
+   var S41_DISP_KEYS = 24;               // hard per-sheet LRU cap, unchanged; stale size buckets below reduce the retained population before this ceiling
+-  var S41_DISP_RETAIN_MS = 1000;        // retain a used one-shot size for 1 s; loops stay at every 1.07 bucket
++  var S41_DISP_RETAIN_MS = 250;         // unused prewarm tail
++  var S41_DISP_DEMAND_RETAIN_MS = 1000;  // a requested reaction stays stable across the forward/reverse replay window
+   var S41_DISP_EVICT_SWEEP_MS = 250;    // prune superseded one-shot families within one quarter-second; never per blit
+   var S41_DISP_PER_PAINT = 6;           // queued pre-warm builds started per paint (spreads the work)
+   var s41DispBuilding = 0;              // resamples in flight, for the probe and the harnesses
+@@ -1592,7 +1593,7 @@
+     var out = { figures: {}, totalBytes: 0, building: s41DispBuilding, built: s41DispBuilt,
+                 queued: s41DispQueue.length / 3, paintDepth: s41DispPaintDepth, draining: s41DispDraining,
+                 off: s41DispOff, keysCap: S41_DISP_KEYS, builtEver: s41DispBuiltEver,
+-                maxRatio: S41_DISP_MAX_RATIO, retainMs: S41_DISP_RETAIN_MS,
++                maxRatio: S41_DISP_MAX_RATIO, retainMs: S41_DISP_RETAIN_MS, demandRetainMs: S41_DISP_DEMAND_RETAIN_MS,
+                 evictedRecords: s41DispEvictedRecords, cancelledShots: s41DispCancelledShots, cancelledQueued: s41DispCancelledQueued,
+                 /* S45: which levers this page runs, and how the one-shots' first uses were built */
+                 levers: { arg: s41LeversArg, rimHalf: S41_DISP_RIM_HALF_RES, lazyOneShots: S41_DISP_LAZY_ONESHOTS,
+@@ -1746,19 +1747,20 @@
+     s41DispEvictNextMs = now + S41_DISP_EVICT_SWEEP_MS;
+     var C = CS41();
+     if (!C || s41DispOff) return 0;
+-    var sh = C.__sheets(), buckets = {}, fig, clip, skin, q, d, key;
++    var sh = C.__sheets(), buckets = {}, active = {}, fig, clip, skin, q, d, key;
+     for (fig in sh) for (clip in sh[fig]) for (skin in sh[fig][clip]) {
+       var rec = sh[fig][clip][skin], list = rec.disp || [];
+-      if (rec.loop) continue;             // loops stay warm at every 1.07 bucket
+       for (q = 0; q < list.length; q++) {
+         d = list[q]; key = s41DispBucketKey(fig, d.cellW);
+-        if (buckets[key] === undefined || d.used > buckets[key]) buckets[key] = d.used;
++        if (rec.loop) {
++          if (!active[fig] || d.used > active[fig].used) active[fig] = { rw: d.cellW, used: d.used };
++        } else if (buckets[key] === undefined || d.used > buckets[key]) buckets[key] = d.used;
+       }
+     }
+-    var dropped = 0, cutoff = now - S41_DISP_RETAIN_MS;
++    var dropped = 0, cutoff = now - S41_DISP_RETAIN_MS, demandCutoff = now - S41_DISP_DEMAND_RETAIN_MS;
+     for (key in buckets) {
+-      if (buckets[key] >= cutoff) continue;
+       var slash = key.lastIndexOf('/'), oldFig = key.slice(0, slash), rw = +key.slice(slash + 1);
++      if (active[oldFig] && active[oldFig].rw === rw) continue;
+       s41DispEvictedBuckets[key] = now;
+       for (q = s41DispQueue.length - 3; q >= 0; q -= 3) {
+         if (!s41DispQueue[q].loop && s41DispQueue[q].figure === oldFig && s41DispQueue[q + 1] === rw) {
+@@ -1770,7 +1772,12 @@
+       for (clip in oldSheets) for (skin in oldSheets[clip]) {
+         var oldRec = oldSheets[clip][skin], oldList = oldRec.disp || [];
+         if (oldRec.loop) continue;
+-        for (q = oldList.length - 1; q >= 0; q--) if (oldList[q].cellW === rw && s41DispDrop(oldRec, oldList[q])) dropped += 1;
++        for (q = oldList.length - 1; q >= 0; q--) {
++          d = oldList[q];
++          if (d.cellW !== rw || d.building) continue;
++          if (d.demanded ? d.used >= demandCutoff : d.used >= cutoff) continue;
++          if (s41DispDrop(oldRec, d)) dropped += 1;
++        }
+       }
+     }
+     return dropped;
+@@ -1825,11 +1832,12 @@
+      * so they are built in the budgeted slice before their first use, not at it */
+     if (S41_DISP_LAZY_ONESHOTS && rec.loop && s41DispShotBucket[rec.figure] !== rw) s41DispQueueShots(rec.figure, rw);
+     var d = s41DispFind(rec, rw, rh);
+-    if (d) { d.used = s41DispNow(); return d.img ? d : null; }
++    if (d) { d.used = s41DispNow(); if (!rec.loop) d.demanded = true; return d.img ? d : null; }
+     if (S41_DISP_LAZY_ONESHOTS && !rec.loop) {
+       /* (b) a one-shot asked for before its figure's loop was (a paint order the game does not
+        * produce, a harness might): queued, never built here; this frame takes the direct path */
+-      s41DispQueueShot(rec, rw, rh);
++      var demanded = s41DispQueueShot(rec, rw, rh);
++      if (demanded) demanded.demanded = true;
+       return null;
+     }
+     s41DispScanWanted = true;
+@@ -1863,6 +1871,7 @@
+       s41DispShotQueue.splice(s41DispShotQueue.length - 2, 2);
+       if (!s41DispBuildShot(rec, d)) s41DispShotQueue.push(rec, d);
+     }
++    return d;
+   }
+   /** (b) THE BUDGETED SLICE, from the paint's housekeeping. The first ghost pass starts ONE
+    *  deadline for the whole paint; the second pass continues that deadline instead of receiving
+@@ -1943,7 +1952,7 @@
+     var rx = cw / rec.cellBoard[0], ry = ch / rec.cellBoard[1];
+     var d = { cellW: cw, cellH: ch, img: null, rim: null, rimW: 0, rimH: 0,
+               rootX: rec.rootBoard[0] * rx, rootY: rec.rootBoard[1] * ry,
+-              ratioX: rx, ratioY: ry, key: cw + 'x' + ch, used: s41DispNow(), building: true, evicted: false };
++              ratioX: rx, ratioY: ry, key: cw + 'x' + ch, used: s41DispNow(), demanded: false, building: true, evicted: false };
+     if (list.length >= S41_DISP_KEYS) {
+       var oldest = 0;
+       for (var q = 1; q < list.length; q++) if (list[q].used < list[oldest].used) oldest = q;

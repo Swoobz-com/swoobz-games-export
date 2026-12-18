@@ -1,0 +1,150 @@
+{
+ "beforeStart": {
+  "slot": 22,
+  "clockMs": 366.79999999999995,
+  "batch": 3,
+  "windows": 1,
+  "draws": 0,
+  "labels": [],
+  "warmRemaining": 0,
+  "warmCovered": 12,
+  "warmSweeps": 1
+ },
+ "roundRunning": true,
+ "series": [
+  {
+   "slot": 500,
+   "clockMs": 8000,
+   "batch": 3,
+   "windows": 3,
+   "draws": 3,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop"
+   ],
+   "warmRemaining": 9,
+   "warmCovered": 3,
+   "warmSweeps": 0,
+   "unionSoFar": 3
+  },
+  {
+   "slot": 500,
+   "clockMs": 8000,
+   "batch": 3,
+   "windows": 3,
+   "draws": 3,
+   "labels": [
+    "live rope hang",
+    "player hit D",
+    "player hit L"
+   ],
+   "warmRemaining": 6,
+   "warmCovered": 6,
+   "warmSweeps": 0,
+   "unionSoFar": 6
+  },
+  {
+   "slot": 500,
+   "clockMs": 8000,
+   "batch": 3,
+   "windows": 3,
+   "draws": 3,
+   "labels": [
+    "player hit R",
+    "player hit U",
+    "player hot hit D"
+   ],
+   "warmRemaining": 3,
+   "warmCovered": 9,
+   "warmSweeps": 0,
+   "unionSoFar": 9
+  },
+  {
+   "slot": 500,
+   "clockMs": 8000,
+   "batch": 3,
+   "windows": 3,
+   "draws": 3,
+   "labels": [
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "warmCovered": 12,
+   "warmSweeps": 1,
+   "unionSoFar": 12
+  },
+  {
+   "slot": 500,
+   "clockMs": 8000,
+   "batch": 3,
+   "windows": 3,
+   "draws": 0,
+   "labels": [],
+   "warmRemaining": 0,
+   "warmCovered": 12,
+   "warmSweeps": 1,
+   "unionSoFar": 12
+  },
+  {
+   "slot": 500,
+   "clockMs": 8000,
+   "batch": 3,
+   "windows": 3,
+   "draws": 0,
+   "labels": [],
+   "warmRemaining": 0,
+   "warmCovered": 12,
+   "warmSweeps": 1,
+   "unionSoFar": 12
+  },
+  {
+   "slot": 500,
+   "clockMs": 8000,
+   "batch": 3,
+   "windows": 3,
+   "draws": 0,
+   "labels": [],
+   "warmRemaining": 0,
+   "warmCovered": 12,
+   "warmSweeps": 1,
+   "unionSoFar": 12
+  },
+  {
+   "slot": 500,
+   "clockMs": 8000,
+   "batch": 3,
+   "windows": 3,
+   "draws": 0,
+   "labels": [],
+   "warmRemaining": 0,
+   "warmCovered": 12,
+   "warmSweeps": 1,
+   "unionSoFar": 12
+  }
+ ],
+ "distinctLabels": [
+  "dead rope drop",
+  "dead rope hang",
+  "live rope drop",
+  "live rope hang",
+  "player hit D",
+  "player hit L",
+  "player hit R",
+  "player hit U",
+  "player hot hit D",
+  "player hot hit L",
+  "player hot hit R",
+  "player hot hit U"
+ ],
+ "setSize": 12,
+ "coveredAtZero": 12,
+ "paintsToZero": 4,
+ "allSlotsSame": true,
+ "PASS": true,
+ "tree": "C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/output/perf-s45-20260913/optimization/trees-r7/new/swoobah-man",
+ "tag": "new-r7",
+ "pageerrors": []
+}

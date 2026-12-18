@@ -1,0 +1,49 @@
+3a ON THE SHEETS  ·  L vs MIRRORED R, frame 0, mean |luminance diff| on the shared body
+set                    mean|diff|        IoU   body px
+--------------------------------------------------------
+thief walk                  11.83     0.9950      2989
+thief idle_break            11.83     0.9950      2989
+thief hit                   11.83     0.9950      2989
+thief celebrate             11.83     0.9950      2989
+warden walk                 14.01     0.9899      3349
+warden loom                 13.44     0.9895      3400
+warden search               14.01     0.9899      3349
+warden lunge                14.01     0.9899      3349
+warden caught               15.28     0.9893      3866
+warden withdraw             14.01     0.9899      3349
+ghost cyan walk             12.07     0.9853     13455
+ghost cyan taunt            12.07     0.9853     13455
+ghost cyan sprint           31.97     0.8841     17020
+ghost cyan strike           12.07     0.9853     13455
+ghost cyan spook            12.07     0.9853     13455
+ghost violet walk           13.49     0.9854     13457
+ghost violet taunt          13.49     0.9854     13457
+ghost violet sprint         36.22     0.8840     17021
+ghost violet strike         13.49     0.9854     13457
+ghost violet spook          13.49     0.9854     13457
+ghost pink walk             15.02     0.9854     13460
+ghost pink taunt            15.02     0.9854     13460
+ghost pink sprint           38.74     0.8840     17024
+ghost pink strike           15.02     0.9854     13460
+ghost pink spook            15.02     0.9854     13460
+ghost white walk            11.90     0.9852     13462
+ghost white taunt           11.90     0.9852     13462
+ghost white sprint          26.78     0.8840     17025
+ghost white strike          11.90     0.9852     13462
+ghost white spook           11.90     0.9852     13462
+--------------------------------------------------------
+WORST  38.74  (ghost pink sprint)   ·  gate 3a floor is < 8
+walk sheets only: thief 11.83 · warden 14.01 · ghost/cyan 12.07 · ghost/violet 13.49 · ghost/pink 15.02 · ghost/white 11.90
+min IoU 0.8840
+
+MUST-FAIL CONTROLS  ·  what a WRONG R sheet measures
+control                                        mean|diff|      IoU     dcx     dcy
+------------------------------------------------------------------------------------
+cyan L vs cyan R (the shipped pair)                 12.07   0.9853    0.03    0.72
+cyan L vs PINK R (wrong colour)                     35.39   0.9855    0.02    0.71
+cyan L vs cyan U (wrong facing)                     37.96   0.8898    0.67    1.31
+cyan L vs cyan D (wrong facing)                     47.76   0.8872    0.02    1.47
+cyan L vs cyan SPRINT R (wrong clip)                44.88   0.6084    1.37   20.69
+thief L vs thief R (the shipped pair)               11.83   0.9950    0.01    0.01
+thief L vs WARDEN R (wrong character)              121.70   0.5550    2.13   15.34
+thief L vs thief U (wrong facing)                   32.98   0.7036    3.45    2.15

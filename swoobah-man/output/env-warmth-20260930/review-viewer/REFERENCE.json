@@ -1,0 +1,26 @@
+{
+  "purpose": "Reference log for the local rough-feel viewer 'Vulkaangrot warmte'. Viewer only; no media was rendered, re-encoded, graded, copied or modified.",
+  "created": "2026-09-30",
+  "model": "claude-opus-5-5[1m] (Jev: continue opus, see ../jev-viewer-response.json)",
+  "clock": { "start_s": 0, "end_s": 12, "frames": "0-719 at 60 fps" },
+  "requested_playback_rate": 1,
+  "dimension_source": "ffprobe stream metadata only, no frames decoded",
+  "status": "Rough atmosphere draft for the user's feel judgement. Maker basic measurements only; NO independent visual/technical review; NOT a technical PASS.",
+  "media": [
+    { "path_from_viewer": "../media/video/current-desktop-12s.mp4", "role": "A current", "sha256": "31b52dd9424e79e500c04a2a5133b90e0281fbbcae7d39f97371b19d6ab5a233", "px": [1568, 846], "nb_frames": 720 },
+    { "path_from_viewer": "../media/video/new-glowON-desktop-12s.mp4", "role": "B new, Warmte aan (default)", "sha256": "6c2f1a9eddfa00c8812a1a3de192cc7e517ec92ac3f8e0e061555bb02d3d73fd", "px": [1568, 846], "nb_frames": 720 },
+    { "path_from_viewer": "../media/video/new-glowOFF-desktop-12s.mp4", "role": "B new, Warmte uit", "sha256": "0568fe0e11e218cc7d13141958e2d7b006faf15d372bd4b9ba6e2947a3a40fbc", "px": [1568, 846], "nb_frames": 720 },
+    { "path_from_viewer": "../media/video/new-RM-staticwarm-desktop-12s.mp4", "role": "B new, RM static warmth (cast still moves)", "sha256": "d70d5fa3f0e9103503a72717f9fc055e06fa5f52f3af379a03ade3c471a33508", "px": [1568, 846], "nb_frames": 720 },
+    { "path_from_viewer": "../media/video/current-phonecrop-12s.mp4", "role": "A current, fixed crop", "sha256": "b868b85af3b0907aedd2bf7e284ea99832b9ee3249267321c2c9135e70a7dcdb", "px": [394, 490], "nb_frames": 720 },
+    { "path_from_viewer": "../media/video/new-glowON-phonecrop-12s.mp4", "role": "B new, Warmte aan, fixed crop", "sha256": "bbeec80ccdf5778e53cd48e93249b0304f826ee13836bba80e28c1e276d9e03b", "px": [394, 490], "nb_frames": 720 },
+    { "path_from_viewer": "../media/video/new-glowOFF-phonecrop-12s.mp4", "role": "B new, Warmte uit, fixed crop", "sha256": "34949d24a2baf383b20b3c330982456e4176cbf1b389c8dad6377d69cafaf9bb", "px": [394, 490], "nb_frames": 720 },
+    { "path_from_viewer": "../media/video/new-RM-staticwarm-phonecrop-12s.mp4", "role": "B new, RM static warmth, fixed crop", "sha256": "399dfcaecb92c7f012156e75a88a5b2d6b4efb1de097fb6db2d69beb9e19371c", "px": [394, 490], "nb_frames": 720 }
+  ],
+  "phonecrop": { "source_desktop_px": [1000, 0, 1368, 458], "css_scale": 1.0719, "resample": "Lanczos", "label": "fixed preview, not a device capture" },
+  "exact_5s_reference_preserved": {
+    "path_from_viewer": "../../env-cave-life-20260929/validation-5s/video/desktop-full.mp4",
+    "sha256": "20ba2b7a25d87331d6388876ddabb203b0021e63f38c0c47030358d9b7cec520"
+  },
+  "hash_check_before": "all 8 sha256 above equal ../manifest.json; 5 s reference equal to its recorded value",
+  "after_check": "2026-09-30: all 8 media sha256 + the exact 5 s reference re-hashed after the headless Edge UI check; all identical"
+}

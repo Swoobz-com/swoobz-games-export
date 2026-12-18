@@ -1,0 +1,126 @@
+marks {'F254': 90753224631, 'F255': 90753311053, 'F506': 90757716750, 'F507': 90757821531, 'F848': 90763809250, 'F849': 90763965159}
+
+=== spike 254 gap ms 86.4
+   -13.7 +   90.9ms  CrGpuMain          RunTask                                       disabled-by-default-devtools.t {}
+   -13.7 +   90.9ms  CrGpuMain          Scheduler::RunTask                            gpu,toplevel.flow              {}
+   -13.7 +   90.9ms  CrGpuMain          GpuChannel::ExecuteDeferredRequest            gpu                            {}
+   -13.7 +   90.9ms  CrGpuMain          GPUTask                                       disabled-by-default-devtools.t {"data": {"renderer_pid": 22980, "used_bytes": 209688448}}
+   -13.7 +   90.9ms  CrGpuMain          RendererMainThread                            gpu                            {}
+   -13.7 +   90.9ms  CrGpuMain          CommandBuffer::Flush                          gpu,toplevel.flow              {}
+   -13.7 +   90.9ms  CrGpuMain          CommandBufferStub::OnAsyncFlush               gpu                            {"put_offset": 197210}
+   -13.7 +   90.9ms  CrGpuMain          CommandBufferService:PutChanged               gpu                            {"handler": ".RendererMainThread-0x6d6c0064de00", "put_offset": 197210}
+   -13.6 +   90.8ms  CrGpuMain          RasterDecoderImpl::DoEndRasterCHROMIUM        gpu                            {}
+   -13.6 +   90.7ms  CrGpuMain          RasterDecoderImpl::DoEndRasterCHROMIUM::Flush gpu                            {}
+    30.9 +   18.0ms  GpuVSyncThread     RunTask                                       disabled-by-default-devtools.t {}
+    30.9 +   18.0ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+    48.9 +   18.0ms  GpuVSyncThread     RunTask                                       disabled-by-default-devtools.t {}
+    49.0 +   18.0ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+   -21.6 +   17.8ms  GpuVSyncThread     RunTask                                       disabled-by-default-devtools.t {}
+   -21.6 +   17.8ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+    66.9 +   17.8ms  GpuVSyncThread     RunTask                                       disabled-by-default-devtools.t {}
+    67.0 +   17.8ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+    13.3 +   17.6ms  GpuVSyncThread     RunTask                                       disabled-by-default-devtools.t {}
+    13.4 +   17.5ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+    84.7 +   17.3ms  GpuVSyncThread     RunTask                                       disabled-by-default-devtools.t {}
+    84.7 +   17.3ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+    -3.8 +   17.1ms  GpuVSyncThread     RunTask                                       disabled-by-default-devtools.t {}
+    -3.8 +   17.1ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+    78.8 +    8.4ms  CrRendererMain     RunTask                                       disabled-by-default-devtools.t {}
+    78.8 +    8.1ms  CrRendererMain     ProxyMain::BeginMainFrame                     cc,benchmark                   {"begin_frame_id": 425, "main_frame_pipeline": {"main_frame_id": 15545531553990846625, "step": "BEGIN_MAIN_FRAME"}}
+   -21.6 +    7.7ms  CrRendererMain     RunTask                                       disabled-by-default-devtools.t {}
+   -21.6 +    7.6ms  CrRendererMain     ProxyMain::BeginMainFrame                     cc,benchmark                   {"begin_frame_id": 420, "main_frame_pipeline": {"main_frame_id": 15545531553990844177, "step": "BEGIN_MAIN_FRAME"}}
+    78.9 +    7.5ms  CrRendererMain     FireAnimationFrame                            devtools.timeline              {"data": {"frame": "F99EA17B35C2EB7D5974AF4E23CE9FAD", "id": 545}}
+    79.0 +    7.4ms  CrRendererMain     v8.callFunction                               v8                             {"data": {"columnNumber": 16, "frame": "F99EA17B35C2EB7D5974AF4E23CE9FAD", "functionName": "tick", "isolate": "14331780938898966693", "lineNumber": 312, "sample
+    79.0 +    7.4ms  CrRendererMain     FunctionCall                                  devtools.timeline              {"data": {"columnNumber": 16, "frame": "F99EA17B35C2EB7D5974AF4E23CE9FAD", "functionName": "tick", "isolate": "14331780938898966693", "lineNumber": 312, "sample
+   -21.5 +    6.1ms  CrRendererMain     FireAnimationFrame                            devtools.timeline              {"data": {"frame": "F99EA17B35C2EB7D5974AF4E23CE9FAD", "id": 541}}
+   -21.5 +    6.1ms  CrRendererMain     v8.callFunction                               v8                             {"data": {"columnNumber": 16, "frame": "F99EA17B35C2EB7D5974AF4E23CE9FAD", "functionName": "tick", "isolate": "14331780938898966693", "lineNumber": 312, "sample
+   -21.5 +    6.1ms  CrRendererMain     FunctionCall                                  devtools.timeline              {"data": {"columnNumber": 16, "frame": "F99EA17B35C2EB7D5974AF4E23CE9FAD", "functionName": "tick", "isolate": "14331780938898966693", "lineNumber": 312, "sample
+    -3.7 +    4.2ms  CrRendererMain     RunTask                                       disabled-by-default-devtools.t {}
+    -3.7 +    4.0ms  CrRendererMain     ProxyMain::BeginMainFrame                     cc,benchmark                   {"begin_frame_id": 421, "main_frame_pipeline": {"main_frame_id": 15545531553990845876, "step": "BEGIN_MAIN_FRAME"}}
+    -3.7 +    3.7ms  CrRendererMain     FireAnimationFrame                            devtools.timeline              {"data": {"frame": "F99EA17B35C2EB7D5974AF4E23CE9FAD", "id": 543}}
+    -3.7 +    3.6ms  CrRendererMain     v8.callFunction                               v8                             {"data": {"columnNumber": 16, "frame": "F99EA17B35C2EB7D5974AF4E23CE9FAD", "functionName": "tick", "isolate": "14331780938898966693", "lineNumber": 312, "sample
+    -3.7 +    3.6ms  CrRendererMain     FunctionCall                                  devtools.timeline              {"data": {"columnNumber": 16, "frame": "F99EA17B35C2EB7D5974AF4E23CE9FAD", "functionName": "tick", "isolate": "14331780938898966693", "lineNumber": 312, "sample
+
+=== spike 506 gap ms 104.8
+   -14.8 +  112.0ms  CrGpuMain          RunTask                                       disabled-by-default-devtools.t {}
+   -14.8 +  112.0ms  CrGpuMain          Scheduler::RunTask                            gpu,toplevel.flow              {}
+   -14.8 +  112.0ms  CrGpuMain          GpuChannel::ExecuteDeferredRequest            gpu                            {}
+   -14.8 +  112.0ms  CrGpuMain          GPUTask                                       disabled-by-default-devtools.t {"data": {"renderer_pid": 22980, "used_bytes": 209401360}}
+   -14.8 +  112.0ms  CrGpuMain          RendererMainThread                            gpu                            {}
+   -14.8 +  112.0ms  CrGpuMain          CommandBuffer::Flush                          gpu,toplevel.flow              {}
+   -14.8 +  112.0ms  CrGpuMain          CommandBufferStub::OnAsyncFlush               gpu                            {"put_offset": 118991}
+   -14.8 +  112.0ms  CrGpuMain          CommandBufferService:PutChanged               gpu                            {"handler": ".RendererMainThread-0x6d6c0064de00", "put_offset": 118991}
+   -14.7 +  111.9ms  CrGpuMain          RasterDecoderImpl::DoEndRasterCHROMIUM        gpu                            {}
+   -14.7 +  111.9ms  CrGpuMain          RasterDecoderImpl::DoEndRasterCHROMIUM::Flush gpu                            {}
+    65.4 +   18.3ms  GpuVSyncThread     RunTask                                       disabled-by-default-devtools.t {}
+    65.5 +   18.3ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+    12.3 +   18.0ms  GpuVSyncThread     RunTask                                       disabled-by-default-devtools.t {}
+    12.3 +   18.0ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+    83.7 +   17.6ms  GpuVSyncThread     RunTask                                       disabled-by-default-devtools.t {}
+    47.9 +   17.6ms  GpuVSyncThread     RunTask                                       disabled-by-default-devtools.t {}
+    83.7 +   17.6ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+    30.3 +   17.6ms  GpuVSyncThread     RunTask                                       disabled-by-default-devtools.t {}
+    -5.3 +   17.6ms  GpuVSyncThread     RunTask                                       disabled-by-default-devtools.t {}
+    47.9 +   17.6ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+    30.3 +   17.5ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+    -5.3 +   17.5ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+   -22.8 +   17.5ms  GpuVSyncThread     RunTask                                       disabled-by-default-devtools.t {}
+   -22.8 +   17.5ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+   101.3 +   17.3ms  GpuVSyncThread     RunTask                                       disabled-by-default-devtools.t {}
+   101.3 +   17.2ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+    98.7 +    6.9ms  CrRendererMain     RunTask                                       disabled-by-default-devtools.t {}
+    98.7 +    6.6ms  CrRendererMain     ProxyMain::BeginMainFrame                     cc,benchmark                   {"begin_frame_id": 681, "main_frame_pipeline": {"main_frame_id": 15545531553991718224, "step": "BEGIN_MAIN_FRAME"}}
+   -22.7 +    5.8ms  CrRendererMain     RunTask                                       disabled-by-default-devtools.t {}
+    98.8 +    5.7ms  CrRendererMain     FireAnimationFrame                            devtools.timeline              {"data": {"frame": "F99EA17B35C2EB7D5974AF4E23CE9FAD", "id": 1049}}
+    98.8 +    5.7ms  CrRendererMain     v8.callFunction                               v8                             {"data": {"columnNumber": 16, "frame": "F99EA17B35C2EB7D5974AF4E23CE9FAD", "functionName": "tick", "isolate": "14331780938898966693", "lineNumber": 312, "sample
+    -5.2 +    5.7ms  CrRendererMain     RunTask                                       disabled-by-default-devtools.t {}
+    98.9 +    5.7ms  CrRendererMain     FunctionCall                                  devtools.timeline              {"data": {"columnNumber": 16, "frame": "F99EA17B35C2EB7D5974AF4E23CE9FAD", "functionName": "tick", "isolate": "14331780938898966693", "lineNumber": 312, "sample
+   -22.7 +    5.7ms  CrRendererMain     ProxyMain::BeginMainFrame                     cc,benchmark                   {"begin_frame_id": 675, "main_frame_pipeline": {"main_frame_id": 15545531553991714967, "step": "BEGIN_MAIN_FRAME"}}
+    -5.2 +    5.6ms  CrRendererMain     ProxyMain::BeginMainFrame                     cc,benchmark                   {"begin_frame_id": 676, "main_frame_pipeline": {"main_frame_id": 15545531553991716587, "step": "BEGIN_MAIN_FRAME"}}
+    -5.1 +    4.9ms  CrRendererMain     FireAnimationFrame                            devtools.timeline              {"data": {"frame": "F99EA17B35C2EB7D5974AF4E23CE9FAD", "id": 1047}}
+    -5.1 +    4.8ms  CrRendererMain     v8.callFunction                               v8                             {"data": {"columnNumber": 16, "frame": "F99EA17B35C2EB7D5974AF4E23CE9FAD", "functionName": "tick", "isolate": "14331780938898966693", "lineNumber": 312, "sample
+    -5.1 +    4.8ms  CrRendererMain     FunctionCall                                  devtools.timeline              {"data": {"columnNumber": 16, "frame": "F99EA17B35C2EB7D5974AF4E23CE9FAD", "functionName": "tick", "isolate": "14331780938898966693", "lineNumber": 312, "sample
+   -22.7 +    4.0ms  CrRendererMain     FireAnimationFrame                            devtools.timeline              {"data": {"frame": "F99EA17B35C2EB7D5974AF4E23CE9FAD", "id": 1045}}
+   -22.7 +    4.0ms  CrRendererMain     v8.callFunction                               v8                             {"data": {"columnNumber": 16, "frame": "F99EA17B35C2EB7D5974AF4E23CE9FAD", "functionName": "tick", "isolate": "14331780938898966693", "lineNumber": 312, "sample
+
+=== spike 848 gap ms 155.9
+   -17.3 +  162.7ms  CrGpuMain          RunTask                                       disabled-by-default-devtools.t {}
+   -17.3 +  162.7ms  CrGpuMain          Scheduler::RunTask                            gpu,toplevel.flow              {}
+   -17.3 +  162.7ms  CrGpuMain          GpuChannel::ExecuteDeferredRequest            gpu                            {}
+   -17.3 +  162.7ms  CrGpuMain          GPUTask                                       disabled-by-default-devtools.t {"data": {"renderer_pid": 22980, "used_bytes": 209793344}}
+   -17.3 +  162.7ms  CrGpuMain          RendererMainThread                            gpu                            {}
+   -17.3 +  162.7ms  CrGpuMain          CommandBuffer::Flush                          gpu,toplevel.flow              {}
+   -17.3 +  162.7ms  CrGpuMain          CommandBufferStub::OnAsyncFlush               gpu                            {"put_offset": 104766}
+   -17.3 +  162.7ms  CrGpuMain          CommandBufferService:PutChanged               gpu                            {"handler": ".RendererMainThread-0x6d6c0064de00", "put_offset": 104766}
+   -15.9 +  161.2ms  CrGpuMain          RasterDecoderImpl::DoEndRasterCHROMIUM        gpu                            {}
+   -15.9 +  161.2ms  CrGpuMain          RasterDecoderImpl::DoEndRasterCHROMIUM::Flush gpu                            {}
+   118.5 +   18.0ms  GpuVSyncThread     RunTask                                       disabled-by-default-devtools.t {}
+    13.3 +   18.0ms  GpuVSyncThread     RunTask                                       disabled-by-default-devtools.t {}
+   118.5 +   18.0ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+    13.4 +   17.9ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+    31.3 +   17.8ms  GpuVSyncThread     RunTask                                       disabled-by-default-devtools.t {}
+    31.3 +   17.8ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+    -4.5 +   17.8ms  GpuVSyncThread     RunTask                                       disabled-by-default-devtools.t {}
+    -4.5 +   17.8ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+    83.9 +   17.5ms  GpuVSyncThread     RunTask                                       disabled-by-default-devtools.t {}
+   153.7 +   17.5ms  GpuVSyncThread     RunTask                                       disabled-by-default-devtools.t {}
+   -22.0 +   17.5ms  GpuVSyncThread     RunTask                                       disabled-by-default-devtools.t {}
+    66.4 +   17.5ms  GpuVSyncThread     RunTask                                       disabled-by-default-devtools.t {}
+    83.9 +   17.5ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+   153.7 +   17.5ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+   -22.0 +   17.5ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+    66.4 +   17.5ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+    49.1 +   17.2ms  GpuVSyncThread     RunTask                                       disabled-by-default-devtools.t {}
+   136.5 +   17.2ms  GpuVSyncThread     RunTask                                       disabled-by-default-devtools.t {}
+   136.5 +   17.2ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+    49.2 +   17.2ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+   101.4 +   17.1ms  GpuVSyncThread     RunTask                                       disabled-by-default-devtools.t {}
+   101.4 +   17.0ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+   146.7 +   10.1ms  CrRendererMain     RunTask                                       disabled-by-default-devtools.t {}
+   146.7 +    9.8ms  CrRendererMain     ProxyMain::BeginMainFrame                     cc,benchmark                   {"begin_frame_id": 1030, "main_frame_pipeline": {"main_frame_id": 15545531553992164650, "step": "BEGIN_MAIN_FRAME"}}
+   146.8 +    9.1ms  CrRendererMain     FireAnimationFrame                            devtools.timeline              {"data": {"frame": "F99EA17B35C2EB7D5974AF4E23CE9FAD", "id": 1733}}
+   146.8 +    9.1ms  CrRendererMain     v8.callFunction                               v8                             {"data": {"columnNumber": 16, "frame": "F99EA17B35C2EB7D5974AF4E23CE9FAD", "functionName": "tick", "isolate": "14331780938898966693", "lineNumber": 312, "sample
+   146.8 +    9.0ms  CrRendererMain     FunctionCall                                  devtools.timeline              {"data": {"columnNumber": 16, "frame": "F99EA17B35C2EB7D5974AF4E23CE9FAD", "functionName": "tick", "isolate": "14331780938898966693", "lineNumber": 312, "sample
+    -4.4 +    5.0ms  CrRendererMain     RunTask                                       disabled-by-default-devtools.t {}
+    -4.4 +    4.8ms  CrRendererMain     ProxyMain::BeginMainFrame                     cc,benchmark                   {"begin_frame_id": 1022, "main_frame_pipeline": {"main_frame_id": 15545531553992163000, "step": "BEGIN_MAIN_FRAME"}}
+    -4.3 +    4.3ms  CrRendererMain     FireAnimationFrame                            devtools.timeline              {"data": {"frame": "F99EA17B35C2EB7D5974AF4E23CE9FAD", "id": 1731}}

@@ -1,0 +1,138 @@
+diff --git a/js/xlplay.js b/js/xlplay.js
+index aaeb9f0..fc49e06 100644
+--- a/js/xlplay.js
++++ b/js/xlplay.js
+@@ -1754,7 +1754,7 @@
+         d = list[q]; key = s41DispBucketKey(fig, d.cellW);
+         if (rec.loop) {
+           if (d.demanded && (!active[fig] || d.used > active[fig].used)) active[fig] = { rw: d.cellW, used: d.used };
+-        } else if (buckets[key] === undefined || d.used > buckets[key]) buckets[key] = d.used;
++        } else if (buckets[key] === undefined) buckets[key] = 1;   /* a SET of the one-shot buckets in play. Nothing reads the value - only the `for (key in buckets)` below - and it is the PER-RECORD cutoffs in the drop loop that protect a fresh record, so the old max-`used` aggregate was dead arithmetic (verify-r6 finding 6). One-shot ranking deliberately keeps NO demanded gate: for a one-shot `demanded` only buys the longer retain window at the cutoff line below. */
+       }
+     }
+     var dropped = 0, cutoff = now - S41_DISP_RETAIN_MS, demandCutoff = now - S41_DISP_DEMAND_RETAIN_MS;
+@@ -1832,7 +1832,14 @@
+      * so they are built in the budgeted slice before their first use, not at it */
+     if (S41_DISP_LAZY_ONESHOTS && rec.loop && s41DispShotBucket[rec.figure] !== rw) s41DispQueueShots(rec.figure, rw);
+     var d = s41DispFind(rec, rw, rh);
+-    if (d) { d.used = s41DispNow(); d.demanded = true; return d.img ? d : null; }
++    /* (c) DEMAND IS A SERVED BLIT, NOT A LOOKUP (verify-r6 item 13). Marking a record that is
++     * still building made an UNPAINTABLE loop record this figure's active bucket in
++     * s41DispEvictStale, which then evicted - and tombstoned - the one-shot family of the bucket
++     * the paint is really drawing from. Reachable in ordinary play: a bucket change misses,
++     * s41DispStart creates the record demanded:false, and the next paint finds it unbuilt and
++     * marks it. Only a record handed back WITH an image has actually been demanded. `used` is
++     * still refreshed on every lookup, which is what keeps a building record off the LRU chop. */
++    if (d) { d.used = s41DispNow(); if (d.img) d.demanded = true; return d.img ? d : null; }
+     if (S41_DISP_LAZY_ONESHOTS && !rec.loop) {
+       /* (b) a one-shot asked for before its figure's loop was (a paint order the game does not
+        * produce, a harness might): queued, never built here; this frame takes the direct path */
+@@ -3924,10 +3931,18 @@
+    * wider sets (hunter/loom embers, ghost strike, s41 sheets) were
+    * measured at 0.3 ms a draw at 4x and dropped. The plate is boardxl.js's, not reachable here. */
+   var TOUCH_LABEL = /^(dead|live) rope |^player (hot )?hit /;   // 4 rope sheets + the 8 lit/hot `hit` sheets
+-  var TOUCH_PER_CADENCE = 3, TOUCH_MAX_PER_PAINT = 12;          // adaptive batch below: 238 Hz stays at 3 per due 16 ms slot
++  var TOUCH_PER_CADENCE = 4, TOUCH_MAX_PER_PAINT = 12;          // 12 sheets at 4 a due slot = THREE windows, so a sheet returns after 3 paints. Was 3 a slot: 4 windows x 16.6 ms = 66.4 ms, over the bound at 60 Hz BEFORE any stall (verify-r6 item 3)
+   var TOUCH_CADENCE_MS = 16, TOUCH_REVISIT_MS = 64;             // GAME-clock schedule: deterministic when a harness pins/replays the clock
+   var TOUCH_SRC = 256, TOUCH_DST = 64;                          // one frame box at the paint's own scale (~1/4), so it is the same cache entry the paint uses
+   var touchSet = [], touchLabels = [], touchByLabel = {}, touchLastMs = 0, touchMaxMs = 0, touchDraws = 0, touchPaints = 0, touchLastDraws = 0, touchLastBatch = 0, touchCursor = 0, touchLastSlot = null, touchActive = false, touchWarmRemaining = 0, touchLastLabels = [], touchLastClockMs = 0;
++  var TOUCH_WARM_PER_PAINT = 3;                                 // warm-up draws at most 3 a paint: these are the FIRST decodes (55-85 ms each at 4x), and spreading the 12 over 4 paints instead of 3 keeps the worst load-time paint where round 6 had it (measured 215 ms, not 261)
++  var TOUCH_WARM_MAX_SWEEPS = 2;                                // a sheet that never becomes drawable must not hold the warm drain open for the whole session: after two passes the rest pays at first use, exactly as it did before this patch
++  var touchWarmCovered = {}, touchWarmCount = 0, touchWarmNext = 0, touchWarmSweeps = 0, touchLastWindows = 0, touchWindow = 0;
++  /** WARM-UP IS DISTINCT-SHEET COVERAGE, NOT A DRAW COUNT (verify-r6 item 12). A set keyed by the
++   *  stable label plus a cursor that advances over the label-sorted roster ACROSS paints, so
++   *  several paints inside one 16 ms slot can no longer redraw one window three times and declare
++   *  warm-up finished with 3 of 12 sheets resident. No wall time, no arrival order. */
++  function touchWarmReset() { touchWarmCovered = {}; touchWarmCount = 0; touchWarmNext = 0; touchWarmSweeps = 0; touchWarmRemaining = touchSet.length; }
+   /* dev only: `?touch=off` is the no-residency control; `?touchms=N` isolates cadence without another source edit. */
+   var touchQuery = root.location ? root.location.search || '' : '';
+   var touchOff = /[?&]touch=off(&|$)/.test(touchQuery);
+@@ -3942,14 +3957,14 @@
+     touchByLabel[label] = img; img.__s45TouchLabel = label; // diagnostic identity; no draw path reads it
+     var put = 0; while (put < touchLabels.length && touchLabels[put] < label) put += 1;
+     touchSet.splice(put, 0, img); touchLabels.splice(put, 0, label); // image arrival order is not paint order
+-    touchWarmRemaining = touchSet.length;   // a replacement image has never been resident on this canvas
++    touchWarmReset();                       // a replacement image has never been resident on this canvas: the whole roster is re-covered
+     touchLastSlot = null;
+   }
+   function touchResident(ctx) {
+     if (touchOff || !touchSet.length || !ctx || typeof ctx.drawImage !== 'function') return;
+     var clock = play.clockMs, slot = Math.floor(clock / TOUCH_CADENCE_MS), active = roundRunning();
+     if (active && !touchActive) {
+-      touchWarmRemaining = touchSet.length; touchLastSlot = null; touchLastClockMs = clock; touchCursor = 0;
++      touchWarmReset(); touchLastSlot = null; touchLastClockMs = clock; touchCursor = 0;
+     }
+     touchActive = active;
+     if (!active && touchWarmRemaining <= 0) { touchLastDraws = 0; touchLastLabels = []; return; }
+@@ -3957,15 +3972,33 @@
+     var gap = touchLastSlot === null ? TOUCH_CADENCE_MS : Math.max(TOUCH_CADENCE_MS, Math.abs(clock - touchLastClockMs));
+     var opportunities = Math.max(1, Math.floor(TOUCH_REVISIT_MS / gap));
+     var batch = Math.min(TOUCH_MAX_PER_PAINT, Math.max(TOUCH_PER_CADENCE, Math.ceil(touchSet.length / opportunities)));
+-    touchLastSlot = slot; touchLastClockMs = clock; touchLastBatch = batch; touchPaints += 1;
+-    var t0 = root.performance ? root.performance.now() : 0, i, n = touchDraws, saved = false, labels = [];
++    /* (item 3) THE WINDOW COUNT DERIVES FROM THE BATCH ACTUALLY DRAWN. 12 sheets at 4 a slot is
++     * three DISJOINT windows and a revisit of 3 paints - 49.8 ms at the measured 60.24 Hz, inside
++     * the 64 ms bound in wall time as well as in the game clock (the two run at 1.001 here). The
++     * old stride of 3 under a batch of 4 overlapped: indices 0/3/6/9 twice a cycle, the other 8
++     * once every 4 paints = 66.6 ms. A frame slower than 21.3 ms lifts the batch instead (the
++     * 50 ms dtMs cap makes one paint touch all 12), so the schedule degrades toward touch-all. */
++    var windows = Math.max(1, Math.ceil(touchSet.length / batch));
++    /* BOTH CURSORS ADVANCE PER TOUCHED PAINT, NOT PER SLOT (item 3, measured). The window used to
++     * be `slot % windows`: a frame longer than TOUCH_CADENCE_MS skips a slot index, so the window
++     * sequence skipped with it and one window could starve for several cycles - 68 of the 136
++     * over-64 ms wall gaps at 4x were that, one of them 83.7 ms with FOURTEEN paints inside it at
++     * a 14.4 ms cadence. A cursor visits all `windows` windows in `windows` touched paints by
++     * construction. It is game-clock-driven state (the slot gate above decides which paints count)
++     * and reads no wall time, so a pinned/replayed clock still produces the identical sequence -
++     * and under a pinned clock the steady state never touches at all (the slot guard returns). */
++    var warming = touchWarmRemaining > 0;
++    var start;
++    if (warming) { batch = Math.min(batch, TOUCH_WARM_PER_PAINT); start = touchWarmNext % touchSet.length; }
++    else { touchWindow = (touchWindow + 1) % windows; start = touchWindow * batch; }
++    touchLastSlot = slot; touchLastClockMs = clock; touchLastBatch = batch; touchLastWindows = windows; touchPaints += 1;
++    var t0 = root.performance ? root.performance.now() : 0, i = 0, n = touchDraws, saved = false, labels = [];
+     try {
+       ctx.save(); saved = true;
+       ctx.globalCompositeOperation = 'destination-over';   // under the opaque plate: dst + src * (1 - 1) = dst
+       ctx.globalAlpha = 1;
+       ctx.imageSmoothingEnabled = true;
+       ctx.imageSmoothingQuality = 'high';
+-      var start = (((slot % 4) + 4) % 4) * TOUCH_PER_CADENCE; // four deterministic label-sorted quarters
+       for (i = 0; i < batch && i < touchSet.length; i++) {
+         touchCursor = (start + i) % touchSet.length;
+         var im = touchSet[touchCursor], w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
+@@ -3973,12 +4006,22 @@
+         try {
+           ctx.drawImage(im, 0, 0, Math.min(TOUCH_SRC, w), Math.min(TOUCH_SRC, h), 0, 0, TOUCH_DST, TOUCH_DST);
+           touchDraws += 1; labels.push(touchLabels[touchCursor]);
+-          if (touchWarmRemaining > 0) touchWarmRemaining -= 1;
++          if (warming && touchWarmCovered[touchLabels[touchCursor]] === undefined) { touchWarmCovered[touchLabels[touchCursor]] = 1; touchWarmCount += 1; }
+         } catch (e) { /* not drawable yet — it pays at first use, as before */ }
+       }
+     } catch (e) { /* residency is opportunistic: never escape into paint ownership */ }
+     finally {
+-      if (saved) { try { ctx.restore(); } catch (e) { /* a broken probe context cannot strand the game */ } }
++      /* A swallowed restore used to leave the context in `destination-over` for the rest of the
++       * session (verify-r6 finding 5: 201486 px, never recovered). Re-assert the two properties
++       * this function sets that can write pixels, so a broken restore cannot repaint the game. */
++      if (saved) { try { ctx.restore(); } catch (e) { try { ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; } catch (e2) { /* a broken probe context cannot strand the game */ } } }
++      if (warming) {
++        var visited = Math.min(Math.max(i, 1), touchSet.length);   // always forward, even if the loop threw, so the sweep bound terminates
++        touchWarmSweeps += Math.floor((start + visited) / touchSet.length);
++        touchWarmNext = (start + visited) % touchSet.length;
++        touchWarmRemaining = Math.max(0, touchSet.length - touchWarmCount);
++        if (touchWarmRemaining > 0 && touchWarmSweeps >= TOUCH_WARM_MAX_SWEEPS) touchWarmRemaining = 0;
++      }
+       if (root.performance) { touchLastMs = root.performance.now() - t0; if (touchLastMs > touchMaxMs) touchMaxMs = touchLastMs; }
+       touchLastDraws = touchDraws - n; touchLastLabels = labels;
+     }
+@@ -6281,7 +6324,8 @@
+                 touch: { off: touchOff, perCadence: TOUCH_PER_CADENCE, maxPerPaint: TOUCH_MAX_PER_PAINT, batch: touchLastBatch,
+                          cadenceMs: TOUCH_CADENCE_MS, revisitMs: TOUCH_REVISIT_MS, clock: 'play', set: touchSet.length,
+                          draws: touchLastDraws, labels: touchLastLabels.slice(), clockMs: touchLastClockMs,
+-                         totalDraws: touchDraws, warmRemaining: touchWarmRemaining,
++                         totalDraws: touchDraws, warmRemaining: touchWarmRemaining, windows: touchLastWindows,
++                         warmCovered: touchWarmCount, warmSweeps: touchWarmSweeps, warmLabels: Object.keys(touchWarmCovered).sort(),
+                          lastMs: Math.round(touchLastMs * 1000) / 1000, maxMs: Math.round(touchMaxMs * 1000) / 1000, paints: touchPaints } };
+       r.all = r.player && r.hunter && r.loom && r.ghosts && r.rope && r.pellets && r.clips && r.hunterClips && r.ghostClips;
+       return r;

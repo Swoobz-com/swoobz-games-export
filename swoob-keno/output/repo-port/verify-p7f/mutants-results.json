@@ -1,0 +1,50 @@
+[
+    {
+        "id":  "BASE",
+        "passed":  85,
+        "failed":  0,
+        "failedNames":  [
+
+                        ]
+    },
+    {
+        "id":  "A_gte",
+        "passed":  84,
+        "failed":  1,
+        "failedNames":  [
+                            "the BUILT autoplay loop and its loss limit the balance target stops only above the start balance (\u003e): a round that returns exactly the bet goes on, one micro more stops"
+                        ]
+    },
+    {
+        "id":  "B_nostop",
+        "passed":  84,
+        "failed":  1,
+        "failedNames":  [
+                            "the BUILT autoplay loop and its loss limit a STOP tapped while a round shows lets that round finish and starts no further round"
+                        ]
+    },
+    {
+        "id":  "C_noPostLoss",
+        "passed":  84,
+        "failed":  1,
+        "failedNames":  [
+                            "the BUILT autoplay loop and its loss limit a loss limit crossed by the round that just settled stops the run right after it: no gap, no further round, also on the last planned round"
+                        ]
+    },
+    {
+        "id":  "D_noClamp",
+        "passed":  84,
+        "failed":  1,
+        "failedNames":  [
+                            "the BUILT autoplay loop and its loss limit the run itself plays at most 100 rounds, whatever count it is handed (owner ruling, 2026-11-11)"
+                        ]
+    },
+    {
+        "id":  "CTRL_spacing",
+        "passed":  85,
+        "failed":  0,
+        "failedNames":  [
+
+                        ]
+    }
+]

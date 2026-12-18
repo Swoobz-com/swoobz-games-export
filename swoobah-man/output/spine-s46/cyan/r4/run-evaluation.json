@@ -1,0 +1,20 @@
+{
+  "Task": "Fix delivered outer-edge fidelity only; retain interior and all deformation.",
+  "Outcome": "Self-check PASS for round4 correction and ruled retained gates; independent gateotty pending.",
+  "What I did right": [
+    "Archived and hashed round3 before changinganything.",
+    "Compared flat-alpha fractional-edge profiles and a real-body radiusladder.",
+    "Excluded the internal hemcut after first probe revealed5LSB interiorchanges.",
+    "Scored all153deliveredframes against freshly renderedstock, not onlyhiresolution.",
+    "Proved JSON andplates unchanged, interiorRGBA0 atbothresolutions."
+  ],
+  "What I did wrong": [
+    "First coverageband included an internal layercut; caught with fullinteriorRGBA test rather than body-onlytest.",
+    "Do not substitute pure pixelcenter coverage for the installed alpha convention without a delivery-sizecontrol."
+  ],
+  "Next steps": [
+    "Gateotty reruns fidelity at150x140 alpha128, <=9mismatches/frame.",
+    "Keep shortbelly-highlight detections qualified, not repainted.",
+    "No engineinstallation or browser/performance work inthisround."
+  ]
+}

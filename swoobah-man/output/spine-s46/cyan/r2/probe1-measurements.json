@@ -1,0 +1,149 @@
+{
+  "side": {
+    "physical_body_bands": {
+      "hip": {
+        "amplitude_percent_H": 2.552895305945463,
+        "lag_from_body_hip_ms": 0.0
+      },
+      "torso": {
+        "amplitude_percent_H": 2.0669638398938575,
+        "lag_from_body_hip_ms": 61.19191765077326
+      },
+      "crown": {
+        "amplitude_percent_H": 1.3713858844883982,
+        "lag_from_body_hip_ms": 145.65043328656878
+      },
+      "hem1": {
+        "amplitude_percent_H": 2.6610341803548874,
+        "lag_from_body_hip_ms": 27.814539812647105
+      },
+      "hem2": {
+        "amplitude_percent_H": 2.6085733912170848,
+        "lag_from_body_hip_ms": 84.26026524030715
+      },
+      "hem3": {
+        "amplitude_percent_H": 2.5613289623099402,
+        "lag_from_body_hip_ms": 142.4586058238402
+      },
+      "hem4": {
+        "amplitude_percent_H": 2.512508281267142,
+        "lag_from_body_hip_ms": 201.90065107009625
+      },
+      "hem5": {
+        "amplitude_percent_H": 2.4485379688107844,
+        "lag_from_body_hip_ms": 263.60659985432784
+      },
+      "hem6": {
+        "amplitude_percent_H": 2.3595307915314265,
+        "lag_from_body_hip_ms": 335.74623452727496
+      }
+    },
+    "H_setup_source_px": 112.5,
+    "chain": [
+      {
+        "band": 1,
+        "parent_delay_ms": 27.814539812647105,
+        "parent_amplitude_ratio": 1.0423593063756194
+      },
+      {
+        "band": 2,
+        "parent_delay_ms": 56.37620179959053,
+        "parent_amplitude_ratio": 0.9802855635883615
+      },
+      {
+        "band": 3,
+        "parent_delay_ms": 58.23379041952949,
+        "parent_amplitude_ratio": 0.9818887867727957
+      },
+      {
+        "band": 4,
+        "parent_delay_ms": 59.42002742825166,
+        "parent_amplitude_ratio": 0.9809393163622492
+      },
+      {
+        "band": 5,
+        "parent_delay_ms": 61.67289394966607,
+        "parent_amplitude_ratio": 0.974539263041117
+      },
+      {
+        "band": 6,
+        "parent_delay_ms": 72.03360340524263,
+        "parent_amplitude_ratio": 0.9636488474293143
+      }
+    ],
+    "continued_clock_exact_repeat_max_RGBA_hi": 0,
+    "continued_clock_exact_repeat_max_RGBA_source": 0,
+    "delete_effective_deform_control_max_RGBA": 255,
+    "pixels_ground_or_below_max_alpha1": 0,
+    "setup_IoU_alpha128": 0.9999931614579771,
+    "face_width_min_max_ratio": 0.9845296139903711,
+    "orchestrator": {
+      "figure_height_px": 113,
+      "hip_amplitude_percent": 2.354414,
+      "head_amplitude_percent": 1.552102,
+      "head_lag_ms": 22.548478,
+      "chain_segment_count": 6,
+      "max_landmark_step_percent": 0.975722,
+      "max_silhouette_step_percent": 0.563524,
+      "verdict": "FAIL"
+    },
+    "orchestrator_checks": {
+      "period_target": {
+        "verdict": "PASS",
+        "actual": 1.7,
+        "target": "1.70 s +/- 0.15 s"
+      },
+      "declared_vs_measured_period": {
+        "verdict": "PASS",
+        "actual": 0.0,
+        "target": "absolute error <= 150 ms"
+      },
+      "hip_amplitude": {
+        "verdict": "PASS",
+        "actual": 2.354414,
+        "target": "2.7% +/- 0.5% H"
+      },
+      "head_amplitude": {
+        "verdict": "PASS",
+        "actual": 1.552102,
+        "target": "1.5% +/- 0.4% H"
+      },
+      "head_follows_hip": {
+        "verdict": "FAIL",
+        "actual": 22.548478,
+        "target": "positive 100-150 ms"
+      },
+      "independent_chain_segments": {
+        "verdict": "PASS",
+        "actual": 6,
+        "target": ">= 6"
+      },
+      "landmark_step": {
+        "verdict": "FAIL",
+        "actual": 0.975722,
+        "target": "< 0.5% H"
+      },
+      "silhouette_boundary_step": {
+        "verdict": "FAIL",
+        "actual": 0.563524,
+        "target": "< 0.5% H"
+      },
+      "matte_lstar": {
+        "verdict": "FAIL",
+        "actual": 99.901931,
+        "target": "< 85"
+      },
+      "pixels_below_ground": {
+        "verdict": "PASS",
+        "actual": 0,
+        "target": "0"
+      },
+      "loop_seam": {
+        "verdict": "PASS",
+        "actual": 0.269071,
+        "target": "frame 0 vs last silhouette-centroid delta < 0.5% H"
+      }
+    }
+  },
+  "md5": "6f086469690d1e64fd456b6b70e870c3"
+}

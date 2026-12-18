@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swoob Keno · luistervergelijking normaal en turbo · S13</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #1e1208; color: #f3e7d3; font: 15px/1.45 system-ui, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 24px 16px 48px; }
+  /* type scale: 15 / 21 / 32 px (ratio 1.40 / 1.52): body, round label, title */
+  h1 { font-size: 32px; margin: 0 0 6px; }
+  h2 { font-size: 21px; margin: 26px 0 8px; }
+  .grp > b { font-size: 21px; }
+  .note { background: #2b1a0e; border: 1px solid #c9a36a; border-radius: 8px; padding: 10px 12px; margin: 12px 0; }
+  .grp { border: 1px solid #6b5132; border-radius: 10px; padding: 12px; margin-bottom: 14px; }
+  .pat { display: flex; gap: 3px; margin: 6px 0 10px; }
+  .pat span { min-width: 38px; height: 26px; border-radius: 4px; text-align: center; font-size: 15px; line-height: 26px; background: #3a2815; color: #bfae93; }
+  .pat span.h { background: #c9a36a; color: #1e1208; font-weight: 700; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+  button { background: #2b1a0e; color: #fff; border: 1px solid #c9a36a; border-radius: 6px; padding: 8px 12px; cursor: pointer; font: inherit; min-height: 44px; }
+  button.on { background: #c9a36a; color: #1e1208; font-weight: 600; }
+  .t { font-variant-numeric: tabular-nums; min-width: 110px; }
+  small, .dim { color: #bfae93; font-size: inherit; }
+  audio { display: none; }
+  code { background: #2b1a0e; padding: 0 4px; border-radius: 3px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Normaal tempo en turbo: luistervergelijking</h1>
+  <div class="dim">Swoob Keno · S13 · lokaal bestand, niet publiceren</div>
+
+  <div class="note">
+    Dezelfde vier rondes, met dezelfde picks en dezelfde seeds, één keer op normaal tempo en één keer op turbo. De einduitslag van elke ronde is in alle tempo's identiek. De derde optie ("processor 4× trager") is een extra: turbo met de processor kunstmatig 4 keer trager, geen echte telefoon. In de gewone turbo stapelen gelijke geluiden zich op (tot 4 tegelijk in ronde 1) zonder ingekort te worden; in de extra bestanden worden ze wel ingekort (choke). Het normale bestand heeft één choke, de laatste 10 ms van een scharnier in ronde 2.
+    Dit is het geluid van het echte spel (muziek A, havengeluid, kanon C, inslag zoals nu), opgenomen op de master uit, zonder volumeverandering, normalisatie of limiter.
+    Zet je volume één keer vast en verander het niet tijdens het wisselen.<br>
+    <b>Niemand heeft dit al beluisterd.</b> De getallen staan in <code>README.md</code>. Of de overlap van gelijke geluiden bij turbo goed klinkt, bepaal jij.
+  </div>
+
+  <h2>Hele sessie: vier rondes achter elkaar</h2>
+  <div class="grp" id="sess"></div>
+
+  <h2>Per ronde</h2>
+  <div id="rounds"></div>
+
+  <p class="dim">
+    Een knop indrukken terwijl er iets speelt, begint dat bestand weer vanaf het begin (normaal en turbo duren niet even lang, dus "hetzelfde moment" bestaat niet).
+    Elke ronde begint 0,8 s voor het commit-moment; de uiteinden van de rondebestanden hebben 10 ms in- en uitfade zodat het herhalen niet tikt, verder is er niets aan het geluid veranderd.
+    De muziek loopt in elk bestand op haar eigen plek, omdat de muziek vanaf het eerste tikje doorloopt.
+  </p>
+</main>
+<audio id="a" preload="auto"></audio>
+<script src="results.js"></script>
+<script>
+(function () {
+  var C = window.COMPARE, A = document.getElementById('a'), cards = [], cur = null;
+  var fmt = function (s) { return String(s.toFixed(1)).replace('.', ','); };
+  function card(parent, title, subtitle, pattern, getFile) {
+    var el = document.createElement('div'); el.className = 'grp';
+    var h = '<b>' + title + '</b> <small>' + subtitle + '</small>';
+    if (pattern) h += '<div class="pat">' + pattern.split('').map(function (c, i) { return '<span class="' + (c === 'H' ? 'h' : '') + '" title="schot ' + (i + 1) + '">' + (c === 'H' ? 'raak' : (i + 1)) + '</span>'; }).join('') + '</div>';
+    var LABEL = { normal: 'Normaal', turbo: 'Turbo', turbo4x: 'Turbo, processor 4× trager (extra)' };
+    Object.keys(C.tempi).forEach(function (k) {
+      var f = getFile(k);
+      h += '<div class="row"><button data-f="' + f.file + '" data-k="' + k + '">' + LABEL[k] + '</button><span>' + fmt(f.seconds) + ' s · piek ' + fmt(f.true_peak_dBTP).replace('-', '−') + ' dBTP</span></div>';
+    });
+    h += '<div class="row"><button data-act="stop">❚❚ stop</button><label><input type="checkbox" data-act="loop" checked> herhalen</label><span class="t">0,0 s</span></div>';
+    el.innerHTML = h; parent.appendChild(el);
+    var c = { el: el, t: el.querySelector('.t'), loop: el.querySelector('[data-act=loop]'), btns: el.querySelectorAll('button[data-f]') };
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.act === 'stop') { A.pause(); return; }
+      if (cur) cur.btns.forEach(function (x) { x.classList.remove('on'); });
+      cur = c; c.btns.forEach(function (x) { x.classList.toggle('on', x === b); });
+      A.loop = c.loop.checked; A.src = b.dataset.f; A.currentTime = 0; A.play().catch(function () {});
+    });
+    c.loop.addEventListener('change', function () { if (cur === c) A.loop = c.loop.checked; });
+    cards.push(c); return c;
+  }
+  var S = document.getElementById('sess');
+  card(S, 'Sessie', '(8 picks, daarna vier rondes met een korte pauze ertussen)', null, function (k) { return C.tempi[k].files.sessie; });
+  var R = document.getElementById('rounds');
+  var NAMES = ['6 raak achter elkaar (schot 1 t/m 6)', 'twee paren raak (schot 4-5 en 7-8)', 'drie losse raakschoten', 'verlies: twee raak, geen winst'];
+  C.seeds.rounds.forEach(function (r, i) {
+    card(R, 'Ronde ' + (i + 1), NAMES[i] + ' · ' + r.hits + ' van de 8 picks raak · ' + (r.won ? 'winst' : 'geen winst'), r.hitPattern.replace(/\./g, '-'), function (k) { return C.tempi[k].files['ronde' + (i + 1)]; });
+  });
+  setInterval(function () { if (cur) cur.t.textContent = (A.paused ? '' : '▶ ') + fmt(A.currentTime) + ' s'; }, 200);
+  A.addEventListener('ended', function () { if (cur) cur.btns.forEach(function (x) { x.classList.remove('on'); }); });
+})();
+</script>
+</body>
+</html>

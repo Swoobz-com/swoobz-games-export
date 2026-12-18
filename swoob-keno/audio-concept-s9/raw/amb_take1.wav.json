@@ -1,0 +1,47 @@
+{
+ "id": "amb",
+ "take": 1,
+ "endpoint": "fal-ai/elevenlabs/sound-effects/v2",
+ "request_id": "01a0d83c-d23a-79a1-b83b-9b45bc7b40ad",
+ "utc": "2026-09-25T11:04:30.714238Z",
+ "payload": {
+  "text": "Seamless looping ambience of a calm, sunny tropical harbour, heard close to the water: soft, gentle water lapping against floating wooden rafts and a wooden pier, small slow wavelets, a quiet creak of wooden planks and rope now and then, and once in a while a soft flap of loose sailcloth in a light breeze. Even and steady, warm and close. No music, no voices, no birds, no seagulls, no animals, no bells, no engines, no thunder, no big waves.",
+  "duration_seconds": 20,
+  "prompt_influence": 0.45,
+  "loop": true,
+  "output_format": "pcm_48000"
+ },
+ "payload_sha256": "bcae78bba8542b39",
+ "retake_reason": null,
+ "wall_s": 11.2,
+ "result_headers": {
+  "x-fal-billable-units": "20",
+  "x-fal-request-id": "01a0d83c-d23a-79a1-b83b-9b45bc7b40ad",
+  "x-fal-served-from": "80c7452e-b5ce-4124-b3fd-0b9144416f06"
+ },
+ "status_body": {
+  "status": "COMPLETED",
+  "request_id": "01a0d83c-d23a-79a1-b83b-9b45bc7b40ad",
+  "response_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d83c-d23a-79a1-b83b-9b45bc7b40ad",
+  "status_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d83c-d23a-79a1-b83b-9b45bc7b40ad/status",
+  "cancel_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d83c-d23a-79a1-b83b-9b45bc7b40ad/cancel",
+  "logs": null,
+  "metrics": {
+   "inference_time": 7.141999959945679
+  }
+ },
+ "cost_pro_rata_usd": 0.04,
+ "cost_worst_usd": 0.04,
+ "status": "ok",
+ "file": "amb_take1.wav",
+ "bytes": 3840044,
+ "audio": {
+  "url": "https://v3b.fal.media/files/b/0aabd552/20c9j91yv1gI4wKvXbWzX_sound_effect.wav",
+  "content_type": "audio/L16; rate=48000; channels=2",
+  "file_name": "sound_effect.wav",
+  "file_size": 3840044
+ },
+ "billable_units": 20.0,
+ "billed_usd": 0.04,
+ "note": "fal returned RIFF/WAV (content-type audio/L16 48k stereo) although pcm_48000 was requested; renamed .pcm -> .wav, bytes untouched"
+}

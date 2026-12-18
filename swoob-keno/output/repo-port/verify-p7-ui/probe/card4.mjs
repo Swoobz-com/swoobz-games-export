@@ -1,0 +1,13 @@
+import { launch, open, pick, sleep } from "./lib.mjs";
+const [w, h, typed] = process.argv.slice(2);
+const b = await launch();
+const { p, f } = await open(b, +w, +h);
+await pick(f);
+await f.evaluate(() => document.getElementById("auto").click()); await sleep(500);
+await f.focus("#kenoRoundsIn"); await p.keyboard.type(typed || "999"); await sleep(400);
+const bb = await (await f.$("#autoConfig")).boundingBox();
+const vh = await p.evaluate(() => innerHeight);
+const dy = Math.round(bb.y + bb.height - (vh - 80)); if (dy > 0) await p.evaluate((d) => scrollBy(0, d), dy); await sleep(400);
+await p.screenshot({ path: "../shots/CARD-" + w + "x" + h + "-" + (typed || "999") + ".png" });
+console.log("shot", w, h, typed);
+await b.close();

@@ -1,0 +1,258 @@
+{
+ "label": "L_before_p4env_3",
+ "sigs": [],
+ "firsts": [],
+ "url": "http://127.0.0.1:5872/boardxl.html?env=new",
+ "cpu": 4,
+ "rows": {
+  "idle": {
+   "frames": 172,
+   "p50": 17.6,
+   "p99": 18.6,
+   "worst": 18.6,
+   "over50": 0
+  },
+  "ALL": {
+   "frames": 2078,
+   "p50": 17.6,
+   "p99": 18.6,
+   "worst": 160,
+   "over50": 9
+  },
+  "run": {
+   "frames": 981,
+   "p50": 17.6,
+   "p99": 18.6,
+   "worst": 88.6,
+   "over50": 4
+  },
+  "ghost-strike": {
+   "frames": 358,
+   "p50": 17.6,
+   "p99": 51.4,
+   "worst": 70.4,
+   "over50": 4
+  },
+  "celebrate": {
+   "frames": 71,
+   "p50": 17.6,
+   "p99": 18.7,
+   "worst": 18.7,
+   "over50": 0
+  },
+  "settled": {
+   "frames": 122,
+   "p50": 17.5,
+   "p99": 18.5,
+   "worst": 18.6,
+   "over50": 0
+  },
+  "warden-approach": {
+   "frames": 147,
+   "p50": 17.6,
+   "p99": 18.6,
+   "worst": 18.6,
+   "over50": 0
+  },
+  "warden-withdraw": {
+   "frames": 73,
+   "p50": 17.6,
+   "p99": 160,
+   "worst": 160,
+   "over50": 1
+  },
+  "warden-search": {
+   "frames": 20,
+   "p50": 17.6,
+   "p99": 18.4,
+   "worst": 18.4,
+   "over50": 0
+  },
+  "warden-lunge": {
+   "frames": 3,
+   "p50": 18,
+   "p99": 34.9,
+   "worst": 34.9,
+   "over50": 0
+  },
+  "warden-caught": {
+   "frames": 131,
+   "p50": 17.6,
+   "p99": 18.6,
+   "worst": 34.7,
+   "over50": 0
+  }
+ },
+ "spikes": [
+  {
+   "i": 174,
+   "ts": 5797.6,
+   "t0": 5823.3,
+   "tag": "run",
+   "heap": 5380703,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0.1,
+   "eback": 1.4,
+   "marks": 3.1,
+   "emid": 0.2,
+   "pdraw": 2.9,
+   "efront": 0,
+   "dt": 88.6,
+   "heapPrev": 5380703
+  },
+  {
+   "i": 229,
+   "ts": 6850.1,
+   "t0": 6924.3,
+   "tag": "ghost-strike",
+   "heap": 5775625,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0,
+   "eback": 1.2,
+   "marks": 2.5,
+   "emid": 0.2,
+   "pdraw": 3.3,
+   "efront": 0,
+   "dt": 70.4,
+   "heapPrev": 6413088
+  },
+  {
+   "i": 310,
+   "ts": 8327.6,
+   "t0": 8332.6,
+   "tag": "run",
+   "heap": 5263620,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0.2,
+   "eback": 0.9,
+   "marks": 3.9,
+   "emid": 0,
+   "pdraw": 3.4,
+   "efront": 0,
+   "dt": 69.4,
+   "heapPrev": 5263620
+  },
+  {
+   "i": 456,
+   "ts": 10949.6,
+   "t0": 10954.1,
+   "tag": "run",
+   "heap": 7473887,
+   "upd": 0.1,
+   "eupd": 0,
+   "bdraw": 0.1,
+   "eback": 1.1,
+   "marks": 3,
+   "emid": 0.2,
+   "pdraw": 3,
+   "efront": 0,
+   "dt": 52.8,
+   "heapPrev": 5866447
+  },
+  {
+   "i": 655,
+   "ts": 14492,
+   "t0": 14497.4,
+   "tag": "run",
+   "heap": 6662240,
+   "upd": 0.3,
+   "eupd": 0,
+   "bdraw": 0.1,
+   "eback": 0.9,
+   "marks": 3,
+   "emid": 0.2,
+   "pdraw": 2.3,
+   "efront": 0,
+   "dt": 70.5,
+   "heapPrev": 6662240
+  },
+  {
+   "i": 1088,
+   "ts": 22173.3,
+   "t0": 22181.1,
+   "tag": "warden-withdraw",
+   "heap": 8501493,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0.3,
+   "eback": 0.8,
+   "marks": 2.4,
+   "emid": 0.2,
+   "pdraw": 5.7,
+   "efront": 0,
+   "dt": 160,
+   "heapPrev": 8501493
+  },
+  {
+   "i": 1454,
+   "ts": 28766.5,
+   "t0": 28817.4,
+   "tag": "ghost-strike",
+   "heap": 8107084,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0,
+   "eback": 3.9,
+   "marks": 3.1,
+   "emid": 0.1,
+   "pdraw": 3.7,
+   "efront": 0,
+   "dt": 53.2,
+   "heapPrev": 6962122
+  },
+  {
+   "i": 1581,
+   "ts": 31060.8,
+   "t0": 31074.1,
+   "tag": "ghost-strike",
+   "heap": 6393501,
+   "upd": 0.2,
+   "eupd": 0,
+   "bdraw": 0.1,
+   "eback": 6.1,
+   "marks": 3.3,
+   "emid": 0.2,
+   "pdraw": 4.7,
+   "efront": 0,
+   "dt": 51.4,
+   "heapPrev": 7610561
+  },
+  {
+   "i": 1897,
+   "ts": 36677.9,
+   "t0": 36732.3,
+   "tag": "ghost-strike",
+   "heap": 6814531,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0,
+   "eback": 4.7,
+   "marks": 3,
+   "emid": 0.2,
+   "pdraw": 3.7,
+   "efront": 0,
+   "dt": 53.7,
+   "heapPrev": 8597591
+  }
+ ],
+ "longtasks": [
+  [
+   6850.2,
+   76
+  ],
+  [
+   28766.7,
+   53
+  ],
+  [
+   36678,
+   56
+  ]
+ ],
+ "errs": [
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ]
+}

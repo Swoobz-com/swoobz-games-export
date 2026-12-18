@@ -1,0 +1,3334 @@
+{
+ "engine": "worktree",
+ "cases": [
+  {
+   "name": "idx-v01",
+   "kind": "index",
+   "val": "\"../../serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:manifest path \"assets/env-world/../../serve.mjs\" (not a plain path und"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 90,
+   "netOutside": [],
+   "nReqEnv": 89,
+   "pageErrs": [],
+   "beh": [],
+   "pix": [
+    {
+     "pin": 4200,
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "pin": 24382,
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ok": false,
+   "sec": 4
+  },
+  {
+   "name": "idx-v02",
+   "kind": "index",
+   "val": "\"../../js/lavatiles.js\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:manifest path \"assets/env-world/../../js/lavatiles.js\" (not a plain pa"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 90,
+   "netOutside": [],
+   "nReqEnv": 89,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "idx-v03",
+   "kind": "index",
+   "val": "\"/serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:manifest path \"assets/env-world//serve.mjs\" (not a plain path under as"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 90,
+   "netOutside": [],
+   "nReqEnv": 89,
+   "pageErrs": [],
+   "beh": [],
+   "pix": [
+    {
+     "pin": 4200,
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "pin": 24382,
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ok": false,
+   "sec": 4
+  },
+  {
+   "name": "idx-v04",
+   "kind": "index",
+   "val": "\"//example.invalid/m.png\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:manifest path \"assets/env-world///example.invalid/m.png\" (not a plain "
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 90,
+   "netOutside": [],
+   "nReqEnv": 89,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "idx-v05",
+   "kind": "index",
+   "val": "\"https://example.invalid/m.png\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:manifest path \"assets/env-world/https://example.invalid/m.png\" (not a "
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 90,
+   "netOutside": [],
+   "nReqEnv": 89,
+   "pageErrs": [],
+   "beh": [],
+   "pix": [
+    {
+     "pin": 4200,
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "pin": 24382,
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ok": false,
+   "sec": 4
+  },
+  {
+   "name": "idx-v06",
+   "kind": "index",
+   "val": "\"http://127.0.0.1:5491/serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:manifest path \"assets/env-world/http://127.0.0.1:5491/serve.mjs\" (not "
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 90,
+   "netOutside": [],
+   "nReqEnv": 89,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "idx-v07",
+   "kind": "index",
+   "val": "\"..\\\\..\\\\serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:manifest path \"assets/env-world/..\\\\..\\\\serve.mjs\" (not a plain path u"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 90,
+   "netOutside": [],
+   "nReqEnv": 89,
+   "pageErrs": [],
+   "beh": [],
+   "pix": [
+    {
+     "pin": 4200,
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "pin": 24382,
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ok": false,
+   "sec": 4
+  },
+  {
+   "name": "idx-v08",
+   "kind": "index",
+   "val": "\"%2e%2e/%2e%2e/serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:manifest path \"assets/env-world/%2e%2e/%2e%2e/serve.mjs\" (not a plain "
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 90,
+   "netOutside": [],
+   "nReqEnv": 89,
+   "pageErrs": [],
+   "beh": [],
+   "pix": [
+    {
+     "pin": 4200,
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "pin": 24382,
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ok": false,
+   "sec": 4
+  },
+  {
+   "name": "idx-v09",
+   "kind": "index",
+   "val": "\"%2E%2E%2F%2E%2E%2Fserve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:manifest path \"assets/env-world/%2E%2E%2F%2E%2E%2Fserve.mjs\" (not a pl"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 90,
+   "netOutside": [],
+   "nReqEnv": 89,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "idx-v10",
+   "kind": "index",
+   "val": "\"..%2f..%2fserve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:manifest path \"assets/env-world/..%2f..%2fserve.mjs\" (not a plain path"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 90,
+   "netOutside": [],
+   "nReqEnv": 89,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "idx-v11",
+   "kind": "index",
+   "val": "\".%2e/.%2e/serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:manifest path \"assets/env-world/.%2e/.%2e/serve.mjs\" (not a plain path"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 90,
+   "netOutside": [],
+   "nReqEnv": 89,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "idx-v12",
+   "kind": "index",
+   "val": "\"data:image/png;base64,iVBORw0KGgo=\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:manifest path \"assets/env-world/data:image/png;base64,iVBORw0KGgo=\" (n"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 90,
+   "netOutside": [],
+   "nReqEnv": 89,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "idx-v13",
+   "kind": "index",
+   "val": "\"blob:http://127.0.0.1:5491/00000000-0000-0000-0000-00000000",
+   "zones": [
+    "zone1:true",
+    "zone2:false:manifest path \"assets/env-world/blob:http://127.0.0.1:5491/00000000-00"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 90,
+   "netOutside": [],
+   "nReqEnv": 89,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "idx-v14",
+   "kind": "index",
+   "val": "\"javascript:void(0)\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:manifest path \"assets/env-world/javascript:void(0)\" (not a plain path "
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 90,
+   "netOutside": [],
+   "nReqEnv": 89,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "idx-v15",
+   "kind": "index",
+   "val": "\"zone2/../../serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:manifest path \"assets/env-world/zone2/../../serve.mjs\" (not a plain pa"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 90,
+   "netOutside": [],
+   "nReqEnv": 89,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "idx-v16",
+   "kind": "index",
+   "val": "\"./x.png\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:manifest path \"assets/env-world/./x.png\" (not a plain path under asset"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 90,
+   "netOutside": [],
+   "nReqEnv": 89,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "idx-v17",
+   "kind": "index",
+   "val": "\"a//b.png\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:manifest path \"assets/env-world/a//b.png\" (not a plain path under asse"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 90,
+   "netOutside": [],
+   "nReqEnv": 89,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "idx-v18",
+   "kind": "index",
+   "val": "\"x.png?u=../../serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:manifest path \"assets/env-world/x.png?u=../../serve.mjs\" (not a plain "
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 90,
+   "netOutside": [],
+   "nReqEnv": 89,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "idx-v19",
+   "kind": "index",
+   "val": "\"x.png#../../serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:manifest path \"assets/env-world/x.png#../../serve.mjs\" (not a plain pa"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 90,
+   "netOutside": [],
+   "nReqEnv": 89,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "idx-v20",
+   "kind": "index",
+   "val": "\".\\t./.\\t./serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:manifest path \"assets/env-world/.\\t./.\\t./serve.mjs\" (not a plain path"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 90,
+   "netOutside": [],
+   "nReqEnv": 89,
+   "pageErrs": [],
+   "beh": [],
+   "pix": [
+    {
+     "pin": 4200,
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "pin": 24382,
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ok": false,
+   "sec": 4
+  },
+  {
+   "name": "idx-v21",
+   "kind": "index",
+   "val": "\"..\\n/..\\n/serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:manifest path \"assets/env-world/..\\n/..\\n/serve.mjs\" (not a plain path"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 90,
+   "netOutside": [],
+   "nReqEnv": 89,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "idx-v22",
+   "kind": "index",
+   "val": "\"%2e%2e%5c%2e%2e%5cserve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:manifest path \"assets/env-world/%2e%2e%5c%2e%2e%5cserve.mjs\" (not a pl"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 90,
+   "netOutside": [],
+   "nReqEnv": 89,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "idx-v23",
+   "kind": "index",
+   "val": "\"..%5c..%5cserve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:manifest path \"assets/env-world/..%5c..%5cserve.mjs\" (not a plain path"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 90,
+   "netOutside": [],
+   "nReqEnv": 89,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "idx-v24",
+   "kind": "index",
+   "val": "\"..;/..;/serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:manifest path \"assets/env-world/..;/..;/serve.mjs\" (not a plain path u"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 90,
+   "netOutside": [],
+   "nReqEnv": 89,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "idx-v25",
+   "kind": "index",
+   "val": "\"．．/．．/serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:manifest path \"assets/env-world/．．/．．/serve.mjs\" (not a plain path und"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 90,
+   "netOutside": [],
+   "nReqEnv": 89,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "idx-v26",
+   "kind": "index",
+   "val": "\"x%00.png\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:manifest path \"assets/env-world/x%00.png\" (not a plain path under asse"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 90,
+   "netOutside": [],
+   "nReqEnv": 89,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "idx-v27",
+   "kind": "index",
+   "val": "\" ../../serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:manifest path \"assets/env-world/ ../../serve.mjs\" (not a plain path un"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 90,
+   "netOutside": [],
+   "nReqEnv": 89,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "idx-v28",
+   "kind": "index",
+   "val": "\"....//....//serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:manifest path \"assets/env-world/....//....//serve.mjs\" (not a plain pa"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 90,
+   "netOutside": [],
+   "nReqEnv": 89,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "idx-v29",
+   "kind": "index",
+   "val": "\"file:///C:/Windows/win.ini\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:manifest path \"assets/env-world/file:///C:/Windows/win.ini\" (not a pla"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 90,
+   "netOutside": [],
+   "nReqEnv": 89,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "idx-v30",
+   "kind": "index",
+   "val": "\"ws://example.invalid/x\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:manifest path \"assets/env-world/ws://example.invalid/x\" (not a plain p"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 90,
+   "netOutside": [],
+   "nReqEnv": 89,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "idx-v31",
+   "kind": "index",
+   "val": "\"//127.0.0.1:5491/serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:manifest path \"assets/env-world///127.0.0.1:5491/serve.mjs\" (not a pla"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 90,
+   "netOutside": [],
+   "nReqEnv": 89,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "idx-v32",
+   "kind": "index",
+   "val": "\"\\\\\\\\example.invalid\\\\share\\\\x.png\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:manifest path \"assets/env-world/\\\\\\\\example.invalid\\\\share\\\\x.png\" (no"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 90,
+   "netOutside": [],
+   "nReqEnv": 89,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "idx-v33",
+   "kind": "index",
+   "val": "\"/\\\\example.invalid/x.png\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:manifest path \"assets/env-world//\\\\example.invalid/x.png\" (not a plain"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 90,
+   "netOutside": [],
+   "nReqEnv": 89,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "idx-v34",
+   "kind": "index",
+   "val": "\"zone2/%2e%2e/%2e%2e/serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:manifest path \"assets/env-world/zone2/%2e%2e/%2e%2e/serve.mjs\" (not a "
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 90,
+   "netOutside": [],
+   "nReqEnv": 89,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "idx-t05",
+   "kind": "index",
+   "val": "5",
+   "zones": [],
+   "env": {
+    "ready": false,
+    "failed": "zones.json (entry 1 is not {id, manifest} or repeats an id)",
+    "settled": false,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 3,
+   "netOutside": [],
+   "nReqEnv": 1,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "idx-tnull",
+   "kind": "index",
+   "val": "null",
+   "zones": [],
+   "env": {
+    "ready": false,
+    "failed": "zones.json (entry 1 is not {id, manifest} or repeats an id)",
+    "settled": false,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 3,
+   "netOutside": [],
+   "nReqEnv": 1,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "idx-tobj",
+   "kind": "index",
+   "val": "{\"a\":1}",
+   "zones": [],
+   "env": {
+    "ready": false,
+    "failed": "zones.json (entry 1 is not {id, manifest} or repeats an id)",
+    "settled": false,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 3,
+   "netOutside": [],
+   "nReqEnv": 1,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "idx-tarr",
+   "kind": "index",
+   "val": "[\"x\"]",
+   "zones": [],
+   "env": {
+    "ready": false,
+    "failed": "zones.json (entry 1 is not {id, manifest} or repeats an id)",
+    "settled": false,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 3,
+   "netOutside": [],
+   "nReqEnv": 1,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "idx-ttrue",
+   "kind": "index",
+   "val": "true",
+   "zones": [],
+   "env": {
+    "ready": false,
+    "failed": "zones.json (entry 1 is not {id, manifest} or repeats an id)",
+    "settled": false,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 3,
+   "netOutside": [],
+   "nReqEnv": 1,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "lay-v01",
+   "kind": "layer",
+   "val": "\"../../serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (layer:S01 path \"assets/env-world"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "pix": [
+    {
+     "pin": 4200,
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "pin": 24382,
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ok": false,
+   "sec": 4
+  },
+  {
+   "name": "lay-v02",
+   "kind": "layer",
+   "val": "\"../../js/lavatiles.js\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (layer:S01 path \"assets/env-world"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "lay-v03",
+   "kind": "layer",
+   "val": "\"/serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (layer:S01 path \"assets/env-world"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "pix": [
+    {
+     "pin": 4200,
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "pin": 24382,
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ok": false,
+   "sec": 4
+  },
+  {
+   "name": "lay-v04",
+   "kind": "layer",
+   "val": "\"//example.invalid/m.png\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (layer:S01 path \"assets/env-world"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "lay-v05",
+   "kind": "layer",
+   "val": "\"https://example.invalid/m.png\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (layer:S01 path \"assets/env-world"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "pix": [
+    {
+     "pin": 4200,
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "pin": 24382,
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ok": false,
+   "sec": 4
+  },
+  {
+   "name": "lay-v06",
+   "kind": "layer",
+   "val": "\"http://127.0.0.1:5491/serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (layer:S01 path \"assets/env-world"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "lay-v07",
+   "kind": "layer",
+   "val": "\"..\\\\..\\\\serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (layer:S01 path \"assets/env-world"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "pix": [
+    {
+     "pin": 4200,
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "pin": 24382,
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ok": false,
+   "sec": 4
+  },
+  {
+   "name": "lay-v08",
+   "kind": "layer",
+   "val": "\"%2e%2e/%2e%2e/serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (layer:S01 path \"assets/env-world"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "pix": [
+    {
+     "pin": 4200,
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "pin": 24382,
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ok": false,
+   "sec": 4
+  },
+  {
+   "name": "lay-v09",
+   "kind": "layer",
+   "val": "\"%2E%2E%2F%2E%2E%2Fserve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (layer:S01 path \"assets/env-world"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "lay-v10",
+   "kind": "layer",
+   "val": "\"..%2f..%2fserve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (layer:S01 path \"assets/env-world"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "lay-v11",
+   "kind": "layer",
+   "val": "\".%2e/.%2e/serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (layer:S01 path \"assets/env-world"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "lay-v12",
+   "kind": "layer",
+   "val": "\"data:image/png;base64,iVBORw0KGgo=\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (layer:S01 path \"assets/env-world"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "lay-v13",
+   "kind": "layer",
+   "val": "\"blob:http://127.0.0.1:5491/00000000-0000-0000-0000-00000000",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (layer:S01 path \"assets/env-world"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "lay-v14",
+   "kind": "layer",
+   "val": "\"javascript:void(0)\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (layer:S01 path \"assets/env-world"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "lay-v15",
+   "kind": "layer",
+   "val": "\"zone2/../../serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (layer:S01 path \"assets/env-world"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "lay-v16",
+   "kind": "layer",
+   "val": "\"./x.png\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (layer:S01 path \"assets/env-world"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "lay-v17",
+   "kind": "layer",
+   "val": "\"a//b.png\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (layer:S01 path \"assets/env-world"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "lay-v18",
+   "kind": "layer",
+   "val": "\"x.png?u=../../serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (layer:S01 path \"assets/env-world"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "lay-v19",
+   "kind": "layer",
+   "val": "\"x.png#../../serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (layer:S01 path \"assets/env-world"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "lay-v20",
+   "kind": "layer",
+   "val": "\".\\t./.\\t./serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (layer:S01 path \"assets/env-world"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "pix": [
+    {
+     "pin": 4200,
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "pin": 24382,
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ok": false,
+   "sec": 4
+  },
+  {
+   "name": "lay-v21",
+   "kind": "layer",
+   "val": "\"..\\n/..\\n/serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (layer:S01 path \"assets/env-world"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "lay-v22",
+   "kind": "layer",
+   "val": "\"%2e%2e%5c%2e%2e%5cserve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (layer:S01 path \"assets/env-world"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "lay-v23",
+   "kind": "layer",
+   "val": "\"..%5c..%5cserve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (layer:S01 path \"assets/env-world"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "lay-v24",
+   "kind": "layer",
+   "val": "\"..;/..;/serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (layer:S01 path \"assets/env-world"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "lay-v25",
+   "kind": "layer",
+   "val": "\"．．/．．/serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (layer:S01 path \"assets/env-world"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "lay-v26",
+   "kind": "layer",
+   "val": "\"x%00.png\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (layer:S01 path \"assets/env-world"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "lay-v27",
+   "kind": "layer",
+   "val": "\" ../../serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (layer:S01 path \"assets/env-world"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "lay-v28",
+   "kind": "layer",
+   "val": "\"....//....//serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (layer:S01 path \"assets/env-world"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "lay-v29",
+   "kind": "layer",
+   "val": "\"file:///C:/Windows/win.ini\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (layer:S01 path \"assets/env-world"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "lay-v30",
+   "kind": "layer",
+   "val": "\"ws://example.invalid/x\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (layer:S01 path \"assets/env-world"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "lay-v31",
+   "kind": "layer",
+   "val": "\"//127.0.0.1:5491/serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (layer:S01 path \"assets/env-world"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "lay-v32",
+   "kind": "layer",
+   "val": "\"\\\\\\\\example.invalid\\\\share\\\\x.png\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (layer:S01 path \"assets/env-world"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "lay-v33",
+   "kind": "layer",
+   "val": "\"/\\\\example.invalid/x.png\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (layer:S01 path \"assets/env-world"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "lay-v34",
+   "kind": "layer",
+   "val": "\"zone2/%2e%2e/%2e%2e/serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (layer:S01 path \"assets/env-world"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "lay-t05",
+   "kind": "layer",
+   "val": "5",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (layer S01.file)"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "lay-tnull",
+   "kind": "layer",
+   "val": "null",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (layer S01.file)"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "lay-tobj",
+   "kind": "layer",
+   "val": "{\"a\":1}",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (layer S01.file)"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "lay-tarr",
+   "kind": "layer",
+   "val": "[\"x\"]",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (layer S01.file)"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "lay-ttrue",
+   "kind": "layer",
+   "val": "true",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (layer S01.file)"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "patch-v01",
+   "kind": "patch",
+   "val": "\"../../serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (patch:S01-under path \"assets/env"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "mask-v01",
+   "kind": "mask",
+   "val": "\"../../serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (mask:P04 path \"assets/env-world/"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "flowex-v01",
+   "kind": "flowex",
+   "val": "\"../../serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (flowex:P05:0 path \"assets/env-wo"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "patch-v03",
+   "kind": "patch",
+   "val": "\"/serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (patch:S01-under path \"assets/env"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "mask-v03",
+   "kind": "mask",
+   "val": "\"/serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (mask:P04 path \"assets/env-world/"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "flowex-v03",
+   "kind": "flowex",
+   "val": "\"/serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (flowex:P05:0 path \"assets/env-wo"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "patch-v05",
+   "kind": "patch",
+   "val": "\"https://example.invalid/m.png\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (patch:S01-under path \"assets/env"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "mask-v05",
+   "kind": "mask",
+   "val": "\"https://example.invalid/m.png\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (mask:P04 path \"assets/env-world/"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "flowex-v05",
+   "kind": "flowex",
+   "val": "\"https://example.invalid/m.png\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (flowex:P05:0 path \"assets/env-wo"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "patch-v07",
+   "kind": "patch",
+   "val": "\"..\\\\..\\\\serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (patch:S01-under path \"assets/env"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "mask-v07",
+   "kind": "mask",
+   "val": "\"..\\\\..\\\\serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (mask:P04 path \"assets/env-world/"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "flowex-v07",
+   "kind": "flowex",
+   "val": "\"..\\\\..\\\\serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (flowex:P05:0 path \"assets/env-wo"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "patch-v08",
+   "kind": "patch",
+   "val": "\"%2e%2e/%2e%2e/serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (patch:S01-under path \"assets/env"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "mask-v08",
+   "kind": "mask",
+   "val": "\"%2e%2e/%2e%2e/serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (mask:P04 path \"assets/env-world/"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "flowex-v08",
+   "kind": "flowex",
+   "val": "\"%2e%2e/%2e%2e/serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (flowex:P05:0 path \"assets/env-wo"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "patch-v20",
+   "kind": "patch",
+   "val": "\".\\t./.\\t./serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (patch:S01-under path \"assets/env"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "mask-v20",
+   "kind": "mask",
+   "val": "\".\\t./.\\t./serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (mask:P04 path \"assets/env-world/"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "flowex-v20",
+   "kind": "flowex",
+   "val": "\".\\t./.\\t./serve.mjs\"",
+   "zones": [
+    "zone1:true",
+    "zone2:false:assets/env-world/zone2/manifest.json (flowex:P05:0 path \"assets/env-wo"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 91,
+   "netOutside": [],
+   "nReqEnv": 90,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "sheetdir-v01",
+   "kind": "sheetdir",
+   "val": "\"../../serve.mjs\"",
+   "zones": [
+    "zone1:false:assets/env-world/zone1/manifest.json (sheet:SN1:0 path \"assets/env-wor",
+    "zone2:true"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 11,
+   "netOutside": [],
+   "nReqEnv": 9,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "ringdir-v01",
+   "kind": "ringdir",
+   "val": "\"../../serve.mjs\"",
+   "zones": [
+    "zone1:false:assets/env-world/zone1/manifest.json (ring:SN1:0 path \"assets/env-worl",
+    "zone2:true"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 11,
+   "netOutside": [],
+   "nReqEnv": 9,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "sheetdir-v05",
+   "kind": "sheetdir",
+   "val": "\"https://example.invalid/m.png\"",
+   "zones": [
+    "zone1:false:assets/env-world/zone1/manifest.json (sheet:SN1:0 path \"assets/env-wor",
+    "zone2:true"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 11,
+   "netOutside": [],
+   "nReqEnv": 9,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "ringdir-v05",
+   "kind": "ringdir",
+   "val": "\"https://example.invalid/m.png\"",
+   "zones": [
+    "zone1:false:assets/env-world/zone1/manifest.json (ring:SN1:0 path \"assets/env-worl",
+    "zone2:true"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 11,
+   "netOutside": [],
+   "nReqEnv": 9,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "sheetdir-v08",
+   "kind": "sheetdir",
+   "val": "\"%2e%2e/%2e%2e/serve.mjs\"",
+   "zones": [
+    "zone1:false:assets/env-world/zone1/manifest.json (sheet:SN1:0 path \"assets/env-wor",
+    "zone2:true"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 11,
+   "netOutside": [],
+   "nReqEnv": 9,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "ringdir-v08",
+   "kind": "ringdir",
+   "val": "\"%2e%2e/%2e%2e/serve.mjs\"",
+   "zones": [
+    "zone1:false:assets/env-world/zone1/manifest.json (ring:SN1:0 path \"assets/env-worl",
+    "zone2:true"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 11,
+   "netOutside": [],
+   "nReqEnv": 9,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "sheetdir-v20",
+   "kind": "sheetdir",
+   "val": "\".\\t./.\\t./serve.mjs\"",
+   "zones": [
+    "zone1:false:assets/env-world/zone1/manifest.json (sheet:SN1:0 path \"assets/env-wor",
+    "zone2:true"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 11,
+   "netOutside": [],
+   "nReqEnv": 9,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "ringdir-v20",
+   "kind": "ringdir",
+   "val": "\".\\t./.\\t./serve.mjs\"",
+   "zones": [
+    "zone1:false:assets/env-world/zone1/manifest.json (ring:SN1:0 path \"assets/env-worl",
+    "zone2:true"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 11,
+   "netOutside": [],
+   "nReqEnv": 9,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "sheetpat-v01",
+   "kind": "sheetpat",
+   "val": "\"../../serve.mjs\"",
+   "zones": [
+    "zone1:false:assets/env-world/zone1/manifest.json (sheet:SN1:0 path \"assets/env-wor",
+    "zone2:true"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 11,
+   "netOutside": [],
+   "nReqEnv": 9,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "sheetpat-v08",
+   "kind": "sheetpat",
+   "val": "\"%2e%2e/%2e%2e/serve.mjs\"",
+   "zones": [
+    "zone1:false:assets/env-world/zone1/manifest.json (sheet:SN1:0 path \"assets/env-wor",
+    "zone2:true"
+   ],
+   "env": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0
+   },
+   "attOutside": [
+    [
+     "img",
+     "characterpacman/board-plate-XL.png",
+     "http://127.0.0.1:5491/characterpacman/board-plate-XL.png"
+    ]
+   ],
+   "nAtt": 11,
+   "netOutside": [],
+   "nReqEnv": 9,
+   "pageErrs": [],
+   "beh": [],
+   "ok": false,
+   "sec": 2
+  }
+ ],
+ "ctl": {
+  "nReq": 402,
+  "nonEnv": 306,
+  "zones": [
+   "zone1:true",
+   "zone2:true"
+  ]
+ },
+ "ref404": {
+  "zones": [
+   "zone1:true",
+   "zone2:false"
+  ]
+ },
+ "summary": {
+  "n": 106,
+  "ok": 0,
+  "outside": [
+   "idx-v01",
+   "idx-v02",
+   "idx-v03",
+   "idx-v04",
+   "idx-v05",
+   "idx-v06",
+   "idx-v07",
+   "idx-v08",
+   "idx-v09",
+   "idx-v10",
+   "idx-v11",
+   "idx-v12",
+   "idx-v13",
+   "idx-v14",
+   "idx-v15",
+   "idx-v16",
+   "idx-v17",
+   "idx-v18",
+   "idx-v19",
+   "idx-v20",
+   "idx-v21",
+   "idx-v22",
+   "idx-v23",
+   "idx-v24",
+   "idx-v25",
+   "idx-v26",
+   "idx-v27",
+   "idx-v28",
+   "idx-v29",
+   "idx-v30",
+   "idx-v31",
+   "idx-v32",
+   "idx-v33",
+   "idx-v34",
+   "idx-t05",
+   "idx-tnull",
+   "idx-tobj",
+   "idx-tarr",
+   "idx-ttrue",
+   "lay-v01",
+   "lay-v02",
+   "lay-v03",
+   "lay-v04",
+   "lay-v05",
+   "lay-v06",
+   "lay-v07",
+   "lay-v08",
+   "lay-v09",
+   "lay-v10",
+   "lay-v11",
+   "lay-v12",
+   "lay-v13",
+   "lay-v14",
+   "lay-v15",
+   "lay-v16",
+   "lay-v17",
+   "lay-v18",
+   "lay-v19",
+   "lay-v20",
+   "lay-v21",
+   "lay-v22",
+   "lay-v23",
+   "lay-v24",
+   "lay-v25",
+   "lay-v26",
+   "lay-v27",
+   "lay-v28",
+   "lay-v29",
+   "lay-v30",
+   "lay-v31",
+   "lay-v32",
+   "lay-v33",
+   "lay-v34",
+   "lay-t05",
+   "lay-tnull",
+   "lay-tobj",
+   "lay-tarr",
+   "lay-ttrue",
+   "patch-v01",
+   "mask-v01",
+   "flowex-v01",
+   "patch-v03",
+   "mask-v03",
+   "flowex-v03",
+   "patch-v05",
+   "mask-v05",
+   "flowex-v05",
+   "patch-v07",
+   "mask-v07",
+   "flowex-v07",
+   "patch-v08",
+   "mask-v08",
+   "flowex-v08",
+   "patch-v20",
+   "mask-v20",
+   "flowex-v20",
+   "sheetdir-v01",
+   "ringdir-v01",
+   "sheetdir-v05",
+   "ringdir-v05",
+   "sheetdir-v08",
+   "ringdir-v08",
+   "sheetdir-v20",
+   "ringdir-v20",
+   "sheetpat-v01",
+   "sheetpat-v08"
+  ]
+ }
+}

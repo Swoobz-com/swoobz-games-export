@@ -1,0 +1,306 @@
+{
+ "dev": "desktop",
+ "port": "5891",
+ "pg": "env",
+ "all": [
+  {
+   "id": "bet-down",
+   "cls": "",
+   "dir": "",
+   "vis": true,
+   "dis": false,
+   "box": [
+    16,
+    864.5,
+    34.92,
+    27.5
+   ]
+  },
+  {
+   "id": "bet-up",
+   "cls": "",
+   "dir": "",
+   "vis": true,
+   "dis": false,
+   "box": [
+    150.92,
+    864.5,
+    34.92,
+    27.5
+   ]
+  },
+  {
+   "id": "go",
+   "cls": "go",
+   "dir": "",
+   "vis": true,
+   "dis": false,
+   "box": [
+    193.84,
+    864.5,
+    61.67,
+    27.5
+   ]
+  },
+  {
+   "id": "helpbtn",
+   "cls": "",
+   "dir": "",
+   "vis": false,
+   "dis": false,
+   "box": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "",
+   "cls": "k up",
+   "dir": "up",
+   "vis": false,
+   "dis": false,
+   "box": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "",
+   "cls": "k lf",
+   "dir": "left",
+   "vis": false,
+   "dis": false,
+   "box": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "",
+   "cls": "k rt",
+   "dir": "right",
+   "vis": false,
+   "dis": false,
+   "box": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "",
+   "cls": "k dn",
+   "dir": "down",
+   "vis": false,
+   "dis": false,
+   "box": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "helpclose",
+   "cls": "",
+   "dir": "",
+   "vis": false,
+   "dis": false,
+   "box": [
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "controls": {
+  "bet-down": {
+   "i0": {
+    "box": [
+     16,
+     864.5,
+     34.92,
+     27.5
+    ],
+    "cls": "",
+    "tr": "none",
+    "dis": false,
+    "txt": "−"
+   },
+   "syncCls": "prs",
+   "f1": {
+    "box": [
+     16.32,
+     864.75,
+     34.28,
+     26.99
+    ],
+    "cls": "prs",
+    "tr": "matrix(0.981558, 0, 0, 0.981558, 0, 0)",
+    "dis": false,
+    "txt": "−"
+   },
+   "f3": {
+    "box": [
+     16.63,
+     865,
+     33.65,
+     26.5
+    ],
+    "cls": "prs",
+    "tr": "matrix(0.96365, 0, 0, 0.96365, 0, 0)",
+    "dis": false,
+    "txt": "−"
+   },
+   "iN": {
+    "box": [
+     16,
+     864.5,
+     34.92,
+     27.5
+    ],
+    "cls": "",
+    "tr": "none",
+    "dis": false,
+    "txt": "−"
+   },
+   "moved": false,
+   "clsChanged": false
+  },
+  "bet-up": {
+   "i0": {
+    "box": [
+     150.92,
+     864.5,
+     34.92,
+     27.5
+    ],
+    "cls": "",
+    "tr": "none",
+    "dis": false,
+    "txt": "+"
+   },
+   "syncCls": "prs",
+   "f1": {
+    "box": [
+     151.24,
+     864.75,
+     34.28,
+     26.99
+    ],
+    "cls": "prs",
+    "tr": "matrix(0.981558, 0, 0, 0.981558, 0, 0)",
+    "dis": false,
+    "txt": "+"
+   },
+   "f3": {
+    "box": [
+     151.56,
+     865,
+     33.65,
+     26.5
+    ],
+    "cls": "prs",
+    "tr": "matrix(0.96365, 0, 0, 0.96365, 0, 0)",
+    "dis": false,
+    "txt": "+"
+   },
+   "iN": {
+    "box": [
+     150.92,
+     864.5,
+     34.92,
+     27.5
+    ],
+    "cls": "",
+    "tr": "none",
+    "dis": false,
+    "txt": "+"
+   },
+   "moved": false,
+   "clsChanged": false
+  },
+  "help": {
+   "visible": false
+  },
+  "helpclose": {
+   "visible": false
+  },
+  "pad-up": {
+   "visible": false
+  },
+  "pad-left": {
+   "visible": false
+  },
+  "pad-right": {
+   "visible": false
+  },
+  "pad-down": {
+   "visible": false
+  },
+  "go": {
+   "i0": {
+    "box": [
+     193.84,
+     864.5,
+     61.67,
+     27.5
+    ],
+    "cls": "go",
+    "tr": "none",
+    "dis": false,
+    "txt": "PLAY"
+   },
+   "syncCls": "go prs",
+   "f1": {
+    "box": [
+     194.41,
+     864.75,
+     60.53,
+     26.99
+    ],
+    "cls": "go prs",
+    "tr": "matrix(0.981558, 0, 0, 0.981558, 0, 0)",
+    "dis": false,
+    "txt": "PLAY"
+   },
+   "f3": {
+    "box": [
+     194.96,
+     865,
+     59.43,
+     26.5
+    ],
+    "cls": "go prs",
+    "tr": "matrix(0.96365, 0, 0, 0.96365, 0, 0)",
+    "dis": false,
+    "txt": "PLAY"
+   },
+   "iN": {
+    "box": [
+     193.84,
+     864.5,
+     61.67,
+     27.5
+    ],
+    "cls": "go",
+    "tr": "none",
+    "dis": true,
+    "txt": "PLAY"
+   },
+   "moved": false,
+   "clsChanged": false
+  }
+ },
+ "errs": [
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found) @http://127.0.0.1:5891/favicon.ico"
+ ]
+}

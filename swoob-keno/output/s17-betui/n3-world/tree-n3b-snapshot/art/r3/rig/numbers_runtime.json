@@ -1,0 +1,965 @@
+{
+ "runtime": "@esotericsoftware/spine-core 4.3.13",
+ "files": {
+  "cannon_tl.json": {
+   "load": "ok",
+   "durations": {
+    "idle": 1,
+    "fire": 0.32,
+    "fire_turbo": 0.145,
+    "fire_reduced": 0.32,
+    "puff_a": 0.436,
+    "puff_b": 0.436,
+    "puff_c": 0.436
+   },
+   "V30": {
+    "normal_all10_same_gun": {
+     "exact": {
+      "maxAbsDiff": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 8884
+     },
+     "jitter": {
+      "maxAbsDiff": 1.488e-13,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 895
+     }
+    },
+    "normal_sparse_0_3_4_8": {
+     "exact": {
+      "maxAbsDiff": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 8068
+     },
+     "jitter": {
+      "maxAbsDiff": 1.323e-13,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 813
+     }
+    },
+    "normal_sparse_1_2_5_6_7_9": {
+     "exact": {
+      "maxAbsDiff": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 7660
+     },
+     "jitter": {
+      "maxAbsDiff": 1.488e-13,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 771
+     }
+    },
+    "turbo_all10_same_gun": {
+     "exact": {
+      "maxAbsDiff": 1.421e-14,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 9262
+     },
+     "jitter": {
+      "maxAbsDiff": 2.003e-13,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 932
+     }
+    },
+    "turbo_sparse_0_1_4_5_6": {
+     "exact": {
+      "maxAbsDiff": 1.421e-14,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 9082
+     },
+     "jitter": {
+      "maxAbsDiff": 1.474e-13,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 914
+     }
+    }
+   },
+   "V30_controls": {
+    "normal_fire_played_at_turbo_150ms_spacing": {
+     "maxAbsDiff": 2.842e-14,
+     "attachmentMismatches": 0,
+     "truncatedClips": 9,
+     "comparisons": 4426
+    },
+    "fire_with_defaultMix_0_1s": {
+     "maxAbsDiff": 45.9,
+     "attachmentMismatches": 0,
+     "truncatedClips": 0,
+     "comparisons": 8884
+    }
+   },
+   "recoil": {
+    "L_plate_px": 144.25,
+    "fire_peak_px_at_140ms": -25.965,
+    "fire_peak_pct_of_L": -18,
+    "fire_overshoot_pct_at_260ms": 4,
+    "fire_anticipation_pct_at_60ms": 2,
+    "turbo_peak_pct_at_80ms": -18,
+    "turbo_overshoot_pct_at_115ms": 4
+   },
+   "muzzle_by_30fps_frame": {
+    "fire": "- - muzzle_0 muzzle_1 muzzle_2 - - - - -",
+    "fire_turbo": "- - muzzle_0 muzzle_1 muzzle_2",
+    "fire_reduced": "- - muzzle_0 muzzle_0 muzzle_0 - - - - -"
+   },
+   "V32": {
+    "idle": {
+     "static_after_end": true,
+     "gun_at_setup_pose_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "fire": {
+     "static_after_end": true,
+     "gun_at_setup_pose_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "fire_turbo": {
+     "static_after_end": true,
+     "gun_at_setup_pose_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "fire_reduced": {
+     "static_after_end": true,
+     "gun_at_setup_pose_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "puff_a": {
+     "static_after_end": true,
+     "gun_at_setup_pose_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "puff_b": {
+     "static_after_end": true,
+     "gun_at_setup_pose_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "puff_c": {
+     "static_after_end": true,
+     "gun_at_setup_pose_at_end": true,
+     "fx_hidden_at_end": true
+    }
+   },
+   "idle_max_pose_change": 0
+  },
+  "cannon_tr.json": {
+   "load": "ok",
+   "durations": {
+    "idle": 1,
+    "fire": 0.32,
+    "fire_turbo": 0.145,
+    "fire_reduced": 0.32,
+    "puff_a": 0.436,
+    "puff_b": 0.436,
+    "puff_c": 0.436
+   },
+   "V30": {
+    "normal_all10_same_gun": {
+     "exact": {
+      "maxAbsDiff": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 8884
+     },
+     "jitter": {
+      "maxAbsDiff": 1.37e-13,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 895
+     }
+    },
+    "normal_sparse_0_3_4_8": {
+     "exact": {
+      "maxAbsDiff": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 8068
+     },
+     "jitter": {
+      "maxAbsDiff": 1.217e-13,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 813
+     }
+    },
+    "normal_sparse_1_2_5_6_7_9": {
+     "exact": {
+      "maxAbsDiff": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 7660
+     },
+     "jitter": {
+      "maxAbsDiff": 1.37e-13,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 771
+     }
+    },
+    "turbo_all10_same_gun": {
+     "exact": {
+      "maxAbsDiff": 1.421e-14,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 9262
+     },
+     "jitter": {
+      "maxAbsDiff": 1.843e-13,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 932
+     }
+    },
+    "turbo_sparse_0_1_4_5_6": {
+     "exact": {
+      "maxAbsDiff": 1.421e-14,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 9082
+     },
+     "jitter": {
+      "maxAbsDiff": 1.354e-13,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 914
+     }
+    }
+   },
+   "V30_controls": {
+    "normal_fire_played_at_turbo_150ms_spacing": {
+     "maxAbsDiff": 1.421e-14,
+     "attachmentMismatches": 0,
+     "truncatedClips": 9,
+     "comparisons": 4426
+    },
+    "fire_with_defaultMix_0_1s": {
+     "maxAbsDiff": 42.3,
+     "attachmentMismatches": 0,
+     "truncatedClips": 0,
+     "comparisons": 8884
+    }
+   },
+   "recoil": {
+    "L_plate_px": 130.138,
+    "fire_peak_px_at_140ms": -23.425,
+    "fire_peak_pct_of_L": -18,
+    "fire_overshoot_pct_at_260ms": 4,
+    "fire_anticipation_pct_at_60ms": 2,
+    "turbo_peak_pct_at_80ms": -18,
+    "turbo_overshoot_pct_at_115ms": 4
+   },
+   "muzzle_by_30fps_frame": {
+    "fire": "- - muzzle_0 muzzle_1 muzzle_2 - - - - -",
+    "fire_turbo": "- - muzzle_0 muzzle_1 muzzle_2",
+    "fire_reduced": "- - muzzle_0 muzzle_0 muzzle_0 - - - - -"
+   },
+   "V32": {
+    "idle": {
+     "static_after_end": true,
+     "gun_at_setup_pose_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "fire": {
+     "static_after_end": true,
+     "gun_at_setup_pose_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "fire_turbo": {
+     "static_after_end": true,
+     "gun_at_setup_pose_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "fire_reduced": {
+     "static_after_end": true,
+     "gun_at_setup_pose_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "puff_a": {
+     "static_after_end": true,
+     "gun_at_setup_pose_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "puff_b": {
+     "static_after_end": true,
+     "gun_at_setup_pose_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "puff_c": {
+     "static_after_end": true,
+     "gun_at_setup_pose_at_end": true,
+     "fx_hidden_at_end": true
+    }
+   },
+   "idle_max_pose_change": 0
+  },
+  "cannon_bl.json": {
+   "load": "ok",
+   "durations": {
+    "idle": 1,
+    "fire": 0.32,
+    "fire_turbo": 0.145,
+    "fire_reduced": 0.32,
+    "puff_a": 0.436,
+    "puff_b": 0.436,
+    "puff_c": 0.436
+   },
+   "V30": {
+    "normal_all10_same_gun": {
+     "exact": {
+      "maxAbsDiff": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 8884
+     },
+     "jitter": {
+      "maxAbsDiff": 2.243e-13,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 895
+     }
+    },
+    "normal_sparse_0_3_4_8": {
+     "exact": {
+      "maxAbsDiff": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 8068
+     },
+     "jitter": {
+      "maxAbsDiff": 1.99e-13,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 813
+     }
+    },
+    "normal_sparse_1_2_5_6_7_9": {
+     "exact": {
+      "maxAbsDiff": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 7660
+     },
+     "jitter": {
+      "maxAbsDiff": 2.243e-13,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 771
+     }
+    },
+    "turbo_all10_same_gun": {
+     "exact": {
+      "maxAbsDiff": 2.842e-14,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 9262
+     },
+     "jitter": {
+      "maxAbsDiff": 3.02e-13,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 932
+     }
+    },
+    "turbo_sparse_0_1_4_5_6": {
+     "exact": {
+      "maxAbsDiff": 2.842e-14,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 9082
+     },
+     "jitter": {
+      "maxAbsDiff": 2.22e-13,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 914
+     }
+    }
+   },
+   "V30_controls": {
+    "normal_fire_played_at_turbo_150ms_spacing": {
+     "maxAbsDiff": 2.842e-14,
+     "attachmentMismatches": 0,
+     "truncatedClips": 9,
+     "comparisons": 4426
+    },
+    "fire_with_defaultMix_0_1s": {
+     "maxAbsDiff": 69.3,
+     "attachmentMismatches": 0,
+     "truncatedClips": 0,
+     "comparisons": 8884
+    }
+   },
+   "recoil": {
+    "L_plate_px": 179.388,
+    "fire_peak_px_at_140ms": -32.29,
+    "fire_peak_pct_of_L": -18,
+    "fire_overshoot_pct_at_260ms": 4,
+    "fire_anticipation_pct_at_60ms": 2,
+    "turbo_peak_pct_at_80ms": -18,
+    "turbo_overshoot_pct_at_115ms": 4
+   },
+   "muzzle_by_30fps_frame": {
+    "fire": "- - muzzle_0 muzzle_1 muzzle_2 - - - - -",
+    "fire_turbo": "- - muzzle_0 muzzle_1 muzzle_2",
+    "fire_reduced": "- - muzzle_0 muzzle_0 muzzle_0 - - - - -"
+   },
+   "V32": {
+    "idle": {
+     "static_after_end": true,
+     "gun_at_setup_pose_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "fire": {
+     "static_after_end": true,
+     "gun_at_setup_pose_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "fire_turbo": {
+     "static_after_end": true,
+     "gun_at_setup_pose_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "fire_reduced": {
+     "static_after_end": true,
+     "gun_at_setup_pose_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "puff_a": {
+     "static_after_end": true,
+     "gun_at_setup_pose_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "puff_b": {
+     "static_after_end": true,
+     "gun_at_setup_pose_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "puff_c": {
+     "static_after_end": true,
+     "gun_at_setup_pose_at_end": true,
+     "fx_hidden_at_end": true
+    }
+   },
+   "idle_max_pose_change": 0
+  },
+  "cannon_br.json": {
+   "load": "ok",
+   "durations": {
+    "idle": 1,
+    "fire": 0.32,
+    "fire_turbo": 0.145,
+    "fire_reduced": 0.32,
+    "puff_a": 0.436,
+    "puff_b": 0.436,
+    "puff_c": 0.436
+   },
+   "V30": {
+    "normal_all10_same_gun": {
+     "exact": {
+      "maxAbsDiff": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 8884
+     },
+     "jitter": {
+      "maxAbsDiff": 2.478e-13,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 895
+     }
+    },
+    "normal_sparse_0_3_4_8": {
+     "exact": {
+      "maxAbsDiff": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 8068
+     },
+     "jitter": {
+      "maxAbsDiff": 2.203e-13,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 813
+     }
+    },
+    "normal_sparse_1_2_5_6_7_9": {
+     "exact": {
+      "maxAbsDiff": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 7660
+     },
+     "jitter": {
+      "maxAbsDiff": 2.478e-13,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 771
+     }
+    },
+    "turbo_all10_same_gun": {
+     "exact": {
+      "maxAbsDiff": 7.105e-15,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 9262
+     },
+     "jitter": {
+      "maxAbsDiff": 3.34e-13,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 932
+     }
+    },
+    "turbo_sparse_0_1_4_5_6": {
+     "exact": {
+      "maxAbsDiff": 7.105e-15,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 9082
+     },
+     "jitter": {
+      "maxAbsDiff": 2.451e-13,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 914
+     }
+    }
+   },
+   "V30_controls": {
+    "normal_fire_played_at_turbo_150ms_spacing": {
+     "maxAbsDiff": 2.842e-14,
+     "attachmentMismatches": 0,
+     "truncatedClips": 9,
+     "comparisons": 4426
+    },
+    "fire_with_defaultMix_0_1s": {
+     "maxAbsDiff": 76.5,
+     "attachmentMismatches": 0,
+     "truncatedClips": 0,
+     "comparisons": 8884
+    }
+   },
+   "recoil": {
+    "L_plate_px": 187.459,
+    "fire_peak_px_at_140ms": -33.743,
+    "fire_peak_pct_of_L": -18,
+    "fire_overshoot_pct_at_260ms": 4,
+    "fire_anticipation_pct_at_60ms": 2,
+    "turbo_peak_pct_at_80ms": -18,
+    "turbo_overshoot_pct_at_115ms": 4
+   },
+   "muzzle_by_30fps_frame": {
+    "fire": "- - muzzle_0 muzzle_1 muzzle_2 - - - - -",
+    "fire_turbo": "- - muzzle_0 muzzle_1 muzzle_2",
+    "fire_reduced": "- - muzzle_0 muzzle_0 muzzle_0 - - - - -"
+   },
+   "V32": {
+    "idle": {
+     "static_after_end": true,
+     "gun_at_setup_pose_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "fire": {
+     "static_after_end": true,
+     "gun_at_setup_pose_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "fire_turbo": {
+     "static_after_end": true,
+     "gun_at_setup_pose_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "fire_reduced": {
+     "static_after_end": true,
+     "gun_at_setup_pose_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "puff_a": {
+     "static_after_end": true,
+     "gun_at_setup_pose_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "puff_b": {
+     "static_after_end": true,
+     "gun_at_setup_pose_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "puff_c": {
+     "static_after_end": true,
+     "gun_at_setup_pose_at_end": true,
+     "fx_hidden_at_end": true
+    }
+   },
+   "idle_max_pose_change": 0
+  },
+  "cannon_left.json": {
+   "load": "ok",
+   "durations": {
+    "idle": 1,
+    "fire": 0.32,
+    "fire_turbo": 0.145,
+    "fire_reduced": 0.32,
+    "puff_a": 0.436,
+    "puff_b": 0.436,
+    "puff_c": 0.436
+   },
+   "V30": {
+    "normal_all10_same_gun": {
+     "exact": {
+      "maxAbsDiff": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 8884
+     },
+     "jitter": {
+      "maxAbsDiff": 4.681e-13,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 895
+     }
+    },
+    "normal_sparse_0_3_4_8": {
+     "exact": {
+      "maxAbsDiff": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 8068
+     },
+     "jitter": {
+      "maxAbsDiff": 4.192e-13,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 813
+     }
+    },
+    "normal_sparse_1_2_5_6_7_9": {
+     "exact": {
+      "maxAbsDiff": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 7660
+     },
+     "jitter": {
+      "maxAbsDiff": 4.681e-13,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 771
+     }
+    },
+    "turbo_all10_same_gun": {
+     "exact": {
+      "maxAbsDiff": 5.684e-14,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 9262
+     },
+     "jitter": {
+      "maxAbsDiff": 6.306e-13,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 932
+     }
+    },
+    "turbo_sparse_0_1_4_5_6": {
+     "exact": {
+      "maxAbsDiff": 5.684e-14,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 9082
+     },
+     "jitter": {
+      "maxAbsDiff": 4.636e-13,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 914
+     }
+    }
+   },
+   "V30_controls": {
+    "normal_fire_played_at_turbo_150ms_spacing": {
+     "maxAbsDiff": 5.684e-14,
+     "attachmentMismatches": 0,
+     "truncatedClips": 9,
+     "comparisons": 4426
+    },
+    "fire_with_defaultMix_0_1s": {
+     "maxAbsDiff": 144.4,
+     "attachmentMismatches": 0,
+     "truncatedClips": 0,
+     "comparisons": 8884
+    }
+   },
+   "recoil": {
+    "L_plate_px": 326.559,
+    "fire_peak_px_at_140ms": -58.781,
+    "fire_peak_pct_of_L": -18,
+    "fire_overshoot_pct_at_260ms": 4,
+    "fire_anticipation_pct_at_60ms": 2,
+    "turbo_peak_pct_at_80ms": -18,
+    "turbo_overshoot_pct_at_115ms": 4
+   },
+   "muzzle_by_30fps_frame": {
+    "fire": "- - muzzle_0 muzzle_1 muzzle_2 - - - - -",
+    "fire_turbo": "- - muzzle_0 muzzle_1 muzzle_2",
+    "fire_reduced": "- - muzzle_0 muzzle_0 muzzle_0 - - - - -"
+   },
+   "V32": {
+    "idle": {
+     "static_after_end": true,
+     "gun_at_setup_pose_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "fire": {
+     "static_after_end": true,
+     "gun_at_setup_pose_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "fire_turbo": {
+     "static_after_end": true,
+     "gun_at_setup_pose_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "fire_reduced": {
+     "static_after_end": true,
+     "gun_at_setup_pose_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "puff_a": {
+     "static_after_end": true,
+     "gun_at_setup_pose_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "puff_b": {
+     "static_after_end": true,
+     "gun_at_setup_pose_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "puff_c": {
+     "static_after_end": true,
+     "gun_at_setup_pose_at_end": true,
+     "fx_hidden_at_end": true
+    }
+   },
+   "idle_max_pose_change": 0
+  },
+  "cannon_right.json": {
+   "load": "ok",
+   "durations": {
+    "idle": 1,
+    "fire": 0.32,
+    "fire_turbo": 0.145,
+    "fire_reduced": 0.32,
+    "puff_a": 0.436,
+    "puff_b": 0.436,
+    "puff_c": 0.436
+   },
+   "V30": {
+    "normal_all10_same_gun": {
+     "exact": {
+      "maxAbsDiff": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 8884
+     },
+     "jitter": {
+      "maxAbsDiff": 4.636e-13,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 895
+     }
+    },
+    "normal_sparse_0_3_4_8": {
+     "exact": {
+      "maxAbsDiff": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 8068
+     },
+     "jitter": {
+      "maxAbsDiff": 4.121e-13,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 813
+     }
+    },
+    "normal_sparse_1_2_5_6_7_9": {
+     "exact": {
+      "maxAbsDiff": 0,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 7660
+     },
+     "jitter": {
+      "maxAbsDiff": 4.636e-13,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 771
+     }
+    },
+    "turbo_all10_same_gun": {
+     "exact": {
+      "maxAbsDiff": 5.684e-14,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 9262
+     },
+     "jitter": {
+      "maxAbsDiff": 6.253e-13,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 932
+     }
+    },
+    "turbo_sparse_0_1_4_5_6": {
+     "exact": {
+      "maxAbsDiff": 5.684e-14,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 9082
+     },
+     "jitter": {
+      "maxAbsDiff": 4.583e-13,
+      "attachmentMismatches": 0,
+      "truncatedClips": 0,
+      "comparisons": 914
+     }
+    }
+   },
+   "V30_controls": {
+    "normal_fire_played_at_turbo_150ms_spacing": {
+     "maxAbsDiff": 5.684e-14,
+     "attachmentMismatches": 0,
+     "truncatedClips": 9,
+     "comparisons": 4426
+    },
+    "fire_with_defaultMix_0_1s": {
+     "maxAbsDiff": 143.1,
+     "attachmentMismatches": 0,
+     "truncatedClips": 0,
+     "comparisons": 8884
+    }
+   },
+   "recoil": {
+    "L_plate_px": 323.611,
+    "fire_peak_px_at_140ms": -58.25,
+    "fire_peak_pct_of_L": -18,
+    "fire_overshoot_pct_at_260ms": 4,
+    "fire_anticipation_pct_at_60ms": 2,
+    "turbo_peak_pct_at_80ms": -18,
+    "turbo_overshoot_pct_at_115ms": 4
+   },
+   "muzzle_by_30fps_frame": {
+    "fire": "- - muzzle_0 muzzle_1 muzzle_2 - - - - -",
+    "fire_turbo": "- - muzzle_0 muzzle_1 muzzle_2",
+    "fire_reduced": "- - muzzle_0 muzzle_0 muzzle_0 - - - - -"
+   },
+   "V32": {
+    "idle": {
+     "static_after_end": true,
+     "gun_at_setup_pose_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "fire": {
+     "static_after_end": true,
+     "gun_at_setup_pose_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "fire_turbo": {
+     "static_after_end": true,
+     "gun_at_setup_pose_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "fire_reduced": {
+     "static_after_end": true,
+     "gun_at_setup_pose_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "puff_a": {
+     "static_after_end": true,
+     "gun_at_setup_pose_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "puff_b": {
+     "static_after_end": true,
+     "gun_at_setup_pose_at_end": true,
+     "fx_hidden_at_end": true
+    },
+    "puff_c": {
+     "static_after_end": true,
+     "gun_at_setup_pose_at_end": true,
+     "fx_hidden_at_end": true
+    }
+   },
+   "idle_max_pose_change": 0
+  },
+  "impact.json": {
+   "load": "ok",
+   "durations": {
+    "hit": 0.24,
+    "splash": 0.3
+   },
+   "V31": {
+    "reuse_hit_splash_hit_exact": {
+     "maxAbsDiff": 0,
+     "attachmentMismatches": 0,
+     "truncatedClips": 0,
+     "comparisons": 6601
+    },
+    "reuse_hit_splash_hit_jitter": {
+     "maxAbsDiff": 3.375e-13,
+     "attachmentMismatches": 0,
+     "truncatedClips": 0,
+     "comparisons": 663
+    },
+    "fresh_hit_jitter": {
+     "maxAbsDiff": 1.421e-14,
+     "attachmentMismatches": 0,
+     "truncatedClips": 0,
+     "comparisons": 60
+    },
+    "hit1_vs_hit10": {
+     "maxAbsDiff": 0,
+     "attachmentMismatches": 0,
+     "samples": 151,
+     "note": "two instances, landings 0.38 s and 3.44 s, 1/600 s ticks, 0-250 ms"
+    },
+    "inputs": "the rig has no parameter, event payload, skin or slot colour set by the game: the only inputs are (animation name, start time), so a 1.00x and a 50x round cannot differ"
+   },
+   "V32": {
+    "hit": {
+     "static_after_end": true,
+     "all_fx_hidden_at_end": true
+    },
+    "splash": {
+     "static_after_end": true,
+     "all_fx_hidden_at_end": true
+    }
+   },
+   "last_visible_ms": {
+    "hit_burst": 149,
+    "hit_ring": 179,
+    "hit_shards": 229,
+    "splash_rings": 289,
+    "splash_spray": 239
+   }
+  }
+ },
+ "V30_animation_blocks_identical_across_6_corner_files": true,
+ "animation_block_hash": {
+  "tl": "6b988aaf",
+  "tr": "6b988aaf",
+  "bl": "6b988aaf",
+  "br": "6b988aaf",
+  "left": "6b988aaf",
+  "right": "6b988aaf"
+ }
+}

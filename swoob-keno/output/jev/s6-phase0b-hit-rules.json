@@ -1,0 +1,181 @@
+{
+ "note": "TypeSafe Jev raw responses for docs/HIT-RULES-D14.md (S6 Phase 0). call_1 = the 12 research techniques + 2 open items; call_2 = Tim's 2026-09-22 ruling (cannon Spine rig, turbo/autoplay-100). Endpoint POST https://api.typesafe.ai/v1/systemone, model jev-latest.",
+ "call_1_techniques_and_open_items": {
+  "model": "jev-1.13.0",
+  "answers": {
+   "t1_play_ack": {
+    "type": "choice",
+    "choice": "adopt",
+    "confidence": 0.72,
+    "probabilities": {
+     "refuse": 0.0,
+     "adopt": 0.82,
+     "adopt_with_constraint": 0.18
+    }
+   },
+   "t2_cause_to_effect": {
+    "type": "choice",
+    "choice": "adopt_with_constraint",
+    "confidence": 0.23,
+    "probabilities": {
+     "refuse": 0.03,
+     "adopt": 0.48,
+     "adopt_with_constraint": 0.49
+    }
+   },
+   "t3_hit_stop": {
+    "type": "choice",
+    "choice": "adopt_with_constraint",
+    "confidence": 0.45,
+    "probabilities": {
+     "refuse": 0.01,
+     "adopt": 0.36,
+     "adopt_with_constraint": 0.63
+    }
+   },
+   "t4_identical_flight": {
+    "type": "choice",
+    "choice": "adopt",
+    "confidence": 0.54,
+    "probabilities": {
+     "refuse": 0.04,
+     "adopt": 0.69,
+     "adopt_with_constraint": 0.27
+    }
+   },
+   "t5_clean_cadence": {
+    "type": "choice",
+    "choice": "adopt",
+    "confidence": 0.71,
+    "probabilities": {
+     "refuse": 0.0,
+     "adopt": 0.81,
+     "adopt_with_constraint": 0.19
+    }
+   },
+   "t6_multimodal": {
+    "type": "choice",
+    "choice": "adopt",
+    "confidence": 0.36,
+    "probabilities": {
+     "refuse": 0.01,
+     "adopt": 0.57,
+     "adopt_with_constraint": 0.42
+    }
+   },
+   "t7_information_gain": {
+    "type": "choice",
+    "choice": "adopt",
+    "confidence": 0.25,
+    "probabilities": {
+     "refuse": 0.01,
+     "adopt": 0.5,
+     "adopt_with_constraint": 0.49
+    }
+   },
+   "t8_stagger_ceremony": {
+    "type": "choice",
+    "choice": "adopt_with_constraint",
+    "confidence": 0.6,
+    "probabilities": {
+     "refuse": 0.05,
+     "adopt": 0.22,
+     "adopt_with_constraint": 0.73
+    }
+   },
+   "t9_count_up": {
+    "type": "choice",
+    "choice": "adopt_with_constraint",
+    "confidence": 0.77,
+    "probabilities": {
+     "refuse": 0.04,
+     "adopt": 0.11,
+     "adopt_with_constraint": 0.85
+    }
+   },
+   "t10_prompt_rearm": {
+    "type": "choice",
+    "choice": "adopt",
+    "confidence": 0.35,
+    "probabilities": {
+     "refuse": 0.01,
+     "adopt": 0.56,
+     "adopt_with_constraint": 0.43
+    }
+   },
+   "t11_ambient_independent": {
+    "type": "choice",
+    "choice": "adopt",
+    "confidence": 0.63,
+    "probabilities": {
+     "refuse": 0.01,
+     "adopt": 0.75,
+     "adopt_with_constraint": 0.24
+    }
+   },
+   "t12_refuse_dark_patterns": {
+    "type": "choice",
+    "choice": "refuse",
+    "confidence": 1.0,
+    "probabilities": {
+     "refuse": 1.0,
+     "adopt": 0.0,
+     "adopt_with_constraint": 0.0
+    }
+   },
+   "open1_timing_tolerance": {
+    "type": "choice",
+    "choice": "adopt_with_constraint",
+    "confidence": 0.58,
+    "probabilities": {
+     "refuse": 0.28,
+     "adopt": 0.0,
+     "adopt_with_constraint": 0.72
+    }
+   },
+   "open2_flash_delay": {
+    "type": "choice",
+    "choice": "adopt",
+    "confidence": 0.59,
+    "probabilities": {
+     "refuse": 0.03,
+     "adopt": 0.72,
+     "adopt_with_constraint": 0.25
+    }
+   }
+  },
+  "usage": {
+   "input_tokens": 3411,
+   "output_tokens": 654
+  }
+ },
+ "call_2_tim_ruling_20260922": {
+  "model": "jev-1.13.0",
+  "answers": {
+   "t13_cannon_rig": {
+    "type": "choice",
+    "choice": "adopt_with_constraint",
+    "confidence": 0.97,
+    "probabilities": {
+     "adopt_with_constraint": 0.98,
+     "adopt": 0.02,
+     "refuse": 0.0
+    }
+   },
+   "t14_turbo_autoplay100": {
+    "type": "choice",
+    "choice": "adopt_with_constraint",
+    "confidence": 0.81,
+    "probabilities": {
+     "adopt_with_constraint": 0.87,
+     "adopt": 0.02,
+     "refuse": 0.11
+    }
+   }
+  },
+  "usage": {
+   "input_tokens": 1378,
+   "output_tokens": 107
+  }
+ }
+}

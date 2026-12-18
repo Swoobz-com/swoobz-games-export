@@ -1,0 +1,5 @@
+-      if (!recordKeys && !(late && late.cells > 0)) report.failures.push('s41: neither a full-record key nor a resident late cell was exercised');
+-      if (redKeys < 1 && redCells < 1 && lateRed < 1) report.failures.push('nomask control did not reach any on-screen/full-record/late-cell comparison');
+-    if (!rimUncacheableOneToOne) report.failures.push('phone rim arm: uncacheable branch did not preserve rec.rim / source-cell metadata / rimOne=false');
+-      if (!lateRed) report.failures.push('nomask control did not make the late-cell arm RED');
+-      if (rimUncacheableOneToOne) report.failures.push('nomask control did not make the phone rim property RED');

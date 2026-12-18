@@ -1,0 +1,22 @@
+--- C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/output/env-world-20261001/b2/source-snapshot/zone2-manifest.json	2026-11-07 09:54:14.023714900 +0100
++++ zone2-manifest.60fa4264.json	2026-11-07 11:17:49.341110000 +0100
+@@ -1,8 +1,8 @@
+ {
+  "version": 1,
+  "zone": "zone2",
+- "box": [860, 0, 1790, 420],
+- "note": "B2 zone 2 (top-middle). Periods: P04/P02/P05 rows.per from the plan (0.04 / 0.03 / 0.045 Hz); every other period from the generator ENV/b2/vv/b2/periods.py (plan 3b rule 1, 7 % lint, 31 channels, min ratio 1.071). E3 dropped (ENV/b2/vv/b2/e3-margin.json). box: the plan envelope 860,40-1790,395 grown to y 0 and y 420 so the first env frame (steam top, P04/P05 halo) lies inside it (BUILD-LOG-B2 A1 / gate 1).",
++ "box": [860, 0, 1847, 420],
++ "note": "B2 zone 2 (top-middle). Periods: P04/P02/P05 rows.per from the plan (0.04 / 0.03 / 0.045 Hz); every other period from the generator ENV/b2/vv/b2/periods.py (plan 3b rule 1, 7 % lint, 31 channels, min ratio 1.071). E3 dropped (ENV/b2/vv/b2/e3-margin.json). box: the plan envelope 860,40-1790,395 grown to y 0 and y 420 so the first env frame (steam top, P04/P05 halo) lies inside it (BUILD-LOG-B2 A1 / gate 1), and to x 1847 = the P05 halo's east edge (1512 + 281 + 54; B2 run 2 gate 4.1: the first frame reached x 1845).",
+  "cleanPatches": [
+   { "id": "S01-under", "file": "clean/S01-under.png", "x": 1701, "y": 290, "w": 32, "h": 25, "fill": "harmonic", "note": "plateotty r2 (cut_s01_r2_report.json), md5 c59757d6" },
+   { "id": "ST1-wall", "file": "clean/ST1-wall.png", "x": 905, "y": 71, "w": 104, "h": 195, "fill": "numpy inpaint", "note": "inpaintotty A2b, md5 aebbb51c: the baked ST1 plume removed; the vent (955,235) re-emits" }
+@@ -21,7 +21,7 @@
+  ],
+  "vents": [
+   { "id": "ST1", "x": 955, "y": 235, "clampX": [905, 1015], "pass": "back", "glowAlpha": 0.09, "phaseMs": 2800, "laneAlpha": 0.06,
+-    "note": "drawn in the BACK pass: under the pellets, path lights and cast; laneAlpha 0.06 is PROVISIONAL until the ST1 lane gate (<= 3 L* on lane ink at the heaviest puff) has run (BUILD-LOG-B2 A6)" }
++    "note": "drawn in the BACK pass: under the pellets, path lights and cast; laneAlpha 0.06 MEASURED (B2 run 2 ST1 lane gate, dilated lane cut): lane ink max 1.87 L* desktop / 2.05 L* phone (whole puff loop + the 4 heaviest puffs); 0.08 gives 2.12 / 2.45, 0.10 gives 2.99 / 3.13 (fails), so 0.06 keeps ~1 L* margin" }
+  ],
+  "events": [],
+  "pools": [

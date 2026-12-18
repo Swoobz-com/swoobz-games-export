@@ -1,0 +1,37 @@
+--- boardxl.pre-r3c.html	2026-11-19 20:37:02.956851300 +0100
++++ C:/Users/Erstr/swoobz-work/swoobah-env-world/swoobah-man/boardxl.html	2026-11-19 20:37:34.601708100 +0100
+@@ -69,7 +69,7 @@
+   .bet button.go { border-color: #00f0ff; color: #00f0ff; }
+   .bet .amt { min-width: 84px; text-align: center; color: #ffd166; }
+ 
+-  /* R3B · FEEL. Press answers on pointer-down (.dn, set by a capture listener) and springs
++  /* R3B · FEEL. Press answers on pointer-down (.prs, set by a capture listener) and springs
+      back with a small overshoot. Transitions retarget from the live value, so a second
+      press mid-release never jumps. :active (keys) only on fine pointers: on touch Chrome
+      holds it ~150 ms past the lift, which would delay the release. */
+@@ -79,9 +79,9 @@
+   :is(.bet button, #helpsheet button, #pad .k)::after { content: ''; position: absolute; inset: 0;
+     border-radius: inherit; background: #fff; opacity: 0; pointer-events: none; transition: opacity 200ms ease; }
+   :is(.bet button.go, #pad .k)::after { background: #00f0ff; }
+-  :is(.bet button, #helpsheet button, #pad .k).dn:not(:disabled) { transform: scale(.96);
++  :is(.bet button, #helpsheet button, #pad .k).prs:not(:disabled) { transform: scale(.96);
+     transition-duration: 90ms, 160ms; transition-timing-function: cubic-bezier(.2,0,0,1), ease; }
+-  :is(.bet button, #helpsheet button, #pad .k).dn:not(:disabled)::after { opacity: .16; transition-duration: 0s; }
++  :is(.bet button, #helpsheet button, #pad .k).prs:not(:disabled)::after { opacity: .16; transition-duration: 0s; }
+   @media (hover: hover) and (pointer: fine) {
+     :is(.bet button, #helpsheet button):not(:disabled):hover::after { opacity: .07; }
+     :is(.bet button, #helpsheet button):not(:disabled):active { transform: scale(.96);
+@@ -551,11 +551,11 @@
+ 
+   /* press state on pointer-down, the same frame, for touch too (:active can lag on touch) */
+   var pressed = null;
+-  function release() { if (pressed) { pressed.classList.remove('dn'); pressed = null; } }
++  function release() { if (pressed) { pressed.classList.remove('prs'); pressed = null; } }
+   document.addEventListener('pointerdown', function (e) {
+     var t = e.target && e.target.closest ? e.target.closest('button') : null;
+     release();
+-    if (t && !t.disabled) { pressed = t; t.classList.add('dn'); }
++    if (t && !t.disabled) { pressed = t; t.classList.add('prs'); }
+   }, true);
+   document.addEventListener('pointerup', release, true);
+   document.addEventListener('pointercancel', release, true);

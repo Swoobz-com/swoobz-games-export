@@ -1,0 +1,920 @@
+<title>SWOOBBIRD — playfield mockup</title>
+
+<style>
+  /* ── tokens ──────────────────────────────────────────────────────────── */
+  :root {
+    --orange:     #f0a02e;
+    --blue:       #3a34d6;
+    --rust:       #d2542a;
+
+    --ground:     #f4f1ea;
+    --panel:      #ffffff;
+    --ink:        #10262f;
+    --ink-soft:   #4a6672;
+    --ink-faint:  #7e96a0;
+    --rule:       #d6e0e4;
+    --rule-soft:  #e7eef1;
+    --good:       #1c7a5e;
+    --bad:        #b23320;
+    --accent-ink: #a35f04;
+    --shadow:     0 1px 2px rgba(16,38,47,.06), 0 8px 24px -12px rgba(16,38,47,.18);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground:    #0b1e26;
+      --panel:     #102831;
+      --ink:       #e8f1f4;
+      --ink-soft:  #9db3bc;
+      --ink-faint: #6d8892;
+      --rule:      #1e3d48;
+      --rule-soft: #17333d;
+      --good:      #4fbf9b;
+      --bad:       #f08a72;
+      --accent-ink: #f0a02e;
+      --shadow:    0 1px 2px rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.6);
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground:    #0b1e26;
+    --panel:     #102831;
+    --ink:       #e8f1f4;
+    --ink-soft:  #9db3bc;
+    --ink-faint: #6d8892;
+    --rule:      #1e3d48;
+    --rule-soft: #17333d;
+    --good:      #4fbf9b;
+    --bad:       #f08a72;
+    --accent-ink: #f0a02e;
+    --shadow:    0 1px 2px rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.6);
+  }
+  :root[data-theme="light"] {
+    --ground:    #f4f1ea;
+    --panel:     #ffffff;
+    --ink:       #10262f;
+    --ink-soft:  #4a6672;
+    --ink-faint: #7e96a0;
+    --rule:      #d6e0e4;
+    --rule-soft: #e7eef1;
+    --good:      #1c7a5e;
+    --bad:       #b23320;
+    --accent-ink: #a35f04;
+    --shadow:    0 1px 2px rgba(16,38,47,.06), 0 8px 24px -12px rgba(16,38,47,.18);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font: 400 16px/1.6 "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 32px 20px 88px; }
+
+  /* ── masthead ────────────────────────────────────────────────────────── */
+  .mast { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-bottom: 20px; }
+  h1 {
+    font-family: "Segoe UI Black", "Franklin Gothic Heavy", Futura, Impact, sans-serif;
+    font-weight: 900;
+    font-size: clamp(36px, 6.4vw, 62px);
+    letter-spacing: -.04em;
+    line-height: .9;
+    margin: 6px 0 0;
+    text-wrap: balance;
+  }
+  h1 .o { color: var(--orange); }
+  .kicker {
+    font-size: 11.5px; letter-spacing: .15em; text-transform: uppercase;
+    color: var(--ink-faint); font-weight: 700;
+  }
+  .mast p { margin: 0; max-width: 44ch; color: var(--ink-soft); font-size: 15px; }
+
+  /* ── the playfield ───────────────────────────────────────────────────── */
+  .stage-card {
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .screen { display: block; width: 100%; height: auto; background: #16607d; }
+
+  .deck {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 14px 16px;
+    border-top: 1px solid var(--rule);
+  }
+  .deck .lbl {
+    font-size: 11px; letter-spacing: .13em; text-transform: uppercase;
+    color: var(--ink-faint); font-weight: 700;
+  }
+  button.shot {
+    font: 700 13px/1 "Segoe UI", system-ui, sans-serif;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--rule);
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    transition: background .14s ease, border-color .14s ease, transform .08s ease;
+  }
+  button.shot:hover:not(:disabled) { background: var(--rule-soft); border-color: var(--ink-faint); }
+  button.shot:active:not(:disabled) { transform: translateY(1px); }
+  button.shot:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+  /* outcome class reads as a legend dot, not a decorative rail */
+  button.shot[data-kind]:not([data-kind="reset"])::before {
+    content: ""; display: inline-block;
+    width: 9px; height: 9px; border-radius: 50%;
+    margin-right: 8px; vertical-align: middle; position: relative; top: -1px;
+    background: var(--dot, transparent);
+  }
+  button.shot[data-kind="hit"]  { --dot: var(--good); }
+  button.shot[data-kind="tnt"]  { --dot: var(--orange); }
+  button.shot[data-kind="bust"] { --dot: var(--bad); }
+  button.shot[data-kind="over"] { --dot: var(--bad); }
+  button.shot[data-kind="reset"]{ margin-left: auto; color: var(--ink-soft); }
+  button.shot:disabled { opacity: .35; cursor: default; }
+
+  .readout {
+    font-family: "Cascadia Mono", "SF Mono", Consolas, "Liberation Mono", monospace;
+    font-size: 12.5px; line-height: 1.55; color: var(--ink-soft);
+    padding: 0 16px 15px;
+    min-height: 40px;
+  }
+  .readout b { color: var(--ink); font-weight: 700; }
+  .readout .win { color: var(--good); font-weight: 700; }
+  .readout .die { color: var(--bad); font-weight: 700; }
+
+  /* ── sections ────────────────────────────────────────────────────────── */
+  section { margin-top: 52px; }
+  h2 {
+    font-family: "Segoe UI Black", "Franklin Gothic Heavy", Futura, Impact, sans-serif;
+    font-weight: 900; letter-spacing: -.025em;
+    font-size: 23px; margin: 0 0 6px;
+  }
+  .sub { color: var(--ink-soft); font-size: 15px; margin: 0 0 22px; max-width: 64ch; }
+
+  /* ── stage climb ─────────────────────────────────────────────────────── */
+  .climb { display: flex; flex-direction: column-reverse; gap: 8px; }
+  .climb-head, .rung {
+    display: grid;
+    grid-template-columns: 76px 1fr 96px 92px 96px;
+    gap: 14px;
+  }
+  .rung {
+    align-items: center;
+    padding: 13px 16px;
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+  }
+  .rung.boss { border-color: var(--orange); }
+  .rung .no {
+    font-family: "Segoe UI Black", "Franklin Gothic Heavy", Futura, Impact, sans-serif;
+    font-size: 12px; letter-spacing: .08em; color: var(--ink-faint);
+  }
+  .rung.boss .no { color: var(--orange); }
+  .rung .name { font-weight: 700; font-size: 15px; }
+  .rung .name small { display: block; font-weight: 400; font-size: 13px; color: var(--ink-soft); }
+  .rung .num {
+    font-family: "Cascadia Mono", "SF Mono", Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 15px; text-align: right;
+  }
+  .rung .num.pay { font-weight: 700; }
+  .rung .num.odds { color: var(--ink-soft); font-size: 13.5px; }
+  .rung .num.rtp { color: var(--good); font-size: 13.5px; }
+  .climb-head {
+    padding: 0 16px 4px;
+    font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--ink-faint); font-weight: 700;
+  }
+  .climb-head span:nth-child(n+3) { text-align: right; }
+
+  /* ── squeeze ─────────────────────────────────────────────────────────── */
+  .squeeze { display: grid; grid-template-columns: repeat(auto-fit, minmax(172px, 1fr)); gap: 10px; }
+  .sq {
+    background: var(--panel); border: 1px solid var(--rule); border-radius: 10px;
+    padding: 14px 15px; box-shadow: var(--shadow);
+  }
+  .sq .st { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-faint); font-weight: 700; }
+  .sq .ratio {
+    font-family: "Segoe UI Black", "Franklin Gothic Heavy", Futura, Impact, sans-serif;
+    font-size: 27px; letter-spacing: -.02em; margin: 6px 0 3px;
+    font-variant-numeric: tabular-nums;
+  }
+  .sq .note { font-size: 13px; color: var(--ink-soft); line-height: 1.45; }
+  .sq.hot { border-color: var(--orange); }
+  .sq.hot .ratio { color: var(--orange); }
+
+  /* ── paytable ────────────────────────────────────────────────────────── */
+  .tablewrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 10px; background: var(--panel); box-shadow: var(--shadow); }
+  table { border-collapse: collapse; width: 100%; min-width: 580px; }
+  th, td {
+    padding: 9px 14px; text-align: right;
+    font-family: "Cascadia Mono", "SF Mono", Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 13px;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+  th {
+    font-family: "Segoe UI", system-ui, sans-serif;
+    font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--ink-faint); font-weight: 700;
+    border-bottom: 1px solid var(--rule);
+  }
+  th:first-child, td:first-child { text-align: left; }
+  tr.band td {
+    background: var(--rule-soft);
+    font-family: "Segoe UI", system-ui, sans-serif;
+    font-weight: 700; font-size: 12px; letter-spacing: .04em;
+    color: var(--ink);
+  }
+  tr:last-child td { border-bottom: 0; }
+  td.pay { font-weight: 700; color: var(--ink); }
+  td.chk { color: var(--good); }
+
+  /* ── prose blocks ────────────────────────────────────────────────────── */
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 26px; }
+  .cols p { margin: 0 0 12px; color: var(--ink-soft); font-size: 15px; }
+  .cols h3 { font-size: 15px; margin: 0 0 8px; font-weight: 700; color: var(--ink); }
+  .cols strong { color: var(--ink); }
+  .flag {
+    background: var(--rule-soft);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .flag strong { color: var(--accent-ink, var(--ink)); }
+  .flag p:last-child { margin-bottom: 0; }
+
+  footer {
+    margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--rule);
+    font-size: 13px; color: var(--ink-faint);
+  }
+
+  @media (max-width: 720px) {
+    .climb-head, .rung { grid-template-columns: 54px 1fr 80px; }
+    .rung .odds, .rung .rtp,
+    .climb-head span:nth-child(4), .climb-head span:nth-child(5) { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    button.shot { transition: none; }
+  }
+</style>
+
+<div class="wrap">
+
+  <header class="mast">
+    <div>
+      <div class="kicker">Swoobz Original &middot; mockup for review &middot; nothing built yet</div>
+      <h1>SW<span class="o">OO</span>BBIRD</h1>
+    </div>
+    <p>Five stages, three shots each, a tower full of foxes. Cash out at any kill &mdash; or climb to the boss. Fire the shots below to see how each outcome reads.</p>
+  </header>
+
+  <div class="stage-card">
+    <canvas id="screen" class="screen" width="1400" height="770" aria-label="SWOOBBIRD playfield: a slingshot on the left, a TNT crate mid-air, a fox tower on the right, and a giant Swoob looming behind it"></canvas>
+    <div class="deck">
+      <span class="lbl">Fire</span>
+      <button class="shot" data-kind="hit"  id="b-hit">Clean hit</button>
+      <button class="shot" data-kind="tnt"  id="b-tnt">Grab the TNT &mdash; chain</button>
+      <button class="shot" data-kind="bust" id="b-bust">Bust &mdash; the BIG SWOOB</button>
+      <button class="shot" data-kind="over" id="b-over">Bust &mdash; sails over</button>
+      <button class="shot" data-kind="reset" id="b-reset">Reset stage</button>
+    </div>
+    <div class="readout" id="readout">Stage 1 &mdash; <b>THE OUTPOST</b>. 3 foxes, 3 shots. Holding <b>0.96&times;</b>, next fox pays <b>1.09&times;</b>. The crate sits on the flight path of every shot &mdash; whether the bird grabs it is the reveal.</div>
+  </div>
+
+  <section>
+    <h2>The climb</h2>
+    <p class="sub">Every stage is a cash-out point &mdash; the wagon is always sitting there. The last column is the check that matters: chance-to-reach &times; payout lands on exactly 0.96 on every row, which is why no stopping rule beats any other and there is nothing to grind.</p>
+
+    <div class="climb-head">
+      <span>Stage</span><span>Target</span><span>Clear pays</span><span>Clear odds</span><span>From start</span>
+    </div>
+    <div class="climb">
+      <div class="rung"><span class="no">BAIL</span><span class="name">Send the wagon before you fire<small>the 4% edge, taken up front</small></span><span class="num pay">0.96&times;</span><span class="num odds">&mdash;</span><span class="num rtp">100%</span></div>
+      <div class="rung"><span class="no">ST 1</span><span class="name">THE OUTPOST<small>3 foxes &middot; 3 shots &middot; one per shot</small></span><span class="num pay">1.40&times;</span><span class="num odds">68.57%</span><span class="num rtp">68.57%</span></div>
+      <div class="rung"><span class="no">ST 2</span><span class="name">THE WALL<small>4 foxes &middot; 3 shots &middot; needs one double</small></span><span class="num pay">2.40&times;</span><span class="num odds">58.33%</span><span class="num rtp">40.00%</span></div>
+      <div class="rung"><span class="no">ST 3</span><span class="name">THE KEEP<small>5 foxes &middot; 3 shots &middot; needs two doubles</small></span><span class="num pay">4.50&times;</span><span class="num odds">53.33%</span><span class="num rtp">21.33%</span></div>
+      <div class="rung"><span class="no">ST 4</span><span class="name">THE SPIRE<small>6 foxes &middot; 3 shots &middot; TNT or nothing</small></span><span class="num pay">9.00&times;</span><span class="num odds">50.00%</span><span class="num rtp">10.67%</span></div>
+      <div class="rung boss"><span class="no">BOSS</span><span class="name">THE BIG SWOOB<small>3 phases &middot; 3 shots &middot; the run ends here</small></span><span class="num pay">50.00&times;</span><span class="num odds">18.00%</span><span class="num rtp">1.92%</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Why TNT stops being a bonus</h2>
+    <p class="sub">The shot budget never moves. It is three, every stage, forever. Only the fox count climbs. That one decision turns the crate from a nice surprise into the only way through &mdash; without adding a single rule anyone has to read.</p>
+    <div class="squeeze">
+      <div class="sq"><div class="st">Stage 1</div><div class="ratio">3 / 3</div><div class="note">One fox per shot. You can play it clean.</div></div>
+      <div class="sq"><div class="st">Stage 2</div><div class="ratio">4 / 3</div><div class="note">One shot has to take two. First time you actually <em>want</em> the crate.</div></div>
+      <div class="sq"><div class="st">Stage 3</div><div class="ratio">5 / 3</div><div class="note">Two doubles. Clean play is no longer enough.</div></div>
+      <div class="sq hot"><div class="st">Stage 4</div><div class="ratio">6 / 3</div><div class="note">Every shot doubles, or a chain does it for you. The crate is mandatory.</div></div>
+      <div class="sq hot"><div class="st">Boss</div><div class="ratio">3 / 3</div><div class="note">One phase per shot, no slack at all. A crate skips a phase &mdash; that is the whole prayer.</div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Every fox is a rung</h2>
+    <p class="sub">21 rungs, the whole paytable on one screen. The multiplier ticks up on each kill and you can take it at any of them; the stage rows are just where the fox count and the danger step up. These are exact integers in basis points, which is what makes 96% a proven identity instead of a tuned target.</p>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr><th>Rung</th><th>You hold</th><th>Chance you got here</th><th>Chance &times; payout</th></tr>
+        </thead>
+        <tbody id="paytable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>What I need you to react to</h2>
+    <div class="cols">
+      <div>
+        <h3>The look</h3>
+        <p>Cute, chunky, thick black outlines &mdash; the plush cast translated to flat vector so it survives at game size. The beanie and the orange shades are the identity anchor and they read at any scale, which is exactly what the photoreal renders could not do.</p>
+        <p>The foxes are deliberately a <strong>different body plan</strong>: wide and low, pointed ears, smug. At a glance you always know which one is you.</p>
+      </div>
+      <div>
+        <h3>The BIG SWOOB</h3>
+        <p>He is behind the castle from the first frame, dormant and visible &mdash; not a surprise object but a known threat with unknown timing. He is <strong>what a bust looks like</strong>, not a separate rule you have to be taught.</p>
+        <div class="flag"><p><strong>Open question:</strong> is he also the stage-5 boss, or is the boss a different beast and he stays purely the executioner?</p></div>
+      </div>
+      <div>
+        <h3>The one honest limit</h3>
+        <p>Aim expresses the decision; it does not compute the outcome. Picking a target is a real choice that reshapes your variance &mdash; but where you drag cannot change your odds, because the moment it does, the 96% stops being provable.</p>
+        <p>Every shot flies the <strong>same arc</strong> until it is three-quarters of the way there. You find out late, every single time.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    SWOOBBIRD &middot; standalone game &mdash; no code, math or assets shared with Swoobah Man &middot; mockup only: nothing built, nothing gated.
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ── the money table, exact integer basis points ────────────────────────
+   * Stage ends are pinned; foxes inside a stage interpolate geometrically.
+   * Survival is DERIVED, not tuned:  P(rung n) = M[0] / M[n]
+   * so  P_n · M[n] == 9600 bps == 96.000000%  at every rung, by construction.  */
+  var M0 = 9600;
+  var STAGES = [
+    { no: 1, name: 'THE OUTPOST',   foxes: [10886, 12344, 14000] },
+    { no: 2, name: 'THE WALL',      foxes: [16020, 18332, 20976, 24000] },
+    { no: 3, name: 'THE KEEP',      foxes: [27215, 30862, 34997, 39685, 45000] },
+    { no: 4, name: 'THE SPIRE',     foxes: [50511, 56696, 63640, 71438, 80190, 90000] },
+    { no: 5, name: 'THE BIG SWOOB', boss: true, foxes: [159390, 282280, 500000] }
+  ];
+
+  function xfmt(bps) { return (bps / 10000).toFixed(2) + '×'; }
+  function pfmt(bps) {
+    var p = M0 / bps * 100;
+    return (p >= 10 ? p.toFixed(2) : p.toFixed(3)) + '%';
+  }
+
+  var tb = document.getElementById('paytable');
+  var rows = '<tr><td>start</td><td class="pay">' + xfmt(M0) +
+             '</td><td>100%</td><td class="chk">0.9600</td></tr>';
+  STAGES.forEach(function (s) {
+    rows += '<tr class="band"><td colspan="4">Stage ' + s.no + ' — ' + s.name + ' · ' +
+            s.foxes.length + (s.boss ? ' phases' : ' foxes') + ' · 3 shots</td></tr>';
+    s.foxes.forEach(function (bps, i) {
+      rows += '<tr><td>' + (s.boss ? 'phase ' : 'fox ') + (i + 1) +
+              '</td><td class="pay">' + xfmt(bps) + '</td><td>' + pfmt(bps) +
+              '</td><td class="chk">' + (M0 / bps * (bps / 10000)).toFixed(4) + '</td></tr>';
+    });
+  });
+  tb.innerHTML = rows;
+
+  /* ── playfield ──────────────────────────────────────────────────────── */
+  var cv = document.getElementById('screen');
+  var ctx = cv.getContext('2d');
+  var W = 1400, H = 770, GROUND_Y = 620;
+  var SLING_X = 190, SLING_TOP = 470;
+  var LAUNCH = { x: SLING_X - 20, y: SLING_TOP + 40 };   // 170, 510
+  var APEX   = { x: 1000, y: 470 }, ARC = 260;
+  var REVEAL = 0.72;                     // every shot is identical until here
+  var TNT    = { x: 585, y: 230 };       // sits exactly on the shared arc at t = 0.5
+
+  var HOLD = [9600, 10886, 12344, 14000];
+
+  function freshFoxes() {
+    return [
+      { x: 940,  y: 560, s: 1.00, dead: false },
+      { x: 1075, y: 415, s: 0.92, dead: false },
+      { x: 1222, y: 262, s: 0.86, dead: false }
+    ];
+  }
+
+  var state = {
+    foxes: freshFoxes(), shotsLeft: 3, rung: 0,
+    t: 0, flying: false, kind: null,
+    giant: 0, shake: 0, flash: 0, debris: [], dead: false
+  };
+
+  var C = {
+    skyTop: '#0f4f68', skyBot: '#2b90ad',
+    hill: '#17647e',
+    grass: '#3f8f5c', grassDk: '#2e6f47', dirt: '#6b4a34',
+    blue: '#3a34d6', blueDk: '#241fa3', blueLt: '#5c56ea',
+    orange: '#f0a02e', orangeDk: '#c67d14',
+    cream: '#f2ede3',
+    rust: '#d2542a', rustLt: '#e8763f',
+    wood: '#c08843', woodDk: '#96652c',
+    stone: '#8fa2ab', stoneDk: '#6b7d86',
+    glass: 'rgba(150,225,240,.42)',
+    ink: '#16232b',
+    tnt: '#cf3b28', tntDk: '#962417',
+    dormant: '#0d4a60'
+  };
+  var TAU = Math.PI * 2;
+
+  function rr(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function outline(w) { ctx.lineWidth = w || 5; ctx.strokeStyle = C.ink; ctx.stroke(); }
+
+  /* ── scenery ────────────────────────────────────────────────────────── */
+  function drawSky() {
+    var g = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+    g.addColorStop(0, C.skyTop); g.addColorStop(1, C.skyBot);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(255,255,255,.12)';
+    [[220,150,90],[330,175,62],[980,120,74],[1080,140,54],[660,88,56]].forEach(function (c) {
+      ctx.beginPath(); ctx.arc(c[0], c[1], c[2], 0, TAU); ctx.fill();
+    });
+  }
+  function drawHills() {
+    ctx.fillStyle = C.hill;
+    ctx.beginPath(); ctx.moveTo(0, GROUND_Y);
+    ctx.quadraticCurveTo(230, 400, 470, GROUND_Y);
+    ctx.quadraticCurveTo(700, 415, 980, GROUND_Y);
+    ctx.quadraticCurveTo(1220, 430, W, GROUND_Y);
+    ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+  }
+  function drawGround() {
+    ctx.fillStyle = C.grass; ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
+    ctx.fillStyle = C.grassDk; ctx.fillRect(0, GROUND_Y, W, 14);
+    ctx.fillStyle = C.dirt; ctx.fillRect(0, GROUND_Y + 62, W, H - GROUND_Y - 62);
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(0, GROUND_Y); ctx.lineTo(W, GROUND_Y); ctx.stroke();
+  }
+
+  /* ── the BIG SWOOB ──────────────────────────────────────────────────── */
+  function drawGiant(rise) {
+    var baseY = 560 - rise * 420, cx = 1120;
+    var awake = rise > 0.03;
+    var body = awake ? C.blueDk : C.dormant;
+
+    ctx.save();
+    ctx.globalAlpha = awake ? 1 : 0.62;
+
+    ctx.fillStyle = body;
+    ctx.beginPath(); ctx.ellipse(cx, baseY + 215, 258, 250, 0, 0, TAU); ctx.fill();
+    if (awake) outline(7);
+    ctx.beginPath(); ctx.ellipse(cx, baseY, 212, 188, 0, 0, TAU); ctx.fill();
+    if (awake) outline(7);
+
+    /* beanie */
+    ctx.fillStyle = awake ? C.orangeDk : C.dormant;
+    ctx.beginPath(); ctx.ellipse(cx, baseY - 76, 198, 128, 0, Math.PI, TAU); ctx.closePath(); ctx.fill();
+    if (awake) outline(7);
+    rr(cx - 198, baseY - 82, 396, 46, 10); ctx.fill();
+    if (awake) outline(7);
+
+    /* shades */
+    ctx.fillStyle = awake ? C.orange : C.dormant;
+    rr(cx - 172, baseY - 32, 344, 94, 22); ctx.fill();
+    if (awake) outline(7);
+    if (awake) {
+      ctx.fillStyle = '#101820';
+      rr(cx - 155, baseY - 18, 138, 66, 14); ctx.fill();
+      rr(cx + 17, baseY - 18, 138, 66, 14); ctx.fill();
+    }
+
+    /* the swatting arm */
+    if (rise > 0.35) {
+      ctx.save();
+      ctx.translate(cx - 235, baseY + 150);
+      ctx.rotate(-0.55 - rise * 0.55);
+      ctx.fillStyle = body;
+      rr(-70, -62, 300, 128, 62); ctx.fill(); outline(7);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  /* ── castle ─────────────────────────────────────────────────────────── */
+  function block(x, y, w, h, kind) {
+    if (kind === 'glass') {
+      ctx.fillStyle = C.glass; rr(x, y, w, h, 6); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 3; ctx.stroke();
+      return;
+    }
+    ctx.fillStyle = kind === 'stone' ? C.stone : C.wood;
+    rr(x, y, w, h, 8); ctx.fill(); outline(5);
+    ctx.fillStyle = kind === 'stone' ? C.stoneDk : C.woodDk;
+    ctx.fillRect(x + 9, y + h - 15, w - 18, 8);
+  }
+  function drawCastle() {
+    block(880, 480, 44, 140, 'wood');
+    block(1040, 480, 44, 140, 'wood');
+    block(930, 500, 96, 100, 'glass');
+    block(864, 440, 236, 44, 'stone');
+
+    block(1010, 300, 44, 140, 'wood');
+    block(1172, 300, 44, 140, 'wood');
+    block(1064, 320, 96, 100, 'glass');
+    block(996, 260, 232, 44, 'stone');
+
+    block(1160, 200, 130, 40, 'stone');
+
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 6; ctx.lineCap = 'butt';
+    ctx.beginPath(); ctx.moveTo(1288, 200); ctx.lineTo(1288, 104); ctx.stroke();
+    ctx.fillStyle = C.rust;
+    ctx.beginPath(); ctx.moveTo(1288, 108); ctx.lineTo(1364, 131); ctx.lineTo(1288, 154);
+    ctx.closePath(); ctx.fill(); outline(5);
+  }
+
+  /* ── fox ────────────────────────────────────────────────────────────── */
+  function drawFox(f) {
+    ctx.save();
+    ctx.translate(f.x, f.y); ctx.scale(f.s, f.s);
+    if (f.dead) { ctx.globalAlpha = 0.3; ctx.rotate(0.55); }
+
+    ctx.fillStyle = C.rust;
+    ctx.beginPath();
+    ctx.moveTo(-42, 6);
+    ctx.quadraticCurveTo(-104, -12, -92, -74);
+    ctx.quadraticCurveTo(-58, -40, -34, -22);
+    ctx.closePath(); ctx.fill(); outline(5);
+    ctx.fillStyle = C.cream;
+    ctx.beginPath(); ctx.arc(-92, -68, 17, 0, TAU); ctx.fill(); outline(4);
+
+    ctx.fillStyle = C.rust;
+    ctx.beginPath(); ctx.ellipse(0, 4, 54, 44, 0, 0, TAU); ctx.fill(); outline(5);
+
+    [[-26, -42, -1], [26, -42, 1]].forEach(function (e) {
+      ctx.fillStyle = C.rust;
+      ctx.beginPath();
+      ctx.moveTo(e[0] - 18, e[1] + 6);
+      ctx.lineTo(e[0] + 12 * e[2], e[1] - 46);
+      ctx.lineTo(e[0] + 18, e[1] + 4);
+      ctx.closePath(); ctx.fill(); outline(5);
+      ctx.fillStyle = C.ink;
+      ctx.beginPath();
+      ctx.moveTo(e[0] - 7, e[1] - 13);
+      ctx.lineTo(e[0] + 8 * e[2], e[1] - 39);
+      ctx.lineTo(e[0] + 7, e[1] - 14);
+      ctx.closePath(); ctx.fill();
+    });
+
+    ctx.fillStyle = C.rustLt;
+    ctx.beginPath(); ctx.ellipse(0, -20, 44, 38, 0, 0, TAU); ctx.fill(); outline(5);
+    ctx.fillStyle = C.cream;
+    ctx.beginPath(); ctx.ellipse(0, -6, 27, 20, 0, 0, TAU); ctx.fill(); outline(4);
+    ctx.fillStyle = C.ink;
+    ctx.beginPath(); ctx.ellipse(0, -14, 8, 6, 0, 0, TAU); ctx.fill();
+
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    if (f.dead) {
+      [[-16, -32], [16, -32]].forEach(function (e) {
+        ctx.beginPath();
+        ctx.moveTo(e[0] - 8, e[1] - 8); ctx.lineTo(e[0] + 8, e[1] + 8);
+        ctx.moveTo(e[0] + 8, e[1] - 8); ctx.lineTo(e[0] - 8, e[1] + 8);
+        ctx.stroke();
+      });
+    } else {
+      ctx.fillStyle = C.ink;
+      ctx.beginPath(); ctx.ellipse(-16, -32, 7, 8, 0, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(16, -32, 7, 8, 0, 0, TAU); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-28, -45); ctx.lineTo(-6, -38);
+      ctx.moveTo(28, -45); ctx.lineTo(6, -38);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /* ── SWOOBBIRD ──────────────────────────────────────────────────────── */
+  function drawBird(x, y, rot) {
+    ctx.save();
+    ctx.translate(x, y); ctx.rotate(rot || 0);
+
+    ctx.fillStyle = C.blueDk;
+    ctx.beginPath();
+    ctx.moveTo(-30, 6); ctx.lineTo(-74, -16); ctx.lineTo(-70, 12);
+    ctx.lineTo(-76, 36); ctx.lineTo(-28, 22);
+    ctx.closePath(); ctx.fill(); outline(5);
+
+    ctx.fillStyle = C.blue;
+    ctx.beginPath(); ctx.ellipse(0, 6, 48, 46, 0, 0, TAU); ctx.fill();
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = C.cream; ctx.fillRect(-52, 18, 104, 46);
+    ctx.restore();
+    ctx.beginPath(); ctx.ellipse(0, 6, 48, 46, 0, 0, TAU); outline(5);
+
+    ctx.fillStyle = C.blueLt;
+    ctx.beginPath(); ctx.ellipse(4, 10, 21, 26, -0.35, 0, TAU); ctx.fill(); outline(4);
+
+    ctx.fillStyle = C.blue;
+    ctx.beginPath(); ctx.ellipse(2, -30, 40, 35, 0, 0, TAU); ctx.fill(); outline(5);
+
+    ctx.fillStyle = C.orangeDk;
+    ctx.beginPath(); ctx.moveTo(34, -22); ctx.lineTo(60, -13); ctx.lineTo(34, -4);
+    ctx.closePath(); ctx.fill(); outline(4);
+
+    /* beanie: dome + fold band */
+    ctx.fillStyle = C.orange;
+    ctx.beginPath(); ctx.ellipse(2, -48, 40, 32, 0, Math.PI, TAU); ctx.closePath();
+    ctx.fill(); outline(5);
+    ctx.strokeStyle = C.cream; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-28, -64); ctx.quadraticCurveTo(2, -72, 32, -63); ctx.stroke();
+    ctx.fillStyle = C.orangeDk;
+    rr(-38, -54, 80, 17, 5); ctx.fill(); outline(5);
+
+    /* shades */
+    ctx.fillStyle = C.orange;
+    rr(-34, -40, 74, 25, 8); ctx.fill(); outline(4);
+    ctx.fillStyle = '#101820';
+    rr(-30, -36, 30, 17, 5); ctx.fill();
+    rr(6, -36, 30, 17, 5); ctx.fill();
+
+    ctx.restore();
+  }
+
+  /* ── TNT ────────────────────────────────────────────────────────────── */
+  function drawTNT(lit) {
+    ctx.save();
+    ctx.translate(TNT.x, TNT.y);
+    if (lit) ctx.scale(1.14, 1.14);
+    ctx.fillStyle = C.tnt; rr(-42, -34, 84, 68, 9); ctx.fill(); outline(5);
+    ctx.fillStyle = C.tntDk; ctx.fillRect(-42, -9, 84, 17);
+    ctx.fillStyle = C.cream;
+    ctx.font = '900 25px "Segoe UI Black", "Franklin Gothic Heavy", Impact, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('TNT', 0, 1);
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(20, -34); ctx.quadraticCurveTo(42, -56, 27, -70); ctx.stroke();
+    ctx.fillStyle = lit ? '#ffd84d' : C.orange;
+    ctx.beginPath(); ctx.arc(27, -74, lit ? 13 : 8, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+
+  /* ── slingshot + wagon ──────────────────────────────────────────────── */
+  function drawSling(loaded) {
+    ctx.strokeStyle = '#5a3d22'; ctx.lineWidth = 22; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(SLING_X, GROUND_Y); ctx.lineTo(SLING_X, SLING_TOP + 44); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(SLING_X, SLING_TOP + 50); ctx.lineTo(SLING_X - 42, SLING_TOP); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(SLING_X, SLING_TOP + 50); ctx.lineTo(SLING_X + 42, SLING_TOP); ctx.stroke();
+    ctx.strokeStyle = '#2f2119'; ctx.lineWidth = 9;
+    var bx = loaded ? LAUNCH.x : SLING_X, by = loaded ? LAUNCH.y : SLING_TOP + 20;
+    ctx.beginPath(); ctx.moveTo(SLING_X - 42, SLING_TOP); ctx.lineTo(bx, by);
+    ctx.moveTo(SLING_X + 42, SLING_TOP); ctx.lineTo(bx, by); ctx.stroke();
+  }
+  function drawWagon() {
+    var x = 400, y = GROUND_Y;
+    ctx.fillStyle = C.wood; rr(x - 64, y - 68, 128, 54, 8); ctx.fill(); outline(5);
+    ctx.fillStyle = C.orange;
+    for (var i = 0; i <= Math.min(state.rung, 3); i++) {
+      ctx.beginPath(); ctx.arc(x - 40 + i * 22, y - 76, 13, 0, TAU); ctx.fill(); outline(4);
+    }
+    ctx.fillStyle = '#2f2119';
+    [-36, 36].forEach(function (w) {
+      ctx.beginPath(); ctx.arc(x + w, y - 8, 18, 0, TAU); ctx.fill(); outline(5);
+    });
+    ctx.fillStyle = 'rgba(255,255,255,.9)';
+    ctx.font = '700 15px "Segoe UI", system-ui, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText('SEND IT HOME  →  CASH OUT', x, y - 100);
+  }
+
+  /* ── HUD ────────────────────────────────────────────────────────────── */
+  function drawHUD() {
+    ctx.save();
+    ctx.fillStyle = 'rgba(9,32,42,.74)';
+    rr(28, 26, 486, 96, 14); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.lineWidth = 2; ctx.stroke();
+
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = 'rgba(255,255,255,.55)';
+    ctx.font = '700 13px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText('STAGE 1 OF 5   ·   THE OUTPOST', 48, 58);
+
+    ctx.fillStyle = '#fff';
+    ctx.font = '900 40px "Segoe UI Black", "Franklin Gothic Heavy", Impact, sans-serif';
+    ctx.fillText(xfmt(HOLD[state.rung]), 48, 102);
+
+    ctx.fillStyle = C.orange;
+    ctx.font = '700 14px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText(state.rung < 3 ? 'NEXT FOX  →  ' + xfmt(HOLD[state.rung + 1])
+                                : 'STAGE CLEAR — CLIMB OR CASH', 196, 102);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = 'rgba(255,255,255,.55)';
+    ctx.fillText('SHOTS', 486, 58);
+    for (var i = 0; i < 3; i++) {
+      ctx.beginPath(); ctx.arc(414 + i * 34, 90, 12, 0, TAU);
+      ctx.fillStyle = i < state.shotsLeft ? C.orange : 'rgba(255,255,255,.17)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.lineWidth = 2; ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /* ── trajectory ─────────────────────────────────────────────────────────
+   * ONE shared parabola until REVEAL. Only after that does the shot branch,
+   * so the launch itself can never tell you what you are about to get.      */
+  function shared(t) {
+    return {
+      x: LAUNCH.x + (APEX.x - LAUNCH.x) * t,
+      y: LAUNCH.y + (APEX.y - LAUNCH.y) * t - ARC * 4 * t * (1 - t)
+    };
+  }
+  function branchTarget(kind) {
+    if (kind === 'over') return { x: 1520, y: 150 };   // sails clean over the keep
+    if (kind === 'bust') return { x: 690, y: 640 };    // swatted back down the field
+    if (kind === 'tnt')  return { x: 1075, y: 415 };   // the upper fox
+    return { x: 940, y: 560 };                         // the ground fox
+  }
+  function arcPoint(kind, t) {
+    if (t <= REVEAL) return shared(t);
+    var st = shared(REVEAL), tg = branchTarget(kind);
+    var s = (t - REVEAL) / (1 - REVEAL);
+    var sag = kind === 'over' ? -90 : (kind === 'bust' ? 300 : 60);
+    return {
+      x: st.x + (tg.x - st.x) * s,
+      y: st.y + (tg.y - st.y) * s - sag * 4 * s * (1 - s)
+    };
+  }
+
+  function spawnDebris(x, y, n, col) {
+    for (var i = 0; i < n; i++) {
+      state.debris.push({
+        x: x, y: y,
+        vx: (Math.random() - 0.5) * 16,
+        vy: -Math.random() * 14 - 3,
+        r: 5 + Math.random() * 13,
+        c: col, life: 1
+      });
+    }
+  }
+
+  /* ── frame ──────────────────────────────────────────────────────────── */
+  function frame() {
+    ctx.save();
+    if (state.shake > 0.4) {
+      ctx.translate((Math.random() - .5) * state.shake, (Math.random() - .5) * state.shake);
+      state.shake *= 0.88;
+    } else { state.shake = 0; }
+
+    drawSky();
+    drawHills();
+    drawGiant(state.giant);
+    drawCastle();
+    drawGround();
+    drawWagon();
+    drawSling(!state.flying && !state.dead);
+    state.foxes.forEach(drawFox);
+    drawTNT(state.kind === 'tnt' && state.t > 0.48);
+
+    state.debris = state.debris.filter(function (d) {
+      d.x += d.vx; d.vy += 0.8; d.y += d.vy; d.life -= 0.016;
+      if (d.life <= 0 || d.y > H + 80) return false;
+      ctx.globalAlpha = d.life;
+      ctx.fillStyle = d.c; rr(d.x, d.y, d.r, d.r, 2); ctx.fill();
+      ctx.globalAlpha = 1;
+      return true;
+    });
+
+    if (state.flying) {
+      for (var k = 7; k >= 1; k--) {
+        var tp = arcPoint(state.kind, Math.max(state.t - k * 0.022, 0));
+        ctx.fillStyle = 'rgba(255,255,255,' + (0.30 - k * 0.032) + ')';
+        ctx.beginPath(); ctx.arc(tp.x, tp.y, 9 - k, 0, TAU); ctx.fill();
+      }
+      var p = arcPoint(state.kind, state.t);
+      var q = arcPoint(state.kind, Math.min(state.t + 0.02, 1));
+      drawBird(p.x, p.y, Math.atan2(q.y - p.y, q.x - p.x));
+    } else if (!state.dead) {
+      drawBird(LAUNCH.x, LAUNCH.y, -0.28);
+    }
+
+    if (state.flash > 0.01) {
+      ctx.fillStyle = 'rgba(255,236,180,' + state.flash + ')';
+      ctx.fillRect(0, 0, W, H);
+      state.flash *= 0.86;
+    } else { state.flash = 0; }
+
+    drawHUD();
+    ctx.restore();
+  }
+
+  /* ── shots ──────────────────────────────────────────────────────────── */
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var out = document.getElementById('readout');
+  var fireBtns = ['b-hit', 'b-tnt', 'b-bust', 'b-over'].map(function (id) {
+    return document.getElementById(id);
+  });
+  function setBusy(b) { fireBtns.forEach(function (x) { x.disabled = b; }); }
+
+  function standing() { return state.foxes.filter(function (f) { return !f.dead; }).length; }
+
+  function resolve(kind) {
+    if (kind === 'hit') {
+      state.foxes[0].dead = true;
+      state.rung = Math.min(state.rung + 1, 3);
+      spawnDebris(940, 540, 18, C.wood);
+      state.shake = 20; state.flash = 0.32;
+      out.innerHTML = '<span class="win">FOX DOWN.</span> Holding <b>' + xfmt(HOLD[state.rung]) +
+        '</b> · ' + state.shotsLeft + ' shot' + (state.shotsLeft === 1 ? '' : 's') +
+        ' left · ' + standing() + ' still standing. Cash out here, or reload.';
+    } else if (kind === 'tnt') {
+      state.foxes[0].dead = true; state.foxes[1].dead = true;
+      state.rung = Math.min(state.rung + 2, 3);
+      spawnDebris(1060, 400, 36, C.tnt);
+      spawnDebris(960, 520, 24, C.wood);
+      state.shake = 44; state.flash = 0.78;
+      out.innerHTML = '<span class="win">CHAIN — TWO FOXES, ONE SHOT.</span> Holding <b>' +
+        xfmt(HOLD[state.rung]) + '</b>. This is the shot stage 4 cannot be cleared without.';
+    } else if (kind === 'bust') {
+      state.dead = true;
+      state.shake = 58; state.flash = 0.45;
+      spawnDebris(1000, 420, 22, C.blueDk);
+      out.innerHTML = '<span class="die">THE BIG SWOOB TOOK IT.</span> Run over — <b>' +
+        xfmt(HOLD[state.rung]) + '</b> gone. He was standing there the whole time. ' +
+        'This is <b>what a bust looks like</b>, not a rule anyone had to explain.';
+    } else {
+      state.dead = true; state.shake = 10;
+      out.innerHTML = '<span class="die">SAILED CLEAN OVER THE KEEP.</span> Run over — <b>' +
+        xfmt(HOLD[state.rung]) + '</b> gone. Same launch, same arc as a hit; ' +
+        'it only broke away three-quarters of the way there.';
+    }
+    setBusy(state.dead);
+  }
+
+  function fire(kind) {
+    if (state.flying || state.dead) return;
+    setBusy(true);
+    state.kind = kind;
+    state.shotsLeft = Math.max(state.shotsLeft - 1, 0);
+    if (kind === 'bust') state.giant = 0;
+
+    if (reduced) {
+      state.t = 1;
+      if (kind === 'bust') state.giant = 1;
+      resolve(kind);
+      return;
+    }
+    state.flying = true; state.t = 0;
+
+    (function step() {
+      state.t += 0.0125;
+      if (kind === 'bust' && state.t > REVEAL - 0.14) {
+        state.giant += (1 - state.giant) * 0.15;
+      }
+      if (state.t >= 1) {
+        state.flying = false; state.t = 1;
+        if (kind === 'bust') state.giant = 1;
+        resolve(kind);
+        return;
+      }
+      requestAnimationFrame(step);
+    })();
+  }
+
+  function reset() {
+    state.foxes = freshFoxes();
+    state.shotsLeft = 3; state.rung = 0; state.giant = 0;
+    state.flying = false; state.dead = false;
+    state.debris = []; state.kind = null; state.t = 0;
+    out.innerHTML = 'Stage 1 — <b>THE OUTPOST</b>. 3 foxes, 3 shots. Holding <b>0.96×</b>, ' +
+      'next fox pays <b>1.09×</b>. The crate sits on the flight path of every shot — ' +
+      'whether the bird grabs it is the reveal.';
+    setBusy(false);
+  }
+
+  document.getElementById('b-hit').onclick   = function () { fire('hit'); };
+  document.getElementById('b-tnt').onclick   = function () { fire('tnt'); };
+  document.getElementById('b-bust').onclick  = function () { fire('bust'); };
+  document.getElementById('b-over').onclick  = function () { fire('over'); };
+  document.getElementById('b-reset').onclick = reset;
+
+  (function loop() { frame(); requestAnimationFrame(loop); })();
+})();
+</script>

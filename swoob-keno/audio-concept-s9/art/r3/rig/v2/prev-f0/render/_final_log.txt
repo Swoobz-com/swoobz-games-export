@@ -1,0 +1,54 @@
+}
+plates -> 24 files; basepatch md5 {'bl': 'f855988ba4f3ebee8ffe74320e8f970b', 'br': '2bc54278eacb59c646af86d38f532ea8'}
+bl L 190.52 theta_c 28.394 theta_b 33.880 phi 5.485 m 1 trunnion [276.0, -1170.0] mouth [349.4, -1121.8]
+br L 191.35 theta_c 151.774 theta_b 148.371 phi 3.404 m -1 trunnion [2475.0, -1171.5] mouth [2402.8, -1123.1]
+phone L 190.52 theta_c 28.394 theta_b 33.880 phi 5.485 m 1 trunnion [247.41427, -145.869823] mouth [305.838148, -80.31488]
+bones 7 · slots 8 · animations [{"name":"idle","duration":1,"bones":2,"slots":0,"events":0},{"name":"fire","duration":0.32,"bones":2,"slots":0,"events":1},{"name":"fire_turbo","duration":0.145,"bones":2,"slots":0,"events":1},{"name":"fire_reduced","duration":0.1,"bones":3,"slots":1,"events":1},{"name":"muzzle_a","duration":0.2917,"bones":1,"slots":1,"events":0},{"name":"muzzle_b","duration":0.2917,"bones":1,"slots":1,"events":0}]
+bones 7 · slots 8 · animations [{"name":"idle","duration":1,"bones":2,"slots":0,"events":0},{"name":"fire","duration":0.32,"bones":2,"slots":0,"events":1},{"name":"fire_turbo","duration":0.145,"bones":2,"slots":0,"events":1},{"name":"fire_reduced","duration":0.1,"bones":3,"slots":1,"events":1},{"name":"muzzle_a","duration":0.2917,"bones":1,"slots":1,"events":0},{"name":"muzzle_b","duration":0.2917,"bones":1,"slots":1,"events":0}]
+bones 8 · slots 8 · animations [{"name":"idle","duration":1,"bones":2,"slots":0,"events":0},{"name":"fire","duration":0.32,"bones":2,"slots":0,"events":1},{"name":"fire_turbo","duration":0.145,"bones":2,"slots":0,"events":1},{"name":"fire_reduced","duration":0.1,"bones":3,"slots":1,"events":1},{"name":"muzzle_a","duration":0.2917,"bones":1,"slots":1,"events":0},{"name":"muzzle_b","duration":0.2917,"bones":1,"slots":1,"events":0}]
+bones 4 · slots 5 · animations [{"name":"hit","duration":0.25,"bones":1,"slots":4,"events":0},{"name":"splash","duration":0.3,"bones":2,"slots":4,"events":0}]
+atlas 2048 1024 24 regions
+preview jsons + render recipes written
+== recipes/recipe_raw_cannon.json
+bones 7 · slots 8 · animations [{"name":"idle","duration":1,"bones":2,"slots":0,"events":0},{"name":"fire","duration":0.32,"bones":2,"slots":0,"events":1},{"name":"fire_turbo","duration":0.145,"bones":2,"slots":0,"events":1},{"name":"fire_reduced","duration":0.1,"bones":3,"slots":1,"events":1},{"name":"muzzle_a","duration":0.2917,"bones":1,"slots":1,"events":0},{"name":"muzzle_b","duration":0.2917,"bones":1,"slots":1,"events":0}]
+== recipes/recipe_raw_impact.json
+bones 4 · slots 5 · animations [{"name":"hit","duration":0.25,"bones":1,"slots":4,"events":0},{"name":"splash","duration":0.3,"bones":2,"slots":4,"events":0}]
+== recipes/recipe_render_impact.json
+bones 4 · slots 5 · animations [{"name":"hit_pad","duration":2,"bones":1,"slots":5,"events":0},{"name":"splash_pad","duration":2,"bones":2,"slots":5,"events":0}]
+== recipes/recipe_render_cannon_bl_iso_barrel.json
+bones 7 · slots 8 · animations [{"name":"round_normal","duration":2,"bones":4,"slots":3,"events":3},{"name":"round_turbo","duration":2,"bones":4,"slots":3,"events":8}]
+== recipes/recipe_render_cannon_bl_iso_muzzle.json
+bones 7 · slots 8 · animations [{"name":"round_normal","duration":2,"bones":4,"slots":3,"events":3},{"name":"round_turbo","duration":2,"bones":4,"slots":3,"events":8}]
+== recipes/recipe_render_cannon_bl_iso_nobarrel.json
+bones 7 · slots 8 · animations [{"name":"round_normal","duration":2,"bones":4,"slots":3,"events":3},{"name":"round_turbo","duration":2,"bones":4,"slots":3,"events":8}]
+== recipes/recipe_render_cannon_bl_iso_static.json
+bones 7 · slots 8 · animations [{"name":"round_normal","duration":2,"bones":4,"slots":3,"events":3},{"name":"round_turbo","duration":2,"bones":4,"slots":3,"events":8}]
+== recipes/recipe_render_cannon_bl_preview.json
+bones 7 · slots 8 · animations [{"name":"round_normal","duration":2,"bones":4,"slots":3,"events":3},{"name":"round_turbo","duration":2,"bones":4,"slots":3,"events":8},{"name":"fire_single","duration":2,"bones":3,"slots":2,"events":1},{"name":"fire_reduced_x2","duration":2,"bones":3,"slots":2,"events":2},{"name":"idle","duration":2,"bones":2,"slots":1,"events":0}]
+== recipes/recipe_render_cannon_br_iso_barrel.json
+bones 7 · slots 8 · animations [{"name":"round_normal","duration":2,"bones":4,"slots":3,"events":3},{"name":"round_turbo","duration":2,"bones":4,"slots":3,"events":8}]
+== recipes/recipe_render_cannon_br_iso_muzzle.json
+bones 7 · slots 8 · animations [{"name":"round_normal","duration":2,"bones":4,"slots":3,"events":3},{"name":"round_turbo","duration":2,"bones":4,"slots":3,"events":8}]
+== recipes/recipe_render_cannon_br_iso_nobarrel.json
+bones 7 · slots 8 · animations [{"name":"round_normal","duration":2,"bones":4,"slots":3,"events":3},{"name":"round_turbo","duration":2,"bones":4,"slots":3,"events":8}]
+== recipes/recipe_render_cannon_br_iso_static.json
+bones 7 · slots 8 · animations [{"name":"round_normal","duration":2,"bones":4,"slots":3,"events":3},{"name":"round_turbo","duration":2,"bones":4,"slots":3,"events":8}]
+== recipes/recipe_render_cannon_br_preview.json
+bones 7 · slots 8 · animations [{"name":"round_normal","duration":2,"bones":4,"slots":3,"events":3},{"name":"round_turbo","duration":2,"bones":4,"slots":3,"events":8},{"name":"fire_single","duration":2,"bones":3,"slots":2,"events":1}]
+== recipes/recipe_render_cannon_phone_iso_barrel.json
+bones 8 · slots 8 · animations [{"name":"round_normal","duration":2,"bones":4,"slots":3,"events":3},{"name":"round_turbo","duration":2,"bones":4,"slots":3,"events":8}]
+== recipes/recipe_render_cannon_phone_iso_muzzle.json
+bones 8 · slots 8 · animations [{"name":"round_normal","duration":2,"bones":4,"slots":3,"events":3},{"name":"round_turbo","duration":2,"bones":4,"slots":3,"events":8}]
+== recipes/recipe_render_cannon_phone_iso_nobarrel.json
+bones 8 · slots 8 · animations [{"name":"round_normal","duration":2,"bones":4,"slots":3,"events":3},{"name":"round_turbo","duration":2,"bones":4,"slots":3,"events":8}]
+== recipes/recipe_render_cannon_phone_iso_static.json
+bones 8 · slots 8 · animations [{"name":"round_normal","duration":2,"bones":4,"slots":3,"events":3},{"name":"round_turbo","duration":2,"bones":4,"slots":3,"events":8}]
+== recipes/recipe_render_cannon_phone_preview.json
+bones 8 · slots 8 · animations [{"name":"round_normal","duration":2,"bones":4,"slots":3,"events":3},{"name":"round_turbo","duration":2,"bones":4,"slots":3,"events":8},{"name":"fire_single","duration":2,"bones":3,"slots":2,"events":1}]
+RENDER_DONE
+bl {"round_normal": {"frames": 60, "unique_md5_after_last_shot_end": null}, "round_turbo": {"frames": 60, "unique_md5_after_last_shot_end": null}, "fire_single": {"frames": 60, "unique_md5_after_last_shot_end": null, "unique_md5_from_f11": 1, "f11_equals_f0_rest": true}, "fire_reduced_x2": {"frames": 60, "unique_md5_after_last_shot_end": null}, "idle": {"frames": 60, "unique_md5_after_last_shot_end": null}, "muzzle_gap_round_normal": {"frames_with_muzzle": 25, "max_gap_frame_px": 0.0, "max_gap_plate_px": 0.0, "max_gap_css_px": 0.0, "max_gap_abs_alpha05_css_px": 1.19, "per_frame": [[2, 0.0], [3, 0.0], [4, 0.0], [5, 0.0], [6, 0.0], [7, 0.0], [8, 0.0], [9, 0.0], [10, 0.0], [13, 0.0], [14, 0.0], [15, 0.0], [16, 0.0], [17, 0.0], [18, 0.0], [19, 0.0], [20, 0.0], [23, 0.0], [24, 0.0], [25, 0.0], [26, 0.0], [27, 0.0], [28, 0.0], [29, 0.0], [30, 0.0]]}, "barrel_centroid_along_axis_plate_px_round_nor
+br {"round_normal": {"frames": 60, "unique_md5_after_last_shot_end": null}, "round_turbo": {"frames": 60, "unique_md5_after_last_shot_end": null}, "fire_single": {"frames": 60, "unique_md5_after_last_shot_end": null, "unique_md5_from_f11": 1, "f11_equals_f0_rest": true}, "muzzle_gap_round_normal": {"frames_with_muzzle": 25, "max_gap_frame_px": 0.0, "max_gap_plate_px": 0.0, "max_gap_css_px": 0.0, "max_gap_abs_alpha05_css_px": 1.67, "per_frame": [[2, 0.0], [3, 0.0], [4, 0.0], [5, 0.0], [6, 0.0], [7, 0.0], [8, 0.0], [9, 0.0], [10, 0.0], [13, 0.0], [14, 0.0], [15, 0.0], [16, 0.0], [17, 0.0], [18, 0.0], [19, 0.0], [20, 0.0], [23, 0.0], [24, 0.0], [25, 0.0], [26, 0.0], [27, 0.0], [28, 0.0], [29, 0.0], [30, 0.0]]}, "barrel_centroid_along_axis_plate_px_round_normal": [-0.0, 1.4, -1.4, -22.4, -33.8, -30.2, -13.4, 3.3, 7.5, 1.8, -0.0, 1.0, 3.8, -18.8, -32.7, -31.9, -17.4, 0.7, 7.7, 3.1, -0.0, 0.6], "
+phone {"round_normal": {"frames": 60, "unique_md5_after_last_shot_end": null}, "round_turbo": {"frames": 60, "unique_md5_after_last_shot_end": null}, "fire_single": {"frames": 60, "unique_md5_after_last_shot_end": null, "unique_md5_from_f11": 1, "f11_equals_f0_rest": true}, "muzzle_gap_round_normal": {"frames_with_muzzle": 25, "max_gap_frame_px": 0.0, "max_gap_plate_px": 0.0, "max_gap_css_px": 0.0, "max_gap_abs_alpha05_css_px": 0.38, "per_frame": [[2, 0.0], [3, 0.0], [4, 0.0], [5, 0.0], [6, 0.0], [7, 0.0], [8, 0.0], [9, 0.0], [10, 0.0], [13, 0.0], [14, 0.0], [15, 0.0], [16, 0.0], [17, 0.0], [18, 0.0], [19, 0.0], [20, 0.0], [23, 0.0], [24, 0.0], [25, 0.0], [26, 0.0], [27, 0.0], [28, 0.0], [29, 0.0], [30, 0.0]]}, "barrel_centroid_along_axis_plate_px_round_normal": [0.0, 1.5, -1.2, -22.1, -33.5, -29.9, -13.3, 3.4, 7.4, 1.8, 0.0, 1.0, 3.9, -18.5, -32.3, -31.6, -17.2, 0.7, 7.6, 3.1, 0.0, 0.6], "muz
+desk88 {"a_b_c_consecutive_pairs": [0, 1], "d_all_frames": true, "e_clear_at_292ms": true, "PASS": true} {"alpha>0.0200": {"left": 0, "right": 0, "up": 0, "down": 0}, "alpha>0.0039": {"left": 0, "right": 0, "up": 0, "down": 0}} {"left": 0.165, "right": 0.17, "up": 0.131, "down": 0.094} {"capture": "output/shots-s7r2/desktop-picked.png", "capture_dpr": 1.0, "cell13_box_capture_px": [724, 322, 90, 82], "cell13_width_css": 90.0, "match_err": 42.1, "resample": 1.9556, "cell_px_2x": [176.0, 160.36], "pitch_px_2x": [191.64, 176.0]}
+phone60 {"a_b_c_consecutive_pairs": [0, 1], "d_all_frames": true, "e_clear_at_292ms": true, "PASS": true} {"alpha>0.0200": {"left": 0, "right": 0, "up": 0, "down": 0}, "alpha>0.0039": {"left": 0, "right": 0, "up": 0, "down": 0}} {"left": 0.167, "right": 0.167, "up": 0.138, "down": 0.092} {"capture": "output/shots-s7r2/iphone14pro-picked.png", "capture_dpr": 3.0, "cell13_box_capture_px": [486, 566, 196, 178], "cell13_width_css": 65.33, "match_err": 45.06, "resample": 0.6122, "cell_px_2x": [120.0, 108.98], "pitch_px_2x": [127.35, 116.33]}
+ALL_DONE

@@ -1,0 +1,458 @@
+{
+ "thief-main": {
+  "frames": 394,
+  "seconds": 6.567,
+  "rig": "thief",
+  "layout": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "titles": {
+   "A": "A \u00b7 NEW \u00b7 walk 694 ms (5 cells/cycle)",
+   "B": "B \u00b7 NEW \u00b7 walk 556 ms (4 cells/cycle)",
+   "C": "C \u00b7 LIVE sheet today (player/walk_*)"
+  },
+  "note": "",
+  "view_scale_game_px_per_plate_px": 0.7009,
+  "tile_px_1x": 22.5,
+  "lane_cellpx_1x_range": [
+   22.39,
+   24.38
+  ],
+  "contact": null,
+  "crop_plate_px": [
+   1812.0,
+   409.2,
+   2221.9,
+   754.6
+  ]
+ },
+ "cyan-main": {
+  "frames": 416,
+  "seconds": 6.933,
+  "rig": "cyan",
+  "layout": [
+   [
+    "A",
+    "C"
+   ]
+  ],
+  "titles": {
+   "A": "NEW cyan \u00b7 SIZE PROPOSED 2.00 tiles",
+   "C": "LIVE Blender ghost today (ghosts-small/cyan_*)"
+  },
+  "note": "",
+  "view_scale_game_px_per_plate_px": 0.6423,
+  "tile_px_1x": 22.5,
+  "lane_cellpx_1x_range": [
+   22.04,
+   25.1
+  ],
+  "contact": null,
+  "crop_plate_px": [
+   1630.0,
+   585.1,
+   1997.5,
+   1137.9
+  ]
+ },
+ "I-1": {
+  "frames": 90,
+  "seconds": 1.5,
+  "rig": "thief",
+  "layout": [
+   [
+    "a"
+   ]
+  ],
+  "titles": {
+   "a": "(a) pose swap / cut"
+  },
+  "note": "thief input L at idle f13 (I2 inhale top) -> start (a)",
+  "view_scale_game_px_per_plate_px": 0.7031,
+  "tile_px_1x": 22.5,
+  "lane_cellpx_1x_range": [
+   22.46,
+   22.54
+  ],
+  "contact": "I-1-contact.png",
+  "crop_plate_px": [
+   1940.1,
+   411.2,
+   2221.7,
+   524.3
+  ]
+ },
+ "I-2": {
+  "frames": 96,
+  "seconds": 1.6,
+  "rig": "thief",
+  "layout": [
+   [
+    "a",
+    "c"
+   ]
+  ],
+  "titles": {
+   "a": "(a) pose swap / cut",
+   "c": "(c) baked soft-bone mix"
+  },
+  "note": "thief input D during idle-break B hold (f15): (a) cut | (c) soft-bone mix from B2 (input D keeps the start in the front skin)",
+  "view_scale_game_px_per_plate_px": 0.6778,
+  "tile_px_1x": 22.5,
+  "lane_cellpx_1x_range": [
+   21.79,
+   23.26
+  ],
+  "contact": "I-2-contact.png",
+  "crop_plate_px": [
+   1810.0,
+   406.4,
+   1931.8,
+   713.8
+  ]
+ },
+ "I-3": {
+  "frames": 90,
+  "seconds": 1.5,
+  "rig": "thief",
+  "layout": [
+   [
+    "a"
+   ]
+  ],
+  "titles": {
+   "a": "(a) pose swap / cut"
+  },
+  "note": "thief input L during idle-break A peek hold (f9) -> start (a)",
+  "view_scale_game_px_per_plate_px": 0.7031,
+  "tile_px_1x": 22.5,
+  "lane_cellpx_1x_range": [
+   22.46,
+   22.54
+  ],
+  "contact": "I-3-contact.png",
+  "crop_plate_px": [
+   1940.1,
+   411.2,
+   2221.7,
+   524.3
+  ]
+ },
+ "I-4": {
+  "frames": 96,
+  "seconds": 1.6,
+  "rig": "thief",
+  "layout": [
+   [
+    "a"
+   ]
+  ],
+  "titles": {
+   "a": "(a) pose swap / cut"
+  },
+  "note": "thief turn L->D with the walk at W3 on the turn cell (556 ms walk, 6 cells = 1.5 cycles)",
+  "view_scale_game_px_per_plate_px": 0.7007,
+  "tile_px_1x": 22.5,
+  "lane_cellpx_1x_range": [
+   22.44,
+   23.41
+  ],
+  "contact": "I-4-contact.png",
+  "crop_plate_px": [
+   1811.6,
+   409.2,
+   2093.9,
+   632.6
+  ]
+ },
+ "I-5": {
+  "frames": 96,
+  "seconds": 1.6,
+  "rig": "thief",
+  "layout": [
+   [
+    "a"
+   ]
+  ],
+  "titles": {
+   "a": "(a) pose swap / cut"
+  },
+  "note": "thief second turn 139 ms after the first: L->D at (13,6), D->L at (13,7)",
+  "view_scale_game_px_per_plate_px": 0.7139,
+  "tile_px_1x": 22.5,
+  "lane_cellpx_1x_range": [
+   22.43,
+   22.84
+  ],
+  "contact": "I-5-contact.png",
+  "crop_plate_px": [
+   756.9,
+   292.7,
+   1136.5,
+   435.5
+  ]
+ },
+ "I-6": {
+  "frames": 80,
+  "seconds": 1.333,
+  "rig": "thief",
+  "layout": [
+   [
+    "a"
+   ]
+  ],
+  "titles": {
+   "a": "(a) pose swap / cut"
+  },
+  "note": "thief stop during the turn: the stop lands on the first cell after the corner = turn f3 (f2 is between cells)",
+  "view_scale_game_px_per_plate_px": 0.7007,
+  "tile_px_1x": 22.5,
+  "lane_cellpx_1x_range": [
+   22.46,
+   22.81
+  ],
+  "contact": "I-6-contact.png",
+  "crop_plate_px": [
+   1812.0,
+   409.2,
+   2029.9,
+   556.5
+  ]
+ },
+ "I-7": {
+  "frames": 60,
+  "seconds": 1.0,
+  "rig": "thief",
+  "layout": [
+   [
+    "a"
+   ]
+  ],
+  "titles": {
+   "a": "(a) pose swap / cut"
+  },
+  "note": "thief release inside the start: the stop lands on the first cell = start f3 (f2 is between cells)",
+  "view_scale_game_px_per_plate_px": 0.7042,
+  "tile_px_1x": 22.5,
+  "lane_cellpx_1x_range": [
+   22.49,
+   22.51
+  ],
+  "contact": "I-7-contact.png",
+  "crop_plate_px": [
+   2100.2,
+   413.6,
+   2221.6,
+   524.3
+  ]
+ },
+ "I-8": {
+  "frames": 80,
+  "seconds": 1.333,
+  "rig": "thief",
+  "layout": [
+   [
+    "a",
+    "c"
+   ]
+  ],
+  "titles": {
+   "a": "(a) pose swap / cut",
+   "c": "(c) baked soft-bone mix"
+  },
+  "note": "thief stop from walk W2 (556 ms walk: 5 cells = phase 0.25 = W2): (a) cut | (c) soft-bone mix, bucket W2",
+  "view_scale_game_px_per_plate_px": 0.7033,
+  "tile_px_1x": 22.5,
+  "lane_cellpx_1x_range": [
+   22.46,
+   22.54
+  ],
+  "contact": "I-8-contact.png",
+  "crop_plate_px": [
+   1972.2,
+   411.7,
+   2221.7,
+   524.3
+  ]
+ },
+ "I-9": {
+  "frames": 110,
+  "seconds": 1.833,
+  "rig": "thief",
+  "layout": [
+   [
+    "a"
+   ]
+  ],
+  "titles": {
+   "a": "(a) pose swap / cut"
+  },
+  "note": "thief cash-out while walking L at W2 -> celebrate E = L (a)",
+  "view_scale_game_px_per_plate_px": 0.7033,
+  "tile_px_1x": 22.5,
+  "lane_cellpx_1x_range": [
+   22.46,
+   22.54
+  ],
+  "contact": "I-9-contact.png",
+  "crop_plate_px": [
+   1972.2,
+   411.7,
+   2221.7,
+   524.3
+  ]
+ },
+ "I-10": {
+  "frames": 76,
+  "seconds": 1.267,
+  "rig": "cyan",
+  "layout": [
+   [
+    "a"
+   ]
+  ],
+  "titles": {
+   "a": "(a) pose swap / cut"
+  },
+  "note": "cyan start during the scan hold (scan f10) (a)",
+  "view_scale_game_px_per_plate_px": 0.6536,
+  "tile_px_1x": 22.5,
+  "lane_cellpx_1x_range": [
+   22.48,
+   22.52
+  ],
+  "contact": "I-10-contact.png",
+  "crop_plate_px": [
+   1630.8,
+   586.7,
+   1842.8,
+   713.8
+  ]
+ },
+ "I-11": {
+  "frames": 112,
+  "seconds": 1.867,
+  "rig": "cyan",
+  "layout": [
+   [
+    "0.172-a",
+    "0.172-c"
+   ],
+   [
+    "0.506-a",
+    "0.506-c"
+   ],
+   [
+    "0.839-a",
+    "0.839-c"
+   ]
+  ],
+  "titles": {
+   "0.172-a": "entry phase 0.172 \u00b7 (a) v1 cut",
+   "0.172-c": "entry phase 0.172 \u00b7 (c) hover carry",
+   "0.506-a": "entry phase 0.506 \u00b7 (a) v1 cut",
+   "0.506-c": "entry phase 0.506 \u00b7 (c) hover carry",
+   "0.839-a": "entry phase 0.839 \u00b7 (a) v1 cut",
+   "0.839-c": "entry phase 0.839 \u00b7 (c) hover carry"
+  },
+  "note": "cyan turn R->D at each entry phase 0.172 / 0.506 / 0.839: (a) v1 cut | (c) hover carry (rows)",
+  "view_scale_game_px_per_plate_px": 0.6545,
+  "tile_px_1x": 22.5,
+  "lane_cellpx_1x_range": [
+   22.46,
+   23.09
+  ],
+  "contact": "I-11-contact.png",
+  "crop_plate_px": [
+   1734.2,
+   588.1,
+   1946.1,
+   799.5
+  ]
+ },
+ "I-12": {
+  "frames": 80,
+  "seconds": 1.333,
+  "rig": "cyan",
+  "layout": [
+   [
+    "a"
+   ]
+  ],
+  "titles": {
+   "a": "(a) pose swap / cut"
+  },
+  "note": "cyan stop during the turn: the corner cell arrives at turn f2 (67 ms); the stop fires there (f3 has no cell)",
+  "view_scale_game_px_per_plate_px": 0.655,
+  "tile_px_1x": 22.5,
+  "lane_cellpx_1x_range": [
+   22.48,
+   22.52
+  ],
+  "contact": "I-12-contact.png",
+  "crop_plate_px": [
+   1734.2,
+   588.2,
+   1933.4,
+   714.8
+  ]
+ },
+ "I-13": {
+  "frames": 100,
+  "seconds": 1.667,
+  "rig": "cyan",
+  "layout": [
+   [
+    "a"
+   ]
+  ],
+  "titles": {
+   "a": "(a) pose swap / cut"
+  },
+  "note": "cyan float -> stop at F3 (peak): 4 squares = phase 0.667 = ff8",
+  "view_scale_game_px_per_plate_px": 0.6379,
+  "tile_px_1x": 22.5,
+  "lane_cellpx_1x_range": [
+   21.89,
+   23.14
+  ],
+  "contact": "I-13-contact.png",
+  "crop_plate_px": [
+   1836.0,
+   586.9,
+   1960.8,
+   889.9
+  ]
+ },
+ "I-14": {
+  "frames": 110,
+  "seconds": 1.833,
+  "rig": "cyan",
+  "layout": [
+   [
+    "a"
+   ]
+  ],
+  "titles": {
+   "a": "(a) pose swap / cut"
+  },
+  "note": "cyan junction during a taunt: the taunt continues; the view swaps at T-67 at the same taunt cell",
+  "view_scale_game_px_per_plate_px": 0.6543,
+  "tile_px_1x": 22.5,
+  "lane_cellpx_1x_range": [
+   22.45,
+   23.41
+  ],
+  "contact": "I-14-contact.png",
+  "crop_plate_px": [
+   1734.1,
+   588.1,
+   1952.7,
+   843.7
+  ]
+ }
+}

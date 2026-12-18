@@ -1,0 +1,254 @@
+--- optimization/_xlplay-r18-backup.js	2026-09-23 13:50:23.899328600 +0200
++++ js/xlplay.js	2026-09-23 14:10:25.016817200 +0200
+@@ -1625,6 +1625,8 @@
+   var s41DispSyncBuilds = 0;            // (b) THE RULE: builds under a blit or nested paint - must be 0 (the ONE sanctioned exception is the demanded build below, which is counted apart)
+   var s41DispInBlit = false;            // ... the flag the blit raises so a build can tell
+   var s41DispDraining = false;          // ... a nested paint cannot re-enter the same queue drain
++  var s41DispBlitSource = null;         // r19 item 6: the last s41Blit's body source ('record'|'late'|'direct')
++  var s41DispDrawSource = [null, null, null, null];   // ... per ghost index, reset every top-level paint
+   var s41DispPaintDepth = 0;            // ... 1 is the normal paint; >1 is the sync/re-entrant must-fail
+   var s41DispShotDeadline = 0;          // ... one shared one-shot deadline across both ghost passes
+   var s41DispShotAttempted = false;     // ... the first-build allowance belongs to the whole paint
+@@ -1911,6 +1913,7 @@
+                 recordByteSheetWalkIters: s41DispRecordByteSheetWalkIters,
+                 recordByteWalkItersInPaint: s41DispRecordByteWalkItersInPaint,
+                 recordByteUpdates: s41DispRecordByteUpdates,
++                recordBytesWalked: s41DispRecordBytesWalk(),
+                 latePending: s41DispLatePending, lateQueued: s41DispLateFillQueue.length,
+                 lateHits: s41DispLateHits, lateEvicted: s41DispLateEvicted,
+                 lateFillsOffPaint: s41DispLateFillsOffPaint,
+@@ -1921,7 +1924,7 @@
+                  * `inBlit` proves s41Blit's try/finally never stranded the guard (verify-r9
+                  * finding 8) and `inDemandBuild` proves the sanctioned exception was handed back
+                  * (verify-r9 MAJOR 3) - the one regression that would silence `syncBuilds` without
+-                 * changing any other number. `the harness-served stuck-flag source mutation` is the must-fail for the second. */
++                 * changing any other number. harness kind `demandstick` (tools/s45/_probe-dispagree.mjs) is the must-fail for the second. */
+                 inBlit: s41DispInBlit, inDemandBuild: s41DispInDemandBuild,
+                 shotBudgetMs: S41_DISP_SHOT_BUDGET_MS, shotBuildMsMax: Math.round(s41DispShotBuildMsMax * 100) / 100,
+                 shotSliceMsMax: Math.round(s41DispShotSliceMsMax * 100) / 100 };
+@@ -2224,7 +2227,7 @@
+    *  through this function and through nothing else: the direct fallback's surface, the cells of a
+    *  cached record, the direct rim and the cells of a cached rim. Round 10 had two parallel
+    *  implementations of "one clean resample" - this one, and a per-cell drawImage into a WIDE STRIP
+-   *  inside round 10's `s41DispDrawCopy` (retired in round 12; the harness-served `strip` source mutation in
++   *  inside round 10's `s41DispDrawCopy` (retired in round 12; harness kind `strip` in
+    *  tools/s45/_probe-dispagree.mjs is the must-fail for that class) - and they are not the same operation in Skia: the verifier measured the
+    *  record against the lone-cell draw at up to 85 LSB on 281 of 1719 cells, and 46 of 79 live paints
+    *  broke the <= 1 LSB law at max 10. A strip is not a cell. So the strip is now ASSEMBLED from this
+@@ -2253,7 +2256,12 @@
+    * 12 MiB/figure is the next whole-MiB operating bound with headroom: it produced 0 evictions in
+    * 2/2 measured arms, saturated at 20.932 MiB of live allocations (the session set, not this
+    * constant), and filled at 49.57/s inside A1's same-session bound. Full-record bytes are
+-   * subtracted because they serve the same cells; A4 separately observes live allocations. */
++   * subtracted because they serve the same cells; A4 separately observes live allocations.
++   * Citation (round 19 item 7, comment only): output/perf-s45-20260913/round18/verify/VERDICT.txt:41
++   * (the derivation as quoted and checked: 3643-3955 keys, 19.09-20.93, p90 63-222, 12 MiB), :96
++   * (E1: 18.46-19.36 MiB observed, lateEvicted 0, 23.751 MiB late cap at two figures) and :132
++   * (the two-figure count is the literal S41_GHOST_FIGURES). The 12 is BRIEF-R18's prescription and
++   * stays by ruling (BRIEF-R19 section 3); it is never re-tuned against a gate. */
+   var S41_DISP_LATE_BYTES_PER_FIGURE = 12 * 1024 * 1024;
+   var s41DispLateBytes = 0, s41DispLateReady = 0, s41DispLatePending = 0, s41DispLateHits = 0;
+   var s41DispLateByFigure = {}, s41DispLateWasHit = false, s41DispLateSeq = 0;
+@@ -2301,6 +2309,30 @@
+     s41DispRecordByteUpdates += 1;
+   }
+   function s41DispRecordBytes() { return s41DispRecordBytesCached; }
++  /* Round 19 item 5: THE WALK COUNTER HAS A WRITER. This is the round-17 sheet walk, kept only as
++   * the census's recount (`recordBytesWalked`, read by a harness between paints, never by a miss).
++   * Every sheet iteration increments `recordByteSheetWalkIters`, and the same iteration with a
++   * paint on the stack increments `recordByteWalkItersInPaint`, which must stay 0: the O(1) budget
++   * above is what a miss reads. Must-fail: harness kind `walkinpaint`
++   * (tools/s45/_probe-dispagree.mjs) re-inserts this walk into s41DispLateReserve, and the in-paint
++   * count must then rise on any arm with late misses. */
++  function s41DispRecordBytesWalk() {
++    var C = CS41(), total = 0;
++    if (!C) return 0;
++    var sh = C.__sheets(), fig, clip, skin, q;
++    for (fig in sh) for (clip in sh[fig]) for (skin in sh[fig][clip]) {
++      s41DispRecordByteSheetWalkIters += 1;
++      if (s41DispPaintDepth > 0) s41DispRecordByteWalkItersInPaint += 1;
++      var rec = sh[fig][clip][skin], list = rec && rec.disp;
++      for (q = 0; list && q < list.length; q++) {
++        var d = list[q];
++        if (!d || !d.img) continue;
++        if (d.filled) total += d.cellW * rec.frames * d.cellH * 4;
++        if (d.rimFilled) total += d.rimW * rec.frames * d.rimH * 4;
++      }
++    }
++    return total;
++  }
+   function s41DispLateBudgetBytes() {
+     if (s41DispActiveFigureCountCached === null) s41DispActiveFigureCountCached = Math.max(1, s41BaseFigures().length);
+     return Math.max(0, S41_DISP_LATE_BYTES_PER_FIGURE * s41DispActiveFigureCountCached - s41DispRecordBytesCached);
+@@ -2572,7 +2604,7 @@
+        * be the very thing this catch exists to prevent (verify-r9 finding 8) */
+       try { console.error('swoobah-xlplay: the demanded ' + s41DispLabel(rec, d) + ' copy threw - this frame takes the direct blit', err); } catch (e2) { /* nothing left to report with */ }
+     } finally {
+-      /* the flag is cleared here and nowhere else; the harness-served demand-flag source mutation in
++      /* the flag is cleared here and nowhere else; harness kind `demandstick` in
+        * tools/s45/_probe-dispagree.mjs is the documented must-fail that deletes this line and leaves it raised, so the gate can prove the exemption is covered */
+       s41DispInDemandBuild = false;
+       var ms = root.performance.now() - t0;
+@@ -2727,7 +2759,7 @@
+     /* The shipped arm spends its budget in exact cells, not full strips: with a zero strip cap the
+      * requested frame takes the kernel once and enters the bounded bitmap LRU. The r15-only
+      * prewarm-off comparator restores one r14-style strip slot and continuing LRU churn. */
+-    /* `the harness-served no-cache source mutation` is the explicitly labelled NO-CACHE mechanism comparator: cap 0 means
++    /* harness kind `nocache` (output/perf-s45-20260913/round19/build/a1c-r19.mjs) is the explicitly labelled NO-CACHE mechanism comparator: cap 0 means
+      * neither full records nor late cells exist, so every cacheable cell takes the direct kernel. */
+     var cap = s41DispKeyCap(rec);
+     if (cap <= 0) return null;
+@@ -2907,7 +2939,7 @@
+    *      proved cell opens the strip.
+    *    `prove` 2 = the build's last resort, after LIT_RETRIES (round 11's "drawing it unproved",
+    *      unchanged in meaning): open the strip and keep the cell without a proof.
+-   *    the harness-served `strip` source mutation (the must-fail) replaces this kernel output with null, so the
++   *    harness kind `strip` (tools/s45/_probe-dispagree.mjs, the must-fail) replaces this kernel output with null, so the
+    *      cell is not assembled from the one-cell kernel and cannot be proved; the all-cells pass of
+    *      `_probe-dispagree` must go red under it. */
+   function s41DispCellFill(rec, d, i, slot, prove) {
+@@ -2950,7 +2982,7 @@
+     }
+     if (!ok) {
+       s41DispCellUnproved += 1;
+-      /* only reachable under the harness-served `strip` source mutation (no kernel output to prove):
++      /* only reachable under harness kind `strip` (tools/s45/_probe-dispagree.mjs; no kernel output to prove):
+        * leave nothing half-open, so the invariant above ("a strip exists = its ink was proved")
+        * holds on the control tree too */
+       if (mask && !(slot ? d.rimFilled : d.filled)) {
+@@ -3026,8 +3058,11 @@
+    * work is about the same ~96 cells a second the in-paint form did - in a budgeted slice.
+    *
+    * WHAT HOLDS IT: `fillsInPaint` must be 0 (a lazy fill with a paint on the stack), gated by
+-   * `tools/s41/_probe-s44.mjs` H and RED on the round-12 tree by construction; `the harness-served mask-read source mutation` is
+-   * the must-fail for the mask read itself; and `_probe-dispagree` still holds cached == direct over
++   * `tools/s41/_probe-s44.mjs` H and RED on the round-12 tree by construction; harness kind `nomask`
++   * (tools/s45/_probe-dispagree.mjs) is the must-fail for the mask read itself (measured round 19,
++   * pre-freeze pilot 2026-09-23T12:10Z: the mask read ALONE, late-fill shift off, gives 30 PRODUCT
++   * blank blits and 29 of 30 record-served idle keys RED against the ?disp=off load, 202-228 LSB,
++   * with 29 record cells read back blank; 0 late cells move - that leg is harness kind `lateshift`); and `_probe-dispagree` still holds cached == direct over
+    * every filled cell of every record, which is what makes "fill it later" a cost decision. */
+   var S41_DISP_FILL_SLICE_MS = 2;       // fixed 4 ms gate = 2 x this design budget; one indivisible cell may overrun once
+   var S41_DISP_FILL_TIMEOUT_MS = 40;     // idle work first; bounded fallback only after 40 ms without an idle period
+@@ -3043,9 +3078,13 @@
+   var s41DispDirectCells = 0;           // BODY blits that took the kernel because their cell was not ready yet
+   var s41DispDirectRimCells = 0;        // the same miss class, decomposed for the rim
+   /** Is cell `i` of `d`'s `slot` strip RESIDENT and drawable? A mask read and nothing else - that is
+-   *  the whole of round 13's in-paint cost. `the harness-served mask-read source mutation` is the must-fail (see its declaration):
+-   *  it answers true for any strip that exists, so blank cells get blitted and the agreement gate
+-   *  must go red. */
++   *  the whole of round 13's in-paint cost. Harness kind `nomask` (tools/s45/_probe-dispagree.mjs)
++   *  is the must-fail: it makes this read answer true for any strip that exists. WHAT THE MEASUREMENT
++   *  SHOWS (round 19): the full-record agreement walk and the 12 board keys cannot see it (they read
++   *  filled cells only, and no board key is record-served once the warm has filled), so the RED comes
++   *  from the record-key arm, which samples a record-served state before its fill drains: every
++   *  unfilled cell handed out is a blank body blit (30 blank blits, 29 keys RED at 202-228 LSB in the
++   *  pre-freeze pilot). Only the three blit paths call this; the QC record reads the raw mask. */
+   function s41DispCellReady(d, i, slot) {
+     if (!d || d.evicted) return false;
+     var mask = slot ? d.rimCells : d.cells;
+@@ -3077,7 +3116,7 @@
+    * unexplained 24-frame window left six cells cold on a 30-frame idle and contradicted the nearby
+    * round-13 "NOT KEPT" note. There is no replacement number: rec.frames is the source of truth.
+    * Every frame is marked for the same bounded fill slice; no direct prewarm loop can outrun the
+-   * slice clock. Body and rim use this identical path. `the harness-served no-cache source mutation` remains the mechanism arm. */
++   * slice clock. Body and rim use this identical path. Harness kind `nocache` (output/perf-s45-20260913/round19/build/a1c-r19.mjs) remains the mechanism arm. */
+   function s41DispPrewarmReady(rec, d, slot) {
+     if (!d || d.evicted || !s41DispWarmOpen()) return;
+     if (slot && (!rec.rim || !rec.dispRimReady)) return;
+@@ -3311,6 +3350,7 @@
+    *  `flip` mirrors about the vertical line through x — the root sits ON that line, so a left-
+    *  facing figure is the side skin mirrored with its anchor unmoved. */
+   function s41Blit(ctx, rec, n, x, y, s, flip, cell, bounceMul) {
++    s41DispBlitSource = null;             // r19 item 6: this blit's own body source, set below
+     if (!rec || !rec.img) return null;
+     var i = ((n % rec.frames) + rec.frames) % rec.frames;
+     var d = null;
+@@ -3342,7 +3382,7 @@
+        * is drawn through the kernel, which is the same call at the same pixels, and is MARKED so the
+        * off-paint slice has it filled before the walker comes round to it again. */
+       if (d && d.img && d.cellW === w && d.cellH === h && s41DispCellReady(d, i, 0)) {
+-        src = d.img; sx = i * w; sw = w; sh = h; rec.dispLastBodySource = 'record';
++        src = d.img; sx = i * w; sw = w; sh = h; s41DispBlitSource = 'record';
+       }
+       else if (cacheable) {
+         /* `dw` is the record for MARKING, `d` the record that SERVES: a frame whose body cell is not
+@@ -3351,7 +3391,7 @@
+          * rim scratches a second against 19.1 body, round 13 first form). */
+         if (d && d.img && d.cellW === w && d.cellH === h) { dw = d; s41DispWantCells(rec, d, 0, i); }
+         src = s41DispLateCell(rec, i, w, h, 0);
+-        rec.dispLastBodySource = src ? 'late' : 'direct';
++        s41DispBlitSource = src ? 'late' : 'direct';
+         if (!src) { s41DispWantLateCell(rec, i, w, h, 0); src = s41DispScratch(rec, i, w, h); }
+         if (!s41DispLateWasHit) s41DispDirectCells += 1;
+         sx = 0; sw = w; sh = h; d = null;
+@@ -3371,7 +3411,7 @@
+          * desktop uses (dx/dy rounded, w/h integer), where round 10 and HEAD drew at a fractional
+          * `cb*k` rect. One resample, whole pixels, no cache dependence. */
+         src = rec.img; sx = i * rec.cell[0]; sw = rec.cell[0]; sh = rec.cell[1]; d = null;
+-        rec.dispLastBodySource = 'direct';
++        s41DispBlitSource = 'direct';
+       }
+       if (flip) { left = Math.round(x - w + gm[2]); pivot = (dx + w + left) / 2; } else { left = dx; }
+       /* THE RIM IS AT THE DISPLAY SIZE ON BOTH PATHS, THROUGH THE ONE KERNEL (S45 round 11).
+@@ -7053,6 +7093,7 @@
+      * root, which is the lane midpoint. The contact shadow above and the shockwave ring below are
+      * ENGINE work on the board, not deformation of the character, and both stay. */
+     var rect = s41Blit(ctx, rec, n, g.x, g.y, g.sq, flip, s41Cell(gw), undefined);
++    s41DispDrawSource[i] = s41DispBlitSource;   // r19 item 6: per DRAW (ghost index), never per shared rec
+     /* THE BLINK, over the frame that is already down (track 1), after the lava bounce — which
+      * re-blits the warm sheet and would otherwise show the open eye through the lid.
+      *
+@@ -7096,8 +7137,11 @@
+                       frames: rec.frames, fps: rec.fps, loop: rec.loop,
+                       clipMs: C.clipMs(rec), rect: rect.slice(), sq: g.sq, clockMs: t,
+                       turnMs: turnT, moveInMs: inT, moveOutMs: outT,
+-                      displaySource: rec.dispLastBodySource || 'direct',
+-                      displayServed: rec.dispLastBodySource === 'record' || rec.dispLastBodySource === 'late',
++                      /* ROUND 19 item 6: the source of THIS ghost's body blit in THIS paint, reset to
++                       * null at every top-level paint; a null source means the ghost was not
++                       * blitted through s41Blit this paint, and a harness must treat it as INVALID. */
++                      displaySource: s41DispDrawSource[i],
++                      displayServed: s41DispDrawSource[i] === 'record' || s41DispDrawSource[i] === 'late',
+                       disp: dispRec ? { key: dispRec.key, cellW: dispRec.cellW, cellH: dispRec.cellH,
+                                         ratioX: dispRec.ratioX, ratioY: dispRec.ratioY,
+                                         rim: !!dispRec.rim,
+@@ -7107,8 +7151,11 @@
+                                          * claims, and `_probe-dispagree`'s "served from a record"
+                                          * test needs the second one or its cached arm can quietly
+                                          * be a second direct arm. */
+-                                        cellReady: s41DispCellReady(dispRec, ((n % rec.frames) + rec.frames) % rec.frames, 0),
+-                                        rimCellReady: s41DispCellReady(dispRec, ((n % rec.frames) + rec.frames) % rec.frames, 1) } : null,
++                                        /* ROUND 19: read the MASK itself, not s41DispCellReady, so the
++                                         * mask read's only callers are the three blit paths and a
++                                         * nomask blank-blit count is a count of BLITS. */
++                                        cellReady: !!(!dispRec.evicted && dispRec.cells && dispRec.cells[((n % rec.frames) + rec.frames) % rec.frames]),
++                                        rimCellReady: !!(!dispRec.evicted && dispRec.rimCells && dispRec.rimCells[((n % rec.frames) + rec.frames) % rec.frames]) } : null,
+                       blink: blinkN >= 0, blinkFrame: blinkN };
+     }
+   }
+@@ -7220,6 +7267,7 @@
+     if (s41DispPaintDepth === 1) {
+       s41DispShotDeadline = 0; s41DispShotAttempted = false; s41DispShotPaintMs = 0;
+       s41DispPaintSeq += 1;              // the display cache's whole clock: one tick per top-level paint
++      s41DispDrawSource[0] = s41DispDrawSource[1] = s41DispDrawSource[2] = s41DispDrawSource[3] = null;
+     }
+     try {
+       /* DEV ONLY (`?layers=off` / __layersOff): the ghost layer alone, with its contact shadow and
+@@ -7460,16 +7508,6 @@
+     /* S44 - the display cache's harness hook: run the board scan and start EVERY queued build
+      * now, so a capture never photographs a direct-blit fallback frame. Returns the census; the
+      * caller then waits for `building === 0`. Dev/instrument only. */
+-    /* S45 round 10 - THE AGREEMENT GATE'S SWITCH. `?disp=off` at runtime: read with no argument,
+-     * set with true/false. It exists so `tools/s45/_probe-dispagree.mjs` can paint the SAME pinned
+-     * frame from the cache and from the one-resample scratch IN ONE LOAD, with no reload, no
+-     * re-warm and no scheduling difference between the two arms - the only way the two rasters can
+-     * be compared with nothing but the path itself changing. It flips one boolean the geometry does
+-     * not read, moves no actor, touches no money, and nothing in the game calls it. */
+-    __s41DispOff: function (v) {
+-      if (v !== undefined) { s41DispOff = !!v; if (needsPaint) needsPaint(); }
+-      return s41DispOff;
+-    },
+     /* Round 18: pixel reference kernels are injected by the harness before product load. The
+      * product exports no gate-only scratch surface. */
+     __s41DispWarm: function (oneShotsToo) {

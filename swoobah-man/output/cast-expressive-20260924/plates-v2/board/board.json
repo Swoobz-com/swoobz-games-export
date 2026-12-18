@@ -1,0 +1,179 @@
+{
+ "view_scale": 0.6432,
+ "median_lane_cell_plate_px": 34.396,
+ "thief_frac_of_box": 0.6172,
+ "ghost_frac_of_box": 0.5391,
+ "cells": {
+  "lane": {
+   "col": 13,
+   "row": 7,
+   "centre_plate_px": [
+    928.83,
+    407.12
+   ],
+   "cell_plate_px": 31.912,
+   "screen_cell_px": 20.525,
+   "lava_fraction_nearby": 0.0
+  },
+  "lava": {
+   "col": 16,
+   "row": 13,
+   "centre_plate_px": [
+    991.32,
+    632.14
+   ],
+   "cell_plate_px": 34.45,
+   "screen_cell_px": 22.157,
+   "lava_fraction_nearby": 0.402
+  }
+ },
+ "rows": {
+  "thief-lane": [
+   {
+    "set": "live sheet (today)",
+    "height_px": 41.75
+   },
+   {
+    "set": "clay (approved A)",
+    "height_px": 41.75
+   },
+   {
+    "set": "A-warm",
+    "height_px": 41.75
+   },
+   {
+    "set": "B-vivid",
+    "height_px": 41.75
+   },
+   {
+    "set": "C-sunlit-form",
+    "height_px": 41.75
+   }
+  ],
+  "cyan-eyes-lane": [
+   {
+    "variant": "OLD S46 eyes, rest (idle f0) - s41 size",
+    "height_px": 33.59
+   },
+   {
+    "variant": "NEW eyes, rest (idle f0, lid 0.5) - s41 size",
+    "height_px": 33.59
+   },
+   {
+    "variant": "NEW eyes, open (lid 0) - s41 size",
+    "height_px": 33.59
+   },
+   {
+    "variant": "NEW eyes, eager (perk P2) - s41 size",
+    "height_px": 39.0
+   },
+   {
+    "variant": "live default cyan today (Blender ghost)",
+    "height_px": 41.8
+   }
+  ],
+  "cyan-sizes-lane": [
+   {
+    "variant": "O1 s41 size",
+    "height_px": 33.59
+   },
+   {
+    "variant": "O2 live-ghost size",
+    "height_px": 41.8
+   },
+   {
+    "variant": "O3 peer-of-thief size",
+    "height_px": 41.75
+   },
+   {
+    "variant": "thief B-vivid (reference)",
+    "height_px": 41.75
+   }
+  ],
+  "thief-lava": [
+   {
+    "set": "live sheet (today)",
+    "height_px": 45.07
+   },
+   {
+    "set": "clay (approved A)",
+    "height_px": 45.07
+   },
+   {
+    "set": "A-warm",
+    "height_px": 45.07
+   },
+   {
+    "set": "B-vivid",
+    "height_px": 45.07
+   },
+   {
+    "set": "C-sunlit-form",
+    "height_px": 45.07
+   }
+  ],
+  "cyan-eyes-lava": [
+   {
+    "variant": "OLD S46 eyes, rest (idle f0) - s41 size",
+    "height_px": 36.26
+   },
+   {
+    "variant": "NEW eyes, rest (idle f0, lid 0.5) - s41 size",
+    "height_px": 36.26
+   },
+   {
+    "variant": "NEW eyes, open (lid 0) - s41 size",
+    "height_px": 36.26
+   },
+   {
+    "variant": "NEW eyes, eager (perk P2) - s41 size",
+    "height_px": 42.1
+   },
+   {
+    "variant": "live default cyan today (Blender ghost)",
+    "height_px": 45.12
+   }
+  ],
+  "cyan-sizes-lava": [
+   {
+    "variant": "O1 s41 size",
+    "height_px": 36.26
+   },
+   {
+    "variant": "O2 live-ghost size",
+    "height_px": 45.12
+   },
+   {
+    "variant": "O3 peer-of-thief size",
+    "height_px": 45.07
+   },
+   {
+    "variant": "thief B-vivid (reference)",
+    "height_px": 45.07
+   }
+  ]
+ },
+ "at_median_cell": {
+  "screen_cell_px": 22.123,
+  "thief_px": 45.0,
+  "cyan_s41_px": 36.2,
+  "live_ghost_px": 45.05
+ },
+ "cyan_size_options": {
+  "O1 current s41 (board_px_tall 45)": {
+   "scale_vs_s41": 1.0,
+   "px_at_median": 36.2,
+   "board_px_tall": 45.0
+  },
+  "O2 live Blender ghost (D f0, alpha>128)": {
+   "scale_vs_s41": 1.2445,
+   "px_at_median": 45.05,
+   "board_px_tall": 56.0
+  },
+  "O3 peer of the thief (same figure height)": {
+   "scale_vs_s41": 1.2431,
+   "px_at_median": 45.0,
+   "board_px_tall": 55.94
+  }
+ }
+}

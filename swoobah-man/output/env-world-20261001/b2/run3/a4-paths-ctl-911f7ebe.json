@@ -1,0 +1,367 @@
+{
+ "cases": [
+  {
+   "name": "ctl-all-ok",
+   "expect": {
+    "z1": "ready",
+    "z2": "ready"
+   },
+   "note": null,
+   "st": {
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "lane cut: 18 lane cells subtracted from the flow of 989,241",
+     "lane cut: 5 lane cells subtracted from the flow of 1331,234",
+     "flow exclude: 1 footprints subtracted from the flow of 1331,234",
+     "lane cut: 21 lane cells subtracted from the flow of 1512,239",
+     "flow exclude: 1 footprints subtracted from the flow of 1512,239"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null
+     },
+     {
+      "id": "zone2",
+      "ready": true,
+      "failed": null
+     }
+    ],
+    "mode": "new",
+    "protoKeys": [],
+    "evCount": 1
+   },
+   "errs": [],
+   "nErrConsole": 0,
+   "pix": [
+    {
+     "pin": 4200,
+     "ref": "ctl-all-ok",
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "pin": 24382,
+     "ref": "ctl-all-ok",
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "pixRef": "B",
+   "bad": [],
+   "ok": true,
+   "sec": 5
+  },
+  {
+   "name": "ctl-z2-404",
+   "expect": {
+    "z1": "ready",
+    "z2": "dropped"
+   },
+   "note": null,
+   "st": {
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "assets/env-world/zone2/manifest.json (HTTP 404)"
+     }
+    ],
+    "mode": "new",
+    "protoKeys": [],
+    "evCount": 1
+   },
+   "errs": [
+    "console: EnvWorld: zone zone2: could not load assets/env-world/zone2/manifest.json (HTTP 404); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "nErrConsole": 2,
+   "pix": [
+    {
+     "pin": 4200,
+     "ref": "ctl-z2-404",
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "pin": 24382,
+     "ref": "ctl-z2-404",
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "pixRef": "N",
+   "bad": [],
+   "ok": true,
+   "sec": 5
+  },
+  {
+   "name": "idx-traversal",
+   "expect": {
+    "z1": "ready",
+    "z2": "dropped"
+   },
+   "note": null,
+   "st": {
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "assets/env-world/../../serve.mjs (Unexpected token '/', \"/* Swoobah\"... is not valid JSON)"
+     }
+    ],
+    "mode": "new",
+    "protoKeys": [],
+    "evCount": 1
+   },
+   "errs": [
+    "console: EnvWorld: zone zone2: could not load assets/env-world/../../serve.mjs (Unexpected token '/', \"/* Swoobah\"... is not valid JSON); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "nErrConsole": 1,
+   "travRequests": [
+    "serve.mjs 200"
+   ],
+   "escaped": true,
+   "travAny": [
+    "serve.mjs 200"
+   ],
+   "zone2Reqs": 0,
+   "pix": [
+    {
+     "pin": 4200,
+     "ref": "ctl-z2-404",
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "pin": 24382,
+     "ref": "ctl-z2-404",
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "pixRef": "N",
+   "bad": [],
+   "ok": true,
+   "sec": 5
+  },
+  {
+   "name": "idx-absolute-url",
+   "expect": {
+    "z1": "ready",
+    "z2": "dropped"
+   },
+   "note": null,
+   "st": {
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "assets/env-world/https://example.invalid/m.json (HTTP 404)"
+     }
+    ],
+    "mode": "new",
+    "protoKeys": [],
+    "evCount": 1
+   },
+   "errs": [
+    "console: EnvWorld: zone zone2: could not load assets/env-world/https://example.invalid/m.json (HTTP 404); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "nErrConsole": 2,
+   "travRequests": [],
+   "escaped": false,
+   "travAny": [
+    "assets/env-world/https://example.invalid/m.json 404"
+   ],
+   "zone2Reqs": 0,
+   "pix": [
+    {
+     "pin": 4200,
+     "ref": "ctl-z2-404",
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "pin": 24382,
+     "ref": "ctl-z2-404",
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "pixRef": "N",
+   "bad": [],
+   "ok": true,
+   "sec": 5
+  },
+  {
+   "name": "man-traversal-layer",
+   "expect": {
+    "z1": "ready",
+    "z2": "dropped"
+   },
+   "note": null,
+   "st": {
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "assets/env-world/zone2/../../../serve.mjs"
+     }
+    ],
+    "mode": "new",
+    "protoKeys": [],
+    "evCount": 1
+   },
+   "errs": [
+    "console: EnvWorld: zone zone2: could not load assets/env-world/zone2/../../../serve.mjs; this zone stays on the old board (the other zones are not affected)"
+   ],
+   "nErrConsole": 1,
+   "travRequests": [
+    "serve.mjs 200"
+   ],
+   "escaped": true,
+   "travAny": [
+    "serve.mjs 200"
+   ],
+   "zone2Reqs": 7,
+   "pix": [
+    {
+     "pin": 4200,
+     "ref": "ctl-z2-404",
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "pin": 24382,
+     "ref": "ctl-z2-404",
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "pixRef": "N",
+   "bad": [],
+   "ok": true,
+   "sec": 5
+  },
+  {
+   "name": "man-traversal-mask",
+   "expect": {
+    "z1": "ready",
+    "z2": "dropped"
+   },
+   "note": null,
+   "st": {
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "assets/env-world/zone2/../../../js/lavatiles.js"
+     }
+    ],
+    "mode": "new",
+    "protoKeys": [],
+    "evCount": 1
+   },
+   "errs": [
+    "console: EnvWorld: zone zone2: could not load assets/env-world/zone2/../../../js/lavatiles.js; this zone stays on the old board (the other zones are not affected)"
+   ],
+   "nErrConsole": 1,
+   "travRequests": [
+    "js/lavatiles.js 200"
+   ],
+   "escaped": true,
+   "travAny": [
+    "js/lavatiles.js 200"
+   ],
+   "zone2Reqs": 6,
+   "pix": [
+    {
+     "pin": 4200,
+     "ref": "ctl-z2-404",
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "pin": 24382,
+     "ref": "ctl-z2-404",
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "pixRef": "N",
+   "bad": [],
+   "ok": true,
+   "sec": 5
+  }
+ ],
+ "refs": {}
+}

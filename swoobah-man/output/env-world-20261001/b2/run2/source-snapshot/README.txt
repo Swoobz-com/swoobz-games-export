@@ -1,0 +1,1 @@
+Order of application on 4e534cb3 / 53e8ec78: apply_run2.py (runs fix_st1cut.py, F-STALL, F-DOC, F-BOX + the manifest notes) -> envworld a3672be2; then fix_ownpools.py in place -> envworld 911f7ebe. zones.json unchanged (f523e1e9).

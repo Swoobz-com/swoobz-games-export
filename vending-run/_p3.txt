@@ -1,0 +1,12 @@
+const b=await puppeteer.launch({executablePath:EXE,headless:false,args:['--window-size=1960,1120','--autoplay-policy=no-user-gesture-required','--force-device-scale-factor=1'],defaultViewport:null})
+const rows=[]
+try{
+for(const [w,h] of FOLDS){
+ const tag=w+'x'+h; const p=await b.newPage()
+ await p.setViewport({width:w,height:h,deviceScaleFactor:1})
+ await p.goto(URL,{waitUntil:'networkidle2',timeout:45000}); await sleep(5200)
+ const S={}
+ S.ready=await p.evaluate(M); await p.screenshot({path:OUT+'/A-'+tag+'-ready.png'})
+ const cta=await p.evaluate(()=>{const c=[...document.querySelectorAll('button')].find(e=>/^VEND\b/i.test((e.textContent||'').replace(/\s+/g,' ').trim()));if(!c)return null;const r=c.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2}})
+ if(cta){await p.mouse.click(cta.x,cta.y)}
+ await sleep(1200)

@@ -1,0 +1,424 @@
+{
+ "_render": {
+  "sample_rate": 48000,
+  "bit_depth": 24,
+  "dither": "none",
+  "length_samples": 1008000,
+  "length_s": 21.0,
+  "music": "A mus_a_cozy_harbour_loop.wav (edit/ WAV master; the web build plays an Ogg Opus 160k copy)",
+  "ambience": "amb_harbour_loop.wav",
+  "engine_source": "web/s9audio.js sha256 3e99e268af3cc91d70f47c759b6f36f2932c8b0a0e429a8c32e89b121ff85784",
+  "bus_gains": {
+   "sfx": 0.7224999999999999,
+   "music": 0.30250000000000005,
+   "amb": 0.36,
+   "engine_master_dB": -1.0
+  },
+  "cue_gains_of_record": {
+   "PRESS": 0.35,
+   "BREAK": 0.55,
+   "LAND": 0.55,
+   "UNPICK": 0.3,
+   "CANNON": 0.8,
+   "DRAWN": 0.3,
+   "HIT": 0.75,
+   "CHEST": 0.55,
+   "SINK": 0.4,
+   "HINGE": 0.45,
+   "JINGLE": 0.5
+  },
+  "processing_on_bus": "none (no limiter, no compressor, no clip)",
+  "true_peak_method": "4x oversampling, scipy resample_poly (Kaiser FIR), max |x|",
+  "loudest_file_before_trim": "cannonC_+4dB",
+  "loudest_truepeak_before_trim_dBTP": -1.935,
+  "master_trim_dB": 0.0,
+  "master_trim_linear": 1.0,
+  "master_trim_note": "ONE trim for all five files, on top of the engine master -1 dB; 0 dB would mean the in-game level at default sliders",
+  "impact_boost_dB": 2.0,
+  "impact_boost_linear": 1.2589254117941673,
+  "variants": {
+   "cannonC_+0dB": {
+    "cannon_mult": 1.0,
+    "impact_mult": 1.0
+   },
+   "cannonC_+2dB": {
+    "cannon_mult": 1.2589254117941673,
+    "impact_mult": 1.0
+   },
+   "cannonC_+4dB": {
+    "cannon_mult": 1.5848931924611136,
+    "impact_mult": 1.0
+   },
+   "impact_+0dB": {
+    "cannon_mult": 1.0,
+    "impact_mult": 1.0
+   },
+   "impact_+2dB": {
+    "cannon_mult": 1.0,
+    "impact_mult": 1.2589254117941673
+   }
+  }
+ },
+ "cannonC_+0dB": {
+  "integrated_LUFS": -24.15,
+  "true_peak_dBTP": -5.92,
+  "sample_peak_dBFS": -6.01,
+  "ffmpeg_ebur128": {
+   "I_LUFS": -24.2,
+   "truepeak_dBTP": -5.9
+  },
+  "cannon_only_momentary_LUFS_M_per_shot": -24.68,
+  "cannon_over_bed_at_shots_dB": 8.8,
+  "draw_max_momentary_LUFS_M": -18.69,
+  "impact": {
+   "per_hit": [
+    {
+     "round": 0,
+     "k": 1,
+     "impact_ms": 6730.0,
+     "next_boom_in_window": true,
+     "impact_vs_rest_of_mix_Kw_dB": -2.29,
+     "mix_peak_in_window_dBFS": -6.93,
+     "impact_vs_next_boom_Kw_dB": -2.22,
+     "impact_vs_next_boom_1k6k_dB": 1.83
+    },
+    {
+     "round": 0,
+     "k": 5,
+     "impact_ms": 8090.0,
+     "next_boom_in_window": true,
+     "impact_vs_rest_of_mix_Kw_dB": -2.32,
+     "mix_peak_in_window_dBFS": -6.88,
+     "impact_vs_next_boom_Kw_dB": -2.22,
+     "impact_vs_next_boom_1k6k_dB": 1.83
+    },
+    {
+     "round": 0,
+     "k": 9,
+     "impact_ms": 9450.0,
+     "next_boom_in_window": false,
+     "impact_vs_rest_of_mix_Kw_dB": 23.12,
+     "mix_peak_in_window_dBFS": -9.22
+    },
+    {
+     "round": 1,
+     "k": 2,
+     "impact_ms": 13070.0,
+     "next_boom_in_window": true,
+     "impact_vs_rest_of_mix_Kw_dB": -2.4,
+     "mix_peak_in_window_dBFS": -6.74,
+     "impact_vs_next_boom_Kw_dB": -2.22,
+     "impact_vs_next_boom_1k6k_dB": 1.83
+    },
+    {
+     "round": 1,
+     "k": 6,
+     "impact_ms": 14430.0,
+     "next_boom_in_window": true,
+     "impact_vs_rest_of_mix_Kw_dB": -2.19,
+     "mix_peak_in_window_dBFS": -6.63,
+     "impact_vs_next_boom_Kw_dB": -2.22,
+     "impact_vs_next_boom_1k6k_dB": 1.83
+    }
+   ],
+   "mean_impact_vs_next_boom_Kw_dB": -2.22,
+   "mean_impact_vs_next_boom_1k6k_dB": 1.83,
+   "mean_impact_vs_rest_of_mix_Kw_dB_with_next_boom": -2.3,
+   "impact_vs_rest_of_mix_Kw_dB_no_next_boom": [
+    23.12
+   ],
+   "mean_mix_peak_in_impact_window_dBFS": -6.79,
+   "window": "impact contact (t_doc = L+10) to +100 ms; K-weighted energy; 1-6 kHz = 4th-order Butterworth band-pass"
+  }
+ },
+ "cannonC_+2dB": {
+  "integrated_LUFS": -23.28,
+  "true_peak_dBTP": -3.93,
+  "sample_peak_dBFS": -4.02,
+  "ffmpeg_ebur128": {
+   "I_LUFS": -23.3,
+   "truepeak_dBTP": -3.9
+  },
+  "cannon_only_momentary_LUFS_M_per_shot": -22.68,
+  "cannon_over_bed_at_shots_dB": 10.8,
+  "draw_max_momentary_LUFS_M": -17.63,
+  "impact": {
+   "per_hit": [
+    {
+     "round": 0,
+     "k": 1,
+     "impact_ms": 6730.0,
+     "next_boom_in_window": true,
+     "impact_vs_rest_of_mix_Kw_dB": -4.26,
+     "mix_peak_in_window_dBFS": -5.16,
+     "impact_vs_next_boom_Kw_dB": -4.22,
+     "impact_vs_next_boom_1k6k_dB": -0.17
+    },
+    {
+     "round": 0,
+     "k": 5,
+     "impact_ms": 8090.0,
+     "next_boom_in_window": true,
+     "impact_vs_rest_of_mix_Kw_dB": -4.29,
+     "mix_peak_in_window_dBFS": -5.12,
+     "impact_vs_next_boom_Kw_dB": -4.22,
+     "impact_vs_next_boom_1k6k_dB": -0.17
+    },
+    {
+     "round": 0,
+     "k": 9,
+     "impact_ms": 9450.0,
+     "next_boom_in_window": false,
+     "impact_vs_rest_of_mix_Kw_dB": 23.12,
+     "mix_peak_in_window_dBFS": -9.22
+    },
+    {
+     "round": 1,
+     "k": 2,
+     "impact_ms": 13070.0,
+     "next_boom_in_window": true,
+     "impact_vs_rest_of_mix_Kw_dB": -4.33,
+     "mix_peak_in_window_dBFS": -5.01,
+     "impact_vs_next_boom_Kw_dB": -4.22,
+     "impact_vs_next_boom_1k6k_dB": -0.17
+    },
+    {
+     "round": 1,
+     "k": 6,
+     "impact_ms": 14430.0,
+     "next_boom_in_window": true,
+     "impact_vs_rest_of_mix_Kw_dB": -4.17,
+     "mix_peak_in_window_dBFS": -4.92,
+     "impact_vs_next_boom_Kw_dB": -4.22,
+     "impact_vs_next_boom_1k6k_dB": -0.17
+    }
+   ],
+   "mean_impact_vs_next_boom_Kw_dB": -4.22,
+   "mean_impact_vs_next_boom_1k6k_dB": -0.17,
+   "mean_impact_vs_rest_of_mix_Kw_dB_with_next_boom": -4.26,
+   "impact_vs_rest_of_mix_Kw_dB_no_next_boom": [
+    23.12
+   ],
+   "mean_mix_peak_in_impact_window_dBFS": -5.05,
+   "window": "impact contact (t_doc = L+10) to +100 ms; K-weighted energy; 1-6 kHz = 4th-order Butterworth band-pass"
+  }
+ },
+ "cannonC_+4dB": {
+  "integrated_LUFS": -22.08,
+  "true_peak_dBTP": -1.93,
+  "sample_peak_dBFS": -2.03,
+  "ffmpeg_ebur128": {
+   "I_LUFS": -22.1,
+   "truepeak_dBTP": -1.9
+  },
+  "cannon_only_momentary_LUFS_M_per_shot": -20.68,
+  "cannon_over_bed_at_shots_dB": 12.8,
+  "draw_max_momentary_LUFS_M": -16.34,
+  "impact": {
+   "per_hit": [
+    {
+     "round": 0,
+     "k": 1,
+     "impact_ms": 6730.0,
+     "next_boom_in_window": true,
+     "impact_vs_rest_of_mix_Kw_dB": -6.25,
+     "mix_peak_in_window_dBFS": -3.22,
+     "impact_vs_next_boom_Kw_dB": -6.22,
+     "impact_vs_next_boom_1k6k_dB": -2.17
+    },
+    {
+     "round": 0,
+     "k": 5,
+     "impact_ms": 8090.0,
+     "next_boom_in_window": true,
+     "impact_vs_rest_of_mix_Kw_dB": -6.27,
+     "mix_peak_in_window_dBFS": -3.13,
+     "impact_vs_next_boom_Kw_dB": -6.22,
+     "impact_vs_next_boom_1k6k_dB": -2.17
+    },
+    {
+     "round": 0,
+     "k": 9,
+     "impact_ms": 9450.0,
+     "next_boom_in_window": false,
+     "impact_vs_rest_of_mix_Kw_dB": 23.12,
+     "mix_peak_in_window_dBFS": -9.22
+    },
+    {
+     "round": 1,
+     "k": 2,
+     "impact_ms": 13070.0,
+     "next_boom_in_window": true,
+     "impact_vs_rest_of_mix_Kw_dB": -6.29,
+     "mix_peak_in_window_dBFS": -3.23,
+     "impact_vs_next_boom_Kw_dB": -6.22,
+     "impact_vs_next_boom_1k6k_dB": -2.17
+    },
+    {
+     "round": 1,
+     "k": 6,
+     "impact_ms": 14430.0,
+     "next_boom_in_window": true,
+     "impact_vs_rest_of_mix_Kw_dB": -6.16,
+     "mix_peak_in_window_dBFS": -3.15,
+     "impact_vs_next_boom_Kw_dB": -6.22,
+     "impact_vs_next_boom_1k6k_dB": -2.17
+    }
+   ],
+   "mean_impact_vs_next_boom_Kw_dB": -6.22,
+   "mean_impact_vs_next_boom_1k6k_dB": -2.17,
+   "mean_impact_vs_rest_of_mix_Kw_dB_with_next_boom": -6.24,
+   "impact_vs_rest_of_mix_Kw_dB_no_next_boom": [
+    23.12
+   ],
+   "mean_mix_peak_in_impact_window_dBFS": -3.18,
+   "window": "impact contact (t_doc = L+10) to +100 ms; K-weighted energy; 1-6 kHz = 4th-order Butterworth band-pass"
+  }
+ },
+ "impact_+0dB": {
+  "integrated_LUFS": -24.15,
+  "true_peak_dBTP": -5.92,
+  "sample_peak_dBFS": -6.01,
+  "ffmpeg_ebur128": {
+   "I_LUFS": -24.2,
+   "truepeak_dBTP": -5.9
+  },
+  "cannon_only_momentary_LUFS_M_per_shot": -24.68,
+  "cannon_over_bed_at_shots_dB": 8.8,
+  "draw_max_momentary_LUFS_M": -18.69,
+  "impact": {
+   "per_hit": [
+    {
+     "round": 0,
+     "k": 1,
+     "impact_ms": 6730.0,
+     "next_boom_in_window": true,
+     "impact_vs_rest_of_mix_Kw_dB": -2.29,
+     "mix_peak_in_window_dBFS": -6.93,
+     "impact_vs_next_boom_Kw_dB": -2.22,
+     "impact_vs_next_boom_1k6k_dB": 1.83
+    },
+    {
+     "round": 0,
+     "k": 5,
+     "impact_ms": 8090.0,
+     "next_boom_in_window": true,
+     "impact_vs_rest_of_mix_Kw_dB": -2.32,
+     "mix_peak_in_window_dBFS": -6.88,
+     "impact_vs_next_boom_Kw_dB": -2.22,
+     "impact_vs_next_boom_1k6k_dB": 1.83
+    },
+    {
+     "round": 0,
+     "k": 9,
+     "impact_ms": 9450.0,
+     "next_boom_in_window": false,
+     "impact_vs_rest_of_mix_Kw_dB": 23.12,
+     "mix_peak_in_window_dBFS": -9.22
+    },
+    {
+     "round": 1,
+     "k": 2,
+     "impact_ms": 13070.0,
+     "next_boom_in_window": true,
+     "impact_vs_rest_of_mix_Kw_dB": -2.4,
+     "mix_peak_in_window_dBFS": -6.74,
+     "impact_vs_next_boom_Kw_dB": -2.22,
+     "impact_vs_next_boom_1k6k_dB": 1.83
+    },
+    {
+     "round": 1,
+     "k": 6,
+     "impact_ms": 14430.0,
+     "next_boom_in_window": true,
+     "impact_vs_rest_of_mix_Kw_dB": -2.19,
+     "mix_peak_in_window_dBFS": -6.63,
+     "impact_vs_next_boom_Kw_dB": -2.22,
+     "impact_vs_next_boom_1k6k_dB": 1.83
+    }
+   ],
+   "mean_impact_vs_next_boom_Kw_dB": -2.22,
+   "mean_impact_vs_next_boom_1k6k_dB": 1.83,
+   "mean_impact_vs_rest_of_mix_Kw_dB_with_next_boom": -2.3,
+   "impact_vs_rest_of_mix_Kw_dB_no_next_boom": [
+    23.12
+   ],
+   "mean_mix_peak_in_impact_window_dBFS": -6.79,
+   "window": "impact contact (t_doc = L+10) to +100 ms; K-weighted energy; 1-6 kHz = 4th-order Butterworth band-pass"
+  }
+ },
+ "impact_+2dB": {
+  "integrated_LUFS": -23.89,
+  "true_peak_dBTP": -4.98,
+  "sample_peak_dBFS": -4.99,
+  "ffmpeg_ebur128": {
+   "I_LUFS": -23.9,
+   "truepeak_dBTP": -5.0
+  },
+  "cannon_only_momentary_LUFS_M_per_shot": -24.68,
+  "cannon_over_bed_at_shots_dB": 8.8,
+  "draw_max_momentary_LUFS_M": -18.12,
+  "impact": {
+   "per_hit": [
+    {
+     "round": 0,
+     "k": 1,
+     "impact_ms": 6730.0,
+     "next_boom_in_window": true,
+     "impact_vs_rest_of_mix_Kw_dB": -0.29,
+     "mix_peak_in_window_dBFS": -6.64,
+     "impact_vs_next_boom_Kw_dB": -0.22,
+     "impact_vs_next_boom_1k6k_dB": 3.83
+    },
+    {
+     "round": 0,
+     "k": 5,
+     "impact_ms": 8090.0,
+     "next_boom_in_window": true,
+     "impact_vs_rest_of_mix_Kw_dB": -0.32,
+     "mix_peak_in_window_dBFS": -6.59,
+     "impact_vs_next_boom_Kw_dB": -0.22,
+     "impact_vs_next_boom_1k6k_dB": 3.83
+    },
+    {
+     "round": 0,
+     "k": 9,
+     "impact_ms": 9450.0,
+     "next_boom_in_window": false,
+     "impact_vs_rest_of_mix_Kw_dB": 25.12,
+     "mix_peak_in_window_dBFS": -7.24
+    },
+    {
+     "round": 1,
+     "k": 2,
+     "impact_ms": 13070.0,
+     "next_boom_in_window": true,
+     "impact_vs_rest_of_mix_Kw_dB": -0.4,
+     "mix_peak_in_window_dBFS": -6.45,
+     "impact_vs_next_boom_Kw_dB": -0.22,
+     "impact_vs_next_boom_1k6k_dB": 3.83
+    },
+    {
+     "round": 1,
+     "k": 6,
+     "impact_ms": 14430.0,
+     "next_boom_in_window": true,
+     "impact_vs_rest_of_mix_Kw_dB": -0.19,
+     "mix_peak_in_window_dBFS": -6.34,
+     "impact_vs_next_boom_Kw_dB": -0.22,
+     "impact_vs_next_boom_1k6k_dB": 3.83
+    }
+   ],
+   "mean_impact_vs_next_boom_Kw_dB": -0.22,
+   "mean_impact_vs_next_boom_1k6k_dB": 3.83,
+   "mean_impact_vs_rest_of_mix_Kw_dB_with_next_boom": -0.3,
+   "impact_vs_rest_of_mix_Kw_dB_no_next_boom": [
+    25.12
+   ],
+   "mean_mix_peak_in_impact_window_dBFS": -6.5,
+   "window": "impact contact (t_doc = L+10) to +100 ms; K-weighted energy; 1-6 kHz = 4th-order Butterworth band-pass"
+  }
+ },
+ "_bed_momentary_at_shots_LUFS_M": -33.48,
+ "_same_length": true
+}

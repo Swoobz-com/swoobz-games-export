@@ -1,0 +1,321 @@
+<title>Swoobah Man cast-motions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  color-scheme: dark;
+  --ground:#141015; --panel:#1e1820; --panel-2:#272029; --line:#3a303b;
+  --ink:#f1e8de; --muted:#a8999f; --faint:#6f6268;
+  --lava:#ff7a3d; --live:#7fd49a; --s41:#f2b85b; --s46:#6fd6e6; --warn:#ff8f7a;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font:15px/1.55 var(--body);margin:0}
+.wrap{max-width:1320px;margin:0 auto;padding-inline:20px;padding-block:28px 80px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.1}
+h1{font-size:clamp(28px,4vw,44px);font-weight:800;letter-spacing:-.01em}
+h2{font-size:26px;font-weight:800}
+h3{font-size:15px;font-weight:600;font-family:var(--body)}
+p{margin:0}
+.lede{max-width:68ch;color:var(--muted);margin-top:10px}
+.lede b{color:var(--ink);font-weight:600}
+.eyebrow{font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+
+/* controls */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb,var(--ground) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);margin-inline:-20px;padding:10px 20px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.ctl{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.ctl .lab{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-right:4px}
+button{font:500 13px var(--body);color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--muted)}
+button[aria-pressed="true"]{background:var(--ink);color:var(--ground);border-color:var(--ink)}
+button:focus-visible{outline:2px solid var(--s46);outline-offset:2px}
+.clock{font:500 12px var(--mono);color:var(--muted);min-width:9ch}
+
+/* legend + order */
+.intro{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;margin-top:22px;align-items:start}
+@media (max-width:860px){.intro{grid-template-columns:1fr}}
+.legend{display:flex;flex-direction:column;gap:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;font:500 12px var(--mono);padding:3px 8px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.chip.live{color:var(--live)} .chip.s41{color:var(--s41)} .chip.s46{color:var(--s46)} .chip.warn{color:var(--warn)}
+.legend-row{display:flex;gap:10px;align-items:baseline}
+.legend-row p{color:var(--muted);font-size:14px}
+.order{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.order ol{margin:10px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:6px}
+.order li{color:var(--muted)} .order li b{color:var(--ink);font-weight:600}
+.note{margin-top:18px;border:1px solid var(--line);padding:10px 14px;background:var(--panel);border-radius:8px;color:var(--muted);max-width:92ch;font-size:14px}
+.note b{color:var(--lava)}
+
+/* sections */
+section{margin-top:52px}
+.sec-head{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.sec-head .swatch{width:14px;height:14px;border-radius:4px;align-self:center}
+.char{display:grid;grid-template-columns:320px minmax(0,1fr);gap:26px;margin-top:18px;align-items:start}
+@media (max-width:980px){.char{grid-template-columns:1fr}}
+.plan{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:14px;position:sticky;top:72px}
+@media (max-width:980px){.plan{position:static}}
+.plan h3{font-size:12px;font-family:var(--mono);font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.plan ul,.plan ol{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:5px;font-size:14px;color:var(--muted)}
+.plan li b{color:var(--ink);font-weight:600}
+.plan .q{border:1px dashed var(--s41);border-radius:8px;padding:8px 10px;font-size:14px;color:var(--ink)}
+.plan .q span{font:500 11px var(--mono);color:var(--s41);letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:2px}
+.pos{font:500 12px var(--mono);color:var(--lava)}
+
+.group{margin-bottom:22px}
+.group-head{display:flex;gap:10px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.group-head p{color:var(--muted);font-size:13px}
+.clip{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+@media (max-width:620px){.clip{grid-template-columns:1fr}}
+.clip-meta{display:flex;flex-direction:column;gap:4px}
+.clip-meta .name{font-weight:600}
+.clip-meta .spec{font:400 12px var(--mono);color:var(--faint)}
+.clip-meta .cn{font-size:12px;color:var(--muted)}
+.clip-meta button{align-self:flex-start;font-size:12px;padding:3px 8px;margin-top:4px}
+.views{display:flex;gap:10px;flex-wrap:wrap}
+figure{margin:0;display:flex;flex-direction:column;gap:3px;align-items:center}
+figcaption{font:400 11px var(--mono);color:var(--faint);display:flex;gap:8px;width:100%;justify-content:space-between}
+canvas.stage{border-radius:6px;border:1px solid var(--line);display:block}
+.filmstrip{grid-column:1/-1;overflow-x:auto;display:flex;flex-direction:column;gap:6px;padding-bottom:4px}
+.filmstrip .fs-row{display:flex;gap:8px;align-items:center}
+.filmstrip .fs-row span{font:400 11px var(--mono);color:var(--faint);width:48px;flex:none}
+.filmstrip canvas{border-radius:4px;border:1px solid var(--line);flex:none}
+
+/* compare */
+.cmp{margin-top:16px;display:flex;flex-direction:column;gap:18px}
+.cmp-row{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.cmp-row h3{margin-bottom:4px}
+.cmp-row > p{color:var(--muted);font-size:13px;margin-bottom:10px;max-width:90ch}
+.cmp-row .views{overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}
+.cmp-row figure figcaption{justify-content:center;flex-direction:column;align-items:center;gap:0;text-align:center}
+.tag{font:500 10px var(--mono);letter-spacing:.06em}
+.tag.live{color:var(--live)} .tag.s41{color:var(--s41)} .tag.s46{color:var(--s46)}
+.foot{margin-top:60px;color:var(--faint);font-size:13px;max-width:92ch}
+@media (prefers-reduced-motion: reduce){ .bar{backdrop-filter:none} }
+</style>
+
+<div class="wrap">
+  <p class="eyebrow">Swoobah Man · cast · stand 24 sep 2026</p>
+  <h1>Alle bewegingen van de cast, naast elkaar</h1>
+  <p class="lede">Elke animatie hieronder speelt uit <b>precies de bladen die de game inlaadt</b> (plus de nieuwe Spine-cast en de goedgekeurde cyaan-idle). Alles loopt op één klok, dus clips met dezelfde snelheid lopen gelijk op. Zet op pauze en stap frame voor frame, of klap een filmstrip open om elk frame los te zien.</p>
+
+  <div class="bar" role="toolbar" aria-label="Afspelen">
+    <div class="ctl"><button id="play" aria-pressed="true">Pauze</button><button id="back1" title="Eén frame terug (30 fps)">◀ frame</button><button id="fwd1" title="Eén frame vooruit (30 fps)">frame ▶</button><span class="clock" id="clock">0,00 s</span></div>
+    <div class="ctl" id="speed"><span class="lab">Snelheid</span><button data-v="0.25">¼×</button><button data-v="0.5">½×</button><button data-v="1" aria-pressed="true">1×</button></div>
+    <div class="ctl" id="zoom"><span class="lab">Grootte</span><button data-v="0.75">S</button><button data-v="1" aria-pressed="true">M</button><button data-v="1.5">L</button></div>
+    <div class="ctl" id="bg"><span class="lab">Ondergrond</span><button data-v="board" aria-pressed="true">Bord</button><button data-v="lane">Lane</button><button data-v="light">Licht</button><button data-v="check">Ruit</button></div>
+    <div class="ctl" id="views"><span class="lab">Kant</span><button data-v="all" aria-pressed="true">Alle</button><button data-v="voor">Voor</button><button data-v="zij">Zij</button><button data-v="achter">Achter</button></div>
+  </div>
+
+  <div class="intro">
+    <div class="legend">
+      <div class="legend-row"><span class="chip live">in het spel</span><p>Wat een speler nu ziet: de Blender-cast uit S32–S36.</p></div>
+      <div class="legend-row"><span class="chip s41">Spine s41</span><p>Nieuwe Spine-rig van cyaan en violet. Zit al in de game, maar alleen achter <code>?cast=s41</code>.</p></div>
+      <div class="legend-row"><span class="chip s46">S46 goedgekeurd</span><p>De nieuwe cyaan-idle (Tim, 15 sep: “de nieuwe cyan idle is goed”, mat). Nog niet ingebouwd. Dit is het kwaliteitsrecept voor de hele cast.</p></div>
+      <div class="note"><b>Wat je hier niet ziet.</b> In de game legt de engine er nog van alles overheen: het licht van de lava op de rand, ademen en indrukken, knipperen op een vaste klok, het “dreigen” van de warden dat erin mengt als hij dichtbij komt, en de overgangen tussen clips. Hier zie je de bladen kaal, zonder bordlicht. Daarom kunnen kleuren iets anders ogen dan op het bord.</div>
+    </div>
+    <div class="order">
+      <p class="eyebrow">Het plan: volgorde track A (beweging)</p>
+      <ol>
+        <li><b>Eerst S45 afronden</b>. Pas daarna wordt er nieuw ingebouwd.</li>
+        <li><b>A0 voor iedereen:</b> hoogtetabel van alle zes naast elkaar. Elk character krijgt eigen bewegingen, geen kleurkopie.</li>
+        <li><b>Cyaan:</b> de goedgekeurde idle inbouwen. Dit is het recept.</li>
+        <li><b>Violet</b>, dan <b>pink</b>, dan <b>white</b>, elk met een eigen tic.</li>
+        <li><b>De dief</b> (eerst jouw keuze: glijden of stappen).</li>
+        <li><b>De warden</b>, als laatste: trager en zwaarder.</li>
+        <li>Na elk character: een preview voor jou en jij zegt ja of nee.</li>
+      </ol>
+      <p style="margin-top:12px;color:var(--muted);font-size:13px">Track C (levende mat) en B (kleur en licht) staan in de volgorde vóór A. Die komen op een eigen pagina, want die gaan over het bord en niet over de cast.</p>
+    </div>
+  </div>
+
+  <section id="compare">
+    <div class="sec-head"><h2>Naast elkaar</h2><p class="eyebrow">dezelfde actie, alle characters</p></div>
+    <div class="cmp" id="cmp"></div>
+  </section>
+
+  <div id="chars"></div>
+
+  <p class="foot">Bron: <code>assets/player</code>, <code>assets/player-clips</code>, <code>assets/hunter</code>, <code>assets/hunter-loom</code>, <code>assets/hunter-clips</code>, <code>assets/ghosts-small</code>, <code>assets/ghost-clips/*/small_*</code> (de paden uit <code>js/xlplay.js</code>), <code>assets/cast-s41</code> en <code>output/spine-s46/cyan/idle-*.png</code>. Elk blad is in frames geknipt volgens zijn eigen manifest (6 kolommen, frames en fps uit het manifest) en naar 112 px hoog geschaald. Van elk bronblad staat het korte md5 onder de clipnaam. Plan en volgorde komen uit <code>docs/S47-ALIVE-BRIEF.md</code> § 2 en <code>docs/S47-A-THIEF-WALK-BRIEF.md</code>. Gebouwd door <code>output/motion-overview-20260924/build.py</code>.</p>
+</div>
+
+<script>
+const DATA = {"thief":{"live":[{"clip":"lopen","views":{"voor":{"file":"strips/thief-walk-D.webp","w":112,"h":112,"n":12,"src":"assets/player/walk_D.png","src_md5":"9abffce4"},"links":{"file":"strips/thief-walk-L.webp","w":112,"h":112,"n":12,"src":"assets/player/walk_L.png","src_md5":"c86742ba"},"rechts":{"file":"strips/thief-walk-R.webp","w":112,"h":112,"n":12,"src":"assets/player/walk_R.png","src_md5":"339d55c7"},"achter":{"file":"strips/thief-walk-U.webp","w":112,"h":112,"n":12,"src":"assets/player/walk_U.png","src_md5":"26121032"}},"fps":24,"loop":true,"note":""},{"clip":"idle-break","views":{"voor":{"file":"strips/thief-idle_break-D.webp","w":112,"h":112,"n":30,"src":"assets/player-clips/idle_break/walk_D.png","src_md5":"683f1ee0"},"links":{"file":"strips/thief-idle_break-L.webp","w":112,"h":112,"n":30,"src":"assets/player-clips/idle_break/walk_L.png","src_md5":"68b56a3c"},"rechts":{"file":"strips/thief-idle_break-R.webp","w":112,"h":112,"n":30,"src":"assets/player-clips/idle_break/walk_R.png","src_md5":"f1ff208c"},"achter":{"file":"strips/thief-idle_break-U.webp","w":112,"h":112,"n":30,"src":"assets/player-clips/idle_break/walk_U.png","src_md5":"5f5f615a"}},"fps":24,"loop":false,"note":""},{"clip":"geraakt","views":{"voor":{"file":"strips/thief-hit-D.webp","w":112,"h":112,"n":72,"src":"assets/player-clips/hit/walk_D.png","src_md5":"c949479b"},"links":{"file":"strips/thief-hit-L.webp","w":112,"h":112,"n":72,"src":"assets/player-clips/hit/walk_L.png","src_md5":"7a6e3e50"},"rechts":{"file":"strips/thief-hit-R.webp","w":112,"h":112,"n":72,"src":"assets/player-clips/hit/walk_R.png","src_md5":"e6fac7db"},"achter":{"file":"strips/thief-hit-U.webp","w":112,"h":112,"n":72,"src":"assets/player-clips/hit/walk_U.png","src_md5":"a52fc211"}},"fps":24,"loop":false,"note":""},{"clip":"juichen","views":{"voor":{"file":"strips/thief-celebrate-D.webp","w":112,"h":112,"n":30,"src":"assets/player-clips/celebrate/walk_D.png","src_md5":"fed95c51"},"links":{"file":"strips/thief-celebrate-L.webp","w":112,"h":112,"n":30,"src":"assets/player-clips/celebrate/walk_L.png","src_md5":"09c2964c"},"rechts":{"file":"strips/thief-celebrate-R.webp","w":112,"h":112,"n":30,"src":"assets/player-clips/celebrate/walk_R.png","src_md5":"c817a8c4"},"achter":{"file":"strips/thief-celebrate-U.webp","w":112,"h":112,"n":30,"src":"assets/player-clips/celebrate/walk_U.png","src_md5":"ef2801c9"}},"fps":24,"loop":false,"note":""}]},"warden":{"live":[{"clip":"lopen","views":{"voor":{"file":"strips/warden-walk-D.webp","w":112,"h":112,"n":12,"src":"assets/hunter/walk_D.png","src_md5":"c072a38e"},"links":{"file":"strips/warden-walk-L.webp","w":112,"h":112,"n":12,"src":"assets/hunter/walk_L.png","src_md5":"b85ee635"},"rechts":{"file":"strips/warden-walk-R.webp","w":112,"h":112,"n":12,"src":"assets/hunter/walk_R.png","src_md5":"d6f615c1"},"achter":{"file":"strips/warden-walk-U.webp","w":112,"h":112,"n":12,"src":"assets/hunter/walk_U.png","src_md5":"22bb8ffa"}},"fps":24,"loop":true,"note":""},{"clip":"dreigen (loom)","views":{"voor":{"file":"strips/warden-loom-D.webp","w":112,"h":112,"n":12,"src":"assets/hunter-loom/walk_D.png","src_md5":"dc3bab7f"},"links":{"file":"strips/warden-loom-L.webp","w":112,"h":112,"n":12,"src":"assets/hunter-loom/walk_L.png","src_md5":"616ee2b0"},"rechts":{"file":"strips/warden-loom-R.webp","w":112,"h":112,"n":12,"src":"assets/hunter-loom/walk_R.png","src_md5":"f1348138"},"achter":{"file":"strips/warden-loom-U.webp","w":112,"h":112,"n":12,"src":"assets/hunter-loom/walk_U.png","src_md5":"4d79195d"}},"fps":24,"loop":true,"note":"wordt ingemengd als hij dichtbij de dief komt"},{"clip":"zoeken","views":{"voor":{"file":"strips/warden-search-D.webp","w":112,"h":112,"n":30,"src":"assets/hunter-clips/search/walk_D.png","src_md5":"2ad14339"},"links":{"file":"strips/warden-search-L.webp","w":112,"h":112,"n":30,"src":"assets/hunter-clips/search/walk_L.png","src_md5":"5c89b4b7"},"rechts":{"file":"strips/warden-search-R.webp","w":112,"h":112,"n":30,"src":"assets/hunter-clips/search/walk_R.png","src_md5":"6faa49c9"},"achter":{"file":"strips/warden-search-U.webp","w":112,"h":112,"n":30,"src":"assets/hunter-clips/search/walk_U.png","src_md5":"4152dca0"}},"fps":24,"loop":false,"note":""},{"clip":"uitval","views":{"voor":{"file":"strips/warden-lunge-D.webp","w":112,"h":112,"n":60,"src":"assets/hunter-clips/lunge/walk_D.png","src_md5":"e0a09389"},"links":{"file":"strips/warden-lunge-L.webp","w":112,"h":112,"n":60,"src":"assets/hunter-clips/lunge/walk_L.png","src_md5":"b48066e8"},"rechts":{"file":"strips/warden-lunge-R.webp","w":112,"h":112,"n":60,"src":"assets/hunter-clips/lunge/walk_R.png","src_md5":"cfeb74d7"},"achter":{"file":"strips/warden-lunge-U.webp","w":112,"h":112,"n":60,"src":"assets/hunter-clips/lunge/walk_U.png","src_md5":"2553bf88"}},"fps":24,"loop":false,"note":""},{"clip":"gepakt","views":{"voor":{"file":"strips/warden-caught-D.webp","w":112,"h":112,"n":30,"src":"assets/hunter-clips/caught/walk_D.png","src_md5":"5883235b"},"links":{"file":"strips/warden-caught-L.webp","w":112,"h":112,"n":30,"src":"assets/hunter-clips/caught/walk_L.png","src_md5":"6115a20a"},"rechts":{"file":"strips/warden-caught-R.webp","w":112,"h":112,"n":30,"src":"assets/hunter-clips/caught/walk_R.png","src_md5":"2340d079"},"achter":{"file":"strips/warden-caught-U.webp","w":112,"h":112,"n":30,"src":"assets/hunter-clips/caught/walk_U.png","src_md5":"41b65f87"}},"fps":24,"loop":false,"note":""},{"clip":"terugtrekken","views":{"voor":{"file":"strips/warden-withdraw-D.webp","w":112,"h":112,"n":30,"src":"assets/hunter-clips/withdraw/walk_D.png","src_md5":"58e18a64"},"links":{"file":"strips/warden-withdraw-L.webp","w":112,"h":112,"n":30,"src":"assets/hunter-clips/withdraw/walk_L.png","src_md5":"7dd4e7fa"},"rechts":{"file":"strips/warden-withdraw-R.webp","w":112,"h":112,"n":30,"src":"assets/hunter-clips/withdraw/walk_R.png","src_md5":"7db804d0"},"achter":{"file":"strips/warden-withdraw-U.webp","w":112,"h":112,"n":30,"src":"assets/hunter-clips/withdraw/walk_U.png","src_md5":"27796405"}},"fps":24,"loop":false,"note":""}]},"cyan":{"live":[{"clip":"zweven","views":{"voor":{"file":"strips/cyan-walk-D.webp","w":112,"h":112,"n":12,"src":"assets/ghosts-small/cyan_D.png","src_md5":"15f82904"},"links":{"file":"strips/cyan-walk-L.webp","w":112,"h":112,"n":12,"src":"assets/ghosts-small/cyan_L.png","src_md5":"8e6959b7"},"rechts":{"file":"strips/cyan-walk-R.webp","w":112,"h":112,"n":12,"src":"assets/ghosts-small/cyan_R.png","src_md5":"0bb31326"},"achter":{"file":"strips/cyan-walk-U.webp","w":112,"h":112,"n":12,"src":"assets/ghosts-small/cyan_U.png","src_md5":"edcb7510"}},"fps":24,"loop":true,"note":""},{"clip":"uitdagen","views":{"voor":{"file":"strips/cyan-taunt-D.webp","w":112,"h":112,"n":30,"src":"assets/ghost-clips/cyan/taunt/small_D.png","src_md5":"0811937c"},"links":{"file":"strips/cyan-taunt-L.webp","w":112,"h":112,"n":30,"src":"assets/ghost-clips/cyan/taunt/small_L.png","src_md5":"88d6f488"},"rechts":{"file":"strips/cyan-taunt-R.webp","w":112,"h":112,"n":30,"src":"assets/ghost-clips/cyan/taunt/small_R.png","src_md5":"c0aea1cb"},"achter":{"file":"strips/cyan-taunt-U.webp","w":112,"h":112,"n":30,"src":"assets/ghost-clips/cyan/taunt/small_U.png","src_md5":"75555bc7"}},"fps":24,"loop":false,"note":""},{"clip":"sprint","views":{"voor":{"file":"strips/cyan-sprint-D.webp","w":112,"h":112,"n":12,"src":"assets/ghost-clips/cyan/sprint/small_D.png","src_md5":"3138a01a"},"links":{"file":"strips/cyan-sprint-L.webp","w":112,"h":112,"n":12,"src":"assets/ghost-clips/cyan/sprint/small_L.png","src_md5":"03dd9f11"},"rechts":{"file":"strips/cyan-sprint-R.webp","w":112,"h":112,"n":12,"src":"assets/ghost-clips/cyan/sprint/small_R.png","src_md5":"6905022e"},"achter":{"file":"strips/cyan-sprint-U.webp","w":112,"h":112,"n":12,"src":"assets/ghost-clips/cyan/sprint/small_U.png","src_md5":"890055eb"}},"fps":24,"loop":true,"note":""},{"clip":"aanval","views":{"voor":{"file":"strips/cyan-strike-D.webp","w":112,"h":112,"n":24,"src":"assets/ghost-clips/cyan/strike/small_D.png","src_md5":"0ee7dedb"},"links":{"file":"strips/cyan-strike-L.webp","w":112,"h":112,"n":24,"src":"assets/ghost-clips/cyan/strike/small_L.png","src_md5":"654cd69c"},"rechts":{"file":"strips/cyan-strike-R.webp","w":112,"h":112,"n":24,"src":"assets/ghost-clips/cyan/strike/small_R.png","src_md5":"2d3f8f6f"},"achter":{"file":"strips/cyan-strike-U.webp","w":112,"h":112,"n":24,"src":"assets/ghost-clips/cyan/strike/small_U.png","src_md5":"5de9da04"}},"fps":24,"loop":false,"note":""},{"clip":"schrikken","views":{"voor":{"file":"strips/cyan-spook-D.webp","w":112,"h":112,"n":48,"src":"assets/ghost-clips/cyan/spook/small_D.png","src_md5":"161a6850"},"links":{"file":"strips/cyan-spook-L.webp","w":112,"h":112,"n":48,"src":"assets/ghost-clips/cyan/spook/small_L.png","src_md5":"7de24041"},"rechts":{"file":"strips/cyan-spook-R.webp","w":112,"h":112,"n":48,"src":"assets/ghost-clips/cyan/spook/small_R.png","src_md5":"43eca3ee"},"achter":{"file":"strips/cyan-spook-U.webp","w":112,"h":112,"n":48,"src":"assets/ghost-clips/cyan/spook/small_U.png","src_md5":"ffdf6ad0"}},"fps":24,"loop":false,"note":""}],"s41":[{"clip":"stilstaan","views":{"voor":{"file":"strips/s41-cyan-idle-front.webp","w":120,"h":112,"n":30,"src":"assets/cast-s41/cyan/idle-front.png","src_md5":"b68fefee"},"zij":{"file":"strips/s41-cyan-idle-side.webp","w":120,"h":112,"n":30,"src":"assets/cast-s41/cyan/idle-side.png","src_md5":"f8220088"},"achter":{"file":"strips/s41-cyan-idle-back.webp","w":120,"h":112,"n":30,"src":"assets/cast-s41/cyan/idle-back.png","src_md5":"0c013cd5"}},"fps":30.0,"loop":true,"note":""},{"clip":"bewegen","views":{"voor":{"file":"strips/s41-cyan-move-front.webp","w":120,"h":112,"n":24,"src":"assets/cast-s41/cyan/move-front.png","src_md5":"6989b4c6"},"zij":{"file":"strips/s41-cyan-move-side.webp","w":120,"h":112,"n":24,"src":"assets/cast-s41/cyan/move-side.png","src_md5":"9235025f"},"achter":{"file":"strips/s41-cyan-move-back.webp","w":120,"h":112,"n":24,"src":"assets/cast-s41/cyan/move-back.png","src_md5":"d5718d90"}},"fps":30.0,"loop":true,"note":""},{"clip":"start bewegen","views":{"voor":{"file":"strips/s41-cyan-move_in-front.webp","w":120,"h":112,"n":3,"src":"assets/cast-s41/cyan/move_in-front.png","src_md5":"6b4f1591"},"zij":{"file":"strips/s41-cyan-move_in-side.webp","w":120,"h":112,"n":3,"src":"assets/cast-s41/cyan/move_in-side.png","src_md5":"7dee8817"},"achter":{"file":"strips/s41-cyan-move_in-back.webp","w":120,"h":112,"n":3,"src":"assets/cast-s41/cyan/move_in-back.png","src_md5":"5a919b5c"}},"fps":30.0,"loop":false,"note":""},{"clip":"stop bewegen","views":{"voor":{"file":"strips/s41-cyan-move_out-front.webp","w":120,"h":112,"n":3,"src":"assets/cast-s41/cyan/move_out-front.png","src_md5":"8e21978a"},"zij":{"file":"strips/s41-cyan-move_out-side.webp","w":120,"h":112,"n":3,"src":"assets/cast-s41/cyan/move_out-side.png","src_md5":"3c4ee80a"},"achter":{"file":"strips/s41-cyan-move_out-back.webp","w":120,"h":112,"n":3,"src":"assets/cast-s41/cyan/move_out-back.png","src_md5":"4daff87b"}},"fps":30.0,"loop":false,"note":""},{"clip":"power-stand","views":{"voor":{"file":"strips/s41-cyan-power-front.webp","w":120,"h":112,"n":12,"src":"assets/cast-s41/cyan/power-front.png","src_md5":"dbf5d8d2"},"zij":{"file":"strips/s41-cyan-power-side.webp","w":120,"h":112,"n":12,"src":"assets/cast-s41/cyan/power-side.png","src_md5":"dc6060d9"},"achter":{"file":"strips/s41-cyan-power-back.webp","w":120,"h":112,"n":12,"src":"assets/cast-s41/cyan/power-back.png","src_md5":"cb4af17e"}},"fps":30.0,"loop":true,"note":""},{"clip":"draaien","views":{"voor":{"file":"strips/s41-cyan-turn-front.webp","w":120,"h":112,"n":3,"src":"assets/cast-s41/cyan/turn-front.png","src_md5":"4ca34efe"},"zij":{"file":"strips/s41-cyan-turn-side.webp","w":120,"h":112,"n":3,"src":"assets/cast-s41/cyan/turn-side.png","src_md5":"a9ad0fcb"},"achter":{"file":"strips/s41-cyan-turn-back.webp","w":120,"h":112,"n":3,"src":"assets/cast-s41/cyan/turn-back.png","src_md5":"4f2d4511"}},"fps":25.0,"loop":false,"note":""},{"clip":"knipperen","views":{"voor":{"file":"strips/s41-cyan-blink-front.webp","w":120,"h":112,"n":3,"src":"assets/cast-s41/cyan/blink-front.png","src_md5":"55f0c0a2"},"zij":{"file":"strips/s41-cyan-blink-side.webp","w":120,"h":112,"n":3,"src":"assets/cast-s41/cyan/blink-side.png","src_md5":"c13da136"}},"fps":25.0,"loop":false,"note":""}],"s46":[{"clip":"stilstaan (nieuw, goedgekeurd)","views":{"voor":{"file":"strips/s46-cyan-idle-front.webp","w":120,"h":112,"n":51,"src":"output/spine-s46/cyan/idle-front.png","src_md5":"b2fd14c8"},"zij":{"file":"strips/s46-cyan-idle-side.webp","w":120,"h":112,"n":51,"src":"output/spine-s46/cyan/idle-side.png","src_md5":"13c8ee40"},"achter":{"file":"strips/s46-cyan-idle-back.webp","w":120,"h":112,"n":51,"src":"output/spine-s46/cyan/idle-back.png","src_md5":"5b89b82f"}},"fps":30,"loop":true,"note":"1,70 s, mat, heupen leiden, hoofd 102 ms later, zoom in 6 lagen"}]},"violet":{"live":[{"clip":"zweven","views":{"voor":{"file":"strips/violet-walk-D.webp","w":112,"h":112,"n":12,"src":"assets/ghosts-small/violet_D.png","src_md5":"66133884"},"links":{"file":"strips/violet-walk-L.webp","w":112,"h":112,"n":12,"src":"assets/ghosts-small/violet_L.png","src_md5":"edab7b95"},"rechts":{"file":"strips/violet-walk-R.webp","w":112,"h":112,"n":12,"src":"assets/ghosts-small/violet_R.png","src_md5":"50c95e61"},"achter":{"file":"strips/violet-walk-U.webp","w":112,"h":112,"n":12,"src":"assets/ghosts-small/violet_U.png","src_md5":"6e466504"}},"fps":24,"loop":true,"note":""},{"clip":"uitdagen","views":{"voor":{"file":"strips/violet-taunt-D.webp","w":112,"h":112,"n":30,"src":"assets/ghost-clips/violet/taunt/small_D.png","src_md5":"0ea23f65"},"links":{"file":"strips/violet-taunt-L.webp","w":112,"h":112,"n":30,"src":"assets/ghost-clips/violet/taunt/small_L.png","src_md5":"be9adc81"},"rechts":{"file":"strips/violet-taunt-R.webp","w":112,"h":112,"n":30,"src":"assets/ghost-clips/violet/taunt/small_R.png","src_md5":"5efc21de"},"achter":{"file":"strips/violet-taunt-U.webp","w":112,"h":112,"n":30,"src":"assets/ghost-clips/violet/taunt/small_U.png","src_md5":"765bccd3"}},"fps":24,"loop":false,"note":""},{"clip":"sprint","views":{"voor":{"file":"strips/violet-sprint-D.webp","w":112,"h":112,"n":12,"src":"assets/ghost-clips/violet/sprint/small_D.png","src_md5":"c4a449ac"},"links":{"file":"strips/violet-sprint-L.webp","w":112,"h":112,"n":12,"src":"assets/ghost-clips/violet/sprint/small_L.png","src_md5":"fdc7254b"},"rechts":{"file":"strips/violet-sprint-R.webp","w":112,"h":112,"n":12,"src":"assets/ghost-clips/violet/sprint/small_R.png","src_md5":"9a55a142"},"achter":{"file":"strips/violet-sprint-U.webp","w":112,"h":112,"n":12,"src":"assets/ghost-clips/violet/sprint/small_U.png","src_md5":"6b8e2dcf"}},"fps":24,"loop":true,"note":""},{"clip":"aanval","views":{"voor":{"file":"strips/violet-strike-D.webp","w":112,"h":112,"n":24,"src":"assets/ghost-clips/violet/strike/small_D.png","src_md5":"b3f0980f"},"links":{"file":"strips/violet-strike-L.webp","w":112,"h":112,"n":24,"src":"assets/ghost-clips/violet/strike/small_L.png","src_md5":"b1dca0ce"},"rechts":{"file":"strips/violet-strike-R.webp","w":112,"h":112,"n":24,"src":"assets/ghost-clips/violet/strike/small_R.png","src_md5":"9633ccff"},"achter":{"file":"strips/violet-strike-U.webp","w":112,"h":112,"n":24,"src":"assets/ghost-clips/violet/strike/small_U.png","src_md5":"29cc43f8"}},"fps":24,"loop":false,"note":""},{"clip":"schrikken","views":{"voor":{"file":"strips/violet-spook-D.webp","w":112,"h":112,"n":48,"src":"assets/ghost-clips/violet/spook/small_D.png","src_md5":"8c5d4127"},"links":{"file":"strips/violet-spook-L.webp","w":112,"h":112,"n":48,"src":"assets/ghost-clips/violet/spook/small_L.png","src_md5":"3a679127"},"rechts":{"file":"strips/violet-spook-R.webp","w":112,"h":112,"n":48,"src":"assets/ghost-clips/violet/spook/small_R.png","src_md5":"b1a9dd45"},"achter":{"file":"strips/violet-spook-U.webp","w":112,"h":112,"n":48,"src":"assets/ghost-clips/violet/spook/small_U.png","src_md5":"e79c590d"}},"fps":24,"loop":false,"note":""}],"s41":[{"clip":"stilstaan","views":{"voor":{"file":"strips/s41-violet-idle-front.webp","w":108,"h":112,"n":30,"src":"assets/cast-s41/violet/idle-front.png","src_md5":"3c96b3a4"},"zij":{"file":"strips/s41-violet-idle-side.webp","w":108,"h":112,"n":30,"src":"assets/cast-s41/violet/idle-side.png","src_md5":"ffcf0d29"},"achter":{"file":"strips/s41-violet-idle-back.webp","w":108,"h":112,"n":30,"src":"assets/cast-s41/violet/idle-back.png","src_md5":"0159e6b6"}},"fps":30.0,"loop":true,"note":""},{"clip":"bewegen","views":{"voor":{"file":"strips/s41-violet-move-front.webp","w":108,"h":112,"n":24,"src":"assets/cast-s41/violet/move-front.png","src_md5":"e4ef214c"},"zij":{"file":"strips/s41-violet-move-side.webp","w":108,"h":112,"n":24,"src":"assets/cast-s41/violet/move-side.png","src_md5":"dde5f0fc"},"achter":{"file":"strips/s41-violet-move-back.webp","w":108,"h":112,"n":24,"src":"assets/cast-s41/violet/move-back.png","src_md5":"8c196e84"}},"fps":30.0,"loop":true,"note":""},{"clip":"start bewegen","views":{"voor":{"file":"strips/s41-violet-move_in-front.webp","w":108,"h":112,"n":3,"src":"assets/cast-s41/violet/move_in-front.png","src_md5":"6ed25a36"},"zij":{"file":"strips/s41-violet-move_in-side.webp","w":108,"h":112,"n":3,"src":"assets/cast-s41/violet/move_in-side.png","src_md5":"db33f90a"},"achter":{"file":"strips/s41-violet-move_in-back.webp","w":108,"h":112,"n":3,"src":"assets/cast-s41/violet/move_in-back.png","src_md5":"0a9dbb93"}},"fps":30.0,"loop":false,"note":""},{"clip":"stop bewegen","views":{"voor":{"file":"strips/s41-violet-move_out-front.webp","w":108,"h":112,"n":3,"src":"assets/cast-s41/violet/move_out-front.png","src_md5":"0afb43be"},"zij":{"file":"strips/s41-violet-move_out-side.webp","w":108,"h":112,"n":3,"src":"assets/cast-s41/violet/move_out-side.png","src_md5":"32158a37"},"achter":{"file":"strips/s41-violet-move_out-back.webp","w":108,"h":112,"n":3,"src":"assets/cast-s41/violet/move_out-back.png","src_md5":"9b15c630"}},"fps":30.0,"loop":false,"note":""},{"clip":"power-stand","views":{"voor":{"file":"strips/s41-violet-power-front.webp","w":108,"h":112,"n":12,"src":"assets/cast-s41/violet/power-front.png","src_md5":"051692d4"},"zij":{"file":"strips/s41-violet-power-side.webp","w":108,"h":112,"n":12,"src":"assets/cast-s41/violet/power-side.png","src_md5":"bcf5cbc8"},"achter":{"file":"strips/s41-violet-power-back.webp","w":108,"h":112,"n":12,"src":"assets/cast-s41/violet/power-back.png","src_md5":"c1df4ccf"}},"fps":30.0,"loop":true,"note":""},{"clip":"draaien","views":{"voor":{"file":"strips/s41-violet-turn-front.webp","w":108,"h":112,"n":3,"src":"assets/cast-s41/violet/turn-front.png","src_md5":"1007dc96"},"zij":{"file":"strips/s41-violet-turn-side.webp","w":108,"h":112,"n":3,"src":"assets/cast-s41/violet/turn-side.png","src_md5":"5cd83760"},"achter":{"file":"strips/s41-violet-turn-back.webp","w":108,"h":112,"n":3,"src":"assets/cast-s41/violet/turn-back.png","src_md5":"ce647660"}},"fps":25.0,"loop":false,"note":""},{"clip":"knipperen","views":{"voor":{"file":"strips/s41-violet-blink-front.webp","w":108,"h":112,"n":3,"src":"assets/cast-s41/violet/blink-front.png","src_md5":"52a8971f"},"zij":{"file":"strips/s41-violet-blink-side.webp","w":108,"h":112,"n":3,"src":"assets/cast-s41/violet/blink-side.png","src_md5":"def75594"}},"fps":25.0,"loop":false,"note":""}]},"pink":{"live":[{"clip":"zweven","views":{"voor":{"file":"strips/pink-walk-D.webp","w":112,"h":112,"n":12,"src":"assets/ghosts-small/pink_D.png","src_md5":"588bcffc"},"links":{"file":"strips/pink-walk-L.webp","w":112,"h":112,"n":12,"src":"assets/ghosts-small/pink_L.png","src_md5":"eb623c70"},"rechts":{"file":"strips/pink-walk-R.webp","w":112,"h":112,"n":12,"src":"assets/ghosts-small/pink_R.png","src_md5":"d17706dd"},"achter":{"file":"strips/pink-walk-U.webp","w":112,"h":112,"n":12,"src":"assets/ghosts-small/pink_U.png","src_md5":"dbcbd944"}},"fps":24,"loop":true,"note":""},{"clip":"uitdagen","views":{"voor":{"file":"strips/pink-taunt-D.webp","w":112,"h":112,"n":30,"src":"assets/ghost-clips/pink/taunt/small_D.png","src_md5":"9a11f439"},"links":{"file":"strips/pink-taunt-L.webp","w":112,"h":112,"n":30,"src":"assets/ghost-clips/pink/taunt/small_L.png","src_md5":"966de2ea"},"rechts":{"file":"strips/pink-taunt-R.webp","w":112,"h":112,"n":30,"src":"assets/ghost-clips/pink/taunt/small_R.png","src_md5":"a788c161"},"achter":{"file":"strips/pink-taunt-U.webp","w":112,"h":112,"n":30,"src":"assets/ghost-clips/pink/taunt/small_U.png","src_md5":"d96e83d1"}},"fps":24,"loop":false,"note":""},{"clip":"sprint","views":{"voor":{"file":"strips/pink-sprint-D.webp","w":112,"h":112,"n":12,"src":"assets/ghost-clips/pink/sprint/small_D.png","src_md5":"e3f815e5"},"links":{"file":"strips/pink-sprint-L.webp","w":112,"h":112,"n":12,"src":"assets/ghost-clips/pink/sprint/small_L.png","src_md5":"8efa1efb"},"rechts":{"file":"strips/pink-sprint-R.webp","w":112,"h":112,"n":12,"src":"assets/ghost-clips/pink/sprint/small_R.png","src_md5":"b28ed4d6"},"achter":{"file":"strips/pink-sprint-U.webp","w":112,"h":112,"n":12,"src":"assets/ghost-clips/pink/sprint/small_U.png","src_md5":"38fa8cc5"}},"fps":24,"loop":true,"note":""},{"clip":"aanval","views":{"voor":{"file":"strips/pink-strike-D.webp","w":112,"h":112,"n":24,"src":"assets/ghost-clips/pink/strike/small_D.png","src_md5":"25604564"},"links":{"file":"strips/pink-strike-L.webp","w":112,"h":112,"n":24,"src":"assets/ghost-clips/pink/strike/small_L.png","src_md5":"bb72f5cc"},"rechts":{"file":"strips/pink-strike-R.webp","w":112,"h":112,"n":24,"src":"assets/ghost-clips/pink/strike/small_R.png","src_md5":"0809a146"},"achter":{"file":"strips/pink-strike-U.webp","w":112,"h":112,"n":24,"src":"assets/ghost-clips/pink/strike/small_U.png","src_md5":"f5bde53c"}},"fps":24,"loop":false,"note":""},{"clip":"schrikken","views":{"voor":{"file":"strips/pink-spook-D.webp","w":112,"h":112,"n":48,"src":"assets/ghost-clips/pink/spook/small_D.png","src_md5":"44bd4ca6"},"links":{"file":"strips/pink-spook-L.webp","w":112,"h":112,"n":48,"src":"assets/ghost-clips/pink/spook/small_L.png","src_md5":"db3a4916"},"rechts":{"file":"strips/pink-spook-R.webp","w":112,"h":112,"n":48,"src":"assets/ghost-clips/pink/spook/small_R.png","src_md5":"07c138e8"},"achter":{"file":"strips/pink-spook-U.webp","w":112,"h":112,"n":48,"src":"assets/ghost-clips/pink/spook/small_U.png","src_md5":"e64f17ec"}},"fps":24,"loop":false,"note":""}]},"white":{"live":[{"clip":"zweven","views":{"voor":{"file":"strips/white-walk-D.webp","w":112,"h":112,"n":12,"src":"assets/ghosts-small/white_D.png","src_md5":"8bd64aaf"},"links":{"file":"strips/white-walk-L.webp","w":112,"h":112,"n":12,"src":"assets/ghosts-small/white_L.png","src_md5":"0786a9c5"},"rechts":{"file":"strips/white-walk-R.webp","w":112,"h":112,"n":12,"src":"assets/ghosts-small/white_R.png","src_md5":"d006e163"},"achter":{"file":"strips/white-walk-U.webp","w":112,"h":112,"n":12,"src":"assets/ghosts-small/white_U.png","src_md5":"cf512bda"}},"fps":24,"loop":true,"note":""},{"clip":"uitdagen","views":{"voor":{"file":"strips/white-taunt-D.webp","w":112,"h":112,"n":30,"src":"assets/ghost-clips/white/taunt/small_D.png","src_md5":"42ecab7c"},"links":{"file":"strips/white-taunt-L.webp","w":112,"h":112,"n":30,"src":"assets/ghost-clips/white/taunt/small_L.png","src_md5":"38274b37"},"rechts":{"file":"strips/white-taunt-R.webp","w":112,"h":112,"n":30,"src":"assets/ghost-clips/white/taunt/small_R.png","src_md5":"abff6c9c"},"achter":{"file":"strips/white-taunt-U.webp","w":112,"h":112,"n":30,"src":"assets/ghost-clips/white/taunt/small_U.png","src_md5":"1de20857"}},"fps":24,"loop":false,"note":""},{"clip":"sprint","views":{"voor":{"file":"strips/white-sprint-D.webp","w":112,"h":112,"n":12,"src":"assets/ghost-clips/white/sprint/small_D.png","src_md5":"031d2c9b"},"links":{"file":"strips/white-sprint-L.webp","w":112,"h":112,"n":12,"src":"assets/ghost-clips/white/sprint/small_L.png","src_md5":"52eb00fe"},"rechts":{"file":"strips/white-sprint-R.webp","w":112,"h":112,"n":12,"src":"assets/ghost-clips/white/sprint/small_R.png","src_md5":"52eef1fe"},"achter":{"file":"strips/white-sprint-U.webp","w":112,"h":112,"n":12,"src":"assets/ghost-clips/white/sprint/small_U.png","src_md5":"78ea4ff7"}},"fps":24,"loop":true,"note":""},{"clip":"aanval","views":{"voor":{"file":"strips/white-strike-D.webp","w":112,"h":112,"n":24,"src":"assets/ghost-clips/white/strike/small_D.png","src_md5":"543c8714"},"links":{"file":"strips/white-strike-L.webp","w":112,"h":112,"n":24,"src":"assets/ghost-clips/white/strike/small_L.png","src_md5":"aeae1f19"},"rechts":{"file":"strips/white-strike-R.webp","w":112,"h":112,"n":24,"src":"assets/ghost-clips/white/strike/small_R.png","src_md5":"eca0668e"},"achter":{"file":"strips/white-strike-U.webp","w":112,"h":112,"n":24,"src":"assets/ghost-clips/white/strike/small_U.png","src_md5":"aa325e78"}},"fps":24,"loop":false,"note":""},{"clip":"schrikken","views":{"voor":{"file":"strips/white-spook-D.webp","w":112,"h":112,"n":48,"src":"assets/ghost-clips/white/spook/small_D.png","src_md5":"e98bb6c1"},"links":{"file":"strips/white-spook-L.webp","w":112,"h":112,"n":48,"src":"assets/ghost-clips/white/spook/small_L.png","src_md5":"10bb8fd6"},"rechts":{"file":"strips/white-spook-R.webp","w":112,"h":112,"n":48,"src":"assets/ghost-clips/white/spook/small_R.png","src_md5":"86b201b1"},"achter":{"file":"strips/white-spook-U.webp","w":112,"h":112,"n":48,"src":"assets/ghost-clips/white/spook/small_U.png","src_md5":"9f5f6d2f"}},"fps":24,"loop":false,"note":""}]}};
+const CHARS = [
+  { id:'thief', name:'De dief', role:'de speler', swatch:'#d9c9a8', pos:'5e in de rij',
+    now:['Blender-model: alleen het <b>hele lichaam</b> beweegt (zweven, indrukken, kantelen). Er zit geen skelet in.','Lopen in 12 frames op 4 kanten, plus idle-break, geraakt en juichen.','Stilstaan is in de game het eerste loopframe plus ademen door de engine. Er is geen eigen idle-blad.'],
+    wrong:['Mantel en capuchon bewegen niet los van het lichaam, dus er is geen naveren.','<b>Vizierfout:</b> het oplichten springt bij elke herhaling van het loopje (voor −8,8, links −7,2, rechts −8,4; normaal ≤ 1,6). Zet op pauze en stap over frame 12 → 1 heen.'],
+    plan:['Vizierfout repareren (klein, alleen beeld).','Jouw keuze W maken (zie hieronder).','Mantel die naveert: een eigen zoom die achter het lichaam aan komt.','Rustige idle op het cyaan-recept: 1,7 s, heup eerst, hoofd ~100 ms later.','Zachte overgangen van 100–150 ms tussen stilstaan, lopen en power.','Preview naast de oude, voor/zij/achter, en dan jij ja of nee.'],
+    q:'Loopje: Tim’s <b>glijbeweging</b> (één stoot, dan uitglijden) of jouw <b>links-rechts-stap</b> met zwaaiende armen? Of glijden mét een links-rechts-wiegen?' },
+  { id:'warden', name:'De warden', role:'de jager (Buster)', swatch:'#a07a4f', pos:'6e in de rij (laatste)',
+    now:['Blender-model: lopen en <b>dreigen</b> (13° voorover, visor feller). Dreigen mengt erin naarmate hij dichter bij de dief komt.','Clips: zoeken, uitval, gepakt, terugtrekken.'],
+    wrong:['Ook hier beweegt alleen het hele lichaam. Het gewicht verschuift niet en er is geen naveren.','Brons of obsidiaan is nog niet beslist. De kleur leest nu bruin-goud.'],
+    plan:['Groter dan de dief, vastgelegd in de hoogtetabel (A0).','Eigen bewegingen: <b>trager en zwaarder</b> dan de rest, ademen op 0,55 Hz blijft.','Brons of obsidiaan wordt beslist in track B, vóór zijn rig.','Dreigen, uitval en gepakt krijgen dezelfde zachte overgangen.','Preview, en dan jij ja of nee.'],
+    q:null },
+  { id:'cyan', name:'Cyaan', role:'spookje', swatch:'#57c7d6', pos:'Recept: eerste die wordt ingebouwd',
+    now:['In het spel: het oude Blender-spookje (zweven, uitdagen, sprint, aanval, schrikken).','Spine-rig s41 staat klaar achter <code>?cast=s41</code>: 7 clips op voor, zij en achter.','<b>Nieuwe idle S46 goedgekeurd</b> (mat, 1,70 s, heupen leiden, hoofd 102 ms later, zoom in 6 lagen). Nog niet ingebouwd.'],
+    wrong:['De s41-idle is nog de oude: 1,0 s en glanzend. Vergelijk hem hieronder met de S46-idle.'],
+    plan:['Na S45: de goedgekeurde S46-idle inbouwen.','Bewegen, power en draaien op hetzelfde niveau brengen (zelfde meetlat).','Overgangen van 100–150 ms tussen idle, bewegen en power.','Een eigen tic, zodat hij niet als de andere spookjes beweegt.','Daarna een nieuwe referentie opnemen (jouw “4 ja”).'],
+    q:null },
+  { id:'violet', name:'Violet', role:'spookje', swatch:'#9b7ae0', pos:'2e in de rij',
+    now:['In het spel: het oude Blender-spookje met dezelfde vier clips.','Spine-rig s41 staat klaar (S43/S44, +12 L* lichter goedgekeurd).'],
+    wrong:['De idle is nog de oude (1,0 s), niet het S46-recept, en nog niet mat.'],
+    plan:['Idle opnieuw op het cyaan-recept (1,7 s, mat, zelfde meetlat ±10 %).','Een eigen tic en een eigen ritme, dus geen kopie van cyaan.','Overgangen, preview, en dan jij ja of nee.'],
+    q:null },
+  { id:'pink', name:'Pink', role:'spookje', swatch:'#e27aa8', pos:'3e in de rij',
+    now:['Alleen het oude Blender-spookje: zweven plus vier clips.'],
+    wrong:['Nog geen Spine-rig, dus geen eigen idle, bewegen of power-stand.'],
+    plan:['Spine-rig bouwen op het cyaan-recept (idle, bewegen, power, draaien, knipperen).','Mat maken en een eigen tic geven.','Overgangen, preview, en dan jij ja of nee.'],
+    q:null },
+  { id:'white', name:'White', role:'spookje', swatch:'#e8e2da', pos:'4e in de rij',
+    now:['Alleen het oude Blender-spookje: zweven plus vier clips.'],
+    wrong:['Nog geen Spine-rig. Regel: nergens puur wit.'],
+    plan:['Spine-rig bouwen op het cyaan-recept, mat, met een eigen tic.','Minstens ΔE 20 kleurverschil met de andere spookjes houden.','Overgangen, preview, en dan jij ja of nee.'],
+    q:null },
+];
+const GROUP_LABEL = { live:['live','in het spel','de bladen die een speler nu ziet'], s41:['s41','Spine s41','achter ?cast=s41, nog niet de standaard'], s46:['s46','S46 goedgekeurd','nieuwe idle, nog niet ingebouwd'] };
+const VIEWSET = { voor:'voor', links:'zij', rechts:'zij', zij:'zij', achter:'achter' };
+
+/* ---- state ---- */
+const S = { playing:true, speed:1, zoom:1, bg:'board', view:'all', t:0, last:null };
+const stages = [];            // {cv, ctx, strip, fps, loop, n, cap}
+const imgs = {};
+function loadImg(file){ if(!imgs[file]){ const im=new Image(); im.decoding='async'; im.src=file; imgs[file]=im; } return imgs[file]; }
+function reduced(){ return matchMedia('(prefers-reduced-motion: reduce)').matches; }
+
+function frameAt(st, tMs){
+  const n=st.n, dur=n/st.fps*1000;
+  if(st.loop) return Math.floor(tMs*st.fps/1000) % n;
+  const hold=700, per=dur+hold, u=tMs % per;       // one-shots: play once, hold the last frame, restart
+  return Math.min(n-1, Math.floor(u*st.fps/1000));
+}
+function paintBg(ctx,w,h){
+  const bgs={board:'#2a2125',lane:'#4a3e3f',light:'#dcd4c9'};
+  if(S.bg==='check'){ const s=8; for(let y=0;y<h;y+=s)for(let x=0;x<w;x+=s){ctx.fillStyle=((x/s+y/s)&1)?'#3a3a3a':'#555';ctx.fillRect(x,y,s,s);} }
+  else { ctx.fillStyle=bgs[S.bg]; ctx.fillRect(0,0,w,h); }
+}
+function draw(st, force){
+  const im=imgs[st.strip.file]; const f=frameAt(st,S.t);
+  if(!force && f===st.lastF && st.lastBg===S.bg) return;
+  st.lastF=f; st.lastBg=S.bg;
+  const {ctx,cv}=st; ctx.setTransform(1,0,0,1,0,0); paintBg(ctx,cv.width,cv.height);
+  if(im && im.complete && im.naturalWidth){ ctx.imageSmoothingQuality='high'; ctx.drawImage(im, f*st.strip.w,0,st.strip.w,st.strip.h, 0,0,cv.width,cv.height); } else st.lastF=-1;
+  if(st.cap) st.cap.textContent = 'f '+(f+1)+'/'+st.n;
+}
+function makeStage(strip, fps, loop, label){
+  const fig=document.createElement('figure');
+  const cv=document.createElement('canvas'); cv.className='stage';
+  const cap=document.createElement('span'); const lab=document.createElement('span'); lab.textContent=label;
+  const fc=document.createElement('figcaption'); fc.append(lab,cap);
+  fig.append(cv,fc);
+  const st={cv,ctx:cv.getContext('2d'),strip,fps,loop,n:strip.n,cap,visible:false,lastF:-1,view:VIEWSET[label]||'voor'};
+  fig.dataset.view=st.view;
+  size(st); stages.push(st); io.observe(cv); cv._st=st;
+  return fig;
+}
+function size(st){
+  const dpr=Math.min(2,devicePixelRatio||1), w=Math.round(st.strip.w*S.zoom), h=Math.round(st.strip.h*S.zoom);
+  st.cv.style.width=w+'px'; st.cv.style.height=h+'px'; st.cv.width=Math.round(w*dpr); st.cv.height=Math.round(h*dpr); st.lastF=-1;
+}
+const io=new IntersectionObserver(es=>{ for(const e of es){ const st=e.target._st; st.visible=e.isIntersecting; if(st.visible){ const im=loadImg(st.strip.file); if(!im.complete) im.onload=()=>stages.forEach(s=>{ if(s.strip.file===st.strip.file) draw(s,true); }); draw(st,true);} } },{rootMargin:'400px 0px'});
+
+/* ---- build compare rows ---- */
+function clipOf(ch,g,name){ return (DATA[ch]&&DATA[ch][g]||[]).find(c=>c.clip===name); }
+const CMP = [
+  { t:'Lopen en zweven, voorkant', p:'De loopcyclus van iedereen tegelijk. Let op: dief en warden lopen, de spookjes zweven. Rechts staat de nieuwe Spine-beweging van cyaan en violet.',
+    items:[['thief','live','lopen','voor','dief'],['warden','live','lopen','voor','warden'],['cyan','live','zweven','voor','cyaan'],['violet','live','zweven','voor','violet'],['pink','live','zweven','voor','pink'],['white','live','zweven','voor','white'],['cyan','s41','bewegen','voor','cyaan'],['violet','s41','bewegen','voor','violet']] },
+  { t:'Lopen en zweven, zijkant', p:'Zijkant (links). Hier zie je het best of iets naveert of als één blok beweegt.',
+    items:[['thief','live','lopen','links','dief'],['warden','live','lopen','links','warden'],['cyan','live','zweven','links','cyaan'],['violet','live','zweven','links','violet'],['pink','live','zweven','links','pink'],['white','live','zweven','links','white'],['cyan','s41','bewegen','zij','cyaan'],['violet','s41','bewegen','zij','violet']] },
+  { t:'Stilstaan: oud tegenover het goedgekeurde recept', p:'Links de goedgekeurde S46-idle (1,70 s, mat). Daarnaast de s41-idles (1,0 s). Dief en warden hebben geen eigen idle-blad; in de game staan ze op hun eerste loopframe en ademt de engine ze.',
+    items:[['cyan','s46','stilstaan (nieuw, goedgekeurd)','voor','cyaan S46'],['cyan','s41','stilstaan','voor','cyaan s41'],['violet','s41','stilstaan','voor','violet s41'],['cyan','s46','stilstaan (nieuw, goedgekeurd)','zij','cyaan S46 zij'],['cyan','s41','stilstaan','zij','cyaan s41 zij'],['violet','s41','stilstaan','zij','violet s41 zij']] },
+  { t:'Geraakt en aanvallen', p:'De actie-momenten naast elkaar: dief geraakt, warden uitval, spookjes aanval.',
+    items:[['thief','live','geraakt','voor','dief geraakt'],['warden','live','uitval','voor','warden uitval'],['cyan','live','aanval','voor','cyaan'],['violet','live','aanval','voor','violet'],['pink','live','aanval','voor','pink'],['white','live','aanval','voor','white']] },
+];
+function buildCompare(){
+  const host=document.getElementById('cmp');
+  for(const row of CMP){
+    const box=document.createElement('div'); box.className='cmp-row';
+    box.innerHTML=`<h3>${row.t}</h3><p>${row.p}</p>`;
+    const v=document.createElement('div'); v.className='views';
+    for(const [ch,g,name,view,lab] of row.items){
+      const c=clipOf(ch,g,name); if(!c||!c.views[view]) continue;
+      const fig=makeStage(c.views[view],c.fps,c.loop,lab); fig.dataset.view='cmp';
+      const cap=fig.querySelector('figcaption'); const tg=document.createElement('span'); tg.className='tag '+g; tg.textContent=GROUP_LABEL[g][1]; cap.prepend(tg);
+      v.append(fig);
+    }
+    box.append(v); host.append(box);
+  }
+}
+
+/* ---- build character sections ---- */
+function list(items,tag='ul'){ return `<${tag}>`+items.map(x=>`<li>${x}</li>`).join('')+`</${tag}>`; }
+function buildChars(){
+  const host=document.getElementById('chars');
+  for(const ch of CHARS){
+    const sec=document.createElement('section'); sec.id=ch.id;
+    sec.innerHTML=`<div class="sec-head"><span class="swatch" style="background:${ch.swatch}"></span><h2>${ch.name}</h2><p class="eyebrow">${ch.role}</p><span class="pos">${ch.pos}</span></div>`;
+    const grid=document.createElement('div'); grid.className='char';
+    const plan=document.createElement('aside'); plan.className='plan';
+    plan.innerHTML=`<div><h3>Nu</h3>${list(ch.now)}</div><div><h3>Wat niet klopt</h3>${list(ch.wrong)}</div><div><h3>Plan</h3>${list(ch.plan,'ol')}</div>`+(ch.q?`<div class="q"><span>Jouw keuze</span>${ch.q}</div>`:'');
+    const main=document.createElement('div');
+    for(const g of ['s46','live','s41']){
+      const clips=DATA[ch.id]&&DATA[ch.id][g]; if(!clips) continue;
+      const grp=document.createElement('div'); grp.className='group';
+      grp.innerHTML=`<div class="group-head"><span class="chip ${g}">${GROUP_LABEL[g][1]}</span><p>${GROUP_LABEL[g][2]}</p></div>`;
+      for(const c of clips){
+        const row=document.createElement('div'); row.className='clip';
+        const any=Object.values(c.views)[0];
+        const secs=(any.n/c.fps).toFixed(2).replace('.',',');
+        const meta=document.createElement('div'); meta.className='clip-meta';
+        meta.innerHTML=`<span class="name">${c.clip}</span><span class="spec">${any.n} fr · ${c.fps} fps · ${secs} s · ${c.loop?'loop':'eenmalig'}</span>`+(c.note?`<span class="cn">${c.note}</span>`:'')+`<span class="spec">md5 ${Object.values(c.views).map(v=>v.src_md5).join(' ')}</span>`;
+        const btn=document.createElement('button'); btn.textContent='Filmstrip'; btn.setAttribute('aria-expanded','false'); meta.append(btn);
+        const views=document.createElement('div'); views.className='views';
+        for(const [lab,strip] of Object.entries(c.views)) views.append(makeStage(strip,c.fps,c.loop,lab));
+        row.append(meta,views);
+        btn.onclick=()=>toggleStrip(row,c,btn);
+        grp.append(row);
+      }
+      main.append(grp);
+    }
+    grid.append(plan,main); sec.append(grid); host.append(sec);
+  }
+}
+function toggleStrip(row,c,btn){
+  let fs=row.querySelector('.filmstrip');
+  if(fs){ fs.remove(); btn.setAttribute('aria-expanded','false'); return; }
+  btn.setAttribute('aria-expanded','true');
+  fs=document.createElement('div'); fs.className='filmstrip';
+  for(const [lab,strip] of Object.entries(c.views)){
+    const r=document.createElement('div'); r.className='fs-row'; r.innerHTML=`<span>${lab}</span>`;
+    const im=loadImg(strip.file);
+    const paint=()=>{ for(let i=0;i<strip.n;i++){ const cv=document.createElement('canvas'); const w=Math.round(strip.w*0.6),h=Math.round(strip.h*0.6); cv.width=w*2;cv.height=h*2;cv.style.width=w+'px';cv.style.height=h+'px'; cv.title='frame '+(i+1); const x=cv.getContext('2d'); paintBg(x,cv.width,cv.height); x.drawImage(im,i*strip.w,0,strip.w,strip.h,0,0,cv.width,cv.height); r.append(cv);} };
+    if(im.complete&&im.naturalWidth) paint(); else im.addEventListener('load',paint,{once:true});
+    fs.append(r);
+  }
+  row.append(fs);
+}
+
+/* ---- controls ---- */
+function radio(id,key,after){ const box=document.getElementById(id); box.addEventListener('click',e=>{ const b=e.target.closest('button[data-v]'); if(!b) return; box.querySelectorAll('button[data-v]').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); const v=b.dataset.v; S[key]=isNaN(+v)?v:+v; after&&after(); }); }
+radio('speed','speed'); radio('zoom','zoom',()=>stages.forEach(st=>{size(st);draw(st,true);}));
+radio('bg','bg',()=>stages.forEach(st=>draw(st,true)));
+radio('views','view',()=>document.querySelectorAll('#chars figure').forEach(f=>{ f.hidden = S.view!=='all' && f.dataset.view!==S.view; }));
+const playBtn=document.getElementById('play');
+function setPlay(p){ S.playing=p; playBtn.textContent=p?'Pauze':'Afspelen'; playBtn.setAttribute('aria-pressed',String(p)); }
+playBtn.onclick=()=>setPlay(!S.playing);
+document.getElementById('fwd1').onclick=()=>{ setPlay(false); S.t+=1000/30; tick(performance.now(),true); };
+document.getElementById('back1').onclick=()=>{ setPlay(false); S.t=Math.max(0,S.t-1000/30); tick(performance.now(),true); };
+const clock=document.getElementById('clock');
+function tick(now,once){
+  if(S.last!==null && S.playing) S.t += (now-S.last)*S.speed;
+  S.last=now;
+  for(const st of stages) if(st.visible && !st.cv.closest('[hidden]')) draw(st);
+  clock.textContent=(S.t/1000).toFixed(2).replace('.',',')+' s';
+  if(!once) requestAnimationFrame(tick);
+}
+buildCompare(); buildChars();
+if(reduced()) setPlay(false);
+requestAnimationFrame(tick);
+</script>

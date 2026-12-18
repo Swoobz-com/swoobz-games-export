@@ -1,0 +1,68 @@
+{
+ "img": "ship",
+ "mode": "corrupt",
+ "holdMs": 9000,
+ "wdTickMs": 300,
+ "dropAtS": 7.204,
+ "atDrop": {
+  "ready": true,
+  "failed": null,
+  "inflight": 0,
+  "zones": [
+   {
+    "id": "zone1",
+    "ready": true,
+    "failed": null,
+    "finished": true,
+    "inflight": 0
+   },
+   {
+    "id": "zone2",
+    "ready": false,
+    "failed": "load timed out (no progress for 410000 ms, 5236 ms measured; stage: zone zone2)",
+    "finished": true,
+    "inflight": 0
+   }
+  ]
+ },
+ "srvDrop": 428695,
+ "after": {
+  "zones": [
+   {
+    "id": "zone1",
+    "ready": true,
+    "failed": null,
+    "finished": true,
+    "inflight": 0
+   },
+   {
+    "id": "zone2",
+    "ready": false,
+    "failed": "load timed out (no progress for 410000 ms, 5236 ms measured; stage: zone zone2)",
+    "finished": true,
+    "inflight": 0
+   }
+  ],
+  "inflight": 0,
+  "tier": {
+   "tier": "ship",
+   "mapped": 223,
+   "webp": 216,
+   "sdScaled": 0,
+   "fallback": []
+  }
+ },
+ "tierFallbackZone2": [],
+ "server": {
+  "zone2Requests": 6,
+  "zone2Held": 6,
+  "zone2ClosedByClient": 6,
+  "zone2Answered": 0,
+  "zone2PngRequests": 0,
+  "zone2PngAfterDrop": 0,
+  "zone2AnyAfterDrop": 0,
+  "total": 238
+ },
+ "offOrigin": [],
+ "pageErrors": []
+}

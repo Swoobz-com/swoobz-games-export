@@ -1,0 +1,294 @@
+{
+ "md5": "2779e7d626fb8c09b074161b9c5362b2",
+ "engine": "v7c (control)",
+ "cases": [
+  {
+   "name": "control: no fault",
+   "why": "cb",
+   "cbCalls": [
+    true
+   ],
+   "thrownOutOfLoad": null,
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zA:ready",
+    "zB:ready"
+   ],
+   "lantern": "ok",
+   "lanternDrift": false,
+   "errs": [],
+   "escaped": [],
+   "terminated": true,
+   "limbo": false,
+   "pass": true
+  },
+  {
+   "name": "buildStatic throws in zone A of 2 (zB still renders, cb fires)",
+   "why": "3 s timeout",
+   "cbCalls": [],
+   "thrownOutOfLoad": null,
+   "ready": false,
+   "failed": null,
+   "zones": [
+    "zA:DROPPED null",
+    "zB:ready"
+   ],
+   "lantern": "ok",
+   "lanternDrift": false,
+   "errs": [],
+   "escaped": [
+    "unhandledRejection: m1d buildStatic fault zA"
+   ],
+   "terminated": false,
+   "limbo": true,
+   "pass": false
+  },
+  {
+   "name": "buildStatic throws in zone B of 2",
+   "why": "3 s timeout",
+   "cbCalls": [],
+   "thrownOutOfLoad": null,
+   "ready": false,
+   "failed": null,
+   "zones": [
+    "zA:ready",
+    "zB:DROPPED null"
+   ],
+   "lantern": "ok",
+   "lanternDrift": false,
+   "errs": [],
+   "escaped": [
+    "unhandledRejection: m1d buildStatic fault zB"
+   ],
+   "terminated": false,
+   "limbo": true,
+   "pass": false
+  },
+  {
+   "name": "buildStatic: getContext null in every zone (the Safari canvas-memory case)",
+   "why": "3 s timeout",
+   "cbCalls": [],
+   "thrownOutOfLoad": null,
+   "ready": false,
+   "failed": null,
+   "zones": [
+    "zA:DROPPED null",
+    "zB:DROPPED null"
+   ],
+   "lantern": "ok",
+   "lanternDrift": false,
+   "errs": [],
+   "escaped": [
+    "unhandledRejection: Cannot read properties of null (reading 'drawImage')",
+    "unhandledRejection: Cannot read properties of null (reading 'drawImage')"
+   ],
+   "terminated": false,
+   "limbo": true,
+   "pass": false
+  },
+  {
+   "name": "plate waiter throws for zone A (plate late; the others still run)",
+   "why": "3 s timeout",
+   "cbCalls": [],
+   "thrownOutOfLoad": null,
+   "ready": false,
+   "failed": null,
+   "zones": [
+    "zA:DROPPED null",
+    "zB:DROPPED null"
+   ],
+   "lantern": "ok",
+   "lanternDrift": false,
+   "errs": [],
+   "escaped": [
+    "uncaught: m1d waiter fault"
+   ],
+   "terminated": false,
+   "limbo": true,
+   "pass": false
+  },
+  {
+   "name": "plate late, no fault (the waiter path itself)",
+   "why": "cb",
+   "cbCalls": [
+    true
+   ],
+   "thrownOutOfLoad": null,
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zA:ready",
+    "zB:ready"
+   ],
+   "lantern": "ok",
+   "lanternDrift": false,
+   "errs": [],
+   "escaped": [],
+   "terminated": true,
+   "limbo": false,
+   "pass": true
+  },
+  {
+   "name": "buildSprites throws (fail closed, cb fires, S.failed set)",
+   "why": "3 s timeout",
+   "cbCalls": [],
+   "thrownOutOfLoad": null,
+   "ready": false,
+   "failed": null,
+   "zones": [
+    "zA:ready",
+    "zB:ready"
+   ],
+   "lantern": "ok",
+   "lanternDrift": false,
+   "errs": [],
+   "escaped": [
+    "unhandledRejection: m1d sprites fault"
+   ],
+   "terminated": false,
+   "limbo": true,
+   "pass": false
+  },
+  {
+   "name": "sprite bitmap rejected (fail closed)",
+   "why": "3 s timeout",
+   "cbCalls": [],
+   "thrownOutOfLoad": null,
+   "ready": false,
+   "failed": null,
+   "zones": [
+    "zA:ready",
+    "zB:ready"
+   ],
+   "lantern": "ok",
+   "lanternDrift": false,
+   "errs": [
+    "EnvWorld: createImageBitmap failed Error: m1d reject",
+    "EnvWorld: createImageBitmap failed Error: m1d reject",
+    "EnvWorld: createImageBitmap failed Error: m1d reject",
+    "EnvWorld: createImageBitmap failed Error: m1d reject"
+   ],
+   "escaped": [],
+   "terminated": false,
+   "limbo": true,
+   "pass": false
+  },
+  {
+   "name": "no createImageBitmap at all (fail closed)",
+   "why": "3 s timeout",
+   "cbCalls": [],
+   "thrownOutOfLoad": null,
+   "ready": false,
+   "failed": null,
+   "zones": [
+    "zA:DROPPED null",
+    "zB:DROPPED null"
+   ],
+   "lantern": "ok",
+   "lanternDrift": false,
+   "errs": [],
+   "escaped": [
+    "uncaught: root.createImageBitmap is not a function",
+    "uncaught: root.createImageBitmap is not a function"
+   ],
+   "terminated": false,
+   "limbo": true,
+   "pass": false
+  },
+  {
+   "name": "lanternAlpha missing (fail loudly, no throw out of load, env runs on its copy)",
+   "why": "3 s timeout",
+   "cbCalls": [],
+   "thrownOutOfLoad": "B.lanternAlpha is not a function",
+   "ready": false,
+   "failed": null,
+   "zones": [],
+   "lantern": "not run",
+   "lanternDrift": false,
+   "errs": [],
+   "escaped": [],
+   "terminated": false,
+   "limbo": true,
+   "pass": false
+  },
+  {
+   "name": "lanternAlpha and MIN / MAX missing (FATAL, fail closed)",
+   "why": "3 s timeout",
+   "cbCalls": [],
+   "thrownOutOfLoad": "B.lanternAlpha is not a function",
+   "ready": false,
+   "failed": null,
+   "zones": [],
+   "lantern": "not run",
+   "lanternDrift": false,
+   "errs": [],
+   "escaped": [],
+   "terminated": false,
+   "limbo": true,
+   "pass": false
+  },
+  {
+   "name": "lanternAlpha throws (ERROR, fail closed)",
+   "why": "3 s timeout",
+   "cbCalls": [],
+   "thrownOutOfLoad": "m1d lantern",
+   "ready": false,
+   "failed": null,
+   "zones": [],
+   "lantern": "not run",
+   "lanternDrift": false,
+   "errs": [],
+   "escaped": [],
+   "terminated": false,
+   "limbo": true,
+   "pass": false
+  },
+  {
+   "name": "MIN / MAX missing, lanternAlpha present (DRIFT, draw through the board)",
+   "why": "cb",
+   "cbCalls": [
+    true
+   ],
+   "thrownOutOfLoad": null,
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zA:ready",
+    "zB:ready"
+   ],
+   "lantern": "DRIFT",
+   "lanternDrift": true,
+   "errs": [
+    "EnvWorld: LANTERN GUARD: boardxl.js no longer exports LANTERN_BREATH_MIN / MAX or lanternAlpha; the lantern constants of the env cannot follow them"
+   ],
+   "escaped": [],
+   "terminated": true,
+   "limbo": false,
+   "pass": true
+  },
+  {
+   "name": "board reduced (lanternAlpha answers the mean): pending, not ok",
+   "why": "cb",
+   "cbCalls": [
+    true
+   ],
+   "thrownOutOfLoad": null,
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zA:ready",
+    "zB:ready"
+   ],
+   "lantern": "pending (the board is reduced)",
+   "lanternDrift": false,
+   "errs": [],
+   "escaped": [],
+   "terminated": true,
+   "limbo": false,
+   "pass": true
+  }
+ ],
+ "passed": 4,
+ "of": 14
+}

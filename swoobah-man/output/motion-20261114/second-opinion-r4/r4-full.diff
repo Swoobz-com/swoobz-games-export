@@ -1,0 +1,548 @@
+--- BASE/boardxl.html
++++ CA/boardxl.html
+@@ -68,6 +68,15 @@
+   .bet button:disabled { opacity: .35; cursor: default; }
+   .bet button.go { border-color: #00f0ff; color: #00f0ff; }
+   .bet .amt { min-width: 84px; text-align: center; color: #ffd166; }
++  /* R4B: sound on/off. Off reads dim and struck through; on the phone it sits in the pad's free corner */
++  #sfxbtn[aria-pressed=false] { color: #6c6880; text-decoration: line-through; }
++  /* R4D: hidden until js/xlsfx.js is in, but its box is kept so nothing moves when it shows */
++  #sfxbtn[hidden] { display: inline-block; visibility: hidden; }
++  /* R4E: on the desktop it sits out of the bet row's flow, at the readout row's free right end, so the row
++     and the board keep their BASE size */
++  footer { position: relative; }
++  body:not(.is-portrait) #sfxbtn { position: absolute; top: 10px; right: 16px; }
++  body.is-portrait #sfxbtn { position: fixed; left: 12px; bottom: 10px; z-index: 8; padding: 0 6px; }
+ 
+   /* R3B · FEEL. Press answers on pointer-down (.prs, set by a capture listener) and springs
+      back with a small overshoot. Transitions retarget from the live value, so a second
+@@ -225,6 +234,7 @@
+       <button id="bet-up" type="button" aria-label="raise bet">+</button>
+       <button id="go" class="go" type="button">PLAY</button>
+       <button id="helpbtn" type="button" aria-label="how to play">?</button>
++      <button id="sfxbtn" type="button" aria-pressed="true" aria-keyshortcuts="N" title="sound on/off (N)" hidden>SOUND</button>
+       <span class="legend" style="margin-left:14px">
+         <kbd>&larr;&uarr;&rarr;&darr;</kbd>/<kbd>WASD</kbd> walk &nbsp;·&nbsp;
+         <kbd>SPACE</kbd> bet &nbsp;·&nbsp;
+@@ -265,6 +275,7 @@
+   var B = window.SwoobahBoardXL;
+   var P = window.SwoobahXLPlay;
+   var M = window.SwoobahXLMobile;
++  var S = null;   /* R4B sound (js/xlsfx.js), injected by sfxLoad; the page runs the same without it */
+   var canvas = document.getElementById('screen');
+   var ctx = canvas.getContext('2d');
+   var stage = document.getElementById('stage');
+@@ -306,6 +317,7 @@
+    * on the plate; the pellets and path lights are then HEAD's own B.drawBoardMarks, with the state B.draw would have given them;
+    * mid layers; the cast untouched; front layers (sparks, steam). */
+   function paintEnv() {
++    B.unpunch();   /* r4e: the camera step reads the unpunched view; the punch is re-applied by B.draw */
+     M.beforeDraw();
+     var cw = canvas.width, ch = canvas.height;
+     B.draw(ctx, cw, ch, { grid: false, gridLava: showLava, marks: false, breath: false, lanterns: false, t: tNow, eaten: P.eatenMask() });
+@@ -325,6 +337,7 @@
+ 
+   function paint() {
+     if (envNew) { paintEnv(); return; }
++    B.unpunch();   /* r4e: see paintEnv */
+     M.beforeDraw();
+     B.draw(ctx, canvas.width, canvas.height,
+       { grid: showGrid, gridLava: showLava, marks: showMarks, t: tNow, eaten: P.eatenMask() });
+@@ -361,6 +374,8 @@
+       /* Paint FIRST and decide afterwards, so the frame on which the round
+        * settles is the frame that is left on the screen. */
+       paint();
++      /* R4B: sound reads only P.cues(), after the paint, so a cue never leads its picture */
++      if (S) S.poll(dt);
+     } finally {
+       raf = live() ? requestAnimationFrame(tick) : 0;
+     }
+@@ -562,6 +577,18 @@
+   window.addEventListener('blur', release);
+ 
+   elGo.addEventListener('click', go);
++  /* R4B: one sound switch, button and N key; the choice is kept by js/xlsfx.js */
++  var elSfx = document.getElementById('sfxbtn');
++  function sfxFlip() { if (S) { S.toggle(); elSfx.setAttribute('aria-pressed', String(S.on())); } }
++  /* R4C: injected once the art is in, never <script>-tagged: one more resource in the load graph moves the rope coil (js/xlplay.js:1835) */
++  function sfxLoad() {
++    if (!P.__artReady().all) { setTimeout(sfxLoad, 250); return; }
++    var s = document.createElement('script');
++    s.src = 'js/xlsfx.js';
++    s.onload = s.onerror = function () { S = window.SwoobahXLSfx || null; elSfx.hidden = !S; if (S) elSfx.setAttribute('aria-pressed', String(S.on())); };
++    document.head.appendChild(s);
++  }
++  elSfx.addEventListener('click', sfxFlip);
+   elUp.addEventListener('click', function () { stepWager(1); });
+   elDown.addEventListener('click', function () { stepWager(-1); });
+ 
+@@ -616,6 +643,7 @@
+     if (k === 'l') { showLava = !showLava; paint(); }
+     if (k === 'm') { showMarks = !showMarks; paint(); }
+     if (k === 'd') { frozen = !frozen; sync(); }
++    if (k === 'n') sfxFlip();
+     /* E: old board <-> env board, same clock, same frame (only when loaded with ?env=new) */
+     if (k === 'e' && ENV_ON && E && E.ready()) { envWant = !envNew; envNew = envWant; sync(); }
+   });
+@@ -639,7 +667,7 @@
+     envScript.onerror = function () { console.error('boardxl: could not load js/envworld.js; staying on the old board'); };
+     document.head.appendChild(envScript);
+   }
+-  B.load(function () { resize(); sync(); window.BOARD_XL_READY = true; });
++  B.load(function () { resize(); sync(); window.BOARD_XL_READY = true; sfxLoad(); });
+   resize();
+ })();
+ </script>
+--- BASE/js/boardxl.js
++++ CA/js/boardxl.js
+@@ -255,6 +255,33 @@
+     return 1 + CAM_DRIFT_DEPTH * Math.sin(camDriftMs / CAM_DRIFT_PERIOD_MS * 6.2832);
+   }
+ 
++  /* r4a PUNCH: xlplay's zoom m >= 1 about a plate-px pivot, over the drift; base size untouched.
++   * Live camera only (like the drift), never reduced motion. */
++  var punchM = 1, punchX = 0, punchY = 0, punchAlways = false, punchSrc = null, punchBase = null;
++  function camPunch(m, px, py) { punchM = m > 1 ? m : 1; punchX = px; punchY = py; }
++  /* r4e: the play layer's punch is also READ at paint time, so a paint between a commit and the next update shows 1 */
++  function punchSource(fn) { punchSrc = typeof fn === 'function' ? fn : null; }
++  function punchLive() { return punchM !== 1 && (driftIsLive || punchAlways) && !prefersReducedMotion(); }
++  /* r4e: a pure post-transform. unpunch() (the page, before js/xlmobile.js beforeDraw) puts the pre-punch view
++   * back, so the follow-cam solve never sees a punched scale and the camera stays the unpunched one exactly. */
++  function unpunch() {
++    var b = punchBase;
++    if (!b) return;
++    punchBase = null; view.x = b[0]; view.y = b[1]; view.scale = b[2]; view.w = b[3]; view.h = b[4];
++  }
++  function punch(cw, ch) {
++    var v = view, s = v.scale, k, q;
++    punchBase = null;
++    if (punchSrc) { q = punchSrc(); camPunch(q[0], q[1], q[2]); }
++    k = punchM;
++    if (!punchLive()) return v;
++    punchBase = [v.x, v.y, s, v.w, v.h];
++    v.scale = s * k; v.w *= k; v.h *= k;
++    v.x -= punchX * s * (k - 1); v.y -= punchY * s * (k - 1);
++    if (CAM.on) { if (v.w > cw) v.x = Math.min(0, Math.max(cw - v.w, v.x)); if (v.h > ch) v.y = Math.min(0, Math.max(ch - v.h, v.y)); }
++    return v;
++  }
++
+   function layout(cw, ch) {
+     var s = Math.min(cw / PLATE_W, ch / PLATE_H);
+     if (CAM.on) s *= CAM.zoom;
+@@ -279,7 +306,7 @@
+     if (!CAM.on) {
+       view.x = Math.round((cw - view.w) / 2);
+       view.y = Math.round((ch - view.h) / 2);
+-      return view;
++      return punch(cw, ch);
+     }
+     /* the focus point at the middle of the window, then clamped so the plate can never leave a
+      * gap: an edge of the world is a hard stop, not a black band. An axis the plate is smaller
+@@ -290,7 +317,7 @@
+       : Math.min(0, Math.max(cw - view.w, cw / 2 - CAM.fx * s));
+     view.y = view.h <= ch ? Math.round((ch - view.h) / 2)
+       : Math.min(0, Math.max(ch - view.h, ch / 2 - CAM.fy * s));
+-    return view;
++    return punch(cw, ch);
+   }
+ 
+   /** S38: the ONLY camera API. `{on, zoom, fx, fy}` in PLATE pixels; omitted keys keep their
+@@ -899,7 +926,9 @@
+    *  the direct path -- HEAD's lights -- whenever the drift is not live or no slot holds. */
+   function drawPathLights(ctx) {
+     var i, j, xy, s;
+-    if (lightsMode === 'layer' && driftIsLive && !CAM.on && spritesPossible() && ctx.canvas && (HAS_BITMAP || lightsSrc === 'canvas' || HAS_OFFSCREEN)) {
++    // r4a: a punch frame is off the drift curve: direct path
++    if (punchLive()) { lightLayer.lastScale = 0; lightLayer.ds = 0; }
++    else if (lightsMode === 'layer' && driftIsLive && !CAM.on && spritesPossible() && ctx.canvas && (HAS_BITMAP || lightsSrc === 'canvas' || HAS_OFFSCREEN)) {
+       laneTable();
+       var cw = ctx.canvas.width, ch = ctx.canvas.height;
+       var slopeKnown = lightLayer.lastScale !== 0;
+@@ -993,8 +1022,9 @@
+   function drawBoardMarks(ctx, t, eaten) {
+     var i, j, xy, s;
+     warmSprites();
+-    drawPathLights(ctx);
+-    var F = marksFx, now = F ? F.clock() : 0, rm = F ? !!F.rm : false;
++    var F = marksFx;
++    ctx.save(); ctx.globalAlpha *= 1 - (F && F.dimPath || 0); drawPathLights(ctx); ctx.restore();   // r4a dim
++    var now = F ? F.clock() : 0, rm = F ? !!F.rm : false;
+     var lt = F ? now - F.lightAt : -1, lighting = lt >= 0 && lt < FX_LIGHT_MS, N = MOVE.cols * MOVE.rows;
+     if (F) drawFlare(ctx, now, rm);
+     for (j = 0; j < MOVE.rows; j++) for (i = 0; i < MOVE.cols; i++) {
+@@ -1232,11 +1262,12 @@
+     if (!lanternsReady()) return;
+     ctx.save();
+     ctx.globalCompositeOperation = 'lighter';
++    var lk = 1 - (marksFx && marksFx.lanternDim ? marksFx.lanternDim() : 0);   // r4e: the guarded dim (0 with no warden), = SwoobahXLPlay.lanternDim()
+     for (var i = 0; i < LANTERNS.length; i++) {
+       var c = lanternClasses[i];
+       if (!c) continue;
+       var L = LANTERNS[i];
+-      ctx.globalAlpha = lanternAlpha(t, L.p);
++      ctx.globalAlpha = lanternAlpha(t, L.p) * lk;
+       ctx.drawImage(c.img, view.x + L.x * view.scale - c.R, view.y + L.y * view.scale - c.R);
+     }
+     ctx.restore();
+@@ -1290,6 +1321,7 @@
+      * window.pinDrift(0) calls, and it is what makes every gate see the un-drifted board. */
+     camClock: camClock,
+     camDriftZoom: camDriftZoom,
++    camPunch: camPunch, punchSource: punchSource, unpunch: unpunch, __punchAlways: function (v) { punchAlways = !!v; },   /* __punchAlways: test seam for the QA harnesses (vrun 'punch', integrity probe); the game never calls it */
+     CAM_DRIFT_DEPTH: CAM_DRIFT_DEPTH, CAM_DRIFT_PERIOD_MS: CAM_DRIFT_PERIOD_MS,
+     /* S45 round 3 — the path-light layer's instrument seam (read-only counters + the A/B switch).
+      * __lightsLayer() = {mode, builds, blits, direct, refused, scaleB, pmax, w, h, n, lagPx,
+--- BASE/js/envworld.js
++++ CA/js/envworld.js
+@@ -1984,11 +1984,11 @@
+     }
+     if (!lanternSprites) return;
+     ctx.save(); ctx.globalCompositeOperation = 'lighter';
+-    var c;
++    var c, X = root.SwoobahXLPlay, k = X && X.lanternDim ? 1 - X.lanternDim() : 1;      /* r4d: warden dim, the same fx.dimLantern boardxl.js reads */
+     for (var i = 0; i < B.LANTERNS.length; i++) {
+       c = lanternSprites[i]; if (!c || !(c.bm || c.cv)) continue;
+       var L = B.LANTERNS[i];
+-      ctx.globalAlpha = S.lanternDrift ? B.lanternAlpha(t, L.p) : lanternAlphaHeld(t, L.p, lw);      /* S.lanternDrift: the copy of the formula no longer matches boardxl.js (lanternGuard said so); use the board's own */
++      ctx.globalAlpha = (S.lanternDrift ? B.lanternAlpha(t, L.p) : lanternAlphaHeld(t, L.p, lw)) * k;      /* S.lanternDrift: the copy of the formula no longer matches boardxl.js (lanternGuard said so); use the board's own */
+       ctx.drawImage(c.bm || c.cv, view.x + L.x * view.scale - c.R, view.y + L.y * view.scale - c.R);
+     }
+     ctx.restore();
+--- BASE/js/xlplay.js
++++ CA/js/xlplay.js
+@@ -4185,6 +4185,7 @@
+     switch (evt.type) {
+       case 'commit':
+         fxBreath();                     // r3a: paint only, snapshots the old round's last frame
++        cn.commit++;                    // r4a cue
+         resetWalker();
+         play.eaten = new Uint8Array(COLS * ROWS);
+         play.boardGen += 1;
+@@ -4213,6 +4214,7 @@
+         play.ropeCell = [evt.cell[0], evt.cell[1]];
+         play.ropeNeighbourCell = ropeNeighbourCellFor(play.ropeCell);
+         play.ropeDropAtMs = play.clockMs;   // the drop clip starts here (presentation clock, not wall time)
++        cn.rope++;                          // r4a cue
+         break;
+ 
+       case 'whole':
+@@ -4750,7 +4752,7 @@
+        * not consume a dot (SPEC-XL-ROUND section 0c). It cannot stall, because
+        * it draws nothing from the tape. */
+       RD.eatPowerPellet(round);
+-      play.eaten[idx] = 1;
++      play.eaten[idx] = 1; cn.power++;   // r4a cue
+       fx.pick[idx] = play.clockMs; fx.flare = [play.col, play.row, play.clockMs];   // r3a, paint only
+       play.stalled = false;
+       return true;
+@@ -4785,6 +4787,7 @@
+     }
+     play.stalled = false;
+     if (verb === 'ignored') return true; // the round is not running; nothing to eat
++    cn.dot++;                            // r4a: fake and real Buster dot alike
+     if (play.boardGen === gen) { play.eaten[idx] = 1; fx.pick[idx] = play.clockMs; }   // r3a: pickup stamp, paint only
+     return true;
+   }
+@@ -4886,6 +4889,7 @@
+     updateGhosts(dtMs);
+     var movingNow = !!play.dir && roundRunning();
+     if (movingNow !== play.wasMoving) { play.wasMoving = movingNow; play.moveEdgeMs = play.clockMs; }
++    impAfterUpdate();                     // r4a: paint/camera/cues only, after every logic write of this frame (4 cues rise inline, see cn)
+   }
+ 
+   /** True while something on this layer is moving. The page's frame loop asks
+@@ -5677,7 +5681,9 @@
+      * millisecond still wins, and the celebrate outranks the idle break so the thief never looks
+      * around while it is cashing out. */
+     var cheer = t - play.celebrateAtMs;
+-    if (cheer >= 0 && cheer < CLIP_MS) return { clip: 'celebrate', frame: clipFrame(PLAYER_CLIP_FRAMES.celebrate, cheer, CLIP_MS) };
++    // r4a: hold the first pose, then catch up
++    var ch = prefersReducedMotionXL() ? cheer : Math.max(0, cheer - CASH_HOLD_MS) * CLIP_MS / (CLIP_MS - CASH_HOLD_MS);
++    if (cheer >= 0 && cheer < CLIP_MS) return { clip: 'celebrate', frame: clipFrame(PLAYER_CLIP_FRAMES.celebrate, ch, CLIP_MS) };
+     var moving = !!play.dir && roundRunning();
+     if (!moving) {
+       var parked = t - play.moveEdgeMs;
+@@ -6335,6 +6341,8 @@
+       ctx.fillStyle = SIGN_TEXT_HOT;
+       ctx.fillText(SIGN_TEXT, 0, ty);
+     }
++    var fl = cashFlare();                 // r4a cash-out flare
++    if (fl > 0.004) { ctx.globalAlpha = fl; ctx.fillStyle = SIGN_TEXT_HOT; ctx.fillText(SIGN_TEXT, 0, ty); }
+     ctx.restore();
+   }
+ 
+@@ -6885,8 +6893,8 @@
+    *            body's centre, so the pose never moves the body.
+    *   RETURN   strike end -> +TIK_RETURN_MS: from the point it struck back to its own walking pose,
+    *            smoothstep; it stays drawn over the thief until their boxes part (ghostOnTop).
+-   * The contact SHADOW stays on the logical square through the chase; it travels with the body only
+-   * during the strike and the return, and lands back on the square with the return blend.
++   * The contact SHADOW stays on its square; in the strike it leans at most TIK_SH_REACH squares
++   * toward the body and is home when the strike ends. It never rides the body.
+    * prefers-reduced-motion: no coil or lunge pose; every position stays continuous. RG-C5: nothing
+    * here reads the stake, the meter or a win. */
+   var TIK_LAUNCH_T_MS = 70;
+@@ -7099,7 +7107,6 @@
+     if (rt0 >= 0 && rt0 < TIK_RETURN_MS && !striking && tr.retKey !== sk && tr.last) {
+       tr.retKey = sk; tr.retT0 = tr.lastT;
+       tr.ret = [tr.last[0], tr.last[1]];
+-      tr.retS = tr.lastS ? [tr.lastS[0], tr.lastS[1]] : [tr.last[0], tr.last[1]];
+       var vdt = tr.lastT - tr.prevT;
+       tr.retV = tr.prev && vdt > 0 && !rm ? [(tr.last[0] - tr.prev[0]) / vdt, (tr.last[1] - tr.prev[1]) / vdt] : [0, 0];
+       var rd = Math.sqrt((tr.ret[0] - oc[0]) * (tr.ret[0] - oc[0]) + (tr.ret[1] - oc[1]) * (tr.ret[1] - oc[1]));
+@@ -7710,7 +7717,10 @@
+    * dissolves into the new one under a soft dim. The commit itself is not delayed. */
+   var FX_BREATH_MS = 220, FX_BREATH_DIM = 0.2;
+   var fx = { pick: new Float64Array(COLS * ROWS).fill(-1e9), flare: null, lightAt: -1e9, breathAt: -1e9,
+-             cv: null, snap: null, snapOk: false, rm: false, clock: function () { return play.clockMs; } };
++             cv: null, snap: null, snapOk: false, rm: false, clock: function () { return play.clockMs; },
++             /* r4e: the warden's lantern dim while a warden is on the board, else 0 (a commit clears the warden
++              * before the next update refreshes imp.d); the one value both boards read */
++             lanternDim: function () { return play.hunter && fx.dimLantern || 0; } };
+   if (B.setMarksFx) B.setMarksFx(fx);
+   function fxBreath() {
+     fx.breathAt = fx.lightAt = play.clockMs; fx.flare = null; fx.snapOk = false;
+@@ -7736,6 +7746,67 @@
+     if (v > 0.004) { ctx.globalAlpha = v; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); }
+     ctx.restore();
+   }
++
++  /* r4a IMPACT + CUES: paint/camera only, value-blind; warden light is f(stage, h.t) (fake = real to the
++   * reveal); a cue rises on the frame the picture shows it. Reduced motion: no punch, no hold.
++   * cn: 8 of the 12 counters rise here in impAfterUpdate; commit, rope, power and dot rise inline where the
++   * logic does that thing (the round's 'commit' and 'rope-drop' events, the power and dot eats in consumeHere).
++   * Write-only: no logic reads cn. */
++  var PUNCH_STRIKE = 0.012, PUNCH_CATCH = 0.02, PUNCH_CASH = 0.015, PUNCH_MS = 180, PUNCH_RISE_MS = 34, PUNCH_K = 7;
++  var CASH_HOLD_MS = 80, CASH_FLARE_MS = 300;
++  var WD_IN_MS = 240, WD_OUT_MS = 360, WD_CAUGHT_HOLD_MS = 500, WD_PATH = 0.5, WD_LANTERN = 0.6, WD_VIGNETTE = 0.32;
++  var cn = { commit: 0, dot: 0, power: 0, rope: 0, ropeLive: 0, cashout: 0, strike: 0, step: 0, search: 0, lunge: 0, caught: 0, withdraw: 0 }, cueN = {};
++  Object.keys(cn).forEach(function (k) { Object.defineProperty(cueN, k, { get: function () { return cn[k]; }, enumerable: true }); });
++  Object.freeze(cueN);   // read-only view
++  var imp = { at: -1e9, amp: 0, rise: 0, px: 0, py: 0, hit: -1e9, cheer: -1e9, h: null, st: '', foot: 0, live: false, d: 0, vg: null, vw: 0, cm: 0 };
++  function impKick(amp, rise) {
++    var v = B.view, p = screenPos();
++    if (v.scale) { imp.at = play.clockMs; imp.amp = amp; imp.rise = rise; imp.cm = cn.commit; imp.px = (p[0] - v.x) / v.scale; imp.py = (p[1] - v.y) / v.scale; }
++  }
++  /* r4e: a punch belongs to the round it was kicked in. Once the commit cue has risen past imp.cm the punch is
++   * exactly 1, from the first paint of the new round (boardxl reads this at paint time, see punchSource). */
++  function impPunch() {
++    var a = play.clockMs - imp.at, k = PUNCH_K * (a - imp.rise) / (PUNCH_MS - imp.rise);
++    if (imp.cm !== cn.commit || !(a >= 0 && a < PUNCH_MS) || prefersReducedMotionXL()) return 1;
++    return 1 + imp.amp * (a < imp.rise ? Math.sin(a / imp.rise * Math.PI / 2) : (1 + k) * Math.exp(-k));
++  }
++  function wardenDim(h) {
++    var s = h && h.stage, W = h && h.withdrawSteps * HUNTER_STEP_MS;
++    return !h ? 0 : s === 'approach' ? smooth01(h.t / WD_IN_MS) : s === 'caught' ? 1 - smooth01((h.t - WD_CAUGHT_HOLD_MS) / WD_OUT_MS)
++      : s === 'withdraw' ? (W > 0 ? 1 - smooth01(h.t / Math.min(WD_OUT_MS, W)) : 0) : 1;
++  }
++  function impAfterUpdate() {
++    var h = play.hunter, st = h ? h.stage : '', ff;
++    if (play.hitAtMs !== imp.hit && (imp.hit = play.hitAtMs) > -1e8) { cn.strike++; impKick(PUNCH_STRIKE, PUNCH_RISE_MS); }
++    if (play.celebrateAtMs !== imp.cheer && (imp.cheer = play.celebrateAtMs) > -1e8) { cn.cashout++; impKick(PUNCH_CASH, PUNCH_RISE_MS); }
++    if (h !== imp.h || st !== imp.st) {
++      imp.h = h; imp.st = st; imp.foot = 0;
++      if (st === 'caught') impKick(PUNCH_CATCH, 0);
++      if (cn[st] !== undefined) cn[st]++;   // search, lunge, caught, withdraw
++    }
++    if (st === 'approach' || st === 'approach2' || st === 'withdraw') {   // footfall per walk cycle, from 0
++      ff = Math.floor(h.t / HUNTER_STEP_MS / HUNTER_WALK_CELLS_PER_CYCLE) + 1;
++      if (ff > imp.foot) { cn.step += ff - imp.foot; imp.foot = ff; }
++    }
++    ff = !!((play.hudHold || { ropeLive: RD.ropeIsLive(round) }).ropeLive && play.ropeCell);   // = hud(), as drawn
++    if (ff && !imp.live) cn.ropeLive++;
++    imp.live = ff; imp.d = wardenDim(h); fx.dimPath = imp.d * WD_PATH; fx.dimLantern = imp.d * WD_LANTERN;
++    if (B.camPunch) B.camPunch(impPunch(), imp.px, imp.py);
++  }
++  if (B.punchSource) B.punchSource(function () { return [impPunch(), imp.px, imp.py]; });   // r4e: read at paint time
++  function drawVignette(ctx, a) {
++    var c = ctx.canvas, w = c.width, ht = c.height, r = Math.hypot(w, ht) / 2;
++    if (a <= 0.004) return;
++    if (imp.vw !== w + 'x' + ht) {
++      imp.vg = ctx.createRadialGradient(w / 2, ht / 2, r * 0.42, w / 2, ht / 2, r); imp.vw = w + 'x' + ht;
++      imp.vg.addColorStop(0, 'rgba(0,0,0,0)'); imp.vg.addColorStop(1, '#000');
++    }
++    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a; ctx.fillStyle = imp.vg; ctx.fillRect(0, 0, w, ht); ctx.restore();
++  }
++  function cashFlare() {
++    var a = play.clockMs - play.celebrateAtMs, u = Math.max(0, a - CASH_HOLD_MS) / (CASH_FLARE_MS - CASH_HOLD_MS);
++    return a >= 0 && a < CASH_FLARE_MS ? (1 - u) * (1 - u) : 0;
++  }
+   /* WARM (r3a hitch hunt): the first draw in a new paint state compiles a GPU pipeline, 70-160 ms in
+    * one frame (trace: r3a/BUILD-LOG). A hidden canvas does not warm the screen's pipelines, so the board
+    * calls fx.warm(ctx) on the SCREEN, between its bezel fill and the opaque plate that then covers it:
+@@ -7747,10 +7818,11 @@
+     if (warmStep > 6 || !playerArtReady()) return;
+     var cell = [SPAWN[0], SPAWN[1]], c = B.cellToScreen(cell[0], cell[1]), s = cellPx(cell[0], cell[1]), x = c[0], y = c[1], n = warmN, f;
+     var im = art.player[playerFacing()];
+-    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = n & 1 ? 0.5 : 1;
+-    if (warmStep < 6 && n >> 1 === 1) { g.translate(x, y); g.scale(1.1, 0.9); g.translate(-x, -y); }
+-    if (warmStep < 6 && n >> 1 === 2) { g.translate(x, y); g.rotate(0.1); g.translate(-x, -y); }
++    g.save();
+     try {
++      g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = n & 1 ? 0.5 : 1;
++      if (warmStep < 6 && n >> 1 === 1) { g.translate(x, y); g.scale(1.1, 0.9); g.translate(-x, -y); }
++      if (warmStep < 6 && n >> 1 === 2) { g.translate(x, y); g.rotate(0.1); g.translate(-x, -y); }
+       if (warmStep === 0) {
+         // the hunter's sheets first, at the 'high' quality he is drawn with
+         if (n === 0) { g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+@@ -7761,7 +7833,11 @@
+       }
+       else if (warmStep === 1) { drawSign(g, x, y, s, [0, -1], false, cell); drawSign(g, x, y, s, [0, -1], true, cell); }
+       else if (warmStep === 2) { drawAppendixGlow(g, x, y, s); drawRope(g, x, y, s, n > 2, [0, -1], cell); }
+-      else if (warmStep === 3) { for (f in HUNTER_LOOM_VISOR) drawVisorGlow(g, f, x, y - s, s, 1, 0); }
++      else if (warmStep === 3) {
++        // r4a: the vignette as drawn, under a whole-pixel (scissor) clip at the canvas centre (always on screen, under the plate)
++        if (!n) { g.save(); g.beginPath(); g.rect(g.canvas.width >> 1, g.canvas.height >> 1, 4, 4); g.clip(); drawVignette(g, 0.3); g.restore(); }
++        for (f in HUNTER_LOOM_VISOR) drawVisorGlow(g, f, x, y - s, s, 1, 0);
++      }
+       else if (warmStep === 4) {
+         g.lineWidth = 3; g.strokeStyle = 'rgba(255,160,60,.6)'; g.beginPath(); g.arc(x, y, s * 0.6, 0, TAU); g.stroke();
+         g.beginPath(); g.rect(x - s, y - s, s * 1.5, s * 2); g.clip(); g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(x - s, y - s, s, s);
+@@ -7777,8 +7853,7 @@
+         g.translate(x, y); g.scale(0.86, 0.86); if (n & 1) g.rotate(0.1); g.translate(-x, -y);
+         for (f in HUNTER_LOOM_VISOR) drawVisorGlow(g, f, x, y - s, s, [0.9, 0.3, 0][n >> 1], 0);
+       }
+-    } catch (e) { /* a warm draw is never worth an error */ }
+-    g.restore();
++    } catch (e) { /* a warm draw is never worth an error */ } finally { g.restore(); }
+     if (++warmN > 5) { warmN = 0; warmStep++; }
+   }
+   /* r3c: start WARM_AFTER_MS (wall time) after all art is in, not during load: slow warm frames there
+@@ -7812,6 +7887,7 @@
+         return;
+       }
+       var view = hud();
++      drawVignette(ctx, wardenDim(play.hunter) * WD_VIGNETTE);   // r4a
+       drawGhosts(ctx, 'idle');
+ 
+       if (play.ropeCell) {
+@@ -7973,10 +8049,16 @@
+     /* the wiring */
+     init: init, update: update, draw: draw, animating: animating,
+     eatenMask: function () { return play.eaten; },
+-    /* r3a, read-only: a warden is on screen (approach, lunge, caught, withdraw; fake and real alike) /
+-     * the 220 ms round-start breath is running. No side effects. */
++    /* r3a, read-only: a warden is walking or lunging (fake and real alike); false at 'caught' on purpose,
++     * the hunter stays drawn until the next round. / the 220 ms round-start breath is running. */
+     hunterBusy: function () { return !!play.hunter && play.hunter.stage !== 'caught'; },
+     breathBusy: function () { return breathAge() >= 0; },
++    /* r4a: sound cue counters, one frozen object */
++    cues: function () { return cueN; },
++    /* r4d, read-only: the warden's lantern dim (= imp.d * WD_LANTERN) while a warden is on the board, else 0
++     * (a commit clears the warden before the next update refreshes imp.d) */
++    lanternDim: function () { return fx.lanternDim(); },
++    __imp: function () { return [impPunch(), imp.d, cashFlare()]; },
+     hud: hud, banner: function () { return play.banner; },
+     formatUnits: formatUnits,
+     setWant: setWant, startRound: startRound, setWager: setWager,
+--- /dev/null
++++ CA/js/xlsfx.js
+@@ -0,0 +1,108 @@
++/* SWOOBAH MAN XL SOUND (r4b). Presentation only. RG-C5: zero-param play fns, all Hz/vol/ms module consts, reads
++ * no stake/win/meter/balance/streak/session. Row = [osc|filter type, Hz from, Hz to, vol, attack ms, ms, delay ms, Q] */
++(function (W) {
++  'use strict';
++  const LS = 'swoobah.sfx', MAX_DT = 250, KNEE = .3, CEIL = .49, CURVE_N = 1025, CUT_MS = 6;
++  const MS = 1e-3, TAIL = .02, FLOOR = 1e-4, NOISE_S = 2, NOISE_SEED = 22222, NOISE_RR = 7, NOISE_HOP = .13;
++  const START = [['bandpass',1800,900,.04,2,45,0,1.2],['triangle',220,209,.11,4,300,0],['sine',330,327,.055,6,280,60]];
++  const DOT = [[['sine',780,562,.055,2,50,0]],[['sine',804,579,.055,2,50,0]],
++    [['sine',768,553,.055,2,50,0]],[['sine',792,570,.055,2,50,0]]];
++  const POWER = [['triangle',110,165,.11,30,380,0],['bandpass',300,900,.08,60,360,0,2]];
++  const DROP = [['bandpass',2600,700,.06,15,220,0,1.5],['triangle',165,120,.13,2,120,220],['lowpass',1200,400,.05,1,60,220,.7]];
++  const LIVE = [['sine',587,587,.09,4,380,0],['sine',1620,1604,.025,3,220,0]];
++  const CASH = [['bandpass',600,2000,.045,40,220,0,1.4],['triangle',147,147,.07,10,700,60],
++    ['sine',294,294,.09,8,820,60],['sine',440,440,.07,8,780,85],['sine',587,587,.05,8,740,110]];
++  const STRIKE = [['triangle',150,70,.13,2,160,0],['lowpass',1600,400,.12,1,60,0,.7]];
++  const STEP = [[['triangle',96,66,.09,3,110,0],['bandpass',700,380,.08,2,60,0,1.2]],
++    [['triangle',88,60,.09,3,110,0],['bandpass',620,340,.08,2,60,0,1.2]]];
++  const SEARCH = [['triangle',123,117,.06,30,300,0],['bandpass',700,500,.035,40,300,0,6]];
++  const LUNGE = [['bandpass',1400,350,.14,12,150,0,1.1],['sine',160,90,.05,10,140,0]];
++  const CATCH = [['sine',68,40,.16,2,300,0],['lowpass',2200,300,.14,1,110,0,.7],['triangle',140,70,.09,2,240,0]], CATCH_HOLD = 260;
++  const WITHDRAW = [['lowpass',700,250,.05,60,320,0,.7],['sine',147,131,.025,60,300,0]];
++  const K = ['caught','commit','dot','power','rope','ropeLive','cashout','strike','step','search','lunge','withdraw'];
++  const last = new Float64Array(K.length).fill(Infinity); /* first poll: baseline */
++  let ctx = null, top = null, bus = null, out = null, noise = null, on = true, rd = 0, rs = 0, rn = 0;
++  try { on = W.localStorage.getItem(LS) !== '0'; } catch {}
++
++  /* master: soft ceiling, linear to KNEE, never past CEIL (-6.2 dBFS) */
++  function chain(c) {
++    const cv = new Float32Array(CURVE_N), j = CEIL - KNEE, nb = c.createBuffer(1, c.sampleRate * NOISE_S, c.sampleRate), d = nb.getChannelData(0);
++    for (let i = 0; i < CURVE_N; i++) { const x = i * 2 / (CURVE_N - 1) - 1, a = Math.abs(x); cv[i] = a <= KNEE ? x : Math.sign(x) * (KNEE + j * Math.tanh((a - KNEE) / j)); }
++    for (let i = 0, s = NOISE_SEED; i < d.length; i++) { s = s * 16807 % 2147483647; d[i] = s / 1073741823.5 - 1; }
++    ctx = c; top = c.createWaveShaper(); top.curve = cv; top.connect(c.destination); noise = nb; bus = out = fresh();
++  }
++  function fresh() { const g = ctx.createGain(); g.connect(top); return g; }
++  function cut(g, t) { g.gain.setValueAtTime(1, t); g.gain.linearRampToValueAtTime(0, t + CUT_MS * MS); }
++  /* a row with a Q is filtered noise, else an oscillator */
++  function voice(r) {
++    const t = ctx.currentTime + r[6] * MS, e = t + r[5] * MS, g = ctx.createGain(), nz = r.length > 7;
++    const s = nz ? ctx.createBufferSource() : ctx.createOscillator(), f = nz ? ctx.createBiquadFilter() : s;
++    if (nz) { s.buffer = noise; f.Q.value = r[7]; s.connect(f); }
++    f.type = r[0]; f.frequency.setValueAtTime(r[1], t); f.frequency.exponentialRampToValueAtTime(r[2], e);
++    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(r[3], t + r[4] * MS); g.gain.exponentialRampToValueAtTime(FLOOR, e);
++    f.connect(g).connect(out);
++    if (nz) s.start(t, (rn++ % NOISE_RR) * NOISE_HOP); else s.start(t);
++    s.stop(e + TAIL);
++  }
++  function run(v) { v.forEach(voice); }
++
++  function playStart() { run(START); }
++  function playDot() { run(DOT[rd++ % DOT.length]); }
++  function playPower() { run(POWER); }
++  function playRopeDrop() { run(DROP); }
++  function playRopeLive() { run(LIVE); }
++  function playCashout() { run(CASH); }
++  function playStrike() { run(STRIKE); }
++  function playStep() { run(STEP[rs++ % STEP.length]); }
++  function playSearch() { run(SEARCH); }
++  function playLunge() { run(LUNGE); }
++  /* one impact, a hard stop, then silence (cuts every tail) */
++  function playCatch() {
++    const t = ctx.currentTime, b = fresh();
++    cut(bus, t); out = b; run(CATCH); cut(b, t + CATCH_HOLD * MS); bus = out = fresh();
++  }
++  function playWithdraw() { run(WITHDRAW); }
++
++  function hush(p) { if (p) p.catch(Boolean); }
++  const X = {
++    playCatch, playStart, playDot, playPower, playRopeDrop, playRopeLive, playCashout, playStrike, playStep, playSearch, playLunge, playWithdraw,
++    on() { return on; },
++    /* born on the first gesture, never before */
++    unlock() {
++      if (!on || document.hidden) return;
++      if (!ctx && W.AudioContext) chain(new AudioContext());
++      if (ctx && ctx.state !== 'running') hush(ctx.resume());
++    },
++    /* off closes and drops the context; the next on, inside its gesture, builds a new one */
++    toggle() {
++      on = !on;
++      try { W.localStorage.setItem(LS, on ? '1' : '0'); } catch {}
++      if (on) X.unlock(); else if (ctx) { const c = ctx; ctx = top = bus = out = noise = null; hush(c.close()); }
++      return on;
++    },
++    /* once a frame after the paint: one play per risen counter, no backlog */
++    poll(dt) {
++      const P = W.SwoobahXLPlay, c = P && P.cues && P.cues();
++      if (!c) return;
++      let go = on && ctx && !document.hidden && !(dt > MAX_DT);
++      for (let i = 0; i < K.length; i++) {
++        const v = +c[K[i]] || 0;
++        if (v > last[i] && go) { X[F[i]](); if (i === 0) go = false; }
++        last[i] = v;
++      }
++    },
++    __ctx(c) { chain(c); }   /* test seam for the QA harnesses (r4 fakereal probe); the game never calls it */
++  };
++  /* the SOUND switch (button or N) never unlocks here: when it turns sound off, no context may be born */
++  function gesture(e) {
++    const t = e.target;
++    if ((e.type === 'keydown' && /^n$/i.test(e.key)) || (t && t.closest && t.closest('#sfxbtn'))) return;
++    X.unlock();
++  }
++  for (const e of ['pointerup', 'mousedown', 'touchend', 'keydown']) W.addEventListener(e, gesture, true);
++  document.addEventListener('visibilitychange', function () {
++    if (ctx) hush(document.hidden ? ctx.suspend() : on ? ctx.resume() : null);
++  });
++  const F = Object.keys(X); /* play fns, K order */
++  W.SwoobahXLSfx = X;
++})(window);

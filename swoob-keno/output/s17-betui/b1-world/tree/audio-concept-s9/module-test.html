@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SWOOB KENO · keno-audio.js module test</title>
+<style>
+  body { font: 14px/1.45 system-ui, sans-serif; margin: 0; padding: 16px; background: #0f1a24; color: #e6eef5; }
+  h1 { font-size: 18px; margin: 0 0 4px; } h2 { font-size: 15px; margin: 18px 0 6px; color: #9fd0ff; }
+  p.small { color: #9fb2c4; margin: 2px 0 10px; font-size: 12px; }
+  button { font: inherit; padding: 8px 12px; margin: 3px; border-radius: 6px; border: 1px solid #3b5870; background: #1b2c3b; color: #e6eef5; cursor: pointer; }
+  button[aria-pressed="true"] { background: #2d6a9a; border-color: #6fb2e6; }
+  #unlock { background: #2d6a9a; font-weight: 600; }
+  pre { background: #09121a; padding: 10px; border-radius: 6px; overflow: auto; font-size: 12px; max-height: 320px; }
+  table { border-collapse: collapse; font-size: 12px; } td, th { border: 1px solid #2a3d4e; padding: 3px 7px; text-align: left; }
+  .ok { color: #7fe39a; } .bad { color: #ff8a80; font-weight: 600; }
+  label { margin-right: 12px; } input[type=range] { vertical-align: middle; }
+</style>
+</head>
+<body>
+<h1>keno-audio.js · module test</h1>
+<p class="small">Laadt alleen <code>../js/keno-audio.js</code> (die laadt zelf <code>../js/keno-audio-data.js</code> na de eerste klik). Werkt via file://.
+  Formaat forceren: <a href="?bedfmt=aac" style="color:#9fd0ff">?bedfmt=aac</a> · <a href="?bedfmt=opus" style="color:#9fd0ff">?bedfmt=opus</a> ·
+  muziek voor deze keer: <a href="?music=a" style="color:#9fd0ff">?music=a</a> · <a href="?music=b" style="color:#9fd0ff">?music=b</a> · <a href="?" style="color:#9fd0ff">normaal</a></p>
+
+<button id="unlock">Geluid aan (eerste klik)</button>
+<button id="tap">Eerste tik (zoals een tegel: unlock + tik op pointerdown)</button>
+<span id="status"></span>
+
+<h2>Muziek (testschakelaar, standaard A, onthouden per kijker)</h2>
+<button id="mA" data-t="a">Muziek A · cozy harbour</button><button id="mB" data-t="b">Muziek B · playful adventure</button>
+<label><input type="checkbox" id="rm"> RUSTIG (reduced)</label>
+<label><input type="checkbox" id="mute"> mute</label>
+<div>
+  <label>muziek <input type="range" id="v-music" min="0" max="1" step="0.01"></label>
+  <label>ambience <input type="range" id="v-amb" min="0" max="1" step="0.01"></label>
+  <label>effecten <input type="range" id="v-sfx" min="0" max="1" step="0.01"></label>
+</div>
+
+<h2>Losse cues (anchor = nu)</h2>
+<div id="cues"></div>
+
+<h2>Demo-ronde (CUES.md §5: 10 schoten, treffers k = 1, 5, 9, drie deksels)</h2>
+<button id="demo">Speel demo-ronde</button> <button id="demoWin">3× playWin in één ronde (moet 1× klinken)</button>
+
+<h2>Controles</h2>
+<button id="checks">Controles uitvoeren</button>
+<table id="res"><tr><th>controle</th><th>uitkomst</th><th>detail</th></tr></table>
+
+<h2>Status</h2>
+<pre id="state"></pre>
+<h2>Log (laatste 20)</h2>
+<pre id="log"></pre>
+
+<script>
+// M3c probe, installed BEFORE the module: counts every AudioBufferSourceNode.start() and fans every connection to the
+// destination out into one AnalyserNode (analyser -> gain 0 -> destination, so the output is unchanged), polled every 10 ms.
+// The first trusted gesture is recorded on window capture (it runs before the module's document capture listener).
+(function () {
+  var P = window.__kenoProbe = { starts: [], gestureAt: null, gestureType: null, gestures: 0, frames: 0, prePeak: 0, prePeakFrames: 0, firstSoundAt: null };
+  ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'keydown', 'click'].forEach(function (t) {
+    window.addEventListener(t, function (e) { if (!e.isTrusted) return; P.gestures++; if (P.gestureAt == null) { P.gestureAt = performance.now(); P.gestureType = e.type; } }, true);
+  });
+  var AB = window.AudioBufferSourceNode, AN = window.AudioNode, AD = window.AudioDestinationNode;
+  if (!AB || !AN) return;
+  var start0 = AB.prototype.start, connect0 = AN.prototype.connect;
+  AB.prototype.start = function (when) {
+    var b = this.buffer; P.starts.push({ at: performance.now(), afterGesture: P.gestureAt != null, when: when || 0, ctxNow: this.context.currentTime,
+      ctxState: this.context.state, len: b ? b.length : 0, dur: b ? b.duration : 0, loop: !!this.loop });
+    return start0.apply(this, arguments);
+  };
+  function tap(node) {
+    var c = node.context;
+    if (!c.__kenoAn) {
+      var an = c.createAnalyser(), z = c.createGain(); an.fftSize = 2048; z.gain.value = 0;
+      connect0.call(an, z); connect0.call(z, c.destination); c.__kenoAn = an;
+      var d = new Float32Array(an.fftSize);
+      setInterval(function () {
+        an.getFloatTimeDomainData(d); var pk = 0; for (var i = 0; i < d.length; i++) { var a = Math.abs(d[i]); if (a > pk) pk = a; }
+        P.frames++;
+        if (P.gestureAt == null) { P.prePeakFrames++; if (pk > P.prePeak) P.prePeak = pk; }
+        else if (P.firstSoundAt == null && pk > 1e-4) P.firstSoundAt = performance.now();
+      }, 10);
+    }
+    connect0.call(node, c.__kenoAn);
+  }
+  AN.prototype.connect = function (dest) {
+    var r = connect0.apply(this, arguments);
+    try { if (AD && dest instanceof AD) tap(this); } catch (e) {}
+    return r;
+  };
+})();
+</script>
+<script src="../js/keno-audio.js"></script>
+<script>
+(function () {
+  'use strict';
+  var A = window.KenoAudio, $ = function (id) { return document.getElementById(id); };
+  // The S9 cue table as installed (audio-concept-s9/web/s9audio.js :15-27). The module must match it exactly.
+  var S9 = {
+    PRESS: ['sfx_01_raft_press', 0.35, 1, 40, 0, 0], BREAK: ['sfx_02_raft_break', 0.55, 2, 90, 90, null],
+    LAND: ['sfx_03_boat_land', 0.55, 2, 90, 140, null], UNPICK: ['sfx_06_boat_sink', 0.30, 1, 120, 0, null],
+    CANNON: ['sfx_04_cannon', 0.80, 1, 150, 0, 0], DRAWN: ['sfx_03_boat_land', 0.30, 1, 150, 10, 10],
+    HIT: ['sfx_05_boat_hit', 0.75, 2, 150, 10, 10], CHEST: ['sfx_07_chest_surface', 0.55, 2, 150, 110, 60],
+    SINK: ['sfx_06_boat_sink', 0.40, 1, 150, 150, null], HINGE: ['sfx_08a_lid_hinge', 0.45, 2, 60, 30, 0],
+    JINGLE: ['sfx_08b_coin_jingle', 0.50, 1, 0, 180, 0]
+  };
+  var PLAY = ['playPress', 'playRaftBreak', 'playBoatLand', 'playUnpick', 'playCannon', 'playDrawnSplash', 'playBoatHit',
+    'playChestSurface', 'playBoatSink', 'playLidHinge', 'playCoinJingle', 'playWin'];
+
+  $('unlock').onclick = function () { A.unlock(); };
+  ['mA', 'mB'].forEach(function (id) { $(id).onclick = function () { A.setMusic(this.dataset.t); }; });
+  $('rm').onchange = function () { A.setReduced(this.checked); };
+  $('mute').onchange = function () { A.setMuted(this.checked); };
+  ['music', 'amb', 'sfx'].forEach(function (b) { var r = $('v-' + b); r.value = A.getVolume(b); r.oninput = function () { A.setVolume(b, +r.value); }; });
+
+  PLAY.forEach(function (fn) {
+    var b = document.createElement('button'); b.textContent = fn + '()';
+    b.onclick = function () { A.anchor(performance.now()); A[fn](); showLog(); };
+    $('cues').appendChild(b);
+  });
+
+  // demo round on the CUES.md §5 timeline (ms from commit)
+  $('demo').onclick = function () {
+    var t = performance.now(), HITS = { 1: 1, 5: 1, 9: 1 }, at = function (ms, f) { setTimeout(f, Math.max(0, ms - (performance.now() - t) - 60)); };
+    A.commit();
+    for (var k = 0; k < 10; k++) (function (k) {
+      var fire = t + 60 + 340 * k, L = fire + 320;
+      at(60 + 340 * k, function () { A.anchor(fire); A.playCannon(); });
+      at(380 + 340 * k, function () {
+        if (HITS[k]) { A.anchor(L); A.playBoatHit(); A.anchor(L); A.playChestSurface(); A.anchor(L); A.playBoatSink(); }
+        else { A.anchor(L); A.playDrawnSplash(); }
+      });
+    })(k);
+    [4050, 4120, 4190].forEach(function (ms, i) {
+      at(ms, function () { A.anchor(t + ms); A.playLidHinge(); if (i === 0) { A.anchor(t + ms); A.playWin(); } });
+    });
+    at(5200, function () { A.rearm(); showLog(); });
+  };
+  // like a game tile: the tick is fired on the SAME pointerdown that unlocks (js/game.js onTileToggle)
+  $('tap').addEventListener('pointerdown', function () {
+    var P = window.__kenoProbe, first = P.gestures === 1 && P.gestureType === 'pointerdown';
+    A.unlock(); var h = A.playPress(); setTimeout(showLog, 300);
+    if (first) setTimeout(function () {                    // M3c 1b: the first tap's tick, measured at the output
+      window.__kenoFirstTap = { status: h.status(), heardMs: P.firstSoundAt == null ? null : Math.round(P.firstSoundAt - P.gestureAt),
+        bedsMusic: A._beds().music, loopStarts: P.starts.filter(function (s) { return s.loop; }).map(function (s) { return s.afterGesture; }) };
+    }, 500);
+  });
+  // M3c 1: before any gesture, once the data is decoded (and 600 ms more, so a bed that would start at 'ready' has started):
+  // no source started, no bed, a cue fired now is silent, and the output reads exactly 0. The context state is recorded
+  // (headless Chrome runs it without a gesture, which is the case this guards).
+  (function pre() {
+    var P = window.__kenoProbe, t0 = performance.now();
+    (function wait() {
+      if (P.gestureAt != null) { window.__kenoPre = { done: false, why: 'a gesture came before the data was ready (reload and wait)' }; return; }
+      if (!A.state().ready) { if (performance.now() - t0 < 15000) setTimeout(wait, 50); else window.__kenoPre = { done: false, why: 'data not ready in 15 s' }; return; }
+      setTimeout(function () {
+        if (P.gestureAt != null) { window.__kenoPre = { done: false, why: 'a gesture came during the probe' }; return; }
+        A.anchor(performance.now()); var h = A.playCannon();
+        setTimeout(function () {
+          if (P.gestureAt != null) { window.__kenoPre = { done: false, why: 'a gesture came during the probe' }; return; }
+          window.__kenoPre = { done: true, ctx: A.state().ctx, gestured: A.state().gestured, starts: P.starts.length, bedsMusic: A._beds().music,
+            cannon: h.status(), peak: P.prePeak, frames: P.prePeakFrames };
+        }, 300);
+      }, 600);
+    })();
+  })();
+  // normal 10 hits back to back on the game's normal timeline (shot 60+340k, landing +320, chest L+110, sink L+150,
+  // lids L9+610 every 70 ms, hinge lid+30, coins lid0+180); anchors = event - table offset, as game.js cueAt does
+  function normalRound() {
+    var mark = A.log().length, t = performance.now() + 100, jobs = [], O = function (c) { return A.state().reduced ? A.CUE[c].OFF_RM : A.CUE[c].OFF; };
+    var at = function (ms, f) { jobs.push(new Promise(function (r) { setTimeout(function () { f(); r(); }, Math.max(0, t + ms - performance.now())); })); };
+    var cue = function (name, fn, ev) { A.anchor(ev - (O(name) || 0)); A[fn](); };
+    A.commit();
+    for (var k = 0; k < 10; k++) (function (k) {
+      var fire = 60 + 340 * k, L = fire + 320;
+      at(fire - 60, function () { A.anchor(t + fire); A.playCannon(); });
+      at(L - 30, function () { cue('HIT', 'playBoatHit', t + L); cue('CHEST', 'playChestSurface', t + L + 110); cue('SINK', 'playBoatSink', t + L + 150); });
+    })(k);
+    var lid0 = 60 + 340 * 9 + 320 + 610;
+    for (var i = 0; i < 10; i++) (function (i) { at(lid0 + 70 * i - 60, function () { cue('HINGE', 'playLidHinge', t + lid0 + 70 * i + 30); if (!i) cue('JINGLE', 'playWin', t + lid0 + 180); }); })(i);
+    return Promise.all(jobs).then(function () { return sleep(900); }).then(function () {
+      A.rearm(); return { recs: A.log().slice(mark).filter(function (r) { return r.cue && r.status; }) };
+    });
+  }
+  window.__kenoNormalRound = normalRound;
+  $('demoWin').onclick = function () { A.commit(); for (var i = 0; i < 3; i++) { A.anchor(performance.now()); A.playWin(); } showLog(); };
+
+  function row(name, pass, detail) {
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + name + '</td><td class="' + (pass ? 'ok">PASS' : 'bad">FAIL') + '</td><td>' + (detail || '') + '</td>';
+    $('res').appendChild(tr); return pass;
+  }
+  function rmsDb(x, a, b) { var s = 0; for (var i = a; i < b; i++) s += x[i] * x[i]; return 10 * Math.log10(s / (b - a) + 1e-20); }
+  var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  // S10 M3 turbo round on the game's turbo timeline (HIT-RULES-D14 §2.2 tokens), worst case = 10 picks, 10 hits back to back:
+  // shot k fires at t+40+150k, lands 140 later (L); HIT at L (+OFF 10), CHEST event L+90, SINK event L+60+3*90/5, lids from
+  // L9+420 every 40 ms, HINGE event lid+20, JINGLE event lid0+120. Anchors = event - the table offset (as game.js cueAt does).
+  function turboRound() {
+    var root = document.documentElement, had = root.classList.contains('turbo'); root.classList.add('turbo');
+    var mark = A.log().length, t = performance.now() + 100, jobs = [], O = function (c) { return A.state().reduced ? A.CUE[c].OFF_RM : A.CUE[c].OFF; };
+    var at = function (ms, f) { jobs.push(new Promise(function (r) { setTimeout(function () { f(); r(); }, Math.max(0, t + ms - performance.now())); })); };
+    A.commit();
+    var cue = function (name, fn, ev) { A.anchor(ev - (O(name) || 0)); A[fn](); };
+    for (var k = 0; k < 10; k++) (function (k) {
+      var fire = 40 + 150 * k, L = fire + 140;
+      at(fire - 60, function () { A.anchor(t + fire); A.playCannon(); });
+      at(L - 30, function () { cue('HIT', 'playBoatHit', t + L); cue('CHEST', 'playChestSurface', t + L + 90); cue('SINK', 'playBoatSink', t + L + 114); });
+    })(k);
+    var lid0 = 40 + 150 * 9 + 140 + 420;
+    for (var i = 0; i < 10; i++) (function (i) { at(lid0 + 40 * i - 60, function () { cue('HINGE', 'playLidHinge', t + lid0 + 40 * i + 20); if (!i) cue('JINGLE', 'playWin', t + lid0 + 120); }); })(i);
+    return Promise.all(jobs).then(function () { return sleep(900); }).then(function () {
+      A.rearm(); if (!had) root.classList.remove('turbo');
+      return { recs: A.log().slice(mark).filter(function (r) { return r.cue && r.status; }), t0: t, beds: A._beds() };
+    });
+  }
+  window.__kenoTurboRound = turboRound;
+  function runChecks() {
+    var out = [], res = $('res'); while (res.rows.length > 1) res.deleteRow(1);
+    var add = function (n, p, d) { out.push({ check: n, pass: !!p, detail: d || '' }); row(n, p, d); };
+    var st;
+    // 1 zero-parameter play functions, none reads its arguments
+    PLAY.forEach(function (fn) { var f = A[fn]; add('zero-param ' + fn, typeof f === 'function' && f.length === 0 && !/arguments/.test(String(f)), 'length=' + (f && f.length)); });
+    // 2 the table is frozen and equals S9
+    add('CUE frozen (table + rows)', Object.isFrozen(A.CUE) && Object.keys(A.CUE).every(function (k) { return Object.isFrozen(A.CUE[k]); }));
+    // file, GAIN, OFF, OFF_RM must equal S9 exactly; MAX / SPACING are the S10 M3 caps (a 340 ms cadence with hits in a row)
+    var CAPS = { PRESS: [1, 40], BREAK: [2, 90], LAND: [2, 90], UNPICK: [1, 120], CANNON: [2, 150], DRAWN: [2, 150], HIT: [2, 150], CHEST: [3, 150], SINK: [2, 150], HINGE: [3, 60], JINGLE: [1, 0] };
+    Object.keys(S9).forEach(function (k) {
+      var c = A.CUE[k], e = S9[k], got = c && [c.file, c.GAIN, c.OFF, c.OFF_RM], want = [e[0], e[1], e[4], e[5]], cap = c && [c.MAX, c.SPACING];
+      add('CUE.' + k + ' file/gain/offsets == S9, caps == S10 M3', !!c && JSON.stringify(got) === JSON.stringify(want) && JSON.stringify(cap) === JSON.stringify(CAPS[k]),
+        'gain ' + (c && c.GAIN) + ' · ' + JSON.stringify(got) + ' · caps ' + JSON.stringify(cap));
+    });
+    add('same cue set as S9 (no extra, none missing)', JSON.stringify(Object.keys(A.CUE).sort()) === JSON.stringify(Object.keys(S9).sort()));
+    add('cannon C gain 0.80', A.CUE.CANNON.GAIN === 0.80 && A.CUE.CANNON.file === 'sfx_04_cannon');
+    add('impact without boost (HIT 0.75)', A.CUE.HIT.GAIN === 0.75);
+    add('playWin is the coin jingle (one win sound)', A.playWin === A.playCoinJingle);
+    add('no loss export', !('playMiss' in A) && !('playLoss' in A) && !('playLose' in A));
+    add('API frozen', Object.isFrozen(A) && Object.isFrozen(A.MIX) && Object.isFrozen(A.DUCK) && Object.isFrozen(A.BED));
+    // S10 M3 output ceiling: one const; the master scales by min(1, OUT_CEIL / loudest bus gain); cue and bus gains untouched
+    (function () {
+      var v0 = ['music', 'amb', 'sfx'].map(function (b) { return A.getVolume(b); }), set3 = function (v) { ['music', 'amb', 'sfx'].forEach(function (b, i) { A.setVolume(b, v[i]); }); };
+      set3([1, 1, 1]); var gMax = A.state().outCeilGain; set3([0.55, 0.6, 0.85]); var gDef = A.state().outCeilGain; set3([0.5, 0.5, 0.5]); var gLow = A.state().outCeilGain; set3(v0);
+      add('output ceiling: OUT_CEIL 0.51 const; all-max x0.51, default x0.706 (-3.03 dB), low sliders x1', A.MIX.OUT_CEIL === 0.51 && gMax === 0.51 &&
+        Math.abs(gDef - 0.51 / 0.7225) < 1e-9 && gLow === 1, 'all-max ' + gMax + ' · default ' + gDef.toFixed(4) + ' (' + (20 * Math.log10(gDef)).toFixed(2) + ' dB) · 0.5/0.5/0.5 ' + gLow);
+    })();
+    st = A.state();
+    add('data ready', st.ready, 'data=' + st.data + ' ctx=' + st.ctx + ' sr=' + st.sampleRate);
+    if (st.ready) {
+      ['mus_a_cozy_harbour_loop', 'mus_b_playful_adventure_loop', 'amb_harbour_loop'].forEach(function (id) {
+        var info = st.beds[id] || {}, b = A._buffer(id), ok = !!b && Math.abs(info.loopLenS - info.expectedLoopLenS) < 1.5 / 48000;
+        var d = 'fmt=' + info.fmt + (info.fallback ? ' (fallback)' : '') + ' len=' + info.length + ' loop ' + (info.loopLenS || 0).toFixed(5) + ' s';
+        if (b) {
+          var x = b.getChannelData(0), s0 = Math.round(info.loopStart * b.sampleRate), s1 = Math.round(info.loopEnd * b.sampleRate);
+          d += ' · RMS(loop, L) ' + rmsDb(x, s0, s1).toFixed(2) + ' dBFS';
+          // seam click test, both channels: the jump loopEnd-1 -> loopStart against the 99.9th percentile of |x[i]-x[i-1]|
+          // over the last 0.5 s before loopEnd. < 1 = the jump is smaller than the signal's own sample-to-sample motion.
+          var worst = 0;
+          for (var ch = 0; ch < b.numberOfChannels; ch++) {
+            var y = b.getChannelData(ch), n = Math.min(24000, s1 - 1), dx = new Float32Array(n - 1);
+            for (var i = 1; i < n; i++) dx[i - 1] = Math.abs(y[s1 - n + i] - y[s1 - n + i - 1]);
+            dx.sort(); var p = dx[Math.floor(0.999 * (dx.length - 1))] || 1e-9;
+            worst = Math.max(worst, Math.abs(y[s0] - y[s1 - 1]) / p);
+          }
+          d += ' · seam step/p99.9 ' + worst.toFixed(3); ok = ok && worst < 1;
+          out.push({ check: 'rms ' + id, pass: true, detail: d, rmsDb: +rmsDb(x, s0, s1).toFixed(3), fmt: info.fmt });
+        }
+        add('bed decoded + loop length ' + id, ok, d);
+      });
+      // once per round + reduced silence, read from the log
+      A.commit(); A.anchor(performance.now()); A.playWin(); A.anchor(performance.now()); A.playWin();
+      var lg = A.log().slice(-2);
+      add('jingle once per round', lg[0].status !== 'once-per-round' && lg[1].status === 'once-per-round', lg.map(function (r) { return r.status; }).join(', '));
+      var was = st.reduced; A.setReduced(true); A.anchor(performance.now()); A.playRaftBreak(); var r1 = A.log().slice(-1)[0]; A.setReduced(was);
+      add('RUSTIG: raft break silent', r1.status === 'silent-rm', r1.status);
+      var played = A.log().filter(function (r) { return r.status === 'played'; });
+      add('every played cue used its const gain', played.every(function (r) { return r.gain === A.CUE[r.cue].GAIN; }), played.length + ' played');
+      A.rearm();
+    }
+    var before = A.getMusic(); A.setMusic('b'); var sB = A.getMusic(); A.setMusic('A'); var sA = A.getMusic();
+    var stored = null; try { stored = JSON.parse(localStorage.getItem(A.KEY)).track; } catch (e) { stored = 'unavailable'; }
+    A.setMusic(before);
+    add('music switch a/b', sB === 'B' && sA === 'A' && A.setMusic('x') === false, 'b→' + sB + ' a→' + sA + ' stored(after A)=' + stored);
+    // ---- S10 M3: TURBO table, turbo round, RM switch mid-round ----
+    add('TURBO frozen, caps/spacing/file only (no GAIN, no offset)', Object.isFrozen(A.TURBO) && Object.keys(A.TURBO).every(function (k) {
+      var r = A.TURBO[k]; return typeof r === 'number' || (Object.isFrozen(r) && !('GAIN' in r) && !('OFF' in r) && !('OFF_RM' in r)); }), JSON.stringify(A.TURBO));
+    var tb = A._buffer('sfx_08c_lid_hinge_turbo');
+    add('turbo lid file decoded, 75 ms', !!tb && Math.abs(tb.duration - 0.075) < 0.0005, tb ? (tb.duration * 1000).toFixed(2) + ' ms' : 'missing');
+    if (!st.ready) { window.__kenoChecks = out; showLog(); return Promise.resolve(out); }
+    return turboRound().then(function (r) {
+      var c = {}; r.recs.forEach(function (x) { var k = x.cue + ':' + x.status; c[k] = (c[k] || 0) + 1; });
+      var want = { CANNON: 10, HIT: 10, CHEST: 10, SINK: 10, HINGE: 10, JINGLE: 1 };
+      var bad = Object.keys(want).filter(function (k) { return (c[k + ':played'] || 0) !== want[k]; });
+      add('TURBO round 10 hits back to back: every cue played, none dropped', !bad.length, JSON.stringify(c));
+      var hinges = r.recs.filter(function (x) { return x.cue === 'HINGE' && x.status === 'played'; });
+      add('TURBO hinge uses the 75 ms file; gains = CUE consts', hinges.every(function (x) { return x.file === 'sfx_08c_lid_hinge_turbo'; }) &&
+        r.recs.filter(function (x) { return x.status === 'played'; }).every(function (x) { return x.gain === A.CUE[x.cue].GAIN; }), hinges.length + ' hinges');
+      window.__kenoTurboLast = r;
+      return normalRound();
+    }).then(function (r) {
+      var c = {}; r.recs.forEach(function (x) { var k = x.cue + ':' + x.status; c[k] = (c[k] || 0) + 1; });
+      var want = { CANNON: 10, HIT: 10, CHEST: 10, SINK: 10, HINGE: 10, JINGLE: 1 };
+      var bad = Object.keys(want).filter(function (k) { return (c[k + ':played'] || 0) !== want[k]; });
+      add('NORMAL round 10 hits back to back: every cue played, none dropped (SINK was 1 of 2 in a row)', !bad.length, JSON.stringify(c));
+      window.__kenoNormalLast = r;
+      // a cue scheduled slightly late plays at once instead of dropping (just-in-time scheduling under CPU load)
+      A.commit(); var n = performance.now();
+      A.anchor(n - 60); A.playCannon(); var a = A.log().slice(-1)[0];
+      A.anchor(n - 95); A.playDrawnSplash(); var b = A.log().slice(-1)[0];
+      A.rearm();
+      add('late cue plays: cannon 60 ms late + drawn 85 ms late -> played at once', a.status === 'played' && b.status === 'played' && a.at - a.tDoc >= 55 && b.at - b.tDoc >= 80,
+        'cannon ' + a.status + ' ' + Math.round(a.at - a.tDoc) + ' ms late · drawn ' + b.status + ' ' + Math.round(b.at - b.tDoc) + ' ms late');
+      return sleep(400);
+    }).then(function () {
+      // RM switch mid-round: forbidden cues already scheduled (BREAK, LAND, SINK) or sounding (UNPICK) are stopped; CHEST/HIT kept
+      var was = A.state().reduced; A.setReduced(false); A.commit();
+      var n0 = performance.now();
+      A.anchor(n0 - 20); A.playUnpick();                                   // sounding now (OFF 0)
+      return sleep(60).then(function () {
+        var n = performance.now(), mark = A.log().length;
+        A.anchor(n + 200); A.playBoatSink(); A.anchor(n + 100); A.playRaftBreak(); A.anchor(n + 100); A.playBoatLand();
+        A.anchor(n + 200); A.playChestSurface(); A.anchor(n + 300); A.playBoatHit();
+        var before = A._voices().filter(function (v) { return v.cue === 'CHEST' || v.cue === 'HIT'; }).map(function (v) { return v.cue + '@' + v.gain; }).join(',');
+        A.setReduced(true);
+        var after = A._voices(), left = after.map(function (v) { return v.cue; }).sort().join(',');
+        var keptGains = after.filter(function (v) { return v.cue === 'CHEST' || v.cue === 'HIT'; }).map(function (v) { return v.cue + '@' + v.gain; }).join(',');
+        var recs = A.log().filter(function (x) { return x.cue && x.status && x.at >= n0 - 1; });
+        var st2 = {}; recs.forEach(function (x) { if (x.status !== 'cancel-rm') st2[x.cue] = x.status; });
+        A.anchor(performance.now()); A.playRaftBreak(); var post = A.log().slice(-1)[0].status;
+        add('RM switch mid-round: scheduled BREAK/LAND/SINK and sounding UNPICK stopped; HIT/CHEST kept at their const gain',
+          st2.BREAK === 'cancelled-rm' && st2.LAND === 'cancelled-rm' && st2.SINK === 'cancelled-rm' && st2.UNPICK === 'cancelled-rm' &&
+          st2.HIT === 'played' && st2.CHEST === 'played' && left === 'CHEST,HIT' && keptGains === before && post === 'silent-rm',
+          JSON.stringify(st2) + ' · voices left ' + left + ' · gains ' + before + ' -> ' + keptGains + ' · BREAK after ' + post);
+        A.setReduced(was); A.rearm();
+        return sleep(400);
+      });
+    }).then(function () {
+      // ---- S10 M3c ----
+      var pre = window.__kenoPre || { done: false, why: 'probe still running' };
+      add('M3c-1 before the first gesture: no source started, no bed, a cue is silent, output = 0 (ctx ' + pre.ctx + ')',
+        pre.done && pre.gestured === false && pre.starts === 0 && !pre.bedsMusic && pre.cannon === 'silent-pre-gesture' && pre.peak === 0 && pre.frames > 0,
+        pre.done ? 'ctx ' + pre.ctx + ' · starts ' + pre.starts + ' · bed ' + pre.bedsMusic + ' · cannon ' + pre.cannon + ' · peak ' + pre.peak + ' over ' + pre.frames + ' reads' : pre.why);
+      var ft = window.__kenoFirstTap;
+      add('M3c-1b first tap (pointerdown = first gesture): the tick plays and reaches the output', !!ft && ft.status === 'played' && ft.heardMs != null && ft.heardMs < 150,
+        ft ? 'tick ' + ft.status + ' · heard at the output ' + ft.heardMs + ' ms after the gesture' : 'press "Eerste tik" as the very first gesture after a reload');
+      add('M3c-1c beds start only after the first gesture', !!ft && !!ft.bedsMusic && ft.loopStarts.length >= 2 && ft.loopStarts.every(function (x) { return x; }),
+        ft ? 'music ' + ft.bedsMusic + ' · loop starts after the gesture ' + JSON.stringify(ft.loopStarts) : 'no first-tap record');
+      // 2 fallback clock: shadow getOutputTimestamp on the instance -> the latency is added once; the timestamp path adds none
+      var c = A._ctx(); A.commit();
+      c.getOutputTimestamp = null; A.anchor(performance.now() + 300); var hf = A.playDrawnSplash(); var rf = A.log().slice(-1)[0];
+      delete c.getOutputTimestamp; A.anchor(performance.now() + 300); var ht = A.playCannon(); var rt = A.log().slice(-1)[0];
+      var lat = c.outputLatency || c.baseLatency || 0, want = rf.cT + (rf.tDoc - rf.onsetIn - A.MIX.LAT_MS - rf.nS) / 1000 - lat;
+      var okF = rf.clock === 'fallback' && lat > 0 && rf.latS === lat && Math.abs(rf.pT - rf.nS - lat * 1000) < 1e-6 && Math.abs(rf.target - want) < 1e-9;
+      add('M3c-2 fallback clock (no getOutputTimestamp): output latency counted once; timestamp path adds none',
+        okF && rt.clock === 'ts' && rt.latS === 0 && rf.status === 'played',
+        'fallback: latS ' + rf.latS + ' (outputLatency ' + c.outputLatency + ', baseLatency ' + c.baseLatency + ') · target ' + (rf.target && rf.target.toFixed(6)) +
+        ' = ' + want.toFixed(6) + ' · ' + rf.status + ' | ts path: clock ' + rt.clock + ' latS ' + rt.latS);
+      hf.cancel(); ht.cancel(); A.rearm();
+      // 3 cancel: a HIT scheduled 300 ms ahead is removed and never starts; a re-timed copy 60 ms later is not dropped for spacing
+      A.commit(); var n = performance.now(), hits = function () { return A._voices().filter(function (v) { return v.cue === 'HIT'; }).length; }, v0 = hits();
+      A.anchor(n + 300); var h1 = A.playBoatHit(); var v1 = hits() - v0;
+      var c1 = A.cancel(h1), v2 = hits() - v0, s1 = h1.status();
+      A.anchor(n + 360); var h2 = A.playBoatHit(), s2 = h2.status(), c2 = h2.cancel(), again = A.cancel(h1), junk = A.cancel({}), nul = A.cancel(null);
+      A.anchor(performance.now() - 20); var h3 = A.playPress(), c3 = A.cancel(h3);
+      A.rearm();
+      add('M3c-3 cancel(handle): a scheduled cue is removed and never starts; re-timed copy plays; sounding / foreign handles -> false',
+        v1 === 1 && c1 === true && v2 === 0 && s1 === 'cancelled' && s2 === 'played' && c2 === true && again === false && junk === false && nul === false && c3 === false,
+        'voices ' + v1 + ' -> ' + v2 + ' · cancel ' + c1 + ' (' + s1 + ') · re-timed ' + s2 + ', cancel ' + c2 + ' · twice ' + again + ' · {} ' + junk + ' · null ' + nul + ' · sounding press ' + c3);
+      return sleep(500);
+    }).then(function () {
+      // ---- S11b CHOKE: every visible landing sounds; the older same-cue tail is faded, same-frame onsets spread 30 ms (later only) ----
+      var K = A.CHOKE;
+      add('S11b-1 CHOKE table frozen, no gain / offset, cues DRAWN HIT CHEST SINK HINGE, MIN_GAP 30 / FADE 12 / FADE_MIN 4, FLOOR 40/120/150/155/110',
+        !!K && Object.isFrozen(K) && Object.isFrozen(K.CUES) && JSON.stringify(K.CUES) === '["DRAWN","HIT","CHEST","SINK","HINGE"]' && K.MIN_GAP_MS === 30 &&
+        K.FADE_MS === 12 && K.FADE_MIN_MS === 4 && !('GAIN' in K) && !('OFF' in K) && Object.isFrozen(K.FLOOR_MS) &&
+        JSON.stringify(K.FLOOR_MS) === '{"DRAWN":40,"HIT":120,"CHEST":150,"SINK":155,"HINGE":110}', JSON.stringify(K));
+      // S11t9 AUDIBLE SHARE of one voice (verotty S11b r1): from the decoded file and the voice's record (chokeFrom / chokedAt = ms from its
+      // real start: full level, then a linear fade to 0). energy = heard energy / file energy; peak = the file's 5 ms envelope peak lies in
+      // the full-level part. A voice counts as HEARD when energy >= 0.5 AND the peak is reached.
+      var ENVC = {};
+      var share = function (file, from, to) {
+        var b = A._buffer(file); if (!b) return null; var x = b.getChannelData(0), sr = b.sampleRate;
+        if (!ENVC[file]) { var E = 0, w = Math.round(0.005 * sr), acc = 0, best = -1, bi = 0; for (var i = 0; i < x.length; i++) { E += x[i] * x[i]; acc += x[i] * x[i]; if (i >= w) acc -= x[i - w] * x[i - w]; if (acc > best) { best = acc; bi = i - w / 2; } } ENVC[file] = { E: E, pk: bi / sr * 1000 }; }
+        var C = ENVC[file]; if (from == null) return { e: 1, pk: true, pkMs: C.pk };
+        var i0 = Math.min(x.length, Math.round(from / 1000 * sr)), i1 = Math.min(x.length, Math.round(to / 1000 * sr)), h = 0;
+        for (var j = 0; j < i0; j++) h += x[j] * x[j];
+        for (j = i0; j < i1; j++) { var g = 1 - (j - i0) / Math.max(1, i1 - i0); h += x[j] * x[j] * g * g; }
+        return { e: h / C.E, pk: from >= C.pk, pkMs: C.pk };
+      };
+      var heardOk = function (r) { var z = share(r.file, r.chokeFrom, r.chokedAt); return !!z && z.e >= 0.5 && z.pk; };
+      var shareTxt = function (r) { var z = share(r.file, r.chokeFrom, r.chokedAt); return z ? Math.round(z.e * 100) + '%' + (z.pk ? '' : ' NOPEAK') : '?'; };
+      var root = document.documentElement, had = root.classList.contains('turbo');
+      var mk = function (turbo) { if (turbo) root.classList.add('turbo'); else root.classList.remove('turbo'); A.commit(); };
+      var PL = { DRAWN: 'playDrawnSplash', HIT: 'playBoatHit', CHEST: 'playChestSurface', SINK: 'playBoatSink', HINGE: 'playLidHinge' };
+      var O = function (c) { return A.state().reduced ? A.CUE[c].OFF_RM : A.CUE[c].OFF; };
+      // (2) turbo AND normal: two cues of each event type 80 ms apart (under the turbo SPACING 100 and the normal 150): both played,
+      // the first one is faded (12 ms) never before its FLOOR_MS: its fade ends at the second onset when FLOOR_MS + 12 ms <= 80, else at FLOOR_MS + 12 ms
+      // after its own start (the two overlap). The test schedules the choke ~250 ms ahead of the onset (now << onset), so a = max(now, F) = F in the floor
+      // branch and a = onset - 12 in the onset branch; late chokes (now near / past the onset) are NOT exercised here (MODULE.md §7.8 rule 3 table); the second one keeps its full length, both at the const gain
+      var pair = function (turbo) {
+        mk(turbo); var res = {};
+        Object.keys(PL).forEach(function (c) {
+          var base = performance.now() + 250;   // each cue its own pair (different cues never interact); anchors well inside ANCHOR_FUTURE_MS
+          A.anchor(base - O(c)); A[PL[c]](); A.anchor(base + 80 - O(c)); A[PL[c]]();
+          var vs = A._voices().filter(function (v) { return v.start > 0; }).slice(-2), recs = A.log().slice(-2);
+          res[c] = { st: recs.map(function (r) { return r.status; }).join('/'), gap: vs.length === 2 ? Math.round((vs[1].start - vs[0].start) * 1000) : null,
+            firstEnd: vs.length === 2 ? Math.round((vs[0].end - vs[1].start) * 1000) : null, secondLen: vs.length === 2 ? Math.round((vs[1].end - vs[1].start) * 1000) : null,
+            full: Math.round(A._buffer(recs[1].file || A.CUE[c].file).duration * 1000), gains: recs.map(function (r) { return r.gain; }).join('/'), choked: recs[1].choked || 0,
+            heard: recs.map(shareTxt).join('/'), heardOk: recs.every(heardOk) };
+        });
+        // HINGE: 80 ms is not under its SPACING (turbo 30 / normal 60), so nothing is choked and both voices keep their full length
+        // S11t9: the older one's fade ENDS at max(new onset, its FLOOR + FADE) (fade starts at the floor when that is later than onset - 12 ms): firstEnd = max(0, FLOOR + 12 - 80) ms after the new onset
+        var ok = Object.keys(res).every(function (c) { var r = res[c], sp = turbo && A.TURBO[c] ? A.TURBO[c].SPACING : A.CUE[c].SPACING, ck = 80 < sp;
+          var fl = K.FLOOR_MS[c], fe = fl > 80 - K.FADE_MS ? fl + K.FADE_MS - 80 : 0;
+          return r.st === 'played/played' && Math.abs(r.gap - 80) <= 1 && r.heardOk && (ck ? Math.abs(r.firstEnd - fe) <= 1 && r.choked === 1 : Math.abs(r.firstEnd - (r.full - 80)) <= 1 && r.choked === 0) &&
+          Math.abs(r.secondLen - r.full) <= 1 && r.gains === A.CUE[c].GAIN + '/' + A.CUE[c].GAIN; });
+        A.rearm(); return { ok: ok, res: res };
+      };
+      var pt = pair(true);
+      add('S11b-2 TURBO: same cue 80 ms apart (< SPACING 100) -> BOTH played AND heard (>= 50 % energy, peak reached); older fades at max(new onset, its FLOOR); newer full; const gains', pt.ok, JSON.stringify(pt.res));
+      return sleep(1200).then(function () {
+        var pn = pair(false);
+        add('S11b-3 NORMAL: same cue 80 ms apart (< SPACING 150) -> BOTH played AND heard, same floor', pn.ok, JSON.stringify(pn.res));
+        return sleep(1200);
+      }).then(function () {
+        // (4) a same-frame burst (four HITs with ONE anchor, as after a stall): all four played, 30 ms apart, never before their intended
+        // time, the last at most LATE_PLAY_MS late; a fifth in the same frame would be > LATE_PLAY_MS late -> 'dropped-burst' (the bound)
+        mk(true); var n = performance.now() + 200, mark = A.log().length;
+        for (var i = 0; i < 5; i++) { A.anchor(n - O('HIT')); A.playBoatHit(); }
+        var recs = A.log().slice(mark).filter(function (r) { return r.cue === 'HIT' && r.status; });
+        var pl = recs.filter(function (r) { return r.status === 'played'; }), starts = pl.map(function (r) { return Math.round((r.when - r.target) * 1000); });
+        var never = pl.every(function (r) { return r.when >= r.target - 1e-6; });
+        add('S11b-4 same-frame burst: 4 HITs played at +0/+30/+60/+90 ms (later only, <= LATE_PLAY_MS) and all 4 heard; the 5th = dropped-burst (S14: the 5th of one frame; no game frame here, so the timeline fallback groups them)',
+          pl.length === 4 && JSON.stringify(starts) === '[0,30,60,90]' && never && recs[4] && recs[4].status === 'dropped-burst' && pl.every(heardOk),
+          recs.map(function (r) { return r.status + (r.shiftMs != null ? '+' + r.shiftMs : '') + (r.status === 'played' ? ' heard ' + shareTxt(r) : ''); }).join(', ') + ' · start - intended ' + JSON.stringify(starts));
+        A.rearm(); return sleep(600);
+      }).then(function () {
+        // (5) cancel of the newer voice before its start gives the older one back its full length (unchoke)
+        mk(true); var n = performance.now() + 300;
+        A.anchor(n - O('SINK')); A.playBoatSink(); A.anchor(n + 60 - O('SINK')); var h = A.playBoatSink();
+        var v1 = A._voices().filter(function (v) { return v.cue === 'SINK'; }), endChoked = v1.length ? Math.round((v1[0].end - v1[0].start) * 1000) : null;
+        var c = h.cancel(), v2 = A._voices().filter(function (v) { return v.cue === 'SINK'; }), endBack = v2.length ? Math.round((v2[0].end - v2[0].start) * 1000) : null;
+        var full = Math.round(A._buffer(A.CUE.SINK.file).duration * 1000);
+        add('S11b-5 cancel the newer voice before it starts -> the older one is given back its full length (choked: SINK FLOOR 155 + FADE 12 = 167)', c === true && endChoked === 167 && endBack === full && v2.length === 1,
+          'older length while choked ' + endChoked + ' ms · after cancel ' + endBack + ' ms (file ' + full + ') · voices ' + v2.length);
+        A.rearm(); return sleep(900);
+      }).then(function () {
+        // (6) voice cap full: normal HIT MAX 2, SPACING 150, file 346 ms: HITs 150 ms apart -> at the 3rd onset two still sound. Old rule:
+        // 'dropped-voices'. Now the oldest is stolen (faded to 0 at the new onset) and every HIT plays
+        mk(false); var n = performance.now() + 200, mark = A.log().length;
+        for (var i = 0; i < 6; i++) { A.anchor(n + 150 * i - O('HIT')); A.playBoatHit(); }
+        var recs = A.log().slice(mark).filter(function (r) { return r.cue === 'HIT' && r.status; }), live = A._voices().filter(function (v) { return v.cue === 'HIT'; });
+        var atLast = live.filter(function (v) { return v.end > live[live.length - 1].start + 1e-6; }).length;
+        add('S11b-6 voice cap (normal HIT MAX 2): 6 HITs 150 ms apart all played and heard (was dropped-voices); at the last onset <= 2 HIT voices sound (oldest stolen after its floor)',
+          recs.length === 6 && recs.every(function (r) { return r.status === 'played' && heardOk(r); }) && recs.some(function (r) { return r.choked; }) && atLast <= A.CUE.HIT.MAX, recs.map(function (r) { return r.status + (r.choked ? ' choke' + r.choked : ''); }).join(', ') + ' · sounding at the last onset ' + atLast);
+        A.rearm(); return sleep(900);
+      }).then(function () {
+        // (7) cues outside CHOKE keep "drop, never shift": two cannons 50 ms apart -> the second is dropped-spacing, never shifted
+        mk(true); var n = performance.now() + 200;
+        A.anchor(n); A.playCannon(); A.anchor(n + 50); A.playCannon(); var r = A.log().slice(-2);
+        add('S11b-7 CANNON (not in CHOKE) keeps drop-never-shift: 50 ms apart -> 2nd dropped-spacing', r[0].status === 'played' && r[1].status === 'dropped-spacing' && r[0].shiftMs == null,
+          r.map(function (x) { return x.status; }).join(', '));
+        A.rearm(); return sleep(700);
+      }).then(function () {
+        // (8) S11t9 audible share, every CHOKE cue in a same-frame burst of 4 (the harshest case) in turbo and normal: all heard
+        var rows = [], okAll = true;
+        var burst = function (tb) {                     // one mode at a time, after the previous voices have ended (same-cue voices interact)
+          mk(tb); var n = performance.now() + 250, mark = A.log().length;
+          Object.keys(PL).forEach(function (c, ci) { for (var i = 0; i < 4; i++) { A.anchor(n + 20 * ci - O(c)); A[PL[c]](); } });
+          var recs = A.log().slice(mark).filter(function (r) { return r.status === 'played' && PL[r.cue]; });
+          Object.keys(PL).forEach(function (c) { var rc = recs.filter(function (r) { return r.cue === c; }), ok = rc.length === 4 && rc.every(heardOk); okAll = okAll && ok;
+            rows.push((tb ? 'T ' : 'N ') + c + ' ' + rc.map(shareTxt).join('/')); });
+          A.rearm(); return sleep(1000);
+        };
+        return burst(true).then(function () { return burst(false); }).then(function () {
+          add('S11b-8 audible share: a same-frame burst of 4 of each CHOKE cue (turbo + normal): every voice keeps >= 50 % of its energy and reaches its envelope peak', okAll, rows.join(' · '));
+        });
+      }).then(function () {
+        // (9) S11t9/S11t10 cancel DURING the older voice's fade (module API): the older voice ramps back to its const gain (was: both
+        // silent). Verotty S11t9 m2: never "not applicable". The mid-fade window is the last FADE_MS (12 ms) before the newer onset (after it
+        // the newer voice has started and cannot be cancelled). The fade start is read from the log (audio clock); the cancel fires on the
+        // FIRST audio-clock value at or past it (the clock advances in render-quantum steps, well under 12 ms). A try that still missed the
+        // window is repeated, up to 5 tries; no try inside the window = FAIL.
+        var vOld = function () { return A._voices().filter(function (v) { return v.cue === 'DRAWN'; })[0]; }, c0 = A._ctx(), tries = [];
+        var once = function () {
+          mk(false); var n = performance.now() + 400;   // normal: DRAWN SPACING 150 -> make the gap < SPACING: 120 ms
+          A.anchor(n - O('DRAWN')); A.playDrawnSplash(); A.anchor(n + 120 - O('DRAWN')); var h = A.playDrawnSplash();
+          var rs = A.log().slice(-2), old = rs[0], nu = rs[1];
+          if (old.status !== 'played' || nu.status !== 'played' || old.chokeFrom == null) { A.rearm(); return Promise.resolve({ ok: false, why: 'setup ' + old.status + '/' + nu.status + ' chokeFrom ' + old.chokeFrom }); }
+          var fa = old.when + old.chokeFrom / 1000, fb = old.when + old.chokedAt / 1000, aim = fa + 0.0001;
+          return new Promise(function (res) { (function poll() { if (c0.currentTime >= aim || c0.currentTime >= nu.when - 0.004) res(); else setTimeout(poll, 0); })(); }).then(function () {
+            var t = c0.currentTime, inFade = t >= fa && t < fb && t < nu.when, c = h.cancel();
+            return sleep(40).then(function () {
+              var v = vOld(), g = v ? v.gain : null;
+              A.rearm();
+              return { ok: inFade && c === true && !!v && Math.abs(g - A.CUE.DRAWN.GAIN) < 1e-3 && old.unchoked === true, inFade: inFade,
+                d: (inFade ? 'cancelled mid-fade' : 'cancel outside the fade') + ' (' + Math.round((t - fa) * 1000) + ' ms into a ' + Math.round((fb - fa) * 1000) + ' ms fade) · cancel ' + c + ' · older gain now ' + g + ' (const ' + A.CUE.DRAWN.GAIN + ') · unchoked ' + old.unchoked };
+            });
+          });
+        };
+        var loop = function (k) { return once().then(function (r) { tries.push(r); return (r.inFade || k >= 4) ? r : sleep(700).then(function () { return loop(k + 1); }); }); };
+        return loop(0).then(function (r) {
+          add('S11b-9 cancel the newer voice while the older one is fading -> the older one ramps back to its const gain', r.ok,
+            (r.d || r.why) + ' · tries ' + tries.length + (r.inFade ? '' : ' · NO try landed inside the fade -> FAIL'));
+          return sleep(700);
+        }).then(function () {
+          // (10) S11t9: a burst handed over NOW (the game's committed / late case: the intended time is already ~ one output latency in the
+          // past). All 4 same-frame onsets must play (+0/+30/+60/+90 after the earliest possible start); the old bound dropped the 3rd.
+          mk(true); var mark = A.log().length, now = performance.now();
+          for (var i = 0; i < 4; i++) { A.anchor(now - O('HINGE')); A.playLidHinge(); }
+          var recs = A.log().slice(mark).filter(function (r) { return r.cue === 'HINGE' && r.status; });
+          add('S11b-10 (S11t9) same-frame burst handed over NOW (4 lids): all 4 played, spread 30 ms, none dropped-burst',
+            recs.length === 4 && recs.every(function (r) { return r.status === 'played'; }), recs.map(function (r) { return r.status + (r.shiftMs != null ? '+' + r.shiftMs : '') + ' late ' + r.lateMs; }).join(', '));
+          A.rearm(); return sleep(700);
+        }).then(function () {
+          // ---- S14 r2/r3: the burst count is keyed on the GAME's frame (anchor(t0, frameTs)); kept-by-spread cues in landing order, in EQUAL
+          // steps g = min over them of (hi_j - a) / j (S14 r3, every not-yet-started one placed again), never more than LATE_PLAY_MS after
+          // their earliest start, never two at one time (MODULE.md §7.10). A spread cue starts at a + j g of its record (rec.spread).
+          // Every record is taken right after its own play (the log is capped at 300 records). Anchors lie 150-250 ms ahead, so a cue's
+          // earliest start is its intended time (rec.target) and the expected start of a spread cue follows from the records alone.
+          var FR = 1000 / 60, F2 = 1000 / 240, K14 = A.CHOKE.BURST_PER_FRAME, LATE = A.MIX.LATE_PLAY_MS / 1000, s14 = [];
+          var hb0 = JSON.parse(JSON.stringify((A.state().burst || {}).HIT || { droppedBurst: 0, spreadCapped: 0, frameFallback: 0, frameNone: 0 }));
+          var give = function (ev, frame) { A.anchor(ev - O('HIT'), frame); A.playBoatHit(); var r = A.log().slice(-1)[0]; s14.push(r); return r; };
+          var audit = function (recs) {
+            var bad = [], prev = null, mg = Infinity;
+            recs.forEach(function (r) {
+              if (r.status !== 'played') return;
+              if (prev) { var g = (r.when - prev.when) * 1000; mg = Math.min(mg, g); if (!(g > 1e-6)) bad.push('ORDER ' + g.toFixed(3)); }
+              if (r.when < r.target - 1e-6 || r.when > r.target + LATE + 1e-6) bad.push('LAG ' + ((r.when - r.target) * 1000).toFixed(3));
+              if (r.spreadCapped || r.spread) { var sp = r.spread; if (!sp || Math.abs(r.when - (sp.s + sp.k * sp.g)) > 1e-6 || r.when > r.target + LATE + 1e-6 || r.orderBound) bad.push('SPACING ' + JSON.stringify(sp)); }
+              prev = r;
+            });
+            return { bad: bad, mg: mg === Infinity ? null : Math.round(mg * 1000) / 1000 };
+          };
+          // S14 r4: in these cases every cue is handed over 150-250 ms ahead, so none has started or is inside the lookahead: all are
+          // movable and there is no fixed onset before them. The module's closed form then reduces to g = min over pairs k < j of
+          // (w_j + LATE - w_k) / (j - k), w = each cue's own earliest start = rec.target (intended time on the audio clock, jitter included).
+          // expectG() computes that from the records independently of the module's code path; the check is exact (1e-6 s), no tolerance.
+          var expectG = function (recs) { var w = recs.filter(function (x) { return x.status === 'played'; }).map(function (x) { return x.target; }), g = Infinity;
+            for (var j = 1; j < w.length; j++) for (var k = 0; k < j; k++) g = Math.min(g, (w[j] + LATE - w[k]) / (j - k)); return g * 1000; };
+          var desc = function (recs) { return recs.map(function (r) { return r.status + ' f' + r.frameSrc + '#' + r.frameRank + (r.status === 'played' ? ' +' + Math.round((r.when - recs[0].when) * 10000) / 10 : ''); }).join(', '); };
+          // S14-1: five HITs with ONE game frame -> 4 played (+0/+30/+60/+90), the 5th dropped-burst, frame from the game
+          mk(true); var n = performance.now() + 200, f = n, r1 = [];
+          for (var i = 0; i < 5; i++) r1.push(give(n, f));
+          var st1 = r1.map(function (r) { return r.status === 'played' ? Math.round((r.when - r.target) * 1000) : r.status; });
+          add('S14-1 game frame: 5 HITs of ONE game frame -> 4 played +0/+30/+60/+90, the 5th dropped-burst (frameRank 5), every record frameSrc game',
+            JSON.stringify(st1) === '[0,30,60,90,"dropped-burst"]' && r1[4].frameRank === 5 && r1.every(function (r) { return r.frameSrc === 'game' && r.frame === f; }), desc(r1));
+          A.rearm();
+          return sleep(700).then(function () {
+            // S14-2: 4 HITs in frame N + 1 in frame N+1 (60 Hz): all 5 played, in order, equal steps g = (100 + 16.7) / 4 = 29.2 ms (r4: all five move)
+            mk(true); var n = performance.now() + 200, f = n, r = [];
+            for (var i = 0; i < 4; i++) r.push(give(n, f)); r.push(give(n + FR, f + FR));
+            var a = audit(r), want = expectG(r);
+            add('S14-2 4+1 in two consecutive 60 Hz game frames: all 5 played, in landing order, <= LATE_PLAY_MS, equal steps g = min over pairs (w_j + 100 - w_k) / (j - k) (= (100 + F) / 4, from the records ' + want.toFixed(3) + ' ms)',
+              r.every(function (x) { return x.status === 'played'; }) && !a.bad.length && Math.abs(a.mg - want) < 1e-3, desc(r) + ' · min gap ' + a.mg + ' ms' + (a.bad.length ? ' · ' + a.bad.join('; ') : ''));
+            A.rearm(); return sleep(700);
+          }).then(function () {
+            // S14-3: a whole round of 10 HITs in 3 consecutive 240 Hz game frames (4+4+2): 0 dropped, in order, <= LATE_PLAY_MS, equal steps
+            // r4: all 10 move: g = min over pairs (w_j + 100 - w_k) / (j - k) = (100 + 2F) / 9 = 12.04 ms (first and last cue)
+            mk(true); var n = performance.now() + 200, f = n, r = [], plan = [4, 4, 2];
+            plan.forEach(function (c, j) { for (var i = 0; i < c; i++) r.push(give(n + j * F2, f + j * F2)); });
+            var a = audit(r), want = expectG(r);
+            add('S14-3 4+4+2 in three consecutive 240 Hz game frames: 0 dropped, in landing order, <= LATE_PLAY_MS, equal steps (min gap ' + want.toFixed(3) + ' ms)',
+              r.every(function (x) { return x.status === 'played'; }) && !a.bad.length && Math.abs(a.mg - want) < 1e-3, desc(r) + ' · min gap ' + a.mg + ' ms' + (a.bad.length ? ' · ' + a.bad.join('; ') : ''));
+            A.rearm(); return sleep(700);
+          }).then(function () {
+            // S14-4 (verifiers' m1): 6 HITs of ONE game frame handed over in separate tasks 35 ms apart (>= MIN_GAP_MS): keyed on the frame,
+            // so the 5th and 6th are dropped-burst (the r1 timeline guess split them into groups and kept all 6)
+            mk(true); var f = performance.now() + 200, r = [];
+            return new Promise(function (res) { (function step(i) { if (i >= 6) { res(); return; } r.push(give(performance.now() + 150, f)); setTimeout(function () { step(i + 1); }, 35); })(0); }).then(function () {
+              var st = r.map(function (x) { return x.status; });
+              add('S14-4 m1: 6 HITs of ONE game frame, hand-over tasks 35 ms apart -> grouped by the frame: 4 played, the 5th and 6th dropped-burst',
+                JSON.stringify(st) === '["played","played","played","played","dropped-burst","dropped-burst"]' && r[5].frameRank === 6, desc(r));
+              A.rearm(); return sleep(700);
+            });
+          }).then(function () {
+            // S14-5 (verifiers' M1 / X9): 4 HITs of frame N and 1 of frame N+1 handed over in ONE task with the same intended time (the frame-N
+            // tasks ran late). With the game frames: 0 dropped. Without them (the module's counted fallback, timeline + 30 ms): 1 dropped-burst.
+            mk(true); var n = performance.now() + 200, f = n, rg = [];
+            for (var i = 0; i < 4; i++) rg.push(give(n, f)); rg.push(give(n, f + FR));
+            var ag = audit(rg);
+            A.rearm();
+            return sleep(700).then(function () {
+              mk(true); var n2 = performance.now() + 200, rf = [];
+              for (var i = 0; i < 5; i++) rf.push(give(n2));
+              var okG = rg.every(function (x) { return x.status === 'played'; }) && !ag.bad.length && rg[4].frameRank === 1 && Math.abs(ag.mg - expectG(rg)) < 1e-3;
+              var okF = rf.filter(function (x) { return x.status === 'dropped-burst'; }).length === 1 && rf.every(function (x) { return x.frameSrc === 'timeline'; });
+              add('S14-5 M1/X9: 4 HITs of frame N + 1 of frame N+1 in ONE late task: game frames -> 0 dropped, in order; the timeline fallback (no frame passed, counted) -> 1 dropped-burst',
+                okG && okF, 'game: ' + desc(rg) + ' · min gap ' + ag.mg + ' ms' + (ag.bad.length ? ' · ' + ag.bad.join('; ') : '') + ' | fallback: ' + desc(rf));
+              A.rearm(); return sleep(700);
+            });
+          }).then(function () {
+            // S14-7 (verotty r2 R5 / the real-run 0.0 ms pair): 4 + 4 + 4 HITs of THREE game frames handed over in ONE task with one intended
+            // time (a stall): 0 dropped (4 per frame), all 12 move: equal steps of window / (count - 1) = 100 / 11 = 9.09 ms (from the records)
+            mk(true); var n = performance.now() + 200, f = n, r = [];
+            for (var fr = 0; fr < 3; fr++) for (var i = 0; i < 4; i++) r.push(give(n, f + fr * FR));
+            var a = audit(r);
+            add('S14-7 R5: 4+4+4 HITs of 3 game frames in ONE task at one instant -> 0 dropped, all distinct, in order, equal steps 100 / 11 = 9.09 ms (from the records)',
+              r.every(function (x) { return x.status === 'played'; }) && !a.bad.length && Math.abs(a.mg - expectG(r)) < 1e-3, desc(r) + ' · min gap ' + a.mg + ' ms' + (a.bad.length ? ' · ' + a.bad.join('; ') : ''));
+            A.rearm(); return sleep(700);
+          }).then(function () {
+            // S14-6: state().burst counts every S14 drop, spread and fallback above, per cue (the HIT row), never folded into 'played'
+            var hb1 = (A.state().burst || {}).HIT || {}, d = function (k) { return (hb1[k] || 0) - (hb0[k] || 0); };
+            var nDrop = s14.filter(function (r) { return r.status === 'dropped-burst'; }).length, nSpread = s14.filter(function (r) { return r.spreadCapped; }).length;
+            var nFb = s14.filter(function (r) { return r.frameSrc === 'timeline'; }).length;
+            add('S14-6 counts: state().burst.HIT droppedBurst / spreadCapped / frameFallback / frameNone rise by exactly the S14 records (' + nDrop + ' / ' + nSpread + ' / ' + nFb + ' / 0)',
+              d('droppedBurst') === nDrop && d('spreadCapped') === nSpread && d('frameFallback') === nFb && d('frameNone') === 0 && nFb === 5 && d('orderBound') === 0,
+              'delta ' + JSON.stringify({ droppedBurst: d('droppedBurst'), spreadCapped: d('spreadCapped'), frameFallback: d('frameFallback'), frameNone: d('frameNone') }) + ' · records ' + JSON.stringify({ droppedBurst: nDrop, spreadCapped: nSpread, frameFallback: nFb }));
+            if (!had) root.classList.remove('turbo'); else root.classList.add('turbo');
+            window.__kenoChecks = out; showLog(); return out;
+          });
+        });
+      });
+    });
+  }
+  $('checks').onclick = function () { runChecks(); }; window.__runKenoChecks = runChecks;
+
+  function showLog() { $('log').textContent = A.log().slice(-20).map(function (r) { return JSON.stringify(r); }).join('\n'); }
+  A.onChange(function (s) {
+    $('state').textContent = JSON.stringify(s, null, 1);
+    $('status').textContent = ' ctx ' + s.ctx + ' · data ' + s.data + ' · formaat ' + s.bedFormat + ' · muziek ' + s.track + (s.trackFromUrl ? ' (uit URL)' : '');
+    $('mA').setAttribute('aria-pressed', String(s.track === 'A')); $('mB').setAttribute('aria-pressed', String(s.track === 'B'));
+    $('rm').checked = s.reduced; $('mute').checked = s.muted;
+  });
+})();
+</script>
+</body>
+</html>

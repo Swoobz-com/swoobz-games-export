@@ -1,0 +1,34 @@
+# Orchestrator rulings for the round-3 repair pass (r3b), 2026-09-25
+Inputs: proof-r3-verify/VERDICT.md (gateotty FAIL literal: L1, L2, A7 + N1-N3), proof-r3-judge/JUDGEMENT.md (aliveness-director SHIP-TO-INTEGRATION, cyan PARTLY).
+Orchestrator re-check (own script, %TEMP%/r3look/orch_recheck.mjs, raw export json, no post-pass): ac02596daf30 ground 0.25 px islands 0; ffdc77359790 0.3333 / 0; 317f6af6336d 0.3333 at a64 with one 0.0208 px2 island (S_stub-L halo), 0 at a128. Equals gateotty's data/recheck_3poses.json.
+Orchestrator look (own frame pulls k84-k107 at 3x, judge sheets 2 and 4): arm crossing, hood tip and profile eye read; the R3 perk grin is NOT clearly bigger than R2 at 1x.
+
+RULINGS (the user's GO decides; these fill the gaps it left):
+R1. FAR ARM: DROPPED (near arm only). It is invisible at 1x and 3x (judge k114-k124; gateotty A2 0.33 px), Jev drop 0.79 (conf 0.58). Removing it restores the v3 design (v2 M6) and changes nothing visible. User can still ask for it back.
+R2. User GO item 5 is NOT met yet: the perk grin must read clearly more enthusiastic than the calm smile at 1x. The limiter is contrast (dark teal on teal), not scale. Fix on the GRIN plate only (e.g. lighter mouth interior / teeth strip / darker rim); the calm smile and the o stay as they are; no talking, M1-M5 unchanged.
+R3. L1, L2, N3 are real clause failures even though sub-visible: fix at the source (plates), and the tear / island / cut-edge gates run over EVERY pose in the export json, not only the poses the proof clips show (the game can play all of them).
+R4. A7: ease the turn-f2 arm key (about 1 deg) so the arm never grazes the front edge; do not change the spec rule.
+R5. N2 cyan side taunt eye 0.80 px2 off the dome: fix (eye 0.4 rig units inward in the side taunt poses); HARD rule stays 0.
+R6. N1 / E3: the profile-eye size bound is measured on the EYE LAYER (spec intent: eye readable, not the dark face opening). Eye-layer reading 15 px passes.
+R7. Drape vs R2 hem flutter: keep the level drape (judge advice); shown to the user as a taste call in the report.
+R8. Proof frames must equal the export render (gateotty found <= 6/255 on edge pixels; the maker's "byte-identical" claim is withdrawn as worded): r3b states the tolerance honestly.
+
+ADDENDUM after plateotty r3b (plates-v4b, $0), orchestrator looked at board/GRIN-1x-8x.png: the new grin reads as a clearly bigger happy grin at TRUE 1x (teeth strip), same character; calm smile byte-identical. Accepted.
+R9. Cut-edge gate (L2/N3) scope: an edge counts as a defect only if it is HIDDEN in the rest AND idle poses of that view and shows in another pose. Edges visible in rest/idle are painted outline (gateotty r2 already ruled the stub underside a sleeve edge). The 27 stub edge runs carried from R2 are therefore outline, not defects, unless gateotty shows one is hidden at rest/idle.
+R10. Remaining pose-side items for rigotty: B_cloak 11 runs and F_cloak-R 1 run (plateotty: blocked in art, fix in the pose keys), the S_cloak-R 2.51 px run exposed by the halo removal (I-5 k58-59, I-15 k49): judge it under R9 first; if it is a hidden edge, fix with a key, not art.
+
+ADDENDUM 2 (round 3c), after gateotty r3b (proof-r3b-verify/VERDICT.md: FAIL literal on L2 celebrate sleeve + A7 turn f3 graze 2.917 px; L1 speck ruled not a defect; R9 = COMPOSITE reading) and plateotty r3c (plates-v4c: rim painted, alpha byte-identical, rest/idle byte-identical, rim contrast +1.3 -> +34.4 vs +36.7 elsewhere).
+R11. L2 cut-edge definition: an edge that is hidden in rest AND idle (composite reading, R9) is a CUT only if it lacks the painted outline treatment. An edge whose rim contrast (edge minus inside, median) is within 10 of the rest of that plate's outline is PAINTED OUTLINE, not a cut. This matches gateotty's own r3b reasoning (b), which named the missing rim as the defect, and its r2 ruling (stub underside reads as sleeve edge). gateotty measures the rim with its own instrument.
+R12. A7 neck is measured with gateotty's method (exposed area grown by 1 hi-res px, base width of the exposed part); rigotty tunes the turn Q2 near-arm key so both turn f2 and f3 pass by that method, and keeps A1 >= 2.0.
+
+ADDENDUM 3 (2026-09-26), after gateotty r3c delta verify (proof-r3c-verify/VERDICT.md: PASS_WITH_RESIDUALS, Jev 0.95 conf 0.92).
+Orchestrator re-check (own script orch_recheck_c.mjs, raw proof-r3c export json): bb3e3cb1d88a ground 0.333 px islands 0; 6f1f7f94b920 -0.25 (above ground) 0; 4ffd42bb6cd8 0.0 0. Far-arm slot S_stub-R absent from the json. Export md5 thief 06d90288ce0cf7aad10ff69a35c83571, cyan 59a8409b4edd5381ed200c85be523181. Looked at ev-A7-turn-f1.png: the stub is attached in every frame; no gap, no stalk.
+R13. A7 wording ACCEPTED as gateotty restated it (main crossing >= 3.0 px in both R12 readings; any other exposed piece < 26/255 at 1x AND joined to the arm by visible arm pixels; no background hole > 0.5 px2 between arm and body). Its 4 must-fail controls fail. animotty folds this and R9/R11 into the spec text at the next spec touch (v5).
+Residuals carried to integration: Q2 key -0.5 sits on the edge of the pass range (0.0 gives ~0.75 deg room); A1 margin 0.083 px; optional softer underside rim; profile eye E1 3x3 (target >= 4 high) and grin width M-b 8 vs 9 are TARGET misses, not HARD.
+
+ADDENDUM 4 (2026-09-27), sheet track r3 (output/cast-s49-sheets-r3-verify/VERDICT.md: FAIL on X1 hit arm-root pocket + X3 24 unrimmed arm-root runs, both being fixed by plateotty plates-v5; schema = engine castset-s41 format, lineage confirmed; judge output/cast-s49-sheets-r3-judge: NEEDS A NARROW ROUND, animotty writing v5.1 delta).
+R14. B-6 (start-from-B side body up to 0.67 px lower than plain start): the per-pose ground lift is REQUIRED by X4; the channel-identity check excludes the ground-lift channel. Not a defect.
+R15. H-6 (side walking hit cloak/hem shear up to 0.6 deg vs the walk, <= 0.25 px at 1x): declared as the cloak following the body squash. Not a defect. (User rule 2026-09-26: no repair for invisible residuals.)
+R16. Gate text G5-3 for v5.1+: "hidden at rest" for SWAPPED heads = hidden in the rest AND idle poses of the head that is actually drawn in that record; two-tone plates use a per-tone rim reference. gateotty's 15 extra flags (3/4 heads, two-tone hem, side hem bottoms) are gate-text artefacts under this wording.
+
+ADDENDUM 5 (2026-09-28): sheet set r4 ACCEPTED as integration input (gateotty r4 PASS_WITH_RESIDUALS, Jev 0.83 conf 0.75; aliveness-director READY FOR INTEGRATION). X3 break B f10 = residual (user rule, no repair round). Gate-text backlog for the next spec touch: H-14 names the X1 route; R16 needs a working per-tone rim rule (inside-tone attempt still flags 4 unchanged body runs); H-13 f6 zero margin. Stale unreferenced proof/gv/l2-run-new-10a1d27e38d3-21.png removed by the orchestrator (the discarded floating-mitt pose).

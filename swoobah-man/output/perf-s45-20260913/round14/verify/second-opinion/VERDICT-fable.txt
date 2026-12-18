@@ -1,0 +1,38 @@
+VERDICT-fable.txt  —  S45 perf round 14, diff-only second opinion (Fable 5.1, claude-fable-5-1), filed verbatim by the orchestrator 2026-09-19 (the agent has no Write tool)
+VERDICT: DISAGREE with the diff (FAIL against BRIEF-R14); AGREE-FAIL with the builder's BLOCKED.
+
+Q1  Build items vs brief
+- (2) phone skip: implemented, js/xlplay.js @@ -2063,27 +3183,103 @@ and @@ -2155,21 +3369,36 @@ (cacheable gate, src=rec.img); force-want control @@ -1711,14 +2060,124 @@. OK.
+- (3) ready-mask prewarm: implemented as s41DispPrewarmReady, @@ -1938,119 +2680,497 @@, but S41_DISP_READY_PREWARM_FRAMES=24 has no derivation (brief §5 forbids undeclared numbers); the r14 call sits directly under the retained "ROUND 13, MEASURED AND NOT KEPT ... the mark stays where the ASK is" comment in s41Resample -> comment and code disagree. Rim prewarm runs only `if (d.rim)`, which is null at build time, so rim cells are never prewarmed; the builder's own 19.20 vs 6.19 off-screen draws is not decomposed. Item RED by the builder's number (0.12 > 0.05).
+- (4) slice guard: implemented, same hunk (s41DispFillSlice). See Q4.
+- (5) purity floor: tools/s41/_probe-s44.mjs @@ -261,8 +288,9 @@ / @@ -90,14 +97,21 @@; floor 2, lsbNote, --control=lsb2 as brief. OK.
+- (6a/6b) _probe-dispagree.mjs (new file @@ -0,0 +1,516 @@): nomask skips both warms, captures on the unfilled population; rim-vacuity check unconditional; comment names s41DispCellFill. OK.
+- (6c) REVISIT-BOUND.md as delivered carries only :5016/:5078/:5085/:5094/:7486 refs. OK.
+- (6d) _qa-xl-play.mjs @@ 1-107: bound max(25,0.55hz)..1.35hz+10, dropraf2of3 runtime control. OK.
+- Nothing in the diff moves the pass line, re-scopes a counter or re-baselines a pin.
+
+Q2  hist14 / criterion14
+- Accumulator hist14-{head,r14}.mjs (@@ -0,0 +1,906 @@, reduce block): pSum sums per-callback pdraw per distinct rAF ts, pushed on the next ts, 250 ms exclusion. Correct. Both files same length with identical offsets at every sampled line; byte-identity not provable from the diff.
+- criterion14.mjs @@ -0,0 +1,118 @@: pair.accepted (allValid && sameHz && |N|<=1) is set per pair before the accepted filter. Rejection precedes counting. Yes.
+- Harness-internal failure paths: (i) aa mode runs the second arm through hist14-r14.mjs, not hist14-head.mjs — an A/A across two harness files, not one; (ii) median = upper median for even n, so at 3-of-6 over 0.50 clause (b) fails by construction whenever (c) does; (iii) clauses b/c/d are gated on accepted>=6, so inject3 with 4 accepted pairs "goes RED on b and c" vacuously — controlProof is satisfied by clause (a), not by the +3 ms. C-b is therefore not demonstrated. (iv) A/A pairs with |N| in (0.5,1.0] are accepted and then count against (c): with box noise ~0.6 ms the A/A cannot go GREEN; that is the brief's design, faithfully implemented, and it is why BLOCKED is correct.
+- +3 ms is a busy loop inside the P.draw wrapper (installCollector); hog = 12 workers on r14-s38 only. As brief.
+
+Q3  Rendering / math / RNG / money / engine state
+- No hunk touches money, RNG, round math or engine state; all product hunks are s41-only paths, census, controls, dev hooks.
+- Rendering finding, s41Blit @@ -2063,27 +3183,103 @@: after the rim branch chain the trailing `rimCell = null; rimOne = true;` overrides the uncacheable (phone) branch's rimOne=false / rimCell=rec.cell, so phone s41 rims go through s41LavaRim oneToOne with a source-size rim and display-px band offsets. Mis-sourced rim bands on phone s41. Not s38, so the pin cannot see it; whether r14 or an earlier round introduced it is not decidable from a HEAD-vs-r14 diff.
+- Dev hook root.__failFill lives in product s41DispCellFill and runs post-kernel (draws, then reports failure). Shipped test scaffolding in the product path.
+
+Q4  Slice guard
+- Bounds elapsed time: now-t0 >= SLICE_MS is checked before every turn, a failed fill consumes a turn, want[j]=0 is cleared before the fill so a failing fill is not re-queued, rim land is one turn. A failing fill cannot spin past the budget. slice14.mjs (@@ -0,0 +1,60 @@) verdict fillSliceMsMax <= 2*budget matches the brief.
+
+Q5  Rationalised past in BUILD-LOG-R14.txt
+- L16 inject3 "RED on b and c. Control GREEN": red by clause (a) with 4 accepted pairs; the control is unproven.
+- L14 A/A RED attributed to the box; the A/A ran through two different harness files and an upper median.
+- L27 19.20 vs 6.19 off-screen draws: no decomposition; rim never prewarmed by construction.
+- L26 prewarm 24: no derivation, contradicts the retained round-13 "NOT KEPT" comment.
+- L21 phone parity 0.00 reported as GREEN while the phone rim path is mis-sourced (Q3).
+- L56 6d legacy control sweep aborted after control 16 and still reported GREEN.
+- L18 conditional absolute correctly labelled NOT DEMONSTRATED (no rationalisation there).
+- L32 slice guard GREEN rests on a dev hook shipped in product code.
+
+Diff vs criterion: FAIL (item 3 RED by its own number; C-b not demonstrated; phone rim override; undeclared 24; comment/code contradiction). Builder's BLOCKED: AGREE-FAIL.

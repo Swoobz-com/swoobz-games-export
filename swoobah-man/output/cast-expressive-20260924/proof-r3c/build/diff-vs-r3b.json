@@ -1,0 +1,448 @@
+{
+ "q2_key_rf_r3b": -3.0,
+ "q2_key_rf_r3c": -0.5,
+ "thief": {
+  "json_md5_r3b": "83aee9ebdee29dd29ea70f74bf7dfe45",
+  "json_md5_r3c": "06d90288ce0cf7aad10ff69a35c83571",
+  "non_animation_sections_equal": {
+   "bones": true,
+   "skeleton": false,
+   "skins": true,
+   "slots": true
+  },
+  "non_animation_field_diffs": {
+   "/skeleton/note": [
+    "proof-r3b production candidate (plates-v4 + plates-v4b wiring, far arm dropped); rig units = spec board px (H 55); 45/55 game px per rig unit; 4.2.43 header for the r4 single-pass path; plates-v2 grade C; ground lift + drape + per-pose corrections live in the p_ keys",
+    "proof-r3c production candidate (plates-v4 + plates-v4b + plates-v4c front/stub-L wiring, far arm dropped); rig units = spec board px (H 55); 45/55 game px per rig unit; 4.2.43 header for the r4 single-pass path; plates-v2 grade C; ground lift + drape + per-pose corrections live in the p_ keys"
+   ]
+  },
+  "animations_r3b": 283,
+  "animations_r3c": 283,
+  "removed": [
+   "p_11d0fcb95ca4",
+   "p_5ce7458682cc",
+   "p_7fb2a1b5d14f",
+   "p_9cd2a36c70cc",
+   "p_a20e20a1e3d6",
+   "p_ce0b17155107",
+   "p_d55cb5e15ee2",
+   "p_ed10c7703153"
+  ],
+  "added": [
+   "p_17d451497a0e",
+   "p_4e8f2b7f7a9b",
+   "p_6f1f7f94b920",
+   "p_7ccb77f692c2",
+   "p_a35905d873fc",
+   "p_aef8aa442dab",
+   "p_bb3e3cb1d88a",
+   "p_c55da2645980"
+  ],
+  "changed_same_name": [],
+  "images_changed": {
+   "front/stub-L.png": [
+    "7ac776206d23510111d666fb25c8e3c7",
+    "07c9cc053246a749c68a56cee41c4727"
+   ]
+  },
+  "lane_frames_with_new_pose_id": [
+   [
+    "I-5",
+    "R3c (a)",
+    58,
+    "turn f1 + walk wf1",
+    "S",
+    "9cd2a36c70cc",
+    "bb3e3cb1d88a"
+   ],
+   [
+    "I-5",
+    "R3c (a)",
+    59,
+    "turn f1 + walk wf1",
+    "S",
+    "9cd2a36c70cc",
+    "bb3e3cb1d88a"
+   ],
+   [
+    "I-5",
+    "R3c (a)",
+    60,
+    "turn f2 + walk wf2",
+    "S",
+    "11d0fcb95ca4",
+    "7ccb77f692c2"
+   ],
+   [
+    "I-5",
+    "R3c (a)",
+    61,
+    "turn f2 + walk wf2",
+    "S",
+    "11d0fcb95ca4",
+    "7ccb77f692c2"
+   ],
+   [
+    "I-5",
+    "R3c (a)",
+    62,
+    "turn f2 + walk wf3",
+    "S",
+    "ce0b17155107",
+    "c55da2645980"
+   ],
+   [
+    "I-5",
+    "R3c (a)",
+    63,
+    "turn f3 + walk wf3",
+    "S",
+    "ed10c7703153",
+    "6f1f7f94b920"
+   ],
+   [
+    "I-5",
+    "R3c (a)",
+    64,
+    "turn f3 + walk wf4",
+    "S",
+    "7fb2a1b5d14f",
+    "a35905d873fc"
+   ],
+   [
+    "I-5",
+    "R3c (a)",
+    65,
+    "turn f4 + walk wf4",
+    "S",
+    "d55cb5e15ee2",
+    "4e8f2b7f7a9b"
+   ],
+   [
+    "I-5",
+    "R3c (a)",
+    66,
+    "turn f4 + walk wf5",
+    "S",
+    "a20e20a1e3d6",
+    "17d451497a0e"
+   ],
+   [
+    "I-5",
+    "R3c (a)",
+    67,
+    "turn f4 + walk wf5",
+    "S",
+    "a20e20a1e3d6",
+    "17d451497a0e"
+   ],
+   [
+    "I-15",
+    "R3c want L -> R",
+    49,
+    "turn f1 + walk wf1",
+    "S",
+    "9cd2a36c70cc",
+    "bb3e3cb1d88a"
+   ],
+   [
+    "I-15",
+    "R3c want L -> R",
+    50,
+    "turn f1 + walk wf2",
+    "S",
+    "5ce7458682cc",
+    "aef8aa442dab"
+   ],
+   [
+    "I-15",
+    "R3c want L -> R",
+    51,
+    "turn f2 + walk wf2",
+    "S",
+    "11d0fcb95ca4",
+    "7ccb77f692c2"
+   ],
+   [
+    "I-15",
+    "R3c want L -> R",
+    52,
+    "turn f2 + walk wf3",
+    "S",
+    "ce0b17155107",
+    "c55da2645980"
+   ],
+   [
+    "I-15",
+    "R3c want L -> R",
+    53,
+    "turn f2 + walk wf3",
+    "S",
+    "ce0b17155107",
+    "c55da2645980"
+   ],
+   [
+    "I-15",
+    "R3c want L -> R",
+    54,
+    "turn f3 + walk wf4",
+    "S",
+    "7fb2a1b5d14f",
+    "a35905d873fc"
+   ],
+   [
+    "I-15",
+    "R3c want L -> R",
+    55,
+    "turn f3 + walk wf4",
+    "S",
+    "7fb2a1b5d14f",
+    "a35905d873fc"
+   ],
+   [
+    "I-15",
+    "R3c want L -> R",
+    56,
+    "turn f4 + walk wf4",
+    "S",
+    "d55cb5e15ee2",
+    "4e8f2b7f7a9b"
+   ],
+   [
+    "I-15",
+    "R3c want L -> R",
+    57,
+    "turn f4 + walk wf5",
+    "S",
+    "a20e20a1e3d6",
+    "17d451497a0e"
+   ],
+   [
+    "I-15",
+    "R3c want L -> R",
+    58,
+    "turn f4 + walk wf5",
+    "S",
+    "a20e20a1e3d6",
+    "17d451497a0e"
+   ],
+   [
+    "I-15",
+    "R3c LA OFF",
+    49,
+    "turn f1 + walk wf1",
+    "S",
+    "9cd2a36c70cc",
+    "bb3e3cb1d88a"
+   ],
+   [
+    "I-15",
+    "R3c LA OFF",
+    50,
+    "turn f1 + walk wf2",
+    "S",
+    "5ce7458682cc",
+    "aef8aa442dab"
+   ],
+   [
+    "I-15",
+    "R3c LA OFF",
+    51,
+    "turn f2 + walk wf2",
+    "S",
+    "11d0fcb95ca4",
+    "7ccb77f692c2"
+   ],
+   [
+    "I-15",
+    "R3c LA OFF",
+    52,
+    "turn f2 + walk wf3",
+    "S",
+    "ce0b17155107",
+    "c55da2645980"
+   ],
+   [
+    "I-15",
+    "R3c LA OFF",
+    53,
+    "turn f2 + walk wf3",
+    "S",
+    "ce0b17155107",
+    "c55da2645980"
+   ],
+   [
+    "I-15",
+    "R3c LA OFF",
+    54,
+    "turn f3 + walk wf4",
+    "S",
+    "7fb2a1b5d14f",
+    "a35905d873fc"
+   ],
+   [
+    "I-15",
+    "R3c LA OFF",
+    55,
+    "turn f3 + walk wf4",
+    "S",
+    "7fb2a1b5d14f",
+    "a35905d873fc"
+   ],
+   [
+    "I-15",
+    "R3c LA OFF",
+    56,
+    "turn f4 + walk wf4",
+    "S",
+    "d55cb5e15ee2",
+    "4e8f2b7f7a9b"
+   ],
+   [
+    "I-15",
+    "R3c LA OFF",
+    57,
+    "turn f4 + walk wf5",
+    "S",
+    "a20e20a1e3d6",
+    "17d451497a0e"
+   ],
+   [
+    "I-15",
+    "R3c LA OFF",
+    58,
+    "turn f4 + walk wf5",
+    "S",
+    "a20e20a1e3d6",
+    "17d451497a0e"
+   ]
+  ],
+  "pose_pairs": [
+   {
+    "states": [
+     "turn f2 + walk wf2"
+    ],
+    "r3b_pid": "11d0fcb95ca4",
+    "r3c_pid": "7ccb77f692c2",
+    "channel_diffs": {
+     "/bones/S_stub-L/rotate[0]/value": [
+      -46.0868,
+      -43.8646
+     ]
+    }
+   },
+   {
+    "states": [
+     "turn f1 + walk wf2"
+    ],
+    "r3b_pid": "5ce7458682cc",
+    "r3c_pid": "aef8aa442dab",
+    "channel_diffs": {
+     "/bones/S_stub-L/rotate[0]/value": [
+      -41.7535,
+      -40.3646
+     ]
+    }
+   },
+   {
+    "states": [
+     "turn f3 + walk wf4"
+    ],
+    "r3b_pid": "7fb2a1b5d14f",
+    "r3c_pid": "a35905d873fc",
+    "channel_diffs": {
+     "/bones/S_stub-L/rotate[0]/value": [
+      -23.7812,
+      -21.2812
+     ]
+    }
+   },
+   {
+    "states": [
+     "turn f1 + walk wf1"
+    ],
+    "r3b_pid": "9cd2a36c70cc",
+    "r3c_pid": "bb3e3cb1d88a",
+    "channel_diffs": {
+     "/bones/S_stub-L/rotate[0]/value": [
+      -44.7222,
+      -43.3333
+     ]
+    }
+   },
+   {
+    "states": [
+     "turn f4 + walk wf5"
+    ],
+    "r3b_pid": "a20e20a1e3d6",
+    "r3c_pid": "17d451497a0e",
+    "channel_diffs": {
+     "/bones/S_stub-L/rotate[0]/value": [
+      -0.75,
+      -0.125
+     ]
+    }
+   },
+   {
+    "states": [
+     "turn f2 + walk wf3"
+    ],
+    "r3b_pid": "ce0b17155107",
+    "r3c_pid": "c55da2645980",
+    "channel_diffs": {
+     "/bones/S_stub-L/rotate[0]/value": [
+      -37.1806,
+      -34.9583
+     ]
+    }
+   },
+   {
+    "states": [
+     "turn f4 + walk wf4"
+    ],
+    "r3b_pid": "d55cb5e15ee2",
+    "r3c_pid": "4e8f2b7f7a9b",
+    "channel_diffs": {
+     "/bones/S_stub-L/rotate[0]/value": [
+      -21.5312,
+      -20.9062
+     ]
+    }
+   },
+   {
+    "states": [
+     "turn f3 + walk wf3"
+    ],
+    "r3b_pid": "ed10c7703153",
+    "r3c_pid": "6f1f7f94b920",
+    "channel_diffs": {
+     "/bones/S_stub-L/rotate[0]/value": [
+      -38.625,
+      -36.125
+     ]
+    }
+   }
+  ],
+  "unpaired_removed": [],
+  "unpaired_added": [],
+  "pose_store_same_ids": true
+ },
+ "cyan": {
+  "json_md5_r3b": "59a8409b4edd5381ed200c85be523181",
+  "json_md5_r3c": "59a8409b4edd5381ed200c85be523181",
+  "non_animation_sections_equal": {
+   "bones": true,
+   "physics": true,
+   "skeleton": true,
+   "skins": true,
+   "slots": true
+  },
+  "non_animation_field_diffs": {},
+  "animations_r3b": 198,
+  "animations_r3c": 198,
+  "removed": [],
+  "added": [],
+  "changed_same_name": [],
+  "images_changed": {}
+ }
+}

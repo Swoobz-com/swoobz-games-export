@@ -1,0 +1,36 @@
+{
+ "control": false,
+ "verdict": "GREEN",
+ "results": [
+  {
+   "id": "H1a",
+   "what": "the hit flash covers the CHARACTER, not the whole drawn box (changed fraction of the box < 0.70)",
+   "pass": true,
+   "detail": "1036 of 3969 box px changed = 26.1 % · box 63x63"
+  },
+  {
+   "id": "H1b",
+   "what": "and the box's four corners — transparent in every sheet — do not change at all",
+   "pass": true,
+   "detail": "0 of 100 corner px changed"
+  },
+  {
+   "id": "H2a",
+   "what": "a forced tik actually lands a blow (play.hitAtMs is set by the chase, not by the harness)",
+   "pass": true,
+   "detail": "struck after 56 ticks · hitAtMs 1251 · clock 1251"
+  },
+  {
+   "id": "H2b",
+   "what": "on the frame after hitAtMs the thief's OWN ink is still on screen: his cyan visor (r<150,g>140,b>140) inside his drawn box > 0",
+   "pass": true,
+   "detail": "123 cyan px (and 405 warm-cloak px) of 3969 box px · 16 ms after the blow · ghost squash 0.276"
+  },
+  {
+   "id": "H3",
+   "what": "no page errors",
+   "pass": true,
+   "detail": "clean"
+  }
+ ]
+}

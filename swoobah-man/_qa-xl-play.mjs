@@ -51,6 +51,7 @@ import { createServer } from 'node:http';
 import { extname, normalize, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 
 /* ─────────────────────────────────────────────────────────────────────────
  * ARGUMENTS AND THE MUTATION CORPUS
@@ -60,7 +61,7 @@ const ARGS = process.argv.slice(2);
 const CONTROL = (ARGS.find((a) => a.startsWith('--control=')) || '').split('=')[1] || '';
 const CORE_ONLY = ARGS.includes('--core') || !!CONTROL;
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
-const OUT = 'output/xlplay/';
+const OUT = process.env.XLPLAY_QA_OUT || 'output/xlplay/';
 const PLAY_SRC = 'js/xlplay.js';
 const BOARD_SRC = 'js/boardxl.js';
 const ROUTE_JSON = 'characterpacman/route-xl-tim-57x29.json';
@@ -69,6 +70,11 @@ const ROUTE_JSON = 'characterpacman/route-xl-tim-57x29.json';
  * Each one names the assertion it must break; if it does not break it, the
  * control is not at fault — the gate is. */
 const CONTROLS = {
+  dropraf2of3: {
+    why: 'two of every three delivered rAF callbacks are dropped',
+    breaks: '9c',
+    runtime: true,
+  },
   wallwalk: {
     why: 'the player may walk through walls',
     breaks: '2a/2b',
@@ -294,6 +300,29 @@ const CONTROLS = {
             '    if (tint) ctx.globalAlpha = 0.99;\n' },
     ],
   },
+  /* S46 r4 (2026-11-13) · THE BODY-ONLY LEAK. `tintfake` dims the WHOLE warden, so it reaches
+   * the logical point (his shadow and feet) and stayed red through S46 r2 even though 13k's window
+   * had stopped covering his body. This one cannot: a REAL Buster carries a faint dark smudge on
+   * his CHEST only — alpha 0.04 black, 0.5 x 0.30 box radii, from the raised box centre upwards,
+   * i.e. at least HUNTER_ART_LIFT_CELLS + the smallest drop (~0.9 squares) above the logical point
+   * and clear of the contact shadow. Same square, same speed, same HUD, same 6e count (the seal is
+   * copied under `__tint`, as tintfake does). verify-r3 measured the pre-r4 window reading
+   * "0 bytes differed" on exactly this mutant (controls/xp-cur-realleak.log). */
+  chestsmudge: {
+    why: 'a REAL Buster carries a 4 %-alpha dark smudge on his raised chest only — same square, same speed, same HUD, nothing at his feet',
+    breaks: '13k',
+    edits: [
+      { from: '      __sealedFake: !!evt.fake,',
+        to: '      __sealedFake: !!evt.fake, __tint: evt.fake ? 0 : 1,' },
+      { from: '      drawHunter(ctx, hp[0], hp[1], cellPx(hg.a[0], hg.a[1]));',
+        to: '      drawHunter(ctx, hp[0], hp[1], cellPx(hg.a[0], hg.a[1]), play.hunter.__tint || 0);' },
+      { from: '  function drawHunter(ctx, x, y, s) {\n',
+        to: '  function drawHunter(ctx, x, y, s, tint) {\n' },
+      { from: '    ctx.restore();\n    ctx.restore();\n  }\n\n  /** R5: how far into the loom',
+        to: '    if (tint) { ctx.globalAlpha = 0.04; ctx.fillStyle = "#000"; ctx.fillRect(x - 0.25 * ra, y - lift - 0.30 * ra, 0.5 * ra, 0.30 * ra); }\n' +
+            '    ctx.restore();\n    ctx.restore();\n  }\n\n  /** R5: how far into the loom' },
+    ],
+  },
 };
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -313,6 +342,8 @@ const CONTROLS = {
  * property the annulus HAD been catching by accident — "there is barely any rope here" — needed
  * its own number: 7c, with `thincord` as its control and `flatrope` as the control that proves
  * the ink mask has not made 1b self-passing. 16 controls -> 18. */
+/* S46 r4 (2026-11-13): 13k's window moved onto the warden's raised body and `chestsmudge` was
+ * added as its body-only control. 19 controls -> 20 (camowarden had made it 19). */
 const PLANNED_CORE = 54;
 const PLANNED = CORE_ONLY ? PLANNED_CORE : PLANNED_CORE + Object.keys(CONTROLS).length;
 
@@ -361,6 +392,7 @@ function bodyFor(rel) {
    * fourteen use. */
   if (CONTROL) {
     const m = CONTROLS[CONTROL];
+    if (m.runtime) return body;
     const target = m.file || PLAY_SRC;
     if (rel.replace(/\\/g, '/') === target) {
       let src = body.toString('utf8');
@@ -769,6 +801,11 @@ const QA_SETUP = `(function () {
  * ───────────────────────────────────────────────────────────────────────── */
 
 mkdirSync(OUT, { recursive: true });
+const EXPECTED_MD5 = process.env.XLPLAY_EXPECT_MD5 || '';
+const localMd5 = createHash('md5').update(readFileSync(PLAY_SRC)).digest('hex');
+if (!EXPECTED_MD5) throw new Error('XLPLAY_EXPECT_MD5 required');
+if (localMd5 !== EXPECTED_MD5) throw new Error(`local xlplay md5 ${localMd5} != expected ${EXPECTED_MD5}`);
+console.log(`  tree local xlplay md5 ${localMd5} (asserted)`);
 
 console.log('');
 console.log(`  _qa-xl-play  ·  js/xlplay.js in real Chrome  ·  port ${PORT}` +
@@ -781,6 +818,68 @@ try {
   if (!existsSync(CHROME)) throw new Error(`Chrome is not at ${CHROME} — a skip would be green-by-absence`);
 
   await new Promise((res, rej) => { server.once('error', rej); server.listen(PORT, res); });
+  const servedBytes = Buffer.from(await (await fetch(`http://127.0.0.1:${PORT}/js/xlplay.js`)).arrayBuffer());
+  const servedMd5 = createHash('md5').update(servedBytes).digest('hex');
+  if (!CONTROL && servedMd5 !== EXPECTED_MD5) throw new Error(`served xlplay md5 ${servedMd5} != expected ${EXPECTED_MD5}`);
+  if (CONTROL && servedMd5 === EXPECTED_MD5 && !CONTROLS[CONTROL].runtime) throw new Error(`control ${CONTROL}: served xlplay was not mutated`);
+  console.log(`  served xlplay md5 ${servedMd5}${CONTROL ? ' (deliberate mutant; base asserted)' : ' (asserted)'}`);
+
+  /* S46 r3 (2026-11-13) · WHERE THE WARDEN'S BODY IS, read off the SERVED bytes. Since S46 r2 his
+   * contact shadow sits ON his logical point and the whole figure is raised by the one-shadow-rule
+   * drop for his facing (js/xlplay.js drawHunter: `lift = (HUNTER_ART_LIFT_CELLS + hdrop) * s`).
+   * 1c used to probe the logical point, which was his body when the body sat 0.16 squares above it;
+   * it is now his shadow. So 1c probes `y - hdrop * s`, the same body-relative point as before the
+   * move. The drop is NOT copied in as a literal number: the block below re-evaluates
+   * shadowDrop()'s arithmetic on the constants and the ART_FOOT_FRAC row read out of the file the
+   * browser actually received (a mutant under a control). S46 r4 (2026-11-13) · WHAT THAT DOES AND
+   * DOES NOT FOLLOW: it MIRRORS the engine's FORMULA (`-lift + (2 * foot - 1) * radius + ry`, and
+   * drawHunter's `(HUNTER_ART_LIFT_CELLS + hdrop) * s`), so it follows any change to those
+   * constants or to the foot-line table, but it does NOT follow a change to the formula itself —
+   * an engine that computes the drop or the lift a different way leaves this block stale and every
+   * probe placed with it (1c, 13k) aimed where the old formula put the body. None of these
+   * constants is on the module's export object, hence the source read (as _qa-warden-shadow does). */
+  const servedSrc = servedBytes.toString('utf8');
+  const srcNum = (name) => {
+    const m = servedSrc.match(new RegExp('var\\s+' + name + '\\s*=\\s*(-?[0-9.]+)'));
+    if (!m) throw new Error(`constant ${name} not found in served js/xlplay.js`);
+    return Number(m[1]);
+  };
+  const HUNTER_DROP = (() => {
+    const m = servedSrc.match(/\/\* @generated tools\/foot-lines\.py \*\/\s*\n\s*var ART_FOOT_FRAC = ([\s\S]*?);\n/);
+    if (!m) throw new Error('ART_FOOT_FRAC block not found in served js/xlplay.js');
+    const row = JSON.parse(m[1].replace(/'/g, '"')).hunter || {};
+    const lift = srcNum('HUNTER_ART_LIFT_CELLS'), rad = srcNum('HUNTER_ART_RADIUS_CELLS');
+    const ry = srcNum('PLAYER_SHADOW_RY_CELLS') * 1.2, fallback = srcNum('HUNTER_ART_SHADOW_DROP_CELLS');
+    const out = {};
+    for (const k of ['U', 'D', 'L', 'R']) {
+      out[k] = typeof row[k] === 'number' ? (-lift + (2 * row[k] - 1) * rad) + ry : fallback;
+    }
+    return out;
+  })();
+  /* S46 r4 (2026-11-13) · 13k's WINDOW, ON THE WHOLE RAISED WARDEN. Until r4 13k photographed a
+   * square of HUNTER_RADIUS_CELLS (0.78) + 3 px around the LOGICAL point. Since S46 r2 that point
+   * holds only his contact shadow and his feet; the body is raised by HUNTER_ART_LIFT_CELLS + the
+   * per-facing drop (0.90-1.28 squares), so a 4 %-alpha smudge on a real warden's chest passed 13k
+   * with "0 bytes differed" (verify-r3/controls/xp-cur-realleak.log). The window is now the union,
+   * over all four facings, of his drawn box (box radius HUNTER_ART_RADIUS_CELLS, centre raised by
+   * lift + drop, plus the full bob at rise 1), and it is asserted to contain the shadow ellipse as
+   * well — so it sees everything the old window saw and the body on top. Same mirror caveat as the
+   * block above: constants are followed, a new lift FORMULA is not. All in squares, relative to
+   * the logical point (+y down); the page multiplies by the square the warden stands on. */
+  const BODY13K = (() => {
+    const L = srcNum('HUNTER_ART_LIFT_CELLS'), R = srcNum('HUNTER_ART_RADIUS_CELLS');
+    const BOB = srcNum('HUNTER_ART_BOB_FRAC');
+    const drops = ['U', 'D', 'L', 'R'].map((k) => HUNTER_DROP[k]);
+    if (!drops.every((d) => typeof d === 'number' && isFinite(d))) throw new Error('13k: a hunter drop is not a number');
+    const top = -(L + Math.max(...drops)) - R - BOB * R;   // the highest box edge any facing reaches
+    const bot = -(L + Math.min(...drops)) + R;             // the lowest box edge any facing reaches
+    const shX = srcNum('PLAYER_SHADOW_RX_CELLS') * 1.2, shY = srcNum('PLAYER_SHADOW_RY_CELLS') * 1.2;
+    const cy = (top + bot) / 2, half = Math.max((bot - top) / 2, R, shX);
+    if (cy - half > -shY || cy + half < shY || half < shX) throw new Error('13k: the body window does not contain the shadow ellipse');
+    return { cy, half, top, bot };
+  })();
+  console.log(`  13k window: centre ${BODY13K.cy.toFixed(3)} sq, half-side ${BODY13K.half.toFixed(3)} sq + 3 px ` +
+              `(box top ${BODY13K.top.toFixed(3)} .. bottom ${BODY13K.bot.toFixed(3)} sq off the logical point, all facings)`);
 
   browser = await puppeteer.launch({
     executablePath: CHROME, headless: true, protocolTimeout: 600000,   // S32: the 13k frame-compare evaluate is long; under machine load (OneDrive syncing the render output) the 180 s default tripped
@@ -803,24 +902,42 @@ try {
    * of the page runs. Counting CALLS to requestAnimationFrame is the only way
    * to prove a loop stopped: a canvas hash proves nothing, because a loop can
    * tick sixty times a second with no visible delta at all. */
-  await page.evaluateOnNewDocument(() => {
+  await page.evaluateOnNewDocument((dropTwoOfThree) => {
     window.__rafCalls = 0;
     const orig = window.requestAnimationFrame.bind(window);
-    window.requestAnimationFrame = function (cb) { window.__rafCalls += 1; return orig(cb); };
+    window.__qaRawRAF = orig;
+    let delivered = 0, dropEnabled = false;
+    window.__setRafDrop2of3 = (v) => { dropEnabled = (dropTwoOfThree || new URLSearchParams(location.search).get('rafdrop') === '2of3') && !!v; delivered = 0; };
+    window.requestAnimationFrame = function wrapped(cb) {
+      return orig(function next(ts) {
+        if (!dropEnabled || (++delivered % 3) === 0) { window.__rafCalls += 1; return cb(ts); }
+        return window.requestAnimationFrame(cb);
+      });
+    };
     let hidden = false;
     Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden });
     Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (hidden ? 'hidden' : 'visible') });
     window.__setHidden = (v) => { hidden = !!v; document.dispatchEvent(new Event('visibilitychange')); };
-  });
+  }, CONTROL === 'dropraf2of3');
 
   await page.setViewport({ width: 1600, height: 900, deviceScaleFactor: 1 });
-  await page.goto(`http://127.0.0.1:${PORT}/boardxl.html`, { waitUntil: 'networkidle0' });
-  await page.waitForFunction('window.BOARD_XL_READY===true', { timeout: 30000 });
-  await page.waitForFunction('window.SwoobahXLPlay && window.SwoobahXLPlay.__artReady && window.SwoobahXLPlay.__artReady().all === true', { timeout: 30000 });   // S32: the sheets are in and lit
+  await page.goto(`http://127.0.0.1:${PORT}/boardxl.html${CONTROL === 'dropraf2of3' ? '?rafdrop=2of3' : ''}`, { waitUntil: 'networkidle0' });
+  const waitReady = async (name, expression, timeout) => {
+    const forced = process.env.XLPLAY_BREAK_READY === name;
+    try { await page.waitForFunction(forced ? 'false' : expression, { timeout }); }
+    catch (e) {
+      const state = await page.evaluate(() => ({ board:window.BOARD_XL_READY,
+        play:!!window.SwoobahXLPlay, art:!!(window.SwoobahXLPlay&&window.SwoobahXLPlay.__artReady),
+        artState:window.SwoobahXLPlay&&window.SwoobahXLPlay.__artReady?window.SwoobahXLPlay.__artReady():null }));
+      throw new Error(`READINESS ${name} failed after ${timeout} ms; forced=${forced}; state=${JSON.stringify(state)}`);
+    }
+  };
+  await waitReady('BOARD_XL_READY', 'window.BOARD_XL_READY===true', 30000);
+  await waitReady('ART_ALL', 'window.SwoobahXLPlay && window.SwoobahXLPlay.__artReady && window.SwoobahXLPlay.__artReady().all === true', 30000);
   const installed = await page.evaluate(QA_SETUP);
   if (installed !== true) throw new Error('the page harness did not install');
 
-  if (CONTROL && !mutationApplied) throw new Error(`control ${CONTROL} was never served`);
+  if (CONTROL && !mutationApplied && !CONTROLS[CONTROL].runtime) throw new Error(`control ${CONTROL} was never served`);
 
   /* Manual clock + pinned drift for everything except section 9. A fixed dt is
    * what makes a frame-by-frame comparison of two runs mean anything, and a
@@ -905,7 +1022,7 @@ try {
   console.log('');
   console.log('  1 · the three circles, measured as ink on the canvas');
 
-  const vis = await page.evaluate(async () => {
+  const vis = await page.evaluate(async (HUNTER_DROP) => {
     const Q = window.__qa, P = window.SwoobahXLPlay, R = window.SwoobahXLRound;
     const out = {};
 
@@ -1035,9 +1152,13 @@ try {
     P.__forceBuster(true, DOT, 'A');
     Q.step(FR);
     const probe0 = P.__hunter();
+    /* S46 r3: the facing is read while he is still on the board — it picks the drop row */
+    const hface = P.__hunterFacing();
+    const hdrop = HUNTER_DROP[hface];
+    if (typeof hdrop !== 'number' || !isFinite(hdrop)) throw new Error('1c: no hunter drop for facing ' + hface);
     P.__resetWalker(); P.__placeAt(28, 23); P.repaint();
     const hs = P.__cellPx(probe0.col, probe0.row);
-    const hxy = [probe0.x, probe0.y];
+    const hxy = [probe0.x, probe0.y - hdrop * hs];   // S46 r3: on his raised body, not on his shadow
     const hr = P.HUNTER_RADIUS_CELLS * hs;
     const hA = Q.patch(hxy[0], hxy[1], hr + 3);
     P.__forceBuster(true, DOT, 'A');
@@ -1047,6 +1168,7 @@ try {
     out.hunterRepeat = !!probe && probe.x === probe0.x && probe.y === probe0.y &&
                        probe.col === probe0.col && probe.row === probe0.row;
     out.hunterCell = [probe0.col, probe0.row];
+    out.hunterFace = hface; out.hunterDrop = hdrop;
     out.hunterSpawn = probe0.spawn;
     out.hunterOnLane = window.SwoobahBoardXL.isWalkable(probe0.col, probe0.row);
     out.hunter = {
@@ -1060,7 +1182,7 @@ try {
     out.hunter.contrast = Q.contrast(out.hunter.ink, out.hunter.bg);
     out.hunter.toConst = Q.dist(out.hunter.ink, out.hunter.want);
     return out;
-  });
+  }, HUNTER_DROP);
 
   const rgb = (c) => `rgb(${c[0].toFixed(0)},${c[1].toFixed(0)},${c[2].toFixed(0)})`;
   try {   // S32 diagnostics: crop what the dead-rope sample saw
@@ -1144,8 +1266,15 @@ try {
      * its own must-fail control (`camowarden`) so it cannot be self-passing. */
     const dL = key === 'hunter' ? _lab(v.ink)[0] - _lab(v.bg)[0] : 0;
     const dE = key === 'hunter' ? _dE00(v.ink, v.bg) : 0;
+    /* S46 r3 · 2026-11-13 · OWNER RULING (Tim): the dE00 floor of 1c ONLY goes 18 -> 17.
+     * Measured 17.4 after the anchor move (S46 r2 raised the warden onto his drop, the probe follows
+     * him up). The warden's ink is unchanged at rgb(161,84,72); what moved is the backdrop: one
+     * square up the lane is lighter, so the same body separates from it by less. Tim accepted the
+     * raised warden as is. The dL* floor (12), the WCAG 2.0 limb, coverage, declared colour, sample
+     * size, lane and re-summon terms are untouched, and `camowarden` must still drive 1c red. */
+    const HUNTER_DE00_FLOOR = 17;
     const seen = key === 'hunter'
-      ? (v.contrast >= 2.0 || (Math.abs(dL) >= 12 && dE >= 18))
+      ? (v.contrast >= 2.0 || (Math.abs(dL) >= 12 && dE >= HUNTER_DE00_FLOOR))
       : v.contrast >= 2.0;
     const pass = v.cov.frac >= 0.60 && seen && v.toConst <= 55 && v.cov.px > 100 &&
                  (key !== 'rope' || (vis.ropeReplayMatched === true && v.ink[3] >= 150)) &&
@@ -1155,7 +1284,8 @@ try {
        `covers ${(100 * v.cov.frac).toFixed(1)}% of its own ${v.cov.px}px footprint · ` +
        `${v.toConst.toFixed(1)} from its declared colour` +
        (key === 'hunter' ? ` · SEEN AS A DARK OBJECT: dL* ${dL >= 0 ? '+' : ''}${dL.toFixed(1)} ` +
-                           `(floor +-12) · dE00 ${dE.toFixed(1)} (floor 18) · the WCAG floor 2.0 is ` +
+                           `(floor +-12) · dE00 ${dE.toFixed(1)} (floor ${HUNTER_DE00_FLOOR}, owner ruling 2026-11-13) · ` +
+                           `probed on the raised body, facing ${vis.hunterFace}, drop ${vis.hunterDrop.toFixed(4)} · the WCAG floor 2.0 is ` +
                            `unreachable below this lane (ceiling 1.91:1), so the disjunction is the claim` : '') +
        (key === 'rope' ? ` · MEASURED ON THE ROPE'S OWN INK: ${v.ink[3]} px masked from ` +
                          `${vis.rope.sheet} frame ${vis.rope.sheetFrame} (floor 150) — for reference the ` +
@@ -2487,7 +2617,7 @@ try {
    *             above for why forcing is the honest choice here, not a
    *             weaker one — 13e/13f separately prove the UNFORCED draw is
    *             unbiased and roughly the intended rate). ────────────────── */
-  const huntB = await page.evaluate(async () => {
+  const huntB = await page.evaluate(async (BODY13K) => {
     const Q = window.__qa, P = window.SwoobahXLPlay;
     const FRAMES = 160, DOT = 233;
     /* ── S38c · THE TWO TRACES START AT THE SAME PLAY CLOCK ──────────────────
@@ -2541,11 +2671,17 @@ try {
          * looking at the thing it names. 13k's own liveness counter is what
          * proves this line does its job; it is not taken on trust.
          *
-         * The radius is the hunter's own, sized off the square it is STANDING
-         * on — the same idiom section 1c uses — so the patch is the hunter's
-         * footprint plus a 3px collar of the board it is standing on. */
+         * The window is sized off the square it is STANDING on — the same idiom
+         * section 1c uses. S46 r4: it is the warden's WHOLE RAISED BOX (BODY13K,
+         * computed node-side off the served source: every facing's box, the bob,
+         * and the contact shadow on the logical point) plus a 3px collar, not the
+         * old 0.78-square disc on the logical point, which since S46 r2 held only
+         * his shadow and feet and so could not see his body at all. */
         P.repaint();
-        px.push(h ? Q.patch(h.x, h.y, P.HUNTER_RADIUS_CELLS * P.__cellPx(h.col, h.row) + 3) : null);
+        if (h) {
+          const hs = P.__cellPx(h.col, h.row);
+          px.push(Q.patch(h.x, h.y + BODY13K.cy * hs, BODY13K.half * hs + 3));
+        } else px.push(null);
         /* the reveal has to be read WHILE the hunter is alive — a fake
          * withdraws and is gone well before the trace ends */
         if (h && h.revealReads > 0 && !reveal) reveal = { reads: h.revealReads, at: h.revealedAtMs };
@@ -2681,7 +2817,7 @@ try {
       revealA: A.reveal, revealB: B.reveal,
       searchMs: P.HUNTER_SEARCH_MS, sawBanner, bannerOkA, bannerOkB,
     };
-  });
+  }, BODY13K);
 
   ok('13a', 'script B: a FAKE and a REAL WALK byte-identical frames right up to the TURN — the end of ' +
      'the fixed search-hold at the search square, not the old approach-end',
@@ -3257,6 +3393,18 @@ try {
     return b - a;
   };
 
+  const displayRefresh = await page.evaluate(() => new Promise((resolve) => {
+    const raf = window.__qaRawRAF || window.requestAnimationFrame.bind(window);
+    const d = []; let last = 0;
+    function sample(ts) {
+      if (last) d.push(ts - last);
+      last = ts;
+      if (d.length < 90) raf(sample);
+      else { d.sort((a, b) => a - b); const medianDeltaMs = d[d.length >> 1]; resolve({ medianDeltaMs, hz: Math.round(1000 / medianDeltaMs) }); }
+    }
+    raf(sample);
+  }));
+
   const rafSettled = await rafWindow(() => {
     const P = window.SwoobahXLPlay, R = window.SwoobahXLRound;
     P.__setManual(false);
@@ -3272,6 +3420,7 @@ try {
   ok('9b', 'the board\'s own drift still runs when it is not pinned (nothing was broken)',
      rafDrift >= 30, `${rafDrift} calls/s with the drift live and no round`);
 
+  if (CONTROL === 'dropraf2of3') await page.evaluate(() => window.__setRafDrop2of3(true));
   const rafPlay = await rafWindow(async () => {
     const P = window.SwoobahXLPlay, R = window.SwoobahXLRound;
     window.pinDrift(0);
@@ -3285,10 +3434,13 @@ try {
     await window.__qa.commitSeeded(st, 301);
     P.setWant('right');
   });
-  ok('9c', 'a round in flight drives the loop at frame rate, with the drift pinned',
-     rafPlay >= 30 && rafPlay <= 140,
-     `${rafPlay} calls/s while playing (headless Chrome does not pace at exactly 60; ` +
-     `the claim is "at frame rate", and the numbers that matter are the zeroes)`);
+  const rafHz = displayRefresh.hz;
+  const rafRatio = rafPlay / rafHz;
+  const rafMin = Math.max(25, 0.55 * rafHz), rafMax = 1.35 * rafHz + 10;
+  ok('9c', "a round in flight drives the loop at the same page's measured display rate, with the drift pinned",
+     rafPlay >= rafMin && rafPlay <= rafMax,
+     `${rafPlay} delivered callbacks/s · display ${rafHz} Hz (${displayRefresh.medianDeltaMs.toFixed(2)} ms) · ` +
+     `ratio ${rafRatio.toFixed(3)} · bound [${rafMin.toFixed(1)}, ${rafMax.toFixed(1)}]`);
 
   const rafHidden = await rafWindow(() => { window.__setHidden(true); });
   ok('9d', 'a hidden tab stops the loop dead, mid-round',

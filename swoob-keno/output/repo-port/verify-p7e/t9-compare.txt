@@ -1,0 +1,11 @@
+base-instant-a   rounds 50 settles 50 | outcomes identical to base-instant-a: true | start-gap ms mean 867 median 822 p10 726 p90 1096 sd 140 | start->settle median 379 | errs 0
+base-instant-b   rounds 50 settles 50 | outcomes identical to base-instant-a: true | start-gap ms mean 874 median 830 p10 730 p90 1105 sd 142 | start->settle median 386 | errs 0
+new-instant-a    rounds 50 settles 50 | outcomes identical to base-instant-a: true | start-gap ms mean 867 median 820 p10 728 p90 1096 sd 140 | start->settle median 380 | errs 0
+new-instant-b    rounds 50 settles 50 | outcomes identical to base-instant-a: true | start-gap ms mean 872 median 826 p10 734 p90 1103 sd 141 | start->settle median 383 | errs 0
+prev-instant-a   rounds 50 settles 50 | outcomes identical to base-instant-a: true | start-gap ms mean 866 median 823 p10 728 p90 1095 sd 139 | start->settle median 377 | errs 0
+>> instant: mean round-to-round base 870 ms, new 869 ms, new/base 0.9987, diff -1 ms | repeat spread base 6 ms, new 5 ms | prev 866 ms
+>> instant: all 5 runs share one outcome list: true
+base-turbo-a     rounds 50 settles 50 | outcomes identical to base-turbo-a: true | start-gap ms mean 2580 median 2490 p10 2475 p90 2841 sd 156 | start->settle median 1826 | errs 0
+>> turbo: mean round-to-round base 2580 ms, new NaN ms, new/base NaN, diff NaN ms | repeat spread base - ms, new - ms
+>> turbo: all 1 runs share one outcome list: true
+normal: no base reference

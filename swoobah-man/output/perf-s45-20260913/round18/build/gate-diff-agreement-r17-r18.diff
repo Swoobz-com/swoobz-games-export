@@ -1,0 +1,390 @@
+diff --git a/output/perf-s45-20260913/round18/build/preedit/probe-dispagree-r17.mjs b/tools/s45/_probe-dispagree.mjs
+index 14947f8..c49cd8c 100644
+--- a/output/perf-s45-20260913/round18/build/preedit/probe-dispagree-r17.mjs
++++ b/tools/s45/_probe-dispagree.mjs
+@@ -23,13 +23,13 @@
+  * cell has to be gated over every cell, so after the keys the gate walks the WHOLE WARM CACHE and
+  * for each cell builds three rasters:
+  *     REC - the record's own cell, blitted 1:1, which is what a cached paint puts on screen;
+- *     KER - `__s41DispScratch(rec, i, cw, ch)`, THE PRODUCT'S OWN KERNEL, which is what a direct
++ *     KER - `window.__s45Kernel(0, rec, i, cw, ch)`, the harness-injected reference kernel, which is what a direct
+  *           paint puts on screen. The gate does not re-implement it: a gate that re-implements the
+  *           thing it is testing is how round 10's defect survived its own kernel probe;
+  *     REF - one clean resample of the same source cell into a FRESH canvas: faithfulness, i.e. "is
+  *           this the sheet drawn once" rather than merely "do the two paths agree".
+  * The rim is walked with the body (round 11 put it back on the record, at the record's own size,
+- * through the same kernel), so `d.rim` cell vs `__s41DispRimScratch` is held to the same law.
++ * through the same kernel), so `d.rim` cell vs the harness-injected rim reference is held to the same law.
+  * PASS = max |delta| <= 1 on REC-vs-KER and on REC-vs-REF, for every cell of every record.
+  *
+  * S45 ROUND 12 - A RECORD IS A SPARSE STRIP, SO THE WALK IS OVER THE CELLS THAT ARE FILLED, AND THE
+@@ -66,7 +66,7 @@
+  * is no cached arm to compare; what CAN be compared is the thing the shipped comment claims - that
+  * the body's single screen-context resample lands on the same raster the kernel would have made.
+  * The arm paints a phone-sized board, reads back the two ghost body rects drawn by the screen
+- * resample, and diffs each against `__s41DispScratch` for the same cell at the same integer size.
++ * resample, and diffs each against the harness-injected reference kernel for the same cell at the same integer size.
+  * It REPORTS max |delta| and fails only above PHONE_LSB_MAX, which is stated here rather than
+  * assumed: the phone body is a screen-context resample BY DECISION (verify-r10 MAJOR 4) and the
+  * measured value on both ghosts in verify-r11 item 10 was 0.
+@@ -124,6 +124,16 @@ const argOf = (name, dflt) => {
+ const PORT = Number(argOf('port', 5203));
+ const CASTS = String(argOf('casts', 's41,s38')).split(',').filter(Boolean);
+ const CONTROL = argOf('control', '');
++const EXTRA_REQUIRED_SYMBOL = argOf('require-symbol', '');
++/* Round 18 item 1: one declaration table owns every product dependency. `na` means an older tree
++ * gets a named asserted-absence row; `required` means absence is a gate defect and exits RED. */
++const DECLARED_PRODUCT_SYMBOLS = [
++  { path: 'window.SwoobahXLPlay.__castS41', clause: 's41-census', absent: 'na' },
++  { path: 'window.SwoobahXLPlay.__s41DispWarm', clause: 'record-and-late-warm', absent: 'na' },
++  { path: 'window.SwoobahXLPlay.__s41DispOff', clause: 'cached-vs-direct-pair', absent: 'na' },
++  { path: 'window.SwoobahCastS41.__sheets', clause: 'record-and-late-enumeration', absent: 'na' },
++];
++if (EXTRA_REQUIRED_SYMBOL) DECLARED_PRODUCT_SYMBOLS.push({ path: EXTRA_REQUIRED_SYMBOL, clause: 'declared-symbol-control', absent: 'required' });
+ const OUT = resolve(argOf('out', resolve(GAME, 'output', 'perf-s45-20260913', 'optimization', 'proof-r10')));
+ const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+ const EXPECTED_MD5 = process.env.VMD5 || ''; if (!EXPECTED_MD5) throw new Error('VMD5 required');
+@@ -152,17 +162,16 @@ const PHONE_LSB_MAX = 1;
+ const S38_MAX_DELTA_FLOOR = 2;
+ const DEMAND_MS_CEIL = 6;          // one copy's worth of work at 4x, with headroom; the cap is 1/paint
+ if (PORT < 5200) throw new Error('port must be >= 5200 (dev-server hygiene)');
+-if (CONTROL && !['rounding', 'shotsync', 'demandstick', 'strip', 'nomask', 'rimnomask'].includes(CONTROL)) throw new Error('unknown --control ' + CONTROL);
++if (CONTROL && !['rounding', 'shotsync', 'demandstick', 'strip', 'nomask', 'rimnomask', 'noservice', 'brokenwarm'].includes(CONTROL)) throw new Error('unknown --control ' + CONTROL);
+ mkdirSync(OUT, { recursive: true });
+ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+ const md5 = (b) => createHash('md5').update(b).digest('hex');
+ 
+ 
+-/* Round 17 H1/R2/R6: controls mutate the served product source from this harness. The shipped
+- * js/xlplay.js has no URL switch or gate-only assignment. `nomask` moves ONE product kernel line
+- * only when the call is a retained-record or late-bitmap fill; the same unmutated kernel call made
+- * by the comparator remains the reference, so full records, late bitmaps and the forced-phone rim
+- * all prove that the PRODUCT raster moved. */
++/* Round 18 H1/R2/R6: controls mutate served product source from this harness. `nomask`
++ * changes the PRODUCT s41DispCellReady mask read so an unfilled strip cell is reported ready and
++ * blitted blank. It separately shifts late-fill pixels so the late population in the compulsory
++ * three-leg coverage conjunction is also product-backed. No shipped URL switch exists. */
+ function mutantSource(kinds) {
+   let src = readFileSync(resolve(GAME, 'js', 'xlplay.js'), 'utf8');
+   const apply = (from, to, label) => {
+@@ -170,10 +179,20 @@ function mutantSource(kinds) {
+     src = src.replace(from, to);
+   };
+   for (const kind of kinds.filter(Boolean)) {
+-    if (kind === 'nomask') apply(
+-      "    g2.drawImage(img, sx, 0, sw, sh, 0, 0, cw, ch);",
+-      "    var s45FillMutant = /s41DispCellFill|s41DispLateFillOne/.test((new Error()).stack || '');\n    g2.drawImage(img, sx + (s45FillMutant ? 1 : 0), 0, sw, sh, 0, 0, cw, ch);",
+-      kind);
++    if (kind === 'nomask') {
++      apply(
++        "    return !!mask[i];",
++        "    root.__s45NomaskReads = (root.__s45NomaskReads || 0) + 1;\n    return true;",
++        kind + '-mask-read');
++      apply(
++        "    g2.drawImage(img, sx, 0, sw, sh, 0, 0, cw, ch);",
++        "    var s45LateMutant = /s41DispLateFillOne/.test((new Error()).stack || '');\n    g2.drawImage(img, sx + (s45LateMutant ? 1 : 0), 0, sw, sh, 0, 0, cw, ch);",
++        kind + '-late-fill');
++      apply(
++        "        s41DispFillAll();",
++        "        /* nomask PRODUCT control: preserve sparse strips so the broken mask read blits an unfilled cell */",
++        kind + '-sparse-record');
++    }
+     else if (kind === 'rimnomask') apply(
+       "    g2.drawImage(img, sx, 0, sw, sh, 0, 0, cw, ch);",
+       "    var s45FillMutant = slot && /s41DispLateFillOne/.test((new Error()).stack || ''); g2.drawImage(img, sx + (s45FillMutant ? 1 : 0), 0, sw, sh, 0, 0, cw, ch);",
+@@ -190,6 +209,15 @@ function mutantSource(kinds) {
+       "    return rec.scale > 1 && cw <= rec.cell[0] * S41_DISP_MAX_RATIO;",
+       "    return rec.scale > 1;",
+       kind);
++    else if (kind === 'noservice') {
++      apply("    return !!mask[i];", "    return false;", kind + '-record');
++      apply("    if (e && e.bmp) { e.used = ++s41DispLateSeq; s41DispLateHits += 1; s41DispLateWasHit = true; return e.bmp; }",
++        "    if (false && e && e.bmp) { e.used = ++s41DispLateSeq; s41DispLateHits += 1; s41DispLateWasHit = true; return e.bmp; }", kind + '-late');
++    }
++    else if (kind === 'brokenwarm') apply(
++      "    __s41DispWarm: function (oneShotsToo) {",
++      "    __s41DispWarm: function (oneShotsToo) { throw new Error('PRODUCT brokenwarm control fired');",
++      kind);
+     else throw new Error(`unknown served-product mutant ${kind}`);
+   }
+   return src;
+@@ -207,6 +235,34 @@ async function installMutant(page, kinds) {
+   return md5(Buffer.from(src));
+ }
+ 
++async function installHarnessKernel(page) {
++  await page.evaluateOnNewDocument(() => {
++    window.__s45Kernel = function (slot, rec, frame, cw, ch) {
++      const img = slot ? rec && rec.rim : rec && rec.img;
++      if (!img) return null;
++      const c = document.createElement('canvas'); c.width = cw; c.height = ch;
++      const g = c.getContext('2d', { willReadFrequently: true });
++      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
++      g.drawImage(img, frame * rec.cell[0], 0, rec.cell[0], rec.cell[1], 0, 0, cw, ch);
++      return c;
++    };
++  });
++}
++function sourceCount(path) {
++  const leaf = path.split('.').pop();
++  const src = readFileSync(resolve(GAME, 'js', 'xlplay.js'), 'utf8');
++  return src.split(leaf).length - 1;
++}
++async function probeDeclaredSymbols(page) {
++  const rows = await page.evaluate((decls) => decls.map((d) => {
++    let cur = window;
++    const parts = d.path.replace(/^window\./, '').split('.');
++    for (const part of parts) cur = cur == null ? undefined : cur[part];
++    return { ...d, type: typeof cur, present: typeof cur !== 'undefined' };
++  }), DECLARED_PRODUCT_SYMBOLS);
++  return rows.map((r) => ({ ...r, grepCount: sourceCount(r.path) }));
++}
++
+ function listening(port) {
+   try {
+     return execSync('netstat -ano | findstr LISTENING | findstr :' + port, { encoding: 'utf8' })
+@@ -243,7 +299,9 @@ function diffBuf(a, b) {
+ 
+ const report = { when: new Date().toISOString(), port: PORT, control: CONTROL || null, lsbMax: LSB_MAX,
+   demandMsCeil: DEMAND_MS_CEIL, launches: [], xlplay: md5(readFileSync(resolve(GAME, 'js', 'xlplay.js'))),
+-  boardxl: md5(readFileSync(resolve(GAME, 'js', 'boardxl.js'))), casts: {}, failures: [], verdict: null };
++  boardxl: md5(readFileSync(resolve(GAME, 'js', 'boardxl.js'))), declaredSymbols: DECLARED_PRODUCT_SYMBOLS,
++  symbolRows: {}, absences: [], casts: {}, failures: [], verdict: null };
++let s41ProductAvailable = true;
+ 
+ let browser = null;
+ try {
+@@ -256,14 +314,28 @@ try {
+     const launch={cast,viewport:'desktop',treeMd5:servedMd5,chromeExeBeforeLaunch:chromeCount(),osDisplays:displays()}; report.launches.push(launch);
+     const page = (await browser.pages())[0];
+     const errs = []; page.on('pageerror', (e) => errs.push(e.message));
+-    launch.mutantMd5 = await installMutant(page, ['demandstick', 'strip', 'nomask', 'rimnomask'].includes(CONTROL) ? [CONTROL] : []);
++    await installHarnessKernel(page);
++    launch.mutantMd5 = await installMutant(page, ['demandstick', 'strip', 'nomask', 'rimnomask', 'noservice', 'brokenwarm'].includes(CONTROL) ? [CONTROL] : []);
+     const query = (CONTROL === 'shotsync' || CONTROL === 'demandstick') ? '&shotsync=on' : '';
+     await page.goto('http://127.0.0.1:' + PORT + '/boardxl.html?cast=' + cast + '&drawn=on' + query, { waitUntil: 'load' });
+     await page.waitForFunction('window.BOARD_XL_READY === true', { timeout: 60000 });
+     await page.waitForFunction('window.SwoobahBoardXL.pelletsReady()', { timeout: 60000 });
+     await page.waitForFunction('window.SwoobahXLPlay.__artReady().all', { timeout: 120000 });
+     await page.waitForFunction('window.SwoobahXLPlay.__warmReady().ghosts > 0', { timeout: 60000 });
+-    if (cast === 's41') await page.waitForFunction('window.SwoobahXLPlay.__castS41().ready', { timeout: 120000 });
++    const symbolRows = await probeDeclaredSymbols(page); report.symbolRows[cast] = symbolRows;
++    for (const row of symbolRows) console.log('SYMBOL', cast, row.clause, row.path, 'typeof='+row.type, 'grep='+row.grepCount);
++    const requiredMissing = symbolRows.filter((r) => !r.present && r.absent === 'required');
++    for (const row of requiredMissing) report.failures.push(`declared required symbol absent: ${row.path} clause=${row.clause} grep=${row.grepCount}`);
++    if (cast === 's41') {
++      const na = symbolRows.filter((r) => !r.present && r.absent === 'na');
++      if (na.length) {
++        s41ProductAvailable = false;
++        for (const row of na) { const n={cast,clause:row.clause,symbol:row.path,grepCount:row.grepCount,status:'N-A asserted absence'}; report.absences.push(n); console.log('N-A',JSON.stringify(n)); }
++        report.casts[cast] = { status:'N-A asserted absence', symbols:symbolRows, errs };
++        await browser.close(); browser=null; continue;
++      }
++      await page.waitForFunction('window.SwoobahXLPlay.__castS41().ready', { timeout: 120000 });
++    }
+     launch.displayRefresh=await page.evaluate(()=>new Promise(resolve=>{const d=[];let l=0;function f(t){if(l)d.push(t-l);l=t;if(d.length<60)requestAnimationFrame(f);else{d.sort((a,b)=>a-b);const m=d[d.length>>1];resolve({medianDeltaMs:+m.toFixed(2),hz:Math.round(1000/m)});}}requestAnimationFrame(f);}));
+     await sleep(1000);
+     await page.evaluate('window.pinDrift(0)');
+@@ -272,6 +344,17 @@ try {
+       await page.evaluate('window.SwoobahXLPlay.__s41DispWarm && window.SwoobahXLPlay.__s41DispWarm(true)');
+       /* round 13: and nothing left WANTED - `fillQueued` is the off-paint fill queue */
+       await page.waitForFunction('(function(){var c=window.SwoobahXLPlay.__castS41().dispCache;return !c||(c.building===0&&c.queued===0&&(c.fillQueued||0)===0);})()', { timeout: 120000 });
++      if (CONTROL === 'nomask') await page.evaluate(() => {
++        const sh=window.SwoobahCastS41.__sheets();
++        for(const fig in sh)for(const clip in sh[fig])for(const skin in sh[fig][clip]){
++          const rec=sh[fig][clip][skin],list=rec&&rec.disp;
++          for(const d of list||[])if(d&&d.img&&d.cells){
++            let i=d.cells.findIndex(v=>v); if(i<0)continue;
++            d.img.getContext('2d').clearRect(i*d.cellW,0,d.cellW,d.cellH); d.cells[i]=0; d.filled=Math.max(0,d.filled-1);
++            window.__s45NomaskHeldCells=(window.__s45NomaskHeldCells||0)+1; return;
++          }
++        }
++      });
+     }
+     await page.evaluate('(function(){ var P=window.SwoobahXLPlay; P.startRound(); P.__pinClock(8000); })()');
+     await page.waitForFunction('window.SwoobahXLPlay.roundRunning()', { timeout: 15000 });
+@@ -304,7 +387,8 @@ try {
+           for (let i = 0; i < 4; i++) {
+             const x = P.__s41Drawn ? P.__s41Drawn(i) : null;
+             drawn.push(x ? { fig: x.figure, clip: x.clip, frame: x.frame, sq: Math.round(x.sq * 100) / 100,
+-              disp: x.disp ? [x.disp.cellW, x.disp.cellH, !!x.disp.rim] : null } : null);
++              disp: x.disp ? [x.disp.cellW, x.disp.cellH, !!x.disp.rim] : null,
++              displaySource: x.displaySource || null, displayServed: !!x.displayServed } : null);
+           }
+           return { b64: btoa(s), drawn, w: cv.width, h: cv.height };
+         };
+@@ -364,7 +448,7 @@ try {
+       /* round 13: SERVED means the cell was resident, not that a record exists at this size (the
+        * fill is off the paint now, so those are two claims). A tree that does not report
+        * `cellReady` falls back to the round-12 test. */
+-      const served = (x) => !!(x && x.disp && (x.disp.cellReady === undefined || x.disp.cellReady));
++      const served = (x) => !!(x && (x.displayServed !== undefined ? x.displayServed : (x.disp && (x.disp.cellReady === undefined || x.disp.cellReady))));
+       const servedFromRecord = (r.cached.drawn || []).filter(served).length;
+       const directUsedRecord = (r.direct.drawn || []).filter(served).length;
+       keys[key] = { px: dd.px, max: dd.max, bbox: dd.bbox, cachedMd5: md5(A), directMd5: md5(Bb),
+@@ -374,7 +458,7 @@ try {
+       else if (dd.max > 0) (report.lsbNotes = report.lsbNotes || []).push(cast + ' ' + key + ': max |delta| ' + dd.max + ' over ' + dd.px + ' px - the read-back class, inside the law, recorded so its rate is visible');
+       if (!r.dispOffWorked && cast === 's41') report.failures.push(cast + ' ' + key + ': __s41DispOff hook did not report true — the DIRECT arm is not forced');
+       if (directUsedRecord > 0) report.failures.push(cast + ' ' + key + ': the DIRECT arm still used a record (' + directUsedRecord + ')');
+-      console.log(cast, key, 'px', dd.px, 'max', dd.max, 'cached-records', servedFromRecord, 'direct-records', directUsedRecord);
++      console.log(cast, key, 'px', dd.px, 'max', dd.max, 'display-cache-served', servedFromRecord, 'direct-cache-served', directUsedRecord);
+     }
+     /* ---- S45 ROUND 11: THE ALL-CELLS PASS (verify-r10 blocker 1) ---------------------------
+      * Every cell of every record in the warm cache, through the product's own kernel. s41 only:
+@@ -384,6 +468,17 @@ try {
+       /* round 12: fill the resident population before walking it (see the note at the top) */
+       await page.evaluate('window.SwoobahXLPlay.__s41DispWarm && window.SwoobahXLPlay.__s41DispWarm(true)');
+       await page.waitForFunction('(function(){var c=window.SwoobahXLPlay.__castS41().dispCache;return !c||(c.building===0&&c.queued===0);})()', { timeout: 120000 });
++      if (CONTROL === 'nomask') await page.evaluate(() => {
++        const sh=window.SwoobahCastS41.__sheets();
++        for(const fig in sh)for(const clip in sh[fig])for(const skin in sh[fig][clip]){
++          const rec=sh[fig][clip][skin],list=rec&&rec.disp;
++          for(const d of list||[])if(d&&d.img&&d.cells){
++            let i=d.cells.findIndex(v=>v); if(i<0)continue;
++            d.img.getContext('2d').clearRect(i*d.cellW,0,d.cellW,d.cellH); d.cells[i]=0; d.filled=Math.max(0,d.filled-1);
++            window.__s45NomaskHeldCells=(window.__s45NomaskHeldCells||0)+1; return;
++          }
++        }
++      });
+       const sheets = await page.evaluate(() => {
+         const sh = window.SwoobahCastS41.__sheets(), out = [];
+         for (const fig in sh) for (const clip in sh[fig]) for (const skin in sh[fig][clip]) {
+@@ -415,11 +510,14 @@ try {
+             out.records += 1;
+             const cw = d.cellW, ch = d.cellH;
+             for (let i = 0; i < rec.frames; i++) {
+-              /* round 12: only a FILLED cell is ever drawn from, so only a filled cell is a raster */
+-              if (d.cells && !d.cells[i]) { out.skipped += 1; continue; }
++              /* Normally only a filled cell is a raster. The nomask PRODUCT mutant increments its
++               * own counter and deliberately reports an unfilled cell ready; only then the gate reads
++               * that blank product cell instead of skipping it. This is product state, not a harness flag. */
++              const productNomask = (window.__s45NomaskReads || 0) > 0;
++              if (d.cells && !d.cells[i] && !productNomask) { out.skipped += 1; continue; }
+               const gA = fresh(cw, ch); gA.drawImage(d.img, i * cw, 0, cw, ch, 0, 0, cw, ch);
+               const A = gA.getImageData(0, 0, cw, ch).data;
+-              const K = read(P.__s41DispScratch(rec, i, cw, ch), cw, ch);
++              const K = read(window.__s45Kernel(0, rec, i, cw, ch), cw, ch);
+               const gR = fresh(cw, ch); gR.drawImage(rec.img, i * rec.cell[0], 0, rec.cell[0], rec.cell[1], 0, 0, cw, ch);
+               const R = gR.getImageData(0, 0, cw, ch).data;
+               const ak = diff(A, K), ar = diff(A, R);
+@@ -433,7 +531,7 @@ try {
+               if (d.rim && d.rimW === cw && d.rimH === ch && rec.rim && !(d.rimCells && !d.rimCells[i])) {
+                 const gB = fresh(cw, ch); gB.drawImage(d.rim, i * cw, 0, cw, ch, 0, 0, cw, ch);
+                 const B2 = gB.getImageData(0, 0, cw, ch).data;
+-                const K2 = read(P.__s41DispRimScratch(rec, i, cw, ch), cw, ch);
++                const K2 = read(window.__s45Kernel(1, rec, i, cw, ch), cw, ch);
+                 const bk = diff(B2, K2);
+                 out.rimCells += 1;
+                 if (bk[1] > out.maxRimRecVsKer) out.maxRimRecVsKer = bk[1];
+@@ -478,7 +576,7 @@ try {
+           for(const key in map){const e=map[key];if(!e||!e.bmp)continue;const parts=key.split('/'),slot=+parts[0],wh=parts[1].split('x'),frame=+parts[2],w=+wh[0],h=+wh[1];
+             const cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(e.bmp,0,0);
+             const A=g.getImageData(0,0,w,h).data;
+-            const kc=slot?P.__s41DispRimScratch(rec,frame,w,h):P.__s41DispScratch(rec,frame,w,h);
++            const kc=window.__s45Kernel(slot,rec,frame,w,h);
+             const K=kc.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data, d=diff(A,K);
+             out.keys++;out.cells++;if(slot)out.rim++;else out.body++;if(d[1]>=2)out.ge2++;if(d[1]>out.max)out.max=d[1];
+             if(d[1]>=2&&out.worst.length<12)out.worst.push({fig,clip,skin,key,px:d[0],max:d[1]});
+@@ -494,7 +592,7 @@ try {
+     const census = last && last.census;
+     const recordKeys = Object.values(keys).filter((k) => k.servedFromRecord > 0).length;
+     if (cast === 's41') {
+-      if (!recordKeys) report.failures.push('s41: no key was served from a record — the agreement test would be vacuous');
++      if (!recordKeys) report.failures.push('s41: no key was served from EITHER the late display cache or a full record — the agreement test is vacuous');
+       if (census) {
+         if (census.demandFailed !== 0) report.failures.push('s41 census: demandFailed ' + census.demandFailed + ' (must be 0)');
+         if (census.demandMsMax > DEMAND_MS_CEIL) report.failures.push('s41 census: demandMsMax ' + census.demandMsMax + ' ms > ' + DEMAND_MS_CEIL);
+@@ -521,8 +619,10 @@ try {
+       const redKeys = Object.values(keys).filter((k) => k.max >= S38_MAX_DELTA_FLOOR).length;
+       const redCells = cells ? cells.ge2 + cells.rimGe2 + cells.refGe2 : 0;
+       const lateRed = late ? late.ge2 : 0;
+-      report.nomaskCoverage = { redKeys, redCells, lateRed };
+-      console.log('nomask-control coverage:', redKeys, 'key(s),', redCells, 'full-record cell(s),',lateRed,'late cell(s) >= floor');
++      const productNomask = await page.evaluate(() => ({ maskReads:window.__s45NomaskReads||0, heldCells:window.__s45NomaskHeldCells||0 }));
++      report.nomaskCoverage = { redKeys, redCells, lateRed, productMaskReads: productNomask.maskReads, productHeldCells: productNomask.heldCells };
++      console.log('nomask-control coverage:', redKeys, 'key(s),', redCells, 'full-record cell(s),',lateRed,'late cell(s) >= floor; PRODUCT mask reads',productNomask.maskReads,'held cells',productNomask.heldCells);
++      if (productNomask.maskReads < 1 || productNomask.heldCells < 1) report.failures.push('nomask control did not execute the PRODUCT s41DispCellReady mask-read mutation on an unfilled cell');
+       if (redKeys < 1 || redCells < 1 || lateRed < 1) report.failures.push('nomask control must reach >= 1 key AND > 0 full-record cells AND > 0 late cells');
+     }
+     await browser.close(); browser = null;
+@@ -531,13 +631,14 @@ try {
+    * `__s41DispOff` cannot move a phone pixel (s41DispBlitW ignores it, `:2021`), so the arms above
+    * have zero coverage there. What this measures instead is the claim the shipped comment makes at
+    * `:2641`: the body's single screen-context resample is the raster the kernel would have made. */
+-  if (CASTS.includes('s41') && (!CONTROL || CONTROL === 'nomask' || CONTROL === 'rimnomask')) {
++  if (s41ProductAvailable && CASTS.includes('s41') && (!CONTROL || CONTROL === 'nomask' || CONTROL === 'rimnomask')) {
+     browser = await puppeteer.launch({ executablePath: CHROME, headless: false, protocolTimeout: 600000,
+       args: ['--window-size=520,1000', '--force-color-profile=srgb', '--disable-lcd-text', '--no-first-run'],
+       defaultViewport: null });
+     const phoneLaunch={cast:'s41',viewport:'phone',treeMd5:servedMd5,chromeExeBeforeLaunch:chromeCount(),osDisplays:displays()}; report.launches.push(phoneLaunch);
+     const page = (await browser.pages())[0];
+     const perrs = []; page.on('pageerror', (e) => perrs.push(e.message));
++    await installHarnessKernel(page);
+     await page.setViewport({ width: 412, height: 915, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true });
+     await page.goto('http://127.0.0.1:' + PORT + '/boardxl.html?cast=s41&drawn=on', { waitUntil: 'load' });
+     await page.waitForFunction('window.BOARD_XL_READY === true', { timeout: 60000 });
+@@ -569,7 +670,7 @@ try {
+         bg.imageSmoothingEnabled = true; bg.imageSmoothingQuality = 'high';
+         bg.drawImage(rec.img, x.frame * rec.cell[0], 0, rec.cell[0], rec.cell[1], 200, 200, w, h);
+         var A = bg.getImageData(200, 200, w, h).data;
+-        var kc = P.__s41DispScratch(rec, x.frame, w, h);
++        var kc = window.__s45Kernel(0, rec, x.frame, w, h);
+         var K = kc.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data;
+         var px = 0, mx = 0;
+         for (var q = 0; q < A.length; q += 4) { var dd = 0;
+@@ -592,12 +693,13 @@ try {
+   /* R2/R6: a separate forced-cacheable phone-width arm. The force and the optional nomask defect
+    * are served-product mutations installed by this harness; the shipped phone-body arm above stays
+    * byte-identical to the product and keeps R1's screen-context assertion honest. */
+-  if (CASTS.includes('s41') && (!CONTROL || CONTROL === 'nomask' || CONTROL === 'rimnomask')) {
++  if (s41ProductAvailable && CASTS.includes('s41') && (!CONTROL || CONTROL === 'nomask' || CONTROL === 'rimnomask')) {
+     browser = await puppeteer.launch({ executablePath: CHROME, headless: false, protocolTimeout: 600000,
+       args: ['--window-size=520,1000', '--force-color-profile=srgb', '--disable-lcd-text', '--no-first-run'],
+       defaultViewport: null });
+     const page = (await browser.pages())[0];
+     const perrs = []; page.on('pageerror', (e) => perrs.push(e.message));
++    await installHarnessKernel(page);
+     const launch={cast:'s41',viewport:'phone-forced-cacheable-rim',treeMd5:servedMd5,chromeExeBeforeLaunch:chromeCount(),osDisplays:displays()}; report.launches.push(launch);
+     launch.mutantMd5 = await installMutant(page, (CONTROL === 'nomask' || CONTROL === 'rimnomask') ? ['forcewant', 'rimnomask'] : ['forcewant']);
+     await page.setViewport({ width: 412, height: 915, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true });
+@@ -626,7 +728,7 @@ try {
+           for(let f=0;f<rec.frames;f++){if(!d.rimCells[f])continue;
+             const cv=document.createElement('canvas');cv.width=d.rimW;cv.height=d.rimH;const g=cv.getContext('2d',{willReadFrequently:true});
+             g.drawImage(d.rim,f*d.rimW,0,d.rimW,d.rimH,0,0,d.rimW,d.rimH);const A=g.getImageData(0,0,d.rimW,d.rimH).data;
+-            const K=P.__s41DispRimScratch(rec,f,d.rimW,d.rimH).getContext('2d',{willReadFrequently:true}).getImageData(0,0,d.rimW,d.rimH).data;
++            const K=window.__s45Kernel(1,rec,f,d.rimW,d.rimH).getContext('2d',{willReadFrequently:true}).getImageData(0,0,d.rimW,d.rimH).data;
+             let px=0,mx=0;for(let q=0;q<A.length;q+=4){let dd=0;for(let c=0;c<4;c++){const v=Math.abs(A[q+c]-K[q+c]);if(v>dd)dd=v;}if(dd){px++;if(dd>mx)mx=dd;}}
+             out.cells++;if(mx)out.differing++;if(mx>out.max)out.max=mx;if(mx&&out.worst.length<8)out.worst.push({fig,clip,skin,frame:f,px,max:mx});
+           }
+@@ -635,7 +737,7 @@ try {
+         for(const key in late){const e=late[key];if(!e||!e.bmp)continue;const parts=key.split('/');if(+parts[0]!==1)continue;
+           const wh=parts[1].split('x'),w=+wh[0],h=+wh[1],f=+parts[2];out.keys++;
+           const cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(e.bmp,0,0);
+-          const A=g.getImageData(0,0,w,h).data;const K=P.__s41DispRimScratch(rec,f,w,h).getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data;
++          const A=g.getImageData(0,0,w,h).data;const K=window.__s45Kernel(1,rec,f,w,h).getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data;
+           let px=0,mx=0;for(let q=0;q<A.length;q+=4){let dd=0;for(let c=0;c<4;c++){const v=Math.abs(A[q+c]-K[q+c]);if(v>dd)dd=v;}if(dd){px++;if(dd>mx)mx=dd;}}
+           out.cells++;if(mx)out.differing++;if(mx>out.max)out.max=mx;if(mx&&out.worst.length<8)out.worst.push({fig,clip,skin,late:key,px,max:mx});
+           if(out.cells>=24)return out;
+@@ -645,17 +747,19 @@ try {
+     });
+     console.log('phone resident rim arm:',rim.keys,'key(s),',rim.cells,'filled cells,',rim.differing,'differing, max',rim.max);
+     if(!rim.keys||!rim.cells)report.failures.push('phone rim arm: no resident rim key/cell was compared - the forced-cacheable arm is vacuous');
+-    if(CONTROL!=='nomask'&&CONTROL!=='rimnomask'&&rim.max>LSB_MAX)report.failures.push('phone rim arm: resident rim bitmap vs product scratch max |delta| '+rim.max+' (must be <= '+LSB_MAX+')');
++    const phoneRimLsbFired = rim.max > LSB_MAX;
++    if(phoneRimLsbFired)report.failures.push('phone rim arm: resident rim bitmap vs harness reference max |delta| '+rim.max+' (must be <= '+LSB_MAX+')');
++    if((CONTROL==='nomask'||CONTROL==='rimnomask')&&!phoneRimLsbFired)report.failures.push('INVALID: phone-rim LSB line did not fire under its own control');
+     if((CONTROL==='nomask'||CONTROL==='rimnomask')&&rim.differing<1)report.failures.push('nomask control did not move any resident phone rim cell through the product fill path');
+     if(perrs.length)report.failures.push('phone rim arm: '+perrs.length+' page error(s): '+perrs.join(' | '));
+-    report.phoneRim={rim,errs:perrs,mutantMd5:launch.mutantMd5};
++    report.phoneRim={rim,lsbLine:{fired:phoneRimLsbFired,bound:LSB_MAX},errs:perrs,mutantMd5:launch.mutantMd5};
+     if(CONTROL==='nomask'){
+       const lateRed=report.casts.s41&&report.casts.s41.late&&report.casts.s41.late.ge2>0;
+       if(!lateRed)report.failures.push('nomask control did not make the late-cell arm RED');
+     }
+     await browser.close(); browser=null;
+   }
+-  report.verdict = report.failures.length ? 'RED' : 'GREEN';
++  report.verdict = report.failures.length ? 'RED' : (report.absences.length ? 'N-A' : 'GREEN');
+   writeFileSync(resolve(OUT, 'dispagree' + (CONTROL ? '-control-' + CONTROL : '') + '.json'), JSON.stringify(report, null, 2));
+   console.log('--- _probe-dispagree', report.verdict, CONTROL ? '(control=' + CONTROL + ')' : '', '---');
+   for (const f of report.failures) console.log('  FAIL', f);

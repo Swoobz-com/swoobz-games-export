@@ -1,0 +1,254 @@
+[
+ {
+  "id": "B0-baseline",
+  "exit": 0,
+  "total": 59,
+  "passed": 59,
+  "killed": false,
+  "failed": []
+ },
+ {
+  "id": "C-must-kill-parse-plus1",
+  "exit": 1,
+  "total": 59,
+  "passed": 57,
+  "killed": true,
+  "failed": [
+   "parses plain amounts exactly, comma or dot, with no float on the way",
+   "Enter sets the typed rung as a bigint and closes the field"
+  ]
+ },
+ {
+  "id": "M01-rung-round-down-strict",
+  "exit": 1,
+  "total": 59,
+  "passed": 55,
+  "killed": true,
+  "failed": [
+   "an amount on a rung is taken as typed",
+   "Enter sets the typed rung as a bigint and closes the field",
+   "leaving the field sets it too",
+   "a tap on - or + sets the typed amount first, so the step starts from it"
+  ]
+ },
+ {
+  "id": "M02-loss-reached-gt",
+  "exit": 1,
+  "total": 59,
+  "passed": 57,
+  "killed": true,
+  "failed": [
+   "a set limit is wager x bets and stops exactly when it is reached",
+   "the stake and loss-limit functions make no number of an amount: no Math, no Number, no unary plus"
+  ]
+ },
+ {
+  "id": "M03-loss-limit-times2",
+  "exit": 1,
+  "total": 59,
+  "passed": 57,
+  "killed": true,
+  "failed": [
+   "a set limit is wager x bets and stops exactly when it is reached",
+   "the stake and loss-limit functions make no number of an amount: no Math, no Number, no unary plus"
+  ]
+ },
+ {
+  "id": "M04-autoplay-term-off",
+  "exit": 1,
+  "total": 59,
+  "passed": 57,
+  "killed": true,
+  "failed": [
+   "is open only for a bigint, in the pick phase, with no round showing and no run active",
+   "the BUILT listener moves the wager only through the guard: refused in the autoplay gap, once the run is over it sets exactly the rung asked"
+  ]
+ },
+ {
+  "id": "M05-load-fallback-to-1",
+  "exit": 1,
+  "total": 59,
+  "passed": 58,
+  "killed": true,
+  "failed": [
+   "a loss select left with no valid choice falls back to Off when the console installs, and says so to the game"
+  ]
+ },
+ {
+  "id": "M06-comma-dropped",
+  "exit": 1,
+  "total": 59,
+  "passed": 57,
+  "killed": true,
+  "failed": [
+   "parses plain amounts exactly, comma or dot, with no float on the way",
+   "refuses anything that is not a plain amount"
+  ]
+ },
+ {
+  "id": "M07-roundstart-keeps-field",
+  "exit": 1,
+  "total": 59,
+  "passed": 58,
+  "killed": true,
+  "failed": [
+   "a round starting while the field is open closes it and keeps the bet"
+  ]
+ },
+ {
+  "id": "M08-blur-discards",
+  "exit": 1,
+  "total": 59,
+  "passed": 58,
+  "killed": true,
+  "failed": [
+   "leaving the field sets it too"
+  ]
+ },
+ {
+  "id": "M09-field-opens-in-round",
+  "exit": 1,
+  "total": 59,
+  "passed": 58,
+  "killed": true,
+  "failed": [
+   "locked steppers (a round or autoplay) close the field, keep the bet, and the value does not open"
+  ]
+ },
+ {
+  "id": "M10-stepper-discards-typed",
+  "exit": 1,
+  "total": 59,
+  "passed": 58,
+  "killed": true,
+  "failed": [
+   "a tap on - or + sets the typed amount first, so the step starts from it"
+  ]
+ },
+ {
+  "id": "M11-nextpace-skips-instant",
+  "exit": 1,
+  "total": 59,
+  "passed": 54,
+  "killed": true,
+  "failed": [
+   "cycles Normal > Turbo > Instant > Normal, Instant keeps Turbo's ceremony",
+   "a tap while a round shows waits for that round's rearm; the next round reads the new speed",
+   "the control names the chosen speed and says when it waits",
+   "Instant is named on the face before it is reached: every speed shows what the next tap gives",
+   "three pips show the three speeds and which one is on; the tooltips follow the chosen speed"
+  ]
+ },
+ {
+  "id": "M12-rounds-min-zero",
+  "exit": 1,
+  "total": 59,
+  "passed": 57,
+  "killed": true,
+  "failed": [
+   "nothing else is a round count",
+   "holds 1 to 500: 999 becomes 500, 0 and letters set nothing"
+  ]
+ },
+ {
+  "id": "M13-note-24s",
+  "exit": 0,
+  "total": 59,
+  "passed": 59,
+  "killed": false,
+  "failed": []
+ },
+ {
+  "id": "M14-wheel-640-to-64",
+  "exit": 1,
+  "total": 59,
+  "passed": 58,
+  "killed": true,
+  "failed": [
+   "the turn is one module constant, the same for every fire"
+  ]
+ },
+ {
+  "id": "M15-next-label-shows-chosen",
+  "exit": 1,
+  "total": 59,
+  "passed": 57,
+  "killed": true,
+  "failed": [
+   "the control names the chosen speed and says when it waits",
+   "Instant is named on the face before it is reached: every speed shows what the next tap gives"
+  ]
+ },
+ {
+  "id": "M16-css-instant-floor-1800",
+  "exit": 1,
+  "total": 59,
+  "passed": 57,
+  "killed": true,
+  "failed": [
+   "only html.instant changes the round floor and the autoplay gap: 500ms and 150ms, one line each",
+   "Normal and Turbo keep the frozen values: no other shipped rule sets them"
+  ]
+ },
+ {
+  "id": "M17-css-instant-gap-450",
+  "exit": 1,
+  "total": 59,
+  "passed": 57,
+  "killed": true,
+  "failed": [
+   "only html.instant changes the round floor and the autoplay gap: 500ms and 150ms, one line each",
+   "Normal and Turbo keep the frozen values: no other shipped rule sets them"
+  ]
+ },
+ {
+  "id": "M18-build-hint-no-STOP",
+  "exit": 1,
+  "total": 59,
+  "passed": 58,
+  "killed": true,
+  "failed": [
+   "the built look N card says 1 round for one round"
+  ]
+ },
+ {
+  "id": "M19-build-plural-1-rounds",
+  "exit": 1,
+  "total": 59,
+  "passed": 58,
+  "killed": true,
+  "failed": [
+   "the built look N card says 1 round for one round"
+  ]
+ },
+ {
+  "id": "M20-build-loss-default-1-bet",
+  "exit": 1,
+  "total": 59,
+  "passed": 58,
+  "killed": true,
+  "failed": [
+   "the built card starts with Off chosen and has no unset choice (owner ruling, 2026-11-10)"
+  ]
+ },
+ {
+  "id": "M21-build-instant-names-turbo",
+  "exit": 1,
+  "total": 59,
+  "passed": 58,
+  "killed": true,
+  "failed": [
+   "the built autoplay status names the chosen speed, so Instant never reads as turbo"
+  ]
+ },
+ {
+  "id": "M22-build-aria-1-rounds",
+  "exit": 1,
+  "total": 59,
+  "passed": 58,
+  "killed": true,
+  "failed": [
+   "the built screen-reader strings say 1 round for one round, and the run summary still reads its status line"
+  ]
+ }
+]

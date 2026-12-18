@@ -1,0 +1,4 @@
+175c175
+< 	const rtpCeil = (num + den - 1n) / den;
+---
+> 	const rtpCeil = num / den; // MUT-A: ceil -> floor

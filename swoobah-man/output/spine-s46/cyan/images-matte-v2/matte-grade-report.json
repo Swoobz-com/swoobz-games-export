@@ -1,0 +1,114 @@
+{
+  "input": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\output\\spine-s46\\cyan\\images",
+  "output": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\output\\spine-s46\\cyan\\images-matte-v2",
+  "method": "CIELAB L* tanh soft knee; neutral specular cores recoloured to 65-75% of local body cyan chroma and spread with a Gaussian matte sheen; alpha untouched",
+  "knee_Lstar": 74.0,
+  "cap_Lstar": 80.5,
+  "blur_sigma_px": 51.839999999999996,
+  "blur_fraction_of_body_width": 0.06,
+  "measured_body_mid_ab": [
+    -21.133753797142994,
+    -16.541706711715385
+  ],
+  "neutral_sheen_body_chroma_fraction": [
+    0.65,
+    0.75
+  ],
+  "graded_layers": [
+    "body.png",
+    "bottom-wave.png",
+    "highlight.png"
+  ],
+  "face_layers": "copied byte-for-byte; eyes, pupils, eyelids and mouth are not graded",
+  "warm_lava_pass": {
+    "existing_warm_rim": true,
+    "lower_rim_minus_interior_bstar": 27.943876277724645,
+    "lower_rim_minus_interior_Lstar": 43.89889892378412,
+    "mode": "auto",
+    "applied": false,
+    "requested_bstar_add": 0.0,
+    "requested_Lstar_add": 0.0
+  },
+  "layers": {
+    "body.png": {
+      "before": {
+        "Lstar_max": 100.00000386666652,
+        "Lstar_p99_9": 99.41877967034928,
+        "Lstar_median": 55.01877326101034
+      },
+      "after": {
+        "Lstar_max": 80.64598086340999,
+        "Lstar_p99_9": 80.57191937295337,
+        "Lstar_median": 55.14728049075256
+      },
+      "alpha_md5_before": "8d53205e1d47d224589f12a4357a8f78",
+      "alpha_md5_after": "8d53205e1d47d224589f12a4357a8f78",
+      "alpha_identical": true,
+      "midtone_outside_highlight_mean_ab_shift": 0.0,
+      "midtone_outside_highlight_max_ab_shift": 0.0,
+      "changed_dL_gt_2_area_percent": 13.322698401824248,
+      "changed_pixels_outside_highlight_plus_blur_margin": 0,
+      "ssim_Lstar_global": 0.9657032639370696,
+      "ssim_Lstar_outside_highlight": 1.0
+    },
+    "bottom-wave.png": {
+      "before": {
+        "Lstar_max": 100.00000386666652,
+        "Lstar_p99_9": 99.82802600435656,
+        "Lstar_median": 46.89806710238558
+      },
+      "after": {
+        "Lstar_max": 80.66006831840824,
+        "Lstar_p99_9": 80.66006831840824,
+        "Lstar_median": 46.89806710238558
+      },
+      "alpha_md5_before": "b9421f06e4db2e568c809acf746cc896",
+      "alpha_md5_after": "b9421f06e4db2e568c809acf746cc896",
+      "alpha_identical": true,
+      "midtone_outside_highlight_mean_ab_shift": 0.0,
+      "midtone_outside_highlight_max_ab_shift": 0.0,
+      "changed_dL_gt_2_area_percent": 9.332046360935898,
+      "changed_pixels_outside_highlight_plus_blur_margin": 0,
+      "ssim_Lstar_global": 0.9745922405464277,
+      "ssim_Lstar_outside_highlight": 1.0
+    },
+    "highlight.png": {
+      "before": {
+        "Lstar_max": 95.70178906664128,
+        "Lstar_p99_9": 95.66669213443272,
+        "Lstar_median": 92.84140102947268
+      },
+      "after": {
+        "Lstar_max": 80.56552455067758,
+        "Lstar_p99_9": 80.56552455067758,
+        "Lstar_median": 80.56552455067758
+      },
+      "alpha_md5_before": "8c5e6b873ea2a663ed0b4dd16c48e7a7",
+      "alpha_md5_after": "8c5e6b873ea2a663ed0b4dd16c48e7a7",
+      "alpha_identical": true,
+      "midtone_outside_highlight_mean_ab_shift": 0.0,
+      "midtone_outside_highlight_max_ab_shift": 0.0,
+      "changed_dL_gt_2_area_percent": 100.0,
+      "changed_pixels_outside_highlight_plus_blur_margin": 0,
+      "ssim_Lstar_global": 0.47085109981927153,
+      "ssim_Lstar_outside_highlight": 1.0
+    }
+  },
+  "structural_check": {
+    "changed_dL_gt_2_area_percent_all_material": 12.420399178432945,
+    "changed_pixels_outside_highlight_plus_blur_margin": 0,
+    "allowed_region_definition": "original alpha>=128 and (original L*>74.0 or neutral-specular Gaussian margin > 0.16), sigma=51.84px",
+    "pass_structure_area_le_15_percent": true
+  },
+  "unchanged_pngs_byte_identical": {
+    "body-orig.png": true,
+    "bounds_anchor.png": true,
+    "eye-L.png": true,
+    "eye-R.png": true,
+    "eyelid-L.png": true,
+    "eyelid-R.png": true,
+    "mouth.png": true,
+    "pupil-L.png": true,
+    "pupil-R.png": true
+  }
+}

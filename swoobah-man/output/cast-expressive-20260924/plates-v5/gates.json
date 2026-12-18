@@ -1,0 +1,92 @@
+{
+ "what": "plates-v5: front/stub-L root-edge rim paint (spec v5 \u00a78 contingency; \u00a79 G5-3 wording), plateotty self-check; gateotty has not verified",
+ "plate": {
+  "file": "thief/images/front/stub-L.png",
+  "md5": "af60394d80afb2a883434eb8f4329912",
+  "source_md5": "07c9cc053246a749c68a56cee41c4727",
+  "size": [
+   96,
+   122
+  ],
+  "size_same": true,
+  "alpha_identical": true,
+  "rgb_changed_texels": 122,
+  "components": {
+   "before": {
+    "1": 2,
+    "16": 1,
+    "64": 1,
+    "128": 1
+   },
+   "after": {
+    "1": 2,
+    "16": 1,
+    "64": 1,
+    "128": 1
+   }
+  }
+ },
+ "rows": {
+  "X3 / G5-3 cut edges, F_stub-L root (every target pose)": {
+   "before": 23,
+   "after": 0,
+   "bound": "0 defects",
+   "PASS": true
+  },
+  "X3 / G5-3 all slots (every target pose)": {
+   "before": 24,
+   "after": 1,
+   "after_list": [
+    [
+     "idle_break_b/front f7",
+     "F_body",
+     -10.8
+    ]
+   ],
+   "PASS": false
+  },
+  "X1 sheet holes (hit f0-29, break B, caught, B start)": {
+   "before": 1.506,
+   "after": 1.506,
+   "bound": "<= 0.5 game px^2",
+   "PASS": false
+  },
+  "X1 raw 12x json holes (target poses)": {
+   "before": 0.2986,
+   "after": 0.2986,
+   "bound": "<= 0.5",
+   "PASS": true
+  },
+  "plate one component at alpha >= 16": {
+   "before": 1,
+   "after": 1,
+   "PASS": true
+  },
+  "G5-1 islands a>=64 (target poses)": {
+   "before": 0,
+   "after": 0,
+   "PASS": true
+  },
+  "identity: every protected pose (all side / back + every front pose outside the four records)": {
+   "protected": 535,
+   "protected_max_abs_diff_sheet_ss4": 0,
+   "protected_max_abs_diff_sheet_cell": 0,
+   "protected_max_abs_diff_hi12_front": 0,
+   "alpha_max_diff_any_pose": 0,
+   "PASS": true
+  }
+ },
+ "pocket": {
+  "stub-R_texels_under_the_hit_sheet_holes": 130,
+  "max_Tr_over_protected": 1.0,
+  "protected_poses_with_Tr_1_on_them": 199,
+  "reading": "the hole is OUTSIDE the stub-R silhouette (alpha 0 texels next to its outer upper contour) - background at rest"
+ },
+ "stages_s": {
+  "safe_map_s": 118.3,
+  "before_s": 178.3,
+  "after_s": 181.7,
+  "identity_s": 529.5
+ },
+ "total_s": 1018.1
+}

@@ -1,0 +1,244 @@
+{
+ "phone": {
+  "file": "keyed/nau-backdrop-phone.png",
+  "size": [
+   1536,
+   788
+  ],
+  "rope": {
+   "model": "y = a*x^2 + b*x + c (image px)",
+   "abc": [
+    -0.00031209178106317634,
+    0.47863588466769924,
+    348.8941493086216
+   ],
+   "fit_columns": 173,
+   "fit_rms_px": 1.82
+  },
+  "hooks": [
+   {
+    "i": 1,
+    "x": 76.8,
+    "y": 373.0,
+    "scale": 1.0,
+    "pennant_w_px": 138.2,
+    "pennant_h_px": 191.2,
+    "rope_lit_top_y": 377
+   },
+   {
+    "i": 2,
+    "x": 230.4,
+    "y": 431.0,
+    "scale": 1.0,
+    "pennant_w_px": 138.2,
+    "pennant_h_px": 191.2,
+    "rope_lit_top_y": 435
+   },
+   {
+    "i": 3,
+    "x": 384.0,
+    "y": 476.0,
+    "scale": 1.0,
+    "pennant_w_px": 138.2,
+    "pennant_h_px": 191.2,
+    "rope_lit_top_y": 480
+   },
+   {
+    "i": 4,
+    "x": 537.6,
+    "y": 505.0,
+    "scale": 1.0,
+    "pennant_w_px": 138.2,
+    "pennant_h_px": 191.2,
+    "rope_lit_top_y": 509
+   },
+   {
+    "i": 5,
+    "x": 691.2,
+    "y": 521.0,
+    "scale": 1.0,
+    "pennant_w_px": 138.2,
+    "pennant_h_px": 191.2,
+    "rope_lit_top_y": 525
+   },
+   {
+    "i": 6,
+    "x": 844.8,
+    "y": 524.0,
+    "scale": 1.0,
+    "pennant_w_px": 138.2,
+    "pennant_h_px": 191.2,
+    "rope_lit_top_y": 528
+   },
+   {
+    "i": 7,
+    "x": 998.4,
+    "y": 503.0,
+    "scale": 1.0,
+    "pennant_w_px": 138.2,
+    "pennant_h_px": 191.2,
+    "rope_lit_top_y": 507
+   },
+   {
+    "i": 8,
+    "x": 1152.0,
+    "y": 475.0,
+    "scale": 1.0,
+    "pennant_w_px": 138.2,
+    "pennant_h_px": 191.2,
+    "rope_lit_top_y": 479
+   },
+   {
+    "i": 9,
+    "x": 1305.6,
+    "y": 435.0,
+    "scale": 1.0,
+    "pennant_w_px": 138.2,
+    "pennant_h_px": 191.2,
+    "rope_lit_top_y": 439
+   },
+   {
+    "i": 10,
+    "x": 1459.2,
+    "y": 370.0,
+    "scale": 1.0,
+    "pennant_w_px": 138.2,
+    "pennant_h_px": 191.2,
+    "rope_lit_top_y": 374
+   }
+  ],
+  "hook_kind": "plain rope (no rings): the pennant's own rope loop (kit-flag top centre 150,1) ties onto the rope at the hook point",
+  "perspective": "rope hangs frontal across the cove at one depth -> one scale for all ten (1.0 = pennant_w_px)",
+  "pennant_bottom_max_y": 715.2,
+  "board_clear_below_y": 788,
+  "registration_mean_abs_diff_vs_r3_strip": {
+   "chest": 17.9,
+   "campfire": 9.6,
+   "palisade": 5.9,
+   "water_bottom": 3.0
+  },
+  "seam": {
+   "bottom_rows_mean_new": [
+    135.0,
+    207.2,
+    231.3
+   ],
+   "bottom_rows_mean_r3_strip": [
+    129.5,
+    206.6,
+    229.2
+   ]
+  },
+  "slate": null,
+  "hook_rule": "hook y = measured lit band of the rope at that column - 4 px (the rope centre line), so the pennant loop wraps over the rope"
+ },
+ "desktop": {
+  "file": "keyed/nau-backdrop-desktop.png",
+  "size": [
+   2752,
+   1536
+  ],
+  "half_file_note": "the game uses a 1376 x 768 half: divide every number by 2",
+  "hooks": [
+   {
+    "i": 1,
+    "x": 876.5,
+    "y": 449,
+    "scale": 1.0,
+    "pennant_w_px": 105.0,
+    "pennant_h_px": 145.2
+   },
+   {
+    "i": 2,
+    "x": 995,
+    "y": 477.5,
+    "scale": 1.0,
+    "pennant_w_px": 105.0,
+    "pennant_h_px": 145.2
+   },
+   {
+    "i": 3,
+    "x": 1109,
+    "y": 497.5,
+    "scale": 1.0,
+    "pennant_w_px": 105.0,
+    "pennant_h_px": 145.2
+   },
+   {
+    "i": 4,
+    "x": 1233,
+    "y": 512.5,
+    "scale": 1.0,
+    "pennant_w_px": 105.0,
+    "pennant_h_px": 145.2
+   },
+   {
+    "i": 5,
+    "x": 1372,
+    "y": 520,
+    "scale": 1.0,
+    "pennant_w_px": 105.0,
+    "pennant_h_px": 145.2
+   },
+   {
+    "i": 6,
+    "x": 1510,
+    "y": 514,
+    "scale": 1.0,
+    "pennant_w_px": 105.0,
+    "pennant_h_px": 145.2
+   },
+   {
+    "i": 7,
+    "x": 1632.5,
+    "y": 502.5,
+    "scale": 1.0,
+    "pennant_w_px": 105.0,
+    "pennant_h_px": 145.2
+   },
+   {
+    "i": 8,
+    "x": 1758.5,
+    "y": 482.5,
+    "scale": 1.0,
+    "pennant_w_px": 105.0,
+    "pennant_h_px": 145.2
+   },
+   {
+    "i": 9,
+    "x": 1876.5,
+    "y": 454,
+    "scale": 1.0,
+    "pennant_w_px": 105.0,
+    "pennant_h_px": 145.2
+   },
+   {
+    "i": 10,
+    "x": 1991,
+    "y": 416,
+    "scale": 1.0,
+    "pennant_w_px": 105.0,
+    "pennant_h_px": 145.2
+   }
+  ],
+  "hook_kind": "painted brass snap ring on the rope; the anchor is the centre of the lower (hanging) ring, the pennant's rope loop goes through it",
+  "spacing_px": [
+   118.5,
+   114,
+   124,
+   139,
+   138,
+   122.5,
+   126.0,
+   118.0,
+   114.5
+  ],
+  "perspective": "rope hangs at one depth across the back of the bay; the ten rings are painted the same size -> one scale",
+  "pennant_bottom_max_y": 665.2,
+  "board_clear_below_y": 675.2,
+  "note": "at 1440x900 cover the r4 board top sits at about image y 597; the pennants reach y 665, so the board must start ~40 css lower or the pennants run at scale 0.8 (bottom 636)",
+  "slate": null
+ },
+ "pennant_art": "reuse ../r3-art/keyed/kit-flag-{plain,hit,miss}.png (300 x 415, loop top centre at 150,1): place top-centre on the hook, width = pennant_w_px * scale",
+ "slate_note": "no slate painted in: the centre of both scenes is the rope sag and the title plate; the count stays a game-rendered element"
+}

@@ -1,0 +1,47 @@
+{
+ "id": "sfx_01_raft_press",
+ "take": 1,
+ "endpoint": "fal-ai/elevenlabs/sound-effects/v2",
+ "request_id": "01a0d83d-0420-7723-9733-3f3aea1c6562",
+ "utc": "2026-09-25T11:04:36.754532Z",
+ "payload": {
+  "text": "A single soft, warm wooden tick: a fingertip pressing on a small raft of thick round logs. A short, dull, hollow knock with a tiny rope squeak. Close, dry, gentle, cartoon style, very short, no reverb, silence after.",
+  "duration_seconds": 0.5,
+  "prompt_influence": 0.7,
+  "loop": false,
+  "output_format": "pcm_48000"
+ },
+ "payload_sha256": "9a24aa8668d97a67",
+ "retake_reason": null,
+ "wall_s": 4.4,
+ "result_headers": {
+  "x-fal-billable-units": "1",
+  "x-fal-served-from": "80c7452e-b5ce-4124-b3fd-0b9144416f06",
+  "x-fal-request-id": "01a0d83d-0420-7723-9733-3f3aea1c6562"
+ },
+ "status_body": {
+  "status": "COMPLETED",
+  "request_id": "01a0d83d-0420-7723-9733-3f3aea1c6562",
+  "response_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d83d-0420-7723-9733-3f3aea1c6562",
+  "status_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d83d-0420-7723-9733-3f3aea1c6562/status",
+  "cancel_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d83d-0420-7723-9733-3f3aea1c6562/cancel",
+  "logs": null,
+  "metrics": {
+   "inference_time": 2.2339999675750732
+  }
+ },
+ "cost_pro_rata_usd": 0.001,
+ "cost_worst_usd": 0.001,
+ "status": "ok",
+ "file": "sfx_01_raft_press_take1.wav",
+ "bytes": 92204,
+ "audio": {
+  "url": "https://v3b.fal.media/files/b/0aabd553/plvtAmvw-uNaJh_PRbUxW_sound_effect.wav",
+  "content_type": "audio/L16; rate=48000; channels=2",
+  "file_name": "sound_effect.wav",
+  "file_size": 92204
+ },
+ "billable_units": 1.0,
+ "billed_usd": 0.002,
+ "note": "fal returned RIFF/WAV (content-type audio/L16 48k stereo) although pcm_48000 was requested; renamed .pcm -> .wav, bytes untouched"
+}

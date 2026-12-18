@@ -1,0 +1,12 @@
+import puppeteer from 'puppeteer-core';
+import { pathToFileURL } from 'node:url';
+const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--force-color-profile=srgb'] });
+const page = await browser.newPage();
+await page.setViewport({ width: 1180, height: 900, deviceScaleFactor: 1 });
+await page.goto(pathToFileURL(process.argv[2]).href, { waitUntil: 'load' });
+await new Promise(r => setTimeout(r, 1500));
+const h = await page.evaluate(() => document.documentElement.scrollHeight);
+console.log('page height', h);
+await page.screenshot({ path: process.argv[3], fullPage: true });
+await browser.close();

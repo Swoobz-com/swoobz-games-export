@@ -1,0 +1,1009 @@
+/* WACKER MOLE — SWOOBZ ARCADE styling.
+ *
+ * Palette is step 1 of assets/swoobz-arcade-style-guide_3.html (Boardwalk Neon).
+ * The board art itself is still greybox; this file now carries a real palette.
+ *
+ * RG-C5: every duration below is a constant. Nothing scales with the bank, the
+ * streak or the session — the pop is the same pop at 0.96x and at 5000x.
+ */
+:root {
+  /* ── SWOOBZ ARCADE palette ───────────────────────────────────────────────
+   * Six base tones, one brand accent, five tier colours. Nothing else is a
+   * colour.
+   *
+   * WHY THE TIERS MOVED. WILD used to be #f0873c — an orange 39 RGB units from
+   * the brand beanie orange, i.e. effectively the same colour. The rare rungs
+   * were dressed in the brand's everyday colour, so nothing on the board said
+   * "rare" before you had read a number. Orange now belongs to Swoobz alone.
+   *
+   * The guide gives THREE tier colours; this engine has FIVE tiers, and its top
+   * rung is MAD (24.00x), not WILD (4.80x) — so the guide's "hot, dangerous,
+   * rare" magenta is promoted to MAD, where it is actually true. BOLD and WILD
+   * were SEARCHED, not eyeballed: maximise the minimum CIEDE2000 distance over
+   * all ten pairs, subject to every rung clearing 4.5:1 on the stage and
+   * staying dE >= 28 from brand orange. Result: closest pair WILD/MAD at
+   * dE 22.1 (JND is ~1); adjacent rungs 45.9 / 26.2 / 22.3 / 22.1.
+   * Re-run that search before changing any of these five. */
+  --bg: #0B0D14;        /* Ink — page ground, never a card */
+  --cabinet: #12141F;   /* outer frame */
+  --panel: #191C2B;     /* cards, side rail */
+  --panel2: #21253A;    /* buttons, raised chips */
+  --line: #2C3149;      /* borders, dividers */
+  --ink: #FFF6E8;       /* cream, NOT white — pure white reads spreadsheet */
+  --dim: #948DA6;
+  --brand: #FF7A1A;     /* Swoobz orange. Identity only. NEVER a tier. */
+  --brand-lit: #FFA24D;
+  --dirt: #1A1426;      /* Stage — fallback under the rooftop backdrop */
+  --slab: #4B565E;      /* rooftop concrete rim, sampled from the backdrop */
+  --hole: #0C0813;
+
+  --safe: #38E08A;
+  --steady: #35B7FF;
+  --bold: #857BF4;
+  --wild: #F316E4;
+  --mad: #FF2D6F;
+  --cash: #38E08A;      /* Collect shares SAFE green — cashing out IS the safe move */
+
+  --pop: 180ms;      /* crew rising out of a hole   */
+  --duck: 140ms;     /* crew dropping back down     */
+  --hit: 220ms;      /* the bonk                    */
+  --reveal: 320ms;   /* fox / payout reveal         */
+
+  /* ── THE MOTION SPEC (style guide 05) ──────────────────────────────────────
+   * All four numbers below come straight off that table and none of them is a
+   * taste call. RG-C5: they are constants, and nothing here reads the bank, the
+   * win, the stake, the streak or the session — a MAD board deals on the same
+   * clock as a SAFE one.
+   *
+   * The per-crew part of the stagger is NOT here: it is written onto each cell
+   * as `--rise-delay` by draw(), because it is a function of the offer's
+   * ORDINAL in the deal (0,1,2) and CSS cannot count that. DEAL_STAGGER_MS in
+   * game.js owns the step; change one, change the other. */
+  --sign-lag: 60ms;  /* the sign lands AFTER the character, never with it       */
+  --rim-lag: 60ms;   /* "Rim lights at 60ms" — the hole reacts before the number */
+  --rim: 160ms;      /* how long the rim takes to come up                       */
+
+  /* ── THE COMIC IMPACT BURST (style guide 07) ───────────────────────────────
+   * 640ms / 280ms / 400ms are the guide's own live implementation, read out of
+   * assets/swoobz-arcade-style-guide_3.html rather than guessed at. */
+  --burst: 640ms;    /* pop, hold, drift up, gone   */
+  --lines: 280ms;    /* the speed lines fire and go  */
+  --shake: 180ms;    /* one shake pass; it runs twice */
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  padding-bottom: 32px;
+}
+
+/* ── header ─────────────────────────────────────────────────────────────── */
+/* wraps rather than overflowing: at 412px the status chip ran off the right
+ * edge of the viewport and took the document's horizontal scroll with it */
+.top {
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  padding: 14px 20px; border-bottom: 1px solid var(--line);
+  background: linear-gradient(180deg, var(--cabinet), var(--bg));
+}
+.brand { font-weight: 800; letter-spacing: 1px; font-size: 18px; }
+.brand span { color: var(--brand); }
+.titleblock { flex: 1; }
+.titleblock h1 { margin: 0; font-size: 17px; letter-spacing: 2.5px; font-weight: 700; }
+.sub { margin: 0; font-size: 11px; color: var(--dim); letter-spacing: .5px; }
+.chip {
+  font: 600 10px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 1px; color: var(--brand-lit);
+  border: 1px solid #533b1e; background: #241a10;
+  padding: 6px 9px; border-radius: 999px; white-space: nowrap;
+}
+
+/* ── layout ─────────────────────────────────────────────────────────────── */
+.stage {
+  display: grid; grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 20px; padding: 20px; max-width: 1180px; margin: 0 auto;
+}
+/* minmax(0, 1fr), NOT 1fr — and this is a touch-correctness fix, not tidiness.
+ * `1fr` is shorthand for minmax(AUTO, 1fr), and that auto floor is the track's
+ * items' min-content width. On one column that puts the RECEIPT in the same
+ * track as the board, and the receipt is a <pre> with white-space:pre whose
+ * lines are ~70 monospace characters ("beat  1  WHACK WILD   0.96x -> 4.80x
+ * p=96/480 (20.00%)  u=310  CLEAN"). So the moment the first whack is logged
+ * the column jumps to ~423px inside a 412px stage and the page scrolls
+ * sideways — clipping the board's right-hand column of holes AND the right half
+ * of COLLECT. Measured on a played round at 412x915: scrollWidth 443 vs a 412
+ * viewport, and hiding .receiptbox alone brought it back to 412.
+ * PRE-EXISTING (it needs a played round to show, so a fresh-load check misses
+ * it entirely) and the same class of defect as the landscape one below: a
+ * control the player cannot reliably hit. */
+@media (max-width: 900px) { .stage { grid-template-columns: minmax(0, 1fr); } }
+
+/* The landscape-phone overrides live at the BOTTOM of this file — see the block
+ * after the rail. They must come after .board / .boardwrap / .actions or they
+ * lose to those rules on source order at equal specificity. */
+
+/* ── board ──────────────────────────────────────────────────────────────── */
+/* min-width:0 because this is a GRID ITEM, and grid items default to
+ * min-width:auto — "never narrower than my own min-content". This box carries
+ * the meter hint, the entry control and the prompt, all of which are SENTENCES
+ * now, so without this any one of them could set the page's width instead of
+ * wrapping. (The overflow actually measured on a phone came from the receipt,
+ * not from here — see the .stage note above — but the same trap is open on
+ * this side of the grid and costs one declaration to close.) */
+.boardwrap {
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: 16px; padding: 16px; min-width: 0;
+}
+.boardhead { display: flex; align-items: baseline; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+.beatno { font: 700 11px/1 ui-monospace, monospace; letter-spacing: 1.5px; color: var(--dim); }
+.prompt { font-size: 13px; color: var(--dim); }
+
+/* The board was capped at 470px while its column is ~800px wide, which made
+ * every cell 142px and left the crew fighting the offer plaque for room. The
+ * cap is presentation, not geometry — the grid is 3x3 at any size — so it is
+ * raised to give the art somewhere to live. */
+/* THE ROOFTOP. The board no longer sits on a flat panel — it stands on the
+ * actual 16-bit rooftop, so the crew are climbing out of a real place instead
+ * of out of a brown rectangle.
+ * `image-rendering: pixelated` is not decoration here: without it the browser
+ * bilinearly smooths the backdrop on every non-integer scale and the whole
+ * point of drawing it on a pixel grid is lost.
+ * The gradient on top is a scrim, not a look: it darkens the floor just enough
+ * that the crew and their offer plaques stay the brightest things on screen —
+ * the style guide's rule that characters are the only fully-lit thing. */
+.board {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  border-radius: 12px; padding: 12px;
+  max-width: 560px; margin: 0 auto;
+  position: relative; isolation: isolate;
+  background:
+    linear-gradient(180deg, rgba(11,13,20,.62), rgba(11,13,20,.30) 42%, rgba(11,13,20,.55)),
+    url('assets/rooftop.png') center 100% / 330% auto no-repeat,
+    var(--dirt);
+  image-rendering: pixelated;
+  box-shadow: inset 0 0 0 3px #000, 0 6px 0 rgba(0,0,0,.85);
+}
+.hole {
+  position: relative; aspect-ratio: 1 / 1.02;
+  display: flex; align-items: flex-end; justify-content: center;
+  border: 0; padding: 0; background: transparent; font: inherit; color: inherit;
+}
+/* THE HOLE — two halves of one 72x34 pixel sprite (art/_make-hole.mjs).
+ * It replaced a pair of CSS `border-radius: 50%` ellipses, which were the only
+ * smooth anti-aliased curves on a board where everything else is drawn on a
+ * chunky grid. That single mismatch of MATERIAL was why the holes read as
+ * unfinished regardless of what colour they were given — no amount of tinting
+ * fixes a vector shape sitting in a pixel world.
+ * .pit is the opening and its far rim, behind the crew; .lip is the near kerb,
+ * in front of the crew. Both are drawn from the same ellipse in one pass so
+ * their shared edge lines up exactly and no seam shows. */
+/* Both halves are written into their OWN full 72x34 canvas with the other half
+ * left transparent, so they are drawn at the SAME box and line up by
+ * construction — no background-position arithmetic to get wrong. */
+.pit {
+  position: absolute; z-index: 0; left: 4%; right: 4%; bottom: 5%;
+  aspect-ratio: 72 / 34;
+  background: url('assets/hole-back.png') center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+/* THE FRONT RIM of the hole, painted OVER the character so a crew member reads
+ * as coming OUT of the ground rather than standing on top of it. It is the
+ * near half of the same ellipse as .pit, clipped so only the front kerb shows.
+ * Sibling of .crew and later in the document, so it wins the paint order
+ * without needing a z-index war — and it does NOT move when the crew rises or
+ * ducks, which is what sells the emergence. */
+.lip {
+  position: absolute; z-index: 2; left: 4%; right: 4%; bottom: 5%;
+  aspect-ratio: 72 / 34; pointer-events: none;
+  background: url('assets/hole-front.png') center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+.hole.empty { cursor: default; }
+.hole.live { cursor: pointer; }
+.hole.live:hover .crew, .hole.live:focus-visible .crew { transform: translateY(-4px); }
+.hole:focus-visible { outline: 2px solid var(--steady); outline-offset: 4px; border-radius: 12px; }
+
+/* A CELL IS NOT TAPPABLE UNTIL ITS OWN CREW HAS STARTED TO RISE.
+ * The deal is staggered now (see --rise-delay), so a cell at the back of the
+ * queue is a live button standing over an empty hole for up to --rise-delay
+ * milliseconds. That is the same defect class the mobile audit measured and
+ * fixed — a tap resolving a whack the player did not choose — only arriving
+ * from the time axis instead of the space axis, and it is worst exactly where
+ * it costs most: the climb deals up to NINE offers at once.
+ * pointer-events is a discrete property, so it flips at the animation's
+ * midpoint; `backwards` holds the inert value through the delay. The keydown
+ * path (keys 1-9) calls whack() directly and is deliberately NOT gated by this
+ * — a keyboard player has no cursor to mis-aim. */
+@keyframes armcell { from { pointer-events: none; } to { pointer-events: auto; } }
+.hole.live { animation: armcell var(--pop) linear var(--rise-delay, 0ms) backwards; }
+
+/* ── THE RIM LIGHT — the hole tells you the risk before your eye gets to the
+ * number ───────────────────────────────────────────────────────────────────
+ * Style guide 05: "Rim lights at 60ms" on the rise, and 06: "the hole rim blows
+ * to full white for 60ms on hit, then falls back to tier color". This is the
+ * one the handoff calls the strongest missing idea, because the hole is where
+ * the eye already is when a crew member arrives.
+ *
+ * HOW IT IS DRAWN, AND WHY NOT A GLOW. The guide bans soft blurred shadows
+ * ("modern-SaaS, not arcade") and a blur under a pixel sprite is doubly wrong.
+ * `drop-shadow` with ZERO blur follows the sprite's ALPHA, so chaining three of
+ * them at hard 3px offsets traces the hole's actual ellipse in a chunky
+ * stepped outline — a 16-bit rim light, not a bloom. It is the same technique
+ * .plush already uses for its hard drop shadow, and it needs no new element.
+ *
+ * WHERE IT IS DRAWN. On .pit (behind the crew) it dilates up and sideways, so
+ * it rings the character without ever painting over it. On .lip (in FRONT of
+ * the crew) it may only go DOWN, away from the character, or the front kerb
+ * would smear tier colour across the crew's feet.
+ *
+ * THE COLOUR IS THE CELL'S TIER AND CAN NEVER BE THE FOX'S.
+ * `--fur` is read from the .hole, which carries `tier-<id>` from the moment the
+ * offer is dealt and never changes for the life of the cell. The `.fox` class
+ * that repaints --fur red is applied to .crew and .plaque only, so it cannot
+ * reach these. Keep it that way: a rim that turned red under the fight cloud
+ * would announce the outcome from under the cover, and — unlike every leak this
+ * game has had so far — it would be a COLOUR, which _qa-outcomeleak.mjs (a text
+ * digest) could not see.
+ * Every stop below carries a var(--fur, ...) fallback because .ducking is added
+ * to EVERY cell, empty ones included, and an empty cell has no tier. */
+@keyframes rimon {
+  from { filter: drop-shadow(0 0 0 rgba(0,0,0,0)) drop-shadow(0 0 0 rgba(0,0,0,0)) drop-shadow(0 0 0 rgba(0,0,0,0)); }
+  to   { filter: drop-shadow(0 -3px 0 var(--fur, rgba(0,0,0,0)))
+                 drop-shadow(-3px 0 0 var(--fur, rgba(0,0,0,0)))
+                 drop-shadow(3px 0 0 var(--fur, rgba(0,0,0,0))); }
+}
+/* 27% of --hit is 59ms — the guide's 60ms white flash, expressed as a fraction
+ * so it stays 60ms if --hit ever moves. Cream, not white: this file has no pure
+ * white in it (see --ink). */
+@keyframes rimhit {
+  0%, 27% { filter: drop-shadow(0 -3px 0 var(--ink)) drop-shadow(-3px 0 0 var(--ink)) drop-shadow(3px 0 0 var(--ink)); }
+  100%    { filter: drop-shadow(0 -3px 0 var(--fur, rgba(0,0,0,0)))
+                    drop-shadow(-3px 0 0 var(--fur, rgba(0,0,0,0)))
+                    drop-shadow(3px 0 0 var(--fur, rgba(0,0,0,0))); }
+}
+@keyframes rimout {
+  from { filter: drop-shadow(0 -3px 0 var(--fur, rgba(0,0,0,0)))
+                 drop-shadow(-3px 0 0 var(--fur, rgba(0,0,0,0)))
+                 drop-shadow(3px 0 0 var(--fur, rgba(0,0,0,0))); }
+  to   { filter: drop-shadow(0 0 0 rgba(0,0,0,0)) drop-shadow(0 0 0 rgba(0,0,0,0)) drop-shadow(0 0 0 rgba(0,0,0,0)); }
+}
+@keyframes lipon  { from { filter: drop-shadow(0 0 0 rgba(0,0,0,0)); }
+                    to   { filter: drop-shadow(0 3px 0 var(--fur, rgba(0,0,0,0))); } }
+@keyframes liphit { 0%, 27% { filter: drop-shadow(0 3px 0 var(--ink)); }
+                    100%    { filter: drop-shadow(0 3px 0 var(--fur, rgba(0,0,0,0))); } }
+@keyframes lipout { from { filter: drop-shadow(0 3px 0 var(--fur, rgba(0,0,0,0))); }
+                    to   { filter: drop-shadow(0 0 0 rgba(0,0,0,0)); } }
+
+/* SOURCE ORDER IS THE CASCADE HERE. All six selectors below are (0,3,0), so the
+ * later one wins whenever a cell carries more than one state class — and cells
+ * routinely do: a cleanly whacked cell is live+bonked+clean+ducking at once.
+ * live -> bonked -> ducking, in that order, is the beat. Do not reorder. */
+.hole.live .pit { animation: rimon var(--rim) ease-out calc(var(--rise-delay, 0ms) + var(--rim-lag)) both; }
+.hole.live .lip { animation: lipon var(--rim) ease-out calc(var(--rise-delay, 0ms) + var(--rim-lag)) both; }
+.hole.bonked .pit { animation: rimhit var(--hit) ease-out both; }
+.hole.bonked .lip { animation: liphit var(--hit) ease-out both; }
+.hole.ducking .pit { animation: rimout var(--duck) ease-in both; }
+.hole.ducking .lip { animation: lipout var(--duck) ease-in both; }
+
+/* THE CREW — the real plush plates from art/crew/keyed, normalised onto one
+ * camera by art/_normalize-plates.mjs. */
+/* Absolutely positioned on purpose: a crew member is TALLER than its hole —
+ * that is what popping out of a hole means. In flow it stretched the grid row
+ * and pushed the bottom row of crew down over the action buttons. */
+/* A crew member must FIT ITS OWN CELL. It is taller than the pit it stands in,
+ * but if it is taller than the cell then two offers dealt to vertically
+ * adjacent holes overlap and clip each other's tier label — which happens
+ * often, because the dealer picks holes freely. Width drives every inner
+ * height here, so width is the dial: keep crew height <= hole height.
+ * The 16-bit plate is 512x466, so height = width x 0.91 — WIDER than tall,
+ * where the plush plate was taller than wide (x1.153). That freed a lot of
+ * vertical room, so the crew is widened to 84% of the cell for more presence;
+ * it still lands at only ~75% of the cell's height. Widen much further and
+ * vertically adjacent crew start to collide — that is the constraint, not
+ * taste, and it is why this number is written down rather than eyeballed. */
+/* pointer-events:none is a CORRECTNESS fix, not a tidy-up. The `rise` keyframe
+ * starts the crew at translateY(120%), so for the first frames of every deal a
+ * crew member hangs up to 85.6px BELOW its own cell — measured — and on a phone
+ * a cell is only ~94px tall. With the sprite hit-testable, a tap aimed at the
+ * hole underneath landed on the hole ABOVE it (resolving a whack the player
+ * never chose, against a different tier and multiplier) or on a dead cell,
+ * where it vanished with no feedback at all.
+ * The click handler lives on the .hole button, so making the sprite transparent
+ * to pointers sends every tap to the cell it is geometrically inside. The
+ * alternative — overflow:hidden on .hole — would fix the same bug but CLIP THE
+ * FIGHT CLOUD, which is 265% of the crew's width by design. */
+/* THE DEAL STAGGER (style guide 05: "Stagger cards 60ms apart... Never all at
+ * once"). The board used to pop all three crew on the same frame — measured at
+ * a 0.0ms spread, identical transforms on every crew on every frame — which
+ * reads as one event instead of as three separate offers arriving.
+ *
+ * `backwards` IS LOAD-BEARING, not tidiness. Without a fill mode an element
+ * sits in its NORMAL state during an animation-delay, so a delayed crew would
+ * be fully visible at rest, then snap down to translateY(120%) and rise — worse
+ * than no stagger at all, and it would also measure as no stagger, because
+ * "first visible" would still be frame 0 for all three. `backwards` holds the
+ * from-state (opacity 0, below the hole) through the delay instead.
+ *
+ * --rise-delay is written per cell by draw() from the offer's ORDINAL, never
+ * from the hole index — see the note there. */
+.crew {
+  position: absolute; z-index: 1; left: 8%; right: 8%; bottom: 13%;
+  pointer-events: none;
+  transition: transform var(--pop) cubic-bezier(.22,1.2,.4,1);
+  animation: rise var(--pop) cubic-bezier(.22,1.2,.4,1) var(--rise-delay, 0ms) backwards;
+}
+/* The sprite is the only element in flow, so it alone sets .crew's height —
+ * which is what the fight-cloud coverage gate measures. Keep it that way. */
+/* 16-BIT SPRITES. `pixelated` is mandatory — the default bilinear filter turns
+ * a chunky sprite into mush at any non-integer scale, which is exactly what the
+ * board does when its width is fluid. The drop-shadow is a HARD offset with no
+ * blur: the style guide bans soft shadows because they read modern-SaaS rather
+ * than arcade, and a blurred shadow under a pixel sprite is doubly wrong. */
+.plush {
+  display: block; width: 100%; height: auto;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 3px 0 rgba(0,0,0,.7));
+  -webkit-user-drag: none; user-select: none;
+}
+@keyframes rise { from { transform: translateY(120%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes duck { to { transform: translateY(120%); opacity: 0; } }
+/* THE SQUASH IS TWO-AXIS NOW (style guide 05: "Squash to scale(1.15, .82) at
+ * 35%, recover"). It used to squash vertically only — measured sy 0.821 with sx
+ * pinned at exactly 1.000 — which reads as the character being pushed DOWN
+ * rather than as something hitting it: a real impact conserves the silhouette's
+ * area, so what leaves the height has to arrive in the width.
+ * 35% of --hit (220ms) is 77ms, and that frame is now the game's whole impact
+ * beat: the squash peaks there, the wooden thock fires there (BONK_CONTACT_MS)
+ * and the comic burst lands there (IMPACT_AT_MS). Move this and move those. */
+@keyframes bonk {
+  0%   { transform: translateY(0) scale(1, 1); }
+  35%  { transform: translateY(16%) scale(1.15, .82); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+/* `@keyframes burst` used to live here — declared, referenced by nothing, since
+ * before the art landed. It was a plain scale-and-fade and is NOT what section
+ * 07 describes, so it is deleted rather than pressed into service; the real
+ * thing is `burstpop` + `speedfan` further down, which needs an overshoot, a
+ * held beat and a drift-up exit and cannot be expressed in one to-frame. */
+
+.hole.ducking .crew { animation: duck var(--duck) ease-in forwards; }
+.hole.bonked .crew { animation: bonk var(--hit) ease-out; }
+
+/* THE CLEAN BEAT. The fight cloud is the BUST animation now (Tim, 2026-08-17:
+ * "the fight cloud is only when it's a fox"), so a whack that PAYS needs its own
+ * distinct beat — otherwise every outcome looks the same, which was the actual
+ * complaint. The crew member bobs as it hands the multiplier over and the plaque
+ * flashes its tier colour.
+ * RG-C5: fixed durations, and IDENTICAL at 1.03x and 24.00x. Nothing here scales
+ * with the win, the bank, the streak or the stake. */
+@keyframes cheer {
+  30% { transform: translateY(-9%) scale(1.04); }
+  100% { transform: translateY(0) scale(1); }
+}
+@keyframes plaquepop {
+  0%   { background: rgba(238,240,244,.96); }
+  25%  { background: var(--fur); }
+  100% { background: rgba(238,240,244,.96); }
+}
+.hole.clean .crew { animation: cheer 300ms ease-out; }
+.hole.clean .plaque { animation: plaquepop 300ms ease-out; }
+
+/* The multiplier flying to the bank. This is the clearest statement the game can
+ * make about where the money just went — cause and effect in one motion, which
+ * is also how a new player learns that the number on the chest becomes the bank.
+ * Fixed to the viewport because it travels between two different containers. */
+.fly {
+  position: fixed; z-index: 200; pointer-events: none;
+  transform: translate(-50%, -50%);
+  font: 800 20px/1 ui-monospace, monospace; color: #7ee0a8;
+  text-shadow: 0 2px 8px rgba(0,0,0,.8);
+  transition: transform 380ms cubic-bezier(.4,0,.2,1), opacity 380ms ease-in;
+}
+
+/* THE OFFER PLAQUE — a marker on the rim of the hole the crew member is
+ * climbing out of. It carries the whole offer in one block: which tier, what
+ * you land on, and the published chance of landing it.
+ *
+ * It was tried across the chest first and that was wrong twice over — it buried
+ * the character art, and since the plate already wears a knitted wordmark it
+ * read as the animal holding up a placard. At the rim it covers only the paws,
+ * so the face, shades and sweater stay visible and the species still tells you
+ * the tier at a glance.
+ *
+ * The cell's four layers are ordered here and nowhere else — pit 0, crew 1,
+ * lip 2, plaque 3 — because they are all SIBLINGS in one stacking context, so a
+ * plain z-index is enough and is honest about the order.
+ * This element deliberately does not live inside .crew: .crew is a stacking
+ * context (z-index + animated transform), so anything inside it is sealed under
+ * .crew's own layer and the rim would paint over it at any inner z-index. That
+ * is why the readout is a sibling and not a child. */
+/* A SIGN THE CREW HOLD UP, not a banner across the cell. It used to span 94%
+ * of the cell and sit at the bottom, which made every character a head above a
+ * placard — the art we generated was mostly hidden behind its own price tag.
+ * Now it is ~68% wide and sits at hand height, so it reads as something the
+ * crew member is holding out to you. */
+.plaque {
+  position: absolute; z-index: 3; left: 16%; right: 16%; bottom: 13%; pointer-events: none;
+  background: rgba(238,240,244,.97); color: #12151b;
+  border-radius: 5px; padding: 3px 0 2px; text-align: center;
+  /* The tier stripe is an INSET SHADOW, not a border-top. A 3px top border on a
+   * rounded box pinches to a visible wedge at both top corners, where it has to
+   * terminate against side borders that are 0px wide — obvious at 6x zoom. An
+   * inset shadow is clipped to the padding box, so it follows the radius all the
+   * way round and simply stops. padding-top absorbs the 3px the border used to
+   * occupy, so the plaque's height is UNCHANGED — which matters, because the
+   * landscape layout fits all nine holes with very little margin to spare. */
+  box-shadow: 0 2px 0 #000, inset 0 2px 0 var(--fur);
+  /* THE SIGN LANDS AFTER THE CHARACTER (style guide 05: "price card fades in at
+   * 60ms delay"). The plaque used to track the crew frame for frame — measured
+   * at 0.12/0.12, 0.24/0.24 — so the character and its price arrived as one
+   * object and there was nothing to read first. Sixty milliseconds is enough to
+   * make it two events: somebody comes up, and THEN they hold out a number.
+   * Same `backwards` requirement as .crew, for the same reason. */
+  animation: rise var(--pop) cubic-bezier(.22,1.2,.4,1)
+             calc(var(--rise-delay, 0ms) + var(--sign-lag)) backwards;
+}
+/* the plaque belongs to the offer, so it leaves when the offer does */
+.hole.ducking .plaque { animation: duck var(--duck) ease-in forwards; }
+/* While the fight cloud is playing, the crew layer (which OWNS the cloud) rises
+ * above the rim and the plaque. Otherwise a white sign sits on top of a brawl
+ * puff — and, worse, whatever the plaque is showing stays readable through the
+ * one moment the game exists to keep hidden. The cloud is a child of .crew, so
+ * lifting .crew lifts the cover with it. */
+.hole.bonked .crew { z-index: 5; }
+
+/* Two lines, not three. The plaque has to sit in a ~145px cell alongside a
+ * character; a third line turned the crew into disembodied heads and buried the
+ * hole rim the whole layer order exists to show. Tier and chance share a line. */
+.mult { display: block; font: 800 clamp(11px, 1.9vw, 14px)/1.15 ui-monospace, monospace; letter-spacing: -.4px; }
+/* NOT called .sub — that class is already the header's subtitle, and reusing it
+ * silently restyled the page header in monospace. Scope new names. */
+/* No nowrap. A 412px viewport gives each cell ~99px and this line needs ~103px
+ * at 9px mono, so nowrap made neighbouring cells' offers overlap each other —
+ * two different tiers' text on top of one another is a misread waiting to
+ * happen. Letting it wrap costs one line on a phone and nothing on desktop. */
+.offerline {
+  display: block; font: 600 7.5px/1.25 ui-monospace, monospace; color: #4a5262;
+  padding: 0 3px;
+}
+.tiername { font-weight: 800; letter-spacing: 1px; color: #2b303a; }
+.chance { font: inherit; color: inherit; }
+/* Below ~470px a cell is under 110px and "SAFE · 93.20% clean" wraps to a third
+ * line, which pushes the plaque up over the crew until only heads show. The
+ * number is the load-bearing part; the word is not. It is dropped here and the
+ * meaning is stated once under the board instead, so nothing is actually lost.
+ * The PERCENTAGE ITSELF is never abbreviated — it is the published chance the
+ * player is committing against, and rounding it to save pixels would make the
+ * screen disagree with the engine. */
+@media (max-width: 470px) { .cleanword { display: none; } }
+
+.tier-safe   { --fur: var(--safe); }
+.tier-steady { --fur: var(--steady); }
+.tier-bold   { --fur: var(--bold); }
+.tier-wild   { --fur: var(--wild); }
+.tier-mad    { --fur: var(--mad); }
+/* the climb has one tier, so its plaque wears the bonus colour, not a rung */
+.tier-climb  { --fur: var(--wild); }
+
+.fox { --fur: #d64545 !important; }
+.plaque.fox { background: #2a1010; }
+.plaque.fox .mult { color: #ff9d9d; }
+.plaque.fox .chance, .plaque.fox .tiername { color: #c98484; }
+
+/* THE FIGHT CLOUD — the cover for the swap, so COVERAGE is a correctness
+ * property, not a look. It is a child of .crew and centred on it (50%/50%),
+ * NOT positioned by a guessed percentage of the cell: the crew is taller than
+ * its cell and sits at the cell's bottom, so a cell-relative guess left the
+ * character's legs outside the cloud and the swap would have happened in the
+ * open. Anchoring to the crew makes coverage true by construction whatever the
+ * board geometry does.
+ * 265%/46% is MEASURED, not styled by eye: the PNG carries transparent padding
+ * (~80% of the frame is actual cloud), so the box must overshoot the crew to
+ * cover it in INK. At 240%/50% the swap frame covered 99.4% of the crew and the
+ * worst row was 86.5% — and that row is the top one, i.e. the ears, which is
+ * exactly where a rabbit becoming a fox would show. At 265%/46% every row is
+ * 100%. The check lives in _qa-cloudcover.mjs; its control is the impact frame,
+ * which must come back UNCOVERED (~53%) or the instrument is not looking. */
+.cloud {
+  position: absolute; z-index: 4; pointer-events: none;
+  left: 50%; top: 46%;
+  width: 265%; height: auto;
+  transform: translate(-50%, -50%) scale(0.55);
+  transition: transform 90ms ease-out, opacity 110ms ease-out;
+  will-change: transform, opacity;
+}
+
+/* ── THE COMIC IMPACT BURST (style guide 07) ─────────────────────────────────
+ * The onomatopoeia burst. Every number in here — the 24-point polygon, the 10%
+ * larger ink star, the 7px halftone, the 6px stroke, left:58%/top:-4px, the
+ * :nth-child(3n) inward mirror, the 640ms five-stop pop — is read off the
+ * guide's OWN LIVE IMPLEMENTATION, not paraphrased from its prose. Where the
+ * two disagree (the prose says the exit drifts "~14%", the demo goes -50% to
+ * -70%) the demo wins, because the demo is the thing that was looked at.
+ *
+ * ── WHAT THIS EFFECT IS NOT ALLOWED TO KNOW ─────────────────────────────────
+ * The burst fires at the moment of contact, which is BEFORE the player learns
+ * the outcome. It is therefore built to be incapable of expressing one: it is
+ * emitted by window.WackerBurst, whose fire() takes a cell and a TIER and
+ * nothing else, and the tier is printed on the plaque before the player
+ * commits. See THE LAW at the top of js/game.js.
+ *
+ * ── DELIBERATELY NOT BUILT ──────────────────────────────────────────────────
+ * Section 07 also proposes a `xN COMBO!` badge and a `CASHED!` burst on a big
+ * collect. Both were dropped by Tim on 2026-08-17 ("drop both") as RG-C5
+ * violations — one escalates with the streak, the other with the size of the
+ * win, and this game's presentation is not allowed to know either. Do not add
+ * them back off the guide; the guide is not the authority on that question. */
+
+/* A zero-size ANCHOR POINT, so the body and the speed lines share one origin
+ * and one edge clamp. z-index 6 puts the impact above the crew, which is lifted
+ * to 5 while the fight cloud plays — the burst reads as thrown off the
+ * character, in front of the brawl, rather than buried inside it. */
+.burst { position: absolute; left: 58%; top: -4px; z-index: 6; pointer-events: none; }
+/* EDGE CLAMP. Right-column bursts mirror inward or they hang off the bezel on
+ * exactly the cells a right-handed player hits most. 3n matches the board's
+ * `repeat(3, 1fr)`; change one and change the other. */
+.board .hole:nth-child(3n) .burst { left: 40%; }
+
+.bbody {
+  position: absolute; left: 0; top: 0;
+  width: var(--bpx); height: var(--bpx);
+  /* the base state is the PEAK, so that killing the animation (see the
+   * reduced-motion block) leaves a legible burst rather than an invisible one */
+  transform: translate(-50%, -50%) rotate(var(--tilt)) scale(var(--bsize));
+  animation: burstpop var(--burst) linear both;
+}
+/* THE STARBURST and THE INK OUTLINE — the same 24-point polygon, the black one
+ * 10% larger and painted first. The ink edge is what stops a SAFE-green star
+ * dissolving into the dark stage; it is printed-comic anatomy, not a shadow. */
+.bink, .bstar {
+  position: absolute; left: 50%; top: 50%; width: 100%; height: 100%;
+  transform: translate(-50%, -50%);
+  clip-path: polygon(50% 0%,60% 22%,79% 9%,76% 31%,97% 27%,86% 45%,100% 50%,86% 55%,97% 73%,76% 69%,79% 91%,60% 78%,50% 100%,40% 78%,21% 91%,24% 69%,3% 73%,14% 55%,0% 50%,14% 45%,3% 27%,24% 31%,21% 9%,40% 22%);
+}
+.bink { width: 110%; height: 110%; background: #000; }
+/* Flat tier colour with the halftone as a background LAYER over it — the guide
+ * draws these as two stacked elements at .20 opacity; one element with two
+ * layers is the same pixels and one less node per whack. No gradient on the
+ * colour itself: comic ink is flat. */
+.bstar {
+  background:
+    radial-gradient(rgba(0,0,0,.20) 1.2px, rgba(0,0,0,0) 1.3px) 0 0 / 7px 7px,
+    var(--fur);
+}
+/* THE WORD. Cream fill, never tier-coloured (it would vanish into its own
+ * burst), and the black stroke is load-bearing rather than decorative — cream
+ * on the SAFE green is ~1.6:1 on fill alone.
+ * The guide's "never below 5px" is a floor stated at ITS 29px word; what is
+ * actually load-bearing is the RATIO (6/29 of the type size), so the stroke is
+ * scaled with the star and the letters carry the same proportion of ink on a
+ * 172px desktop cell and a 99px phone cell alike.
+ * The text is drawn by ::before from --word, not written as a child node: it is
+ * decorative (the element is aria-hidden), so it must not be announced by a
+ * screen reader, must not be selectable, and must not enter the page's text at
+ * all — the last of which also keeps it out of _qa-outcomeleak.mjs's digest,
+ * where an element that appeared and disappeared across the fight cloud's cover
+ * window would otherwise read as something being said under the cover. */
+.bword {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  font: 800 calc(var(--bpx) * .196)/1 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  letter-spacing: .01em; text-transform: uppercase; white-space: nowrap;
+  color: var(--ink);
+  -webkit-text-stroke: calc(var(--bpx) * .0405) #000;
+  paint-order: stroke fill;
+}
+.bword::before { content: var(--word, ""); }
+
+/* SPEED LINES — 6, or 8 on the two rarest rungs. They sell the force more than
+ * the word does, and they are a SIBLING of .bbody rather than a child so they
+ * do not inherit the burst's tilt, scale or drift. */
+.blines { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.blines i {
+  position: absolute; left: 0; top: 0;
+  width: calc(var(--bpx) * .23); height: calc(var(--bpx) * .027);
+  background: var(--ink); border-radius: 2px;
+  transform-origin: 0 50%;
+  transform: rotate(var(--a)) translateX(calc(var(--bpx) * .095)) scaleX(.2);
+  animation: speedfan var(--lines) ease-out both;
+}
+@keyframes speedfan {
+  from { transform: rotate(var(--a)) translateX(calc(var(--bpx) * .095)) scaleX(.2); opacity: .9; }
+  to   { transform: rotate(var(--a)) translateX(calc(var(--bpx) * .43)) scaleX(1); opacity: 0; }
+}
+/* Five stops, because a burst that only scales in and out reads as a UI toast:
+ * it overshoots to 1.22x, settles, HOLDS while it is read, then is thrown up
+ * off the character and past its own peak as it goes. The 0% frame is
+ * deliberately untilted — the burst spins the last few degrees into place. */
+@keyframes burstpop {
+  0%   { transform: translate(-50%, -50%) rotate(0deg) scale(calc(var(--bsize) * .3));
+         opacity: 0; animation-timing-function: cubic-bezier(.2,1.3,.4,1); }
+  18%  { transform: translate(-50%, -50%) rotate(var(--tilt)) scale(calc(var(--bsize) * 1.22));
+         opacity: 1; animation-timing-function: ease-out; }
+  30%  { transform: translate(-50%, -50%) rotate(var(--tilt)) scale(var(--bsize));
+         opacity: 1; animation-timing-function: linear; }
+  68%  { transform: translate(-50%, -52%) rotate(var(--tilt)) scale(var(--bsize));
+         opacity: 1; animation-timing-function: ease-in; }
+  100% { transform: translate(-50%, -70%) rotate(var(--tilt)) scale(calc(var(--bsize) * 1.3));
+         opacity: 0; }
+}
+
+/* SCREEN SHAKE — style guide 05: "6px amplitude. WILD hits only. If everything
+ * shakes, nothing does." It is wired to MAD ONLY, which is the same call
+ * js/audio.js made for its klaxon and for the same measured reason: a beat
+ * contains WILD 47.8% of the time and MAD 19.5% (200,000 beats against the real
+ * engine — audio.js, RARE_TIERS), so anything hung on WILD fires on half of all
+ * beats and stops being an event. One entry in SHAKE_TIERS; empty that array
+ * and the whole effect is off.
+ *
+ * IT SHAKES .board AND NOT .stage, and that is a correctness choice. On a
+ * landscape phone .actions is `position: fixed` INSIDE .stage, and a transform
+ * on an ancestor makes a fixed descendant position against that ancestor
+ * instead of against the viewport — the pinned SKIP/COLLECT bar would jump off
+ * the bottom of the screen mid-shake, which is the exact reachability defect the
+ * landscape block at the end of this file exists to fix. .board has no fixed
+ * descendants. (.fly is appended to <body>, so it is unaffected either way.) */
+.quake { animation: quake var(--shake) linear 2; }
+@keyframes quake {
+  0%, 100% { transform: translate(0, 0); }
+  25%      { transform: translate(-6px, 2px); }
+  75%      { transform: translate(6px, -2px); }
+}
+
+/* ── THE CLIMB METER ────────────────────────────────────────────────────────
+ * A pixel-arcade progress bar: hard black bezel, chunky segmented ticks, no
+ * soft blur anywhere (the style guide bans blurred shadows — hard offsets only).
+ * It fills with the BANK, so it advances on every clean whack: a SAFE nudge
+ * moves it a little, a MAD hit slams it full. That is the streak-meter FEEL
+ * without the streak-meter exploit.
+ * RG-C5: the fill is a pure function of the bank. No timing, colour or size
+ * here varies with the streak, the session or the stake. */
+.meterwrap { max-width: 560px; margin: 0 auto 12px; }
+/* THE HINT IS A SENTENCE NOW, SO THE HEAD HAS TO SURVIVE IT WRAPPING.
+ * It used to say the single word "unlocked" at the unlock, so a strip that
+ * could only ever be one line was fine and `line-height: 1` was invisible. The
+ * copy that replaced it wraps to two lines on a phone, and at line-height 1 two
+ * lines of 10px text sit on top of each other. Hence 1.35, `flex-wrap` so the
+ * hint may drop below the label rather than crush it, and a flex basis so it
+ * wraps INSIDE the strip instead of collapsing to its longest word. */
+.meterhead {
+  display: flex; align-items: baseline; justify-content: space-between;
+  flex-wrap: wrap; column-gap: 10px; margin-bottom: 6px;
+}
+.meterlabel {
+  font: 800 11px/1 ui-monospace, monospace; letter-spacing: .22em; color: var(--brand);
+  flex: 0 0 auto;
+}
+.meterhint {
+  font: 600 10px/1.35 ui-monospace, monospace; color: var(--dim); letter-spacing: .06em;
+  flex: 1 1 14ch; min-width: 0; text-align: right;
+}
+
+.metertrack {
+  position: relative; height: 20px; border: 3px solid #000; border-radius: 4px;
+  background: #0F1320; box-shadow: 0 3px 0 #000; overflow: hidden;
+}
+.meterfill {
+  position: absolute; inset: 0 auto 0 0; width: 0;
+  background: linear-gradient(90deg, var(--safe), var(--steady) 55%, var(--wild));
+  transition: width 260ms cubic-bezier(.2,1.3,.4,1);
+}
+/* segment the bar into chunks so it reads as an arcade meter rather than a
+ * smooth web progress bar — the ticks are cut OUT of the fill, not drawn over */
+.meterticks { position: absolute; inset: 0; display: flex; pointer-events: none; }
+.meterticks i { flex: 1; border-right: 3px solid #0B0D14; }
+.meterticks i:last-child { border-right: 0; }
+.metergoal {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  font: 800 10px/1 ui-monospace, monospace; color: var(--ink);
+  text-shadow: 0 1px 0 #000, 0 0 4px #000; pointer-events: none;
+}
+/* full = the unlock is live. A single steady pulse on the LABEL only, so the
+ * bar itself never animates in a way that could read as urgency. */
+.meterwrap.ready .meterlabel { color: var(--safe); }
+.meterwrap.ready .metertrack { border-color: var(--safe); }
+
+/* THE ENTRY CONTROL — AND WHY IT IS NOT GREEN.
+ *
+ * It used to be var(--safe), which is the SAME hex as --cash: the identical
+ * mint the COLLECT button and the win card wear. A control that risks the whole
+ * bank was therefore dressed as the control that banks it, and a fresh player
+ * read "RIDE 2.24x" as a reward they had unlocked rather than a stake they were
+ * putting up. Colour was doing half that damage on its own.
+ *
+ * It is --wild magenta now, which is not an arbitrary swap: magenta is already
+ * THE CLIMB's colour everywhere else in this file (.meterwrap.climbing's fill,
+ * label and border, .bank.hidden, .tier-climb, .climbrule's lead-in), so the
+ * button now matches the state it puts you into instead of the state it takes
+ * you out of. Measured: #2A0025 ink on #F316E4 is 5.4:1, and the softer
+ * sub-line #3B0435 is 4.8:1 — both clear the 4.5:1 text floor at these sizes,
+ * which the old .78-opacity sub-line did NOT (3.4:1 at 9px). The one sentence
+ * that has to be read is not allowed to be the least legible thing on the page. */
+.climbbtn {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  width: 100%; margin-top: 10px; cursor: pointer;
+  font: 800 15px/1.15 ui-monospace, monospace; letter-spacing: .1em;
+  color: #2A0025; background: var(--wild);
+  border: 3px solid #000; border-radius: 8px; padding: 11px 12px;
+  box-shadow: 0 5px 0 #000; transition: transform .07s, box-shadow .07s;
+  text-align: center;
+}
+/* `display:flex` above beats the user-agent's `[hidden]{display:none}`, so the
+ * attribute silently did nothing and the button stayed on screen through the
+ * whole climb. Any element given a display value needs this restated. */
+.climbbtn[hidden] { display: none; }
+.climbbtn:active { transform: translateY(4px); box-shadow: 0 1px 0 #000; }
+/* the risk sentence: full opacity, bold, and directly under the verb — this is
+ * the line the whole decision rests on, so it is the second thing read and not
+ * the fourth */
+.climbrisk {
+  font: 800 10.5px/1.35 ui-monospace, monospace; letter-spacing: .03em; color: #2A0025;
+}
+.climbsub { font: 600 9.5px/1.35 ui-monospace, monospace; letter-spacing: .04em; color: #3B0435; }
+
+/* THE REVEAL (see revealBank in game.js). 270ms, which is exactly
+ * (CLIMB_REVEAL_STEPS - 1) x CLIMB_REVEAL_STEP_MS — the first frame is painted
+ * immediately, so there are nine gaps and not ten. Change one, change the other.
+ * RG-C5: a constant. The panel turns over in the same 300ms at 0.00x and at
+ * 5000.00x; only the digits differ, because the digits ARE the number. */
+@keyframes bankreveal {
+  0%   { transform: scale(.86); color: var(--wild); }
+  55%  { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+/* scaled from the LEFT edge, not the centre: .bank is a full-width block, so a
+ * centred origin would swing the digits sideways instead of growing them */
+.bank.revealing { transform-origin: left center; animation: bankreveal 270ms ease-out; }
+
+/* THE NINE-OF-NINE CEREMONY. Surviving the whole climb used to be pixel-for-
+ * pixel a routine whack. 1600ms == CLIMB_CREST_MS in game.js; keep them in
+ * step. RG-C5: identical whatever the climb paid. */
+@keyframes crestflash {
+  0%, 100% { border-color: var(--safe); }
+  50%      { border-color: var(--ink); }
+}
+.meterwrap.crested .meterfill { background: var(--safe); }
+.meterwrap.crested .meterlabel { color: var(--safe); }
+.meterwrap.crested .metertrack { border-color: var(--safe); animation: crestflash 1600ms ease-in-out; }
+
+/* STEP DOWN — the same button as SKIP, in the state where it means something
+ * else entirely. Amber, not green and not the plain ghost: it is neither free
+ * (it ends the feature) nor a cash-out (it keeps the round alive), and the one
+ * thing it must not look like is the base game's no-op. The armed state is
+ * louder still, because the second tap is the one that actually does it. */
+.btn.stepdown { border-color: #6a4a22; background: #2a1e10; color: var(--brand-lit); }
+.btn.stepdown .hint { color: #c9a273; }
+.btn.stepdown:hover { background: #33260f; border-color: #8a6330; }
+.btn.stepdown.stepdownarm { background: var(--brand); border-color: var(--brand-lit); color: #241000; }
+.btn.stepdown.stepdownarm .hint { color: #3a1c02; font-weight: 700; }
+
+/* the before/after on the reveal card: the climb was never shown to have been
+ * worth anything, because the card only ever printed where you ended up */
+.climbspan {
+  display: block; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line);
+  font: 700 11px/1.4 ui-monospace, monospace; letter-spacing: .04em; color: var(--wild);
+}
+
+/* IN THE CLIMB. The bank readout is replaced by ??? — hiding the running total
+ * is provably free here, because under a martingale every stopping rule returns
+ * identical EV, so a blind player does exactly as well as a sighted one. The
+ * ODDS are never hidden: each crew still prints its own chance. */
+.meterwrap.climbing .meterfill { background: var(--wild); }
+.meterwrap.climbing .meterlabel { color: var(--wild); }
+.meterwrap.climbing .metertrack { border-color: var(--wild); }
+.bank.hidden { color: var(--wild); letter-spacing: 2px; }
+
+/* ── actions ────────────────────────────────────────────────────────────── */
+.actions { display: flex; gap: 10px; margin-top: 14px; }
+.actions .btn { flex: 1; }
+/* min-height 44 and touch-action:manipulation on everything tappable: the
+ * buttons cleared the width floor but not the height one, and without an
+ * explicit touch-action a mobile browser may hold every tap back waiting to see
+ * whether it becomes a double-tap-to-zoom. */
+.btn, .mini, .hole { touch-action: manipulation; }
+.btn {
+  border: 1px solid var(--line); background: var(--panel2); color: var(--ink);
+  border-radius: 11px; padding: 12px 14px; cursor: pointer; min-height: 44px;
+  font: 700 13px/1 ui-sans-serif, system-ui, sans-serif; letter-spacing: 1.2px;
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  transition: transform 90ms ease, border-color 120ms ease, background 120ms ease;
+}
+.btn:hover { border-color: #3a4459; background: #212736; }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: .38; cursor: default; transform: none; }
+.btn kbd {
+  font: 600 9px/1 ui-monospace, monospace; color: var(--dim);
+  border: 1px solid var(--line); border-radius: 4px; padding: 2px 4px;
+}
+.btn .hint { font: 400 10px/1 ui-sans-serif, sans-serif; letter-spacing: 0; color: var(--dim); }
+.btn.cash { border-color: #2c5d47; background: #16261f; color: var(--cash); }
+.btn.cash:hover { background: #1b3129; border-color: #3d7c5f; }
+.btn.new { border-color: #3a4459; background: #222a3a; letter-spacing: 1.6px; width: 100%; }
+
+/* The fill was #3a4459 on a #10131a track — 1.9:1, under the 3:1 non-text floor,
+ * on a 3px bar. This is the only warning a player gets that the round is about
+ * to skip itself and eventually cash them out, so it has to be seen. Amber at
+ * 5px measures ~7.3:1 against the track and reads as a countdown rather than as
+ * decoration. RG-C5 safe: the colour and the height are constants, and the
+ * timings it visualises (IDLE_MS / IDLE_WARN_MS) are module constants that do
+ * not scale with the bank, the streak or the stake. */
+.idlebar { height: 5px; background: #10131a; border-radius: 3px; margin-top: 12px; overflow: hidden; }
+.idlebar > div { height: 100%; width: 0; background: var(--brand); }
+.idlenote { font-size: 10.5px; color: #5d6577; margin-top: 6px; }
+
+/* ── rail ───────────────────────────────────────────────────────────────── */
+/* min-width:0 on the rail and on the receipt card for the same reason the stage
+ * uses minmax(0,1fr): the receipt is an un-wrappable <pre> and, left to the
+ * default min-width:auto, its longest logged line is what decides how wide the
+ * page is on a phone. Two guards, because either one alone leaves the other
+ * path open. */
+.rail { display: flex; flex-direction: column; gap: 12px; align-content: start; min-width: 0; }
+.rail > * { flex: 0 0 auto; min-width: 0; }
+.label {
+  font: 700 10px/1 ui-monospace, monospace; letter-spacing: 1.6px; color: var(--dim);
+  margin-bottom: 7px;
+}
+.tiny { font-weight: 500; letter-spacing: .4px; text-transform: none; color: #5d6577; }
+.meter, .stakerow, .seedrow, .receiptbox, .rules {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px;
+}
+.bank { font: 800 34px/1 ui-monospace, monospace; letter-spacing: -1px; }
+.cash { font-size: 12px; color: var(--dim); margin-top: 4px; }
+.stakerow { display: flex; align-items: center; justify-content: space-between; }
+.stakerow .label { margin: 0; }
+.stakectl { display: flex; align-items: center; gap: 10px; font: 700 16px/1 ui-monospace, monospace; }
+/* 44x44, not 28x28. These set the STAKE — the size of the money the round is
+ * about to risk — and were the smallest touch targets on the page by a wide
+ * margin, under both the 44px and 48px platform floors. */
+.mini {
+  width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--panel2); color: var(--ink); cursor: pointer; font-size: 18px;
+}
+.mini:hover { background: #212736; }
+.seedrow input {
+  width: 100%; background: #0f1218; border: 1px solid var(--line); color: var(--ink);
+  border-radius: 8px; padding: 8px 10px; font: 500 12px/1 ui-monospace, monospace;
+}
+.receiptbox pre {
+  margin: 0; max-height: 230px; overflow: auto;
+  font: 500 10.5px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #b6c0d2; white-space: pre; scrollbar-width: thin;
+}
+.rules p { margin: 0 0 8px; font-size: 12px; color: #9aa4b8; }
+.rules p:last-child { margin-bottom: 0; }
+.rules b { color: var(--ink); }
+
+/* ── overlay ────────────────────────────────────────────────────────────── */
+.overlay {
+  position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+  background: rgba(6,8,11,.82); z-index: 50; padding: 20px;
+}
+.overlay.on { display: flex; }
+.card {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 18px;
+  padding: 28px 30px; text-align: center; max-width: 340px; width: 100%;
+}
+.card .big { font: 800 30px/1 ui-sans-serif, system-ui, sans-serif; letter-spacing: 3px; }
+.card .small { font-size: 13px; color: var(--dim); margin: 8px 0 20px; }
+.card.win .big { color: var(--cash); }
+.card.loss .big { color: var(--mad); }
+
+/* the climb explainer in the rules panel — it earns its space because a bonus
+ * that hides your total is not inferable from watching, only from being told
+ * once. MOVED ABOVE THE LANDSCAPE BLOCK on 2026-08-18: it had drifted below it,
+ * which left the file's documented law ("the landscape block is last") untrue
+ * and the next person to add a rule at the end with it. It shares no selector
+ * with that block, so the move changes nothing on screen. */
+.climbrule {
+  margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--line);
+  font-size: 12.5px; line-height: 1.55; color: var(--dim);
+}
+.climbrule b { color: var(--wild); font-weight: 700; letter-spacing: .06em; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+  /* Collapsing DURATION alone is not enough once anything is delayed: a 1ms
+   * animation that starts 120ms late is still 120ms of an invisible crew over a
+   * live-looking hole (and the deal stagger runs to 240ms on a nine-crew climb
+   * board). Zeroing the delay collapses the stagger, the sign lag and the rim
+   * lag together, which is what "no motion" should mean here. */
+  * { animation-delay: 0ms !important; }
+  /* THE BURST DOES NOT FLASH — IT JUST SITS THERE.
+   * At 1ms the comic burst would appear and vanish inside a single frame, which
+   * is worse than not having it: it reads as a glitch, and on a page whose whole
+   * job is to be believable that is the wrong failure. Killing the animation
+   * outright leaves .bbody in its base state, which is deliberately authored as
+   * the burst's PEAK — so the word is drawn, held perfectly still for its full
+   * 640ms, and then removed by the same JS timer as always. Nothing moves and
+   * nothing is lost.
+   * The speed lines are the one part that is PURELY motion — six static sticks
+   * communicate nothing — so they are dropped rather than frozen. */
+  .bbody { animation: none !important; }
+  .blines { display: none !important; }
+  .quake { animation: none !important; }
+}
+
+/* ── LANDSCAPE PHONE ─────────────────────────────────────────────────────────
+ * LAST IN THE FILE ON PURPOSE. These rules override .board, .boardwrap and
+ * .actions at the same specificity, so placing them earlier silently loses on
+ * source order — which is exactly what happened on the first attempt: the
+ * pinned action bar applied (nothing else sets `position`) while the board size
+ * did not, so it looked half-fixed and measured wrong.
+ *
+ * MEASURED DEFECT: on Pixel 7 landscape (915x412) COLLECT's centre sat at 165%
+ * of viewport height, and on iPhone 14 Pro landscape (852x393) at 194%, needing
+ * 427px / 1056px of scroll to reach. A real tap at COLLECT's unscrolled
+ * coordinates changed nothing; scrolling first and re-tapping settled
+ * correctly — so the core loop could not be completed by touch at all.
+ *
+ * CAUSE: every other breakpoint here keys on WIDTH. A phone in landscape is
+ * WIDE (852-915px, at or above the 900px desktop breakpoint) and SHORT
+ * (393-412px), so it was served a layout tuned for a tall window.
+ *
+ * The board plus a full control stack genuinely cannot fit in 393px of height —
+ * sizing the board to fit would leave ~55px cells, which is unusable. So the
+ * board is capped against the VIEWPORT HEIGHT, and the two controls that must
+ * never be unreachable are pinned to the bottom of the screen instead. */
+@media (orientation: landscape) and (max-height: 620px) {
+  .stage { grid-template-columns: minmax(0, 1fr) 290px; padding: 8px; gap: 10px; }
+  .boardwrap { padding: 8px; }
+  .boardhead { margin-bottom: 5px; }
+  .bank { font-size: 26px; }
+  .meter, .stakerow, .seedrow, .receiptbox, .rules { padding: 10px; }
+
+  /* Every one of these reclaims vertical space for ONE reason: the WHOLE board
+   * has to be visible. The dealer places offers in any of the nine holes, so a
+   * row hidden behind the pinned bar is an offer the player cannot see — and
+   * the menu of volatilities IS the game. */
+  .top { padding: 5px 14px; }
+  /* #sfx goes with the chip, and it is a real trade-off rather than a tidy-up.
+   * The mute button is a .mini, i.e. 44x44 by the touch floor, and in this
+   * layout the header's height is whatever its tallest child is — so keeping it
+   * would add ~34px to everything below it, and every one of those pixels comes
+   * off the board's 56vh cap. A row of holes hidden behind the pinned action bar
+   * is an offer the player cannot see, and the menu of volatilities IS the game.
+   * The cost: no mute control in landscape. It is survivable because the setting
+   * is persisted (localStorage, wacker.muted) — set it once in portrait and it
+   * holds — and because the browser's own tab-mute is always there. */
+  .titleblock .sub, .chip, #sfx { display: none; }
+  .idlebar, .idlenote { display: none; }
+  .board { max-width: min(560px, 56vh); gap: 6px; padding: 7px; }
+
+  .actions {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+    margin: 0; padding: 6px 10px calc(6px + env(safe-area-inset-bottom, 0px));
+    background: rgba(13, 15, 19, .97); border-top: 1px solid var(--line);
+  }
+  /* the bar goes single-line so it costs ~56px instead of ~92px; the keycap and
+   * the hint are desktop affordances and a phone has neither a keyboard nor the
+   * room */
+  .actions .btn { flex-direction: row; gap: 8px; padding: 9px 12px; min-height: 44px; }
+  .actions .btn kbd { display: none; }
+  .actions .btn .hint { font-size: 9px; }
+  body { padding-bottom: 66px; }
+
+  /* A 56vh board on a 393px screen gives ~66px cells. The plaque has to shrink
+   * with them or it wraps to three lines and buries the crew entirely. The
+   * PERCENTAGE is never abbreviated — only the optional word goes. */
+  .cleanword { display: none; }
+  /* same trick, same arithmetic: 2px stripe absorbed into padding-top */
+  .plaque {
+    padding: 4px 0 2px; border-radius: 6px;
+    box-shadow: 0 2px 5px rgba(0,0,0,.55), inset 0 2px 0 var(--fur);
+  }
+  .mult { font-size: 13px; }
+  .offerline { font-size: 7.5px; }
+
+  /* The entry control grew a third line when it started naming the risk, and
+   * that line is not optional — so the button is compressed here instead of
+   * trimmed. Every pixel it costs comes off the board's 56vh cap, and the whole
+   * board has to stay visible: a row hidden behind the pinned action bar is an
+   * offer the player cannot see, and the menu of volatilities IS the game. */
+  .climbbtn { font-size: 12px; padding: 7px 10px; gap: 2px; margin-top: 7px; box-shadow: 0 4px 0 #000; }
+  .climbrisk { font-size: 9px; }
+  .climbsub { font-size: 8.5px; }
+  .meterwrap { margin-bottom: 8px; }
+  .metertrack { height: 16px; }
+}

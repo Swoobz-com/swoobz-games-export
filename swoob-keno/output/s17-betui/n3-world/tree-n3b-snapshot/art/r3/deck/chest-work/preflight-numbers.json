@@ -1,0 +1,58 @@
+{
+  "status": "BLOCKED_PREFLIGHT_NOT_ASSET_QA",
+  "generation_count": 0,
+  "spent_usd": 0,
+  "cap_usd": 0.75,
+  "foreground": "#F3E6C8",
+  "foreground_relative_luminance": 0.798184459252287,
+  "contrast_bounds": [
+    {
+      "background_BT709_L": 120,
+      "contrast_upper_bound": 3.566486018218474,
+      "target": 4.5,
+      "pass": false
+    },
+    {
+      "background_BT709_L": 135,
+      "contrast_upper_bound": 2.901947454209072,
+      "target": 4.5,
+      "pass": false
+    },
+    {
+      "background_BT709_L": 140,
+      "contrast_upper_bound": 2.7163576402449094,
+      "target": 4.5,
+      "pass": false
+    },
+    {
+      "background_BT709_L": 145,
+      "contrast_upper_bound": 2.5459632780167287,
+      "target": 4.5,
+      "pass": false
+    }
+  ],
+  "necessary_max_BT709_L_same_region_for_4_5": 104.01911722340914,
+  "method": "Jensen convexity: relative Y >= linear(mean gamma-encoded BT709 L). Bounds contrast against mean relative Y and achievable minimum contrast over the same region. Neutral uniform grey attains the bound; saturated timber does not.",
+  "scope_warning": "Not a proof against a bright average face with a separate dark numeral backing. No alternative numeral treatment or measurement ROI was authorised.",
+  "generation_blocker": "Required image_gen tool exposes no pricing quote; USD0.75 cap cannot be preflighted through it. No account/model failure observed, no fallback attempted.",
+  "unrun_asset_gates": [
+    "Idle face L135-145 and S110-125",
+    "Logs-face deltaL<=20",
+    "Taper<=6pct",
+    "Aspect1.10/source width352",
+    "Side logs12-14pct each/face>=72pct",
+    "Lit faceL200-220/hue44-50deg",
+    "Lit logs deltaL<=15",
+    "Idle-lit alphaIoU>=0.98",
+    "Bloom20-30px",
+    "Shadow darkening45pct/falloff12-16px at88px",
+    "Edge green spill<2/255",
+    "Chest body60-70pct of cell/15pct margin",
+    "Chest bodyIoU>=0.95",
+    "Coin count8-12",
+    "88px lid readability",
+    "Live-rect composite proof",
+    "Rest-body headroom"
+  ],
+  "independent_art_approval": "NOT_RUN"
+}

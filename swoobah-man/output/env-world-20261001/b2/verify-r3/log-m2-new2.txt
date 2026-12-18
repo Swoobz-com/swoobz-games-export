@@ -1,0 +1,16 @@
+new A {"ready":true,"settled":true,"zones":["zone1:true@1787","zone2:true@1982"]}
+new A2 {"ready":true,"settled":true,"zones":["zone1:true@1729","zone2:true@1644"]}
+new B {"ready":true,"settled":true,"zones":["zone1:true@1684","zone2:true@6169"]}
+new N1 {"ready":true,"settled":true,"zones":["zone1:true@1691","zone2:false@null"]}
+new N2 {"ready":true,"settled":true,"zones":["zone1:true@1592","zone2:false@null"]}
+new N1 vs N2 STRIP ["0/0","0/0","0/0"]
+new N1 vs N2 ["0/0","0/0","0/0"]
+new A vs A2 STRIP ["0/0","0/0","0/0"]
+new A vs A2 ["0/0","0/0","0/0"]
+new A vs B STRIP ["304/8","326/9","317/10"]
+new A vs B ["407/8","430/9","419/10"]
+new A vs N1 STRIP ["0/0","0/0","0/0"]
+new A vs N1 ["43877/143","44167/144","44083/138"]
+new B vs N1 STRIP ["304/8","326/9","317/10"]
+new B vs N1 ["44284/143","44597/144","44502/138"]
+EXIT 0

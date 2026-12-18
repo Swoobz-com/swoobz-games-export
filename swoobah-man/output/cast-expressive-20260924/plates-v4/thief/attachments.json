@@ -1,0 +1,244 @@
+{
+ "made_by": "plateotty plates-v4 2026-09-25 (tools/p1_hoodtip.py, p2_hood34notip.py, p3_face.py, p4_stubR.py, p56_cloaks.py)",
+ "grade": "C-sunlit-form",
+ "plate_px_per_rig_unit": 9.018181818181818,
+ "plate_px_per_game_px": 11.02222222222222,
+ "base_rig": "proof-r2/rigs/thief/thief-proof.json (R2 wiring); every entry below replaces or adds to the side skin",
+ "images": {
+  "side/hood-tip.png": "P1 (replaces R2 side/hood-tip.png; new size, new region offsets)",
+  "side/hood-34-notip.png": "P2 (new file)",
+  "side/hood-notip.png": "P3b (replaces; same 289 x 266 canvas, mesh UVs unchanged)",
+  "side/visor.png": "P3c (replaces; canvas 43 -> 58 px wide, new region offsets)",
+  "side/stub-R.png": "P4 (new file)",
+  "side/cloak-R.png": "P5 (replaces; same canvas, mesh UVs unchanged)",
+  "side/cloak-L.png": "P6 (replaces; same canvas, mesh UVs unchanged)"
+ },
+ "skins": {
+  "side": {
+   "S_hood-tip": {
+    "hood-tip": {
+     "path": "side/hood-tip",
+     "x": 2.9451,
+     "y": -2.424,
+     "scaleX": 0.110887,
+     "scaleY": 0.110887,
+     "width": 84,
+     "height": 53
+    }
+   },
+   "S_hood": {
+    "hood-34-notip": {
+     "path": "side/hood-34-notip",
+     "x": -1.1109,
+     "y": 13.4183,
+     "scaleX": 0.110887,
+     "scaleY": 0.110887,
+     "width": 297,
+     "height": 263
+    },
+    "hood": {
+     "type": "mesh (UNCHANGED from R2)",
+     "path": "side/hood-notip"
+    }
+   },
+   "S_visor": {
+    "visor": {
+     "path": "side/visor",
+     "x": 1.4123,
+     "y": 2.1996,
+     "scaleX": 0.110887,
+     "scaleY": 0.110887,
+     "width": 58,
+     "height": 172
+    }
+   },
+   "S_visor-clip": {
+    "visor-clip": {
+     "type": "clipping",
+     "end": "S_visor",
+     "vertexCount": 62,
+     "vertices": [
+      -13.4748,
+      21.4577,
+      -13.0312,
+      21.0141,
+      -13.0312,
+      20.0161,
+      -12.9037,
+      19.6236,
+      -12.7751,
+      19.231,
+      -12.6476,
+      18.8385,
+      -12.519,
+      18.4471,
+      -12.3914,
+      18.0545,
+      -12.2584,
+      17.662,
+      -12.0554,
+      17.2695,
+      -11.7849,
+      16.8769,
+      -11.4677,
+      16.4844,
+      -11.1251,
+      16.0929,
+      -10.778,
+      15.7004,
+      -10.4498,
+      15.3079,
+      -10.1604,
+      14.9153,
+      -9.9996,
+      14.494,
+      -9.9264,
+      14.0726,
+      -9.871,
+      13.6512,
+      -9.8155,
+      13.2298,
+      -9.7601,
+      12.8085,
+      -9.7046,
+      12.3871,
+      -9.6492,
+      11.9657,
+      -9.5938,
+      11.5444,
+      -9.5383,
+      11.123,
+      -9.4829,
+      10.7016,
+      -9.4917,
+      10.2947,
+      -9.5017,
+      9.8888,
+      -9.5106,
+      9.4819,
+      -9.5195,
+      9.0749,
+      -9.5294,
+      8.6691,
+      -9.5383,
+      8.2621,
+      -9.5472,
+      7.8551,
+      -9.5572,
+      7.4493,
+      -9.566,
+      7.0423,
+      -9.5749,
+      6.6354,
+      -9.5849,
+      6.2295,
+      -9.6514,
+      5.8226,
+      -9.8898,
+      5.4345,
+      -10.1792,
+      5.0464,
+      -10.4986,
+      4.6583,
+      -10.8268,
+      4.2702,
+      -11.2815,
+      3.922,
+      -11.7117,
+      3.5727,
+      -12.102,
+      3.2245,
+      -12.4369,
+      2.8763,
+      -12.7141,
+      2.5281,
+      -12.9836,
+      2.1788,
+      -13.253,
+      1.8306,
+      -14.3619,
+      1.0544,
+      -14.8054,
+      1.3871,
+      -15.0272,
+      2.9395,
+      -15.9143,
+      4.4919,
+      -15.9143,
+      6.0444,
+      -15.4708,
+      6.4879,
+      -15.9143,
+      7.1532,
+      -15.9143,
+      10.8125,
+      -15.6925,
+      11.0343,
+      -15.6925,
+      12.8085,
+      -15.249,
+      14.5827,
+      -13.4748,
+      18.2419,
+      -13.8075,
+      20.7923
+     ],
+     "color": "ce3a3aff"
+    }
+   },
+   "S_stub-R": {
+    "stub-R": {
+     "path": "side/stub-R",
+     "x": 0.3437,
+     "y": -7.4849,
+     "scaleX": 0.110887,
+     "scaleY": 0.110887,
+     "width": 114,
+     "height": 167,
+     "note": "plate pivot (top of the teardrop) ON the S_stub-R bone, as the near stub on S_stub-L"
+    }
+   }
+  }
+ },
+ "slots": {
+  "S_stub-R": {
+   "bone": "S_stub-R",
+   "attachment": "stub-R",
+   "draw": "FIRST in the side skin: insert before S_body"
+  }
+ },
+ "bones": {
+  "S_hood-tip": {
+   "unchanged": "S_hood + (7.5317, 27.2637)",
+   "pivot_plate_px_in_tip_plate": [
+    15.44,
+    4.64
+   ]
+  },
+  "S_stub-R": {
+   "unchanged": "S_body + (-4, 21)",
+   "pivot_plate_px_in_stub_plate": [
+    53.9,
+    16.0
+   ]
+  }
+ },
+ "name_map_spec_v4": {
+  "LA-S-cam": {
+   "S_hood": "hood-34-notip",
+   "S_visor": "visor-34",
+   "S_visor-clip": "visor-clip-34",
+   "S_hood-tip": "hood-tip (STAYS shown, spec v4 D-6)"
+  },
+  "side walk / start / stop (profile)": {
+   "S_hood": "hood (side/hood-notip v4)",
+   "S_visor": "visor (v4)",
+   "S_visor-clip": "visor-clip (v4 polygon)",
+   "S_hood-tip": "hood-tip (v4)"
+  }
+ },
+ "notes": [
+  "tip rotation envelope measured on the plate (gates.json P1 sweep): B1/B2/B5 hold for S_hood-tip rotation -15 .. +5 deg relative to setup at hood rotations 0 / +4 / +6.5; at +10 P reaches 4.5-6.0 px and the exposed area 10.8-10.9 px2 (FAIL). Keep every clip's tip key <= +5 deg (v3 keys of other clips must be re-checked against this).",
+  "P7 (longer near stub) was NOT built: rigotty has not asked for it (spec: fallback only)."
+ ]
+}

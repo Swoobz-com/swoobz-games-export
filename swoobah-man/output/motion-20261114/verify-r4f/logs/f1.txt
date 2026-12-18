@@ -1,0 +1,12 @@
+raw bytes old/new 550611 550685 raw equal false
+line count old/new 8365 8365
+differing line numbers [7754]
+old L "   * Write-only: no logic reads cn. */"
+new L "   * No game logic reads cn; the punch reads cn.commit only to scope itself to its round (impKick, impPunch). */"
+block comment opens at line 7750 "  /* r4a IMPACT + CUES: paint/camera only, value-blind; warden light is f(stage, h.t) (fake = real to the" | line before: ""
+line L: first */ at col 110 of 112 tail after it ""
+*/ between open and L (exclusive) 0 | old line L is in the same comment, old */ at col 36 tail ""
+stripped length old/new 166223 166223 sha e16ac083f7de8a25 e16ac083f7de8a25 EQUAL true comments seen 1043 1043
+control A: one code char changed -> replaced true stripped equal (must be false) false
+control B: comment word changed -> replaced true stripped equal (must be true) true
+control C: code smuggled into a comment boundary -> replaced true stripped equal (must be false) false

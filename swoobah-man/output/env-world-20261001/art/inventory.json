@@ -1,0 +1,3776 @@
+{
+ "plate": [
+  2752,
+  1536
+ ],
+ "desktop_scale": 0.55078125,
+ "desktop_offset_x": 26.125,
+ "zone1_plate": [
+  1790,
+  56,
+  2440,
+  950
+ ],
+ "phone_crop_plate": [
+  1768,
+  0,
+  2436,
+  832
+ ],
+ "thief_route_plate": [
+  [
+   1841,
+   387
+  ],
+  [
+   1995,
+   389
+  ],
+  [
+   2017,
+   493
+  ],
+  [
+   2081,
+   494
+  ],
+  [
+   2125,
+   687
+  ],
+  [
+   2330,
+   689
+  ],
+  [
+   2195,
+   235
+  ],
+  [
+   1817,
+   229
+  ],
+  [
+   1841,
+   387
+  ]
+ ],
+ "cyan_route_plate": [
+  [
+   1655,
+   384
+  ],
+  [
+   1841,
+   387
+  ],
+  [
+   1817,
+   229
+  ],
+  [
+   1466,
+   223
+  ],
+  [
+   1468,
+   381
+  ],
+  [
+   1655,
+   384
+  ]
+ ],
+ "thief_stand_plate": [
+  1841,
+  387
+ ],
+ "items": [
+  {
+   "id": "W01",
+   "name": "back wall, striated basalt curtain",
+   "box": [
+    0,
+    0,
+    2752,
+    230
+   ],
+   "cls": "REUSE",
+   "motion": "none (static); only the drips W06 glow",
+   "why": "painted wall reads well at game size; hard to regenerate with the same brush",
+   "group": "wall",
+   "move_cells": [
+    -23,
+    -8,
+    79,
+    2
+   ],
+   "lava_cells": [
+    -16,
+    -6,
+    55,
+    1
+   ],
+   "desktop": [
+    26,
+    0,
+    1542,
+    127
+   ]
+  },
+  {
+   "id": "W02",
+   "name": "left side wall",
+   "box": [
+    0,
+    0,
+    430,
+    1400
+   ],
+   "cls": "REUSE",
+   "motion": "none",
+   "why": "as W01",
+   "group": "wall",
+   "move_cells": [
+    -23,
+    -6,
+    6,
+    28
+   ],
+   "lava_cells": [
+    -16,
+    -5,
+    4,
+    21
+   ],
+   "desktop": [
+    26,
+    0,
+    263,
+    771
+   ]
+  },
+  {
+   "id": "W03",
+   "name": "right side wall",
+   "box": [
+    2380,
+    0,
+    2752,
+    1400
+   ],
+   "cls": "REUSE",
+   "motion": "none",
+   "why": "as W01",
+   "group": "wall",
+   "move_cells": [
+    51,
+    -8,
+    79,
+    28
+   ],
+   "lava_cells": [
+    36,
+    -6,
+    55,
+    21
+   ],
+   "desktop": [
+    1337,
+    0,
+    1542,
+    771
+   ]
+  },
+  {
+   "id": "W04",
+   "name": "left tunnel arch (wrap exit)",
+   "box": [
+    55,
+    440,
+    280,
+    715
+   ],
+   "cls": "CUT",
+   "motion": "none; must be a separate FRONT layer so the cast disappears INTO it; fill the wall behind",
+   "why": "cast passes behind the arch stones; today the sprite is drawn over the arch",
+   "group": "wall",
+   "move_cells": [
+    -13,
+    8,
+    -4,
+    15
+   ],
+   "lava_cells": [
+    -10,
+    6,
+    -3,
+    11
+   ],
+   "desktop": [
+    56,
+    242,
+    180,
+    394
+   ]
+  },
+  {
+   "id": "W05",
+   "name": "right tunnel arch (wrap exit)",
+   "box": [
+    2520,
+    445,
+    2752,
+    705
+   ],
+   "cls": "CUT",
+   "motion": "as W04",
+   "why": "as W04",
+   "group": "wall",
+   "move_cells": [
+    60,
+    7,
+    71,
+    14
+   ],
+   "lava_cells": [
+    42,
+    5,
+    50,
+    11
+   ],
+   "desktop": [
+    1414,
+    245,
+    1542,
+    388
+   ]
+  },
+  {
+   "id": "W06a",
+   "name": "back-wall lava drip 1",
+   "box": [
+    874,
+    0,
+    919,
+    48
+   ],
+   "cls": "PROC",
+   "motion": "emissive breathe 0.03-0.06 Hz, own phase; NO blink, +-6 L* max",
+   "why": "cheap life on the quiet back wall; art stays, only the emissive mask is driven",
+   "group": "wall",
+   "move_cells": [
+    8,
+    -7,
+    10,
+    -5
+   ],
+   "lava_cells": [
+    6,
+    -5,
+    7,
+    -4
+   ],
+   "desktop": [
+    508,
+    0,
+    532,
+    26
+   ]
+  },
+  {
+   "id": "W06b",
+   "name": "back-wall lava drip 2",
+   "box": [
+    980,
+    0,
+    1023,
+    138
+   ],
+   "cls": "PROC",
+   "motion": "emissive breathe 0.03-0.06 Hz, own phase; NO blink, +-6 L* max",
+   "why": "cheap life on the quiet back wall; art stays, only the emissive mask is driven",
+   "group": "wall",
+   "move_cells": [
+    12,
+    -7,
+    15,
+    -2
+   ],
+   "lava_cells": [
+    8,
+    -5,
+    10,
+    -1
+   ],
+   "desktop": [
+    566,
+    0,
+    590,
+    76
+   ]
+  },
+  {
+   "id": "W06c",
+   "name": "back-wall lava drip 3",
+   "box": [
+    1655,
+    0,
+    1691,
+    134
+   ],
+   "cls": "PROC",
+   "motion": "emissive breathe 0.03-0.06 Hz, own phase; NO blink, +-6 L* max",
+   "why": "cheap life on the quiet back wall; art stays, only the emissive mask is driven",
+   "group": "wall",
+   "move_cells": [
+    37,
+    -7,
+    39,
+    -2
+   ],
+   "lava_cells": [
+    26,
+    -6,
+    27,
+    -2
+   ],
+   "desktop": [
+    938,
+    0,
+    957,
+    74
+   ]
+  },
+  {
+   "id": "W06d",
+   "name": "back-wall lava drip 4",
+   "box": [
+    1691,
+    13,
+    1726,
+    127
+   ],
+   "cls": "PROC",
+   "motion": "emissive breathe 0.03-0.06 Hz, own phase; NO blink, +-6 L* max",
+   "why": "cheap life on the quiet back wall; art stays, only the emissive mask is driven",
+   "group": "wall",
+   "move_cells": [
+    38,
+    -7,
+    40,
+    -2
+   ],
+   "lava_cells": [
+    27,
+    -5,
+    28,
+    -2
+   ],
+   "desktop": [
+    957,
+    7,
+    977,
+    70
+   ]
+  },
+  {
+   "id": "W06e",
+   "name": "back-wall lava drip 5",
+   "box": [
+    2052,
+    32,
+    2151,
+    153
+   ],
+   "cls": "PROC",
+   "motion": "emissive breathe 0.03-0.06 Hz, own phase; NO blink, +-6 L* max",
+   "why": "cheap life on the quiet back wall; art stays, only the emissive mask is driven",
+   "group": "wall",
+   "move_cells": [
+    51,
+    -6,
+    56,
+    -2
+   ],
+   "lava_cells": [
+    35,
+    -5,
+    39,
+    -1
+   ],
+   "desktop": [
+    1156,
+    18,
+    1211,
+    84
+   ]
+  },
+  {
+   "id": "W07a",
+   "name": "left-wall lava seam 1",
+   "box": [
+    185,
+    168,
+    237,
+    269
+   ],
+   "cls": "PROC",
+   "motion": "as W06, slower (0.02-0.04 Hz)",
+   "why": "as W06",
+   "group": "wall",
+   "move_cells": [
+    -14,
+    0,
+    -10,
+    3
+   ],
+   "lava_cells": [
+    -10,
+    0,
+    -7,
+    2
+   ],
+   "desktop": [
+    128,
+    93,
+    157,
+    148
+   ]
+  },
+  {
+   "id": "W07b",
+   "name": "left-wall lava seam 2",
+   "box": [
+    227,
+    262,
+    334,
+    361
+   ],
+   "cls": "PROC",
+   "motion": "as W06, slower (0.02-0.04 Hz)",
+   "why": "as W06",
+   "group": "wall",
+   "move_cells": [
+    -11,
+    3,
+    -6,
+    6
+   ],
+   "lava_cells": [
+    -8,
+    2,
+    -4,
+    4
+   ],
+   "desktop": [
+    151,
+    144,
+    210,
+    199
+   ]
+  },
+  {
+   "id": "W07c",
+   "name": "left-wall lava seam 3",
+   "box": [
+    169,
+    314,
+    244,
+    417
+   ],
+   "cls": "PROC",
+   "motion": "as W06, slower (0.02-0.04 Hz)",
+   "why": "as W06",
+   "group": "wall",
+   "move_cells": [
+    -12,
+    5,
+    -8,
+    8
+   ],
+   "lava_cells": [
+    -8,
+    3,
+    -6,
+    6
+   ],
+   "desktop": [
+    119,
+    173,
+    161,
+    230
+   ]
+  },
+  {
+   "id": "W07d",
+   "name": "left-wall lava seam 4",
+   "box": [
+    223,
+    399,
+    292,
+    467
+   ],
+   "cls": "PROC",
+   "motion": "as W06, slower (0.02-0.04 Hz)",
+   "why": "as W06",
+   "group": "wall",
+   "move_cells": [
+    -9,
+    7,
+    -6,
+    9
+   ],
+   "lava_cells": [
+    -6,
+    5,
+    -4,
+    7
+   ],
+   "desktop": [
+    149,
+    220,
+    187,
+    257
+   ]
+  },
+  {
+   "id": "W07e",
+   "name": "left-wall lava seam 5",
+   "box": [
+    143,
+    454,
+    188,
+    535
+   ],
+   "cls": "PROC",
+   "motion": "as W06, slower (0.02-0.04 Hz)",
+   "why": "as W06",
+   "group": "wall",
+   "move_cells": [
+    -11,
+    9,
+    -8,
+    11
+   ],
+   "lava_cells": [
+    -8,
+    6,
+    -6,
+    8
+   ],
+   "desktop": [
+    105,
+    250,
+    130,
+    295
+   ]
+  },
+  {
+   "id": "W07f",
+   "name": "left-wall lava seam 6",
+   "box": [
+    0,
+    636,
+    152,
+    791
+   ],
+   "cls": "PROC",
+   "motion": "as W06, slower (0.02-0.04 Hz)",
+   "why": "as W06",
+   "group": "wall",
+   "move_cells": [
+    -12,
+    13,
+    -6,
+    17
+   ],
+   "lava_cells": [
+    -9,
+    10,
+    -5,
+    13
+   ],
+   "desktop": [
+    26,
+    350,
+    110,
+    436
+   ]
+  },
+  {
+   "id": "W08a",
+   "name": "right-wall lava seam 1",
+   "box": [
+    2630,
+    357,
+    2752,
+    457
+   ],
+   "cls": "PROC",
+   "motion": "as W07",
+   "why": "as W06",
+   "group": "wall",
+   "move_cells": [
+    67,
+    5,
+    72,
+    8
+   ],
+   "lava_cells": [
+    47,
+    3,
+    51,
+    6
+   ],
+   "desktop": [
+    1475,
+    197,
+    1542,
+    252
+   ]
+  },
+  {
+   "id": "W08b",
+   "name": "right-wall lava seam 2",
+   "box": [
+    2574,
+    360,
+    2648,
+    533
+   ],
+   "cls": "PROC",
+   "motion": "as W07",
+   "why": "as W06",
+   "group": "wall",
+   "move_cells": [
+    64,
+    5,
+    69,
+    10
+   ],
+   "lava_cells": [
+    45,
+    4,
+    48,
+    7
+   ],
+   "desktop": [
+    1444,
+    198,
+    1485,
+    294
+   ]
+  },
+  {
+   "id": "W08c",
+   "name": "right-wall lava seam 3",
+   "box": [
+    2683,
+    430,
+    2743,
+    511
+   ],
+   "cls": "PROC",
+   "motion": "as W07",
+   "why": "as W06",
+   "group": "wall",
+   "move_cells": [
+    68,
+    7,
+    71,
+    9
+   ],
+   "lava_cells": [
+    47,
+    5,
+    50,
+    7
+   ],
+   "desktop": [
+    1504,
+    237,
+    1537,
+    281
+   ]
+  },
+  {
+   "id": "W08d",
+   "name": "right-wall lava seam 4",
+   "box": [
+    2529,
+    651,
+    2599,
+    752
+   ],
+   "cls": "PROC",
+   "motion": "as W07",
+   "why": "as W06",
+   "group": "wall",
+   "move_cells": [
+    60,
+    13,
+    63,
+    15
+   ],
+   "lava_cells": [
+    42,
+    10,
+    44,
+    12
+   ],
+   "desktop": [
+    1419,
+    359,
+    1458,
+    414
+   ]
+  },
+  {
+   "id": "W08e",
+   "name": "right-wall lava seam 5",
+   "box": [
+    2630,
+    606,
+    2752,
+    782
+   ],
+   "cls": "PROC",
+   "motion": "as W07",
+   "why": "as W06",
+   "group": "wall",
+   "move_cells": [
+    63,
+    12,
+    69,
+    16
+   ],
+   "lava_cells": [
+    44,
+    9,
+    48,
+    12
+   ],
+   "desktop": [
+    1475,
+    334,
+    1542,
+    431
+   ]
+  },
+  {
+   "id": "A01",
+   "name": "top apron (cobble floor between board and back wall)",
+   "box": [
+    400,
+    90,
+    2400,
+    225
+   ],
+   "cls": "REUSE",
+   "motion": "none; receives warm bounce from P01/P03 (static)",
+   "why": "cobbles already read as floor",
+   "group": "apron",
+   "move_cells": [
+    -8,
+    -4,
+    64,
+    2
+   ],
+   "lava_cells": [
+    -5,
+    -3,
+    45,
+    1
+   ],
+   "desktop": [
+    246,
+    50,
+    1348,
+    124
+   ]
+  },
+  {
+   "id": "A02",
+   "name": "left apron",
+   "box": [
+    120,
+    200,
+    600,
+    1420
+   ],
+   "cls": "REUSE",
+   "motion": "none",
+   "why": "as A01",
+   "group": "apron",
+   "move_cells": [
+    -15,
+    1,
+    10,
+    29
+   ],
+   "lava_cells": [
+    -11,
+    0,
+    7,
+    22
+   ],
+   "desktop": [
+    92,
+    110,
+    357,
+    782
+   ]
+  },
+  {
+   "id": "A03",
+   "name": "right apron",
+   "box": [
+    2200,
+    200,
+    2650,
+    1430
+   ],
+   "cls": "REUSE",
+   "motion": "none",
+   "why": "as A01",
+   "group": "apron",
+   "move_cells": [
+    47,
+    0,
+    71,
+    29
+   ],
+   "lava_cells": [
+    33,
+    0,
+    50,
+    22
+   ],
+   "desktop": [
+    1238,
+    110,
+    1486,
+    788
+   ]
+  },
+  {
+   "id": "A04",
+   "name": "front apron / foreground rim",
+   "box": [
+    0,
+    1380,
+    2752,
+    1536
+   ],
+   "cls": "REUSE",
+   "motion": "none",
+   "why": "out of play; frames the board",
+   "group": "apron",
+   "move_cells": [
+    -4,
+    28,
+    60,
+    30
+   ],
+   "lava_cells": [
+    -3,
+    21,
+    42,
+    23
+   ],
+   "desktop": [
+    26,
+    760,
+    1542,
+    846
+   ]
+  },
+  {
+   "id": "A05",
+   "name": "foreground lava pool (below the board)",
+   "box": [
+    1172,
+    1443,
+    1605,
+    1536
+   ],
+   "cls": "PROC",
+   "motion": "slow flow, dimmer than the board pools, 0.04 Hz",
+   "why": "bottom-of-screen warmth; never competes with play",
+   "group": "apron",
+   "move_cells": [
+    23,
+    29,
+    33,
+    30
+   ],
+   "lava_cells": [
+    16,
+    22,
+    23,
+    23
+   ],
+   "desktop": [
+    672,
+    795,
+    910,
+    846
+   ]
+  },
+  {
+   "id": "B01",
+   "name": "stone lane network (whole walkable floor incl. peninsulas)",
+   "box": [
+    149,
+    164,
+    2613,
+    1432
+   ],
+   "cls": "REUSE",
+   "motion": "none ever (lanes/pellets must stay readable)",
+   "why": "ONE connected component; the clean base plate every cut-out is repaired against",
+   "group": "floor",
+   "move_cells": [
+    -15,
+    -2,
+    71,
+    29
+   ],
+   "lava_cells": [
+    -11,
+    -1,
+    50,
+    22
+   ],
+   "desktop": [
+    108,
+    90,
+    1465,
+    789
+   ]
+  },
+  {
+   "id": "B02",
+   "name": "board corner TL (power pellet)",
+   "box": [
+    560,
+    150,
+    650,
+    235
+   ],
+   "cls": "REUSE",
+   "motion": "none",
+   "why": "corner geometry fixed by CORNERS",
+   "group": "floor",
+   "move_cells": [
+    -1,
+    -1,
+    3,
+    2
+   ],
+   "lava_cells": [
+    -1,
+    -1,
+    2,
+    1
+   ],
+   "desktop": [
+    335,
+    83,
+    384,
+    129
+   ]
+  },
+  {
+   "id": "B03",
+   "name": "board corner TR (power pellet)",
+   "box": [
+    2160,
+    170,
+    2260,
+    255
+   ],
+   "cls": "REUSE",
+   "motion": "none",
+   "why": "as B02",
+   "group": "floor",
+   "move_cells": [
+    54,
+    -1,
+    58,
+    2
+   ],
+   "lava_cells": [
+    37,
+    -1,
+    41,
+    1
+   ],
+   "desktop": [
+    1216,
+    94,
+    1271,
+    140
+   ]
+  },
+  {
+   "id": "B04",
+   "name": "board corner BR (power pellet)",
+   "box": [
+    2530,
+    1350,
+    2640,
+    1450
+   ],
+   "cls": "REUSE",
+   "motion": "none",
+   "why": "as B02",
+   "group": "floor",
+   "move_cells": [
+    54,
+    27,
+    58,
+    29
+   ],
+   "lava_cells": [
+    38,
+    21,
+    40,
+    22
+   ],
+   "desktop": [
+    1420,
+    744,
+    1480,
+    799
+   ]
+  },
+  {
+   "id": "B05",
+   "name": "board corner BL (power pellet)",
+   "box": [
+    110,
+    1340,
+    230,
+    1440
+   ],
+   "cls": "REUSE",
+   "motion": "none",
+   "why": "as B02",
+   "group": "floor",
+   "move_cells": [
+    -2,
+    27,
+    1,
+    29
+   ],
+   "lava_cells": [
+    -2,
+    21,
+    1,
+    22
+   ],
+   "desktop": [
+    87,
+    738,
+    153,
+    793
+   ]
+  },
+  {
+   "id": "B06",
+   "name": "central structure (ghost house slab, bronze rails, violet runes)",
+   "box": [
+    1163,
+    564,
+    1610,
+    826
+   ],
+   "cls": "REUSE",
+   "motion": "static; allowed: warm bounce on its south bevel from P11 (static), rune glow <= +4 L* breathe 0.05 Hz",
+   "why": "the one cool-violet accent of the board; must stay the quiet centre",
+   "group": "floor",
+   "move_cells": [
+    21,
+    11,
+    34,
+    17
+   ],
+   "lava_cells": [
+    14,
+    8,
+    24,
+    13
+   ],
+   "desktop": [
+    667,
+    311,
+    913,
+    455
+   ]
+  },
+  {
+   "id": "B07",
+   "name": "top gate slab (dark tile inside P02)",
+   "box": [
+    1348,
+    285,
+    1431,
+    345
+   ],
+   "cls": "REUSE",
+   "motion": "none",
+   "why": "crossing tile; part of the lane network",
+   "group": "floor",
+   "move_cells": [
+    26,
+    3,
+    29,
+    5
+   ],
+   "lava_cells": [
+    18,
+    2,
+    20,
+    4
+   ],
+   "desktop": [
+    769,
+    157,
+    814,
+    190
+   ]
+  },
+  {
+   "id": "B08",
+   "name": "P01 inner lane (E-shaped peninsula)",
+   "box": [
+    715,
+    282,
+    880,
+    400
+   ],
+   "cls": "REUSE",
+   "motion": "none",
+   "why": "lane; contact shadow receiver for P01 flow",
+   "group": "floor",
+   "move_cells": [
+    5,
+    3,
+    11,
+    7
+   ],
+   "lava_cells": [
+    4,
+    2,
+    8,
+    5
+   ],
+   "desktop": [
+    420,
+    155,
+    511,
+    220
+   ]
+  },
+  {
+   "id": "B09",
+   "name": "stone neck / bridge between P06 and P09",
+   "box": [
+    800,
+    450,
+    930,
+    560
+   ],
+   "cls": "REUSE",
+   "motion": "none",
+   "why": "walk stone, fixed",
+   "group": "floor",
+   "move_cells": [
+    9,
+    8,
+    14,
+    11
+   ],
+   "lava_cells": [
+    6,
+    6,
+    10,
+    8
+   ],
+   "desktop": [
+    467,
+    248,
+    538,
+    308
+   ]
+  },
+  {
+   "id": "X01",
+   "name": "top-centre crossing (between P04 and P05, above the gate)",
+   "box": [
+    1280,
+    170,
+    1510,
+    250
+   ],
+   "cls": "REUSE",
+   "motion": "none",
+   "why": "busy crossing; keep quiet",
+   "group": "floor",
+   "move_cells": [
+    24,
+    -1,
+    32,
+    2
+   ],
+   "lava_cells": [
+    16,
+    -1,
+    22,
+    1
+   ],
+   "desktop": [
+    731,
+    94,
+    858,
+    138
+   ]
+  },
+  {
+   "id": "X02",
+   "name": "crossing east of the ghost house",
+   "box": [
+    1600,
+    600,
+    1760,
+    700
+   ],
+   "cls": "REUSE",
+   "motion": "none",
+   "why": "as X01",
+   "group": "floor",
+   "move_cells": [
+    34,
+    12,
+    39,
+    14
+   ],
+   "lava_cells": [
+    23,
+    9,
+    27,
+    11
+   ],
+   "desktop": [
+    907,
+    330,
+    996,
+    386
+   ]
+  },
+  {
+   "id": "X03",
+   "name": "bottom-centre crossing",
+   "box": [
+    1300,
+    1300,
+    1520,
+    1420
+   ],
+   "cls": "REUSE",
+   "motion": "none",
+   "why": "as X01",
+   "group": "floor",
+   "move_cells": [
+    26,
+    26,
+    31,
+    28
+   ],
+   "lava_cells": [
+    18,
+    20,
+    22,
+    21
+   ],
+   "desktop": [
+    742,
+    716,
+    863,
+    782
+   ]
+  },
+  {
+   "id": "P01",
+   "name": "top-left pool (encloses B08)",
+   "box": [
+    610,
+    211,
+    911,
+    485
+   ],
+   "cls": "PROC",
+   "motion": "0.05 Hz veins drift W->E, crust plates still, 1 upwelling",
+   "why": "flow = engine-drawn warp of the pool's OWN pixels (flow map + crust mask); the painting is kept, never regenerated",
+   "group": "pool",
+   "move_cells": [
+    1,
+    1,
+    13,
+    9
+   ],
+   "lava_cells": [
+    1,
+    1,
+    9,
+    7
+   ],
+   "desktop": [
+    362,
+    116,
+    528,
+    267
+   ]
+  },
+  {
+   "id": "P02",
+   "name": "top-centre pocket round the gate slab",
+   "box": [
+    1334,
+    239,
+    1453,
+    347
+   ],
+   "cls": "PROC",
+   "motion": "veins only, 0.03 Hz; no bubbles (crossing)",
+   "why": "flow = engine-drawn warp of the pool's OWN pixels (flow map + crust mask); the painting is kept, never regenerated",
+   "group": "pool",
+   "move_cells": [
+    26,
+    2,
+    30,
+    5
+   ],
+   "lava_cells": [
+    18,
+    1,
+    21,
+    4
+   ],
+   "desktop": [
+    761,
+    132,
+    826,
+    191
+   ]
+  },
+  {
+   "id": "P03",
+   "name": "top-right pool (zone 1, north)",
+   "box": [
+    1868,
+    187,
+    2204,
+    422
+   ],
+   "cls": "PROC",
+   "motion": "0.06 Hz veins drift N->S, 2 bubbles, crust plates bob 1 px",
+   "why": "flow = engine-drawn warp of the pool's OWN pixels (flow map + crust mask); the painting is kept, never regenerated",
+   "group": "pool",
+   "move_cells": [
+    43,
+    -1,
+    56,
+    7
+   ],
+   "lava_cells": [
+    30,
+    -1,
+    39,
+    5
+   ],
+   "desktop": [
+    1055,
+    103,
+    1240,
+    232
+   ]
+  },
+  {
+   "id": "P04",
+   "name": "top mid-left pool",
+   "box": [
+    994,
+    246,
+    1280,
+    358
+   ],
+   "cls": "PROC",
+   "motion": "0.04 Hz veins, 1 bubble",
+   "why": "flow = engine-drawn warp of the pool's OWN pixels (flow map + crust mask); the painting is kept, never regenerated",
+   "group": "pool",
+   "move_cells": [
+    14,
+    2,
+    24,
+    6
+   ],
+   "lava_cells": [
+    10,
+    1,
+    17,
+    4
+   ],
+   "desktop": [
+    574,
+    135,
+    731,
+    197
+   ]
+  },
+  {
+   "id": "P05",
+   "name": "top mid-right pool",
+   "box": [
+    1507,
+    244,
+    1788,
+    357
+   ],
+   "cls": "PROC",
+   "motion": "0.045 Hz veins, crust drift E->W",
+   "why": "flow = engine-drawn warp of the pool's OWN pixels (flow map + crust mask); the painting is kept, never regenerated",
+   "group": "pool",
+   "move_cells": [
+    31,
+    2,
+    41,
+    5
+   ],
+   "lava_cells": [
+    22,
+    1,
+    29,
+    4
+   ],
+   "desktop": [
+    856,
+    134,
+    1011,
+    197
+   ]
+  },
+  {
+   "id": "P06",
+   "name": "mid-left pool (west of ghost house)",
+   "box": [
+    907,
+    402,
+    1242,
+    677
+   ],
+   "cls": "PROC",
+   "motion": "0.05 Hz veins S->N towards the house",
+   "why": "flow = engine-drawn warp of the pool's OWN pixels (flow map + crust mask); the painting is kept, never regenerated",
+   "group": "pool",
+   "move_cells": [
+    12,
+    7,
+    23,
+    14
+   ],
+   "lava_cells": [
+    8,
+    5,
+    16,
+    11
+   ],
+   "desktop": [
+    526,
+    221,
+    710,
+    373
+   ]
+  },
+  {
+   "id": "P07",
+   "name": "vertical channel north of the ghost house",
+   "box": [
+    1316,
+    407,
+    1445,
+    570
+   ],
+   "cls": "PROC",
+   "motion": "veins flow DOWN into the house, 0.07 Hz, the fastest",
+   "why": "flow = engine-drawn warp of the pool's OWN pixels (flow map + crust mask); the painting is kept, never regenerated",
+   "group": "pool",
+   "move_cells": [
+    25,
+    7,
+    29,
+    11
+   ],
+   "lava_cells": [
+    18,
+    5,
+    20,
+    8
+   ],
+   "desktop": [
+    751,
+    224,
+    822,
+    314
+   ]
+  },
+  {
+   "id": "P08",
+   "name": "mid-right pool (R-b lives here)",
+   "box": [
+    1507,
+    398,
+    1902,
+    695
+   ],
+   "cls": "PROC",
+   "motion": "0.04 Hz, 1 upwelling under R-b",
+   "why": "flow = engine-drawn warp of the pool's OWN pixels (flow map + crust mask); the painting is kept, never regenerated",
+   "group": "pool",
+   "move_cells": [
+    31,
+    6,
+    44,
+    14
+   ],
+   "lava_cells": [
+    22,
+    5,
+    31,
+    11
+   ],
+   "desktop": [
+    856,
+    219,
+    1074,
+    383
+   ]
+  },
+  {
+   "id": "P09",
+   "name": "left big L pool",
+   "box": [
+    463,
+    541,
+    953,
+    920
+   ],
+   "cls": "PROC",
+   "motion": "0.035 Hz, veins drift S->W, 1 bubble",
+   "why": "flow = engine-drawn warp of the pool's OWN pixels (flow map + crust mask); the painting is kept, never regenerated",
+   "group": "pool",
+   "move_cells": [
+    0,
+    11,
+    16,
+    20
+   ],
+   "lava_cells": [
+    0,
+    8,
+    11,
+    15
+   ],
+   "desktop": [
+    281,
+    298,
+    551,
+    507
+   ]
+  },
+  {
+   "id": "P10",
+   "name": "right big L pool (zone 1, south; E1 + R-a)",
+   "box": [
+    1896,
+    546,
+    2317,
+    944
+   ],
+   "cls": "PROC",
+   "motion": "0.05 Hz veins drift toward E1, eruption E1, R-a bobs",
+   "why": "flow = engine-drawn warp of the pool's OWN pixels (flow map + crust mask); the painting is kept, never regenerated",
+   "group": "pool",
+   "move_cells": [
+    41,
+    10,
+    56,
+    20
+   ],
+   "lava_cells": [
+    29,
+    8,
+    39,
+    15
+   ],
+   "desktop": [
+    1070,
+    301,
+    1302,
+    520
+   ]
+  },
+  {
+   "id": "P11",
+   "name": "central pool south of the ghost house",
+   "box": [
+    876,
+    643,
+    1561,
+    1058
+   ],
+   "cls": "PROC",
+   "motion": "0.03 Hz, the calmest; the structure is the quiet centre",
+   "why": "flow = engine-drawn warp of the pool's OWN pixels (flow map + crust mask); the painting is kept, never regenerated",
+   "group": "pool",
+   "move_cells": [
+    13,
+    13,
+    33,
+    22
+   ],
+   "lava_cells": [
+    9,
+    10,
+    23,
+    17
+   ],
+   "desktop": [
+    509,
+    354,
+    886,
+    583
+   ]
+  },
+  {
+   "id": "P12",
+   "name": "lower centre-right pool",
+   "box": [
+    1553,
+    729,
+    1906,
+    1069
+   ],
+   "cls": "PROC",
+   "motion": "0.045 Hz, 1 bubble",
+   "why": "flow = engine-drawn warp of the pool's OWN pixels (flow map + crust mask); the painting is kept, never regenerated",
+   "group": "pool",
+   "move_cells": [
+    32,
+    15,
+    42,
+    22
+   ],
+   "lava_cells": [
+    22,
+    11,
+    30,
+    17
+   ],
+   "desktop": [
+    881,
+    402,
+    1076,
+    589
+   ]
+  },
+  {
+   "id": "P13",
+   "name": "bottom-left pool (R-c lives here)",
+   "box": [
+    348,
+    973,
+    731,
+    1294
+   ],
+   "cls": "PROC",
+   "motion": "0.04 Hz, upwelling under R-c",
+   "why": "flow = engine-drawn warp of the pool's OWN pixels (flow map + crust mask); the painting is kept, never regenerated",
+   "group": "pool",
+   "move_cells": [
+    1,
+    21,
+    12,
+    26
+   ],
+   "lava_cells": [
+    0,
+    16,
+    8,
+    20
+   ],
+   "desktop": [
+    218,
+    536,
+    429,
+    713
+   ]
+  },
+  {
+   "id": "P14",
+   "name": "bottom-right pool",
+   "box": [
+    2025,
+    1008,
+    2431,
+    1300
+   ],
+   "cls": "PROC",
+   "motion": "0.055 Hz, veins drift N->S, 2 bubbles",
+   "why": "flow = engine-drawn warp of the pool's OWN pixels (flow map + crust mask); the painting is kept, never regenerated",
+   "group": "pool",
+   "move_cells": [
+    43,
+    21,
+    55,
+    26
+   ],
+   "lava_cells": [
+    30,
+    16,
+    39,
+    20
+   ],
+   "desktop": [
+    1141,
+    555,
+    1365,
+    716
+   ]
+  },
+  {
+   "id": "P15",
+   "name": "bottom mid-left pool",
+   "box": [
+    794,
+    1128,
+    1465,
+    1300
+   ],
+   "cls": "PROC",
+   "motion": "0.03 Hz",
+   "why": "flow = engine-drawn warp of the pool's OWN pixels (flow map + crust mask); the painting is kept, never regenerated",
+   "group": "pool",
+   "move_cells": [
+    13,
+    23,
+    30,
+    27
+   ],
+   "lava_cells": [
+    9,
+    18,
+    21,
+    20
+   ],
+   "desktop": [
+    463,
+    621,
+    833,
+    716
+   ]
+  },
+  {
+   "id": "P16",
+   "name": "bottom mid-right pool",
+   "box": [
+    1461,
+    1138,
+    1941,
+    1296
+   ],
+   "cls": "PROC",
+   "motion": "0.04 Hz, 1 upwelling",
+   "why": "flow = engine-drawn warp of the pool's OWN pixels (flow map + crust mask); the painting is kept, never regenerated",
+   "group": "pool",
+   "move_cells": [
+    30,
+    24,
+    42,
+    26
+   ],
+   "lava_cells": [
+    21,
+    18,
+    29,
+    20
+   ],
+   "desktop": [
+    831,
+    627,
+    1095,
+    714
+   ]
+  },
+  {
+   "id": "V01",
+   "name": "glowing vein patch / crack in the stone 1",
+   "box": [
+    1751,
+    649,
+    1870,
+    725
+   ],
+   "cls": "PROC",
+   "motion": "emissive breathe 0.03 Hz, own phase, +-4 L*",
+   "why": "small life in the stone between pools",
+   "group": "pool",
+   "move_cells": [
+    38,
+    13,
+    42,
+    15
+   ],
+   "lava_cells": [
+    26,
+    10,
+    29,
+    11
+   ],
+   "desktop": [
+    991,
+    357,
+    1056,
+    399
+   ]
+  },
+  {
+   "id": "V02",
+   "name": "glowing vein patch / crack in the stone 2",
+   "box": [
+    453,
+    931,
+    561,
+    968
+   ],
+   "cls": "PROC",
+   "motion": "emissive breathe 0.03 Hz, own phase, +-4 L*",
+   "why": "small life in the stone between pools",
+   "group": "pool",
+   "move_cells": [
+    3,
+    20,
+    6,
+    21
+   ],
+   "lava_cells": [
+    2,
+    15,
+    4,
+    15
+   ],
+   "desktop": [
+    276,
+    513,
+    335,
+    533
+   ]
+  },
+  {
+   "id": "V03",
+   "name": "glowing vein patch / crack in the stone 3",
+   "box": [
+    2188,
+    912,
+    2307,
+    965
+   ],
+   "cls": "PROC",
+   "motion": "emissive breathe 0.03 Hz, own phase, +-4 L*",
+   "why": "small life in the stone between pools",
+   "group": "pool",
+   "move_cells": [
+    49,
+    19,
+    53,
+    20
+   ],
+   "lava_cells": [
+    34,
+    14,
+    37,
+    15
+   ],
+   "desktop": [
+    1231,
+    502,
+    1297,
+    532
+   ]
+  },
+  {
+   "id": "V04",
+   "name": "glowing vein patch / crack in the stone 4",
+   "box": [
+    683,
+    972,
+    753,
+    1018
+   ],
+   "cls": "PROC",
+   "motion": "emissive breathe 0.03 Hz, own phase, +-4 L*",
+   "why": "small life in the stone between pools",
+   "group": "pool",
+   "move_cells": [
+    9,
+    21,
+    11,
+    22
+   ],
+   "lava_cells": [
+    6,
+    16,
+    8,
+    16
+   ],
+   "desktop": [
+    402,
+    535,
+    441,
+    561
+   ]
+  },
+  {
+   "id": "V05",
+   "name": "glowing vein patch / crack in the stone 5",
+   "box": [
+    882,
+    1031,
+    999,
+    1065
+   ],
+   "cls": "PROC",
+   "motion": "emissive breathe 0.03 Hz, own phase, +-4 L*",
+   "why": "small life in the stone between pools",
+   "group": "pool",
+   "move_cells": [
+    15,
+    22,
+    18,
+    22
+   ],
+   "lava_cells": [
+    10,
+    16,
+    12,
+    17
+   ],
+   "desktop": [
+    512,
+    568,
+    576,
+    587
+   ]
+  },
+  {
+   "id": "V06",
+   "name": "glowing vein patch / crack in the stone 6",
+   "box": [
+    2030,
+    1013,
+    2122,
+    1077
+   ],
+   "cls": "PROC",
+   "motion": "emissive breathe 0.03 Hz, own phase, +-4 L*",
+   "why": "small life in the stone between pools",
+   "group": "pool",
+   "move_cells": [
+    44,
+    21,
+    47,
+    22
+   ],
+   "lava_cells": [
+    31,
+    16,
+    33,
+    17
+   ],
+   "desktop": [
+    1144,
+    558,
+    1195,
+    593
+   ]
+  },
+  {
+   "id": "V07",
+   "name": "glowing vein patch / crack in the stone 7",
+   "box": [
+    1922,
+    1117,
+    2049,
+    1278
+   ],
+   "cls": "PROC",
+   "motion": "emissive breathe 0.03 Hz, own phase, +-4 L*",
+   "why": "small life in the stone between pools",
+   "group": "pool",
+   "move_cells": [
+    41,
+    23,
+    45,
+    26
+   ],
+   "lava_cells": [
+    28,
+    17,
+    31,
+    20
+   ],
+   "desktop": [
+    1085,
+    615,
+    1155,
+    704
+   ]
+  },
+  {
+   "id": "CR",
+   "name": "crust pattern (dark plates + bright veins) inside every pool",
+   "box": [
+    463,
+    187,
+    2431,
+    1300
+   ],
+   "cls": "PROC",
+   "motion": "crust plates ride the flow 0.3x slower than veins; never rotate more than 2 deg",
+   "why": "the crust is what sells \"flowing\", a vein-only warp reads as a shimmer",
+   "group": "pool",
+   "move_cells": [
+    -4,
+    -1,
+    64,
+    27
+   ],
+   "lava_cells": [
+    -3,
+    -1,
+    45,
+    20
+   ],
+   "desktop": [
+    281,
+    103,
+    1365,
+    716
+   ]
+  },
+  {
+   "id": "S01",
+   "name": "loose lava stone (256 px)",
+   "box": [
+    1738,
+    252,
+    1766,
+    273
+   ],
+   "cls": "CUT",
+   "motion": "heavy bob 2-4 px @ 0.08-0.15 Hz + tilt <= 6 deg, lag 150-300 ms, own phase; contact ring (dark + glow rim) rides with it",
+   "why": "free-floating (ring >= 85 % lava); clean-plate fill behind it = lava flow continues under the body",
+   "group": "stone",
+   "move_cells": [
+    39,
+    2,
+    40,
+    3
+   ],
+   "lava_cells": [
+    27,
+    1,
+    28,
+    2
+   ],
+   "desktop": [
+    983,
+    139,
+    999,
+    150
+   ]
+  },
+  {
+   "id": "S02",
+   "name": "crust lip / ledge in lava",
+   "box": [
+    1626,
+    259,
+    1688,
+    272
+   ],
+   "cls": "REUSE",
+   "motion": "none (crust lip, fixed)",
+   "why": "thin shape, not a body; moving it would tear the crust",
+   "group": "stone",
+   "move_cells": [
+    35,
+    2,
+    37,
+    3
+   ],
+   "lava_cells": [
+    25,
+    1,
+    26,
+    2
+   ],
+   "desktop": [
+    922,
+    143,
+    956,
+    150
+   ]
+  },
+  {
+   "id": "S03",
+   "name": "crust lip / ledge in lava",
+   "box": [
+    2031,
+    259,
+    2085,
+    271
+   ],
+   "cls": "REUSE",
+   "motion": "none (crust lip, fixed)",
+   "why": "thin shape, not a body; moving it would tear the crust",
+   "group": "stone",
+   "move_cells": [
+    49,
+    2,
+    51,
+    2
+   ],
+   "lava_cells": [
+    34,
+    1,
+    36,
+    2
+   ],
+   "desktop": [
+    1145,
+    143,
+    1175,
+    149
+   ]
+  },
+  {
+   "id": "S04",
+   "name": "loose lava stone (763 px)",
+   "box": [
+    696,
+    394,
+    751,
+    440
+   ],
+   "cls": "CUT",
+   "motion": "heavy bob 2-4 px @ 0.08-0.15 Hz + tilt <= 6 deg, lag 150-300 ms, own phase; contact ring (dark + glow rim) rides with it",
+   "why": "free-floating (ring >= 85 % lava); clean-plate fill behind it = lava flow continues under the body",
+   "group": "stone",
+   "move_cells": [
+    6,
+    7,
+    8,
+    8
+   ],
+   "lava_cells": [
+    4,
+    5,
+    5,
+    6
+   ],
+   "desktop": [
+    409,
+    217,
+    440,
+    242
+   ]
+  },
+  {
+   "id": "S05",
+   "name": "crust lip / ledge in lava",
+   "box": [
+    1111,
+    423,
+    1141,
+    437
+   ],
+   "cls": "REUSE",
+   "motion": "none (crust lip, fixed)",
+   "why": "thin shape, not a body; moving it would tear the crust",
+   "group": "stone",
+   "move_cells": [
+    19,
+    7,
+    20,
+    8
+   ],
+   "lava_cells": [
+    13,
+    5,
+    14,
+    6
+   ],
+   "desktop": [
+    638,
+    233,
+    655,
+    241
+   ]
+  },
+  {
+   "id": "S06",
+   "name": "crust lip / ledge in lava",
+   "box": [
+    1021,
+    472,
+    1057,
+    487
+   ],
+   "cls": "REUSE",
+   "motion": "none (crust lip, fixed)",
+   "why": "thin shape, not a body; moving it would tear the crust",
+   "group": "stone",
+   "move_cells": [
+    16,
+    9,
+    17,
+    9
+   ],
+   "lava_cells": [
+    11,
+    7,
+    12,
+    7
+   ],
+   "desktop": [
+    588,
+    260,
+    608,
+    268
+   ]
+  },
+  {
+   "id": "S07",
+   "name": "loose lava stone (340 px)",
+   "box": [
+    1758,
+    529,
+    1785,
+    546
+   ],
+   "cls": "CUT",
+   "motion": "heavy bob 2-4 px @ 0.08-0.15 Hz + tilt <= 6 deg, lag 150-300 ms, own phase; contact ring (dark + glow rim) rides with it",
+   "why": "free-floating (ring >= 85 % lava); clean-plate fill behind it = lava flow continues under the body",
+   "group": "stone",
+   "move_cells": [
+    39,
+    10,
+    40,
+    11
+   ],
+   "lava_cells": [
+    27,
+    8,
+    28,
+    8
+   ],
+   "desktop": [
+    994,
+    291,
+    1009,
+    301
+   ]
+  },
+  {
+   "id": "S08",
+   "name": "loose lava stone (339 px)",
+   "box": [
+    2059,
+    636,
+    2089,
+    652
+   ],
+   "cls": "CUT",
+   "motion": "heavy bob 2-4 px @ 0.08-0.15 Hz + tilt <= 6 deg, lag 150-300 ms, own phase; contact ring (dark + glow rim) rides with it",
+   "why": "free-floating (ring >= 85 % lava); clean-plate fill behind it = lava flow continues under the body",
+   "group": "stone",
+   "move_cells": [
+    47,
+    13,
+    48,
+    13
+   ],
+   "lava_cells": [
+    33,
+    10,
+    34,
+    10
+   ],
+   "desktop": [
+    1160,
+    350,
+    1177,
+    359
+   ]
+  },
+  {
+   "id": "S09",
+   "name": "crust lip / ledge in lava",
+   "box": [
+    2090,
+    640,
+    2124,
+    652
+   ],
+   "cls": "REUSE",
+   "motion": "none (crust lip, fixed)",
+   "why": "thin shape, not a body; moving it would tear the crust",
+   "group": "stone",
+   "move_cells": [
+    48,
+    13,
+    49,
+    13
+   ],
+   "lava_cells": [
+    34,
+    10,
+    34,
+    10
+   ],
+   "desktop": [
+    1177,
+    352,
+    1196,
+    359
+   ]
+  },
+  {
+   "id": "S10",
+   "name": "loose lava stone (366 px)",
+   "box": [
+    1933,
+    645,
+    1964,
+    683
+   ],
+   "cls": "CUT",
+   "motion": "heavy bob 2-4 px @ 0.08-0.15 Hz + tilt <= 6 deg, lag 150-300 ms, own phase; contact ring (dark + glow rim) rides with it",
+   "why": "free-floating (ring >= 85 % lava); clean-plate fill behind it = lava flow continues under the body",
+   "group": "stone",
+   "move_cells": [
+    43,
+    13,
+    45,
+    14
+   ],
+   "lava_cells": [
+    30,
+    10,
+    31,
+    10
+   ],
+   "desktop": [
+    1091,
+    355,
+    1108,
+    376
+   ]
+  },
+  {
+   "id": "S11",
+   "name": "loose lava stone (143 px)",
+   "box": [
+    2130,
+    655,
+    2153,
+    680
+   ],
+   "cls": "CUT",
+   "motion": "heavy bob 2-4 px @ 0.08-0.15 Hz + tilt <= 6 deg, lag 150-300 ms, own phase; contact ring (dark + glow rim) rides with it",
+   "why": "free-floating (ring >= 85 % lava); clean-plate fill behind it = lava flow continues under the body",
+   "group": "stone",
+   "move_cells": [
+    49,
+    13,
+    50,
+    14
+   ],
+   "lava_cells": [
+    34,
+    10,
+    35,
+    10
+   ],
+   "desktop": [
+    1199,
+    361,
+    1212,
+    375
+   ]
+  },
+  {
+   "id": "S12",
+   "name": "loose lava stone (214 px)",
+   "box": [
+    2072,
+    665,
+    2091,
+    703
+   ],
+   "cls": "CUT",
+   "motion": "heavy bob 2-4 px @ 0.08-0.15 Hz + tilt <= 6 deg, lag 150-300 ms, own phase; contact ring (dark + glow rim) rides with it",
+   "why": "free-floating (ring >= 85 % lava); clean-plate fill behind it = lava flow continues under the body",
+   "group": "stone",
+   "move_cells": [
+    47,
+    13,
+    48,
+    14
+   ],
+   "lava_cells": [
+    33,
+    10,
+    34,
+    11
+   ],
+   "desktop": [
+    1167,
+    366,
+    1178,
+    387
+   ]
+  },
+  {
+   "id": "S13",
+   "name": "crust lip / ledge in lava",
+   "box": [
+    2101,
+    675,
+    2141,
+    685
+   ],
+   "cls": "REUSE",
+   "motion": "none (crust lip, fixed)",
+   "why": "thin shape, not a body; moving it would tear the crust",
+   "group": "stone",
+   "move_cells": [
+    48,
+    14,
+    50,
+    14
+   ],
+   "lava_cells": [
+    34,
+    10,
+    35,
+    10
+   ],
+   "desktop": [
+    1183,
+    372,
+    1205,
+    377
+   ]
+  },
+  {
+   "id": "S14",
+   "name": "loose lava stone (370 px)",
+   "box": [
+    1938,
+    701,
+    1969,
+    720
+   ],
+   "cls": "CUT",
+   "motion": "heavy bob 2-4 px @ 0.08-0.15 Hz + tilt <= 6 deg, lag 150-300 ms, own phase; contact ring (dark + glow rim) rides with it",
+   "why": "free-floating (ring >= 85 % lava); clean-plate fill behind it = lava flow continues under the body",
+   "group": "stone",
+   "move_cells": [
+    43,
+    14,
+    44,
+    15
+   ],
+   "lava_cells": [
+    30,
+    11,
+    31,
+    11
+   ],
+   "desktop": [
+    1094,
+    386,
+    1111,
+    397
+   ]
+  },
+  {
+   "id": "S15",
+   "name": "loose lava stone (434 px) = R-a",
+   "box": [
+    2019,
+    768,
+    2049,
+    795
+   ],
+   "cls": "CUT",
+   "motion": "heavy bob 2-4 px @ 0.08-0.15 Hz + tilt <= 6 deg, lag 150-300 ms, own phase; contact ring (dark + glow rim) rides with it",
+   "why": "free-floating (ring >= 85 % lava); clean-plate fill behind it = lava flow continues under the body",
+   "group": "stone",
+   "move_cells": [
+    45,
+    16,
+    46,
+    17
+   ],
+   "lava_cells": [
+    32,
+    12,
+    32,
+    12
+   ],
+   "desktop": [
+    1138,
+    423,
+    1155,
+    438
+   ]
+  },
+  {
+   "id": "S16",
+   "name": "crust lip / ledge in lava",
+   "box": [
+    1360,
+    848,
+    1408,
+    856
+   ],
+   "cls": "REUSE",
+   "motion": "none (crust lip, fixed)",
+   "why": "thin shape, not a body; moving it would tear the crust",
+   "group": "stone",
+   "move_cells": [
+    27,
+    18,
+    28,
+    18
+   ],
+   "lava_cells": [
+    19,
+    13,
+    20,
+    14
+   ],
+   "desktop": [
+    775,
+    467,
+    802,
+    471
+   ]
+  },
+  {
+   "id": "S17",
+   "name": "loose lava stone (1096 px)",
+   "box": [
+    1779,
+    887,
+    1833,
+    925
+   ],
+   "cls": "CUT",
+   "motion": "heavy bob 2-4 px @ 0.08-0.15 Hz + tilt <= 6 deg, lag 150-300 ms, own phase; contact ring (dark + glow rim) rides with it",
+   "why": "free-floating (ring >= 85 % lava); clean-plate fill behind it = lava flow continues under the body",
+   "group": "stone",
+   "move_cells": [
+    38,
+    19,
+    40,
+    19
+   ],
+   "lava_cells": [
+    27,
+    14,
+    28,
+    15
+   ],
+   "desktop": [
+    1006,
+    489,
+    1036,
+    509
+   ]
+  },
+  {
+   "id": "S18",
+   "name": "loose lava stone (392 px)",
+   "box": [
+    1814,
+    898,
+    1844,
+    925
+   ],
+   "cls": "CUT",
+   "motion": "heavy bob 2-4 px @ 0.08-0.15 Hz + tilt <= 6 deg, lag 150-300 ms, own phase; contact ring (dark + glow rim) rides with it",
+   "why": "free-floating (ring >= 85 % lava); clean-plate fill behind it = lava flow continues under the body",
+   "group": "stone",
+   "move_cells": [
+    39,
+    19,
+    40,
+    19
+   ],
+   "lava_cells": [
+    27,
+    14,
+    28,
+    15
+   ],
+   "desktop": [
+    1025,
+    495,
+    1042,
+    509
+   ]
+  },
+  {
+   "id": "S19",
+   "name": "loose lava stone (752 px)",
+   "box": [
+    960,
+    917,
+    1002,
+    955
+   ],
+   "cls": "CUT",
+   "motion": "heavy bob 2-4 px @ 0.08-0.15 Hz + tilt <= 6 deg, lag 150-300 ms, own phase; contact ring (dark + glow rim) rides with it",
+   "why": "free-floating (ring >= 85 % lava); clean-plate fill behind it = lava flow continues under the body",
+   "group": "stone",
+   "move_cells": [
+    16,
+    19,
+    18,
+    20
+   ],
+   "lava_cells": [
+    11,
+    15,
+    12,
+    15
+   ],
+   "desktop": [
+    555,
+    505,
+    578,
+    526
+   ]
+  },
+  {
+   "id": "S20",
+   "name": "crust lip / ledge in lava",
+   "box": [
+    1722,
+    919,
+    1751,
+    934
+   ],
+   "cls": "REUSE",
+   "motion": "none (crust lip, fixed)",
+   "why": "thin shape, not a body; moving it would tear the crust",
+   "group": "stone",
+   "move_cells": [
+    37,
+    19,
+    37,
+    20
+   ],
+   "lava_cells": [
+    26,
+    15,
+    26,
+    15
+   ],
+   "desktop": [
+    975,
+    506,
+    991,
+    514
+   ]
+  },
+  {
+   "id": "S21",
+   "name": "crust lip / ledge in lava",
+   "box": [
+    1596,
+    922,
+    1648,
+    937
+   ],
+   "cls": "REUSE",
+   "motion": "none (crust lip, fixed)",
+   "why": "thin shape, not a body; moving it would tear the crust",
+   "group": "stone",
+   "move_cells": [
+    33,
+    19,
+    35,
+    20
+   ],
+   "lava_cells": [
+    23,
+    15,
+    24,
+    15
+   ],
+   "desktop": [
+    905,
+    508,
+    934,
+    516
+   ]
+  },
+  {
+   "id": "S22",
+   "name": "loose lava stone (353 px)",
+   "box": [
+    1310,
+    956,
+    1337,
+    1000
+   ],
+   "cls": "CUT",
+   "motion": "heavy bob 2-4 px @ 0.08-0.15 Hz + tilt <= 6 deg, lag 150-300 ms, own phase; contact ring (dark + glow rim) rides with it",
+   "why": "free-floating (ring >= 85 % lava); clean-plate fill behind it = lava flow continues under the body",
+   "group": "stone",
+   "move_cells": [
+    26,
+    20,
+    26,
+    21
+   ],
+   "lava_cells": [
+    18,
+    15,
+    18,
+    16
+   ],
+   "desktop": [
+    748,
+    527,
+    763,
+    551
+   ]
+  },
+  {
+   "id": "S23",
+   "name": "loose lava stone (253 px)",
+   "box": [
+    1849,
+    976,
+    1873,
+    992
+   ],
+   "cls": "CUT",
+   "motion": "heavy bob 2-4 px @ 0.08-0.15 Hz + tilt <= 6 deg, lag 150-300 ms, own phase; contact ring (dark + glow rim) rides with it",
+   "why": "free-floating (ring >= 85 % lava); clean-plate fill behind it = lava flow continues under the body",
+   "group": "stone",
+   "move_cells": [
+    40,
+    20,
+    41,
+    21
+   ],
+   "lava_cells": [
+    28,
+    15,
+    28,
+    16
+   ],
+   "desktop": [
+    1045,
+    538,
+    1058,
+    546
+   ]
+  },
+  {
+   "id": "S24",
+   "name": "loose lava stone (473 px)",
+   "box": [
+    2250,
+    1044,
+    2279,
+    1067
+   ],
+   "cls": "CUT",
+   "motion": "heavy bob 2-4 px @ 0.08-0.15 Hz + tilt <= 6 deg, lag 150-300 ms, own phase; contact ring (dark + glow rim) rides with it",
+   "why": "free-floating (ring >= 85 % lava); clean-plate fill behind it = lava flow continues under the body",
+   "group": "stone",
+   "move_cells": [
+    50,
+    22,
+    51,
+    22
+   ],
+   "lava_cells": [
+    35,
+    16,
+    36,
+    17
+   ],
+   "desktop": [
+    1265,
+    575,
+    1281,
+    588
+   ]
+  },
+  {
+   "id": "S25",
+   "name": "loose lava stone (292 px)",
+   "box": [
+    2345,
+    1054,
+    2366,
+    1096
+   ],
+   "cls": "CUT",
+   "motion": "heavy bob 2-4 px @ 0.08-0.15 Hz + tilt <= 6 deg, lag 150-300 ms, own phase; contact ring (dark + glow rim) rides with it",
+   "why": "free-floating (ring >= 85 % lava); clean-plate fill behind it = lava flow continues under the body",
+   "group": "stone",
+   "move_cells": [
+    52,
+    22,
+    53,
+    23
+   ],
+   "lava_cells": [
+    37,
+    17,
+    37,
+    17
+   ],
+   "desktop": [
+    1318,
+    581,
+    1329,
+    604
+   ]
+  },
+  {
+   "id": "S26",
+   "name": "crust lip / ledge in lava",
+   "box": [
+    1797,
+    1145,
+    1886,
+    1158
+   ],
+   "cls": "REUSE",
+   "motion": "none (crust lip, fixed)",
+   "why": "thin shape, not a body; moving it would tear the crust",
+   "group": "stone",
+   "move_cells": [
+    38,
+    24,
+    40,
+    24
+   ],
+   "lava_cells": [
+    27,
+    18,
+    28,
+    18
+   ],
+   "desktop": [
+    1016,
+    631,
+    1065,
+    638
+   ]
+  },
+  {
+   "id": "S27",
+   "name": "loose lava stone (286 px)",
+   "box": [
+    530,
+    1171,
+    552,
+    1188
+   ],
+   "cls": "CUT",
+   "motion": "heavy bob 2-4 px @ 0.08-0.15 Hz + tilt <= 6 deg, lag 150-300 ms, own phase; contact ring (dark + glow rim) rides with it",
+   "why": "free-floating (ring >= 85 % lava); clean-plate fill behind it = lava flow continues under the body",
+   "group": "stone",
+   "move_cells": [
+    7,
+    24,
+    7,
+    25
+   ],
+   "lava_cells": [
+    5,
+    18,
+    5,
+    19
+   ],
+   "desktop": [
+    318,
+    645,
+    330,
+    654
+   ]
+  },
+  {
+   "id": "S28",
+   "name": "crust lip / ledge in lava",
+   "box": [
+    1682,
+    1174,
+    1729,
+    1181
+   ],
+   "cls": "REUSE",
+   "motion": "none (crust lip, fixed)",
+   "why": "thin shape, not a body; moving it would tear the crust",
+   "group": "stone",
+   "move_cells": [
+    35,
+    24,
+    36,
+    24
+   ],
+   "lava_cells": [
+    24,
+    18,
+    25,
+    18
+   ],
+   "desktop": [
+    953,
+    647,
+    978,
+    650
+   ]
+  },
+  {
+   "id": "S29",
+   "name": "loose lava stone (2541 px) = R-c",
+   "box": [
+    472,
+    1191,
+    554,
+    1251
+   ],
+   "cls": "CUT",
+   "motion": "heavy bob 2-4 px @ 0.08-0.15 Hz + tilt <= 6 deg, lag 150-300 ms, own phase; contact ring (dark + glow rim) rides with it",
+   "why": "free-floating (ring >= 85 % lava); clean-plate fill behind it = lava flow continues under the body",
+   "group": "stone",
+   "move_cells": [
+    5,
+    25,
+    8,
+    26
+   ],
+   "lava_cells": [
+    4,
+    19,
+    5,
+    19
+   ],
+   "desktop": [
+    286,
+    656,
+    331,
+    689
+   ]
+  },
+  {
+   "id": "S30",
+   "name": "loose lava stone (804 px)",
+   "box": [
+    2138,
+    1198,
+    2174,
+    1236
+   ],
+   "cls": "CUT",
+   "motion": "heavy bob 2-4 px @ 0.08-0.15 Hz + tilt <= 6 deg, lag 150-300 ms, own phase; contact ring (dark + glow rim) rides with it",
+   "why": "free-floating (ring >= 85 % lava); clean-plate fill behind it = lava flow continues under the body",
+   "group": "stone",
+   "move_cells": [
+    46,
+    25,
+    47,
+    25
+   ],
+   "lava_cells": [
+    32,
+    19,
+    33,
+    19
+   ],
+   "desktop": [
+    1204,
+    660,
+    1224,
+    681
+   ]
+  },
+  {
+   "id": "S31",
+   "name": "loose lava stone (440 px)",
+   "box": [
+    1113,
+    1220,
+    1142,
+    1245
+   ],
+   "cls": "CUT",
+   "motion": "heavy bob 2-4 px @ 0.08-0.15 Hz + tilt <= 6 deg, lag 150-300 ms, own phase; contact ring (dark + glow rim) rides with it",
+   "why": "free-floating (ring >= 85 % lava); clean-plate fill behind it = lava flow continues under the body",
+   "group": "stone",
+   "move_cells": [
+    21,
+    25,
+    22,
+    26
+   ],
+   "lava_cells": [
+    15,
+    19,
+    15,
+    19
+   ],
+   "desktop": [
+    639,
+    672,
+    655,
+    686
+   ]
+  },
+  {
+   "id": "S32",
+   "name": "loose lava stone (463 px)",
+   "box": [
+    2312,
+    1221,
+    2340,
+    1244
+   ],
+   "cls": "CUT",
+   "motion": "heavy bob 2-4 px @ 0.08-0.15 Hz + tilt <= 6 deg, lag 150-300 ms, own phase; contact ring (dark + glow rim) rides with it",
+   "why": "free-floating (ring >= 85 % lava); clean-plate fill behind it = lava flow continues under the body",
+   "group": "stone",
+   "move_cells": [
+    50,
+    25,
+    51,
+    25
+   ],
+   "lava_cells": [
+    35,
+    19,
+    36,
+    19
+   ],
+   "desktop": [
+    1300,
+    673,
+    1315,
+    685
+   ]
+  },
+  {
+   "id": "S33",
+   "name": "crust lip / ledge in lava",
+   "box": [
+    1820,
+    1225,
+    1835,
+    1240
+   ],
+   "cls": "REUSE",
+   "motion": "none (crust lip, fixed)",
+   "why": "thin shape, not a body; moving it would tear the crust",
+   "group": "stone",
+   "move_cells": [
+    38,
+    25,
+    39,
+    25
+   ],
+   "lava_cells": [
+    27,
+    19,
+    27,
+    19
+   ],
+   "desktop": [
+    1029,
+    675,
+    1037,
+    683
+   ]
+  },
+  {
+   "id": "S34",
+   "name": "crust lip / ledge in lava",
+   "box": [
+    539,
+    1248,
+    561,
+    1262
+   ],
+   "cls": "REUSE",
+   "motion": "none (crust lip, fixed)",
+   "why": "thin shape, not a body; moving it would tear the crust",
+   "group": "stone",
+   "move_cells": [
+    7,
+    26,
+    8,
+    26
+   ],
+   "lava_cells": [
+    5,
+    19,
+    5,
+    20
+   ],
+   "desktop": [
+    323,
+    687,
+    335,
+    695
+   ]
+  },
+  {
+   "id": "S35",
+   "name": "crust lip / ledge in lava",
+   "box": [
+    1622,
+    1248,
+    1646,
+    1261
+   ],
+   "cls": "REUSE",
+   "motion": "none (crust lip, fixed)",
+   "why": "thin shape, not a body; moving it would tear the crust",
+   "group": "stone",
+   "move_cells": [
+    33,
+    26,
+    34,
+    26
+   ],
+   "lava_cells": [
+    23,
+    19,
+    24,
+    19
+   ],
+   "desktop": [
+    919,
+    687,
+    933,
+    695
+   ]
+  },
+  {
+   "id": "S36",
+   "name": "R-b floating stone (isolated-r3 cut; box from desktop roi 979,275-1025,316)",
+   "box": [
+    1730,
+    499,
+    1814,
+    574
+   ],
+   "cls": "CUT",
+   "motion": "as S-loose; already cut and verified",
+   "why": "exists; reuse the cut",
+   "group": "stone",
+   "move_cells": [
+    38,
+    9,
+    41,
+    11
+   ],
+   "lava_cells": [
+    26,
+    7,
+    28,
+    8
+   ],
+   "desktop": [
+    979,
+    275,
+    1025,
+    316
+   ]
+  },
+  {
+   "id": "F-A",
+   "name": "top-left mushroom cluster (fA, 6 stems, isolated-r3 cut)",
+   "box": [
+    679,
+    61,
+    813,
+    163
+   ],
+   "cls": "CUT",
+   "motion": "stems bend from fixed roots, caps lag 100-170 ms, amp 2-3 px; cap glow breathe",
+   "why": "cut exists and reads; keep",
+   "group": "plant",
+   "move_cells": [
+    2,
+    -4,
+    8,
+    -1
+   ],
+   "lava_cells": [
+    1,
+    -3,
+    5,
+    -1
+   ],
+   "desktop": [
+    400,
+    34,
+    474,
+    90
+   ]
+  },
+  {
+   "id": "F-B",
+   "name": "top-right mushroom group beside P1 steam (fB, 4 stems)",
+   "box": [
+    2288,
+    142,
+    2407,
+    272
+   ],
+   "cls": "REDRAW",
+   "motion": "as F-A but EACH cap a rigid piece with its own lag; the tall cap bends from its root",
+   "why": "only one cap is rigid today (KNOWN-LIMITATIONS); segment the existing cut into stem+cap parts or redraw 4 stems on the STYLE-REFERENCE, do not regenerate the wall",
+   "group": "plant",
+   "move_cells": [
+    58,
+    -2,
+    64,
+    2
+   ],
+   "lava_cells": [
+    40,
+    -2,
+    45,
+    2
+   ],
+   "desktop": [
+    1286,
+    78,
+    1352,
+    150
+   ]
+  },
+  {
+   "id": "F-C",
+   "name": "left-wall orange blob growth (splat creature)",
+   "box": [
+    305,
+    360,
+    415,
+    455
+   ],
+   "cls": "CUT",
+   "motion": "bulbs breathe (scale 1.00-1.04, 0.1 Hz), 2 bulbs out of phase; no stem motion",
+   "why": "emissive growth; cut so it can sit over the wall with its own glow halo",
+   "group": "plant",
+   "move_cells": [
+    -7,
+    6,
+    -2,
+    9
+   ],
+   "lava_cells": [
+    -5,
+    4,
+    -2,
+    6
+   ],
+   "desktop": [
+    194,
+    198,
+    255,
+    251
+   ]
+  },
+  {
+   "id": "F-D",
+   "name": "right-wall orange blob growth (big cluster under the arch)",
+   "box": [
+    2530,
+    754,
+    2752,
+    932
+   ],
+   "cls": "CUT",
+   "motion": "as F-C, slower",
+   "why": "as F-C",
+   "group": "plant",
+   "move_cells": [
+    59,
+    15,
+    67,
+    19
+   ],
+   "lava_cells": [
+    41,
+    12,
+    47,
+    15
+   ],
+   "desktop": [
+    1420,
+    415,
+    1542,
+    513
+   ]
+  },
+  {
+   "id": "F-E",
+   "name": "bottom-left blob creature (fE, 14 stems, isolated-r3 cut)",
+   "box": [
+    0,
+    962,
+    221,
+    1220
+   ],
+   "cls": "CUT",
+   "motion": "existing livelier motion (keep)",
+   "why": "cut exists, moves well; do not rebuild",
+   "group": "plant",
+   "move_cells": [
+    -8,
+    21,
+    0,
+    25
+   ],
+   "lava_cells": [
+    -6,
+    15,
+    0,
+    19
+   ],
+   "desktop": [
+    26,
+    530,
+    148,
+    672
+   ]
+  },
+  {
+   "id": "F-N1",
+   "name": "NEW plant group proposal: fungi on the right apron A03 just outside the board edge (edge x~2352 at y 600; lane col 55 spans x~2275-2345 there)",
+   "box": [
+    2370,
+    560,
+    2460,
+    700
+   ],
+   "cls": "REDRAW",
+   "motion": "as F-A; caps may lean over the board edge, roots and stems never over the lane",
+   "why": "zone 1 has no plant near the standing thief except far F-B; an apron group puts bending stems 1 cell from the (55,10..14) lane without touching it",
+   "group": "plant",
+   "move_cells": [
+    56,
+    11,
+    60,
+    14
+   ],
+   "lava_cells": [
+    39,
+    8,
+    42,
+    11
+   ],
+   "desktop": [
+    1331,
+    308,
+    1381,
+    386
+   ]
+  },
+  {
+   "id": "ST1",
+   "name": "top-left baked steam plume (painted into the plate)",
+   "box": [
+    890,
+    40,
+    1020,
+    250
+   ],
+   "cls": "CUT",
+   "motion": "REMOVE the baked plume (clean-plate the wall) and re-emit PROC steam from a visible vent at (955,235): broad curl + thin top, >= original visible amount",
+   "why": "painted plume is frozen; a moving plume over a frozen one doubles up",
+   "group": "steam",
+   "move_cells": [
+    9,
+    -5,
+    15,
+    2
+   ],
+   "lava_cells": [
+    6,
+    -4,
+    10,
+    2
+   ],
+   "desktop": [
+    516,
+    22,
+    588,
+    138
+   ]
+  },
+  {
+   "id": "ST2",
+   "name": "top-right baked steam plume P1 (wall plate exists in isolated-r3)",
+   "box": [
+    2288,
+    36,
+    2415,
+    272
+   ],
+   "cls": "CUT",
+   "motion": "as ST1; vent at (2330,255) behind F-B; current wisps are the MINIMUM",
+   "why": "P1-wall-plate.png already fills the wall; the amount regressed once (VALIDATION-OUTCOME) and must not again",
+   "group": "steam",
+   "move_cells": [
+    58,
+    -6,
+    66,
+    2
+   ],
+   "lava_cells": [
+    40,
+    -5,
+    46,
+    2
+   ],
+   "desktop": [
+    1286,
+    20,
+    1356,
+    150
+   ]
+  },
+  {
+   "id": "ST3",
+   "name": "pale dust smudge ON THE LANE between P03 and P10 (the thief route (47,9)-(49,9)-(49,14) crosses it; box contains route point 2081,494)",
+   "box": [
+    2050,
+    495,
+    2170,
+    645
+   ],
+   "cls": "CUT",
+   "motion": "NONE. Paint the smudge OUT to clean lane stone (clone from B01 around it); NO steam, NO vent here: it is walk stone and a plume there would be fog over the lane",
+   "why": "at 1568 px it is a grey smear next to the warden on the busiest lane of the preview; worst single artifact on the board",
+   "group": "steam",
+   "move_cells": [
+    47,
+    9,
+    52,
+    13
+   ],
+   "lava_cells": [
+    33,
+    7,
+    36,
+    10
+   ],
+   "desktop": [
+    1155,
+    273,
+    1221,
+    355
+   ]
+  },
+  {
+   "id": "E1",
+   "name": "eruption point E1 in P10 (validated site, margins in e1-site.json)",
+   "box": [
+    2010,
+    720,
+    2070,
+    775
+   ],
+   "cls": "PROC",
+   "motion": "dome 0.7-1 s -> pop -> 3-6 sparks rise/slow/fade 1.5-1.9 s -> warm response on R-a + bank, tau 380 ms; vary count/angles/timing per event",
+   "why": "exists; only make it non-identical and add the lamp/rock reaction",
+   "group": "event",
+   "move_cells": [
+    45,
+    15,
+    47,
+    16
+   ],
+   "lava_cells": [
+    32,
+    11,
+    33,
+    12
+   ],
+   "desktop": [
+    1133,
+    397,
+    1166,
+    427
+   ]
+  },
+  {
+   "id": "E2",
+   "name": "eruption candidate in P13 near R-c",
+   "box": [
+    600,
+    1180,
+    660,
+    1230
+   ],
+   "cls": "PROC",
+   "motion": "as E1, different rhythm; re-run the e1 margin search (walk >= 3, actors >= 6)",
+   "why": "spreads events to the bottom-left so a phone crop there sees life",
+   "group": "event",
+   "move_cells": [
+    8,
+    25,
+    10,
+    25
+   ],
+   "lava_cells": [
+    6,
+    18,
+    7,
+    19
+   ],
+   "desktop": [
+    357,
+    650,
+    390,
+    677
+   ]
+  },
+  {
+   "id": "E3",
+   "name": "eruption candidate in P05 (top mid-right)",
+   "box": [
+    1600,
+    300,
+    1650,
+    340
+   ],
+   "cls": "PROC",
+   "motion": "as E2",
+   "why": "top-centre crop coverage",
+   "group": "event",
+   "move_cells": [
+    34,
+    3,
+    36,
+    5
+   ],
+   "lava_cells": [
+    24,
+    2,
+    25,
+    3
+   ],
+   "desktop": [
+    907,
+    165,
+    935,
+    187
+   ]
+  },
+  {
+   "id": "E4",
+   "name": "eruption candidate in P15 (bottom mid-left)",
+   "box": [
+    900,
+    1200,
+    950,
+    1250
+   ],
+   "cls": "PROC",
+   "motion": "as E2",
+   "why": "bottom-centre crop coverage",
+   "group": "event",
+   "move_cells": [
+    16,
+    25,
+    17,
+    26
+   ],
+   "lava_cells": [
+    11,
+    19,
+    12,
+    19
+   ],
+   "desktop": [
+    522,
+    661,
+    549,
+    688
+   ]
+  },
+  {
+   "id": "3D1",
+   "name": "loose stone master (one mesh, 3 variants) rendered to the plate camera",
+   "box": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "cls": "3D",
+   "motion": "rendered 8-frame bob/tilt turntable at the board angle, matte basalt, warm rim light from below",
+   "why": "if CUT stones tear at the lava rim, a Blender stone with its own contact ring is cheaper than 30 repairs",
+   "group": "stone"
+  },
+  {
+   "id": "3D2",
+   "name": "floating crust plate master",
+   "box": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "cls": "3D",
+   "motion": "drifting plate with a bevelled dark top and glowing underside",
+   "why": "same reason; only if the PROC crust warp fails the look",
+   "group": "pool"
+  }
+ ],
+ "counts": {
+  "REUSE": 33,
+  "CUT": 31,
+  "PROC": 45,
+  "REDRAW": 2,
+  "3D": 2
+ },
+ "thief_route_cells": [
+  [
+   42,
+   6
+  ],
+  [
+   47,
+   6
+  ],
+  [
+   47,
+   9
+  ],
+  [
+   49,
+   9
+  ],
+  [
+   49,
+   14
+  ],
+  [
+   55,
+   14
+  ],
+  [
+   55,
+   1
+  ],
+  [
+   42,
+   1
+  ],
+  [
+   42,
+   6
+  ]
+ ],
+ "cyan_route_cells": [
+  [
+   36,
+   6
+  ],
+  [
+   42,
+   6
+  ],
+  [
+   42,
+   1
+  ],
+  [
+   30,
+   1
+  ],
+  [
+   30,
+   6
+  ],
+  [
+   36,
+   6
+  ]
+ ],
+ "zone1_move_cells": [
+  38,
+  -6,
+  66,
+  20
+ ],
+ "zone1_lava_cells": [
+  27,
+  -4,
+  46,
+  15
+ ],
+ "zone1_desktop": [
+  1012,
+  31,
+  1370,
+  523
+ ],
+ "move_cell_px_plate": {
+  "top_w": 29.5,
+  "bottom_w": 43.8,
+  "row_h_avg": 42.9
+ },
+ "palette_plate": {
+  "lane stone mid (B01 near 1300,1100)": "#834255",
+  "stone shadow (P09 south rim 700,930)": "#5b2741",
+  "lava body (P14 2200,1150)": "#6c0b1b",
+  "lava vein hot (P10 2150,800)": "#5c273b",
+  "wall mass (W01 1300,80)": "#501f38",
+  "wall mass left (W02 100,900)": "#431732",
+  "ghost house slab (B06 1380,700)": "#752c4d",
+  "mushroom cap (F-A 752,108)": "#ee480f",
+  "steam (ST2 2350,150)": "#914c42",
+  "apron cobble (A01 1500,170)": "#3c1830"
+ }
+}

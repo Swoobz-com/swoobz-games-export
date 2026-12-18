@@ -1,0 +1,32 @@
+{
+ "name": "ctl_cut",
+ "design": {
+  "SWAP": 0.05,
+  "FB_SCALE0": 1.0,
+  "FB_SCALE1": 1.0,
+  "SMOKE_A0": 0.8,
+  "END": 0.34,
+  "SMOKE_EASE": [
+   0.25,
+   0.0,
+   0.55,
+   1.0
+  ],
+  "SMOKE_SCALE0": 1.0,
+  "SMOKE_SCALE1": 1.0,
+  "SCALE_EASE": [
+   0.2,
+   0.6,
+   0.4,
+   1.0
+  ],
+  "DRIFT": 0.0,
+  "CUT": true,
+  "REPARENT": true
+ },
+ "files": {
+  "ctl_cut/cannon_bl.json": "0b092ecb7abf3646f4b5ea5d1fb4afb2",
+  "ctl_cut/cannon_br.json": "0dbd4c3b227f8be7bb85646fecbf9a26",
+  "ctl_cut/cannon_phone.json": "fce84fda55b77c4150c7a4120abe5026"
+ }
+}

@@ -1,0 +1,42 @@
+{
+  "t4a": {
+    "type": "choice",
+    "choice": "fable",
+    "confidence": 0.61,
+    "probabilities": {
+      "fable": 0.74,
+      "sonnet": 0.02,
+      "opus": 0.24
+    }
+  },
+  "t4b": {
+    "type": "choice",
+    "choice": "sonnet",
+    "confidence": 0.53,
+    "probabilities": {
+      "fable": 0.02,
+      "sonnet": 0.68,
+      "opus": 0.3
+    }
+  },
+  "t5": {
+    "type": "choice",
+    "choice": "opus",
+    "confidence": 0.64,
+    "probabilities": {
+      "fable": 0.02,
+      "sonnet": 0.22,
+      "opus": 0.76
+    }
+  },
+  "t6": {
+    "type": "choice",
+    "choice": "opus",
+    "confidence": 0.27,
+    "probabilities": {
+      "fable": 0.04,
+      "sonnet": 0.45,
+      "opus": 0.51
+    }
+  }
+}

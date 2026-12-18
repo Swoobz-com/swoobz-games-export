@@ -1,0 +1,15 @@
+import fs from 'fs';
+const L = fs.readFileSync('../logs/cmpall.txt', 'utf8').split('\n').filter(Boolean);
+const forced = L.filter((l) => l.startsWith('FORCED'));
+const eq = forced.filter((l) => / EQUAL/.test(l));
+console.log('FORCED pairs', forced.length, 'EQUAL', eq.length);
+forced.filter((l) => !/ EQUAL/.test(l)).forEach((l) => console.log('NOT EQUAL:', l.slice(0, 300)));
+const rev = {}; forced.forEach((l) => { const m = l.match(/reveal (\d+) compared (\d+) rows .*playsPre (\d+)\/(\d+)/); const k = l.split(' |')[0].replace(/FORCED env\d \w+ /, ''); if (m) { rev[k] = rev[k] || new Set(); rev[k].add(m[1] + '/' + m[3] + '-' + m[4]); } });
+console.log('reveal row / playsPre by action', JSON.stringify(Object.fromEntries(Object.entries(rev).map(([k, v]) => [k, [...v]]))));
+L.filter((l) => l.startsWith('CONTROL')).forEach((l) => console.log(l.slice(0, 40), (l.match(/compared \d+ rows/) || [''])[0], (l.match(/ (EQUAL|DIFF)/) || [''])[1]));
+L.filter((l) => l.startsWith('MUSTFAIL')).forEach((l) => console.log(l.slice(0, 40), (l.match(/firstDiff \{[^}]*\}/) || [''])[0], (l.match(/ (EQUAL|DIFF)/) || [''])[1]));
+console.log('---- NAT');
+L.filter((l) => l.startsWith('NAT')).forEach((l) => console.log(l.slice(0, 260)));
+const A = fs.readFileSync('../logs/cmpact.txt', 'utf8').split('\n').filter(Boolean);
+console.log('---- ACTION EFFECT (fake run, none vs action, whole window)');
+A.forEach((l) => console.log(l.replace(/\| .*reveal \d+ compared \d+ rows \(fake true\/true\) /, '| ').slice(0, 200)));

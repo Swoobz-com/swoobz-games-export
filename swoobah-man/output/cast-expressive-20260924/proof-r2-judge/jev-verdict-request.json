@@ -1,0 +1,36 @@
+{
+ "model": "jev-latest",
+ "state": {
+  "task": "Independent motion judgement of proof round 2 for two ~45 px maze characters (thief: legless hooded figure; cyan: floating ghost) against the user's direction: P1 thief side walk travels with intent (slight forward lean, hood tip and cloak trail, visible arm swing, head/torso/cloak together, equal steps, visible look-ahead head turn, direct control); P2 cyan smile/grin/brief o, held, no talking mouth, stop alert and playful; P3 thief stop visibly lands with follow-through, celebrate reads at once, faster through back view, more grin time. Judge feel, personality and readability; metrics are diagnostics.",
+  "observations": [
+   "Thief side walk at game size: the figure now leans forward and the cloak hem flares back; it reads as leaning into travel instead of an upright block, but the silhouette is still a closed bell; the hood tip trail is sub-pixel (0.9 px) and invisible; the arm stub moves inside the silhouette and reads as a sliding bump, not an arm swing; the face is still a 2 px visor sliver outside the look-ahead. Steps are even (energy ratio 1.05), no limp, no visible bob difference. Lean 6.1 deg vs 9 spec.",
+   "Look-ahead: on the want frame the side head swaps to a 3/4 hood with one cyan eye toward the camera; clearly visible at game size, 150 ms before the turn, body never waits; front look-ahead turns the face left/right and switches or cancels on the input frame. These 3/4 frames are the most characterful side frames in the proof.",
+   "Thief stop: body brakes on the release frame, then the cloak/hood follow through in a decaying settle over about 380 ms to a stable rest (v1 went static after about 250 ms with smaller motion).",
+   "Thief celebrate: a squash-and-squint take on the event frame (v1 had 67 ms of nothing), quick spin with back view about 83 ms (v1 300 ms), then a one-sided mischievous grin held about 700-880 ms; from a walk it starts in the front view.",
+   "Cyan: smile when calm, 100 ms o then 300 ms grin on the perk, grin held through the taunt, smile otherwise; readable at game size (smile vs o clear, grin vs smile clear in the taunt, weaker in the perk). Mouth changes 5 times in 7 s, min hold 100 ms, no chatter. Stop: eyes wide, smile, no heavy lids: alert and playful. The o-grin-smile sequence within 0.5 s at the perk is the only fast mouth sequence."
+  ]
+ },
+ "questions": {
+  "verdict": {
+   "type": "choice",
+   "instructions": "Which verdict fits proof round 2 against the user's direction?",
+   "criteria": {
+    "CONVINCES": "Ready for polish and engine integration now",
+    "NEEDS_A_ROUND": "Right direction but specific motion/expression problems must be fixed in another proof round before polish",
+    "WRONG_DIRECTION": "The approach is wrong"
+   }
+  },
+  "side_head": {
+   "type": "choice",
+   "instructions": "For the thief side walk outside the look-ahead, which head reads better for personality and readability at 45 px?",
+   "criteria": {
+    "THREE_QUARTER_ALWAYS": "Run the whole side walk on the 3/4 head (one eye always visible); the look-ahead toward camera becomes the full front face on the turn",
+    "PROFILE_KEEP": "Keep the profile hood (2 px visor) and use the 3/4 head only for the look-ahead"
+   }
+  },
+  "side_travel_reads": {
+   "type": "noul",
+   "instructions": "Does the thief side walk now read as travelling with intent at game size (not a sliding block)?"
+  }
+ }
+}

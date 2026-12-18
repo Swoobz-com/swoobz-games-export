@@ -1,0 +1,47 @@
+{
+ "id": "sfx_02_raft_break",
+ "take": 1,
+ "endpoint": "fal-ai/elevenlabs/sound-effects/v2",
+ "request_id": "01a0d83d-1a88-7322-8f2b-9cb29ccb4016",
+ "utc": "2026-09-25T11:04:42.486095Z",
+ "payload": {
+  "text": "A small wooden raft of round logs breaking apart: one short, crisp wood crack followed by a few tiny splinters and logs knocking apart. Light and toy-like, warm cartoon style, close and dry, no water, short natural tail, silence after.",
+  "duration_seconds": 1.0,
+  "prompt_influence": 0.65,
+  "loop": false,
+  "output_format": "pcm_48000"
+ },
+ "payload_sha256": "4be9e6c34acb82c0",
+ "retake_reason": null,
+ "wall_s": 4.4,
+ "result_headers": {
+  "x-fal-served-from": "88e0e0d6-458a-4c67-a3ed-aedfe3418052",
+  "x-fal-billable-units": "1",
+  "x-fal-request-id": "01a0d83d-1a88-7322-8f2b-9cb29ccb4016"
+ },
+ "status_body": {
+  "status": "COMPLETED",
+  "request_id": "01a0d83d-1a88-7322-8f2b-9cb29ccb4016",
+  "response_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d83d-1a88-7322-8f2b-9cb29ccb4016",
+  "status_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d83d-1a88-7322-8f2b-9cb29ccb4016/status",
+  "cancel_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d83d-1a88-7322-8f2b-9cb29ccb4016/cancel",
+  "logs": null,
+  "metrics": {
+   "inference_time": 1.871999979019165
+  }
+ },
+ "cost_pro_rata_usd": 0.002,
+ "cost_worst_usd": 0.002,
+ "status": "ok",
+ "file": "sfx_02_raft_break_take1.wav",
+ "bytes": 192044,
+ "audio": {
+  "url": "https://v3b.fal.media/files/b/0aabd553/f3RrcEFHboXUQqLBIZMhV_sound_effect.wav",
+  "content_type": "audio/L16; rate=48000; channels=2",
+  "file_name": "sound_effect.wav",
+  "file_size": 192044
+ },
+ "billable_units": 1.0,
+ "billed_usd": 0.002,
+ "note": "fal returned RIFF/WAV (content-type audio/L16 48k stereo) although pcm_48000 was requested; renamed .pcm -> .wav, bytes untouched"
+}

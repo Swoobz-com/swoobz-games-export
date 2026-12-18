@@ -1,0 +1,119 @@
+POSE BOARDS - THIEF + CYAN key poses (rigotty, claude-opus-5-5, 2026-09-24)
+Spec: KEY-POSES-THIEF-CYAN.md Part A (accepted), ORCHESTRATOR-CHECK-KEYPOSES.txt, USER-ANSWERS-2026-09-24.md.
+Scope: key poses only. No in-betweening, no animation, no engine wiring. Self-check only; awaiting gateotty.
+
+WHAT IS HERE
+  POSEBOARDS.html            the page (relative paths): boards per character and view, a size toggle, old-vs-new, self-check table, changes
+  boards/                    <rig>-<view>-{1x,4x-nearest,4x-clean}.png, <rig>-side-mirrored-{1x,4x-clean}.png,
+                             thief-celebrate-by-entry-4x.png, old-vs-new-rest.png
+  thief/thief-poses.json     Spine skeleton (images in thief/images/{front,side,back}); file-map.txt; changes.json; poses.json
+  thief/_instrument/         hidden-at-rest marker textures (instrument only, never shipped)
+  cyan/cyan-poses.json       COPY of the S46 rig (source read-only, md5 57e08ebb... asserted) + one animation per action.pose.view
+  selfcheck.json / selfcheck-table.txt   every number, labelled
+  tools/                     thief_poses.py (key tables = spec cell text, parsed), build_thief.py, build_cyan.py, render_poses.mjs (ONE
+                             process), probe.mjs, measure_poses.py, compose_boards.py, make_report.py, renderer copies
+Rebuild: python tools/build_thief.py && python tools/build_cyan.py && node tools/render_poses.mjs <tmp> all
+         && python tools/measure_poses.py <tmp> && python tools/compose_boards.py <tmp> && python tools/make_report.py
+md5: thief-poses.json 7c04755f173367e8e070e2e777f0a4f8 / cyan-poses.json 2c8642ecfc6fa9aed83e70df5de94737
+Proof the boards come from these JSONs: re-rendering perk.P2 (cyan) and breakB.B1 (thief) from the saved JSONs gives 32/32 PNGs byte-identical.
+
+HOW THE RIGS ARE BUILT
+Thief
+- 1 rig unit = 1 spec board px (figure 55 tall). Plates: 496 px figure, so k = 9.018 plate px per unit, root at plate row 504.
+- Per-view bone sets (F_/S_/B_ skin bones) keep the spec's own pivots per view. Skins front/side/back. Side = right_512 (faces
+  screen-left = game L); game R = horizontal flip of the render (the mirrored boards).
+- Names are the spec's ANATOMICAL names. plateotty names limbs by FRONT screen side in every view, so spec X-R = file X-L in ALL
+  views (the spec's note "swap in the front tables only" does not match parts.json, which is consistent across views).
+- Weighted meshes are written straight into the JSON; the spine-mcp tools cannot write weights, but the runtime reads them:
+  hood + hood-tip (smoothstep weight over the top 11 px), each cloak + hem (lower ~40 %), ONE back-cloak mesh (16x12 grid) on both
+  collar bones and both hem bones (Part F item 2). Body, stubs and visor are regions. The visor has a clipping attachment from
+  plateotty's face-void polygon, on the hood bone.
+- One animation per action.pose, keyed at t=0 for all three views. Overlay poses (start S1/S2, turn Q1/Q2, T-e, T-f) are computed
+  in Python: walk key + overlay. The walk f3 base is W1 -> W2 at u = 0.75 with ease-in (u^2 = 0.5625), after Part B's "ease-in to the passing poses".
+- JSON header "4.2.43". The S46 r4 delivery rasterizer only takes its seam-free single-pass path in its 4.2 reader. No 4.3-only
+  feature is used (no constraints), and the 4.3 editor imports the file.
+Cyan
+- The S46 20-bone rig, unchanged. The pose animations are added to a copy. Every C/scan/perk pose is built on "base" = the S46 idle
+  sampled at that frame, including its per-skin body/hem deform, because the spec says "S46 motion bands unchanged". The spec overrides
+  (face +1.0, pupils, lids 0.14, and so on) are written on top. The other actions are absolute, as the spec's tables are. The hem chain
+  follows the rule hem-k = k/6 x hem-6.
+
+RENDER
+- 16 px per game px (thief 13.09 px per rig unit; cyan 8 per rig unit), then a premultiplied box: /4 for the 4x-clean boards and /16 for game size.
+- Cyan uses the S46 renderer-r4-library.mjs byte copy (md5 fc8bf738...). Thief uses a copy with ONE line changed: its single-pass
+  (seam-free) draw is used for every non-quad draw, not only the slot named 'body' (flag __R4_SINGLE_PASS_ALL). Its 3-device-px
+  outer-coverage band is therefore 0.19 board px here, against 0.3 in the S46 600x560 contract.
+- Game size: the thief is drawn 45 px tall (the user's board; the spec's 55 board px x 0.82). The thief cell is 56x58 with the root at
+  28,54. Cyan uses the 60x56 contract cell (root 30,52) plus 6 px of headroom on top, because the taunt hop overflows the contract
+  cell (outlined in yellow on the boards).
+- Grounds: board dark lane stone #612c41 (the lane shadow in xlplay.js and the rig-compare page) and mid-grey #808080. The silhouette row is black fill on grey.
+- Old vs new: the thief live frame is assets/player/walk_{D,L,U}.png frame 0 scaled to 45 px (plateotty's G3 convention). The cyan
+  live frame is assets/cast-s41/cyan/idle-*.png cell 0 (box 2 to 60x56). The approved S46 idle f0 (not live) is shown as a reference.
+
+COVERAGE (every Part A pose)
+Thief: 36 poses; 28 front, 29 side and 28 back cells. By the spec's design some poses exist in one view only: Q0 is a visor lead
+  (front and side; the back has no visor, so its Q0 cell is walk W1 labelled "no visor"); T-e is side-only; T-f is front/back; the spin
+  is side plus the back ramp at f8; K2 is back only and K3 is front only (A2.8 / O-3). The celebrate strip shows the spin across views for E=D/L/U.
+Cyan: 31 poses x 3 views = 93 cells (idle 4, scan 4, perk 3, float 4, start 3, stop 3, turn 3, taunt 7, counting hop and land).
+
+SELF-CHECK SUMMARY (numbers in selfcheck-table.txt; my instrument; gateotty re-measures)
+Must-read rows: 173 mapped from the spec's check tables. 156 pass, 17 fail (pass >= 2.0 game px; thief target 2.5 board).
+Instrument corrections made during the run, with the reason for each:
+- Gaze is attributed by a counterfactual render: the same pose with the gaze bones back at setup. World centroids had mixed body and hover motion into the gaze.
+- The side hood TIP is the top-back corner (argmax y+x), not the silhouette top.
+- Hem width is the x span of the lowest 10 board px. The bottom-row width shrank when a hem corner lifted.
+- Cyan rows the spec words as "pupils lead ..." use the pupil-in-eye reading. The spec's own tallies mix pupil-in-eye with pupil+face.
+Fails that are the spec's arithmetic against the art (reported, not chased):
+- Thief I1 hood top F 0.69 / B 0.74 game px (spec 3.2 board). The hood top is a round dome, so the silhouette top moves by the
+  centre-of-curvature shift, not by lever x angle. The visor and stub reads of the same pose pass.
+- Thief B2 tug: front eyes clipped 0.25 px (spec: half the eyes, 3.7). The front bowl top sits about 7.8 board px above the eye tops, so
+  a 3.5 px tug covers nothing. Side 0.0 (spec 3.5). The read the spec asks for needs about 11 px of hood drop, or new art.
+- Thief side glow stack at h 0.8: 1.75 game px (W1/S1/X1; spec 2.6 board = 2.13 game). X1 front visor 1.98 game px (spec 2.05): the bowl clip eats the smile.
+- Cyan C2<->C4 sway 1.14 (spec 2.4): the S46 baked body deform lags the hover, so the silhouette moves half the hover.
+- Cyan SC2a side pitch 1.51 (spec 2.2). Pupils in the eye: SC2a S 1.998, F0 F 1.96, N1 F 1.96, B1 F 1.85. The keyed pupil travel from
+  rest to -1.6 is itself 1.96; the art's limit is 2.05.
+- Cyan F0 side gaze 1.28 (spec 3.8): the side skin's pupils already sit 3.0 forward at setup, so the keyed change is face 0.8/1.0 only.
+Tears at the keyed values (4x px; 16 = 1 game px^2):
+- Holes: at most 8 px (0.5 game px^2), front hem and parting floor slivers (plateotty residual 1). Seams: 0 in every pose.
+- Notches over rest: at most 18, except B1/B2 front/back (86-92: the concavity between the raised stub and the hood) and K3 front (59: the akimbo stub against the cloak).
+- The stub's hidden fill shows at 10-22 game px^2 in akimbo poses. It is smooth at 4x, with a small cut wedge at the base. In the tug
+  (B1/B2 front/back) it shows 36-38 game px^2 and the socket's jagged cut edge is visible: a Part F item 3 failure, see below.
+- Back collar: the cloak fill "ears" under the hood rim show as a flap whenever the back hood tilts (13-29 game px^2).
+- Dark under-robe in side/back: 0.6-4.1 game px^2 (B1 back 4.1, X2 side 1.4).
+- Cyan: pupils sit off the crescent eye-white in every "eyes up" pose (10-12.6 game px^2); an eye corner is outside the dome on the
+  forward edge in side poses (up to 1.4 game px^2); the hop apex overflows the 60x56 cell by 2.5 / 3.0 px.
+
+CHANGES FROM THE SPEC VALUES (also listed in thief/changes.json, cyan/changes.json and the page)
+1. Stub pivots, all views: from the spec (+-16,20 front/back; +4,21 side) to plateotty's joint pivots (+-17.1..17.5, 23.1..23.7;
+   side x_f +2.7, 22.6). The cut's socket and cap were built around them.
+2. A2a/A2b back cells: from the front screen image (same signs) to the anatomical mirror, like every other back pose. With the spec's
+   values the A3 catch in back was a ~0.3 px no-op; the spec's own check wants a delta of 7.9.
+3. W4 back cloaks: from r -3 / +3 (both halves tuck in) to +3 / -3 (flare out), mirrored like back W2 and the rest of back W4.
+4. B1/B2 draw order, front/back: the stub stays UNDER the cloak (spec: above). Above the cloak it showed the cut's jagged socket top.
+5. B1/B2 draw order, side: the near stub is drawn ABOVE the hood. Under it, the raised stub was 0 px visible.
+6. Side far stub-R not built. The plate has no pixels for it; ESTIMATED from the near stub's geometry (not rendered), its tip stays about 9 px inside the side outline at rf +30.
+7. Cyan taunt hop/land, side: face x from +1.5 to tf +1.0 (the side face room is +1.0, as U1/U2 side already use).
+Probed and rejected (not kept): a stub clip line (the collar spike it targeted is cloak fill, not stub); trimming the back-cloak "ears"
+(that opens a notch behind the hood corner); the Part F 9 fallback on cyan P2 side (face +2.5, hover +0.5: eye-out 22 -> 19 px only,
+because the crossing is on the forward edge, not the top).
+
+PART F - NOT SOLVED HERE
+- F1 thief visor layer: the clipped visor exists as its own slot, but the engine-side Q0 offset is codotty's. Visor "brim" reads (B2) fail on the art, see above.
+- F2 back single mesh: built (16x12, >= 6 rows in the flare corner). K2 measured hem-corner shift 3.37 game px = 4.11 board (spec designed 5.7 out / 6.3 up); passes the 2.0 line.
+  The side far cloak is plateotty's x0.85 copy; the far stub is absent (item 6).
+- F3 stubs at 110-140 deg: the cut is not a full teardrop root. The raised stub shows its socket cut. Needs plateotty to re-cut or inpaint a full root.
+- F4 hood-tip: a weighted bone on the hood mesh (smooth ramp). No pinch seen at 4x; its own displacement was not measured separately.
+- F8 cyan lids 0.14: cannot open the eyes. The matte-v2 eye plates are CRESCENTS (the upper ~45 % of each eye white is transparent)
+  and the pupils are half-discs. Eye-white area is S46 lid 0.50: 29.9, lid 0.14: 34.0, lid 0.00 with eye 1.06: 38.1 game px^2. "Up at the
+  camera" pupils leave the white (10.7 px^2). Needs new full-eye plates (plateotty) before the "eager, eyes up" read can exist.
+- F9 cyan face room: front OK (0 px outside the dome). Side crosses on the FORWARD edge in 21 poses (max 1.4 px^2). The spec's fallback does not address it.
+- Taunt hop vs 60x56 cell: the apex needs about 3 px more headroom (or hover capped at +0.5 / 1.0 below the spec).
+
+GOTCHAS FOUND (new)
+- A round-topped silhouette under-reads a rotation: the top point moves by the centre-of-curvature lever, not the tip lever. Check a
+  spec's "top moves N px" against the render before keying bigger angles.
+- A cut part's "hidden fill" can be load-bearing behind a NEIGHBOUR (the back cloak ears fill behind the hood corner). Trim nothing
+  hidden without rendering the neighbour's motion.
+- Marker-texture render (hidden-at-rest texels painted a pure colour, alpha kept) turns "what does this pose uncover" into a per-class
+  px count. The counterfactual render (gaze bones reset after pose()) gives gaze attribution without guessing.
+- Header "4.2.43" JSON is required for the S46 r4 rasterizer's single-pass path. A "4.3" header silently goes through meshes43 with no seam fix.

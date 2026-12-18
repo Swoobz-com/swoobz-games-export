@@ -1,0 +1,286 @@
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -350,30 +350,26 @@
+ 
+ ---
+ 
+-## Model policy (fixed model-per-role, 2026-09-11)
+-
+-Source of truth for which model runs which role in the agent fleet. Every agent definition must declare its model explicitly in frontmatter. `.fleet-backup/restore.ps1` is manual recovery documentation only; never run it automatically or treat it as authorization to substitute models.
+-
+-| Role | Model | Rules |
+-|---|---|---|
+-| Orchestrator / spec / planning | `gpt-6-astra(xhigh)` | Plans, delegates, integrates. Never bulk-codes. |
+-| Research / trivial / lookups / docs | `gpt-5.6-luna(high)` | `gpt-5.6-luna(max)` only for genuinely hard research. Never for code that ships. |
+-| Coding: implementation, refactors, tests | `gpt-5.6-sol(high)` | `gpt-5.6-sol(max)` for gnarly bugs. Default code worker. |
+-| Money / critical paths / 3D / rigging math | `gpt-6-astra(xhigh)` | Funds, wallets, RNG, payouts, critical paths, geometry. |
+-| Verifier / proof / security | `gpt-6-astra(xhigh)` + `claude-fable-5-1` | Both independently agree. Disagreement escalates to the orchestrator; never auto-merge. |
++## Model routing (tier aliases, 2026-09-13)
++
++The source of truth is [`~/.claude/agents/AGENTS.md` §1](C:/Users/Erstr/.claude/agents/AGENTS.md). This project declares only tier aliases; the launcher resolves each alias for native or fleet mode.
++
++| Alias | Required role |
++|---|---|
++| `opus` | Orchestration, spec/planning, money and other critical paths, 3D/rigging/geometry, and the full primary verification pass. |
++| `sonnet` | Implementation, refactors, and tests. |
++| `haiku` | Research, lookups, trivial tasks, and documentation. |
++| `fable` | Targeted diff-only second opinion after the primary verification pass. It does not reopen the repository or rerun the suite. |
+ 
+ Rules:
+-- These are CLIProxyAPI model IDs. Reasoning effort is part of the ID suffix.
+-- Every agent definition declares an explicit model; none may use `inherit`.
++- Agent definitions name exactly one tier alias, subject only to the carve-outs defined in the global source of truth. Never put a concrete model ID or effort suffix in a project instruction or agent file.
++- The launcher owns native/fleet model mapping and effort. A route failure is a blocker; it never authorizes automatic substitution, fallback, rollback, or a concrete-ID override in this repo.
+ - The orchestrator plans, delegates, and integrates, but never bulk-codes.
+-- A required-route failure is a reported blocker. It never authorizes silent model substitution, a broad Fable fallback, or automatic rollback.
+-- Non-Claude IDs require Claude Code to use CLIProxyAPI (base URL `http://127.0.0.1:8317`, key `CLIPROXY_API_KEY`) with the proxy running. If that route is unavailable, report the blocker; do not silently switch models.
+-- Eligible verifier definitions carry `model: gpt-6-astra(xhigh)` as their primary frontmatter model. The orchestrator dispatches a separate `claude-fable-5-1` pass as an independent, targeted second opinion on the diff only; it must never perform a full re-read of the repository.
+-- Give the Fable pass changed hunks, acceptance criteria, relevant before/after evidence, and only the minimal adjacent context needed to assess those changes. Do not provide a full-repository dump or inherited full-repository transcript.
+-- Both verifier passes reach their own verdict. Neither copies the other's acceptance decision. Disagreement or insufficient evidence escalates to the orchestrator; never auto-merge or claim dual acceptance from one pass.
+-- Writing two model names in one frontmatter `model` field does not execute two agents; the orchestrator must dispatch both passes.
+-
+-Derived fleet map: [`.fleet-backup/MODEL-MAP.md`](.fleet-backup/MODEL-MAP.md). Its 2026-09-11 audit refresh is pending completed inventories and explicit user approvals. Any mismatched or uncertain agent definition remains byte-identical and is recorded as pending, not treated as already migrated.
++- Where dual verification applies, the `opus` pass runs the full proof and the separate `fable` pass receives only the changed hunks, acceptance criteria, relevant before/after evidence, and minimal adjacent context. Both must agree; disagreement or insufficient evidence returns to the maker.
++- Naming two aliases in one frontmatter field does not dispatch two agents. The orchestrator launches each required pass separately.
++- `.fleet-backup/restore.ps1` and the concrete IDs retained under `.fleet-backup/` are historical recovery evidence, not current routing instructions. Never run the restore automatically or treat it as permission to substitute models.
++
++[`.fleet-backup/MODEL-MAP.md`](.fleet-backup/MODEL-MAP.md) is a historical migration ledger. Current routing always comes from the global source of truth above.
+ 
+ ## Reading discipline (binding for the orchestrator)
+ 
+--- a/HANDOFF.md
++++ b/HANDOFF.md
+@@ -1,6 +1,6 @@
+ # HANDOFF — Swoobz Originals / Abyss Line session
+ 
+-For the next Fable 5 session. Read this, then `AGENTS.md` (framework map), then continue.
++For the next `opus`-tier orchestration session. Read this, then `AGENTS.md` (framework map), then continue; model routing comes only from `~/.claude/agents/AGENTS.md` §1.
+ Working dir: `C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export`
+ (fallback `...\swoobz-games-export`). User is **Tim** (writes Dutch; reply in Dutch).
+ Everything below is client-side; on-chain + real audio/wallet are shims in this export.
+--- a/.fleet-backup/MODEL-MAP.md
++++ b/.fleet-backup/MODEL-MAP.md
+@@ -1,3 +1,18 @@
++# MODEL-MAP — historical migration ledger, not current routing policy
++
++Current routing uses tier aliases only. `~/.claude/agents/AGENTS.md` §1 is the sole source of truth:
++
++| Alias | Role |
++|---|---|
++| `opus` | Orchestration/spec, money and critical paths, geometry/3D/rigging, and full primary verification. |
++| `sonnet` | Coding, refactors, and tests. |
++| `haiku` | Research, lookups, trivial work, and documentation. |
++| `fable` | Targeted diff-only second opinion after primary verification. |
++
++The launcher maps aliases for native and fleet mode; project and agent files do not pin concrete IDs or effort. If a required tier cannot launch, report a blocker. Do not auto-substitute.
++
++The table below is the preserved 2026-09-10 `was`/`now` migration record. Its concrete IDs are historical mapping evidence only and must not be copied into current instructions or agent frontmatter.
++
+ | agent file (under ~/.claude/agents/) | was | now |
+ |---|---|---|
+ | aliveness-director/prompt.md | claude-fable-5 | claude-fable-5-1 |
+--- a/swoobah-man/HANDOFF.md
++++ b/swoobah-man/HANDOFF.md
+@@ -2,7 +2,7 @@
+ 
+ **TRAILER (2026-09-11):** the Mario Party style intro trailer lives in `trailer/` (`SWOOBAH-MAN-intro-A-scored.mp4` is the intro, `-B` the variant ending on the title; `trailer/README.md` has picks, costs and lessons; `trailer/prompts.json` is the prompt of record for re-fires; the human sheet is `SWOOBAH-MAN-h3max-hype-prompts.md`). Same day, round 2: `trailer/SWOOBAH-MAN-intro-explainer-scored-PROVISIONAL.mp4` is the mini-explainer (card → gameplay demo × 5) and the title card now reads SWOOBIEMAN in the chunky card font (Tim's call whether the game itself is renamed). Built with `/trailergame`. The game has no logo file: the wordmark reference is rendered from styles.css by `trailer/render-wordmark.mjs`.
+ 
+-For the next Fable 5.1 session. **READ 🟥 SESSION 45 BRIEF FIRST (Tim's order: eerst meten, dan bakken — frame-time histogram desktop+phone 4× throttle s38 vs s41, cache breakdown < 1 MB per figure per size, then 60 fps for move + short actions with per-platform sheets; it is GATED on P95 ≤ 16,7 ms), then 🟪 SESSION 44 CLOSE. Older: read 🟪 SESSION 41 CLOSE (the zero-context brief: cyan rig DONE and published, Tim has not answered — ASK HIM §3 first; learnings §2; the ordered next build §4) first, then 🟪 SESSION 41 (SPINE RIGS of the S40R cast, cyan first — law in docs/RIG-S41-BRIEF.md), then ⬛ SESSION 40R (REVERSE: the S39 cast is REJECTED, S38 cast stays, art-tweak only — law in docs/CAST-TWEAK-S40R-BRIEF.md) first; 🟦 SESSION 40 and 🟥 SESSION 39 below are the ARCHIVED record; then 🟥 SESSION 39 (CAST-HERONTWERP — Tim's law in docs/CAST-REDESIGN-S39-BRIEF.md; phase A = pick plate, nothing in the engine before his pick) first, then 🟩 SESSION 38c (the five clock functions, 72/72), then 🟨 SESSION 38b (the brief + laws), then 🟧 SESSION 38 (the S37 build list built: rope as a flaked span + the gates restated on its own ink (play 72/72), the warden's shadow derived from the sheets, bone ghost, honest QC instruments, THE MOBILE FRAME as a portrait follow-camera — reviewer APPROVED_WITH_NOTES; Tim has seen none of it; his decisions §4), then 🟪 SESSION 37 CLOSE — the zero-context brief: state, run-book, gate numbers, Tim's three decisions, the ordered next build list with acceptance tests, the week's learnings, where everything lives; then 🟦 SESSION 37 (COHESION: three judges on real renders, five builders — the cast now stands in the world's light: one sun from the magma, engine pre-light screens removed (they were 3 of the 4 rejects), lava-proximity bounce, one shadow rule, obsidian/bronze warden, ghosts re-cut in albedo, R rendered, the rope a real hanging cord with a rendered live sheet, CASHOUT a carved plate, the ghost house repainted; three gates restated WITH controls; play 69/69, camera 13/13; Tim decides warden obsidian-vs-bronze and ghost WCAG-vs-world; the MOBILE FRAME is the blocking non-art item), then 🟩 SESSION 36 (THE GLIDE: Tim called the S35 gait too bouncy; every walker now pulses once per cycle like a squid, half the frequency, 3.2 px instead of 5–7; E1 start squash halved; camera 13/13, play 68/68), then 🟥 SESSION 35 (art + motion QC then BUILT: the walks were dead and are re-rendered with a real gait at a 128 box, the product had zero specular pixels and the whole cast now has glossy materials + a five-light rig + shader rim, the ghosts have four clean colours and the hem bug is fixed, the MAP is graded in place with lava + ghost house stencilled, hit/tik flash bugs fixed with a new gate; camera 13/13, play 68/68 on the graded board; Tim has seen none of it), then 🟧 SESSION 34 (EVERY character has its own Blender rig now — warden search/lunge/caught/withdraw, ghosts taunt/sprint/strike/spook in four colours, shared bboxes with compensated radii; the 1b/7a rope flake was a LILAC SQUARE = drawImage on an undecoded sheet, fixed with litSprite; camera 13/13, play 68/68; Tim has not seen any of it in the browser yet), then 🟨 SESSION 33 (R3 celebrate / R4 ghost turn-lean / R5 warden loom built and wired, the §4l fps caches bisected and FIXED via the Image pipe — 7.9 ms avg, play gate 68/68 · camera 13/13; the rope-sample crop in the gate is blind; Tim's verdicts still open), then 🟦 SESSION 32 CLOSE (the zero-context brief: the whole cast is in the game and alive; run-book, gates, learnings, next), then 🟩 SESSION 32 §4a–§4l for the per-step record; then 🟥 SESSION 31 CLOSE — THE CAST IS DECIDED (hero = THE LITTLE THIEF, Buster = THE OBSIDIAN WARDEN, monsters = template v4) with the step-by-step run-book to build them in; then 🟧 SESSION 31 — THE PLAYER DRAW PATH IS WIRED (assets/player sheets drawn by js/xlplay.js, play gate 68/68, camera-gate 13/13) and the ONE open question is the light on the character (the board's own material read 1.18:1 on the board's lane; shipped pre-lit + screened 0.46; Tim decides a/b/c) — then 🟫 SESSION 30 and its §30d (the MAP-STYLE character: one still from the map recipe, one seamless hover-loop on fal, ONE gif waiting on Tim before any batch; Higgsfield 0.13 at close — the other terminal drained it again), then §30c (the PROCEDURAL cast, js/castdraw.js, three player options + hunter + monsters drawn by the engine, GIFs on the board, waiting on Tim) and §30b — the cast preview is on the board, fal.ai is wired user-scope and the first WALK test (Kling 2.1 pro, start==end) is on the board too; Tim accepted the species and rejected the cohesion (size vs corridor, "te 2D"); Higgsfield balance is 7.63, not 213; then ⬛ SESSION 29 — it was the newest before it: every asset has a real-render picture, nothing is wired, and Tim closed it with "alleen de characters zien er niet uit, daar gaan we verder" — §0b is the brief for the next session; then 🟪 SESSION 28, which GOVERNS the build state; then 🟦 SESSION 27, 🟩 SESSION 26,
++For the next `opus`-tier orchestration session (routing source of truth: `~/.claude/agents/AGENTS.md` §1). **READ 🟥 SESSION 45 BRIEF FIRST (Tim's order: eerst meten, dan bakken — frame-time histogram desktop+phone 4× throttle s38 vs s41, cache breakdown < 1 MB per figure per size, then 60 fps for move + short actions with per-platform sheets; it is GATED on P95 ≤ 16,7 ms), then 🟪 SESSION 44 CLOSE. Older: read 🟪 SESSION 41 CLOSE (the zero-context brief: cyan rig DONE and published, Tim has not answered — ASK HIM §3 first; learnings §2; the ordered next build §4) first, then 🟪 SESSION 41 (SPINE RIGS of the S40R cast, cyan first — law in docs/RIG-S41-BRIEF.md), then ⬛ SESSION 40R (REVERSE: the S39 cast is REJECTED, S38 cast stays, art-tweak only — law in docs/CAST-TWEAK-S40R-BRIEF.md) first; 🟦 SESSION 40 and 🟥 SESSION 39 below are the ARCHIVED record; then 🟥 SESSION 39 (CAST-HERONTWERP — Tim's law in docs/CAST-REDESIGN-S39-BRIEF.md; phase A = pick plate, nothing in the engine before his pick) first, then 🟩 SESSION 38c (the five clock functions, 72/72), then 🟨 SESSION 38b (the brief + laws), then 🟧 SESSION 38 (the S37 build list built: rope as a flaked span + the gates restated on its own ink (play 72/72), the warden's shadow derived from the sheets, bone ghost, honest QC instruments, THE MOBILE FRAME as a portrait follow-camera — reviewer APPROVED_WITH_NOTES; Tim has seen none of it; his decisions §4), then 🟪 SESSION 37 CLOSE — the zero-context brief: state, run-book, gate numbers, Tim's three decisions, the ordered next build list with acceptance tests, the week's learnings, where everything lives; then 🟦 SESSION 37 (COHESION: three judges on real renders, five builders — the cast now stands in the world's light: one sun from the magma, engine pre-light screens removed (they were 3 of the 4 rejects), lava-proximity bounce, one shadow rule, obsidian/bronze warden, ghosts re-cut in albedo, R rendered, the rope a real hanging cord with a rendered live sheet, CASHOUT a carved plate, the ghost house repainted; three gates restated WITH controls; play 69/69, camera 13/13; Tim decides warden obsidian-vs-bronze and ghost WCAG-vs-world; the MOBILE FRAME is the blocking non-art item), then 🟩 SESSION 36 (THE GLIDE: Tim called the S35 gait too bouncy; every walker now pulses once per cycle like a squid, half the frequency, 3.2 px instead of 5–7; E1 start squash halved; camera 13/13, play 68/68), then 🟥 SESSION 35 (art + motion QC then BUILT: the walks were dead and are re-rendered with a real gait at a 128 box, the product had zero specular pixels and the whole cast now has glossy materials + a five-light rig + shader rim, the ghosts have four clean colours and the hem bug is fixed, the MAP is graded in place with lava + ghost house stencilled, hit/tik flash bugs fixed with a new gate; camera 13/13, play 68/68 on the graded board; Tim has seen none of it), then 🟧 SESSION 34 (EVERY character has its own Blender rig now — warden search/lunge/caught/withdraw, ghosts taunt/sprint/strike/spook in four colours, shared bboxes with compensated radii; the 1b/7a rope flake was a LILAC SQUARE = drawImage on an undecoded sheet, fixed with litSprite; camera 13/13, play 68/68; Tim has not seen any of it in the browser yet), then 🟨 SESSION 33 (R3 celebrate / R4 ghost turn-lean / R5 warden loom built and wired, the §4l fps caches bisected and FIXED via the Image pipe — 7.9 ms avg, play gate 68/68 · camera 13/13; the rope-sample crop in the gate is blind; Tim's verdicts still open), then 🟦 SESSION 32 CLOSE (the zero-context brief: the whole cast is in the game and alive; run-book, gates, learnings, next), then 🟩 SESSION 32 §4a–§4l for the per-step record; then 🟥 SESSION 31 CLOSE — THE CAST IS DECIDED (hero = THE LITTLE THIEF, Buster = THE OBSIDIAN WARDEN, monsters = template v4) with the step-by-step run-book to build them in; then 🟧 SESSION 31 — THE PLAYER DRAW PATH IS WIRED (assets/player sheets drawn by js/xlplay.js, play gate 68/68, camera-gate 13/13) and the ONE open question is the light on the character (the board's own material read 1.18:1 on the board's lane; shipped pre-lit + screened 0.46; Tim decides a/b/c) — then 🟫 SESSION 30 and its §30d (the MAP-STYLE character: one still from the map recipe, one seamless hover-loop on fal, ONE gif waiting on Tim before any batch; Higgsfield 0.13 at close — the other terminal drained it again), then §30c (the PROCEDURAL cast, js/castdraw.js, three player options + hunter + monsters drawn by the engine, GIFs on the board, waiting on Tim) and §30b — the cast preview is on the board, fal.ai is wired user-scope and the first WALK test (Kling 2.1 pro, start==end) is on the board too; Tim accepted the species and rejected the cohesion (size vs corridor, "te 2D"); Higgsfield balance is 7.63, not 213; then ⬛ SESSION 29 — it was the newest before it: every asset has a real-render picture, nothing is wired, and Tim closed it with "alleen de characters zien er niet uit, daar gaan we verder" — §0b is the brief for the next session; then 🟪 SESSION 28, which GOVERNS the build state; then 🟦 SESSION 27, 🟩 SESSION 26,
+ then 🔴 SESSION 25 (which stays correct except for the four corrections in SESSION 26 §4).**
+ ⚠ SESSION 28 §0 warns that the tree is NOT clean — check `git status` before trusting any number. It carries the state, Tim's rulings, the run-book with the
+ current gate numbers and file fingerprints, the security audit's open items, the learnings, and the
+@@ -180,15 +180,15 @@
+ 
+ ---
+ 
+-# 🟥 SESSION 45 CLOSE FOR /clear (2026-09-10 evening) — ZERO-CONTEXT BRIEF. Read this first. NEXT = RE-VERIFY THE WHOLE S45 BODY OF WORK WITH THE NEW MODEL ROSTER (astra / sol / luna) AND IMPROVE WHAT THEY FIND; then finish S45, then S46.
++# 🟥 SESSION 45 CLOSE FOR /clear (2026-09-10 evening) — ZERO-CONTEXT BRIEF. Read this first. NEXT = RE-VERIFY THE WHOLE S45 BODY OF WORK WITH THE TIER-ALIAS ROSTER (`opus` primary verification, `sonnet` fixes, `fable` targeted diff-only second opinion) AND IMPROVE WHAT THEY FIND; then finish S45, then S46.
+ 
+ ## 0 · State in one paragraph
+ HEAD `9c565e80` (round-4 v5 checkpoint, UNVERIFIED). Tim's five S45 rulings are all BUILT: fix 1 (one tick per vsync), candidate A (bounce/rim bands as source sub-rects), the path-light layer "third way" (rebuild only at >= 0.5 px drift, camera keeps breathing), cache levers a+b+c (19.6 MB desktop, 58.8 MB projected for six figures < 60 budget), LB floors restated on alpha 0.85 -> 0.45, plus the RESIDENT TOUCH that killed the 60-200 ms rope re-decode spikes. The independent verifier's verdict of record (`output/verify-s45/VERDICT-S45.md`, taken on the round-3 tree) was OVERALL FAIL on two points, both since addressed by v5 but NOT re-verified: (A) desktop-4x P95 flapped 17/33 ms because whole-layer rebuilds (+7-11 ms) hit ~4.7 % of frames = the P95 tail -> v5 builds in <= 2 ms slices; (D) `_qa-blink` K5 red under readback demotion -> v5 takes the DIRECT path whenever the drift is not live (blink 5/5 again). v5's own known defect: the rebuild-completion prediction overshoots by one paint (`F = slicesLast+2`, must be `+1`; 78/301 drift steps fall to the direct path, swap error -0.92 px). All s38 pixel laws hold (dump md5 `3162599807729f39773c3412faac84f4`, live 24/24 0 px); s41 ghosts differ <= 172/255 on ~1300 px/frame from levers a+c = Tim's ruling 5, unseen by him. Phone: every cell PASS* since fix 1. Desktop 4x: last clean reads 17.1 (rep 5/7) and 33 (many); the v5 cells were contaminated (install + 25 chrome.exe). Tim's page https://claude.ai/code/artifact/5853f828-8379-4fd7-9715-8b78822da413 still shows the ROUND-2 state and must be republished with the close state. The S46 brief (cast idle to reference quality) is in the 🟩 block below; its reference fox video is NOT on disk -> `input/reference/`.
+ 
+-## 1 · NEXT SESSION = CROSS-MODEL RE-VERIFICATION (Tim's order, 2026-09-10: "al het werk verifieren met de nieuwe modellen en verbeteren wat astra ervan vindt")
+-Model policy is now law (`../AGENTS.md` section "Model policy", uncommitted at the time of writing, and `~/.claude/CLAUDE.md`): orchestrator = claude-fable-5-1 (this session); research = gpt-5.6-luna(high); coding = gpt-5.6-sol(high); money/critical/3D = gpt-6-astra(high, xhigh for funds/RNG/payouts/geometry); VERIFIER = gpt-6-astra(xhigh) AND claude-fable-5-1, both must agree. Agent files carry `gpt-*` ids that only resolve when Claude Code is routed through CLIProxyAPI (127.0.0.1:8317, `CLIPROXY_API_KEY`); in a plain-Anthropic session use `codex exec --profile astra|sol|luna` (verified working; `~/.codex/{astra,sol,luna}.config.toml`) or the `codex:codex-rescue` agent for the GPT half. Undo the whole policy: `powershell -File ../.fleet-backup/restore.ps1`.
+-
+-Verification order. For each item: astra(xhigh) reviews with its own instruments -> fable verifies independently -> disagreement escalates to Tim, never auto-merge; every accepted finding becomes a fix by sol(high) under the pixel laws, then both verifiers again.
++## 1 · NEXT SESSION = CROSS-TIER RE-VERIFICATION (Tim's order, 2026-09-10: "al het werk verifieren met de nieuwe modellen en verbeteren wat astra ervan vindt")
++Current routing law is `~/.claude/agents/AGENTS.md` §1; `../AGENTS.md` mirrors it for this repo. Use aliases only: `opus` for orchestration/spec, money/critical/3D/geometry, and the full primary verification pass; `sonnet` for implementation/refactors/tests; `haiku` for research/lookups/docs; `fable` only for the targeted diff-only second opinion. The launcher maps aliases in native or fleet mode and owns effort. If a required tier cannot launch, report a blocker; never auto-substitute, pin a concrete ID here, invoke a profile as a bypass, or run the restore automatically. The concrete IDs and profile commands in the 2026-09-10 evidence remain historical records, not current routes.
++
++Verification order. For each item: the `opus` primary verifier reviews with its own instruments -> a separate `fable` pass reviews only the diff, criteria, and primary evidence -> disagreement returns to the maker, never auto-merges; every accepted finding becomes a fix by `sonnet` under the pixel laws, then the required verification passes run again.
+ 1. **boardxl.html fix 1** (one tick per vsync): the rAF scheduling, the `sync()` cancel path, the `pinDrift` zero-rAF property (play gate 9a).
+ 2. **js/boardxl.js path-light layer v5**: the >= 0.5 px rule, one-step-ahead prediction and the known `F` overshoot, the slice budget, ImageBitmap/OffscreenCanvas source kinds, the `B.driftLive` hook, direct path when pinned, phone follow-cam direct. Fix `F = slicesLast+1` FIRST (`_visual-diff.mjs drift` must show 0 direct-while-drift steps and swap error <= 0.5 px).
+ 3. **js/xlplay.js candidate A**: the sub-rect band mapping (`sx + (bx-dx)/w*boxW ...`) under rotate/squash/flip; the s41 rim twin (`s41LavaRim`); the 1-LSB seam and the flipped-left 5 % rim seam.
+@@ -196,7 +196,7 @@
+ 5. **js/xlplay.js resident touch**: 3 of 12 big sheets per paint round-robin, 1x1 destination-over under the opaque plate (pixel-neutral proof), the LRU reasoning vs Chrome's ~170 MB per-canvas texture budget; is the touch set complete (ghost strike sheets showed 30-42 ms first draws)?
+ 6. **Gates**: `_qa-lavabounce.mjs` restated floors (derivation from the alpha ratio; controls red), `_probe-s44.mjs` H restated for lazy one-shots, `_qa-blink` K5.
+ 7. **Measurement tools**: `tools/s45/histogram.mjs` (per-distinct-ts grouping, throttle check, our-time wrap), `cache-breakdown.mjs`, `_spike-hunt.mjs`, `_visual-diff.mjs`: do they measure what they claim.
+-8. **Money/round code was NOT touched in S45**; say so explicitly. Astra may still be asked for a security read of `js/xlround.js` / `xlmath.js` as the money role (the RG-C5 finding P2 stake-invariance from 2026-08-25 is still open: it needs a seeded RUN, not a source read).
++8. **Money/round code was NOT touched in S45**; say so explicitly. An `opus`-tier verifier may still be asked for a security read of `js/xlround.js` / `xlmath.js` as the money role (the RG-C5 finding P2 stake-invariance from 2026-08-25 is still open: it needs a seeded RUN, not a source read).
+ Then: full histogram matrix on a QUIET machine (rule below) -> all gates -> s38 reference re-record (keep the old as `px-HEAD-s44.bin`; Tim's ruling 2 "na visuele check" = the crops on the page) -> republish artifact 5853f828 (close state + s41 lever crops) -> HANDOFF close -> commit -> S46.
+ 
+ ## 2 · Run-book (fresh terminal, this folder)
+@@ -211,7 +211,7 @@
+ node tools/s45/_cand.mjs A|D1 status              # candidate switches (A is applied on HEAD)
+ node _qa-xl-play.mjs                              # 72/72, ~10 min, alone on the machine
+ node _qa-ghost-trace.mjs ; node tools/s41/_probe-s44.mjs ; node tools/s41/_probe-rim-flip.mjs ; node _qa-player-art.mjs ; node _qa-blink.mjs ; node _qa-lavabounce.mjs [--cast=s41] [--control[=flat|fill]]
+-codex exec --profile astra --skip-git-repo-check "<review brief>"   # the GPT verifier half when Claude Code is not on the proxy
++# Dispatch the full verifier through the `opus` alias, then a `fable` diff-only second opinion; the launcher selects native/fleet mapping.
+ ```
+ MACHINE RULE for any timing run: no other agent's Chrome/node (poll until `netstat -ano | findstr LISTENING | findstr -E ":518[0-9]|:519[0-9]"` is empty AND no node.exe carries `_qa-|histogram|_probe|_spike|serve.mjs|_visual|cache-break` in its command line, excluding your own poll process); the user's own Chrome (~8-25 chrome.exe) is normal, record the count; the display may run at ~57 Hz (Parsec virtual adapter since 16:47) so one vsync = 17.6 ms and PASS* = 18.4. Gate runs rewrite tracked PNGs under `output/{player-art,live-s41,xlplay,breath-s38,blink-s38}`: `git checkout --` them before committing.
+ 
+@@ -332,7 +332,7 @@
+ node _qa-xl-play.mjs                            # 72/72, ~11 min, one Chrome, foreground
+ python tools/s41/cast-s41-install.py            # after any re-bake; md5-verify vs output/spine-s41/<fig>/sheets
+ ```
+-Fleet pattern that worked in S42–S44: orchestrator (Fable) + a Fable rig maker + a Fable engine builder + a Fable verifier (VERIFY-LOOP: default FAIL, own instruments, VERDICT-N.md), one server on 5188 at a time, every claim re-measured by the orchestrator before a commit, gates and verdicts committed with the work. Opus builders hit the Opus session cap twice (resets 02:00 Amsterdam) — use Fable for builders, audit-first briefs (`git diff` the on-disk state) when resuming a dead agent.
++Historical fleet pattern that worked in S42–S44: orchestrator (Fable) + a Fable rig maker + a Fable engine builder + a Fable verifier (VERIFY-LOOP: default FAIL, own instruments, VERDICT-N.md), one server on 5188 at a time, every claim re-measured by the orchestrator before a commit, gates and verdicts committed with the work. Opus builders hit the Opus session cap twice (resets 02:00 Amsterdam). Current routing does not reuse that fallback: implementation goes to `sonnet`, primary verification to `opus`, and any required-tier launch failure is a blocker; resume with an audit-first brief (`git diff` the on-disk state) rather than substituting models.
+ 
+ ## 6 · Learnings that bear on this order (the rest are in S44 CLOSE §2 and S43 CLOSE §2)
+ - Headless frame-cost numbers are not a play histogram: rAF pacing, throttle and the phone camera are the variables Tim named; measure in a real headed Chrome with the throttle verified.
+@@ -365,7 +365,7 @@
+ 9. **A display cache keyed on the drifted size thrashes on the 0.5 % camera breath**; key on the drift-free width (boardxl's pellet/lantern idiom), width only, height by aspect.
+ 10. **puppeteer `waitForFunction` polls on rAF — after stubbing rAF pass `polling: N`**; and a paint helper must reset ALL actors or the canvas becomes paint-order-dependent through the other ghost.
+ 11. **An LB "red by < 0.01" can be the wrong term**: print unrounded values per term; the LB4 red was hue −0.1° (8-bit noise) against a strict > 0, not b*.
+-12. **Opus session caps kill background builders mid-task**; relaunch on Fable with an audit-first brief (`git diff` the on-disk state, redo nothing that is correct) — both S44 halves recovered that way with no rework.
++12. **Historical evidence:** Opus session caps killed background builders mid-task and both S44 halves were recovered on Fable with no rework. **Current rule:** do not repeat that substitution; route coding to `sonnet`, report a required-tier launch failure as a blocker, and use an audit-first resume brief (`git diff` the on-disk state, redo nothing that is correct).
+ 13. **`_seq/` render scratch (100+ MB per figure) must never be tracked**; `.gitignore` in output/spine-s41 now covers `_seq*/`.
+ 
+ ## 3 · What to do next, in order (after Tim's answers)
+--- a/swoobah-man/output/verify-s45/r2/REVIEW-BRIEF.md
++++ b/swoobah-man/output/verify-s45/r2/REVIEW-BRIEF.md
+@@ -1,10 +1,12 @@
+-# S45 SECOND-OPINION REVIEW BRIEF (2026-09-10, orchestrator = claude-fable-5-1)
++# S45 SECOND-OPINION REVIEW BRIEF (2026-09-10; historical orchestrator attribution: claude-fable-5-1)
+ 
+ Folder: C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man  (git repo root is one level up; HEAD 7fc4b624, code HEAD = 9c565e80).
+ Scope = the SESSION 45 body of work: `git diff 9588e24f..HEAD -- boardxl.html js/boardxl.js js/xlplay.js _qa-lavabounce.mjs tools/s41/_probe-s44.mjs tools/s45/` (22 files, +2861/-134).
+ Read first: HANDOFF.md lines 181-251 (SESSION 45 CLOSE brief, incl. §1 verification order items 1-8) and output/verify-s45/VERDICT-S45.md (the previous verifier's verdict on the round-3 tree; v5 = 9c565e80 since addressed A and D but is UNVERIFIED).
+ 
+ ## Your role
++When this brief is reused, route this full primary review to `opus` per `~/.claude/agents/AGENTS.md` §1. Afterward, dispatch a separate `fable` targeted diff-only second opinion; the launcher owns native/fleet mapping and no automatic substitution is allowed.
++
+ Senior engineer review of correctness, robustness, missed edge cases, and simpler/more solid approaches. NOT style. NOT rewrites for taste.
+ Output = a RANKED list of concrete improvements. Each item MUST have:
+   - id (A1, A2, ...), severity (blocking / high / medium / low)
+@@ -29,4 +31,4 @@
+ - NO TIMING RUNS (no histogram.mjs, no _spike-hunt, no _qa-xl-play): another verifier may run concurrently and timing needs a quiet machine. You MAY run cheap deterministic checks: `git diff`, `git show`, node syntax checks (`node --check`), `node tools/s45/_visual-diff.mjs` is ALLOWED only if you start your own server on port 5195 (`node serve.mjs 5195`) and kill it after; prefer static reading.
+ - If you start any process, kill it before you finish and say so.
+ - Pixel laws: s38 dump md5 must stay 3162599807729f39773c3412faac84f4; any proposed change must state whether it can move a pixel on s38.
+-- Write your full report to output/verify-s45/r2/ASTRA-REVIEW-S45.md (create the file) AND return the ranked list in your final message.
++- If reusing this brief, write the full primary report to a new `output/verify-s45/r2/OPUS-REVIEW-S45.md` and return the ranked list in your final message. Do not overwrite `ASTRA-REVIEW-S45.md`; it records the verifier that actually ran in 2026-09-10.
+--- a/swoobah-man/output/verify-s45/r2/VERIFY-BRIEF-ENGINE.md
++++ b/swoobah-man/output/verify-s45/r2/VERIFY-BRIEF-ENGINE.md
+@@ -1,4 +1,4 @@
+-# VERIFY BRIEF — S45 r2 engine fixes (uncommitted working tree). Two verifiers run this independently (astra xhigh, fable); the orchestrator merges only on agreement.
++# VERIFY BRIEF — S45 r2 engine fixes (uncommitted working tree). Route the full primary pass to `opus`, then a targeted diff-only second opinion to `fable`; aliases and launcher mapping come only from `~/.claude/agents/AGENTS.md` §1, and agreement is required.
+ Folder: C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man. Read AGREED-LIST.md, FABLE-CHECK-OF-ASTRA.md, BUILD-RULES.md in output/verify-s45/r2/.
+ Under test: `git diff -- js/xlplay.js` (items 1, 4, 10, 12) and `git diff -- js/boardxl.js` (items 3, 5). boardxl.html + gates + tools are ANOTHER builder's, still in flight: read them if you need to, do not judge them.
+ Builder claims to refute or confirm:
+@@ -6,6 +6,6 @@
+  boardxl (astra): F = measured paintsLast per source kind (init 2), scaleB centred at 0.5 LAG, bitmap-kind old-slot fallback (closed on first hold / next adopt), canvas kinds unchanged + documented, slice check every 4 lights + surfaceMs, lastScale/ds reset in driftLive(false) + no build on the first live frame; slotHolds byte-identical; s38 md5 3162…; _probe-lightlayer 0 px; _qa-blink 5/5; drift sweep 297 blits / 4 direct (at clocks 0, 50, 8000, 8100 ms) with |e| <= 0.4835 -> the builder calls this a FAIL against the zero-direct target and asks how startup/reset frames should be scored.
+ Your job (per axis: acceptance / regression / security / performance-by-construction):
+  1. Re-derive each mechanism from the diff (quote lines). Any new re-entrancy, leak (ImageBitmap close), counter drift, or behaviour change on the s38 path = FAIL.
+- 2. RUN yourself, one at a time, on your own port (astra 5197, fable 5198): s38 dump md5 (must be 3162599807729f39773c3412faac84f4), `node _qa-blink.mjs`, `node tools/s41/_probe-s44.mjs`, `node tools/s41/_probe-rim-flip.mjs`, `node _qa-ghost-trace.mjs`, `node tools/s45/_probe-ticks.mjs s41 <port>` (1.00), `node tools/s45/_visual-diff.mjs drift` (its args may have changed under the other builder — read its header). NO histogram matrix, NO _qa-xl-play (the orchestrator runs those on a quiet machine after merge).
++ 2. The `opus` primary verifier RUNS the checks on its own free port: s38 dump md5 (must be 3162599807729f39773c3412faac84f4), `node _qa-blink.mjs`, `node tools/s41/_probe-s44.mjs`, `node tools/s41/_probe-rim-flip.mjs`, `node _qa-ghost-trace.mjs`, `node tools/s45/_probe-ticks.mjs s41 <port>` (1.00), `node tools/s45/_visual-diff.mjs drift` (its args may have changed under the other builder — read its header). NO histogram matrix, NO _qa-xl-play (the orchestrator runs those on a quiet machine after merge). The later `fable` pass reads only the supplied diff, criterion, and primary evidence; it does not open the repo, start a server, or rerun checks.
+  3. Rule on the 4 direct steps: are the two at 0/50 ms the documented startup skip (acceptable, say so), and are the two at 8000/8100 ms a real defect (origin change after a two-slice build) that needs a fix, or an accepted cost (a direct frame is HEAD's pixels, never a wrong pixel)?
+- 4. Kill every process you start. Write output/verify-s45/r2/VERIFY-ENGINE-<astra|fable>.md and return PASS/FAIL per axis + ranked findings.
++ 4. Kill every process you start. Write the primary report to a new `VERIFY-ENGINE-opus.md`; write the targeted second opinion to a separate `VERIFY-ENGINE-fable-diff.md`. Do not overwrite the dated `*-astra.md` / `*-fable.md` historical reports. Return PASS/FAIL per axis + ranked findings.
+--- a/swoobah-man/output/verify-s45/r2/VERIFY-BRIEF-ENGINE-R2.md
++++ b/swoobah-man/output/verify-s45/r2/VERIFY-BRIEF-ENGINE-R2.md
+@@ -1,5 +1,5 @@
+-# VERIFY BRIEF — S45 r2 engine fixes, ROUND 2 (after sol's exception-safety fix). Same folder/rules as VERIFY-BRIEF-ENGINE.md.
++# VERIFY BRIEF — S45 r2 engine fixes, ROUND 2 (after sol's 2026-09-10 exception-safety fix; historical attribution retained). When reused, follow the alias routes and source of truth in VERIFY-BRIEF-ENGINE.md.
+ Round-1 verdicts: astra FAIL (2 blockers: exception stall in draw()/drain; steady-state direct frames), fable FAIL (2 major: same two). Orchestrator rulings:
+  R1. Exception safety: sol rebuilt js/xlplay.js — draw() body in try/finally releasing paint depth and resetting deadline at depth 0; the drain restores the claimed (rec,d) pair and releases s41DispDraining in finally on a thrown build; building-- moved after completion so a thrown build is counted once; first-build allowance per PAINT (s41DispShotAttempted) not per pass. Sol's throw-once proof: afterThrow depth 0 / draining false / building 1 / queued 1 → after 25 paints all 0, no page errors.
+  R2. Item 3 acceptance RESTATED (both verifiers proposed this): directWhileDrift == 0 is unreachable because F is a lagging measurement and originFor() is integer. New criterion: over a full 15 s drift cycle, direct steps EXCLUDING the documented startup skip (first two paints after driftLive(false)→true) must be <= 1 % of steps, every blit frame |e| <= 0.5 px, every direct frame is HEAD's own pixels (by construction), uploadInFrame 0. No third slot now.
+-Your job: (1) re-derive the exception path from the NEW diff of js/xlplay.js (quote lines) and RUN a throw-once test of your own (patch one drawImage to throw inside s41DispDrawCopy on an uncached size, then 25 paints; census paintDepth/draining/building/oneShotQueued must all return to 0); (2) re-run s38 dump md5 (3162599807729f39773c3412faac84f4), _probe-s44, _probe-ticks s41 (1.00); (3) re-run `_visual-diff.mjs drift` and score it against R2 (report direct count excl. startup / total, max |e|, uploadInFrame); (4) confirm no new leak/counter drift. Ports: astra 5197, fable 5198. Kill what you start; do not git checkout anything. Report VERIFY-ENGINE-R2-<astra|fable>.md + PASS/FAIL per axis.
++Your job: the `opus` primary verifier (1) re-derives the exception path from the NEW diff of js/xlplay.js (quote lines) and RUNS a throw-once test of its own (patch one drawImage to throw inside s41DispDrawCopy on an uncached size, then 25 paints; census paintDepth/draining/building/oneShotQueued must all return to 0); (2) re-runs s38 dump md5 (3162599807729f39773c3412faac84f4), _probe-s44, _probe-ticks s41 (1.00); (3) re-runs `_visual-diff.mjs drift` and scores it against R2 (report direct count excl. startup / total, max |e|, uploadInFrame); (4) confirms no new leak/counter drift. Use one free port. Kill what you start; do not git checkout anything. Report to a new `VERIFY-ENGINE-R2-opus.md` with PASS/FAIL per axis. Then give only the diff, criteria, and primary evidence to a separate `fable` targeted diff-only pass, reported as `VERIFY-ENGINE-R2-fable-diff.md`; it does not open the repo or rerun the checks. Preserve the dated concrete-model reports as historical evidence.
+--- a/swoobah-man/output/verify-s45/r2/VERIFY-BRIEF-TOOLS.md
++++ b/swoobah-man/output/verify-s45/r2/VERIFY-BRIEF-TOOLS.md
+@@ -1,5 +1,5 @@
+-# VERIFY BRIEF — S45 r2 items 2 / 6 / 7 / 8 / 9 (boardxl.html + gates + tools), uncommitted working tree. Two verifiers (astra xhigh port 5197, fable port 5198); agreement required.
++# VERIFY BRIEF — S45 r2 items 2 / 6 / 7 / 8 / 9 (boardxl.html + gates + tools), uncommitted working tree. Route the full primary pass to `opus`; then give its diff and evidence to a `fable` targeted diff-only second opinion. Aliases come from `~/.claude/agents/AGENTS.md` §1; agreement is required.
+ Folder: C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man. Read AGREED-LIST.md + FABLE-CHECK-OF-ASTRA.md. Engine items are already committed (6190082e xlplay, 01c3068a boardxl.js).
+ Under test: `git diff -- boardxl.html _qa-lavabounce.mjs tools/s45/histogram.mjs tools/s45/cache-breakdown.mjs tools/s45/_spike-hunt.mjs tools/s45/_visual-diff.mjs` plus the builder's harness output/verify-s45/r2/_tools-unit.mjs.
+ Builder claims: item 2 tick() try/finally, raf decision unchanged, throw-once control resumed (3 update callbacks after the throw), _probe-ticks 1.00, s38 md5 3162599807729f39773c3412faac84f4; item 6 LB4 guards unchanged (-0.5 / -3.0) with honest assertion text, product GREEN, --control / =flat / =fill red as before; item 7 PASS/PASS*(measured Hz ×1.05)/FAIL/INVALID/INCOMPLETE, >250 ms gaps listed AND FAIL (no lifecycle attribution collected); item 8 60 MB verdict on max(before, after) population, touched = used advanced after creation, 0 samples = FAIL; item 9 absolute-path ownership + absolute spawn in histogram/_spike-hunt, _visual-diff requires HEAD_DIR/NEW_DIR, asserts the boardxl.js md5 == NEW, HEAD_PORT/NEW_PORT env; harness prints 13 canonical lines.
+-Your job: (1) re-derive each change from the diff, quoting lines; look for regressions in the tools' NORMAL path (does histogram.mjs still run a real cell? does the kill helper still match its OWN spawned server on Windows paths with mixed case / forward vs back slashes? does cache-breakdown's page-side tracker change any engine state? does _visual-diff still work when given the dirs?); (2) RUN: s38 dump md5, `node tools/s45/_probe-ticks.mjs s41 <port>`, `node _qa-lavabounce.mjs --cast=s41` + `--cast=s41 --control` + `--control` (s38), `node output/verify-s45/r2/_tools-unit.mjs`, and ONE real histogram cell on your port to prove the normal path still works end to end: `node tools/s45/histogram.mjs --cell desktop-1x-s38 --reps 1` (read its header for the port env; this is one 10 s cell, allowed) and quote its verdict line and cadence; (3) a throw-once control of your own on boardxl.html (P.update throws once → rAF chain resumes). Kill what you start; do not git checkout anything; write VERIFY-TOOLS-<astra|fable>.md; PASS/FAIL per axis + ranked findings.
++Your job: the `opus` primary verifier (1) re-derives each change from the diff, quoting lines; looks for regressions in the tools' NORMAL path (does histogram.mjs still run a real cell? does the kill helper still match its OWN spawned server on Windows paths with mixed case / forward vs back slashes? does cache-breakdown's page-side tracker change any engine state? does _visual-diff still work when given the dirs?); (2) RUNS: s38 dump md5, `node tools/s45/_probe-ticks.mjs s41 <port>`, `node _qa-lavabounce.mjs --cast=s41` + `--cast=s41 --control` + `--control` (s38), `node output/verify-s45/r2/_tools-unit.mjs`, and ONE real histogram cell on one free port to prove the normal path still works end to end: `node tools/s45/histogram.mjs --cell desktop-1x-s38 --reps 1` (read its header for the port env; this is one 10 s cell, allowed) and quotes its verdict line and cadence; (3) runs a throw-once control of its own on boardxl.html (P.update throws once → rAF chain resumes). Kill what you start; do not git checkout anything; write a new `VERIFY-TOOLS-opus.md`; PASS/FAIL per axis + ranked findings. Then dispatch `fable` with only the diff, criteria, and primary evidence for a targeted diff-only second opinion in `VERIFY-TOOLS-fable-diff.md`; it does not open the repo or rerun gates. Preserve dated concrete-model reports as historical evidence.
+--- a/swoobah-man/output/verify-s45/r2/AGREED-LIST.md
++++ b/swoobah-man/output/verify-s45/r2/AGREED-LIST.md
+@@ -1,14 +1,14 @@
+ # S45 second-opinion — AGREED LIST (astra xhigh reviewed, fable verified; orchestrator 2026-09-10). WAITING FOR TIM'S GO. Nothing applied.
+ Inputs: ASTRA-REVIEW-S45.md · FABLE-REVIEW-S45.md · FABLE-CHECK-OF-ASTRA.md. Money code (xlround.js/xlmath.js) untouched in S45, both reviewers confirmed by hash.
+ 
+-## Tier 1 — engine defects, both models agree, fix first (owner sol(high); item 3 astra for the geometry)
++## Tier 1 — engine defects, both models agree, fix first (owner `sonnet`; item 3 `opus` for the geometry; aliases per `~/.claude/agents/AGENTS.md` §1)
+ 1. [Astra A1, blocker] xlplay.js ~1785-1818/1918-1925: one-shot build → s41DispCopyLanded → needsPaint → sync() → synchronous paint when !live() → housekeeping re-drains the SAME queue entry (splice happens after the build returns). Fable: unbounded (RangeError), not 13 deep. FIX: splice the entry before the build, add an s41DispDraining re-entrancy guard, drop the synchronous needsPaint for one-shots (exportSprite onload already repaints). Pixel-neutral (s41 cache only). Verify: pinned/frozen/hidden cold one-shots, building >= 0, _probe-s44, s38 md5.
+ 2. [Fable A1, high] boardxl.html ~290-297: a throw anywhere in tick() leaves raf stale non-zero → sync() never restarts the loop (before fix 1 it self-healed). FIX: try/finally around the tick body with `raf = live() ? rAF(tick) : 0` in finally. Pixel-neutral. Verify: _probe-ticks 1.00, play gate 9a, plus a throw-once control.
+ 3. [Astra A4 + Fable A2, high] boardxl.js 803/878: F = slicesLast+2 is wrong AND the HANDOFF's "+1" is wrong; correct = slicesLast (first slice runs in the start paint). Better: MEASURE paints-to-adopt instead of predicting, centre the window (scaleB = sC + dir*0.5*LAG/Pmax). adopt() closes the old source before slotHolds is checked → keep the old valid source until the new one holds, but ONLY for the bitmap kinds (2-surface pool makes it unsafe for canvas kinds) — or grow the pool to 3. Slice budget is checked every 8 lights (can overrun to ~3 ms) → check every 4 or account. Pinned drift ds=0 → s38 md5 cannot move. Verify: _visual-diff drift → directWhileDrift 0, |errAtSwap| <= 0.5; then matrix.
+ 4. [Astra A5 budget part, high] xlplay.js 5681-5685 housekeeping runs in BOTH drawGhosts passes → 2 × 3 ms per paint; deadline only counts successful builds. FIX: one shared deadline per paint, charge failed attempts. H term "syncBuilds===0" is VACUOUS (counter unreachable) → instead a must-fail control flag. Pixel-neutral.
+ 5. [Astra A7 tail] boardxl.js: reset lastScale in driftLive(false) (Fable A7) — one wasted build after unpin. Trivial, pixel-neutral.
+ 
+-## Tier 2 — gate honesty (owner sol; Tim decides the guard)
++## Tier 2 — gate honesty (owner `sonnet`; Tim decides the guard)
+ 6. [Astra A6 = Fable A4] _qa-lavabounce.mjs:164: LB4 guards widened (b* 0→-0.5, hue -0.5→-3.0) to accept the half-res rim while the assertion still says "does not reverse". DECISION FOR TIM: restore the guards (s41 goes red until the rim is re-tuned) OR accept the softened rim explicitly and reword the assertion + put before/after rim crops on artifact 5853f828. Gate-only, no s38 pixel.
+ 7. [Astra A2 = Fable A3] histogram.mjs: gate passes at 17.5 while the summary prints "<= 16.7"; missing cells don't fail; validity ignores errors/throttle-after/dropped; >250 ms gaps silently dropped. FIX: gate on max(16.7, measured vsync*1.05) reported separately as PASS*, incomplete matrix = FAIL, pauses counted unless lifecycle-evidenced. Instrument only.
+ 8. [Astra A7] cache-breakdown.mjs: 60 MB verdict computed on the PRE-play population; "touched" counts creation; size checker passes on zero samples. FIX: verdict on post-play peak, touched = drawn, require coverage. Instrument only.
+--- a/streetfighter/HANDOFF-STREETFIGHTER.md
++++ b/streetfighter/HANDOFF-STREETFIGHTER.md
+@@ -2,7 +2,9 @@
+ 
+ 🎬 **TRAILER R3 (2026-09-07): realistic re-cut.** Tim called the r2 characters AI-sloppy; the 16 reference plates were re-made hyper-real (`trailer/refs-real/`) and both montages re-fired. Films `trailer/STANDOFF-intro-A/B.mp4` replaced (r2 kept in `trailer/v2-render/`). Prompt of record `trailer/prompts-r3.json`. Read `trailer/README.md` R3 block first.
+ 
+-# HANDOFF — STANDOFF (RPS-as-MK-fighter), for a fresh Opus 5 session
++# HANDOFF — STANDOFF (RPS-as-MK-fighter), for a fresh `opus`-tier orchestration session
++
++Current model routing comes only from `~/.claude/agents/AGENTS.md` §1. The launcher maps aliases per native/fleet mode; do not auto-substitute a concrete model ID.
+ 
+ ## 🎬 SESSION 35 (2026-09-04) — THE INTRO TRAILER. Everything below this block is still current.
+ 
+@@ -5035,9 +5037,10 @@
+    "attached in her palm", when in truth the talismans float with a measured ~60px air gap. **Force
+    the decoder on every QA strip**, and composite over BOTH black and white (each hides a different
+    defect: black hides dark smoke, white hides chalk bodies and shows chewed mattes).
+-3. **When the Fable 5 spend limit kills subagents** ("You've hit your monthly spend limit"),
+-   re-dispatch the SAME briefs with the Agent tool's `model: "opus"` override — they launch and run
+-   normally. Don't abandon a fan-out over the limit; switch the tier. (Tim's standing ruling.)
++3. **Historical evidence:** when the Fable 5 spend limit killed subagents ("You've hit your monthly spend limit"),
++   this session re-dispatched the same briefs with an `opus` override and they ran normally. **Current
++   rule:** route by the aliases in `~/.claude/agents/AGENTS.md` §1 from the start; if the required tier
++   cannot launch, report a blocker and do not auto-substitute or add a per-task concrete-model override.
+ 
+ ---
+ 
+--- a/originals/vending/HANDOFF.md
++++ b/originals/vending/HANDOFF.md
+@@ -1,4 +1,6 @@
+-# HANDOFF — AUTOMAT (originals/vending) · for the next Fable 5 session
++# HANDOFF — AUTOMAT (originals/vending) · for the next `opus`-tier orchestration session
++
++Current model routing comes only from `~/.claude/agents/AGENTS.md` §1. The launcher maps aliases per native/fleet mode; do not auto-substitute a concrete model ID.
+ 
+ **⚡ START HERE (2026-09-03 avond, Fable 5.1 orchestrator-sessie r18→r21 + CMO-zip) — lees dít blok, dan de LAATSTE blokken helemaal
+ onderaan (BOUWRONDE 18 → DESKTOP-AUDIT → 19 → 19b → AUTISK RE-MEASURE → 19c → 20 → 21 → STATIC HOSTING ZIP). Het oudere ⚡-blok
+--- a/maze-runner/HANDOFF.md
++++ b/maze-runner/HANDOFF.md
+@@ -1,6 +1,8 @@
+ # HANDOFF — Maze Runner (for the next Claude session)
+ 
+-# START HERE — instructions for a new Fable 5 session (rewritten 2026-07-22 evening, after R17)
++# START HERE — instructions for a new `opus`-tier orchestration session (rewritten 2026-07-22 evening, after R17)
++
++Current model routing comes only from `~/.claude/agents/AGENTS.md` §1. The launcher maps aliases per native/fleet mode; do not auto-substitute a concrete model ID.
+ 
+ **WHAT THIS IS NOW**: the TRAP CASTLE reskin of Maze Runner is BUILT through seventeen gated
+ batches (R1-R17, all committed on main, HEAD `c64ce21`; ~80% toward ship). On-screen title is
+--- a/streetfighter/FIGHT-SPEC.md
++++ b/streetfighter/FIGHT-SPEC.md
+@@ -1,6 +1,6 @@
+ # FIGHT-SPEC — "Frozen Requiem" (working title) · RPS-Kombat versus game
+ 
+-Authoritative spec, owned by the orchestrator (Fable 5). Build agents implement THIS —
++Authoritative spec, historically authored under Fable 5 and now owned by the `opus`-tier orchestrator per `~/.claude/agents/AGENTS.md` §1. Build agents implement THIS —
+ deviations need an orchestrator decision, not agent creativity. Tim's art in `input/` is
+ canonical; the baked-HUD background defines the layout.
+ 

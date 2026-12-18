@@ -1,0 +1,19 @@
+SYMBOL s41 s41-census window.SwoobahXLPlay.__castS41 typeof=function grep=1
+SYMBOL s41 record-and-late-warm window.SwoobahXLPlay.__s41DispWarm typeof=function grep=4
+SYMBOL s41 cached-vs-direct-pair window.SwoobahXLPlay.__s41DispOff typeof=function grep=1
+SYMBOL s41 record-and-late-enumeration window.SwoobahCastS41.__sheets typeof=function grep=6
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+Error: PRODUCT brokenwarm control fired
+    at evaluate (evaluate at file:///C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/tools/s45/_probe-dispagree.mjs:344:18, <anonymous>:0:59)
+    at #evaluate (file:///C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/node_modules/puppeteer-core/lib/puppeteer/cdp/ExecutionContext.js:347:23)
+    at async ExecutionContext.evaluate (file:///C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/node_modules/puppeteer-core/lib/puppeteer/cdp/ExecutionContext.js:274:16)
+    at async IsolatedWorld.evaluate (file:///C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/node_modules/puppeteer-core/lib/puppeteer/cdp/IsolatedWorld.js:102:16)
+    at async CdpFrame.evaluate (file:///C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/node_modules/puppeteer-core/lib/puppeteer/api/Frame.js:359:20)
+    at async CdpPage.evaluate (file:///C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/node_modules/puppeteer-core/lib/puppeteer/api/Page.js:826:20)
+    at async file:///C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/tools/s45/_probe-dispagree.mjs:344:7
+    at __s41DispWarm (http://127.0.0.1:5608/js/xlplay.js:7469:50)
+
+Node.js v24.15.0

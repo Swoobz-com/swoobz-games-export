@@ -1,0 +1,345 @@
+{
+ "md5": "2779e7d626fb8c09b074161b9c5362b2",
+ "guard": [
+  {
+   "name": "1 zone, always throws",
+   "ready": false,
+   "failed": "no zone after the global checks (zone1: planner audit: vv always)",
+   "mode": "old",
+   "zones": [
+    "zone1:DROPPED planner audit: vv always"
+   ],
+   "roiPxVsBaseline": {},
+   "nonFinite": null,
+   "pageErr": []
+  },
+  {
+   "name": "2 zones, throw if ztest",
+   "ready": true,
+   "failed": null,
+   "mode": "new",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROPPED planner audit: vv ztest"
+   ],
+   "roiPxVsBaseline": {
+    "zone1": [
+     0,
+     0
+    ],
+    "ztest": [
+     60461,
+     61006
+    ],
+    "ztest3": [
+     0,
+     0
+    ]
+   },
+   "nonFinite": 0,
+   "pageErr": []
+  },
+  {
+   "name": "2 zones, throw if zone1",
+   "ready": true,
+   "failed": null,
+   "mode": "new",
+   "zones": [
+    "zone1:DROPPED planner audit: vv zone1",
+    "ztest:ready"
+   ],
+   "roiPxVsBaseline": {
+    "zone1": [
+     66069,
+     65977
+    ],
+    "ztest": [
+     0,
+     55
+    ],
+    "ztest3": [
+     0,
+     0
+    ]
+   },
+   "nonFinite": 0,
+   "pageErr": []
+  },
+  {
+   "name": "2 zones, always throws",
+   "ready": false,
+   "failed": "no zone after the global checks (zone1: planner audit: vv always; ztest: planner audit: vv always)",
+   "mode": "old",
+   "zones": [
+    "zone1:DROPPED planner audit: vv always",
+    "ztest:DROPPED planner audit: vv always"
+   ],
+   "roiPxVsBaseline": {},
+   "nonFinite": null,
+   "pageErr": []
+  },
+  {
+   "name": "2 zones, combination only",
+   "ready": true,
+   "failed": null,
+   "mode": "new",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROPPED planner audit: vv combo"
+   ],
+   "roiPxVsBaseline": {
+    "zone1": [
+     0,
+     0
+    ],
+    "ztest": [
+     60461,
+     61006
+    ],
+    "ztest3": [
+     0,
+     0
+    ]
+   },
+   "nonFinite": 0,
+   "pageErr": []
+  },
+  {
+   "name": "3 zones, throw if ztest (middle)",
+   "ready": true,
+   "failed": null,
+   "mode": "new",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROPPED planner audit: vv mid",
+    "ztest3:ready"
+   ],
+   "roiPxVsBaseline": {
+    "zone1": [
+     0,
+     0
+    ],
+    "ztest": [
+     60461,
+     61006
+    ],
+    "ztest3": [
+     0,
+     758
+    ]
+   },
+   "nonFinite": 0,
+   "pageErr": []
+  },
+  {
+   "name": "3 zones, always throws",
+   "ready": false,
+   "failed": "no zone after the global checks (zone1: planner audit: vv always; ztest: planner audit: vv always; ztest3: planner audit",
+   "mode": "old",
+   "zones": [
+    "zone1:DROPPED planner audit: vv always",
+    "ztest:DROPPED planner audit: vv always",
+    "ztest3:DROPPED planner audit: vv always"
+   ],
+   "roiPxVsBaseline": {},
+   "nonFinite": null,
+   "pageErr": []
+  }
+ ],
+ "starve": {
+  "atLoad": {
+   "starved": 6,
+   "events": [
+    "ztest/E1_vv6 35/96",
+    "ztest/E1_vv7 81/96",
+    "ztest/E1_vv8 90/96",
+    "ztest/E1_vv9 92/96",
+    "ztest/E1_vv10 95/96",
+    "ztest/E1_vv11 96/96"
+   ],
+   "notes": 6,
+   "warns": 6
+  },
+  "after12s": {
+   "starved": 6,
+   "notes": 6,
+   "warns": 6
+  }
+ },
+ "lists": [
+  {
+   "name": "control (shifted zone 1)",
+   "manifestKB": 10,
+   "loadMs": 2511,
+   "zones": [
+    "zone1:true",
+    "ztest:true"
+   ],
+   "MiB": 13.538,
+   "maxFrameMs": 7,
+   "worstPins": [
+    [
+     2500,
+     7
+    ],
+    [
+     3750,
+     7
+    ],
+    [
+     4000,
+     7
+    ]
+   ],
+   "nonFinite": 0,
+   "errs": []
+  },
+  {
+   "name": "reactsWith x 300000 (dup stone id)",
+   "manifestKB": 1768,
+   "loadMs": 2535,
+   "zones": [
+    "zone1:true",
+    "ztest:true"
+   ],
+   "MiB": 13.538,
+   "maxFrameMs": 9,
+   "worstPins": [
+    [
+     4250,
+     9
+    ],
+    [
+     2750,
+     7
+    ],
+    [
+     3500,
+     7
+    ]
+   ],
+   "nonFinite": 0,
+   "errs": []
+  },
+  {
+   "name": "flash spots x 20000",
+   "manifestKB": 323,
+   "loadMs": 2292,
+   "zones": [
+    "zone1:true",
+    "ztest:true"
+   ],
+   "MiB": 13.538,
+   "maxFrameMs": 7,
+   "worstPins": [
+    [
+     2250,
+     7
+    ],
+    [
+     2750,
+     7
+    ],
+    [
+     3000,
+     7
+    ]
+   ],
+   "nonFinite": 0,
+   "errs": []
+  },
+  {
+   "name": "sigs x 20000",
+   "manifestKB": 791,
+   "loadMs": 2239,
+   "zones": [
+    "zone1:true",
+    "ztest:true"
+   ],
+   "MiB": 13.538,
+   "maxFrameMs": 7,
+   "worstPins": [
+    [
+     1750,
+     7
+    ],
+    [
+     3000,
+     7
+    ],
+    [
+     3250,
+     7
+    ]
+   ],
+   "nonFinite": 0,
+   "errs": []
+  },
+  {
+   "name": "cleanPatches x 1000 (same file)",
+   "manifestKB": 166,
+   "loadMs": 2417,
+   "zones": [
+    "zone1:true",
+    "ztest:true"
+   ],
+   "MiB": 27.718,
+   "maxFrameMs": 7,
+   "worstPins": [
+    [
+     3250,
+     7
+    ],
+    [
+     3750,
+     7
+    ],
+    [
+     5000,
+     7
+    ]
+   ],
+   "nonFinite": 0,
+   "errs": []
+  },
+  {
+   "name": "flowExclude x 300 (same file)",
+   "manifestKB": 31,
+   "loadMs": 2439,
+   "zones": [
+    "zone1:true",
+    "ztest:true"
+   ],
+   "MiB": 13.538,
+   "maxFrameMs": 7,
+   "worstPins": [
+    [
+     1500,
+     7
+    ],
+    [
+     2750,
+     7
+    ],
+    [
+     3000,
+     7
+    ]
+   ],
+   "nonFinite": 0,
+   "errs": []
+  }
+ ],
+ "base": {
+  "base3": [
+   "zone1:true",
+   "ztest:true",
+   "ztest3:true"
+  ],
+  "base2": [
+   "zone1:true",
+   "ztest:true"
+  ],
+  "sniff3": 0
+ }
+}

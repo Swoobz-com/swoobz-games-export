@@ -1,0 +1,76 @@
+{
+ "censusAfterAbort": {
+  "topReady": false,
+  "failed": "sprites (sprite glow)",
+  "zonesReady": [
+   "zone1:true",
+   "ztest:true"
+  ],
+  "layersListed": 0,
+  "surfaces": 0,
+  "cbs": [
+   false
+  ],
+  "drawCallsAfterAbort": 0
+ },
+ "doubleCallback": {
+  "cbs": [
+   false
+  ],
+  "ready": false,
+  "failed": "zones.json (vv open boom)",
+  "zones": [
+   "zone1:DROP(null)",
+   "ztest:DROP(null)",
+   "ztest3:DROP(null)"
+  ],
+  "errs": [
+   "EnvWorld: could not load zones.json (vv open boom); staying on the old board"
+  ],
+  "unh": []
+ },
+ "zonesJson100": {
+  "cbs": [
+   false
+  ],
+  "ready": false,
+  "failed": "no zone (z0: assets/env-world/z0/manifest.json (HT",
+  "ms": 3,
+  "heapMB": 2,
+  "consoleErrors": 101,
+  "xhrs": 101
+ },
+ "zonesJson1000": {
+  "cbs": [
+   false
+  ],
+  "ready": false,
+  "failed": "no zone (z0: assets/env-world/z0/manifest.json (HT",
+  "ms": 16,
+  "heapMB": -1,
+  "consoleErrors": 1001,
+  "xhrs": 1001
+ },
+ "zonesJson5000": {
+  "cbs": [
+   false
+  ],
+  "ready": false,
+  "failed": "no zone (z0: assets/env-world/z0/manifest.json (HT",
+  "ms": 78,
+  "heapMB": 18,
+  "consoleErrors": 5001,
+  "xhrs": 5001
+ },
+ "zonesJson20000": {
+  "cbs": [
+   false
+  ],
+  "ready": false,
+  "failed": "no zone (z0: assets/env-world/z0/manifest.json (HT",
+  "ms": 289,
+  "heapMB": 71,
+  "consoleErrors": 20001,
+  "xhrs": 20001
+ }
+}

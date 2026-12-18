@@ -1,0 +1,22 @@
+import { launch, open, pick, sleep } from "./lib.mjs";
+const b = await launch();
+const { p, f } = await open(b, 390, 844);
+await pick(f);
+await f.evaluate(() => document.getElementById("auto").click());
+await sleep(500);
+await f.focus("#kenoRoundsIn");
+await p.keyboard.type("25");
+await sleep(500);
+const read = () => f.evaluate(() => {
+	const a = document.getElementById("v2Auto");
+	const cs = getComputedStyle(a);
+	return { cls: a.className, expanded: a.getAttribute("aria-expanded"), color: cs.color, bi: cs.borderImageSource.slice(0, 90), sub: a.dataset.sub };
+});
+const shot = async (n) => { const h = await f.$("#v2Auto"); await h.screenshot({ path: `shots/${n}.png` }); };
+console.log("open  ", JSON.stringify(await read()));
+await shot("autoplate-armed-open");
+await f.evaluate(() => document.getElementById("auto").click());
+await sleep(700);
+console.log("closed", JSON.stringify(await read()));
+await shot("autoplate-armed-closed");
+await b.close();

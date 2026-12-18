@@ -1,0 +1,17 @@
+{"model":"jev-latest",
+ "state":{"task":"Independent motion judgement of a rough moving proof for two game characters (thief, legless hooded figure ~45 px; cyan, a floating ghost ~45 px) against the user's bar: lively, expressive, playful, instantly readable, Mario Party energy; characters visibly think, want and feel; no extra wobble; direct control; no double contours.",
+  "observations":[
+   "All inputs change the picture on the input frame; no double contours anywhere (single-pose renders, no image crossfades); no tears; ground within 0.5 px.",
+   "Thief side walk (left/right travel, half of all maze travel): at game size the figure is an upright block with 2-3 degree lean, the face is a 2 px visor sliver, the step alternation is carried only by a small stub; W1 and W3 differ by 1 px outline. It reads as a sliding box. The live sheet it replaces has a swept-back hood tip that reads travel better.",
+   "Thief front walk: cloak sway and lean read clearly at game size.",
+   "Thief 'want' visor lead before a turn changes 0.01 px2: invisible.",
+   "Thief cash-out celebration: nothing visible for the first 4 frames (67 ms), then a squint crouch, then a spin that holds the back view about 250 ms, then a good mischievous smirk tilt.",
+   "Thief stop: one pose change then a hold; brake barely reads.",
+   "Cyan: big eyes, perk and eye lead toward travel read curious and read well at game size. The mouth is the same small open o in every frame, the stop uses heavy lids that read grumpy, taunt starts with a sneer; enthusiasm does not read.",
+   "New art is cleaner and warmer than the live sheets; front views and the celebration end pose are clearly better than live.",
+   "Walk tempo: 556 ms gives even 2-frame holds on 60 Hz and livelier front walk; 694 ms gives 3:2 judder and reads more gliding. Side walk step is invisible at game size at either tempo."]},
+ "questions":{
+  "verdict":{"type":"choice","instructions":"Which verdict fits this proof against the user's bar?","criteria":{"CONVINCES":"Good enough to move to fine polish now","NEEDS_A_ROUND":"Right direction, but specific motion/expression problems must be fixed in another proof round before polish","WRONG_DIRECTION":"The approach itself is wrong and must be rethought"}},
+  "tempo":{"type":"choice","instructions":"Which thief walk cycle length reads better in tempo and energy at the same travel speed?","criteria":{"556ms":"4 cells per cycle, 3.6 steps per second","694ms":"5 cells per cycle, 2.9 steps per second"}},
+  "side_step_visible":{"type":"noul","instructions":"Is the thief's left-right step visible over the full cycle at game size in the side view?"}
+ }}

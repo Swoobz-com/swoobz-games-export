@@ -1,0 +1,34 @@
+RULING ITEM 2 (R20-2 / ESC-1), S45 round 20. Verotty (claude-opus-5-5), author of BRIEF-R20 and primary verifier of round 20. 2026-09-24T00:33:31Z
+Code reading only; nothing launched. Read: js/xlplay.js md5 546b89d6, tools/s45/_probe-dispagree.mjs md5 53d34360, BUILD-LOG-R20.txt:14.
+RULING: REJECT the wiring as it stands. The builder's POSITION is ACCEPTED; its MUST-FAIL (demandwarm) cannot fire there by code and must gain one apply.
+
+A. THE BUILDER'S READING OF THE PRODUCT IS CORRECT (literal brief position = before __s41DispWarm(true)):
+ 1. Warm closes only once 2 records have started: s41DispRetainedSetComplete returns false while s41DispRecordsStarted < 2 (js/xlplay.js:1767), and :1782-1788 derive s41DispWarmOpen from it.
+ 2. With 0 records started, the first paint of a fresh-width one-shot passes :2491 and queues (:2495 -> :2508 -> s41DispStart(...,true) :2735, counter :2779 -> shot queue :2546).
+ 3. The next paint finds the unbuilt record and, with the warm still open, calls s41DispBuildDemanded (:2484 -> :2591). It runs from the blit, before that paint's housekeeping drain (:7266), so demandSync += 1 (:2620).
+    So the UNMUTATED product reads >= 1 there. That is the r9 design, not a defect. My brief's position was a criterion defect of mine.
+ 4. The key would also take 1 of the 2 global record slots (:2779, never decremented; only :1741 and :2779 write it), so it would change the harness-warm population.
+    That is a second reason the literal position is wrong.
+ "0 records started" is still INFERRED. The part B pre-warm census (dispagree:708-709) is evidence only; the new position does not depend on it.
+
+B. DOES THE MOVED KEY STILL TEST WHAT ITEM 2 WAS FOR? The uncontrolled half does. After the warm the product state is: warm closed, 2 records started.
+   A fresh-width one-shot then returns at :2491 and cannot get a record anyway (:2737), so no demanded build can run in a paint. This is the positive U6 line (== 0), measured on a painted one-shot key.
+C. IS THE MUST-FAIL STILL A MUST-FAIL THERE? NO. demandwarm (dispagree:364-369) forces s41DispWarmOpen true and disables s41DispDrainShots. It does NOT lift the global record cap:
+   s41DispStart returns null at :2737 once s41DispRecordsStarted >= S41_DISP_RECORDS_MAX. The harness warm has already consumed both slots (closure needs >= 2, :1767).
+   So under demandwarm, key paint 1 goes s41DispQueueShot -> s41DispStart = null -> :2514 returns null: nothing is queued. s41DispFind never finds a record, so :2484 / s41DispBuildDemanded is never reached.
+   A harness-warm record on the key's sheet is off-queue (drain path :2849 -> s41DispStart with queued unset -> s41Resample), so :2593 / :2599 return false too.
+   Result by code: demandSync stays 0, and part B would print "INVALID: demandwarm did not fire" (dispagree:778), a blocking INVALID.
+
+REQUIRED (harness only, add-only, in the dispagree allow-list; no product edit):
+ R1. Keep the key exactly where codotty put it: s41 cached load, after the warm-drain boundedWait (dispagree:726) and the warmComplete wait (:744), before startRound (:784).
+ R2. demandwarm gains a THIRD apply on the unique anchor "    if (s41DispRecordsStarted >= S41_DISP_RECORDS_MAX) return null;" (js/xlplay.js:2737, greps 1), replaced by "    if (false) return null; /* demandwarm mutant */", label kind+'-cap'.
+     selfcheck-r20.mjs:142 gets the same anchor, which must grep exactly 1. Reason: after warm the shipped property "no demanded build inside a paint" rests on BOTH :2491 and :2737. A mutant must break both.
+ R3. Add to the key row (print only, add-only): recordsStarted at the key and after it, plus oneShotQueued after the key (census :1865, :1908).
+EXPECTED READINGS (part B):
+ Uncontrolled r20: warmCompleteAtKey true, warmOpenAtKey false, recordsStarted 2 at the key and after it, painted true, fresh true (width, clip, frame printed),
+   demandSyncAfter == demandSyncBefore == 0, and no "ITEM 2: demandSync" failure (dispagree:781).
+ demandwarm: painted true, fresh true, recordsStarted 3 or more after the key, demandSyncAfter - demandSyncBefore >= 1, the :781 line RED, and the FIRED line printed.
+   Otherwise: "INVALID: demandwarm did not fire", which blocks. I will score FIRED on the DELTA, not on the absolute value.
+ Pre-warm census: printed and never gating. If it reads recordsStarted >= 2, then BUILD-LOG:14's stated reason is wrong, but R1 still holds (C does not depend on it).
+Verifier note (MINOR, to check in part B, not a rewrite): the key paints mutate play state (p.ghosts, clock, cam) before startRound, and a direct blit may reserve late cells.
+   I will compare the lateBytes / fillQueued census before and after the key, and check that startRound resets p.ghosts, before I accept the cached-capture rows.

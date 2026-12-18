@@ -1,0 +1,605 @@
+{
+  "rig": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\output\\spine-s46\\cyan\\cyan.json",
+  "round": 2,
+  "verdict": "FAIL",
+  "md5_before": "1dc5663d61d71f4f5181d79cdd0b7d92",
+  "md5_after": "1dc5663d61d71f4f5181d79cdd0b7d92",
+  "unchanged": true,
+  "build_log_substitute": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\output\\spine-s46\\cyan\\r2\\final-report.json",
+  "spec": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\HANDOFF.md section S46 brief lines245-255; tools/s46/README.md Measurements; dispatch hip ruling supersedes lower35 hip proxy",
+  "reference_measure_files": "Not supplied or located in intake. Numerical acceptance comes from the named S46 brief and dispatch, not a fresh reference-video measurement.",
+  "scope": "Original images only; matte grading, engine installation and browser performance excluded. No spine_save. Copy-based isolations.",
+  "evidence": {
+    "directory": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\output\\spine-s46\\cyan\\verify\\round2",
+    "frames": "103 full/view; 53 per isolation/view including phases51,102; three views;600x560",
+    "camera_offset_px": 0,
+    "independent_runtime_vs_maker_max_RGBA": {
+      "front": 0,
+      "side": 0,
+      "back": 0
+    },
+    "source_height_px": 112.5,
+    "render_height_px": 450,
+    "sampling_fps": 30,
+    "motion_window": "f0..50 plus wrap50->0; byte repeat f0..51 versusf51..102",
+    "motion_masks": {
+      "H": "450 render px =112.5 source px; percent divisor 4.5",
+      "camera": "600x560 translate(300,520) scale(5,-5), identical across renders",
+      "time": "persistent AnimationState four 1/120 updates per frame, no reset; f0..102",
+      "masks": "coloured body alpha>0 & RGB chroma>40; motion alpha-weighted body isolation; contour alpha127.5",
+      "bands": "ground y520 hip259:349; silhouette-bottom490 hip229:319; head40:175; torso175:259; six hem bands362.5:520 or332.5:490",
+      "L": "Rec709 sRGB premultiplied; core L>220; energy over alpha>0"
+    },
+    "requested_output_path_note": "Higher-priority write boundary restricts new artifacts to verify/. Report therefore resides in verify/round2 rather than sibling verify-r2."
+  },
+  "refutations": [
+    {
+      "id": "R1",
+      "maker": "Adaptive mesh horizontal bands suppressed",
+      "ours": "FAIL: torso Laplacian3.7946..6.3480x S41; delivered-size2.6920..4.0398x;3..16 horizontal lines versus0",
+      "cause": "Visible mesh raster/UV seams survive supersampling, not a matte defect."
+    },
+    {
+      "id": "R2",
+      "maker": "Six damped hem bands apply to the bottom35% gate",
+      "ours": "FAIL under literal region: five independent tracks using >10ms phase OR >1% amplitude difference; first leads body hip9.03ms, second only4.68ms/0.9941ratio. Six attachment-local tracks do pass.",
+      "cause": "Maker rows377:485 cover24% H; bottom35% is332.5:490 and includes body-driven upper bands."
+    },
+    {
+      "id": "R3",
+      "maker": "Hip2.697%, crown1.483%/122.55ms describe ruled anatomical regions",
+      "ours": "Exact values confirmed on narrow maker windows only. Ruled hip2.578%, top30 head1.454%, lag115.577ms.",
+      "cause": "Changed mask, not a failed deformation or timing gate."
+    }
+  ],
+  "confirmed_claims": {
+    "hip": {
+      "halfstroke_pctH": 2.696865710696329,
+      "cubic_correlation_lag_ms": 1.4802973661668755e-14
+    },
+    "torso": {
+      "halfstroke_pctH": 2.134943832895254,
+      "cubic_correlation_lag_ms": 41.06432493962893
+    },
+    "crown": {
+      "halfstroke_pctH": 1.483157131450159,
+      "cubic_correlation_lag_ms": 122.54675641233388
+    }
+  },
+  "gates_per_skin": {
+    "front": {
+      "period": {
+        "ours": 1.7,
+        "maker": 1.7,
+        "threshold": "1.55..1.85s",
+        "status": "PASS",
+        "layer_window_denominator": "51frames at30fps; independent sinusoid fit1.700405s is estimator, not extra precision"
+      },
+      "hip": {
+        "ours": 2.578051340607323,
+        "maker": 2.6968657107,
+        "threshold": "2.2..3.2%H",
+        "status": "PASS",
+        "layer_window_denominator": "body alpha-weighted centroid y259:349; halfstroke/H;f0..50"
+      },
+      "head": {
+        "ours": 1.454192098161646,
+        "maker": 1.4831571315,
+        "threshold": "1.1..1.9%H",
+        "status": "PASS",
+        "layer_window_denominator": "body alpha-weighted centroid y40:175;halfstroke/H;f0..50"
+      },
+      "head_lag": {
+        "ours": 115.5769386596774,
+        "maker": 122.5467603,
+        "threshold": "100..150ms",
+        "status": "PASS",
+        "layer_window_denominator": "fundamental phase head40:175 versuship259:349;f0..50"
+      },
+      "torso": {
+        "ours": [
+          1.5197045019957613,
+          103.69590845323518
+        ],
+        "maker": [
+          2.1349438329,
+          41.064259
+        ],
+        "threshold": "head amplitude<torso<hip and0<torso lag<head lag; verifier-defined region",
+        "status": "PASS",
+        "layer_window_denominator": "body175:259 versuship259:349;f0..50;H"
+      },
+      "chain": {
+        "ours": {
+          "bottom35_independent_count": 5,
+          "attachment_local_count": 6,
+          "attachment_delays_ms": [
+            56.51763935805225,
+            58.056014129522715,
+            58.32184989946872,
+            58.53630176944666,
+            56.06695092494784
+          ],
+          "attachment_halfstroke_ratios": [
+            0.9808949044159607,
+            0.983338743100446,
+            0.9847099746133444,
+            0.9796516614190712,
+            0.9814377459841136
+          ]
+        },
+        "maker": "six;56..58.5ms;.980..985",
+        "threshold": "six distinguishable trailing/decaying bands acrossbottom35",
+        "status": "FAIL",
+        "layer_window_denominator": "alpha centroid bottom35 y332.5:490; attachment alternativey377:485;f0..50"
+      },
+      "damping": {
+        "ours": {
+          "best_phase_ms": -1.280860958417974,
+          "rms_motion_difference_pctH": 0.01696714997088998,
+          "max_centered_motion_difference_pctH": 0.06673398627733856
+        },
+        "maker": "physics bake",
+        "threshold": "rendered held-motion last/first<=.01; provenance RMS<=.05%H",
+        "status": "PASS",
+        "layer_window_denominator": "source simulation20warmupcycles +held3s; candidate motion comparison sixhem alpha bands; conditional baked-only"
+      },
+      "landmark_step": {
+        "ours": 0.3958051751057307,
+        "maker": 0.4771205154,
+        "threshold": "<.5%H",
+        "status": "PASS",
+        "layer_window_denominator": "2D hemtexture patchesx230:370,y380:392 through465:477;f0..50+wrap; band centroids<=.351% andface<=.306%"
+      },
+      "contour_step": {
+        "ours": 0.45194982119543664,
+        "maker": 0.4519498212,
+        "threshold": "<.5%H",
+        "status": "PASS",
+        "layer_window_denominator": "full alpha127.5 subpixel symmetric Hausdorff;f0..50+wrap; binary source diagnostic0.888889%"
+      },
+      "exact_repeat": {
+        "ours": 0,
+        "maker": 0,
+        "threshold": "0/255 andidentical PNGbytes",
+        "status": "PASS",
+        "layer_window_denominator": "persistent runtime full103frames;52pairsf versusf+51; wholeRGBA"
+      },
+      "ground": {
+        "ours": 0,
+        "maker": 0,
+        "threshold": "0pixels",
+        "status": "PASS",
+        "layer_window_denominator": "full alpha>0 at/belowworldgroundrow520;f0..50"
+      },
+      "setup_iou": {
+        "ours": 0.9996786896004812,
+        "maker": 0.9996786896,
+        "threshold": ">=.998 verifier threshold",
+        "status": "PASS",
+        "layer_window_denominator": "full setup versus independent S41 setup;alpha>=128;intersection/union"
+      },
+      "deform_deletion": {
+        "ours": 255,
+        "maker": 255,
+        "threshold": ">0/255",
+        "status": "PASS",
+        "layer_window_denominator": "body-only original versus copy withoutidle.attachments;f0..50;wholeRGBA"
+      }
+    },
+    "side": {
+      "period": {
+        "ours": 1.7,
+        "maker": 1.7,
+        "threshold": "1.55..1.85s",
+        "status": "PASS",
+        "layer_window_denominator": "51frames at30fps; independent sinusoid fit1.700405s is estimator, not extra precision"
+      },
+      "hip": {
+        "ours": 2.578051340607323,
+        "maker": 2.6968657107,
+        "threshold": "2.2..3.2%H",
+        "status": "PASS",
+        "layer_window_denominator": "body alpha-weighted centroid y259:349; halfstroke/H;f0..50"
+      },
+      "head": {
+        "ours": 1.454192098161646,
+        "maker": 1.4831571315,
+        "threshold": "1.1..1.9%H",
+        "status": "PASS",
+        "layer_window_denominator": "body alpha-weighted centroid y40:175;halfstroke/H;f0..50"
+      },
+      "head_lag": {
+        "ours": 115.5769386596774,
+        "maker": 122.5467603,
+        "threshold": "100..150ms",
+        "status": "PASS",
+        "layer_window_denominator": "fundamental phase head40:175 versuship259:349;f0..50"
+      },
+      "torso": {
+        "ours": [
+          1.5197045019957613,
+          103.69590845323518
+        ],
+        "maker": [
+          2.1349438329,
+          41.064259
+        ],
+        "threshold": "head amplitude<torso<hip and0<torso lag<head lag; verifier-defined region",
+        "status": "PASS",
+        "layer_window_denominator": "body175:259 versuship259:349;f0..50;H"
+      },
+      "chain": {
+        "ours": {
+          "bottom35_independent_count": 5,
+          "attachment_local_count": 6,
+          "attachment_delays_ms": [
+            56.51763935805225,
+            58.056014129522715,
+            58.32184989946872,
+            58.53630176944666,
+            56.06695092494784
+          ],
+          "attachment_halfstroke_ratios": [
+            0.9808949044159607,
+            0.983338743100446,
+            0.9847099746133444,
+            0.9796516614190712,
+            0.9814377459841136
+          ]
+        },
+        "maker": "six;56..58.5ms;.980..985",
+        "threshold": "six distinguishable trailing/decaying bands acrossbottom35",
+        "status": "FAIL",
+        "layer_window_denominator": "alpha centroid bottom35 y332.5:490; attachment alternativey377:485;f0..50"
+      },
+      "damping": {
+        "ours": {
+          "best_phase_ms": -1.280860958417974,
+          "rms_motion_difference_pctH": 0.01696714997088998,
+          "max_centered_motion_difference_pctH": 0.06673398627733856
+        },
+        "maker": "physics bake",
+        "threshold": "rendered held-motion last/first<=.01; provenance RMS<=.05%H",
+        "status": "PASS",
+        "layer_window_denominator": "source simulation20warmupcycles +held3s; candidate motion comparison sixhem alpha bands; conditional baked-only"
+      },
+      "landmark_step": {
+        "ours": 0.3958051751057307,
+        "maker": 0.4771205154,
+        "threshold": "<.5%H",
+        "status": "PASS",
+        "layer_window_denominator": "2D hemtexture patchesx230:370,y380:392 through465:477;f0..50+wrap; band centroids<=.351% andface<=.306%"
+      },
+      "contour_step": {
+        "ours": 0.45194982119543664,
+        "maker": 0.4519498212,
+        "threshold": "<.5%H",
+        "status": "PASS",
+        "layer_window_denominator": "full alpha127.5 subpixel symmetric Hausdorff;f0..50+wrap; binary source diagnostic0.888889%"
+      },
+      "exact_repeat": {
+        "ours": 0,
+        "maker": 0,
+        "threshold": "0/255 andidentical PNGbytes",
+        "status": "PASS",
+        "layer_window_denominator": "persistent runtime full103frames;52pairsf versusf+51; wholeRGBA"
+      },
+      "ground": {
+        "ours": 0,
+        "maker": 0,
+        "threshold": "0pixels",
+        "status": "PASS",
+        "layer_window_denominator": "full alpha>0 at/belowworldgroundrow520;f0..50"
+      },
+      "setup_iou": {
+        "ours": 0.9996786896004812,
+        "maker": 0.9996786896,
+        "threshold": ">=.998 verifier threshold",
+        "status": "PASS",
+        "layer_window_denominator": "full setup versus independent S41 setup;alpha>=128;intersection/union"
+      },
+      "deform_deletion": {
+        "ours": 255,
+        "maker": 255,
+        "threshold": ">0/255",
+        "status": "PASS",
+        "layer_window_denominator": "body-only original versus copy withoutidle.attachments;f0..50;wholeRGBA"
+      }
+    },
+    "back": {
+      "period": {
+        "ours": 1.7,
+        "maker": 1.7,
+        "threshold": "1.55..1.85s",
+        "status": "PASS",
+        "layer_window_denominator": "51frames at30fps; independent sinusoid fit1.700405s is estimator, not extra precision"
+      },
+      "hip": {
+        "ours": 2.578051340607323,
+        "maker": 2.6968657107,
+        "threshold": "2.2..3.2%H",
+        "status": "PASS",
+        "layer_window_denominator": "body alpha-weighted centroid y259:349; halfstroke/H;f0..50"
+      },
+      "head": {
+        "ours": 1.454192098161646,
+        "maker": 1.4831571315,
+        "threshold": "1.1..1.9%H",
+        "status": "PASS",
+        "layer_window_denominator": "body alpha-weighted centroid y40:175;halfstroke/H;f0..50"
+      },
+      "head_lag": {
+        "ours": 115.5769386596774,
+        "maker": 122.5467603,
+        "threshold": "100..150ms",
+        "status": "PASS",
+        "layer_window_denominator": "fundamental phase head40:175 versuship259:349;f0..50"
+      },
+      "torso": {
+        "ours": [
+          1.5197045019957613,
+          103.69590845323518
+        ],
+        "maker": [
+          2.1349438329,
+          41.064259
+        ],
+        "threshold": "head amplitude<torso<hip and0<torso lag<head lag; verifier-defined region",
+        "status": "PASS",
+        "layer_window_denominator": "body175:259 versuship259:349;f0..50;H"
+      },
+      "chain": {
+        "ours": {
+          "bottom35_independent_count": 5,
+          "attachment_local_count": 6,
+          "attachment_delays_ms": [
+            56.51763935805225,
+            58.056014129522715,
+            58.32184989946872,
+            58.53630176944666,
+            56.06695092494784
+          ],
+          "attachment_halfstroke_ratios": [
+            0.9808949044159607,
+            0.983338743100446,
+            0.9847099746133444,
+            0.9796516614190712,
+            0.9814377459841136
+          ]
+        },
+        "maker": "six;56..58.5ms;.980..985",
+        "threshold": "six distinguishable trailing/decaying bands acrossbottom35",
+        "status": "FAIL",
+        "layer_window_denominator": "alpha centroid bottom35 y332.5:490; attachment alternativey377:485;f0..50"
+      },
+      "damping": {
+        "ours": {
+          "best_phase_ms": -1.280860958417974,
+          "rms_motion_difference_pctH": 0.01696714997088998,
+          "max_centered_motion_difference_pctH": 0.06673398627733856
+        },
+        "maker": "physics bake",
+        "threshold": "rendered held-motion last/first<=.01; provenance RMS<=.05%H",
+        "status": "PASS",
+        "layer_window_denominator": "source simulation20warmupcycles +held3s; candidate motion comparison sixhem alpha bands; conditional baked-only"
+      },
+      "landmark_step": {
+        "ours": 0.3958051751057307,
+        "maker": 0.4771205154,
+        "threshold": "<.5%H",
+        "status": "PASS",
+        "layer_window_denominator": "2D hemtexture patchesx230:370,y380:392 through465:477;f0..50+wrap; band centroids<=.351% andface<=.306%"
+      },
+      "contour_step": {
+        "ours": 0.45194982119543664,
+        "maker": 0.4519498212,
+        "threshold": "<.5%H",
+        "status": "PASS",
+        "layer_window_denominator": "full alpha127.5 subpixel symmetric Hausdorff;f0..50+wrap; binary source diagnostic0.888889%"
+      },
+      "exact_repeat": {
+        "ours": 0,
+        "maker": 0,
+        "threshold": "0/255 andidentical PNGbytes",
+        "status": "PASS",
+        "layer_window_denominator": "persistent runtime full103frames;52pairsf versusf+51; wholeRGBA"
+      },
+      "ground": {
+        "ours": 0,
+        "maker": 0,
+        "threshold": "0pixels",
+        "status": "PASS",
+        "layer_window_denominator": "full alpha>0 at/belowworldgroundrow520;f0..50"
+      },
+      "setup_iou": {
+        "ours": 0.9996786896004812,
+        "maker": 0.9996786896,
+        "threshold": ">=.998 verifier threshold",
+        "status": "PASS",
+        "layer_window_denominator": "full setup versus independent S41 setup;alpha>=128;intersection/union"
+      },
+      "deform_deletion": {
+        "ours": 255,
+        "maker": 255,
+        "threshold": ">0/255",
+        "status": "PASS",
+        "layer_window_denominator": "body-only original versus copy withoutidle.attachments;f0..50;wholeRGBA"
+      }
+    }
+  },
+  "eye_findings": {
+    "front": {
+      "E1_yaw": {
+        "status": "FAIL",
+        "face_width_min_over_max": 0.9858399089023144,
+        "face_slide_pctH": 1.0540654502039313,
+        "threshold": "coherent bilateral turn; face width>=.98, signed slide~1%H, near-rim widens on each corresponding stroke"
+      },
+      "E2_rims": {
+        "status": "FAIL",
+        "right_near_far_pct": [
+          11.93159561533157,
+          -15.226170861911758
+        ],
+        "left_near_far_pct": [
+          2.7899130651193094,
+          -19.249522651874884
+        ],
+        "left_best_frame_gain_pct": 9.07294322476291,
+        "threshold": "bothnear+10..15%;oppositefar<0%;atface-turnextrema",
+        "measurement": "bodyrows180:260,35renderpxinwardalpha128edges;sumalpha*clip((Lstar-60)/5,0,1)/4;versusf0;appearanceproxy"
+      },
+      "E3_seams": {
+        "status": "FAIL",
+        "numbers": {
+          "roi": "body x230:370 y270:340; S41 setup fixed camera; premultiplied Rec709 absolute Laplacian; Hough horizontal length>=35px",
+          "baseline": [
+            1.683769941329956,
+            0
+          ],
+          "laplacian_ratio_range": [
+            3.7946063311613605,
+            6.348043249149031
+          ],
+          "horizontal_lines_range": [
+            3,
+            16
+          ]
+        },
+        "delivered_laplacian_ratio_range": [
+          2.6920468081118565,
+          4.03980190108172
+        ],
+        "threshold": "Laplacian<=1.5xS41;Houghlines<=baseline+1;everyframe"
+      }
+    },
+    "side": {
+      "E1_yaw": {
+        "status": "FAIL",
+        "face_width_min_over_max": 0.9854230936374138,
+        "face_slide_pctH": 1.0557584741883375,
+        "threshold": "coherent bilateral turn; face width>=.98, signed slide~1%H, near-rim widens on each corresponding stroke"
+      },
+      "E2_rims": {
+        "status": "FAIL",
+        "right_near_far_pct": [
+          11.93159561533157,
+          -15.226170861911758
+        ],
+        "left_near_far_pct": [
+          2.7899130651193094,
+          -19.249522651874884
+        ],
+        "left_best_frame_gain_pct": 9.07294322476291,
+        "threshold": "bothnear+10..15%;oppositefar<0%;atface-turnextrema",
+        "measurement": "bodyrows180:260,35renderpxinwardalpha128edges;sumalpha*clip((Lstar-60)/5,0,1)/4;versusf0;appearanceproxy"
+      },
+      "E3_seams": {
+        "status": "FAIL",
+        "numbers": {
+          "roi": "body x230:370 y270:340; S41 setup fixed camera; premultiplied Rec709 absolute Laplacian; Hough horizontal length>=35px",
+          "baseline": [
+            1.683769941329956,
+            0
+          ],
+          "laplacian_ratio_range": [
+            3.7946063311613605,
+            6.348043249149031
+          ],
+          "horizontal_lines_range": [
+            3,
+            16
+          ]
+        },
+        "delivered_laplacian_ratio_range": [
+          2.6920468081118565,
+          4.03980190108172
+        ],
+        "threshold": "Laplacian<=1.5xS41;Houghlines<=baseline+1;everyframe"
+      }
+    },
+    "back": {
+      "E1_yaw": {
+        "status": "N/A-face",
+        "face_width_min_over_max": null,
+        "face_slide_pctH": null,
+        "threshold": "coherent bilateral turn; face width>=.98, signed slide~1%H, near-rim widens on each corresponding stroke"
+      },
+      "E2_rims": {
+        "status": "FAIL",
+        "right_near_far_pct": [
+          11.93159561533157,
+          -15.226170861911758
+        ],
+        "left_near_far_pct": [
+          2.7899130651193094,
+          -19.249522651874884
+        ],
+        "left_best_frame_gain_pct": 9.07294322476291,
+        "threshold": "bothnear+10..15%;oppositefar<0%;atface-turnextrema",
+        "measurement": "bodyrows180:260,35renderpxinwardalpha128edges;sumalpha*clip((Lstar-60)/5,0,1)/4;versusf0;appearanceproxy"
+      },
+      "E3_seams": {
+        "status": "FAIL",
+        "numbers": {
+          "roi": "body x230:370 y270:340; S41 setup fixed camera; premultiplied Rec709 absolute Laplacian; Hough horizontal length>=35px",
+          "baseline": [
+            1.683769941329956,
+            0
+          ],
+          "laplacian_ratio_range": [
+            3.7946063311613605,
+            6.348043249149031
+          ],
+          "horizontal_lines_range": [
+            3,
+            16
+          ]
+        },
+        "delivered_laplacian_ratio_range": [
+          2.6920468081118565,
+          4.03980190108172
+        ],
+        "threshold": "Laplacian<=1.5xS41;Houghlines<=baseline+1;everyframe"
+      }
+    }
+  },
+  "rulings": [
+    "Ground-anchored hip259:349 is primary per dispatch:115.577ms PASS. Anchoring the same percentages at floating silhouette bottom490 gives94.220ms FAIL. Keep ground origin explicit; do not retime the head to satisfy both readings.",
+    "Torso had no named region or numerical target: primary intervening band175:259 gives1.520%/103.696ms, with amplitude and lag between hip and head. Maker230:300 gives2.135%/41.064ms relative to maker330:375. Both are reported, not equated.",
+    "Hem bottom35 is anchored to visible figure bottom490, not world ground520. Ground-anchored six bins include an empty sixth bin. Do not move art toward the floor to fill an instrument bin.",
+    "Physics source independently resimulated; held-driver rendered motion falls to zero in final0.5s. Candidate is a baked settled response with six physics mixes0; it has no live reactive damping.",
+    "Binary contour jump0.888889% is one source pixel. It does not refute interpolated contour0.451950%; applying0.5% literally to binary pixels atH112.5 is below one-pixel resolution.",
+    "IoU alpha128=0.999679 describes silhouette occupancy, not seam-free texture. Alpha250 IoU falls to0.944273..0.947978.",
+    "Matte/headroom gates explicitly excluded. No art-lightness fix is proposed."
+  ],
+  "visual_review": "Viewed orchestrator contact and own whole-body4x/front and cropped4x/front+side strips plus seam comparison. Face translation is visible without the former strong squeeze. The right stroke suggests a shallow turn; the return reads mainly as lateral bending because left-near widening does not keep pace. The torso contains a conspicuous stack of horizontal stripes absent in S41. The hem trails and the grounded clearance is stable. Bilateral turning is not convincing enough to pass.",
+  "backlog": [
+    {
+      "rank": 1,
+      "knob": "Repair body mesh shared-edge sampling/UV continuity before more motion tuning",
+      "expected": "Torso delivered Laplacian max4.040x -><=1.5x S41; high-resolution horizontal Hough lines<=baseline+1; retainIoU>=0.998."
+    },
+    {
+      "rank": 2,
+      "knob": "Localize left-rim warp and synchronize its widening to leftward face slide; preserve right rim",
+      "expected": "Atf38 left equivalent width3.11974 ->3.33857..3.49032sourcepx (+10..15% versus3.03506); needs+0.21883..0.37058px, not a blind multiplier on gain0.42."
+    },
+    {
+      "rank": 3,
+      "knob": "Map six visible follow-through tracks across actual bottom35 or request explicit attachment-local ruling",
+      "expected": "Five independent tracks ->six; positive adjacent delay>10ms and ratios<1. Extending top coverage377->332.5 requires44.5renderpx=11.125sourcepx; remeasure after reweighting, not after lowering floor."
+    },
+    {
+      "rank": 4,
+      "knob": "Publish fixed mask coordinates and body-ground reference beside every amplitude/lag",
+      "expected": "Replace mislabeled2.697/122.55 gate values with2.578/115.577; zero need to change head timing."
+    },
+    {
+      "rank": 5,
+      "knob": "Label damping as baked and preserve its provenance/control during mesh repair",
+      "expected": "Six source tracks retain final/initial held-motion ratio<=0.01 and bake RMS<=0.05%H; do not imply live damping from mix0 constraints."
+    }
+  ]
+}

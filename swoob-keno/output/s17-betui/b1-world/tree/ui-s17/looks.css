@@ -1,0 +1,189 @@
+/* SWOOB KENO · S17 draft looks: two materials over the S16 V2 console. Presentation only.
+ * Same place, other design (Tim: "zelfde plek van ui ander design"). Every rule is keyed on html[data-look] (set by ui-s17/looks.js); without it this
+ * file is inert and the console is the S16 V2 one. Nothing here sets a position, a width, a height, a margin or a padding that changes a control's
+ * box: rims are inset box-shadows, materials are backgrounds, and AUTO/TURBO get box-sizing:border-box so their 46 px box stays 46 px.
+ * State colours are fixed per state (rest / draw / auto on / turbo on), never scaled by a bet, a win or a streak (RG-C5). Nothing blinks; the
+ * only state animations are the existing 160 ms opacity transitions, and html[data-rm="1"] (OS or CALM) switches them off (ui-v2/v2.css).
+ *   A · nautilus: matte pearl buttons in an engraved brass rim; FIRE = a glowing teal-glass core in the ship's wheel. Pearl toned down, so only FIRE is bright.
+ *   B · sea glass and gold: teal sea-glass buttons with a gold rim, a neutral navy-glass RISK strip with a cyan-filled active segment, parchment chart.
+ * Both: BET -/+ are gold coins; AUTO/TURBO are quiet labelled pills with an icon; the money strip has a small label over a big number. */
+
+/* ---------- per-look material tokens ---------- */
+html[data-look="a"] .v2 {
+  --lk-pill: radial-gradient(70% 60% at 28% 16%, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0) 62%),
+             linear-gradient(116deg, rgba(160, 208, 216, .20) 0%, rgba(206, 190, 220, .13) 38%, rgba(232, 216, 180, .15) 66%, rgba(168, 212, 204, .18) 100%),
+             linear-gradient(180deg, #ddd7cc 0%, #cfc8bc 55%, #c3bbae 100%);
+  --lk-rivet: radial-gradient(circle at 11px 50%, #7a5518 0 1.6px, rgba(0, 0, 0, 0) 2.2px), radial-gradient(circle at calc(100% - 11px) 50%, #7a5518 0 1.6px, rgba(0, 0, 0, 0) 2.2px);
+  --lk-rim: inset 0 0 0 1px #4a3209, inset 0 0 0 2.5px #c79f57, inset 0 0 0 3.5px #6d4c16, inset 0 -6px 8px -6px rgba(60, 40, 10, .28);
+  --lk-key: 0 0 0 1px rgba(16, 10, 2, .75), 0 2px 4px rgba(0, 16, 24, .35);
+  --lk-ink: #18242c; --lk-ink-off: #4d5559;
+  --lk-quiet: linear-gradient(180deg, rgba(30, 42, 46, .94), rgba(16, 26, 30, .95));
+  --lk-quiet-rim: inset 0 0 0 1px rgba(199, 159, 87, .75);
+  --lk-quiet-ink: #edf1f2; --lk-icon: #d2ad62;
+  --lk-track: linear-gradient(180deg, #b4ada1 0%, #a59d90 100%);
+  --lk-track-ink: #2c3337; --lk-risk-lab: #33220a;
+  --lk-on: radial-gradient(70% 60% at 30% 18%, rgba(255, 255, 255, .45), rgba(255, 255, 255, 0) 60%), linear-gradient(180deg, #e6f8f8 0%, #c2e9ec 100%);
+  --lk-on-ink: #0b2530; --lk-on-ring: inset 0 0 0 2px #19bccb, 0 0 8px rgba(56, 232, 244, .45);
+  --lk-chart: radial-gradient(60% 80% at 20% 10%, rgba(255, 255, 255, .25), rgba(255, 255, 255, 0) 60%),
+              linear-gradient(116deg, rgba(232, 214, 176, .25), rgba(214, 200, 226, .12) 50%, rgba(178, 216, 210, .15)), linear-gradient(180deg, #ece4d3, #ddd3bf);
+  --lk-core: radial-gradient(circle at 50% 50%, #053a42 0%, #07454f 56%, #0c6670 82%, #46d3cf 95%, #0a525c 100%);
+  --lk-core-glow: inset 0 0 6px rgba(110, 245, 240, .5);
+  --lk-fire-word: #ffdc78;
+  --lk-bar: radial-gradient(40% 120% at 30% 0%, rgba(255, 255, 255, .14), rgba(255, 255, 255, 0) 70%), linear-gradient(180deg, #bdb6aa 0%, #aea79b 100%);
+  --lk-bar-lab: #43372a; --lk-bar-num: #14110c; --lk-plus-bar: #033a2b;
+  --lk-strip: linear-gradient(180deg, rgba(28, 38, 40, .96), rgba(14, 22, 25, .97));
+  --lk-strip-edge: #c79f57;
+}
+html[data-look="b"] .v2 {
+  --lk-pill: linear-gradient(180deg, rgba(255, 255, 255, .13) 0%, rgba(255, 255, 255, 0) 42%),
+             linear-gradient(180deg, rgba(44, 122, 133, .95) 0%, rgba(28, 98, 110, .96) 55%, rgba(20, 82, 94, .97) 100%);
+  --lk-rivet: radial-gradient(circle at 11px 50%, rgba(0, 0, 0, 0) 0, rgba(0, 0, 0, 0) 0);
+  --lk-rim: inset 0 0 0 1px #3a2806, inset 0 0 0 2.5px #d6b05a, inset 0 0 0 3.5px #6a4a12, inset 0 8px 10px -8px rgba(200, 255, 250, .25);
+  --lk-key: 0 0 0 1px rgba(1, 12, 18, .8), 0 2px 5px rgba(0, 16, 24, .35);
+  --lk-ink: #ffffff; --lk-ink-off: #c9d6d9;
+  --lk-quiet: linear-gradient(180deg, rgba(16, 30, 46, .92), rgba(9, 20, 33, .94));
+  --lk-quiet-rim: inset 0 0 0 1px rgba(214, 176, 90, .6);
+  --lk-quiet-ink: #eef3f6; --lk-icon: #dcb860;
+  --lk-track: linear-gradient(180deg, rgba(16, 30, 46, .93), rgba(9, 20, 33, .95));
+  --lk-track-ink: #a4b6c2; --lk-risk-lab: #d9b45e;
+  --lk-on: linear-gradient(180deg, #8ef6fc 0%, #3fdce9 100%);
+  --lk-on-ink: #032029; --lk-on-ring: inset 0 0 0 1px rgba(255, 255, 255, .55), 0 0 10px rgba(56, 232, 244, .5);
+  --lk-core: radial-gradient(circle at 50% 50%, #073f4a 0%, #0a4c57 54%, #126f7a 80%, #66cbc5 93%, #0a4a55 100%);
+  --lk-core-glow: inset 0 0 6px rgba(160, 240, 230, .35);
+  --lk-fire-word: #ffd768;
+  --lk-bar: linear-gradient(180deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, 0) 40%), linear-gradient(180deg, rgba(16, 52, 62, .94), rgba(9, 34, 44, .95));
+  --lk-bar-lab: #d3e3e8; --lk-bar-num: #ffffff; --lk-plus-bar: #ffd968;
+  --lk-strip: linear-gradient(180deg, rgba(14, 28, 42, .95), rgba(8, 18, 30, .97));
+  --lk-strip-edge: #d6b05a;
+}
+
+/* ---------- Random / Clear (pills) and the bet bar: the button material ---------- */
+html[data-look] #v2Random, html[data-look] #v2Clear, html[data-look] #v2Bet {
+  border-image-source: none; background: var(--lk-rivet), var(--lk-pill); box-shadow: var(--lk-rim), var(--lk-key); }
+html[data-look] #v2Bet { background: var(--lk-pill); }
+html[data-look] :is(#v2Random, #v2Clear, #v2Bet)::before { background: none; }
+html[data-look] :is(#v2Random, #v2Clear, #v2Bet, #v2Risk)::after { box-shadow: none; }
+html[data-look] :is(#v2Random, #v2Clear) { color: var(--lk-ink); text-shadow: none; font-weight: 700; }
+html[data-look="a"] :is(#v2Random, #v2Clear) { text-shadow: 0 1px 0 rgba(255, 255, 255, .35); }
+html[data-look="b"] :is(#v2Random, #v2Clear) { text-shadow: 0 1px 1px rgba(0, 20, 28, .6); }
+html[data-look] :is(#v2Random, #v2Clear).pressed { --src: none; box-shadow: var(--lk-rim), var(--lk-key), inset 0 2px 6px rgba(0, 0, 0, .28); }
+/* disabled outside a draw (e.g. Clear with nothing picked): the same material, washed out, muted text (WCAG exempts disabled controls) */
+html[data-look] :is(#v2Random, #v2Clear)[aria-disabled="true"] { color: var(--lk-ink-off); filter: saturate(.35); text-shadow: none; }
+html[data-look] :is(#v2Random, #v2Clear)[aria-disabled="true"]::before { background: none; }
+html[data-look] :is(#v2Random, #v2Clear)[aria-disabled="true"]::after { box-shadow: none; }
+
+/* bet: the word BET small over the value, both in the button ink */
+html[data-look] #v2Bet .v2-bet-val small { color: var(--lk-ink); text-shadow: none; opacity: 1; }
+html[data-look] #v2Bet .v2-bet-val b { color: var(--lk-ink); }
+html[data-look="a"] #v2Bet .v2-bet-val :is(small, b) { text-shadow: 0 1px 0 rgba(255, 255, 255, .35); }
+html[data-look="b"] #v2Bet .v2-bet-val :is(small, b) { text-shadow: 0 1px 1px rgba(0, 20, 28, .6); }
+/* BET - / + : gold coins (both looks) */
+html[data-look] :is(#v2Dec, #v2Inc)::before {
+  inset: 3px; background: radial-gradient(circle at 38% 32%, #fff3c9 0 7%, #f2cf74 24%, #d6a445 54%, #9a6b1f 80%, #6a4612 100%);
+  box-shadow: inset 0 0 0 1.5px #5a3c0c, inset 0 0 0 3px rgba(255, 236, 170, .5), inset 0 -2px 3px rgba(70, 40, 5, .45), 0 1px 2px rgba(0, 10, 16, .5); }
+html[data-look] :is(#v2Dec, #v2Inc) span, html[data-look] .v2[data-hc] :is(#v2Dec, #v2Inc) span {
+  background: none; box-shadow: none; color: #2a1803; font-weight: 800; font-size: 21px; text-shadow: 0 1px 0 rgba(255, 240, 190, .55); }
+html[data-look] :is(#v2Dec, #v2Inc)[aria-disabled="true"]::before { filter: grayscale(.7) brightness(.95); }
+html[data-look] :is(#v2Dec, #v2Inc)[aria-disabled="true"] span { color: #3a3226; background: none; box-shadow: none; }
+
+/* ---------- RISK: a quiet track, the active segment filled, the others flat and dim ---------- */
+html[data-look] #v2Risk { background: var(--lk-track); box-shadow: var(--lk-quiet-rim), var(--lk-key); transition: opacity 160ms linear; }
+html[data-look="a"] #v2Risk { box-shadow: var(--lk-rim), var(--lk-key); }
+html[data-look] #v2Risk::before { background: none; }
+html[data-look] #v2Risk .v2-risk-lab { color: var(--lk-risk-lab); }
+html[data-look] #v2Risk button { color: var(--lk-track-ink); text-shadow: none; font-weight: 600; background: none; box-shadow: none; }
+html[data-look] #v2Risk button[aria-checked="true"] { background: var(--lk-on); color: var(--lk-on-ink); font-weight: 700; box-shadow: var(--lk-on-ring); }
+html[data-look="a"] #v2Risk button[aria-checked="true"] { box-shadow: inset 0 0 0 1px #6d4c16, var(--lk-on-ring); }
+/* locked outside a draw is not a state the player meets (risk only locks during a round or auto); keep the same colours so the draw dim reads cleanly */
+html[data-look] #v2Risk[aria-disabled="true"] button { color: var(--lk-track-ink); }
+html[data-look] #v2Risk[aria-disabled="true"] button[aria-checked="true"] { background: var(--lk-on); color: var(--lk-on-ink); box-shadow: var(--lk-on-ring); }
+html[data-look] #v2Risk[aria-disabled="true"]::before { background: none; }
+html[data-look] #v2Risk[aria-disabled="true"]::after { box-shadow: none; }
+
+/* ---------- AUTO / TURBO: quiet labelled pills (no longer round), an icon over the word ---------- */
+html[data-look] :is(#v2Auto, #v2Turbo) {
+  box-sizing: border-box; border-radius: 13px; background: var(--lk-quiet); border-image-source: none; -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px);
+  box-shadow: var(--lk-quiet-rim), var(--lk-key); color: var(--lk-quiet-ink); text-shadow: none; font-size: 10.5px; font-weight: 700; letter-spacing: .03em;
+  padding-top: 15px; place-items: center; }
+html[data-look] :is(#v2Auto, #v2Turbo).pressed { background: var(--lk-quiet); box-shadow: var(--lk-quiet-rim), inset 0 2px 5px rgba(0, 0, 0, .45); }
+html[data-look] :is(#v2Auto, #v2Turbo)::before {
+  content: ''; position: absolute; left: 50%; top: 6px; width: 15px; height: 15px; margin-left: -7.5px; z-index: 0; border-radius: 0;
+  background: var(--lk-icon); -webkit-mask: var(--lk-ic) center / contain no-repeat; mask: var(--lk-ic) center / contain no-repeat; }
+html[data-look] #v2Auto { --lk-ic: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M19.5 12a7.5 7.5 0 1 1-2.2-5.3' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'/><path d='M20.5 3.5v6h-6z' fill='black'/></svg>"); }
+html[data-look] #v2Turbo { --lk-ic: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M14 1.5 4 13.5h6.5L9 22.5l11-13h-6.6z' fill='black'/></svg>"); }
+html[data-look] :is(#v2Auto, #v2Turbo)::after { content: none; box-shadow: none; }
+/* on: a cyan ring (fixed colour, both states identical every time); TURBO's bolt turns cyan, AUTO shows the rounds left under its word */
+html[data-look] :is(#v2Auto.armed, #v2Turbo[aria-pressed="true"]) { box-shadow: inset 0 0 0 2px #38e8f4, 0 0 0 1px rgba(1, 12, 18, .9), 0 0 10px rgba(56, 232, 244, .45); }
+html[data-look] #v2Turbo[aria-pressed="true"]::before { background: #4ff0fb; }
+html[data-look] #v2Auto[data-sub] { padding-top: 0; padding-bottom: 13px; }
+html[data-look] #v2Auto[data-sub]::before { content: none; }
+html[data-look] #v2Auto[data-sub]::after { content: attr(data-sub); position: absolute; left: 0; right: 0; top: auto; bottom: 7px; text-align: center; font-size: 10px; font-weight: 700; color: #6ff3fb; letter-spacing: 0; line-height: 1; }
+html[data-look] :is(#v2Auto, #v2Turbo)[aria-disabled="true"] { color: #b8c3c6; }
+html[data-look] :is(#v2Auto, #v2Turbo)[aria-disabled="true"]::before { opacity: .7; }
+
+/* ---------- the money strip (phone): small label over a big number; only THIS ROUND takes a colour ---------- */
+html[data-look] #v2Strip { border-image-source: none; background: var(--lk-strip); box-shadow: 0 -1px 0 rgba(1, 12, 18, .9); }
+html[data-look] #v2Strip::before { background: none; }
+html[data-look] #v2Strip::after { background: var(--lk-strip-edge); height: 1px; }
+html[data-look] #v2Strip > span { flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; }
+html[data-look] #v2Strip > span:nth-child(2) { align-items: center; } html[data-look] #v2Strip > span:nth-child(3) { align-items: flex-end; }
+html[data-look] #v2Strip em { font-size: 10px; line-height: 1; letter-spacing: .07em; font-weight: 600; color: #c4d0d3; text-shadow: none; }
+html[data-look] #v2Strip b { font-size: 14px; line-height: 1; color: #ffffff; text-shadow: none; }
+html[data-look] #v2Strip .v2-win-v.plus { color: #ffd968; }
+
+/* ---------- desktop bar + its money text ---------- */
+html[data-look] .v2 .v2-bar-bg { border-image-source: none; background: var(--lk-bar); box-shadow: var(--lk-rim), var(--lk-key); }
+html[data-look] .v2 .v2-bar-bg::before { background: none; }
+html[data-look] .v2 .v2-bar-bg::after { box-shadow: none; }
+html[data-look] .v2 .v2-bar-txt em { color: var(--lk-bar-lab); text-shadow: none; font-weight: 600; }
+html[data-look] .v2 .v2-bar-txt b { color: var(--lk-bar-num); text-shadow: none; }
+html[data-look] .v2 .v2-bar-txt .v2-win-v.plus { color: var(--lk-plus-bar); }
+
+/* ---------- Captain's Chart: A = pearl in a brass rim, B = the warm parchment scroll (kept from V2) ---------- */
+html[data-look="a"] #v2Chart { border-image-source: none; background: var(--lk-chart); border-radius: 12px; box-shadow: var(--lk-rim), var(--lk-key); filter: none; }
+html[data-look="a"] #v2Chart .v2-chart-head :is(b, span) { background: none; box-shadow: none; }
+html[data-look="a"] #v2Chart .v2-chart-head b { color: #3c2708; }
+
+/* ---------- FIRE: the core of the wheel. Rest = teal glass with a gold FIRE (live) or a slate core (nothing picked);
+ * the draw = one fixed cyan core with a dark "x / 10" readout. Crossfades are opacity only (v2 transitions; none under reduced motion). ---------- */
+.lk-core { display: none; }
+html[data-look] #v2Fire .lk-core { display: block; position: absolute; inset: 26.9%; border-radius: 50%; pointer-events: none; overflow: hidden; }
+html[data-look] #v2Fire .lk-core i { position: absolute; inset: 0; border-radius: 50%; transition: opacity 160ms linear; }
+html[data-look] #v2Fire .lk-core .lk-off { background: radial-gradient(circle, #24343a 0%, #1d2b30 60%, #3b4c52 88%, #1a262a 100%); opacity: 0; }
+html[data-look] #v2Fire .lk-core .lk-rest { background: var(--lk-core); box-shadow: var(--lk-core-glow); }
+html[data-look] #v2Fire .lk-core .lk-draw { background: radial-gradient(circle, #b4fbff 0%, #7ef4fc 44%, #3ddbe9 78%, #1aa9ba 100%); box-shadow: inset 0 0 8px rgba(255, 255, 255, .6); opacity: 0; }
+html[data-look] #v2Fire[data-arm="off"] .lk-core .lk-off { opacity: 1; }
+html[data-look] #v2Fire[data-face="count"] .lk-core .lk-draw { opacity: 1; }
+/* the text over the core: the dark veil is no longer needed on the deep teal, and is off on the bright cyan */
+html[data-look] #v2Fire .txt::before { opacity: .6; }
+html[data-look="a"] #v2Fire .t-fire::before { opacity: .85; }
+html[data-look] .v2 { --hm-shine-peak: .22; }
+html[data-look] #v2Fire .t-count::before { opacity: 0; }
+html[data-look] #v2Fire .t-fire b { color: var(--lk-fire-word); text-shadow: 0 1.5px 0 rgba(0, 24, 30, .85); }
+html[data-look] #v2Fire[data-arm="off"] .t-fire b { color: #d3dde0; }
+html[data-look] #v2Fire .t-fire i { color: #f2fbfc; text-shadow: 0 1px 1px rgba(0, 20, 28, .8); }
+html[data-look] #v2Fire .t-count #v2Count, html[data-look] #v2Fire .t-count > i:not(.lk-read-sub) { display: none; }
+.lk-read, .lk-read-sub { display: none; }
+html[data-look] #v2Fire .t-count .lk-read { display: inline-block; font: 400 calc(var(--hw, 118px) * .165) / 1 'Lilita One', 'Anton', Impact, sans-serif; letter-spacing: .02em; white-space: nowrap;
+  color: #032029; text-shadow: 0 1px 0 rgba(255, 255, 255, .45); }
+html[data-look] #v2Fire .t-count .lk-read-sub { display: block; font: 700 11px/1.05 'Geist', sans-serif; font-style: normal; color: #032029; text-shadow: none; white-space: nowrap; }
+
+/* ---------- rule 5: during the draw, Random, Clear, RISK and BET dim to 50 % (they are already aria-disabled by the game); nothing moves ---------- */
+html[data-look] #v2Bet { transition: opacity 160ms linear; }
+html[data-look] .v2[data-lk-mode="draw"] :is(#v2Random, #v2Clear, #v2Risk, #v2Bet) { opacity: .5 !important; }
+
+/* ---------- desktop sizes for the AUTO/TURBO pills (74 x 34): icon left of the word ---------- */
+@media not ((max-width: 1023px) and (orientation: portrait)) {
+  html[data-look] :is(#v2Auto, #v2Turbo) { padding: 0 0 0 20px; font-size: 11px; border-radius: 17px; }
+  html[data-look] :is(#v2Auto, #v2Turbo)::before { left: 9px; top: 50%; margin: -6.5px 0 0; width: 13px; height: 13px; }
+  html[data-look] #v2Auto[data-sub] { padding: 0 0 11px 0; }
+  html[data-look] #v2Auto[data-sub]::after { bottom: 4px; }
+  html[data-look="a"] #v2Chart { border-radius: 16px; }
+}
+
+/* ---------- dev affordance: the look switch chip (remove with ui-s17/looks.js) ---------- */
+#lkChip { position: fixed; z-index: 8; left: 4px; top: 54px; height: 44px; min-width: 64px; padding: 0 2px; display: grid; place-items: center; background: none; border: 0; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; font: 700 10px/1 'Geist', system-ui, sans-serif; letter-spacing: .06em; }
+#lkChip span { display: block; padding: 6px 9px; border-radius: 999px; background: rgba(2, 18, 26, .86); color: #7af4fd; box-shadow: inset 0 0 0 1px rgba(122, 244, 253, .55); white-space: nowrap; }
+#lkChip:focus-visible span { outline: 2px solid #38e8f4; outline-offset: 2px; }
+@media not ((max-width: 1023px) and (orientation: portrait)) { #lkChip { left: auto; right: 10px; top: 118px; } }

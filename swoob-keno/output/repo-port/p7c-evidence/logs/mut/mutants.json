@@ -1,0 +1,60 @@
+[
+ {
+  "id": "B0-baseline",
+  "exit": 0,
+  "total": 59,
+  "passed": 59,
+  "failed": []
+ },
+ {
+  "id": "C0-control-buildscript",
+  "exit": 1,
+  "total": 59,
+  "passed": 58,
+  "failed": [
+   "the BUILT listener moves the wager only through the guard: refused in the autoplay gap, once the run is over it sets exactly the rung asked"
+  ]
+ },
+ {
+  "id": "M14-guard-result-ignored",
+  "exit": 1,
+  "total": 59,
+  "passed": 58,
+  "failed": [
+   "the BUILT listener moves the wager only through the guard: refused in the autoplay gap, once the run is over it sets exactly the rung asked"
+  ]
+ },
+ {
+  "id": "M15-trunc-unary-plus",
+  "exit": 1,
+  "total": 59,
+  "passed": 56,
+  "failed": [
+   "the stake and loss-limit functions make no number of an amount: no Math, no Number, no unary plus",
+   "uses no Number(, parseFloat, .toFixed, Math.round, Math.floor, Math.trunc or Math.ceil",
+   "the gate itself catches each one (control: it is not vacuous)"
+  ]
+ },
+ {
+  "id": "M16-float-stake-floor",
+  "exit": 1,
+  "total": 59,
+  "passed": 56,
+  "failed": [
+   "the stake and loss-limit functions make no number of an amount: no Math, no Number, no unary plus",
+   "uses no Number(, parseFloat, .toFixed, Math.round, Math.floor, Math.trunc or Math.ceil",
+   "the gate itself catches each one (control: it is not vacuous)"
+  ]
+ },
+ {
+  "id": "M16b-float-stake-floor-brief",
+  "exit": 1,
+  "total": 59,
+  "passed": 56,
+  "failed": [
+   "the stake and loss-limit functions make no number of an amount: no Math, no Number, no unary plus",
+   "uses no Number(, parseFloat, .toFixed, Math.round, Math.floor, Math.trunc or Math.ceil",
+   "the gate itself catches each one (control: it is not vacuous)"
+  ]
+ }
+]

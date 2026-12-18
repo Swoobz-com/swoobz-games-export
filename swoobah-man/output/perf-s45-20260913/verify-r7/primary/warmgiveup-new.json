@@ -1,0 +1,143 @@
+{
+ "beforeStart": {
+  "slot": 20,
+  "clockMs": 333.0999999999999,
+  "batch": 3,
+  "draws": 0,
+  "labels": [],
+  "warmRemaining": 0
+ },
+ "roundRunning": true,
+ "series": [
+  {
+   "slot": 500,
+   "clockMs": 8000,
+   "batch": 3,
+   "draws": 3,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop"
+   ],
+   "warmRemaining": 9
+  },
+  {
+   "slot": 500,
+   "clockMs": 8000,
+   "batch": 3,
+   "draws": 3,
+   "labels": [
+    "live rope hang",
+    "player hit D",
+    "player hit L"
+   ],
+   "warmRemaining": 6
+  },
+  {
+   "slot": 500,
+   "clockMs": 8000,
+   "batch": 3,
+   "draws": 3,
+   "labels": [
+    "player hit R",
+    "player hit U",
+    "player hot hit D"
+   ],
+   "warmRemaining": 3
+  },
+  {
+   "slot": 500,
+   "clockMs": 8000,
+   "batch": 3,
+   "draws": 2,
+   "labels": [
+    "player hot hit L",
+    "player hot hit R"
+   ],
+   "warmRemaining": 1
+  },
+  {
+   "slot": 500,
+   "clockMs": 8000,
+   "batch": 3,
+   "draws": 3,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop"
+   ],
+   "warmRemaining": 1
+  },
+  {
+   "slot": 500,
+   "clockMs": 8000,
+   "batch": 3,
+   "draws": 3,
+   "labels": [
+    "live rope hang",
+    "player hit D",
+    "player hit L"
+   ],
+   "warmRemaining": 1
+  },
+  {
+   "slot": 500,
+   "clockMs": 8000,
+   "batch": 3,
+   "draws": 3,
+   "labels": [
+    "player hit R",
+    "player hit U",
+    "player hot hit D"
+   ],
+   "warmRemaining": 1
+  },
+  {
+   "slot": 500,
+   "clockMs": 8000,
+   "batch": 3,
+   "draws": 2,
+   "labels": [
+    "player hot hit L",
+    "player hot hit R"
+   ],
+   "warmRemaining": 0
+  }
+ ],
+ "refused": 2,
+ "victim": "player hot hit U",
+ "warmEnd": {
+  "remaining": 0,
+  "covered": 11,
+  "sweeps": 2,
+  "labels": [
+   "dead rope drop",
+   "dead rope hang",
+   "live rope drop",
+   "live rope hang",
+   "player hit D",
+   "player hit L",
+   "player hit R",
+   "player hit U",
+   "player hot hit D",
+   "player hot hit L",
+   "player hot hit R"
+  ]
+ },
+ "paintsUntilWarmDone": 8,
+ "distinctLabels": [
+  "dead rope drop",
+  "dead rope hang",
+  "live rope drop",
+  "live rope hang",
+  "player hit D",
+  "player hit L",
+  "player hit R",
+  "player hit U",
+  "player hot hit D",
+  "player hot hit L",
+  "player hot hit R"
+ ],
+ "setSize": 12,
+ "pageerrors": []
+}

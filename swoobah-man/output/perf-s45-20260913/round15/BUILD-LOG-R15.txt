@@ -1,0 +1,146 @@
+S45 PERF ROUND 15 BUILD LOG
+Date closed: 2026-09-21
+HEAD: 7cef96ee
+STATUS: BLOCKED / INCOMPLETE — the three-hour hard stop was exceeded before every required verification was valid.
+
+HASH / TREE PROVENANCE
+- Pre-edit product: js/xlplay.js e912df5f69dd40dd612004bec6798c90.
+- Round-14 backup: optimization/_xlplay-r14-backup.js e912df5f69dd40dd612004bec6798c90; not overwritten.
+- Round-13 backup: optimization/_xlplay-r13-backup.js a3ede3a5d6ca78d48c2cb6d6d68e81be.
+- LF HEAD archive product: 18650781923c1e7ad875167239c99625. Every HEAD pair was made with `git -c core.autocrlf=false -c core.eol=lf archive HEAD` into TEMP and removed by a shell trap.
+- FINAL product and required diffs: js/xlplay.js 67e2188306631348285d85cb8438b60b. Both diff/task-only-r15.diff and diff/full-vs-head-r15.diff were regenerated after this hash was final.
+- Final Layer-A pair files: build/layer-a/aggregate-final.json and build/layer-a/aggregate-exact-final.json each contain only r15 md5 67e2188306631348285d85cb8438b60b and HEAD md5 18650781923c1e7ad875167239c99625.
+- Final play core: build/play-exact-final-core/meta.txt asserts md5 67e2188306631348285d85cb8438b60b.
+- MD5 MISMATCH EXPLAINED: build/layer-a/controls-md5.txt says r15=ee98c613a946554a5b27df32cbff9613 because that file was written at an intermediate checkpoint. After ee98, the product restored exactly two initial full records globally and reallocated the fixed cache budget to a 19.5 MB exact-cell ImageBitmap LRU, yielding final md5 67e2188306631348285d85cb8438b60b. The six r15 Layer-A controls were re-run on the final tree under build/layer-a/controls-exact-final/r15/ and each JSON asserts 67e2188306631348285d85cb8438b60b. The HEAD controls under build/layer-a/controls/ remain valid for immutable HEAD. The 19 play-control runs do not embed a served-product md5 and occurred before the final ee98→67e transition; they are therefore NOT valid final-artifact attestations even where they went red. This is reported as INVALID, not passed.
+
+TIME BOX
+- The round-14 backup timestamp was 2026-09-20 22:06:28 +0200. Work continued beyond the three-hour wall before the overrun was recognized. Per BRIEF-R15, this alone makes the round INCOMPLETE. No measurements, product edits, or servers were started after the coordinator ordered log-only closure.
+
+PRE-EDIT ITEM 6 / PLAY-GATE 1a REPRODUCTION
+Copied harness: build/qa-xl-play-r15-preedit.mjs. Evidence: build/preedit-1a/.
+- r14 untouched tree, five runs, all 238 Hz on NVIDIA 5120x1440@239 with Parsec adapter also present; chrome.exe at launch 18,18,0,0,0: PASS 2.55:1 / 91.9%; PASS 2.45 / 93.8%; PASS 2.04 / 89.6%; PASS 2.06 / 90.5%; PASS 2.90 / 88.9%.
+- LF HEAD, five runs, same display condition; chrome.exe 19,0,0,0,0: PASS 2.90 / 89.1%; PASS 2.54 / 91.9%; FAIL 1.95 / 88.2%; PASS 2.45 / 93.8%; PASS 2.07 / 90.5%.
+- Reproduced result: the flake is not r14-specific; HEAD also failed 1 of 5. Source tracing showed the sample is clock-phase-sensitive: `fresh()` resets the walker but deliberately does not reset play.clockMs; playerAlive()/idle-break selection reads that accumulated clock. HEAD has no r14 display-prewarm path, so “sample landed while off-paint cache fill ran” is falsified as the general mechanism.
+- Final core on md5 67e218...: 54/54, 1a PASS 2.73:1 / 86.6%, 9c PASS 183 callbacks/s at probed 182 Hz; chrome.exe 19. Evidence: build/play-exact-final-core/.
+
+BUILD ITEMS 1–7
+1. RIM PREWARM — IMPLEMENTED, but final architecture is exact-cell weighted.
+   - js/xlplay.js:2275-2355 adds one bounded body/rim exact-cell ImageBitmap pool; the same `s41DispLateCell(rec,...,slot)` path owns body slot 0 and rim slot 1, with five-cell prediction and 19.5 MB actual cap.
+   - js/xlplay.js:2641-2642 and 3282-3283 prewarm body and rim symmetrically whenever a retained initial record exists and rim decode is ready; the old impossible `if (d.rim)` condition is gone.
+   - js/xlplay.js:3198 onward prewarms every retained body record when the rim Image decode completes.
+   - Body/rim miss counters are decomposed in the census. Final desktop last-10 body 0.0489–0.0517/paint; rim 0.0408–0.0428/paint. Agreement all-cells gate on the final tree: 1,386 body + 972 rim cells, max delta 0, zero skipped; phone arm max delta 0.
+   SELF-VERDICT: GREEN for same-path body/rim construction and pixels.
+
+2. ROUND-11 PHONE s41 RIM OVERRIDE — IMPLEMENTED.
+   - js/xlplay.js:3370 cached display-size rim sets `rimCell=null; rimOne=true` inside its own branch.
+   - js/xlplay.js:3380 uncacheable phone keeps `rim=rec.rim; rimSx=i*rec.cell[0]; rimCell=rec.cell; rimOne=false`.
+   - js/xlplay.js:3394-3396 cacheable kernel/bitmap fallback sets one-to-one metadata inside that branch.
+   - The unconditional trailing `rimCell=null; rimOne=true` is absent.
+   - Five phone pairs, 50 s each: last-10 off-paint 0, in-paint off-screen 0, direct body/rim 0, exports 0, read-back 0 on every HEAD and r15 arm. Final agreement phone arm: 2 body cells, max delta 0, records retained 0.
+   SELF-VERDICT: GREEN.
+
+3. PRODUCT __failFill HOOK — REMOVED; HARNESS INJECTION IMPLEMENTED.
+   - js/xlplay.js contains zero `__failFill` / `__failedFills` hits.
+   - build/slice15.mjs installs the control through evaluateOnNewDocument, wraps the public draw entry, mutates queued record masks from the harness, and releases held idle callbacks on a timer. No product test assignment was added.
+   - Final r15 md5 67e218..., 4x, chrome 19, probed 91 Hz on NVIDIA 5120x1440 with Parsec present: injection fired, 2 records/masks nulled, 210 slice callbacks, fillSliceMsMax 4.1 ms <= 24 ms (=2 x declared 12 ms). GREEN. Evidence: build/slice-r15-exact2/.
+   - Same harness on r13 backup a3ede3a5..., 4x, chrome 18, 91 Hz: 121 slices, fillSliceMsMax 51.6 ms >=20 ms. RED as required. Evidence: build/slice-r13-exact2/.
+   - HEAD injection was separately shown to install/fire on HEAD (40 source sheets nulled) while HEAD correctly reports no slice subsystem; evidence: build/slice-head-inject/. This proves the harness injection is not product-only.
+   SELF-VERDICT: GREEN.
+
+4. UNDECLARED 24-FRAME PREWARM — DELETED / REPLACED BY SOURCES OF TRUTH.
+   - `S41_DISP_READY_PREWARM_FRAMES` has zero hits.
+   - js/xlplay.js:3047 onward uses rec.frames when full retained-record prewarm is requested.
+   - js/xlplay.js:2993 uses a measured five-cell exact-cell prediction for the bounded bitmap pool; memory, not an unexplained frame count, is the hard bound.
+   - The retained round-13 “NOT KEPT” text was replaced with a round-15 explanation; code and comment no longer contradict each other.
+   SELF-VERDICT: GREEN.
+
+5. BOUND OFF-PAINT RESAMPLES — IMPLEMENTED.
+   - js/xlplay.js:1788-1819 limits full retained records to one initial width per current figure and closes full-record construction after a deterministic 1,200-paint prediction window.
+   - js/xlplay.js:2275-2355 retains late exact cells through 1:1 createImageBitmap snapshots; no second resample and no off-paint drawImage. Pool is hard-capped at 19.5 MB actual.
+   - Final desktop r15 first-window off-paint rate 10.7688–10.7924/s; last-10 exactly 0/s in 5/5 pairs. Phone first 1.1984–1.1995/s; last-10 exactly 0/s in 5/5.
+   - Final census six-figure projection 58.95–59.25 MB across desktop pairs. Table D also PASSed: 35 cached-path squares, all 1:1, 32.827 MB harness projection.
+   SELF-VERDICT: GREEN.
+
+6. PLAY-GATE 1a FLAKE — REPRODUCED AND EXPLAINED BEFORE EDITING.
+   - See pre-edit section. Final exact-tree core is 54/54 green.
+   - Threshold was not widened.
+   SELF-VERDICT: GREEN for the requested reproduction/explanation; the underlying gate remains phase-sensitive by design and should be pinned in a future harness round.
+
+7. PER-CONTROL SWEEP RUNNABILITY — SINGLE INVOCATION EXISTS; FINAL SWEEP INVALID/INCOMPLETE.
+   - `_qa-xl-play.mjs --control=<id>` was used one process per control; the legacy parent sweep was not required.
+   - Controls that produced named RED assertions: dropraf2of3, wallwalk, fasthunter, flyer, deadrope, thincord, flatrope, spinloop, screendenorm, appendixalways, scriptfromseal, searchonplayer, bannerpersists.
+   - Six controls were INVALID: norelight (chrome 19), doubleeat (18), grabonpass (18), searchseal (18), camowarden (19), tintfake (18). Each timed out at the 30,000 ms readiness wait, printed `0 of 54 assertions ran`, had no probed Hz, and therefore did not prove its aimed assertion.
+   - These per-control runs also lack an embedded served-product md5 and predate the final 67e218 transition; none is accepted as final-artifact verification.
+   SELF-VERDICT: RED / INCOMPLETE.
+
+LAYER A — EXACT-FINAL SELF-CHECK
+Harness of record: build/churn15.mjs. Tree selected only by VGAME; served /js/xlplay.js md5 asserted each launch. Fixed deterministic crypto seed per pair. Final aggregate: build/layer-a/aggregate-exact-final.json. Five desktop pairs + five phone pairs, 50 s each. OS display inventory on every launch: Parsec Virtual Display Adapter present; NVIDIA RTX 4070 SUPER 5120x1440@239 active. In-page probes are quoted below. chrome.exe and Hz are in every row JSON.
+
+Desktop pair table (HEAD last-10 in-paint / r15 / delta; chrome HEAD/r15; Hz HEAD/r15):
+1 seed 20260911: 14.9874 / 15.9939 / +1.0065; chrome 19/18; Hz 91/91.
+2 seed 20260912: 16.1446 / 16.5429 / +0.3983; chrome 19/18; Hz 91/91.
+3 seed 20260913: 15.7696 / 16.9060 / +1.1364; chrome 18/20; Hz 91/91.
+4 seed 20260914: 15.1261 / 16.9694 / +1.8433; chrome 20/18; Hz 91/91.
+5 seed 20260915: 16.4311 / 16.2252 / -0.2059; chrome 19/18; Hz 91/91.
+Phone pair Hz: 167/179, 179/179, 179/179, 179/172, 175/179; chrome 18/18, 20/18, 18/18, 18/20, 19/19. Every phone last-10 count is zero.
+
+A1 OFF-PAINT steady state: GREEN.
+- Desktop first-window r15 10.7688–10.7924/s -> last-10 0/s in 5/5.
+- Phone first-window r15 1.1984–1.1995/s -> last-10 0/s in 5/5.
+- Last is below first in all ten arms. No last-window eviction thrash.
+
+A2 directCells/paint: GREEN.
+- Main desktop body 0.0489–0.0517/paint; rim 0.0408–0.0428/paint across 5 pairs.
+- Exact-final prewarm-off comparator: body 2.0594/paint, rim 1.8394/paint; 10% lines 0.20594 and 0.18394. Main maxima clear both.
+- cA2 and cA2rim exact-final harness controls each add exactly K=3/paint; HEAD controls likewise added exactly 3/paint.
+
+A3 IN-PAINT off-screen drawImage/paint: RED.
+- Pair deltas r15-HEAD: +1.0065, +0.3983, +1.1364, +1.8433, -0.2059.
+- Median delta = +1.0065, required <=0: RED.
+- HEAD spread = 1.4437; half spread = 0.7219. Max positive delta +1.8433 also exceeds the no-outlier line: RED.
+- This is the decisive count-layer blocker. It was not hidden or reinterpreted.
+
+A4 cache Table D / 60 MB: GREEN.
+- Final pair census six-figure projection 58.95–59.25 MB, <=60.
+- build/cache-table-exact-final/CACHE-BREAKDOWN.md: Table D PASS; 35 distinct cached-path squares, all 1:1, 47/80 sampled blits cached; harness projection 32.827 MB.
+- cA4 forced projection: HEAD 134.31 MB and exact-final r15 102.15 MB, RED as required.
+
+A5 PNG exports: GREEN on r15.
+- Exact-final r15 desktop and phone last-10 toDataURL/s = 0 in all 10 arms.
+- cA5 exact-final r15 = 93.4785/s, RED as required; HEAD control also fired.
+
+A6 synchronous read-back: GREEN.
+- Exact-final r15 desktop and phone last-10 in-paint/off-paint read-back = 0.0000 Mpx/s in all 10 arms, <=0.05.
+- cA6 exact-final r15 = 0.9611 Mpx/s in-paint, RED as required; HEAD control also fired.
+
+LAYER B TIMING
+- NOT ATTEMPTED by instruction. The box still reports Parsec Virtual Display Adapter plus NVIDIA; no quiet one-display condition was supplied. No timing win is claimed. Commit condition remains blocked.
+
+INVARIANTS / REGRESSION
+- Final display agreement: GREEN. s41 12/12 live keys at 0 px/max 0; all-cells 1,386 body + 972 rim over 120 records / 40 sheets, max record-vs-kernel/reference/rim delta 0, zero skipped. s38 12/12 at 0. Phone arm 2 cells, max delta 0, records 0. Evidence: build/dispagree-exact-final/run.log.
+- s38 pin/cell-111: GREEN 10/10 on both trees. Every rep: HEAD and r15 cam0 md5 3162599807729f39773c3412faac84f4; every one of the 12 s38 keys had 0 differing pixels. Evidence: build/vis-final/rep-1 through rep-10.
+- s41 canonical frame count: GREEN for 12/24 nonzero in every one of 10 reps. Some per-frame signatures carried the known independent lights-layer event in a subset of reps; no new frame outside the same 12 was introduced. I did not complete a separate canonical-signature reducer before the time stop, so exact signature equality is NOT FULLY ATTESTED.
+- S44 purity: UNMEASURED / RED by default. Both build/probe-s44-final.log and build/probe-s44-lsb2-final.log timed out at the 120,000 ms wait for `building===0 && queued===0`; neither produced a gate verdict. The lsb2 must-fail is therefore also unproved on the final tree.
+- Final play core: GREEN 54/54 on md5 67e218..., chrome 19, probed 182 Hz, NVIDIA display with Parsec present.
+- Final slice injection: r15 GREEN, 210 slices, max 4.1 <=24; r13 RED 51.6 ms. Evidence: build/slice-r15-exact2/ and build/slice-r13-exact2/.
+- Full legacy play controls: INVALID/INCOMPLETE as item 7 states.
+- No money/RNG/round files were edited.
+
+SERVER / PID HYGIENE
+- Before server work, node command lines were inspected. The pre-existing `node serve.mjs 5332` was identified as not ours and left untouched, as instructed.
+- Count harnesses and slice harnesses use one strict-port in-process server and close browser/server in finally. External serve.mjs probes recorded their own PID and killed only that PID in a trap.
+- Every LF HEAD TEMP tree used a finally/trap removal. No HEAD temp tree was retained.
+- Final process query returned no node process whose command line contained `swoobah-man`; no server from this run remains.
+
+OUTPUTS
+- BUILD-LOG-R15.txt (this file).
+- diff/task-only-r15.diff — exact final 67e218... versus r14 backup, plus the allowed QA/tool deltas.
+- diff/full-vs-head-r15.diff — exact final versus the LF HEAD archive.
+- build/ — copied harnesses and raw evidence.
+
+FINAL VERDICT: BLOCKED / INCOMPLETE
+- RED: Layer A A3 median +1.0065 >0 and max positive +1.8433 >0.7219.
+- RED/INVALID: six per-control play runs executed 0/54 assertions; the per-control sweep does not attest the final artifact.
+- RED/UNMEASURED: S44 purity and lsb2 control timed out.
+- NOT ATTEMPTED: Layer B timing / quiet-box absolute.
+- TIME BOX: exceeded; this round cannot be called complete even if the remaining checks were later recovered.

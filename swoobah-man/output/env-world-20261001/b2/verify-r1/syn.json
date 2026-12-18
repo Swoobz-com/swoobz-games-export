@@ -1,0 +1,410 @@
+{
+ "rows": [
+  {
+   "rate": 1,
+   "name": "today-z1-z2",
+   "rep": 0,
+   "planMs": 0.6,
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zone1:true:ev1",
+    "zone2:true:ev0"
+   ],
+   "plannerEvents": 1,
+   "starved": 0,
+   "totalMiB": 9.526,
+   "notes": [
+    "lane cut: 18 lane cells subtracted from the flow of 989,241",
+    "lane cut: 5 lane cells subtracted from the flow of 1331,234",
+    "flow exclude: 1 footprints subtracted from the flow of 1331,234"
+   ],
+   "pageErrors": 0
+  },
+  {
+   "rate": 1,
+   "name": "today-z1-z2",
+   "rep": 1,
+   "planMs": 0.8,
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zone1:true:ev1",
+    "zone2:true:ev0"
+   ],
+   "plannerEvents": 1,
+   "starved": 0,
+   "totalMiB": 9.526,
+   "notes": [
+    "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+    "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+    "flow exclude: 5 footprints subtracted from the flow of 1910,542"
+   ],
+   "pageErrors": 0
+  },
+  {
+   "rate": 1,
+   "name": "today-z1-z2",
+   "rep": 2,
+   "planMs": 0.6,
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zone1:true:ev1",
+    "zone2:true:ev0"
+   ],
+   "plannerEvents": 1,
+   "starved": 0,
+   "totalMiB": 9.526,
+   "notes": [
+    "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+    "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+    "flow exclude: 5 footprints subtracted from the flow of 1910,542"
+   ],
+   "pageErrors": 0
+  },
+  {
+   "rate": 1,
+   "name": "z1+z2+12+11=24",
+   "rep": 0,
+   "planMs": 17.3,
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zone1:true:ev1",
+    "zone2:true:ev0",
+    "zs0:true:ev12",
+    "zs1:true:ev11"
+   ],
+   "plannerEvents": 24,
+   "starved": 18,
+   "totalMiB": 22.806,
+   "notes": [
+    "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+    "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+    "flow exclude: 5 footprints subtracted from the flow of 1910,542"
+   ],
+   "pageErrors": 0
+  },
+  {
+   "rate": 1,
+   "name": "z1+z2+12+11=24",
+   "rep": 1,
+   "planMs": 17.7,
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zone1:true:ev1",
+    "zone2:true:ev0",
+    "zs0:true:ev12",
+    "zs1:true:ev11"
+   ],
+   "plannerEvents": 24,
+   "starved": 18,
+   "totalMiB": 22.806,
+   "notes": [
+    "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+    "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+    "flow exclude: 5 footprints subtracted from the flow of 1910,542"
+   ],
+   "pageErrors": 0
+  },
+  {
+   "rate": 1,
+   "name": "z1+z2+12+11=24",
+   "rep": 2,
+   "planMs": 17,
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zone1:true:ev1",
+    "zone2:true:ev0",
+    "zs0:true:ev12",
+    "zs1:true:ev11"
+   ],
+   "plannerEvents": 24,
+   "starved": 18,
+   "totalMiB": 22.806,
+   "notes": [
+    "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+    "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+    "flow exclude: 5 footprints subtracted from the flow of 1910,542"
+   ],
+   "pageErrors": 0
+  },
+  {
+   "rate": 1,
+   "name": "z1+z2+12+12=25",
+   "rep": 0,
+   "planMs": 9.4,
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zone1:true:ev1",
+    "zone2:true:ev0",
+    "zs0:true:ev12",
+    "zs1:false:its 12 events would take the total to 25 (max 24):ev0"
+   ],
+   "plannerEvents": 13,
+   "starved": 7,
+   "totalMiB": 16.166,
+   "notes": [
+    "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+    "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+    "flow exclude: 5 footprints subtracted from the flow of 1910,542"
+   ],
+   "pageErrors": 0
+  },
+  {
+   "rate": 1,
+   "name": "z1+z2+12+11+1=25",
+   "rep": 0,
+   "planMs": 16.6,
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zone1:true:ev1",
+    "zone2:true:ev0",
+    "zs0:true:ev12",
+    "zs1:true:ev11",
+    "zs2:false:its 1 events would take the total to 25 (max 24):ev0"
+   ],
+   "plannerEvents": 24,
+   "starved": 18,
+   "totalMiB": 22.806,
+   "notes": [
+    "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+    "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+    "flow exclude: 5 footprints subtracted from the flow of 1910,542"
+   ],
+   "pageErrors": 0
+  },
+  {
+   "rate": 1,
+   "name": "z1+z2+6x3=19",
+   "rep": 0,
+   "planMs": 13.3,
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zone1:true:ev1",
+    "zone2:true:ev0",
+    "zs0:true:ev6",
+    "zs1:true:ev6",
+    "zs2:true:ev6"
+   ],
+   "plannerEvents": 19,
+   "starved": 13,
+   "totalMiB": 29.446,
+   "notes": [
+    "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+    "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+    "flow exclude: 5 footprints subtracted from the flow of 1910,542"
+   ],
+   "pageErrors": 0
+  },
+  {
+   "rate": 4,
+   "name": "today-z1-z2",
+   "rep": 0,
+   "planMs": 4,
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zone1:true:ev1",
+    "zone2:true:ev0"
+   ],
+   "plannerEvents": 1,
+   "starved": 0,
+   "totalMiB": 9.526,
+   "notes": [
+    "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+    "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+    "flow exclude: 5 footprints subtracted from the flow of 1910,542"
+   ],
+   "pageErrors": 0
+  },
+  {
+   "rate": 4,
+   "name": "today-z1-z2",
+   "rep": 1,
+   "planMs": 3.5,
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zone1:true:ev1",
+    "zone2:true:ev0"
+   ],
+   "plannerEvents": 1,
+   "starved": 0,
+   "totalMiB": 9.526,
+   "notes": [
+    "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+    "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+    "flow exclude: 5 footprints subtracted from the flow of 1910,542"
+   ],
+   "pageErrors": 0
+  },
+  {
+   "rate": 4,
+   "name": "today-z1-z2",
+   "rep": 2,
+   "planMs": 3.6,
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zone1:true:ev1",
+    "zone2:true:ev0"
+   ],
+   "plannerEvents": 1,
+   "starved": 0,
+   "totalMiB": 9.526,
+   "notes": [
+    "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+    "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+    "flow exclude: 5 footprints subtracted from the flow of 1910,542"
+   ],
+   "pageErrors": 0
+  },
+  {
+   "rate": 4,
+   "name": "z1+z2+12+11=24",
+   "rep": 0,
+   "planMs": 67.2,
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zone1:true:ev1",
+    "zone2:true:ev0",
+    "zs0:true:ev12",
+    "zs1:true:ev11"
+   ],
+   "plannerEvents": 24,
+   "starved": 18,
+   "totalMiB": 22.806,
+   "notes": [
+    "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+    "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+    "flow exclude: 5 footprints subtracted from the flow of 1910,542"
+   ],
+   "pageErrors": 0
+  },
+  {
+   "rate": 4,
+   "name": "z1+z2+12+11=24",
+   "rep": 1,
+   "planMs": 119.5,
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zone1:true:ev1",
+    "zone2:true:ev0",
+    "zs0:true:ev12",
+    "zs1:true:ev11"
+   ],
+   "plannerEvents": 24,
+   "starved": 18,
+   "totalMiB": 22.806,
+   "notes": [
+    "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+    "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+    "flow exclude: 5 footprints subtracted from the flow of 1910,542"
+   ],
+   "pageErrors": 0
+  },
+  {
+   "rate": 4,
+   "name": "z1+z2+12+11=24",
+   "rep": 2,
+   "planMs": 86.9,
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zone1:true:ev1",
+    "zone2:true:ev0",
+    "zs0:true:ev12",
+    "zs1:true:ev11"
+   ],
+   "plannerEvents": 24,
+   "starved": 18,
+   "totalMiB": 22.806,
+   "notes": [
+    "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+    "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+    "flow exclude: 5 footprints subtracted from the flow of 1910,542"
+   ],
+   "pageErrors": 0
+  },
+  {
+   "rate": 4,
+   "name": "z1+z2+12+12=25",
+   "rep": 0,
+   "planMs": 40.6,
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zone1:true:ev1",
+    "zone2:true:ev0",
+    "zs0:true:ev12",
+    "zs1:false:its 12 events would take the total to 25 (max 24):ev0"
+   ],
+   "plannerEvents": 13,
+   "starved": 7,
+   "totalMiB": 16.166,
+   "notes": [
+    "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+    "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+    "flow exclude: 5 footprints subtracted from the flow of 1910,542"
+   ],
+   "pageErrors": 0
+  },
+  {
+   "rate": 4,
+   "name": "z1+z2+12+11+1=25",
+   "rep": 0,
+   "planMs": 67.7,
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zone1:true:ev1",
+    "zone2:true:ev0",
+    "zs0:true:ev12",
+    "zs1:true:ev11",
+    "zs2:false:its 1 events would take the total to 25 (max 24):ev0"
+   ],
+   "plannerEvents": 24,
+   "starved": 18,
+   "totalMiB": 22.806,
+   "notes": [
+    "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+    "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+    "flow exclude: 5 footprints subtracted from the flow of 1910,542"
+   ],
+   "pageErrors": 0
+  },
+  {
+   "rate": 4,
+   "name": "z1+z2+6x3=19",
+   "rep": 0,
+   "planMs": 50.4,
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zone1:true:ev1",
+    "zone2:true:ev0",
+    "zs0:true:ev6",
+    "zs1:true:ev6",
+    "zs2:true:ev6"
+   ],
+   "plannerEvents": 19,
+   "starved": 13,
+   "totalMiB": 29.446,
+   "notes": [
+    "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+    "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+    "flow exclude: 5 footprints subtracted from the flow of 1910,542"
+   ],
+   "pageErrors": 0
+  }
+ ]
+}

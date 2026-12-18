@@ -1,0 +1,32 @@
+// node console.mjs W H : console-row screenshots (scrolled so AUTO / BET / SPEED are above the bottom nav) + plate metrics
+import { writeFileSync } from "node:fs";
+import { launch, open, pick, sleep } from "./lib.mjs";
+import { mk } from "./hp.mjs";
+const [w, h] = process.argv.slice(2).map(Number), key = w + "x" + h, R = { key };
+const b = await launch();
+const { p, f } = await open(b, w, h);
+const T = mk(p, f, w);
+await pick(f);
+const toStrip = async () => { const sb = await (await f.$("#v2Strip")).boundingBox(); const vh = await p.evaluate(() => innerHeight); const nav = w < 1024 ? 70 : 0; const dy = Math.round(sb.y + sb.height + 14 - (vh - nav)); await p.evaluate((d) => scrollBy(0, d), dy); await sleep(300); };
+const shot = async (n) => { await toStrip(); await p.screenshot({ path: "../shots/C-" + key + "-" + n + ".png" }); await p.evaluate(() => scrollTo(0, 0)); await sleep(200); };
+const met = () => f.evaluate(() => {
+	const r = (s) => { const e = document.querySelector(s); if (!e) return null; const q = e.getBoundingClientRect(); return { x: Math.round(q.x), y: Math.round(q.y), w: Math.round(q.width), h: Math.round(q.height), sw: e.scrollWidth, cw: e.clientWidth }; };
+	const fs = (s) => { const e = document.querySelector(s); return e ? getComputedStyle(e).fontSize : null; };
+	return { auto: r("#v2Auto"), turbo: r("#v2Turbo"), paceB: r("#v2Turbo .keno-pace b"), paceSmall: r("#v2Turbo .keno-pace small"), bet: r("#v2Bet"), betVal: r(".v2-bet-val"), fire: r("#v2Fire"), autoTxt: document.getElementById("v2Auto").innerText, paceTxt: document.getElementById("v2Turbo").innerText.replace(/\s+/g, " "), fs: { paceB: fs("#v2Turbo .keno-pace b"), paceSmall: fs("#v2Turbo .keno-pace small") } };
+});
+R.idle = await met(); await shot("1-normal");
+await T.tapSel("#v2Turbo"); await sleep(300); R.turbo = await met(); await shot("2-turbo");
+await T.tapSel("#v2Turbo"); await sleep(300); R.instant = await met(); await shot("3-instant");
+await T.tapSel("#v2Auto"); await sleep(500);
+await T.tapSel("#kenoRoundsIn"); await p.keyboard.type("500"); await sleep(200);
+await T.tapSel('.lkn-chips[data-for="autoLoss"] [data-v="off"]'); await sleep(200);
+R.go = await T.txt("#lknAutoGo");
+await shot("4-autocard");
+await T.tapSel("#lknAutoGo"); await sleep(2600);
+R.auto = await met(); await shot("5-auto500");
+R.fireTxt = await T.txt("#v2Fire");
+await T.tapSel("#v2Fire"); await sleep(3500);
+R.errs = p.__errs;
+writeFileSync("../logs/console-" + key + ".json", JSON.stringify(R, null, 1));
+await b.close();
+console.log("done", key, R.go, "|", R.auto.autoTxt, "|", R.fireTxt);

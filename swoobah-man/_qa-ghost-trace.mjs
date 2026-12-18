@@ -6,6 +6,8 @@
  *   node _qa-ghost-trace.mjs --control-clip
  *                                       # R7's must-fail control: ghostClip is made to WRITE to the
  *                                       # ghost it is asked about — assertion 5 MUST go red
+ *   add --build=<game root> to any of the three to gate the js/xlplay.js under that folder instead
+ *   of the one next to this script; the tested path + md5 are printed first and on the verdict line
  *
  * No Chrome. The ghost walker is lifted VERBATIM out of js/xlplay.js (the function bodies are cut
  * out of the shipped source text, never re-implemented here — a re-implementation would gate a copy
@@ -32,8 +34,26 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const HERE = path.dirname(fileURLToPath(import.meta.url));
-const SRC = fs.readFileSync(path.join(HERE, 'js', 'xlplay.js'), 'utf8');
+/* S46 r4 (2026-11-13) · WHICH BUILD IS TESTED. This file used to read js/xlplay.js next to ITSELF,
+ * so running the copy in a folder that holds an older build silently gated the older build
+ * (verify-r3: the main export folder still holds 546b89d6 while the worktree is at 3e06693e).
+ * `--build=<game root>` (the folder that holds js/) now picks the build explicitly; without it the
+ * folder next to this script is used, as before. Either way the absolute path and md5 of the
+ * xlplay.js actually tested are printed first and again on the verdict line. */
+import { createHash } from 'node:crypto';
+const BUILD_ARG = (process.argv.find((a) => a.startsWith('--build=')) || '').slice('--build='.length);
+const HERE = BUILD_ARG ? path.resolve(BUILD_ARG) : path.dirname(fileURLToPath(import.meta.url));
+const SRC_PATH = path.join(HERE, 'js', 'xlplay.js');
+const SRC = fs.readFileSync(SRC_PATH, 'utf8');
+const SRC_MD5 = createHash('md5').update(fs.readFileSync(SRC_PATH)).digest('hex');
+/* S46 r6 · without --build the copy next to this script is gated, which in the main export folder is
+ * an OLD build (546b89d6, verify-r45/logs/gt-noflag.log) and still exits 0. The exit code and the
+ * thresholds are unchanged; the verdict line now says so in capitals, so a green run of the wrong
+ * build cannot be read as a green run of the worktree. */
+const NOT_WT = '!!! NOT THE WORKTREE BUILD (no --build=<worktree game root> given; gated the copy next to this script) !!!';
+const TESTED = (BUILD_ARG ? '' : NOT_WT + '  ') + 'TESTED BUILD: ' + SRC_PATH + '  md5 ' + SRC_MD5 +
+               (BUILD_ARG ? '  (--build)' : '  (no --build given: the copy next to this script)');
+console.log('\n  ' + TESTED + '\n');
 const CONTROL = process.argv.includes('--control');
 /* R7's own must-fail control: make ghostClip WRITE to the ghost it is asked about. Assertion 5 is
  * the only thing that can see it — if 5 stays green under this, 5 is measuring nothing. */
@@ -267,15 +287,15 @@ ok('2  400 steps WITH a tik chase running: identical BEFORE vs AFTER', d === nul
 if (CONTROL_CLIP) {
   console.log('\n  the clip control is meant to make 5 RED. ' +
               (fail >= 1 ? 'It did — assertion 5 can see ghostClip touching the walker.' : 'IT DID NOT — 5 is blind.'));
-  console.log('\n' + (fail >= 1 ? 'CONTROL OK (red as required)' : 'CONTROL FAILED (gate is blind)'));
+  console.log('\n' + (fail >= 1 ? 'CONTROL OK (red as required)' : 'CONTROL FAILED (gate is blind)') + '  ·  ' + TESTED);
   process.exit(fail >= 1 ? 0 : 1);
 }
 if (CONTROL) {
   console.log('\n  the control is meant to make 1 and 2 RED. ' +
               (fail >= 1 ? 'It did — the gate can see a state change.' : 'IT DID NOT — the gate is blind.'));
-  console.log('\n' + (fail >= 1 ? 'CONTROL OK (red as required)' : 'CONTROL FAILED (gate is blind)'));
+  console.log('\n' + (fail >= 1 ? 'CONTROL OK (red as required)' : 'CONTROL FAILED (gate is blind)') + '  ·  ' + TESTED);
   process.exit(fail >= 1 ? 0 : 1);
 }
 
-console.log('\n' + pass + '/' + (pass + fail) + (fail ? '  RED' : '  GREEN'));
+console.log('\n' + pass + '/' + (pass + fail) + (fail ? '  RED' : '  GREEN') + '  ·  ' + TESTED);
 process.exit(fail ? 1 : 0);

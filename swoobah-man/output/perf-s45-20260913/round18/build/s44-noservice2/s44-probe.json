@@ -1,0 +1,2365 @@
+{
+ "checks": [
+  {
+   "name": "A cache: both figures cached, nothing in flight",
+   "ok": true,
+   "detail": {
+    "cyanMb": 0.19,
+    "violetMb": 0.27
+   }
+  },
+  {
+   "name": "B cyan idle 30 @ 30 fps by clock x 0.9 Hz + phase: all 30 cells within one period, 0 mismatches",
+   "ok": true,
+   "detail": {
+    "frames": 30,
+    "fps": 30,
+    "distinct": 30,
+    "mismatches": 0,
+    "disp": null,
+    "rim": null
+   }
+  },
+  {
+   "name": "B cyan idle: every sampled frame-key was served from EITHER the late display cache or a full record",
+   "ok": false,
+   "detail": {
+    "servedKeys": 0,
+    "ofKeys": 30,
+    "servedSamples": 0,
+    "ofSamples": 113,
+    "sources": [
+     "direct"
+    ],
+    "withRim": 0
+   }
+  },
+  {
+   "name": "C cyan move 24 cells by the odometer (2 tiles a loop), 0 mismatches, all cells over 4 tiles",
+   "ok": true,
+   "detail": {
+    "frames": 24,
+    "fps": 30,
+    "distinct": 24,
+    "mismatches": 0
+   }
+  },
+  {
+   "name": "C cyan move: every sampled frame-key was served from EITHER the late display cache or a full record",
+   "ok": false,
+   "detail": {
+    "servedKeys": 0,
+    "ofKeys": 24,
+    "servedSamples": 0,
+    "ofSamples": 81,
+    "sources": [
+     "direct"
+    ]
+   }
+  },
+  {
+   "name": "D cyan power 12 @ 30 looping over 400 ms: 12 distinct, 2 wraps in a 1 s spook, 0 mismatches",
+   "ok": true,
+   "detail": {
+    "frames": 12,
+    "fps": 30,
+    "clipMs": 400,
+    "distinct": 12,
+    "wraps": 2,
+    "mismatches": 0
+   }
+  },
+  {
+   "name": "E cyan move_in fires at the first step after ghostsInit: stamp == the step's clock, cells 0/1/2 over 100 ms, then move",
+   "ok": true,
+   "detail": {
+    "stamp": 30033.333333333332,
+    "clock": 30033.333333333332,
+    "dir": [
+     -1,
+     0
+    ],
+    "rows": [
+     "0:move_in#0",
+     "40:move_in#1",
+     "70:move_in#2",
+     "99:move_in#2",
+     "100:move#13",
+     "133:move#13"
+    ]
+   }
+  },
+  {
+   "name": "F cyan move_out STAMPED by the walker on the strike arrival (moveOutMs 0/40/70 in the record) while the paint shows power (strike outranks)",
+   "ok": true,
+   "detail": {
+    "walker": {
+     "clock": 40033.333333333336,
+     "dir": null,
+     "moveOutAtMs": 40033.333333333336,
+     "strikeAtMs": 40033.333333333336,
+     "tik": {
+      "ghost": 0,
+      "strikeAtMs": 40033.333333333336
+     },
+     "onThief": true
+    },
+    "rows": [
+     "0:power#0 out=0",
+     "40:power#1 out=40.0",
+     "70:power#2 out=70.0"
+    ]
+   }
+  },
+  {
+   "name": "F cyan move_out from the walker record (dir null + moveOutAtMs): cells 0/1/2 over 100 ms, then idle",
+   "ok": true,
+   "detail": [
+    "0:move_out#0",
+    "40:move_out#1",
+    "70:move_out#2",
+    "99:move_out#2",
+    "100:idle#14",
+    "133:idle#15"
+   ]
+  },
+  {
+   "name": "G cyan blink overlay cells 0/1/2 at 40 ms each (3 @ 25 fps), off at 120",
+   "ok": true,
+   "detail": [
+    "0:0",
+    "20:0",
+    "40:1",
+    "60:1",
+    "80:2",
+    "100:2",
+    "120:-"
+   ]
+  },
+  {
+   "name": "B violet idle 30 @ 30 fps by clock x 0.9 Hz + phase: all 30 cells within one period, 0 mismatches",
+   "ok": true,
+   "detail": {
+    "frames": 30,
+    "fps": 30,
+    "distinct": 30,
+    "mismatches": 0,
+    "disp": null,
+    "rim": null
+   }
+  },
+  {
+   "name": "B violet idle: every sampled frame-key was served from EITHER the late display cache or a full record",
+   "ok": false,
+   "detail": {
+    "servedKeys": 0,
+    "ofKeys": 30,
+    "servedSamples": 0,
+    "ofSamples": 113,
+    "sources": [
+     "direct"
+    ],
+    "withRim": 0
+   }
+  },
+  {
+   "name": "C violet move 24 cells by the odometer (2 tiles a loop), 0 mismatches, all cells over 4 tiles",
+   "ok": true,
+   "detail": {
+    "frames": 24,
+    "fps": 30,
+    "distinct": 24,
+    "mismatches": 0
+   }
+  },
+  {
+   "name": "C violet move: every sampled frame-key was served from EITHER the late display cache or a full record",
+   "ok": false,
+   "detail": {
+    "servedKeys": 0,
+    "ofKeys": 24,
+    "servedSamples": 0,
+    "ofSamples": 81,
+    "sources": [
+     "direct"
+    ]
+   }
+  },
+  {
+   "name": "D violet power 12 @ 30 looping over 400 ms: 12 distinct, 2 wraps in a 1 s spook, 0 mismatches",
+   "ok": true,
+   "detail": {
+    "frames": 12,
+    "fps": 30,
+    "clipMs": 400,
+    "distinct": 12,
+    "wraps": 2,
+    "mismatches": 0
+   }
+  },
+  {
+   "name": "E violet move_in fires at the first step after ghostsInit: stamp == the step's clock, cells 0/1/2 over 100 ms, then move",
+   "ok": true,
+   "detail": {
+    "stamp": 30033.333333333332,
+    "clock": 30033.333333333332,
+    "dir": [
+     -1,
+     0
+    ],
+    "rows": [
+     "0:move_in#0",
+     "40:move_in#1",
+     "70:move_in#2",
+     "99:move_in#2",
+     "100:move#1",
+     "133:move#1"
+    ]
+   }
+  },
+  {
+   "name": "F violet move_out STAMPED by the walker on the strike arrival (moveOutMs 0/40/70 in the record) while the paint shows power (strike outranks)",
+   "ok": true,
+   "detail": {
+    "walker": {
+     "clock": 40033.333333333336,
+     "dir": null,
+     "moveOutAtMs": 40033.333333333336,
+     "strikeAtMs": 40033.333333333336,
+     "tik": {
+      "ghost": 1,
+      "strikeAtMs": 40033.333333333336
+     },
+     "onThief": true
+    },
+    "rows": [
+     "0:power#0 out=0",
+     "40:power#1 out=40.0",
+     "70:power#2 out=70.0"
+    ]
+   }
+  },
+  {
+   "name": "F violet move_out from the walker record (dir null + moveOutAtMs): cells 0/1/2 over 100 ms, then idle",
+   "ok": true,
+   "detail": [
+    "0:move_out#0",
+    "40:move_out#1",
+    "70:move_out#2",
+    "99:move_out#2",
+    "100:idle#22",
+    "133:idle#23"
+   ]
+  },
+  {
+   "name": "G violet blink overlay cells 0/1/2 at 40 ms each (3 @ 25 fps), off at 120",
+   "ok": true,
+   "detail": [
+    "0:0",
+    "20:0",
+    "40:1",
+    "60:1",
+    "80:2",
+    "100:2",
+    "120:-"
+   ]
+  },
+  {
+   "name": "R4/R5 late-or-record service guard must go RED when PRODUCT serves 0 cells from either source",
+   "ok": true,
+   "detail": {
+    "red": [
+     "B cyan idle: every sampled frame-key was served from EITHER the late display cache or a full record",
+     "C cyan move: every sampled frame-key was served from EITHER the late display cache or a full record",
+     "B violet idle: every sampled frame-key was served from EITHER the late display cache or a full record",
+     "C violet move: every sampled frame-key was served from EITHER the late display cache or a full record"
+    ]
+   }
+  },
+  {
+   "name": "H purity: 24 states forward / reversed / forward — max |delta| < 2 is read-back, >= 2 fails",
+   "ok": true,
+   "detail": "24/24 below floor"
+  },
+  {
+   "name": "H warm-up delta is confined to the two named first-cache cyan idle states (a third state fails)",
+   "ok": true,
+   "detail": [
+    {
+     "label": "0 idle+0",
+     "diff": {
+      "px": 821328,
+      "maxDelta": 100,
+      "bbox": [
+       108,
+       0,
+       1345,
+       746
+      ]
+     }
+    },
+    {
+     "label": "0 idle+250",
+     "diff": {
+      "px": 821241,
+      "maxDelta": 100,
+      "bbox": [
+       108,
+       0,
+       1345,
+       746
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "H NO LAZY CELL FILL RAN INSIDE A PAINT: fillsInPaint 0 (must be 0; 0 cells were filled over the probe, 0 of them in an off-paint slice, and 0 proving cells of BUILDS ran in a paint, which is the sanctioned class). Cache builds during the probe are one-shots only (lever b), and the 0 builds that ran cost 0 kernel cells against a ceiling of 8 (0 records x 8) - a ceiling that excludes blit fills by construction, so it bounds the round-11 shape and not the churn: 0 one-shot records appeared and oneShotSync moved 0, built 2 -> 2 (net, eviction included), rebuilt 0 -> 0 (REPORTED, gated at nothing), oneShotAsync 0, building 0, syncBuilds 0, keys within the 1-per-sheet cap",
+   "ok": true,
+   "detail": {
+    "lazyOneShots": true,
+    "oneShotSync": 2,
+    "oneShotRecords": {
+     "before": 2,
+     "after": 2
+    },
+    "keysSameAsWarmUp": true,
+    "bucketRatio": 1,
+    "builtEver": {
+     "before": 2,
+     "after": 2
+    },
+    "evictBy": {
+     "lru": 0,
+     "stale": 0,
+     "decode": 0,
+     "other": 0
+    },
+    "fillPlace": {
+     "fillsInPaintCounted": true,
+     "fillsInPaint": 0,
+     "buildFillsInPaint": 0,
+     "fillsOffPaint": 0,
+     "cellFillsDelta": 0,
+     "fillSlices": 109,
+     "fillQueued": 0,
+     "fillSliceMsMax": 0.8,
+     "directCells": 1992,
+     "sliceBudgetMs": 2
+    },
+    "buildCost": {
+     "recordsMade": 0,
+     "kernelByBuilds": 0,
+     "kernelCeil": 8,
+     "cellsPerRecordCeil": 8,
+     "copyCells": {
+      "before": 2,
+      "after": 2
+     },
+     "rimCopyCells": {
+      "before": 0,
+      "after": 0
+     },
+     "rimRecords": {
+      "before": 0,
+      "after": 0
+     },
+     "rebuilt": {
+      "before": 0,
+      "after": 0
+     },
+     "cellFills": {
+      "before": 6,
+      "after": 6
+     },
+     "cellProofs": {
+      "before": 2,
+      "after": 2
+     }
+    },
+    "keys": {
+     "cyan": "35x33",
+     "violet": "39x40"
+    }
+   }
+  },
+  {
+   "name": "H the round-11 counters are live: decodeDead 0 (must be 0), scratchBlits 2151 (must be > 0 — the direct path was exercised), rimRecords 0",
+   "ok": true,
+   "detail": {
+    "decodeRejected": 0,
+    "decodeRetried": 0,
+    "rimScratchBlits": 1754,
+    "rimUnproved": 0,
+    "evictBy": {
+     "lru": 0,
+     "stale": 0,
+     "decode": 0,
+     "other": 0
+    },
+    "copyCells": 2
+   }
+  }
+ ],
+ "errs": [],
+ "servedMd5": "da95a3fb60b8d3e8cbf5b753a85dae52",
+ "servedPageMd5": "1863012786462f2cd8fe2b0e48b94ef5",
+ "chromeExeBeforeLaunch": 0,
+ "displayRefresh": {
+  "medianDeltaMs": 4.2,
+  "hz": 238
+ },
+ "symbolRows": [
+  {
+   "path": "window.SwoobahXLPlay.__castS41",
+   "clause": "census",
+   "absent": "na",
+   "type": "function",
+   "present": true
+  },
+  {
+   "path": "window.SwoobahXLPlay.__s41DispWarm",
+   "clause": "warm-drain",
+   "absent": "na",
+   "type": "function",
+   "present": true
+  },
+  {
+   "path": "window.SwoobahXLPlay.__s41Drawn",
+   "clause": "per-paint-source",
+   "absent": "na",
+   "type": "function",
+   "present": true
+  },
+  {
+   "path": "window.SwoobahXLPlay.__castS41().dispCache.latePending",
+   "clause": "late-pending-drain",
+   "absent": "na",
+   "type": "number",
+   "present": true
+  },
+  {
+   "path": "window.SwoobahXLPlay.__castS41().dispCache.fillQueued",
+   "clause": "record-fill-drain",
+   "absent": "na",
+   "type": "number",
+   "present": true
+  },
+  {
+   "path": "window.SwoobahXLPlay.__castS41().dispCache.lateQueued",
+   "clause": "late-fill-drain",
+   "absent": "na",
+   "type": "number",
+   "present": true
+  }
+ ],
+ "waitSamples": [
+  {
+   "ms": 11,
+   "building": 0,
+   "queued": 0,
+   "latePending": 4,
+   "fillQueued": 0,
+   "lateQueued": 4,
+   "warmComplete": true,
+   "paintSeq": 70
+  },
+  {
+   "ms": 263,
+   "building": 0,
+   "queued": 0,
+   "latePending": 0,
+   "fillQueued": 0,
+   "lateQueued": 0,
+   "warmComplete": true,
+   "paintSeq": 70
+  }
+ ],
+ "waitState": {
+  "building": 0,
+  "queued": 0,
+  "latePending": 0,
+  "fillQueued": 0,
+  "lateQueued": 0,
+  "warmComplete": true,
+  "paintSeq": 70
+ },
+ "waitMechanism": "shipped-cap warm/drain counters all zero",
+ "census": {
+  "figures": {
+   "cyan": {
+    "sheets": 20,
+    "cached": 2,
+    "scale": 2,
+    "sizes": {
+     "35x33": 1
+    },
+    "records": 1,
+    "oneShotRecords": 1,
+    "bytes": 194040,
+    "rimBytes": 0,
+    "srcBytes": 21127680,
+    "cellsFilled": 3,
+    "cellsTotal": 3,
+    "rimCellsFilled": 0,
+    "lateBytes": 180180,
+    "mb": 0.19,
+    "srcMb": 20.15
+   },
+   "violet": {
+    "sheets": 20,
+    "cached": 2,
+    "scale": 2,
+    "sizes": {
+     "39x40": 1
+    },
+    "records": 1,
+    "oneShotRecords": 1,
+    "bytes": 280800,
+    "rimBytes": 0,
+    "srcBytes": 23391360,
+    "cellsFilled": 3,
+    "cellsTotal": 3,
+    "rimCellsFilled": 0,
+    "lateBytes": 262080,
+    "mb": 0.27,
+    "srcMb": 22.31
+   }
+  },
+  "totalBytes": 474840,
+  "building": 0,
+  "built": 2,
+  "queued": 0,
+  "paintDepth": 0,
+  "draining": false,
+  "off": false,
+  "keysCap": 1,
+  "builtEver": 2,
+  "maxRatio": 0.5,
+  "retainMs": 250,
+  "demandRetainMs": 1000,
+  "paintSeq": 70,
+  "sweepPaints": 15,
+  "retainPaints": 15,
+  "demandRetainPaints": 60,
+  "evictedRecords": 0,
+  "cancelledShots": 0,
+  "cancelledQueued": 0,
+  "evictBy": {
+   "lru": 0,
+   "stale": 0,
+   "decode": 0,
+   "other": 0
+  },
+  "levers": {
+   "arg": null,
+   "rimHalf": false,
+   "lazyOneShots": true,
+   "bucketRatio": 1
+  },
+  "oneShotSync": 2,
+  "oneShotAsync": 0,
+  "syncBuilds": 0,
+  "oneShotQueued": 0,
+  "demandSync": 0,
+  "demandFailed": 0,
+  "demandMsMax": 0,
+  "demandPerPaint": 1,
+  "demandCapped": 0,
+  "decodeRejected": 0,
+  "decodeRetried": 0,
+  "decodeDead": 0,
+  "decodeOptional": 0,
+  "decodeTries": 3,
+  "copyCells": 2,
+  "rimRecords": 0,
+  "rimUnproved": 0,
+  "rimDeferred": 0,
+  "rimDecodeRejected": 0,
+  "rimScratchBlits": 128,
+  "rimCopyCells": 0,
+  "rimDecodeDead": 0,
+  "cellFills": 6,
+  "rimCellFills": 0,
+  "cellProofs": 2,
+  "cellUnproved": 0,
+  "rebuilt": 0,
+  "fillMsMax": 0.2,
+  "fillsInPaint": 0,
+  "buildFillsInPaint": 2,
+  "fillsOffPaint": 4,
+  "fillSlices": 15,
+  "fillQueued": 0,
+  "fillWants": 4,
+  "fillDropped": 0,
+  "directCells": 159,
+  "directBodyCells": 159,
+  "directRimCells": 128,
+  "fillSliceMsMax": 0.8,
+  "fillSliceBudgetMs": 2,
+  "fillTimeoutMs": 40,
+  "warmOpen": false,
+  "warmComplete": true,
+  "recordsStarted": 2,
+  "recordsMax": 2,
+  "scratchBlits": 159,
+  "lateBytes": 442260,
+  "lateMb": 0.42,
+  "lateMaxBytes": 25133244,
+  "lateReady": 81,
+  "recordBytesCached": 32580,
+  "recordByteSheetWalkIters": 0,
+  "recordByteWalkItersInPaint": 0,
+  "recordByteUpdates": 2,
+  "latePending": 0,
+  "lateQueued": 0,
+  "lateHits": 0,
+  "lateEvicted": 0,
+  "lateFillsOffPaint": 81,
+  "observedBytes": 474840,
+  "observedMb": 0.453,
+  "residentCells": {
+   "body": 51,
+   "rim": 36,
+   "total": 87
+  },
+  "inBlit": false,
+  "inDemandBuild": false,
+  "shotBudgetMs": 3,
+  "shotBuildMsMax": 0.3,
+  "shotSliceMsMax": 0.5,
+  "totalMb": 0.45,
+  "cellsFilled": 6,
+  "cellsTotal": 6
+ },
+ "cyan": {
+  "idle": {
+   "frames": 30,
+   "fps": 30,
+   "distinct": 30,
+   "mismatches": 0,
+   "sample": [
+    {
+     "dt": 0,
+     "clip": "idle",
+     "frame": 18,
+     "exp": 18,
+     "disp": null,
+     "displaySource": "direct",
+     "displayServed": false,
+     "rim": null
+    },
+    {
+     "dt": 10,
+     "clip": "idle",
+     "frame": 18,
+     "exp": 18,
+     "disp": null,
+     "displaySource": "direct",
+     "displayServed": false,
+     "rim": null
+    },
+    {
+     "dt": 20,
+     "clip": "idle",
+     "frame": 18,
+     "exp": 18,
+     "disp": null,
+     "displaySource": "direct",
+     "displayServed": false,
+     "rim": null
+    },
+    {
+     "dt": 30,
+     "clip": "idle",
+     "frame": 18,
+     "exp": 18,
+     "disp": null,
+     "displaySource": "direct",
+     "displayServed": false,
+     "rim": null
+    },
+    {
+     "dt": 40,
+     "clip": "idle",
+     "frame": 19,
+     "exp": 19,
+     "disp": null,
+     "displaySource": "direct",
+     "displayServed": false,
+     "rim": null
+    },
+    {
+     "dt": 50,
+     "clip": "idle",
+     "frame": 19,
+     "exp": 19,
+     "disp": null,
+     "displaySource": "direct",
+     "displayServed": false,
+     "rim": null
+    },
+    {
+     "dt": 60,
+     "clip": "idle",
+     "frame": 19,
+     "exp": 19,
+     "disp": null,
+     "displaySource": "direct",
+     "displayServed": false,
+     "rim": null
+    },
+    {
+     "dt": 70,
+     "clip": "idle",
+     "frame": 19,
+     "exp": 19,
+     "disp": null,
+     "displaySource": "direct",
+     "displayServed": false,
+     "rim": null
+    },
+    {
+     "dt": 80,
+     "clip": "idle",
+     "frame": 20,
+     "exp": 20,
+     "disp": null,
+     "displaySource": "direct",
+     "displayServed": false,
+     "rim": null
+    },
+    {
+     "dt": 90,
+     "clip": "idle",
+     "frame": 20,
+     "exp": 20,
+     "disp": null,
+     "displaySource": "direct",
+     "displayServed": false,
+     "rim": null
+    },
+    {
+     "dt": 100,
+     "clip": "idle",
+     "frame": 20,
+     "exp": 20,
+     "disp": null,
+     "displaySource": "direct",
+     "displayServed": false,
+     "rim": null
+    },
+    {
+     "dt": 110,
+     "clip": "idle",
+     "frame": 20,
+     "exp": 20,
+     "disp": null,
+     "displaySource": "direct",
+     "displayServed": false,
+     "rim": null
+    }
+   ]
+  },
+  "move": {
+   "frames": 24,
+   "fps": 30,
+   "distinct": 24,
+   "mismatches": 0,
+   "sample": [
+    {
+     "t": 0,
+     "clip": "move",
+     "frame": 0,
+     "exp": 0,
+     "disp": null,
+     "displaySource": "direct",
+     "displayServed": false
+    },
+    {
+     "t": 0.05,
+     "clip": "move",
+     "frame": 0,
+     "exp": 0,
+     "disp": null,
+     "displaySource": "direct",
+     "displayServed": false
+    },
+    {
+     "t": 0.1,
+     "clip": "move",
+     "frame": 1,
+     "exp": 1,
+     "disp": null,
+     "displaySource": "direct",
+     "displayServed": false
+    },
+    {
+     "t": 0.15,
+     "clip": "move",
+     "frame": 1,
+     "exp": 1,
+     "disp": null,
+     "displaySource": "direct",
+     "displayServed": false
+    },
+    {
+     "t": 0.2,
+     "clip": "move",
+     "frame": 2,
+     "exp": 2,
+     "disp": null,
+     "displaySource": "direct",
+     "displayServed": false
+    },
+    {
+     "t": 0.25,
+     "clip": "move",
+     "frame": 3,
+     "exp": 3,
+     "disp": null,
+     "displaySource": "direct",
+     "displayServed": false
+    },
+    {
+     "t": 0.3,
+     "clip": "move",
+     "frame": 3,
+     "exp": 3,
+     "disp": null,
+     "displaySource": "direct",
+     "displayServed": false
+    },
+    {
+     "t": 0.35,
+     "clip": "move",
+     "frame": 4,
+     "exp": 4,
+     "disp": null,
+     "displaySource": "direct",
+     "displayServed": false
+    },
+    {
+     "t": 0.4,
+     "clip": "move",
+     "frame": 4,
+     "exp": 4,
+     "disp": null,
+     "displaySource": "direct",
+     "displayServed": false
+    },
+    {
+     "t": 0.45,
+     "clip": "move",
+     "frame": 5,
+     "exp": 5,
+     "disp": null,
+     "displaySource": "direct",
+     "displayServed": false
+    }
+   ]
+  },
+  "power": {
+   "frames": 12,
+   "fps": 30,
+   "clipMs": 400,
+   "distinct": 12,
+   "wraps": 2,
+   "mismatches": 0
+  },
+  "moveIn": {
+   "walker": {
+    "clock": 30033.333333333332,
+    "dir": [
+     -1,
+     0
+    ],
+    "prog": 0.12,
+    "step": 1,
+    "pdir": null,
+    "moveInAtMs": 30033.333333333332,
+    "moveOutAtMs": -1000000000,
+    "col": 24,
+    "row": 10
+   },
+   "rows": [
+    {
+     "u": 0,
+     "clip": "move_in",
+     "frame": 0,
+     "frames": 3,
+     "fps": 30,
+     "moveInMs": 0,
+     "skin": "side",
+     "disp": "35x33"
+    },
+    {
+     "u": 40,
+     "clip": "move_in",
+     "frame": 1,
+     "frames": 3,
+     "fps": 30,
+     "moveInMs": 40,
+     "skin": "side",
+     "disp": "35x33"
+    },
+    {
+     "u": 70,
+     "clip": "move_in",
+     "frame": 2,
+     "frames": 3,
+     "fps": 30,
+     "moveInMs": 70,
+     "skin": "side",
+     "disp": "35x33"
+    },
+    {
+     "u": 99,
+     "clip": "move_in",
+     "frame": 2,
+     "frames": 3,
+     "fps": 30,
+     "moveInMs": 99,
+     "skin": "side",
+     "disp": "35x33"
+    },
+    {
+     "u": 100,
+     "clip": "move",
+     "frame": 13,
+     "frames": 24,
+     "fps": 30,
+     "moveInMs": -1,
+     "skin": "side",
+     "disp": null
+    },
+    {
+     "u": 133,
+     "clip": "move",
+     "frame": 13,
+     "frames": 24,
+     "fps": 30,
+     "moveInMs": -1,
+     "skin": "side",
+     "disp": null
+    }
+   ]
+  },
+  "moveOut": {
+   "walker": {
+    "clock": 40033.333333333336,
+    "dir": null,
+    "moveOutAtMs": 40033.333333333336,
+    "strikeAtMs": 40033.333333333336,
+    "tik": {
+     "ghost": 0,
+     "strikeAtMs": 40033.333333333336
+    },
+    "onThief": true
+   },
+   "strikeRows": [
+    {
+     "u": 0,
+     "clip": "power",
+     "frame": 0,
+     "moveOutMs": 0
+    },
+    {
+     "u": 40,
+     "clip": "power",
+     "frame": 1,
+     "moveOutMs": 40
+    },
+    {
+     "u": 70,
+     "clip": "power",
+     "frame": 2,
+     "moveOutMs": 70
+    }
+   ],
+   "rows": [
+    {
+     "u": 0,
+     "clip": "move_out",
+     "frame": 0,
+     "frames": 3,
+     "fps": 30,
+     "moveOutMs": 0,
+     "disp": null
+    },
+    {
+     "u": 40,
+     "clip": "move_out",
+     "frame": 1,
+     "frames": 3,
+     "fps": 30,
+     "moveOutMs": 40,
+     "disp": null
+    },
+    {
+     "u": 70,
+     "clip": "move_out",
+     "frame": 2,
+     "frames": 3,
+     "fps": 30,
+     "moveOutMs": 70,
+     "disp": null
+    },
+    {
+     "u": 99,
+     "clip": "move_out",
+     "frame": 2,
+     "frames": 3,
+     "fps": 30,
+     "moveOutMs": 99,
+     "disp": null
+    },
+    {
+     "u": 100,
+     "clip": "idle",
+     "frame": 14,
+     "frames": 30,
+     "fps": 30,
+     "moveOutMs": -1,
+     "disp": null
+    },
+    {
+     "u": 133,
+     "clip": "idle",
+     "frame": 15,
+     "frames": 30,
+     "fps": 30,
+     "moveOutMs": -1,
+     "disp": null
+    }
+   ]
+  },
+  "blink": [
+   {
+    "u": 0,
+    "blink": true,
+    "cell": 0
+   },
+   {
+    "u": 20,
+    "blink": true,
+    "cell": 0
+   },
+   {
+    "u": 40,
+    "blink": true,
+    "cell": 1
+   },
+   {
+    "u": 60,
+    "blink": true,
+    "cell": 1
+   },
+   {
+    "u": 80,
+    "blink": true,
+    "cell": 2
+   },
+   {
+    "u": 100,
+    "blink": true,
+    "cell": 2
+   },
+   {
+    "u": 120,
+    "blink": false,
+    "cell": -1
+   }
+  ]
+ },
+ "violet": {
+  "idle": {
+   "frames": 30,
+   "fps": 30,
+   "distinct": 30,
+   "mismatches": 0,
+   "sample": [
+    {
+     "dt": 0,
+     "clip": "idle",
+     "frame": 26,
+     "exp": 26,
+     "disp": null,
+     "displaySource": "direct",
+     "displayServed": false,
+     "rim": null
+    },
+    {
+     "dt": 10,
+     "clip": "idle",
+     "frame": 26,
+     "exp": 26,
+     "disp": null,
+     "displaySource": "direct",
+     "displayServed": false,
+     "rim": null
+    },
+    {
+     "dt": 20,
+     "clip": "idle",
+     "frame": 26,
+     "exp": 26,
+     "disp": null,
+     "displaySource": "direct",
+     "displayServed": false,
+     "rim": null
+    },
+    {
+     "dt": 30,
+     "clip": "idle",
+     "frame": 26,
+     "exp": 26,
+     "disp": null,
+     "displaySource": "direct",
+     "displayServed": false,
+     "rim": null
+    },
+    {
+     "dt": 40,
+     "clip": "idle",
+     "frame": 27,
+     "exp": 27,
+     "disp": null,
+     "displaySource": "direct",
+     "displayServed": false,
+     "rim": null
+    },
+    {
+     "dt": 50,
+     "clip": "idle",
+     "frame": 27,
+     "exp": 27,
+     "disp": null,
+     "displaySource": "direct",
+     "displayServed": false,
+     "rim": null
+    },
+    {
+     "dt": 60,
+     "clip": "idle",
+     "frame": 27,
+     "exp": 27,
+     "disp": null,
+     "displaySource": "direct",
+     "displayServed": false,
+     "rim": null
+    },
+    {
+     "dt": 70,
+     "clip": "idle",
+     "frame": 28,
+     "exp": 28,
+     "disp": null,
+     "displaySource": "direct",
+     "displayServed": false,
+     "rim": null
+    },
+    {
+     "dt": 80,
+     "clip": "idle",
+     "frame": 28,
+     "exp": 28,
+     "disp": null,
+     "displaySource": "direct",
+     "displayServed": false,
+     "rim": null
+    },
+    {
+     "dt": 90,
+     "clip": "idle",
+     "frame": 28,
+     "exp": 28,
+     "disp": null,
+     "displaySource": "direct",
+     "displayServed": false,
+     "rim": null
+    },
+    {
+     "dt": 100,
+     "clip": "idle",
+     "frame": 28,
+     "exp": 28,
+     "disp": null,
+     "displaySource": "direct",
+     "displayServed": false,
+     "rim": null
+    },
+    {
+     "dt": 110,
+     "clip": "idle",
+     "frame": 29,
+     "exp": 29,
+     "disp": null,
+     "displaySource": "direct",
+     "displayServed": false,
+     "rim": null
+    }
+   ]
+  },
+  "move": {
+   "frames": 24,
+   "fps": 30,
+   "distinct": 24,
+   "mismatches": 0,
+   "sample": [
+    {
+     "t": 0,
+     "clip": "move",
+     "frame": 0,
+     "exp": 0,
+     "disp": null,
+     "displaySource": "direct",
+     "displayServed": false
+    },
+    {
+     "t": 0.05,
+     "clip": "move",
+     "frame": 0,
+     "exp": 0,
+     "disp": null,
+     "displaySource": "direct",
+     "displayServed": false
+    },
+    {
+     "t": 0.1,
+     "clip": "move",
+     "frame": 1,
+     "exp": 1,
+     "disp": null,
+     "displaySource": "direct",
+     "displayServed": false
+    },
+    {
+     "t": 0.15,
+     "clip": "move",
+     "frame": 1,
+     "exp": 1,
+     "disp": null,
+     "displaySource": "direct",
+     "displayServed": false
+    },
+    {
+     "t": 0.2,
+     "clip": "move",
+     "frame": 2,
+     "exp": 2,
+     "disp": null,
+     "displaySource": "direct",
+     "displayServed": false
+    },
+    {
+     "t": 0.25,
+     "clip": "move",
+     "frame": 3,
+     "exp": 3,
+     "disp": null,
+     "displaySource": "direct",
+     "displayServed": false
+    },
+    {
+     "t": 0.3,
+     "clip": "move",
+     "frame": 3,
+     "exp": 3,
+     "disp": null,
+     "displaySource": "direct",
+     "displayServed": false
+    },
+    {
+     "t": 0.35,
+     "clip": "move",
+     "frame": 4,
+     "exp": 4,
+     "disp": null,
+     "displaySource": "direct",
+     "displayServed": false
+    },
+    {
+     "t": 0.4,
+     "clip": "move",
+     "frame": 4,
+     "exp": 4,
+     "disp": null,
+     "displaySource": "direct",
+     "displayServed": false
+    },
+    {
+     "t": 0.45,
+     "clip": "move",
+     "frame": 5,
+     "exp": 5,
+     "disp": null,
+     "displaySource": "direct",
+     "displayServed": false
+    }
+   ]
+  },
+  "power": {
+   "frames": 12,
+   "fps": 30,
+   "clipMs": 400,
+   "distinct": 12,
+   "wraps": 2,
+   "mismatches": 0
+  },
+  "moveIn": {
+   "walker": {
+    "clock": 30033.333333333332,
+    "dir": [
+     -1,
+     0
+    ],
+    "prog": 0.12,
+    "step": 8,
+    "pdir": null,
+    "moveInAtMs": 30033.333333333332,
+    "moveOutAtMs": -1000000000,
+    "col": 24,
+    "row": 18
+   },
+   "rows": [
+    {
+     "u": 0,
+     "clip": "move_in",
+     "frame": 0,
+     "frames": 3,
+     "fps": 30,
+     "moveInMs": 0,
+     "skin": "side",
+     "disp": "39x40"
+    },
+    {
+     "u": 40,
+     "clip": "move_in",
+     "frame": 1,
+     "frames": 3,
+     "fps": 30,
+     "moveInMs": 40,
+     "skin": "side",
+     "disp": "39x40"
+    },
+    {
+     "u": 70,
+     "clip": "move_in",
+     "frame": 2,
+     "frames": 3,
+     "fps": 30,
+     "moveInMs": 70,
+     "skin": "side",
+     "disp": "39x40"
+    },
+    {
+     "u": 99,
+     "clip": "move_in",
+     "frame": 2,
+     "frames": 3,
+     "fps": 30,
+     "moveInMs": 99,
+     "skin": "side",
+     "disp": "39x40"
+    },
+    {
+     "u": 100,
+     "clip": "move",
+     "frame": 1,
+     "frames": 24,
+     "fps": 30,
+     "moveInMs": -1,
+     "skin": "side",
+     "disp": null
+    },
+    {
+     "u": 133,
+     "clip": "move",
+     "frame": 1,
+     "frames": 24,
+     "fps": 30,
+     "moveInMs": -1,
+     "skin": "side",
+     "disp": null
+    }
+   ]
+  },
+  "moveOut": {
+   "walker": {
+    "clock": 40033.333333333336,
+    "dir": null,
+    "moveOutAtMs": 40033.333333333336,
+    "strikeAtMs": 40033.333333333336,
+    "tik": {
+     "ghost": 1,
+     "strikeAtMs": 40033.333333333336
+    },
+    "onThief": true
+   },
+   "strikeRows": [
+    {
+     "u": 0,
+     "clip": "power",
+     "frame": 0,
+     "moveOutMs": 0
+    },
+    {
+     "u": 40,
+     "clip": "power",
+     "frame": 1,
+     "moveOutMs": 40
+    },
+    {
+     "u": 70,
+     "clip": "power",
+     "frame": 2,
+     "moveOutMs": 70
+    }
+   ],
+   "rows": [
+    {
+     "u": 0,
+     "clip": "move_out",
+     "frame": 0,
+     "frames": 3,
+     "fps": 30,
+     "moveOutMs": 0,
+     "disp": null
+    },
+    {
+     "u": 40,
+     "clip": "move_out",
+     "frame": 1,
+     "frames": 3,
+     "fps": 30,
+     "moveOutMs": 40,
+     "disp": null
+    },
+    {
+     "u": 70,
+     "clip": "move_out",
+     "frame": 2,
+     "frames": 3,
+     "fps": 30,
+     "moveOutMs": 70,
+     "disp": null
+    },
+    {
+     "u": 99,
+     "clip": "move_out",
+     "frame": 2,
+     "frames": 3,
+     "fps": 30,
+     "moveOutMs": 99,
+     "disp": null
+    },
+    {
+     "u": 100,
+     "clip": "idle",
+     "frame": 22,
+     "frames": 30,
+     "fps": 30,
+     "moveOutMs": -1,
+     "disp": null
+    },
+    {
+     "u": 133,
+     "clip": "idle",
+     "frame": 23,
+     "frames": 30,
+     "fps": 30,
+     "moveOutMs": -1,
+     "disp": null
+    }
+   ]
+  },
+  "blink": [
+   {
+    "u": 0,
+    "blink": true,
+    "cell": 0
+   },
+   {
+    "u": 20,
+    "blink": true,
+    "cell": 0
+   },
+   {
+    "u": 40,
+    "blink": true,
+    "cell": 1
+   },
+   {
+    "u": 60,
+    "blink": true,
+    "cell": 1
+   },
+   {
+    "u": 80,
+    "blink": true,
+    "cell": 2
+   },
+   {
+    "u": 100,
+    "blink": true,
+    "cell": 2
+   },
+   {
+    "u": 120,
+    "blink": false,
+    "cell": -1
+   }
+  ]
+ },
+ "noServiceControl": {
+  "guards": [
+   {
+    "name": "B cyan idle: every sampled frame-key was served from EITHER the late display cache or a full record",
+    "ok": false
+   },
+   {
+    "name": "C cyan move: every sampled frame-key was served from EITHER the late display cache or a full record",
+    "ok": false
+   },
+   {
+    "name": "B violet idle: every sampled frame-key was served from EITHER the late display cache or a full record",
+    "ok": false
+   },
+   {
+    "name": "C violet move: every sampled frame-key was served from EITHER the late display cache or a full record",
+    "ok": false
+   }
+  ],
+  "red": [
+   "B cyan idle: every sampled frame-key was served from EITHER the late display cache or a full record",
+   "C cyan move: every sampled frame-key was served from EITHER the late display cache or a full record",
+   "B violet idle: every sampled frame-key was served from EITHER the late display cache or a full record",
+   "C violet move: every sampled frame-key was served from EITHER the late display cache or a full record"
+  ]
+ },
+ "purity": {
+  "floor": 2,
+  "states": [
+   "0 idle+0",
+   "0 idle+250",
+   "0 idle+700",
+   "0 move 0.3",
+   "0 move 1.1",
+   "0 move 1.9",
+   "0 power+50",
+   "0 power+410",
+   "0 move_in+10 (left)",
+   "0 move_in+50 (left)",
+   "0 move_out+10",
+   "0 move_out+50",
+   "1 idle+0",
+   "1 idle+250",
+   "1 idle+700",
+   "1 move 0.3",
+   "1 move 1.1",
+   "1 move 1.9",
+   "1 power+50",
+   "1 power+410",
+   "1 move_in+10 (left)",
+   "1 move_in+50 (left)",
+   "1 move_out+10",
+   "1 move_out+50"
+  ],
+  "warm": [
+   3319110304,
+   3486799499,
+   3922865466,
+   4193843687,
+   3302200165,
+   3785216501,
+   2957759994,
+   3103916751,
+   2023897864,
+   11682156,
+   3429540870,
+   1325158939,
+   72381182,
+   3814548618,
+   1506611928,
+   2942909777,
+   1480523351,
+   3811348292,
+   1818811094,
+   2383131651,
+   321480185,
+   3169567845,
+   2089643625,
+   3828072285
+  ],
+  "fwd": [
+   {
+    "hash": 213616616,
+    "diff": {
+     "px": 821328,
+     "maxDelta": 100,
+     "bbox": [
+      108,
+      0,
+      1345,
+      746
+     ]
+    }
+   },
+   {
+    "hash": 1178647884,
+    "diff": {
+     "px": 821241,
+     "maxDelta": 100,
+     "bbox": [
+      108,
+      0,
+      1345,
+      746
+     ]
+    }
+   },
+   {
+    "hash": 3922865466,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 4193843687,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 3302200165,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 3785216501,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 2957759994,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 3103916751,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 2023897864,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 11682156,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 3429540870,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 1325158939,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 72381182,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 3814548618,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 1506611928,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 2942909777,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 1480523351,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 3811348292,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 1818811094,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 2383131651,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 321480185,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 3169567845,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 2089643625,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 3828072285,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   }
+  ],
+  "rev": [
+   {
+    "hash": 213616616,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 1178647884,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 3922865466,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 4193843687,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 3302200165,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 3785216501,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 2957759994,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 3103916751,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 2023897864,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 11682156,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 3429540870,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 1325158939,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 72381182,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 3814548618,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 1506611928,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 2942909777,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 1480523351,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 3811348292,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 1818811094,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 2383131651,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 321480185,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 3169567845,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 2089643625,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 3828072285,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   }
+  ],
+  "fwd2": [
+   {
+    "hash": 213616616,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 1178647884,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 3922865466,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 4193843687,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 3302200165,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 3785216501,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 2957759994,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 3103916751,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 2023897864,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 11682156,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 3429540870,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 1325158939,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 72381182,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 3814548618,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 1506611928,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 2942909777,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 1480523351,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 3811348292,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 1818811094,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 2383131651,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 321480185,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 3169567845,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 2089643625,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   },
+   {
+    "hash": 3828072285,
+    "diff": {
+     "px": 0,
+     "maxDelta": 0,
+     "bbox": null
+    }
+   }
+  ],
+  "rasterDiff": [],
+  "lsbNotes": [],
+  "warmDiff": [
+   {
+    "label": "0 idle+0",
+    "diff": {
+     "px": 821328,
+     "maxDelta": 100,
+     "bbox": [
+      108,
+      0,
+      1345,
+      746
+     ]
+    }
+   },
+   {
+    "label": "0 idle+250",
+    "diff": {
+     "px": 821241,
+     "maxDelta": 100,
+     "bbox": [
+      108,
+      0,
+      1345,
+      746
+     ]
+    }
+   }
+  ]
+ },
+ "census2": {
+  "figures": {
+   "cyan": {
+    "sheets": 20,
+    "cached": 2,
+    "scale": 2,
+    "sizes": {
+     "35x33": 1
+    },
+    "records": 1,
+    "oneShotRecords": 1,
+    "bytes": 1083852,
+    "rimBytes": 0,
+    "srcBytes": 21127680,
+    "cellsFilled": 3,
+    "cellsTotal": 3,
+    "rimCellsFilled": 0,
+    "lateBytes": 1069992,
+    "mb": 1.03,
+    "srcMb": 20.15
+   },
+   "violet": {
+    "sheets": 20,
+    "cached": 2,
+    "scale": 2,
+    "sizes": {
+     "39x40": 1
+    },
+    "records": 1,
+    "oneShotRecords": 1,
+    "bytes": 1101808,
+    "rimBytes": 0,
+    "srcBytes": 23391360,
+    "cellsFilled": 3,
+    "cellsTotal": 3,
+    "rimCellsFilled": 0,
+    "lateBytes": 1083088,
+    "mb": 1.05,
+    "srcMb": 22.31
+   }
+  },
+  "totalBytes": 2185660,
+  "building": 0,
+  "built": 2,
+  "queued": 0,
+  "paintDepth": 0,
+  "draining": false,
+  "off": false,
+  "keysCap": 1,
+  "builtEver": 2,
+  "maxRatio": 0.5,
+  "retainMs": 250,
+  "demandRetainMs": 1000,
+  "paintSeq": 1022,
+  "sweepPaints": 15,
+  "retainPaints": 15,
+  "demandRetainPaints": 60,
+  "evictedRecords": 0,
+  "cancelledShots": 0,
+  "cancelledQueued": 0,
+  "evictBy": {
+   "lru": 0,
+   "stale": 0,
+   "decode": 0,
+   "other": 0
+  },
+  "levers": {
+   "arg": null,
+   "rimHalf": false,
+   "lazyOneShots": true,
+   "bucketRatio": 1
+  },
+  "oneShotSync": 2,
+  "oneShotAsync": 0,
+  "syncBuilds": 0,
+  "oneShotQueued": 0,
+  "demandSync": 0,
+  "demandFailed": 0,
+  "demandMsMax": 0,
+  "demandPerPaint": 1,
+  "demandCapped": 0,
+  "decodeRejected": 0,
+  "decodeRetried": 0,
+  "decodeDead": 0,
+  "decodeOptional": 0,
+  "decodeTries": 3,
+  "copyCells": 2,
+  "rimRecords": 0,
+  "rimUnproved": 0,
+  "rimDeferred": 0,
+  "rimDecodeRejected": 0,
+  "rimScratchBlits": 1754,
+  "rimCopyCells": 0,
+  "rimDecodeDead": 0,
+  "cellFills": 6,
+  "rimCellFills": 0,
+  "cellProofs": 2,
+  "cellUnproved": 0,
+  "rebuilt": 0,
+  "fillMsMax": 0.2,
+  "fillsInPaint": 0,
+  "buildFillsInPaint": 2,
+  "fillsOffPaint": 4,
+  "fillSlices": 124,
+  "fillQueued": 0,
+  "fillWants": 4,
+  "fillDropped": 0,
+  "directCells": 2151,
+  "directBodyCells": 2151,
+  "directRimCells": 1754,
+  "fillSliceMsMax": 0.8,
+  "fillSliceBudgetMs": 2,
+  "fillTimeoutMs": 40,
+  "warmOpen": false,
+  "warmComplete": true,
+  "recordsStarted": 2,
+  "recordsMax": 2,
+  "scratchBlits": 2151,
+  "lateBytes": 2153080,
+  "lateMb": 2.05,
+  "lateMaxBytes": 25133244,
+  "lateReady": 374,
+  "recordBytesCached": 32580,
+  "recordByteSheetWalkIters": 0,
+  "recordByteWalkItersInPaint": 0,
+  "recordByteUpdates": 2,
+  "latePending": 0,
+  "lateQueued": 0,
+  "lateHits": 0,
+  "lateEvicted": 0,
+  "lateFillsOffPaint": 374,
+  "observedBytes": 2185660,
+  "observedMb": 2.084,
+  "residentCells": {
+   "body": 222,
+   "rim": 158,
+   "total": 380
+  },
+  "inBlit": false,
+  "inDemandBuild": false,
+  "shotBudgetMs": 3,
+  "shotBuildMsMax": 0.3,
+  "shotSliceMsMax": 0.5,
+  "totalMb": 2.08,
+  "cellsFilled": 6,
+  "cellsTotal": 6
+ }
+}

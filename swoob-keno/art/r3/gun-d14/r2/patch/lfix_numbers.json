@@ -1,0 +1,162 @@
+{
+ "bl": {
+  "log_offset_k": -0.0941,
+  "sweep_k_to_worst_dL": {
+   "0.0": 5.52,
+   "-0.05": 3.62,
+   "-0.1": 1.78
+  },
+  "weight": "carriage footprint, 0 at edge+2 px, 1 after +3 px more",
+  "model": "rgb = (src+1)*exp(w*(field+k))-1; field = harmonic fill of the peak-recoil local band log-RGB (lp 4, no carriage/shadow/barrel/occluder) - footprint log-RGB (lp 10), smoothed 6",
+  "field_log_range": [
+   -0.547,
+   0.064
+  ],
+  "px_changed": 25728,
+  "size": [
+   282,
+   257
+  ],
+  "offset": [
+   102,
+   1100
+  ],
+  "alpha_identical": true,
+  "rest_composite_max_abs_change_0_255": 0.0,
+  "rest_px_changed_gt1": 0,
+  "before": {
+   "seam_outer": {
+    "n": 198,
+    "dL_mean": 4.81,
+    "dL_p90": 14.13,
+    "dE00_mean": 4.89,
+    "dE00_p90": 13.88
+   },
+   "recoil_34.0": {
+    "revealed_px": 3650,
+    "dL_vs_local_band": 7.32,
+    "dE00_mean_colour_vs_local_band": 8.11,
+    "dL_vs_local_band_barrel_px_excluded": 12.18,
+    "revealed_px_under_barrel": 1499,
+    "dL_vs_far_neighbours": 19.25
+   },
+   "recoil_38.9": {
+    "revealed_px": 4321,
+    "dL_vs_local_band": 8.83,
+    "dE00_mean_colour_vs_local_band": 9.69,
+    "dL_vs_local_band_barrel_px_excluded": 14.78,
+    "revealed_px_under_barrel": 1725,
+    "dL_vs_far_neighbours": 19.83
+   }
+  },
+  "after": {
+   "seam_outer": {
+    "n": 198,
+    "dL_mean": 4.81,
+    "dL_p90": 14.13,
+    "dE00_mean": 4.89,
+    "dE00_p90": 13.88
+   },
+   "recoil_34.0": {
+    "revealed_px": 3650,
+    "dL_vs_local_band": 0.15,
+    "dE00_mean_colour_vs_local_band": 2.32,
+    "dL_vs_local_band_barrel_px_excluded": 0.3,
+    "revealed_px_under_barrel": 1499,
+    "dL_vs_far_neighbours": 12.07
+   },
+   "recoil_38.9": {
+    "revealed_px": 4321,
+    "dL_vs_local_band": 0.97,
+    "dE00_mean_colour_vs_local_band": 2.93,
+    "dL_vs_local_band_barrel_px_excluded": 1.99,
+    "revealed_px_under_barrel": 1725,
+    "dL_vs_far_neighbours": 11.97
+   }
+  },
+  "seam_gate": "PASS",
+  "lighter_floor_gate": "PASS",
+  "md5_before": "fb0e418be065c747fe19827d78340848",
+  "md5_after": "f855988ba4f3ebee8ffe74320e8f970b"
+ },
+ "br": {
+  "log_offset_k": -0.0717,
+  "sweep_k_to_worst_dL": {
+   "0.0": 5.0,
+   "-0.05": 2.89,
+   "-0.1": 0.86
+  },
+  "weight": "carriage footprint, 0 at edge+2 px, 1 after +3 px more",
+  "model": "rgb = (src+1)*exp(w*(field+k))-1; field = harmonic fill of the peak-recoil local band log-RGB (lp 4, no carriage/shadow/barrel/occluder) - footprint log-RGB (lp 10), smoothed 6",
+  "field_log_range": [
+   -0.429,
+   0.046
+  ],
+  "px_changed": 25849,
+  "size": [
+   281,
+   255
+  ],
+  "offset": [
+   2370,
+   1101
+  ],
+  "alpha_identical": true,
+  "rest_composite_max_abs_change_0_255": 0.0,
+  "rest_px_changed_gt1": 0,
+  "before": {
+   "seam_outer": {
+    "n": 199,
+    "dL_mean": 4.18,
+    "dL_p90": 11.72,
+    "dE00_mean": 3.99,
+    "dE00_p90": 10.94
+   },
+   "recoil_34.0": {
+    "revealed_px": 4175,
+    "dL_vs_local_band": 4.79,
+    "dE00_mean_colour_vs_local_band": 5.01,
+    "dL_vs_local_band_barrel_px_excluded": 9.48,
+    "revealed_px_under_barrel": 1564,
+    "dL_vs_far_neighbours": 21.0
+   },
+   "recoil_38.9": {
+    "revealed_px": 4910,
+    "dL_vs_local_band": 4.37,
+    "dE00_mean_colour_vs_local_band": 4.67,
+    "dL_vs_local_band_barrel_px_excluded": 9.98,
+    "revealed_px_under_barrel": 1830,
+    "dL_vs_far_neighbours": 20.88
+   }
+  },
+  "after": {
+   "seam_outer": {
+    "n": 199,
+    "dL_mean": 4.18,
+    "dL_p90": 11.72,
+    "dE00_mean": 3.99,
+    "dE00_p90": 10.94
+   },
+   "recoil_34.0": {
+    "revealed_px": 4175,
+    "dL_vs_local_band": -0.03,
+    "dE00_mean_colour_vs_local_band": 1.6,
+    "dL_vs_local_band_barrel_px_excluded": 1.99,
+    "revealed_px_under_barrel": 1564,
+    "dL_vs_far_neighbours": 16.17
+   },
+   "recoil_38.9": {
+    "revealed_px": 4910,
+    "dL_vs_local_band": -1.03,
+    "dE00_mean_colour_vs_local_band": 1.91,
+    "dL_vs_local_band_barrel_px_excluded": 1.62,
+    "revealed_px_under_barrel": 1830,
+    "dL_vs_far_neighbours": 15.48
+   }
+  },
+  "seam_gate": "PASS",
+  "lighter_floor_gate": "PASS",
+  "md5_before": "673a832cba9e33af95acdf6f6327c90f",
+  "md5_after": "2bc54278eacb59c646af86d38f532ea8"
+ }
+}

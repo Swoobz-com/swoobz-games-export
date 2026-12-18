@@ -1,0 +1,84 @@
+{
+  "box": 128,
+  "fit": 111,
+  "cols": 6,
+  "frames": 12,
+  "fps": 24,
+  "every": 1,
+  "dirs": {
+    "L": "walk_L.png",
+    "U": "walk_U.png",
+    "D": "walk_D.png",
+    "R": "walk_R.png"
+  },
+  "source": {
+    "L": {
+      "common_bbox": [
+        34,
+        62,
+        478,
+        506
+      ],
+      "scale": 0.25,
+      "tile_wh": [
+        111,
+        111
+      ],
+      "bob_px_256": 4,
+      "rows": 2,
+      "tag": "wardenglb_s37L",
+      "frames": 12
+    },
+    "U": {
+      "common_bbox": [
+        34,
+        62,
+        478,
+        506
+      ],
+      "scale": 0.25,
+      "tile_wh": [
+        111,
+        111
+      ],
+      "bob_px_256": 4,
+      "rows": 2,
+      "tag": "wardenglb_s37U",
+      "frames": 12
+    },
+    "D": {
+      "common_bbox": [
+        34,
+        62,
+        478,
+        506
+      ],
+      "scale": 0.25,
+      "tile_wh": [
+        111,
+        111
+      ],
+      "bob_px_256": 5,
+      "rows": 2,
+      "tag": "wardenglb_s37D",
+      "frames": 12
+    },
+    "R": {
+      "common_bbox": [
+        34,
+        62,
+        478,
+        506
+      ],
+      "scale": 0.25,
+      "tile_wh": [
+        111,
+        111
+      ],
+      "bob_px_256": 4,
+      "rows": 2,
+      "tag": "wardenglb_s37L (mirrored)",
+      "frames": 12
+    }
+  }
+}

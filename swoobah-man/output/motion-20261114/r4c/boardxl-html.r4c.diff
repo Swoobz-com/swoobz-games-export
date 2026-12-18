@@ -1,0 +1,46 @@
+--- boardxl.pre-r4c.html	2026-11-20 03:51:46.298793300 +0100
++++ C:/Users/Erstr/swoobz-work/scratch-r4a/swoobah-man/boardxl.html	2026-11-20 04:01:28.341648000 +0100
+@@ -263,14 +263,13 @@
+ <script src="js/boardxl.js"></script>
+ <script src="js/xlplay.js"></script>
+ <script src="js/xlmobile.js"></script>
+-<script src="js/xlsfx.js"></script>
+ <script>
+ (function () {
+   'use strict';
+   var B = window.SwoobahBoardXL;
+   var P = window.SwoobahXLPlay;
+   var M = window.SwoobahXLMobile;
+-  var S = window.SwoobahXLSfx;   /* R4B sound (js/xlsfx.js); the page runs the same without it */
++  var S = null;   /* R4B sound (js/xlsfx.js), injected by sfxLoad; the page runs the same without it */
+   var canvas = document.getElementById('screen');
+   var ctx = canvas.getContext('2d');
+   var stage = document.getElementById('stage');
+@@ -572,9 +571,15 @@
+   elGo.addEventListener('click', go);
+   /* R4B: one sound switch, button and N key; the choice is kept by js/xlsfx.js */
+   var elSfx = document.getElementById('sfxbtn');
+-  function sfxFlip() { if (S) S.toggle(); elSfx.setAttribute('aria-pressed', String(!!S && S.on())); }
+-  elSfx.hidden = !S;
+-  elSfx.setAttribute('aria-pressed', String(!!S && S.on()));
++  function sfxFlip() { if (S) { S.toggle(); elSfx.setAttribute('aria-pressed', String(S.on())); } }
++  /* R4C: injected once the art is in, never <script>-tagged: one more resource in the load graph moves the rope coil (js/xlplay.js:1835) */
++  function sfxLoad() {
++    if (!P.__artReady().all) { setTimeout(sfxLoad, 250); return; }
++    var s = document.createElement('script');
++    s.src = 'js/xlsfx.js';
++    s.onload = s.onerror = function () { S = window.SwoobahXLSfx || null; elSfx.hidden = !S; if (S) elSfx.setAttribute('aria-pressed', String(S.on())); };
++    document.head.appendChild(s);
++  }
+   elSfx.addEventListener('click', sfxFlip);
+   elUp.addEventListener('click', function () { stepWager(1); });
+   elDown.addEventListener('click', function () { stepWager(-1); });
+@@ -654,7 +659,7 @@
+     envScript.onerror = function () { console.error('boardxl: could not load js/envworld.js; staying on the old board'); };
+     document.head.appendChild(envScript);
+   }
+-  B.load(function () { resize(); sync(); window.BOARD_XL_READY = true; });
++  B.load(function () { resize(); sync(); window.BOARD_XL_READY = true; sfxLoad(); });
+   resize();
+ })();
+ </script>

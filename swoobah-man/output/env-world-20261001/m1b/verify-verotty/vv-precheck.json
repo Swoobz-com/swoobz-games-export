@@ -1,0 +1,1003 @@
+[
+ {
+  "n": "HUGE rows.ph=1.7976931348623157e308",
+  "exp": "drop",
+  "vm": "accept",
+  "msg": "",
+  "ok": false
+ },
+ {
+  "n": "HUGE rows.ph=-1.7976931348623157e308",
+  "exp": "drop",
+  "vm": "accept",
+  "msg": "",
+  "ok": false
+ },
+ {
+  "n": "HUGE rows.phx=1.7976931348623157e308",
+  "exp": "drop",
+  "vm": "accept",
+  "msg": "",
+  "ok": false
+ },
+ {
+  "n": "HUGE rows.phx=-1.7976931348623157e308",
+  "exp": "drop",
+  "vm": "accept",
+  "msg": "",
+  "ok": false
+ },
+ {
+  "n": "HUGE cols.ph=1.7976931348623157e308",
+  "exp": "drop",
+  "vm": "accept",
+  "msg": "",
+  "ok": false
+ },
+ {
+  "n": "HUGE cols.ph=-1.7976931348623157e308",
+  "exp": "drop",
+  "vm": "accept",
+  "msg": "",
+  "ok": false
+ },
+ {
+  "n": "HUGE cols.phy=1.7976931348623157e308",
+  "exp": "drop",
+  "vm": "accept",
+  "msg": "",
+  "ok": false
+ },
+ {
+  "n": "HUGE cols.phy=-1.7976931348623157e308",
+  "exp": "drop",
+  "vm": "accept",
+  "msg": "",
+  "ok": false
+ },
+ {
+  "n": "ph=1e308 (x1.7 still finite)",
+  "exp": "accept",
+  "vm": "accept",
+  "msg": "",
+  "ok": true
+ },
+ {
+  "n": "ph=1.06e308 (x1.7 overflows)",
+  "exp": "drop",
+  "vm": "accept",
+  "msg": "",
+  "ok": false
+ },
+ {
+  "n": "ph=1e9",
+  "exp": "accept",
+  "vm": "accept",
+  "msg": "",
+  "ok": true
+ },
+ {
+  "n": "depthRow=1.79e308",
+  "exp": "accept",
+  "vm": "accept",
+  "msg": "",
+  "ok": true
+ },
+ {
+  "n": "STR groups.F-N1.t2Mul",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "groups.F-N1.t2Mul = \"1.35\" (allowed 1..4)",
+  "ok": true
+ },
+ {
+  "n": "STR capGlowScale",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "groups.F-N1.capGlowScale = \"0.34\" (allowed 0..2.178649237472767)",
+  "ok": true
+ },
+ {
+  "n": "STR capGlowRadius",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "groups.F-N1.capGlowRadius = \"0.7\" (allowed 0.05..2)",
+  "ok": true
+ },
+ {
+  "n": "STR periodMul",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "groups.F-N1.periodMul = \"1.55\" (allowed 0.8..4)",
+  "ok": true
+ },
+ {
+  "n": "STR S15 amp_px",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "layer S15.motion.amp_px = \"2\" (allowed 0..12)",
+  "ok": true
+ },
+ {
+  "n": "STR S15 tilt_deg",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "layer S15.motion.tilt_deg = \"6\" (allowed 0..20)",
+  "ok": true
+ },
+ {
+  "n": "STR S15 hz",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "layer S15.motion.hz = \"0.1\" (allowed 0..0.5)",
+  "ok": true
+ },
+ {
+  "n": "STR stem period_s",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "layer FB-stemA.motion.period_s = \"6\" (allowed 2.5..120)",
+  "ok": true
+ },
+ {
+  "n": "STR pivot[0]",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "layer S15.pivot",
+  "ok": true
+ },
+ {
+  "n": "STR layer x",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "layer FB-stemB.x = \"100\" (allowed -256..3008)",
+  "ok": true
+ },
+ {
+  "n": "STR box[0]",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "box",
+  "ok": true
+ },
+ {
+  "n": "STR vent x",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "vent ST2.x = \"880\" (allowed -256..3008)",
+  "ok": true
+ },
+ {
+  "n": "STR vent clampX[1]",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "vent ST2.clampX must be [min, max] around x",
+  "ok": true
+ },
+ {
+  "n": "STR vent glowAlpha",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "vent ST2.glowAlpha = \"0.09\" (allowed 0..1)",
+  "ok": true
+ },
+ {
+  "n": "STR vent phaseMs",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "vent ST2.phaseMs = \"0\" (allowed 0..600000)",
+  "ok": true
+ },
+ {
+  "n": "STR event x",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "event E1.x = \"589\" (allowed -256..3008)",
+  "ok": true
+ },
+ {
+  "n": "STR firstMs",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "event E1.firstMs = \"2300\" (allowed 0..600000)",
+  "ok": true
+ },
+ {
+  "n": "STR periodMs",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "event E1.periodMs = \"9600\" (allowed 2000..600000)",
+  "ok": true
+ },
+ {
+  "n": "STR jitterMs",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "event E1.jitterMs = \"900\" (allowed 0..300000)",
+  "ok": true
+ },
+ {
+  "n": "STR sig n",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "event E1.sigs[0].n = \"4\" (allowed 1..12)",
+  "ok": true
+ },
+ {
+  "n": "STR sig swell",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "event E1.sigs[0].swell = \"900\" (allowed 1..5000)",
+  "ok": true
+ },
+ {
+  "n": "STR riseMin",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "event E1.riseMin = \"77\" (allowed 1..400)",
+  "ok": true
+ },
+ {
+  "n": "STR dxMin",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "event E1.dxMin = \"-42\" (allowed -400..400)",
+  "ok": true
+ },
+ {
+  "n": "STR spot r",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "event E1.flash.spots[0]",
+  "ok": true
+ },
+ {
+  "n": "STR spot weight",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "event E1.flash.spots[0]",
+  "ok": true
+ },
+ {
+  "n": "STR laneRect[0]",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "event E1.flash {spots, laneRect}",
+  "ok": true
+ },
+ {
+  "n": "STR rows.lam",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "pool P03.rows.lam = \"128\" (allowed 8..4000)",
+  "ok": true
+ },
+ {
+  "n": "STR rows.per",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "pool P03.rows.per = \"15500\" (allowed 4000..600000)",
+  "ok": true
+ },
+ {
+  "n": "STR rows.dir",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "pool P03.rows.dir must be 1 or -1",
+  "ok": true
+ },
+ {
+  "n": "STR rows.ax",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "pool P03.rows.ax",
+  "ok": true
+ },
+ {
+  "n": "STR cols.pery",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "pool P03.cols.pery = \"27000\" (allowed 4000..600000)",
+  "ok": true
+ },
+ {
+  "n": "STR bubblePeriod",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "pool P03.bubblePeriod = \"13800\" (allowed 1961..60000)",
+  "ok": true
+ },
+ {
+  "n": "STR bubbleMaxR",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "pool P03.bubbleMaxR = \"9\" (allowed 0.5..40)",
+  "ok": true
+ },
+ {
+  "n": "STR bubble x",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "pool P03.bubbles[0].x = \"1950\" (allowed -256..3008)",
+  "ok": true
+ },
+ {
+  "n": "STR bubble off",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "pool P03.bubbles[0].off = \"3400\" (allowed 0..600000)",
+  "ok": true
+ },
+ {
+  "n": "STR pool phaseMs",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "pool P03.phaseMs = \"0\" (allowed 0..600000)",
+  "ok": true
+ },
+ {
+  "n": "STR flowExclude dilate",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "mask P10.flowExclude[0].dilate = \"10\" (allowed 0..40)",
+  "ok": true
+ },
+ {
+  "n": "t2Mul=1e999",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "groups.F-N1.t2Mul = null (allowed 1..4)",
+  "ok": true
+ },
+ {
+  "n": "vent glowAlpha=1e999",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "vent ST2.glowAlpha = null (allowed 0..1)",
+  "ok": true
+ },
+ {
+  "n": "rows.lam=1e999",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "pool P03.rows.lam = null (allowed 8..4000)",
+  "ok": true
+ },
+ {
+  "n": "event x=1e999",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "event E1.x = null (allowed -256..3008)",
+  "ok": true
+ },
+ {
+  "n": "t2Mul=-1e999",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "groups.F-N1.t2Mul = null (allowed 1..4)",
+  "ok": true
+ },
+ {
+  "n": "vent glowAlpha=-1e999",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "vent ST2.glowAlpha = null (allowed 0..1)",
+  "ok": true
+ },
+ {
+  "n": "rows.lam=-1e999",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "pool P03.rows.lam = null (allowed 8..4000)",
+  "ok": true
+ },
+ {
+  "n": "event x=-1e999",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "event E1.x = null (allowed -256..3008)",
+  "ok": true
+ },
+ {
+  "n": "t2Mul=null",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "groups.F-N1.t2Mul = null (allowed 1..4)",
+  "ok": true
+ },
+ {
+  "n": "vent glowAlpha=null",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "vent ST2.glowAlpha = null (allowed 0..1)",
+  "ok": true
+ },
+ {
+  "n": "rows.lam=null",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "pool P03.rows.lam = null (allowed 8..4000)",
+  "ok": true
+ },
+ {
+  "n": "event x=null",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "event E1.x = null (allowed -256..3008)",
+  "ok": true
+ },
+ {
+  "n": "t2Mul=true",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "groups.F-N1.t2Mul = true (allowed 1..4)",
+  "ok": true
+ },
+ {
+  "n": "vent glowAlpha=true",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "vent ST2.glowAlpha = true (allowed 0..1)",
+  "ok": true
+ },
+ {
+  "n": "rows.lam=true",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "pool P03.rows.lam = true (allowed 8..4000)",
+  "ok": true
+ },
+ {
+  "n": "event x=true",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "event E1.x = true (allowed -256..3008)",
+  "ok": true
+ },
+ {
+  "n": "t2Mul=[]",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "groups.F-N1.t2Mul = [] (allowed 1..4)",
+  "ok": true
+ },
+ {
+  "n": "vent glowAlpha=[]",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "vent ST2.glowAlpha = [] (allowed 0..1)",
+  "ok": true
+ },
+ {
+  "n": "rows.lam=[]",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "pool P03.rows.lam = [] (allowed 8..4000)",
+  "ok": true
+ },
+ {
+  "n": "event x=[]",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "event E1.x = [] (allowed -256..3008)",
+  "ok": true
+ },
+ {
+  "n": "t2Mul={}",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "groups.F-N1.t2Mul = {} (allowed 1..4)",
+  "ok": true
+ },
+ {
+  "n": "vent glowAlpha={}",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "vent ST2.glowAlpha = {} (allowed 0..1)",
+  "ok": true
+ },
+ {
+  "n": "rows.lam={}",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "pool P03.rows.lam = {} (allowed 8..4000)",
+  "ok": true
+ },
+ {
+  "n": "event x={}",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "event E1.x = {} (allowed -256..3008)",
+  "ok": true
+ },
+ {
+  "n": "ALL-MIN boundary values (inclusive)",
+  "exp": "accept",
+  "vm": "accept",
+  "msg": "",
+  "ok": true
+ },
+ {
+  "n": "ALL-MAX boundary values (inclusive)",
+  "exp": "accept",
+  "vm": "accept",
+  "msg": "",
+  "ok": true
+ },
+ {
+  "n": "layer x = -256 (min coord)",
+  "exp": "accept",
+  "vm": "accept",
+  "msg": "",
+  "ok": true
+ },
+ {
+  "n": "layer x = 3008 (max coord)",
+  "exp": "accept",
+  "vm": "accept",
+  "msg": "",
+  "ok": true
+ },
+ {
+  "n": "layer y = 1792",
+  "exp": "accept",
+  "vm": "accept",
+  "msg": "",
+  "ok": true
+ },
+ {
+  "n": "layer x = 3008.0001",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "layer FB-stemB.x = 3008.0001 (allowed -256..3008)",
+  "ok": true
+ },
+ {
+  "n": "layer x = -256.0001",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "layer FB-stemB.x = -256.0001 (allowed -256..3008)",
+  "ok": true
+ },
+ {
+  "n": "layer x = 1e9",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "layer FB-stemB.x = 1000000000 (allowed -256..3008)",
+  "ok": true
+ },
+ {
+  "n": "t2Mul = 4.0000001",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "groups.F-N1.t2Mul = 4.0000001 (allowed 1..4)",
+  "ok": true
+ },
+ {
+  "n": "t2Mul = 0.9999999",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "groups.F-N1.t2Mul = 0.9999999 (allowed 1..4)",
+  "ok": true
+ },
+ {
+  "n": "capGlowScale = hi+1e-9",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "groups.F-N1.capGlowScale = 2.178649238 (allowed 0..2.178649237472767)",
+  "ok": true
+ },
+ {
+  "n": "laneAlpha = 1.0000001",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "vent ST2.laneAlpha = 1.0000001 (allowed 0..1)",
+  "ok": true
+ },
+ {
+  "n": "laneAlpha = -0.0000001",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "vent ST2.laneAlpha = -1e-7 (allowed 0..1)",
+  "ok": true
+ },
+ {
+  "n": "laneAlpha = 0.5 (valid)",
+  "exp": "accept",
+  "vm": "accept",
+  "msg": "",
+  "ok": true
+ },
+ {
+  "n": "jitterMs = -1",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "event E1.jitterMs = -1 (allowed 0..300000)",
+  "ok": true
+ },
+ {
+  "n": "jitterMs = -0 (negative zero)",
+  "exp": "accept",
+  "vm": "accept",
+  "msg": "",
+  "ok": true
+ },
+ {
+  "n": "empty zone (all lists empty, no box)",
+  "exp": "accept",
+  "vm": "accept",
+  "msg": "",
+  "ok": true
+ },
+ {
+  "n": "cleanPatches missing",
+  "exp": "accept",
+  "vm": "accept",
+  "msg": "",
+  "ok": true
+ },
+ {
+  "n": "layers = null",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "layers must be a list",
+  "ok": true
+ },
+ {
+  "n": "pools missing (lava masks remain)",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "lava mask P03 has no pools[] entry",
+  "ok": true
+ },
+ {
+  "n": "masks missing (pools remain)",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "pool P03 has no lava mask of that id",
+  "ok": true
+ },
+ {
+  "n": "wrong zone field: zone1",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "zone \"zone1\" is not the index id ztest",
+  "ok": true
+ },
+ {
+  "n": "wrong zone field: ztest2",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "zone \"ztest2\" is not the index id ztest",
+  "ok": true
+ },
+ {
+  "n": "zone field = 5",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "zone 5 is not the index id ztest",
+  "ok": true
+ },
+ {
+  "n": "zone field = null",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "zone null is not the index id ztest",
+  "ok": true
+ },
+ {
+  "n": "zone field = \"\"",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "zone \"\" is not the index id ztest",
+  "ok": true
+ },
+ {
+  "n": "zone field missing",
+  "exp": "accept",
+  "vm": "accept",
+  "msg": "",
+  "ok": true
+ },
+ {
+  "n": "version 2",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "version 2",
+  "ok": true
+ },
+ {
+  "n": "version \"1\"",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "version \"1\"",
+  "ok": true
+ },
+ {
+  "n": "duplicate layer id",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "layers id FB-stemA repeats",
+  "ok": true
+ },
+ {
+  "n": "duplicate vent id",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "vents id ST2 repeats",
+  "ok": true
+ },
+ {
+  "n": "duplicate event id",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "events id E1 repeats",
+  "ok": true
+ },
+ {
+  "n": "duplicate pool id",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "pools id P03 repeats",
+  "ok": true
+ },
+ {
+  "n": "duplicate mask id",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "masks id P03 repeats",
+  "ok": true
+ },
+ {
+  "n": "duplicate patch id",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "cleanPatches id S15-under repeats",
+  "ok": true
+ },
+ {
+  "n": "layer id \"constructor\"",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "layers id constructor repeats",
+  "ok": true
+ },
+ {
+  "n": "layer id \"__proto__\"",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "layers id __proto__ repeats",
+  "ok": true
+ },
+ {
+  "n": "layer id with colon",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "layers[0].id",
+  "ok": true
+ },
+ {
+  "n": "group named __proto__ (own key)",
+  "exp": "drop",
+  "vm": "accept",
+  "msg": "",
+  "ok": false
+ },
+ {
+  "n": "groups: unknown group",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "groups.NOPE names no layer group of this zone",
+  "ok": true
+ },
+ {
+  "n": "groups: unknown key",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "groups.F-N1.t3Mul is not a group field",
+  "ok": true
+ },
+ {
+  "n": "groups = []",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "groups must be an object",
+  "ok": true
+ },
+ {
+  "n": "cap parent missing",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "layer FB-capA.parent undefined is not a stem of this zone",
+  "ok": true
+ },
+ {
+  "n": "cap parent -> a cap",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "layer FB-capA.parent \"FB-capB\" is not a stem of this zone",
+  "ok": true
+ },
+ {
+  "n": "ampScale on a cap",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "layer FB-capA.ampScale on a cap (only a stem reads it)",
+  "ok": true
+ },
+ {
+  "n": "layer kind \"glow\"",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "layer S15.kind \"glow\"",
+  "ok": true
+ },
+ {
+  "n": "layer pass \"top\"",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "layer S15.pass \"top\"",
+  "ok": true
+ },
+ {
+  "n": "vent pass \"top\"",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "vent ST2.pass \"top\"",
+  "ok": true
+ },
+ {
+  "n": "vent clampX reversed",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "vent ST2.clampX must be [min, max] around x",
+  "ok": true
+ },
+ {
+  "n": "vent x outside clampX",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "vent ST2.clampX must be [min, max] around x",
+  "ok": true
+ },
+ {
+  "n": "reactsWith = string",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "event E1.reactsWith",
+  "ok": true
+ },
+ {
+  "n": "reactsWith -> a stem",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "event E1.reactsWith \"FB-stemA\" is not a stone of this zone",
+  "ok": true
+ },
+ {
+  "n": "sigs = []",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "event E1.sigs",
+  "ok": true
+ },
+ {
+  "n": "event period < run + 2 jitter",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "event E1: period 5000 - 2 x |jitter 900| leaves less rest than its longest run (4024 ms)",
+  "ok": true
+ },
+ {
+  "n": "event firstMs+offsetMs < 0",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "event E1: firstMs + offsetMs < 0",
+  "ok": true
+ },
+ {
+  "n": "flash laneRect off grid",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "event E1.flash.laneRect [0,0,58,29] is not [col0, row0, col1, row1] on the move grid (one ",
+  "ok": true
+ },
+ {
+  "n": "flowExclude not a list",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "mask P03.flowExclude must be a list",
+  "ok": true
+ },
+ {
+  "n": "pools[0].rows missing",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "pool P03.rows",
+  "ok": true
+ },
+ {
+  "n": "pool without a lava mask",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "pool PXX has no lava mask of that id",
+  "ok": true
+ },
+ {
+  "n": "pool rows+cols amplitude > lane cut",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "pool P03: |rows.ax| + |cols.ax| = 12 exceeds the lane cut (8.6 px)",
+  "ok": true
+ },
+ {
+  "n": "bubbles = {}",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "pool P03.bubbles",
+  "ok": true
+ },
+ {
+  "n": "bubble period below swell+pop",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "pool P03.bubblePeriod = 1900 (allowed 1961..60000)",
+  "ok": true
+ },
+ {
+  "n": "sheet count 241",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "layer SN1.sheet.count = 241 (allowed 1..240)",
+  "ok": true
+ },
+ {
+  "n": "sheet count 1.5",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "layer SN1.sheet.count",
+  "ok": true
+ },
+ {
+  "n": "ring.count != sheet.count",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "layer SN1.ring.count != sheet.count",
+  "ok": true
+ },
+ {
+  "n": "sheet pattern without %d",
+  "exp": "drop",
+  "vm": "drop",
+  "msg": "layer SN1.sheet dir / pattern",
+  "ok": true
+ },
+ {
+  "n": "file path traversal ../ (patch)",
+  "exp": "drop",
+  "vm": "accept",
+  "msg": "",
+  "ok": false
+ },
+ {
+  "n": "bubbles x20000 (array size)",
+  "exp": "accept",
+  "vm": "accept",
+  "msg": "",
+  "ok": true
+ },
+ {
+  "n": "sigs x3000 (array size)",
+  "exp": "accept",
+  "vm": "accept",
+  "msg": "",
+  "ok": true
+ },
+ {
+  "n": "events x40 in one zone",
+  "exp": "accept",
+  "vm": "accept",
+  "msg": "",
+  "ok": true
+ }
+]

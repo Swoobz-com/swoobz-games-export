@@ -1,0 +1,387 @@
+{
+ "round": 2,
+ "date": "2026-09-23",
+ "spec": "output/artotty-s7/RULING-GUNS.md",
+ "coordinates": "backdrop px of art/r3/backdrop/desktop-d14.png, y down; image-angle convention; Spine rotation = -image angle",
+ "desktop_guns": {
+  "bl": {
+   "draw_order_bottom_to_top": [
+    {
+     "slot": "basepatch",
+     "file": "r2/patch/basepatch_r2_bl.png",
+     "offset": [
+      102,
+      1100
+     ],
+     "bone": "root (static)",
+     "blend": "normal",
+     "note": "REPLACES round-1 basepatch_<g>.png: larger (carriage + 22 px shadow reach), painted contact shadow removed"
+    },
+    {
+     "slot": "shadow",
+     "file": "r2/patch/shadow_bl.png",
+     "offset": [
+      102,
+      1108
+     ],
+     "bone": "carriage (recoils)",
+     "blend": "normal",
+     "note": "the painted contact shadow, riding the cart; at rest the stack reproduces d14"
+    },
+    {
+     "slot": "carriage",
+     "file": "carriage_bl.png",
+     "offset": [
+      127,
+      1125
+     ],
+     "bone": "carriage (recoils)",
+     "blend": "normal"
+    },
+    {
+     "slot": "barrel",
+     "file": "r2/barrel/barrel_bl.png",
+     "offset": [
+      144,
+      1101
+     ],
+     "bone": "barrel (child of carriage, +3 deg muzzle-up kick about the trunnion)",
+     "blend": "normal",
+     "note": "mode B, bronze; alt: r2/barrel/barrel_bl_alt_d14exact.png"
+    },
+    {
+     "slot": "occluder",
+     "file": "occluder_bl.png",
+     "offset": [
+      130,
+      1232
+     ],
+     "bone": "root (static)",
+     "blend": "normal"
+    },
+    {
+     "slot": "muzzle",
+     "file": "r2/fx/muzzle_flash_{0,1,2}.png",
+     "bone": "muzzle (child of barrel, gap 0 at the mouth)",
+     "blend": "normal"
+    }
+   ],
+   "pivots": {
+    "trunnion_mid": [
+     276.0,
+     1170.0
+    ],
+    "barrel_mouth": [
+     349.4,
+     1121.8
+    ],
+    "cascabel_end": [
+     147.9,
+     1257.1
+    ],
+    "hub_rear": [
+     235,
+     1308
+    ],
+    "hub_front": [
+     333,
+     1255
+    ]
+   },
+   "recoil": {
+    "direction_image": [
+     -0.8796,
+     0.4757
+    ],
+    "amplitude_px": 34.0,
+    "rule": "-18 pct of the mode-A carriage length L (bl 190.5, br 191.3) along the carriage axis; group = carriage bone",
+    "barrel_kick_deg": 3.0
+   },
+   "muzzle_region": {
+    "pivot_px": [
+     20,
+     96
+    ],
+    "barrel_axis_deg_image": -34.55,
+    "placement": "rotation -34.55 deg (image), no flip",
+    "plate_scale_note": "plates are cut at 1 plate px = 1 backdrop px (the barrel is 246 px long); scale with the backdrop view scale"
+   }
+  },
+  "br": {
+   "draw_order_bottom_to_top": [
+    {
+     "slot": "basepatch",
+     "file": "r2/patch/basepatch_r2_br.png",
+     "offset": [
+      2370,
+      1101
+     ],
+     "bone": "root (static)",
+     "blend": "normal",
+     "note": "REPLACES round-1 basepatch_<g>.png: larger (carriage + 22 px shadow reach), painted contact shadow removed"
+    },
+    {
+     "slot": "shadow",
+     "file": "r2/patch/shadow_br.png",
+     "offset": [
+      2378,
+      1108
+     ],
+     "bone": "carriage (recoils)",
+     "blend": "normal",
+     "note": "the painted contact shadow, riding the cart; at rest the stack reproduces d14"
+    },
+    {
+     "slot": "carriage",
+     "file": "carriage_br.png",
+     "offset": [
+      2395,
+      1126
+     ],
+     "bone": "carriage (recoils)",
+     "blend": "normal"
+    },
+    {
+     "slot": "barrel",
+     "file": "r2/barrel/barrel_br.png",
+     "offset": [
+      2390,
+      1101
+     ],
+     "bone": "barrel (child of carriage, +3 deg muzzle-up kick about the trunnion)",
+     "blend": "normal",
+     "note": "mode B, bronze; alt: r2/barrel/barrel_br_alt_d14exact.png"
+    },
+    {
+     "slot": "occluder",
+     "file": "occluder_br.png",
+     "offset": [
+      2377,
+      1236
+     ],
+     "bone": "root (static)",
+     "blend": "normal"
+    },
+    {
+     "slot": "muzzle",
+     "file": "r2/fx/muzzle_flash_{0,1,2}.png",
+     "bone": "muzzle (child of barrel, gap 0 at the mouth)",
+     "blend": "normal"
+    }
+   ],
+   "pivots": {
+    "trunnion_mid": [
+     2475.0,
+     1171.5
+    ],
+    "barrel_mouth": [
+     2402.8,
+     1123.1
+    ],
+    "cascabel_end": [
+     2606.4,
+     1248.5
+    ],
+    "hub_rear": [
+     2515,
+     1308
+    ],
+    "hub_front": [
+     2420,
+     1257
+    ]
+   },
+   "recoil": {
+    "direction_image": [
+     0.8811,
+     0.473
+    ],
+    "amplitude_px": 34.0,
+    "rule": "-18 pct of the mode-A carriage length L (bl 190.5, br 191.3) along the carriage axis; group = carriage bone",
+    "barrel_kick_deg": 3.0
+   },
+   "muzzle_region": {
+    "pivot_px": [
+     20,
+     96
+    ],
+    "barrel_axis_deg_image": -147.86,
+    "placement": "flipX, rotation 32.14 deg (image) so the plate lit side stays screen-up",
+    "plate_scale_note": "plates are cut at 1 plate px = 1 backdrop px (the barrel is 246 px long); scale with the backdrop view scale"
+   }
+  }
+ },
+ "muzzle_timeline_24fps": {
+  "frames": [
+   {
+    "file": "r2/fx/muzzle_flash_0.png",
+    "frames": 1,
+    "ms": [
+     0,
+     42
+    ]
+   },
+   {
+    "file": "r2/fx/muzzle_flash_1.png",
+    "frames": 2,
+    "ms": [
+     42,
+     125
+    ]
+   },
+   {
+    "file": "r2/fx/muzzle_flash_2.png",
+    "frames": 4,
+    "ms": [
+     125,
+     292
+    ]
+   }
+  ],
+  "total_ms": 292,
+  "blend": "normal",
+  "size": [
+   288,
+   192
+  ],
+  "pivot": [
+   20,
+   96
+  ]
+ },
+ "hit_timeline_24fps": {
+  "frames": [
+   {
+    "file": "r2/fx/fire_hit_0_<px>.png",
+    "frames": 1,
+    "ms": [
+     0,
+     42
+    ],
+    "add": "r2/fx/fire_core_add_<px>.png ADDITIVE on this frame only"
+   },
+   {
+    "file": "r2/fx/fire_hit_1_<px>.png",
+    "frames": 2,
+    "ms": [
+     42,
+     125
+    ]
+   },
+   {
+    "file": "r2/fx/fire_hit_2_<px>.png",
+    "frames": 3,
+    "ms": [
+     125,
+     250
+    ]
+   }
+  ],
+  "total_ms": 250,
+  "rig_scale": "0.75 -> 1.25 linear over the 6 frames",
+  "px": "176 desktop (88 px cell @2x), 120 phone (60 px cell @2x), 256 master",
+  "attachment_size_cells_at_scale_1": 1.4,
+  "why_1p4": "G-FIRE-v2 self-check (flat raft host): K 1.0 FAILS (a) on every fire frame (22-32 % of the cell); smallest passing K: desktop K1.3, phone K1.4. K = 1.4 passes both.",
+  "rg_c5": "module const, identical on every hit",
+  "blend": "normal (core additive)",
+  "alt": "r2/fx/fire_hit_1_open_<px>.png = F1 as generated (open centre); fails (a) harder"
+ },
+ "phone": {
+  "layout": "r2/phone/phone_layout_r2.json",
+  "plate": "r2/phone/bastion_bl_r2.png",
+  "gun_group": {
+   "rotation_deg": -15.0,
+   "pivot_bastion_local": [
+    284.0,
+    251.5
+   ],
+   "mouth_bastion_local": [
+    305.8,
+    80.3
+   ],
+   "barrel_axis_after_rot": [
+    0.6487,
+    -0.761
+   ],
+   "aim_deg": -49.6,
+   "layers_bastion_local": {
+    "shadow_bl": [
+     102,
+     78
+    ],
+    "carriage_bl": [
+     127,
+     95
+    ],
+    "barrel_bl (r2)": [
+     144,
+     71
+    ],
+    "occluder_bl (static, not rotated)": [
+     130,
+     202
+    ]
+   }
+  },
+  "variants": {
+   "bastion030": {
+    "scale": 0.3,
+    "css_size": [
+     162.0,
+     151.8
+    ],
+    "css_left": -16.48,
+    "css_top": 790.65,
+    "right_edge_pct_vw": 35.3,
+    "top_edge_pct_vh": 86.4,
+    "muzzle_css": [
+     75.3,
+     814.7
+    ],
+    "muzzle_pct": [
+     18.3,
+     89.0
+    ],
+    "aim_deg": -49.6
+   },
+   "bastion024": {
+    "scale": 0.24,
+    "css_size": [
+     129.6,
+     121.4
+    ],
+    "css_left": -16.48,
+    "css_top": 821.01,
+    "right_edge_pct_vw": 27.5,
+    "top_edge_pct_vh": 89.7,
+    "muzzle_css": [
+     56.9,
+     840.3
+    ],
+    "muzzle_pct": [
+     13.8,
+     91.8
+    ],
+    "aim_deg": -49.6
+   },
+   "offscreen": {
+    "bastion": null,
+    "muzzle_mouth_css": [
+     0.0,
+     805.2
+    ],
+    "muzzle_frames": "F1 (83 ms) -> F2 (167 ms)",
+    "aim_deg": -49.6,
+    "plate_scale": 0.3
+   }
+  },
+  "note": "muzzle lands at [18.3, 89.0] % (ruling estimate 21.4 %, 89.4 %): barrel mouth of mode B rotated -15 deg about the wheelbase centre"
+ },
+ "round1_files_superseded": [
+  "basepatch_<g>.png -> r2/patch/basepatch_r2_<g>.png (+ shadow_<g>.png)",
+  "barrel/barrel_<g>.png -> r2/barrel/barrel_<g>.png",
+  "fx/muzzle_flash_*.png -> r2/fx/muzzle_flash_*.png",
+  "fx/fire_burst_*.png + fx/fire_core_add_* -> r2/fx/fire_hit_* + r2/fx/fire_core_add_*",
+  "phone/bastion_bl.png -> r2/phone/bastion_bl_r2.png (bastion_br dropped: one bastion on phone)"
+ ]
+}

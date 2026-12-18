@@ -1,0 +1,13 @@
+import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';
+const p='C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/js/xlplay.js',s=fs.readFileSync(p,'utf8');
+const cut=(a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)+a.length));
+let paints=0,images=[],callback,release,draws=0;
+const z={console,root:{Image:class{constructor(){images.push(this)}},document:{createElement:()=>({width:0,height:0,getContext:()=>({drawImage(){draws++},getImageData:()=>({data:new Uint8ClampedArray(4)})})})},setTimeout:()=>{}},needsPaint:()=>paints++,TOUCH_LABEL:/$a/,touchSheet(){},CS41:()=>({WARM_CLIPS:['idle','move']}),S41_DISP_RIM_FROM_SOURCE:false,S41_DISP_RIM_HALF_RES:true,s41DispLabel:()=> 's41 disp test',s41RimSprite:(im,w,h,l,cb)=>callback=cb};
+vm.createContext(z);vm.runInContext(cut('  function s41DispCopyLanded(', '  function s41Resample(')+cut('  function exportSprite(', '  /* sRGB <-> CIE Lab'),z);
+const d={cellW:9,cellH:9},rec={clip:'idle'};z.s41DispCopyLanded(rec,d,{},false);d.evicted=true;
+z.exportSprite({toDataURL:()=>''},'s41 rim test',callback);images[0].onload();
+console.log('full-rim export after eviction',JSON.stringify({lateRepaints:paints,rimAssigned:!!d.rim}));assert.equal(paints,1);
+Object.assign(z,{s41RimFill:false,LAVA_BOUNCE_RGB:'#ff8800',S41_RIM_HUE_DEG:20,s41ToLab:()=>[1,1,1],LIT_RETRIES:2,LIT_RETRY_MS:10});
+vm.runInContext(cut('  function s41RimSprite(', '  function buildLitSprites('),z);
+d.evicted=false;z.s41DispCopyLanded(rec,d,{naturalWidth:9,naturalHeight:9,decode:()=>new Promise(r=>release=r)},false);d.evicted=true;release();await Promise.resolve();await Promise.resolve();
+console.log('full-rim decode after eviction',JSON.stringify({lateDraws:draws}));assert.equal(draws,1);

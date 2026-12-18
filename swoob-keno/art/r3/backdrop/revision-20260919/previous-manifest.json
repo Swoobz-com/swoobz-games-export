@@ -1,0 +1,881 @@
+{
+ "round": 3,
+ "date": "2026-09-18",
+ "agent": "plateotty",
+ "anchor": "art/directions/d14.jpg",
+ "style_lock": "art/r3/prompts.py STYLE_LOCK (THEME-AND-GRAMMAR sec.8 amended by sec.0 ruling 1)",
+ "L_definition": "BT.709 luma 0-255 on the composited-over-black RGB, same convention as round 2",
+ "frames": {
+  "desktop": {
+   "view": [
+    1440,
+    900
+   ],
+   "board_quoted": [
+    448,
+    113,
+    969,
+    403
+   ],
+   "band": [
+    390,
+    62,
+    1027,
+    454
+   ],
+   "cell_css": [
+    58,
+    51
+   ],
+   "pitch_measured": [
+    66.0,
+    59.5
+   ]
+  },
+  "phone": {
+   "view": [
+    1082,
+    2402
+   ],
+   "board_quoted": [
+    40,
+    137,
+    1042,
+    1714
+   ],
+   "band": [
+    0,
+    0,
+    1082,
+    1876
+   ],
+   "cell_device": [
+    188,
+    162
+   ],
+   "pitch_measured": [
+    203.0,
+    181.0
+   ]
+  }
+ },
+ "backdrop": [
+  {
+   "file": "backdrop/desktop.png",
+   "size": [
+    2304,
+    1440
+   ],
+   "mode": "RGB",
+   "md5": "3dabd33603bd",
+   "src": "_raw/dA.png",
+   "dst": "backdrop/desktop.png",
+   "key": "desktop",
+   "plate": [
+    2752,
+    1536
+   ],
+   "window": [
+    2458,
+    1536
+   ],
+   "offset": [
+    160,
+    0
+   ],
+   "zoom": 1.0,
+   "shipped": [
+    2304,
+    1440
+   ],
+   "engine": "background-size: cover on a 1440x900 view; this file already IS the view aspect so cover introduces no further crop"
+  },
+  {
+   "file": "backdrop/phone.png",
+   "size": [
+    1082,
+    2402
+   ],
+   "mode": "RGB",
+   "md5": "5b2c994b38e8",
+   "src": "_raw/pA.png",
+   "dst": "backdrop/phone.png",
+   "key": "phone",
+   "plate": [
+    1536,
+    2752
+   ],
+   "window": [
+    1138,
+    2525
+   ],
+   "offset": [
+    199,
+    0
+   ],
+   "zoom": 1.09,
+   "shipped": [
+    1082,
+    2402
+   ],
+   "engine": "background-size: cover on a 1082x2402 view; this file already IS the view aspect so cover introduces no further crop"
+  }
+ ],
+ "deck": [
+  {
+   "file": "deck/raft_deck.png",
+   "size": [
+    1440,
+    900
+   ],
+   "mode": "RGBA",
+   "md5": "d9a752efc47d",
+   "key": "desktop",
+   "raft_rect_in_plate": [
+    285,
+    265,
+    2559,
+    1232
+   ],
+   "deck_rect_in_view": [
+    434,
+    99,
+    982,
+    416
+   ],
+   "inset_px": 4,
+   "margin_px": 14,
+   "cells_punched": 40,
+   "gutter_px": 62120,
+   "gutter_share_of_board_rect": 0.4134,
+   "gutter_mean_L": 74.9,
+   "gutter_max_L": 101.7,
+   "deck_rgb_scale": 0.4531,
+   "highlight_knee": 1.0,
+   "gutter_PASS": true,
+   "control_timber_pct_on_open_water": 0.0,
+   "control_timber_pct_on_deck_centre": 100.0
+  },
+  {
+   "file": "deck/raft_deck_phone.png",
+   "size": [
+    1082,
+    2402
+   ],
+   "mode": "RGBA",
+   "md5": "fe1c59c297e5",
+   "key": "phone",
+   "raft_rect_in_plate": [
+    285,
+    265,
+    2559,
+    1232
+   ],
+   "deck_rect_in_view": [
+    26,
+    123,
+    1054,
+    1580
+   ],
+   "inset_px": 4,
+   "margin_px": 14,
+   "cells_punched": 40,
+   "gutter_px": 327760,
+   "gutter_share_of_board_rect": 0.2294,
+   "gutter_mean_L": 76.8,
+   "gutter_max_L": 102.3,
+   "deck_rgb_scale": 0.4576,
+   "highlight_knee": 1.0,
+   "gutter_PASS": true,
+   "control_timber_pct_on_open_water": 0.0,
+   "control_timber_pct_on_deck_centre": 100.0
+  }
+ ],
+ "boats": [
+  {
+   "file": "boats/t1_dinghy_idle.png",
+   "size": [
+    528,
+    679
+   ],
+   "mode": "RGBA",
+   "md5": "bde6f92f9035",
+   "tier": "t1_dinghy",
+   "state": "idle",
+   "gamma": 1.1547,
+   "volt_amp": 0.1093,
+   "lit_vs_idle_IoU": 1.0,
+   "bright_mean_hull": 138.0,
+   "sat_mean_hull": 0.619,
+   "mean_L_hull": 94.6
+  },
+  {
+   "file": "boats/t1_dinghy_lit.png",
+   "size": [
+    528,
+    679
+   ],
+   "mode": "RGBA",
+   "md5": "5c837cfa50a5",
+   "tier": "t1_dinghy",
+   "state": "lit",
+   "gamma": 1.1547,
+   "volt_amp": 0.1093,
+   "lit_vs_idle_IoU": 1.0,
+   "bright_mean_hull": 139.7,
+   "sat_mean_hull": 0.45,
+   "mean_L_hull": 110.9
+  },
+  {
+   "file": "boats/t2_sloop_idle.png",
+   "size": [
+    919,
+    946
+   ],
+   "mode": "RGBA",
+   "md5": "c727f3ab5374",
+   "tier": "t2_sloop",
+   "state": "idle",
+   "gamma": 1.0,
+   "volt_amp": 0.1203,
+   "lit_vs_idle_IoU": 1.0,
+   "bright_mean_hull": 125.9,
+   "sat_mean_hull": 0.534,
+   "mean_L_hull": 92.8
+  },
+  {
+   "file": "boats/t2_sloop_lit.png",
+   "size": [
+    919,
+    946
+   ],
+   "mode": "RGBA",
+   "md5": "261658bc6851",
+   "tier": "t2_sloop",
+   "state": "lit",
+   "gamma": 1.0,
+   "volt_amp": 0.1203,
+   "lit_vs_idle_IoU": 1.0,
+   "bright_mean_hull": 133.4,
+   "sat_mean_hull": 0.45,
+   "mean_L_hull": 108.6
+  },
+  {
+   "file": "boats/t3_galleon_idle.png",
+   "size": [
+    1054,
+    1098
+   ],
+   "mode": "RGBA",
+   "md5": "c5043605dbf5",
+   "tier": "t3_galleon",
+   "state": "idle",
+   "gamma": 1.0,
+   "volt_amp": 0.0514,
+   "lit_vs_idle_IoU": 1.0,
+   "bright_mean_hull": 116.4,
+   "sat_mean_hull": 0.514,
+   "mean_L_hull": 86.1
+  },
+  {
+   "file": "boats/t3_galleon_lit.png",
+   "size": [
+    1054,
+    1098
+   ],
+   "mode": "RGBA",
+   "md5": "c4c9fa148aae",
+   "tier": "t3_galleon",
+   "state": "lit",
+   "gamma": 1.0,
+   "volt_amp": 0.0514,
+   "lit_vs_idle_IoU": 1.0,
+   "bright_mean_hull": 116.7,
+   "sat_mean_hull": 0.45,
+   "mean_L_hull": 91.4
+  },
+  {
+   "file": "boats/t1_dinghy_shadow.png",
+   "size": [
+    528,
+    679
+   ],
+   "mode": "RGBA",
+   "md5": "cc24cd0f0a06",
+   "tier": "t1_dinghy",
+   "state": "shadow",
+   "note": "derived from the idle alpha: squashed 0.34, blurred 9 px, deep-channel tint"
+  },
+  {
+   "file": "boats/t2_sloop_shadow.png",
+   "size": [
+    919,
+    946
+   ],
+   "mode": "RGBA",
+   "md5": "af8670eaa86f",
+   "tier": "t2_sloop",
+   "state": "shadow",
+   "note": "derived from the idle alpha: squashed 0.34, blurred 9 px, deep-channel tint"
+  },
+  {
+   "file": "boats/t3_galleon_shadow.png",
+   "size": [
+    1054,
+    1098
+   ],
+   "mode": "RGBA",
+   "md5": "bdbcb4966436",
+   "tier": "t3_galleon",
+   "state": "shadow",
+   "note": "derived from the idle alpha: squashed 0.34, blurred 9 px, deep-channel tint"
+  }
+ ],
+ "gun": [
+  {
+   "file": "gun/gun_tl.png",
+   "size": [
+    164,
+    163
+   ],
+   "mode": "RGBA",
+   "md5": "71ea1d78aa31",
+   "corner": "tl",
+   "roi": [
+    96,
+    72,
+    268,
+    190
+   ],
+   "otsu_threshold_L": 113.6,
+   "otsu_class_means_L": [
+    54.1,
+    169.3
+   ],
+   "separation_L": 115.2,
+   "cut_px": 12314,
+   "cut_bbox_in_roi": [
+    24,
+    26,
+    188,
+    189
+   ],
+   "cut_bbox_in_view": [
+    111.2,
+    88.1,
+    213.8,
+    190.0
+   ],
+   "recoil_axis": [
+    -0.86,
+    0.51
+   ],
+   "recoil_headroom_plate_px": 18,
+   "headroom_PASS": true
+  },
+  {
+   "file": "gun/gun_tr.png",
+   "size": [
+    232,
+    177
+   ],
+   "mode": "RGBA",
+   "md5": "6c6df9c8180c",
+   "corner": "tr",
+   "roi": [
+    1186,
+    62,
+    1372,
+    196
+   ],
+   "otsu_threshold_L": 113.6,
+   "otsu_class_means_L": [
+    48.0,
+    173.2
+   ],
+   "separation_L": 125.2,
+   "cut_px": 17363,
+   "cut_bbox_in_roi": [
+    0,
+    34,
+    232,
+    211
+   ],
+   "cut_bbox_in_view": [
+    1186.2,
+    83.1,
+    1331.2,
+    193.8
+   ],
+   "recoil_axis": [
+    0.86,
+    0.51
+   ],
+   "recoil_headroom_plate_px": 20,
+   "headroom_PASS": true
+  },
+  {
+   "file": "gun/gun_bl.png",
+   "size": [
+    173,
+    146
+   ],
+   "mode": "RGBA",
+   "md5": "81502829c226",
+   "corner": "bl",
+   "roi": [
+    0,
+    636,
+    186,
+    760
+   ],
+   "otsu_threshold_L": 129.5,
+   "otsu_class_means_L": [
+    79.7,
+    176.2
+   ],
+   "separation_L": 96.4,
+   "cut_px": 11556,
+   "cut_bbox_in_roi": [
+    0,
+    38,
+    173,
+    184
+   ],
+   "cut_bbox_in_view": [
+    0.0,
+    660.0,
+    108.1,
+    751.2
+   ],
+   "recoil_axis": [
+    -0.9,
+    0.44
+   ],
+   "recoil_headroom_plate_px": 46,
+   "headroom_PASS": true
+  },
+  {
+   "file": "gun/gun_br.png",
+   "size": [
+    222,
+    198
+   ],
+   "mode": "RGBA",
+   "md5": "3ffb1f1374d8",
+   "corner": "br",
+   "roi": [
+    1286,
+    638,
+    1440,
+    762
+   ],
+   "otsu_threshold_L": 125.5,
+   "otsu_class_means_L": [
+    65.7,
+    178.3
+   ],
+   "separation_L": 112.6,
+   "cut_px": 22327,
+   "cut_bbox_in_roi": [
+    24,
+    0,
+    246,
+    198
+   ],
+   "cut_bbox_in_view": [
+    1301.2,
+    638.1,
+    1440.0,
+    761.9
+   ],
+   "recoil_axis": [
+    0.9,
+    0.44
+   ],
+   "recoil_headroom_plate_px": 31,
+   "headroom_PASS": true
+  },
+  {
+   "file": "gun/gun_left.png",
+   "size": [
+    240,
+    376
+   ],
+   "mode": "RGBA",
+   "md5": "0fe4150d4cea",
+   "corner": "left",
+   "roi": [
+    190,
+    1940,
+    430,
+    2330
+   ],
+   "otsu_threshold_L": 113.6,
+   "otsu_class_means_L": [
+    60.4,
+    163.4
+   ],
+   "separation_L": 103.0,
+   "cut_px": 57423,
+   "cut_bbox_in_roi": [
+    0,
+    14,
+    240,
+    390
+   ],
+   "cut_bbox_in_view": [
+    190.0,
+    1954.0,
+    430.0,
+    2330.0
+   ],
+   "recoil_axis": [
+    0.0,
+    1.0
+   ],
+   "recoil_headroom_plate_px": 59,
+   "headroom_PASS": true
+  },
+  {
+   "file": "gun/gun_right.png",
+   "size": [
+    220,
+    366
+   ],
+   "mode": "RGBA",
+   "md5": "ccc3d1e470fa",
+   "corner": "right",
+   "roi": [
+    720,
+    1930,
+    940,
+    2320
+   ],
+   "otsu_threshold_L": 117.5,
+   "otsu_class_means_L": [
+    63.3,
+    166.9
+   ],
+   "separation_L": 103.6,
+   "cut_px": 56945,
+   "cut_bbox_in_roi": [
+    0,
+    24,
+    220,
+    390
+   ],
+   "cut_bbox_in_view": [
+    720.0,
+    1954.0,
+    940.0,
+    2320.0
+   ],
+   "recoil_axis": [
+    0.0,
+    1.0
+   ],
+   "recoil_headroom_plate_px": 59,
+   "headroom_PASS": true
+  },
+  {
+   "file": "gun/base_desktop.png",
+   "size": [
+    2304,
+    1440
+   ],
+   "mode": "RGB",
+   "md5": "2e39661a8b9e",
+   "note": "backdrop with the four cannons cut out and inpainted"
+  },
+  {
+   "file": "gun/base_phone.png",
+   "size": [
+    1082,
+    2402
+   ],
+   "mode": "RGB",
+   "md5": "23cbb3160447",
+   "note": "phone backdrop with both deck cannons cut out and inpainted"
+  }
+ ],
+ "life": [
+  {
+   "file": "life/dolphin_rise.png",
+   "size": [
+    806,
+    1020
+   ],
+   "mode": "RGBA",
+   "md5": "a8d4dd279d2d",
+   "key_rgb": null,
+   "support_px": 302553,
+   "body_px": 299972,
+   "partial_px": 3997,
+   "partial_share_of_support": 0.0132,
+   "residue_pct": 0.0,
+   "residue_edge_ring_pct": 0.0,
+   "orphan_px_removed": 1580,
+   "components_kept": 1
+  },
+  {
+   "file": "life/dolphin_apex.png",
+   "size": [
+    1029,
+    724
+   ],
+   "mode": "RGBA",
+   "md5": "fe5fa71f413c",
+   "key_rgb": null,
+   "support_px": 297812,
+   "body_px": 295342,
+   "partial_px": 3985,
+   "partial_share_of_support": 0.0134,
+   "residue_pct": 0.0,
+   "residue_edge_ring_pct": 0.0,
+   "orphan_px_removed": 2558,
+   "components_kept": 1
+  },
+  {
+   "file": "life/dolphin_reentry.png",
+   "size": [
+    729,
+    1001
+   ],
+   "mode": "RGBA",
+   "md5": "5b81cceea160",
+   "key_rgb": null,
+   "support_px": 279050,
+   "body_px": 276502,
+   "partial_px": 4004,
+   "partial_share_of_support": 0.0143,
+   "residue_pct": 0.0,
+   "residue_edge_ring_pct": 0.0,
+   "orphan_px_removed": 2,
+   "components_kept": 1
+  },
+  {
+   "file": "life/tentacle.png",
+   "size": [
+    437,
+    2483
+   ],
+   "mode": "RGBA",
+   "md5": "9e7ae5132f16",
+   "key_rgb": null,
+   "support_px": 741583,
+   "body_px": 735701,
+   "partial_px": 9920,
+   "partial_share_of_support": 0.0134,
+   "residue_pct": 0.0,
+   "residue_edge_ring_pct": 0.0
+  }
+ ],
+ "fx": {
+  "muzzle": [
+   {
+    "file": "fx/muzzle_0.png",
+    "size": [
+     192,
+     192
+    ],
+    "alpha_max": 193.4,
+    "shoulder_px": 4642,
+    "additive_peak_L": 190.0
+   },
+   {
+    "file": "fx/muzzle_1.png",
+    "size": [
+     192,
+     192
+    ],
+    "alpha_max": 193.4,
+    "shoulder_px": 10775,
+    "additive_peak_L": 190.0
+   },
+   {
+    "file": "fx/muzzle_2.png",
+    "size": [
+     192,
+     192
+    ],
+    "alpha_max": 76.5,
+    "shoulder_px": 11039,
+    "additive_peak_L": 65.8
+   }
+  ],
+  "shell": [
+   {
+    "file": "fx/shell_0.png",
+    "size": [
+     40,
+     40
+    ],
+    "alpha_max": 255.0,
+    "shoulder_px": 96,
+    "additive_peak_L": 199.8
+   }
+  ],
+  "splash": [
+   {
+    "file": "fx/splash_0.png",
+    "size": [
+     160,
+     160
+    ],
+    "alpha_max": 209.1,
+    "shoulder_px": 3652,
+    "additive_peak_L": 186.6
+   },
+   {
+    "file": "fx/splash_1.png",
+    "size": [
+     160,
+     160
+    ],
+    "alpha_max": 163.2,
+    "shoulder_px": 6362,
+    "additive_peak_L": 145.7
+   },
+   {
+    "file": "fx/splash_2.png",
+    "size": [
+     160,
+     160
+    ],
+    "alpha_max": 117.3,
+    "shoulder_px": 9441,
+    "additive_peak_L": 104.7
+   },
+   {
+    "file": "fx/splash_3.png",
+    "size": [
+     160,
+     160
+    ],
+    "alpha_max": 71.4,
+    "shoulder_px": 11323,
+    "additive_peak_L": 63.7
+   }
+  ],
+  "wake": [
+   {
+    "file": "fx/wake_0.png",
+    "size": [
+     128,
+     128
+    ],
+    "alpha_max": 119.9,
+    "shoulder_px": 7368,
+    "additive_peak_L": 107.1
+   },
+   {
+    "file": "fx/wake_1.png",
+    "size": [
+     128,
+     128
+    ],
+    "alpha_max": 119.9,
+    "shoulder_px": 7368,
+    "additive_peak_L": 107.1
+   }
+  ],
+  "dolphin_splash": [
+   {
+    "file": "fx/dolphin_splash_0.png",
+    "size": [
+     192,
+     192
+    ],
+    "alpha_max": 219.9,
+    "shoulder_px": 3742,
+    "additive_peak_L": 196.3
+   },
+   {
+    "file": "fx/dolphin_splash_1.png",
+    "size": [
+     192,
+     192
+    ],
+    "alpha_max": 184.9,
+    "shoulder_px": 6470,
+    "additive_peak_L": 165.0
+   },
+   {
+    "file": "fx/dolphin_splash_2.png",
+    "size": [
+     192,
+     192
+    ],
+    "alpha_max": 149.8,
+    "shoulder_px": 9719,
+    "additive_peak_L": 133.7
+   },
+   {
+    "file": "fx/dolphin_splash_3.png",
+    "size": [
+     192,
+     192
+    ],
+    "alpha_max": 114.7,
+    "shoulder_px": 12923,
+    "additive_peak_L": 102.4
+   }
+  ]
+ },
+ "assembled": [
+  {
+   "file": "_qa/full_desktop.png",
+   "size": [
+    1440,
+    900
+   ],
+   "mode": "RGB",
+   "md5": "1b436551d7fc"
+  },
+  {
+   "file": "_qa/full_phone.png",
+   "size": [
+    1082,
+    2402
+   ],
+   "mode": "RGB",
+   "md5": "3f74e2bf716e"
+  }
+ ],
+ "composite_gates": [
+  {
+   "key": "desktop",
+   "reassembly_error_pct": 1.297,
+   "reassembly_window_px": 59731,
+   "band_water_px": 33964,
+   "band_water_mean_L": 38.0,
+   "band_water_max_L": 43.1,
+   "band_water_std_L": 5.5,
+   "band_water_PASS": true,
+   "band_deck_px": 85556,
+   "band_deck_mean_L": 68.0,
+   "band_deck_max_L": 101.7,
+   "band_deck_PASS": true,
+   "art_visible_share_of_screen": 0.5462
+  },
+  {
+   "key": "phone",
+   "reassembly_error_pct": 0.543,
+   "reassembly_window_px": 110991,
+   "band_water_px": 308202,
+   "band_water_mean_L": 29.1,
+   "band_water_max_L": 33.8,
+   "band_water_std_L": 1.8,
+   "band_water_PASS": true,
+   "band_deck_px": 396556,
+   "band_deck_mean_L": 73.8,
+   "band_deck_max_L": 102.4,
+   "band_deck_PASS": true,
+   "art_visible_share_of_screen": 0.4469
+  }
+ ],
+ "spend_usd": 1.5,
+ "generations": 10,
+ "model": "fal-ai/nano-banana-pro 2K"
+}

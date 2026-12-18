@@ -1,0 +1,429 @@
+{
+ "1_zone1_frames_desktop": {
+  "PASS": true,
+  "evidence": "v1-frames-desktop.json",
+  "numbers": {
+   "worktreeVsV6": {
+    "pins": 38,
+    "identicalPins": 38,
+    "totalDiffPx": 0,
+    "maxLevel": 0
+   },
+   "v6Noise": {
+    "pins": 38,
+    "identicalPins": 38,
+    "totalDiffPx": 0,
+    "maxLevel": 0
+   },
+   "mustFailControl": {
+    "pins": 38,
+    "identicalPins": 0,
+    "totalDiffPx": 461936,
+    "maxLevel": 2
+   }
+  }
+ },
+ "1_zone1_frames_phone": {
+  "PASS": true,
+  "evidence": "v1-frames-phone-camfix.json",
+  "numbers": {
+   "worktreeVsV6": {
+    "pins": 38,
+    "identicalPins": 38,
+    "totalDiffPx": 0,
+    "maxLevel": 0
+   },
+   "v6Noise": {
+    "pins": 38,
+    "identicalPins": 37,
+    "totalDiffPx": 5,
+    "maxLevel": 1
+   },
+   "mustFailControl": {
+    "pins": 38,
+    "identicalPins": 0,
+    "totalDiffPx": 6093458,
+    "maxLevel": 2
+   },
+   "nonIdenticalPins": [],
+   "allNonIdenticalInTheKnownV6FlakeStrip": true
+  }
+ },
+ "2_checks_22": {
+  "PASS": true,
+  "evidence": "checks-judged.json (raw: checks-raw.json)",
+  "numbers": {
+   "passed": 22,
+   "failed": []
+  }
+ },
+ "7_default_url_vs_HEAD": {
+  "PASS": true,
+  "evidence": "v-default.json",
+  "numbers": {
+   "desktop": {
+    "envRequests": 0,
+    "env": "undefined",
+    "eKey": "old",
+    "vsSecondLoad": [
+     {
+      "identical": true
+     },
+     {
+      "identical": true
+     },
+     {
+      "identical": true
+     }
+    ],
+    "vsHeadM1Files": [
+     {
+      "identical": true
+     },
+     {
+      "identical": true
+     },
+     {
+      "identical": true
+     }
+    ]
+   },
+   "phone": {
+    "envRequests": 0,
+    "env": "undefined",
+    "eKey": "old",
+    "vsSecondLoad": [
+     {
+      "identical": true
+     },
+     {
+      "identical": true
+     },
+     {
+      "identical": true
+     }
+    ],
+    "vsHeadM1Files": [
+     {
+      "identical": true
+     },
+     {
+      "identical": true
+     },
+     {
+      "identical": true
+     }
+    ]
+   }
+  }
+ },
+ "7_trace_1500": {
+  "PASS": true,
+  "evidence": "v-play.json",
+  "numbers": {
+   "N": 1500,
+   "offVsOff2": 0,
+   "offVsOnWorktree": 0,
+   "onV6VsOnWorktree": 0,
+   "control": 1179,
+   "distinctCells": 50,
+   "eatenEnd": "49",
+   "envReqsDefault": 0
+  }
+ },
+ "F1": {
+  "PASS": true,
+  "evidence": "v-f1-desktop-phone.json",
+  "numbers": {
+   "desktop": {
+    "worktree": [
+     171167,
+     0
+    ],
+    "v6Control": 90884
+   },
+   "phone": {
+    "worktree": [
+     399387,
+     0
+    ],
+    "v6Control": 139631
+   }
+  }
+ },
+ "F2": {
+  "PASS": true,
+  "evidence": "v-f23-desktop-phone.json",
+  "numbers": {
+   "desktop": [
+    [
+     21,
+     0,
+     0
+    ],
+    [
+     21,
+     0,
+     0
+    ]
+   ],
+   "phone": [
+    [
+     21,
+     0,
+     0
+    ],
+    [
+     21,
+     0,
+     0
+    ]
+   ]
+  }
+ },
+ "F3": {
+  "PASS": true,
+  "evidence": "v-f23-desktop-phone.json",
+  "numbers": {
+   "desktop": [
+    [
+     1000,
+     21,
+     0
+    ],
+    [
+     5000,
+     21,
+     0
+    ],
+    [
+     9000,
+     21,
+     0
+    ],
+    [
+     14321,
+     21,
+     0
+    ]
+   ],
+   "phone": [
+    [
+     1000,
+     0,
+     0
+    ],
+    [
+     5000,
+     21,
+     0
+    ],
+    [
+     9000,
+     21,
+     0
+    ],
+    [
+     14321,
+     21,
+     0
+    ]
+   ]
+  }
+ },
+ "F4": {
+  "PASS": true,
+  "evidence": "v-f4.json",
+  "numbers": {
+   "capwnEqual": true,
+   "restartMotionEqual": true,
+   "controlCaught": true
+  }
+ },
+ "F5": {
+  "PASS": true,
+  "evidence": "v-f5-gpu.json",
+  "numbers": {
+   "worktree": [
+    {
+     "FN1": {
+      "n": 531,
+      "n2": 0,
+      "max": 2
+     },
+     "FB": {
+      "n": 624,
+      "n2": 0,
+      "max": 2
+     }
+    },
+    {
+     "FN1": {
+      "n": 494,
+      "n2": 0,
+      "max": 2
+     },
+     "FB": {
+      "n": 550,
+      "n2": 0,
+      "max": 2
+     }
+    }
+   ],
+   "eps0Control": [
+    {
+     "FN1": {
+      "n": 1210,
+      "n2": 329,
+      "max": 19
+     },
+     "FB": {
+      "n": 1066,
+      "n2": 160,
+      "max": 19
+     }
+    },
+    {
+     "FN1": {
+      "n": 1203,
+      "n2": 326,
+      "max": 19
+     },
+     "FB": {
+      "n": 1004,
+      "n2": 158,
+      "max": 19
+     }
+    }
+   ],
+   "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 SUPER (0x00002783) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+  }
+ },
+ "F6": {
+  "PASS": true,
+  "evidence": "n/a: not a gate (m1/BUILD-LOG-M1.md F table: \"not in the brief's list of gates\"; verotty VERDICT gates F1-F5 and F7)",
+  "numbers": null,
+  "notAGate": true
+ },
+ "F7": {
+  "PASS": true,
+  "evidence": "b-faults-a.json (ref census + case ztestBubble20s_F7)",
+  "numbers": {
+   "zone1Only": 14000,
+   "withZtest20sBubble": 20200
+  }
+ },
+ "faults_m1": {
+  "PASS": true,
+  "evidence": "b-faults-a.json + b-faults-b.json",
+  "numbers": {
+   "cases": 12,
+   "pass": 12,
+   "failed": []
+  }
+ },
+ "faults_range": {
+  "PASS": true,
+  "evidence": "b-faults-a.json + b-faults-b.json",
+  "numbers": {
+   "cases": 37,
+   "pass": 37,
+   "failed": []
+  }
+ },
+ "faults_inject": {
+  "PASS": true,
+  "evidence": "b-faults-a.json + b-faults-b.json",
+  "numbers": {
+   "cases": 4,
+   "pass": 4,
+   "failed": []
+  }
+ },
+ "faults_m0": {
+  "PASS": true,
+  "evidence": "b-faults-a.json + b-faults-b.json",
+  "numbers": {
+   "cases": 2,
+   "pass": 2,
+   "failed": []
+  }
+ },
+ "faults_engineMd5": [
+  "2779e7d626fb8c09b074161b9c5362b2",
+  "2779e7d626fb8c09b074161b9c5362b2"
+ ],
+ "4_planner": {
+  "PASS": true,
+  "evidence": "b-planner.json",
+  "numbers": {
+   "drift": {
+    "v7NearCollisions": 1728,
+    "v7bNearCollisions": 0,
+    "v7bShifted": 1767,
+    "v7bSkipped": 0,
+    "v7bMinStartGap": 1000,
+    "v7bMinPopGap": 1000,
+    "zone1StartsDiffer": 0,
+    "eventAt": [
+     800,
+     0,
+     0,
+     0
+    ]
+   },
+   "samePeriod": {
+    "v7NearCollisions": 0,
+    "v7bNearCollisions": 0,
+    "v7bShifted": 0,
+    "v7bSkipped": 0,
+    "v7bMinStartGap": 1715,
+    "v7bMinPopGap": 1715,
+    "zone1StartsDiffer": 0,
+    "eventAt": [
+     800,
+     0,
+     0,
+     0
+    ]
+   },
+   "noSlack": {
+    "v7NearCollisions": 3195,
+    "v7bNearCollisions": 0,
+    "v7bShifted": 0,
+    "v7bSkipped": 3260,
+    "v7bMinStartGap": 1001,
+    "v7bMinPopGap": 1001,
+    "zone1StartsDiffer": 0,
+    "eventAt": [
+     721,
+     0,
+     79,
+     0
+    ]
+   }
+  }
+ },
+ "5_laneAlpha": {
+  "PASS": true,
+  "evidence": "b-lanealpha.json",
+  "numbers": {
+   "maskNotEmpty": true,
+   "controlSteamOnLanes": true,
+   "la0LanesUntouched": true,
+   "la03Capped": true,
+   "offLaneSameForEveryLaneAlpha": true,
+   "ztestReadyEveryArm": true
+  }
+ },
+ "_engineMd5InOutputs": [
+  null,
+  null,
+  null,
+  "2779e7d626fb8c09b074161b9c5362b2",
+  "2779e7d626fb8c09b074161b9c5362b2",
+  "2779e7d626fb8c09b074161b9c5362b2",
+  "2779e7d626fb8c09b074161b9c5362b2"
+ ],
+ "_allPass": true
+}

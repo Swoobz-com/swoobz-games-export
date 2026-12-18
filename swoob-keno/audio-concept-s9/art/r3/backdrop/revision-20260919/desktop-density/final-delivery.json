@@ -1,0 +1,148 @@
+{
+  "verdict": "FAIL",
+  "cost_this_round": 0.3,
+  "cumulative_r3": 2.7,
+  "generation_count_this_round": 1,
+  "keep_files": 43,
+  "keep_changes": [],
+  "transforms": {
+    "source_size": [
+      5248,
+      3264
+    ],
+    "view": [
+      1440,
+      900
+    ],
+    "source_crop": [
+      12.800000000000182,
+      2.2737367544323206e-13,
+      5222.4,
+      3263.9999999999995
+    ],
+    "offset": [
+      12.800000000000182,
+      2.2737367544323206e-13
+    ],
+    "zoom": 1.0,
+    "source_to_view_scale": 0.2757352941176471,
+    "source_to_shipped_scale": [
+      0.5514705882352942,
+      0.5514705882352942
+    ],
+    "shipped": [
+      2880,
+      1800
+    ],
+    "raft_view": [
+      417,
+      84,
+      1003,
+      431
+    ],
+    "raft_shipped": [
+      834,
+      168,
+      2006,
+      862
+    ],
+    "rgb_multiply_raft": 0.9992397427558899,
+    "rgb_multiply_outer": 1.018067717552185,
+    "highlight_shoulder": "RGB-ratio-preserving cap L157.5 inside requested band",
+    "highlight_shoulder_pixels": 74,
+    "repairs": "NONE; water has only cover resampling and RGB exposure",
+    "keying": "N/A, opaque full-bleed environment",
+    "guns": {
+      "upper_left": {
+        "view_bbox": [
+          299,
+          320,
+          401,
+          430
+        ]
+      },
+      "upper_right": {
+        "view_bbox": [
+          1020,
+          324,
+          1120,
+          434
+        ]
+      },
+      "lower_left": {
+        "view_bbox": [
+          464,
+          543,
+          563,
+          648
+        ]
+      },
+      "lower_right": {
+        "view_bbox": [
+          875,
+          543,
+          973,
+          649
+        ]
+      }
+    },
+    "cannon_bbox_method": "conservative hand-marked gun/carriage/platform envelopes, not alpha segmentation",
+    "procedural_registration": false
+  },
+  "cannons": {
+    "upper_left": {
+      "bbox_view": [
+        299,
+        320,
+        401,
+        430
+      ],
+      "inside_x420_1000_y440_830": false,
+      "above_y440": true,
+      "visible_bbox_fraction_under_live_chrome": 0.08064555590507148,
+      "producer_observation": "platform joins continuous jetty/stone arm from fort, not floating pallet"
+    },
+    "upper_right": {
+      "bbox_view": [
+        1020,
+        324,
+        1120,
+        434
+      ],
+      "inside_x420_1000_y440_830": false,
+      "above_y440": true,
+      "visible_bbox_fraction_under_live_chrome": 0.992124420677362,
+      "producer_observation": "platform joins continuous jetty/stone arm from fort, not floating pallet"
+    },
+    "lower_left": {
+      "bbox_view": [
+        464,
+        543,
+        563,
+        648
+      ],
+      "inside_x420_1000_y440_830": true,
+      "above_y440": false,
+      "visible_bbox_fraction_under_live_chrome": 1.0,
+      "producer_observation": "platform joins continuous jetty/stone arm from fort, not floating pallet"
+    },
+    "lower_right": {
+      "bbox_view": [
+        875,
+        543,
+        973,
+        649
+      ],
+      "inside_x420_1000_y440_830": true,
+      "above_y440": false,
+      "visible_bbox_fraction_under_live_chrome": 1.0,
+      "producer_observation": "platform joins continuous jetty/stone arm from fort, not floating pallet"
+    }
+  },
+  "jev": {
+    "not_approved": {
+      "type": "noul",
+      "noul": 0.94
+    }
+  }
+}

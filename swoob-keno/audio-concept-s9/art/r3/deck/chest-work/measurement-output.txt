@@ -1,0 +1,310 @@
+{
+  "idle_face_L": {
+    "value": 140.3367469948948,
+    "unit": "",
+    "target": "135..145",
+    "status": "PASS"
+  },
+  "idle_face_S": {
+    "value": 118.09925842285156,
+    "unit": "",
+    "target": "110..125",
+    "status": "PASS"
+  },
+  "logs_vs_face_deltaL": {
+    "value": 0.9734729811837894,
+    "unit": "",
+    "target": "<=20",
+    "status": "PASS"
+  },
+  "taper": {
+    "value": 1.7543859649122806,
+    "unit": "%",
+    "target": "<=6pct",
+    "status": "PASS"
+  },
+  "canvas_width": {
+    "value": 352.0,
+    "unit": "px",
+    "target": "352",
+    "status": "PASS"
+  },
+  "aspect": {
+    "value": 1.1,
+    "unit": "",
+    "target": "1.10",
+    "status": "PASS"
+  },
+  "left_log_width": {
+    "value": 12.215909090909092,
+    "unit": "%",
+    "target": "12..14pct",
+    "status": "PASS"
+  },
+  "right_log_width": {
+    "value": 13.352272727272727,
+    "unit": "%",
+    "target": "12..14pct",
+    "status": "PASS"
+  },
+  "face_width": {
+    "value": 74.43181818181817,
+    "unit": "%",
+    "target": ">=72pct",
+    "status": "PASS"
+  },
+  "lit_face_L": {
+    "value": 210.02148546952353,
+    "unit": "",
+    "target": "200..220",
+    "status": "PASS"
+  },
+  "lit_face_hue": {
+    "value": 47.08110809326172,
+    "unit": "degrees",
+    "target": "44..50deg",
+    "status": "PASS"
+  },
+  "lit_log_deltaL": {
+    "value": 0.0,
+    "unit": "",
+    "target": "<=15",
+    "status": "PASS"
+  },
+  "raft_alpha_IoU": {
+    "value": 1.0,
+    "unit": "",
+    "target": ">=0.98",
+    "status": "PASS"
+  },
+  "plank_vs_outline_contrast_min": {
+    "value": 3.8014649707275923,
+    "unit": ":1",
+    "target": ">=3",
+    "status": "PASS"
+  },
+  "bloom_reach": {
+    "value": 27.0,
+    "unit": "sourcepx",
+    "target": "20..30sourcepx",
+    "status": "PASS"
+  },
+  "shadow_L_reduction_peak": {
+    "value": 45.09803921568628,
+    "unit": "%",
+    "target": "45pct +/-0.5",
+    "status": "PASS"
+  },
+  "shadow_falloff_88px": {
+    "value": 13.5,
+    "unit": "displaypx",
+    "target": "12..16displaypx",
+    "status": "PASS"
+  },
+  "chest_body_IoU_min": {
+    "value": 1.0,
+    "unit": "",
+    "target": ">=0.95",
+    "status": "PASS"
+  },
+  "chest_body_width": {
+    "value": 61.36363636363637,
+    "unit": "%",
+    "target": "60..70pct",
+    "status": "PASS"
+  },
+  "chest_minimum_canvas_margin": {
+    "value": 15.056818181818182,
+    "unit": "%",
+    "target": ">=15pct",
+    "status": "PASS"
+  },
+  "coin_count": {
+    "value": 10.0,
+    "unit": "",
+    "target": "8..12",
+    "status": "PASS"
+  }
+}
+ASSETS {
+  "raft_cell.png": {
+    "size": [
+      352,
+      320
+    ],
+    "bytes": 82585,
+    "alpha_bbox": [
+      0,
+      0,
+      352,
+      320
+    ],
+    "sha256": "44328411eebc31801660802ef09bb4a81acef415268f3f9e8374d2f95beafada",
+    "edge_green_excess_max_255": 0.0,
+    "edge_green_excess_mean_255": 0.0,
+    "spill_status": "PASS",
+    "brightest_channel_mean_opaque": 168.27865349652316,
+    "S_mean_opaque": 0.46254998445510864,
+    "rest_headroom_status": "FAIL"
+  },
+  "raft_cell_lit.png": {
+    "size": [
+      352,
+      320
+    ],
+    "bytes": 78401,
+    "alpha_bbox": [
+      0,
+      0,
+      352,
+      320
+    ],
+    "sha256": "358f2cdbd9f9c3571fcbbdd8699677ae1f538e44433718f28e5ec71d7e807f03",
+    "edge_green_excess_max_255": 0.0,
+    "edge_green_excess_mean_255": 0.0,
+    "spill_status": "PASS",
+    "brightest_channel_mean_opaque": 200.84364515584878,
+    "S_mean_opaque": 0.48566487431526184,
+    "rest_headroom_status": "FAIL"
+  },
+  "raft_cell_glow.png": {
+    "size": [
+      416,
+      384
+    ],
+    "bytes": 11905,
+    "alpha_bbox": [
+      5,
+      5,
+      411,
+      379
+    ],
+    "sha256": "ebd124ff221232b3e5e0fec3f405e6d74bc836a1969377261d90cc8128b8c3c0",
+    "edge_green_excess_max_255": 0.0,
+    "edge_green_excess_mean_255": 0.0,
+    "spill_status": "PASS",
+    "brightest_channel_mean_opaque": null,
+    "S_mean_opaque": null,
+    "rest_headroom_status": "N/A"
+  },
+  "raft_cell_shadow.png": {
+    "size": [
+      704,
+      576
+    ],
+    "bytes": 12899,
+    "alpha_bbox": [
+      62,
+      239,
+      643,
+      530
+    ],
+    "sha256": "4f5dd1b721d8a0194506b8c6cf03314a80f788ea6d38f6afeb7c4706772c29fb",
+    "edge_green_excess_max_255": 0.0,
+    "edge_green_excess_mean_255": 0.0,
+    "spill_status": "PASS",
+    "brightest_channel_mean_opaque": null,
+    "S_mean_opaque": null,
+    "rest_headroom_status": "N/A"
+  },
+  "chest_closed.png": {
+    "size": [
+      352,
+      352
+    ],
+    "bytes": 64461,
+    "alpha_bbox": [
+      80,
+      112,
+      298,
+      291
+    ],
+    "sha256": "f5a67fbe0b9e88d5a70248e91d46c788a3c8555eb49685ed66901fe925391b3e",
+    "edge_green_excess_max_255": 0.0,
+    "edge_green_excess_mean_255": 0.0,
+    "spill_status": "PASS",
+    "brightest_channel_mean_opaque": 140.20995747696668,
+    "S_mean_opaque": 0.8251444697380066,
+    "rest_headroom_status": "PASS"
+  },
+  "chest_mid.png": {
+    "size": [
+      352,
+      352
+    ],
+    "bytes": 79493,
+    "alpha_bbox": [
+      67,
+      81,
+      298,
+      291
+    ],
+    "sha256": "50dedbdd00817d7c80a223cf065255291d9f969dd9cf6821e880e90a6948fd73",
+    "edge_green_excess_max_255": 0.0,
+    "edge_green_excess_mean_255": 0.0,
+    "spill_status": "PASS",
+    "brightest_channel_mean_opaque": 145.75177370030582,
+    "S_mean_opaque": 0.8239510655403137,
+    "rest_headroom_status": "PASS"
+  },
+  "chest_open.png": {
+    "size": [
+      352,
+      352
+    ],
+    "bytes": 82624,
+    "alpha_bbox": [
+      54,
+      53,
+      298,
+      291
+    ],
+    "sha256": "df674778f29372133ccf04547084aa32ebd73b25b9ac539bc35f3cd54511a790",
+    "edge_green_excess_max_255": 0.0,
+    "edge_green_excess_mean_255": 0.0,
+    "spill_status": "PASS",
+    "brightest_channel_mean_opaque": 126.01048206731159,
+    "S_mean_opaque": 0.8426215648651123,
+    "rest_headroom_status": "PASS"
+  },
+  "chest_coins.png": {
+    "size": [
+      352,
+      352
+    ],
+    "bytes": 42069,
+    "alpha_bbox": [
+      85,
+      53,
+      295,
+      198
+    ],
+    "sha256": "899355337c9ecf36bef9efee27cb1462fa4e0dd2ec5434bf249d84155c861595",
+    "edge_green_excess_max_255": 0.0,
+    "edge_green_excess_mean_255": 0.0,
+    "spill_status": "PASS",
+    "brightest_channel_mean_opaque": 237.69233494744302,
+    "S_mean_opaque": 0.7392415404319763,
+    "rest_headroom_status": "FAIL"
+  },
+  "chest_shadow.png": {
+    "size": [
+      352,
+      352
+    ],
+    "bytes": 4306,
+    "alpha_bbox": [
+      0,
+      234,
+      352,
+      327
+    ],
+    "sha256": "2c149903b0f8aa453cd5691d3e4bc1e984ac78e4008f906e9bf41ff8a64766e3",
+    "edge_green_excess_max_255": 0.0,
+    "edge_green_excess_mean_255": 0.0,
+    "spill_status": "PASS",
+    "brightest_channel_mean_opaque": null,
+    "S_mean_opaque": null,
+    "rest_headroom_status": "N/A"
+  }
+}

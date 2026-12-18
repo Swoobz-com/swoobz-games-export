@@ -1,0 +1,558 @@
+{
+ "patched": "LOAD_STALL_MS=4000, tick 250 ms, window 4000-4250 ms",
+ "scen": [
+  {
+   "name": "S1-index-hang",
+   "settledAtMs": 5961,
+   "st": {
+    "ready": false,
+    "failed": "load timed out (no progress for 4000 ms, 5079 ms measured; stage: zones.json)",
+    "settled": false,
+    "inflight": 0,
+    "notes": [],
+    "zones": [],
+    "z2surf": 0,
+    "z1surf": 0,
+    "total": 0
+   },
+   "cbs": [
+    [
+     5914,
+     false
+    ]
+   ],
+   "liveTimers": 0,
+   "timersTotal": 17,
+   "drops": [
+    [
+     5920,
+     "EnvWorld: could not load load timed out (no progress for 4000 ms, 5079 ms measured; stage: zones.json); staying on the old board"
+    ]
+   ],
+   "cdpPending": 0,
+   "cdpEnds": {
+    "fail:net::ERR_ABORTED": 1
+   },
+   "pageErrs": [],
+   "bad": [],
+   "ok": true
+  },
+  {
+   "name": "S2-z1-manifest-hang",
+   "settledAtMs": 6660,
+   "st": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0,
+    "notes": [
+     "lane cut: 18 lane cells subtracted from the flow of 989,241",
+     "lane cut: 5 lane cells subtracted from the flow of 1331,234",
+     "flow exclude: 1 footprints subtracted from the flow of 1331,234",
+     "lane cut: 21 lane cells subtracted from the flow of 1512,239",
+     "flow exclude: 1 footprints subtracted from the flow of 1512,239",
+     "zones not loaded: zone1"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": false,
+      "joinMs": null,
+      "failed": "load timed out (no progress for 4000 ms, 4688 ms measured; stage: zone zone1)",
+      "fin": true,
+      "inflight": 0
+     },
+     {
+      "id": "zone2",
+      "ready": true,
+      "joinMs": 1699,
+      "failed": null,
+      "fin": true,
+      "inflight": 0
+     }
+    ],
+    "z2surf": 31,
+    "z1surf": 0,
+    "total": 3089467
+   },
+   "cbs": [
+    [
+     1998,
+     true
+    ]
+   ],
+   "liveTimers": 0,
+   "timersTotal": 18,
+   "drops": [
+    [
+     6575,
+     "EnvWorld: zone zone1: could not load load timed out (no progress for 4000 ms, 4688 ms measured; stage: zone zone1); this zone stays on the old board (the other zones are not affected)"
+    ]
+   ],
+   "cdpPending": 0,
+   "cdpEnds": {
+    "fin": 8,
+    "fail:net::ERR_ABORTED": 1
+   },
+   "pageErrs": [],
+   "bad": [],
+   "ok": true
+  },
+  {
+   "name": "S3-both-manifests-hang",
+   "settledAtMs": 6252,
+   "st": {
+    "ready": false,
+    "failed": "no zone (zone1: load timed out (no progress for 4000 ms, 4255 ms measured; stage: zone zone1); zone2: load timed out (no progress for 4000 ms, 4255 ms",
+    "settled": false,
+    "inflight": 0,
+    "notes": [],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": false,
+      "joinMs": null,
+      "failed": "load timed out (no progress for 4000 ms, 4255 ms measured; stage: zone zone1)",
+      "fin": true,
+      "inflight": 0
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "joinMs": null,
+      "failed": "load timed out (no progress for 4000 ms, 4255 ms measured; stage: zone zone2)",
+      "fin": true,
+      "inflight": 0
+     }
+    ],
+    "z2surf": 0,
+    "z1surf": 0,
+    "total": 0
+   },
+   "cbs": [
+    [
+     6199,
+     false
+    ]
+   ],
+   "liveTimers": 0,
+   "timersTotal": 18,
+   "drops": [
+    [
+     6206,
+     "EnvWorld: zone zone1: could not load load timed out (no progress for 4000 ms, 4255 ms measured; stage: zone zone1); this zone stays on the old board (the other zones are not affected)"
+    ],
+    [
+     6206,
+     "EnvWorld: zone zone2: could not load load timed out (no progress for 4000 ms, 4255 ms measured; stage: zone zone2); this zone stays on the old board (the other zones are not affected)"
+    ],
+    [
+     6206,
+     "EnvWorld: could not load no zone (zone1: load timed out (no progress for 4000 ms, 4255 ms measured; stage: zone zone1); zone2: load timed out (no progress for 4000 ms, 4255 ms measured; stage: zone zo"
+    ]
+   ],
+   "cdpPending": 0,
+   "cdpEnds": {
+    "fin": 1,
+    "fail:net::ERR_ABORTED": 2
+   },
+   "pageErrs": [],
+   "bad": [],
+   "ok": true
+  },
+  {
+   "name": "S4-z2-images-hang",
+   "settledAtMs": 6015,
+   "st": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "joinMs": 1719,
+      "failed": null,
+      "fin": true,
+      "inflight": 0
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "joinMs": null,
+      "failed": "load timed out (no progress for 4000 ms, 4779 ms measured; stage: zone zone2)",
+      "fin": true,
+      "inflight": 0
+     }
+    ],
+    "z2surf": 0,
+    "z1surf": 107,
+    "total": 7233730
+   },
+   "cbs": [
+    [
+     1819,
+     true
+    ]
+   ],
+   "liveTimers": 0,
+   "timersTotal": 17,
+   "drops": [
+    [
+     5957,
+     "EnvWorld: zone zone2: could not load load timed out (no progress for 4000 ms, 4779 ms measured; stage: zone zone2); this zone stays on the old board (the other zones are not affected)"
+    ]
+   ],
+   "cdpPending": 0,
+   "cdpEnds": {
+    "fin": 90,
+    "fail:net::ERR_ABORTED": 6
+   },
+   "pageErrs": [],
+   "bad": [],
+   "ok": true
+  },
+  {
+   "name": "S5-z2-serial-slow-progress",
+   "settledAtMs": 9362,
+   "st": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "lane cut: 18 lane cells subtracted from the flow of 989,241",
+     "lane cut: 5 lane cells subtracted from the flow of 1331,234",
+     "flow exclude: 1 footprints subtracted from the flow of 1331,234",
+     "lane cut: 21 lane cells subtracted from the flow of 1512,239",
+     "flow exclude: 1 footprints subtracted from the flow of 1512,239"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "joinMs": 1587,
+      "failed": null,
+      "fin": true,
+      "inflight": 0
+     },
+     {
+      "id": "zone2",
+      "ready": true,
+      "joinMs": 9221,
+      "failed": null,
+      "fin": true,
+      "inflight": 0
+     }
+    ],
+    "z2surf": 31,
+    "z1surf": 107,
+    "total": 10051837
+   },
+   "cbs": [
+    [
+     1681,
+     true
+    ]
+   ],
+   "liveTimers": 0,
+   "timersTotal": 32,
+   "drops": [],
+   "cdpPending": 0,
+   "cdpEnds": {
+    "fin": 96
+   },
+   "pageErrs": [],
+   "bad": [],
+   "ok": true
+  },
+  {
+   "name": "S6-z2-one-image-hangs",
+   "settledAtMs": 6696,
+   "st": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "joinMs": 2264,
+      "failed": null,
+      "fin": true,
+      "inflight": 0
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "joinMs": null,
+      "failed": "load timed out (no progress for 4000 ms, 4137 ms measured; stage: zone zone2)",
+      "fin": true,
+      "inflight": 0
+     }
+    ],
+    "z2surf": 0,
+    "z1surf": 107,
+    "total": 7233730
+   },
+   "cbs": [
+    [
+     2462,
+     true
+    ]
+   ],
+   "liveTimers": 0,
+   "timersTotal": 19,
+   "drops": [
+    [
+     6685,
+     "EnvWorld: zone zone2: could not load load timed out (no progress for 4000 ms, 4137 ms measured; stage: zone zone2); this zone stays on the old board (the other zones are not affected)"
+    ]
+   ],
+   "cdpPending": 0,
+   "cdpEnds": {
+    "fin": 95,
+    "fail:net::ERR_ABORTED": 1
+   },
+   "pageErrs": [],
+   "bad": [],
+   "ok": true
+  },
+  {
+   "name": "S7-z1-one-frame-hangs",
+   "settledAtMs": 6053,
+   "st": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0,
+    "notes": [
+     "lane cut: 18 lane cells subtracted from the flow of 989,241",
+     "lane cut: 5 lane cells subtracted from the flow of 1331,234",
+     "flow exclude: 1 footprints subtracted from the flow of 1331,234",
+     "lane cut: 21 lane cells subtracted from the flow of 1512,239",
+     "flow exclude: 1 footprints subtracted from the flow of 1512,239",
+     "zones not loaded: zone1"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": false,
+      "joinMs": null,
+      "failed": "load timed out (no progress for 4000 ms, 4155 ms measured; stage: zone zone1)",
+      "fin": true,
+      "inflight": 0
+     },
+     {
+      "id": "zone2",
+      "ready": true,
+      "joinMs": 1743,
+      "failed": null,
+      "fin": true,
+      "inflight": 0
+     }
+    ],
+    "z2surf": 31,
+    "z1surf": 0,
+    "total": 3089467
+   },
+   "cbs": [
+    [
+     1838,
+     true
+    ]
+   ],
+   "liveTimers": 0,
+   "timersTotal": 17,
+   "drops": [
+    [
+     5966,
+     "EnvWorld: zone zone1: could not load load timed out (no progress for 4000 ms, 4155 ms measured; stage: zone zone1); this zone stays on the old board (the other zones are not affected)"
+    ]
+   ],
+   "cdpPending": 0,
+   "cdpEnds": {
+    "fin": 95,
+    "fail:net::ERR_ABORTED": 1
+   },
+   "pageErrs": [],
+   "bad": [],
+   "ok": true
+  },
+  {
+   "name": "S9-sprites-sync-throw",
+   "settledAtMs": 2088,
+   "st": {
+    "ready": false,
+    "failed": "sprites (inject-sprites)",
+    "settled": false,
+    "inflight": 0,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": false,
+      "joinMs": 1757,
+      "failed": null,
+      "fin": true,
+      "inflight": 0
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "joinMs": null,
+      "failed": null,
+      "fin": false,
+      "inflight": 0
+     }
+    ],
+    "z2surf": 0,
+    "z1surf": 0,
+    "total": 0
+   },
+   "cbs": [
+    [
+     1862,
+     false
+    ]
+   ],
+   "liveTimers": 0,
+   "timersTotal": 2,
+   "drops": [],
+   "cdpPending": 0,
+   "cdpEnds": {
+    "fin": 96
+   },
+   "pageErrs": [],
+   "bad": [],
+   "ok": true
+  },
+  {
+   "name": "S9old-sprites-sync-throw-911f7ebe",
+   "settledAtMs": 2209,
+   "st": {
+    "ready": false,
+    "failed": "the global load steps (inject-sprites)",
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "lane cut: 18 lane cells subtracted from the flow of 989,241",
+     "lane cut: 5 lane cells subtracted from the flow of 1331,234",
+     "flow exclude: 1 footprints subtracted from the flow of 1331,234",
+     "lane cut: 21 lane cells subtracted from the flow of 1512,239",
+     "flow exclude: 1 footprints subtracted from the flow of 1512,239"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": false,
+      "failed": null
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": null
+     }
+    ],
+    "z2surf": 0,
+    "z1surf": 0,
+    "total": 0
+   },
+   "cbs": [
+    [
+     2070,
+     false
+    ]
+   ],
+   "liveTimers": 0,
+   "timersTotal": 1,
+   "drops": [],
+   "cdpPending": 0,
+   "cdpEnds": {
+    "fin": 96
+   },
+   "pageErrs": [],
+   "bad": [],
+   "ok": true
+  },
+  {
+   "name": "S8-z2-manifest-slow",
+   "settledAtMs": 2746,
+   "st": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "lane cut: 18 lane cells subtracted from the flow of 989,241",
+     "lane cut: 5 lane cells subtracted from the flow of 1331,234",
+     "flow exclude: 1 footprints subtracted from the flow of 1331,234",
+     "lane cut: 21 lane cells subtracted from the flow of 1512,239",
+     "flow exclude: 1 footprints subtracted from the flow of 1512,239"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "joinMs": 1695,
+      "failed": null,
+      "fin": true,
+      "inflight": 0
+     },
+     {
+      "id": "zone2",
+      "ready": true,
+      "joinMs": 2578,
+      "failed": null,
+      "fin": true,
+      "inflight": 0
+     }
+    ],
+    "z2surf": 31,
+    "z1surf": 107,
+    "total": 10051837
+   },
+   "cbs": [
+    [
+     1787,
+     true
+    ]
+   ],
+   "liveTimers": 0,
+   "timersTotal": 5,
+   "drops": [],
+   "cdpPending": 0,
+   "cdpEnds": {
+    "fin": 96
+   },
+   "pageErrs": [],
+   "bad": [],
+   "ok": true
+  }
+ ]
+}

@@ -1,0 +1,166 @@
+{
+ "instrument": "ambient layer (lava + sparks, no cast) for all 720 frames; stride-3 grid of the whole desktop canvas; hotspot and lane pixels at full resolution",
+ "determinism_same_clock_bytes_equal": true,
+ "reduced_bytes_equal_across_clocks": true,
+ "reduced_equals_still": true,
+ "control_full_motion_equal_across_clocks": {
+  "value": false,
+  "expected": false,
+  "note": "the same identity check on the FULL layer must fail (it moves)"
+ },
+ "loop_seam_bytes_equal_clock0_vs_12000": true,
+ "cast_identical_full_vs_reduced": true,
+ "lane_max_dL": {
+  "value": 0.0,
+  "limit": 3.0,
+  "pass": true
+ },
+ "control_spark_on_lane": {
+  "lane_max_dL": 27.49,
+  "pass": false,
+  "expected_pass": false
+ },
+ "sparks": {
+  "sites": 16,
+  "sites_used_per_loop": 8,
+  "events_per_loop": 8,
+  "mean_interval_s": 1.5,
+  "min_gap_ms": 1385.4,
+  "duration_ms": 380.0,
+  "max_visible_at_once": 1,
+  "alpha_max": 0.35,
+  "blob_diameter_px_at_alpha_0.02": 4.79,
+  "trail_incl_rise_px": 10.79,
+  "min_site_distance_to_lane_px": 20.6,
+  "min_site_distance_to_hotspot_px": 5.0,
+  "pass": true
+ },
+ "control_sparks_too_dense": {
+  "min_gap_ms": 100.0,
+  "max_visible": 4,
+  "pass": false,
+  "expected_pass": false
+ },
+ "hotspot": {
+  "pixels": 13977,
+  "L_threshold": 64.89,
+  "max_peak_over_still_L": 0.716,
+  "limit": 1.0,
+  "max_range_L_over_loop": 1.66,
+  "max_amplitude_above_0.3Hz_L": 0.07,
+  "pass": true
+ },
+ "control_hotspot_plus5": {
+  "max_peak_over_still_L": 5.716,
+  "pass": false,
+  "expected_pass": false,
+  "note": "the same frames with +5 L* on the hotspot set (the instrument reads the peak the same way)"
+ },
+ "pool_brightest_L_still": 99.7,
+ "pool_brightest_L_any_frame": 100.0,
+ "area_in_motion": {
+  "definition": "share of the whole canvas whose L* changes by > 1 within 250 ms (instant, perceptible)",
+  "max_pct": 0.45,
+  "mean_pct": 0.42,
+  "limit_pct": 4.0,
+  "pass": true,
+  "context_pct_differs_from_still_by_gt2L_max": 2.21,
+  "context_pool_share_of_canvas_pct": 12.32
+ },
+ "control_area_amp_x4": {
+  "max_pct": 7.54,
+  "pass": false,
+  "expected_pass": false,
+  "same_instrument_on_the_real_params_pct": 0.42
+ },
+ "speed_instrument_check": {
+  "single_wave_design_px_s": 6.0,
+  "measured_px_s": 5.8,
+  "ok": true
+ },
+ "speed": {
+  "instrument": "phase correlation of the broad-surface deviation field (D = 0) inside the 8 largest pools, t -> t + 250 ms, 4 instants",
+  "max_px_per_s_desktop": 6.12,
+  "pct_viewport_height_per_s_desktop": 0.723,
+  "phone_equiv_pct_per_s": 0.777,
+  "limit_pct": 1.5,
+  "design_phase_speed_px_s": {
+   "lam1/P": [
+    6.0,
+    3.0
+   ],
+   "lam2/P": [
+    6.0,
+    4.0,
+    2.0
+   ],
+   "warp_disp_speed": 0.84
+  },
+  "pass": true
+ },
+ "control_speed_x4": {
+  "max_px_per_s_desktop": 70.6,
+  "pct_viewport_height_per_s": 8.345,
+  "pass": false,
+  "expected_pass": false
+ },
+ "board_pulse": {
+  "pools_checked": 20,
+  "coherence_shared_over_individual": 0.222,
+  "coherence_limit": 0.5,
+  "shared_component_std_L": 0.0265,
+  "frame_mean_luminance_swing_pct": 0.112,
+  "limit_pct": 6.8,
+  "min_phase_gap_deg_same_period": 18.9,
+  "info_max_pairwise_corr_of_pool_mean_L": 0.959,
+  "info_note": "pool means swing by 0.02-0.4 L*; pairwise correlation of such tiny signals is reported but the pulse law is judged by coherence (in phase = 1.0, independent ~ 1/sqrt(n)) and the frame-mean swing",
+  "pass": true
+ },
+ "control_all_pools_in_phase": {
+  "coherence": 1.0,
+  "pass": false,
+  "expected_pass": false,
+  "note": "every pool on one period and phase with a pool-wide (non-travelling) swell = a board-wide pulse"
+ },
+ "vestibular_0.5_3Hz": {
+  "screen_share_pct_with_band_amp_gt_0.5L": 0.318,
+  "max_band_amp_L": 5.732,
+  "limit_pct": 4.0,
+  "pass": true
+ },
+ "control_2Hz_flicker_6pct": {
+  "screen_share_pct": 6.32,
+  "pass": false,
+  "expected_pass": false
+ },
+ "flash_wcag": {
+  "pixels_with_Y_swing_ge_0.10": 249,
+  "max_flashes_in_any_1s": 1,
+  "limit": 3,
+  "pass": true
+ },
+ "control_5Hz_blink": {
+  "max_flashes_in_any_1s": 5,
+  "pass": false,
+  "expected_pass": false
+ },
+ "colours_frozen": {
+  "loop_mean_minus_still_mean_abs_dL": 0.261,
+  "p99_abs_dL": 2.588,
+  "frame_pool_mean_C_range": [
+   -0.744,
+   -0.652
+  ],
+  "frame_pool_mean_hue_range_deg": [
+   -0.007,
+   0.027
+  ],
+  "frame_mean_L_minus_still_range": [
+   -0.0031,
+   0.0058
+  ]
+ },
+ "pellets": "kept exactly as in the C r3 still (no levitation, not eaten): lane pixels incl. pellets are byte-identical in every frame (see lane_max_dL)",
+ "all_laws_pass": true,
+ "all_controls_fail": true
+}

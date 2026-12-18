@@ -1,0 +1,27 @@
+47,48c47,49
+<  * v7d (M1d, closing the M1c second opinion): every list a manifest can carry has a length cap (MAX_*: layers, pools, vents, events, bubbles, cleanPatches, flowExclude per mask, flash spots, sigs, reactsWith;
+<  * masks are bounded by pools, since every mask is a lava mask that needs its own pools[] entry). No load step can leave the env neither ready nor failed: a throw in one zone's buildStatic or in any of its
+---
+>  * v7d (M1d, closing the M1c second opinion): these manifest lists have a length cap (MAX_*): layers, pools, vents, events, bubbles, cleanPatches, flowExclude per mask, flash spots, sigs, reactsWith;
+>  * masks are bounded by pools, since every mask is a lava mask that needs its own pools[] entry. zones.json (the shipped index) is NOT capped. No THROW OR REJECTION in a load step can leave the env
+>  * neither ready nor failed (a promise, XHR or plate that never settles still can: there is no load watchdog yet): a throw in one zone's buildStatic or in any of its
+51c52
+<  * zoneReach counts the whole event (sprite half-size, dome-top offset, ripple ring) and an event must lie inside its zone box. Zone 1 draws exactly what v7c drew.
+---
+>  * zoneReach counts the whole event (sprite half-size, dome-top offset, ripple ring) and, when the manifest gives a box, an event must lie inside it (without one the box is derived from the events, so that check cannot fail). Zone 1 draws exactly what v7c drew.
+404c405
+<       if (man.box !== undefined) inBox(e, man.box, w);       /* M1d minor 5: an event lies in its zone box, like the bubbles (without a box: after assembly, against the derived one) */
+---
+>       if (man.box !== undefined) inBox(e, man.box, w);       /* M1d minor 5: when the manifest gives a box, an event lies in it, like the bubbles (without a box the derived box is built from the events, so the after-assembly check cannot fail) */
+452c453
+<    * is final (lanternGuardDone), so the per-frame retry is one boolean test. The probe point (t 0, phase 0) is the bottom of the breath, LANTERN_BREATH_MIN = the mean - 0.05: an unreduced board cannot
+---
+>    * is final (lanternGuardDone): once final, the per-frame retry is one boolean test; while 'pending' (board reduced) the whole probe runs every frame (a typeof, an isNum, one B.lanternAlpha call, no allocation). The probe point (t 0, phase 0) is the bottom of the breath, LANTERN_BREATH_MIN = the mean - 0.05: an unreduced board cannot
+515c516
+<     /* M1d major 1: settle runs the global steps; any throw in them (or a sprite bitmap that never lands) fails closed to the old board, so the env always ends ready or failed, never neither */
+---
+>     /* M1d major 1: settle runs the global steps; any throw in them (or a sprite bitmap that fails or rejects) fails closed to the old board, so a throw or rejection always ends ready or failed, never neither; a step that never settles is not covered (no watchdog yet) */
+803c804
+<     Z.events.forEach(function (c) { inBox(c, Z.box, 'event ' + c.id); });       /* M1d minor 5: likewise for the events */
+---
+>     Z.events.forEach(function (c) { inBox(c, Z.box, 'event ' + c.id); });       /* M1d minor 5: for the events this repeats the validator's check when the manifest has a box, and cannot fail without one (the derived box contains every event); a tripwire only */

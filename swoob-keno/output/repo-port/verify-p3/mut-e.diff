@@ -1,0 +1,12 @@
+# keno exactMaximum halved: under-quotes the maximum the cap must back
+--- C:\Users\Erstr\AppData\Local\Temp\claude\C--Users-Erstr-OneDrive-Bureaublad-swoobz-games-export\4c455da7-964b-480d-a1df-2b4243622478\scratchpad\vp3\mutrepo\app\platform\lib\originals\session\session-v3-game-catalog.server.ts.orig2	2026-11-09 13:22:12.228174200 +0100
++++ C:\Users\Erstr\AppData\Local\Temp\claude\C--Users-Erstr-OneDrive-Bureaublad-swoobz-games-export\4c455da7-964b-480d-a1df-2b4243622478\scratchpad\vp3\mutrepo\app\platform\lib\originals\session\session-v3-game-catalog.server.ts	2026-11-09 13:22:48.031653000 +0100
+@@ -201,7 +201,7 @@
+ 			assertKenoLadderStake(stakeMicro);
+ 			// floor: the quoted maximum is never rounded up; matches the settle floor
+ 			// (kenoSettlePayoutMicro). Exact on the ladder: every rung is a multiple of 100_000 micro.
+-			return (stakeMicro * kenoGameContract.maxMultiplierBps(params)) / 10_000n;
++			return (stakeMicro * kenoGameContract.maxMultiplierBps(params)) / 20_000n;
+ 		},
+ 		// No max-win cap and no clamp (PLAN H F3): a stake the cover cannot back is refused.
+ 		payoutPolicy: "refuse",

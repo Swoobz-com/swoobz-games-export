@@ -1,0 +1,31 @@
+{
+  "Task": "Replace only rejected SWOOB KENO desktop/phone backdrop plates",
+  "Outcome": "PARTIAL: luma/material gates met, contrast and top-gun visibility unresolved",
+  "What I did right": [
+    "Preserved and hashed KEEP classes",
+    "Searched crop/exposure before reroll",
+    "Captured fresh live DOM alpha instead of reusing threshold-keyed mock",
+    "Reported contrast categories separately",
+    "Logged every source, cut, repair and cost"
+  ],
+  "What I did wrong": [
+    "Initial reads were too broad and produced truncated output",
+    "First prompts did not secure precise layout; second desktop still missed",
+    "Proposed one-dimensional retarget initially, but actual implementation needed explicit cut/recompose and repairs",
+    "First alpha capture missed .ground; measured alpha and fixed capture before using it",
+    "A temporary contrast formula allowed values below 1; corrected before final ledger"
+  ],
+  "Next steps": [
+    "Independent Claude look required",
+    "Decide whether 4.5:1 applies to number/face or literal face/wood",
+    "Resolve top-header visibility and phone control collisions in separately authorised UI work",
+    "Preserved gun sprites need explicit new-background compatibility plan",
+    "Future precise plates should use a rendered geometry guide or component placement from the outset"
+  ],
+  "Durable lessons for parent to merge": [
+    "Native aspect and final view-crop cannot both describe one canonical file; record masters and actual view outputs separately",
+    "A full-width header can obscure cannons even after moving them inside the side-panel column",
+    "Contrast requires linearised sRGB; encoded luma differences do not prove 4.5:1",
+    "Fresh browser alpha exposes translucent chrome more honestly than screenshot luma keying"
+  ]
+}

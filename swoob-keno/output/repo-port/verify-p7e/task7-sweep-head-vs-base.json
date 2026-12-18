@@ -1,0 +1,164 @@
+{
+ "findings": [],
+ "ladderNew": true,
+ "ladderOld": true,
+ "inputCount": 29179,
+ "accepted": 23291,
+ "rejected": 5904,
+ "rungChecks": 209619,
+ "sweepMs": 362,
+ "maxParseMs": 1,
+ "fmt": "0.10 0.25 0.50 1.00 2.00 5.00 10.00 25.00 50.00 100.00",
+ "listener": {
+  "newText": "e=>{const t=e.detail?.micro;Cn({micro:t,busy:v,autoplayActive:r.active,phase:c.get().phase})&&t!==c.get().wager&&c.setWager(t)&&(b.set(\"wager\",t.toString()),l.bump(ot))}",
+  "sameTextAsOld": true,
+  "listenersInNewGame": 1,
+  "listenersInOldGame": 1,
+  "cases": 3168,
+  "changedWager": 55,
+  "diffsOldNew": 0,
+  "violations": 0,
+  "threw": 0
+ },
+ "loss": {
+  "lossLimitMicroCases": 512,
+  "oldNewDiffs": 0,
+  "lossLimitReachedCases": 1573
+ },
+ "rounds": [
+  [
+   "",
+   null
+  ],
+  [
+   "0",
+   null
+  ],
+  [
+   "1",
+   1
+  ],
+  [
+   "2",
+   2
+  ],
+  [
+   "10",
+   10
+  ],
+  [
+   "499",
+   499
+  ],
+  [
+   "500",
+   500
+  ],
+  [
+   "501",
+   500
+  ],
+  [
+   "1000",
+   500
+  ],
+  [
+   "5000",
+   500
+  ],
+  [
+   "999999",
+   500
+  ],
+  [
+   "1000000",
+   null
+  ],
+  [
+   "01",
+   1
+  ],
+  [
+   "007",
+   7
+  ],
+  [
+   " 5 ",
+   5
+  ],
+  [
+   "5.0",
+   null
+  ],
+  [
+   "5,0",
+   null
+  ],
+  [
+   "-5",
+   null
+  ],
+  [
+   "+5",
+   null
+  ],
+  [
+   "1e2",
+   null
+  ],
+  [
+   "NaN",
+   null
+  ],
+  [
+   "Infinity",
+   null
+  ],
+  [
+   "Ù¥",
+   null
+  ],
+  [
+   "ï¼•",
+   null
+  ],
+  [
+   "0x10",
+   null
+  ],
+  [
+   "null",
+   null
+  ],
+  [
+   "undefined",
+   null
+  ],
+  [
+   "5",
+   5
+  ],
+  [
+   "500.5",
+   null
+  ],
+  [
+   "501",
+   500
+  ],
+  [
+   "0",
+   null
+  ],
+  [
+   "-1",
+   null
+  ],
+  [
+   "1000000000",
+   null
+  ]
+ ],
+ "roundsMax": 500,
+ "bad": 0
+}

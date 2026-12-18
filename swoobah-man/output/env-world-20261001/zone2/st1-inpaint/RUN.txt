@@ -1,0 +1,1 @@
+LAM=0.006 GRAIN_K=0.7 GRAIN_CORR=1.0 CHROMA_W=0.0 python build_st1.py && python make_patch.py && python metrics_st1.py && python joints_st1.py && python evidence_st1.py

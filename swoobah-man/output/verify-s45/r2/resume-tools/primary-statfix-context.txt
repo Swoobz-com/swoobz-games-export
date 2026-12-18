@@ -1,0 +1,98 @@
+===== histogram persisted-result validator — tools\s45\histogram.mjs lines 348-399 =====
+  348  function resultShapeErrors(j, expectedCell, expectedRep) {
+  349    const reasons = [];
+  350    const finite = (v) => typeof v === 'number' && Number.isFinite(v);
+  351    const needTimingStats = (v, name) => {
+  352      if (!v || typeof v !== 'object') { reasons.push(`${name} missing`); return; }
+  353      if (!Number.isInteger(v.n) || v.n <= 0) reasons.push(`${name}.n must be a positive integer`);
+  354      const timing = ['min', 'mean', 'median', 'p95', 'p99', 'max'];
+  355      for (const k of timing) {
+  356        if (!finite(v[k])) reasons.push(`${name}.${k} missing/non-finite`);
+  357        else if (v[k] < 0) reasons.push(`${name}.${k} must be >= 0`);
+  358      }
+  359      if (timing.every((k) => finite(v[k])) &&
+  360          (v.min > v.median || v.median > v.p95 || v.p95 > v.p99 || v.p99 > v.max || v.mean < v.min || v.mean > v.max)) {
+  361        reasons.push(`${name} percentile/order contradiction`);
+  362      }
+  363      for (const k of ['over16_7', 'over33_4']) {
+  364        if (!Number.isInteger(v[k]) || v[k] < 0 || (Number.isInteger(v.n) && v[k] > v.n)) reasons.push(`${name}.${k} must be an integer in [0,n]`);
+  365      }
+  366      if (Number.isInteger(v.over16_7) && Number.isInteger(v.over33_4) && v.over33_4 > v.over16_7) {
+  367        reasons.push(`${name} threshold-count order contradiction`);
+  368      }
+  369    };
+  370    if (!j || typeof j !== 'object' || Array.isArray(j)) return ['root is not an object'];
+  371    if (!Number.isFinite(Date.parse(String(j.startedAt || '')))) reasons.push('startedAt missing/invalid');
+  372    if (j.cell !== expectedCell) reasons.push(`cell ${JSON.stringify(j.cell)} does not match filename ${expectedCell}`);
+  373    if (Number(j.rep) !== expectedRep) reasons.push(`rep ${JSON.stringify(j.rep)} does not match filename r${expectedRep}`);
+  374    if (!finite(j.cpuThrottleRate)) reasons.push('cpuThrottleRate missing/non-finite');
+  375    if (!Array.isArray(j.errors)) reasons.push('errors missing/not array');
+  376    if (!j.displayRefresh || !finite(j.displayRefresh.medianDeltaMs) || j.displayRefresh.medianDeltaMs <= 0) reasons.push('displayRefresh.medianDeltaMs missing/non-finite');
+  377    if (!j.throttleCheck || !finite(j.throttleCheck.ratio)) reasons.push('throttleCheck.ratio missing/non-finite');
+  378    if (!j.throttleCheckAfter || !finite(j.throttleCheckAfter.ratioVsRate1Before)) reasons.push('throttleCheckAfter.ratioVsRate1Before missing/non-finite');
+  379    if (!j.measurement || typeof j.measurement !== 'object') reasons.push('measurement missing');
+  380    else {
+  381      const m = j.measurement;
+  382      if (!Number.isInteger(m.collectorDropped) || m.collectorDropped < 0) reasons.push('measurement.collectorDropped must be a nonnegative integer');
+  383      needTimingStats(m.rafDeltaMs, 'measurement.rafDeltaMs'); needTimingStats(m.vsyncDeltaMs, 'measurement.vsyncDeltaMs');
+  384      needTimingStats(m.ourPerVsyncMs, 'measurement.ourPerVsyncMs'); needTimingStats(m.updateMs, 'measurement.updateMs');
+  385      needTimingStats(m.boardDrawMs, 'measurement.boardDrawMs'); needTimingStats(m.castDrawMs, 'measurement.castDrawMs'); needTimingStats(m.ourMs, 'measurement.ourMs');
+  386      if (!m.callbacksPerVsync || !finite(m.callbacksPerVsync.mean) || !finite(m.callbacksPerVsync.first2s) || !finite(m.callbacksPerVsync.last2s)) reasons.push('measurement.callbacksPerVsync summary missing/non-finite');
+  387      if (!m.callbacksPerVsync || !Number.isInteger(m.callbacksPerVsync.n) || m.callbacksPerVsync.n <= 0) reasons.push('measurement.callbacksPerVsync.n must be a positive integer');
+  388      if (!m.callbacksPerVsync || !Array.isArray(m.callbacksPerVsync.perSecondFromRoundStart)) reasons.push('measurement.callbacksPerVsync.perSecondFromRoundStart missing/not array');
+  389      if (!m.warmupBurst || !Number.isInteger(m.warmupBurst.frames) || m.warmupBurst.frames <= 0) reasons.push('measurement.warmupBurst.frames must be a positive integer');
+  390      else {
+  391        needTimingStats(m.warmupBurst.rafDeltaMs, 'measurement.warmupBurst.rafDeltaMs');
+  392        if (m.warmupBurst.rafDeltaMs && m.warmupBurst.rafDeltaMs.n !== m.warmupBurst.frames) reasons.push('measurement.warmupBurst frame-count contradiction');
+  393      }
+  394      if (!m.gate || !finite(m.gate.frameP95RawMs) || m.gate.frameP95RawMs < 0) reasons.push('measurement.gate.frameP95RawMs missing/non-finite/negative');
+  395      if (!Array.isArray(m.loopPauses)) reasons.push('measurement.loopPauses missing/not array');
+  396    }
+  397    if (!j.play || !finite(j.play.restarts)) reasons.push('play.restarts missing/non-finite');
+  398    return [...new Set(reasons)];
+  399  }
+===== targeted invalid-stat controls — tools\s45\_resume-tools-regression.mjs lines 177-220 =====
+  177  check('zero-count timing stats fail closed', () => {
+  178    const dir = fixtureDir('zero-count-stat');
+  179    const result = validResult('desktop-1x-s38', 1, '2026-09-13T13:00:00.000Z');
+  180    result.measurement.vsyncDeltaMs.n = 0;
+  181    writeFileSync(resolve(dir, 'desktop-1x-s38-r1.json'), JSON.stringify(result));
+  182    let r = summaryRun(dir);
+  183    assert(r.status === 1 && r.text.includes('INVALID RESULT') && r.text.includes('vsyncDeltaMs.n'), 'zero frame count did not fail closed\n' + r.text);
+  184  
+  185    const fractionalDir = fixtureDir('fractional-count-stat');
+  186    const fractional = validResult('desktop-1x-s38', 1, '2026-09-13T13:00:30.000Z');
+  187    fractional.measurement.rafDeltaMs.n = 1.5;
+  188    writeFileSync(resolve(fractionalDir, 'desktop-1x-s38-r1.json'), JSON.stringify(fractional));
+  189    r = summaryRun(fractionalDir);
+  190    assert(r.status === 1 && r.text.includes('rafDeltaMs.n'), 'noninteger frame count did not fail closed\n' + r.text);
+  191  });
+  192  
+  193  check('negative timing stats fail closed', () => {
+  194    const dir = fixtureDir('negative-timing-stat');
+  195    const result = validResult('desktop-1x-s38', 1, '2026-09-13T13:01:00.000Z');
+  196    result.measurement.vsyncDeltaMs.p95 = -10;
+  197    writeFileSync(resolve(dir, 'desktop-1x-s38-r1.json'), JSON.stringify(result));
+  198    const r = summaryRun(dir);
+  199    assert(r.status === 1 && r.text.includes('INVALID RESULT') && r.text.includes('vsyncDeltaMs.p95'), 'negative timing value did not fail closed\n' + r.text);
+  200  });
+  201  
+  202  check('impossible percentile order fails while rounded zero durations remain valid', () => {
+  203    const badDir = fixtureDir('bad-percentile-order');
+  204    const bad = validResult('desktop-1x-s38', 1, '2026-09-13T13:02:00.000Z');
+  205    bad.measurement.vsyncDeltaMs.median = 12;
+  206    bad.measurement.vsyncDeltaMs.p95 = 10;
+  207    writeFileSync(resolve(badDir, 'desktop-1x-s38-r1.json'), JSON.stringify(bad));
+  208    let r = summaryRun(badDir);
+  209    assert(r.status === 1 && r.text.includes('INVALID RESULT') && r.text.includes('percentile/order'), 'contradictory percentile order passed\n' + r.text);
+  210  
+  211    const zeroDir = fixtureDir('rounded-zero-duration');
+  212    const zero = validResult('desktop-1x-s38', 1, '2026-09-13T13:03:00.000Z');
+  213    for (const name of ['ourPerVsyncMs', 'updateMs', 'boardDrawMs', 'castDrawMs', 'ourMs']) {
+  214      Object.assign(zero.measurement[name], { min: 0, mean: 0, median: 0, p95: 0, p99: 0, max: 0, over16_7: 0, over33_4: 0 });
+  215    }
+  216    writeFileSync(resolve(zeroDir, 'desktop-1x-s38-r1.json'), JSON.stringify(zero));
+  217    r = summaryRun(zeroDir);
+  218    assert(r.status === 0 && r.text.includes('Verdict: PASS'), 'legitimate rounded zero durations were rejected\n' + r.text);
+  219  });
+  220  

@@ -1,0 +1,652 @@
+{
+ "generated": "S13-T3 2026-10-01 by _s11/s13_measure.py",
+ "canvas": [
+  432,
+  488
+ ],
+ "tileFrame": [
+  40,
+  168,
+  352,
+  320
+ ],
+ "note": "box = [x,y,w,h] canvas px, identical to art/s8/crop/manifest.json. Strips: frames left to right, frameW = box w. js/s8-art-data.js: CROP and WATER_MASK need no change, LID_GEOM MUST be regenerated (see install).",
+ "install": [
+  "1. copy every file with loadedByGame:true over its \"replaces\" path (20 files into art/s8/crop/, chest_coins.png into art/r3/deck/); the 5 loadedByGame:false files may be copied too (never requested).",
+  "2. LID_GEOM (chest f0-f5, hull, rig, rafts a/b/c hulls changed): from swoob-keno/ run `python tools/s9_lid_geom.py` (rebuilds preview-s8/lid-geom.js from art/s8/crop; expected output = _measure/lid_geom_s13.js byte for byte) and then `node tools/s10_art_modules.mjs` (regenerates js/s8-art-data.js; CROP and WATER_MASK are re-read from preview-s8/crop-manifest.js and preview-s8/water-mask.js). If the water mask is being changed by the rig round, run step 2 AFTER that round, or replace only line 3 of js/s8-art-data.js with _measure/s8-art-data.LID_GEOM.s13.line.js (the exact `export const LID_GEOM = Object.freeze(...);` line in the live module format).",
+  "3. check: `node _s10-game-lid-check.mjs` must print 10.64 / 7.01 / 7.83 / 8.82 (desktop 1440, 360, 393, 412; R4 table 10.62 / 7.00 / 7.82 / 8.81). A stale LID_GEOM prints 10.27 / 6.75 / 7.55 / 8.51.",
+  "4. md5sum -c HASHES.txt (paths relative to preview-s11-harbour/)."
+ ],
+ "knownLatent": "chest_lid_open_strip.png f4 and f5 (110 / 100 deg) touch the top of the strip box with alpha 255 (R4 art). Unreachable today: the lid ladder plays step D (frames 0,1,2, rest f2) on every supported layout; re-cut the lid strip before any layout is allowed step A-C.",
+ "raftAB": "art/s11/objects/crop-raft-mid/ holds a second raft set (sprite luma ~124, hue ~20, G/R ~0.54) for Tim to choose; same boxes, same frames. NOT installed here.",
+ "files": {
+  "boat_foam.png": {
+   "replaces": "art/s8/crop/boat_foam.png",
+   "loadedByGame": true,
+   "frames": 1,
+   "box": [
+    114,
+    292,
+    232,
+    142
+   ],
+   "size": [
+    232,
+    142
+   ],
+   "liveSize": [
+    232,
+    142
+   ],
+   "sizeEqual": true,
+   "mode": "RGBA",
+   "anchor": "waterline centre canvas (222.5, 364.0); rig pivot canvas (225.1, 283.0)",
+   "md5": "5bca98d66f3dd381898189938422263d",
+   "unchangedSinceR4": true
+  },
+  "boat_hull.png": {
+   "replaces": "art/s8/crop/boat_hull.png",
+   "loadedByGame": true,
+   "frames": 1,
+   "box": [
+    105,
+    194,
+    255,
+    238
+   ],
+   "size": [
+    255,
+    238
+   ],
+   "liveSize": [
+    255,
+    238
+   ],
+   "sizeEqual": true,
+   "mode": "RGBA",
+   "anchor": "waterline centre canvas (222.5, 364.0); rig pivot canvas (225.1, 283.0)",
+   "md5": "2dcf9eafa818d301f5434e846370ad31",
+   "unchangedSinceR4": true
+  },
+  "boat_rig.png": {
+   "replaces": "art/s8/crop/boat_rig.png",
+   "loadedByGame": true,
+   "frames": 1,
+   "box": [
+    124,
+    15,
+    232,
+    305
+   ],
+   "size": [
+    232,
+    305
+   ],
+   "liveSize": [
+    232,
+    305
+   ],
+   "sizeEqual": true,
+   "mode": "RGBA",
+   "anchor": "waterline centre canvas (222.5, 364.0); rig pivot canvas (225.1, 283.0)",
+   "md5": "8f75b8f3d98c9565d3b4d63723af65cd",
+   "unchangedSinceR4": false
+  },
+  "boat_ripple.png": {
+   "replaces": "art/s8/crop/boat_ripple.png",
+   "loadedByGame": true,
+   "frames": 1,
+   "box": [
+    90,
+    316,
+    266,
+    97
+   ],
+   "size": [
+    266,
+    97
+   ],
+   "liveSize": [
+    266,
+    97
+   ],
+   "sizeEqual": true,
+   "mode": "RGBA",
+   "anchor": "waterline centre canvas (222.5, 364.0); rig pivot canvas (225.1, 283.0)",
+   "md5": "9e77a6f153e8b3d8c342d301780953e0",
+   "unchangedSinceR4": false
+  },
+  "boat_water_shadow.png": {
+   "replaces": "art/s8/crop/boat_water_shadow.png",
+   "loadedByGame": true,
+   "frames": 1,
+   "box": [
+    52,
+    295,
+    341,
+    171
+   ],
+   "size": [
+    341,
+    171
+   ],
+   "liveSize": [
+    341,
+    171
+   ],
+   "sizeEqual": true,
+   "mode": "RGBA",
+   "anchor": "waterline centre canvas (222.5, 364.0); rig pivot canvas (225.1, 283.0)",
+   "md5": "86459bcebf79dba61d2ac59c2686e4e0",
+   "unchangedSinceR4": false
+  },
+  "boat_wreck_strip.png": {
+   "replaces": "art/s8/crop/boat_wreck_strip.png",
+   "loadedByGame": true,
+   "frames": 5,
+   "box": [
+    98,
+    15,
+    266,
+    473
+   ],
+   "size": [
+    1330,
+    473
+   ],
+   "liveSize": [
+    1330,
+    473
+   ],
+   "sizeEqual": true,
+   "mode": "RGBA",
+   "anchor": "waterline centre canvas (222.5, 364.0); rig pivot canvas (225.1, 283.0)",
+   "md5": "bce73946f181101dc167a707afea29fa",
+   "unchangedSinceR4": false
+  },
+  "chest_foam.png": {
+   "replaces": "art/s8/crop/chest_foam.png",
+   "loadedByGame": true,
+   "frames": 1,
+   "box": [
+    66,
+    324,
+    295,
+    117
+   ],
+   "size": [
+    295,
+    117
+   ],
+   "liveSize": [
+    295,
+    117
+   ],
+   "sizeEqual": true,
+   "mode": "RGBA",
+   "anchor": "tile frame (40,168) 352x320; lid rest frame f2 (50 deg)",
+   "md5": "96f88f6b202000c938ece618c860de4e",
+   "unchangedSinceR4": true
+  },
+  "chest_lid_open_strip.png": {
+   "replaces": "art/s8/crop/chest_lid_open_strip.png",
+   "loadedByGame": true,
+   "frames": 6,
+   "box": [
+    51,
+    51,
+    337,
+    415
+   ],
+   "size": [
+    2022,
+    415
+   ],
+   "liveSize": [
+    2022,
+    415
+   ],
+   "sizeEqual": true,
+   "mode": "RGBA",
+   "anchor": "tile frame (40,168) 352x320; lid rest frame f2 (50 deg)",
+   "md5": "31c45827829ab1743c2defbb7193d158",
+   "unchangedSinceR4": true
+  },
+  "chest_surface_foam_strip.png": {
+   "replaces": "art/s8/crop/chest_surface_foam_strip.png",
+   "loadedByGame": true,
+   "frames": 6,
+   "box": [
+    50,
+    337,
+    307,
+    111
+   ],
+   "size": [
+    1842,
+    111
+   ],
+   "liveSize": [
+    1842,
+    111
+   ],
+   "sizeEqual": true,
+   "mode": "RGBA",
+   "anchor": "tile frame (40,168) 352x320; lid rest frame f2 (50 deg)",
+   "md5": "017a29df22196213bdfcdffbffae9117",
+   "unchangedSinceR4": false
+  },
+  "chest_water_shadow.png": {
+   "replaces": "art/s8/crop/chest_water_shadow.png",
+   "loadedByGame": true,
+   "frames": 1,
+   "box": [
+    48,
+    341,
+    332,
+    147
+   ],
+   "size": [
+    332,
+    147
+   ],
+   "liveSize": [
+    332,
+    147
+   ],
+   "sizeEqual": true,
+   "mode": "RGBA",
+   "anchor": "tile frame (40,168) 352x320; lid rest frame f2 (50 deg)",
+   "md5": "5ec1041f7ad85500329104b390000b31",
+   "unchangedSinceR4": true
+  },
+  "pick_splash_strip.png": {
+   "replaces": "art/s8/crop/pick_splash_strip.png",
+   "loadedByGame": true,
+   "frames": 6,
+   "box": [
+    46,
+    251,
+    353,
+    182
+   ],
+   "size": [
+    2118,
+    182
+   ],
+   "liveSize": [
+    2118,
+    182
+   ],
+   "sizeEqual": true,
+   "mode": "RGBA",
+   "anchor": "boat waterline centre canvas (222.5, 364.0)",
+   "md5": "2f29d83e6199601d5ee5d873d6641963",
+   "unchangedSinceR4": false
+  },
+  "raft_a_idle.png": {
+   "replaces": "art/s8/crop/raft_a_idle.png",
+   "loadedByGame": true,
+   "frames": 1,
+   "box": [
+    40,
+    240,
+    376,
+    240
+   ],
+   "size": [
+    376,
+    240
+   ],
+   "liveSize": [
+    376,
+    240
+   ],
+   "sizeEqual": true,
+   "mode": "RGBA",
+   "anchor": "raft waterline canvas (216, 446); tile frame (40,168) 352x320",
+   "md5": "96073c913ca240e2ee37ddfdb4689817",
+   "unchangedSinceR4": false
+  },
+  "raft_a_break_strip.png": {
+   "replaces": "art/s8/crop/raft_a_break_strip.png",
+   "loadedByGame": true,
+   "frames": 8,
+   "box": [
+    26,
+    240,
+    394,
+    248
+   ],
+   "size": [
+    3152,
+    248
+   ],
+   "liveSize": [
+    3152,
+    248
+   ],
+   "sizeEqual": true,
+   "mode": "RGBA",
+   "anchor": "raft waterline canvas (216, 446); tile frame (40,168) 352x320",
+   "md5": "6db893a70ae93053ad6a4bd1e64d58eb",
+   "unchangedSinceR4": false
+  },
+  "raft_a_foam.png": {
+   "replaces": "art/s8/crop/raft_a_foam.png",
+   "loadedByGame": true,
+   "frames": 1,
+   "box": [
+    48,
+    391,
+    368,
+    81
+   ],
+   "size": [
+    368,
+    81
+   ],
+   "liveSize": [
+    368,
+    81
+   ],
+   "sizeEqual": true,
+   "mode": "RGBA",
+   "anchor": "raft waterline canvas (216, 446); tile frame (40,168) 352x320",
+   "md5": "39092cdd0668283dd495babfd3836ef0",
+   "unchangedSinceR4": false
+  },
+  "raft_b_idle.png": {
+   "replaces": "art/s8/crop/raft_b_idle.png",
+   "loadedByGame": true,
+   "frames": 1,
+   "box": [
+    37,
+    236,
+    359,
+    251
+   ],
+   "size": [
+    359,
+    251
+   ],
+   "liveSize": [
+    359,
+    251
+   ],
+   "sizeEqual": true,
+   "mode": "RGBA",
+   "anchor": "raft waterline canvas (216, 446); tile frame (40,168) 352x320",
+   "md5": "1e2314771c77f40f549e54f200a909dc",
+   "unchangedSinceR4": false
+  },
+  "raft_b_break_strip.png": {
+   "replaces": "art/s8/crop/raft_b_break_strip.png",
+   "loadedByGame": true,
+   "frames": 8,
+   "box": [
+    23,
+    236,
+    379,
+    252
+   ],
+   "size": [
+    3032,
+    252
+   ],
+   "liveSize": [
+    3032,
+    252
+   ],
+   "sizeEqual": true,
+   "mode": "RGBA",
+   "anchor": "raft waterline canvas (216, 446); tile frame (40,168) 352x320",
+   "md5": "2624a3d6dd8e0525360697b2e24c1814",
+   "unchangedSinceR4": false
+  },
+  "raft_b_foam.png": {
+   "replaces": "art/s8/crop/raft_b_foam.png",
+   "loadedByGame": true,
+   "frames": 1,
+   "box": [
+    182,
+    456,
+    153,
+    23
+   ],
+   "size": [
+    153,
+    23
+   ],
+   "liveSize": [
+    153,
+    23
+   ],
+   "sizeEqual": true,
+   "mode": "RGBA",
+   "anchor": "raft waterline canvas (216, 446); tile frame (40,168) 352x320",
+   "md5": "ca8f779e535f30836c8eb05c47963678",
+   "unchangedSinceR4": true
+  },
+  "raft_c_idle.png": {
+   "replaces": "art/s8/crop/raft_c_idle.png",
+   "loadedByGame": true,
+   "frames": 1,
+   "box": [
+    38,
+    238,
+    354,
+    247
+   ],
+   "size": [
+    354,
+    247
+   ],
+   "liveSize": [
+    354,
+    247
+   ],
+   "sizeEqual": true,
+   "mode": "RGBA",
+   "anchor": "raft waterline canvas (216, 446); tile frame (40,168) 352x320",
+   "md5": "4a5c43844431e433d0b68be120552a02",
+   "unchangedSinceR4": false
+  },
+  "raft_c_break_strip.png": {
+   "replaces": "art/s8/crop/raft_c_break_strip.png",
+   "loadedByGame": true,
+   "frames": 8,
+   "box": [
+    25,
+    238,
+    373,
+    250
+   ],
+   "size": [
+    2984,
+    250
+   ],
+   "liveSize": [
+    2984,
+    250
+   ],
+   "sizeEqual": true,
+   "mode": "RGBA",
+   "anchor": "raft waterline canvas (216, 446); tile frame (40,168) 352x320",
+   "md5": "23540096766cd6923d1036164e17a5b6",
+   "unchangedSinceR4": false
+  },
+  "raft_c_foam.png": {
+   "replaces": "art/s8/crop/raft_c_foam.png",
+   "loadedByGame": true,
+   "frames": 1,
+   "box": [
+    40,
+    447,
+    221,
+    25
+   ],
+   "size": [
+    221,
+    25
+   ],
+   "liveSize": [
+    221,
+    25
+   ],
+   "sizeEqual": true,
+   "mode": "RGBA",
+   "anchor": "raft waterline canvas (216, 446); tile frame (40,168) 352x320",
+   "md5": "8004fe97c8883c24888d03790404d2a8",
+   "unchangedSinceR4": false
+  },
+  "chest_coins.png": {
+   "replaces": "art/r3/deck/chest_coins.png",
+   "loadedByGame": true,
+   "frames": 1,
+   "box": null,
+   "size": [
+    352,
+    352
+   ],
+   "liveSize": [
+    352,
+    352
+   ],
+   "sizeEqual": true,
+   "mode": "RGBA",
+   "anchor": "tile frame (40,168) 352x320; lid rest frame f2 (50 deg)",
+   "md5": "c39f58ab1a3cb1b8ef8330038d4acc7e",
+   "unchangedSinceR4": false
+  },
+  "chest_closed.png": {
+   "replaces": "art/s8/crop/chest_closed.png",
+   "loadedByGame": false,
+   "frames": 1,
+   "box": [
+    53,
+    177,
+    315,
+    289
+   ],
+   "size": [
+    315,
+    289
+   ],
+   "liveSize": [
+    315,
+    289
+   ],
+   "sizeEqual": true,
+   "mode": "RGBA",
+   "anchor": "tile frame (40,168) 352x320; lid rest frame f2 (50 deg)",
+   "md5": "a8a9cd4c9a5502e1c1af24ffc46ac419",
+   "unchangedSinceR4": true
+  },
+  "boat_idle.png": {
+   "replaces": "art/s8/crop/boat_idle.png",
+   "loadedByGame": false,
+   "frames": 1,
+   "box": [
+    105,
+    15,
+    255,
+    419
+   ],
+   "size": [
+    255,
+    419
+   ],
+   "liveSize": [
+    255,
+    419
+   ],
+   "sizeEqual": true,
+   "mode": "RGBA",
+   "anchor": "waterline centre canvas (222.5, 364.0); rig pivot canvas (225.1, 283.0)",
+   "md5": "622b32457610841bb5171c9a01931ad8",
+   "unchangedSinceR4": false
+  },
+  "raft_a_return_strip.png": {
+   "replaces": "art/s8/crop/raft_a_return_strip.png",
+   "loadedByGame": false,
+   "frames": 5,
+   "box": [
+    27,
+    240,
+    393,
+    248
+   ],
+   "size": [
+    1965,
+    248
+   ],
+   "liveSize": [
+    1965,
+    248
+   ],
+   "sizeEqual": true,
+   "mode": "RGBA",
+   "anchor": "raft waterline canvas (216, 446); tile frame (40,168) 352x320",
+   "md5": "b20e11496b066d6bb1fcc3710aea3168",
+   "unchangedSinceR4": false
+  },
+  "raft_b_return_strip.png": {
+   "replaces": "art/s8/crop/raft_b_return_strip.png",
+   "loadedByGame": false,
+   "frames": 5,
+   "box": [
+    24,
+    236,
+    377,
+    252
+   ],
+   "size": [
+    1885,
+    252
+   ],
+   "liveSize": [
+    1885,
+    252
+   ],
+   "sizeEqual": true,
+   "mode": "RGBA",
+   "anchor": "raft waterline canvas (216, 446); tile frame (40,168) 352x320",
+   "md5": "e3293b7811feda1ea4c96e26d4fd9b19",
+   "unchangedSinceR4": false
+  },
+  "raft_c_return_strip.png": {
+   "replaces": "art/s8/crop/raft_c_return_strip.png",
+   "loadedByGame": false,
+   "frames": 5,
+   "box": [
+    26,
+    238,
+    371,
+    250
+   ],
+   "size": [
+    1855,
+    250
+   ],
+   "liveSize": [
+    1855,
+    250
+   ],
+   "sizeEqual": true,
+   "mode": "RGBA",
+   "anchor": "raft waterline canvas (216, 446); tile frame (40,168) 352x320",
+   "md5": "fba9acd51641d1570f1af6706ac2ead8",
+   "unchangedSinceR4": false
+  }
+ },
+ "timing": {
+  "raft_break": "8 f, steps(8,end) over RAFT_BREAK 240 ms (pick); the return plays the SAME break strip at frames 6,4,2,1,0 over RAFT_RET 180 ms (board-fx returnKF)",
+  "wreck": "5 f, steps(5,end) over --hit-wreck-ms 150/90 ms",
+  "lid": "6 f (0/20/50/85/110/100 deg), ladder step D = frames 0,1,2,2,2,2, rest f2",
+  "pick_splash": "6 f, steps(6,end) over SPLASH 200 ms at +140 ms",
+  "chest_surface_foam": "6 f, steps(6,end) over --chest-breach-ms 240/160 ms",
+  "coins": "1 f, flight --coin-flight-ms 440/280 ms"
+ },
+ "notLoadedByGame": "chest_closed.png (closed = lid strip f0), boat_idle.png (manifest runtime:false) and raft_<v>_return_strip.png (board-fx plays .ret from the break strip) exist in art/s8/crop but no js/css requests them (network log of the running preview: 20 crop files + chest_coins.png)"
+}

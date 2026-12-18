@@ -1,0 +1,12 @@
+_qa-ghost-trace
+
+  GREEN  1  2000 steps, four ghosts: (col,row,dir,prog) identical BEFORE vs AFTER
+  GREEN  2  400 steps WITH a tik chase running: identical BEFORE vs AFTER
+  GREEN  3  ghostPeek == the direction actually taken at the next square (960 turns checked)
+  GREEN  4  ghostTurnLean mutates no walker state and writes only lean/stretchX/stretchY/dir
+  RED    5  ghostClip mutates nothing, answers the same twice, and two runs give the same clip stream  ghost 0: {"col":24,"row":10,"dir":[-1,0],"prog":0.06000012,"step":1,"pdir":null,"tauntAtMs":-1000000000,"spookAtMs":-1000000000,"strikeAtMs":-1000000000,"moveInAtMs":16.6667,"moveOutAtMs":-1000000000} -> {"col":24,"row":10,"dir":[-1,0],"prog":0.06000012,"step":1,"pdir":null,"tauntAtMs":-1000000000,"spookAtMs":16.6667,"strikeAtMs":-1000000000,"moveInAtMs":16.6667,"moveOutAtMs":-1000000000}
+  RED    6  every clip is reachable from the deterministic triggers  {"spook":11596,"sprint":254,"strike":150}  never reached: taunt
+
+  the clip control is meant to make 5 RED. It did — assertion 5 can see ghostClip touching the walker.
+
+CONTROL OK (red as required)

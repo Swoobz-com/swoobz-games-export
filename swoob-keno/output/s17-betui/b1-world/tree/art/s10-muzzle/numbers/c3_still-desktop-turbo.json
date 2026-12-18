@@ -1,0 +1,112 @@
+{
+ "variant": "c3_still",
+ "jsonDir": "art/s10-muzzle/c3_still",
+ "sources": {
+  "cannon_bl.json": "449bf33a868fb8a87d497951a3a8e56e477d5381c935a02fe43ddb0411786936",
+  "cannon_br.json": "cd51d7ce13b4587df5282c80965068610f2cd56488aab1b205c69205ebb75460",
+  "cannon_phone.json": "333c35480162015d17093c67b4563cbd30cfb992e3ea619ef02939a4d7ce01e4",
+  "impact.json": "4c2aa9b1bdd3eb58871c5629ae43c4436ca0f091c02e41774b5968d2a26ff1ce"
+ },
+ "dtMs": 16.666666666666668,
+ "cases": [
+  {
+   "id": "desktop-turbo",
+   "gun": "bl",
+   "viewport": {
+    "width": 1440,
+    "height": 900,
+    "deviceScaleFactor": 1
+   },
+   "canvas": {
+    "W": 1456,
+    "H": 282,
+    "ox": -8,
+    "oy": 519,
+    "dpr": 1
+   },
+   "step": 150,
+   "shots": 10,
+   "turbo": true,
+   "flip": null,
+   "frames": 137,
+   "keptFrames": 60,
+   "stats": {
+    "px": 410592,
+    "frames": 137,
+    "maxTrans": 15,
+    "maxFlashes": 7,
+    "capped": false,
+    "argPx": 80246,
+    "maxRedTrans": 15,
+    "maxRedFlashes": 7,
+    "redCapped": false,
+    "argRedPx": 180709,
+    "pxFail": 5209,
+    "pxRedFail": 63,
+    "pxWithGeneral": 5940,
+    "pxWithAnyTransition": 5940,
+    "pxWithRed": 323,
+    "pxSatRedGamma": 0,
+    "pxSatRedLinear": 507,
+    "pxSaturatedRedSeen": 507,
+    "nanSamples": 0,
+    "badTimes": 0,
+    "pass": false
+   },
+   "sc232_perPixel": "FAIL",
+   "area": {
+    "field": {
+     "css": [
+      341,
+      256
+     ],
+     "dev": [
+      341,
+      256
+     ],
+     "which": "341x256 CSS"
+    },
+    "generalWorst": 5.966,
+    "redWorst": 0.072,
+    "generalAt": {
+     "x": 0,
+     "y": 427
+    },
+    "redAt": {
+     "x": 0,
+     "y": 392
+    }
+   },
+   "sc231": "PASS (area escape: flashing area < 25 % of the field)",
+   "hist": {
+    "1": 727,
+    "3": 4,
+    "7": 30,
+    "8": 130,
+    "9": 7,
+    "14": 2658,
+    "15": 2384
+   },
+   "rhist": {
+    "1": 252,
+    "3": 8,
+    "8": 52,
+    "9": 1,
+    "14": 7,
+    "15": 3
+   },
+   "worst": {
+    "x": 166,
+    "y": 55
+   },
+   "clipStarts": 20,
+   "clips": [
+    "fire_turbo",
+    "muzzle_a",
+    "muzzle_b"
+   ],
+   "maxDeviation": 1.1102230246251565e-16,
+   "pageErrs": []
+  }
+ ]
+}

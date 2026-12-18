@@ -1,0 +1,280 @@
+{
+  "desktop": {
+    "source_size": [
+      5504,
+      3072
+    ],
+    "view": [
+      1440,
+      900
+    ],
+    "source_crop": [
+      294.4000000000001,
+      0.0,
+      4915.2,
+      3072.0
+    ],
+    "offset": [
+      294.4000000000001,
+      0.0
+    ],
+    "zoom": 1.0,
+    "source_to_view_scale": 0.29296875,
+    "source_to_shipped_scale": [
+      0.5859375,
+      0.5859375
+    ],
+    "shipped": [
+      2880,
+      1800
+    ],
+    "raft_view": [
+      417,
+      84,
+      1003,
+      431
+    ],
+    "raft_source": [
+      1300,
+      615,
+      4197,
+      2457
+    ],
+    "raft_source_file": "desktop-B-native.png",
+    "guns": {
+      "tl": {
+        "view_bbox": [
+          468,
+          8,
+          538,
+          78
+        ],
+        "raw_roi": [
+          1552,
+          187,
+          2041,
+          692
+        ],
+        "tight_within_roi": [
+          26,
+          35,
+          455,
+          491
+        ]
+      },
+      "tr": {
+        "view_bbox": [
+          882,
+          8,
+          952,
+          78
+        ],
+        "raw_roi": [
+          3467,
+          187,
+          3964,
+          692
+        ],
+        "tight_within_roi": [
+          52,
+          35,
+          466,
+          492
+        ]
+      },
+      "bl": {
+        "view_bbox": [
+          466,
+          545,
+          562,
+          643
+        ],
+        "raw_roi": [
+          1537,
+          2331,
+          2068,
+          2912
+        ],
+        "tight_within_roi": [
+          33,
+          41,
+          480,
+          535
+        ]
+      },
+      "br": {
+        "view_bbox": [
+          870,
+          545,
+          966,
+          643
+        ],
+        "raw_roi": [
+          3455,
+          2331,
+          3971,
+          2912
+        ],
+        "tight_within_roi": [
+          29,
+          41,
+          481,
+          535
+        ]
+      }
+    },
+    "repair_rois_view": [
+      [
+        535,
+        53,
+        916,
+        416
+      ],
+      [
+        350,
+        38,
+        536,
+        281
+      ],
+      [
+        915,
+        38,
+        1100,
+        281
+      ],
+      [
+        340,
+        647,
+        579,
+        900
+      ],
+      [
+        893,
+        647,
+        1100,
+        900
+      ]
+    ],
+    "repair_resolution": [
+      720,
+      450
+    ],
+    "repair": "Telea inpaint within old generated raft/bastion rectangles; repair blended into original harbour; timber and generated cannons cut and registered separately; source shadows replaced by soft silhouette shadows",
+    "procedural_registration": true,
+    "highlight_shoulder": "RGB-ratio-preserving local multiply only where graded raft exceeds L157.5; no per-channel gamma",
+    "highlight_shoulder_pixels": 55,
+    "raft_shipped": [
+      834,
+      168,
+      2006,
+      862
+    ],
+    "rgb_multiply_raft": 0.7460949420928955,
+    "rgb_multiply_outer": 0.9269876480102539,
+    "ungraded_raft": {
+      "mean": 145.8635,
+      "max": 193.5622,
+      "std": 21.1543
+    },
+    "ungraded_outer": {
+      "mean": 140.2392,
+      "max": 255.0,
+      "std": 41.3265
+    }
+  },
+  "phone": {
+    "source_size": [
+      3072,
+      5504
+    ],
+    "view": [
+      1082,
+      2402
+    ],
+    "source_crop": [
+      296.33971690258136,
+      0.0,
+      2479.3205661948373,
+      5504.0
+    ],
+    "offset": [
+      296.33971690258136,
+      0.0
+    ],
+    "zoom": 1.0,
+    "source_to_view_scale": 0.43640988372093026,
+    "source_to_shipped_scale": [
+      0.6546148255813954,
+      0.6546148255813954
+    ],
+    "shipped": [
+      1623,
+      3603
+    ],
+    "raft_view": [
+      40,
+      137,
+      1042,
+      1715
+    ],
+    "raft_source": [
+      254,
+      278,
+      2831,
+      3618
+    ],
+    "raft_source_file": "phone-native.png",
+    "guns": {
+      "left": {
+        "raw_roi": [
+          730,
+          4120,
+          1270,
+          4970
+        ],
+        "view_bbox": [
+          189.25363372093017,
+          1798.0087209302326,
+          424.9149709302325,
+          2168.9571220930234
+        ]
+      },
+      "right": {
+        "raw_roi": [
+          1830,
+          4120,
+          2390,
+          4970
+        ],
+        "view_bbox": [
+          669.3045058139535,
+          1798.0087209302326,
+          913.6940406976745,
+          2168.9571220930234
+        ]
+      }
+    },
+    "repair": "Old raft and shadow replaced by same-row water interpolated from native far side margins, feather40 source px; timber registered to requested envelope",
+    "procedural_registration": true,
+    "highlight_shoulder": "RGB-ratio-preserving local multiply only where graded raft exceeds L157.5; no per-channel gamma",
+    "highlight_shoulder_pixels": 13136,
+    "raft_shipped": [
+      60,
+      206,
+      1563,
+      2572
+    ],
+    "rgb_multiply_raft": 0.7640182375907898,
+    "rgb_multiply_outer": 1.0450843572616577,
+    "ungraded_raft": {
+      "mean": 142.6672,
+      "max": 255.0,
+      "std": 26.2191
+    },
+    "ungraded_outer": {
+      "mean": 124.3919,
+      "max": 253.7726,
+      "std": 48.743
+    }
+  }
+}

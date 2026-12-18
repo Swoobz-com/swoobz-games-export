@@ -1,0 +1,86 @@
+{
+ "tests": {
+  "2-default: loss limit select starts on Off, no unset option": {
+   "ok": true,
+   "value": "off",
+   "options": [
+    "off",
+    "1",
+    "5",
+    "10",
+    "25"
+   ],
+   "hint": "AutoplayPick numbers first. ROUNDSOFF102550100 LOSS LIMITOFF1 BET5 BETS10 BETS25 BETS STOP ON WINOFF1×2×5×10× RoundsOff102550100Or type a number of roundsroundsLoss limit, in betsOff151025Stop on a win of, × betOff1×2×5×10×Stop above my start balance Speed and autoplay change presentation only. Paytable, RTP, odds and bet are identical. STOP ends the run before the next round.Speed and autoplay ne",
+   "ms": 2457
+  },
+  "1-fire-with-open-field: a real mouse tap on FIRE while the bet field is open": {
+   "ok": true,
+   "stakeOfTheRound": "1000000",
+   "setWagerEvents": [],
+   "betShownAfter": "1.00",
+   "note": "",
+   "ms": 6131
+  },
+  "2-off-count-10: Off runs exactly the round count": {
+   "ok": true,
+   "requests": 10,
+   "end": "AUTO COMPLETE · 10 rounds · wagered 10.00 · returned 7.92 · net -2.08",
+   "autoRoundsAfter": "0",
+   "ms": 12797
+  },
+  "2-malformed-at-load-unset-with-off": {
+   "ok": true,
+   "atLoad": {
+    "value": "off",
+    "options": [
+     "",
+     "off",
+     "1",
+     "5",
+     "10",
+     "25"
+    ]
+   },
+   "requests": 10,
+   "end": "AUTO COMPLETE · 10 rounds · wagered 10.00 · returned 7.92 · net -2.08",
+   "status": "cannons ready…",
+   "ms": 10457
+  },
+  "2-malformed-at-load-unset-no-off": {
+   "ok": true,
+   "atLoad": {
+    "value": "",
+    "options": [
+     "",
+     "1",
+     "5",
+     "10",
+     "25"
+    ]
+   },
+   "requests": 0,
+   "end": null,
+   "status": "choose a loss limit or Off to start autoplay",
+   "ms": 3022
+  },
+  "2-malformed-at-load-bad-selected": {
+   "ok": true,
+   "atLoad": {
+    "value": "off",
+    "options": [
+     "off",
+     "1e3",
+     "1",
+     "5",
+     "10",
+     "25"
+    ]
+   },
+   "requests": 10,
+   "end": "AUTO COMPLETE · 10 rounds · wagered 10.00 · returned 7.92 · net -2.08",
+   "status": "cannons ready…",
+   "ms": 11288
+  }
+ },
+ "fails": []
+}

@@ -1,0 +1,15 @@
+
+== 9. NOT REACHED (a missing verification, never a pass) ==
+ - A1: pairs 4-5 (and replacements for the two INVALID pairs); A1 phone (N-A by vacuity in any case).
+ - A3: every arm (main and the forced-eviction control) on both trees.
+ - A4: cA4 on both trees, the budgetup instrument must-fail, the phone line.
+ - Item 4 width-sweep must-fail (my own run).
+ - A2 with my round-17 file a2split-vero.mjs e7565a51 itself: I ran its descendant a2c (byte-identical to the builder copy) because e7565a51 lacks the both-caches-off comparator the brief now requires.
+ - The s38 pin 3162599807729f39773c3412faac84f4 (a different gate from the ones run here); only the 12 s38 agreement keys were measured (0 px, both trees).
+ - LAYER B (B0-B4): needs Tim quiet box; the commit stays blocked per B4.
+ - Reconciliation with the second-opinion verifier (not mine to run).
+
+== 10. HOUSEKEEPING ==
+Everything I wrote is under round18/verify/primary/ (drivers vdrive*.mjs, instruments, out/<tag>/ per launch with stdout and row JSON, VLOG.txt with UTC per line, CPU load and chrome.exe per launch, harness-md5s.txt, gate diffs), plus this file. Six drivers, 70 launches, one server + Chrome at a time on strict ports 5861-6041, each closed in a finally; LF HEAD worktree created and removed in a finally five times (exists after: false each). No product file, no builder harness, no tracked file touched; nothing committed; no process of anyone else killed.
+TypeSafe / Jev: not used for the verdict. Every status above is computed from a numeric line in BRIEF-R18.md or a counter the harness printed, and severity follows the brief fixed rule (an unmet gating item, a RED gate or an INVALID clause blocks). No semantic judgement was turned into a structured field.
+Rule 2: no quota, 429 or unavailable event occurred in this run.

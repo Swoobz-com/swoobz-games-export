@@ -1,0 +1,11 @@
+{"state": {
+  "model_facts": {
+    "opus": "Opus 5.5 at HIGH effort: deep reasoning, careful verification; mid cost.",
+    "sonnet": "Sonnet 5.5 at HIGH effort: strong bulk coding and checks against measurable criteria; cheapest and fastest. Sonnet produced the earlier ST2 wall re-inpaint, which was accepted.",
+    "fable": "Fable 5.1 at MEDIUM effort: most capable of the three but at medium effort; most expensive. Fable produced the original ST3 repair, which left a visible remnant."
+  },
+  "task": "inpaintotty: (1) redo the ST3 lane-stone repair on a hand-painted volcano plate (a 120x150 px area on a walking lane): the current patch leaves a pale arrow-shaped remnant, an orange shard and ragged dark teeth visible at phone scale; continue the real cobble/grout structure of the lane, gate seams on hue and luminance; (2) data-only manifest edit: remove the clean-patch and layer entries of five stones that were ruled fixed (S08, S10, S11, S12, S14) so the engine shows the original plate there (their under-fills show as straight-edged rectangles), keeping every other entry byte-identical and the manifest valid. Small scope, image work + a JSON edit, measurable gates, some taste."
+ },
+ "questions": {
+  "t9": {"type":"choice","instructions":"Pick the best model for `task` using `model_facts`, weighing taste on painted texture, measurability, amount of code, and cost.","criteria":{"opus":"Opus 5.5 high","sonnet":"Sonnet 5.5 high","fable":"Fable 5.1 medium"}}
+ }}

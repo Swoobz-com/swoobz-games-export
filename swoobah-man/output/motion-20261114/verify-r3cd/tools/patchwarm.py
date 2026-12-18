@@ -1,0 +1,7 @@
+s = open("warm4.mjs", encoding="utf-8").read()
+s = s.replace("const hash = () => {", "let last = null; const dstat = (a, b) => { let n = 0, mx = 0, x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1; const w = cv.width; for (let i = 0; i < a.length; i++) { if (a[i] !== b[i]) { n++; const x = i % w, y = (i / w) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; for (let sh = 0; sh < 24; sh += 8) { const d = Math.abs(((a[i] >> sh) & 255) - ((b[i] >> sh) & 255)); if (d > mx) mx = d; } } } return { n, mx, bbox: n ? [x0, y0, x1, y1] : null }; };\n  const hash = () => {")
+s = s.replace("let h = 2166136261; for (let i = 0; i < u.length; i++) h = Math.imul(h ^ u[i], 16777619) >>> 0; return h.toString(16); };", "let h = 2166136261; for (let i = 0; i < u.length; i++) h = Math.imul(h ^ u[i], 16777619) >>> 0; last = u.slice(); return h.toString(16); };")
+s = s.replace("const a = paint(\"off\", clk), s0 = st(), bb = paint(\"on\", clk), s1 = st(), c = paint(\"off\", clk);", "const a = paint(\"off\", clk), la = last, s0 = st(), bb = paint(\"on\", clk), lb = last, s1 = st(), c = paint(\"off\", clk); const ds = bb.wd > 0 && a.h !== bb.h ? dstat(la, lb) : null;")
+s = s.replace("out.trials.push({ k, clk, a: a.h, b: bb.h, c: c.h, wd: bb.wd });", "out.trials.push({ k, clk, a: a.h, b: bb.h, c: c.h, wd: bb.wd, ds });")
+s = s.replace("JSON.stringify(bad.slice(0, 3))", "JSON.stringify(bad.slice(0, 4).map((t) => ({ k: t.k, wd: t.wd, ds: t.ds })))")
+open("warm4.mjs", "w", encoding="utf-8").write(s)

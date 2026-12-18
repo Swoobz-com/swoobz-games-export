@@ -1,0 +1,12 @@
+6c6
+< OUT='C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/output/env-world-20261001/zone2/verify-verotty/'
+---
+> OUT='C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/output/env-world-20261001/zone2/plates-r2/vrun/'
+9c9
+< base=plate.copy(); a=U[...,3:4]/255.; base[281:324,1692:1742]=U[...,:3]*a+base[281:324,1692:1742]*(1-a)
+---
+> base=plate.copy(); a=U[...,3:4]/255.; base[290:315,1701:1733]=U[...,:3]*a+base[290:315,1701:1733]*(1-a)
+12c12
+< hole=np.zeros_like(lava); hole[274-y0:331-y0,1685-x0:1749-x0]=S[...,3]>=255
+---
+> hole=np.zeros_like(lava); hole[290-y0:315-y0,1701-x0:1733-x0]=S[...,3]>=255

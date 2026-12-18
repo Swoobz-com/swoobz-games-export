@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- AUTOMAT mark: the plaque tile the whole UI is cut from, a gold pack
+         standing in the glass, one cyan line for the vend bay. Inline SVG data
+         URI (no request, no asset), tuned to read at 16px: three shapes, one
+         accent, nothing thinner than a pixel. -->
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2314171d'/%3E%3Crect x='1.5' y='1.5' width='13' height='13' rx='2.2' fill='none' stroke='%230d0f15' stroke-width='1'/%3E%3Crect x='5' y='3' width='6' height='7.5' rx='1' fill='%23f0b542'/%3E%3Crect x='6.6' y='4.6' width='2.8' height='2.6' rx='0.6' fill='%2314171d'/%3E%3Crect x='3.5' y='12' width='9' height='1.6' rx='0.8' fill='%2300f0ff'/%3E%3C/svg%3E" />
+    <title>AUTOMAT · Swoobz Originals</title>
+    <!-- R8 · N5: THE FIRST PAINT IS DARK, AND IT IS DARK BY ORDER.
+         The Google Fonts <link> is render-blocking. With it declared FIRST the
+         browser had nothing but the UA default to paint while the stylesheet
+         was in flight, so a slow font fetch showed a WHITE page before the
+         room ever appeared — on a game whose whole register is a dark room.
+         The inline background now precedes the font request, so the very first
+         painted frame is #07090d whatever the network does. preconnect stays
+         above it: it issues no render-blocking resource, it only opens the
+         socket early. The font link also gets `media="print" onload` swapped
+         to `all`, which takes it off the critical path entirely; the <noscript>
+         copy keeps it blocking for scripting-off clients. -->
+    <style>
+      html, body, #root { margin: 0; min-height: 100%; background: #07090d; }
+      body { font-family: "Geist", system-ui, sans-serif; }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600;700;800&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600;700;800&display=swap"
+      />
+    </noscript>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/_r20-head-main.tsx"></script>
+  </body>
+</html>

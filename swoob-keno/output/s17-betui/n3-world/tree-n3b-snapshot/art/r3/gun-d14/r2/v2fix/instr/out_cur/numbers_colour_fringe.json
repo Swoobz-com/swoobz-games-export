@@ -1,0 +1,300 @@
+{
+ "colour": {
+  "bl": {
+   "n": {
+    "barrel": 12311,
+    "wood": 26434,
+    "stone_d14_ring": 16364,
+    "d14_barrel_concept": 10694
+   },
+   "mean_colour_dE00": {
+    "vs_wood": 8.73,
+    "vs_stone_d14_ring": 11.5,
+    "vs_stone_746667": 11.59,
+    "vs_d14_barrel": 12.7
+   },
+   "median_px_dE00_to_mean": {
+    "vs_wood": 12.09,
+    "vs_stone_d14_ring": 14.57,
+    "vs_d14_barrel": 15.84
+   },
+   "d14_concept_barrel_own_relations_mean_dE00": {
+    "vs_wood(our carriage)": 18.8,
+    "vs_stone_d14_ring": 19.33
+   },
+   "barrel_mean_rgb": [
+    140.6999969482422,
+    98.9000015258789,
+    82.4000015258789
+   ],
+   "d14_barrel_mean_rgb": [
+    180.6999969482422,
+    126.19999694824219,
+    96.69999694824219
+   ]
+  },
+  "br": {
+   "n": {
+    "barrel": 12278,
+    "wood": 26576,
+    "stone_d14_ring": 13540,
+    "d14_barrel_concept": 9564
+   },
+   "mean_colour_dE00": {
+    "vs_wood": 9.95,
+    "vs_stone_d14_ring": 12.84,
+    "vs_stone_746667": 11.69,
+    "vs_d14_barrel": 3.67
+   },
+   "median_px_dE00_to_mean": {
+    "vs_wood": 11.2,
+    "vs_stone_d14_ring": 14.96,
+    "vs_d14_barrel": 12.95
+   },
+   "d14_concept_barrel_own_relations_mean_dE00": {
+    "vs_wood(our carriage)": 13.27,
+    "vs_stone_d14_ring": 13.5
+   },
+   "barrel_mean_rgb": [
+    142.1999969482422,
+    100.19999694824219,
+    83.4000015258789
+   ],
+   "d14_barrel_mean_rgb": [
+    151.3000030517578,
+    109.0,
+    93.5
+   ]
+  }
+ },
+ "specks": {
+  "bl": {
+   "components_alpha>0.5": 1,
+   "stray_component_areas_px": [],
+   "stray_total_px": 0
+  },
+  "br": {
+   "components_alpha>0.5": 1,
+   "stray_component_areas_px": [],
+   "stray_total_px": 0
+  }
+ },
+ "fringe": {
+  "bl_barrel_recoilpeak": {
+   "edge_px": 1185,
+   "dL_edge_minus_interior_p1_p50_p99": [
+    -40.5,
+    -1.6,
+    38.1
+   ],
+   "visible_alpha_x_dL_p1_p99": [
+    -20.9,
+    17.6
+   ],
+   "pct_edge_px_dark_fringe(alpha*dL<-20)": 1.1,
+   "pct_edge_px_light_fringe(alpha*dL>+20)": 0.84
+  },
+  "bl_carriage_recoilpeak": {
+   "edge_px": 772,
+   "dL_edge_minus_interior_p1_p50_p99": [
+    -48.9,
+    -1.4,
+    38.8
+   ],
+   "visible_alpha_x_dL_p1_p99": [
+    -18.9,
+    24.3
+   ],
+   "pct_edge_px_dark_fringe(alpha*dL<-20)": 0.78,
+   "pct_edge_px_light_fringe(alpha*dL>+20)": 2.2
+  },
+  "bl_shadow_recoilpeak": null,
+  "bl_muzzle_F1": {
+   "edge_px": 2354,
+   "dL_edge_minus_interior_p1_p50_p99": [
+    -31.6,
+    -0.3,
+    27.8
+   ],
+   "visible_alpha_x_dL_p1_p99": [
+    -22.3,
+    10.9
+   ],
+   "pct_edge_px_dark_fringe(alpha*dL<-20)": 2.76,
+   "pct_edge_px_light_fringe(alpha*dL>+20)": 0.17
+  },
+  "bl_muzzle_F0": {
+   "edge_px": 2060,
+   "dL_edge_minus_interior_p1_p50_p99": [
+    -52.2,
+    -0.0,
+    8.0
+   ],
+   "visible_alpha_x_dL_p1_p99": [
+    -14.8,
+    3.3
+   ],
+   "pct_edge_px_dark_fringe(alpha*dL<-20)": 0.58,
+   "pct_edge_px_light_fringe(alpha*dL>+20)": 0.0
+  },
+  "bl_muzzle_F2": null,
+  "br_barrel_recoilpeak": {
+   "edge_px": 1092,
+   "dL_edge_minus_interior_p1_p50_p99": [
+    -40.6,
+    -1.3,
+    30.6
+   ],
+   "visible_alpha_x_dL_p1_p99": [
+    -19.4,
+    12.9
+   ],
+   "pct_edge_px_dark_fringe(alpha*dL<-20)": 0.92,
+   "pct_edge_px_light_fringe(alpha*dL>+20)": 0.18
+  },
+  "br_carriage_recoilpeak": {
+   "edge_px": 1000,
+   "dL_edge_minus_interior_p1_p50_p99": [
+    -32.8,
+    -1.7,
+    39.0
+   ],
+   "visible_alpha_x_dL_p1_p99": [
+    -18.9,
+    19.5
+   ],
+   "pct_edge_px_dark_fringe(alpha*dL<-20)": 0.8,
+   "pct_edge_px_light_fringe(alpha*dL>+20)": 0.9
+  },
+  "br_shadow_recoilpeak": null,
+  "br_muzzle_F1": {
+   "edge_px": 2323,
+   "dL_edge_minus_interior_p1_p50_p99": [
+    -31.0,
+    -0.3,
+    29.6
+   ],
+   "visible_alpha_x_dL_p1_p99": [
+    -22.2,
+    9.6
+   ],
+   "pct_edge_px_dark_fringe(alpha*dL<-20)": 3.14,
+   "pct_edge_px_light_fringe(alpha*dL>+20)": 0.0
+  },
+  "br_muzzle_F0": {
+   "edge_px": 2080,
+   "dL_edge_minus_interior_p1_p50_p99": [
+    -25.3,
+    -0.0,
+    8.3
+   ],
+   "visible_alpha_x_dL_p1_p99": [
+    -12.7,
+    3.9
+   ],
+   "pct_edge_px_dark_fringe(alpha*dL<-20)": 0.14,
+   "pct_edge_px_light_fringe(alpha*dL>+20)": 0.0
+  },
+  "br_muzzle_F2": null,
+  "phone_barrel_recoilpeak": {
+   "edge_px": 1201,
+   "dL_edge_minus_interior_p1_p50_p99": [
+    -39.4,
+    -1.6,
+    35.3
+   ],
+   "visible_alpha_x_dL_p1_p99": [
+    -19.4,
+    18.3
+   ],
+   "pct_edge_px_dark_fringe(alpha*dL<-20)": 0.75,
+   "pct_edge_px_light_fringe(alpha*dL>+20)": 0.67
+  },
+  "phone_carriage_recoilpeak": {
+   "edge_px": 920,
+   "dL_edge_minus_interior_p1_p50_p99": [
+    -43.0,
+    -1.4,
+    31.5
+   ],
+   "visible_alpha_x_dL_p1_p99": [
+    -17.0,
+    17.5
+   ],
+   "pct_edge_px_dark_fringe(alpha*dL<-20)": 0.54,
+   "pct_edge_px_light_fringe(alpha*dL>+20)": 0.65
+  },
+  "phone_shadow_recoilpeak": null,
+  "phone_muzzle_F1": {
+   "edge_px": 2324,
+   "dL_edge_minus_interior_p1_p50_p99": [
+    -32.5,
+    -0.4,
+    28.0
+   ],
+   "visible_alpha_x_dL_p1_p99": [
+    -23.0,
+    9.5
+   ],
+   "pct_edge_px_dark_fringe(alpha*dL<-20)": 3.49,
+   "pct_edge_px_light_fringe(alpha*dL>+20)": 0.0
+  },
+  "phone_muzzle_F0": {
+   "edge_px": 2065,
+   "dL_edge_minus_interior_p1_p50_p99": [
+    -33.9,
+    -0.0,
+    8.6
+   ],
+   "visible_alpha_x_dL_p1_p99": [
+    -14.1,
+    3.1
+   ],
+   "pct_edge_px_dark_fringe(alpha*dL<-20)": 0.44,
+   "pct_edge_px_light_fringe(alpha*dL>+20)": 0.0
+  },
+  "phone_muzzle_F2": null,
+  "impact_hit_F0_dpr2": {
+   "edge_px": 1204,
+   "dL_edge_minus_interior_p1_p50_p99": [
+    -13.8,
+    0.0,
+    11.4
+   ],
+   "visible_alpha_x_dL_p1_p99": [
+    -7.9,
+    5.2
+   ],
+   "pct_edge_px_dark_fringe(alpha*dL<-20)": 0.0,
+   "pct_edge_px_light_fringe(alpha*dL>+20)": 0.17
+  },
+  "impact_hit_F1_dpr2": {
+   "edge_px": 2830,
+   "dL_edge_minus_interior_p1_p50_p99": [
+    -24.6,
+    -0.1,
+    36.5
+   ],
+   "visible_alpha_x_dL_p1_p99": [
+    -13.0,
+    18.1
+   ],
+   "pct_edge_px_dark_fringe(alpha*dL<-20)": 0.46,
+   "pct_edge_px_light_fringe(alpha*dL>+20)": 0.88
+  },
+  "impact_hit_F2_dpr2": {
+   "edge_px": 2189,
+   "dL_edge_minus_interior_p1_p50_p99": [
+    -9.4,
+    -0.0,
+    4.8
+   ],
+   "visible_alpha_x_dL_p1_p99": [
+    -5.3,
+    2.3
+   ],
+   "pct_edge_px_dark_fringe(alpha*dL<-20)": 0.05,
+   "pct_edge_px_light_fringe(alpha*dL>+20)": 0.0
+  }
+ }
+}

@@ -1,0 +1,105 @@
+[
+  {
+    "tag": "dispagree-r18-main",
+    "tree": "r18",
+    "args": [],
+    "exit": 1,
+    "verdict": "RED"
+  },
+  {
+    "tag": "dispagree-head-main",
+    "tree": "head",
+    "args": [],
+    "exit": 0,
+    "verdict": "N-A"
+  },
+  {
+    "tag": "dispagree-r18-nomask",
+    "tree": "r18",
+    "args": [
+      "--control=nomask"
+    ],
+    "exit": 1,
+    "verdict": "RED"
+  },
+  {
+    "tag": "dispagree-r18-noservice",
+    "tree": "r18",
+    "args": [
+      "--control=noservice",
+      "--casts",
+      "s41"
+    ],
+    "exit": 1,
+    "verdict": "RED"
+  },
+  {
+    "tag": "dispagree-r18-brokenwarm",
+    "tree": "r18",
+    "args": [
+      "--control=brokenwarm",
+      "--casts",
+      "s41"
+    ],
+    "exit": 1,
+    "verdict": "RED"
+  },
+  {
+    "tag": "dispagree-r18-misdeclared",
+    "tree": "r18",
+    "args": [
+      "--require-symbol=window.__r18DeliberatelyMisdeclared",
+      "--casts",
+      "s38"
+    ],
+    "exit": 1,
+    "verdict": "RED"
+  },
+  {
+    "tag": "dispagree-head-misdeclared",
+    "tree": "head",
+    "args": [
+      "--require-symbol=window.__r18DeliberatelyMisdeclared",
+      "--casts",
+      "s41,s38"
+    ],
+    "exit": 1,
+    "verdict": "RED"
+  },
+  {
+    "tag": "s44-r18-main",
+    "tree": "r18",
+    "args": [],
+    "exit": 0
+  },
+  {
+    "tag": "s44-head-main",
+    "tree": "head",
+    "args": [],
+    "exit": 0
+  },
+  {
+    "tag": "s44-r18-noservice",
+    "tree": "r18",
+    "args": [
+      "--control=noservice"
+    ],
+    "exit": 1
+  },
+  {
+    "tag": "s44-r18-misdeclared",
+    "tree": "r18",
+    "args": [
+      "--require-symbol=window.__r18DeliberatelyMisdeclared"
+    ],
+    "exit": 1
+  },
+  {
+    "tag": "s44-head-misdeclared",
+    "tree": "head",
+    "args": [
+      "--require-symbol=window.__r18DeliberatelyMisdeclared"
+    ],
+    "exit": 1
+  }
+]

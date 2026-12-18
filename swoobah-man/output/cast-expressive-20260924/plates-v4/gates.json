@@ -1,0 +1,927 @@
+{
+ "units": "plate px (11.02 per game px) unless named game px; renders 12 px per game px on the R2 rig (RAW setup / RAW p_ poses, no post-pass)",
+ "instrument": "plates-v2/tools/rig_render.mjs (S46 r4 single-pass) on proof-r2/rigs/thief/thief-proof.json, v4 plates patched in memory",
+ "P1_hood-tip": {
+  "file": "thief/side/hood-tip.png",
+  "canvas_plate_px": [
+   84,
+   53
+  ],
+  "canvas_game_px": [
+   7.62,
+   4.81
+  ],
+  "content_a16": {
+   "plate_px": [
+    82,
+    51
+   ],
+   "game_px": [
+    7.44,
+    4.63
+   ]
+  },
+  "content_a128": {
+   "plate_px": [
+    78,
+    48
+   ],
+   "game_px": [
+    7.08,
+    4.35
+   ]
+  },
+  "components_a16": 1,
+  "pivot_plate_px": [
+   15.44,
+   4.64
+  ],
+  "fringe": {
+   "fringe_px": 571,
+   "straight_dL_median": 1.73,
+   "straight_dL_p95": 19.24,
+   "over_light_dL_p95": 8.88,
+   "over_dark_dL_p95": 9.52,
+   "rgb_under_alpha0_bled": true
+  },
+  "palette_dE_median_lab_vs_source": 0.91,
+  "source": "plates-v3/thief/side/hood-tip.png",
+  "fringe_of_source_(control)": {
+   "fringe_px": 727,
+   "straight_dL_median": 1.85,
+   "straight_dL_p95": 17.42,
+   "over_light_dL_p95": 10.27,
+   "over_dark_dL_p95": 10.31,
+   "rgb_under_alpha0_bled": true
+  },
+  "axis_deg_pivot_to_point": 20.62,
+  "B3_length_fold_to_point_plate_px": 70.6,
+  "B3_length_game_px": 6.4,
+  "B6_iou_old_tip_region_first_5.2px_whole_plate": 0.7605,
+  "B6_iou_old_tip_region_first_5.2px_visible_lip_(s>0)": 0.9051,
+  "B6_iou_note": "whole-plate IoU includes the base overlap band, which the spec asks to widen to 17-22 px (v3: a 10 px feather); it is hood cloth hidden under the hood at rest. The visible lip in the first 5.2 px is the gate reading.",
+  "B6_cloth_dE_extension_vs_old_tip_cloth": 1.99,
+  "B6_cloth_dE_extension_vs_adjacent_hood": 3.98,
+  "B6_cloth_dE_old_tip_vs_adjacent_hood_(control)": 3.24,
+  "rotation_sweep_game_px": {
+   "h0.0_r-15": {
+    "P": 2.333,
+    "exposed_game_px2": 5.21,
+    "overlap_forward_of_pivot_along_axis_px": 0.92,
+    "overlap_along_axis_px_min_mid70": 2.75,
+    "overlap_along_axis_px_median": 3.75,
+    "notch_depth_px": 0.167,
+    "point_above_hood_top_px": -4.29,
+    "point_below_pivot_row_px": 3.69,
+    "tip_union_hood_components": 1,
+    "notch_excess_vs_rest_px": 0.049
+   },
+   "h0.0_r-10": {
+    "P": 2.667,
+    "exposed_game_px2": 6.49,
+    "overlap_forward_of_pivot_along_axis_px": 0.92,
+    "overlap_along_axis_px_min_mid70": 2.58,
+    "overlap_along_axis_px_median": 3.42,
+    "notch_depth_px": 0.083,
+    "point_above_hood_top_px": -3.83,
+    "point_below_pivot_row_px": 3.23,
+    "tip_union_hood_components": 1,
+    "notch_excess_vs_rest_px": -0.035
+   },
+   "h0.0_r-5": {
+    "P": 3.0,
+    "exposed_game_px2": 7.79,
+    "overlap_forward_of_pivot_along_axis_px": 0.92,
+    "overlap_along_axis_px_min_mid70": 2.5,
+    "overlap_along_axis_px_median": 2.92,
+    "notch_depth_px": 0.118,
+    "point_above_hood_top_px": -3.33,
+    "point_below_pivot_row_px": 2.73,
+    "tip_union_hood_components": 1,
+    "notch_excess_vs_rest_px": 0.0
+   },
+   "h0.0_r0": {
+    "P": 3.333,
+    "exposed_game_px2": 9.01,
+    "overlap_forward_of_pivot_along_axis_px": 0.92,
+    "overlap_along_axis_px_min_mid70": 1.92,
+    "overlap_along_axis_px_median": 2.67,
+    "notch_depth_px": 0.118,
+    "point_above_hood_top_px": -2.83,
+    "point_below_pivot_row_px": 2.23,
+    "tip_union_hood_components": 1,
+    "notch_excess_vs_rest_px": 0.0
+   },
+   "h0.0_r5": {
+    "P": 3.667,
+    "exposed_game_px2": 9.91,
+    "overlap_forward_of_pivot_along_axis_px": 0.94,
+    "overlap_along_axis_px_min_mid70": 1.5,
+    "overlap_along_axis_px_median": 2.42,
+    "notch_depth_px": 0.236,
+    "point_above_hood_top_px": -2.29,
+    "point_below_pivot_row_px": 1.69,
+    "tip_union_hood_components": 1,
+    "notch_excess_vs_rest_px": 0.118
+   },
+   "h0.0_r10": {
+    "P": 4.5,
+    "exposed_game_px2": 10.82,
+    "overlap_forward_of_pivot_along_axis_px": 0.94,
+    "overlap_along_axis_px_min_mid70": 1.17,
+    "overlap_along_axis_px_median": 2.0,
+    "notch_depth_px": 0.354,
+    "point_above_hood_top_px": -1.75,
+    "point_below_pivot_row_px": 1.15,
+    "tip_union_hood_components": 1,
+    "notch_excess_vs_rest_px": 0.236
+   },
+   "h0.0_r15": {
+    "P": 5.833,
+    "exposed_game_px2": 11.64,
+    "overlap_forward_of_pivot_along_axis_px": 0.9,
+    "overlap_along_axis_px_min_mid70": 0.83,
+    "overlap_along_axis_px_median": 1.75,
+    "notch_depth_px": 0.333,
+    "point_above_hood_top_px": -1.21,
+    "point_below_pivot_row_px": 0.61,
+    "tip_union_hood_components": 1,
+    "notch_excess_vs_rest_px": 0.215
+   },
+   "h6.5_r-15": {
+    "P": 2.25,
+    "exposed_game_px2": 5.22,
+    "overlap_forward_of_pivot_along_axis_px": 0.92,
+    "overlap_along_axis_px_min_mid70": 2.83,
+    "overlap_along_axis_px_median": 3.71,
+    "notch_depth_px": 0.167,
+    "point_above_hood_top_px": -3.38,
+    "point_below_pivot_row_px": 3.08,
+    "tip_union_hood_components": 1,
+    "notch_excess_vs_rest_px": 0.084
+   },
+   "h6.5_r-10": {
+    "P": 2.667,
+    "exposed_game_px2": 6.56,
+    "overlap_forward_of_pivot_along_axis_px": 0.92,
+    "overlap_along_axis_px_min_mid70": 2.33,
+    "overlap_along_axis_px_median": 3.42,
+    "notch_depth_px": 0.083,
+    "point_above_hood_top_px": -2.88,
+    "point_below_pivot_row_px": 2.58,
+    "tip_union_hood_components": 1,
+    "notch_excess_vs_rest_px": -0.0
+   },
+   "h6.5_r-5": {
+    "P": 3.083,
+    "exposed_game_px2": 7.78,
+    "overlap_forward_of_pivot_along_axis_px": 0.94,
+    "overlap_along_axis_px_min_mid70": 2.42,
+    "overlap_along_axis_px_median": 3.0,
+    "notch_depth_px": 0.118,
+    "point_above_hood_top_px": -2.38,
+    "point_below_pivot_row_px": 2.08,
+    "tip_union_hood_components": 1,
+    "notch_excess_vs_rest_px": 0.035
+   },
+   "h6.5_r0": {
+    "P": 3.5,
+    "exposed_game_px2": 9.01,
+    "overlap_forward_of_pivot_along_axis_px": 0.96,
+    "overlap_along_axis_px_min_mid70": 2.0,
+    "overlap_along_axis_px_median": 2.62,
+    "notch_depth_px": 0.083,
+    "point_above_hood_top_px": -1.83,
+    "point_below_pivot_row_px": 1.54,
+    "tip_union_hood_components": 1,
+    "notch_excess_vs_rest_px": -0.0
+   },
+   "h6.5_r5": {
+    "P": 4.917,
+    "exposed_game_px2": 9.98,
+    "overlap_forward_of_pivot_along_axis_px": 0.9,
+    "overlap_along_axis_px_min_mid70": 1.67,
+    "overlap_along_axis_px_median": 2.46,
+    "notch_depth_px": 0.236,
+    "point_above_hood_top_px": -1.29,
+    "point_below_pivot_row_px": 0.99,
+    "tip_union_hood_components": 1,
+    "notch_excess_vs_rest_px": 0.153
+   },
+   "h6.5_r10": {
+    "P": 6.0,
+    "exposed_game_px2": 10.9,
+    "overlap_forward_of_pivot_along_axis_px": 0.93,
+    "overlap_along_axis_px_min_mid70": 1.08,
+    "overlap_along_axis_px_median": 2.0,
+    "notch_depth_px": 0.333,
+    "point_above_hood_top_px": -0.71,
+    "point_below_pivot_row_px": 0.41,
+    "tip_union_hood_components": 1,
+    "notch_excess_vs_rest_px": 0.25
+   },
+   "h6.5_r15": {
+    "P": 6.833,
+    "exposed_game_px2": 11.7,
+    "overlap_forward_of_pivot_along_axis_px": 0.89,
+    "overlap_along_axis_px_min_mid70": 0.92,
+    "overlap_along_axis_px_median": 1.75,
+    "notch_depth_px": 0.3,
+    "point_above_hood_top_px": -0.21,
+    "point_below_pivot_row_px": -0.09,
+    "tip_union_hood_components": 1,
+    "notch_excess_vs_rest_px": 0.217
+   },
+   "h4.0_r-15": {
+    "P": 2.25,
+    "exposed_game_px2": 5.23,
+    "overlap_forward_of_pivot_along_axis_px": 0.94,
+    "overlap_along_axis_px_min_mid70": 2.92,
+    "overlap_along_axis_px_median": 3.67,
+    "notch_depth_px": 0.167,
+    "point_above_hood_top_px": -3.71,
+    "point_below_pivot_row_px": 3.31,
+    "tip_union_hood_components": 1,
+    "notch_excess_vs_rest_px": 0.084
+   },
+   "h4.0_r-10": {
+    "P": 2.667,
+    "exposed_game_px2": 6.54,
+    "overlap_forward_of_pivot_along_axis_px": 0.94,
+    "overlap_along_axis_px_min_mid70": 2.67,
+    "overlap_along_axis_px_median": 3.5,
+    "notch_depth_px": 0.118,
+    "point_above_hood_top_px": -3.21,
+    "point_below_pivot_row_px": 2.81,
+    "tip_union_hood_components": 1,
+    "notch_excess_vs_rest_px": 0.035
+   },
+   "h4.0_r-5": {
+    "P": 3.083,
+    "exposed_game_px2": 7.81,
+    "overlap_forward_of_pivot_along_axis_px": 0.94,
+    "overlap_along_axis_px_min_mid70": 2.58,
+    "overlap_along_axis_px_median": 2.92,
+    "notch_depth_px": 0.118,
+    "point_above_hood_top_px": -2.71,
+    "point_below_pivot_row_px": 2.31,
+    "tip_union_hood_components": 1,
+    "notch_excess_vs_rest_px": 0.035
+   },
+   "h4.0_r0": {
+    "P": 3.5,
+    "exposed_game_px2": 9.01,
+    "overlap_forward_of_pivot_along_axis_px": 0.93,
+    "overlap_along_axis_px_min_mid70": 1.92,
+    "overlap_along_axis_px_median": 2.58,
+    "notch_depth_px": 0.083,
+    "point_above_hood_top_px": -2.21,
+    "point_below_pivot_row_px": 1.81,
+    "tip_union_hood_components": 1,
+    "notch_excess_vs_rest_px": -0.0
+   },
+   "h4.0_r5": {
+    "P": 4.0,
+    "exposed_game_px2": 9.95,
+    "overlap_forward_of_pivot_along_axis_px": 0.96,
+    "overlap_along_axis_px_min_mid70": 1.5,
+    "overlap_along_axis_px_median": 2.33,
+    "notch_depth_px": 0.236,
+    "point_above_hood_top_px": -1.67,
+    "point_below_pivot_row_px": 1.27,
+    "tip_union_hood_components": 1,
+    "notch_excess_vs_rest_px": 0.153
+   },
+   "h4.0_r10": {
+    "P": 5.583,
+    "exposed_game_px2": 10.87,
+    "overlap_forward_of_pivot_along_axis_px": 0.91,
+    "overlap_along_axis_px_min_mid70": 1.25,
+    "overlap_along_axis_px_median": 2.17,
+    "notch_depth_px": 0.333,
+    "point_above_hood_top_px": -1.12,
+    "point_below_pivot_row_px": 0.73,
+    "tip_union_hood_components": 1,
+    "notch_excess_vs_rest_px": 0.25
+   },
+   "h4.0_r15": {
+    "P": 6.417,
+    "exposed_game_px2": 11.67,
+    "overlap_forward_of_pivot_along_axis_px": 0.94,
+    "overlap_along_axis_px_min_mid70": 0.92,
+    "overlap_along_axis_px_median": 1.83,
+    "notch_depth_px": 0.333,
+    "point_above_hood_top_px": -0.54,
+    "point_below_pivot_row_px": 0.15,
+    "tip_union_hood_components": 1,
+    "notch_excess_vs_rest_px": 0.25
+   }
+  },
+  "walk_range_summary": {
+   "P_at_setup_rot0_hood0": 3.333,
+   "P_min_max_walk": [
+    3.0,
+    4.917
+   ],
+   "B1_P_max_le_5": true,
+   "B2_exposed_max_le_10": 9.98,
+   "B5_overlap_along_axis_min_ge_1.5": 1.5,
+   "B5_notch_excess_max_le_0.5": 0.153,
+   "B5_one_component": true,
+   "B4_point_never_above_hood_top": true,
+   "B4_point_below_pivot_row_max_le_5": 2.73
+  },
+  "envelope_note": "hard bounds hold for tip rotation -15..+5 deg; +10 and +15 FAIL B1/B2/B5 (see sweep)"
+ },
+ "P2_hood-34-notip": {
+  "file": "thief/side/hood-34-notip.png",
+  "canvas_plate_px": [
+   297,
+   263
+  ],
+  "canvas_game_px": [
+   26.95,
+   23.86
+  ],
+  "content_a16": {
+   "plate_px": [
+    290,
+    260
+   ],
+   "game_px": [
+    26.31,
+    23.59
+   ]
+  },
+  "content_a128": {
+   "plate_px": [
+    286,
+    259
+   ],
+   "game_px": [
+    25.95,
+    23.5
+   ]
+  },
+  "components_a16": 1,
+  "pivot_plate_px": "as hood-34 (region on S_hood)",
+  "fringe": {
+   "fringe_px": 3318,
+   "straight_dL_median": 2.67,
+   "straight_dL_p95": 11.48,
+   "over_light_dL_p95": 5.25,
+   "over_dark_dL_p95": 5.65,
+   "rgb_under_alpha0_bled": true
+  },
+  "palette_dE_median_lab_vs_source": 0.48,
+  "source": "plates-v3/thief/side/hood-34.png",
+  "fringe_of_source_(control)": {
+   "fringe_px": 3596,
+   "straight_dL_median": 2.51,
+   "straight_dL_p95": 10.87,
+   "over_light_dL_p95": 5.04,
+   "over_dark_dL_p95": 5.36,
+   "rgb_under_alpha0_bled": true
+  },
+  "rim_match_rear_edge_in_tip_rows_max_abs_game_px": 0.083,
+  "rim_match_rear_edge_in_tip_rows_mean_abs_game_px": 0.001,
+  "tip_continuity_P_profile_vs_LA_game_px": [
+   3.333,
+   3.333
+  ],
+  "tip_continuity_dP": 0.0,
+  "la_tip_union_components_a128": 1,
+  "px_of_hood-notip_lost_outside_the_297x263_canvas": 9
+ },
+ "P3a_visor-clip": {
+  "vertexCount": 62,
+  "face_opening_game_px2_R2_v4": [
+   45.96,
+   56.23
+  ],
+  "E3_face_opening_le_60": true,
+  "opening_centroid_x_plate_R2_v4": [
+   62.8,
+   67.63
+  ],
+  "rear_chain_moved_back_max_plate_px": 12.0
+ },
+ "P3b_hood-notip": {
+  "file": "thief/side/hood-notip.png",
+  "canvas_plate_px": [
+   289,
+   266
+  ],
+  "canvas_game_px": [
+   26.22,
+   24.13
+  ],
+  "content_a16": {
+   "plate_px": [
+    282,
+    262
+   ],
+   "game_px": [
+    25.58,
+    23.77
+   ]
+  },
+  "content_a128": {
+   "plate_px": [
+    281,
+    261
+   ],
+   "game_px": [
+    25.49,
+    23.68
+   ]
+  },
+  "components_a16": 1,
+  "pivot_plate_px": "unchanged (S_hood mesh)",
+  "fringe": {
+   "fringe_px": 1718,
+   "straight_dL_median": 3.18,
+   "straight_dL_p95": 29.66,
+   "over_light_dL_p95": 12.46,
+   "over_dark_dL_p95": 13.77,
+   "rgb_under_alpha0_bled": true
+  },
+  "palette_dE_median_lab_vs_source": 0.63,
+  "source": "plates-v3/thief/side/hood-notip.png",
+  "fringe_of_source_(control)": {
+   "fringe_px": 1718,
+   "straight_dL_median": 3.18,
+   "straight_dL_p95": 29.66,
+   "over_light_dL_p95": 12.46,
+   "over_dark_dL_p95": 13.77,
+   "rgb_under_alpha0_bled": true
+  },
+  "E5_alpha_iou_vs_R2_hood-notip": 1.0,
+  "rim_moved_max_plate_px": 12.0,
+  "rim_moved_max_game_px": 1.09,
+  "rows_changed": [
+   101,
+   234
+  ]
+ },
+ "P3c_visor": {
+  "file": "thief/side/visor.png",
+  "canvas_plate_px": [
+   58,
+   172
+  ],
+  "canvas_game_px": [
+   5.26,
+   15.6
+  ],
+  "content_a16": {
+   "plate_px": [
+    55,
+    117
+   ],
+   "game_px": [
+    4.99,
+    10.61
+   ]
+  },
+  "content_a128": {
+   "plate_px": [
+    49,
+    99
+   ],
+   "game_px": [
+    4.45,
+    8.98
+   ]
+  },
+  "components_a16": 1,
+  "pivot_plate_px": "unchanged (S_visor bone)",
+  "fringe": {
+   "fringe_px": 4491,
+   "straight_dL_median": 8.65,
+   "straight_dL_p95": 72.75,
+   "over_light_dL_p95": 34.24,
+   "over_dark_dL_p95": 37.99,
+   "rgb_under_alpha0_bled": true
+  },
+  "palette_dE_median_lab_vs_source": 41.56,
+  "source": "plates-v2/thief/C-sunlit-form/right/visor.png",
+  "fringe_of_source_(control)": {
+   "fringe_px": 3212,
+   "straight_dL_median": 18.44,
+   "straight_dL_p95": 73.0,
+   "over_light_dL_p95": 35.0,
+   "over_dark_dL_p95": 37.67,
+   "rgb_under_alpha0_bled": true
+  },
+  "palette_note": "a glow layer: its alpha IS the glow, so the alpha>=250 median and the fringe numbers compare different px sets; the gate reading is the eye-core colour",
+  "palette_dE_eye_core_vs_source": 0.0,
+  "eye_core_plate_px_before_squint": {
+   "x": [
+    43,
+    78
+   ],
+   "y": [
+    129,
+    190
+   ],
+   "w": 36,
+   "h": 62,
+   "centroid_x": 60.59
+  },
+  "eye_core_game_px_before_squint": [
+   3.27,
+   5.63
+  ],
+  "E1_eye_1x_walk_squint_h0.8_5_phases": [
+   {
+    "w": 3,
+    "h": 4,
+    "px": 11
+   },
+   {
+    "w": 3,
+    "h": 4,
+    "px": 11
+   },
+   {
+    "w": 3,
+    "h": 5,
+    "px": 13
+   },
+   {
+    "w": 3,
+    "h": 5,
+    "px": 12
+   },
+   {
+    "w": 3,
+    "h": 4,
+    "px": 11
+   }
+  ],
+  "E1_eye_1x_no_squint_5_phases": [
+   {
+    "w": 3,
+    "h": 6,
+    "px": 15
+   },
+   {
+    "w": 3,
+    "h": 6,
+    "px": 15
+   },
+   {
+    "w": 3,
+    "h": 6,
+    "px": 14
+   },
+   {
+    "w": 3,
+    "h": 6,
+    "px": 15
+   },
+   {
+    "w": 3,
+    "h": 6,
+    "px": 16
+   }
+  ],
+  "E1_R2_eye_1x_squint_5_phases": [
+   {
+    "w": 2,
+    "h": 4,
+    "px": 7
+   },
+   {
+    "w": 2,
+    "h": 4,
+    "px": 7
+   },
+   {
+    "w": 2,
+    "h": 4,
+    "px": 6
+   },
+   {
+    "w": 2,
+    "h": 3,
+    "px": 6
+   },
+   {
+    "w": 2,
+    "h": 4,
+    "px": 7
+   }
+  ],
+  "E1_min_w_h_area_squint": [
+   3,
+   4,
+   11
+  ],
+  "E1_pass_w3_h4_a10": true,
+  "E2_eye_centroid_forward_of_opening_centroid_game_px": 0.639,
+  "E2_front_edge_to_opening_front_game_px": 0.27,
+  "E3_max_area_width_1x": [
+   16,
+   3
+  ],
+  "E3_pass_area_le18_w_le4": true,
+  "E4_glow_px_a64_outside_clip": 0,
+  "ONBOARD_full_composite_cyan_eye_1x_v4_squint": [
+   {
+    "w": 3,
+    "h": 4,
+    "px": 12,
+    "x_centroid_game": 31.0
+   },
+   {
+    "w": 4,
+    "h": 8,
+    "px": 18,
+    "x_centroid_game": 30.33
+   },
+   {
+    "w": 3,
+    "h": 5,
+    "px": 13,
+    "x_centroid_game": 31.0
+   },
+   {
+    "w": 4,
+    "h": 8,
+    "px": 20,
+    "x_centroid_game": 30.45
+   },
+   {
+    "w": 3,
+    "h": 8,
+    "px": 17,
+    "x_centroid_game": 30.76
+   }
+  ],
+  "ONBOARD_full_composite_cyan_eye_1x_R2_squint": [
+   {
+    "w": 3,
+    "h": 4,
+    "px": 10,
+    "x_centroid_game": 31.0
+   },
+   {
+    "w": 2,
+    "h": 4,
+    "px": 8,
+    "x_centroid_game": 30.5
+   },
+   {
+    "w": 3,
+    "h": 5,
+    "px": 11,
+    "x_centroid_game": 31.0
+   },
+   {
+    "w": 3,
+    "h": 8,
+    "px": 14,
+    "x_centroid_game": 30.07
+   },
+   {
+    "w": 2,
+    "h": 4,
+    "px": 7,
+    "x_centroid_game": 30.57
+   }
+  ],
+  "faces_travel": "eye front edge at the opening front (side skin faces screen-left = travel); the widened opening sits behind the eye"
+ },
+ "P4_stub-R": {
+  "file": "thief/side/stub-R.png",
+  "canvas_plate_px": [
+   114,
+   167
+  ],
+  "canvas_game_px": [
+   10.34,
+   15.15
+  ],
+  "content_a16": {
+   "plate_px": [
+    76,
+    120
+   ],
+   "game_px": [
+    6.9,
+    10.89
+   ]
+  },
+  "content_a128": {
+   "plate_px": [
+    75,
+    119
+   ],
+   "game_px": [
+    6.8,
+    10.8
+   ]
+  },
+  "components_a16": 1,
+  "pivot_plate_px": [
+   53.9,
+   16.0
+  ],
+  "fringe": {
+   "fringe_px": 450,
+   "straight_dL_median": 0.54,
+   "straight_dL_p95": 2.57,
+   "over_light_dL_p95": 1.71,
+   "over_dark_dL_p95": 1.81,
+   "rgb_under_alpha0_bled": true
+  },
+  "palette_dE_median_lab_vs_source": 14.21,
+  "source": "proof-r2/rigs/thief/images/side/stub-L.png",
+  "fringe_of_source_(control)": {
+   "fringe_px": 4798,
+   "straight_dL_median": 9.09,
+   "straight_dL_p95": 27.58,
+   "over_light_dL_p95": 3.52,
+   "over_dark_dL_p95": 4.86,
+   "rgb_under_alpha0_bled": true
+  },
+  "luma_ratio_far_over_near": 0.825,
+  "luma_below_near_pct": 17.5,
+  "content_a128_vs_near": [
+   [
+    74,
+    119
+   ],
+   [
+    82,
+    130
+   ]
+  ],
+  "rgb_factor": 0.8246,
+  "A9_exposed_px_at_rest_game_px2": 0.0,
+  "plate_preview_W3_key_rf-40_tf+2.4_s1.10": {
+   "front_clearance_game_px": 0.17,
+   "exposed_game_px2": 0.19,
+   "exposed_components": 4,
+   "note": "spec key values applied to the SETUP pose (no body lean, no cloak swing): diagnostic only, rigotty measures A2/A9 on the real walk"
+  }
+ },
+ "P5_cloak-R": {
+  "file": "thief/side/cloak-R.png",
+  "canvas_plate_px": [
+   321,
+   306
+  ],
+  "canvas_game_px": [
+   29.12,
+   27.76
+  ],
+  "content_a16": {
+   "plate_px": [
+    321,
+    306
+   ],
+   "game_px": [
+    29.12,
+    27.76
+   ]
+  },
+  "content_a128": {
+   "plate_px": [
+    321,
+    306
+   ],
+   "game_px": [
+    29.12,
+    27.76
+   ]
+  },
+  "components_a16": 1,
+  "pivot_plate_px": "unchanged (mesh)",
+  "fringe": {
+   "fringe_px": 22,
+   "straight_dL_median": 0.87,
+   "straight_dL_p95": 1.89,
+   "over_light_dL_p95": 2.07,
+   "over_dark_dL_p95": 1.86,
+   "rgb_under_alpha0_bled": true
+  },
+  "palette_dE_median_lab_vs_source": 0.06,
+  "source": "proof-r2/rigs/thief/images/side/cloak-R.png",
+  "fringe_of_source_(control)": {
+   "fringe_px": 0
+  },
+  "canvas": [
+   321,
+   306
+  ],
+  "components_removed": 3,
+  "component_px_removed": 76,
+  "band_local_rows": [
+   68.4,
+   134.5
+  ],
+  "erode_plate_px": 11.0,
+  "taper_plate_px": 11.0,
+  "rows_touched": [
+   57,
+   145
+  ],
+  "alpha_px_changed": 945,
+  "rgb_changed_px": 0,
+  "band_game_y": [
+   22.1,
+   16.1
+  ],
+  "erode_game_px": 0.998,
+  "L1_islands_65_R2_side_poses_v4": [
+   0,
+   0
+  ],
+  "L4_control_R2_plates_same_poses": [
+   44,
+   46
+  ],
+  "L1_worst_island_area_v4": [
+   0.0,
+   0.0
+  ]
+ },
+ "P6_cloak-L": {
+  "file": "thief/side/cloak-L.png",
+  "canvas_plate_px": [
+   343,
+   317
+  ],
+  "canvas_game_px": [
+   31.12,
+   28.76
+  ],
+  "content_a16": {
+   "plate_px": [
+    335,
+    313
+   ],
+   "game_px": [
+    30.39,
+    28.4
+   ]
+  },
+  "content_a128": {
+   "plate_px": [
+    333,
+    312
+   ],
+   "game_px": [
+    30.21,
+    28.31
+   ]
+  },
+  "components_a16": 1,
+  "pivot_plate_px": "unchanged (mesh)",
+  "fringe": {
+   "fringe_px": 2190,
+   "straight_dL_median": 3.97,
+   "straight_dL_p95": 33.14,
+   "over_light_dL_p95": 17.2,
+   "over_dark_dL_p95": 18.32,
+   "rgb_under_alpha0_bled": true
+  },
+  "palette_dE_median_lab_vs_source": 0.0,
+  "source": "plates-v3/thief/side/cloak-L.png",
+  "fringe_of_source_(control)": {
+   "fringe_px": 2190,
+   "straight_dL_median": 3.97,
+   "straight_dL_p95": 33.14,
+   "over_light_dL_p95": 17.2,
+   "over_dark_dL_p95": 18.32,
+   "rgb_under_alpha0_bled": true
+  },
+  "canvas": [
+   343,
+   317
+  ],
+  "components_removed": 1,
+  "component_px_removed": 7,
+  "alpha_px_changed": 15,
+  "stop_f4_69381fdc69db_islands_v4_a64_a128": [
+   0.0,
+   0.0
+  ],
+  "stop_f4_control_R2": [
+   0.111,
+   0.076
+  ]
+ },
+ "REST_side_R2_vs_v4_without_far_stub": {
+  "silhouette_iou_a128": 0.9976,
+  "px_diff_gt8_game_px2": 61.26,
+  "note": "intended: the longer tip, the wider face opening and the bigger eye"
+ },
+ "REST_rest_front_identical": true,
+ "REST_rest_back_identical": true,
+ "P7_stub-L_longer": "NOT BUILT: fallback only, rigotty has not asked (spec \u00a75)",
+ "fal_spend_usd": 0.0
+}

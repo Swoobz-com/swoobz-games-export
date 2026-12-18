@@ -1,0 +1,111 @@
+--- tools/boardxl.HEAD.html	2026-11-06 22:43:52.749188000 +0100
++++ C:/Users/Erstr/swoobz-work/swoobah-env-world/swoobah-man/boardxl.html	2026-10-02 22:05:35.426756600 +0200
+@@ -238,6 +238,13 @@
+   var stage = document.getElementById('stage');
+   var showGrid = false, showLava = true, showMarks = true;
+ 
++  /* ENV (zone-1 living environment). OFF unless the URL says ?env=new: with the param absent nothing below this line
++   * is loaded, allocated, or called, so the default page keeps its resource graph and its single B.draw call (a static
++   * extra <script> or image on the default URL once moved rope-coil pixels: js/xlplay.js:1808). `E` is the module
++   * (injected on demand), `envNew` is which draw path paint() takes: false = HEAD's path, true = the env path. */
++  var ENV_ON = /[?&]env=new(?![A-Za-z0-9_])/.test(location.search);
++  var E = null, envNew = false, envWant = ENV_ON;
++
+   document.getElementById('count').textContent =
+     B.counts.lanes + ' LANES · ' + B.counts.dots + ' DOTS · ' + B.counts.power + ' POWER';
+ 
+@@ -258,10 +265,34 @@
+      * away. On the desktop it always answers false, so a still page still issues
+      * zero requestAnimationFrame calls. */
+     if (M.animating()) return true;
++    /* env: its clock moves only while the page is not frozen (D) or pinned; reduced motion or an env pin stop it (E.animating) */
++    if (envNew && !frozen && !pinned && E.animating()) return true;
+     return driftLive();
+   }
+ 
++  /* THE ENV DRAW PATH (TECH-RECON 8.1). B.draw does layout + camera + bezel + plate and nothing else; the env's back layers go
++   * on the plate; the pellets and path lights are then HEAD's own B.drawBoardMarks, with the state B.draw would have given them;
++   * mid layers; the cast untouched; front layers (sparks, steam). */
++  function paintEnv() {
++    M.beforeDraw();
++    var cw = canvas.width, ch = canvas.height;
++    B.draw(ctx, cw, ch, { grid: false, gridLava: showLava, marks: false, breath: false, lanterns: false, t: tNow, eaten: P.eatenMask() });
++    ctx.save();
++    ctx.setTransform(1, 0, 0, 1, 0, 0);
++    ctx.imageSmoothingEnabled = true;
++    ctx.imageSmoothingQuality = 'high';
++    E.drawBack(ctx, cw, ch, tNow);
++    if (showMarks) B.drawBoardMarks(ctx, tNow, P.eatenMask());
++    if (showGrid) B.drawGrid(ctx, showLava);
++    ctx.restore();
++    E.drawMid(ctx);
++    if (showMarks) P.draw(ctx);
++    E.drawFront(ctx);
++    renderHud();
++  }
++
+   function paint() {
++    if (envNew) { paintEnv(); return; }
+     M.beforeDraw();
+     B.draw(ctx, canvas.width, canvas.height,
+       { grid: showGrid, gridLava: showLava, marks: showMarks, t: tNow, eaten: P.eatenMask() });
+@@ -290,6 +321,8 @@
+         B.camClock(ts - t0);
+       }
+       P.update(dt);
++      /* the env clock runs whichever draw path is shown (E key), so old/new always sit on the same clock and nothing drifts against the play clock */
++      if (E && E.ready() && !frozen && !pinned) E.update(dt);
+       /* S45 round 4: the path-light layer is a DRIFT optimisation -- it may draw only while the
+        * camera actually breathes. A pinned / frozen / hidden page paints HEAD's direct lights. */
+       if (B.driftLive) B.driftLive(driftLive());
+@@ -311,6 +344,20 @@
+   /* QA pins the drift so two screenshots differ by the thing under test */
+   window.pinDrift = function (ms) { pinned = true; tNow = ms || 0; B.camClock(0); sync(); };
+   window.unpinDrift = function () { pinned = false; sync(); };
++  /* ENV seams (inert unless ?env=new): pin the env clock to a fixed ms for a reproducible still (null unpins); switch the draw path
++   * on the same clock; readiness for a harness. */
++  window.__envPin = function (ms) { if (E) { E.pin(ms); sync(); } return E ? E.now() : null; };
++  window.__envSet = function (which) {
++    if (!ENV_ON) return 'old';
++    envWant = which === 'new';
++    envNew = !!(envWant && E && E.ready());
++    sync();
++    return envNew ? 'new' : 'old';
++  };
++  /* harness seam: advance the (unpinned) env clock by dt ms exactly like the loop would, and repaint; used with pinDrift so the loop itself does not move it */
++  window.__envStep = function (dt) { if (E && E.ready()) { E.update(dt); sync(); } return E ? E.now() : null; };
++  window.__envReady = function () { return !!(E && E.ready()); };
++  window.__envMode = function () { return envNew ? 'new' : 'old'; };
+   document.addEventListener('visibilitychange', sync);
+ 
+   /* ── THE READOUT ────────────────────────────────────────────────────────
+@@ -432,11 +479,29 @@
+     if (k === 'l') { showLava = !showLava; paint(); }
+     if (k === 'm') { showMarks = !showMarks; paint(); }
+     if (k === 'd') { frozen = !frozen; sync(); }
++    /* E: old board <-> env board, same clock, same frame (only when loaded with ?env=new) */
++    if (k === 'e' && ENV_ON && E && E.ready()) { envWant = !envNew; envNew = envWant; sync(); }
+   });
+   window.addEventListener('resize', resize);
+ 
+   M.init({ canvas: canvas, walk: walkIntent, resize: resize, sync: sync });
+   P.init({ paint: function () { sync(); } });
++  /* ENV: injected from script, only under ?env=new, kicked off beside B.load; the page keeps painting HEAD's path until the module is
++   * all in (manifest + every image + masks + sprites), then the first paint after that is the env path. */
++  if (ENV_ON) {
++    var envScript = document.createElement('script');
++    envScript.src = 'js/envworld.js';
++    envScript.onload = function () {
++      E = window.SwoobahEnvWorld;
++      if (!E) return;
++      E.onReducedChange(function () { sync(); });
++      /* an ImageBitmap (halo, lantern, sprite) that lands while the page is idle needs one repaint, or the still shows the frame without it */
++      E.onNeedsPaint(function () { sync(); });
++      E.load(function (ok) { if (ok) { envNew = envWant; sync(); } });
++    };
++    envScript.onerror = function () { console.error('boardxl: could not load js/envworld.js; staying on the old board'); };
++    document.head.appendChild(envScript);
++  }
+   B.load(function () { resize(); sync(); window.BOARD_XL_READY = true; });
+   resize();
+ })();

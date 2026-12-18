@@ -1,0 +1,678 @@
+{
+ "row": {
+  "criterion": "A4",
+  "tag": "A4-r19-cA4",
+  "treeMd5": "ade7362d8b37447756d702e7128b9265",
+  "servedMd5": "097b0ad2619df5a666c214f9489ec91a",
+  "phone": false,
+  "control": "cA4",
+  "K": 3,
+  "seed": 20260910,
+  "throttle": 4,
+  "settleMs": 10000,
+  "secs": 50.2,
+  "chromeExeBeforeLaunch": 0,
+  "displayRefresh": {
+   "medianDeltaMs": 33.4,
+   "hz": 30,
+   "screen": {
+    "width": 3440,
+    "height": 1440,
+    "availWidth": 3440,
+    "availHeight": 1440,
+    "dpr": 1
+   }
+  },
+  "osDisplays": "[{\"Name\":\"Parsec Virtual Display Adapter\",\"CurrentHorizontalResolution\":3440,\"CurrentVerticalResolution\":1440,\"CurrentRefreshRate\":60,\"Status\":\"OK\"},{\"Name\":\"AMD Radeon(TM) Graphics\",\"CurrentHorizontalResolution\":null,\"CurrentVerticalResolution\":null,\"CurrentRefreshRate\":null,\"Status\":\"OK\"},{\"Name\":\"NVIDIA GeForce RTX 4070 SUPER\",\"CurrentHorizontalResolution\":5120,\"CurrentVerticalResolution\":1440,\"CurrentRefreshRate\":239,\"Status\":\"OK\"}]",
+  "pageErrors": 0,
+  "pageErrorMessages": [],
+  "paintsPerSec": 47.6807,
+  "symbols": [
+   {
+    "clause": "A4 record half (sheet walk)",
+    "leaf": "__sheets",
+    "path": "window.SwoobahCastS41.__sheets",
+    "type": "function",
+    "grep": 7,
+    "present": true,
+    "status": "present"
+   },
+   {
+    "clause": "A4 late half (settled late bitmaps)",
+    "leaf": "dispLate",
+    "path": "",
+    "type": "n/a",
+    "grep": 3,
+    "present": true,
+    "status": "present"
+   }
+  ],
+  "absent": [],
+  "maxRafGapMsLast10": 99.8,
+  "phoneCensus": null,
+  "first10": {
+   "lateFillPerSec": 77.5888,
+   "offPaintPerSec": 88.0334,
+   "offPaintPerPaint": 2.1709,
+   "inPaintPerPaint": 37.8569
+  },
+  "last10": {
+   "offPaintPerSec": 38.6899,
+   "lateFillPerSec": 38.6899,
+   "nonFillOffPaintPerSec": 0,
+   "firstDemandPerSec": 38.492,
+   "offPaintPerPaint": 0.735,
+   "inPaintPerPaint": 27.047,
+   "toDataURLPerSec": 0,
+   "readbackMpxInPerSec": 0,
+   "readbackMpxOffPerSec": 0,
+   "productDirectBodyPerPaint": 0.5695,
+   "productDirectRimPerPaint": 0.5301,
+   "harnessDirectPerPaint": 0,
+   "harnessDirectRimPerPaint": 0
+  },
+  "product": {
+   "instrument": {
+    "recordBytes": 260640,
+    "lateBytes": 21130372,
+    "totalBytes": 21391012,
+    "recordAllocations": 2,
+    "lateAllocations": 4022
+   },
+   "productCensusObservedMb": 20.4,
+   "totalMb": 20.41,
+   "observedMb": 20.4,
+   "observedBytes": 21391012,
+   "residentCells": {
+    "body": 2145,
+    "rim": 1925,
+    "total": 4070
+   },
+   "sixFigureProjectionMb": 61.2,
+   "forcedWidthMb": 0,
+   "building": 0,
+   "queued": 0,
+   "fillQueued": 0,
+   "warmOpen": false,
+   "warmPaints": null,
+   "paintSeq": 2985,
+   "fillSliceMsMax": 11.3,
+   "fillSliceBudgetMs": 2,
+   "cellsFilled": 48,
+   "cellsTotal": 48,
+   "directBodyTotal": 2615,
+   "directRimTotal": 2366,
+   "lateFull": null,
+   "latePending": 2,
+   "lateQueued": 2,
+   "lateReady": 4022,
+   "lateBytesMb": 20.16,
+   "lateMaxMb": 23.751,
+   "lateHits": 6532,
+   "lateEvicted": 0,
+   "lateEvictedDelta": 0,
+   "lateEvictedLast10": 0,
+   "lateHitsLast10": 1524,
+   "lateFillsOffPaint": 4022,
+   "fillsInPaint": 0,
+   "buildFillsInPaint": 0,
+   "warmComplete": true,
+   "recordsStarted": 2,
+   "recordsMax": 2,
+   "lastOffPaintOrdinal": 2865,
+   "lastOffPaintAgeMs": 34.3
+  },
+  "lateAttrib": {
+   "lateFillInPaint": 0,
+   "lateFillOffPaint": 391,
+   "lateReserveInPaint": 0,
+   "lateAnyInPaint": 0,
+   "lateFillInPaintTotal": 0,
+   "lateFillOffPaintTotal": 4022,
+   "forcedLateMisses": 0
+  },
+  "workingSet": {
+   "allTimeDistinct": 4048,
+   "allTimeMb": 20.283,
+   "winWarm": 581,
+   "winCold": 389,
+   "idealHitPct": 59.9,
+   "compulsoryMissPct": 40.1,
+   "distinctCells": 389,
+   "demands": 970,
+   "totalMb": 1.731,
+   "mbFor90pctFreqRanked": 1.484,
+   "mbFor90pctFirstDemand": 1.526,
+   "mbFor50pctFreqRanked": 0.661,
+   "curveFreq": [
+    [
+     0.004,
+     0.0041
+    ],
+    [
+     0.14,
+     0.1309
+    ],
+    [
+     0.267,
+     0.233
+    ],
+    [
+     0.409,
+     0.3351
+    ],
+    [
+     0.558,
+     0.4371
+    ],
+    [
+     0.719,
+     0.5392
+    ],
+    [
+     0.844,
+     0.6103
+    ],
+    [
+     0.973,
+     0.6784
+    ],
+    [
+     1.134,
+     0.7464
+    ],
+    [
+     1.282,
+     0.8144
+    ],
+    [
+     1.439,
+     0.8825
+    ],
+    [
+     1.601,
+     0.9505
+    ]
+   ]
+  },
+  "total": {
+   "offPaintPerSec": 61.9331,
+   "inPaintPerPaint": 30.2943
+  },
+  "r19": {
+   "recordBytesCached": 260640,
+   "harnessAllocatedRecordBytes": 260640,
+   "cachedEqualsWalked": true,
+   "walkIters": 160,
+   "walkItersInPaint": 0,
+   "lateMissesArm": 3663,
+   "observedLast10GrowthPct": 9.295,
+   "paintsPerSecLast10": 52.642,
+   "lateEvictedArm": 0,
+   "forcewant": true
+  }
+ },
+ "topCells": {
+  "0|i20|sx120|30x31": {
+   "n": 4,
+   "bytes": 3720,
+   "first": 2462
+  },
+  "3|i21|sx120|30x31": {
+   "n": 4,
+   "bytes": 3720,
+   "first": 2462
+  },
+  "0|i5|sx0|30x31": {
+   "n": 4,
+   "bytes": 3720,
+   "first": 2462
+  },
+  "0|i33|sx1200|30x31": {
+   "n": 4,
+   "bytes": 3720,
+   "first": 2477
+  },
+  "3|i34|sx1200|30x31": {
+   "n": 4,
+   "bytes": 3720,
+   "first": 2477
+  },
+  "0|i33|sx2280|30x31": {
+   "n": 4,
+   "bytes": 3720,
+   "first": 2495
+  },
+  "3|i34|sx2280|30x31": {
+   "n": 4,
+   "bytes": 3720,
+   "first": 2495
+  },
+  "0|i33|sx1440|32x33": {
+   "n": 4,
+   "bytes": 4224,
+   "first": 2542
+  },
+  "3|i34|sx1440|32x33": {
+   "n": 4,
+   "bytes": 4224,
+   "first": 2542
+  },
+  "0|i33|sx1920|32x33": {
+   "n": 4,
+   "bytes": 4224,
+   "first": 2551
+  },
+  "3|i34|sx1920|32x33": {
+   "n": 4,
+   "bytes": 4224,
+   "first": 2551
+  },
+  "0|i33|sx2520|32x33": {
+   "n": 4,
+   "bytes": 4224,
+   "first": 2562
+  },
+  "3|i34|sx2520|32x33": {
+   "n": 4,
+   "bytes": 4224,
+   "first": 2562
+  },
+  "0|i33|sx3000|32x33": {
+   "n": 4,
+   "bytes": 4224,
+   "first": 2571
+  },
+  "3|i34|sx3000|32x33": {
+   "n": 4,
+   "bytes": 4224,
+   "first": 2571
+  },
+  "0|i33|sx1200|35x36": {
+   "n": 4,
+   "bytes": 5040,
+   "first": 2661
+  },
+  "3|i34|sx1200|35x36": {
+   "n": 4,
+   "bytes": 5040,
+   "first": 2661
+  },
+  "0|i20|sx2280|35x36": {
+   "n": 4,
+   "bytes": 5040,
+   "first": 2681
+  },
+  "3|i21|sx2280|35x36": {
+   "n": 4,
+   "bytes": 5040,
+   "first": 2681
+  },
+  "0|i20|sx360|36x37": {
+   "n": 4,
+   "bytes": 5328,
+   "first": 2711
+  },
+  "3|i21|sx360|36x37": {
+   "n": 4,
+   "bytes": 5328,
+   "first": 2711
+  },
+  "0|i22|sx600|39x36": {
+   "n": 4,
+   "bytes": 5616,
+   "first": 2851
+  },
+  "3|i23|sx600|39x36": {
+   "n": 4,
+   "bytes": 5616,
+   "first": 2851
+  },
+  "0|i22|sx1200|39x36": {
+   "n": 4,
+   "bytes": 5616,
+   "first": 2862
+  },
+  "3|i23|sx1200|39x36": {
+   "n": 4,
+   "bytes": 5616,
+   "first": 2862
+  },
+  "0|i1|sx1920|30x31": {
+   "n": 3,
+   "bytes": 3720,
+   "first": 2335
+  },
+  "3|i4|sx1920|30x31": {
+   "n": 3,
+   "bytes": 3720,
+   "first": 2335
+  },
+  "0|i1|sx2520|30x31": {
+   "n": 3,
+   "bytes": 3720,
+   "first": 2342
+  },
+  "3|i4|sx2520|30x31": {
+   "n": 3,
+   "bytes": 3720,
+   "first": 2342
+  },
+  "0|i1|sx840|30x31": {
+   "n": 3,
+   "bytes": 3720,
+   "first": 2352
+  },
+  "3|i4|sx840|30x31": {
+   "n": 3,
+   "bytes": 3720,
+   "first": 2352
+  },
+  "0|i20|sx2400|30x31": {
+   "n": 3,
+   "bytes": 3720,
+   "first": 2443
+  },
+  "3|i21|sx2400|30x31": {
+   "n": 3,
+   "bytes": 3720,
+   "first": 2443
+  },
+  "0|i20|sx3120|30x31": {
+   "n": 3,
+   "bytes": 3720,
+   "first": 2451
+  },
+  "3|i21|sx3120|30x31": {
+   "n": 3,
+   "bytes": 3720,
+   "first": 2451
+  },
+  "0|i20|sx3240|30x31": {
+   "n": 3,
+   "bytes": 3720,
+   "first": 2453
+  },
+  "3|i21|sx3240|30x31": {
+   "n": 3,
+   "bytes": 3720,
+   "first": 2453
+  },
+  "0|i20|sx3360|30x31": {
+   "n": 3,
+   "bytes": 3720,
+   "first": 2456
+  },
+  "3|i21|sx3360|30x31": {
+   "n": 3,
+   "bytes": 3720,
+   "first": 2456
+  },
+  "0|i20|sx3480|30x31": {
+   "n": 3,
+   "bytes": 3720,
+   "first": 2458
+  }
+ },
+ "drawnLast": {
+  "d1568x746/s12x12/n3": 5406,
+  "d1568x746/s14x14/n3": 6581,
+  "d1568x746/s16x16/n3": 5153,
+  "d1568x746/s18x18/n3": 1760,
+  "d35x33/s2880x112/n9": 79,
+  "d39x40/s2880x124/n9": 127,
+  "d39x40/s360x124/n9": 8,
+  "d35x33/s360x112/n9": 10,
+  "d38x39/s2880x124/n9": 158,
+  "d36x34/s2880x112/n9": 152,
+  "d37x38/s2880x124/n9": 92,
+  "d36x34/s360x112/n9": 19,
+  "d36x37/s2880x124/n9": 114,
+  "d37x35/s2880x112/n9": 166,
+  "d35x36/s2880x124/n9": 160,
+  "d37x35/s360x112/n9": 7,
+  "d35x36/s360x124/n9": 12,
+  "d38x35/s2880x112/n9": 178,
+  "d34x35/s2880x124/n9": 156,
+  "d39x36/s2880x112/n9": 168,
+  "d34x35/s3600x124/n9": 108,
+  "d39x36/s360x112/n9": 23,
+  "d40x37/s2880x112/n9": 154,
+  "d33x34/s3600x124/n9": 116,
+  "d41x38/s2880x112/n9": 122,
+  "d42x39/s2880x112/n9": 140,
+  "d33x34/s2880x124/n9": 166,
+  "d43x40/s2880x112/n9": 83,
+  "d33x34/s360x124/n9": 22,
+  "d44x41/s2880x112/n9": 86,
+  "d44x41/s3600x112/n9": 93,
+  "d32x33/s2880x124/n9": 146,
+  "d32x33/s360x124/n9": 7,
+  "d45x42/s3600x112/n9": 68,
+  "d45x42/s360x112/n9": 4,
+  "d45x42/s2880x112/n9": 56,
+  "d28x29/s2880x124/n9": 46,
+  "d1088x719/s10x10/n3": 1171,
+  "d1088x719/s12x12/n3": 1071,
+  "d1088x719/s14x14/n3": 614,
+  "d28x29/s3600x124/n9": 90,
+  "d35x33/s3600x112/n9": 72,
+  "d29x30/s2880x124/n9": 44,
+  "d29x30/s360x124/n9": 4,
+  "d34x32/s3600x112/n9": 128,
+  "d30x31/s2880x124/n9": 76,
+  "d1248x746/s12x12/n3": 2209,
+  "d1248x746/s10x10/n3": 1,
+  "d39x36/s3600x112/n9": 62,
+  "d1248x746/s14x14/n3": 1530,
+  "d34x35/s360x124/n9": 22,
+  "d1248x746/s16x16/n3": 984,
+  "d39x36/s1440x112/n9": 19,
+  "d1408x746/s12x12/n3": 1268,
+  "d36x37/s3600x124/n9": 46,
+  "d1408x746/s14x14/n3": 1650,
+  "d1408x746/s16x16/n3": 1298,
+  "d1408x746/s18x18/n3": 492,
+  "d35x36/s3600x124/n9": 138,
+  "d41x38/s360x112/n9": 15,
+  "d1728x746/s12x12/n3": 762,
+  "d1728x746/s14x14/n3": 992,
+  "d1728x746/s16x16/n3": 774,
+  "d1728x746/s18x18/n3": 300,
+  "d43x40/s360x112/n9": 2,
+  "d44x41/s360x112/n9": 15,
+  "d1888x746/s12x12/n3": 1711,
+  "d1888x746/s14x14/n3": 2115,
+  "d1888x746/s16x16/n3": 1728,
+  "d1888x746/s18x18/n3": 578,
+  "d2048x746/s12x12/n3": 1138,
+  "d2048x746/s14x14/n3": 1300,
+  "d2048x746/s16x16/n3": 1062,
+  "d2048x746/s18x18/n3": 308,
+  "d40x41/s2880x124/n9": 98,
+  "d40x41/s360x124/n9": 6,
+  "d41x42/s2880x124/n9": 86,
+  "d42x43/s2880x124/n9": 36,
+  "d42x43/s360x124/n9": 1,
+  "d1568x731/s12x12/n3": 14972,
+  "d41x42/s360x124/n9": 10,
+  "d1568x731/s14x14/n3": 14797,
+  "d1568x731/s16x16/n3": 12543,
+  "d1568x731/s18x18/n3": 1448,
+  "d40x37/s360x112/n9": 3,
+  "d41x38/s3600x112/n9": 82,
+  "d38x39/s360x124/n9": 10,
+  "d38x35/s360x112/n9": 12,
+  "d36x34/s3600x112/n9": 141,
+  "d33x31/s3600x112/n9": 2,
+  "d33x31/s2880x112/n9": 70,
+  "d33x31/s360x112/n9": 8,
+  "d34x32/s2880x112/n9": 111,
+  "d31x32/s2880x124/n9": 168,
+  "d34x32/s360x112/n9": 16,
+  "d31x32/s360x124/n9": 7,
+  "d32x33/s3600x124/n9": 193,
+  "d31x32/s3600x124/n9": 4,
+  "d30x31/s360x124/n9": 9,
+  "d30x31/s3600x124/n9": 110,
+  "d36x37/s360x124/n9": 4
+ },
+ "clipsLast": {
+  "g0/cyan/move/front/38/miss": 52,
+  "g1/violet/turn/back/35/miss": 14,
+  "g0/cyan/move_in/side/35/miss": 2,
+  "g1/violet/move_in/side/39/miss": 2,
+  "g0/cyan/move/side/35/hit": 74,
+  "g1/violet/move/side/39/hit": 39,
+  "g0/cyan/move/front/35/miss": 23,
+  "g1/violet/move/back/39/miss": 28,
+  "g0/cyan/turn/front/35/miss": 13,
+  "g1/violet/turn/back/39/miss": 6,
+  "g1/violet/move/back/38/miss": 42,
+  "g0/cyan/move/front/36/miss": 54,
+  "g1/violet/move/back/37/miss": 60,
+  "g0/cyan/move/side/36/miss": 241,
+  "g0/cyan/turn/side/36/miss": 11,
+  "g1/violet/move/back/36/miss": 63,
+  "g0/cyan/move/side/37/miss": 69,
+  "g1/violet/move/back/35/miss": 76,
+  "g1/violet/move/side/35/miss": 117,
+  "g1/violet/turn/side/35/miss": 7,
+  "g0/cyan/move/front/37/miss": 78,
+  "g0/cyan/turn/front/37/miss": 6,
+  "g1/violet/move/back/34/miss": 88,
+  "g0/cyan/move/front/39/miss": 53,
+  "g1/violet/idle/back/34/miss": 61,
+  "g0/cyan/move/front/40/miss": 38,
+  "g1/violet/idle/back/33/miss": 6,
+  "g1/violet/idle/side/33/miss": 35,
+  "g0/cyan/move/front/41/miss": 20,
+  "g0/cyan/move/front/42/miss": 37,
+  "g1/violet/move/side/33/miss": 220,
+  "g0/cyan/move/front/43/miss": 46,
+  "g1/violet/move/back/33/miss": 90,
+  "g1/violet/turn/back/33/miss": 17,
+  "g0/cyan/move/front/44/miss": 9,
+  "g0/cyan/idle/front/44/miss": 14,
+  "g1/violet/move/back/32/miss": 38,
+  "g1/violet/move/front/32/miss": 49,
+  "g1/violet/turn/front/32/miss": 10,
+  "g0/cyan/idle/front/45/miss": 2,
+  "g1/violet/move/front/33/miss": 64,
+  "g0/cyan/idle/side/45/miss": 36,
+  "g1/violet/turn/side/33/miss": 23,
+  "g0/cyan/move/side/45/miss": 73,
+  "g1/violet/turn/front/33/miss": 11,
+  "g1/violet/move/front/34/miss": 79,
+  "g1/violet/move/front/28/miss": 23,
+  "g1/violet/move/side/28/miss": 5,
+  "g1/violet/idle/side/28/miss": 48,
+  "g0/cyan/move/back/36/miss": 45,
+  "g0/cyan/turn/back/36/miss": 3,
+  "g0/cyan/move/back/35/miss": 7,
+  "g1/violet/idle/front/28/miss": 10,
+  "g0/cyan/idle/back/35/miss": 36,
+  "g1/violet/move/front/29/miss": 22,
+  "g0/cyan/idle/back/34/miss": 28,
+  "g0/cyan/idle/side/34/miss": 29,
+  "g1/violet/move/front/30/miss": 3,
+  "g1/violet/move/side/30/miss": 128,
+  "g0/cyan/idle/side/39/miss": 15,
+  "g1/violet/move/side/34/miss": 194,
+  "g1/violet/turn/side/34/miss": 18,
+  "g0/cyan/power/side/39/miss": 55,
+  "g0/cyan/move/side/39/miss": 281,
+  "g1/violet/idle/side/34/miss": 8,
+  "g0/cyan/move/side/42/miss": 66,
+  "g1/violet/idle/back/36/miss": 9,
+  "g1/violet/idle/back/35/miss": 24,
+  "g1/violet/idle/side/35/miss": 57,
+  "g0/cyan/move/side/41/miss": 139,
+  "g0/cyan/turn/front/41/miss": 7,
+  "g0/cyan/move/side/44/miss": 124,
+  "g0/cyan/turn/side/44/miss": 6,
+  "g0/cyan/idle/side/44/miss": 62,
+  "g1/violet/turn/front/34/miss": 7,
+  "g1/violet/move/front/35/miss": 28,
+  "g1/violet/move/front/36/miss": 30,
+  "g0/cyan/move/back/44/miss": 5,
+  "g0/cyan/turn/back/44/miss": 4,
+  "g0/cyan/move/back/43/miss": 17,
+  "g0/cyan/move/back/42/miss": 20,
+  "g1/violet/move/front/37/miss": 20,
+  "g0/cyan/move/back/41/miss": 21,
+  "g1/violet/move/front/38/miss": 32,
+  "g0/cyan/move/back/40/miss": 53,
+  "g1/violet/move/front/39/miss": 21,
+  "g0/cyan/move/back/39/miss": 36,
+  "g0/cyan/turn/side/39/miss": 5,
+  "g1/violet/move/front/40/miss": 28,
+  "g1/violet/move/front/41/miss": 14,
+  "g1/violet/move/front/42/miss": 15,
+  "g1/violet/move/side/42/miss": 3,
+  "g1/violet/turn/side/42/miss": 1,
+  "g1/violet/turn/side/41/miss": 3,
+  "g1/violet/move/side/41/miss": 149,
+  "g0/cyan/turn/front/39/miss": 6,
+  "g0/cyan/move/side/40/miss": 47,
+  "g0/cyan/turn/side/40/miss": 7,
+  "g1/violet/move/back/41/miss": 4,
+  "g1/violet/turn/back/41/miss": 4,
+  "g1/violet/move/back/40/miss": 27,
+  "g0/cyan/idle/side/41/miss": 55,
+  "g1/violet/move/side/38/miss": 58,
+  "g1/violet/turn/side/38/miss": 6,
+  "g0/cyan/turn/back/41/miss": 6,
+  "g1/violet/turn/back/38/miss": 6,
+  "g0/cyan/move/back/38/miss": 41,
+  "g0/cyan/move/side/38/miss": 128,
+  "g0/cyan/turn/side/38/miss": 17,
+  "g0/cyan/turn/back/38/miss": 5,
+  "g0/cyan/move/back/37/miss": 56,
+  "g1/violet/turn/back/34/miss": 7,
+  "g0/cyan/idle/back/36/miss": 19,
+  "g0/cyan/idle/back/33/miss": 1,
+  "g0/cyan/move/back/33/miss": 4,
+  "g0/cyan/move/side/33/miss": 115,
+  "g0/cyan/turn/side/33/miss": 12,
+  "g0/cyan/move/front/33/miss": 9,
+  "g0/cyan/turn/front/33/miss": 8,
+  "g0/cyan/move/front/34/miss": 27,
+  "g1/violet/move/back/31/miss": 70,
+  "g0/cyan/move/side/34/miss": 34,
+  "g0/cyan/turn/side/34/miss": 9,
+  "g1/violet/move/side/31/miss": 62,
+  "g1/violet/turn/side/31/miss": 5,
+  "g0/cyan/move/back/34/miss": 19,
+  "g0/cyan/turn/back/34/miss": 7,
+  "g1/violet/move/front/31/miss": 52,
+  "g1/violet/turn/front/31/miss": 7,
+  "g1/violet/move/side/32/miss": 125,
+  "g1/violet/turn/side/32/miss": 3,
+  "g0/cyan/idle/front/34/miss": 28,
+  "g0/cyan/idle/front/35/miss": 11,
+  "g0/cyan/turn/side/35/miss": 5,
+  "g0/cyan/idle/front/36/miss": 11,
+  "g0/cyan/idle/side/36/miss": 119,
+  "g1/violet/idle/side/32/miss": 44,
+  "g1/violet/idle/back/32/miss": 29,
+  "g1/violet/idle/back/31/miss": 1,
+  "g0/cyan/turn/front/36/miss": 12,
+  "g1/violet/move/back/30/miss": 4,
+  "g1/violet/turn/side/30/miss": 4,
+  "g1/violet/idle/side/30/miss": 36,
+  "g1/violet/idle/front/30/miss": 26,
+  "g1/violet/idle/front/31/miss": 1,
+  "g0/cyan/turn/back/39/miss": 6,
+  "g1/violet/idle/front/32/miss": 42,
+  "g1/violet/idle/front/33/miss": 32,
+  "g1/violet/idle/front/34/miss": 8,
+  "g1/violet/idle/front/35/miss": 31,
+  "g1/violet/idle/front/36/miss": 3,
+  "g1/violet/idle/side/36/miss": 15,
+  "g1/violet/move/side/36/miss": 2,
+  "g1/violet/turn/back/36/miss": 7,
+  "g0/cyan/turn/front/38/miss": 6,
+  "g0/cyan/idle/front/39/miss": 21
+ }
+}

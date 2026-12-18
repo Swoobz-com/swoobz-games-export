@@ -1,0 +1,47 @@
+B0 NOISE CALIBRATION - QUIET BOX - ABORTED ON PRECONDITION (verotty, 2026-09-21 evening)
+Spec: BRIEF-R15.md section 2 LAYER B, item B0 (output/perf-s45-20260913/round15/BRIEF-R15.md lines 48-64), unchanged by BRIEF-R16.
+Scope: calibration only. No pass line is set here, no r16 arm was served, no verdict on any patch.
+
+RESULT: 0 of 10 planned pairs measured. 0 browser launches. sd(D) NOT MEASURED. L and n therefore UNDEFINED.
+Cause: the chrome.exe == 0 precondition failed before the first launch and stayed failed for the rest of the window.
+
+TIMELINE (local time, box C:\Users\Erstr)
+  approx 19:16  precondition probe 1: chrome.exe 0, parsecd 0, Screen.AllScreens.Count 1.
+                Win32_VideoController: NVIDIA GeForce RTX 4070 SUPER 239 Hz 5120 px (the one attached screen),
+                Parsec Virtual Display Adapter 60 Hz 3440 px enumerated with no screen, AMD Radeon(TM) Graphics idle.
+  19:28:22      an INTERACTIVE Chrome was started on the box by explorer.exe (pid 11976, user shell), pid 11388,
+                default profile --user-data-dir=C:\Users\Erstr\AppData\Local\Google\Chrome\User Data, with extension
+                renderers. It is not mine: no puppeteer launch had happened yet at that moment.
+  19:28-19:33   driver b0.mjs ran, asserted preconditions before every planned launch, and ABORTED all 10 pairs with
+                "precondition fail {chrome:19,parsec:0,screens:1,ok:false}". Zero launches, zero measurements.
+  19:33-19:36   waited 170 s for the foreign Chrome to close: still 19 chrome.exe. Aborted the calibration.
+
+CHROME COUNTS: total 19 (peak; 18-19 over the window), OWN (puppeteer) 0 at every check. Subtracting my own leaves 19
+foreign chrome.exe belonging to one interactive browser window with the default profile. Not killed: it is an
+interactive user browser, outside the hygiene mandate (kill only node PIDs of this folder plus my own Chrome).
+parsecd 0 throughout. Screen.AllScreens.Count 1 throughout. In-page probed Hz: NEVER MEASURED (no page was loaded),
+so the 239 Hz +/- 2 assertion is unverified for this window; the OS-level 239 Hz on DISPLAY1 is not a substitute.
+
+WHAT WAS BUILT AND IS READY TO RE-RUN (no product file was touched; read-only on the product held)
+  quiet-b0/histb0.mjs  = byte copy of round14/hist14-head.mjs + ONE added line (result.chromeExeDuringRun =
+                         chromeCount() right after BOARD_XL_READY) so own-Chrome is recorded inside the window.
+                         Metric of record unchanged: measurement.castDrawPerVsyncMs over desktop-4x-s41,
+                         1 s warm-up + 10 s window, seed 20260910 (harness constant, identical every pair), 4x CPU throttle.
+  quiet-b0/b0.mjs      = the pair driver: two HEAD trees by VGAME on two ports, preconditions re-asserted before EVERY
+                         launch, md5 of the SERVED /js/xlplay.js fetched over HTTP and asserted per launch against
+                         18650781923c1e7ad875167239c99625, order balanced AB on odd pairs and BA on even pairs,
+                         D = p95(arm B) - p95(arm A) so the sign is order independent, pair rejected on Hz mismatch,
+                         harness INVALID, or any precondition failure. Deadline and pair count are env vars.
+  TREES: git -c core.autocrlf=false -c core.eol=lf archive HEAD (7cef96ee) extracted twice to %TEMP%\b0A and %TEMP%\b0B,
+         both verified md5 18650781923c1e7ad875167239c99625, BOTH DELETED in the finally step. NB the working tree
+         js/xlplay.js is dirty (md5 226717e8b87c4f97f30cdfd3f306e36b), which is exactly why the archive route is required.
+
+COMPARISON WITH ROUND 14 (round15/BRIEF-R15.md section 1 line 1): 16 pooled true-zero A/A pairs there gave sd(D) 2.58 ms
+with Parsec on and chrome.exe 26. THIS RUN ADDS NOTHING TO THAT NUMBER. sd(D) on the quiet box is still unmeasured, so
+B1 (L = 3 x sd) and its pair count n remain the round-14 figures or nothing, and the B3 escape (sd > 3.0 ms =>
+NOT MEASURABLE ON THIS BOX) can be neither triggered nor cleared. Not measured is not a pass and not a clearance.
+
+RE-RUN INSTRUCTION (about 12 min of wall time for 8 pairs at an estimated 35 s per launch - the per-launch duration is
+itself still unmeasured here): with chrome.exe at 0 and nobody touching the box, from quiet-b0:
+  VTREE_A=<tempA>/swoobah-man VTREE_B=<tempB>/swoobah-man VPAIRS=8 VOUTDIR=out-desktop node b0.mjs
+then phone-4x-s41 with VCELL=phone-4x-s41 VOUTDIR=out-phone if the desktop set finishes inside the budget.

@@ -1,0 +1,2709 @@
+{
+ "cast": "s38",
+ "throttle": 1,
+ "pageerrors": [],
+ "setSize": 12,
+ "framesRecorded": 149,
+ "warmWindow": {
+  "frames": 3,
+  "paintsThatDrew": 3,
+  "distinctSlots": 3,
+  "distinctLabelsTouched": 9,
+  "labels": [
+   "live rope hang",
+   "player hit D",
+   "player hit L",
+   "player hit R",
+   "player hit U",
+   "player hot hit D",
+   "player hot hit L",
+   "player hot hit R",
+   "player hot hit U"
+  ],
+  "perPaint": [
+   {
+    "slot": 26,
+    "clockMs": 416.5,
+    "warmRemaining": 6,
+    "labels": [
+     "live rope hang",
+     "player hit D",
+     "player hit L"
+    ]
+   },
+   {
+    "slot": 27,
+    "clockMs": 433.1,
+    "warmRemaining": 3,
+    "labels": [
+     "player hit R",
+     "player hit U",
+     "player hot hit D"
+    ]
+   },
+   {
+    "slot": 28,
+    "clockMs": 450.1,
+    "warmRemaining": 0,
+    "labels": [
+     "player hot hit L",
+     "player hot hit R",
+     "player hot hit U"
+    ]
+   }
+  ]
+ },
+ "cost": [
+  {
+   "label": "dead rope drop",
+   "wh": [
+    1536,
+    1280
+   ],
+   "firstMs": 0,
+   "secondMs": 0
+  },
+  {
+   "label": "dead rope drop",
+   "wh": [
+    1536,
+    1280
+   ],
+   "firstMs": 0,
+   "secondMs": 0
+  },
+  {
+   "label": "dead rope drop",
+   "wh": [
+    1536,
+    1280
+   ],
+   "firstMs": 0,
+   "secondMs": 0
+  },
+  {
+   "label": "dead rope drop",
+   "wh": [
+    1536,
+    1280
+   ],
+   "firstMs": 0,
+   "secondMs": 0
+  },
+  {
+   "label": "dead rope hang",
+   "wh": [
+    1536,
+    1280
+   ],
+   "firstMs": 0,
+   "secondMs": 0
+  },
+  {
+   "label": "dead rope hang",
+   "wh": [
+    1536,
+    1280
+   ],
+   "firstMs": 0,
+   "secondMs": 0
+  },
+  {
+   "label": "dead rope hang",
+   "wh": [
+    1536,
+    1280
+   ],
+   "firstMs": 0,
+   "secondMs": 0
+  },
+  {
+   "label": "dead rope hang",
+   "wh": [
+    1536,
+    1280
+   ],
+   "firstMs": 0,
+   "secondMs": 0
+  },
+  {
+   "label": "live rope drop",
+   "wh": [
+    1536,
+    1280
+   ],
+   "firstMs": 0,
+   "secondMs": 0
+  },
+  {
+   "label": "live rope drop",
+   "wh": [
+    1536,
+    1280
+   ],
+   "firstMs": 0,
+   "secondMs": 0
+  },
+  {
+   "label": "live rope drop",
+   "wh": [
+    1536,
+    1280
+   ],
+   "firstMs": 0,
+   "secondMs": 0
+  },
+  {
+   "label": "live rope drop",
+   "wh": [
+    1536,
+    1280
+   ],
+   "firstMs": 0,
+   "secondMs": 0.1
+  },
+  {
+   "label": "live rope hang",
+   "wh": [
+    1536,
+    1280
+   ],
+   "firstMs": 0,
+   "secondMs": 0.1
+  },
+  {
+   "label": "live rope hang",
+   "wh": [
+    1536,
+    1280
+   ],
+   "firstMs": 0,
+   "secondMs": 0
+  },
+  {
+   "label": "live rope hang",
+   "wh": [
+    1536,
+    1280
+   ],
+   "firstMs": 0,
+   "secondMs": 0
+  },
+  {
+   "label": "live rope hang",
+   "wh": [
+    1536,
+    1280
+   ],
+   "firstMs": 0,
+   "secondMs": 0
+  },
+  {
+   "label": "player hit D",
+   "wh": [
+    768,
+    1536
+   ],
+   "firstMs": 0,
+   "secondMs": 0
+  },
+  {
+   "label": "player hit L",
+   "wh": [
+    768,
+    1536
+   ],
+   "firstMs": 0,
+   "secondMs": 0
+  },
+  {
+   "label": "player hit R",
+   "wh": [
+    768,
+    1536
+   ],
+   "firstMs": 0,
+   "secondMs": 0
+  },
+  {
+   "label": "player hit U",
+   "wh": [
+    768,
+    1536
+   ],
+   "firstMs": 0,
+   "secondMs": 0
+  },
+  {
+   "label": "player hot hit D",
+   "wh": [
+    768,
+    1536
+   ],
+   "firstMs": 0,
+   "secondMs": 0
+  },
+  {
+   "label": "player hot hit L",
+   "wh": [
+    768,
+    1536
+   ],
+   "firstMs": 0,
+   "secondMs": 0
+  },
+  {
+   "label": "player hot hit R",
+   "wh": [
+    768,
+    1536
+   ],
+   "firstMs": 0,
+   "secondMs": 0
+  },
+  {
+   "label": "player hot hit U",
+   "wh": [
+    768,
+    1536
+   ],
+   "firstMs": 0,
+   "secondMs": 0.1
+  }
+ ],
+ "costSummary": {
+  "warmTouched": {
+   "n": 12,
+   "maxFirstMs": 0,
+   "sumFirstMs": 0
+  },
+  "neverTouchedInWarm": {
+   "n": 12,
+   "maxFirstMs": 0,
+   "sumFirstMs": 0
+  }
+ },
+ "touchAfter": {
+  "off": false,
+  "perCadence": 4,
+  "maxPerPaint": 12,
+  "batch": 4,
+  "cadenceMs": 16,
+  "revisitMs": 64,
+  "clock": "play",
+  "set": 12,
+  "draws": 4,
+  "labels": [
+   "player hot hit D",
+   "player hot hit L",
+   "player hot hit R",
+   "player hot hit U"
+  ],
+  "clockMs": 2883,
+  "totalDraws": 608,
+  "warmRemaining": 0,
+  "windows": 3,
+  "warmCovered": 12,
+  "warmSweeps": 1,
+  "warmLabels": [
+   "dead rope drop",
+   "dead rope hang",
+   "live rope drop",
+   "live rope hang",
+   "player hit D",
+   "player hit L",
+   "player hit R",
+   "player hit U",
+   "player hot hit D",
+   "player hot hit L",
+   "player hot hit R",
+   "player hot hit U"
+  ],
+  "lastMs": 0,
+  "maxMs": 19.9,
+  "paints": 154
+ },
+ "frames": [
+  {
+   "at": 2101.8,
+   "clockMs": 416.5,
+   "slot": 26,
+   "draws": 3,
+   "batch": 3,
+   "labels": [
+    "live rope hang",
+    "player hit D",
+    "player hit L"
+   ],
+   "warmRemaining": 6,
+   "paints": 6,
+   "totalDraws": 18
+  },
+  {
+   "at": 2118.2,
+   "clockMs": 433.1,
+   "slot": 27,
+   "draws": 3,
+   "batch": 3,
+   "labels": [
+    "player hit R",
+    "player hit U",
+    "player hot hit D"
+   ],
+   "warmRemaining": 3,
+   "paints": 7,
+   "totalDraws": 21
+  },
+  {
+   "at": 2133,
+   "clockMs": 450.1,
+   "slot": 28,
+   "draws": 3,
+   "batch": 3,
+   "labels": [
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 8,
+   "totalDraws": 24
+  },
+  {
+   "at": 2148.3,
+   "clockMs": 466.5,
+   "slot": 29,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 9,
+   "totalDraws": 28
+  },
+  {
+   "at": 2165.4,
+   "clockMs": 483,
+   "slot": 30,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 10,
+   "totalDraws": 32
+  },
+  {
+   "at": 2182.4,
+   "clockMs": 500.2,
+   "slot": 31,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 11,
+   "totalDraws": 36
+  },
+  {
+   "at": 2199.2,
+   "clockMs": 516.7,
+   "slot": 32,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 12,
+   "totalDraws": 40
+  },
+  {
+   "at": 2217.3,
+   "clockMs": 533.2,
+   "slot": 33,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 13,
+   "totalDraws": 44
+  },
+  {
+   "at": 2231.8,
+   "clockMs": 549.8,
+   "slot": 34,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 14,
+   "totalDraws": 48
+  },
+  {
+   "at": 2249.6,
+   "clockMs": 566.4,
+   "slot": 35,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 15,
+   "totalDraws": 52
+  },
+  {
+   "at": 2264.9,
+   "clockMs": 583.4,
+   "slot": 36,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 16,
+   "totalDraws": 56
+  },
+  {
+   "at": 2281.5,
+   "clockMs": 600,
+   "slot": 37,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 17,
+   "totalDraws": 60
+  },
+  {
+   "at": 2299.2,
+   "clockMs": 616.7,
+   "slot": 38,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 18,
+   "totalDraws": 64
+  },
+  {
+   "at": 2314.7,
+   "clockMs": 633.1,
+   "slot": 39,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 19,
+   "totalDraws": 68
+  },
+  {
+   "at": 2332.6,
+   "clockMs": 650.1,
+   "slot": 40,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 20,
+   "totalDraws": 72
+  },
+  {
+   "at": 2349.3,
+   "clockMs": 666.6,
+   "slot": 41,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 21,
+   "totalDraws": 76
+  },
+  {
+   "at": 2366.2,
+   "clockMs": 683.2,
+   "slot": 42,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 22,
+   "totalDraws": 80
+  },
+  {
+   "at": 2382.7,
+   "clockMs": 699.7,
+   "slot": 43,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 23,
+   "totalDraws": 84
+  },
+  {
+   "at": 2398.4,
+   "clockMs": 716.4,
+   "slot": 44,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 24,
+   "totalDraws": 88
+  },
+  {
+   "at": 2415.5,
+   "clockMs": 733.4,
+   "slot": 45,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 25,
+   "totalDraws": 92
+  },
+  {
+   "at": 2432.2,
+   "clockMs": 750,
+   "slot": 46,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 26,
+   "totalDraws": 96
+  },
+  {
+   "at": 2448,
+   "clockMs": 766.6,
+   "slot": 47,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 27,
+   "totalDraws": 100
+  },
+  {
+   "at": 2466,
+   "clockMs": 783.3,
+   "slot": 48,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 28,
+   "totalDraws": 104
+  },
+  {
+   "at": 2482.3,
+   "clockMs": 799.8,
+   "slot": 49,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 29,
+   "totalDraws": 108
+  },
+  {
+   "at": 2498.3,
+   "clockMs": 816.4,
+   "slot": 51,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 30,
+   "totalDraws": 112
+  },
+  {
+   "at": 2515,
+   "clockMs": 833.3,
+   "slot": 52,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 31,
+   "totalDraws": 116
+  },
+  {
+   "at": 2532,
+   "clockMs": 849.9,
+   "slot": 53,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 32,
+   "totalDraws": 120
+  },
+  {
+   "at": 2548.8,
+   "clockMs": 866.6,
+   "slot": 54,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 33,
+   "totalDraws": 124
+  },
+  {
+   "at": 2565.1,
+   "clockMs": 883.3,
+   "slot": 55,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 34,
+   "totalDraws": 128
+  },
+  {
+   "at": 2581.5,
+   "clockMs": 899.7,
+   "slot": 56,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 35,
+   "totalDraws": 132
+  },
+  {
+   "at": 2599.9,
+   "clockMs": 916.8,
+   "slot": 57,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 36,
+   "totalDraws": 136
+  },
+  {
+   "at": 2615.8,
+   "clockMs": 933.5,
+   "slot": 58,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 37,
+   "totalDraws": 140
+  },
+  {
+   "at": 2632.9,
+   "clockMs": 950,
+   "slot": 59,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 38,
+   "totalDraws": 144
+  },
+  {
+   "at": 2648.3,
+   "clockMs": 966.4,
+   "slot": 60,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 39,
+   "totalDraws": 148
+  },
+  {
+   "at": 2665.2,
+   "clockMs": 983.1,
+   "slot": 61,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 40,
+   "totalDraws": 152
+  },
+  {
+   "at": 2681.2,
+   "clockMs": 999.7,
+   "slot": 62,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 41,
+   "totalDraws": 156
+  },
+  {
+   "at": 2698.2,
+   "clockMs": 1016.7,
+   "slot": 63,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 42,
+   "totalDraws": 160
+  },
+  {
+   "at": 2714.7,
+   "clockMs": 1033.3,
+   "slot": 64,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 43,
+   "totalDraws": 164
+  },
+  {
+   "at": 2731.5,
+   "clockMs": 1049.9,
+   "slot": 65,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 44,
+   "totalDraws": 168
+  },
+  {
+   "at": 2748.3,
+   "clockMs": 1066.4,
+   "slot": 66,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 45,
+   "totalDraws": 172
+  },
+  {
+   "at": 2765.3,
+   "clockMs": 1083,
+   "slot": 67,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 46,
+   "totalDraws": 176
+  },
+  {
+   "at": 2781.9,
+   "clockMs": 1100.1,
+   "slot": 68,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 47,
+   "totalDraws": 180
+  },
+  {
+   "at": 2798.1,
+   "clockMs": 1116.4,
+   "slot": 69,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 48,
+   "totalDraws": 184
+  },
+  {
+   "at": 2814.6,
+   "clockMs": 1133.1,
+   "slot": 70,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 49,
+   "totalDraws": 188
+  },
+  {
+   "at": 2832,
+   "clockMs": 1150.2,
+   "slot": 71,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 50,
+   "totalDraws": 192
+  },
+  {
+   "at": 2848.2,
+   "clockMs": 1166.8,
+   "slot": 72,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 51,
+   "totalDraws": 196
+  },
+  {
+   "at": 2865,
+   "clockMs": 1183.4,
+   "slot": 73,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 52,
+   "totalDraws": 200
+  },
+  {
+   "at": 2881.4,
+   "clockMs": 1200,
+   "slot": 75,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 53,
+   "totalDraws": 204
+  },
+  {
+   "at": 2898.6,
+   "clockMs": 1216.4,
+   "slot": 76,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 54,
+   "totalDraws": 208
+  },
+  {
+   "at": 2915.4,
+   "clockMs": 1233.5,
+   "slot": 77,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 55,
+   "totalDraws": 212
+  },
+  {
+   "at": 2932.1,
+   "clockMs": 1250,
+   "slot": 78,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 56,
+   "totalDraws": 216
+  },
+  {
+   "at": 2948.7,
+   "clockMs": 1266.6,
+   "slot": 79,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 57,
+   "totalDraws": 220
+  },
+  {
+   "at": 2964.4,
+   "clockMs": 1283,
+   "slot": 80,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 58,
+   "totalDraws": 224
+  },
+  {
+   "at": 2982.1,
+   "clockMs": 1300.1,
+   "slot": 81,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 59,
+   "totalDraws": 228
+  },
+  {
+   "at": 2998.2,
+   "clockMs": 1316.5,
+   "slot": 82,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 60,
+   "totalDraws": 232
+  },
+  {
+   "at": 3014.8,
+   "clockMs": 1333,
+   "slot": 83,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 61,
+   "totalDraws": 236
+  },
+  {
+   "at": 3031.9,
+   "clockMs": 1350.1,
+   "slot": 84,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 62,
+   "totalDraws": 240
+  },
+  {
+   "at": 3047.7,
+   "clockMs": 1366.4,
+   "slot": 85,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 63,
+   "totalDraws": 244
+  },
+  {
+   "at": 3064.8,
+   "clockMs": 1383.3,
+   "slot": 86,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 64,
+   "totalDraws": 248
+  },
+  {
+   "at": 3082,
+   "clockMs": 1399.9,
+   "slot": 87,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 65,
+   "totalDraws": 252
+  },
+  {
+   "at": 3101,
+   "clockMs": 1416.5,
+   "slot": 88,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 66,
+   "totalDraws": 256
+  },
+  {
+   "at": 3117.4,
+   "clockMs": 1433.4,
+   "slot": 89,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 67,
+   "totalDraws": 260
+  },
+  {
+   "at": 3132.6,
+   "clockMs": 1450,
+   "slot": 90,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 68,
+   "totalDraws": 264
+  },
+  {
+   "at": 3148.1,
+   "clockMs": 1466.4,
+   "slot": 91,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 69,
+   "totalDraws": 268
+  },
+  {
+   "at": 3166,
+   "clockMs": 1483.4,
+   "slot": 92,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 70,
+   "totalDraws": 272
+  },
+  {
+   "at": 3181.8,
+   "clockMs": 1500,
+   "slot": 93,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 71,
+   "totalDraws": 276
+  },
+  {
+   "at": 3198.8,
+   "clockMs": 1516.5,
+   "slot": 94,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 72,
+   "totalDraws": 280
+  },
+  {
+   "at": 3215.7,
+   "clockMs": 1533.2,
+   "slot": 95,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 73,
+   "totalDraws": 284
+  },
+  {
+   "at": 3231.7,
+   "clockMs": 1549.7,
+   "slot": 96,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 74,
+   "totalDraws": 288
+  },
+  {
+   "at": 3248.3,
+   "clockMs": 1566.8,
+   "slot": 97,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 75,
+   "totalDraws": 292
+  },
+  {
+   "at": 3264.9,
+   "clockMs": 1583.3,
+   "slot": 98,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 76,
+   "totalDraws": 296
+  },
+  {
+   "at": 3282.4,
+   "clockMs": 1600.1,
+   "slot": 100,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 77,
+   "totalDraws": 300
+  },
+  {
+   "at": 3298.5,
+   "clockMs": 1616.7,
+   "slot": 101,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 78,
+   "totalDraws": 304
+  },
+  {
+   "at": 3316.1,
+   "clockMs": 1633.3,
+   "slot": 102,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 79,
+   "totalDraws": 308
+  },
+  {
+   "at": 3331.8,
+   "clockMs": 1650,
+   "slot": 103,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 80,
+   "totalDraws": 312
+  },
+  {
+   "at": 3347.8,
+   "clockMs": 1666.3,
+   "slot": 104,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 81,
+   "totalDraws": 316
+  },
+  {
+   "at": 3365.8,
+   "clockMs": 1683.4,
+   "slot": 105,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 82,
+   "totalDraws": 320
+  },
+  {
+   "at": 3381.5,
+   "clockMs": 1700.1,
+   "slot": 106,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 83,
+   "totalDraws": 324
+  },
+  {
+   "at": 3398.1,
+   "clockMs": 1716.6,
+   "slot": 107,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 84,
+   "totalDraws": 328
+  },
+  {
+   "at": 3414.7,
+   "clockMs": 1733.3,
+   "slot": 108,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 85,
+   "totalDraws": 332
+  },
+  {
+   "at": 3431.3,
+   "clockMs": 1749.9,
+   "slot": 109,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 86,
+   "totalDraws": 336
+  },
+  {
+   "at": 3448.8,
+   "clockMs": 1766.4,
+   "slot": 110,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 87,
+   "totalDraws": 340
+  },
+  {
+   "at": 3464.4,
+   "clockMs": 1783.2,
+   "slot": 111,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 88,
+   "totalDraws": 344
+  },
+  {
+   "at": 3483.8,
+   "clockMs": 1799.8,
+   "slot": 112,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 89,
+   "totalDraws": 348
+  },
+  {
+   "at": 3498.6,
+   "clockMs": 1816.3,
+   "slot": 113,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 90,
+   "totalDraws": 352
+  },
+  {
+   "at": 3514.7,
+   "clockMs": 1833.3,
+   "slot": 114,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 91,
+   "totalDraws": 356
+  },
+  {
+   "at": 3531.2,
+   "clockMs": 1849.7,
+   "slot": 115,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 92,
+   "totalDraws": 360
+  },
+  {
+   "at": 3548,
+   "clockMs": 1866.4,
+   "slot": 116,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 93,
+   "totalDraws": 364
+  },
+  {
+   "at": 3564.7,
+   "clockMs": 1883.2,
+   "slot": 117,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 94,
+   "totalDraws": 368
+  },
+  {
+   "at": 3582.1,
+   "clockMs": 1899.8,
+   "slot": 118,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 95,
+   "totalDraws": 372
+  },
+  {
+   "at": 3599.2,
+   "clockMs": 1916.6,
+   "slot": 119,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 96,
+   "totalDraws": 376
+  },
+  {
+   "at": 3615.8,
+   "clockMs": 1933.2,
+   "slot": 120,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 97,
+   "totalDraws": 380
+  },
+  {
+   "at": 3632.9,
+   "clockMs": 1949.8,
+   "slot": 121,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 98,
+   "totalDraws": 384
+  },
+  {
+   "at": 3649.3,
+   "clockMs": 1966.5,
+   "slot": 122,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 99,
+   "totalDraws": 388
+  },
+  {
+   "at": 3665,
+   "clockMs": 1983.1,
+   "slot": 123,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 100,
+   "totalDraws": 392
+  },
+  {
+   "at": 3682.5,
+   "clockMs": 1999.9,
+   "slot": 124,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 101,
+   "totalDraws": 396
+  },
+  {
+   "at": 3699,
+   "clockMs": 2016.4,
+   "slot": 126,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 102,
+   "totalDraws": 400
+  },
+  {
+   "at": 3716.3,
+   "clockMs": 2033.5,
+   "slot": 127,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 103,
+   "totalDraws": 404
+  },
+  {
+   "at": 3732.2,
+   "clockMs": 2049.9,
+   "slot": 128,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 104,
+   "totalDraws": 408
+  },
+  {
+   "at": 3748.5,
+   "clockMs": 2066.8,
+   "slot": 129,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 105,
+   "totalDraws": 412
+  },
+  {
+   "at": 3765,
+   "clockMs": 2083.4,
+   "slot": 130,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 106,
+   "totalDraws": 416
+  },
+  {
+   "at": 3782.6,
+   "clockMs": 2100,
+   "slot": 131,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 107,
+   "totalDraws": 420
+  },
+  {
+   "at": 3799.5,
+   "clockMs": 2116.5,
+   "slot": 132,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 108,
+   "totalDraws": 424
+  },
+  {
+   "at": 3816.7,
+   "clockMs": 2133.2,
+   "slot": 133,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 109,
+   "totalDraws": 428
+  },
+  {
+   "at": 3850.7,
+   "clockMs": 2149.8,
+   "slot": 134,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 110,
+   "totalDraws": 432
+  },
+  {
+   "at": 3855.2,
+   "clockMs": 2166.8,
+   "slot": 135,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 111,
+   "totalDraws": 436
+  },
+  {
+   "at": 3866.5,
+   "clockMs": 2183.3,
+   "slot": 136,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 112,
+   "totalDraws": 440
+  },
+  {
+   "at": 3883.4,
+   "clockMs": 2199.8,
+   "slot": 137,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 113,
+   "totalDraws": 444
+  },
+  {
+   "at": 3900.8,
+   "clockMs": 2216.9,
+   "slot": 138,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 114,
+   "totalDraws": 448
+  },
+  {
+   "at": 3917.2,
+   "clockMs": 2233.4,
+   "slot": 139,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 115,
+   "totalDraws": 452
+  },
+  {
+   "at": 3933.6,
+   "clockMs": 2250,
+   "slot": 140,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 116,
+   "totalDraws": 456
+  },
+  {
+   "at": 3949.3,
+   "clockMs": 2266.7,
+   "slot": 141,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 117,
+   "totalDraws": 460
+  },
+  {
+   "at": 3965.7,
+   "clockMs": 2283.4,
+   "slot": 142,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 118,
+   "totalDraws": 464
+  },
+  {
+   "at": 3982.2,
+   "clockMs": 2299.9,
+   "slot": 143,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 119,
+   "totalDraws": 468
+  },
+  {
+   "at": 3998.7,
+   "clockMs": 2316.4,
+   "slot": 144,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 120,
+   "totalDraws": 472
+  },
+  {
+   "at": 4018.4,
+   "clockMs": 2333.2,
+   "slot": 145,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 121,
+   "totalDraws": 476
+  },
+  {
+   "at": 4032.5,
+   "clockMs": 2349.9,
+   "slot": 146,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 122,
+   "totalDraws": 480
+  },
+  {
+   "at": 4048.5,
+   "clockMs": 2366.4,
+   "slot": 147,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 123,
+   "totalDraws": 484
+  },
+  {
+   "at": 4066.3,
+   "clockMs": 2383.4,
+   "slot": 148,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 124,
+   "totalDraws": 488
+  },
+  {
+   "at": 4081.9,
+   "clockMs": 2399.9,
+   "slot": 149,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 125,
+   "totalDraws": 492
+  },
+  {
+   "at": 4098.8,
+   "clockMs": 2416.4,
+   "slot": 151,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 126,
+   "totalDraws": 496
+  },
+  {
+   "at": 4115.6,
+   "clockMs": 2433,
+   "slot": 152,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 127,
+   "totalDraws": 500
+  },
+  {
+   "at": 4132.3,
+   "clockMs": 2450.1,
+   "slot": 153,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 128,
+   "totalDraws": 504
+  },
+  {
+   "at": 4148.6,
+   "clockMs": 2466.7,
+   "slot": 154,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 129,
+   "totalDraws": 508
+  },
+  {
+   "at": 4165.7,
+   "clockMs": 2483.2,
+   "slot": 155,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 130,
+   "totalDraws": 512
+  },
+  {
+   "at": 4182.5,
+   "clockMs": 2499.8,
+   "slot": 156,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 131,
+   "totalDraws": 516
+  },
+  {
+   "at": 4199.1,
+   "clockMs": 2516.5,
+   "slot": 157,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 132,
+   "totalDraws": 520
+  },
+  {
+   "at": 4218.5,
+   "clockMs": 2533.2,
+   "slot": 158,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 133,
+   "totalDraws": 524
+  },
+  {
+   "at": 4233.3,
+   "clockMs": 2550.5,
+   "slot": 159,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 134,
+   "totalDraws": 528
+  },
+  {
+   "at": 4248.3,
+   "clockMs": 2566.3,
+   "slot": 160,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 135,
+   "totalDraws": 532
+  },
+  {
+   "at": 4265.4,
+   "clockMs": 2583.3,
+   "slot": 161,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 136,
+   "totalDraws": 536
+  },
+  {
+   "at": 4282.4,
+   "clockMs": 2599.9,
+   "slot": 162,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 137,
+   "totalDraws": 540
+  },
+  {
+   "at": 4299,
+   "clockMs": 2616.6,
+   "slot": 163,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 138,
+   "totalDraws": 544
+  },
+  {
+   "at": 4316.1,
+   "clockMs": 2633.2,
+   "slot": 164,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 139,
+   "totalDraws": 548
+  },
+  {
+   "at": 4331.9,
+   "clockMs": 2650,
+   "slot": 165,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 140,
+   "totalDraws": 552
+  },
+  {
+   "at": 4349.1,
+   "clockMs": 2666.7,
+   "slot": 166,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 141,
+   "totalDraws": 556
+  },
+  {
+   "at": 4365.8,
+   "clockMs": 2683.3,
+   "slot": 167,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 142,
+   "totalDraws": 560
+  },
+  {
+   "at": 4382.1,
+   "clockMs": 2699.7,
+   "slot": 168,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 143,
+   "totalDraws": 564
+  },
+  {
+   "at": 4398.4,
+   "clockMs": 2716.7,
+   "slot": 169,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 144,
+   "totalDraws": 568
+  },
+  {
+   "at": 4415.7,
+   "clockMs": 2733.3,
+   "slot": 170,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 145,
+   "totalDraws": 572
+  },
+  {
+   "at": 4432,
+   "clockMs": 2749.9,
+   "slot": 171,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 146,
+   "totalDraws": 576
+  },
+  {
+   "at": 4448.2,
+   "clockMs": 2766.3,
+   "slot": 172,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 147,
+   "totalDraws": 580
+  },
+  {
+   "at": 4466.6,
+   "clockMs": 2783.5,
+   "slot": 173,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 148,
+   "totalDraws": 584
+  },
+  {
+   "at": 4482.7,
+   "clockMs": 2800.1,
+   "slot": 175,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 149,
+   "totalDraws": 588
+  },
+  {
+   "at": 4498.4,
+   "clockMs": 2816.6,
+   "slot": 176,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 150,
+   "totalDraws": 592
+  },
+  {
+   "at": 4515.5,
+   "clockMs": 2833.4,
+   "slot": 177,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 151,
+   "totalDraws": 596
+  },
+  {
+   "at": 4532,
+   "clockMs": 2850,
+   "slot": 178,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop",
+    "live rope hang"
+   ],
+   "warmRemaining": 0,
+   "paints": 152,
+   "totalDraws": 600
+  },
+  {
+   "at": 4548.2,
+   "clockMs": 2866.5,
+   "slot": 179,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hit D",
+    "player hit L",
+    "player hit R",
+    "player hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 153,
+   "totalDraws": 604
+  },
+  {
+   "at": 4565.4,
+   "clockMs": 2883,
+   "slot": 180,
+   "draws": 4,
+   "batch": 4,
+   "labels": [
+    "player hot hit D",
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0,
+   "paints": 154,
+   "totalDraws": 608
+  }
+ ]
+}

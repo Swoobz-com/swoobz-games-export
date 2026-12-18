@@ -1,0 +1,20 @@
+Transcribed from my own console output on 2026-11-09 (scripts in harness/: bridge-test.mjs, tamper-test.mjs, serve2.mjs).
+
+SRI must-fail (serve2.mjs TAMPER appends " /*x*/" to one URL, phone boot, 9 s wait):
+  TAMPER js/math.js (module, import-map integrity only):
+    state {"roundState":null,"rig":null,"href":"about:srcdoc","search":""}
+    error: Failed to find a valid digest in the integrity attribute for resource .../js/math.js ... The resource has been blocked.
+  control (untampered): state {"roundState":"idle","rig":"spine","href":"about:srcdoc","search":""}
+  TAMPER spine-canvas.min.js (dynamic script, no integrity): state {"roundState":"idle","rig":"spine",...}  -> tampered file EXECUTED
+  TAMPER js/rig-data.js (dynamic script, no integrity):      state {"roundState":"idle","rig":"spine",...}  -> tampered file EXECUTED
+
+Frame to host boundary (bridge-test.mjs, practice, frame posts to parent):
+  extra payoutMicro property  -> no keno:round-result
+  extra balanceMicro property -> no keno:round-result
+  stakeMicro "0"              -> dropped (no result)
+  duplicate picks "1,1,2"     -> keno:round-result error "We could not complete that round."
+  clean request               -> answered (2 results total in the frame: the error above and the round)
+
+Static: postMessage targetOrigin is hostOrigin (bridge) and window.location.origin (KenoScene.tsx:100); no "*" anywhere in components/casino/keno or the shipped build.
+Frame location is about:srcdoc with empty search, so the ?ref, ?face, ?boat, ?look, audio query hooks are inert.
+iframe attributes at runtime: sandbox=null, allow="autoplay; fullscreen" (same as YureiiScene.tsx:293-296).

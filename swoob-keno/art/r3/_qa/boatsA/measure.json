@@ -1,0 +1,213 @@
+[
+ {
+  "tier": "t1_dinghy",
+  "idle": {
+   "file": "_qa/boatsA/t1_dinghy_idle.png",
+   "size": [
+    528,
+    679
+   ],
+   "body_px": 190994,
+   "mast_groups_at_cell": 3,
+   "mean_L_body": 125.9,
+   "mean_L_hull": 106.1,
+   "bright_mean_hull": 148.3,
+   "sat_mean_hull": 0.571,
+   "display_cell": [
+    58,
+    51
+   ],
+   "display_size": [
+    39,
+    51
+   ],
+   "sail_clusters_at_cell": 10,
+   "cluster_px": [
+    88,
+    37,
+    31,
+    10,
+    9,
+    5
+   ]
+  },
+  "lit": {
+   "file": "_qa/boatsA/t1_dinghy_lit.png",
+   "size": [
+    528,
+    679
+   ],
+   "body_px": 190994,
+   "mast_groups_at_cell": 3,
+   "mean_L_body": 144.1,
+   "mean_L_hull": 138.4,
+   "bright_mean_hull": 154.3,
+   "sat_mean_hull": 0.349,
+   "display_cell": [
+    58,
+    51
+   ],
+   "display_size": [
+    39,
+    51
+   ],
+   "sail_clusters_at_cell": 10,
+   "cluster_px": [
+    100,
+    88,
+    44,
+    25,
+    9,
+    7
+   ]
+  },
+  "lit_vs_idle_silhouette_IoU": 1.0,
+  "phone_cell": 14,
+  "cross_tier_IoU": {
+   "t1_dinghy|t2_sloop": 0.1662,
+   "t1_dinghy|t3_galleon": 0.1557,
+   "t2_sloop|t3_galleon": 0.5629
+  },
+  "split": {
+   "cuts": [
+    677,
+    1596
+   ],
+   "body_px_at_cut": [
+    0,
+    19
+   ],
+   "plate_height": 1536
+  }
+ },
+ {
+  "tier": "t2_sloop",
+  "idle": {
+   "file": "_qa/boatsA/t2_sloop_idle.png",
+   "size": [
+    919,
+    946
+   ],
+   "body_px": 414490,
+   "mast_groups_at_cell": 3,
+   "mean_L_body": 113.3,
+   "mean_L_hull": 92.8,
+   "bright_mean_hull": 125.9,
+   "sat_mean_hull": 0.534,
+   "display_cell": [
+    58,
+    51
+   ],
+   "display_size": [
+    49,
+    51
+   ],
+   "sail_clusters_at_cell": 11,
+   "cluster_px": [
+    166,
+    21,
+    19,
+    13,
+    10,
+    10
+   ]
+  },
+  "lit": {
+   "file": "_qa/boatsA/t2_sloop_lit.png",
+   "size": [
+    919,
+    946
+   ],
+   "body_px": 414490,
+   "mast_groups_at_cell": 4,
+   "mean_L_body": 130.9,
+   "mean_L_hull": 125.3,
+   "bright_mean_hull": 143.1,
+   "sat_mean_hull": 0.431,
+   "display_cell": [
+    58,
+    51
+   ],
+   "display_size": [
+    49,
+    51
+   ],
+   "sail_clusters_at_cell": 20,
+   "cluster_px": [
+    24,
+    19,
+    17,
+    15,
+    15,
+    14
+   ]
+  },
+  "lit_vs_idle_silhouette_IoU": 1.0,
+  "phone_cell": 19
+ },
+ {
+  "tier": "t3_galleon",
+  "idle": {
+   "file": "_qa/boatsA/t3_galleon_idle.png",
+   "size": [
+    1054,
+    1098
+   ],
+   "body_px": 655551,
+   "mast_groups_at_cell": 2,
+   "mean_L_body": 88.0,
+   "mean_L_hull": 86.1,
+   "bright_mean_hull": 116.4,
+   "sat_mean_hull": 0.514,
+   "display_cell": [
+    58,
+    51
+   ],
+   "display_size": [
+    48,
+    51
+   ],
+   "sail_clusters_at_cell": 13,
+   "cluster_px": [
+    153,
+    127,
+    46,
+    46,
+    17,
+    13
+   ]
+  },
+  "lit": {
+   "file": "_qa/boatsA/t3_galleon_lit.png",
+   "size": [
+    1054,
+    1098
+   ],
+   "body_px": 655551,
+   "mast_groups_at_cell": 2,
+   "mean_L_body": 102.8,
+   "mean_L_hull": 115.1,
+   "bright_mean_hull": 124.8,
+   "sat_mean_hull": 0.315,
+   "display_cell": [
+    58,
+    51
+   ],
+   "display_size": [
+    48,
+    51
+   ],
+   "sail_clusters_at_cell": 14,
+   "cluster_px": [
+    148,
+    73,
+    47,
+    46,
+    17,
+    11
+   ]
+  },
+  "lit_vs_idle_silhouette_IoU": 1.0,
+  "phone_cell": 14
+ }
+]

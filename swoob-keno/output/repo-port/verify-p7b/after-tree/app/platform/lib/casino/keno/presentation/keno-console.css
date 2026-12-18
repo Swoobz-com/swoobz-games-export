@@ -1,0 +1,439 @@
+/* SWOOB KENO console additions for the Swoobz host (keno-console.js). Built into
+   public/originals/keno/ui-s17/keno-console.css, loaded after look-n.b1.css. Every timing is a
+   module constant, the same for every round, bet and result (RG-C5). The extra :not(#kz.)
+   selectors only lift specificity over the look N rules they extend. */
+
+/* Instant: the ten balls leave as one volley and land together. The ceremony keeps Turbo's
+   timings (html.turbo stays on) and the round floor (--round-floor-ms) is untouched. */
+html.instant {
+	--first-shot-delay-ms: 0ms;
+	--shot-step-ms: 0ms;
+	--shot-floor-ms: 0ms;
+	--shell-start-ms: 0ms;
+	--shell-flight-ms: 0ms;
+}
+
+/* The wheel turns once on every fire. Two keyframe names with the same turn, so the animation
+   restarts when data-spin flips between a and b. */
+@keyframes keno-wheel-a {
+	from {
+		rotate: 0deg;
+	}
+	to {
+		rotate: 360deg;
+	}
+}
+@keyframes keno-wheel-b {
+	from {
+		rotate: 0deg;
+	}
+	to {
+		rotate: 360deg;
+	}
+}
+html[data-look="n"]:not(#nza):not(#nzb):not(#kza)
+	#v2
+	#v2Fire[data-spin="a"]::after {
+	animation: keno-wheel-a var(--keno-wheel-spin-ms, 640ms)
+		cubic-bezier(0.3, 0.1, 0.2, 1) both;
+}
+html[data-look="n"]:not(#nza):not(#nzb):not(#kza)
+	#v2
+	#v2Fire[data-spin="b"]::after {
+	animation: keno-wheel-b var(--keno-wheel-spin-ms, 640ms)
+		cubic-bezier(0.3, 0.1, 0.2, 1) both;
+}
+/* Reduced motion (the OS setting or CALM): no turn. Same or higher specificity than the turn, and later. */
+@media (prefers-reduced-motion: reduce) {
+	html[data-look="n"]:not(#nza):not(#nzb):not(#kza)
+		#v2
+		#v2Fire[data-spin]::after {
+		animation: none;
+	}
+}
+html[data-look="n"][data-rm="1"]:not(#nza):not(#nzb):not(#kza)
+	#v2
+	#v2Fire[data-spin]::after {
+	animation: none;
+}
+
+/* Speed stays live while a round shows (a change waits for the next round), so it is not dimmed. */
+html[data-look="n"]:not(#nza):not(#nzb):not(#kza)[data-lkn-phase="draw"] #v2
+	#v2Turbo {
+	opacity: 1 !important;
+	visibility: visible !important;
+}
+
+/* The speed control names itself like the BET plate: a caption (with three pips) over the chosen speed. */
+html[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#kza) #v2
+	#v2Turbo
+	.keno-pace {
+	display: grid;
+	grid-template-columns: auto auto;
+	justify-content: start;
+	align-items: center;
+	justify-items: start;
+	column-gap: 4px;
+	row-gap: 3px;
+	margin-left: 6px;
+	text-align: left;
+	pointer-events: none;
+}
+html[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#kza)
+	#v2
+	#v2Turbo
+	.keno-pace
+	b {
+	grid-column: 1 / -1;
+}
+/* Three pips say there are three speeds and which one is on: Normal fills one, Turbo two, Instant all three. */
+html[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#kza) #v2
+	#v2Turbo
+	.keno-pips {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+}
+html[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#kza)
+	#v2
+	#v2Turbo
+	.keno-pip {
+	box-sizing: border-box;
+	width: 5px;
+	height: 5px;
+	border: 1.25px solid currentColor;
+	border-radius: 50%;
+	background: transparent;
+}
+html[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#kza)
+	#v2
+	#v2Turbo
+	.keno-pip[data-on] {
+	background: currentColor;
+}
+html[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#kza)
+	#v2
+	#v2Turbo
+	.keno-pace
+	small {
+	font:
+		600 10.5px / 1 "Rubik",
+		system-ui,
+		sans-serif;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	opacity: 0.78;
+}
+html[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#kza)
+	#v2
+	#v2Turbo
+	.keno-pace
+	b {
+	font:
+		700 14px / 1 "Rubik",
+		system-ui,
+		sans-serif;
+	letter-spacing: 0;
+	text-transform: none;
+	white-space: nowrap;
+}
+/* Under 380 px the plate is too short for the bolt and "Instant" inside its rim: the caption names the control, the bolt steps aside. */
+@media (max-width: 379px) {
+	html[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#kza)
+		#v2
+		#v2Turbo::before {
+		display: none !important;
+	}
+	html[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#kza)
+		#v2
+		#v2Turbo
+		.keno-pace {
+		margin-left: 0;
+		justify-content: center;
+		justify-items: center;
+		text-align: center;
+	}
+}
+
+/* The typed fields: painted pearl plates like the chips, 16 px or more so a phone never zooms. */
+html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd):not(
+		#kza
+	) .auto-config
+	.keno-field {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: center;
+	column-gap: 10px;
+	row-gap: 4px;
+	margin: 0;
+	padding: 0 2px;
+	font:
+		600 13px / 1.25 "Rubik",
+		system-ui,
+		sans-serif !important;
+	letter-spacing: 0 !important;
+	text-transform: none !important;
+	color: var(--k-cap, #54401f) !important;
+}
+html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd):not(#kza)
+	.auto-config
+	.keno-field-t {
+	grid-column: 1;
+}
+html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd):not(#kza)
+	.auto-config
+	.keno-field-u {
+	grid-column: 3;
+	font:
+		500 15px / 1 "Rubik",
+		system-ui,
+		sans-serif;
+	color: var(--k-ink, #2c1a0a);
+}
+html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd):not(#kza)
+	.auto-config
+	.keno-input {
+	grid-column: 2;
+	box-sizing: border-box;
+	width: 100%;
+	min-width: 0;
+	height: 44px;
+	margin: 0;
+	padding: 0 8px;
+	border: 9px solid transparent;
+	border-image: var(--k-pill);
+	border-radius: 22px;
+	background: none;
+	box-shadow: 0 0 0 1.5px var(--k-ring, #5a3c14);
+	color: var(--k-ink, #2c1a0a);
+	font:
+		600 18px / 1 "Rubik",
+		system-ui,
+		sans-serif;
+	font-variant-numeric: tabular-nums;
+	text-align: center;
+	outline: none;
+	-webkit-appearance: none;
+	appearance: none;
+}
+html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd):not(#kza)
+	.auto-config
+	.keno-input::placeholder {
+	color: var(--k-cap, #54401f);
+	opacity: 0.7;
+	font-size: 16px;
+}
+html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd):not(#kza)
+	.auto-config
+	.keno-input:focus-visible,
+html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd):not(#kza)
+	.auto-config
+	.keno-input:focus {
+	box-shadow:
+		0 0 0 2px #0b6b78,
+		0 0 0 4px rgba(79, 240, 251, 0.45);
+}
+html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd):not(#kza)
+	.auto-config
+	.keno-field[data-on]
+	.keno-input {
+	border-image: var(--k-pill-on);
+	color: #0b2c33;
+}
+html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd):not(#kza)
+	.auto-config
+	.keno-input:disabled {
+	filter: saturate(0.4) brightness(0.85);
+}
+html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd):not(#kza)
+	.auto-config
+	:is(.keno-hint, .keno-note) {
+	margin: 0;
+	padding: 0 2px;
+	font:
+		500 13px / 1.35 "Rubik",
+		system-ui,
+		sans-serif !important;
+	color: var(--k-ink, #2c1a0a) !important;
+	text-transform: none !important;
+	letter-spacing: 0 !important;
+}
+html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd):not(#kza)
+	.auto-config
+	.keno-note:empty {
+	display: none;
+}
+/* The typed round count sits on the Rounds caption row, right of the word (keno-console.js wraps the chip
+   group and the field in .keno-roundsrow), so it adds no row of its own. Its note takes the unit's place,
+   so a message never adds a row either. The caption row is 44 px, the field's height. */
+html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd):not(
+		#kza
+	) .auto-config
+	.keno-roundsrow {
+	position: relative;
+	margin-top: 6px;
+}
+html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd):not(#kza)
+	.auto-config
+	.keno-roundsrow
+	.lkn-chips-t {
+	display: flex;
+	align-items: center;
+	min-height: 44px;
+}
+html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd):not(#kza)
+	.auto-config
+	.keno-rounds {
+	position: absolute;
+	top: 0;
+	right: 0;
+	width: min(232px, calc(100% - 60px));
+	height: 44px;
+	grid-template-columns: 104px minmax(0, 1fr);
+	column-gap: 8px;
+	row-gap: 0;
+	padding: 0;
+}
+html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd):not(#kza)
+	.auto-config
+	.keno-rounds
+	.keno-field-t {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd):not(#kza)
+	.auto-config
+	.keno-rounds
+	.keno-input {
+	grid-column: 1;
+	grid-row: 1;
+}
+html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd):not(#kza)
+	.auto-config
+	.keno-rounds
+	:is(.keno-field-u, .keno-note) {
+	grid-column: 2;
+	grid-row: 1;
+	min-width: 0;
+}
+/* two lines at most; they sit at the bottom of the row, under the status line that the phone card keeps at its top right */
+html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd):not(
+		#kza
+	) .auto-config
+	.keno-rounds
+	.keno-note {
+	align-self: end;
+	padding: 0;
+	font-size: 12.5px !important;
+	line-height: 1.25 !important;
+}
+html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd):not(#kza)
+	.auto-config
+	.keno-rounds[data-note]
+	.keno-field-u {
+	display: none;
+}
+html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd):not(#kza)
+	.auto-config
+	.keno-rounds
+	.keno-input::placeholder {
+	font-size: 14px;
+}
+
+/* On a phone the card keeps the height look N gives it (header plate down to the wheel) even when its rows
+   need less, so the two pennant tags under it stay covered instead of showing their bottom edge above it. */
+@media (max-width: 1023px) and (orientation: portrait) {
+	html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd):not(#kza)
+		.auto-config:not([hidden]) {
+		min-height: var(--lkn-auto-h, 0px);
+	}
+}
+
+/* The autoplay card's footnote: its short form on phones, where the card has no room for three lines. */
+html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd):not(
+		#kza
+	) .auto-config
+	.keno-law-s {
+	display: none;
+}
+@media (max-width: 1023px) and (orientation: portrait) {
+	html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd):not(#kza)
+		.auto-config
+		.keno-law-l {
+		display: none;
+	}
+	html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd):not(#kza)
+		.auto-config
+		.keno-law-s {
+		display: inline;
+	}
+}
+
+/* The BET value opens the typed bet. */
+html[data-look="n"]:not(#nza):not(#nzb):not(#kza) #v2
+	#v2Bet
+	.v2-bet-val[role="button"] {
+	cursor: pointer;
+	border-radius: 8px;
+	position: relative;
+	pointer-events: auto;
+}
+/* the tap area fills the plate's height (44 px) between - and + */
+html[data-look="n"]:not(#nza):not(#nzb):not(#kza) #v2
+	#v2Bet
+	.v2-bet-val[role="button"]::after {
+	content: "";
+	position: absolute;
+	left: 2px;
+	right: 2px;
+	top: 50%;
+	height: max(100%, 44px);
+	translate: 0 -50%;
+	pointer-events: auto;
+}
+/* short phones draw - and + at 40 px; their tap area stays 44 px (2 px of invisible margin each side) */
+html[data-look="n"]:not(#nza):not(#nzb):not(#kza) #v2
+	#v2Bet
+	:is(#v2Dec, #v2Inc)::after {
+	content: "" !important;
+	display: block;
+	position: absolute;
+	inset: min(0px, calc((100% - 44px) / 2));
+	background: none;
+}
+html[data-look="n"]:not(#nza):not(#nzb):not(#kza)
+	#v2
+	#v2Bet
+	.v2-bet-val[role="button"]:focus-visible {
+	outline: 2px solid #0b6b78;
+	outline-offset: 2px;
+}
+
+/* On a phone the bet sheet sits right under the header plate, so the on-screen keyboard (from
+   the bottom) never covers the field; keno-console.js measures --keno-bet-t. */
+@media (max-width: 1023px) and (orientation: portrait) {
+	html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd):not(#kza)
+		.keno-betcfg:not([hidden]) {
+		top: var(--keno-bet-t, 64px) !important;
+		bottom: auto !important;
+		max-height: none !important;
+	}
+}
+
+/* During autoplay the AUTO plate is the rounds-left readout: the same dark ink as the BET and SPEED
+   plates (the pearl plate is light, so light text vanished at 1.2:1), full strength though it takes no tap. */
+html[data-look="n"][data-lkn-auto]:not(#nza):not(#nzb):not(#nzc):not(#kza) #v2
+	#v2Auto[aria-disabled="true"] {
+	filter: none !important;
+	color: var(--k-ink, #2c1a0a) !important;
+	opacity: 1 !important;
+}
+html[data-look="n"][data-lkn-auto]:not(#nza):not(#nzb):not(#nzc):not(#kza)
+	#v2
+	#v2Auto[aria-disabled="true"]::before {
+	background: var(--k-ink, #2c1a0a) !important;
+}

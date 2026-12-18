@@ -1,0 +1,58 @@
+# Filed verbatim by the orchestrator, 2026-09-23. second-opinion agent (claude-fable-5-1), diff-only:
+# inputs = round18/diff/task-only-r18-review.diff (first 875 lines of task-only-r18.diff) + round18/BRIEF-R18.md
+
+VERDICT: DISAGREE (with the builder's "items 1, 2, 3 GREEN"); the self-reported BLOCKED/INCOMPLETE stands. Round verdict line at the bottom.
+
+Read: BRIEF-R18.md (62 lines) and task-only-r18-review.diff (876 lines). Nothing else. Line numbers below are lines of the diff file itself.
+
+## Item by item
+
+**Item 1 — HEAD execution.** Partly done, not as specified.
+- One declaration table: yes, dispagree 323-329, s44 710-718. typeof in page + grep on tree: dispagree 421-429 (grep is on `resolve(GAME,'js','xlplay.js')`, i.e. the served tree only if GAME=VGAME — not visible in the diff), s44 741-743.
+- Mis-declared symbol exits non-zero: s44 yes (744-748, `process.exit(1)`). dispagree only pushes a failure (461-462); the diff never shows the process exit code being set from `report.failures` (692-696 print only). Not demonstrable from the diff.
+- "Records N-A for that clause and CONTINUES" (BRIEF §2 line 16, §3 item 1): NOT what the diff does. s44 758-763 exits the whole probe at the first `na` absence before a single check runs; since `dispCache.latePending/lateQueued` (714-716) are S45-only symbols, HEAD will always take that exit, so B/C/D/H have no HEAD rows at all — one blanket N-A for the probe. dispagree 468-472 does the same per cast (`continue` skips every s41 clause), and 621/646 then skip both phone arms on the harness boolean `s41ProductAvailable` (441) with NO N-A row written for the phone-body or phone-rim clause. Under the brief's own both-trees law "a clause with no HEAD row is INVALID", R1's HEAD leg has no row.
+- "Every wait gets a bounded timeout whose expiry is a named N-A row": dispagree waits at 454-457, 474, 497, 511, 543 are untouched puppeteer timeouts that throw; no named row is written on expiry anywhere in the diff.
+- Positive: the present-and-broken gate (467, 484-495, 752-757) and the `brokenwarm` served-source control (392-395) are real, product-backed additions.
+
+**Item 2 — nomask must move the PRODUCT mask read.** Not met as stated. BLOCKER.
+- The mutant now does rewrite `s41DispCellReady` (366-368: `return !!mask[i]` → count + `return true`). Good in kind.
+- But the RED is not produced by that path. The "≥1 key" leg comes from the retained late-fill 1-px shift (369-372) — exactly the r17 mechanism the brief dismissed as "proves only that a fill which differs is detected". The ">0 full-record cells" leg comes from the harness clearing a product cell by `page.evaluate` (498-508, again 544-554: `clearRect`, `d.cells[i]=0`, `d.filled-1`) and then the harness walk reading that cell back (567-568) instead of skipping it. That is the harness detecting a hole the harness dug; the walk is enabled by the product counter `__s45NomaskReads` but never exercises the product blit.
+- The one counter that would prove "the blit takes an unfilled cell through the PRODUCT path" — `__s45NomaskBlankBlits` — is collected (609-611) but NOT asserted: the gate at 612 requires only `maskReads >= 1 && heldCells >= 1`. Proof by existence: the counter exists, the effect is never checked. Fix is one line (`productBlankBlits < 1` → failure), but as shipped item 2's must-fail is not gated.
+- 504 writes product state (`d.filled`) from the harness at runtime — outside the served-source mutation mechanism every product comment (156, 180, 189) now says is the control.
+- Comments 180/189 corrected as asked.
+
+**Item 3 — phone-rim LSB line in every arm.** Met. 678 → 679-681: the line runs unconditionally, under control it must have fired or INVALID. Assertion strengthened, nothing removed. Caveat: the arm itself is now additionally gated by `s41ProductAvailable` (646) with no N-A row when skipped (see item 1).
+
+**Item 4 — 12 MiB as a derivation.** Met in substance (60-71): 3643-3955 keys → 19.09-20.93 MiB / 2 figures → 9.55-10.47 per figure → 12 MiB, with the 0-eviction / 20.932 MiB saturation / 49.57 fills/s facts. Two gaps: the source (VERDICT.txt line refs) the brief asked to be quoted is absent, and "next whole-MiB bound with headroom" does not say why 11 is not the answer. MINOR — the number is the one the brief itself prescribes.
+
+**Item 5 — O(1) record-byte budget.** Mostly met, two risks.
+- Walk removed (79-93 → 109); invalidate on first fill (165-171), on eviction (29-30), on figure-set setters (257, 283). O(1) per miss (110-115).
+- Risk A (cannot judge from the diff): 29-30 use `rec.frames` inside a function whose shown context (25-31) has only `d`. If `rec` is not in scope there, every eviction throws → page error → INVALID on every eviction-bearing arm. One line of context settles it; the diff does not carry it.
+- Risk B (happy path only): the figure count is invalidated on `__castSet`/`__castVariant`, not on the figure set changing. 257 invalidates, then 258 calls `s41Load()`; any budget call between invalidate and load completion latches `Math.max(1, s41BaseFigures().length)` and nothing refreshes it. If `s41BaseFigures()` depends on loaded sheets, the budget silently runs at 12 MiB instead of 24 for two figures → churn → A1/A2 move. MAJOR unless `s41BaseFigures()` is a static roster (not in the diff).
+- The must-fail counters `s41DispRecordByteSheetWalkIters` / `...InPaint` (99-100, exported 10-11) have no writer anywhere in the diff. They read 0 because nothing can increment them, not because a walk was measured at 0. A counter that cannot move is not an instrument. MINOR (the walk is genuinely gone).
+
+**Item 6 — stale comments.** Nine sites rewritten (21, 40-41, 124-125, 134, 145-147, 156, 180, 189, 198); grep for harness-mutant plausibly 0. But 134 and 198 now name "the harness-served no-cache source mutation" and 21 a "stuck-flag source mutation": no control of those names exists in the control list (338) or `mutantSource` (353-398). The comment/code disagreement item 6 was meant to end has been re-created under a new name. MINOR.
+
+**Item 7 — switches.** `__s41DispScratch`/`__s41DispRimScratch` removed (272-273), `?touchms` removed (239-240), `__s41DispOff` left (262). None of the five closed switches return; no new URL parse; no new window global (the `__s45*` globals live only in mutant/harness source). Beyond the brief: product now writes `rec.dispLastBodySource` in the paint path at three sites (208, 217, 225) and exports `displaySource/displayServed` (248-249). Nobody asked for this; note it is keyed on the shared `rec` (per fig/clip/skin), not on the drawn ghost — two ghosts on the same rec, or a paint path that does not pass one of the three writes (the `__s41DispOff` DIRECT arm?), report the LAST writer's source. That can flip `served` (527) in the false-GREEN direction for the cached arm. MINOR unless ghosts share recs.
+
+**Item 8 — late-or-record service.** Rewritten per the brief (S44 833-835, 856-858; dispagree 527/599) and it can go RED: the `noservice` mutant is a served-source mutation of two product lines (388-390, 729-732) with a control gate that requires the guards to fire (866-871). Good.
+- The 80 ms re-paint (829, 851) is neither in the brief nor derived in the diff. It is defensible in kind (B2 forbids fill-in-paint, so a key's first demand is direct by design and the off-paint slice has a 40 ms timeout), but it changes what the check proves: r17's B/C asserted residency AFTER THE WARM; r18 asserts residency after one demand + 80 ms, so a warm that populates nothing still passes. That is a criterion move that the item-8 text did not authorise, and the number has no stated derivation. MAJOR (not BLOCKER: it is bounded to one retry, transparently logged as `retry:true`, and still RED-able).
+
+## Hunt results
+- Removed/downgraded/widened assertions: none deleted; 526→527 and the two S44 checks are widened exactly as item 8 ruled, plus the unruled retry. No check→log. No source-text substitute. The new conditionals at 568 and 621/646 sit on a product-mutant counter and on a product-absence-derived boolean respectively — not harness flags in the letter, but 621/646 skip silently.
+- Controls flipping harness state: 498-508 / 544-554 flip PRODUCT state from the harness at runtime — not harness state, but not the served-source mechanism either.
+- Numbers: 12 MiB derived (brief-prescribed); 80 ms underived.
+- CLOSED list: LRU untouched, no prefetch, five switches absent, URL block untouched, no security surface. Clean.
+
+## Verdict
+VERDICT: FAIL (item 2 unmet as specified → BLOCKED per §3 law; agrees with the builder's own BLOCKED, disagrees with "1, 2, 3 GREEN").
+
+Ranked:
+- BLOCKER — Item 2: the product mask-read mutation never has to produce a blit; `__s45NomaskBlankBlits` is logged, not gated (diff 612). Record-leg RED is harness-cleared + harness-read (498-508, 567-568); key-leg RED is the r17 late-fill shift (369-372).
+- MAJOR — Item 1: no "continue" on absence — S44 exits whole-probe N-A on HEAD (758-763, and HEAD always hits it via 714-716); dispagree skips the whole cast (468-472) and both phone arms with no N-A row (621, 646); waits still throw on expiry, no named row; dispagree exit code on a mis-declared symbol not shown.
+- MAJOR — Item 8: 80 ms one-retry (829, 851) is underived and moves the check from resident-after-warm to resident-after-one-demand.
+- MAJOR (conditional, needs one line of context each) — Item 5: `rec` scope at 29-30; figure-count cache latched before `s41Load()` completes (257-258).
+- MINOR — Item 6: comments 21, 134, 198 name mutations that do not exist in the control list.
+- MINOR — Item 5: walk-iteration counters have no writer (99-100).
+- MINOR — Item 7: `rec.dispLastBodySource` is per-rec, not per-ghost (208/217/225 vs 248-249), extra product write not in the brief.
+- MINOR — Item 4: derivation lacks its VERDICT.txt citation and the 11→12 step.

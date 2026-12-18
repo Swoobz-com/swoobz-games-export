@@ -1,0 +1,26 @@
+{
+ "zone1Only": {
+  "transientMaxMs": 14000,
+  "perZone": [
+   13800
+  ],
+  "expectedByHand": "max(longest event run 4024, bubble periods 12600 / 13800) + 200 = 14000",
+  "blocksKeptAfter16500msGap": 1
+ },
+ "withFakeZoneLongBubble": {
+  "transientMaxMs": 20200,
+  "perZone": [
+   13800,
+   20000
+  ],
+  "expectedByHand": "max(..., 20000) + 200 = 20200",
+  "blocksKeptAfter16500msGap": 2
+ },
+ "assertionCase": {
+  "forcedWindowMs": 1000,
+  "failed": "transient window 1000 ms is shorter than an event of zone zone1",
+  "ready": false,
+  "fired": true
+ },
+ "PASS": true
+}

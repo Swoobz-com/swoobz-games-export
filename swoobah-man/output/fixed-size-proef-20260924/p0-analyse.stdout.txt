@@ -1,0 +1,27 @@
+== (a)+(b) geometry: key width cw = round(60 * cellPx * baseW/w / 27.5) over the 476 walkable squares ==
+          1600x900@1  canvas 1568x746  cellPx 14.14-21.02  cw 31-46  distinct 16  cacheable 16  | breath: keyed spread 2.24e-13 over 3226 frames; without the division 179 squares flip, widths 16
+         1600x1000@1  canvas 1568x846  cellPx 16.03-23.83  cw 35-52  distinct 18  cacheable 18  | breath: keyed spread 2.24e-13 over 2973 frames; without the division 204 squares flip, widths 18
+         1920x1080@1  canvas 1888x926  cellPx 17.54-26.09  cw 38-57  distinct 20  cacheable 20  | breath: keyed spread 2.27e-13 over 3036 frames; without the division 205 squares flip, widths 20
+       1920x1080@1.5  canvas 2832x1389  cellPx 26.32-39.14  cw 57-85  distinct 29  cacheable  4  | breath: keyed spread 4.33e-13 over 2272 frames; without the division 322 squares flip, widths 29
+         2560x1440@1  canvas 2528x1286  cellPx 24.37-36.23  cw 53-79  distinct 27  cacheable  8  | breath: keyed spread 4.41e-13 over 2309 frames; without the division 308 squares flip, widths 27
+          1366x768@1  canvas 1334x614  cellPx 11.64-17.30  cw 25-38  distinct 14  cacheable 14  | breath: keyed spread 2.20e-13 over 3286 frames; without the division 148 squares flip, widths 14
+  phone412x915@2.625  canvas 1082x1586  cellPx 45.09-67.05  cw 98-146  distinct 49  cacheable  0  | breath: keyed spread 8.95e-13 over 3769 frames; without the division 476 squares flip, widths 50
+
+== census: widths each figure / sheet was actually DRAWN at (existing A4 arms, 1600x900@1, 4x, 150 s) ==
+A4-r19-main-p1 allTimeDistinct 5924 MiB 32.473
+     cyan: 16 widths 31-46  paint-weighted hist {31: 297, 32: 71, 33: 210, 34: 282, 35: 324, 36: 378, 37: 389, 38: 262, 39: 629, 40: 262, 41: 536, 42: 773, 43: 178, 44: 267, 45: 543, 46: 79}
+   violet: 15 widths 31-45  paint-weighted hist {31: 330, 32: 277, 33: 924, 34: 522, 35: 507, 36: 445, 37: 341, 38: 166, 39: 553, 40: 188, 41: 210, 42: 430, 43: 109, 44: 270, 45: 208}
+     cyan per sheet: idle/back:11, idle/front:12, idle/side:10, move/back:16, move/front:15, move/side:15, move_in/side:1, power/side:1, turn/back:10, turn/front:8, turn/side:14
+   violet per sheet: idle/back:13, idle/front:14, idle/side:12, move/back:15, move/front:15, move/side:12, move_in/side:1, power/side:1, turn/back:9, turn/front:9, turn/side:12
+A4-r19-main-p3 allTimeDistinct 6136 MiB 33.671
+     cyan: 16 widths 31-46  paint-weighted hist {31: 393, 32: 111, 33: 273, 34: 289, 35: 389, 36: 431, 37: 437, 38: 326, 39: 825, 40: 369, 41: 736, 42: 978, 43: 217, 44: 300, 45: 599, 46: 87}
+   violet: 15 widths 31-45  paint-weighted hist {31: 368, 32: 292, 33: 1068, 34: 625, 35: 630, 36: 588, 37: 441, 38: 213, 39: 767, 40: 237, 41: 270, 42: 549, 43: 111, 44: 354, 45: 247}
+     cyan per sheet: idle/back:11, idle/front:12, idle/side:10, move/back:16, move/front:15, move/side:15, move_in/side:1, power/side:1, turn/back:10, turn/front:8, turn/side:14
+   violet per sheet: idle/back:13, idle/front:15, idle/side:12, move/back:15, move/front:15, move/side:12, move_in/side:1, power/side:1, turn/back:9, turn/front:9, turn/side:12
+A4-r19-main-p4 allTimeDistinct 6376 MiB 34.959
+     cyan: 16 widths 31-46  paint-weighted hist {31: 582, 32: 160, 33: 379, 34: 399, 35: 478, 36: 559, 37: 552, 38: 334, 39: 868, 40: 367, 41: 837, 42: 1069, 43: 225, 44: 302, 45: 662, 46: 117}
+   violet: 15 widths 31-45  paint-weighted hist {31: 445, 32: 372, 33: 1144, 34: 649, 35: 684, 36: 708, 37: 516, 38: 276, 39: 882, 40: 286, 41: 270, 42: 786, 43: 146, 44: 421, 45: 305}
+     cyan per sheet: idle/back:12, idle/front:12, idle/side:10, move/back:16, move/front:15, move/side:15, move_in/side:1, power/side:1, turn/back:10, turn/front:8, turn/side:14
+   violet per sheet: idle/back:12, idle/front:15, idle/side:12, move/back:15, move/front:15, move/side:12, move_in/side:1, power/side:1, turn/back:9, turn/front:10, turn/side:12
+
+written p0-decomposition.json

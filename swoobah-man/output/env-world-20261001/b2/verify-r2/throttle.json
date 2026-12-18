@@ -1,0 +1,76 @@
+{
+ "cond": {
+  "cpu": 4,
+  "latencyMs": 562.5,
+  "down": 180000,
+  "up": 84375
+ },
+ "arm": "2ae2f520",
+ "loads": [
+  {
+   "ready": true,
+   "failed": null,
+   "settled": true,
+   "loadMs": 228554,
+   "settleMs": 228555,
+   "inflight": 0,
+   "notes": [
+    "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+    "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+    "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+    "lane cut: 18 lane cells subtracted from the flow of 989,241",
+    "lane cut: 5 lane cells subtracted from the flow of 1331,234",
+    "flow exclude: 1 footprints subtracted from the flow of 1331,234",
+    "lane cut: 21 lane cells subtracted from the flow of 1512,239",
+    "flow exclude: 1 footprints subtracted from the flow of 1512,239"
+   ],
+   "zones": [
+    {
+     "id": "zone1",
+     "ready": true,
+     "joinMs": 228536,
+     "failed": null,
+     "wd": {
+      "progress": 179,
+      "idleTicks": 0,
+      "maxGapMs": 184663,
+      "done": true
+     }
+    },
+    {
+     "id": "zone2",
+     "ready": true,
+     "joinMs": 228554,
+     "failed": null,
+     "wd": {
+      "progress": 15,
+      "idleTicks": 0,
+      "maxGapMs": 196362,
+      "done": true
+     }
+    }
+   ],
+   "wallToSettledMs": 239122,
+   "cdpGapByZone": {
+    "zone1": {
+     "n": 89,
+     "firstMs": 11184,
+     "lastMs": 212681,
+     "maxGapMs": 184616,
+     "gapStartedAtMs": 15799
+    },
+    "zone2": {
+     "n": 8,
+     "firstMs": 11184,
+     "lastMs": 213414,
+     "maxGapMs": 196350,
+     "gapStartedAtMs": 16455
+    }
+   },
+   "drops": [],
+   "nEv": 194,
+   "errs": [],
+   "nReq": 463
+  }
+ ]
+}

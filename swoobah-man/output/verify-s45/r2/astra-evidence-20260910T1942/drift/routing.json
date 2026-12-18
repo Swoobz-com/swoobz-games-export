@@ -1,0 +1,38 @@
+[
+  [
+    "import puppeteer from 'puppeteer-core';",
+    "import puppeteer from 'puppeteer-core'; import {appendFileSync as __pidlog} from 'node:fs'; const __launch = puppeteer.launch.bind(puppeteer); puppeteer.launch = async (...a) => { const __b = await __launch(...a); __pidlog(\"C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/output/verify-s45/r2/astra-evidence-20260910T1942/drift/owned-pids.txt\", String(__b.process().pid)+String.fromCharCode(10)); return __b; };"
+  ],
+  [
+    "const GAME = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');",
+    "const GAME = \"C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man\";"
+  ],
+  [
+    "const HEAD_DIR = process.env.HEAD_DIR || resolve(SCR, 'head');",
+    "const HEAD_DIR = GAME;"
+  ],
+  [
+    "const NEW_DIR = process.env.NEW_DIR || resolve(SCR, 'new');",
+    "const NEW_DIR = GAME;"
+  ],
+  [
+    "const PORTS = { head: 5190, new: 5191 };",
+    "const PORTS = { head: 5197, new: 5197 };"
+  ],
+  [
+    "const OUT = resolve(GAME, 'output', 'perf-s45', 'round3');",
+    "const OUT = \"C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/output/verify-s45/r2/astra-evidence-20260910T1942/drift\";"
+  ],
+  [
+    "from './_pnglib.mjs'",
+    "from \"file:///C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/tools/s45/_pnglib.mjs\""
+  ],
+  [
+    "['serve.mjs', String(port)]",
+    "[\"C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/serve.mjs\", String(port)]"
+  ],
+  [
+    "  await startServer(HEAD_DIR, PORTS.head);",
+    "  /* drift mode uses NEW only: no unused HEAD server */"
+  ]
+]

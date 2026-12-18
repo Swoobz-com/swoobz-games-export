@@ -1,0 +1,13 @@
+dd a reveal 38 preReveal F!=G 2 R not in{F,G} 1 S not in{F,G} 0 both real runs outside none
+dd b reveal 62 preReveal F!=G 2 R not in{F,G} 1 S not in{F,G} 0 both real runs outside none
+dd c reveal 62 preReveal F!=G 0 R not in{F,G} 0 S not in{F,G} 1 both real runs outside none
+de a reveal 38 preReveal F!=G 3 R not in{F,G} 2 S not in{F,G} 0 both real runs outside none
+de b reveal 62 preReveal F!=G 4 R not in{F,G} 3 S not in{F,G} 2 both real runs outside none
+de c reveal 62 preReveal F!=G 5 R not in{F,G} 0 S not in{F,G} 0 both real runs outside none
+pd a reveal 38 preReveal F!=G 0 R not in{F,G} 0 S not in{F,G} 0 both real runs outside none
+pd b reveal 62 preReveal F!=G 0 R not in{F,G} 0 S not in{F,G} 0 both real runs outside none
+pd c reveal 62 preReveal F!=G 0 R not in{F,G} 0 S not in{F,G} 0 both real runs outside none
+pe a reveal 38 preReveal F!=G 1 R not in{F,G} 1 S not in{F,G} 0 both real runs outside none
+pe b reveal 62 preReveal F!=G 0 R not in{F,G} 0 S not in{F,G} 0 both real runs outside none
+pe c reveal 62 preReveal F!=G 14 R not in{F,G} 4 S not in{F,G} 4 both real runs outside 6,25,48
+c pe+pe2 reveal 62 noisyRows 23 disjointRows none

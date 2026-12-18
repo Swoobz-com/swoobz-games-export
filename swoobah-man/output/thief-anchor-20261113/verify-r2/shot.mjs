@@ -1,0 +1,23 @@
+import { launch, openPage, URLS, HERE } from './lib3.mjs';
+const b = await launch();
+const p = await openPage(b, { url: URLS.def, vw: 1600, vh: 900, dpr: 1, which: 'new', mobile: false, seed: true });
+const info = await p.evaluate(() => { const P = SwoobahXLPlay, B = SwoobahBoardXL, pl = P.__play();
+  for (let n = 0; n < 4000 && (pl.hunter || pl.tik); n++) P.update(8);
+  const out = {};
+  P.__placeAt(13, 1); P.update(8); for (let i = 0; i < 20; i++) P.update(8);
+  pl.tik = { ghost: 1, atMs: pl.clockMs, strikeAtMs: null };
+  let st = 0; while (pl.tik && pl.tik.strikeAtMs === null && st < 2500) { P.update(8); st++; }
+  for (let i = 0; i < 6; i++) P.update(8); P.repaint();
+  const L = B.cellToScreen(13, 1); out.strike = { L, s: P.__cellPx(13, 1) };
+  return out; });
+const cv = await p.$('#screen'); const bb = await cv.boundingBox();
+const sc = bb.width / (await p.evaluate(() => document.getElementById('screen').width));
+const L = info.strike.L, s = info.strike.s;
+await p.screenshot({ path: HERE + 'shot-strike-top.png', clip: { x: bb.x + (L[0] - 5 * s) * sc, y: Math.max(0, bb.y + (L[1] - 5 * s) * sc), width: 10 * s * sc, height: 8 * s * sc } });
+await p.evaluate(() => { const P = SwoobahXLPlay, pl = P.__play(); for (let n = 0; n < 4000 && (pl.hunter || pl.tik); n++) P.update(8);
+  pl.tik = null; P.__placeAt(28, 1); P.update(8); P.__forceBuster(false, 137, 'A');
+  let stg = '', k = 0; for (let i = 0; i < 2000; i++) { P.update(8); const h = P.__hunter(); if (!h) break; if (h.stage === 'caught') { k++; if (k > 3) break; } } P.repaint(); });
+const L2 = await p.evaluate(() => SwoobahBoardXL.cellToScreen(28, 1)); const s2 = await p.evaluate(() => SwoobahXLPlay.__cellPx(28, 1));
+await p.screenshot({ path: HERE + 'shot-warden-top.png', clip: { x: bb.x + (L2[0] - 5 * s2) * sc, y: Math.max(0, bb.y + (L2[1] - 5 * s2) * sc), width: 10 * s2 * sc, height: 8 * s2 * sc } });
+console.log('ok', JSON.stringify(info), L2, s2, sc);
+await b.close();

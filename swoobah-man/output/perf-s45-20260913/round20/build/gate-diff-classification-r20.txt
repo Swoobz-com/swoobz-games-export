@@ -1,0 +1,46 @@
+ROUND 20 GATE DIFF CLASSIFICATION (builder, part A, static; the verifier re-derives this from its own diff)
+Bases: tools/s45/_probe-dispagree.mjs dc59b94b86c35a8f31bc11c9d3539465 (copy: round20/build/base-dispagree-dc59b94b.mjs,
+byte-copy of round19/verify/primary/probe-dispagree-vero.mjs) and tools/s41/_probe-s44.mjs 4eee80f1aba11fdbb9f50cd120a8bb80
+(copy: round20/build/base-s44-4eee80f1.mjs, byte-copy of round19/verify/primary/probe-s44-vero.mjs).
+Diffs: round20/build/gate-diff-dispagree-dc59b94b-r20.diff, round20/build/gate-diff-s44-4eee80f1-r20.diff (git diff --no-index -U0).
+Every other hunk is an insertion (add-only). Below: EVERY removed or changed line, the ruling that allows it, and what replaced it.
+
+== tools/s45/_probe-dispagree.mjs (26 removed/changed lines) ==
+ 1. CONTROL allow-list line                       ITEM 4   list + 'waitforeign' (harness kind) + 'artnever' (served mutation); no kind removed.
+ 2-3. nomask comment ("It separately shifts late-fill pixels ...")   ITEM 5 (verifier MINOR 1, BRIEF-R20 item 5 "rewrite comments :203-206")   comment only.
+ 4. sourceCount: const leaf = (path.match(...))  ITEM 8 MINOR 1   replaced by wholeToken(path); dotted paths grep the whole dotted tail.
+ 5. sourceCount: return src.split(leaf).length - 1   ITEM 8 MINOR 1 + ITEM 4 ("greps 0 as a whole token")   return tokenCount(src, token).
+ 6. boundedWait: const syms = ... grep: sourceCount(p)   ITEM 4   + xlplayOwned per symbol.
+ 7. boundedWait: const absent = ... q.grep === 0     ITEM 4   now q.grep === 0 && q.xlplayOwned (STRICTER: fewer N-A, more INVALID).
+ 8. openBoard page.goto                           ITEM 4 (verifier MINOR 3)   boundedGoto with a named INVALID row.
+ 9. cached load: if (!A) { ...; continue; }       ITEM 4 ("silent path :527")   pathDown(): named INVALID failure, or named arm-level N-A row for a legit U7 absence.
+10. 12-key: if (!sameKey) failures.push(INVALID)  ITEM 6   + "&& !pairNA"; pairNA true ONLY when the HTTP-served md5 == 18650781 and cast s41; counted into the named N-A-BY-CONSTRUCTION row.
+11. 12-key: if (dd.max >= floor) failures.push   ITEM 6   same line text, now "else if" after the pairNA branch (identical gate on every non-HEAD served md5).
+12-14. phone arm comment (":797-800", "offset 0 on the same canvas class")   R20-3 / ITEM 5 (verifier MINOR 2)   comment rewritten to what the code does.
+15. phone census condition (!CONTROL || nomask || lateshift || rimnomask)   ITEM 4   + "|| CONTROL === 'artnever'" (the must-fail must reach this path); nothing dropped.
+16. phone census page.goto                        ITEM 4 (MINOR 3)   boundedGoto.
+17. phone census "const ok = await boundedWait(board-ready ..."   ITEM 4   "const ok = navP && await boundedWait(..." (navigation result joined; waits unchanged).
+18. phone: if (!phone.cells.length) failures.push (vacuity guard)   R20-3 / ITEM 5   REMOVED (1 of the 2 lines the ruling removes).
+19. phone: if (worst > PHONE_LSB_MAX) failures.push (harness-vs-harness LSB)   R20-3 / ITEM 5   REMOVED (2 of 2). Kept: records-on-phone line and page-error line.
+20. phone-rim condition                           ITEM 4   + "|| CONTROL === 'artnever'".
+21. phone-rim page.goto                           ITEM 4 (MINOR 3)   boundedGoto.
+22. phone-rim "const ok = await boundedWait(board-ready ..."   ITEM 4   "const ok = navR && await boundedWait(...".
+23. report.verdict = ... 'GREEN-with-N-A' ...     ITEM 8 MINOR 7   "RED" (any non-INVALID failure) / "INVALID" (every failure INVALID, exit 1) / "GREEN (k scored) + n named N-A".
+24. record-key: if (invalidKeys) failures.push(INVALID)   ITEM 6   + "&& !headPairNA(cast)"; counted into the HEAD pair row.
+25. record-key: if (redKeys > 0) failures.push    ITEM 6   + "&& !headPairNA(cast)"; counted into the HEAD pair row.
+26. twoghost: else if (src equal) RED             ITEM 8 MINOR 3   premise asserted first (same width -> INVALID); under the premise the same-source RED stays.
+Exit code: "if (report.verdict === 'RED') process.exitCode = 1;" is unchanged; an added line sets exit 1 for INVALID too.
+
+== tools/s41/_probe-s44.mjs (7 removed/changed lines) ==
+ 1. boundedWait rows map (grep: src.split(q))     ITEM 4   + wholeTokenGrep + xlplayOwned (the old substring grep is still printed).
+ 2. boundedWait absentAll = ... q.grep === 0      ITEM 4   now wholeTokenGrep === 0 && xlplayOwned (STRICTER).
+ 3. page.goto                                     ITEM 4 (MINOR 3)   bounded (180 s) with a named INVALID row, exit 1.
+ 4. B idle: naRow(... typeof rows[0] ...)          ITEM 8 MINOR 10   guarded: rows empty -> named INVALID row; same naRow otherwise ("if" -> "else if").
+ 5. C move: naRow(... typeof rows[0] ...)          ITEM 8 MINOR 10   same.
+ 6. final verdict console.log ('GREEN-with-N-A')   ITEM 8 MINOR 7   "GREEN (k scored) + n named N-A" / "RED - n failure(s)" / "INVALID - n invalid row(s)".
+ 7. await browser.close()                          ITEM 8 MINOR 7 + LOADED law (criterion v7 section 2)   same call, moved before the verdict so the arm's LOADED window is billed first; exit code line unchanged.
+
+== NOT changed (asserted by selfcheck-r20.mjs) ==
+Thresholds LSB_MAX 1, PHONE_LSB_MAX 1, S38_MAX_DELTA_FLOOR 2, DEMAND_MS_CEIL 6, the 80 ms S44 retry, H_CELLS_PER_RECORD 8: unchanged.
+No served-mutation kind removed; every product anchor greps exactly 1 on the r20 product.
+js/xlplay.js: code token stream identical to ade7362d (comments only); grep "0 evictions" = 0.

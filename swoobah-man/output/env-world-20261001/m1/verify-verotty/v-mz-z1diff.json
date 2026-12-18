@@ -1,0 +1,352 @@
+{
+ "z1only_fast": {
+  "state": {
+   "clock": {
+    "now": 12500,
+    "mt": 12500,
+    "tw": 1,
+    "amp": 1,
+    "lt": 2100,
+    "lw": 1,
+    "blocks": 0,
+    "pinned": 12500,
+    "reduced": false,
+    "transientMaxMs": 14000
+   },
+   "zones": [
+    "zone1:true"
+   ],
+   "planner": {
+    "events": 1,
+    "scan": 96,
+    "minGapMs": 7881,
+    "pair": [
+     "zone1/E1",
+     "zone1/E1",
+     31992
+    ],
+    "minAllowedMs": 1000
+   },
+   "starts": [
+    {
+     "i": 0,
+     "start": 2872,
+     "n": 4,
+     "lean": -6
+    },
+    {
+     "i": 1,
+     "start": 12076,
+     "n": 6,
+     "lean": 9
+    },
+    {
+     "i": 2,
+     "start": 21982,
+     "n": 3,
+     "lean": -15
+    }
+   ]
+  },
+  "vsFast": [
+   {
+    "diffPx": 0,
+    "max": 0,
+    "bbox": null
+   },
+   {
+    "diffPx": 0,
+    "max": 0,
+    "bbox": null
+   },
+   {
+    "diffPx": 0,
+    "max": 0,
+    "bbox": null
+   },
+   {
+    "diffPx": 0,
+    "max": 0,
+    "bbox": null
+   }
+  ]
+ },
+ "z1only_slow": {
+  "state": {
+   "clock": {
+    "now": 12500,
+    "mt": 12500,
+    "tw": 1,
+    "amp": 1,
+    "lt": 2100,
+    "lw": 1,
+    "blocks": 0,
+    "pinned": 12500,
+    "reduced": false,
+    "transientMaxMs": 14000
+   },
+   "zones": [
+    "zone1:true"
+   ],
+   "planner": {
+    "events": 1,
+    "scan": 96,
+    "minGapMs": 7881,
+    "pair": [
+     "zone1/E1",
+     "zone1/E1",
+     31992
+    ],
+    "minAllowedMs": 1000
+   },
+   "starts": [
+    {
+     "i": 0,
+     "start": 2872,
+     "n": 4,
+     "lean": -6
+    },
+    {
+     "i": 1,
+     "start": 12076,
+     "n": 6,
+     "lean": 9
+    },
+    {
+     "i": 2,
+     "start": 21982,
+     "n": 3,
+     "lean": -15
+    }
+   ]
+  },
+  "vsFast": [
+   {
+    "diffPx": 681,
+    "max": 11,
+    "bbox": [
+     1229,
+     76,
+     1300,
+     318
+    ]
+   },
+   {
+    "diffPx": 712,
+    "max": 9,
+    "bbox": [
+     1230,
+     76,
+     1300,
+     319
+    ]
+   },
+   {
+    "diffPx": 478,
+    "max": 9,
+    "bbox": [
+     1229,
+     76,
+     1293,
+     310
+    ]
+   },
+   {
+    "diffPx": 299,
+    "max": 10,
+    "bbox": [
+     1230,
+     76,
+     1294,
+     310
+    ]
+   }
+  ]
+ },
+ "ztest404": {
+  "state": {
+   "clock": {
+    "now": 12500,
+    "mt": 12500,
+    "tw": 1,
+    "amp": 1,
+    "lt": 2100,
+    "lw": 1,
+    "blocks": 0,
+    "pinned": 12500,
+    "reduced": false,
+    "transientMaxMs": 14000
+   },
+   "zones": [
+    "zone1:true",
+    "ztest:false"
+   ],
+   "planner": {
+    "events": 1,
+    "scan": 96,
+    "minGapMs": 7881,
+    "pair": [
+     "zone1/E1",
+     "zone1/E1",
+     31992
+    ],
+    "minAllowedMs": 1000
+   },
+   "starts": [
+    {
+     "i": 0,
+     "start": 2872,
+     "n": 4,
+     "lean": -6
+    },
+    {
+     "i": 1,
+     "start": 12076,
+     "n": 6,
+     "lean": 9
+    },
+    {
+     "i": 2,
+     "start": 21982,
+     "n": 3,
+     "lean": -15
+    }
+   ]
+  },
+  "vsFast": [
+   {
+    "diffPx": 681,
+    "max": 11,
+    "bbox": [
+     1229,
+     76,
+     1300,
+     318
+    ]
+   },
+   {
+    "diffPx": 712,
+    "max": 9,
+    "bbox": [
+     1230,
+     76,
+     1300,
+     319
+    ]
+   },
+   {
+    "diffPx": 478,
+    "max": 9,
+    "bbox": [
+     1229,
+     76,
+     1293,
+     310
+    ]
+   },
+   {
+    "diffPx": 299,
+    "max": 10,
+    "bbox": [
+     1230,
+     76,
+     1294,
+     310
+    ]
+   }
+  ]
+ },
+ "twoValid": {
+  "state": {
+   "clock": {
+    "now": 12500,
+    "mt": 12500,
+    "tw": 1,
+    "amp": 1,
+    "lt": 2100,
+    "lw": 1,
+    "blocks": 0,
+    "pinned": 12500,
+    "reduced": false,
+    "transientMaxMs": 14000
+   },
+   "zones": [
+    "zone1:true",
+    "ztest:true"
+   ],
+   "planner": {
+    "events": 2,
+    "scan": 96,
+    "minGapMs": 3500,
+    "pair": [
+     "zone1/E1",
+     "ztest/EZ",
+     2872
+    ],
+    "minAllowedMs": 1000
+   },
+   "starts": [
+    {
+     "i": 0,
+     "start": 2872,
+     "n": 4,
+     "lean": -6
+    },
+    {
+     "i": 1,
+     "start": 12076,
+     "n": 6,
+     "lean": 9
+    },
+    {
+     "i": 2,
+     "start": 21982,
+     "n": 3,
+     "lean": -15
+    }
+   ]
+  },
+  "vsFast": [
+   {
+    "diffPx": 681,
+    "max": 11,
+    "bbox": [
+     1229,
+     76,
+     1300,
+     318
+    ]
+   },
+   {
+    "diffPx": 712,
+    "max": 9,
+    "bbox": [
+     1230,
+     76,
+     1300,
+     319
+    ]
+   },
+   {
+    "diffPx": 478,
+    "max": 9,
+    "bbox": [
+     1229,
+     76,
+     1293,
+     310
+    ]
+   },
+   {
+    "diffPx": 299,
+    "max": 10,
+    "bbox": [
+     1230,
+     76,
+     1294,
+     310
+    ]
+   }
+  ]
+ }
+}

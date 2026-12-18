@@ -1,0 +1,63 @@
+{
+ "model": "jev-1.13.0",
+ "answers": {
+  "route_poses": {
+   "type": "choice",
+   "choice": "claude-opus-5-5",
+   "confidence": 0.96,
+   "probabilities": {
+    "claude-opus-5-5": 0.98,
+    "claude-fable-5-1": 0.0,
+    "claude-sonnet-5": 0.02,
+    "claude-opus-5": 0.0
+   }
+  },
+  "agent_poses": {
+   "type": "choice",
+   "choice": "animotty",
+   "confidence": 1.0,
+   "probabilities": {
+    "rigotty": 0.0,
+    "animotty": 1.0,
+    "inpaintotty": 0.0,
+    "game-asset-generator": 0.0,
+    "plateotty": 0.0
+   }
+  },
+  "judge_poses": {
+   "type": "noul",
+   "noul": 0.67
+  },
+  "route_plates": {
+   "type": "choice",
+   "choice": "claude-opus-5-5",
+   "confidence": 0.76,
+   "probabilities": {
+    "claude-opus-5-5": 0.82,
+    "claude-fable-5-1": 0.0,
+    "claude-sonnet-5": 0.02,
+    "claude-opus-5": 0.16
+   }
+  },
+  "agent_plates": {
+   "type": "choice",
+   "choice": "plateotty",
+   "confidence": 1.0,
+   "probabilities": {
+    "rigotty": 0.0,
+    "plateotty": 1.0,
+    "inpaintotty": 0.0,
+    "game-asset-generator": 0.0,
+    "animotty": 0.0
+   }
+  },
+  "judge_plates": {
+   "type": "noul",
+   "noul": 0.77
+  }
+ },
+ "usage": {
+  "input_tokens": 1214,
+  "output_tokens": 320
+ }
+}

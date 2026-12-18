@@ -1,0 +1,120 @@
+
+=== PLATE REFERENCE (bare, no cast, same magnification) ===
+region   Lp50  Lmean     S    hue     a*     b* outlineL  grad90  b_top  b_bot  L_top  L_bot
+lane     0.28   0.32  0.63  353.8   39.0   19.2    0.173   0.077   12.2   26.2   29.2   34.7
+ruin     0.20   0.21  0.46  328.7   23.9   -3.0    0.122   0.062   -3.8   -2.1   17.1   21.4
+lava     0.32   0.35  0.66    0.3   42.1   26.7    0.180   0.077   26.4   26.9   35.0   37.0
+
+=== 1 · LIGHT DIRECTION  (Lab; sprite halves vs its own ring) ===
+subject          spr dL(T-B) ring dL(T-B) spr db(T-B) ring db(T-B) spr dL(L-R) ring dL(L-R)
+thief                 -18.26        -5.94       -7.47        18.10        2.05        -3.71
+warden-approach       -15.18        -6.68       -9.05       -13.55       -0.24         1.13
+warden-search           0.53        -2.48        2.51         8.99       -5.48         1.28
+warden-caught         -12.66        13.13        0.95        34.90       -6.66         5.29
+ghost-cyan              2.58         4.92       -2.99        21.42      -15.35        -7.57
+ghost-violet           12.87        -0.84       -0.42        -4.21       19.81         0.56
+ghost-pink              7.08        15.09        4.87        20.71      -15.60         6.18
+ghost-white            11.16        12.80       26.94         7.33        4.13        -0.94
+ghost-taunt-violet       15.78         0.36       -1.11        -4.83       25.61        -1.76
+rope-dead             -14.95        -3.05        0.82        -0.32        4.36        -3.57
+rope-live              -0.48       -10.55       -0.46       -11.45        1.52        -1.79
+
+=== 2 · COLOUR CONTAMINATION  (sprite darkest quartile vs its ring) ===
+subject           dark a*  dark b*  ring a*  ring b*     da*     db*   darkhex   ringhex
+thief                29.1     35.3     29.6      5.7    -0.5    29.6   #a65833   #783746
+warden-approach       2.1     -3.0     27.0      2.5   -24.9    -5.5   #110e14   #551e2e
+warden-search         2.1     -2.8     30.9      8.1   -28.8   -10.9   #110e14   #6f2b37
+warden-caught         2.2     -3.2     37.4     18.5   -35.2   -21.7   #100e14   #8f3433
+ghost-cyan          -16.4      7.6     34.5      9.5   -50.9    -1.9   #426450   #7c2d3a
+ghost-violet         31.1    -44.1     28.5      2.7     2.6   -46.8   #423185   #672c3c
+ghost-pink           33.0      5.3     41.2     24.9    -8.3   -19.6   #732c3e   #87221e
+ghost-white           7.4      3.2     20.2     -3.2   -12.8     6.4   #7f6e6c   #5b3545
+ghost-taunt-violet     31.9    -49.0     27.5      3.1     4.4   -52.1   #413591   #69303f
+rope-dead            24.6     34.9     19.0     -0.0     5.6    34.9   #b87046   #5a3540
+rope-live            21.0     10.6     24.7      2.0    -3.7     8.5   #683835   #572632
+
+=== 3 · EDGE  (sprite outline vs the plate's own outlines) ===
+subject           edgeL  bodyL plateOutlnL  deficit  rampPx  sprGrad plateGrad
+thief             0.606  0.650       0.193    0.413     6.0    0.180     0.132
+warden-approach   0.228  0.188       0.141    0.087     4.0    0.216     0.034
+warden-search     0.148  0.147       0.215   -0.066     4.0    0.191     0.079
+warden-caught     0.305  0.195       0.094    0.211     6.0    0.223     0.064
+ghost-cyan        0.486  0.487       0.135    0.350     5.0    0.191     0.086
+ghost-violet      0.486  0.550       0.193    0.294     4.0    0.202     0.080
+ghost-pink        0.465  0.488       0.197    0.268     6.0    0.198     0.099
+ghost-white       0.541  0.622       0.235    0.306     4.5    0.221     0.118
+ghost-taunt-violet  0.548  0.589       0.213    0.335     5.0    0.212     0.087
+rope-dead         0.639  0.662       0.210    0.430     4.0    0.179     0.093
+rope-live         0.482  0.485       0.114    0.369     4.0    0.209     0.120
+
+=== 4 · VALUE + SATURATION  (sprite vs its ring) ===
+subject           L p10  L p50  L p90     S | ring p50  ring S |   dL50     dS    hue
+thief              0.38   0.69   0.79  0.83 |     0.33    0.45 |   0.35   0.38   27.4
+warden-approach    0.06   0.14   0.35  0.24 |     0.23    0.48 |  -0.09  -0.24  358.1
+warden-search      0.06   0.09   0.26  0.16 |     0.29    0.48 |  -0.20  -0.31  300.0
+warden-caught      0.07   0.14   0.41  0.24 |     0.36    0.52 |  -0.23  -0.28  332.8
+ghost-cyan         0.32   0.44   0.72  0.28 |     0.32    0.50 |   0.12  -0.22  123.3
+ghost-violet       0.35   0.50   0.91  0.50 |     0.28    0.43 |   0.21   0.07  251.7
+ghost-pink         0.31   0.45   0.74  0.49 |     0.25    0.74 |   0.19  -0.25  354.8
+ghost-white        0.45   0.59   0.82  0.40 |     0.21    0.40 |   0.37   0.00   24.4
+ghost-taunt-violet   0.38   0.55   0.93  0.51 |     0.29    0.42 |   0.26   0.09  252.2
+rope-dead          0.47   0.66   0.84  0.78 |     0.26    0.32 |   0.40   0.47   30.7
+rope-live          0.27   0.53   0.62  0.52 |     0.20    0.46 |   0.33   0.07   19.1
+
+=== 5 · GROUNDING  (8-px band under the base vs the ring) ===
+subject           underL   ringL    drop  lift px
+thief              0.278   0.341   0.063        4
+warden-approach    0.232   0.224  -0.008        4
+warden-search      0.299   0.298  -0.001       12
+warden-caught      0.241   0.358   0.117        8
+ghost-cyan         0.220   0.325   0.105        7
+ghost-violet       0.250   0.287   0.036        2
+ghost-pink         0.152   0.304   0.152        3
+ghost-white        0.170   0.271   0.101        7
+ghost-taunt-violet   0.265   0.298   0.033        7
+rope-dead          0.779   0.275  -0.503        2
+rope-live          0.237   0.237  -0.001       13
+
+=== 6 · SCALE  (drawn size vs the local lane pitch from pellet spacing) ===
+subject           w px  h px  pitch  pellets  w/lane  h/lane
+thief               25    33   19.1       26    1.31    1.72
+warden-approach     21    31   15.0       43    1.40    2.06
+warden-search       28    31   15.0       51    1.86    2.06
+warden-caught       40    29   20.2       43    1.98    1.43
+ghost-cyan          26    35   20.0       34    1.30    1.75
+ghost-violet        25    34   16.1       39    1.55    2.11
+ghost-pink          24    33   16.9       42    1.42    1.95
+ghost-white         24    26   20.0       12    1.20    1.30
+ghost-taunt-violet    27    34   16.4       38    1.65    2.07
+rope-dead           20    13   16.2       33    1.23    0.80
+rope-live           29     5   16.2       35    1.79    0.31
+
+=== 1c · THE LAVA-BOUNCE LAW — the number that decides Tim's complaint ===
+  (stone/sprite pixels NEAR a lava field minus the same surface FAR from it)
+  surface                     dL     da*     db*  n near   n far
+  PLATE ref-lane-2x        +7.68  +18.41  +29.33    4948   25670
+  PLATE ref-lava-2x        +5.49  +19.43  +30.92    6501   19042
+  PLATE detail-plate-lane-4x  +11.97  +23.23  +35.56     793    8825
+  PLATE detail-plate-lava-4x   +4.88  +22.38  +34.32    1784    4815
+  CAST  ghost-cyan        +10.98   -0.04   -0.09     230     213
+  PLATE MEAN               +7.50  +20.86  +32.53
+  CAST MEAN               +10.98   -0.04   -0.09
+  NB the cast's dL is inflated by alpha-edge pixels compositing over the lava behind
+     them, so its +db* is an UPPER bound on the bounce it actually carries.
+
+=== 1b · POOLED PLATE LIGHT LAW (all 11 rings averaged; local lava cancels) ===
+  ring   dL(top-bottom) +1.52   db*(top-bottom) +7.01   -> the plate is mixed low
+  cast   dL(top-bottom) -1.05   db*(top-bottom) +1.33
+
+=== 7 · THE CASHOUT PLAQUE vs THE WHOLE BOARD ===
+  word   hue 26.8 deg  spread 4.9  S 0.94  L 0.69  #faaa68   (347 px)
+  plate  hue 20.5 deg  S 0.50  L 0.49  #a86f53
+  board saturated pixels by hue family:
+    plaque-yellow 30-60deg         0.72%
+    lava-orange 0-30deg           18.26%
+    basalt-red 330-360deg         44.12%
+    everything else               36.90%
+    pure_yellow_frac               0.08%
+  board pixels as PURE as the word (30-60deg, S>0.75, L>0.55): 673 px = 0.076% of saturated board
+
+masks + json -> C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man\output\cohesion-s37h-b45\qc

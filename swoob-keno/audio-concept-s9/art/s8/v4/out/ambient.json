@@ -1,0 +1,40 @@
+{
+ "flag": {
+  "frames": 16,
+  "frameW": 134,
+  "frameH": 179,
+  "srcCanvas": [
+   256,
+   256
+  ],
+  "box": [
+   66,
+   77,
+   200,
+   256
+  ],
+  "loop": true,
+  "fps": 12,
+  "anchor": "pole foot = bottom-left of the frame (pole x ~ 2-4 px from left)",
+  "place": "on a tower top / rampart outside the board, e.g. upper-left tower of d14 (not over the board)"
+ },
+ "crab": {
+  "frames": 8,
+  "frameW": 154,
+  "frameH": 71,
+  "srcCanvas": [
+   160,
+   128
+  ],
+  "box": [
+   3,
+   32,
+   157,
+   103
+  ],
+  "loop": true,
+  "fps": 12,
+  "walk": "sideways; translate the element horizontally ~40 px/s while cycling, then pause 6-14 s off-screen or still",
+  "place": "on the beach strip of the backdrop, outside the board; never over tiles"
+ }
+}

@@ -1,0 +1,317 @@
+{
+ "engineMd5": "2779e7d626fb8c09b074161b9c5362b2",
+ "checks": {
+  "noWarnZone1Only": {
+   "warns": 0,
+   "PASS": true
+  },
+  "noWarnValidSecondZone": {
+   "warns": 0,
+   "starved": 0,
+   "PASS": true
+  },
+  "audit:audit throws when ztest is in the list": {
+   "ready": [
+    "zone1"
+   ],
+   "dropped": [
+    "ztest"
+   ],
+   "mode": "new",
+   "pxVsSingleZonePage": [
+    0,
+    0,
+    0
+   ],
+   "pageErrors": [],
+   "sniff": {
+    "nf": 0,
+    "ab": 0
+   },
+   "PASS": true
+  },
+  "audit:audit throws only for a combination (2+ zones)": {
+   "ready": [
+    "zone1"
+   ],
+   "dropped": [
+    "ztest"
+   ],
+   "mode": "new",
+   "pxVsSingleZonePage": [
+    0,
+    0,
+    0
+   ],
+   "pageErrors": [],
+   "sniff": {
+    "nf": 0,
+    "ab": 0
+   },
+   "PASS": true
+  },
+  "audit:audit throws when zone1 is in the list": {
+   "ready": [
+    "ztest"
+   ],
+   "dropped": [
+    "zone1"
+   ],
+   "mode": "new",
+   "pxVsSingleZonePage": [
+    0,
+    0,
+    0
+   ],
+   "pageErrors": [],
+   "sniff": {
+    "nf": 0,
+    "ab": 0
+   },
+   "PASS": true
+  },
+  "audit:always throws": {
+   "ready": false,
+   "failed": "no zone after the global checks (zone1: planner audit: M1c-injected audit always fails; ztest: planner audit: M1c-inject",
+   "mode": "old",
+   "zones": [
+    {
+     "id": "zone1",
+     "ready": false,
+     "failed": "planner audit: M1c-injected audit always fails"
+    },
+    {
+     "id": "ztest",
+     "ready": false,
+     "failed": "planner audit: M1c-injected audit always fails"
+    }
+   ],
+   "pageErrors": [],
+   "PASS": true
+  },
+  "control:v7b audit throw": {
+   "ready": false,
+   "failed": null,
+   "mode": "old",
+   "zones": [
+    {
+     "id": "zone1",
+     "ready": true,
+     "failed": null
+    },
+    {
+     "id": "ztest",
+     "ready": true,
+     "failed": null
+    }
+   ],
+   "pageErrors": [
+    "pageerror: M1c-injected planAudit fault",
+    "TIMEOUT: zones never terminated"
+   ],
+   "PASS_AS_CONTROL": true
+  },
+  "planner starvation warning": {
+   "warns": 10,
+   "named": [
+    "ztest/xe2",
+    "ztest/xe3",
+    "ztest/xe4",
+    "ztest/xe5",
+    "ztest/xe6",
+    "ztest/xe7",
+    "ztest/xe8",
+    "ztest/xe9",
+    "ztest/xe10",
+    "ztest/xe11"
+   ],
+   "uniqueNames": 10,
+   "starved": [
+    {
+     "event": "ztest/xe2",
+     "skipped": 36,
+     "of": 96
+    },
+    {
+     "event": "ztest/xe3",
+     "skipped": 60,
+     "of": 96
+    },
+    {
+     "event": "ztest/xe4",
+     "skipped": 76,
+     "of": 96
+    },
+    {
+     "event": "ztest/xe5",
+     "skipped": 85,
+     "of": 96
+    },
+    {
+     "event": "ztest/xe6",
+     "skipped": 85,
+     "of": 96
+    },
+    {
+     "event": "ztest/xe7",
+     "skipped": 87,
+     "of": 96
+    },
+    {
+     "event": "ztest/xe8",
+     "skipped": 92,
+     "of": 96
+    },
+    {
+     "event": "ztest/xe9",
+     "skipped": 96,
+     "of": 96
+    },
+    {
+     "event": "ztest/xe10",
+     "skipped": 94,
+     "of": 96
+    },
+    {
+     "event": "ztest/xe11",
+     "skipped": 94,
+     "of": 96
+    }
+   ],
+   "rejectedInScan": 805,
+   "zone1px": [
+    0,
+    0,
+    0
+   ],
+   "zones": [
+    {
+     "id": "zone1",
+     "ready": true,
+     "failed": null
+    },
+    {
+     "id": "ztest",
+     "ready": true,
+     "failed": null
+    }
+   ],
+   "PASS": true
+  },
+  "control:v7b same page prints no warning": {
+   "warns": 0,
+   "rejectedInScan": 805,
+   "PASS_AS_CONTROL": true
+  },
+  "control:huge phase 1.8e308": {
+   "v7bZtestReady": true,
+   "v7cZtestReady": false,
+   "v7bNonFinite": 117,
+   "v7cNonFinite": 0,
+   "v7cWhy": "assets/env-world/ztest/manifest.json (pool P03.rows.ph = 1.7976931348623157e+308 (allowed -1000000..1000000))",
+   "v7cZone1px": [
+    0,
+    0,
+    0
+   ],
+   "PASS_AS_CONTROL": true
+  },
+  "control:65 bubbles": {
+   "v7bZtestReady": true,
+   "v7cZtestReady": false,
+   "v7bNonFinite": 0,
+   "v7cNonFinite": 0,
+   "v7cWhy": "assets/env-world/ztest/manifest.json (pool P03.bubbles has 65 entries (max 64))",
+   "v7cZone1px": [
+    0,
+    0,
+    0
+   ],
+   "PASS_AS_CONTROL": true
+  },
+  "control:121 layers": {
+   "v7bZtestReady": true,
+   "v7cZtestReady": false,
+   "v7bNonFinite": 0,
+   "v7cNonFinite": 0,
+   "v7cWhy": "assets/env-world/ztest/manifest.json (layers has 121 entries (max 120))",
+   "v7cZone1px": [
+    0,
+    0,
+    0
+   ],
+   "PASS_AS_CONTROL": true
+  },
+  "zoneReach counts pool bubbles": {
+   "noBubble": 0,
+   "bubbleOnRightEdgeR10": 30,
+   "expectEdge": 30,
+   "bubbleOnCornerR40": 87,
+   "expectCorner": 87,
+   "haloPad": 54,
+   "PASS": true
+  },
+  "zone 1 margins unchanged (v7b: 87 / 160 / 640)": {
+   "reachPx": 87,
+   "buildMarginPx": 160,
+   "keepMarginPx": 640,
+   "PASS": true
+  }
+ },
+ "baseline_z1bad": [
+  {
+   "id": "zone1",
+   "ready": false,
+   "failed": "assets/env-world/zone1/manifest.json (version 9)"
+  },
+  {
+   "id": "ztest",
+   "ready": true,
+   "failed": null
+  }
+ ],
+ "baseline": {
+  "z1only": [
+   {
+    "id": "zone1",
+    "ready": true,
+    "failed": null
+   }
+  ],
+  "ztOnly": [
+   {
+    "id": "ztest",
+    "ready": true,
+    "failed": null
+   }
+  ],
+  "valid2": {
+   "zones": [
+    {
+     "id": "zone1",
+     "ready": true,
+     "failed": null
+    },
+    {
+     "id": "ztest",
+     "ready": true,
+     "failed": null
+    }
+   ],
+   "warns": [],
+   "starved": [],
+   "z1px": [
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ "summary": {
+  "total": 14,
+  "pass": 9,
+  "controlsFired": 5,
+  "controls": 5,
+  "failed": []
+ }
+}

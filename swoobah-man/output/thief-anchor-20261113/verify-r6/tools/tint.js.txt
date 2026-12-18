@@ -1,0 +1,11 @@
+    if (@H@) {
+      var __bw = Math.round(2 * r), __id = ctx.getImageData(Math.round(x - r), Math.round(y - lift - r), __bw, __bw).data;
+      var __sr = 0, __sg = 0, __sb = 0, __n = __id.length / 4;
+      for (var __i = 0; __i < __id.length; __i += 4) { __sr += __id[__i]; __sg += __id[__i + 1]; __sb += __id[__i + 2]; }
+      var __k = @K@;
+      if (!document.getElementById("__tintsvg")) { document.body.insertAdjacentHTML("beforeend", "<svg id=__tintsvg width=0 height=0 style=position:absolute><filter id=__tint color-interpolation-filters=sRGB x=0 y=0 width=1 height=1><feColorMatrix id=__tintm type=matrix values='1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0'/></filter></svg>"); }
+      var __m = (1 - __k) + " 0 0 0 " + (__k * __sr / __n / 255) + " 0 " + (1 - __k) + " 0 0 " + (__k * __sg / __n / 255) + " 0 0 " + (1 - __k) + " 0 " + (__k * __sb / __n / 255) + " 0 0 0 1 0";
+      document.getElementById("__tintm").setAttribute("values", __m);
+      ctx.filter = "url(#__tint)";
+      window.__tintLast = { mean: [__sr / __n, __sg / __n, __sb / __n], k: __k };
+    }

@@ -1,0 +1,94 @@
+--- r3c/xlplay.pre-r3c.js	2026-11-19 20:37:03.034920800 +0100
++++ C:/Users/Erstr/swoobz-work/swoobah-env-world/swoobah-man/js/xlplay.js	2026-11-19 22:23:14.699390500 +0100
+@@ -7740,44 +7740,57 @@
+    * one frame (trace: r3a/BUILD-LOG). A hidden canvas does not warm the screen's pipelines, so the board
+    * calls fx.warm(ctx) on the SCREEN, between its bezel fill and the opaque plate that then covers it:
+    * each state the game first reaches mid-round is drawn once at the spawn square, one slice per idle
+-   * paint, and never seen. */
+-  var warmStep = 0;
++   * paint, and never seen. r3d: one variant n of one step per paint, 42 paints. A single compile costs
++   * 70-195 ms here and the compiles of one frame overlap, so one draw per paint measured no better. */
++  var warmStep = 0, warmN = 0;
+   function warmSlice(g) {
+-    if (warmStep > 5 || !playerArtReady()) return;
+-    var cell = [SPAWN[0], SPAWN[1]], c = B.cellToScreen(cell[0], cell[1]), s = cellPx(cell[0], cell[1]), x = c[0], y = c[1], n;
++    if (warmStep > 6 || !playerArtReady()) return;
++    var cell = [SPAWN[0], SPAWN[1]], c = B.cellToScreen(cell[0], cell[1]), s = cellPx(cell[0], cell[1]), x = c[0], y = c[1], n = warmN, f;
+     var im = art.player[playerFacing()];
+-    for (n = 0; n < 6; n++) {
+-      g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = n & 1 ? 0.5 : 1;
+-      if (n >> 1 === 1) { g.translate(x, y); g.scale(1.1, 0.9); g.translate(-x, -y); }
+-      if (n >> 1 === 2) { g.translate(x, y); g.rotate(0.1); g.translate(-x, -y); }
+-      try {
+-        if (warmStep === 0) {
+-          // the hunter's sheets go up first, at the 'high' quality he is drawn with: warmed after the
+-          // player/sign/rope they came up differently and 1c read ~0.3 dE00 lower (r3a/BUILD-LOG)
+-          if (n === 0) { g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+-            PLAYER_ART_KEYS.forEach(function (k) { [art.hunter[k], art.loom[k], art.hunterWarm[k], art.loomWarm[k]].forEach(function (h) {
+-              if (h) g.drawImage(h, 0, 0, PLAYER_ART_BOX, PLAYER_ART_BOX, x - s, y - s, 2 * s, 2 * s); }); });
+-            g.imageSmoothingQuality = 'low'; }
+-          drawPlayer(g, x, y, s, g.globalAlpha);
+-        }
+-        else if (warmStep === 1) { drawSign(g, x, y, s, [0, -1], false, cell); drawSign(g, x, y, s, [0, -1], true, cell); }
+-        else if (warmStep === 2) { drawAppendixGlow(g, x, y, s); drawRope(g, x, y, s, n > 2, [0, -1], cell); }
+-        else if (warmStep === 3) { for (var f in HUNTER_LOOM_VISOR) drawVisorGlow(g, f, x, y - s, s, 1, 0); }
+-        else if (warmStep === 4) {
+-          g.lineWidth = 3; g.strokeStyle = 'rgba(255,160,60,.6)'; g.beginPath(); g.arc(x, y, s * 0.6, 0, TAU); g.stroke();
+-          g.beginPath(); g.rect(x - s, y - s, s * 1.5, s * 2); g.clip(); g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(x - s, y - s, s, s);
+-          if (im) g.drawImage(im, 0, 0, 64, 64, x - s * 0.5, y - s * 0.5, s, s);
+-        } else if (im) {
+-          g.beginPath(); g.rect(x - s, y - s, 2 * s, 2 * s); g.arc(x, y, s * 0.2, 0, TAU, true); g.clip('evenodd');
++    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = n & 1 ? 0.5 : 1;
++    if (warmStep < 6 && n >> 1 === 1) { g.translate(x, y); g.scale(1.1, 0.9); g.translate(-x, -y); }
++    if (warmStep < 6 && n >> 1 === 2) { g.translate(x, y); g.rotate(0.1); g.translate(-x, -y); }
++    try {
++      if (warmStep === 0) {
++        // the hunter's sheets first, at the 'high' quality he is drawn with
++        if (n === 0) { g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
++          PLAYER_ART_KEYS.forEach(function (k) { [art.hunter[k], art.loom[k], art.hunterWarm[k], art.loomWarm[k]].forEach(function (h) {
++            if (h) g.drawImage(h, 0, 0, PLAYER_ART_BOX, PLAYER_ART_BOX, x - s, y - s, 2 * s, 2 * s); }); });
++          g.imageSmoothingQuality = 'low'; }
++        drawPlayer(g, x, y, s, g.globalAlpha);
++      }
++      else if (warmStep === 1) { drawSign(g, x, y, s, [0, -1], false, cell); drawSign(g, x, y, s, [0, -1], true, cell); }
++      else if (warmStep === 2) { drawAppendixGlow(g, x, y, s); drawRope(g, x, y, s, n > 2, [0, -1], cell); }
++      else if (warmStep === 3) { for (f in HUNTER_LOOM_VISOR) drawVisorGlow(g, f, x, y - s, s, 1, 0); }
++      else if (warmStep === 4) {
++        g.lineWidth = 3; g.strokeStyle = 'rgba(255,160,60,.6)'; g.beginPath(); g.arc(x, y, s * 0.6, 0, TAU); g.stroke();
++        g.beginPath(); g.rect(x - s, y - s, s * 1.5, s * 2); g.clip(); g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(x - s, y - s, s, s);
++        if (im) g.drawImage(im, 0, 0, 64, 64, x - s * 0.5, y - s * 0.5, s, s);
++      } else if (warmStep === 5) {
++        if (im) { g.beginPath(); g.rect(x - s, y - s, 2 * s, 2 * s); g.arc(x, y, s * 0.2, 0, TAU, true); g.clip('evenodd');
+           g.drawImage(im, 0, 0, 64, 64, x - s * 0.5, y - s * 0.5, s, s);
+-          g.globalCompositeOperation = 'lighter'; g.drawImage(im, 0, 0, 64, 64, x - s * 0.5, y - s * 0.5, s, s);
+-        }
+-      } catch (e) { /* a warm draw is never worth an error */ }
+-      g.restore();
+-    }
+-    warmStep++;
++          g.globalCompositeOperation = 'lighter'; g.drawImage(im, 0, 0, 64, 64, x - s * 0.5, y - s * 0.5, s, s); }
++      } else {
++        /* r3d: the visor glow as the WITHDRAW draws it (drawHunter :6533): alpha < 1, 'high', the S47
++         * uniform shrink, with and without the lean, glow weight full / fading / 0 */
++        g.globalAlpha = 0.6; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
++        g.translate(x, y); g.scale(0.86, 0.86); if (n & 1) g.rotate(0.1); g.translate(-x, -y);
++        for (f in HUNTER_LOOM_VISOR) drawVisorGlow(g, f, x, y - s, s, [0.9, 0.3, 0][n >> 1], 0);
++      }
++    } catch (e) { /* a warm draw is never worth an error */ }
++    g.restore();
++    if (++warmN > 5) { warmN = 0; warmStep++; }
+   }
+-  fx.warm = function (g) { if (warmStep < 6 && !roundRunning() && !play.hunter) warmSlice(g); };
++  /* r3c: start WARM_AFTER_MS (wall time) after all art is in, not during load: slow warm frames there
++   * hit the 50 ms dt cap, shift the load-time clock and with it 1c's lava-flicker phase (r3c/BUILD-LOG).
++   * r3d: no round/warden guard; a round committed before the queue is empty keeps one slice per paint. */
++  var WARM_AFTER_MS = 1500, warmFrom = 0;
++  fx.warm = function (g) {
++    if (warmStep > 6) return;
++    if (!root.SwoobahXLPlay.__artReady().all) { warmFrom = 0; return; }
++    var t = performance.now(); if (!warmFrom) warmFrom = t;
++    if (t - warmFrom > WARM_AFTER_MS) warmSlice(g);
++  };
+ 
+   /** Everything this layer puts on the board, in one call, over the board. Paint ownership is
+    *  exception-safe: a failed canvas call cannot strand depth/deadline state across later paints. */

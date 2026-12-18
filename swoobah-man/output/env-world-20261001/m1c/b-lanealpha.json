@@ -1,0 +1,361 @@
+{
+ "engineMd5": "2779e7d626fb8c09b074161b9c5362b2",
+ "pins": [
+  1500,
+  4300,
+  7000
+ ],
+ "arms": {
+  "la1": {
+   "census": [
+    {
+     "id": "zone1",
+     "ready": true,
+     "failed": null,
+     "laneAlpha": [
+      1
+     ]
+    },
+    {
+     "id": "ztest",
+     "ready": true,
+     "failed": null,
+     "laneAlpha": [
+      1
+     ]
+    }
+   ],
+   "rect": {
+    "x": 511,
+    "y": 177,
+    "w": 98,
+    "h": 161
+   },
+   "lanePx": 4602,
+   "offLanePx": 9036
+  },
+  "la0.3": {
+   "census": [
+    {
+     "id": "zone1",
+     "ready": true,
+     "failed": null,
+     "laneAlpha": [
+      1
+     ]
+    },
+    {
+     "id": "ztest",
+     "ready": true,
+     "failed": null,
+     "laneAlpha": [
+      0.3
+     ]
+    }
+   ],
+   "rect": {
+    "x": 511,
+    "y": 177,
+    "w": 98,
+    "h": 161
+   },
+   "lanePx": 4602,
+   "offLanePx": 9036
+  },
+  "la0": {
+   "census": [
+    {
+     "id": "zone1",
+     "ready": true,
+     "failed": null,
+     "laneAlpha": [
+      1
+     ]
+    },
+    {
+     "id": "ztest",
+     "ready": true,
+     "failed": null,
+     "laneAlpha": [
+      0
+     ]
+    }
+   ],
+   "rect": {
+    "x": 511,
+    "y": 177,
+    "w": 98,
+    "h": 161
+   },
+   "lanePx": 4602,
+   "offLanePx": 9036
+  }
+ },
+ "site": {
+  "laneCell": [
+   13,
+   11
+  ],
+  "vent": [
+   902,
+   652
+  ]
+ },
+ "result": {
+  "la1": {
+   "census": [
+    {
+     "id": "zone1",
+     "ready": true,
+     "failed": null,
+     "laneAlpha": [
+      1
+     ]
+    },
+    {
+     "id": "ztest",
+     "ready": true,
+     "failed": null,
+     "laneAlpha": [
+      1
+     ]
+    }
+   ],
+   "lanePx": 4602,
+   "offLanePx": 9036,
+   "onLane": [
+    {
+     "px": 4602,
+     "diffPx": 1762,
+     "over2": 1459,
+     "max": 70
+    },
+    {
+     "px": 4602,
+     "diffPx": 1676,
+     "over2": 1469,
+     "max": 66
+    },
+    {
+     "px": 4602,
+     "diffPx": 1607,
+     "over2": 1370,
+     "max": 74
+    }
+   ],
+   "offLane": [
+    {
+     "px": 9036,
+     "diffPx": 835,
+     "over2": 418,
+     "max": 47
+    },
+    {
+     "px": 9036,
+     "diffPx": 1012,
+     "over2": 592,
+     "max": 55
+    },
+    {
+     "px": 9036,
+     "diffPx": 1157,
+     "over2": 762,
+     "max": 47
+    }
+   ],
+   "offLaneVsLa1SteamOn": [
+    {
+     "px": 9036,
+     "diffPx": 0,
+     "over2": 0,
+     "max": 0
+    },
+    {
+     "px": 9036,
+     "diffPx": 0,
+     "over2": 0,
+     "max": 0
+    },
+    {
+     "px": 9036,
+     "diffPx": 0,
+     "over2": 0,
+     "max": 0
+    }
+   ]
+  },
+  "la0.3": {
+   "census": [
+    {
+     "id": "zone1",
+     "ready": true,
+     "failed": null,
+     "laneAlpha": [
+      1
+     ]
+    },
+    {
+     "id": "ztest",
+     "ready": true,
+     "failed": null,
+     "laneAlpha": [
+      0.3
+     ]
+    }
+   ],
+   "lanePx": 4602,
+   "offLanePx": 9036,
+   "onLane": [
+    {
+     "px": 4602,
+     "diffPx": 1586,
+     "over2": 1170,
+     "max": 21
+    },
+    {
+     "px": 4602,
+     "diffPx": 1572,
+     "over2": 1179,
+     "max": 20
+    },
+    {
+     "px": 4602,
+     "diffPx": 1494,
+     "over2": 1090,
+     "max": 22
+    }
+   ],
+   "offLane": [
+    {
+     "px": 9036,
+     "diffPx": 835,
+     "over2": 418,
+     "max": 47
+    },
+    {
+     "px": 9036,
+     "diffPx": 1012,
+     "over2": 592,
+     "max": 55
+    },
+    {
+     "px": 9036,
+     "diffPx": 1157,
+     "over2": 762,
+     "max": 47
+    }
+   ],
+   "offLaneVsLa1SteamOn": [
+    {
+     "px": 9036,
+     "diffPx": 0,
+     "over2": 0,
+     "max": 0
+    },
+    {
+     "px": 9036,
+     "diffPx": 0,
+     "over2": 0,
+     "max": 0
+    },
+    {
+     "px": 9036,
+     "diffPx": 0,
+     "over2": 0,
+     "max": 0
+    }
+   ]
+  },
+  "la0": {
+   "census": [
+    {
+     "id": "zone1",
+     "ready": true,
+     "failed": null,
+     "laneAlpha": [
+      1
+     ]
+    },
+    {
+     "id": "ztest",
+     "ready": true,
+     "failed": null,
+     "laneAlpha": [
+      0
+     ]
+    }
+   ],
+   "lanePx": 4602,
+   "offLanePx": 9036,
+   "onLane": [
+    {
+     "px": 4602,
+     "diffPx": 0,
+     "over2": 0,
+     "max": 0
+    },
+    {
+     "px": 4602,
+     "diffPx": 0,
+     "over2": 0,
+     "max": 0
+    },
+    {
+     "px": 4602,
+     "diffPx": 0,
+     "over2": 0,
+     "max": 0
+    }
+   ],
+   "offLane": [
+    {
+     "px": 9036,
+     "diffPx": 835,
+     "over2": 418,
+     "max": 47
+    },
+    {
+     "px": 9036,
+     "diffPx": 1012,
+     "over2": 592,
+     "max": 55
+    },
+    {
+     "px": 9036,
+     "diffPx": 1157,
+     "over2": 762,
+     "max": 47
+    }
+   ],
+   "offLaneVsLa1SteamOn": [
+    {
+     "px": 9036,
+     "diffPx": 0,
+     "over2": 0,
+     "max": 0
+    },
+    {
+     "px": 9036,
+     "diffPx": 0,
+     "over2": 0,
+     "max": 0
+    },
+    {
+     "px": 9036,
+     "diffPx": 0,
+     "over2": 0,
+     "max": 0
+    }
+   ]
+  }
+ },
+ "ok": {
+  "maskNotEmpty": true,
+  "controlSteamOnLanes": true,
+  "la0LanesUntouched": true,
+  "la03Capped": true,
+  "offLaneSameForEveryLaneAlpha": true,
+  "ztestReadyEveryArm": true
+ },
+ "PASS": true
+}

@@ -1,0 +1,24 @@
+{
+ "shot": "wl-1",
+ "title": "arrival",
+ "endpoint": "minimax/h3-max/reference-to-video",
+ "request_id": "01a08272-0945-7683-9c07-7f8d0283953f",
+ "seconds": 67.3,
+ "seed": 7001,
+ "seed_source": "returned by fal",
+ "video_url": "https://v3b.fal.media/files/b/0aa9a317/MR7KSDZs1XoBObTFrYk6a_minimax-h3.mp4",
+ "expanded_prompt": "subject_definitions:\n<Subject 1> is the white lotus floating on black water in <Picture 1>, featuring translucent petals, water droplets, a lit candle, and an ivory envelope sealed with a white wax lotus emblem.\n\nsummary:\n[reference generation] A continuous camera movement glides across misty, dark water toward a faint glow. The closed bud of <Subject 1> drifts into frame and slowly unfolds to a half-open state, revealing the sealed envelope inside.\n\nretention_analysis:\n<Subject 1> (appears in [Shot 1]): fully_preserved - the specific white lotus design, ivory envelope, wax seal, inner candle glow, and dark water environment are accurately reproduced, while the target video animates its physical state from a closed bud to halfway open.\n\ndetailed_description:\nThe target video is in a hyper-realistic cinematic style with macro cinematography, a shallow depth of field, cold blue-white moonlight, and a filmic color grade with crushed blacks and blooming highlights.\n[Shot 1] The continuous shot opens on mirror-black water covered in thin, drifting mist, with the cold reflection of a full moon trembling on the soft ripples. The camera glides low and steady across the surface toward a faint warm glow in the distance. As the camera advances, the closed bud of <Subject 1> drifts into the frame from the darkness, radiating a warm internal candle glow. Ripples spread gently from the base of the flower. The camera settles into a steady hold directly in front of the floating bud. Slowly and deliberately, the outer translucent petals of <Subject 1>, beaded with visible water droplets, begin to unfold one by one. Warm light spills out through the widening gaps, and the mist curls away from the heat of the opening flower. The shot ends with the lotus in a half-open state, just beginning to reveal the blank ivory envelope sealed with the white wax lotus emblem resting safely inside.\n\noverall_soundscape:\nQuiet and atmospheric, featuring the gentle lap of water, the soft rustle of unfolding petals, and a mysterious ambient tone.\n\nnon_diegetic_music:\nA subtle, sustained ambient drone with a cold, deliberate texture to enhance the sacred mood.",
+ "input": {
+  "prompt": "Image 1 is a single large white lotus floating on still black water at night: real translucent petals with veins and water droplets, a warm candle glow inside the flower, a full moon and thin mist behind, and in the heart of the lotus a small ivory envelope sealed with a disc of white wax stamped with a lotus emblem. The envelope carries no writing. The shot opens on black water and mist only, the moon's reflection trembling. The camera glides low and steady across the water toward a faint warm glow in the mist; the closed white lotus bud from Image 1 drifts into frame, glowing from within, ripples spreading from it. As the camera settles in front of it the outer petals begin to unfold one by one, light spilling out between them, mist curling away from the flower. The shot ends with the lotus half open and the sealed envelope just becoming visible inside.\n\nLook: hyper-realistic cinematic macro cinematography, shot on a cinema camera with anamorphic lenses at water level, shallow depth of field, cold blue-white moonlight from above and one warm candle glow inside the lotus, thin mist drifting, mirror-black water with soft ripples, filmic colour grade, crushed blacks, bloom on the highlights. Mysterious, sacred, quiet, deliberate; one continuous camera move per shot. Nothing looks rendered or animated. No text, no letters, no glyphs, no writing anywhere, no hands, no people, no faces, no UI, no watermark, no CGI look, no cartoon, no film grain.",
+  "duration": 10,
+  "resolution": "768P",
+  "prompt_expansion_mode": "quality",
+  "enable_safety_checker": false,
+  "aspect_ratio": "16:9",
+  "reference_image_urls": [
+   "https://v3b.fal.media/files/b/0aa9a312/KzbTI2DRW-g33FU10rdcR_key-1.jpg"
+  ],
+  "seed": 7001
+ },
+ "file": "clips\\wl-1-t1-t1.mp4"
+}

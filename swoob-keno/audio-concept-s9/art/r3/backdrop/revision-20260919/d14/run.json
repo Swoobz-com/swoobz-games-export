@@ -1,0 +1,136 @@
+{
+  "status": "FAIL",
+  "endpoint": "fal-ai/nano-banana-pro/edit",
+  "prompt_sha256": "50d23d2468a3926fdeee7ffe069b4ef0dd0380c556d256f4c8167cdeaa2381d7",
+  "prompt_file": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoob-keno\\art\\r3\\backdrop\\revision-20260919\\d14\\prompt-desktop.txt",
+  "budget_cap_usd": 0.6,
+  "spend_before_usd": 2.7,
+  "colors": {
+    "neutral": "#808080",
+    "empty_gun_mount": "#D89040",
+    "plaque": "#B040C0",
+    "empty_water": "#20C8D8"
+  },
+  "guide_view": [
+    1440,
+    900
+  ],
+  "water_bbox_xyxy": [
+    307,
+    211,
+    1133,
+    739
+  ],
+  "corners": {
+    "topLeft": {
+      "x": 0,
+      "y": 0,
+      "width": 322,
+      "height": 322,
+      "right": 322,
+      "bottom": 322
+    },
+    "topRight": {
+      "x": 1118,
+      "y": 0,
+      "width": 322,
+      "height": 322,
+      "right": 1440,
+      "bottom": 322
+    },
+    "bottomLeft": {
+      "x": 0,
+      "y": 578,
+      "width": 322,
+      "height": 322,
+      "right": 322,
+      "bottom": 900
+    },
+    "bottomRight": {
+      "x": 1118,
+      "y": 578,
+      "width": 322,
+      "height": 322,
+      "right": 1440,
+      "bottom": 900
+    }
+  },
+  "plaque": {
+    "x": 324,
+    "y": 774,
+    "width": 792,
+    "height": 72,
+    "right": 1116,
+    "bottom": 846
+  },
+  "overlap_precedence": "water above mount: the 24px water margin overlaps each adjacent corner by 15px; water wins",
+  "master_guide_size": [
+    1440,
+    810
+  ],
+  "view_to_master_offset": [
+    0,
+    -45
+  ],
+  "reframe": "Fit generated 16:9 master uniformly to width1440 then extend top/bottom to900 with reflected native edge pixels; no source crop or geometry warp. Guide pre-cropped y45:855; lost guide area only, never crop generated towers. Padding remains disclosed diagnostic until inspected.",
+  "style_lock": "stylised 3D game render, chunky proportions, soft global illumination, one sun from the top right, midday,\ntropical pirate harbour, turquoise lagoon, sun-bleached timber, bronze fittings, sail cream canvas, no text, no\nwatermark, no outlines, no photoreal, no low-poly facets",
+  "request_id": "01a0ba3b-9922-7762-bb5b-f63e0d751c9c",
+  "cost_this_run_usd": 0.15,
+  "cumulative_r3_usd": 2.85,
+  "seed": 20260919,
+  "proof_native_size": [
+    2752,
+    1536
+  ],
+  "proof_view_size": [
+    1440,
+    900
+  ],
+  "transform": {
+    "uniform_scale": 0.5232558139534884,
+    "rounded_resized_size": [
+      1440,
+      804
+    ],
+    "reflection_padding_top_bottom_px": [
+      48,
+      48
+    ],
+    "source_crop": "none",
+    "tone_or_colour_grade": "none"
+  },
+  "result_url": "https://v3b.fal.media/files/b/0aab10ae/y2mh-q_YY-Mj5tZ8TVsmU_ufogRYBj.png",
+  "image_urls": [
+    "https://v3b.fal.media/files/b/0aab10a9/bG-28IJox0LVA-sUZNfVf_d14.jpg",
+    "https://v3b.fal.media/files/b/0aab10a9/sUFeKG8kJ1sGTB-LDV2_p_d14-guide-master-16x9.png"
+  ],
+  "endpoint_fields": {
+    "aspect_ratio": "16:9",
+    "resolution": "2K",
+    "output_format": "png",
+    "num_images": 1,
+    "limit_generations": true,
+    "seed": 20260919
+  },
+  "accept_reject": "REJECT: numbered raft grid and ship/beach objects painted into board; two foreground seats retain cannon carriages. Stop after one proof, no correction or 4K.",
+  "numbers_file": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoob-keno\\art\\r3\\backdrop\\revision-20260919\\d14\\numbers.json",
+  "composite": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoob-keno\\art\\r3\\backdrop\\revision-20260919\\d14\\desktop-live-composite.png",
+  "montage": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoob-keno\\art\\r3\\backdrop\\revision-20260919\\d14\\qa_montage.png",
+  "montage_viewed": true,
+  "camera_crop_viewed": true,
+  "production_desktop_replaced": false,
+  "protected_file_count_unchanged": 44,
+  "jev_stop_probability": 0.89,
+  "jev_scope": "Text consistency of supplied producer observations, not independent visual review",
+  "generation_count_this_run": 1,
+  "residuals": [
+    "Generated board is not empty water.",
+    "Only 2 of 4 cannon seats empty.",
+    "Generated flame remains.",
+    "Both galleon hulls and rear beach overlap upper board.",
+    "Diagnostic 16:10 extension reflects48px top and bottom, visibly duplicating rear roof/palms. Not shipping quality.",
+    "Endpoint returned2752x1536, not exact16:9; after uniform resize native image is1440x804. Nominal guide810px therefore incurs6px vertical registration difference plus48px padding instead of45. Does not explain wholesale retained numbered tiles.",
+    "Legacy raft-band test fails but no-raft claim is false: separate numbered rafts remain.",
+    "Independent art QA not run; producer rejection, not approval."
+  ]
+}

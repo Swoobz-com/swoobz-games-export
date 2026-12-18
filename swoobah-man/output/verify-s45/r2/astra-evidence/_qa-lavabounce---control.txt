@@ -1,0 +1,23 @@
+  PASS  LB1  the ember copies are all in (12 walker sheets + 16 ghost sheets)
+        {"walkers":12,"ghosts":16} · clip-free after 0 steps
+  PASS  LB2  the two test squares really are near / far from magma
+        near [28,23] s=1.000 towards [0.00,1.00] · far [1,13] s=0.000
+  FAIL  LB3  SPATIAL, PASS-ISOLATED — the thief beside magma vs the same thief away from it, minus the same comparison with the pass suppressed, at s=1: a* >= +1.5, b* >= +1.7
+        pass-isolated  da* +0.0 (floor +1.5, margin -1.5) · db* +0.0 (floor +1.7, margin -1.7)
+        as rendered: near rgb(165,128,112) (712px) vs far rgb(139,112,101) (705px) · dL* +7.3 · da* +3.2 · db* +3.9 · of which the pass-off share (plate + other lights, NOT gated): da* +3.2 db* +3.9
+  FAIL  LB4  EXACT — with the pass vs without it, same square and same frame, on body pixels only, the cast MEAN at full proximity clears a* +2.7 / b* +5.8 (S45 floors for alpha 0.45; were +16 / +26, the plate's numbers)
+        cast mean AT s=1  da* +0.0 (floor +2.7, margin -2.7) · db* +0.0 (floor +5.8, margin -5.8) over 5 actors
+        thief  @[28,23] s=1.00 727px rgb(163,125,110) -> rgb(163,125,110)  da* +0.0 db* +0.0  (at s=1: da* +0.0 db* +0.0)
+        ghost0 @[21,10] s=0.34 941px rgb(86,123,105) -> rgb(86,123,105)  da* +0.0 db* +0.0  (at s=1: da* +0.0 db* +0.0)
+        ghost1 @[21,18] s=0.34 1122px rgb(120,96,157) -> rgb(120,96,157)  da* +0.0 db* +0.0  (at s=1: da* +0.0 db* +0.0)
+        ghost2 @[34,10] s=0.33 720px rgb(152,95,105) -> rgb(152,95,105)  da* +0.0 db* +0.0  (at s=1: da* +0.0 db* +0.0)
+        ghost3 @[34,18] s=0.33 1105px rgb(152,132,128) -> rgb(152,132,128)  da* +0.0 db* +0.0  (at s=1: da* +0.0 db* +0.0)
+  FAIL  LB5  THE FLICKER — at ONE clock, flicker-live vs flicker-pinned moves the thief's lava-facing third (band 1.0) and not his far third (band 0.0), and it moves the way the multiplier says
+        near-third b* swing 0.00 (floor 0.60) · far-third swing 0.00 · sign tracks the multiplier: true · LB3/LB4 pinned at clock 113, multiplier 0.99975
+        t=113 mul 1.000  near db* +0.0  far db* +0.0  (393px)
+        t=345 mul 0.857  near db* +0.0  far db* +0.0  (383px)
+        t=527 mul 0.965  near db* +0.0  far db* +0.0  (385px)
+        t=709 mul 1.072  near db* +0.0  far db* +0.0  (396px)
+
+  5 assertions · 3 failed · RED  [control: the pass suppressed]
+  control verdict: CORRECT (LB3+LB4 red, LB1/LB2 green) · failures ["LB3","LB4","LB5"]

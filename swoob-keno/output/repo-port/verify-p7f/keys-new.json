@@ -1,0 +1,146 @@
+{
+ "tag": "new",
+ "holdMs": 3500,
+ "cases": [
+  {
+   "label": "hold Enter on body",
+   "focus": "BODY",
+   "key": "Enter",
+   "rounds": 1,
+   "keydowns": 41,
+   "repeats": 40
+  },
+  {
+   "label": "hold Enter on FIRE",
+   "focus": "v2Fire",
+   "key": "Enter",
+   "rounds": 1,
+   "keydowns": 49,
+   "repeats": 48
+  },
+  {
+   "label": "hold Space on body",
+   "focus": "BODY",
+   "key": "Space",
+   "rounds": 1,
+   "keydowns": 65,
+   "repeats": 64
+  },
+  {
+   "label": "hold Space on FIRE",
+   "focus": "v2Fire",
+   "key": "Space",
+   "rounds": 1,
+   "keydowns": 36,
+   "repeats": 35
+  },
+  {
+   "label": "hold Enter on Start (3 rounds)",
+   "focus": "lknAutoGo",
+   "key": "Enter",
+   "rounds": 3,
+   "keydowns": 43,
+   "repeats": 42
+  },
+  {
+   "label": "hold Space on Start (3 rounds)",
+   "focus": "lknAutoGo",
+   "key": "Space",
+   "rounds": 3,
+   "keydowns": 27,
+   "repeats": 26
+  },
+  {
+   "label": "3 separate presses Enter on body",
+   "focus": "BODY",
+   "key": "Enter",
+   "presses": 3,
+   "rounds": 3
+  },
+  {
+   "label": "3 separate presses Enter on FIRE",
+   "focus": "v2Fire",
+   "key": "Enter",
+   "presses": 3,
+   "rounds": 3
+  },
+  {
+   "label": "3 separate presses Space on body",
+   "focus": "BODY",
+   "key": "Space",
+   "presses": 3,
+   "rounds": 3
+  },
+  {
+   "label": "3 separate presses Space on FIRE",
+   "focus": "v2Fire",
+   "key": "Space",
+   "presses": 3,
+   "rounds": 3
+  },
+  {
+   "label": "keyboard STOP by one Enter press on body",
+   "roundsBeforePress": 3,
+   "roundsAfter": 3,
+   "status": "AUTO PLAYER STOP · 3 rounds · wagered 3.00 · returned 0.72 ·"
+  },
+  {
+   "label": "keyboard STOP by one Space press on body",
+   "roundsBeforePress": 2,
+   "roundsAfter": 2,
+   "status": "AUTO PLAYER STOP · 2 rounds · wagered 2.00 · returned 2.72 ·"
+  },
+  {
+   "label": "keyboard STOP by one Enter press on #v2Fire",
+   "roundsBeforePress": 2,
+   "roundsAfter": 2,
+   "status": "AUTO PLAYER STOP · 2 rounds · wagered 2.00 · returned 5.35 ·"
+  },
+  {
+   "label": "keyboard STOP by one Space press on #v2Fire",
+   "roundsBeforePress": 2,
+   "roundsAfter": 2,
+   "status": "AUTO PLAYER STOP · 2 rounds · wagered 2.00 · returned 2.72 ·"
+  },
+  {
+   "label": "mouse held 3 s on FIRE",
+   "rounds": 1
+  },
+  {
+   "label": "touch held 3 s on FIRE",
+   "rounds": 1
+  }
+ ],
+ "pace": "gfx v2on s8 turbo instant",
+ "escapeClosesCard": true,
+ "roundsFieldEnter": {
+  "focusAfter": "BODY",
+  "value": "42",
+  "select": "42",
+  "roundsStarted": 0
+ },
+ "roundsFieldHold": {
+  "roundsStarted": 0,
+  "value": "42",
+  "focus": "BODY"
+ },
+ "betEnter": {
+  "opened": {
+   "hidden": false,
+   "focus": "kenoBetIn"
+  },
+  "betAfter": "2.00",
+  "fieldHiddenAfter": true,
+  "roundsStarted": 0
+ },
+ "betHold": {
+  "roundsStarted": 0,
+  "fieldHiddenAfter": false
+ },
+ "errs": [
+  "console.error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "console.error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ],
+ "diag": [],
+ "totalRounds": 33
+}

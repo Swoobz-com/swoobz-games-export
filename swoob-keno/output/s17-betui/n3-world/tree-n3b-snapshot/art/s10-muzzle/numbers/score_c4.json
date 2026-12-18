@@ -1,0 +1,106 @@
+{
+ "desktop-normal": {
+  "final": {
+   "maxTrans": 32,
+   "maxRedTrans": 7,
+   "pxFail": 13699,
+   "pxRedFail": 283
+  },
+  "final_area_pct": {
+   "field": {
+    "css": [
+     341,
+     256
+    ],
+    "dev": [
+     341,
+     256
+    ],
+    "which": "341x256 CSS"
+   },
+   "generalWorst": 11.705,
+   "redWorst": 0.308,
+   "generalAt": {
+    "x": 0,
+    "y": 527
+   },
+   "redAt": {
+    "x": 0,
+    "y": 390
+   }
+  },
+  "sc232_final": "FAIL",
+  "sc231_final": "PASS (area escape: flashing area < 25 % of the field)",
+  "recoil_floor": {
+   "maxTrans": 32,
+   "maxRedTrans": 0,
+   "pxFail": 8745,
+   "pxRedFail": 0
+  },
+  "muzzle_zone": {
+   "max_general": 13,
+   "max_red": 7,
+   "px_general_ge7": 4889,
+   "px_red_ge7": 283,
+   "px_any": 5164
+  },
+  "muzzle_still": {
+   "maxTrans": 13,
+   "maxRedTrans": 7,
+   "pxFail": 5003,
+   "pxRedFail": 286
+  }
+ },
+ "desktop-turbo": {
+  "final": {
+   "maxTrans": 42,
+   "maxRedTrans": 15,
+   "pxFail": 12577,
+   "pxRedFail": 85
+  },
+  "final_area_pct": {
+   "field": {
+    "css": [
+     341,
+     256
+    ],
+    "dev": [
+     341,
+     256
+    ],
+    "which": "341x256 CSS"
+   },
+   "generalWorst": 13.774,
+   "redWorst": 0.097,
+   "generalAt": {
+    "x": 0,
+    "y": 536
+   },
+   "redAt": {
+    "x": 0,
+    "y": 392
+   }
+  },
+  "sc232_final": "FAIL",
+  "sc231_final": "PASS (area escape: flashing area < 25 % of the field)",
+  "recoil_floor": {
+   "maxTrans": 42,
+   "maxRedTrans": 0,
+   "pxFail": 7962,
+   "pxRedFail": 0
+  },
+  "muzzle_zone": {
+   "max_general": 15,
+   "max_red": 15,
+   "px_general_ge7": 4628,
+   "px_red_ge7": 85,
+   "px_any": 5184
+  },
+  "muzzle_still": {
+   "maxTrans": 15,
+   "maxRedTrans": 15,
+   "pxFail": 4791,
+   "pxRedFail": 85
+  }
+ }
+}

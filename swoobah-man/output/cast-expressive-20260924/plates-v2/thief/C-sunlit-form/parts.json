@@ -1,0 +1,1217 @@
+{
+ "figure": "thief",
+ "made_by": "plateotty 2026-09-24 plates-v2 (tools/thief_repair.py + tools/thief_grade.py)",
+ "source_plates": "assets/skins/thief/views/{front,left,back}_512.png (right_512 = pixel-exact mirror of left_512, max diff 0)",
+ "naming": "L/R = the limb on SCREEN-LEFT/RIGHT in the FRONT view (s41 cyan convention). Same name = same limb in every view: back view shows stub-L/cloak-L on screen-RIGHT; the left plate (faces screen-right) shows the L limb as the NEAR one; the right plate shows the R limb as the near one.",
+ "coords": "bbox_plate_px / pivot_plate_px: x right, y DOWN from the plate top-left. x, y, pivot: root-relative like s41 cyan (origin = ground line, mid-figure; x right, y UP; x,y = TOP-LEFT of the image). Plate px; scale_plate_to_rig maps to a 90 px rig.",
+ "board_px": 45,
+ "rig_height_px": 90,
+ "blend": "normal for every part (straight alpha). The visor glow is un-composited over the eyeless face, so it reassembles exactly with normal blend.",
+ "visor_level": {
+  "baked": "the plate level, which the rig treats as tint 1.0 = the walk mean. No pulse is baked: the plate is a single painted frame.",
+  "live_walk_pulse_energy_rel_mean": {
+   "D": [
+    0.923,
+    1.055
+   ],
+   "L": [
+    0.896,
+    1.074
+   ],
+   "R": [
+    0.913,
+    1.075
+   ]
+  },
+  "note": "drive the pulse as slot alpha/scale 0.90..1.07 around 1.0 on a loop that closes on the walk cycle; the U sheet has ~5 visor px and is not a reference"
+ },
+ "views": {
+  "front": {
+   "plate": "assets/skins/thief/views/front_512.png",
+   "canvas": [
+    427,
+    512
+   ],
+   "root_plate_px": [
+    213.5,
+    509.0
+   ],
+   "scale_plate_to_rig": 0.177866,
+   "draw_order": [
+    "body",
+    "stub-L",
+    "stub-R",
+    "cloak-L",
+    "cloak-R",
+    "hood",
+    "visor"
+   ],
+   "parts": {
+    "body": {
+     "file": "output/cast-expressive-20260924/plates-v2/thief/C-sunlit-form/front/body.png",
+     "z": 0,
+     "bbox_plate_px": [
+      77,
+      220,
+      273,
+      285
+     ],
+     "x": -136.5,
+     "y": 289.0,
+     "w": 273,
+     "h": 285,
+     "pivot_plate_px": [
+      203.8,
+      504.0
+     ],
+     "pivot": [
+      -9.7,
+      5.0
+     ],
+     "blend": "normal",
+     "visible_in_setup": true,
+     "hidden_fill_px": 55064
+    },
+    "stub-L": {
+     "file": "output/cast-expressive-20260924/plates-v2/thief/C-sunlit-form/front/stub-L.png",
+     "z": 1,
+     "bbox_plate_px": [
+      9,
+      281,
+      87,
+      121
+     ],
+     "x": -204.5,
+     "y": 228.0,
+     "w": 87,
+     "h": 121,
+     "pivot_plate_px": [
+      56.0,
+      296.0
+     ],
+     "pivot": [
+      -157.5,
+      213.0
+     ],
+     "blend": "normal",
+     "visible_in_setup": true,
+     "hidden_fill_px": 3299
+    },
+    "stub-R": {
+     "file": "output/cast-expressive-20260924/plates-v2/thief/C-sunlit-form/front/stub-R.png",
+     "z": 2,
+     "bbox_plate_px": [
+      318,
+      280,
+      96,
+      122
+     ],
+     "x": 104.5,
+     "y": 229.0,
+     "w": 96,
+     "h": 122,
+     "pivot_plate_px": [
+      364.0,
+      296.0
+     ],
+     "pivot": [
+      150.5,
+      213.0
+     ],
+     "blend": "normal",
+     "visible_in_setup": true,
+     "hidden_fill_px": 3360
+    },
+    "cloak-L": {
+     "file": "output/cast-expressive-20260924/plates-v2/thief/C-sunlit-form/front/cloak-L.png",
+     "z": 3,
+     "bbox_plate_px": [
+      3,
+      220,
+      200,
+      289
+     ],
+     "x": -210.5,
+     "y": 289.0,
+     "w": 200,
+     "h": 289,
+     "pivot_plate_px": [
+      68.0,
+      260.1
+     ],
+     "pivot": [
+      -145.5,
+      248.9
+     ],
+     "blend": "normal",
+     "visible_in_setup": true,
+     "hidden_fill_px": 5403
+    },
+    "cloak-R": {
+     "file": "output/cast-expressive-20260924/plates-v2/thief/C-sunlit-form/front/cloak-R.png",
+     "z": 4,
+     "bbox_plate_px": [
+      174,
+      216,
+      250,
+      293
+     ],
+     "x": -39.5,
+     "y": 293.0,
+     "w": 250,
+     "h": 293,
+     "pivot_plate_px": [
+      352.0,
+      255.2
+     ],
+     "pivot": [
+      138.5,
+      253.8
+     ],
+     "blend": "normal",
+     "visible_in_setup": true,
+     "hidden_fill_px": 6100
+    },
+    "hood": {
+     "file": "output/cast-expressive-20260924/plates-v2/thief/C-sunlit-form/front/hood.png",
+     "z": 5,
+     "bbox_plate_px": [
+      48,
+      3,
+      323,
+      308
+     ],
+     "x": -165.5,
+     "y": 506.0,
+     "w": 323,
+     "h": 308,
+     "pivot_plate_px": [
+      199.0,
+      284.0
+     ],
+     "pivot": [
+      -14.5,
+      225.0
+     ],
+     "blend": "normal",
+     "visible_in_setup": true,
+     "hidden_fill_px": 16802
+    },
+    "visor": {
+     "file": "output/cast-expressive-20260924/plates-v2/thief/C-sunlit-form/front/visor.png",
+     "z": 6,
+     "bbox_plate_px": [
+      107,
+      112,
+      189,
+      137
+     ],
+     "x": -106.5,
+     "y": 397.0,
+     "w": 189,
+     "h": 137,
+     "pivot_plate_px": [
+      201.8,
+      183.8
+     ],
+     "pivot": [
+      -11.7,
+      325.2
+     ],
+     "blend": "normal",
+     "visible_in_setup": true,
+     "hidden_fill_px": 0
+    }
+   },
+   "notes": {
+    "visor_T_rgb": [
+     181.0,
+     241.0,
+     228.0
+    ],
+    "visor_region_px": 16802,
+    "visor_R_px": 16,
+    "visor_ring_a*_at_R": -15.81,
+    "visor_ring_a*_at_R+10": -10.44,
+    "body_edit_px": 37861,
+    "body_harmonic_px": 20739,
+    "body_anchor_px": 2614
+   },
+   "visor_clip_polygon_plate_px": [
+    [
+     199,
+     60
+    ],
+    [
+     178,
+     66
+    ],
+    [
+     159,
+     80
+    ],
+    [
+     156,
+     79
+    ],
+    [
+     152,
+     83
+    ],
+    [
+     149,
+     82
+    ],
+    [
+     138,
+     87
+    ],
+    [
+     126,
+     96
+    ],
+    [
+     113,
+     110
+    ],
+    [
+     104,
+     123
+    ],
+    [
+     92,
+     159
+    ],
+    [
+     93,
+     171
+    ],
+    [
+     90,
+     198
+    ],
+    [
+     92,
+     212
+    ],
+    [
+     98,
+     226
+    ],
+    [
+     105,
+     236
+    ],
+    [
+     119,
+     248
+    ],
+    [
+     136,
+     257
+    ],
+    [
+     183,
+     273
+    ],
+    [
+     189,
+     277
+    ],
+    [
+     213,
+     277
+    ],
+    [
+     233,
+     267
+    ],
+    [
+     273,
+     254
+    ],
+    [
+     300,
+     237
+    ],
+    [
+     319,
+     216
+    ],
+    [
+     320,
+     191
+    ],
+    [
+     315,
+     161
+    ],
+    [
+     306,
+     141
+    ],
+    [
+     304,
+     131
+    ],
+    [
+     281,
+     101
+    ],
+    [
+     261,
+     85
+    ],
+    [
+     249,
+     81
+    ],
+    [
+     231,
+     69
+    ],
+    [
+     207,
+     60
+    ]
+   ],
+   "visor_clip_note": "the face-void outline: use as a Spine clipping attachment for the visor slot so a shifted visor never draws on the hood fabric"
+  },
+  "left": {
+   "plate": "assets/skins/thief/views/left_512.png",
+   "canvas": [
+    349,
+    512
+   ],
+   "root_plate_px": [
+    174.5,
+    509.0
+   ],
+   "scale_plate_to_rig": 0.177866,
+   "draw_order": [
+    "body",
+    "cloak-R",
+    "cloak-L",
+    "stub-L",
+    "hood",
+    "visor"
+   ],
+   "parts": {
+    "body": {
+     "file": "output/cast-expressive-20260924/plates-v2/thief/C-sunlit-form/left/body.png",
+     "z": 0,
+     "bbox_plate_px": [
+      66,
+      192,
+      225,
+      306
+     ],
+     "x": -108.5,
+     "y": 317.0,
+     "w": 225,
+     "h": 306,
+     "pivot_plate_px": [
+      166.2,
+      497.0
+     ],
+     "pivot": [
+      -8.3,
+      12.0
+     ],
+     "blend": "normal",
+     "visible_in_setup": true,
+     "hidden_fill_px": 54381,
+     "note": "hidden at rest; the front body re-projected into the lower-cloak box"
+    },
+    "cloak-R": {
+     "file": "output/cast-expressive-20260924/plates-v2/thief/C-sunlit-form/left/cloak-R.png",
+     "z": 1,
+     "bbox_plate_px": [
+      14,
+      192,
+      321,
+      306
+     ],
+     "x": -160.5,
+     "y": 317.0,
+     "w": 321,
+     "h": 306,
+     "pivot_plate_px": [
+      120.4,
+      248.9
+     ],
+     "pivot": [
+      -54.1,
+      260.1
+     ],
+     "blend": "normal",
+     "visible_in_setup": true,
+     "hidden_fill_px": 75473,
+     "note": "far half: fully hidden at rest; the finished near cloak x 0.85"
+    },
+    "cloak-L": {
+     "file": "output/cast-expressive-20260924/plates-v2/thief/C-sunlit-form/left/cloak-L.png",
+     "z": 2,
+     "bbox_plate_px": [
+      3,
+      192,
+      343,
+      317
+     ],
+     "x": -171.5,
+     "y": 317.0,
+     "w": 343,
+     "h": 317,
+     "pivot_plate_px": [
+      120.4,
+      248.9
+     ],
+     "pivot": [
+      -54.1,
+      260.1
+     ],
+     "blend": "normal",
+     "visible_in_setup": true,
+     "hidden_fill_px": 24356
+    },
+    "stub-L": {
+     "file": "output/cast-expressive-20260924/plates-v2/thief/C-sunlit-form/left/stub-L.png",
+     "z": 3,
+     "bbox_plate_px": [
+      139,
+      284,
+      114,
+      167
+     ],
+     "x": -35.5,
+     "y": 225.0,
+     "w": 114,
+     "h": 167,
+     "pivot_plate_px": [
+      199.1,
+      300.0
+     ],
+     "pivot": [
+      24.6,
+      209.0
+     ],
+     "blend": "normal",
+     "visible_in_setup": true,
+     "hidden_fill_px": 0,
+     "note": "NEAR stub, drawn ABOVE cloak-L; carries its own AO ring + cast shadow as soft alpha"
+    },
+    "hood": {
+     "file": "output/cast-expressive-20260924/plates-v2/thief/C-sunlit-form/left/hood.png",
+     "z": 4,
+     "bbox_plate_px": [
+      28,
+      3,
+      289,
+      266
+     ],
+     "x": -146.5,
+     "y": 506.0,
+     "w": 289,
+     "h": 266,
+     "pivot_plate_px": [
+      172.0,
+      252.7
+     ],
+     "pivot": [
+      -2.5,
+      256.3
+     ],
+     "blend": "normal",
+     "visible_in_setup": true,
+     "hidden_fill_px": 3427
+    },
+    "visor": {
+     "file": "output/cast-expressive-20260924/plates-v2/thief/C-sunlit-form/left/visor.png",
+     "z": 5,
+     "bbox_plate_px": [
+      265,
+      69,
+      43,
+      172
+     ],
+     "x": 90.5,
+     "y": 440.0,
+     "w": 43,
+     "h": 172,
+     "pivot_plate_px": [
+      292.8,
+      170.4
+     ],
+     "pivot": [
+      118.3,
+      338.6
+     ],
+     "blend": "normal",
+     "visible_in_setup": true,
+     "hidden_fill_px": 0
+    }
+   },
+   "notes": {
+    "visor_T_rgb": [
+     216.5,
+     248.2,
+     231.6
+    ],
+    "visor_region_px": 3427,
+    "visor_R_px": 12,
+    "visor_ring_a*_at_R": -12.5,
+    "visor_ring_a*_at_R+10": -4.06,
+    "side_stub_shadow_alpha_max": 0.852,
+    "side_graft_px": 14238,
+    "side_graft_ghost_dL_min_max_p5": [
+     -1.06,
+     3.05,
+     -0.17
+    ],
+    "side_graft_source": "E2b_left_reg.png",
+    "body_reprojected_from_front": {
+     "width_ratio": 0.825,
+     "box_plate_px": [
+      66,
+      192,
+      225,
+      314
+     ]
+    }
+   },
+   "absent": {
+    "stub-R": "the far stub is behind the body in the side plate; no pixels exist. Not invented (no new limbs)."
+   },
+   "visor_clip_polygon_plate_px": [
+    [
+     287,
+     67
+    ],
+    [
+     283,
+     71
+    ],
+    [
+     283,
+     80
+    ],
+    [
+     268,
+     126
+    ],
+    [
+     263,
+     164
+    ],
+    [
+     264,
+     208
+    ],
+    [
+     268,
+     222
+    ],
+    [
+     285,
+     244
+    ],
+    [
+     295,
+     251
+    ],
+    [
+     299,
+     248
+    ],
+    [
+     301,
+     234
+    ],
+    [
+     309,
+     220
+    ],
+    [
+     309,
+     206
+    ],
+    [
+     305,
+     202
+    ],
+    [
+     309,
+     196
+    ],
+    [
+     309,
+     163
+    ],
+    [
+     307,
+     161
+    ],
+    [
+     307,
+     145
+    ],
+    [
+     303,
+     129
+    ],
+    [
+     287,
+     96
+    ],
+    [
+     290,
+     73
+    ]
+   ],
+   "visor_clip_note": "the face-void outline: use as a Spine clipping attachment for the visor slot so a shifted visor never draws on the hood fabric"
+  },
+  "back": {
+   "plate": "assets/skins/thief/views/back_512.png",
+   "canvas": [
+    424,
+    512
+   ],
+   "root_plate_px": [
+    212.0,
+    509.0
+   ],
+   "scale_plate_to_rig": 0.177866,
+   "draw_order": [
+    "body",
+    "stub-L",
+    "stub-R",
+    "cloak-L",
+    "cloak-R",
+    "hood"
+   ],
+   "parts": {
+    "body": {
+     "file": "output/cast-expressive-20260924/plates-v2/thief/C-sunlit-form/back/body.png",
+     "z": 0,
+     "bbox_plate_px": [
+      71,
+      186,
+      281,
+      312
+     ],
+     "x": -141.0,
+     "y": 323.0,
+     "w": 281,
+     "h": 312,
+     "pivot_plate_px": [
+      216.4,
+      497.0
+     ],
+     "pivot": [
+      4.4,
+      12.0
+     ],
+     "blend": "normal",
+     "visible_in_setup": true,
+     "hidden_fill_px": 69338,
+     "note": "hidden at rest; the front body re-projected into the lower-cloak box"
+    },
+    "stub-L": {
+     "file": "output/cast-expressive-20260924/plates-v2/thief/C-sunlit-form/back/stub-L.png",
+     "z": 1,
+     "bbox_plate_px": [
+      320,
+      275,
+      91,
+      114
+     ],
+     "x": 108.0,
+     "y": 234.0,
+     "w": 91,
+     "h": 114,
+     "pivot_plate_px": [
+      365.0,
+      290.0
+     ],
+     "pivot": [
+      153.0,
+      219.0
+     ],
+     "blend": "normal",
+     "visible_in_setup": true,
+     "hidden_fill_px": 3123
+    },
+    "stub-R": {
+     "file": "output/cast-expressive-20260924/plates-v2/thief/C-sunlit-form/back/stub-R.png",
+     "z": 2,
+     "bbox_plate_px": [
+      13,
+      275,
+      87,
+      117
+     ],
+     "x": -199.0,
+     "y": 234.0,
+     "w": 87,
+     "h": 117,
+     "pivot_plate_px": [
+      58.0,
+      290.0
+     ],
+     "pivot": [
+      -154.0,
+      219.0
+     ],
+     "blend": "normal",
+     "visible_in_setup": true,
+     "hidden_fill_px": 3183
+    },
+    "cloak-L": {
+     "file": "output/cast-expressive-20260924/plates-v2/thief/C-sunlit-form/back/cloak-L.png",
+     "z": 3,
+     "bbox_plate_px": [
+      132,
+      187,
+      289,
+      322
+     ],
+     "x": -80.0,
+     "y": 322.0,
+     "w": 289,
+     "h": 322,
+     "pivot_plate_px": [
+      361.0,
+      226.2
+     ],
+     "pivot": [
+      149.0,
+      282.8
+     ],
+     "blend": "normal",
+     "visible_in_setup": true,
+     "hidden_fill_px": 29476,
+     "note": "screen-RIGHT half; continues 80 px under cloak-R with the plate's own cloak-R pixels"
+    },
+    "cloak-R": {
+     "file": "output/cast-expressive-20260924/plates-v2/thief/C-sunlit-form/back/cloak-R.png",
+     "z": 4,
+     "bbox_plate_px": [
+      3,
+      187,
+      209,
+      322
+     ],
+     "x": -209.0,
+     "y": 322.0,
+     "w": 209,
+     "h": 322,
+     "pivot_plate_px": [
+      62.0,
+      226.1
+     ],
+     "pivot": [
+      -150.0,
+      282.9
+     ],
+     "blend": "normal",
+     "visible_in_setup": true,
+     "hidden_fill_px": 5884
+    },
+    "hood": {
+     "file": "output/cast-expressive-20260924/plates-v2/thief/C-sunlit-form/back/hood.png",
+     "z": 5,
+     "bbox_plate_px": [
+      52,
+      3,
+      320,
+      241
+     ],
+     "x": -160.0,
+     "y": 506.0,
+     "w": 320,
+     "h": 241,
+     "pivot_plate_px": [
+      211.5,
+      240.4
+     ],
+     "pivot": [
+      -0.5,
+      268.6
+     ],
+     "blend": "normal",
+     "visible_in_setup": true,
+     "hidden_fill_px": 0
+    }
+   },
+   "notes": {
+    "back_split_feather_px": 24,
+    "body_reprojected_from_front": {
+     "width_ratio": 1.03,
+     "box_plate_px": [
+      71,
+      186,
+      281,
+      320
+     ]
+    }
+   },
+   "absent": {
+    "visor": "not visible from the back"
+   }
+  },
+  "right": {
+   "mirror_of": "left",
+   "flipX": true,
+   "plate": "assets/skins/thief/views/right_512.png",
+   "canvas": [
+    349,
+    512
+   ],
+   "root_plate_px": [
+    174.5,
+    509.0
+   ],
+   "scale_plate_to_rig": 0.177866,
+   "draw_order": [
+    "body",
+    "cloak-L",
+    "cloak-R",
+    "stub-R",
+    "hood",
+    "visor"
+   ],
+   "parts": {
+    "body": {
+     "file": "output/cast-expressive-20260924/plates-v2/thief/C-sunlit-form/right/body.png",
+     "z": 0,
+     "bbox_plate_px": [
+      58,
+      192,
+      225,
+      306
+     ],
+     "x": -116.5,
+     "y": 317.0,
+     "w": 225,
+     "h": 306,
+     "pivot_plate_px": [
+      182.8,
+      497.0
+     ],
+     "pivot": [
+      8.3,
+      12.0
+     ],
+     "blend": "normal",
+     "visible_in_setup": true,
+     "hidden_fill_px": 54381,
+     "note": "hidden at rest; the front body re-projected into the lower-cloak box"
+    },
+    "cloak-L": {
+     "file": "output/cast-expressive-20260924/plates-v2/thief/C-sunlit-form/right/cloak-L.png",
+     "z": 1,
+     "bbox_plate_px": [
+      14,
+      192,
+      321,
+      306
+     ],
+     "x": -160.5,
+     "y": 317.0,
+     "w": 321,
+     "h": 306,
+     "pivot_plate_px": [
+      228.6,
+      248.9
+     ],
+     "pivot": [
+      54.1,
+      260.1
+     ],
+     "blend": "normal",
+     "visible_in_setup": true,
+     "hidden_fill_px": 75473,
+     "note": "far half: fully hidden at rest; the finished near cloak x 0.85"
+    },
+    "cloak-R": {
+     "file": "output/cast-expressive-20260924/plates-v2/thief/C-sunlit-form/right/cloak-R.png",
+     "z": 2,
+     "bbox_plate_px": [
+      3,
+      192,
+      343,
+      317
+     ],
+     "x": -171.5,
+     "y": 317.0,
+     "w": 343,
+     "h": 317,
+     "pivot_plate_px": [
+      228.6,
+      248.9
+     ],
+     "pivot": [
+      54.1,
+      260.1
+     ],
+     "blend": "normal",
+     "visible_in_setup": true,
+     "hidden_fill_px": 24356
+    },
+    "stub-R": {
+     "file": "output/cast-expressive-20260924/plates-v2/thief/C-sunlit-form/right/stub-R.png",
+     "z": 3,
+     "bbox_plate_px": [
+      96,
+      284,
+      114,
+      167
+     ],
+     "x": -78.5,
+     "y": 225.0,
+     "w": 114,
+     "h": 167,
+     "pivot_plate_px": [
+      149.9,
+      300.0
+     ],
+     "pivot": [
+      -24.6,
+      209.0
+     ],
+     "blend": "normal",
+     "visible_in_setup": true,
+     "hidden_fill_px": 0,
+     "note": "NEAR stub, drawn ABOVE cloak-L; carries its own AO ring + cast shadow as soft alpha"
+    },
+    "hood": {
+     "file": "output/cast-expressive-20260924/plates-v2/thief/C-sunlit-form/right/hood.png",
+     "z": 4,
+     "bbox_plate_px": [
+      32,
+      3,
+      289,
+      266
+     ],
+     "x": -142.5,
+     "y": 506.0,
+     "w": 289,
+     "h": 266,
+     "pivot_plate_px": [
+      177.0,
+      252.7
+     ],
+     "pivot": [
+      2.5,
+      256.3
+     ],
+     "blend": "normal",
+     "visible_in_setup": true,
+     "hidden_fill_px": 3427
+    },
+    "visor": {
+     "file": "output/cast-expressive-20260924/plates-v2/thief/C-sunlit-form/right/visor.png",
+     "z": 5,
+     "bbox_plate_px": [
+      41,
+      69,
+      43,
+      172
+     ],
+     "x": -133.5,
+     "y": 440.0,
+     "w": 43,
+     "h": 172,
+     "pivot_plate_px": [
+      56.19999999999999,
+      170.4
+     ],
+     "pivot": [
+      -118.3,
+      338.6
+     ],
+     "blend": "normal",
+     "visible_in_setup": true,
+     "hidden_fill_px": 0
+    }
+   },
+   "absent": {
+    "stub-L": "the far stub is behind the body in the side plate; no pixels exist. Not invented."
+   },
+   "visor_clip_polygon_plate_px": [
+    [
+     62,
+     67
+    ],
+    [
+     66,
+     71
+    ],
+    [
+     66,
+     80
+    ],
+    [
+     81,
+     126
+    ],
+    [
+     86,
+     164
+    ],
+    [
+     85,
+     208
+    ],
+    [
+     81,
+     222
+    ],
+    [
+     64,
+     244
+    ],
+    [
+     54,
+     251
+    ],
+    [
+     50,
+     248
+    ],
+    [
+     48,
+     234
+    ],
+    [
+     40,
+     220
+    ],
+    [
+     40,
+     206
+    ],
+    [
+     44,
+     202
+    ],
+    [
+     40,
+     196
+    ],
+    [
+     40,
+     163
+    ],
+    [
+     42,
+     161
+    ],
+    [
+     42,
+     145
+    ],
+    [
+     46,
+     129
+    ],
+    [
+     62,
+     96
+    ],
+    [
+     59,
+     73
+    ]
+   ]
+  }
+ },
+ "set": "C-sunlit-form",
+ "grade": {
+  "pivot": 49.4,
+  "k": 1.5,
+  "lift": 6.0,
+  "cx": 1.5,
+  "dh": 0.0,
+  "cyanL": 2.0,
+  "cyanC": 2.2,
+  "cyanH": 200.0,
+  "cyanLmax": 85.0,
+  "cyanCmin": 42.0,
+  "key": 6.0,
+  "lc": [
+   9.0,
+   0.8
+  ]
+ },
+ "repairs": {
+  "front": {
+   "stub-L": {
+    "root_radius_px": 27.1,
+    "frozen_px": 2844,
+    "repainted_px": 1971,
+    "hull_px_blocked_by_rest": 681,
+    "bbox_plate_px": [
+     9,
+     281,
+     87,
+     121
+    ]
+   },
+   "stub-R": {
+    "root_radius_px": 27.9,
+    "frozen_px": 3386,
+    "repainted_px": 1804,
+    "hull_px_blocked_by_rest": 659,
+    "bbox_plate_px": [
+     318,
+     280,
+     96,
+     122
+    ]
+   }
+  },
+  "left": {},
+  "back": {
+   "stub-L": {
+    "root_radius_px": 26.1,
+    "frozen_px": 2523,
+    "repainted_px": 1817,
+    "hull_px_blocked_by_rest": 547,
+    "bbox_plate_px": [
+     320,
+     275,
+     91,
+     114
+    ]
+   },
+   "stub-R": {
+    "root_radius_px": 26.5,
+    "frozen_px": 2899,
+    "repainted_px": 1808,
+    "hull_px_blocked_by_rest": 568,
+    "bbox_plate_px": [
+     13,
+     275,
+     87,
+     117
+    ]
+   },
+   "cloak-L": {
+    "zone_px": 9387,
+    "ear_px_removed": 2280,
+    "reflected_px": 8993,
+    "harmonic_px": 394,
+    "neck_row_plate": 187
+   },
+   "cloak-R": {
+    "zone_px": 8200,
+    "ear_px_removed": 0,
+    "reflected_px": 6551,
+    "harmonic_px": 1649,
+    "neck_row_plate": 187
+   }
+  },
+  "right": {}
+ }
+}

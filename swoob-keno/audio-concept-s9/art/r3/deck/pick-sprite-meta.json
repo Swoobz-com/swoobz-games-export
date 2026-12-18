@@ -1,0 +1,101 @@
+{
+  "canvas_convention": "RGBA PNG; offsets are top-left relative to canvas centre; body anchor separately stated. No rotation per cell.",
+  "sprites": {
+    "raft_idle": {
+      "file": "deck/raft_cell.png",
+      "size": [
+        352,
+        252
+      ],
+      "top_left_offset_from_canvas_center": [
+        -176.0,
+        -126.0
+      ],
+      "alpha_bbox": [
+        0,
+        0,
+        352,
+        252
+      ],
+      "draw_scale": 0.25,
+      "blend": "normal",
+      "alpha_bleed": "nearest clean RGB under zero alpha (contact shadow RGB=0)",
+      "numeral_center_source_px": [
+        176,
+        123.48
+      ]
+    },
+    "raft_lit": {
+      "file": "deck/raft_cell_lit.png",
+      "size": [
+        352,
+        252
+      ],
+      "top_left_offset_from_canvas_center": [
+        -176.0,
+        -126.0
+      ],
+      "alpha_bbox": [
+        0,
+        0,
+        352,
+        252
+      ],
+      "draw_scale": 0.25,
+      "blend": "normal",
+      "alpha_bleed": "nearest clean RGB under zero alpha (contact shadow RGB=0)",
+      "numeral_center_source_px": [
+        176,
+        123.48
+      ]
+    },
+    "boat": {
+      "file": "boats/pick_boat.png",
+      "size": [
+        432,
+        488
+      ],
+      "top_left_offset_from_canvas_center": [
+        -216.0,
+        -244.0
+      ],
+      "alpha_bbox": [
+        66,
+        73,
+        366,
+        414
+      ],
+      "draw_scale": 0.25,
+      "blend": "normal",
+      "alpha_bleed": "nearest clean RGB under zero alpha (contact shadow RGB=0)",
+      "contact_anchor_source_px": [
+        220,
+        381
+      ]
+    },
+    "shadow": {
+      "file": "boats/pick_boat_shadow.png",
+      "size": [
+        432,
+        488
+      ],
+      "top_left_offset_from_canvas_center": [
+        -216.0,
+        -244.0
+      ],
+      "alpha_bbox": [
+        23,
+        336,
+        418,
+        427
+      ],
+      "draw_scale": 0.25,
+      "blend": "normal",
+      "alpha_bleed": "nearest clean RGB under zero alpha (contact shadow RGB=0)",
+      "contact_anchor_source_px": [
+        220,
+        381
+      ]
+    }
+  }
+}

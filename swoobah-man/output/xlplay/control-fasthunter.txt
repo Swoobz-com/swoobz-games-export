@@ -1,0 +1,91 @@
+
+  _qa-xl-play  ·  js/xlplay.js in real Chrome  ·  port 5468  ·  CONTROL "fasthunter" — a REAL Buster walks faster than a fake one
+
+  0 · the ground truth
+  PASS  0a   the spawn the play layer uses IS the spawn in Tim's route JSON   play [28,23] · route [28,23] · on a lane true
+
+  0b/0c · screenToCell is a true inverse of cellToScreen, over the whole board
+  PASS  0b   every one of the 1653 movement-grid cell centres round-trips cellToScreen -> screenToCell to itself   1653 of 1653 cells came back exact
+  PASS  0c   and a point 0.3 of a cell off-centre still maps back to that same cell   20 of 20 off-centre probes stayed on their cell
+
+  1 · the three circles, measured as ink on the canvas
+  rope scene at the dead sample: {"ghostsHidden":true,"hunter":false,"tik":false,"ghosts":[[18,13],[20,13],[35,15],[36,14]],"player":[0,13],"ropeCell":[17,28],"clock":5813,"dropAt":4501,"spriteReady":true}
+  PASS  1a   THE PLAYER is visible on the board   ink rgb(159,124,101) vs board rgb(120,62,82) · contrast 2.13:1 · covers 90.3% of its own 568px footprint · 46.4 from its declared colour
+  PASS  1b   THE ROPE (dead) is visible on the board   ink rgb(114,78,65) vs board rgb(59,26,55) · contrast 2.08:1 · covers 81.8% of its own 417px footprint · 7.0 from its declared colour · MEASURED ON THE ROPE'S OWN INK: 309 px masked from assets/rope/hang.png frame 1 (floor 150) — for reference the old 0.62..0.82r RING, which this replaces because it measured how much of a fixed annulus the object happens to fill rather than whether the rope is visible, reads rgb(106,73,64) vs rgb(58,25,54) = 1.92:1 · the replay landed on the same cell true
+  PASS  1c   THE HUNTER is visible on the board   ink rgb(160,84,72) vs board rgb(106,41,58) · contrast 1.94:1 · covers 92.8% of its own 628px footprint · 0.7 from its declared colour · SEEN AS A DARK OBJECT: dL* +18.0 (floor +-12) · dE00 18.7 (floor 18) · the WCAG floor 2.0 is unreachable below this lane (ceiling 1.91:1), so the disjunction is the claim · walking on lane [25,19] out of [22,18], the re-summon landed on the identical point true
+
+  2 · the walk
+  PASS  2a   the player never stands on a square that is not a lane   37105 frames over 10 rounds · 0 off-lane
+  PASS  2b   the player is never interpolating into a wall   0 bad segments in 37105 frames
+  PASS  2c   the tunnel wraps, and it wraps between the two border columns   2 wraps · transitions [[0,56,13],[56,0,13]]
+
+  3 · the dots, counted on the canvas
+  PASS  3a   a fresh board shows every authored pellet, counted as ink   470 lit of 470 authored (466 dots + 4 power)
+  PASS  3b   dots vanish from the CANVAS exactly as fast as the round eats them   canvas 470 -> 456 (-14) · round dotsEaten +14 · play mask 14
+
+  4 · out and back over the same squares
+  PASS  4a   the second pass over a square eats nothing at all   out: 12 dots / 12 eatDot calls · back over the same 12: 0 dots / 0 calls · canvas 458 -> 458
+  PASS  4b   the ROUND'S OWN dot counter agrees — one draw per dot, and none on the way back   tape cursor +12 out (12 dots) · +0 back
+
+  5 · the stall
+  PASS  5a   a stall consumes no dot and advances no counter   60 stalled frames · dotsEaten 4->4 · dotsLeft 462->462 · tape cursor 4->4
+  PASS  5b   the player is HELD on the square, and the dot stays on the board   held at [33,23] · canvas shows 466 of 470, which is exactly 4 eaten
+  PASS  5c   when the digest lands the dot is eaten ONCE — nothing lost, nothing doubled   dotsEaten 4->5 · cursor 4->5 · canvas 466->465
+
+  6 · the hunter — fake and real, compared frame by frame
+  FAIL  6a   a FAKE and a REAL Buster WALK byte-identical frames right up to the beat   frames 0..-1 byte-identical, first difference at frame 0 — the beat (frame 38 x 16ms is the first tick past the 620ms shared walk: 10 squares at 62ms) · both were handed the SAME walk (true) out of [22,18], 11 squares away, chosen from a ring of 7
+  PASS  6b   and the HUD does not leak it either — same meter, same rope, same banner   first difference at frame 42
+  PASS  6c   THE SAME SEED with fakes on and off gives the real Buster an identical path   seed 147 busts on dot 30 either way (true) · 60 frames byte-identical · 1 Busters drawn in the fakes-on run
+  PASS  6d   the boolean is read exactly ONCE, and not before the last frame of the shared walk   fake: 1 read at 620ms · real: 1 read at 620ms
+  FAIL  6e   the sealed boolean lives only in onBuster() and resolveHunter()   4 occurrences, all between line 1907 and line 1964 of the comment-stripped file
+
+  6f/6g/6h · the hunter walks the lanes — measured over two hundred Busters
+  PASS  6f   the hunter's INK never leaves the lanes — not over lava, not off the board, no corner cut, and never the rope's own appendix cell either (Tim's rope-appendix ruling, 2026-08-27)   11988 frames over 216 Busters (9 squares x 6 rounds x 4 dots, half of them real) · 0 frames of ink off a lane · 0 frames off the two squares it claimed to be between · worst departure from the line between those two centres 0.0000px · stages {"approach":8424,"lunge":432,"withdraw":3024,"caught":108} · 23 frames stepping through the tunnel · 0 spawn/path/ink hits on that seed's own rope cell, checked by coordinate
+  PASS  6g   it SPAWNS on a lane square on the board, the right distance out, and a different one every round   216 spawns, every one a lane square at a walked distance of exactly 11 (0 wrong, 0 on the short-board fallback) · the ring holds 3..12 squares across the nine test squares, 7 at the spawn corridor · there, 24 rounds on one dot gave 7 different spawns, the commonest taken 7 times (17,23 21,27 34,18 39,23 17,23 39,23 ...) · and inside ONE round, 10 dots gave 7, the commonest 4 (21,27 34,18 17,23 19,21 35,27 17,23 ...)
+  PASS  6h   and the path it walks is contiguous — every step onto a neighbour, or through the tunnel   216 paths of 12 squares each · 0 with a jump, a wall or an end that was not the player's own square
+
+  7 · the rope, dead and live, at the same pixels
+  PASS  7a   the rope is DEAD ink before 1.000x and LIVE ink after, at the same pixels   dead rgb(111,75,64) -> live rgb(216,129,70) · 118.0 apart (floor 100) · measured on 161 px where BOTH states have rope ink (dead mask 168, live 171) · rope frames dead 31 / live 141 · sprites ready dead true live true · 97.3% of the footprint changed · for reference the old fixed annulus reads 117.5 · meter 1.000x
+  PASS  7c   and there is enough of it: the rope's ink covers a real part of its own footprint   72.4 % of the 1.0 r footprint disc is rope INK (168 of 232 px, floor 45 % = 0.6x the 74.8 % this object measures) · mask taken from the served sheet's alpha, so it is a statement about the OBJECT and not about its colour — the "thincord" control drops it to 11.6 % without moving 1b, 7a or 7b
+  PASS  7b   and the live rope is a REAL lift over the dead one, measured on the rope's own ink   live over dead LUMINANCE on the rope's own ink — the 161 px where both states have rope, masked from the served sheet's alpha, so neither number contains any board: 0.088 -> 0.307 = x3.51 (floor x2.60) (rgb(111,75,64) -> rgb(216,129,70)) · for reference the OLD fixed annulus reads x3.55, which is the measurement the 2.20 floor was written for · the same ink in WCAG is 2.60:1 — NOT the claim, because ignition here is a hue change at near-constant lightness · the object's CORE, which this used to measure and no longer does, reads 3.40:1 (rgb(104,59,58) -> rgb(232,130,70)) · the two declared colours #775343/#ff7a33 are 2.61:1 apart
+
+  8 · the relight
+  PASS  8a   a relight visibly refills the board — the ink comes back   canvas 379 -> 470 of 470 · boards 0 -> 1 · dotsLeft 466 · mask 0
+  PASS  8b   and the multiplier is untouched by it — Tim's ruling, measured   the dot before the relight left rung 38; the relight event carries rung 38 on board 1 — the same rung, not a reset and a re-climb
+
+  12 · the rope appendix — closed in the run-up, opens at 1.00x, never blocks a relight
+  PASS  12a  appendix-closed: in the run-up, steering from the lane neighbour towards the rope cell never moves the player onto it, and grabRope is never ASKED for by movement (play.grabAsks)   seed 2100 · phase runup (live false) · grab [29,27] steering down towards rope [29,28] · stayed at [29,27] over 300 frames · play.grabAsks +0
+  PASS  12b  appendix-open: at phase game, ~20 dots past 1.000x, the same steering enters the appendix cell and the round settles exactly once via a grab — proven on the LEDGER at a NONZERO delta, not the outcome record alone and not the degenerate grab-at-1.000x point   seed 2300 · 20 dots climbed past whole to 1.003x · grab [1,19] steering left onto rope [0,19] · landed [0,19] · 1 settle event(s), won true · balance 1000000000 -> 1000035000 (delta 35000, nonzero true) === payout 10035000 - wager 10000000 (ledger true)
+  PASS  12c  no-dot: every one of the 154 LEGAL_ROPE cells — the ring the rope can fall on — carries no pellet   154 of 154 LEGAL_ROPE cells (re-derived from R.LEGAL_ROPE) are blank
+  PASS  12d  ride-through: after 1.000x, walking onto and PAST the rope's lane neighbour never settles the round, and never even ASKS grabRope for it (play.grabAsks)   seed 2500 · grab [2,1] lane offsets ["left","right"] (rope [2,0] excluded, it is never a lane) · entered via left, continued via right · crossed the grab square 1 time(s) · play.grabAsks +0 · phase stayed game
+  PASS  12e  relight-reachable: a real walked session that eats EVERY dot on the board by movement fires 'relight' without the round settling — the gap Tim's ruling closes   seed 2700 · boardsCleared 0 -> 1 by movement alone (6150 frames of nearest-pellet BFS movement) · phase stayed game · dotsLeftOnBoard refilled to 466 · eaten mask cleared (0 still marked) · relight carried rung 263
+
+  13 · script B — the search, the false relief, and the turn
+  FAIL  13a  script B: a FAKE and a REAL WALK byte-identical frames right up to the TURN — the end of the fixed search-hold at the search square, not the old approach-end   frames 0..-1 byte-identical, first difference at frame 0 — the turn (682ms of leg 1 + 350ms of search = frame 64) · both were handed the SAME walk (true) out of [54,9] to search square [1,16], 11 squares out, chosen from a ring of 12
+  PASS  13b  and the HUD does not leak it either — same meter, same rope, same banner, right through the turn   first difference at frame 92
+  PASS  13c  the fixed "NOBODY HERE" line is up for the whole search hold, identically for a fake and a real   checked every frame of the 350ms hold · fake carried it true · real carried it true
+  PASS  13d  the boolean is read exactly ONCE, and not before the search-hold ends   fake: 1 read at 350ms · real: 1 read at 350ms
+  PASS  13e  the script itself is independent of the seal: forced-fake and forced-real pick the SAME script for the SAME (round, dot), over a decent sample   200 (seed, dot) pairs · 0 mismatched
+  PASS  13f  script B fires roughly 1 in 4 of Busters, sampled over 400 (seed, dot) pairs, tolerance +-40% of the target rate   102 of 400 opened with B = 25.5% (target 25.0%, band 15.0-35.0%)
+  PASS  13g  the search square is always legal: on a lane, never the player's own square, never adjacent to it, and never that round's own rope appendix cell   105 forced script-B Busters · 0 off-lane · 0 on the player's own square · 0 adjacent to it · 0 on that round's own rope cell
+  PASS  13h  script B never leaves the lanes across its whole lifecycle — leg 1, the search hold, and whichever of the withdraw or leg 2 + the beat follows the turn   12005 frames over 84 script-B Busters (7 squares x 3 seeds x 4 dots, half real) · 0 frames of ink off a lane · 0 off the two squares claimed · leg 1 0 bad, leg 2 0 bad, 0 wrong endpoints · stages {"approach":3612,"search":1848,"withdraw":1176,"approach2":5159,"lunge":168,"caught":42}
+  PASS  13i  NOBODY_HERE_TEXT is one fixed module-const string, assigned to the banner exactly once, never built from a template, and SEARCH_SCRIPT_ONE_IN/HUNTER_SEARCH_MS are plain integer literals — never a function of stake/balance/streak/clock   NOBODY_HERE_TEXT = "NOBODY HERE" · declared once, ASSIGNED once (1), 5 code occurrences (decl + assign + the withdraw-teardown comparison + the export mirror, comments excluded) · SEARCH_SCRIPT_ONE_IN = 4 · HUNTER_SEARCH_MS = 350ms
+  PASS  13j  the false-relief banner does not outlive the hunter: it clears within a bounded number of frames once a script-B fake has withdrawn and is gone, and a script-B real still lands on the caught banner   fake: saw "NOBODY HERE" true, cleared 0 frame(s) after the hunter was gone, banner now "" · real: saw "NOBODY HERE" true, reached caught true, banner now "THE BUSTER GOT YOU"
+  FAIL  13k  script B: and the two are the same PICTURE, not just the same numbers — the hunter's own footprint on the canvas is byte-identical fake-vs-real for every frame before the turn   22 of 64 frames compared (0 skipped: 0 with no hunter, 42 off-register) · 107800 bytes of canvas weighed, 4900 per frame · 0 bytes differed · NOT STALE: the hunter's drawn position changed on 42 of the 43 leg-1 frame pairs, and the pixels the two sample windows SHARE changed on 41 of them — 0 frozen, 1 unanswerable tunnel step(s) with no shared pixel at all ([1273.6399564231076,315.2874362418197,"approach"] -> [332.1564088232221,303.69050908485815,"approach"], the two mouths) · 149892 overlap bytes weighed
+
+  11 · the meter across the whole-beat, and the seal
+  PASS  11a  the HUD meter never moves backwards across the whole-beat, and it is the event's own number   1063 dot events over 12 rounds · 12 whole-beats · 0 backwards, 0 HUD/event disagreements · the beat: rung 40(runup) -> 1(game), meter 10000bps -> 10035bps, and `rung` collapsed on 12 of 12
+  PASS  11b  a PAGE cannot reach the seal, the seed or the tape, and cannot poison the module   mid-round (runup) the state's keys are [phase,balanceLamports,wagerLamports,dotsEaten,pelletsEaten,pelletsEatenThisBoard,runupRung,rung,boardsCleared,dotsLeftOnBoard,pelletsLeftOnBoard,rope,fakeBusts,lastFakeBustDot,audit,history,outcome] · audit publishes hash ae71ca20f269c405... and serverSeedHex null · __privateSeam threw "swoobah-xlround: no private seam in a browser" · in this sloppy-mode page 3 poison attempts were INERT (nothing took) and 3/3 threw under 'use strict' · ropeCellForDraw(0) still [1,0]
+  PASS  11c  a PAGE cannot call commitWithSeed/commitSyncWithSeed — both refuse to exist where a document does   commitWithSeed threw "swoobah-xlround: no commitWithSeed in a browser" · commitSyncWithSeed threw "swoobah-xlround: no commitSyncWithSeed in a browser"
+
+  9 · the frame loop, counted
+  PASS  9a   nothing to animate, nothing to draw: ZERO frames a second   0 requestAnimationFrame calls in 1000ms
+  PASS  9b   the board's own drift still runs when it is not pinned (nothing was broken)   218 calls/s with the drift live and no round
+  PASS  9c   a round in flight drives the loop at the same page's measured display rate, with the drift pinned   189 delivered callbacks/s · display 238 Hz (4.20 ms) · ratio 0.794 · bound [130.9, 331.3]
+  PASS  9d   a hidden tab stops the loop dead, mid-round   0 calls/s with document.hidden === true
+  PASS  9e   and once the round is over the loop stops again   0 calls/s after the round settled (phase settled)
+  PASS  9f   no page errors and no failed requests anywhere in the run   clean · 1 console 404s, all favicon
+
+  54 of 54 assertions ran
+  50 passed · 4 failed · 35.9s  [control fasthunter]
+

@@ -1,0 +1,22 @@
+import puppeteer from 'puppeteer-core'
+import fs from 'node:fs'
+const EXE='C:/Program Files/Google/Chrome/Application/chrome.exe'
+const URL=process.env.URL||'http://localhost:5295/'
+const OUT='shots-autisk-r13'
+fs.mkdirSync(OUT,{recursive:true})
+const sleep=ms=>new Promise(r=>setTimeout(r,ms))
+const FOLDS=[[1920,1080],[1440,900],[1366,768],[1366,760],[1280,800],[1280,720],[1024,600],[940,800],[900,700]]
+const M=()=>{
+ const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();return{x:+r.x.toFixed(2),y:+r.y.toFixed(2),w:+r.width.toFixed(2),h:+r.height.toFixed(2)}}
+ const root=document.querySelector('.vend-root')
+ const cab=root?parseFloat(getComputedStyle(root).getPropertyValue('--vend-cab')):NaN
+ const tt=document.querySelector('.vend-turntable')
+ const con=document.querySelector('.vend-console')
+ const ttr=tt?tt.getBoundingClientRect():null
+ const body=ttr?{l:ttr.left+ttr.width*(42/520),r:ttr.left+ttr.width*(478/520)}:null
+ const cr=con?con.getBoundingClientRect():null
+ const seamExp=ttr?ttr.width*0.028:0
+ const flush=(body&&cr)?+(cr.left-(body.r+seamExp)).toFixed(3):null
+ const pair=(body&&cr)?{l:body.l,r:cr.right}:null
+ const layer=[...document.querySelectorAll('.vend-roomcam *')].find(e=>/room-templates|t1[0-9]-/.test(getComputedStyle(e).backgroundImage))
+ const lr=layer?layer.getBoundingClientRect():null

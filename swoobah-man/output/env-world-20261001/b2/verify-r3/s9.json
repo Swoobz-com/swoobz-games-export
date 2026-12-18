@@ -1,0 +1,124 @@
+{
+ "DEF": {
+  "name": "DEF",
+  "errs": [
+   "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "envReq": 0,
+  "errsAfter": [
+   "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+ },
+ "NEW": {
+  "name": "NEW-b4f4499a",
+  "errs": [
+   "console: EnvWorld: could not load sprites (inject-sprites); staying on the old board"
+  ],
+  "envReq": 97,
+  "st": {
+   "ready": false,
+   "failed": "sprites (inject-sprites)",
+   "settled": false,
+   "inflight": 0,
+   "zonesReady": [
+    false,
+    false
+   ]
+  },
+  "t": {
+   "thr": 1586,
+   "cbs": [
+    [
+     1587,
+     false
+    ]
+   ],
+   "live": 0,
+   "total": 2,
+   "con": [
+    [
+     1587,
+     "error",
+     "EnvWorld: could not load sprites (inject-sprites); staying on the old board"
+    ]
+   ],
+   "mode": "old"
+  },
+  "errsAfter": [
+   "console: EnvWorld: could not load sprites (inject-sprites); staying on the old board"
+  ],
+  "vsDEF": [
+   {
+    "pin": 0,
+    "diffPx": 793712,
+    "max": 29
+   },
+   {
+    "pin": 4200,
+    "diffPx": 793712,
+    "max": 29
+   },
+   {
+    "pin": 7000,
+    "diffPx": 793712,
+    "max": 29
+   },
+   {
+    "pin": 24382,
+    "diffPx": 793712,
+    "max": 29
+   }
+  ]
+ },
+ "OLD": {
+  "name": "OLD-2ae2f520",
+  "errs": [
+   "pageerror: inject-sprites"
+  ],
+  "envReq": 97,
+  "st": {
+   "ready": false,
+   "failed": null,
+   "settled": false,
+   "inflight": 0,
+   "zonesReady": [
+    true,
+    false
+   ]
+  },
+  "t": {
+   "thr": 1886,
+   "cbs": [],
+   "live": 1,
+   "total": 13,
+   "con": [],
+   "mode": "old"
+  },
+  "errsAfter": [
+   "pageerror: inject-sprites",
+   "console: EnvWorld: could not load load timed out (no progress for 4000 ms, 5601 ms measured; stage: sprites); staying on the old board"
+  ],
+  "vsDEF": [
+   {
+    "pin": 0,
+    "diffPx": 793712,
+    "max": 29
+   },
+   {
+    "pin": 4200,
+    "diffPx": 793712,
+    "max": 29
+   },
+   {
+    "pin": 7000,
+    "diffPx": 793712,
+    "max": 29
+   },
+   {
+    "pin": 24382,
+    "diffPx": 793712,
+    "max": 29
+   }
+  ]
+ }
+}

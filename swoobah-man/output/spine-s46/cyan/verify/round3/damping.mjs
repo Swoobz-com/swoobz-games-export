@@ -1,0 +1,7 @@
+import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';import {loadSkeleton,drawSkeleton,createCanvas} from '../../renderer-library.mjs';
+const V=path.dirname(fileURLToPath(import.meta.url)),H=path.resolve(V,'../..'),file=path.join(H,'cyan-physics.json'),doc=JSON.parse(fs.readFileSync(file));
+for(const s of doc.slots)if(s.name!=='bottom-wave'){s.attachment=null;for(const a of Object.values(doc.animations))delete a.slots?.[s.name];}
+const ld=await loadSkeleton({doc,file,imagesDir:path.join(H,'images-matte-v2')}),sp=ld.spine,sk=new sp.Skeleton(ld.skeletonData);sk.setSkinByName('front');sk.setToSetupPose();const st=new sp.AnimationState(new sp.AnimationStateData(ld.skeletonData));st.setAnimation(0,'idle',true);st.apply(sk);sk.updateWorldTransform(sp.Physics.update);
+function step(drive){if(drive){st.update(1/240);st.apply(sk);}sk.update(1/240);sk.updateWorldTransform(sp.Physics.update);}
+const dir=path.join(V,'physics');fs.mkdirSync(dir,{recursive:true});function paint(name){const c=createCanvas(600,560),x=c.getContext('2d');x.translate(300,520);x.scale(5,-5);drawSkeleton(x,ld,sk);fs.writeFileSync(path.join(dir,name+'.png'),c.toBuffer('image/png'));}
+for(let k=0;k<8160;k++)step(true);for(let k=0;k<=408;k++){if(k%8===0)paint('cycle-'+k/8);if(k<408)step(true);}for(let k=0;k<=720;k++){if(k%8===0)paint('hold-'+k/8);step(false);}console.log('source physics resimulated');

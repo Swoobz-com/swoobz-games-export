@@ -1,0 +1,82 @@
+VERDICT-quiet — S45 round 14 "14 stil" (quiet-box run to decide the r13 P95 blocker)
+Verifier: verotty (claude-opus-5). Date 2026-09-19. Read-only on the product; nothing was edited.
+
+VERDICT: INCOMPLETE — box not quiet. The blocker is NOT ruled on. Default-FAIL stands: the r13
+blocker (verify-r13/VERDICT.md:27 finding 1) remains UNDEMONSTRATED for a fourth round.
+
+1 · PRECONDITIONS (step 1) — ALL PASS, nothing differs
+  js/xlplay.js md5            a3ede3a5d6ca78d48c2cb6d6d68e81be   = required        PASS
+  HEAD                        7cef96ee9d52f95d53f8db6c3fd45b1403855cd4 (short 7cef96ee) = required  PASS
+  product at HEAD == 54c74e25 git rev-parse HEAD:./js/xlplay.js = 1ae7dced5866c183f96bec7f8ab89c5e19505d33
+                              git rev-parse 54c74e25:./js/xlplay.js = 1ae7dced5866c183f96bec7f8ab89c5e19505d33  PASS
+  (RESUME-2026-09-17.md:14 records HEAD cdbd5b88; cdbd5b88 is now HEAD~1 and 7cef96ee is docs-only
+   on top of it — the product blob is unchanged, so the § 1 tree state still holds.)
+
+2 · BOX STATE (step 2) — THE GATE THAT FAILED
+  Poll: every 30 s, 50 samples, 14:47:30 -> 15:12:15 local (24 min 45 s of the 25 min budget).
+  Raw log: quiet-poll.txt (this folder).
+  chrome.exe count START 24 · END 34 · min 24 · max 36 · reached 0 ZERO times.
+  The count ROSE during the wait (24 -> 27 -> 30 -> 36); Chrome was not being closed.
+  Refresh rate START 60,239 · END 60,239 — stable at the OS level for all 50 samples.
+
+  FINDING (new, and it explains r13's "Hz flips 60/182/238"): this box has TWO LIVE DISPLAYS at
+  DIFFERENT refresh rates, not one unstable monitor —
+    Parsec Virtual Display Adapter  2880x1800 @ 60 Hz   (parsecd running, 2 processes)
+    NVIDIA GeForce RTX 4070 SUPER   5120x1440 @ 239 Hz
+  The harness measures Hz from inside the page (hist13v-head.mjs:128-134 displayHzProbe, median
+  idle rAF delta), so the number it reports is whichever display the headed Chrome window lands
+  on. 60 Hz and ~239 Hz are both real and both present simultaneously; 182 is the intermediate a
+  window straddling/switching produces. verify-r13/VERDICT.md:24 reports 238.1 Hz "NB this machine
+  reported 60 Hz to two prior sessions" — that is this, and it is a property of the box, not noise.
+  Consequence: the applied gate changes with the window's display. frameVerdict
+  (hist13v-head.mjs:244-258) derives oneVsyncLimitMs from the measured cadence, so the same tree
+  can be scored against a 16.7 ms budget on one display and a 4.41 ms one-vsync limit on the other.
+
+3 · WHAT WAS RUN (exact commands) — NO measurement was run, by instruction
+  Preconditions / tree:
+    md5sum js/xlplay.js
+    git rev-parse HEAD ; git rev-parse HEAD:./js/xlplay.js ; git rev-parse 54c74e25:./js/xlplay.js
+  Quiet gate (x3 windows, 30 s period):
+    powershell -NoProfile -Command "... Get-Process chrome | Measure-Object).Count ;
+      Get-CimInstance Win32_VideoController | Select -ExpandProperty CurrentRefreshRate ..."
+  Box:
+    powershell -NoProfile -Command "Get-CimInstance Win32_VideoController | Select-Object Name,
+      CurrentRefreshRate,CurrentHorizontalResolution,CurrentVerticalResolution,VideoModeDescription"
+  Prep only (step 3, completed but unused):
+    cp verify-r13/primary/hist13v-head.mjs verify-r13/primary/hist13v-r13.mjs round14/quiet-run/
+      -> both copies md5 a6306083ca1501be053ba22e165cdca6
+    git -c core.autocrlf=false -c core.eol=lf archive HEAD ./ | tar -x -C /tmp/s45head14   (deleted)
+  NOT run: hist13v-head.mjs / hist13v-r13.mjs. No server was started. No PID was killed.
+  Port check after cleanup: 5188-5191 not listening. Temp head tree removed.
+
+4 · PER-PAIR TABLE (step 4/5)
+  | pair | cell | HEAD P95 | r13 P95 | s38 floor HEAD | s38 floor r13 | swing |
+  |------|------|----------|---------|----------------|---------------|-------|
+  | (none) | -- | -- | -- | -- | -- | -- |
+  Zero pairs were run: the step-2 gate is a precondition of step 4 and it never opened. Reporting
+  numbers taken on a 24-36 Chrome box would reproduce exactly the defect r13 was told to close
+  (verify-r13/VERDICT.md:24: the byte-identical s38 floor swung +43.20 ms, range -49.8...+125.7).
+
+5 · TWO THINGS THE PREP ESTABLISHED THAT ROUND 14 SHOULD KEEP
+  a. hist13v-head.mjs and hist13v-r13.mjs are BYTE-IDENTICAL (diff exit 0; both a6306083...). The
+     tree under test is selected only by the VGAME env var (hist13v-head.mjs:40), with PORT_XL:42
+     and VOUT:43 — so "head vs r13" is one env var, and mislabelling a run is a live risk. Any
+     round-14 runner must assert md5(VGAME/js/xlplay.js) inside each attempt and write it next to
+     the histogram.
+  b. `git archive HEAD` is NOT a valid head tree on this repo: it applies CRLF conversion the
+     working tree does not have, so EVERY file differs from the r13 tree, not just xlplay.js
+     (measured: serve.mjs 2b86ea45 working vs a9e65c68 archived; xlplay.js 18650781 vs 6af86769).
+     The head tree must be built with `git -c core.autocrlf=false -c core.eol=lf archive HEAD`,
+     which reproduces serve.mjs 2b86ea45 / xlround 974f4c02 / xlmath bfa9be3d byte-for-byte and
+     leaves js/xlplay.js as the ONLY difference. A prior round comparing an unconverted archive
+     against the working tree was comparing two trees that differ in every file.
+
+6 · NEXT (one action)
+  Tim's "14 stil" cannot execute on this box as specified: chrome.exe 0 was not reached in 25 min
+  AND a quiet Chrome would still leave two displays at 60/239 Hz, so "a stable reported refresh"
+  is not achievable by closing Chrome alone. Either (a) re-run "14 stil" with Chrome actually
+  closed and ONE display active (disconnect Parsec, or pin the harness window to the NVIDIA
+  display and assert the probed Hz is identical across all 12 attempts), or (b) switch to Tim's
+  "14 instrument" option (RESUME-2026-09-17.md:72-73): a floor-independent P95 criterion with the
+  byte-identical s38 cell as the null and any run whose null moves > 1 ms rejected. Option (b) is
+  now the better bet, because finding 2 shows the Hz instability is structural to this box.

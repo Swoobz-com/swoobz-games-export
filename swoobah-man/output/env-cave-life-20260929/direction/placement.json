@@ -1,0 +1,41 @@
+{
+ "_note": "Direction pass 2026-09-29 (motion-director). Coordinates = desktop world px of env-light-20260928/img-r3/board-desktop-C.png (1568x846). Phone px = 3.2157*x - 2758.6074, 3.2157*y (build-motion-preview.py:40-41). Times in ms of a 24 000 ms clock, 60 fps. Periods divide 24 s so the 24 s file loops. Starting scope, maker may shift sites <= 4 px if a mask test fails; record why.",
+ "clock": {"duration_ms": 24000, "fps": 60, "frames": 1440, "cast": "existing 12 s cast + pellet loop played twice, unchanged"},
+ "rooted_groups": [
+  {"id": "fA", "what": "stalked mushroom cluster on the back ledge", "roi": [398, 40, 472, 92], "fungus_px_bbox": [409, 52, 462, 85], "root_y": 86, "pivot_rule": "per stem: base pixel row where stem meets ledge; dx=0 at root", "period_ms": 4800, "phase_rad": 0.0, "tip_amp_px": 2.4, "top_lag_rad": 0.35, "per_stem_phase_jitter_rad": 0.4, "min_dist_walk_px": 3.0, "note": "ledge sits 3 px from board edge: warp + underplate must stay y<=88"},
+  {"id": "fB", "what": "stalked mushrooms in front of wall plume P1", "roi": [1288, 78, 1350, 148], "fungus_px_bbox": [1294, 81, 1343, 145], "root_y": 142, "period_ms": 6000, "phase_rad": 2.4, "tip_amp_px": 2.8, "top_lag_rad": 0.4, "per_stem_phase_jitter_rad": 0.35, "min_dist_walk_px": 20.2, "occludes": ["P1"]},
+  {"id": "fE", "what": "tall orb-stack + tendril cluster, left wall", "roi": [28, 532, 145, 670], "fungus_px_bbox": [33, 537, 139, 665], "root_y": 660, "period_ms": 8000, "phase_rad": 4.1, "tip_amp_px": 3.2, "top_lag_rad": 0.5, "per_stem_phase_jitter_rad": 0.5, "min_dist_walk_px": 25.3, "note": "orb stack = rigid caps riding a bending spine; tendrils bend individually"},
+  {"id": "fD", "status": "SKIPPED (blob cluster, no readable stems; keep still)", "roi": [1428, 430, 1506, 510]},
+  {"id": "fC", "status": "SKIPPED (soft blob, no stems)", "roi": [182, 192, 268, 252]}
+ ],
+ "loose_rocks": [
+  {"id": "R-a", "boulder_component": 3, "bbox": [1138, 421, 1155, 438], "area_px": 238, "pool_label": 23, "pool_max_L": 89.2, "phone_visible": true, "period_ms": 8000, "phase_rad": 0.9, "bob_px": 1.4, "tilt_deg": 3.0, "tilt_lead_rad": 1.571},
+  {"id": "R-b", "boulder_component": 2, "bbox": [994, 290, 1010, 301], "area_px": 135, "pool_label": 18, "pool_max_L": 92.6, "phone_visible": true, "period_ms": 12000, "phase_rad": 3.3, "bob_px": 1.2, "tilt_deg": 3.5, "tilt_lead_rad": 1.571},
+  {"id": "R-c", "boulder_component": "10+11 as one raft", "bbox": [286, 645, 332, 689], "area_px": 1106, "phone_visible": false, "period_ms": 6000, "phase_rad": 5.0, "bob_px": 1.6, "tilt_deg": 2.0, "tilt_lead_rad": 1.571, "edge_bubble": {"at_ms": [5200, 17200], "dur_ms": 700, "r_px": [0.8, 2.0], "site": "lava lip on the rock's lower-right edge"}},
+  {"_why_detached": "boulders mask = holes of the painted pool (build-light-compare-r2.py:130); a 3 px ring round each chosen component is 100 % painted lava; nearest walk pixel >= 25 px. Twin rocks #4/#5 (touching) and fixed stones/walls stay still."}
+ ],
+ "eruptions": [
+  {"id": "E1", "site": [1126, 363], "pool_label": 23, "phone_visible": true, "surround_L": 56.6, "clear_up_px": 46, "max_rise_px": 30, "lateral_max_px": 10},
+  {"id": "E2", "site": [786, 298], "pool_label": 20, "phone_visible": false, "surround_L": 49.2, "clear_up_px": 59, "max_rise_px": 38, "lateral_max_px": 10},
+  {"_clearance_rule": "every pixel of a +-10 px column above the site up to clear_up_px is painted pool, >= 8 px from the hotspot set (L*>=64.9), >= 10 px from any boulder"}
+ ],
+ "eruption_schedule_ms": [
+  {"site": "E1", "t0": 2400, "sparks": 4, "angles_deg": [-16, -4, 9, 20], "v0_px_s": [62, 70, 58, 66]},
+  {"site": "E2", "t0": 7600, "sparks": 5, "angles_deg": [-20, -9, 1, 11, 22], "v0_px_s": [70, 78, 84, 74, 66]},
+  {"site": "E1", "t0": 13300, "sparks": 3, "angles_deg": [-11, 3, 15], "v0_px_s": [66, 72, 60]},
+  {"site": "E2", "t0": 18900, "sparks": 6, "angles_deg": [-22, -13, -4, 5, 13, 23], "v0_px_s": [64, 76, 86, 82, 72, 62]},
+  {"_rule": "if the cast mask (+6 px) comes within 3 tiles of a site during [t0, t0+2700], shift t0 by +-1500 ms max; log it"}
+ ],
+ "eruption_event_ms": {"swell": [0, 900], "tension": [900, 1050], "burst": [1050, 1170], "spark_launch_stagger": 35, "spark_life": [1100, 1400], "crust_settle": [1170, 1570], "total_max": 2700},
+ "spark_model": {"y": "-v0*cos(a)/k*(1-exp(-k t))", "x": "v0*sin(a)/k*(1-exp(-k t))", "k_drag_per_s": 2.3, "core_sigma_px": 0.8, "core_L_cap": "min(surround+28, 80)", "hue": "yellow 75deg -> orange 50 -> red 35 while cooling", "fade": "full to 45 % of life, then L lift -> 0 (ease-in)", "no_trail": true},
+ "plumes": [
+  {"id": "P1", "what": "baked wall steam behind fB", "roi": [1318, 40, 1350, 96], "vent": [1330, 94], "rise_px_s": 7, "flow_cycle_ms": 3000, "sway_px": 1.5, "sway_period_ms": 8000, "alpha_max": 0.35, "min_dist_walk_px": 50.9},
+  {"id": "P2", "what": "baked wall steam from the vent above the top lane", "roi": [528, 40, 568, 96], "vent": [545, 94], "animated_only_above_y": 96, "rise_px_s": 6, "flow_cycle_ms": 3000, "sway_px": 1.2, "sway_period_ms": 12000, "alpha_max": 0.35, "note": "tail below the vent touches the board edge/pellets (min d_walk 0) -> stays baked"},
+  {"id": "pl2", "status": "REJECTED for motion: baked smoke lies ON lanes/pellets (2533 route px, 871 pellet px)", "roi": [1150, 280, 1230, 350]}
+ ],
+ "crops": {
+  "phone_camera": "existing phone view (focusCell 42,6; 1170x1641 phone px); contains R-a, R-b, E1, thief; NO rooted group, NO animated plume",
+  "desktop_fixed_preview_crop": [1000, 40, 1390, 440],
+  "details_desktop": {"fA": [395, 38, 475, 98], "fB_P1": [1285, 36, 1355, 150], "fE": [25, 528, 147, 672], "P2": [520, 36, 575, 100], "E1": [1100, 318, 1152, 378], "E2": [760, 250, 812, 310], "R-a": [1128, 412, 1165, 447], "R-c": [278, 638, 340, 696]}
+ }
+}

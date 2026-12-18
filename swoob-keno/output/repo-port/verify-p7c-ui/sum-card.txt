@@ -1,0 +1,145 @@
+﻿=== 360x664
+V01 no-picks                                 lines=1 bad=0/15 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Pick numbers first.
+V02 picks,default(off loss, no rounds)       lines=1 bad=0/15 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Choose how many rounds.
+V03 25 rounds, loss OFF                      lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 25 rounds, no loss limit. Tap STOP to end it.
+V05 100 rounds, loss OFF                     lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 100 rounds, no loss limit. Tap STOP to end it.
+V06 typed 1, loss OFF, field focused         lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 1 round, no loss limit. Tap STOP to end it.
+V06b typed 1, loss OFF, blurred              lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 1 round, no loss limit. Tap STOP to end it.
+V07 typed 500, loss OFF                      lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 500 rounds, no loss limit. Tap STOP to end it.
+V08 typed 501, loss OFF                      lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 500 rounds, no loss limit. Tap STOP to end it.
+V09 typed 501, loss 5                        lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 500 rounds. FIRE turns into STOP.
+V10 typed 1, loss 5                          lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 1 round. FIRE turns into STOP.
+V10b typed 1, loss 5 blurred                 lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 1 round. FIRE turns into STOP.
+V11-1 typed 1, loss 1                        lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 1 round. FIRE turns into STOP.
+V11-10 typed 1, loss 10                      lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 1 round. FIRE turns into STOP.
+V11-25 typed 1, loss 25                      lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 1 round. FIRE turns into STOP.
+V12 typed 500 loss 25                        lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 500 rounds. FIRE turns into STOP.
+V13 100, loss 25, unfocused                  lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 100 rounds. FIRE turns into STOP.
+V14 100, loss off                            lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 100 rounds, no loss limit. Tap STOP to end it.
+V15 typed 12abc                              lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 12 rounds, no loss limit. Tap STOP to end it.
+V16 typed 5000                               lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 500 rounds, no loss limit. Tap STOP to end it.
+targetsTyped1 n=20 small: none | notInView: none | hit<5: none
+targets100 n=20 small: none | notInView: none | hit<5: none
+oneRounds {"hits":[],"labelText":"Or type a number of rounds\nrounds","labelTextContent":"Or type a number of roundsrounds","unitAria":null,"unitDisplay":"block","unitRect":[212,147,108,15],"inputRect":[100,132,104,44],"inputVal":"1"}
+errs []
+=== 375x667
+V01 no-picks                                 lines=1 bad=0/15 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Pick numbers first.
+V02 picks,default(off loss, no rounds)       lines=1 bad=0/15 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Choose how many rounds.
+V03 25 rounds, loss OFF                      lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 25 rounds, no loss limit. Tap STOP to end it.
+V05 100 rounds, loss OFF                     lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 100 rounds, no loss limit. Tap STOP to end it.
+V06 typed 1, loss OFF, field focused         lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 1 round, no loss limit. Tap STOP to end it.
+V06b typed 1, loss OFF, blurred              lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 1 round, no loss limit. Tap STOP to end it.
+V07 typed 500, loss OFF                      lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 500 rounds, no loss limit. Tap STOP to end it.
+V08 typed 501, loss OFF                      lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 500 rounds, no loss limit. Tap STOP to end it.
+V09 typed 501, loss 5                        lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 500 rounds. FIRE turns into STOP.
+V10 typed 1, loss 5                          lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 1 round. FIRE turns into STOP.
+V10b typed 1, loss 5 blurred                 lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 1 round. FIRE turns into STOP.
+V11-1 typed 1, loss 1                        lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 1 round. FIRE turns into STOP.
+V11-10 typed 1, loss 10                      lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 1 round. FIRE turns into STOP.
+V11-25 typed 1, loss 25                      lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 1 round. FIRE turns into STOP.
+V12 typed 500 loss 25                        lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 500 rounds. FIRE turns into STOP.
+V13 100, loss 25, unfocused                  lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 100 rounds. FIRE turns into STOP.
+V14 100, loss off                            lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 100 rounds, no loss limit. Tap STOP to end it.
+V15 typed 12abc                              lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 12 rounds, no loss limit. Tap STOP to end it.
+V16 typed 5000                               lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 500 rounds, no loss limit. Tap STOP to end it.
+targetsTyped1 n=20 small: none | notInView: none | hit<5: none
+targets100 n=20 small: none | notInView: none | hit<5: none
+oneRounds {"hits":[],"labelText":"Or type a number of rounds\nrounds","labelTextContent":"Or type a number of roundsrounds","unitAria":null,"unitDisplay":"block","unitRect":[215,147,120,15],"inputRect":[103,132,104,44],"inputVal":"1"}
+errs []
+=== 390x844
+V01 no-picks                                 lines=1 bad=0/15 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Pick numbers first.
+V02 picks,default(off loss, no rounds)       lines=1 bad=0/15 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Choose how many rounds.
+V03 25 rounds, loss OFF                      lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 25 rounds, no loss limit. Tap STOP to end it.
+V05 100 rounds, loss OFF                     lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 100 rounds, no loss limit. Tap STOP to end it.
+V06 typed 1, loss OFF, field focused         lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 1 round, no loss limit. Tap STOP to end it.
+V06b typed 1, loss OFF, blurred              lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 1 round, no loss limit. Tap STOP to end it.
+V07 typed 500, loss OFF                      lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 500 rounds, no loss limit. Tap STOP to end it.
+V08 typed 501, loss OFF                      lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 500 rounds, no loss limit. Tap STOP to end it.
+V09 typed 501, loss 5                        lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 500 rounds. FIRE turns into STOP.
+V10 typed 1, loss 5                          lines=1 bad=0/15 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 1 round. FIRE turns into STOP.
+V10b typed 1, loss 5 blurred                 lines=1 bad=0/15 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 1 round. FIRE turns into STOP.
+V11-1 typed 1, loss 1                        lines=1 bad=0/15 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 1 round. FIRE turns into STOP.
+V11-10 typed 1, loss 10                      lines=1 bad=0/15 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 1 round. FIRE turns into STOP.
+V11-25 typed 1, loss 25                      lines=1 bad=0/15 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 1 round. FIRE turns into STOP.
+V12 typed 500 loss 25                        lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 500 rounds. FIRE turns into STOP.
+V13 100, loss 25, unfocused                  lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 100 rounds. FIRE turns into STOP.
+V14 100, loss off                            lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 100 rounds, no loss limit. Tap STOP to end it.
+V15 typed 12abc                              lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 12 rounds, no loss limit. Tap STOP to end it.
+V16 typed 5000                               lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 500 rounds, no loss limit. Tap STOP to end it.
+targetsTyped1 n=20 small: none | notInView: none | hit<5: none
+targets100 n=20 small: none | notInView: none | hit<5: none
+oneRounds {"hits":[],"labelText":"Or type a number of rounds\nrounds","labelTextContent":"Or type a number of roundsrounds","unitAria":null,"unitDisplay":"block","unitRect":[230,153,120,15],"inputRect":[118,138,104,44],"inputVal":"1"}
+errs []
+=== 412x915
+V01 no-picks                                 lines=1 bad=0/15 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Pick numbers first.
+V02 picks,default(off loss, no rounds)       lines=1 bad=0/15 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Choose how many rounds.
+V03 25 rounds, loss OFF                      lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 25 rounds, no loss limit. Tap STOP to end it.
+V05 100 rounds, loss OFF                     lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 100 rounds, no loss limit. Tap STOP to end it.
+V06 typed 1, loss OFF, field focused         lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 1 round, no loss limit. Tap STOP to end it.
+V06b typed 1, loss OFF, blurred              lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 1 round, no loss limit. Tap STOP to end it.
+V07 typed 500, loss OFF                      lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 500 rounds, no loss limit. Tap STOP to end it.
+V08 typed 501, loss OFF                      lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 500 rounds, no loss limit. Tap STOP to end it.
+V09 typed 501, loss 5                        lines=1 bad=0/15 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 500 rounds. FIRE turns into STOP.
+V10 typed 1, loss 5                          lines=1 bad=0/15 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 1 round. FIRE turns into STOP.
+V10b typed 1, loss 5 blurred                 lines=1 bad=0/15 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 1 round. FIRE turns into STOP.
+V11-1 typed 1, loss 1                        lines=1 bad=0/15 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 1 round. FIRE turns into STOP.
+V11-10 typed 1, loss 10                      lines=1 bad=0/15 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 1 round. FIRE turns into STOP.
+V11-25 typed 1, loss 25                      lines=1 bad=0/15 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 1 round. FIRE turns into STOP.
+V12 typed 500 loss 25                        lines=1 bad=0/15 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 500 rounds. FIRE turns into STOP.
+V13 100, loss 25, unfocused                  lines=1 bad=0/15 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 100 rounds. FIRE turns into STOP.
+V14 100, loss off                            lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 100 rounds, no loss limit. Tap STOP to end it.
+V15 typed 12abc                              lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 12 rounds, no loss limit. Tap STOP to end it.
+V16 typed 5000                               lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 500 rounds, no loss limit. Tap STOP to end it.
+targetsTyped1 n=20 small: none | notInView: none | hit<5: none
+targets100 n=20 small: none | notInView: none | hit<5: none
+oneRounds {"hits":[],"labelText":"Or type a number of rounds\nrounds","labelTextContent":"Or type a number of roundsrounds","unitAria":null,"unitDisplay":"block","unitRect":[252,153,120,15],"inputRect":[140,138,104,44],"inputVal":"1"}
+errs []
+=== 430x932
+V01 no-picks                                 lines=1 bad=0/15 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Pick numbers first.
+V02 picks,default(off loss, no rounds)       lines=1 bad=0/15 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Choose how many rounds.
+V03 25 rounds, loss OFF                      lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 25 rounds, no loss limit. Tap STOP to end it.
+V05 100 rounds, loss OFF                     lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 100 rounds, no loss limit. Tap STOP to end it.
+V06 typed 1, loss OFF, field focused         lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 1 round, no loss limit. Tap STOP to end it.
+V06b typed 1, loss OFF, blurred              lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 1 round, no loss limit. Tap STOP to end it.
+V07 typed 500, loss OFF                      lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 500 rounds, no loss limit. Tap STOP to end it.
+V08 typed 501, loss OFF                      lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 500 rounds, no loss limit. Tap STOP to end it.
+V09 typed 501, loss 5                        lines=1 bad=0/15 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 500 rounds. FIRE turns into STOP.
+V10 typed 1, loss 5                          lines=1 bad=0/15 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 1 round. FIRE turns into STOP.
+V10b typed 1, loss 5 blurred                 lines=1 bad=0/15 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 1 round. FIRE turns into STOP.
+V11-1 typed 1, loss 1                        lines=1 bad=0/15 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 1 round. FIRE turns into STOP.
+V11-10 typed 1, loss 10                      lines=1 bad=0/15 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 1 round. FIRE turns into STOP.
+V11-25 typed 1, loss 25                      lines=1 bad=0/15 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 1 round. FIRE turns into STOP.
+V12 typed 500 loss 25                        lines=1 bad=0/15 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 500 rounds. FIRE turns into STOP.
+V13 100, loss 25, unfocused                  lines=1 bad=0/15 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 100 rounds. FIRE turns into STOP.
+V14 100, loss off                            lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 100 rounds, no loss limit. Tap STOP to end it.
+V15 typed 12abc                              lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 12 rounds, no loss limit. Tap STOP to end it.
+V16 typed 5000                               lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 500 rounds, no loss limit. Tap STOP to end it.
+targetsTyped1 n=20 small: none | notInView: none | hit<5: none
+targets100 n=20 small: none | notInView: none | hit<5: none
+oneRounds {"hits":[],"labelText":"Or type a number of rounds\nrounds","labelTextContent":"Or type a number of roundsrounds","unitAria":null,"unitDisplay":"block","unitRect":[270,153,120,15],"inputRect":[158,138,104,44],"inputVal":"1"}
+errs []
+=== 1440x900
+V01 no-picks                                 lines=1 bad=0/15 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Pick numbers first.
+V02 picks,default(off loss, no rounds)       lines=1 bad=0/15 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Choose how many rounds.
+V03 25 rounds, loss OFF                      lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 25 rounds, no loss limit. Tap STOP to end it.
+V05 100 rounds, loss OFF                     lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 100 rounds, no loss limit. Tap STOP to end it.
+V06 typed 1, loss OFF, field focused         lines=1 bad=0/15 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 1 round, no loss limit. Tap STOP to end it.
+V06b typed 1, loss OFF, blurred              lines=1 bad=0/15 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 1 round, no loss limit. Tap STOP to end it.
+V07 typed 500, loss OFF                      lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 500 rounds, no loss limit. Tap STOP to end it.
+V08 typed 501, loss OFF                      lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 500 rounds, no loss limit. Tap STOP to end it.
+V09 typed 501, loss 5                        lines=1 bad=0/15 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 500 rounds. FIRE turns into STOP.
+V10 typed 1, loss 5                          lines=1 bad=0/15 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 1 round. FIRE turns into STOP.
+V10b typed 1, loss 5 blurred                 lines=1 bad=0/15 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 1 round. FIRE turns into STOP.
+V11-1 typed 1, loss 1                        lines=1 bad=0/15 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 1 round. FIRE turns into STOP.
+V11-10 typed 1, loss 10                      lines=1 bad=0/15 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 1 round. FIRE turns into STOP.
+V11-25 typed 1, loss 25                      lines=1 bad=0/15 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 1 round. FIRE turns into STOP.
+V12 typed 500 loss 25                        lines=1 bad=0/15 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 500 rounds. FIRE turns into STOP.
+V13 100, loss 25, unfocused                  lines=1 bad=0/15 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 100 rounds. FIRE turns into STOP.
+V14 100, loss off                            lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 100 rounds, no loss limit. Tap STOP to end it.
+V15 typed 12abc                              lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 12 rounds, no loss limit. Tap STOP to end it.
+V16 typed 5000                               lines=2 bad=0/30 ovField=false outCard=false outView=false scrolls=- more=false font=18px unit=rounds | Runs 500 rounds, no loss limit. Tap STOP to end it.
+targetsTyped1 n=20 small: none | notInView: none | hit<5: none
+targets100 n=20 small: none | notInView: none | hit<5: none
+oneRounds {"hits":[],"labelText":"Or type a number of rounds\nrounds","labelTextContent":"Or type a number of roundsrounds","unitAria":null,"unitDisplay":"block","unitRect":[1086,231,120,15],"inputRect":[974,216,104,44],"inputVal":"1"}
+errs []
+

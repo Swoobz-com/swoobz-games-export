@@ -1,0 +1,124 @@
+{
+ "slot": "mouth",
+ "bone": "mouth",
+ "bone_setup_face_local": [
+  0.052,
+  -14.462
+ ],
+ "texel_density_px_per_rig": 9.6116,
+ "game_px_per_rig_unit": 0.5,
+ "shapes_rig_units": {
+  "smile": {
+   "hw": 6.0,
+   "y_mid": -1.6,
+   "rise": 3.0,
+   "t_mid": 1.85,
+   "t_taper": 0.45
+  },
+  "grin": {
+   "hw": 8.0,
+   "top_mid": 0.9,
+   "top_rise": 1.7,
+   "depth": 7.2,
+   "rim": 1.4,
+   "tongue": [
+    0.6,
+    -5.4,
+    4.6,
+    2.9
+   ]
+  }
+ },
+ "colours": {
+  "top": [
+   15.0,
+   64.0,
+   75.0
+  ],
+  "bottom": [
+   27.0,
+   80.0,
+   89.0
+  ],
+  "tongue": [
+   52.0,
+   140.0,
+   150.0
+  ]
+ },
+ "note": "x, y = region centre relative to the mouth bone (rig units), same convention as the S46 mouth (0,0 front / 3.5,0 side). Keep the attachment NAME per skin; the side skin points the same name at the -side png.",
+ "attachments": {
+  "mouth-o": {
+   "front": {
+    "x": 0.0,
+    "y": 0.0,
+    "width": 10.092,
+    "height": 8.636,
+    "path": "mouth-o",
+    "plate_px": [
+     97,
+     83
+    ]
+   },
+   "side": {
+    "x": 3.5,
+    "y": 0.0,
+    "width": 10.092,
+    "height": 8.636,
+    "path": "mouth-o-side",
+    "plate_px": [
+     97,
+     83
+    ]
+   }
+  },
+  "mouth-smile": {
+   "front": {
+    "x": 0.0193,
+    "y": 0.0661,
+    "width": 16.4385,
+    "height": 9.4678,
+    "path": "mouth-smile",
+    "plate_px": [
+     158,
+     91
+    ]
+   },
+   "side": {
+    "x": 3.5193,
+    "y": 0.0661,
+    "width": 16.4385,
+    "height": 9.4678,
+    "path": "mouth-smile-side",
+    "plate_px": [
+     158,
+     91
+    ]
+   }
+  },
+  "mouth-grin": {
+   "front": {
+    "x": 0.0076,
+    "y": -2.0344,
+    "width": 18.4153,
+    "height": 12.0688,
+    "path": "mouth-grin",
+    "plate_px": [
+     177,
+     116
+    ]
+   },
+   "side": {
+    "x": 3.5076,
+    "y": -2.0344,
+    "width": 18.4153,
+    "height": 12.0688,
+    "path": "mouth-grin-side",
+    "plate_px": [
+     177,
+     116
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,262 @@
+<title>Swoob Keno Havenplaten</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --coal:#12161c; --coal-2:#1b2028; --plank:#c39a6a; --plank-deep:#8a643e;
+    --lagoon:#3fbfc9; --lagoon-deep:#1e7f8a; --sand:#f0e2c8; --ink:#f3ede3; --ink-dim:#a9a49a;
+    --ok:#6fcf8c; --warn:#f0b35a; --bad:#ef7a6a;
+    --bg:var(--coal); --surface:var(--coal-2); --text:var(--ink); --muted:var(--ink-dim); --line:#2b323c;
+  }
+  :root:not([data-theme="dark"]) { --bg:var(--coal); --surface:var(--coal-2); --text:var(--ink); --muted:var(--ink-dim); }
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:15px;line-height:1.5}
+  .wrap{max-width:1280px;margin:0 auto;padding:32px 24px 80px}
+  h1{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:clamp(40px,6vw,72px);letter-spacing:.01em;line-height:.95;margin:0;text-transform:uppercase;text-wrap:balance}
+  h1 span{color:var(--lagoon)}
+  h2{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:28px;letter-spacing:.02em;text-transform:uppercase;margin:0 0 12px;color:var(--plank)}
+  .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  header{display:grid;gap:12px;margin-bottom:36px}
+  header p{max-width:62ch;margin:0;color:var(--muted)}
+  section{margin-top:56px}
+  .hero{position:relative;border:1px solid var(--line);background:#000}
+  .hero img{display:block;width:100%;height:auto}
+  .cap{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted);margin-top:8px}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:860px){.pair{grid-template-columns:1fr}}
+  .pair figure{margin:0}
+  .pair img{display:block;width:100%;height:auto;border:1px solid var(--line)}
+  figcaption{margin-top:8px;font-size:13px}
+  figcaption b{font-family:"IBM Plex Mono",monospace;font-weight:500;color:var(--plank)}
+  table{border-collapse:collapse;width:100%;font-family:"IBM Plex Mono",monospace;font-size:13px;font-variant-numeric:tabular-nums}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-weight:500;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;font-size:11px}
+  td.n{text-align:right}
+  .pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;letter-spacing:.08em}
+  .ok{background:rgba(111,207,140,.15);color:var(--ok)} .warn{background:rgba(240,179,90,.15);color:var(--warn)} .bad{background:rgba(239,122,106,.15);color:var(--bad)}
+  .tw{overflow-x:auto}
+  .ask{background:var(--surface);padding:16px 20px;margin-top:16px}
+  .ask h3{margin:0 0 6px;font-size:13px;font-family:"IBM Plex Mono",monospace;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--lagoon)}
+  .ask ol{margin:8px 0 0 18px;padding:0}
+  .ask li{margin:4px 0}
+  .money{font-family:"IBM Plex Mono",monospace;color:var(--sand)}
+  .phone{display:grid;grid-template-columns:minmax(220px,320px) 1fr;gap:24px;align-items:start}
+  @media(max-width:700px){.phone{grid-template-columns:1fr}}
+  .phone img{width:100%;border:1px solid var(--line);display:block}
+  .todo{border:1px dashed var(--line);padding:16px;color:var(--muted);font-size:14px}
+</style>
+<div class="wrap">
+<header>
+  <div class="eyebrow">Swoob Keno · art ronde 3 · 19 sep 2026 · sessie 4 gesloten 20 sep · Tim heeft nog niets bekeken of beantwoord · vragen in HANDOFF 🟥 §4</div>
+  <h1>De haven <span>onder het bord</span></h1>
+  <p>Wat er vandaag is gebouwd, wat de meetlat zegt en waar jouw oordeel nodig is. Alles op deze pagina is een echte render: de plaat zoals gegenereerd, en de plaat met de LIVE game-chrome er overheen (DOM-capture, geen mockup).</p>
+</header><section id="lit-local-finish-20260921"><h2>Vlotlicht: INSTALLED</h2><p>Acht gates PASS. Tint44–50° is de geldende grens;45–48° is ingetrokken. $0 extra; generaties totaal$0,30. De afgekeurde vlakke kaart blijft bewaard.</p><div class="hero"><img src="../deck/composite-proof-lit.png" alt="Geïnstalleerde lichtvlotten1 13 28 met gesloten kisten"></div><p>Statische live-rect compositie uit het geïnstalleerde PNG, geen nieuwe DOM-capture. Geen onafhankelijke artgoedkeuring geclaimd.</p><table><thead><tr><th>Gate</th><th>Waarde</th><th>Doel</th><th>Status</th></tr></thead><tbody><tr><td>hot_centre_L</td><td>214.932</td><td>200..220; local aim212..218</td><td>PASS</td></tr><tr><td>mean_face_L</td><td>205.157</td><td>185..215; local aim195..212</td><td>PASS</td></tr><tr><td>face_hue_degrees</td><td>44.723</td><td>44..50</td><td>PASS</td></tr><tr><td>centre_to_edge_deltaL</td><td>30.232</td><td>>=25</td><td>PASS</td></tr><tr><td>highpass_energy_ratio</td><td>1.070</td><td>>=0.6</td><td>PASS</td></tr><tr><td>log_deltaL_abs</td><td>14.556</td><td><=20</td><td>PASS</td></tr><tr><td>alpha_edge_green_excess_max_255</td><td>0.000</td><td><2</td><td>PASS</td></tr><tr><td>alpha_IoU</td><td>1.000</td><td>>=0.98</td><td>PASS</td></tr></tbody></table><p>Installed SHA256: f23c41586a4616a45b0f442fd1472641157f57e0b7670cee06b431b63de1a199<br>Rejected flat card SHA256: 358f2cdbd9f9c3571fcbbdd8699677ae1f538e44433718f28e5ec71d7e807f03</p><p><a href="../deck/chest-work/lit-local-finish-numbers.json">Metingen en herkomst</a></p></section>
+
+<!-- PHONE-D14-20260921 START -->
+<section id="phone-d14-20260921">
+<h2>Telefoonhaven: twee proeven afgekeurd</h2>
+<p><b>PARTIAL / FAIL. $0,30 besteed van $0,60. Geen 4K-run, geen goedkeuring, niet aangesloten in de game.</b> De kandidaat <a href="../backdrop/phone-d14.png">phone-d14.png</a> is de eerste native-portretproef met een uniforme helderheidscorrectie. De schepen komen nog onder de eerste rij vlotten. De tweede proef zet een steiger in het bord en verandert het fort. Na twee mislukte proeven is de generatie gestopt.</p>
+<div class="pair">
+<figure><a href="../backdrop/revision-20260921-phone/pixel7-412x915-live-composite.png"><img src="../backdrop/revision-20260921-phone/pixel7-412x915-live-composite.png" alt="Pixel 7 echte DOM-proef met afgekeurde havenplaat"></a><figcaption><b>Pixel 7, 412 × 915.</b> Echte Chromium-capture met tijdelijk vervangen achtergrond. De bestaande raft_cell.png staat op de actuele cellen.</figcaption></figure>
+<figure><a href="../backdrop/revision-20260921-phone/iphone14pro-390x844-live-composite.png"><img src="../backdrop/revision-20260921-phone/iphone14pro-390x844-live-composite.png" alt="iPhone 14 Pro echte DOM-proef met afgekeurde havenplaat"></a><figcaption><b>iPhone 14 Pro, 390 × 844.</b> Center-cover zonder uitrekken. Schepen overlappen nog het bord; grijze laddertekst verliest contrast op het water.</figcaption></figure>
+</div>
+<h3>Metingen op phone-d14.png</h3>
+<p>L = BT.709-luma 0–255. Bordmetingen hieronder: CSS-viewportpixels na center-cover, met de aangeleverde live-rects.json. Proxy = warmbruine pixels of L&lt;65 of HSV-verzadiging&lt;0,12; dit is geen objectherkenning. Native bronpixeltellingen staan apart in numbers.json. Topband: werkelijke DOM-pillrechthoek.</p>
+<table><thead><tr><th>Gate</th><th>Pixel 7</th><th>iPhone 14 Pro</th><th>Uitkomst</th></tr></thead><tbody>
+<tr><td>Portretaspect; afwijking ≤2%</td><td colspan="2">1239 × 2752; 0,450218; afwijking 0,0123%</td><td>PASS</td></tr>
+<tr><td>Hele plaat L&lt;22 ≤12%</td><td colspan="2">1,027%</td><td>PASS</td></tr>
+<tr><td>Bord hout/UI-proxy &lt;500</td><td>5186</td><td>1303</td><td>FAIL</td></tr>
+<tr><td>Bord gemiddelde L 150–190</td><td>178,84</td><td>179,51</td><td>PASS</td></tr>
+<tr><td>Structuur onder pill; L-standaardafwijking</td><td>52.14</td><td>69.59</td><td>PASS proxy</td></tr>
+<tr><td>Hoogdoorlaat bord / omringend water 0,67–1,5</td><td>1,183</td><td>0,833</td><td>PASS numeriek</td></tr>
+<tr><td>Volledig bord vrij van objecten</td><td>schepen in rij 1</td><td>schepen in rij 1</td><td>FAIL</td></tr>
+</tbody></table>
+<p>De aangeleverde bordhoogtes wijken af van de huidige DOM: Pixel 7 568 → 529,5 px; iPhone 463 → 500,625 px. Beide geometrieën zijn vastgelegd. De montage bevat ook DOM-celklonen op alle bevroren posities, zodat de bronrechthoeken apart controleerbaar blijven. Geen JS/CSS-bronbestand gewijzigd; phone.png behouden. Poort 5337 is na de captures gestopt; 5332 is niet aangeraakt.</p>
+<div class="hero"><a href="../backdrop/revision-20260921-phone/qa_montage.png"><img src="../backdrop/revision-20260921-phone/qa_montage.png" alt="Twee afgekeurde generaties en vier actuele of bevroren telefooncomposities"></a></div>
+<p class="cap">Montage door maker bekeken. Eerste proef: d14-materialen herkenbaar, maar schepen te laag. Tweede proef: vlakker water, ander fort en steiger in bord. Onafhankelijke artkeuring ontbreekt.</p>
+<p>Jev kandidaatkeuze: proof1_graded 0,99, confidence 0,99. Status: partial_failed_candidate 0,99, confidence 0,98. Deze beoordeling gebruikte de makerwaarnemingen en cijfers, geen onafhankelijke beeldinspectie.</p>
+<p><a href="../backdrop/revision-20260921-phone/numbers.json">Alle cijfers en restpunten</a> · <a href="../backdrop/revision-20260921-phone/PACK-LOG.json">Exacte prompts, model, seeds, URLs en kosten</a> · <a href="../backdrop/revision-20260921-phone/geometry-guide-9x16.png">Portretguide</a> · <a href="../backdrop/revision-20260921-phone/live-geometry.json">Actuele DOM-rechthoeken</a> · <a href="../backdrop/revision-20260921-phone/pixel7-412x915-frozen-rects-composite.png">Pixel 7 bevroren posities</a> · <a href="../backdrop/revision-20260921-phone/iphone14pro-390x844-frozen-rects-composite.png">iPhone bevroren posities</a></p>
+</section>
+<!-- PHONE-D14-20260921 END -->
+
+
+
+
+<!-- CHEST-RAFT-DELIVERY-20260921 START -->
+<section id="chest-raft-delivery-20260921">
+<h2>Nieuw: lichte vlotten en drie kiststanden</h2>
+<p><b>$0,45 besteed / $0,75 limiet. Drie generaties, negen PNG-lagen. PARTIAL: assets gemeten; onafhankelijke artkeuring en DOM-cijfercontrole ontbreken.</b> Het vlot blijft licht. Cijfers en hun donkere contour komen uit de DOM, niet uit de sprite. De eerste kistsheet miste de draagringen; een gerichte correctie heeft die teruggebracht.</p>
+<div class="hero"><a href="../deck/composite-proof-chest.png"><img src="../deck/composite-proof-chest.png" alt="Links drie bootpicks en twee gesloten kisten, rechts dezelfde kisten open met munten"></a></div>
+<p class="cap">Twee panelen van 1440 x 900 op de bevroren live-rects: rij 1 idle, boten op 10/12/14, hits op 26/28. Statische Pillow-compositie, GEEN live DOM-capture. De bovenste rij raakt nog de bestaande grote schepen; achtergrond en layout zijn niet aangepast.</p>
+<figure><img src="../deck/chest-88px-proof.png" width="720" height="170" alt="Native88px cellen met idle boot gesloten halfopen open en muntburst"><figcaption>Native 88px-proef, door maker bekeken: dekselstanden zijn visueel verschillend. Dit is geen onafhankelijke goedkeuring.</figcaption></figure>
+<div class="hero"><a href="../deck/qa_montage_chest.png"><img src="../deck/qa_montage_chest.png" alt="Alle lagen op checkerboard met d14 referentie en gedeelde kistbody"></a></div>
+<h3>Metingen op geleverde bestanden</h3>
+<p>L = BT.709 luma 0-255; S = HSV 0-255; hue in graden. Groenrest aan alle negen alfakanten: maximaal <b>0/255, PASS</b>. Gedeelde body: reassemblagefout 0,000%. Crème tegen #2A1408 is analytisch14,113:1; echte DOM-pixels moeten nog worden gemeten.</p>
+<div class="tw"><table><thead><tr><th>Meting</th><th>Waarde</th><th>Doel</th><th>Resultaat</th></tr></thead><tbody><tr><td>idle_face_L</td><td>140.337 </td><td>135..145</td><td>PASS</td></tr><tr><td>idle_face_S</td><td>118.099 </td><td>110..125</td><td>PASS</td></tr><tr><td>logs_vs_face_deltaL</td><td>0.973 </td><td><=20</td><td>PASS</td></tr><tr><td>taper</td><td>1.754 %</td><td><=6pct</td><td>PASS</td></tr><tr><td>canvas_width</td><td>352.000 px</td><td>352</td><td>PASS</td></tr><tr><td>aspect</td><td>1.100 </td><td>1.10</td><td>PASS</td></tr><tr><td>left_log_width</td><td>12.216 %</td><td>12..14pct</td><td>PASS</td></tr><tr><td>right_log_width</td><td>13.352 %</td><td>12..14pct</td><td>PASS</td></tr><tr><td>face_width</td><td>74.432 %</td><td>>=72pct</td><td>PASS</td></tr><tr><td>lit_face_L</td><td>210.021 </td><td>200..220</td><td>PASS</td></tr><tr><td>lit_face_hue</td><td>47.081 degrees</td><td>44..50deg</td><td>PASS</td></tr><tr><td>lit_log_deltaL</td><td>0.000 </td><td><=15</td><td>PASS</td></tr><tr><td>raft_alpha_IoU</td><td>1.000 </td><td>>=0.98</td><td>PASS</td></tr><tr><td>plank_vs_outline_contrast_min</td><td>3.801 :1</td><td>>=3</td><td>PASS</td></tr><tr><td>bloom_reach</td><td>27.000 sourcepx</td><td>20..30sourcepx</td><td>PASS</td></tr><tr><td>shadow_L_reduction_peak</td><td>45.098 %</td><td>45pct +/-0.5</td><td>PASS</td></tr><tr><td>shadow_falloff_88px</td><td>13.500 displaypx</td><td>12..16displaypx</td><td>PASS</td></tr><tr><td>chest_body_IoU_min</td><td>1.000 </td><td>>=0.95</td><td>PASS</td></tr><tr><td>chest_body_width</td><td>61.364 %</td><td>60..70pct</td><td>PASS</td></tr><tr><td>chest_minimum_canvas_margin</td><td>15.057 %</td><td>>=15pct</td><td>PASS</td></tr><tr><td>coin_count</td><td>10.000 </td><td>8..12</td><td>PASS</td></tr></tbody></table></div>
+<h3>Headroom apart gehouden</h3>
+<p>De lichte raft faalt de generieke rust-bodygate (maxkanaal gemiddeld hoogstens148). De expliciete d14-helderheid is behouden. Lit en losse munten zijn effectlagen; hun waarden staan er eerlijk bij, niet als rust-body-PASS.</p>
+<table><thead><tr><th>Laag</th><th>Gemiddeld maxkanaal</th><th>S 0-1</th><th>Generieke rustgate</th></tr></thead><tbody><tr><td>raft_cell.png</td><td>168.28</td><td>0.463</td><td>FAIL</td></tr><tr><td>raft_cell_lit.png</td><td>200.84</td><td>0.486</td><td>FAIL</td></tr><tr><td>chest_closed.png</td><td>140.21</td><td>0.825</td><td>PASS</td></tr><tr><td>chest_mid.png</td><td>145.75</td><td>0.824</td><td>PASS</td></tr><tr><td>chest_open.png</td><td>126.01</td><td>0.843</td><td>PASS</td></tr><tr><td>chest_coins.png</td><td>237.69</td><td>0.739</td><td>FAIL</td></tr></tbody></table>
+<p>Bodybreedte216px, binnen60-70% van352; kleiner dan de geschatte240px om ook15% dekselmarge te houden. Geen numeralen, water of schaduw in de kisten ingebakken. Schaduwen en lichtkrans zijn losse lagen. Nominale dekselhoeken komen uit de prompt, niet uit een geometrisch3D-meetmodel.</p>
+<p>Jev: partial_producer_evidence1,00 (confidence1,00). Noul op de tekstuele leesbaarheidswaarneming0,57; Jev heeft de beelden niet zelfstandig beoordeeld.</p>
+<p><a href="../deck/chest-work/numbers.json">Alle waarden en restpunten</a> | <a href="../deck/meta.json">Offsets en ankers</a> | <a href="../deck/chest-work/PACK-LOG.json">Prompts, seeds, URLs en kosten</a> | <a href="../deck/cut_chest_raft.py">Herhaalbare cutter</a></p>
+</section>
+<!-- CHEST-RAFT-DELIVERY-20260921 END -->
+
+
+
+
+
+<!-- NATIVE-WATER-20260920 START -->
+<section id="d14-native-water-20260920">
+<h2>Nieuw: 48 oude vlotten verwijderd</h2>
+<p><b>20 september 2026 · lokale beeldbewerking $0,00 · PARTIAL.</b> De nieuwe achtergrond is een PNG van 2752 × 1536 pixels. Buiten het masker is geen pixel gewijzigd. Het oorspronkelijke vlotgebied bevat nu 0 houtkleurpixels. De letterlijke live-bordrechthoek bevat nog 59.093 houtkleurpixels van de bestaande schepen; die vallen buiten het reparatiemasker en zijn behouden.</p>
+<div class="pair">
+<figure><a href="../backdrop/revision-20260919/d14/desktop-proof-native.png"><img src="../backdrop/revision-20260919/d14/desktop-proof-native.png" alt="Voor: d14 met 48 ingebakken genummerde vlotten"></a><figcaption><b>Voor</b> · originele native plaat.</figcaption></figure>
+<figure><a href="../backdrop/revision-20260919/d14/desktop-proof-native-water.png"><img src="../backdrop/revision-20260919/d14/desktop-proof-native-water.png" alt="Na: d14 met doorlopend turquoise water in plaats van de oude vlotten"></a><figcaption><b>Na</b> · lokale waterpatches; schepen, muren en steigers ongewijzigd.</figcaption></figure>
+</div>
+<p>Werkwijze: 48 afzonderlijke houtcontouren, 12 px dilatatie en 18 px extra onderruimte voor contactschaduw. Bestaande waterpatches van 256 × 208 px, 64 px overlap, Poisson-kleurcorrectie op native resolutie. Geen opschaling, geen generatieve beeldcall. Jev koos klasse b: kans 1,00; confidence 1,00.</p>
+<div class="tw"><table><thead><tr><th>Meting / meetgebied</th><th>Voor</th><th>Na</th><th>Poort</th></tr></thead><tbody>
+<tr><td>PNG-signatuur en native afmetingen</td><td>2752 × 1536</td><td>2752 × 1536 PNG</td><td>PASS</td></tr>
+<tr><td>Gewijzigde pixels buiten masker</td><td>0</td><td>0</td><td>PASS · exact gelijk</td></tr>
+<tr><td>Gemiddelde |ΔH|, 48 gepaarde binnen-/buitenringen van 8 px</td><td>0.662°</td><td>0.440°</td><td>PASS · &lt; 4°</td></tr>
+<tr><td>Gemiddelde |ΔY′|, dezelfde ringen, 0–255</td><td>1.604</td><td>1.278</td><td>PASS · &lt; 6</td></tr>
+<tr><td>Hoogfrequente energie in masker / aangrenzend water, σ=3 px</td><td>484.260×</td><td>0.785×</td><td>PASS · 0,667–1,500×</td></tr>
+<tr><td>Houtkleurproxy, oorspronkelijk vlotgebied, native</td><td>610,288 px</td><td>0 px</td><td>PASS · &lt; 500 px</td></tr>
+<tr><td>Grootste verbonden houtkleurrest in masker</td><td>17,054 px</td><td>0 px</td><td>PASS · &lt; 200 px</td></tr>
+<tr><td>Oude-vlotkleur zichtbaar onder nieuwe sprites, 1440 × 900</td><td>70,570 px</td><td>0 px; ook 0 in tussenruimten</td><td>PASS</td></tr>
+<tr><td>Houtkleurproxy over de <b>volledige live-bordrechthoek</b></td><td>Inclusief schepen</td><td>59.093 px, allemaal buiten masker</td><td><b>FAIL · schepen behouden</b></td></tr>
+<tr><td>Nieuwe objecten / cirkelranden / rechthoeknaad, bekeken crop en montage</td><td>48 vlotten</td><td>0 nieuwe objecten of randen waargenomen</td><td>PASS als makercontrole; geen onafhankelijke QA</td></tr>
+</tbody></table></div>
+<p class="cap">Y′ = 0,2126 R + 0,7152 G + 0,0722 B op sRGB-codewaarden. Houtproxy = R &gt; 1,055 G en G &gt; 1,12 B, geen semantische segmentatie. De grensringen liggen al in het water; de lage voormeting zegt dus niet dat de oude vlotten afwezig waren. Gemiddelden bewijzen geen onzichtbare naad.</p>
+<figure class="hero"><a href="../backdrop/revision-20260919/d14/desktop-proof-water-composite.png"><img src="../backdrop/revision-20260919/d14/desktop-proof-water-composite.png" alt="40 losse raft_cell sprites op de gemeten 8 bij 5 live-posities, boven schoon water"></a></figure>
+<p class="cap">Statische plaatsingsproef, geen live DOM-render. Zelfde mapping als plateotty: native plaat naar 1440 × 804, met 48 px reflectie boven en onder. De bovenste sprite-rij overlapt nog beide schepen; die bestaande layoutkwestie is niet gewijzigd.</p>
+<details><summary>Masker en native crops</summary>
+<figure class="hero"><img src="../backdrop/revision-20260919/d14/desktop-proof-native-water-mask-overlay.png" alt="48 per-vlotmaskers inclusief contourmarge en contactschaduw"></figure>
+<p><a href="../backdrop/revision-20260919/d14/desktop-proof-native-water-mask.png">Native masker</a> · <a href="../backdrop/revision-20260919/d14/desktop-proof-native-water-board-crop.png">Vlotgebied op 1:1 pixels</a> · <a href="../backdrop/revision-20260919/d14/desktop-proof-native-water-full-board-crop.png">Volledige live-board crop, inclusief schepen</a> · <a href="../backdrop/revision-20260919/d14/desktop-proof-native-water-montage.png">Bekeken montage</a> · <a href="../backdrop/revision-20260919/d14/desktop-proof-native-water-numbers.json">Alle cijfers en 48 voor/na-regiotabellen</a></p></details>
+<p><b>Niet afgedekt:</b> onafhankelijke beeld-QA en game-integratie. Geen game-JS/CSS/framework of assets van 18 september gewijzigd. De eis “geen hout in de volledige live-board” blijft FAIL zolang de bestaande schepen behouden blijven.</p>
+</section>
+<!-- NATIVE-WATER-20260920 END -->
+
+
+<!-- PICK-SPRITES-20260920 START -->
+<section id="d14-pick-sprites-20260920">
+<h2>Nieuw: losse vlotjes en kiesbootje</h2>
+<p><b>20 september 2026 · $0,45 / $0,60 · PARTIAL.</b> Drie generaties: één bootje, twee vlotpogingen. De diagonale eerste poging is afgekeurd. Lichtstand en schaduw zijn lokaal gemaakt ($0). Dit is een statische plaatsingsproef op de gemeten celposities, geen ingebouwde spelversie.</p>
+<figure class="hero"><a href="../deck/composite-proof.png"><img src="../deck/composite-proof.png" alt="40 losse vlotjes op d14; gekozen nummers 6,18,27 met boot; oude vlotten blijven zichtbaar"></a></figure>
+<p class="cap">8 × 5 · 88,5 × 88 px · 10 px tussenruimte · nummers 6, 18 en 27 gekozen · één sprite zonder spiegelen of draaien.</p>
+<figure class="hero"><img src="../deck/qa_montage.png" alt="d14 referenties, gegenereerde bronnen, gekeyde sprites en bootje op echte weergaveschaal"></figure>
+<p class="cap">Vlot 352 × 252; boot/schaduw 432 × 488. Schedel op werkelijke schaal bekeken: circa 12,5 × 17 px; ogen en schedel leesbaar.</p>
+<figure class="hero"><img src="../deck/sliver-proof.png" alt="Oude vlotpixels gemarkeerd; geel tussen cellen, magenta binnen celvakken"></figure>
+<p class="cap">FAIL achtergronddekking: 26,179 oude-vlotkleurpixels tussen cellen; 67,443 totaal zichtbaar. Geel = tussen cellen, magenta = overig. Kleurproxy, geen exacte semantische segmentatie; meetkader 1440 × 900.</p>
+<div class="tw"><table><thead><tr><th>Meting op geleverd bestand</th><th>Waarde</th><th>Poort</th></tr></thead><tbody>
+<tr><td>Crème #F3E6C8 tegenover cijferzone</td><td>11.16:1 idle / 10.36:1 lit, minimum</td><td>PASS ≥ 4,5:1</td></tr>
+<tr><td>Idle/lit-grens buiten donkere cijferzone</td><td>3.063:1 minimum; 3.150:1 gemiddeld</td><td>PASS ≥ 3:1</td></tr>
+<tr><td>Silhouet idle/lit</td><td>IoU 1,000; alpha byte-identiek</td><td>PASS ≥ 0,98</td></tr>
+<tr><td>Groenoverschot op alpharand</td><td>0,000 / 255; 0,000% spill, alle sprites</td><td>PASS &lt; 2 / 255</td></tr>
+<tr><td>Zwart zeildoek, zonder witte schedel</td><td>53.76 / 255 BT.709-luma</td><td>PASS &lt; 60</td></tr>
+<tr><td>Hullbreedte op cel</td><td>circa 70 px / 88,5 px = 79,1%</td><td>PASS 70–80%</td></tr>
+<tr><td>Idle-vlot headroom (max-kanaalgemiddelde / S)</td><td>101,75 / 0,765</td><td>PASS ≤148 en S≥0,45</td></tr>
+<tr><td>Boothout headroom, zwart/wit zeil uitgesloten</td><td>138,39 / 0,717</td><td>PASS ≤148 en S≥0,45</td></tr>
+<tr><td>Lit-vlot als rustplaat</td><td>193,67 / 0,670</td><td>FAIL rust-headroom; alleen als geselecteerde eindkleur gebruiken</td></tr>
+<tr><td>Camera</td><td>4 logs, 2 touwen, zichtbare voorkant; H/W 0,716</td><td>PASS driekwartklasse; exacte d14-match ONBEVESTIGD</td></tr>
+<tr><td>Gebakken tekst / water / glow in bron-sprites</td><td>0 gezien; schaduw apart</td><td>PASS makerobservatie, geen onafhankelijke art-goedkeuring</td></tr>
+</tbody></table></div>
+<p>De meegeleverde achtergrond heeft zes rijen ingebakken vlotten; de live geometrie heeft vijf. Transparante sprites op vaste posities kunnen dat niet verbergen. De bovenste rij raakt bovendien de grote scheepsrompen. De nieuwe vlotjes hebben dikkere kopse kanten dan d14. Het donkere cijfervlak blijft bij de lichtstand bewust donker. Exacte camera, licht en samenhang vragen nog een onafhankelijke artbeoordeling.</p>
+<p class="cap">De bestaande t1/t2/t3-boten en boats/measure.json zijn hash-identiek. Geen spel-JS, CSS of framework aangepast; geen devserver gestart. Meetdata: <a href="../deck/pick-sprite-numbers.json">JSON</a>; <a href="../deck/pick-sprite-meta.json">plaatsingsmetadata</a>; <a href="../deck/pick-sprite-work/generation-inputs.json">generatielog</a>.</p>
+</section>
+<!-- PICK-SPRITES-20260920 END -->
+
+
+<section>
+  <h2>d14-plaat, eerste proef (2K, $0,15)</h2>
+  <div class="pair">
+    <figure><img src="d14_proof_live.jpg" alt="d14-proef, bord nog vol vlotjes"><figcaption><b>PROEF</b> d14's eigen vlotjes en cijfers nog in het bordgebied.</figcaption></figure>
+    <figure><img src="d14_fill_live.jpg" alt="d14-proef, bordgebied gevuld met water (afgekeurd)"><figcaption><b>VULLING, AFGEKEURD</b> FLUX fill haalde de vlotjes weg, maar gaf 1440×800 terug in plaats van 2752×1536 en verzon een donkere ronde rand om het water (zichtbaar bij rij 1 en onder rij 5).</figcaption></figure>
+  </div>
+  <div class="cap">image-edit van d14 zelf + geometrie-gids, gecomposeerd onder de nieuwe layout, bordpaneel transparant. Camera, fort, strand, beide galjoenen en vier hoektorens: aanwezig. Nog fout: d14's eigen vlotjes en cijfers zitten nog in het bordgebied (wordt nu weggevuld met water), de bovenste celrij overlapt het strand en de scheepsrompen, en de twee onderste torens hebben al een houten affuit (wordt vervangen door het Blender-kanon).</div>
+  <div class="ask">
+    <h3>Beslispunt: de bovenste rij</h3>
+    Het strand eindigt op y 274 en de rompen op y 326; het bord begint op y 235. Optie A: cellen 88 → 80 px en bord 40 px lager (bord 275-715), scène 48 px omhoog: rij 1 komt net onder het strand, rompen raken nog 3 px. Optie B: cellen 71 px, bord vanaf y 330, alles vrij, maar kleiner bord. Optie C: de scène zelf hoger laten schilderen (nog een edit, $0,15, minder zeker). Zeg A, B of C.
+  </div>
+</section>
+
+<section>
+  <h2>Nieuwe layout, d14-verhoudingen</h2>
+  <div class="pair">
+    <figure><img src="layout_desktop.jpg" alt="Nieuwe desktop layout"><figcaption><b>DESKTOP 1440×900</b> bord 54 % breed, cellen 88 px (was 58), paytable in een inklapbare lade links, één bodemplaquette, alle vier de hoeken 322×322 px vrij voor de forttorens. Nog zonder art: dit is het skelet waar de d14-plaat onder komt.</figcaption></figure>
+    <figure style="max-width:412px"><img src="layout_pixel7.jpg" alt="Nieuwe Pixel 7 layout"><figcaption><b>PIXEL 7</b> bord 87,6 % breed, linksonder 158×158 px vrij voor één kanontoren.</figcaption></figure>
+  </div>
+  <p class="cap">verotty 4-assen PASS na 3 rondes (keyboard-focus in de lade, inert bottom sheets, miss-contrast 3,09 → 7,06:1). Money-bestanden byte-gelijk, math-check / validate / rtp OK.</p>
+  <div class="ask">
+    <h3>Volgende plaat</h3>
+    astra's plan (art/r3/D14-GAP-PLAN.md): backdrop opnieuw <b>van d14 zelf</b> via image-edit met een geometrie-gids (bordgebied leeg water, vier lege torentoppen), cellen als losse vlot-sprites zoals d14, kanon in Blender. Eerste 2K-proef ($0,15) loopt nu.
+  </div>
+</section>
+
+<section>
+  <h2>Desktop, plaat van vanmiddag (vervangen)</h2>
+  <div class="hero"><img src="desktop_live_now.jpg" alt="Desktop plaat met live game-chrome"></div>
+  <div class="cap">1440×900 · plaat + live chrome zoals de game nu is (paneel ondoorzichtig, cellen coal). Vlot op (417,84)-(1003,431).</div>
+  <div class="pair" style="margin-top:16px">
+    <figure><img src="desktop_plate.jpg" alt="Desktop plaat zonder chrome"><figcaption><b>PLAAT</b> zonder chrome. Steigers, twee afgemeerde boten, rotsen met branding, palmen, vier kanonnen op bastions.</figcaption></figure>
+    <figure><img src="d14.jpg" alt="Style anchor d14"><figcaption><b>ANKER d14</b> jouw keuze van gisteren, top-down 3D render, Mario-Party register.</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>Vanochtend vs nu</h2>
+  <div class="pair">
+    <figure><img src="desktop_live_morning.jpg" alt="Ochtendversie"><figcaption><b>OCHTEND</b> band goed, maar 65 % dode tegels onder het bord: een lege turquoise vlakte. artotty: REVISE.</figcaption></figure>
+    <figure><img src="desktop_transparent_now.jpg" alt="Nu met transparant bordpaneel"><figcaption><b>NU, PANEEL TRANSPARANT</b> voorstel voor codotty: het bordpaneel weg zodat het hout tussen de cellen leest. Nog niet bedraad.</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>Meetlat desktop</h2>
+  <div class="tw"><table>
+    <tr><th>gate</th><th>ochtend</th><th>nu</th><th>eis</th><th></th></tr>
+    <tr><td>vlot band mean L</td><td class="n">108.96</td><td class="n">109.08</td><td class="n">80-115</td><td><span class="pill ok">PASS</span></td></tr>
+    <tr><td>vlot band max / std</td><td class="n">157.9 / 15.7</td><td class="n">157.9 / 16.7</td><td class="n">≤160 / ≤28</td><td><span class="pill ok">PASS</span></td></tr>
+    <tr><td>dode tegels onder het bord</td><td class="n">64.7 %</td><td class="n">19.8 %</td><td class="n">≤ 20 %</td><td><span class="pill ok">PASS</span></td></tr>
+    <tr><td>mediane dichtheid onder het bord</td><td class="n">2.46</td><td class="n">16.31</td><td class="n">≥ 12</td><td><span class="pill ok">PASS</span></td></tr>
+    <tr><td>goot-ring cel vs hout ≥ 3:1</td><td class="n">94.1 %</td><td class="n">95.75 %</td><td class="n">≥ 95 %</td><td><span class="pill ok">PASS</span></td></tr>
+    <tr><td>kanonnen in het lagere waterveld</td><td class="n">2/4 (achter header)</td><td class="n">2/4 (naast vlot)</td><td class="n">4/4</td><td><span class="pill warn">LAYOUT</span></td></tr>
+    <tr><td>PICK-zone vrij</td><td class="n">ja</td><td class="n">romp steekt in</td><td class="n">vrij</td><td><span class="pill warn">LAYOUT</span></td></tr>
+    <tr><td>rust achter money-strip (std)</td><td class="n">—</td><td class="n">34.5</td><td class="n">&lt; 8</td><td><span class="pill warn">SCRIM</span></td></tr>
+    <tr><td>water hoogfrequent rms</td><td class="n">0.85 / 7.84</td><td class="n">0.78 min</td><td class="n">≥ 5</td><td><span class="pill bad">GATE FOUT</span></td></tr>
+  </table></div>
+  <p class="cap">Water: alle 232.664 vensters van de plaat zitten onder 5, ook het native water. De drempel was gekalibreerd op één meting van gisteren en is geen defect van de plaat; hij wordt herijkt. De drie LAYOUT/SCRIM-regels zijn compositie tegen chrome en gaan naar codotty (paytable-paneel, PICK-knop, money-strip scrim), niet naar een nieuwe generatie.</p>
+  <div class="ask">
+    <h3>Besluit van vandaag</h3>
+    Desktop-plaat <b>geaccepteerd</b> als plaat. Twee bovenste kanonnen worden bij het snijden ($0) hergebruikt op de onderste posities, of blijven als rank-2 emplacementen. Uitgegeven r3: <span class="money">$2.70</span> van $8.
+  </div>
+</section>
+
+<section>
+  <h2>Phone, één kanon</h2>
+  <div class="phone">
+    <figure style="margin:0"><img src="phone_old.jpg" alt="Phone plaat vanochtend"><figcaption><b>OCHTEND</b> gun deck met twee kanonnen, controls er bovenop, vlakke teal grond.</figcaption></figure>
+    <div>
+      <div class="todo">Nieuwe phone-plaat wordt nu gegenereerd ($0.30): één bronzen kanon linksonder op een bastion, rustig ondiep water met zandbank onder PICK / bet / money-strip zodat de labels leesbaar zijn, havenrand in de bovenstrook en de marges. Bordrect blijft 92,6 % breed (Jev: bord verkleinen niet nodig bij één hoekkanon, 0.28). Deze pagina wordt opnieuw gepubliceerd zodra hij er is.</div>
+      <div class="ask" style="margin-top:16px">
+        <h3>Wat je straks beoordeelt</h3>
+        <ol>
+          <li>Leest de phone als dezelfde haven als desktop?</li>
+          <li>Is één kanon linksonder genoeg "vuurkracht" voor een hit op jouw boot?</li>
+          <li>Zijn PICK en de money-strip leesbaar op het water?</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Wat hierna komt</h2>
+  <div class="tw"><table>
+    <tr><th>stap</th><th>wie</th><th>wat</th></tr>
+    <tr><td>3</td><td>artotty</td><td>oordeel op de phone-plaat, dan freeze van beide backdrops</td></tr>
+    <tr><td>3b</td><td>plateotty</td><td>kanonnen opnieuw snijden van de nieuwe platen ($0)</td></tr>
+    <tr><td>4</td><td>rigotty → gateotty → animotty</td><td>Spine: kanon-recoil, dolfijnsprong, tentakel-sway</td></tr>
+    <tr><td>5</td><td>codotty</td><td>sea/fx canvas, boten als picks, toggle, paytable-paneel, scrims, cel-bevel</td></tr>
+    <tr><td>6</td><td>verotty, mobile-touch, jesse, rg-c5, cohesion, autisk</td><td>gates, dan snapshot</td></tr>
+  </table></div>
+</section>
+</div>

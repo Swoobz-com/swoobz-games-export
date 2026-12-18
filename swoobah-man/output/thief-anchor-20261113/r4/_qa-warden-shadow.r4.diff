@@ -1,0 +1,295 @@
+--- C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/output/thief-anchor-20261113/r4/_qa-warden-shadow.pre-r4.mjs	2026-11-13 18:18:04.770551100 +0100
++++ _qa-warden-shadow.mjs	2026-11-13 18:31:35.780948000 +0100
+@@ -22,6 +22,10 @@
+  *   W3  THE RULE, all four facings: the ellipse's top edge sits on the sheet's own foot line
+  *   W4  CONTACT, walking: the rows under his silhouette are darker than the rows beside him
+  *   W5  CONTACT, `search` playing: the same, with a clip sheet on screen
++ *   (S46 r4, 2026-11-13: W4/W5 now put the band under the RAISED body and compare the SAME pixels
++ *    with and without his shadow; W1 also requires part of the ellipse to be visibly darkened.
++ *    W4 floor = W2's 15 %; W5 is INFO until the owner rules on a floor. See the w45 block.
++ *    `--env=new` loads boardxl.html?env=new.)
+  *   W6  a CLIP does not move the ground: the drop under `search` == the drop on the walk sheet
+  *
+  * NOTHING IS MIRRORED. The four constants S37d copied in as literals are read out of the SERVED
+@@ -42,6 +46,9 @@
+  * under the control, i.e. no bite of its own. That is stated, not hidden: W4/W5 exist to say what
+  * the contact LOOKS like on the real render, W3 exists to say the rule holds and to fail when it
+  * does not. Do not read a green W4 under --control as the control passing.
++ * (S46 r4: with the band under the raised body and the A/B, W4 on this pose — facing R — DOES go
++ * red under --control: 3.8 % vs 24.0 % shipped, because the fallback drop leaves his feet 0.31
++ * squares below the shadow's top edge. W3 is still the deterministic carrier for all facings.)
+  *
+  * WHY THERE IS NO GHOST CASE HERE. The same rule moves the ghosts by 0.02-0.04 squares (their
+  * 0.90 was already within half a pixel of their foot line), so a ghost assertion in this harness
+@@ -54,11 +61,50 @@
+ const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+ const PORT = Number(process.env.CAM_PORT || 5199);
+ const CONTROL = process.argv.includes('--control');
++/* S46 r4 · `--env=new` loads boardxl.html?env=new (the zone-1 living environment) so W4/W5 can be
++ * measured on both backdrops; with no flag the page is loaded exactly as before. */
++const ENV_NEW = process.argv.includes('--env=new');
+ let ran = 0, bad = 0;
+ const ok = (id, name, pass, detail) => {
+   ran++; if (!pass) bad++;
+   console.log('  ' + (pass ? 'PASS' : 'FAIL') + '  ' + id + '  ' + name + '\n        ' + detail);
+ };
++/* S46 r4 · W4/W5's floors. The metric changed in r4 (band under the RAISED body, A/B with vs
++ * without the shadow on the same pixels — see window.__contactAB), so the old 12 % / 6 % floors,
++ * which were set against band-vs-side, do not carry over. W2's existing 15 % is reused ONLY where
++ * the new A/B clears it with honest headroom on boardxl.html AND ?env=new:
++ *   W4  24.0 % / 24.0 % (A/A repaint noise <= 0.84 luminance, ~1.3 %)  -> 15 %, W2's floor
++ *   W5   3.0 % /  1.9 % (A/A noise <= 0.82)                            -> null: FLOOR PENDING OWNER
++ * A null floor prints the measured number as INFO and does not count as an assertion. What still
++ * FAILS either way is the instrument itself: the shadow must be found and left out exactly once,
++ * and the band must be on the canvas — so a page with no warden (and no shadow) drawn cannot come
++ * out green. (r4 run logs: output/thief-anchor-20261113/r4/gate-logs/ws-r4-*.log) */
++const W4_FLOOR = 0.15;    // = W2's floor, not a new number
++const W5_FLOOR = null;    // pending an owner ruling — do not fill in without one
++let info = 0;
++const w45 = (id, name, ct, where, FLOOR) => {
++  const valid = ct && ct.skipped === 1 && ct.band !== null && ct.noShadow !== null && isFinite(ct.darker);
++  const nums = ct
++    ? 'band ' + (ct.band === null ? 'off-canvas' : ct.band.toFixed(2)) + ' with the shadow vs ' +
++      (ct.noShadow === null ? 'off-canvas' : ct.noShadow.toFixed(2)) + ' without it = ' +
++      (isFinite(ct.darker) ? (100 * ct.darker).toFixed(1) : 'NaN') + '% darker · A/A repaint noise ' +
++      (ct.band !== null && ct.again !== null ? Math.abs(ct.band - ct.again).toFixed(3) : 'n/a') + ' · shadow fills left out ' +
++      ct.skipped + ' (ellipses on his point ' + ct.seen + ') · 8 rows from y=' + ct.baseY + ' x=' + ct.x0 + ' over ' + ct.w + ' px = ' + ct.rel0.toFixed(2) + '..' +
++      ct.rel1.toFixed(2) + ' sq below his point (shadow ellipse ±' + (C.RY * 1.2).toFixed(3) + ')'
++    : 'no measurement';
++  if (!valid) {
++    ok(id, name + ' — the instrument could not take the A/B', false,
++       nums + ' · ' + where + ' · needs exactly one shadow fill on his logical point and the band on the canvas');
++    return;
++  }
++  if (FLOOR === null) {
++    info++;
++    console.log('  INFO  ' + id + '  ' + name + '\n        ' + nums + ' · ' + where +
++                ' · FLOOR PENDING OWNER RULING (not an assertion until one is set)');
++    return;
++  }
++  ok(id, name, ct.darker >= FLOOR, nums + ' (floor ' + (100 * FLOOR).toFixed(0) + '%, W2\'s) · ' + where);
++};
+ 
+ /* ── the engine's own numbers, read out of the source that will be SERVED ───────────────────── */
+ const RAW = readFileSync('js/xlplay.js', 'utf8');
+@@ -111,7 +157,8 @@
+     } else req.continue();
+   });
+   await page.setViewport({ width: 1600, height: 900, deviceScaleFactor: 1 });
+-  await page.goto('http://127.0.0.1:' + PORT + '/boardxl.html', { waitUntil: 'networkidle0' });
++  await page.goto('http://127.0.0.1:' + PORT + '/boardxl.html' + (ENV_NEW ? '?env=new' : ''), { waitUntil: 'networkidle0' });
++  console.log('  page boardxl.html' + (ENV_NEW ? '?env=new' : '') + ' on port ' + PORT);
+   await page.waitForFunction('window.BOARD_XL_READY === true', { timeout: 40000 });
+   await page.waitForFunction('window.SwoobahXLPlay.__artReady().all === true', { timeout: 60000 });
+   await page.evaluate('window.SwoobahXLPlay.__setManual(true); window.pinDrift(0);');
+@@ -170,28 +217,72 @@
+       return { foot: med,
+                unionBottom: uBot / box, unionX0: uX0 / box, unionX1: uX1 / box, frames: foots.length };
+     };
+-    /* the contact band, on the REAL canvas: the eight rows under the set's lowest ink, over its
+-     * own x span, against THE SAME EIGHT ROWS one body-width to the side. Same map, same light,
+-     * shadow or no shadow — which is the confound cohesion-qc's ring-based `drop` carries. */
+-    window.__contact = function (sh, x, y, s, lift, rad) {
++    /* S46 r4 (2026-11-13) · THE CONTACT BAND, A/B ON THE SAME PIXELS.
++     *
++     * The band is the eight rows under the set's lowest ink, over its own x span, placed under the
++     * body AS DRAWN: `lift` is the box-centre lift in squares, which since S46 r2 is
++     * HUNTER_ART_LIFT_CELLS + the facing's drop (js/xlplay.js drawHunter
++     * `lift = (HUNTER_ART_LIFT_CELLS + hdrop) * s`). Until r4 this was called with
++     * HUNTER_ART_LIFT_CELLS alone, so the band sat ~1 square BELOW his feet on bare stone, and it was
++     * compared against "the same rows one body-width to the side" — a number the stone sets on its
++     * own: verify-r3 read W4 36.1 % and W5 6.8 % with NO warden drawn at all, and W5 on the raised
++     * body read -1.2 % with everything drawn vs -4.3 % without the shadow (a backdrop artefact).
++     *
++     * So the comparison is now the one W2 makes: the SAME band pixels, read once off the finished
++     * frame and once off a repaint of the SAME instant with ONLY his contact shadow left out
++     * (window.__repaintNoShadow below). Body, ghosts-off state, light and clock are identical in
++     * both; the one thing that differs is the shadow, so `darker` is the shadow's own contribution
++     * under his feet and nothing the backdrop does can make it. */
++    window.__band = function (sh, x, y, s, lift, rad) {
+       const cv = document.getElementById('screen');
+-      const g = cv.getContext('2d', { willReadFrequently: true });
+       const r = rad * s, top = y - lift * s - r;
+       const base = Math.round(top + sh.unionBottom * 2 * r);
+       const bx0 = Math.round(x - r + sh.unionX0 * 2 * r), bx1 = Math.round(x - r + sh.unionX1 * 2 * r);
+       const w = Math.max(4, bx1 - bx0);
+-      const read = (X) => {
+-        if (X < 0 || X + w > cv.width || base + 1 < 0 || base + 9 > cv.height) return null;
+-        const d = g.getImageData(X, base + 1, w, 8).data;
+-        let sum = 0;
+-        for (let i = 0; i < d.length; i += 4) sum += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+-        return sum / (d.length / 4);
++      const inside = !(bx0 < 0 || bx0 + w > cv.width || base + 1 < 0 || base + 9 > cv.height);
++      return { x0: bx0, y0: base + 1, w: w, h: 8, baseY: base, inside: inside };
++    };
++    window.__lum = function (b) {
++      if (!b.inside) return null;
++      const g = document.getElementById('screen').getContext('2d', { willReadFrequently: true });
++      const d = g.getImageData(b.x0, b.y0, b.w, b.h).data;
++      let sum = 0;
++      for (let i = 0; i < d.length; i += 4) sum += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
++      return sum / (d.length / 4);
++    };
++    /* ONE repaint with the warden's contact shadow, and nothing else, left out. drawHunter fills
++     * that shadow as `beginPath(); ellipse(x, y, ...); fill()` centred ON his logical point, so
++     * for the length of one P.repaint() every fill() whose current path holds an ellipse centred
++     * within 0.5 px of (X, Y) is skipped, and the prototypes are restored in `finally`. It counts
++     * what it skipped: the caller requires EXACTLY ONE, so an engine that stops drawing the shadow
++     * this way (or draws a second shape on that centre) makes the measurement fail loudly instead
++     * of quietly comparing a frame with itself. */
++    window.__repaintNoShadow = function (X, Y) {
++      const P = window.SwoobahXLPlay, pr = CanvasRenderingContext2D.prototype;
++      const oB = pr.beginPath, oE = pr.ellipse, oF = pr.fill;
++      let armed = false, skipped = 0, seen = 0;
++      pr.beginPath = function () { armed = false; return oB.apply(this, arguments); };
++      pr.ellipse = function (ex, ey) {
++        if (Math.abs(ex - X) < 0.5 && Math.abs(ey - Y) < 0.5) { armed = true; seen++; }
++        return oE.apply(this, arguments);
+       };
+-      let side = read(bx1 + 6);
+-      if (side === null) side = read(bx0 - 6 - w);
+-      const band = read(bx0);
+-      return { band: band, side: side, baseY: base, w: w,
+-               darker: (band !== null && side > 1e-6) ? 1 - band / side : NaN };
++      pr.fill = function () { if (armed) { armed = false; skipped++; return undefined; } return oF.apply(this, arguments); };
++      try { P.repaint(); } finally { pr.beginPath = oB; pr.ellipse = oE; pr.fill = oF; }
++      return { skipped: skipped, seen: seen };
++    };
++    /* the A/B itself: finished frame, then the no-shadow repaint, then the finished frame again
++     * (so whatever is measured after this call sees the normal picture) */
++    window.__contactAB = function (sh, x, y, s, lift, rad) {
++      const b = window.__band(sh, x, y, s, lift, rad);
++      window.SwoobahXLPlay.repaint();
++      const withSh = window.__lum(b);
++      const hook = window.__repaintNoShadow(x, y);
++      const noSh = window.__lum(b);
++      window.SwoobahXLPlay.repaint();
++      const again = window.__lum(b);   // A/A: the same finished frame twice — the instrument's own noise
++      return { band: withSh, noShadow: noSh, again: again, baseY: b.baseY, w: b.w, x0: b.x0, skipped: hook.skipped, seen: hook.seen,
++               rel0: (b.y0 - y) / s, rel1: (b.y0 + b.h - y) / s,
++               darker: (withSh !== null && noSh !== null && noSh > 1e-6) ? 1 - withSh / noSh : NaN };
+     };
+   });
+ 
+@@ -245,7 +336,9 @@
+     P.repaint();
+     const h = P.__hunter(), face = P.__hunterFacing(), s = P.__cellPx(h.col, h.row);
+     const sh = await window.__sheet('assets/hunter/walk_' + face + '.png', 12, 128, 6);
+-    const ct = window.__contact(sh, h.x, h.y, s, C.H_LIFT, C.H_RAD);
++    /* S46 r4: the band under the RAISED body (lift + this facing's drop), A/B with and without
++     * the shadow — see window.__contactAB */
++    const ct = window.__contactAB(sh, h.x, h.y, s, C.H_LIFT + H_DROP[face], C.H_RAD);
+ 
+     /* W1/W2, S37d's own two, on this pose: the ellipse against the SAME pixels with no Buster */
+     const cv = document.getElementById('screen');
+@@ -260,7 +353,7 @@
+     P.__resetWalker(); P.__placeAt(28, 23); P.repaint();
+     const bare = grab(h.x, h.y, R);
+     const DROP = H_DROP[face], RX = C.RX * 1.2, RY = C.RY * 1.2;
+-    let inEll = 0, outsideBody = 0, sumOn = 0, sumOff = 0, k = 0;
++    let inEll = 0, outsideBody = 0, sumOn = 0, sumOff = 0, k = 0, shadowSeen = 0;
+     for (let j = 0; j < withH.n; j++) for (let i = 0; i < withH.n; i++) {
+       const px = withH.x0 + i, py = withH.y0 + j, o = (j * withH.n + i) * 4;
+       const dr = withH.d[o] - bare.d[o], dg = withH.d[o + 1] - bare.d[o + 1], db = withH.d[o + 2] - bare.d[o + 2];
+@@ -273,31 +366,34 @@
+       if (ex * ex + ey * ey > 1) continue;
+       inEll++;
+       const bright = withH.d[o] + withH.d[o + 1] + withH.d[o + 2] > bare.d[o] + bare.d[o + 1] + bare.d[o + 2] - 12;
++      /* S46 r4 · and the part that is clear of the body has to be SEEN: a pixel that is in the
++       * ellipse, changed against the bare stone, and darker than it. "Not covered by the body"
++       * alone counted every UNCHANGED pixel too, so with no warden drawn at all W1 read 100 %. */
++      if (changed && !bright) shadowSeen++;
+       if (!(changed && bright)) {
+         outsideBody++; sumOn += withH.d[o] + withH.d[o + 1] + withH.d[o + 2];
+         sumOff += bare.d[o] + bare.d[o + 1] + bare.d[o + 2]; k++;
+       }
+     }
+     return { face, cell: [h.col, h.row], s, drop: DROP, contact: ct, tick: stop, facings: seen.join(''),
+-             inEll, outsideBody, fracOutside: inEll ? outsideBody / inEll : 0,
++             inEll, outsideBody, shadowSeen, fracOutside: inEll ? outsideBody / inEll : 0,
+              onLum: k ? sumOn / k / 3 : 0, offLum: k ? sumOff / k / 3 : 0,
+              darker: k ? 1 - (sumOn / k) / (sumOff / k) : 0 };
+   }, C, H_DROP);
+ 
+   ok('W1', 'the warden HAS a contact shadow: part of his dropped ellipse is not covered by his body',
+-     walk.fracOutside >= 0.08 && walk.inEll > 100,
++     walk.fracOutside >= 0.08 && walk.inEll > 100 && walk.shadowSeen > 0,
+      'ellipse ' + walk.inEll + ' px, ' + walk.outsideBody + ' of them clear of the body = ' +
+-     (100 * walk.fracOutside).toFixed(1) + '% (floor 8%) · facing ' + walk.face + ' · drop ' +
++     (100 * walk.fracOutside).toFixed(1) + '% (floor 8%) · ' + walk.shadowSeen + ' px of it visibly ' +
++     'darkened against the bare stone (must be > 0) · facing ' + walk.face + ' · drop ' +
+      walk.drop.toFixed(4) + ' · square [' + walk.cell + '] at ' + walk.s.toFixed(1) + ' px');
+   ok('W2', 'and it DARKENS the stone it falls on, measured against the same pixels with no Buster',
+      walk.darker >= 0.15,
+      'shadowed stone ' + walk.onLum.toFixed(1) + ' vs bare ' + walk.offLum.toFixed(1) + ' = ' +
+      (100 * walk.darker).toFixed(0) + '% darker (floor 15%)');
+-  ok('W4', 'CONTACT, WALKING: the eight rows under his lowest ink are darker than the same rows beside him',
+-     walk.contact.band !== null && walk.contact.darker >= 0.12,
+-     'facing ' + walk.face + ' (tick ' + walk.tick + ') · band ' + (walk.contact.band || 0).toFixed(1) +
+-     ' vs beside ' + (walk.contact.side || 0).toFixed(1) + ' = ' + (100 * walk.contact.darker).toFixed(1) +
+-     '% darker (floor 12%) · 8 rows from y=' + walk.contact.baseY + ' over ' + walk.contact.w + ' px');
++  w45('W4', 'CONTACT, WALKING: the eight rows under his RAISED body\'s lowest ink are darker WITH his shadow than without it',
++      walk.contact,
++      'facing ' + walk.face + ' (tick ' + walk.tick + ') · lift ' + (C.H_LIFT + H_DROP[walk.face]).toFixed(4) + ' sq', W4_FLOOR);
+ 
+   /* ── the warden with a CLIP on screen: `search`, the pause before the lunge ──────────────────
+    *
+@@ -342,24 +438,36 @@
+     /* the band goes under the CLIP's own lowest ink (it is what is on screen), while the DROP is
+      * the WALK's: a clip must not move the ground. */
+     const sh = await window.__sheet('assets/hunter-clips/search/walk_' + face + '.png', 30, 128, 6);
+-    const ct = window.__contact(sh, h.x, h.y, s, C.H_LIFT, C.H_RAD);
++    /* S46 r4: under the RAISED clip (the walk's lift + drop: W6 holds that a clip does not move
++     * the ground), A/B with and without the shadow */
++    const ct = window.__contactAB(sh, h.x, h.y, s, C.H_LIFT + H_DROP[face], C.H_RAD);
++    /* for the owner's W5 ruling only (reported, never asserted): the same A/B at the same instant
++     * with the band under the WALK sheet's lowest ink instead of the clip's */
++    const shW = await window.__sheet('assets/hunter/walk_' + face + '.png', 12, 128, 6);
++    const walkBand = window.__contactAB(shW, h.x, h.y, s, C.H_LIFT + H_DROP[face], C.H_RAD);
+     return { reached: true, face, clip: cl ? cl.clip : null, frame: cl ? cl.frame : null,
+-             s, drop: H_DROP[face], contact: ct, cell: [h.col, h.row], t: h.t,
++             s, drop: H_DROP[face], contact: ct, walkBand, cell: [h.col, h.row], t: h.t,
+              searchMs: P.HUNTER_SEARCH_MS, legMs: w0.approachMs };
+   }, C, H_DROP);
+ 
+-  ok('W5', 'CONTACT, a CLIP ON SCREEN (`search`): the rows under the clip\'s lowest ink still read as contact',
+-     clip.reached && clip.clip === 'search' && clip.contact.band !== null && clip.contact.darker >= 0.06,
+-     clip.reached
+-       ? 'clip ' + clip.clip + ' f' + clip.frame + ' facing ' + clip.face + ' · script B, leg 1 ' +
+-         clip.legMs + ' ms then t ' + clip.t + '/' + clip.searchMs + ' ms into the hold · band ' +
+-         (clip.contact.band || 0).toFixed(1) + ' vs beside ' + (clip.contact.side || 0).toFixed(1) + ' = ' +
+-         (100 * clip.contact.darker).toFixed(1) + '% darker (floor 6%; the search pose\'s own ink reaches ' +
+-         '0.09 squares lower than the walk\'s, so less of the ellipse is in the band) · square [' + clip.cell + ']'
+-       : 'the search stage was never reached — ' + clip.stage +
+-         (clip.seen ? ' · stages walked: ' + clip.seen : '') +
+-         ' · NB `search` exists ONLY under script B (js/xlplay.js hunterStep), so this block forces ' +
+-         '__forceBuster(true, 233, "B") the way _qa-xl-play.mjs section 13 does');
++  if (clip.reached && clip.clip === 'search') {
++    w45('W5', 'CONTACT, a CLIP ON SCREEN (`search`): the rows under the RAISED clip\'s lowest ink are darker WITH his shadow than without it',
++        clip.contact,
++        'clip ' + clip.clip + ' f' + clip.frame + ' facing ' + clip.face + ' · script B, leg 1 ' +
++        clip.legMs + ' ms then t ' + clip.t + '/' + clip.searchMs + ' ms into the hold · lift ' +
++        (C.H_LIFT + H_DROP[clip.face]).toFixed(4) + ' sq · square [' + clip.cell + ']' +
++        (clip.walkBand ? ' · for the ruling: the SAME A/B on the WALK sheet\'s band for facing ' + clip.face +
++                         ' at this instant = ' + (100 * clip.walkBand.darker).toFixed(1) + '% (rows ' +
++                         clip.walkBand.rel0.toFixed(2) + '..' + clip.walkBand.rel1.toFixed(2) + ' sq)' : ''), W5_FLOOR);
++  } else {
++    ok('W5', 'CONTACT, a CLIP ON SCREEN (`search`): the search clip is on screen to be measured', false,
++       clip.reached
++         ? 'the hunter is in `search` but the clip on screen is ' + clip.clip
++         : 'the search stage was never reached — ' + clip.stage +
++           (clip.seen ? ' · stages walked: ' + clip.seen : '') +
++           ' · NB `search` exists ONLY under script B (js/xlplay.js hunterStep), so this block forces ' +
++           '__forceBuster(true, 233, "B") the way _qa-xl-play.mjs section 13 does');
++  }
+   ok('W6', 'a CLIP DOES NOT MOVE THE GROUND: the drop under `search` is the walk\'s drop for the same facing',
+      clip.reached && Math.abs(clip.drop - H_DROP[clip.face]) < 1e-9,
+      clip.reached ? 'search facing ' + clip.face + ' drew drop ' + clip.drop.toFixed(4) +
+@@ -371,6 +479,7 @@
+   bad++;
+ } finally { if (browser) await browser.close(); }
+ console.log('\n  ' + ran + ' assertions · ' + bad + ' failed · ' + (bad ? 'RED' : 'GREEN') +
++            (info ? ' · ' + info + ' INFO line(s) with the floor pending an owner ruling' : '') +
+             (CONTROL ? '  [control: ART_FOOT_FRAC emptied on the wire — the pre-S38 hand constants ' +
+                        'hunter ' + C.H_FALLBACK + ' / ghost ' + C.G_FALLBACK + ' come back]' : ''));
+ process.exit(bad ? 1 : 0);

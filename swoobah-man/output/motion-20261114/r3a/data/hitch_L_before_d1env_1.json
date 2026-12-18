@@ -1,0 +1,129 @@
+{
+ "label": "L_before_d1env_1",
+ "sigs": [],
+ "firsts": [],
+ "url": "http://127.0.0.1:5872/boardxl.html?env=new",
+ "cpu": 1,
+ "rows": {
+  "idle": {
+   "frames": 172,
+   "p50": 17.5,
+   "p99": 18.5,
+   "worst": 18.7,
+   "over50": 0
+  },
+  "ALL": {
+   "frames": 5421,
+   "p50": 17.6,
+   "p99": 18.5,
+   "worst": 105.6,
+   "over50": 3
+  },
+  "run": {
+   "frames": 3594,
+   "p50": 17.6,
+   "p99": 18.5,
+   "worst": 73,
+   "over50": 2
+  },
+  "ghost-strike": {
+   "frames": 822,
+   "p50": 17.5,
+   "p99": 18.5,
+   "worst": 18.9,
+   "over50": 0
+  },
+  "warden-approach": {
+   "frames": 255,
+   "p50": 17.6,
+   "p99": 18.5,
+   "worst": 19.6,
+   "over50": 0
+  },
+  "warden-withdraw": {
+   "frames": 173,
+   "p50": 17.6,
+   "p99": 18.8,
+   "worst": 105.6,
+   "over50": 1
+  },
+  "warden-search": {
+   "frames": 20,
+   "p50": 17.5,
+   "p99": 18.5,
+   "worst": 18.5,
+   "over50": 0
+  },
+  "celebrate": {
+   "frames": 142,
+   "p50": 17.6,
+   "p99": 18.5,
+   "worst": 18.6,
+   "over50": 0
+  },
+  "settled": {
+   "frames": 243,
+   "p50": 17.6,
+   "p99": 18.5,
+   "worst": 18.6,
+   "over50": 0
+  }
+ },
+ "spikes": [
+  {
+   "i": 253,
+   "ts": 7615.1,
+   "t0": 7618.8,
+   "tag": "run",
+   "heap": 6714413,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0.1,
+   "eback": 1.8,
+   "marks": 0.5,
+   "emid": 0,
+   "pdraw": 2,
+   "efront": 0.2,
+   "dt": 53.2,
+   "heapPrev": 5162444
+  },
+  {
+   "i": 591,
+   "ts": 13612.3,
+   "t0": 13615.9,
+   "tag": "run",
+   "heap": 8121643,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0.1,
+   "eback": 2.2,
+   "marks": 2,
+   "emid": 0,
+   "pdraw": 3.3,
+   "efront": 0,
+   "dt": 73,
+   "heapPrev": 6388496
+  },
+  {
+   "i": 1532,
+   "ts": 30245,
+   "t0": 30248.7,
+   "tag": "warden-withdraw",
+   "heap": 7733458,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0.1,
+   "eback": 2.8,
+   "marks": 2.4,
+   "emid": 0,
+   "pdraw": 2.3,
+   "efront": 0,
+   "dt": 105.6,
+   "heapPrev": 7733458
+  }
+ ],
+ "longtasks": [],
+ "errs": [
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ]
+}

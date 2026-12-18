@@ -1,0 +1,169 @@
+marks {'F174': 91205400676, 'F175': 91205473985, 'F252': 91206821793, 'F253': 91206905776, 'F574': 91212562387, 'F575': 91212634157, 'F640': 91213781361, 'F641': 91213906454}
+
+=== spike 174 gap ms 73.3
+   -18.7 +   84.5ms  CrGpuMain          Scheduler::RunTask                            gpu,toplevel.flow              {}
+   -18.7 +   84.5ms  CrGpuMain          GpuChannel::ExecuteDeferredRequest            gpu                            {}
+   -18.7 +   84.5ms  CrGpuMain          RendererMainThread                            gpu                            {}
+   -18.7 +   84.4ms  CrGpuMain          CommandBuffer::Flush                          gpu,toplevel.flow              {}
+   -18.7 +   84.4ms  CrGpuMain          CommandBufferStub::OnAsyncFlush               gpu                            {"put_offset": 55848}
+   -18.7 +   84.4ms  CrGpuMain          CommandBufferService:PutChanged               gpu                            {"handler": ".RendererMainThread-0x16400642300", "put_offset": 55848}
+   -17.8 +   83.5ms  CrGpuMain          RasterDecoderImpl::DoEndRasterCHROMIUM        gpu                            {}
+   -17.8 +   83.4ms  CrGpuMain          RasterDecoderImpl::DoEndRasterCHROMIUM::Flush gpu                            {}
+   -13.6 +   79.2ms  CrGpuMain          AddRecording                                  disabled-by-default-skia.gpu   {}
+   -13.6 +   79.2ms  CrGpuMain          Status __cdecl skgpu::graphite::TaskList::add disabled-by-default-skia.gpu   {"# tasks": 9}
+   -13.6 +   79.2ms  CrGpuMain          Status __cdecl skgpu::graphite::TaskList::add disabled-by-default-skia.gpu   {"# tasks": 1}
+   -13.6 +   79.2ms  CrGpuMain          bool __cdecl skgpu::graphite::CommandBuffer:: disabled-by-default-skia.gpu   {}
+    44.4 +   18.0ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+    26.5 +   17.9ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+   -26.3 +   17.7ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+     8.9 +   17.6ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+    -8.6 +   17.5ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+    62.4 +   17.2ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+   -17.8 +    4.2ms  CrGpuMain          Snap Recording                                disabled-by-default-skia.gpu   {}
+   -17.7 +    4.0ms  CrGpuMain          Status __cdecl skgpu::graphite::TaskList::pre disabled-by-default-skia.gpu   {"# tasks": 9}
+   -17.7 +    4.0ms  CrGpuMain          Status __cdecl skgpu::graphite::TaskList::pre disabled-by-default-skia.gpu   {"# tasks": 1}
+   -17.7 +    4.0ms  CrGpuMain          bool __cdecl skgpu::graphite::DrawPass::prepa disabled-by-default-skia.gpu   {}
+    69.7 +    2.9ms  CrRendererMain     RasterImplementation::RasterCHROMIUM          gpu                            {"raster_chromium_id": 182}
+    -3.3 +    2.8ms  CrRendererMain     RasterImplementation::RasterCHROMIUM          gpu                            {"raster_chromium_id": 180}
+    67.2 +    2.3ms  CrGpuMain          Scheduler::RunTask                            gpu,toplevel.flow              {}
+    67.2 +    2.3ms  CrGpuMain          GpuChannel::ExecuteDeferredRequest            gpu                            {}
+    67.2 +    2.3ms  CrGpuMain          RendererRasterWorker                          gpu                            {}
+    67.2 +    2.3ms  CrGpuMain          CommandBuffer::Flush                          gpu,toplevel.flow              {}
+    67.2 +    2.3ms  CrGpuMain          CommandBufferStub::OnAsyncFlush               gpu                            {"put_offset": 6566}
+    67.2 +    2.3ms  CrGpuMain          CommandBufferService:PutChanged               gpu                            {"handler": ".RendererRasterWorker-0x16400641e00", "put_offset": 6566}
+    72.7 +    1.8ms  CrGpuMain          Scheduler::RunTask                            gpu,toplevel.flow              {}
+    72.7 +    1.8ms  CrGpuMain          GpuChannel::ExecuteDeferredRequest            gpu                            {}
+    72.7 +    1.8ms  CrGpuMain          RendererMainThread                            gpu                            {}
+    72.7 +    1.8ms  CrGpuMain          CommandBuffer::Flush                          gpu,toplevel.flow              {}
+    72.7 +    1.8ms  CrGpuMain          CommandBufferStub::OnAsyncFlush               gpu                            {"put_offset": 56242}
+    72.7 +    1.8ms  CrGpuMain          CommandBufferService:PutChanged               gpu                            {"handler": ".RendererMainThread-0x16400642300", "put_offset": 56242}
+    67.5 +    1.6ms  CrGpuMain          RasterDecoderImpl::DoEndRasterCHROMIUM        gpu                            {}
+    69.5 +    1.6ms  CrGpuMain          Scheduler::RunTask                            gpu,toplevel.flow              {}
+    69.5 +    1.6ms  CrGpuMain          GpuChannel::ExecuteDeferredRequest            gpu                            {}
+    69.5 +    1.6ms  CrGpuMain          RendererMainThread                            gpu                            {}
+
+=== spike 252 gap ms 84.0
+   -15.2 +   91.8ms  CrGpuMain          Scheduler::RunTask                            gpu,toplevel.flow              {}
+   -15.2 +   91.8ms  CrGpuMain          GpuChannel::ExecuteDeferredRequest            gpu                            {}
+   -15.2 +   91.8ms  CrGpuMain          RendererMainThread                            gpu                            {}
+   -15.2 +   91.8ms  CrGpuMain          CommandBuffer::Flush                          gpu,toplevel.flow              {}
+   -15.2 +   91.8ms  CrGpuMain          CommandBufferStub::OnAsyncFlush               gpu                            {"put_offset": 73950}
+   -15.2 +   91.7ms  CrGpuMain          CommandBufferService:PutChanged               gpu                            {"handler": ".RendererMainThread-0x16400642300", "put_offset": 73950}
+   -13.4 +   90.0ms  CrGpuMain          RasterDecoderImpl::DoEndRasterCHROMIUM        gpu                            {}
+   -13.4 +   89.9ms  CrGpuMain          RasterDecoderImpl::DoEndRasterCHROMIUM::Flush gpu                            {}
+    -9.5 +   85.9ms  CrGpuMain          AddRecording                                  disabled-by-default-skia.gpu   {}
+    -9.5 +   85.9ms  CrGpuMain          Status __cdecl skgpu::graphite::TaskList::add disabled-by-default-skia.gpu   {"# tasks": 26}
+    -9.3 +   85.7ms  CrGpuMain          Status __cdecl skgpu::graphite::TaskList::add disabled-by-default-skia.gpu   {"# tasks": 2}
+    -9.3 +   85.7ms  CrGpuMain          bool __cdecl skgpu::graphite::CommandBuffer:: disabled-by-default-skia.gpu   {}
+    66.9 +   18.8ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+   -21.4 +   17.9ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+    49.1 +   17.8ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+    31.6 +   17.5ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+    -3.4 +   17.5ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+    14.1 +   17.4ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+   -13.4 +    4.0ms  CrGpuMain          Snap Recording                                disabled-by-default-skia.gpu   {}
+   -13.3 +    3.8ms  CrGpuMain          Status __cdecl skgpu::graphite::TaskList::pre disabled-by-default-skia.gpu   {"# tasks": 26}
+   -13.0 +    3.6ms  CrGpuMain          Status __cdecl skgpu::graphite::TaskList::pre disabled-by-default-skia.gpu   {"# tasks": 2}
+   -13.0 +    3.6ms  CrGpuMain          bool __cdecl skgpu::graphite::DrawPass::prepa disabled-by-default-skia.gpu   {}
+    83.6 +    2.1ms  CrGpuMain          Scheduler::RunTask                            gpu,toplevel.flow              {}
+    83.6 +    2.1ms  CrGpuMain          GpuChannel::ExecuteDeferredRequest            gpu                            {}
+    83.6 +    2.1ms  CrGpuMain          RendererMainThread                            gpu                            {}
+    83.6 +    2.1ms  CrGpuMain          CommandBuffer::Flush                          gpu,toplevel.flow              {}
+    83.6 +    2.1ms  CrGpuMain          CommandBufferStub::OnAsyncFlush               gpu                            {"put_offset": 74362}
+    83.6 +    2.0ms  CrGpuMain          CommandBufferService:PutChanged               gpu                            {"handler": ".RendererMainThread-0x16400642300", "put_offset": 74362}
+   -15.0 +    1.6ms  CrGpuMain          RasterDecoderImpl::DoRasterCHROMIUM           gpu                            {"raster_id": 339}
+   -15.0 +    1.6ms  CrGpuMain          RasterDecoderImpl::DoRasterCHROMIUM::Deserial gpu                            {}
+    80.1 +    1.5ms  CrGpuMain          Scheduler::RunTask                            gpu,toplevel.flow              {}
+    80.1 +    1.5ms  CrGpuMain          GpuChannel::ExecuteDeferredRequest            gpu                            {}
+    80.1 +    1.5ms  CrGpuMain          RendererMainThread                            gpu                            {}
+    77.6 +    1.5ms  CrGpuMain          Scheduler::RunTask                            gpu,toplevel.flow              {}
+   -17.8 +    1.5ms  CrRendererMain     RasterImplementation::RasterCHROMIUM          gpu                            {"raster_chromium_id": 339}
+    77.6 +    1.5ms  CrGpuMain          GpuChannel::ExecuteDeferredRequest            gpu                            {}
+    80.1 +    1.5ms  CrGpuMain          CommandBuffer::Flush                          gpu,toplevel.flow              {}
+    80.1 +    1.5ms  CrGpuMain          CommandBufferStub::OnAsyncFlush               gpu                            {"put_offset": 74177}
+    80.1 +    1.5ms  CrGpuMain          CommandBufferService:PutChanged               gpu                            {"handler": ".RendererMainThread-0x16400642300", "put_offset": 74177}
+    77.6 +    1.5ms  CrGpuMain          RendererMainThread                            gpu                            {}
+
+=== spike 574 gap ms 71.8
+   -16.6 +   81.2ms  CrGpuMain          Scheduler::RunTask                            gpu,toplevel.flow              {}
+   -16.6 +   81.2ms  CrGpuMain          GpuChannel::ExecuteDeferredRequest            gpu                            {}
+   -16.6 +   81.2ms  CrGpuMain          RendererMainThread                            gpu                            {}
+   -16.6 +   81.2ms  CrGpuMain          CommandBuffer::Flush                          gpu,toplevel.flow              {}
+   -16.6 +   81.2ms  CrGpuMain          CommandBufferStub::OnAsyncFlush               gpu                            {"put_offset": 147684}
+   -16.6 +   81.2ms  CrGpuMain          CommandBufferService:PutChanged               gpu                            {"handler": ".RendererMainThread-0x16400642300", "put_offset": 147684}
+   -14.2 +   78.7ms  CrGpuMain          RasterDecoderImpl::DoEndRasterCHROMIUM        gpu                            {}
+   -14.2 +   78.7ms  CrGpuMain          RasterDecoderImpl::DoEndRasterCHROMIUM::Flush gpu                            {}
+   -10.6 +   75.1ms  CrGpuMain          AddRecording                                  disabled-by-default-skia.gpu   {}
+   -10.6 +   75.1ms  CrGpuMain          Status __cdecl skgpu::graphite::TaskList::add disabled-by-default-skia.gpu   {"# tasks": 4}
+   -10.6 +   75.1ms  CrGpuMain          Status __cdecl skgpu::graphite::TaskList::add disabled-by-default-skia.gpu   {"# tasks": 1}
+   -10.6 +   75.1ms  CrGpuMain          bool __cdecl skgpu::graphite::CommandBuffer:: disabled-by-default-skia.gpu   {}
+    -3.8 +   18.0ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+    67.1 +   18.0ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+    31.9 +   17.9ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+    14.2 +   17.6ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+   -21.4 +   17.6ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+    49.8 +   17.3ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+   -14.2 +    3.5ms  CrGpuMain          Snap Recording                                disabled-by-default-skia.gpu   {}
+   -14.1 +    3.5ms  CrGpuMain          Status __cdecl skgpu::graphite::TaskList::pre disabled-by-default-skia.gpu   {"# tasks": 4}
+   -14.1 +    3.5ms  CrGpuMain          Status __cdecl skgpu::graphite::TaskList::pre disabled-by-default-skia.gpu   {"# tasks": 1}
+   -14.1 +    3.5ms  CrGpuMain          bool __cdecl skgpu::graphite::DrawPass::prepa disabled-by-default-skia.gpu   {}
+    71.2 +    1.7ms  CrGpuMain          Scheduler::RunTask                            gpu,toplevel.flow              {}
+    71.2 +    1.7ms  CrGpuMain          GpuChannel::ExecuteDeferredRequest            gpu                            {}
+    71.2 +    1.7ms  CrGpuMain          RendererMainThread                            gpu                            {}
+    71.2 +    1.7ms  CrGpuMain          CommandBuffer::Flush                          gpu,toplevel.flow              {}
+    71.2 +    1.7ms  CrGpuMain          CommandBufferStub::OnAsyncFlush               gpu                            {"put_offset": 148126}
+    71.2 +    1.7ms  CrGpuMain          CommandBufferService:PutChanged               gpu                            {"handler": ".RendererMainThread-0x16400642300", "put_offset": 148126}
+    66.5 +    1.7ms  CrGpuMain          Scheduler::RunTask                            gpu,toplevel.flow              {}
+    66.5 +    1.7ms  CrGpuMain          GpuChannel::ExecuteDeferredRequest            gpu                            {}
+    66.5 +    1.7ms  CrGpuMain          RendererMainThread                            gpu                            {}
+    66.5 +    1.6ms  CrGpuMain          CommandBuffer::Flush                          gpu,toplevel.flow              {}
+    66.5 +    1.6ms  CrGpuMain          CommandBufferStub::OnAsyncFlush               gpu                            {"put_offset": 147777}
+    66.5 +    1.6ms  CrGpuMain          CommandBufferService:PutChanged               gpu                            {"handler": ".RendererMainThread-0x16400642300", "put_offset": 147777}
+    -2.1 +    1.3ms  CrRendererMain     RasterImplementation::RasterCHROMIUM          gpu                            {"raster_chromium_id": 1007}
+   -16.5 +    1.2ms  CrGpuMain          RasterDecoderImpl::DoRasterCHROMIUM           gpu                            {"raster_id": 1005}
+   -16.5 +    1.2ms  CrGpuMain          RasterDecoderImpl::DoRasterCHROMIUM::Deserial gpu                            {}
+    66.6 +    1.2ms  CrGpuMain          RasterDecoderImpl::DoRasterCHROMIUM           gpu                            {"raster_id": 1007}
+    66.6 +    1.2ms  CrGpuMain          RasterDecoderImpl::DoRasterCHROMIUM::Deserial gpu                            {}
+   -15.3 +    1.1ms  CrGpuMain          RasterDecoderImpl::DoEndRasterCHROMIUM        gpu                            {}
+
+=== spike 640 gap ms 125.1
+   -35.9 +  151.7ms  CrGpuMain          Scheduler::RunTask                            gpu,toplevel.flow              {}
+   -35.9 +  151.7ms  CrGpuMain          GpuChannel::ExecuteDeferredRequest            gpu                            {}
+   -35.8 +  151.7ms  CrGpuMain          RendererMainThread                            gpu                            {}
+   -35.8 +  151.7ms  CrGpuMain          CommandBuffer::Flush                          gpu,toplevel.flow              {}
+   -35.8 +  151.7ms  CrGpuMain          CommandBufferStub::OnAsyncFlush               gpu                            {"put_offset": 162839}
+   -35.8 +  151.7ms  CrGpuMain          CommandBufferService:PutChanged               gpu                            {"handler": ".RendererMainThread-0x16400642300", "put_offset": 162839}
+   -34.7 +  150.6ms  CrGpuMain          RasterDecoderImpl::DoEndRasterCHROMIUM        gpu                            {}
+   -34.7 +  150.5ms  CrGpuMain          RasterDecoderImpl::DoEndRasterCHROMIUM::Flush gpu                            {}
+   -29.4 +  145.2ms  CrGpuMain          AddRecording                                  disabled-by-default-skia.gpu   {}
+   -29.4 +  145.2ms  CrGpuMain          Status __cdecl skgpu::graphite::TaskList::add disabled-by-default-skia.gpu   {"# tasks": 4}
+   -29.4 +  145.2ms  CrGpuMain          Status __cdecl skgpu::graphite::TaskList::add disabled-by-default-skia.gpu   {"# tasks": 2}
+   -29.4 +  145.2ms  CrGpuMain          bool __cdecl skgpu::graphite::CommandBuffer:: disabled-by-default-skia.gpu   {}
+   118.7 +   18.0ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+    30.3 +   18.0ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+    65.8 +   18.0ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+   100.9 +   17.8ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+   -21.7 +   17.6ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+    48.3 +   17.5ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+    -4.1 +   17.3ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+    13.2 +   17.1ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+    83.8 +   17.0ms  GpuVSyncThread     WaitForVSync Sleep                            gpu                            {}
+   120.2 +    1.9ms  CrGpuMain          Scheduler::RunTask                            gpu,toplevel.flow              {}
+   120.2 +    1.9ms  CrGpuMain          GpuChannel::ExecuteDeferredRequest            gpu                            {}
+   120.2 +    1.9ms  CrGpuMain          RendererMainThread                            gpu                            {}
+   120.2 +    1.9ms  CrGpuMain          CommandBuffer::Flush                          gpu,toplevel.flow              {}
+   120.2 +    1.9ms  CrGpuMain          CommandBufferStub::OnAsyncFlush               gpu                            {"put_offset": 163313}
+   120.2 +    1.9ms  CrGpuMain          CommandBufferService:PutChanged               gpu                            {"handler": ".RendererMainThread-0x16400642300", "put_offset": 163313}
+   -19.3 +    1.3ms  CrRendererMain     RasterImplementation::RasterCHROMIUM          gpu                            {"raster_chromium_id": 1143}
+   120.3 +    1.3ms  CrGpuMain          RasterDecoderImpl::DoRasterCHROMIUM           gpu                            {"raster_id": 1145}
+   120.3 +    1.3ms  CrGpuMain          RasterDecoderImpl::DoRasterCHROMIUM::Deserial gpu                            {}
+    -1.6 +    1.3ms  CrRendererMain     RasterImplementation::RasterCHROMIUM          gpu                            {"raster_chromium_id": 1145}
+   117.6 +    1.2ms  CrGpuMain          Scheduler::RunTask                            gpu,toplevel.flow              {}
+   117.6 +    1.2ms  CrGpuMain          GpuChannel::ExecuteDeferredRequest            gpu                            {}
+   117.6 +    1.2ms  CrGpuMain          RendererMainThread                            gpu                            {}
+   117.6 +    1.2ms  CrGpuMain          CommandBuffer::Flush                          gpu,toplevel.flow              {}
+   117.6 +    1.2ms  CrGpuMain          CommandBufferStub::OnAsyncFlush               gpu                            {"put_offset": 162964}
+   117.6 +    1.2ms  CrGpuMain          CommandBufferService:PutChanged               gpu                            {"handler": ".RendererMainThread-0x16400642300", "put_offset": 162964}
+   115.9 +    1.1ms  CrGpuMain          Scheduler::RunTask                            gpu,toplevel.flow              {}
+   120.5 +    0.9ms  CrRendererMain     RasterImplementation::RasterCHROMIUM          gpu                            {"raster_chromium_id": 1147}
+   115.9 +    0.9ms  CrGpuMain          SubmitToGPU                                   disabled-by-default-skia.gpu   {}

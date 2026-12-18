@@ -1,0 +1,321 @@
+<title>Swoobah Man cast-motions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  color-scheme: dark;
+  --ground:#141015; --panel:#1e1820; --panel-2:#272029; --line:#3a303b;
+  --ink:#f1e8de; --muted:#a8999f; --faint:#6f6268;
+  --lava:#ff7a3d; --live:#7fd49a; --s41:#f2b85b; --s46:#6fd6e6; --warn:#ff8f7a;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font:15px/1.55 var(--body);margin:0}
+.wrap{max-width:1320px;margin:0 auto;padding-inline:20px;padding-block:28px 80px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.1}
+h1{font-size:clamp(28px,4vw,44px);font-weight:800;letter-spacing:-.01em}
+h2{font-size:26px;font-weight:800}
+h3{font-size:15px;font-weight:600;font-family:var(--body)}
+p{margin:0}
+.lede{max-width:68ch;color:var(--muted);margin-top:10px}
+.lede b{color:var(--ink);font-weight:600}
+.eyebrow{font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+
+/* controls */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb,var(--ground) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);margin-inline:-20px;padding:10px 20px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.ctl{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.ctl .lab{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-right:4px}
+button{font:500 13px var(--body);color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--muted)}
+button[aria-pressed="true"]{background:var(--ink);color:var(--ground);border-color:var(--ink)}
+button:focus-visible{outline:2px solid var(--s46);outline-offset:2px}
+.clock{font:500 12px var(--mono);color:var(--muted);min-width:9ch}
+
+/* legend + order */
+.intro{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;margin-top:22px;align-items:start}
+@media (max-width:860px){.intro{grid-template-columns:1fr}}
+.legend{display:flex;flex-direction:column;gap:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;font:500 12px var(--mono);padding:3px 8px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.chip.live{color:var(--live)} .chip.s41{color:var(--s41)} .chip.s46{color:var(--s46)} .chip.warn{color:var(--warn)}
+.legend-row{display:flex;gap:10px;align-items:baseline}
+.legend-row p{color:var(--muted);font-size:14px}
+.order{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.order ol{margin:10px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:6px}
+.order li{color:var(--muted)} .order li b{color:var(--ink);font-weight:600}
+.note{margin-top:18px;border:1px solid var(--line);padding:10px 14px;background:var(--panel);border-radius:8px;color:var(--muted);max-width:92ch;font-size:14px}
+.note b{color:var(--lava)}
+
+/* sections */
+section{margin-top:52px}
+.sec-head{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.sec-head .swatch{width:14px;height:14px;border-radius:4px;align-self:center}
+.char{display:grid;grid-template-columns:320px minmax(0,1fr);gap:26px;margin-top:18px;align-items:start}
+@media (max-width:980px){.char{grid-template-columns:1fr}}
+.plan{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:14px;position:sticky;top:72px}
+@media (max-width:980px){.plan{position:static}}
+.plan h3{font-size:12px;font-family:var(--mono);font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.plan ul,.plan ol{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:5px;font-size:14px;color:var(--muted)}
+.plan li b{color:var(--ink);font-weight:600}
+.plan .q{border:1px dashed var(--s41);border-radius:8px;padding:8px 10px;font-size:14px;color:var(--ink)}
+.plan .q span{font:500 11px var(--mono);color:var(--s41);letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:2px}
+.pos{font:500 12px var(--mono);color:var(--lava)}
+
+.group{margin-bottom:22px}
+.group-head{display:flex;gap:10px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.group-head p{color:var(--muted);font-size:13px}
+.clip{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+@media (max-width:620px){.clip{grid-template-columns:1fr}}
+.clip-meta{display:flex;flex-direction:column;gap:4px}
+.clip-meta .name{font-weight:600}
+.clip-meta .spec{font:400 12px var(--mono);color:var(--faint)}
+.clip-meta .cn{font-size:12px;color:var(--muted)}
+.clip-meta button{align-self:flex-start;font-size:12px;padding:3px 8px;margin-top:4px}
+.views{display:flex;gap:10px;flex-wrap:wrap}
+figure{margin:0;display:flex;flex-direction:column;gap:3px;align-items:center}
+figcaption{font:400 11px var(--mono);color:var(--faint);display:flex;gap:8px;width:100%;justify-content:space-between}
+canvas.stage{border-radius:6px;border:1px solid var(--line);display:block}
+.filmstrip{grid-column:1/-1;overflow-x:auto;display:flex;flex-direction:column;gap:6px;padding-bottom:4px}
+.filmstrip .fs-row{display:flex;gap:8px;align-items:center}
+.filmstrip .fs-row span{font:400 11px var(--mono);color:var(--faint);width:48px;flex:none}
+.filmstrip canvas{border-radius:4px;border:1px solid var(--line);flex:none}
+
+/* compare */
+.cmp{margin-top:16px;display:flex;flex-direction:column;gap:18px}
+.cmp-row{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.cmp-row h3{margin-bottom:4px}
+.cmp-row > p{color:var(--muted);font-size:13px;margin-bottom:10px;max-width:90ch}
+.cmp-row .views{overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}
+.cmp-row figure figcaption{justify-content:center;flex-direction:column;align-items:center;gap:0;text-align:center}
+.tag{font:500 10px var(--mono);letter-spacing:.06em}
+.tag.live{color:var(--live)} .tag.s41{color:var(--s41)} .tag.s46{color:var(--s46)}
+.foot{margin-top:60px;color:var(--faint);font-size:13px;max-width:92ch}
+@media (prefers-reduced-motion: reduce){ .bar{backdrop-filter:none} }
+</style>
+
+<div class="wrap">
+  <p class="eyebrow">Swoobah Man · cast · stand 24 sep 2026</p>
+  <h1>Alle bewegingen van de cast, naast elkaar</h1>
+  <p class="lede">Elke animatie hieronder speelt uit <b>precies de bladen die de game inlaadt</b> (plus de nieuwe Spine-cast en de goedgekeurde cyaan-idle). Alles loopt op één klok, dus clips met dezelfde snelheid lopen gelijk op. Zet op pauze en stap frame voor frame, of klap een filmstrip open om elk frame los te zien.</p>
+
+  <div class="bar" role="toolbar" aria-label="Afspelen">
+    <div class="ctl"><button id="play" aria-pressed="true">Pauze</button><button id="back1" title="Eén frame terug (30 fps)">◀ frame</button><button id="fwd1" title="Eén frame vooruit (30 fps)">frame ▶</button><span class="clock" id="clock">0,00 s</span></div>
+    <div class="ctl" id="speed"><span class="lab">Snelheid</span><button data-v="0.25">¼×</button><button data-v="0.5">½×</button><button data-v="1" aria-pressed="true">1×</button></div>
+    <div class="ctl" id="zoom"><span class="lab">Grootte</span><button data-v="0.75">S</button><button data-v="1" aria-pressed="true">M</button><button data-v="1.5">L</button></div>
+    <div class="ctl" id="bg"><span class="lab">Ondergrond</span><button data-v="board" aria-pressed="true">Bord</button><button data-v="lane">Lane</button><button data-v="light">Licht</button><button data-v="check">Ruit</button></div>
+    <div class="ctl" id="views"><span class="lab">Kant</span><button data-v="all" aria-pressed="true">Alle</button><button data-v="voor">Voor</button><button data-v="zij">Zij</button><button data-v="achter">Achter</button></div>
+  </div>
+
+  <div class="intro">
+    <div class="legend">
+      <div class="legend-row"><span class="chip live">in het spel</span><p>Wat een speler nu ziet: de Blender-cast uit S32–S36.</p></div>
+      <div class="legend-row"><span class="chip s41">Spine s41</span><p>Nieuwe Spine-rig van cyaan en violet. Zit al in de game, maar alleen achter <code>?cast=s41</code>.</p></div>
+      <div class="legend-row"><span class="chip s46">S46 goedgekeurd</span><p>De nieuwe cyaan-idle (Tim, 15 sep: “de nieuwe cyan idle is goed”, mat). Nog niet ingebouwd. Dit is het kwaliteitsrecept voor de hele cast.</p></div>
+      <div class="note"><b>Wat je hier niet ziet.</b> In de game legt de engine er nog van alles overheen: het licht van de lava op de rand, ademen en indrukken, knipperen op een vaste klok, het “dreigen” van de warden dat erin mengt als hij dichtbij komt, en de overgangen tussen clips. Hier zie je de bladen kaal, zonder bordlicht. Daarom kunnen kleuren iets anders ogen dan op het bord.</div>
+    </div>
+    <div class="order">
+      <p class="eyebrow">Het plan: volgorde track A (beweging)</p>
+      <ol>
+        <li><b>Eerst S45 afronden</b>. Pas daarna wordt er nieuw ingebouwd.</li>
+        <li><b>A0 voor iedereen:</b> hoogtetabel van alle zes naast elkaar. Elk character krijgt eigen bewegingen, geen kleurkopie.</li>
+        <li><b>Cyaan:</b> de goedgekeurde idle inbouwen. Dit is het recept.</li>
+        <li><b>Violet</b>, dan <b>pink</b>, dan <b>white</b>, elk met een eigen tic.</li>
+        <li><b>De dief</b> (eerst jouw keuze: glijden of stappen).</li>
+        <li><b>De warden</b>, als laatste: trager en zwaarder.</li>
+        <li>Na elk character: een preview voor jou en jij zegt ja of nee.</li>
+      </ol>
+      <p style="margin-top:12px;color:var(--muted);font-size:13px">Track C (levende mat) en B (kleur en licht) staan in de volgorde vóór A. Die komen op een eigen pagina, want die gaan over het bord en niet over de cast.</p>
+    </div>
+  </div>
+
+  <section id="compare">
+    <div class="sec-head"><h2>Naast elkaar</h2><p class="eyebrow">dezelfde actie, alle characters</p></div>
+    <div class="cmp" id="cmp"></div>
+  </section>
+
+  <div id="chars"></div>
+
+  <p class="foot">Bron: <code>assets/player</code>, <code>assets/player-clips</code>, <code>assets/hunter</code>, <code>assets/hunter-loom</code>, <code>assets/hunter-clips</code>, <code>assets/ghosts-small</code>, <code>assets/ghost-clips/*/small_*</code> (de paden uit <code>js/xlplay.js</code>), <code>assets/cast-s41</code> en <code>output/spine-s46/cyan/idle-*.png</code>. Elk blad is in frames geknipt volgens zijn eigen manifest (6 kolommen, frames en fps uit het manifest) en naar 112 px hoog geschaald. Van elk bronblad staat het korte md5 onder de clipnaam. Plan en volgorde komen uit <code>docs/S47-ALIVE-BRIEF.md</code> § 2 en <code>docs/S47-A-THIEF-WALK-BRIEF.md</code>. Gebouwd door <code>output/motion-overview-20260924/build.py</code>.</p>
+</div>
+
+<script>
+const DATA = /*DATA*/null;
+const CHARS = [
+  { id:'thief', name:'De dief', role:'de speler', swatch:'#d9c9a8', pos:'5e in de rij',
+    now:['Blender-model: alleen het <b>hele lichaam</b> beweegt (zweven, indrukken, kantelen). Er zit geen skelet in.','Lopen in 12 frames op 4 kanten, plus idle-break, geraakt en juichen.','Stilstaan is in de game het eerste loopframe plus ademen door de engine. Er is geen eigen idle-blad.'],
+    wrong:['Mantel en capuchon bewegen niet los van het lichaam, dus er is geen naveren.','<b>Vizierfout:</b> het oplichten springt bij elke herhaling van het loopje (voor −8,8, links −7,2, rechts −8,4; normaal ≤ 1,6). Zet op pauze en stap over frame 12 → 1 heen.'],
+    plan:['Vizierfout repareren (klein, alleen beeld).','Jouw keuze W maken (zie hieronder).','Mantel die naveert: een eigen zoom die achter het lichaam aan komt.','Rustige idle op het cyaan-recept: 1,7 s, heup eerst, hoofd ~100 ms later.','Zachte overgangen van 100–150 ms tussen stilstaan, lopen en power.','Preview naast de oude, voor/zij/achter, en dan jij ja of nee.'],
+    q:'Loopje: Tim’s <b>glijbeweging</b> (één stoot, dan uitglijden) of jouw <b>links-rechts-stap</b> met zwaaiende armen? Of glijden mét een links-rechts-wiegen?' },
+  { id:'warden', name:'De warden', role:'de jager (Buster)', swatch:'#a07a4f', pos:'6e in de rij (laatste)',
+    now:['Blender-model: lopen en <b>dreigen</b> (13° voorover, visor feller). Dreigen mengt erin naarmate hij dichter bij de dief komt.','Clips: zoeken, uitval, gepakt, terugtrekken.'],
+    wrong:['Ook hier beweegt alleen het hele lichaam. Het gewicht verschuift niet en er is geen naveren.','Brons of obsidiaan is nog niet beslist. De kleur leest nu bruin-goud.'],
+    plan:['Groter dan de dief, vastgelegd in de hoogtetabel (A0).','Eigen bewegingen: <b>trager en zwaarder</b> dan de rest, ademen op 0,55 Hz blijft.','Brons of obsidiaan wordt beslist in track B, vóór zijn rig.','Dreigen, uitval en gepakt krijgen dezelfde zachte overgangen.','Preview, en dan jij ja of nee.'],
+    q:null },
+  { id:'cyan', name:'Cyaan', role:'spookje', swatch:'#57c7d6', pos:'Recept: eerste die wordt ingebouwd',
+    now:['In het spel: het oude Blender-spookje (zweven, uitdagen, sprint, aanval, schrikken).','Spine-rig s41 staat klaar achter <code>?cast=s41</code>: 7 clips op voor, zij en achter.','<b>Nieuwe idle S46 goedgekeurd</b> (mat, 1,70 s, heupen leiden, hoofd 102 ms later, zoom in 6 lagen). Nog niet ingebouwd.'],
+    wrong:['De s41-idle is nog de oude: 1,0 s en glanzend. Vergelijk hem hieronder met de S46-idle.'],
+    plan:['Na S45: de goedgekeurde S46-idle inbouwen.','Bewegen, power en draaien op hetzelfde niveau brengen (zelfde meetlat).','Overgangen van 100–150 ms tussen idle, bewegen en power.','Een eigen tic, zodat hij niet als de andere spookjes beweegt.','Daarna een nieuwe referentie opnemen (jouw “4 ja”).'],
+    q:null },
+  { id:'violet', name:'Violet', role:'spookje', swatch:'#9b7ae0', pos:'2e in de rij',
+    now:['In het spel: het oude Blender-spookje met dezelfde vier clips.','Spine-rig s41 staat klaar (S43/S44, +12 L* lichter goedgekeurd).'],
+    wrong:['De idle is nog de oude (1,0 s), niet het S46-recept, en nog niet mat.'],
+    plan:['Idle opnieuw op het cyaan-recept (1,7 s, mat, zelfde meetlat ±10 %).','Een eigen tic en een eigen ritme, dus geen kopie van cyaan.','Overgangen, preview, en dan jij ja of nee.'],
+    q:null },
+  { id:'pink', name:'Pink', role:'spookje', swatch:'#e27aa8', pos:'3e in de rij',
+    now:['Alleen het oude Blender-spookje: zweven plus vier clips.'],
+    wrong:['Nog geen Spine-rig, dus geen eigen idle, bewegen of power-stand.'],
+    plan:['Spine-rig bouwen op het cyaan-recept (idle, bewegen, power, draaien, knipperen).','Mat maken en een eigen tic geven.','Overgangen, preview, en dan jij ja of nee.'],
+    q:null },
+  { id:'white', name:'White', role:'spookje', swatch:'#e8e2da', pos:'4e in de rij',
+    now:['Alleen het oude Blender-spookje: zweven plus vier clips.'],
+    wrong:['Nog geen Spine-rig. Regel: nergens puur wit.'],
+    plan:['Spine-rig bouwen op het cyaan-recept, mat, met een eigen tic.','Minstens ΔE 20 kleurverschil met de andere spookjes houden.','Overgangen, preview, en dan jij ja of nee.'],
+    q:null },
+];
+const GROUP_LABEL = { live:['live','in het spel','de bladen die een speler nu ziet'], s41:['s41','Spine s41','achter ?cast=s41, nog niet de standaard'], s46:['s46','S46 goedgekeurd','nieuwe idle, nog niet ingebouwd'] };
+const VIEWSET = { voor:'voor', links:'zij', rechts:'zij', zij:'zij', achter:'achter' };
+
+/* ---- state ---- */
+const S = { playing:true, speed:1, zoom:1, bg:'board', view:'all', t:0, last:null };
+const stages = [];            // {cv, ctx, strip, fps, loop, n, cap}
+const imgs = {};
+function loadImg(file){ if(!imgs[file]){ const im=new Image(); im.decoding='async'; im.src=file; imgs[file]=im; } return imgs[file]; }
+function reduced(){ return matchMedia('(prefers-reduced-motion: reduce)').matches; }
+
+function frameAt(st, tMs){
+  const n=st.n, dur=n/st.fps*1000;
+  if(st.loop) return Math.floor(tMs*st.fps/1000) % n;
+  const hold=700, per=dur+hold, u=tMs % per;       // one-shots: play once, hold the last frame, restart
+  return Math.min(n-1, Math.floor(u*st.fps/1000));
+}
+function paintBg(ctx,w,h){
+  const bgs={board:'#2a2125',lane:'#4a3e3f',light:'#dcd4c9'};
+  if(S.bg==='check'){ const s=8; for(let y=0;y<h;y+=s)for(let x=0;x<w;x+=s){ctx.fillStyle=((x/s+y/s)&1)?'#3a3a3a':'#555';ctx.fillRect(x,y,s,s);} }
+  else { ctx.fillStyle=bgs[S.bg]; ctx.fillRect(0,0,w,h); }
+}
+function draw(st, force){
+  const im=imgs[st.strip.file]; const f=frameAt(st,S.t);
+  if(!force && f===st.lastF && st.lastBg===S.bg) return;
+  st.lastF=f; st.lastBg=S.bg;
+  const {ctx,cv}=st; ctx.setTransform(1,0,0,1,0,0); paintBg(ctx,cv.width,cv.height);
+  if(im && im.complete && im.naturalWidth){ ctx.imageSmoothingQuality='high'; ctx.drawImage(im, f*st.strip.w,0,st.strip.w,st.strip.h, 0,0,cv.width,cv.height); }
+  if(st.cap) st.cap.textContent = 'f '+(f+1)+'/'+st.n;
+}
+function makeStage(strip, fps, loop, label){
+  const fig=document.createElement('figure');
+  const cv=document.createElement('canvas'); cv.className='stage';
+  const cap=document.createElement('span'); const lab=document.createElement('span'); lab.textContent=label;
+  const fc=document.createElement('figcaption'); fc.append(lab,cap);
+  fig.append(cv,fc);
+  const st={cv,ctx:cv.getContext('2d'),strip,fps,loop,n:strip.n,cap,visible:false,lastF:-1,view:VIEWSET[label]||'voor'};
+  fig.dataset.view=st.view;
+  size(st); stages.push(st); io.observe(cv); cv._st=st;
+  return fig;
+}
+function size(st){
+  const dpr=Math.min(2,devicePixelRatio||1), w=Math.round(st.strip.w*S.zoom), h=Math.round(st.strip.h*S.zoom);
+  st.cv.style.width=w+'px'; st.cv.style.height=h+'px'; st.cv.width=Math.round(w*dpr); st.cv.height=Math.round(h*dpr); st.lastF=-1;
+}
+const io=new IntersectionObserver(es=>{ for(const e of es){ const st=e.target._st; st.visible=e.isIntersecting; if(st.visible){ const im=loadImg(st.strip.file); if(!im.complete) im.onload=()=>stages.forEach(s=>{ if(s.strip.file===st.strip.file) draw(s,true); }); draw(st,true);} } },{rootMargin:'400px 0px'});
+
+/* ---- build compare rows ---- */
+function clipOf(ch,g,name){ return (DATA[ch]&&DATA[ch][g]||[]).find(c=>c.clip===name); }
+const CMP = [
+  { t:'Lopen en zweven, voorkant', p:'De loopcyclus van iedereen tegelijk. Let op: dief en warden lopen, de spookjes zweven. Rechts staat de nieuwe Spine-beweging van cyaan en violet.',
+    items:[['thief','live','lopen','voor','dief'],['warden','live','lopen','voor','warden'],['cyan','live','zweven','voor','cyaan'],['violet','live','zweven','voor','violet'],['pink','live','zweven','voor','pink'],['white','live','zweven','voor','white'],['cyan','s41','bewegen','voor','cyaan'],['violet','s41','bewegen','voor','violet']] },
+  { t:'Lopen en zweven, zijkant', p:'Zijkant (links). Hier zie je het best of iets naveert of als één blok beweegt.',
+    items:[['thief','live','lopen','links','dief'],['warden','live','lopen','links','warden'],['cyan','live','zweven','links','cyaan'],['violet','live','zweven','links','violet'],['pink','live','zweven','links','pink'],['white','live','zweven','links','white'],['cyan','s41','bewegen','zij','cyaan'],['violet','s41','bewegen','zij','violet']] },
+  { t:'Stilstaan: oud tegenover het goedgekeurde recept', p:'Links de goedgekeurde S46-idle (1,70 s, mat). Daarnaast de s41-idles (1,0 s). Dief en warden hebben geen eigen idle-blad; in de game staan ze op hun eerste loopframe en ademt de engine ze.',
+    items:[['cyan','s46','stilstaan (nieuw, goedgekeurd)','voor','cyaan S46'],['cyan','s41','stilstaan','voor','cyaan s41'],['violet','s41','stilstaan','voor','violet s41'],['cyan','s46','stilstaan (nieuw, goedgekeurd)','zij','cyaan S46 zij'],['cyan','s41','stilstaan','zij','cyaan s41 zij'],['violet','s41','stilstaan','zij','violet s41 zij']] },
+  { t:'Geraakt en aanvallen', p:'De actie-momenten naast elkaar: dief geraakt, warden uitval, spookjes aanval.',
+    items:[['thief','live','geraakt','voor','dief geraakt'],['warden','live','uitval','voor','warden uitval'],['cyan','live','aanval','voor','cyaan'],['violet','live','aanval','voor','violet'],['pink','live','aanval','voor','pink'],['white','live','aanval','voor','white']] },
+];
+function buildCompare(){
+  const host=document.getElementById('cmp');
+  for(const row of CMP){
+    const box=document.createElement('div'); box.className='cmp-row';
+    box.innerHTML=`<h3>${row.t}</h3><p>${row.p}</p>`;
+    const v=document.createElement('div'); v.className='views';
+    for(const [ch,g,name,view,lab] of row.items){
+      const c=clipOf(ch,g,name); if(!c||!c.views[view]) continue;
+      const fig=makeStage(c.views[view],c.fps,c.loop,lab); fig.dataset.view='cmp';
+      const cap=fig.querySelector('figcaption'); const tg=document.createElement('span'); tg.className='tag '+g; tg.textContent=GROUP_LABEL[g][1]; cap.prepend(tg);
+      v.append(fig);
+    }
+    box.append(v); host.append(box);
+  }
+}
+
+/* ---- build character sections ---- */
+function list(items,tag='ul'){ return `<${tag}>`+items.map(x=>`<li>${x}</li>`).join('')+`</${tag}>`; }
+function buildChars(){
+  const host=document.getElementById('chars');
+  for(const ch of CHARS){
+    const sec=document.createElement('section'); sec.id=ch.id;
+    sec.innerHTML=`<div class="sec-head"><span class="swatch" style="background:${ch.swatch}"></span><h2>${ch.name}</h2><p class="eyebrow">${ch.role}</p><span class="pos">${ch.pos}</span></div>`;
+    const grid=document.createElement('div'); grid.className='char';
+    const plan=document.createElement('aside'); plan.className='plan';
+    plan.innerHTML=`<div><h3>Nu</h3>${list(ch.now)}</div><div><h3>Wat niet klopt</h3>${list(ch.wrong)}</div><div><h3>Plan</h3>${list(ch.plan,'ol')}</div>`+(ch.q?`<div class="q"><span>Jouw keuze</span>${ch.q}</div>`:'');
+    const main=document.createElement('div');
+    for(const g of ['s46','live','s41']){
+      const clips=DATA[ch.id]&&DATA[ch.id][g]; if(!clips) continue;
+      const grp=document.createElement('div'); grp.className='group';
+      grp.innerHTML=`<div class="group-head"><span class="chip ${g}">${GROUP_LABEL[g][1]}</span><p>${GROUP_LABEL[g][2]}</p></div>`;
+      for(const c of clips){
+        const row=document.createElement('div'); row.className='clip';
+        const any=Object.values(c.views)[0];
+        const secs=(any.n/c.fps).toFixed(2).replace('.',',');
+        const meta=document.createElement('div'); meta.className='clip-meta';
+        meta.innerHTML=`<span class="name">${c.clip}</span><span class="spec">${any.n} fr · ${c.fps} fps · ${secs} s · ${c.loop?'loop':'eenmalig'}</span>`+(c.note?`<span class="cn">${c.note}</span>`:'')+`<span class="spec">md5 ${Object.values(c.views).map(v=>v.src_md5).join(' ')}</span>`;
+        const btn=document.createElement('button'); btn.textContent='Filmstrip'; btn.setAttribute('aria-expanded','false'); meta.append(btn);
+        const views=document.createElement('div'); views.className='views';
+        for(const [lab,strip] of Object.entries(c.views)) views.append(makeStage(strip,c.fps,c.loop,lab));
+        row.append(meta,views);
+        btn.onclick=()=>toggleStrip(row,c,btn);
+        grp.append(row);
+      }
+      main.append(grp);
+    }
+    grid.append(plan,main); sec.append(grid); host.append(sec);
+  }
+}
+function toggleStrip(row,c,btn){
+  let fs=row.querySelector('.filmstrip');
+  if(fs){ fs.remove(); btn.setAttribute('aria-expanded','false'); return; }
+  btn.setAttribute('aria-expanded','true');
+  fs=document.createElement('div'); fs.className='filmstrip';
+  for(const [lab,strip] of Object.entries(c.views)){
+    const r=document.createElement('div'); r.className='fs-row'; r.innerHTML=`<span>${lab}</span>`;
+    const im=loadImg(strip.file);
+    const paint=()=>{ for(let i=0;i<strip.n;i++){ const cv=document.createElement('canvas'); const w=Math.round(strip.w*0.6),h=Math.round(strip.h*0.6); cv.width=w*2;cv.height=h*2;cv.style.width=w+'px';cv.style.height=h+'px'; cv.title='frame '+(i+1); const x=cv.getContext('2d'); paintBg(x,cv.width,cv.height); x.drawImage(im,i*strip.w,0,strip.w,strip.h,0,0,cv.width,cv.height); r.append(cv);} };
+    if(im.complete&&im.naturalWidth) paint(); else im.addEventListener('load',paint,{once:true});
+    fs.append(r);
+  }
+  row.append(fs);
+}
+
+/* ---- controls ---- */
+function radio(id,key,after){ const box=document.getElementById(id); box.addEventListener('click',e=>{ const b=e.target.closest('button[data-v]'); if(!b) return; box.querySelectorAll('button[data-v]').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); const v=b.dataset.v; S[key]=isNaN(+v)?v:+v; after&&after(); }); }
+radio('speed','speed'); radio('zoom','zoom',()=>stages.forEach(st=>{size(st);draw(st,true);}));
+radio('bg','bg',()=>{ stages.forEach(st=>draw(st,true)); document.querySelectorAll('.filmstrip').forEach(f=>f.previousSibling&&0); });
+radio('views','view',()=>document.querySelectorAll('#chars figure').forEach(f=>{ f.hidden = S.view!=='all' && f.dataset.view!==S.view; }));
+const playBtn=document.getElementById('play');
+function setPlay(p){ S.playing=p; playBtn.textContent=p?'Pauze':'Afspelen'; playBtn.setAttribute('aria-pressed',String(p)); }
+playBtn.onclick=()=>setPlay(!S.playing);
+document.getElementById('fwd1').onclick=()=>{ setPlay(false); S.t+=1000/30; tick(performance.now(),true); };
+document.getElementById('back1').onclick=()=>{ setPlay(false); S.t=Math.max(0,S.t-1000/30); tick(performance.now(),true); };
+const clock=document.getElementById('clock');
+function tick(now,once){
+  if(S.last!==null && S.playing) S.t += (now-S.last)*S.speed;
+  S.last=now;
+  for(const st of stages) if(st.visible && !st.cv.closest('[hidden]')) draw(st);
+  clock.textContent=(S.t/1000).toFixed(2).replace('.',',')+' s';
+  if(!once) requestAnimationFrame(tick);
+}
+buildCompare(); buildChars();
+if(reduced()) setPlay(false);
+requestAnimationFrame(tick);
+</script>

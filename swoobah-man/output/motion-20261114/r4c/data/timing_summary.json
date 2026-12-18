@@ -1,0 +1,626 @@
+{
+ "p4on": {
+  "idle": {
+   "after": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.58,
+    "p99": 28.76,
+    "worst": 52.7,
+    "over50": 2,
+    "frames": 860,
+    "errs": 10
+   },
+   "before": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.62,
+    "p99": 28.54,
+    "worst": 86.8,
+    "over50": 3,
+    "frames": 838,
+    "errs": 5
+   }
+  },
+  "run": {
+   "after": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.6,
+    "p99": 21.9,
+    "worst": 176.2,
+    "over50": 30,
+    "frames": 7321,
+    "errs": 10
+   },
+   "before": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.6,
+    "p99": 25.16,
+    "worst": 123.9,
+    "over50": 20,
+    "frames": 7433,
+    "errs": 5
+   }
+  },
+  "celebrate": {
+   "after": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.6,
+    "p99": 38.74,
+    "worst": 141.2,
+    "over50": 6,
+    "frames": 761,
+    "errs": 10
+   },
+   "before": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.6,
+    "p99": 45.9,
+    "worst": 141.5,
+    "over50": 5,
+    "frames": 726,
+    "errs": 5
+   }
+  },
+  "approach": {
+   "after": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.64,
+    "p99": 42.96,
+    "worst": 107.6,
+    "over50": 5,
+    "frames": 704,
+    "errs": 10
+   },
+   "before": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.56,
+    "p99": 25.12,
+    "worst": 35.9,
+    "over50": 0,
+    "frames": 878,
+    "errs": 5
+   }
+  },
+  "withdraw": {
+   "after": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.6,
+    "p99": 102.4,
+    "worst": 176.9,
+    "over50": 8,
+    "frames": 434,
+    "errs": 10
+   },
+   "before": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.62,
+    "p99": 56.84,
+    "worst": 142.5,
+    "over50": 5,
+    "frames": 511,
+    "errs": 5
+   }
+  },
+  "strike": {
+   "after": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.58,
+    "p99": 28.78,
+    "worst": 143.2,
+    "over50": 11,
+    "frames": 1901,
+    "errs": 10
+   },
+   "before": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.6,
+    "p99": 38.9,
+    "worst": 107.4,
+    "over50": 15,
+    "frames": 1885,
+    "errs": 5
+   }
+  },
+  "ALL": {
+   "after": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.6,
+    "p99": 22.04,
+    "worst": 176.9,
+    "over50": 63,
+    "frames": 13557,
+    "errs": 10
+   },
+   "before": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.6,
+    "p99": 28.64,
+    "worst": 142.5,
+    "over50": 56,
+    "frames": 14068,
+    "errs": 5
+   }
+  }
+ },
+ "p4off": {
+  "idle": {
+   "after": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.6,
+    "p99": 18.44,
+    "worst": 35.1,
+    "over50": 0,
+    "frames": 860,
+    "errs": 5
+   },
+   "before": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.62,
+    "p99": 25.06,
+    "worst": 38.2,
+    "over50": 0,
+    "frames": 854,
+    "errs": 5
+   }
+  },
+  "run": {
+   "after": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.6,
+    "p99": 22.14,
+    "worst": 123.3,
+    "over50": 46,
+    "frames": 15372,
+    "errs": 5
+   },
+   "before": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.6,
+    "p99": 25.08,
+    "worst": 122.6,
+    "over50": 23,
+    "frames": 7729,
+    "errs": 5
+   }
+  },
+  "celebrate": {
+   "after": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.58,
+    "p99": 28.88,
+    "worst": 157.6,
+    "over50": 3,
+    "frames": 832,
+    "errs": 5
+   },
+   "before": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.62,
+    "p99": 32.18,
+    "worst": 106.3,
+    "over50": 4,
+    "frames": 1011,
+    "errs": 5
+   }
+  },
+  "approach": {
+   "after": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.58,
+    "p99": 31.94,
+    "worst": 105.8,
+    "over50": 6,
+    "frames": 678,
+    "errs": 5
+   },
+   "before": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.64,
+    "p99": 21.94,
+    "worst": 70.6,
+    "over50": 1,
+    "frames": 908,
+    "errs": 5
+   }
+  },
+  "withdraw": {
+   "after": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.52,
+    "p99": 119.74,
+    "worst": 176.5,
+    "over50": 5,
+    "frames": 365,
+    "errs": 5
+   },
+   "before": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.64,
+    "p99": 106.02,
+    "worst": 230,
+    "over50": 10,
+    "frames": 601,
+    "errs": 5
+   }
+  },
+  "strike": {
+   "after": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.62,
+    "p99": 46.48,
+    "worst": 89.8,
+    "over50": 9,
+    "frames": 1144,
+    "errs": 5
+   },
+   "before": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.58,
+    "p99": 42.28,
+    "worst": 87.6,
+    "over50": 8,
+    "frames": 1746,
+    "errs": 5
+   }
+  },
+  "ALL": {
+   "after": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.6,
+    "p99": 22.1,
+    "worst": 176.5,
+    "over50": 70,
+    "frames": 20648,
+    "errs": 5
+   },
+   "before": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.6,
+    "p99": 25.14,
+    "worst": 230,
+    "over50": 48,
+    "frames": 14738,
+    "errs": 5
+   }
+  }
+ },
+ "d1env": {
+  "idle": {
+   "after": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.62,
+    "p99": 84.52,
+    "worst": 158.8,
+    "over50": 15,
+    "frames": 790,
+    "errs": 10
+   },
+   "before": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.62,
+    "p99": 88.46,
+    "worst": 177.3,
+    "over50": 10,
+    "frames": 798,
+    "errs": 5
+   }
+  },
+  "run": {
+   "after": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.58,
+    "p99": 18.52,
+    "worst": 52.5,
+    "over50": 2,
+    "frames": 5158,
+    "errs": 10
+   },
+   "before": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.6,
+    "p99": 18.5,
+    "worst": 36.5,
+    "over50": 0,
+    "frames": 4514,
+    "errs": 5
+   }
+  },
+  "celebrate": {
+   "after": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.54,
+    "p99": 18.48,
+    "worst": 18.6,
+    "over50": 0,
+    "frames": 468,
+    "errs": 10
+   },
+   "before": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.6,
+    "p99": 18.46,
+    "worst": 35.6,
+    "over50": 0,
+    "frames": 639,
+    "errs": 5
+   }
+  },
+  "approach": {
+   "after": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.58,
+    "p99": 18.48,
+    "worst": 34.9,
+    "over50": 0,
+    "frames": 675,
+    "errs": 10
+   },
+   "before": {
+    "runs": 5,
+    "runs_with_tag": 4,
+    "p50": 17.55,
+    "p99": 22.75,
+    "worst": 35.8,
+    "over50": 0,
+    "frames": 641,
+    "errs": 5
+   }
+  },
+  "withdraw": {
+   "after": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.62,
+    "p99": 18.46,
+    "worst": 18.7,
+    "over50": 0,
+    "frames": 400,
+    "errs": 10
+   },
+   "before": {
+    "runs": 5,
+    "runs_with_tag": 4,
+    "p50": 17.6,
+    "p99": 18.48,
+    "worst": 18.8,
+    "over50": 0,
+    "frames": 350,
+    "errs": 5
+   }
+  },
+  "strike": {
+   "after": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.6,
+    "p99": 18.54,
+    "worst": 18.8,
+    "over50": 0,
+    "frames": 956,
+    "errs": 10
+   },
+   "before": {
+    "runs": 5,
+    "runs_with_tag": 4,
+    "p50": 17.6,
+    "p99": 18.5,
+    "worst": 18.8,
+    "over50": 0,
+    "frames": 947,
+    "errs": 5
+   }
+  },
+  "ALL": {
+   "after": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.6,
+    "p99": 18.54,
+    "worst": 158.8,
+    "over50": 17,
+    "frames": 9807,
+    "errs": 10
+   },
+   "before": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.6,
+    "p99": 18.56,
+    "worst": 177.3,
+    "over50": 10,
+    "frames": 9005,
+    "errs": 5
+   }
+  }
+ },
+ "d1def": {
+  "idle": {
+   "after": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.58,
+    "p99": 88.64,
+    "worst": 177.7,
+    "over50": 20,
+    "frames": 767,
+    "errs": 10
+   },
+   "before": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.58,
+    "p99": 99.12,
+    "worst": 177.9,
+    "over50": 15,
+    "frames": 775,
+    "errs": 5
+   }
+  },
+  "run": {
+   "after": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.6,
+    "p99": 18.58,
+    "worst": 123,
+    "over50": 5,
+    "frames": 4606,
+    "errs": 10
+   },
+   "before": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.62,
+    "p99": 18.5,
+    "worst": 53.2,
+    "over50": 3,
+    "frames": 5371,
+    "errs": 5
+   }
+  },
+  "celebrate": {
+   "after": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.56,
+    "p99": 18.56,
+    "worst": 34.8,
+    "over50": 0,
+    "frames": 528,
+    "errs": 10
+   },
+   "before": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.64,
+    "p99": 18.72,
+    "worst": 35.2,
+    "over50": 0,
+    "frames": 708,
+    "errs": 5
+   }
+  },
+  "approach": {
+   "after": {
+    "runs": 5,
+    "runs_with_tag": 4,
+    "p50": 17.6,
+    "p99": 18.5,
+    "worst": 18.8,
+    "over50": 0,
+    "frames": 363,
+    "errs": 10
+   },
+   "before": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.6,
+    "p99": 18.5,
+    "worst": 19,
+    "over50": 0,
+    "frames": 519,
+    "errs": 5
+   }
+  },
+  "withdraw": {
+   "after": {
+    "runs": 5,
+    "runs_with_tag": 3,
+    "p50": 17.6,
+    "p99": 47.47,
+    "worst": 105.3,
+    "over50": 1,
+    "frames": 224,
+    "errs": 10
+   },
+   "before": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.58,
+    "p99": 21.9,
+    "worst": 34.9,
+    "over50": 0,
+    "frames": 349,
+    "errs": 5
+   }
+  },
+  "strike": {
+   "after": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.6,
+    "p99": 18.58,
+    "worst": 36,
+    "over50": 0,
+    "frames": 1050,
+    "errs": 10
+   },
+   "before": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.58,
+    "p99": 18.56,
+    "worst": 18.9,
+    "over50": 0,
+    "frames": 581,
+    "errs": 5
+   }
+  },
+  "ALL": {
+   "after": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.6,
+    "p99": 18.6,
+    "worst": 177.7,
+    "over50": 26,
+    "frames": 8626,
+    "errs": 10
+   },
+   "before": {
+    "runs": 5,
+    "runs_with_tag": 5,
+    "p50": 17.6,
+    "p99": 18.56,
+    "worst": 177.9,
+    "over50": 18,
+    "frames": 9584,
+    "errs": 5
+   }
+  }
+ }
+}

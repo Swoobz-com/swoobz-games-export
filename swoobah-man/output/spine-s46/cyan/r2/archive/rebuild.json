@@ -1,0 +1,28 @@
+{
+  "round": 2,
+  "output_only": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\output\\spine-s46\\cyan",
+  "ordered_commands": [
+    "python <output>/build_cyan.py",
+    "node <output>/render_r2.mjs",
+    "python <output>/score_r2.py",
+    "node <output>/r2-verify/render.mjs",
+    "python <output>/r2-verify/cyan_measure.py",
+    "python <output>/r2-verify/supplement.py",
+    "node <canonical-drive_spine.mjs> <output>/recipe_cyan.json",
+    "python <output>/finish_r2.py"
+  ],
+  "required_frozen_inputs": [
+    "r1/cyan.json",
+    "r1/baseline/",
+    "r1/old-hi/",
+    "images/",
+    "renderer-library.mjs"
+  ],
+  "do_not_run": [
+    "bootstrap.py (round1 preparation)",
+    "bake_render.mjs (round1 physics author)",
+    "r1/measure_cyan.py (superseded dot-based head measurement)",
+    "finalize.py (round1 assembler)"
+  ],
+  "current_measurement": "score_r2.py imports unchanged tools/s46/measure-idle.py; mirrored verifier scorer outputs have no verification authority."
+}

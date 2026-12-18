@@ -1,0 +1,313 @@
+{
+ "wd": [
+  [
+   0,
+   17.8
+  ],
+  [
+   18,
+   17.4
+  ],
+  [
+   35,
+   17.5
+  ],
+  [
+   53,
+   17.6
+  ],
+  [
+   70,
+   17.5
+  ],
+  [
+   88,
+   17.6
+  ],
+  [
+   105,
+   17.6
+  ],
+  [
+   123,
+   17.5
+  ],
+  [
+   141,
+   18.1
+  ],
+  [
+   159,
+   17.5
+  ],
+  [
+   176,
+   18
+  ],
+  [
+   194,
+   17.9
+  ],
+  [
+   212,
+   18.1
+  ],
+  [
+   230,
+   17.6
+  ],
+  [
+   248,
+   17.5
+  ],
+  [
+   265,
+   17
+  ],
+  [
+   282,
+   17.6
+  ],
+  [
+   300,
+   17.4
+  ],
+  [
+   317,
+   17.5
+  ],
+  [
+   335,
+   17.4
+  ],
+  [
+   352,
+   17.6
+  ],
+  [
+   370,
+   17.7
+  ],
+  [
+   387,
+   17.8
+  ],
+  [
+   405,
+   18.1
+  ],
+  [
+   423,
+   17.5
+  ],
+  [
+   0,
+   17.1
+  ],
+  [
+   17,
+   17.8
+  ],
+  [
+   35,
+   17.3
+  ],
+  [
+   52,
+   17.7
+  ],
+  [
+   70,
+   17.4
+  ],
+  [
+   87,
+   17.6
+  ],
+  [
+   105,
+   17.8
+  ],
+  [
+   123,
+   17.5
+  ],
+  [
+   140,
+   17.3
+  ],
+  [
+   158,
+   18.5
+  ],
+  [
+   176,
+   18
+  ],
+  [
+   194,
+   18
+  ],
+  [
+   212,
+   17.2
+  ],
+  [
+   229,
+   17.9
+  ],
+  [
+   247,
+   17.5
+  ],
+  [
+   265,
+   17.6
+  ],
+  [
+   282,
+   18.1
+  ],
+  [
+   300,
+   17.7
+  ],
+  [
+   318,
+   17.1
+  ],
+  [
+   335,
+   18.5
+  ],
+  [
+   354,
+   17.9
+  ],
+  [
+   372,
+   18.1
+  ],
+  [
+   390,
+   17.2
+  ],
+  [
+   407,
+   18.1
+  ],
+  [
+   425,
+   18
+  ]
+ ],
+ "label": "base_d10_4",
+ "sigs": [],
+ "firsts": [],
+ "url": "http://127.0.0.1:5477/boardxl.html",
+ "cpu": 1,
+ "rows": {
+  "idle": {
+   "frames": 151,
+   "p50": 17.7,
+   "p99": 122.1,
+   "worst": 192,
+   "over50": 3
+  },
+  "ALL": {
+   "frames": 1878,
+   "p50": 17.6,
+   "p99": 18.5,
+   "worst": 192,
+   "over50": 3
+  },
+  "run": {
+   "frames": 861,
+   "p50": 17.6,
+   "p99": 18.5,
+   "worst": 18.6,
+   "over50": 0
+  },
+  "warden-approach": {
+   "frames": 72,
+   "p50": 17.6,
+   "p99": 18.6,
+   "worst": 18.6,
+   "over50": 0
+  },
+  "warden-withdraw": {
+   "frames": 50,
+   "p50": 17.6,
+   "p99": 18.5,
+   "worst": 18.5,
+   "over50": 0
+  },
+  "celebrate": {
+   "frames": 144,
+   "p50": 17.5,
+   "p99": 18.1,
+   "worst": 18.5,
+   "over50": 0
+  },
+  "settled": {
+   "frames": 215,
+   "p50": 17.6,
+   "p99": 18.3,
+   "worst": 18.9,
+   "over50": 0
+  },
+  "ghost-strike": {
+   "frames": 385,
+   "p50": 17.6,
+   "p99": 18.6,
+   "worst": 18.8,
+   "over50": 0
+  }
+ },
+ "spikes": [
+  {
+   "i": 47,
+   "ts": 3330.9,
+   "t0": 3332.5,
+   "tag": "idle",
+   "heap": 6517016,
+   "upd": 0,
+   "bdraw": 2.6,
+   "pdraw": 0.2,
+   "dt": 87.8,
+   "heapPrev": 6517016
+  },
+  {
+   "i": 48,
+   "ts": 3418.7,
+   "t0": 3435.8,
+   "tag": "idle",
+   "heap": 6305466,
+   "upd": 0,
+   "bdraw": 1.5,
+   "pdraw": 0.2,
+   "dt": 122.1,
+   "heapPrev": 6517016
+  },
+  {
+   "i": 49,
+   "ts": 3540.8,
+   "t0": 3554.8,
+   "tag": "idle",
+   "heap": 6717613,
+   "upd": 0.1,
+   "bdraw": 3.1,
+   "pdraw": 0,
+   "dt": 192,
+   "heapPrev": 6305466
+  }
+ ],
+ "longtasks": [],
+ "errs": [
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "console: swoobah-xlplay: could not load the cash-out sign art (output/rope-preview/sign-plate.png) — the board falls back to its placeholder for that layer",
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ]
+}

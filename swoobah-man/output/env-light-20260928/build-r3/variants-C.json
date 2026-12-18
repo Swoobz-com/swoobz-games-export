@@ -1,0 +1,47 @@
+{
+ "outputs": {
+  "tone_monotone": true,
+  "desktop/C/bronze": {
+   "file": "full-desktop-C-bronze.png",
+   "md5": "dc890ac5c55ed3ee4b8d1f5cc3472b76"
+  },
+  "desktop/C/obsidian": {
+   "file": "full-desktop-C-obsidian.png",
+   "md5": "5a9a6769ab9b21731244ad9e76c72588"
+  },
+  "desktop/C/grade": {
+   "lava broad": "r2 C formula -5 L*, hue pulled 90 % toward 38, C* >= 95 requested (gamut-safe: chroma is reduced at constant L*/hue where sRGB cannot show it)",
+   "lava hotspots": "brightest ~10 % (q87-q92 ramp) of the pool core >= 1 tile (18.9 px desktop) from any lane square, on the painting's own bright crack cells; +9 L*, hue -> 62, C* >= 88",
+   "fine cracks": "untouched (the fine band is added back at gain 1.0)",
+   "lane": "r2 lane rule x0.87 (median 28.3 -> ~24.6)",
+   "rim": "the r2 identity band (<= 7 px of stone round the lava) is released: it takes the lane / mass / seam grade like the rest of the stone",
+   "unchanged from r2": "mass, walls, accents, tunnel, boulders, cast lift (L + 4 sin(pi L/95), C* x1.06), separation contour"
+  },
+  "desktop/C/cast_pass": {
+   "curve": "L + 4 sin(pi L/95) (monotone, identity at 0 and >= 95)",
+   "chroma": 1.06
+  },
+  "phone/C/bronze": {
+   "file": "full-phone-C-bronze.png",
+   "md5": "72fab130c1a4f13284d9529d0f2bf325"
+  },
+  "phone/C/obsidian": {
+   "file": "full-phone-C-obsidian.png",
+   "md5": "d84345b1bdade45bb2faf268c316b259"
+  },
+  "phone/C/grade": {
+   "lava broad": "r2 C formula -5 L*, hue pulled 90 % toward 38, C* >= 95 requested (gamut-safe: chroma is reduced at constant L*/hue where sRGB cannot show it)",
+   "lava hotspots": "brightest ~10 % (q87-q92 ramp) of the pool core >= 1 tile (18.9 px desktop) from any lane square, on the painting's own bright crack cells; +9 L*, hue -> 62, C* >= 88",
+   "fine cracks": "untouched (the fine band is added back at gain 1.0)",
+   "lane": "r2 lane rule x0.87 (median 28.3 -> ~24.6)",
+   "rim": "the r2 identity band (<= 7 px of stone round the lava) is released: it takes the lane / mass / seam grade like the rest of the stone",
+   "unchanged from r2": "mass, walls, accents, tunnel, boulders, cast lift (L + 4 sin(pi L/95), C* x1.06), separation contour"
+  },
+  "phone/C/cast_pass": {
+   "curve": "L + 4 sin(pi L/95) (monotone, identity at 0 and >= 95)",
+   "chroma": 1.06
+  }
+ },
+ "stage": "variants",
+ "done_at": "2026-09-28T17:22:36"
+}

@@ -1,0 +1,311 @@
+"""PROOF ROUND 2 (rigotty, 2026-09-24): build the two proof skeletons = proof-v1 build_rigs.py + the plates-v3 wiring.
+R2 CHANGES (KEY-POSES v3, plates-v3/thief/attachments.json, plates-v3/cyan/mouths.json):
+  thief side: S_hood mesh -> side/hood-notip.png with ALL weight on S_hood (tip weights 0, re-weighted BEFORE the bone move);
+              S_hood-tip bone moved to local (7.5317, 27.2637) under S_hood; new slot S_hood-tip (region hood-tip) directly above S_hood;
+              side cloak-L -> plates-v3/thief/side/cloak-L.png (teardrop ghost painted out, same canvas/UVs);
+              look-ahead attachments hood-34 / visor-34 / visor-clip-34 (side), hood-34[-left] / visor-34[-left] / visor-clip-34[-left] (front).
+  cyan: mouth-smile / mouth-grin / mouth-o on slot mouth (front png, side -side png, same attachment names).
+Original v1 docstring: build the two proof skeletons (structure only; the per-frame poses are
+added later by script.py as single-key animations).
+
+THIEF  = the v1 pose-board rig construction (poseboards/tools/build_thief.py, same bones / pivots / weighted meshes /
+         visor clip / back single cloak mesh) re-cut on plateotty's plates-v2 grade C "sunlit-form" (GRADE PROPOSED (C)):
+         full-teardrop stub roots + back-collar repair. Pivots from parts.json (unchanged vs v1), stub bboxes grew.
+CYAN   = a COPY of the S46 rig (output/spine-s46/cyan/cyan.json, md5 asserted, never written) with the plates-v2 changes
+         from plates-v2/cyan/cyan-plates-v2.json applied here: lid hinge y 7.543 -> 10.11, lidclip-L/R clipping slots on the
+         eye bones, body-skirt slot before body, side-skin eye/lid scaleX 0.93, new eye/pupil/lid/skirt plates.
+Nothing outside proof-v1/ is written.
+usage: python build_rigs.py
+"""
+import json, shutil, hashlib, copy
+from pathlib import Path
+import numpy as np
+from PIL import Image
+
+HERE = Path(__file__).resolve().parent
+PROOF = HERE.parent
+CAST = PROOF.parent
+SM = CAST.parents[1]                                  # swoobah-man/
+V2 = CAST / 'plates-v2'
+TDIR = V2 / 'thief' / 'C-sunlit-form'
+OUT_T = PROOF / 'rigs' / 'thief'
+V3 = CAST / 'plates-v3'
+ATT3 = json.loads((V3 / 'thief' / 'attachments.json').read_text())
+MOU3 = json.loads((V3 / 'cyan' / 'mouths.json').read_text())
+OUT_C = PROOF / 'rigs' / 'cyan'
+
+# ------------------------------------------------------------------------------------------------ THIEF
+PARTS = ['body', 'hood', 'hood-tip', 'visor', 'cloak-R', 'cloak-R-hem', 'cloak-L', 'cloak-L-hem', 'stub-R', 'stub-L']
+K = 496.0 / 55.0
+ROOT_Y = 504.0
+PJ = json.loads((TDIR / 'parts.json').read_text())
+VIEW_SRC = {'F': 'front', 'S': 'right', 'B': 'back'}
+VIEW_OUT = {'F': 'front', 'S': 'side', 'B': 'back'}
+FILE_MAP = {
+    'F': {'body': 'body', 'hood': 'hood', 'visor': 'visor', 'cloak-R': 'cloak-L', 'cloak-L': 'cloak-R', 'stub-R': 'stub-L', 'stub-L': 'stub-R'},
+    'S': {'body': 'body', 'hood': 'hood', 'visor': 'visor', 'cloak-R': 'cloak-L', 'cloak-L': 'cloak-R', 'stub-L': 'stub-R'},
+    'B': {'body': 'body', 'hood': 'hood', 'stub-R': 'stub-L', 'stub-L': 'stub-R', 'cloak': None},
+}
+SPEC_PIV = {
+    'F': {'hood': (0, 26), 'hood-tip': (0, 45), 'visor': (-1.3, 35.8), 'cloak-R': (-5, 26), 'cloak-R-hem': (-14, 8),
+          'cloak-L': (5, 26), 'cloak-L-hem': (14, 8), 'stub-R': (-16, 20), 'stub-L': (16, 20)},
+    'S': {'hood': (1, 27), 'hood-tip': (6, 45), 'visor': (-13, 36.5), 'cloak-R': (1, 27), 'cloak-R-hem': (0, 9),
+          'cloak-L': (1, 27), 'cloak-L-hem': (0, 9), 'stub-R': (-4, 21), 'stub-L': (-4, 21)},
+    'B': {'hood': (0, 26), 'hood-tip': (0, 45), 'cloak-R': (5, 26), 'cloak-R-hem': (14, 8),
+          'cloak-L': (-5, 26), 'cloak-L-hem': (-14, 8), 'stub-R': (16, 20), 'stub-L': (-16, 20)},
+}
+PARENT = {'body': 'root', 'hood': 'body', 'hood-tip': 'hood', 'visor': 'hood', 'cloak-R': 'body', 'cloak-R-hem': 'cloak-R',
+          'cloak-L': 'body', 'cloak-L-hem': 'cloak-L', 'stub-R': 'body', 'stub-L': 'body'}
+BONES_V = {'F': list(PARTS), 'S': list(PARTS), 'B': [p for p in PARTS if p != 'visor']}
+ORDER = {'F': ['body', 'stub-R', 'stub-L', 'cloak-R', 'cloak-L', 'hood', 'visor-clip', 'visor'],
+         'S': ['body', 'cloak-R', 'cloak-L', 'stub-L', 'hood', 'hood-tip', 'visor-clip', 'visor'],
+         'B': ['body', 'stub-R', 'stub-L', 'cloak', 'hood']}
+
+
+def to_board(view, px, py):
+    rx = PJ['views'][VIEW_SRC[view]]['root_plate_px'][0]
+    return ((px - rx) / K, (ROOT_Y - py) / K)
+
+
+PIV = {v: dict(d) for v, d in SPEC_PIV.items()}
+for view in 'FSB':
+    for spec_name in ('stub-R', 'stub-L'):
+        f = FILE_MAP[view].get(spec_name)
+        if f:
+            pp = PJ['views'][VIEW_SRC[view]]['parts'][f]['pivot_plate_px']
+            PIV[view][spec_name] = tuple(round(c, 2) for c in to_board(view, *pp))
+
+
+_bt = ATT3['bones']['S_hood-tip']
+PIV['S']['hood-tip'] = (round(PIV['S']['hood'][0] + _bt['x'], 4), round(PIV['S']['hood'][1] + _bt['y'], 4))
+
+
+def world(view, part):
+    return (0.0, 0.0) if part in ('body', 'root') else PIV[view][part]
+
+
+def bname(view, part):
+    return 'root' if part == 'root' else f'{view}_{part}'
+
+
+def smooth(x):
+    x = min(1.0, max(0.0, x))
+    return x * x * (3 - 2 * x)
+
+
+BONE_INDEX = {}
+
+
+def grid_mesh(view, bbox, nx, ny, weight_fn):
+    x0, y0, w, h = bbox
+    pts = [(i, j) for j in range(ny + 1) for i in range(nx + 1)]
+    ring = [(i, 0) for i in range(nx + 1)] + [(nx, j) for j in range(1, ny + 1)] + \
+           [(i, ny) for i in range(nx - 1, -1, -1)] + [(0, j) for j in range(ny - 1, 0, -1)]
+    rs = set(ring)
+    order = ring + [p for p in pts if p not in rs]
+    idx = {p: n for n, p in enumerate(order)}
+    uvs, verts = [], []
+    for (i, j) in order:
+        u, v = i / nx, j / ny
+        uvs += [u, v]
+        X, Y = to_board(view, x0 + u * w, y0 + v * h)
+        infl = [(b, wt) for b, wt in weight_fn(X, Y) if wt > 1e-4]
+        tot = sum(wt for _, wt in infl)
+        verts.append(len(infl))
+        for b, wt in infl:
+            bx, by = world(view, b)
+            verts += [BONE_INDEX[bname(view, b)], round(X - bx, 4), round(Y - by, 4), round(wt / tot, 5)]
+    tris = []
+    for j in range(ny):
+        for i in range(nx):
+            a, b, c, d = idx[(i, j)], idx[(i + 1, j)], idx[(i + 1, j + 1)], idx[(i, j + 1)]
+            tris += [a, b, c, a, c, d]
+    return uvs, tris, verts, len(ring)
+
+
+def region(view, fname, bbox, bone_part):
+    x0, y0, w, h = bbox
+    cx, cy = to_board(view, x0 + w / 2, y0 + h / 2)
+    bx, by = world(view, bone_part)
+    return {'path': f'{VIEW_OUT[view]}/{fname}', 'x': round(cx - bx, 4), 'y': round(cy - by, 4),
+            'scaleX': round(1 / K, 6), 'scaleY': round(1 / K, 6), 'width': w, 'height': h}
+
+
+def bleed(arr):
+    from scipy import ndimage
+    a = arr[..., 3]
+    if (a == 0).any() and (a > 0).any():
+        _, (iy, ix) = ndimage.distance_transform_edt(a == 0, return_indices=True)
+        for c in range(3):
+            arr[..., c] = np.where(a == 0, arr[..., c][iy, ix], arr[..., c])
+    return arr
+
+
+def build_thief():
+    global BONE_INDEX
+    img_out = OUT_T / 'images'
+    for v in VIEW_OUT.values():
+        (img_out / v).mkdir(parents=True, exist_ok=True)
+    bbox, fmap = {}, []
+    for view in 'FSB':
+        parts = PJ['views'][VIEW_SRC[view]]['parts']
+        for spec_name, f in FILE_MAP[view].items():
+            if f is None:
+                continue
+            src = TDIR / VIEW_SRC[view] / f'{f}.png'
+            shutil.copyfile(src, img_out / VIEW_OUT[view] / f'{spec_name}.png')
+            bbox[(view, spec_name)] = parts[f]['bbox_plate_px']
+            fmap.append(f'{VIEW_OUT[view]}/{spec_name}.png <- plates-v2/thief/C-sunlit-form/{VIEW_SRC[view]}/{f}.png')
+    pb = PJ['views']['back']['parts']
+    bl, br = pb['cloak-L']['bbox_plate_px'], pb['cloak-R']['bbox_plate_px']
+    X0, Y0 = min(bl[0], br[0]), min(bl[1], br[1])
+    X1, Y1 = max(bl[0] + bl[2], br[0] + br[2]), max(bl[1] + bl[3], br[1] + br[3])
+    canvas = Image.new('RGBA', (X1 - X0, Y1 - Y0), (0, 0, 0, 0))
+    for f, bb in (('cloak-L', bl), ('cloak-R', br)):
+        im = Image.open(TDIR / 'back' / f'{f}.png').convert('RGBA')
+        layer = Image.new('RGBA', canvas.size, (0, 0, 0, 0))
+        layer.paste(im, (bb[0] - X0, bb[1] - Y0))
+        canvas = Image.alpha_composite(canvas, layer)
+    Image.fromarray(bleed(np.array(canvas))).save(img_out / 'back' / 'cloak.png')
+    bbox[('B', 'cloak')] = [X0, Y0, X1 - X0, Y1 - Y0]
+    fmap.append('back/cloak.png <- composite of C-sunlit-form/back/cloak-R.png over cloak-L.png (rest composite, one mesh)')
+    Image.new('RGBA', (4, 4), (0, 0, 0, 0)).save(img_out / 'bounds_anchor.png')
+    shutil.copyfile(V3 / 'thief' / 'side' / 'cloak-L.png', img_out / 'side' / 'cloak-L.png')
+    fmap.append('side/cloak-L.png <- plates-v3/thief/side/cloak-L.png (R2: teardrop ghost under the near stub painted out)')
+    for f in ('side/hood-notip', 'side/hood-tip', 'side/hood-34', 'side/visor-34', 'front/hood-34', 'front/hood-34-left', 'front/visor-34', 'front/visor-34-left'):
+        shutil.copyfile(V3 / 'thief' / f'{f}.png', img_out / f'{f}.png')
+        fmap.append(f'{f}.png <- plates-v3/thief/{f}.png (R2)')
+
+    bones = [{'name': 'root'}]
+    for view in 'FSB':
+        for part in BONES_V[view]:
+            px, py = world(view, part)
+            qx, qy = world(view, PARENT[part])
+            b = {'name': bname(view, part), 'parent': bname(view, PARENT[part]), 'skin': True}
+            if abs(px - qx) > 1e-9: b['x'] = round(px - qx, 4)
+            if abs(py - qy) > 1e-9: b['y'] = round(py - qy, 4)
+            bones.append(b)
+    BONE_INDEX = {b['name']: n for n, b in enumerate(bones)}
+    SLOT_BONE = {'visor-clip': 'hood', 'cloak': 'body', 'hood-tip': 'hood-tip'}
+    slots = [{'name': 'bounds_anchor', 'bone': 'root', 'attachment': 'bounds_anchor'}]
+    for view in 'FSB':
+        for s in ORDER[view]:
+            slots.append({'name': f'{view}_{s}', 'bone': bname(view, SLOT_BONE.get(s, s)), 'attachment': s})
+    skins = [{'name': 'default', 'attachments': {'bounds_anchor': {'bounds_anchor': {
+        'path': 'bounds_anchor', 'x': 0, 'y': 29, 'width': 4, 'height': 4, 'scaleX': 17.0, 'scaleY': 17.0}}}}]
+    for view in 'FSB':
+        att = {f'{view}_body': {'body': region(view, 'body', bbox[(view, 'body')], 'body')}}
+        for st in ('stub-R', 'stub-L'):
+            if (view, st) in bbox:
+                att[f'{view}_{st}'] = {st: region(view, st, bbox[(view, st)], st)}
+        if view in 'FS':
+            att[f'{view}_visor'] = {'visor': region(view, 'visor', bbox[(view, 'visor')], 'visor')}
+            poly = PJ['views'][VIEW_SRC[view]]['visor_clip_polygon_plate_px']
+            hx, hy = world(view, 'hood')
+            vv = []
+            for (px, py) in poly:
+                X, Y = to_board(view, px, py)
+                vv += [round(X - hx, 4), round(Y - hy, 4)]
+            att[f'{view}_visor-clip'] = {'visor-clip': {'type': 'clipping', 'end': f'{view}_visor', 'vertexCount': len(poly),
+                                                        'vertices': vv, 'color': 'ce3a3aff'}}
+            # R2 look-ahead attachments + the side hood-tip region (plates-v3 attachments.json, verbatim)
+            for sl, atts in ATT3['skins'][VIEW_OUT[view]].items():
+                for an, a in atts.items():
+                    if sl == 'S_hood' and an == 'hood':
+                        continue                       # the notip re-point is done on the mesh below
+                    a = {k: v for k, v in a.items() if k not in ('bbox_plate_px', 'note')}
+                    att.setdefault(sl, {})[an] = a
+
+        def w_hood(X, Y):
+            if view == 'S':                            # R2: the tip is its own slot; hood-tip weights 0 (re-weighted before the bone move)
+                return [('hood', 1.0)]
+            t = smooth((Y - 44.0) / 11.0)
+            return [('hood', 1 - t), ('hood-tip', t)]
+        bb = bbox[(view, 'hood')]
+        uvs, tris, verts, hull = grid_mesh(view, bb, 10, 12, w_hood)
+        hpath = 'side/hood-notip' if view == 'S' else f'{VIEW_OUT[view]}/hood'
+        att.setdefault(f'{view}_hood', {})['hood'] = {'type': 'mesh', 'path': hpath, 'uvs': uvs, 'triangles': tris,
+                                        'vertices': verts, 'hull': hull, 'width': bb[2], 'height': bb[3]}
+        if view == 'S':
+            assert list(Image.open(img_out / 'side' / 'hood-notip.png').size) == bb[2:], 'hood-notip canvas != hood bbox'
+
+        def hem_t(Y):
+            return smooth((16.0 - Y) / 8.0)
+        if view in 'FS':
+            for c in ('cloak-R', 'cloak-L'):
+                def w_cl(X, Y, c=c):
+                    t = hem_t(Y)
+                    return [(c, 1 - t), (c + '-hem', t)]
+                bb = bbox[(view, c)]
+                uvs, tris, verts, hull = grid_mesh(view, bb, 8, 10, w_cl)
+                att[f'{view}_{c}'] = {c: {'type': 'mesh', 'path': f'{VIEW_OUT[view]}/{c}', 'uvs': uvs, 'triangles': tris,
+                                          'vertices': verts, 'hull': hull, 'width': bb[2], 'height': bb[3]}}
+        else:
+            def w_back(X, Y):
+                b = smooth((X + 4.0) / 8.0)
+                t = hem_t(Y)
+                return [('cloak-L', (1 - b) * (1 - t)), ('cloak-L-hem', (1 - b) * t), ('cloak-R', b * (1 - t)), ('cloak-R-hem', b * t)]
+            bb = bbox[('B', 'cloak')]
+            uvs, tris, verts, hull = grid_mesh('B', bb, 16, 12, w_back)
+            att['B_cloak'] = {'cloak': {'type': 'mesh', 'path': 'back/cloak', 'uvs': uvs, 'triangles': tris,
+                                        'vertices': verts, 'hull': hull, 'width': bb[2], 'height': bb[3]}}
+        skins.append({'name': VIEW_OUT[view], 'bones': [bname(view, p) for p in BONES_V[view]], 'attachments': att})
+    doc = {'skeleton': {'hash': '', 'spine': '4.2.43', 'x': -33, 'y': -4, 'width': 66, 'height': 68, 'images': './images/', 'fps': 24,
+                        'note': 'proof-r2 structure (plates-v3 wiring); rig units = spec board px (H 55); 4.2.43 header for the r4 single-pass path; plates-v2 grade C'},
+           'bones': bones, 'slots': slots, 'skins': skins, 'animations': {'setup': {'bones': {}}}}
+    (OUT_T / 'thief-structure.json').write_text(json.dumps(doc, indent=1), encoding='utf-8')
+    (OUT_T / 'file-map.txt').write_text('\n'.join(fmap) + '\n', encoding='utf-8')
+    (OUT_T / 'pivots.json').write_text(json.dumps({v: {k: list(p) for k, p in d.items()} for v, d in PIV.items()}, indent=1))
+    print('thief: bones', len(bones), 'slots', len(slots))
+
+
+# ------------------------------------------------------------------------------------------------ CYAN
+def build_cyan():
+    src = SM / 'output' / 'spine-s46' / 'cyan' / 'cyan.json'
+    assert hashlib.md5(src.read_bytes()).hexdigest() == '57e08ebb21b6fb83c622c5e2b8c37ee1', 'S46 cyan.json changed'
+    D = json.loads(src.read_text())
+    spec = json.loads((V2 / 'cyan' / 'cyan-plates-v2.json').read_text())
+    doc = copy.deepcopy(D)
+    doc['skeleton']['images'] = './images/'
+    rc = spec['rig_changes_required']
+    for b in rc['bones']:
+        bd = next(q for q in doc['bones'] if q['name'] == b['name'])
+        bd.update(b['set'])
+    for s in rc['new_slots_in_draw_order']:
+        i = next(n for n, q in enumerate(doc['slots']) if q['name'] == s['before'])
+        slot = {'name': s['name'], 'bone': s['bone']}
+        if s.get('attachment'):
+            slot['attachment'] = s['attachment']
+        doc['slots'].insert(i, slot)
+    skins = {sk['name']: sk for sk in doc['skins']}
+    for name, a in spec['attachments'].items():
+        for skin, over in a['skins'].items():
+            att = {k: a[k] for k in ('path', 'x', 'y', 'width', 'height')}
+            att.update(over)
+            skins[skin]['attachments'].setdefault(a['slot'], {})[name] = att
+    for name, c in rc['clipping_attachments'].items():
+        for skin, over in c['skins'].items():
+            v = list(over.get('vertices', c['vertices']))
+            skins[skin]['attachments'].setdefault(name, {})[name] = {'type': 'clipping', 'end': c['end'], 'vertexCount': c['vertexCount'], 'vertices': v}
+    img = OUT_C / 'images'
+    img.mkdir(parents=True, exist_ok=True)
+    s46img = CAST / 'poseboards' / 'cyan' / 'images'
+    for f in s46img.iterdir():
+        if f.suffix == '.png' and 'before' not in f.name and 'orig' not in f.name:
+            shutil.copyfile(f, img / f.name)
+    for f in (V2 / 'cyan' / 'images').iterdir():
+        shutil.copyfile(f, img / f.name)
+    for f in (V3 / 'cyan' / 'images').iterdir():
+        shutil.copyfile(f, img / f.name)
+    for an, per in MOU3['attachments'].items():
+        for skin in ('front', 'side'):
+            a = per[skin]
+            skins[skin]['attachments']['mouth'][an] = {k: a[k] for k in ('path', 'x', 'y', 'width', 'height')}
+    doc['animations'] = {'setup': {'bones': {}}}
+    (OUT_C / 'cyan-structure.json').write_text(json.dumps(doc, indent=1), encoding='utf-8')
+    print('cyan: bones', len(doc['bones']), 'slots', [s['name'] for s in doc['slots']])
+
+
+if __name__ == '__main__':
+    build_thief()
+    build_cyan()

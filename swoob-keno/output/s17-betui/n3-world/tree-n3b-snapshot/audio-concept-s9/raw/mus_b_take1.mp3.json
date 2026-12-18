@@ -1,0 +1,45 @@
+{
+ "id": "mus_b",
+ "take": 1,
+ "endpoint": "elevenlabs/music/v2.5",
+ "request_id": "01a0d83c-a10e-7113-b841-49978c3d71b2",
+ "utc": "2026-09-25T11:04:18.091056Z",
+ "payload": {
+  "prompt": "Instrumental background loop for a playful, friendly cartoon pirate adventure game. 88 BPM, 4/4, D major. Light and cheerful, with even energy throughout. The same small acoustic sound world as a cozy harbour, with a bit more rhythmic motion: pizzicato strings and plucked nylon guitar play a bouncy eighth-note ostinato, a soft marimba adds a light syncopated counter-line, a warm upright bass walks gently, and light hand percussion (shaker, softly tapped tambourine, wood block) keeps it moving. A subtle solo violin carries a short, singable melody with rests between phrases, and a clarinet answers once in a while. Mixed dry and close, mellow and never loud, sitting under game sound effects. Starts straight in the groove with no intro and has no outro or fade-out, so it loops seamlessly. No vocals, no choir, no build-up, no epic or trailer style, no crescendo, no big drums, no cymbal crashes, no brass fanfare, no sudden peaks. No sound effects: no cannons, no water, no waves, no seagulls, no coins.",
+  "music_length_ms": 49000,
+  "force_instrumental": true,
+  "output_format": "mp3_48000_192"
+ },
+ "payload_sha256": "17f1f6a29baf5c79",
+ "retake_reason": null,
+ "wall_s": 11.1,
+ "result_headers": {
+  "x-fal-request-id": "01a0d83c-a10e-7113-b841-49978c3d71b2",
+  "x-fal-billable-units": "1",
+  "x-fal-served-from": "74b1c12a-6a25-421b-a1e6-3678b5097959"
+ },
+ "status_body": {
+  "status": "COMPLETED",
+  "request_id": "01a0d83c-a10e-7113-b841-49978c3d71b2",
+  "response_url": "https://queue.fal.run/elevenlabs/music/requests/01a0d83c-a10e-7113-b841-49978c3d71b2",
+  "status_url": "https://queue.fal.run/elevenlabs/music/requests/01a0d83c-a10e-7113-b841-49978c3d71b2/status",
+  "cancel_url": "https://queue.fal.run/elevenlabs/music/requests/01a0d83c-a10e-7113-b841-49978c3d71b2/cancel",
+  "logs": null,
+  "metrics": {
+   "inference_time": 8.848999977111816
+  }
+ },
+ "cost_pro_rata_usd": 0.49,
+ "cost_worst_usd": 0.6,
+ "status": "ok",
+ "file": "mus_b_take1.mp3",
+ "bytes": 1175661,
+ "audio": {
+  "url": "https://v3b.fal.media/files/b/0aabd551/Yxz6YVZW0u4Zecr9wKv8b_music_generated.mp3",
+  "content_type": "audio/mpeg",
+  "file_name": "music_generated.mp3",
+  "file_size": 1175661
+ },
+ "billable_units": 1.0,
+ "billed_usd": 0.6
+}

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="nl" data-scale="115" data-board="40">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AUDIO CONCEPT · SWOOB KENO · S8 preview r9 met geluid (kopie)</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="preview.css">
+</head>
+<body>
+<div class="ground" aria-hidden="true"></div>
+<!-- water light (ambient.js) is inserted here, above the backdrop and below everything else -->
+<div class="ambient" aria-hidden="true"></div>
+<!-- the Spine gun canvas (rig.js) is inserted here -->
+
+<header class="top">
+  <div class="title">SWOOB <b>KENO</b> <span>S8 preview r9 · HIT-RULES-D14 § S8 rev 4</span></div>
+  <div id="caption" class="caption">Klik een vlot om te kiezen, klik een boot om uit te zetten. Of druk op ▶ PLAY FLOW.</div>
+  <div class="meta"><span id="round">RONDE 1</span> · <span id="count">0/10 gekozen</span></div>
+</header>
+
+<main class="stage">
+  <div class="boardwrap"><div id="board" class="board" role="group" aria-label="Keno bord"></div></div>
+</main>
+<div id="fx" class="fx" aria-hidden="true"></div>
+<div id="veil" class="veil" aria-hidden="true"></div>
+
+<footer class="bar">
+  <button id="clear" class="btn" type="button">CLEAR</button>
+  <button id="quick" class="btn" type="button">QUICK</button>
+  <button id="next" class="btn" type="button">NIEUWE RONDE<small>(keuzes blijven)</small></button>
+  <button id="draw" class="btn" type="button"><span class="lg">▶ VOORBEELDTREKKING</span><span class="sh">TREKKING</span></button>
+  <button id="play" class="btn hero" type="button">▶ PLAY FLOW</button>
+  <button id="boardsize" class="btn" type="button">BORD 40</button>
+  <button id="scale" class="btn" type="button">SCHAAL 1.15</button>
+  <label class="toggle"><input id="slow" type="checkbox"> 0.25x<span class="lg"> slow-mo</span></label>
+  <button id="rustig" class="btn" type="button" aria-pressed="false" title="Preview: forceer reduced motion (S8.42)">RUSTIG</button>
+  <button id="perfbtn" class="btn" type="button" title="Perf-meter (TELEFOONTEST-S9 deel B), ook met ?perf=1">PERF</button>
+  <div id="status" class="status" aria-live="polite"></div>
+</footer>
+
+<script src="crop-manifest.js"></script>
+<script src="water-mask.js"></script>
+<script src="lid-geom.js"></script>
+<script src="vendor/spine-canvas.min.js"></script>
+<script src="vendor/rig-data.js"></script>
+<script src="preview.js"></script>
+<script src="rig.js"></script>
+<script src="draw.js"></script>
+<script src="ambient.js"></script>
+<script src="perf.js"></script>
+<!-- AUDIO CONCEPT S9: the only additions to this copy (the JS above is byte-identical to preview-s8) -->
+<script src="../web/audio-data.js"></script>
+<script src="../web/s9audio.js"></script>
+<script src="cues.js"></script>
+</body>
+</html>

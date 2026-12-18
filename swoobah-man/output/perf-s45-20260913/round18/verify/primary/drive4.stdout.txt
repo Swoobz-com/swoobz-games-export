@@ -1,0 +1,67 @@
+2026-09-23T01:15:48Z  HEAD LF tree in-repo C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man\output\perf-s45-20260913\round18\verify\primary\head-tree-vero md5 18650781923c1e7ad875167239c99625 asserted (88 s); r18 local md5 1f21c299cc69fc0069374903de22be67
+2026-09-23T01:17:21Z  RUN A2-r18-cA2 script=a2c-vero.mjs args=[] ctl=cA2 tree=r18 vmd5=1f21c299cc69fc0069374903de22be67 exit=0 secs=87 box-before=[cpu=100% chrome.exe=28]
+2026-09-23T01:17:21Z     | {
+2026-09-23T01:17:34Z  RUN dispagree-r18-noservice script=probe-dispagree-vero.mjs args=[--port 5982 --out C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man\output\perf-s45-20260913\round18\verify\primary\out\dispagree-r18-noservice --control=noservice --casts s41] ctl= tree=r18 vmd5=1f21c299cc69fc0069374903de22be67 exit=1 secs=11 box-before=[cpu=93% chrome.exe=27]
+2026-09-23T01:17:34Z     | SYMBOL s41 s41-census window.SwoobahXLPlay.__castS41 typeof=function grep=1
+2026-09-23T01:17:34Z     | SYMBOL s41 record-and-late-warm window.SwoobahXLPlay.__s41DispWarm typeof=function grep=4
+2026-09-23T01:17:34Z     | SYMBOL s41 cached-vs-direct-pair window.SwoobahXLPlay.__s41DispOff typeof=function grep=1
+2026-09-23T01:17:34Z     | SYMBOL s41 record-and-late-enumeration window.SwoobahCastS41.__sheets typeof=function grep=6
+2026-09-23T01:17:34Z     | s41 cam0-f0 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T01:17:34Z     | s41 cam0-f1 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T01:17:34Z     | s41 cam0-f30 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T01:17:34Z     | s41 cam0-f59 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T01:17:34Z     | s41 cam0-f88 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T01:17:34Z     | s41 cam0-f89 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T01:17:34Z     | s41 cam3750-f0 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T01:17:34Z     | s41 cam3750-f1 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T01:17:34Z     | s41 cam3750-f30 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T01:17:34Z     | s41 cam3750-f59 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T01:17:34Z     | s41 cam3750-f88 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T01:17:34Z     | s41 cam3750-f89 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T01:17:34Z     | all-cells: 48 body cells + 0 rim cells over 2 records / 2 sheets | maxRecVsKer 0 maxRecVsRef 0 maxRimRecVsKer 0 | cells >= 2 LSB: 0 body, 0 rim, 0 vs reference | unfilled cells skipped: 0 body, 0 rim (round 12: never drawn from)
+2026-09-23T01:17:34Z     | late-cells: 233 resident bitmaps (body 125 rim 108 ) max 0 cells >=2 0
+2026-09-23T01:17:34Z     | --- _probe-dispagree RED (control=noservice) ---
+2026-09-23T01:17:34Z     |   FAIL s41 all-cells: no RIM record cells were walked - the rim half of the law is vacuous
+2026-09-23T01:17:34Z     |   FAIL s41: no key was served from EITHER the late display cache or a full record — the agreement test is vacuous
+2026-09-23T01:17:43Z  RUN dispagree-r18-brokenwarm script=probe-dispagree-vero.mjs args=[--port 5983 --out C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man\output\perf-s45-20260913\round18\verify\primary\out\dispagree-r18-brokenwarm --control=brokenwarm --casts s41] ctl= tree=r18 vmd5=1f21c299cc69fc0069374903de22be67 exit=1 secs=7 box-before=[cpu=87% chrome.exe=27]
+2026-09-23T01:17:43Z     | SYMBOL s41 s41-census window.SwoobahXLPlay.__castS41 typeof=function grep=1
+2026-09-23T01:17:43Z     | SYMBOL s41 record-and-late-warm window.SwoobahXLPlay.__s41DispWarm typeof=function grep=4
+2026-09-23T01:17:43Z     | SYMBOL s41 cached-vs-direct-pair window.SwoobahXLPlay.__s41DispOff typeof=function grep=1
+2026-09-23T01:17:43Z     | SYMBOL s41 record-and-late-enumeration window.SwoobahCastS41.__sheets typeof=function grep=6
+2026-09-23T01:17:43Z     | PRESENT-AND-BROKEN {"cast":"s41","clause":"record-and-late-warm","symbol":"window.SwoobahXLPlay.__s41DispWarm","status":"RED present-and-broken","error":"PRODUCT brokenwarm control fired"}
+2026-09-23T01:17:43Z     | --- _probe-dispagree RED (control=brokenwarm) ---
+2026-09-23T01:17:43Z     |   FAIL declared symbol PRESENT-AND-BROKEN: window.SwoobahXLPlay.__s41DispWarm threw on s41: PRODUCT brokenwarm control fired
+2026-09-23T01:17:55Z  RUN dispagree-r18-misdecl script=probe-dispagree-vero.mjs args=[--port 5984 --out C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man\output\perf-s45-20260913\round18\verify\primary\out\dispagree-r18-misdecl --require-symbol=window.__vero18Misdeclared --casts s38] ctl= tree=r18 vmd5=1f21c299cc69fc0069374903de22be67 exit=1 secs=10 box-before=[cpu=79% chrome.exe=28]
+2026-09-23T01:17:55Z     | SYMBOL s38 s41-census window.SwoobahXLPlay.__castS41 typeof=function grep=1
+2026-09-23T01:17:55Z     | SYMBOL s38 record-and-late-warm window.SwoobahXLPlay.__s41DispWarm typeof=function grep=4
+2026-09-23T01:17:55Z     | SYMBOL s38 cached-vs-direct-pair window.SwoobahXLPlay.__s41DispOff typeof=function grep=1
+2026-09-23T01:17:55Z     | SYMBOL s38 record-and-late-enumeration window.SwoobahCastS41.__sheets typeof=undefined grep=6
+2026-09-23T01:17:55Z     | SYMBOL s38 declared-symbol-control window.__vero18Misdeclared typeof=undefined grep=0
+2026-09-23T01:17:55Z     | s38 cam0-f0 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T01:17:55Z     | s38 cam0-f1 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T01:17:55Z     | s38 cam0-f30 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T01:17:55Z     | s38 cam0-f59 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T01:17:55Z     | s38 cam0-f88 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T01:17:55Z     | s38 cam0-f89 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T01:17:55Z     | s38 cam3750-f0 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T01:17:55Z     | s38 cam3750-f1 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T01:17:55Z     | s38 cam3750-f30 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T01:17:55Z     | s38 cam3750-f59 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T01:17:55Z     | s38 cam3750-f88 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T01:17:55Z     | s38 cam3750-f89 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T01:17:55Z     | --- _probe-dispagree RED  ---
+2026-09-23T01:17:55Z     |   FAIL declared required symbol absent: window.__vero18Misdeclared clause=declared-symbol-control grep=0
+2026-09-23T01:17:55Z  SERVED s44-r18-misdecl port 5985 md5 1f21c299cc69fc0069374903de22be67 asserted
+2026-09-23T01:18:01Z  RUN s44-r18-misdecl script=probe-s44-vero.mjs args=[--require-symbol=window.__vero18Misdeclared] ctl= tree=r18 vmd5=1f21c299cc69fc0069374903de22be67 exit=1 secs=5 box-before=[cpu=47% chrome.exe=28]
+2026-09-23T01:18:01Z     | S44 served xlplay md5 1f21c299cc69fc0069374903de22be67 (asserted) chrome.exe before launch 28
+2026-09-23T01:18:01Z     | SYMBOL census window.SwoobahXLPlay.__castS41 typeof=function grep=1
+2026-09-23T01:18:01Z     | SYMBOL warm-drain window.SwoobahXLPlay.__s41DispWarm typeof=function grep=4
+2026-09-23T01:18:01Z     | SYMBOL per-paint-source window.SwoobahXLPlay.__s41Drawn typeof=function grep=2
+2026-09-23T01:18:01Z     | SYMBOL late-pending-drain window.SwoobahXLPlay.__castS41().dispCache.latePending typeof=number grep=1
+2026-09-23T01:18:01Z     | SYMBOL record-fill-drain window.SwoobahXLPlay.__castS41().dispCache.fillQueued typeof=number grep=3
+2026-09-23T01:18:01Z     | SYMBOL late-fill-drain window.SwoobahXLPlay.__castS41().dispCache.lateQueued typeof=number grep=1
+2026-09-23T01:18:01Z     | SYMBOL declared-symbol-control window.__vero18Misdeclared typeof=undefined grep=0
+2026-09-23T01:18:01Z     | FAIL declared required symbol absent [{"path":"window.__vero18Misdeclared","clause":"declared-symbol-control","absent":"required","type":"undefined","present":false,"grepCount":0}]
+2026-09-23T01:19:32Z  RUN A2-r18-cA2rim script=a2c-vero.mjs args=[] ctl=cA2rim tree=r18 vmd5=1f21c299cc69fc0069374903de22be67 exit=0 secs=87 box-before=[cpu=82% chrome.exe=38]
+2026-09-23T01:19:32Z     | {
+2026-09-23T01:19:36Z  HEAD tree removed in finally (exists after: false)

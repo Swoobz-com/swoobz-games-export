@@ -1,0 +1,40 @@
+R11 — THE PAD-FORM PHONE MEASUREMENT, AND WHAT THIS FILE IS.
+
+This is a TRANSCRIPT, not a re-derivable artifact, and it is labelled as one because the JSONs it
+came from no longer exist: they were written into proof-r11/histogram-new and -head by the first runs
+of the phone-4x-s41 cell, and both directories were deleted and re-created when the whole battery was
+re-run on the final bytes (md5 eaabec481f08fa5dd58f853121325ef9). The lines below are the tool's own
+stdout, copied verbatim at the time.
+
+WHY IT MATTERS. The docblock at js/xlplay.js:2633-2643 (the uncacheable-width branch) cites this
+pair — "the pad form runs P95 16.7 ms against HEAD's 11.7 (proof-r11/histogram-*)" — as the reason
+the phone body does NOT go through the kernel pad. The citation is to a file that the re-run
+replaced. The measurement is real and is transcribed here; the INTERLEAVED evidence that survives in
+JSON is in BUILD-LOG-R11.md §4 (3 reps a tree on the final bytes, our/vsync P95 medians HEAD 10.3 vs
+NEW 13.5). Next time that line of xlplay.js is touched, re-point the citation at §4.
+
+--- ARM A: the PAD form (every phone blit through s41DispKernel, body and rim), first run of the cell,
+    first launch of the session (cold, quiet machine, chrome.exe 0 before launch):
+
+=== phone-4x-s41-r1  http://127.0.0.1:5271/boardxl.html?cast=s41  412x915@2.625  rate 4  (chrome.exe already running: 0)
+throttle check {"busyN":24000000,"rate1Ms":46.6,"rateNMs":197.7,"ratio":4.24,"where":"about:blank before navigation"} display {"medianDeltaMs":5.5,"hz":182}
+callbacks n=946 P95=16.4 | VSYNC n=945 mean=10.55 P95=16.7 P99=22.4 max=98.6 >16.7=47 >33.4=4 | cb/vsync 1 | our/vsync mean=8.16 P95=13 | PASS (181.82 Hz; limit applied 16.7 ms) | restarts 0 | pauses 0 | verdict PASS
+
+--- ARM B: HEAD 35e7a62a, same cell, immediately afterwards:
+
+=== phone-4x-s41-r1  http://127.0.0.1:5272/boardxl.html?cast=s41  412x915@2.625  rate 4  (chrome.exe already running: 0)
+throttle check {"busyN":24000000,"rate1Ms":45.5,"rateNMs":201.3,"ratio":4.42,"where":"about:blank before navigation"} display {"medianDeltaMs":5.5,"hz":182}
+callbacks n=1256 P95=11.4 | VSYNC n=1255 mean=7.96 P95=11.7 P99=16.8 max=55.8 >16.7=15 >33.4=2 | cb/vsync 1 | our/vsync mean=6.04 P95=8.6 | PASS (181.82 Hz; limit applied 16.7 ms) | restarts 0 | pauses 0 | verdict PASS
+
+--- ARM C: a first cut of the shipped form (body direct to the integer rect, rim through the kernel),
+    rep 2 of the same session — kept because it is the rep that showed how little this cell resolves
+    on this machine: it scored WORSE than the pad form it was meant to beat.
+
+=== phone-4x-s41-r2  http://127.0.0.1:5273/boardxl.html?cast=s41  412x915@2.625  rate 4  (chrome.exe already running: 0)
+callbacks n=837 P95=21.4 | VSYNC n=836 mean=11.94 P95=21.9 P99=43.2 max=81.6 >16.7=83 >33.4=12 | cb/vsync 1 | our/vsync mean=9.15 P95=16.8 | FAIL (181.82 Hz; limit applied 5.78 ms; P95 21.9 ms) | restarts 0 | pauses 0 | verdict FAIL
+
+READ THIS PAIR WITH THE SESSION DRIFT IN MIND. Arm A and arm B are the first two launches of the
+session and are the quietest numbers anyone got; three interleaved reps later in the same session put
+HEAD itself at 16.2 / 16.6 / 17.1 vsync P95. The comparison that decides anything is the interleaved
+one in BUILD-LOG-R11.md §4, and even that cannot resolve 3 ms — see §7, where BYTE-IDENTICAL s38
+output swung 25 ms in one session.

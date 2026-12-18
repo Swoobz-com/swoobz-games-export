@@ -1,0 +1,134 @@
+{
+ "tree": "8154af4f9",
+ "results": [
+  {
+   "id": "control-unmutated",
+   "item": 2,
+   "test": "keno-console.test.ts at 8154af4f9",
+   "verdict": "pass",
+   "asExpected": true,
+   "passed": 69,
+   "total": 69,
+   "failed": [],
+   "failedCount": 0
+  },
+  {
+   "id": "M2a set limit never stops",
+   "item": 2,
+   "test": "keno-console.test.ts at 8154af4f9",
+   "verdict": "FAIL",
+   "asExpected": true,
+   "passed": 68,
+   "total": 69,
+   "failed": [
+    {
+     "test": "the BUILT autoplay loop and its loss limit a set limit stops the run when it is reached: 5 bets of 1.00 lost is 5 rounds, of 2.00 it is 5 ro",
+     "why": "AssertionError: expected 20 to be 5 // Object.is equality"
+    }
+   ],
+   "failedCount": 1
+  },
+  {
+   "id": "M2b unset limit starts anyway",
+   "item": 2,
+   "test": "keno-console.test.ts at 8154af4f9",
+   "verdict": "FAIL",
+   "asExpected": true,
+   "passed": 68,
+   "total": 69,
+   "failed": [
+    {
+     "test": "the BUILT autoplay loop and its loss limit an unset or malformed limit starts no run: nothing plays, the card stays open and the status asks",
+     "why": "AssertionError: expected 20 to be +0 // Object.is equality"
+    }
+   ],
+   "failedCount": 1
+  },
+  {
+   "id": "M2c limit from a fixed 1.00 bet",
+   "item": 2,
+   "test": "keno-console.test.ts at 8154af4f9",
+   "verdict": "FAIL",
+   "asExpected": true,
+   "passed": 68,
+   "total": 69,
+   "failed": [
+    {
+     "test": "the BUILT autoplay loop and its loss limit a set limit stops the run when it is reached: 5 bets of 1.00 lost is 5 rounds, of 2.00 it is 5 ro",
+     "why": "AssertionError: expected 3 to be 5 // Object.is equality"
+    }
+   ],
+   "failedCount": 1
+  },
+  {
+   "id": "M2d control: one round too many",
+   "item": 2,
+   "test": "keno-console.test.ts at 8154af4f9",
+   "verdict": "FAIL",
+   "asExpected": true,
+   "passed": 68,
+   "total": 69,
+   "failed": [
+    {
+     "test": "the BUILT autoplay loop and its loss limit Off never stops the run on loss: every planned round plays",
+     "why": "AssertionError: expected 21 to be 20 // Object.is equality"
+    }
+   ],
+   "failedCount": 1
+  },
+  {
+   "id": "M3a float in commit()",
+   "item": 3,
+   "test": "keno-console.test.ts at 8154af4f9",
+   "verdict": "FAIL",
+   "asExpected": true,
+   "passed": 68,
+   "total": 69,
+   "failed": [
+    {
+     "test": "keno-console.js source: no float on the way the stake and loss-limit functions make no number of an amount: no Math, no Number, no unary plu",
+     "why": "AssertionError: expected [ 'unary +' ] to deeply equal []"
+    }
+   ],
+   "failedCount": 1
+  },
+  {
+   "id": "M3b float in range()",
+   "item": 3,
+   "test": "keno-console.test.ts at 8154af4f9",
+   "verdict": "FAIL",
+   "asExpected": true,
+   "passed": 68,
+   "total": 69,
+   "failed": [
+    {
+     "test": "keno-console.js source: no float on the way the stake and loss-limit functions make no number of an amount: no Math, no Number, no unary plu",
+     "why": "AssertionError: expected [ 'unary +' ] to deeply equal []"
+    }
+   ],
+   "failedCount": 1
+  },
+  {
+   "id": "M3a before the gate (b393ee8fa)",
+   "item": 3,
+   "test": "keno-console.test.ts at b393ee8fa",
+   "verdict": "pass",
+   "asExpected": true,
+   "passed": 69,
+   "total": 69,
+   "failed": [],
+   "failedCount": 0
+  },
+  {
+   "id": "M3b before the gate (b393ee8fa)",
+   "item": 3,
+   "test": "keno-console.test.ts at b393ee8fa",
+   "verdict": "pass",
+   "asExpected": true,
+   "passed": 69,
+   "total": 69,
+   "failed": [],
+   "failedCount": 0
+  }
+ ]
+}

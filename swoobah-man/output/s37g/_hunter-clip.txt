@@ -1,0 +1,19 @@
+
+  the warden's clip selector
+
+  ok    1  every stage x 1761 instants names a real sheet and an integer frame inside that clip's own count {"search":30,"lunge":60,"caught":30,"withdraw":30}
+        approach2:null · approach:null · caught:caught · caught:lunge · lunge:lunge · search:search · withdraw:withdraw
+  ok    2  a null hunter selects nothing (the walk sheet paints, never a placeholder)
+  ok    3  approach and approach2 select NO clip — the warden walks on his walk sheet
+  ok    4  called twice with the same stage and the same h.t it answers the same thing
+        10566 calls
+  ok    5  two Busters with the same stage and h.t — one sealed FAKE, one REAL — select the same frame
+        10566 pairs identical
+  ok    6  the selector own text
+        the lifted text is 1156 bytes
+  ok    7  the one-shots start on frame 0 and HOLD their last frame instead of wrapping
+        search@end 29 · withdraw@4x 29 · lunge@4x 59
+  ok    8  'caught' finishes the lunge clip first, then loops its own — and the loop wraps to frame 0
+        t=0 {"clip":"lunge","frame":4} · t=687 {"clip":"lunge","frame":59} · t=688 {"clip":"caught","frame":0} · +one loop {"clip":"caught","frame":0}
+
+  8 of 8 · 0 failed

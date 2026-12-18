@@ -1,0 +1,17 @@
+ const kpr=kp?kp.getBoundingClientRect():null
+ return{cab:+cab.toFixed(2),consolePresent:!!con,
+  compact:con?con.classList.contains('is-compact'):null,
+  tierByPlate:con?(con.querySelector('.vend-console-plate')?'FULL':'COMPACT'):'none',
+  bandcols:document.querySelectorAll('[class*="bandcol"]').length,
+  flush,seamExp:+seamExp.toFixed(2),
+  body:body?{l:+body.l.toFixed(2),r:+body.r.toFixed(2)}:null,
+  con:cr?{l:+cr.left.toFixed(2),r:+cr.right.toFixed(2),t:+cr.top.toFixed(2),b:+cr.bottom.toFixed(2)}:null,
+  pair:pair?{l:+pair.l.toFixed(2),r:+pair.r.toFixed(2),c:+((pair.l+pair.r)/2).toFixed(2),w:+(pair.r-pair.l).toFixed(2)}:null,
+  room:lr?{l:+lr.left.toFixed(2),r:+lr.right.toFixed(2),w:+lr.width.toFixed(2)}:null,
+  topstrip:!!document.querySelector('.vend-topstrip-land'),
+  keypad:kpr?{y:+kpr.y.toFixed(1),b:+kpr.bottom.toFixed(1),inFold:kpr.bottom<=innerHeight+0.5&&kpr.top>=-0.5}:null,
+  under44,small,
+  ov:[de.scrollWidth-de.clientWidth,de.scrollHeight-de.clientHeight],
+  bodyOv:[document.body.scrollWidth-innerWidth,document.body.scrollHeight-innerHeight],
+  boxes}
+}

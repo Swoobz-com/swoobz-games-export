@@ -1,0 +1,18 @@
+#!/bin/sh
+# r8 gates, sequential, one server at a time, from the game dir. Every tool kills its own server.
+G="C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man"
+P7="$G/output/perf-s45-20260913/verify-r7/primary"
+P="$G/output/perf-s45-20260913/verify-r8/primary"
+cd "$G"
+echo "### item 9a: _probe-s44"
+node "$P7/run-s44.mjs" > "$P/s44.log" 2>&1; tail -6 "$P/s44.log"
+echo "### item 9b: _qa-blink"
+node "$P7/blink.mjs" > "$P/blink.log" 2>&1; tail -4 "$P/blink.log"
+echo "### item 9c: _probe-ticks both casts"
+node tools/s45/_probe-ticks.mjs s38 5282 > "$P/ticks-s38.log" 2>&1; tail -3 "$P/ticks-s38.log"
+node tools/s45/_probe-ticks.mjs s41 5282 > "$P/ticks-s41.log" 2>&1; tail -3 "$P/ticks-s41.log"
+echo "### item 9d: _evict-cancel-test"
+node tools/s45/_evict-cancel-test.mjs > "$P/evict-cancel.log" 2>&1; tail -8 "$P/evict-cancel.log"
+echo "### item 9e: _qa-lavabounce (state as-is)"
+node _qa-lavabounce.mjs > "$P/lavabounce.log" 2>&1; tail -12 "$P/lavabounce.log"
+echo "### GATES8A DONE"

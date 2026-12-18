@@ -1,0 +1,127 @@
+{
+ "label": "tr_d1_a",
+ "url": "http://127.0.0.1:5475/boardxl.html?env=new",
+ "cpu": 1,
+ "rows": {
+  "idle": {
+   "frames": 173,
+   "p50": 17.6,
+   "p99": 18.6,
+   "worst": 18.8,
+   "over50": 0
+  },
+  "ALL": {
+   "frames": 7898,
+   "p50": 17.6,
+   "p99": 18.5,
+   "worst": 141,
+   "over50": 3
+  },
+  "run": {
+   "frames": 3324,
+   "p50": 17.6,
+   "p99": 18.5,
+   "worst": 89.1,
+   "over50": 1
+  },
+  "ghost-strike": {
+   "frames": 401,
+   "p50": 17.6,
+   "p99": 18.4,
+   "worst": 70.8,
+   "over50": 1
+  },
+  "warden-approach": {
+   "frames": 372,
+   "p50": 17.6,
+   "p99": 18.6,
+   "worst": 18.9,
+   "over50": 0
+  },
+  "warden-withdraw": {
+   "frames": 248,
+   "p50": 17.6,
+   "p99": 18.7,
+   "worst": 141,
+   "over50": 1
+  },
+  "celebrate": {
+   "frames": 143,
+   "p50": 17.5,
+   "p99": 18.6,
+   "worst": 18.6,
+   "over50": 0
+  },
+  "settled": {
+   "frames": 3157,
+   "p50": 17.6,
+   "p99": 18.5,
+   "worst": 19,
+   "over50": 0
+  },
+  "warden-search": {
+   "frames": 80,
+   "p50": 17.6,
+   "p99": 18.6,
+   "worst": 18.6,
+   "over50": 0
+  }
+ },
+ "spikes": [
+  {
+   "i": 254,
+   "ts": 7419.6,
+   "t0": 7423.4,
+   "tag": "ghost-strike",
+   "heap": 6654918,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0,
+   "eback": 3.1,
+   "marks": 1.8,
+   "emid": 0,
+   "pdraw": 2.4,
+   "efront": 0,
+   "dt": 70.8,
+   "heapPrev": 6654918
+  },
+  {
+   "i": 506,
+   "ts": 11910.2,
+   "t0": 11915.5,
+   "tag": "run",
+   "heap": 5330352,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0,
+   "eback": 2.3,
+   "marks": 1.4,
+   "emid": 0.1,
+   "pdraw": 1.6,
+   "efront": 0.1,
+   "dt": 89.1,
+   "heapPrev": 5330352
+  },
+  {
+   "i": 848,
+   "ts": 18003.5,
+   "t0": 18008,
+   "tag": "warden-withdraw",
+   "heap": 7121170,
+   "upd": 0.1,
+   "eupd": 0,
+   "bdraw": 0,
+   "eback": 2.2,
+   "marks": 2,
+   "emid": 0.1,
+   "pdraw": 4.4,
+   "efront": 0.1,
+   "dt": 141,
+   "heapPrev": 7121170
+  }
+ ],
+ "longtasks": [],
+ "errs": [
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ]
+}

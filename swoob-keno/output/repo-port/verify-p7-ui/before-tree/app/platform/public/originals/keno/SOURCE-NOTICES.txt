@@ -1,0 +1,7 @@
+SWOOB KENO look N, payload build B1 (verified PASS 2026-11-09), adapted for the Swoobz host.
+Frozen source files (md5): js/math.js cac313964ca6fb7f3f96d89dacccdf9c, js/game.js 8bd432e8fd002def826ba66a5416a015, js/chest-ceremony.js 7055e174c4a2ebd4f967bee5495189b3, js/rm.js 848721dc8e94b80e81f3a9edf43ca8f4, framework/fair.js 0097b9ca346dd7f9802f58fc134ddfe5, js/round.js c35952fd2aaed2eb1dabfed0932f9e10.
+js/round.js is not shipped: js/round-host.js asks the host page for every round. No seed or payout is computed in this folder.
+Rebuild: SOURCE_DIR=<swoob-keno>/output/s17-betui/b1-world/tree node app/platform/lib/casino/keno/build-presentation.mjs
+Fonts: Rubik (fonts/Rubik-OFL.txt) and Lilita One, both under the SIL Open Font License 1.1, subset in fonts/b1/.
+Spine runtime: runtime/spine-canvas-4.3.13 (LICENSE, SOURCE.txt), unmodified, from vendor/spine-canvas-4.3.13 in the source tree. Its use requires a valid Spine Editor licence.
+Art and audio: SWOOB KENO game assets, bytes unchanged from the source tree.

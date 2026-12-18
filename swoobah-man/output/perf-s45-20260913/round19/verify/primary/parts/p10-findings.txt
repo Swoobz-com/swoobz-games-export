@@ -1,0 +1,36 @@
+
+== FINDINGS (ranked) ==
+[BLOCKER 1] A4 desktop-4x RED at saturation, CRITERION defect (needs the user) - BRIEF-R19 A4 clause vs
+  js/xlplay.js:2265/:2338. r19 71.960-71.992 MiB (2 valid pairs + 1 unpaired arm) vs line 65 and vs
+  same-session HEAD 65.032; HEAD itself exceeds the line by 0.032 MiB. Not a build defect: the build obeys
+  its ruled budget exactly. FIX: the user picks an ESC-5 option; nothing may be re-tuned before that.
+[BLOCKER 2] ITEM 3 (gating) NOT MET, CRITERION defect - demandSync must-fail unreachable through loop keys
+  (ESC-1, js/xlplay.js:2585) and the uncontrolled r19 dispagree is not reproducibly GREEN because of a
+  harness-only line (ESC-2, dispagree:835-838: 34 LSB at violet#10 in 1 of my 3 runs). FIX: ESC-1 add-only
+  one-shot key; ESC-2 read product screen pixels (user ratifies the U5 change).
+[BLOCKER 3] A7 INVALID, CRITERION defect - nodeadline p95 3.8 / 4.0 ms can never reach the 20 ms must-fail
+  line (ESC-4). FIX: must-fail = the gate itself going RED with nodeadline + forcewant sweep in one arm.
+[BLOCKER 4] LAYER A incomplete = missing verification: A2 and A6 run by nobody; A5 INVALID; phone A1/A5/A6
+  not run; A1 4 of 5 pairs and the A7 5-arm sample not reproduced by me. LAYER B not run (commit blocked
+  by B4 in any case). FIX: next round, after the criterion repairs, one box slot for A2/A5/A6 + phone.
+[MAJOR 1] js/xlplay.js:2255-2258 derivation comment is FALSE at saturation ("0 evictions in 2/2 measured
+  arms, saturated at 20.932 MiB"): measured 2008-2667 evictions per 150 s arm, plateau at the 23.75-23.97
+  MiB cap, 32.5-35.0 MiB distinct demand at two figures. FIX: comment-only rewrite with the 150 s numbers.
+[MAJOR 2] U3 saturation precondition cannot see HEAD growth - HEAD at 50 s holds 331 of 364 strips (63.437)
+  with 0.000 % last-10 s growth; saturated HEAD is 65.032 (full-warm walk = 364 strips, 22730460 B). The
+  builder ESC-5 paragraph and my r18 verdict both used the unsaturated 63.437. FIX: criterion - HEAD counts
+  as saturated only when its strips equal the full-warm walk count (or arms >= 150 s on both trees).
+[MAJOR 3] (against my own r18 verdict, round18/verify/VERDICT.txt:63-66, :107) A4 was read GREEN and a
+  "0.64 MiB headroom" was quoted from 50 s arms with lateEvicted 0 on r18 and a still-warming HEAD. The
+  12 MiB derivation I checked at :41 inherited the same window. Recorded so the user weighs ESC-5 knowing
+  the 65 line was set on my unsaturated numbers.
+[MINOR 1] dispagree:204-207 comment says nomask also shifts late fills (false since r19; kind lateshift).
+[MINOR 2] dispagree:797-800 comment says the phone-body arm compares at offset 0 (false; :835-836).
+[MINOR 3] page.goto not bounded/named: S44:102, dispagree:501, :808, :875 (builder residual; a nav timeout
+  is a crash = INVALID, never an absence, so no false pass, only a lost row).
+[MINOR 4] record-key arm: unmutated, 1 of 30 samples is record-served; record-vs-direct agreement rests on
+  one key per run (guard recordKeys >= 1 is met, not generous). Consider >= 5.
+[MINOR 5] S44 N-A rows for displayServed print "typeof boolean" with grep 0: the typeof is the harness
+  derived value, not the product symbol (S44 service-guard rows).
+[MINOR 6] BUILD-LOG-R19.txt:567 says "cA4 on HEAD NOT-RUN" while :502 logs a HEAD cA4 row (75.278 MiB,
+  13:32:20Z) and :555 cites it. la-run-r19.mjs md5 6dc009db differs from layer-a-harness-md5s.txt (2ea81949).

@@ -1,0 +1,83 @@
+{
+ "reduced_decoded_pops": {
+  "249->250": {
+   "share_pct_gt1L": 5.45,
+   "share_pct_gt2L": 0.16,
+   "mean": 0.348,
+   "lane_share_pct_gt1L": 11.62,
+   "lane_max": 4.44
+  },
+  "248->249": {
+   "share_pct_gt1L": 0.01,
+   "share_pct_gt2L": 0.0,
+   "mean": 0.0,
+   "lane_share_pct_gt1L": 0.0,
+   "lane_max": 1.68
+  },
+  "499->500": {
+   "share_pct_gt1L": 1.73,
+   "share_pct_gt2L": 0.03,
+   "mean": 0.202,
+   "lane_share_pct_gt1L": 4.52,
+   "lane_max": 4.02
+  },
+  "719->0": {
+   "share_pct_gt1L": 5.4,
+   "share_pct_gt2L": 0.15,
+   "mean": 0.347,
+   "lane_share_pct_gt1L": 11.37,
+   "lane_max": 5.84
+  },
+  "0->1": {
+   "share_pct_gt1L": 0.02,
+   "share_pct_gt2L": 0.0,
+   "mean": 0.004,
+   "lane_share_pct_gt1L": 0.04,
+   "lane_max": 5.15
+  }
+ },
+ "colour_matrix_frame0": {
+  "lava_pool": {
+   "dE00_png_vs_bt601_median": 0.78,
+   "dE00_png_vs_bt709_median": 3.89,
+   "dE00_png_vs_bt709_p90": 5.13,
+   "C_png_median": 87.2,
+   "C_bt709_median": 90.3,
+   "hue_png_median": 40.2,
+   "hue_bt709_median": 41.7,
+   "L_png_median": 47.5,
+   "L_bt709_median": 51.8
+  },
+  "lane": {
+   "dE00_png_vs_bt601_median": 1.55,
+   "dE00_png_vs_bt709_median": 2.44,
+   "dE00_png_vs_bt709_p90": 5.16,
+   "C_png_median": 21.1,
+   "C_bt709_median": 19.2,
+   "hue_png_median": -10.1,
+   "hue_bt709_median": -4.8,
+   "L_png_median": 26.8,
+   "L_bt709_median": 28.1
+  },
+  "hotspots": {
+   "dE00_png_vs_bt601_median": 1.33,
+   "dE00_png_vs_bt709_median": 2.58,
+   "dE00_png_vs_bt709_p90": 4.59,
+   "C_png_median": 66.8,
+   "C_bt709_median": 69.1,
+   "hue_png_median": 60.0,
+   "hue_bt709_median": 62.6,
+   "L_png_median": 71.2,
+   "L_bt709_median": 72.0
+  }
+ },
+ "hot_decoded_full_minus_decoded_reduced": {
+  "max": 4.21,
+  "p999": 2.16,
+  "p99": 1.55
+ },
+ "hot_decoded_reduced_minus_still": {
+  "max": 1.62,
+  "p99": 0.41
+ }
+}

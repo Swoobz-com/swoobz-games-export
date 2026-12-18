@@ -1,0 +1,6 @@
+128a129
+> 		payoutPolicy: "refuse", // MUT-B
+154c155
+< 	registered(quickplayPulseGameContract),
+---
+> 	registered(quickplayPulseGameContract, { payoutPolicy: "refuse" }), // MUT-B2

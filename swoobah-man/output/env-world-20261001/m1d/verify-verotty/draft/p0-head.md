@@ -1,0 +1,12 @@
+VERDICT: PASS - 0 BLOCKER, 0 MAJOR, 3 MINOR, 6 INFO (js/envworld.js v7d md5 bec92b17259922372bfab3151071be05, M1d delta verify, round 1 of the fix). The M1c second-opinion MAJOR 1 (limbo) is closed in the shipped file: 0 of 264 vm fault rows fail (v7c control: 105), and the real-page runs of the named steps end exactly once, dropped or fail-closed (v7c control page: callback never fires). MINOR 2-5 and the two M1c verotty minors are closed. Zone 1 equals v6 at 0 px. The 3 MINORs and the INFO items go to B2.
+
+Artifact: C:/Users/Erstr/swoobz-work/swoobah-env-world/swoobah-man/js/envworld.js (v7d). Hashes asserted at the start and at the end of this verify: envworld.js bec92b17259922372bfab3151071be05; zones.json 6a6a251e; zone1/manifest.json 6af6c764; boardxl.html 486401e3; js/boardxl.js a22e946b; js/xlplay.js 546b89d6 (all unchanged). The maker's 461-line delta (md5 5c5577d0) applied to v7c with `patch` gives exactly md5 bec92b17, so the delta I reviewed is the whole change. `node --check js/envworld.js` exit 0.
+Evidence root (ENV): C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/output/env-world-20261001/ ; everything below is under ENV/m1d/verify-verotty/. My tools are in tools/ (copied from my M1c tools and extended; the maker's ENV/m1d/vv/ was not used as an instrument).
+Method: every new check had a control that has to fail: v7c for the limbo, caps and reach checks, a mutated engine for the pixel arms, a moved key for the trace, a drifted formula for the lantern guard.
+
+AXES
+  1. Acceptance : PASS - lines 1-5 and 7-8 met on my own evidence; see sections below.
+  2. Regression : PASS - zone 1 vs v6 38/38 at 0 px desktop and phone, default URL no env request, 22/22, 1,500-step trace 0 differing steps, validator differential 0 newly accepted (browser 169-case matrix MISSING, vm differential instead).
+  3. Robustness : PASS - 264/264 fault rows terminal on v7d (v7c 105 fail); 57 real-page cases; caps at/over/20x; hangs (never-settling promise) remain, same as v7c (m-2).
+  4. Performance: PASS - per-frame allocation below v7c in every row and no closure, forEach or array/object literal built in drawBack, drawMid, drawFront or manageZones (v7c: 13 + 1 + 3 + 1 closures); caps cost max frame 7 ms; lantern guard logs once; zone 1 reach still 87.
+  (Security: N/A for money and RNG, presentation-only layer; greps in the Security section.)

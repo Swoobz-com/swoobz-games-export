@@ -1,0 +1,11 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { sideBySide, png, heatmapPng } from 'file:///C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/tools/s45/_pnglib.mjs';
+const [dir, key, xs, ys, ws, hs, zs] = process.argv.slice(2);
+const W = 1568, H = 746;
+const A = readFileSync(resolve(dir, 'raw-' + key + '-A.bin'));
+const B = readFileSync(resolve(dir, 'raw-' + key + '-B.bin'));
+const x = Number(xs), y = Number(ys), w = Number(ws), h = Number(hs), z = Number(zs || 8);
+writeFileSync(resolve(dir, 'crop-' + key + '.png'), sideBySide(A, B, W, H, x, y, w, h, z));
+writeFileSync(resolve(dir, 'heat-' + key + '.png'), heatmapPng(A, B, W, H));
+console.log('wrote crop-' + key + '.png (A|B at ' + x + ',' + y + ' ' + w + 'x' + h + ' zoom ' + z + ') and heat-' + key + '.png');

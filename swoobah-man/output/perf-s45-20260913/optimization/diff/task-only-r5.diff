@@ -1,0 +1,22 @@
+diff --git a/js/xlplay.js b/js/xlplay.js
+index 07e95a1..0e12026 100644
+--- a/js/xlplay.js
++++ b/js/xlplay.js
+@@ -5872,7 +5872,6 @@
+       s41DispShotDeadline = 0; s41DispShotAttempted = false; s41DispShotPaintMs = 0;
+     }
+     try {
+-      touchResident(ctx);   // S45: the big sheets stay most-recently-used in the canvas's decode cache (THE RESIDENT TOUCH)
+       /* DEV ONLY (`?layers=off` / __layersOff): the ghost layer alone, with its contact shadow and
+        * its lava bounce suppressed — the bare-plate half of the S41 live capture, so the sprite's own
+        * pixels can be read against the board with none of the S38 layers over them. It is off by
+@@ -5913,6 +5912,9 @@
+         drawHunter(ctx, hp[0], hp[1], cellPx(hg.a[0], hg.a[1]));
+       }
+     } finally {
++      /* Residency is a target-canvas side effect even though destination-over changes no pixel.
++       * Record it AFTER every visible actor so source switching cannot change that frame's raster. */
++      touchResident(ctx);
+       s41DispPaintDepth -= 1;
+       if (s41DispPaintDepth === 0) {
+         s41DispShotDeadline = 0; s41DispShotAttempted = false;

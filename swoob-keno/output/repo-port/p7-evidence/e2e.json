@@ -1,0 +1,338 @@
+{
+ "speedCycle": [
+  [
+   "turbo",
+   "turbo",
+   "SpeedTurbo"
+  ],
+  [
+   "instant",
+   "instant",
+   "SpeedInstant"
+  ],
+  [
+   "normal",
+   "normal",
+   "SpeedNormal"
+  ]
+ ],
+ "lossUnset": [
+  false,
+  "1/5 · back 0.24",
+  false
+ ],
+ "roundsTyped": [
+  [
+   "abc",
+   "",
+   "0",
+   ""
+  ],
+  [
+   "0",
+   "",
+   "0",
+   ""
+  ],
+  [
+   "999",
+   "500",
+   "500",
+   "500 rounds is the most."
+  ],
+  [
+   "6",
+   "6",
+   "6",
+   ""
+  ]
+ ],
+ "lossOff": "off",
+ "autoStartLabel": [
+  "Start 6 Rounds",
+  "Runs 6 rounds, no loss limit."
+ ],
+ "tapDuringRound1": [
+  "normal",
+  "turbo",
+  "SpeedTurbo"
+ ],
+ "autoLeftLabel": "6 left",
+ "tapDuringRound3": [
+  "turbo",
+  "instant",
+  "SpeedInstant"
+ ],
+ "autoEnd": [
+  "AUTO COMPLETE · 6 rounds · wagered 6.00 · returned 3.68 · net -2.32",
+  "0"
+ ],
+ "rounds": [
+  {
+   "pace": "normal",
+   "auto": false,
+   "spins": [
+    1,
+    1
+   ],
+   "maxDeg": 360,
+   "firstTurnMs": 49,
+   "shotSpanMs": 3035,
+   "shots": 10,
+   "ms": 4689,
+   "won": true,
+   "wager": "1000000",
+   "after": "settle>count-end>rearm"
+  },
+  {
+   "pace": "normal",
+   "auto": false,
+   "spins": [
+    2,
+    2
+   ],
+   "maxDeg": 360,
+   "firstTurnMs": 42,
+   "shotSpanMs": 3021,
+   "shots": 10,
+   "ms": 4671,
+   "won": true,
+   "wager": "1000000",
+   "after": "settle>count-end>rearm"
+  },
+  {
+   "pace": "turbo",
+   "auto": false,
+   "spins": [
+    3,
+    3
+   ],
+   "maxDeg": 360,
+   "firstTurnMs": 55,
+   "shotSpanMs": 1292,
+   "shots": 10,
+   "ms": 2027,
+   "won": false,
+   "wager": "1000000",
+   "after": "settle>count-end>rearm"
+  },
+  {
+   "pace": "turbo",
+   "auto": false,
+   "spins": [
+    4,
+    4
+   ],
+   "maxDeg": 360,
+   "firstTurnMs": 46,
+   "shotSpanMs": 1290,
+   "shots": 10,
+   "ms": 2037,
+   "won": false,
+   "wager": "1000000",
+   "after": "settle>count-end>rearm"
+  },
+  {
+   "pace": "instant",
+   "auto": false,
+   "spins": [
+    5,
+    5
+   ],
+   "maxDeg": 360,
+   "firstTurnMs": 88,
+   "shotSpanMs": 19,
+   "shots": 10,
+   "ms": 1778,
+   "won": false,
+   "wager": "1000000",
+   "after": "settle>count-end>rearm"
+  },
+  {
+   "pace": "instant",
+   "auto": false,
+   "spins": [
+    6,
+    6
+   ],
+   "maxDeg": 360,
+   "firstTurnMs": 84,
+   "shotSpanMs": 14,
+   "shots": 10,
+   "ms": 1782,
+   "won": false,
+   "wager": "1000000",
+   "after": "settle>count-end>rearm"
+  },
+  {
+   "pace": "normal",
+   "auto": true,
+   "spins": [
+    7,
+    7
+   ],
+   "maxDeg": 360,
+   "firstTurnMs": 59,
+   "shotSpanMs": 3009,
+   "shots": 10,
+   "ms": 4116,
+   "won": false,
+   "wager": "1000000",
+   "after": "settle>count-end>rearm"
+  },
+  {
+   "pace": "turbo",
+   "auto": true,
+   "spins": [
+    8,
+    8
+   ],
+   "maxDeg": 360,
+   "firstTurnMs": 44,
+   "shotSpanMs": 1300,
+   "shots": 10,
+   "ms": 2153,
+   "won": false,
+   "wager": "1000000",
+   "after": "settle>count-end>rearm"
+  },
+  {
+   "pace": "turbo",
+   "auto": true,
+   "spins": [
+    9,
+    9
+   ],
+   "maxDeg": 360,
+   "firstTurnMs": 50,
+   "shotSpanMs": 1290,
+   "shots": 10,
+   "ms": 2001,
+   "won": false,
+   "wager": "1000000",
+   "after": "settle>count-end>rearm"
+  },
+  {
+   "pace": "instant",
+   "auto": true,
+   "spins": [
+    10,
+    10
+   ],
+   "maxDeg": 360,
+   "firstTurnMs": 106,
+   "shotSpanMs": 17,
+   "shots": 10,
+   "ms": 1782,
+   "won": true,
+   "wager": "1000000",
+   "after": "settle>count-end>rearm"
+  },
+  {
+   "pace": "instant",
+   "auto": true,
+   "spins": [
+    11,
+    11
+   ],
+   "maxDeg": 360,
+   "firstTurnMs": 97,
+   "shotSpanMs": 15,
+   "shots": 10,
+   "ms": 1786,
+   "won": true,
+   "wager": "1000000",
+   "after": "settle>count-end>rearm"
+  },
+  {
+   "pace": "instant",
+   "auto": true,
+   "spins": [
+    12,
+    12
+   ],
+   "maxDeg": 360,
+   "firstTurnMs": 84,
+   "shotSpanMs": 14,
+   "shots": 10,
+   "ms": 1782,
+   "won": false,
+   "wager": "1000000",
+   "after": "settle>count-end>rearm"
+  }
+ ],
+ "autoRounds": 6,
+ "bet": [
+  {
+   "typed": "7",
+   "before": "1.00",
+   "after": "5.00",
+   "field": "5.00",
+   "note": "Bets go in steps. Bet set to 5.00.",
+   "open": true,
+   "inputMode": "decimal",
+   "fontPx": "18px"
+  },
+  {
+   "typed": "0.01",
+   "before": "5.00",
+   "after": "0.10",
+   "field": "0.10",
+   "note": "The lowest bet is 0.10. Bet set to 0.10.",
+   "open": true,
+   "inputMode": "decimal",
+   "fontPx": "18px"
+  },
+  {
+   "typed": "1000",
+   "before": "0.10",
+   "after": "100.00",
+   "field": "100.00",
+   "note": "The highest bet here is 100.00. Bet set to 100.00.",
+   "open": true,
+   "inputMode": "decimal",
+   "fontPx": "18px"
+  },
+  {
+   "typed": "abc",
+   "before": "100.00",
+   "after": "100.00",
+   "field": "100.00",
+   "note": "Type an amount like 2.50. The bet stays 100.00.",
+   "open": true,
+   "inputMode": "decimal",
+   "fontPx": "18px"
+  },
+  {
+   "typed": "2,5",
+   "before": "100.00",
+   "after": "2.00",
+   "field": "2.00",
+   "note": "Bets go in steps. Bet set to 2.00.",
+   "open": true,
+   "inputMode": "decimal",
+   "fontPx": "18px"
+  },
+  {
+   "typed": "25",
+   "before": "2.00",
+   "after": "25.00",
+   "field": "25.00",
+   "note": "",
+   "open": false,
+   "inputMode": "decimal",
+   "fontPx": "18px"
+  },
+  {
+   "typed": "",
+   "before": "25.00",
+   "after": "25.00",
+   "field": "25.00",
+   "note": "Type an amount like 2.50. The bet stays 25.00.",
+   "open": true,
+   "inputMode": "decimal",
+   "fontPx": "18px"
+  }
+ ],
+ "errors": []
+}

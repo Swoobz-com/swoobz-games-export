@@ -1,0 +1,538 @@
+{
+ "canvas": [
+  1568,
+  746,
+  "px 1169728"
+ ],
+ "loops": {
+  "idNEW": {
+   "name": "idNEW",
+   "kind": "identical-pair",
+   "tree": "r7 on both ports",
+   "query": "touch on",
+   "reps": 17,
+   "frames": 408,
+   "zero": 405,
+   "nonZero": 3,
+   "repsWithNonZero": [
+    11,
+    15,
+    17
+   ],
+   "pageerrors": 0
+  },
+  "idHEAD": {
+   "name": "idHEAD",
+   "kind": "identical-pair",
+   "tree": "HEAD 01c3068a on both ports",
+   "query": "touch on",
+   "reps": 17,
+   "frames": 408,
+   "zero": 404,
+   "nonZero": 4,
+   "repsWithNonZero": [
+    5
+   ],
+   "pageerrors": 0
+  },
+  "idNEWoff": {
+   "name": "idNEWoff",
+   "kind": "identical-pair",
+   "tree": "r7 on both ports",
+   "query": "?touch=off on BOTH",
+   "reps": 17,
+   "frames": 408,
+   "zero": 406,
+   "nonZero": 2,
+   "repsWithNonZero": [
+    6,
+    10
+   ],
+   "pageerrors": 0
+  },
+  "nvh": {
+   "name": "nvh",
+   "kind": "cross",
+   "tree": "HEAD vs r7",
+   "query": "touch on",
+   "reps": 17,
+   "frames": 408,
+   "zero": 406,
+   "nonZero": 2,
+   "repsWithNonZero": [
+    10,
+    17
+   ],
+   "pageerrors": 0
+  }
+ },
+ "nonZeroFrames": [
+  {
+   "loop": "idNEW",
+   "loopKind": "identical-pair",
+   "rep": 11,
+   "frame": "s41-cam3750-f88",
+   "cast": "s41",
+   "cam": 3750,
+   "px": 657,
+   "maxAbs": 93,
+   "bbox": [
+    530,
+    281,
+    558,
+    311
+   ],
+   "boxWH": [
+    29,
+    31
+   ],
+   "shape": "s41-cam3750-f88|657|93|[530,281,558,311]",
+   "layerHead": {
+    "mode": "layer",
+    "builds": 12,
+    "bitmaps": 12,
+    "blits": 76,
+    "direct": 22,
+    "uploadInFrame": 0
+   },
+   "layerNew": {
+    "mode": "layer",
+    "builds": 10,
+    "bitmaps": 10,
+    "blits": 73,
+    "direct": 24,
+    "uploadInFrame": 0
+   },
+   "classification": "PATCH product nondeterminism: reproduced with the r7 tree byte-identical on both ports AND with ?touch=off on both, never at HEAD (17 reps + 12 ghostpath loads); mechanism = the s41 display-cache eviction the patch adds (js/xlplay.js:1744/:5911), which drops the ghost-0 width-38 record on some loads so the paint takes the DIRECT path (js/xlplay.js:2190) instead of the cached one (js/xlplay.js:2176)",
+   "onR7IdenticalPair": 3,
+   "onR7IdenticalPairTouchOff": 2,
+   "onHeadIdenticalPair": 0,
+   "lightLayer": "NOT the light layer: the residue is the cyan ghost sprite itself (see crop-s41-cam3750-f88.png); with the lights-only truth mask undilated only 209 of 657 px fall on a lit pixel, and the 8 px dilation needed to cover it also covers most of the lane"
+  },
+  {
+   "loop": "idNEW",
+   "loopKind": "identical-pair",
+   "rep": 15,
+   "frame": "s41-cam3750-f88",
+   "cast": "s41",
+   "cam": 3750,
+   "px": 657,
+   "maxAbs": 93,
+   "bbox": [
+    530,
+    281,
+    558,
+    311
+   ],
+   "boxWH": [
+    29,
+    31
+   ],
+   "shape": "s41-cam3750-f88|657|93|[530,281,558,311]",
+   "layerHead": {
+    "mode": "layer",
+    "builds": 10,
+    "bitmaps": 10,
+    "blits": 73,
+    "direct": 25,
+    "uploadInFrame": 0
+   },
+   "layerNew": {
+    "mode": "layer",
+    "builds": 9,
+    "bitmaps": 9,
+    "blits": 74,
+    "direct": 22,
+    "uploadInFrame": 0
+   },
+   "classification": "PATCH product nondeterminism: reproduced with the r7 tree byte-identical on both ports AND with ?touch=off on both, never at HEAD (17 reps + 12 ghostpath loads); mechanism = the s41 display-cache eviction the patch adds (js/xlplay.js:1744/:5911), which drops the ghost-0 width-38 record on some loads so the paint takes the DIRECT path (js/xlplay.js:2190) instead of the cached one (js/xlplay.js:2176)",
+   "onR7IdenticalPair": 3,
+   "onR7IdenticalPairTouchOff": 2,
+   "onHeadIdenticalPair": 0,
+   "lightLayer": "NOT the light layer: the residue is the cyan ghost sprite itself (see crop-s41-cam3750-f88.png); with the lights-only truth mask undilated only 209 of 657 px fall on a lit pixel, and the 8 px dilation needed to cover it also covers most of the lane"
+  },
+  {
+   "loop": "idNEW",
+   "loopKind": "identical-pair",
+   "rep": 17,
+   "frame": "s41-cam3750-f88",
+   "cast": "s41",
+   "cam": 3750,
+   "px": 657,
+   "maxAbs": 93,
+   "bbox": [
+    530,
+    281,
+    558,
+    311
+   ],
+   "boxWH": [
+    29,
+    31
+   ],
+   "shape": "s41-cam3750-f88|657|93|[530,281,558,311]",
+   "layerHead": {
+    "mode": "layer",
+    "builds": 10,
+    "bitmaps": 10,
+    "blits": 74,
+    "direct": 23,
+    "uploadInFrame": 0
+   },
+   "layerNew": {
+    "mode": "layer",
+    "builds": 10,
+    "bitmaps": 10,
+    "blits": 76,
+    "direct": 21,
+    "uploadInFrame": 0
+   },
+   "classification": "PATCH product nondeterminism: reproduced with the r7 tree byte-identical on both ports AND with ?touch=off on both, never at HEAD (17 reps + 12 ghostpath loads); mechanism = the s41 display-cache eviction the patch adds (js/xlplay.js:1744/:5911), which drops the ghost-0 width-38 record on some loads so the paint takes the DIRECT path (js/xlplay.js:2190) instead of the cached one (js/xlplay.js:2176)",
+   "onR7IdenticalPair": 3,
+   "onR7IdenticalPairTouchOff": 2,
+   "onHeadIdenticalPair": 0,
+   "lightLayer": "NOT the light layer: the residue is the cyan ghost sprite itself (see crop-s41-cam3750-f88.png); with the lights-only truth mask undilated only 209 of 657 px fall on a lit pixel, and the 8 px dilation needed to cover it also covers most of the lane"
+  },
+  {
+   "loop": "idHEAD",
+   "loopKind": "identical-pair",
+   "rep": 5,
+   "frame": "s38-cam0-f88",
+   "cast": "s38",
+   "cam": 0,
+   "px": 357,
+   "maxAbs": 1,
+   "bbox": [
+    1000,
+    307,
+    1037,
+    345
+   ],
+   "boxWH": [
+    38,
+    39
+   ],
+   "shape": "s38-cam0-f88|357|1|[1000,307,1037,345]",
+   "layerHead": {
+    "mode": "layer",
+    "builds": 8,
+    "bitmaps": 8,
+    "blits": 67,
+    "direct": 15,
+    "uploadInFrame": 0
+   },
+   "layerNew": {
+    "mode": "layer",
+    "builds": 8,
+    "bitmaps": 8,
+    "blits": 64,
+    "direct": 16,
+    "uploadInFrame": 0
+   },
+   "classification": "PRE-EXISTING product nondeterminism: reproduced with HEAD 01c3068a byte-identical on both ports, so no code under test can cause it (sub-LSB resample, max |delta| 1)",
+   "onR7IdenticalPair": 0,
+   "onR7IdenticalPairTouchOff": 0,
+   "onHeadIdenticalPair": 1,
+   "lightLayer": "NOT the light layer: the residue is the cyan ghost sprite itself (see crop-s41-cam3750-f88.png); with the lights-only truth mask undilated only 209 of 657 px fall on a lit pixel, and the 8 px dilation needed to cover it also covers most of the lane"
+  },
+  {
+   "loop": "idHEAD",
+   "loopKind": "identical-pair",
+   "rep": 5,
+   "frame": "s38-cam0-f89",
+   "cast": "s38",
+   "cam": 0,
+   "px": 326,
+   "maxAbs": 1,
+   "bbox": [
+    1002,
+    307,
+    1038,
+    345
+   ],
+   "boxWH": [
+    37,
+    39
+   ],
+   "shape": "s38-cam0-f89|326|1|[1002,307,1038,345]",
+   "layerHead": {
+    "mode": "layer",
+    "builds": 8,
+    "bitmaps": 8,
+    "blits": 67,
+    "direct": 16,
+    "uploadInFrame": 0
+   },
+   "layerNew": {
+    "mode": "layer",
+    "builds": 8,
+    "bitmaps": 8,
+    "blits": 64,
+    "direct": 17,
+    "uploadInFrame": 0
+   },
+   "classification": "PRE-EXISTING product nondeterminism: reproduced with HEAD 01c3068a byte-identical on both ports, so no code under test can cause it (sub-LSB resample, max |delta| 1)",
+   "onR7IdenticalPair": 0,
+   "onR7IdenticalPairTouchOff": 0,
+   "onHeadIdenticalPair": 1,
+   "lightLayer": "NOT the light layer: the residue is the cyan ghost sprite itself (see crop-s41-cam3750-f88.png); with the lights-only truth mask undilated only 209 of 657 px fall on a lit pixel, and the 8 px dilation needed to cover it also covers most of the lane"
+  },
+  {
+   "loop": "idHEAD",
+   "loopKind": "identical-pair",
+   "rep": 5,
+   "frame": "s38-cam3750-f88",
+   "cast": "s38",
+   "cam": 3750,
+   "px": 326,
+   "maxAbs": 1,
+   "bbox": [
+    1000,
+    307,
+    1037,
+    344
+   ],
+   "boxWH": [
+    38,
+    38
+   ],
+   "shape": "s38-cam3750-f88|326|1|[1000,307,1037,344]",
+   "layerHead": {
+    "mode": "layer",
+    "builds": 8,
+    "bitmaps": 8,
+    "blits": 67,
+    "direct": 21,
+    "uploadInFrame": 0
+   },
+   "layerNew": {
+    "mode": "layer",
+    "builds": 8,
+    "bitmaps": 8,
+    "blits": 64,
+    "direct": 22,
+    "uploadInFrame": 0
+   },
+   "classification": "PRE-EXISTING product nondeterminism: reproduced with HEAD 01c3068a byte-identical on both ports, so no code under test can cause it (sub-LSB resample, max |delta| 1)",
+   "onR7IdenticalPair": 0,
+   "onR7IdenticalPairTouchOff": 0,
+   "onHeadIdenticalPair": 1,
+   "lightLayer": "NOT the light layer: the residue is the cyan ghost sprite itself (see crop-s41-cam3750-f88.png); with the lights-only truth mask undilated only 209 of 657 px fall on a lit pixel, and the 8 px dilation needed to cover it also covers most of the lane"
+  },
+  {
+   "loop": "idHEAD",
+   "loopKind": "identical-pair",
+   "rep": 5,
+   "frame": "s38-cam3750-f89",
+   "cast": "s38",
+   "cam": 3750,
+   "px": 339,
+   "maxAbs": 1,
+   "bbox": [
+    1003,
+    306,
+    1039,
+    344
+   ],
+   "boxWH": [
+    37,
+    39
+   ],
+   "shape": "s38-cam3750-f89|339|1|[1003,306,1039,344]",
+   "layerHead": {
+    "mode": "layer",
+    "builds": 8,
+    "bitmaps": 8,
+    "blits": 67,
+    "direct": 22,
+    "uploadInFrame": 0
+   },
+   "layerNew": {
+    "mode": "layer",
+    "builds": 8,
+    "bitmaps": 8,
+    "blits": 64,
+    "direct": 23,
+    "uploadInFrame": 0
+   },
+   "classification": "PRE-EXISTING product nondeterminism: reproduced with HEAD 01c3068a byte-identical on both ports, so no code under test can cause it (sub-LSB resample, max |delta| 1)",
+   "onR7IdenticalPair": 0,
+   "onR7IdenticalPairTouchOff": 0,
+   "onHeadIdenticalPair": 1,
+   "lightLayer": "NOT the light layer: the residue is the cyan ghost sprite itself (see crop-s41-cam3750-f88.png); with the lights-only truth mask undilated only 209 of 657 px fall on a lit pixel, and the 8 px dilation needed to cover it also covers most of the lane"
+  },
+  {
+   "loop": "idNEWoff",
+   "loopKind": "identical-pair",
+   "rep": 6,
+   "frame": "s41-cam3750-f88",
+   "cast": "s41",
+   "cam": 3750,
+   "px": 657,
+   "maxAbs": 93,
+   "bbox": [
+    530,
+    281,
+    558,
+    311
+   ],
+   "boxWH": [
+    29,
+    31
+   ],
+   "shape": "s41-cam3750-f88|657|93|[530,281,558,311]",
+   "layerHead": {
+    "mode": "layer",
+    "builds": 10,
+    "bitmaps": 10,
+    "blits": 71,
+    "direct": 24,
+    "uploadInFrame": 0
+   },
+   "layerNew": {
+    "mode": "layer",
+    "builds": 10,
+    "bitmaps": 10,
+    "blits": 78,
+    "direct": 20,
+    "uploadInFrame": 0
+   },
+   "classification": "PATCH product nondeterminism: reproduced with the r7 tree byte-identical on both ports AND with ?touch=off on both, never at HEAD (17 reps + 12 ghostpath loads); mechanism = the s41 display-cache eviction the patch adds (js/xlplay.js:1744/:5911), which drops the ghost-0 width-38 record on some loads so the paint takes the DIRECT path (js/xlplay.js:2190) instead of the cached one (js/xlplay.js:2176)",
+   "onR7IdenticalPair": 3,
+   "onR7IdenticalPairTouchOff": 2,
+   "onHeadIdenticalPair": 0,
+   "lightLayer": "NOT the light layer: the residue is the cyan ghost sprite itself (see crop-s41-cam3750-f88.png); with the lights-only truth mask undilated only 209 of 657 px fall on a lit pixel, and the 8 px dilation needed to cover it also covers most of the lane"
+  },
+  {
+   "loop": "idNEWoff",
+   "loopKind": "identical-pair",
+   "rep": 10,
+   "frame": "s41-cam3750-f88",
+   "cast": "s41",
+   "cam": 3750,
+   "px": 657,
+   "maxAbs": 93,
+   "bbox": [
+    530,
+    281,
+    558,
+    311
+   ],
+   "boxWH": [
+    29,
+    31
+   ],
+   "shape": "s41-cam3750-f88|657|93|[530,281,558,311]",
+   "layerHead": {
+    "mode": "layer",
+    "builds": 9,
+    "bitmaps": 9,
+    "blits": 69,
+    "direct": 26,
+    "uploadInFrame": 0
+   },
+   "layerNew": {
+    "mode": "layer",
+    "builds": 10,
+    "bitmaps": 10,
+    "blits": 77,
+    "direct": 22,
+    "uploadInFrame": 0
+   },
+   "classification": "PATCH product nondeterminism: reproduced with the r7 tree byte-identical on both ports AND with ?touch=off on both, never at HEAD (17 reps + 12 ghostpath loads); mechanism = the s41 display-cache eviction the patch adds (js/xlplay.js:1744/:5911), which drops the ghost-0 width-38 record on some loads so the paint takes the DIRECT path (js/xlplay.js:2190) instead of the cached one (js/xlplay.js:2176)",
+   "onR7IdenticalPair": 3,
+   "onR7IdenticalPairTouchOff": 2,
+   "onHeadIdenticalPair": 0,
+   "lightLayer": "NOT the light layer: the residue is the cyan ghost sprite itself (see crop-s41-cam3750-f88.png); with the lights-only truth mask undilated only 209 of 657 px fall on a lit pixel, and the 8 px dilation needed to cover it also covers most of the lane"
+  },
+  {
+   "loop": "nvh",
+   "loopKind": "cross",
+   "rep": 10,
+   "frame": "s41-cam3750-f88",
+   "cast": "s41",
+   "cam": 3750,
+   "px": 657,
+   "maxAbs": 93,
+   "bbox": [
+    530,
+    281,
+    558,
+    311
+   ],
+   "boxWH": [
+    29,
+    31
+   ],
+   "shape": "s41-cam3750-f88|657|93|[530,281,558,311]",
+   "layerHead": {
+    "mode": "layer",
+    "builds": 11,
+    "bitmaps": 11,
+    "blits": 73,
+    "direct": 25,
+    "uploadInFrame": 0
+   },
+   "layerNew": {
+    "mode": "layer",
+    "builds": 9,
+    "bitmaps": 9,
+    "blits": 73,
+    "direct": 24,
+    "uploadInFrame": 0
+   },
+   "classification": "PATCH product nondeterminism: reproduced with the r7 tree byte-identical on both ports AND with ?touch=off on both, never at HEAD (17 reps + 12 ghostpath loads); mechanism = the s41 display-cache eviction the patch adds (js/xlplay.js:1744/:5911), which drops the ghost-0 width-38 record on some loads so the paint takes the DIRECT path (js/xlplay.js:2190) instead of the cached one (js/xlplay.js:2176)",
+   "onR7IdenticalPair": 3,
+   "onR7IdenticalPairTouchOff": 2,
+   "onHeadIdenticalPair": 0,
+   "lightLayer": "NOT the light layer: the residue is the cyan ghost sprite itself (see crop-s41-cam3750-f88.png); with the lights-only truth mask undilated only 209 of 657 px fall on a lit pixel, and the 8 px dilation needed to cover it also covers most of the lane"
+  },
+  {
+   "loop": "nvh",
+   "loopKind": "cross",
+   "rep": 17,
+   "frame": "s41-cam3750-f88",
+   "cast": "s41",
+   "cam": 3750,
+   "px": 657,
+   "maxAbs": 93,
+   "bbox": [
+    530,
+    281,
+    558,
+    311
+   ],
+   "boxWH": [
+    29,
+    31
+   ],
+   "shape": "s41-cam3750-f88|657|93|[530,281,558,311]",
+   "layerHead": {
+    "mode": "layer",
+    "builds": 11,
+    "bitmaps": 11,
+    "blits": 72,
+    "direct": 23,
+    "uploadInFrame": 0
+   },
+   "layerNew": {
+    "mode": "layer",
+    "builds": 10,
+    "bitmaps": 10,
+    "blits": 78,
+    "direct": 21,
+    "uploadInFrame": 0
+   },
+   "classification": "PATCH product nondeterminism: reproduced with the r7 tree byte-identical on both ports AND with ?touch=off on both, never at HEAD (17 reps + 12 ghostpath loads); mechanism = the s41 display-cache eviction the patch adds (js/xlplay.js:1744/:5911), which drops the ghost-0 width-38 record on some loads so the paint takes the DIRECT path (js/xlplay.js:2190) instead of the cached one (js/xlplay.js:2176)",
+   "onR7IdenticalPair": 3,
+   "onR7IdenticalPairTouchOff": 2,
+   "onHeadIdenticalPair": 0,
+   "lightLayer": "NOT the light layer: the residue is the cyan ghost sprite itself (see crop-s41-cam3750-f88.png); with the lights-only truth mask undilated only 209 of 657 px fall on a lit pixel, and the 8 px dilation needed to cover it also covers most of the lane"
+  }
+ ],
+ "pin": {
+  "checks": 136,
+  "mismatches": 0,
+  "law": "3162599807729f39773c3412faac84f4"
+ }
+}

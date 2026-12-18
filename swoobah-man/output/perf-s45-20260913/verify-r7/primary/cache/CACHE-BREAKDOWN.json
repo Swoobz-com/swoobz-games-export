@@ -1,0 +1,596 @@
+{
+ "when": "2026-09-14T16:33:40.229Z",
+ "head": "01c3068a swoobah-man: S45 r2 items 3/5 (boardxl.js) — path-light layer: F = MEASURED paints-to-adopt per source kind (was slicesLast+2; both reviewers derived the true value as slicesLast, the HANDOFF's '+1' was also wrong), window centred at 0.5 LAG (was 0.98), bitmap-kind old-slot fallback kept until the new slot holds (closed on first hold / next adopt; canvas kinds unchanged, documented), slice budget checked every 4 lights with surface alloc/clear charged (surfaceMs), lastScale/ds reset in driftLive(false) + no build on the first live frame (item 5); slotHolds byte-identical; census + paintsLast/surfaceMs/fallbackBlits. Acceptance RESTATED by the orchestrator on both verifiers' finding that directWhileDrift==0 is unreachable (lagging F + integer origin): direct steps excl. the documented 2-paint startup skip <= 1 %. Dual-verified R2: astra(xhigh) PASS + fable PASS — drift 301 steps, direct only at 0/50 ms (0/299 excl. startup), |e| max 0.4835 px, uploadInFrame 0, paintsLast bitmap/offbitmap/offscreen 1 canvas 1-2, ownership tests 0 double-close / 0 use-after-close, s38 md5 3162599807729f39773c3412faac84f4, _probe-lightlayer 0 px, blink 5/5",
+ "playMs": 10000,
+ "platforms": {
+  "phone": {
+   "viewport": {
+    "VW": 412,
+    "VH": 915,
+    "DPR": 2.625
+   },
+   "readyS": 3.339,
+   "errors": [],
+   "census": {
+    "figures": {
+     "cyan": {
+      "sheets": 20,
+      "cached": 0,
+      "scale": 2,
+      "sizes": {},
+      "records": 0,
+      "oneShotRecords": 0,
+      "bytes": 0,
+      "rimBytes": 0,
+      "srcBytes": 21127680,
+      "mb": 0,
+      "srcMb": 20.15
+     },
+     "violet": {
+      "sheets": 20,
+      "cached": 0,
+      "scale": 2,
+      "sizes": {},
+      "records": 0,
+      "oneShotRecords": 0,
+      "bytes": 0,
+      "rimBytes": 0,
+      "srcBytes": 23391360,
+      "mb": 0,
+      "srcMb": 22.31
+     }
+    },
+    "totalBytes": 0,
+    "building": 0,
+    "built": 0,
+    "queued": 0,
+    "paintDepth": 0,
+    "draining": false,
+    "off": false,
+    "keysCap": 24,
+    "builtEver": 0,
+    "maxRatio": 0.5,
+    "retainMs": 250,
+    "demandRetainMs": 1000,
+    "paintSeq": 222,
+    "sweepPaints": 15,
+    "retainPaints": 15,
+    "demandRetainPaints": 60,
+    "evictedRecords": 0,
+    "cancelledShots": 0,
+    "cancelledQueued": 0,
+    "levers": {
+     "arg": null,
+     "rimHalf": true,
+     "lazyOneShots": true,
+     "bucketRatio": 1.07
+    },
+    "oneShotSync": 0,
+    "oneShotAsync": 0,
+    "syncBuilds": 0,
+    "oneShotQueued": 0,
+    "shotBudgetMs": 3,
+    "shotBuildMsMax": 0,
+    "shotSliceMsMax": 0,
+    "totalMb": 0
+   },
+   "boardKeys": {
+    "reachable": true,
+    "keys": {
+     "cyan": {
+      "98": 7,
+      "99": 19,
+      "100": 19,
+      "101": 16,
+      "102": 7,
+      "103": 5,
+      "104": 9,
+      "105": 20,
+      "106": 19,
+      "107": 10,
+      "108": 17,
+      "109": 10,
+      "110": 7,
+      "111": 14,
+      "112": 12,
+      "113": 14,
+      "114": 7,
+      "115": 10,
+      "116": 15,
+      "117": 15,
+      "118": 7,
+      "119": 8,
+      "120": 7,
+      "121": 10,
+      "122": 3,
+      "123": 3,
+      "124": 8,
+      "125": 10,
+      "126": 13,
+      "127": 4,
+      "128": 5,
+      "129": 6,
+      "130": 13,
+      "131": 5,
+      "132": 10,
+      "133": 13,
+      "134": 12,
+      "135": 12,
+      "136": 6,
+      "137": 3,
+      "138": 3,
+      "139": 2,
+      "140": 10,
+      "141": 11,
+      "142": 10,
+      "143": 9,
+      "144": 9,
+      "145": 8,
+      "146": 4
+     },
+     "violet": {
+      "98": 7,
+      "99": 19,
+      "100": 19,
+      "101": 16,
+      "102": 7,
+      "103": 5,
+      "104": 9,
+      "105": 20,
+      "106": 19,
+      "107": 10,
+      "108": 17,
+      "109": 10,
+      "110": 7,
+      "111": 14,
+      "112": 12,
+      "113": 14,
+      "114": 7,
+      "115": 10,
+      "116": 15,
+      "117": 15,
+      "118": 7,
+      "119": 8,
+      "120": 7,
+      "121": 10,
+      "122": 3,
+      "123": 3,
+      "124": 8,
+      "125": 10,
+      "126": 13,
+      "127": 4,
+      "128": 5,
+      "129": 6,
+      "130": 13,
+      "131": 5,
+      "132": 10,
+      "133": 13,
+      "134": 12,
+      "135": 12,
+      "136": 6,
+      "137": 3,
+      "138": 3,
+      "139": 2,
+      "140": 10,
+      "141": 11,
+      "142": 10,
+      "143": 9,
+      "144": 9,
+      "145": 8,
+      "146": 4
+     }
+    },
+    "view": {
+     "w": 4293.690713806664,
+     "h": 2396.478537938603,
+     "baseW": 4273.346345309254,
+     "drift": 0.9952617992646766
+    },
+    "tileBoardPx": 27.5,
+    "cellPxMin": 45.197567003951285,
+    "cellPxMax": 67.20526377691218,
+    "walkable": 476
+   },
+   "A": {
+    "figures": {
+     "cyan": {
+      "records": 0,
+      "keys": 0,
+      "rows": [],
+      "sizes": [],
+      "totalBytes": 0,
+      "totalMb": 0,
+      "rimShare": 0,
+      "srcMb": 20.149,
+      "perSizeMb": null
+     },
+     "violet": {
+      "records": 0,
+      "keys": 0,
+      "rows": [],
+      "sizes": [],
+      "totalBytes": 0,
+      "totalMb": 0,
+      "rimShare": 0,
+      "srcMb": 22.308,
+      "perSizeMb": null
+     }
+    },
+    "totalBytes": 0,
+    "totalMb": 0,
+    "censusMb": 0,
+    "censusMatch": true,
+    "meanPerFigureMb": 0,
+    "sixFigureMb": 0,
+    "budgetMb": 60,
+    "perFigureBudgetMb": 10,
+    "underBudget": true,
+    "population": "afterPlay"
+   },
+   "ABefore": {
+    "figures": {
+     "cyan": {
+      "records": 0,
+      "keys": 0,
+      "rows": [],
+      "sizes": [],
+      "totalBytes": 0,
+      "totalMb": 0,
+      "rimShare": 0,
+      "srcMb": 20.149,
+      "perSizeMb": null
+     },
+     "violet": {
+      "records": 0,
+      "keys": 0,
+      "rows": [],
+      "sizes": [],
+      "totalBytes": 0,
+      "totalMb": 0,
+      "rimShare": 0,
+      "srcMb": 22.308,
+      "perSizeMb": null
+     }
+    },
+    "totalBytes": 0,
+    "totalMb": 0,
+    "censusMb": 0,
+    "censusMatch": true,
+    "meanPerFigureMb": 0,
+    "sixFigureMb": 0,
+    "budgetMb": 60,
+    "perFigureBudgetMb": 10,
+    "underBudget": true
+   },
+   "AAfter": {
+    "figures": {
+     "cyan": {
+      "records": 0,
+      "keys": 0,
+      "rows": [],
+      "sizes": [],
+      "totalBytes": 0,
+      "totalMb": 0,
+      "rimShare": 0,
+      "srcMb": 20.149,
+      "perSizeMb": null
+     },
+     "violet": {
+      "records": 0,
+      "keys": 0,
+      "rows": [],
+      "sizes": [],
+      "totalBytes": 0,
+      "totalMb": 0,
+      "rimShare": 0,
+      "srcMb": 22.308,
+      "perSizeMb": null
+     }
+    },
+    "totalBytes": 0,
+    "totalMb": 0,
+    "censusMb": 0,
+    "censusMatch": true,
+    "meanPerFigureMb": 0,
+    "sixFigureMb": 0,
+    "budgetMb": 60,
+    "perFigureBudgetMb": 10,
+    "underBudget": true
+   },
+   "B": {
+    "cyan": {
+     "recordsBuilt": 0,
+     "recordsTouched": 0,
+     "bytesBuilt": 0,
+     "bytesTouched": 0,
+     "mbBuilt": 0,
+     "mbTouched": 0,
+     "keysBuilt": 0,
+     "keysTouched": 0,
+     "keysTouchedList": [],
+     "sheetsTouched": [],
+     "recordsSeenBySampler": 0,
+     "touchRule": "record counted only when its used stamp advanced beyond the baseline captured at creation (or at play start for an existing record)"
+    },
+    "violet": {
+     "recordsBuilt": 0,
+     "recordsTouched": 0,
+     "bytesBuilt": 0,
+     "bytesTouched": 0,
+     "mbBuilt": 0,
+     "mbTouched": 0,
+     "keysBuilt": 0,
+     "keysTouched": 0,
+     "keysTouchedList": [],
+     "sheetsTouched": [],
+     "recordsSeenBySampler": 0,
+     "touchRule": "record counted only when its used stamp advanced beyond the baseline captured at creation (or at play start for an existing record)"
+    }
+   },
+   "C": {
+    "figures": {
+     "cyan": {
+      "asBuilt": {
+       "keys": 0,
+       "totalMb": 0,
+       "perSize": [],
+       "perSizeMb": null,
+       "allUnder1MB": true
+      },
+      "a_rimHalf": {
+       "keys": 0,
+       "totalMb": 0,
+       "perSize": [],
+       "perSizeMb": null,
+       "allUnder1MB": true
+      },
+      "b_lazyOneShots": {
+       "keys": 0,
+       "totalMb": 0,
+       "perSize": [],
+       "perSizeMb": null,
+       "allUnder1MB": true
+      },
+      "b_oneShotsIfUsedAtOneSizeMb": 0,
+      "c_collapse7pct": {
+       "keys": 0,
+       "totalMb": 0,
+       "perSize": [],
+       "perSizeMb": null,
+       "allUnder1MB": true
+      },
+      "cumulative_ab": {
+       "keys": 0,
+       "totalMb": 0,
+       "perSize": [],
+       "perSizeMb": null,
+       "allUnder1MB": true
+      },
+      "cumulative_abc": {
+       "keys": 0,
+       "totalMb": 0,
+       "perSize": [],
+       "perSizeMb": null,
+       "allUnder1MB": true
+      },
+      "d_source": {
+       "src2xMb": 20.149,
+       "src15xMb": 11.334,
+       "srcNoteRim": "source rim (idle/move) counted at source size"
+      }
+     },
+     "violet": {
+      "asBuilt": {
+       "keys": 0,
+       "totalMb": 0,
+       "perSize": [],
+       "perSizeMb": null,
+       "allUnder1MB": true
+      },
+      "a_rimHalf": {
+       "keys": 0,
+       "totalMb": 0,
+       "perSize": [],
+       "perSizeMb": null,
+       "allUnder1MB": true
+      },
+      "b_lazyOneShots": {
+       "keys": 0,
+       "totalMb": 0,
+       "perSize": [],
+       "perSizeMb": null,
+       "allUnder1MB": true
+      },
+      "b_oneShotsIfUsedAtOneSizeMb": 0,
+      "c_collapse7pct": {
+       "keys": 0,
+       "totalMb": 0,
+       "perSize": [],
+       "perSizeMb": null,
+       "allUnder1MB": true
+      },
+      "cumulative_ab": {
+       "keys": 0,
+       "totalMb": 0,
+       "perSize": [],
+       "perSizeMb": null,
+       "allUnder1MB": true
+      },
+      "cumulative_abc": {
+       "keys": 0,
+       "totalMb": 0,
+       "perSize": [],
+       "perSizeMb": null,
+       "allUnder1MB": true
+      },
+      "d_source": {
+       "src2xMb": 22.308,
+       "src15xMb": 12.548,
+       "srcNoteRim": "source rim (idle/move) counted at source size"
+      }
+     }
+    },
+    "note": "projected — arithmetic on the measured records, nothing applied"
+   },
+   "D": {
+    "squares": [],
+    "distinctSquares": 0,
+    "requiredDistinctSquares": 3,
+    "coverageOk": false,
+    "allMatch": false,
+    "exactCount": 0,
+    "maxErrPct": 0,
+    "minErrPct": 0,
+    "samplesWithRect": 80,
+    "samplesOnCachedPath": 0,
+    "coverageNote": "FAIL: 0 distinct cached-path squares; minimum 3 required",
+    "verdict": "NOT_APPLICABLE"
+   },
+   "play": {
+    "ms": 10000,
+    "clock0": 1304.2000000000003,
+    "clock1": 11333.9,
+    "running": true,
+    "ghostRects": [
+     [
+      -277.9881388658924,
+      1230.815972266104,
+      143.02281140812428,
+      133.48795731424931
+     ],
+     [
+      5.753292080810525,
+      -109.95215575063429,
+      108.34889899402651,
+      111.96052896049407
+     ],
+     [
+      1034.3256842917772,
+      1187.6875087178178,
+      233.39488032017644,
+      259.7130732286778
+     ],
+     [
+      993.2794401767019,
+      857.2153954643474,
+      214.83808662860145,
+      251.800365214974
+     ]
+    ],
+    "drawnAtEnd": [
+     {
+      "figure": "cyan",
+      "clip": "move",
+      "rect": [
+       -277.9881388658924,
+       1230.815972266104,
+       143.02281140812428,
+       133.48795731424931
+      ],
+      "sq": 65.55212189539029,
+      "disp": null,
+      "cellBoard": [
+       60,
+       56
+      ]
+     },
+     {
+      "figure": "violet",
+      "clip": "move",
+      "rect": [
+       5.753292080810525,
+       -109.95215575063429,
+       108.34889899402651,
+       111.96052896049407
+      ],
+      "sq": 49.65991203892882,
+      "disp": null,
+      "cellBoard": [
+       60,
+       62
+      ]
+     },
+     null,
+     null
+    ]
+   },
+   "afterPlayCensusMb": 0,
+   "afterCensus": {
+    "figures": {
+     "cyan": {
+      "sheets": 20,
+      "cached": 0,
+      "scale": 2,
+      "sizes": {},
+      "records": 0,
+      "oneShotRecords": 0,
+      "bytes": 0,
+      "rimBytes": 0,
+      "srcBytes": 21127680,
+      "mb": 0,
+      "srcMb": 20.15
+     },
+     "violet": {
+      "sheets": 20,
+      "cached": 0,
+      "scale": 2,
+      "sizes": {},
+      "records": 0,
+      "oneShotRecords": 0,
+      "bytes": 0,
+      "rimBytes": 0,
+      "srcBytes": 23391360,
+      "mb": 0,
+      "srcMb": 22.31
+     }
+    },
+    "totalBytes": 0,
+    "building": 0,
+    "built": 0,
+    "queued": 0,
+    "paintDepth": 0,
+    "draining": false,
+    "off": false,
+    "keysCap": 24,
+    "builtEver": 0,
+    "maxRatio": 0.5,
+    "retainMs": 250,
+    "demandRetainMs": 1000,
+    "paintSeq": 2625,
+    "sweepPaints": 15,
+    "retainPaints": 15,
+    "demandRetainPaints": 60,
+    "evictedRecords": 0,
+    "cancelledShots": 0,
+    "cancelledQueued": 0,
+    "levers": {
+     "arg": null,
+     "rimHalf": true,
+     "lazyOneShots": true,
+     "bucketRatio": 1.07
+    },
+    "oneShotSync": 0,
+    "oneShotAsync": 0,
+    "syncBuilds": 0,
+    "oneShotQueued": 0,
+    "shotBudgetMs": 3,
+    "shotBuildMsMax": 0,
+    "shotSliceMsMax": 0,
+    "totalMb": 0
+   },
+   "samplesN": 80,
+   "warmS": 0.005,
+   "warmCopiesS": 0.004,
+   "repaint": {
+    "n": 60,
+    "mean": 0.938,
+    "p50": 0.9,
+    "p95": 1.2,
+    "max": 1.3
+   },
+   "boardxlMd5": "a22e946b82a50fdab16510217fd0b4f9 *js/boardxl.js\n08361acccca8fbdf52b8dd41af4fb515 *js/xlplay.js"
+  }
+ },
+ "tableDVerdict": "PASS",
+ "tableDFailures": []
+}

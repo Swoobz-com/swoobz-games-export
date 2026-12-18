@@ -1,0 +1,11 @@
+{"model":"jev-latest","state":{
+"task_build":"Integrate the frozen approved motion preview (REFERENCE-r15) into the real zero-build keno game (js/, framework/arcade.css, index.html): port gates to the dev trace() bus first, round flow with record/queue split and INT-C1 ceremony anchor, cropped art set, reduced motion/RUSTIG with INT-C2, turbo, then strip probe hooks; money files byte-identical; full gate set green.",
+"task_audio":"Wire the S9 audio concept (zero-param play functions, frozen cue table, base64 data) into the real game as a new module (framework/audio.js is a money file and must not change), with a temporary music A/B switch, cannon C at current level, impact without boost, RUSTIG sound ruling kept.",
+"task_muzzle":"Make the normal cannon muzzle flash softer (one compact light pulse per shot, smooth decay; recoil, smoke, sound carry the power) in the game's Spine cannon rig, possibly without re-exporting from the Spine Editor (licence open); verify WCAG 2.3.1 and 2.3.2 separately at normal, turbo and RUSTIG switch.",
+"task_phone":"Prepare the real-phone test package for the integrated game over LAN without publication: serve command, firewall steps, Dutch procedure with separate listening / visual / measured tracks covering sound, turbo, RUSTIG and a full draw.",
+"policy":"AGENTS.md s1: codotty builds/integrates (opus-5-5); audio-design-director owns audio; rigotty builds Spine rigs, gateotty verifies rigs; game-designer owns spec and phone test doc; verotty verifies; fable diff-only."},
+"questions":{
+"route_build":{"type":"choice","instructions":"Who executes `task_build`?","criteria":{"codotty":"codotty","game_feel_engineer":"game-feel-engineer"}},
+"route_audio":{"type":"choice","instructions":"Who executes `task_audio`?","criteria":{"audio_design_director":"audio-design-director","codotty":"codotty"}},
+"route_muzzle":{"type":"choice","instructions":"Who executes `task_muzzle`?","criteria":{"rigotty":"rigotty","codotty":"codotty","game_feel_engineer":"game-feel-engineer"}},
+"route_phone":{"type":"choice","instructions":"Who executes `task_phone`?","criteria":{"game_designer":"game-designer","codotty":"codotty"}}}}

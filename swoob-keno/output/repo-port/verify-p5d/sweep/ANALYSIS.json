@@ -1,0 +1,196 @@
+{
+ "worse": [
+  {
+   "w": "360",
+   "h": 600,
+   "ge664": false,
+   "prob": [
+    "clear -1.3->-8.7",
+    "overlaps 10->12 {\".lkn-flag x #board .cell\":9,\"#board .cell x #v2Risk\":24}",
+    "pair .lkn-flag x #board .cell 1->9"
+   ]
+  },
+  {
+   "w": "360",
+   "h": 604,
+   "ge664": false,
+   "prob": [
+    "clear 2.7->-4.7",
+    "overlaps 8->10 {\".lkn-flag x #board .cell\":5,\"#board .cell x #v2Risk\":24}",
+    "pair .lkn-flag x #board .cell 0->5"
+   ]
+  },
+  {
+   "w": "360",
+   "h": 608,
+   "ge664": false,
+   "prob": [
+    "clear 6.7->-0.7",
+    "overlaps 8->9 {\".lkn-flag x #board .cell\":1,\"#board .cell x #v2Risk\":24}",
+    "pair .lkn-flag x #board .cell 0->1"
+   ]
+  },
+  {
+   "w": "360",
+   "h": 612,
+   "ge664": false,
+   "prob": [
+    "clear 8->3.3"
+   ]
+  },
+  {
+   "w": "360",
+   "h": 616,
+   "ge664": false,
+   "prob": [
+    "clear 8->7.3"
+   ]
+  },
+  {
+   "w": "360",
+   "h": 620,
+   "ge664": false,
+   "prob": [
+    "clear 8->3"
+   ]
+  },
+  {
+   "w": "360",
+   "h": 624,
+   "ge664": false,
+   "prob": [
+    "clear 8->3.6"
+   ]
+  },
+  {
+   "w": "360",
+   "h": 628,
+   "ge664": false,
+   "prob": [
+    "clear 8->2"
+   ]
+  },
+  {
+   "w": "360",
+   "h": 632,
+   "ge664": false,
+   "prob": [
+    "clear 8->2.6"
+   ]
+  },
+  {
+   "w": "360",
+   "h": 636,
+   "ge664": false,
+   "prob": [
+    "clear 8->3.2"
+   ]
+  },
+  {
+   "w": "360",
+   "h": 640,
+   "ge664": false,
+   "prob": [
+    "clear 8->3.7"
+   ]
+  },
+  {
+   "w": "360",
+   "h": 644,
+   "ge664": false,
+   "prob": [
+    "clear 8->4.3"
+   ]
+  },
+  {
+   "w": "360",
+   "h": 648,
+   "ge664": false,
+   "prob": [
+    "clear 8->7.5"
+   ]
+  },
+  {
+   "w": "360",
+   "h": 676,
+   "ge664": true,
+   "prob": [
+    "clear 8.1->8"
+   ]
+  },
+  {
+   "w": "390",
+   "h": 696,
+   "ge664": true,
+   "prob": [
+    "clear 8.1->8"
+   ]
+  },
+  {
+   "w": "390",
+   "h": 776,
+   "ge664": true,
+   "prob": [
+    "clear 8.1->8"
+   ]
+  }
+ ],
+ "minNum": {
+  "360": {
+   "base": 9.39,
+   "head": 13.77
+  },
+  "390": {
+   "base": 9.38,
+   "head": 13.69
+  },
+  "430": {
+   "base": 9.67,
+   "head": 11.01
+  }
+ },
+ "lowClear": {
+  "360": {
+   "base": [],
+   "head": []
+  },
+  "390": {
+   "base": [],
+   "head": []
+  },
+  "430": {
+   "base": [
+    664,
+    668,
+    672,
+    676,
+    680,
+    684,
+    688
+   ],
+   "head": [
+    664,
+    668,
+    672,
+    676
+   ]
+  }
+ },
+ "rowGap": {
+  "360": {
+   "tighterCells": 10,
+   "minHeadPx": 3.83,
+   "minBasePx": 9.37
+  },
+  "390": {
+   "tighterCells": 15,
+   "minHeadPx": 4.02,
+   "minBasePx": 7.09
+  },
+  "430": {
+   "tighterCells": 31,
+   "minHeadPx": 2.23,
+   "minBasePx": 4.47
+  }
+ }
+}

@@ -1,0 +1,26 @@
+# isolated-r3 — final bounded ROI-only correction (codotty)
+Model: session runtime reports claude-opus-5-5[1m] (environment string). Jev isolated-repair: codotty .88 / opus .93 conf .91 (jev-isolated-repair*.json).
+- 16:15 start (45 min timebox). Read ISOLATED-REPAIR.md, triage-r2-tech/TRIAGE.md, triage-r2-visual/TRIAGE.md. STOP/QUIET: none. Game md5: 546b89d6… a22e946b… b1d51d8b…
+- 16:17 assets: masks/ + plates/ written and hashed (asset-manifest.json, 21 files)
+- 16:17 roots: evidence/roots.json
+- 16:18 assets: masks/ + plates/ written and hashed (asset-manifest.json, 21 files)
+- 16:18 roots: evidence/roots.json
+- 16:18 assets + roots done (per-stem bottoms; anchors excluded from rigid-piece weights). STOP: none
+- 16:18 orb: evidence/orb.json + fE-source-r2-candidate-extremes-{1x,x4}.png
+- 16:18 wisps: evidence/wisps.json + P1-wisps-vs-r2-500ms-{1x,x4}.png
+- 16:19 assets: masks/ + plates/ written and hashed (asset-manifest.json, 21 files)
+- 16:19 roots: evidence/roots.json
+- 16:20 orb: evidence/orb.json + fE-source-r2-candidate-extremes-{1x,x4}.png
+- 16:21 orb: evidence/orb.json + fE-source-r2-candidate-extremes-{1x,x4}.png
+- 16:22 assets: masks/ + plates/ written and hashed (asset-manifest.json, 21 files)
+- 16:22 roots: evidence/roots.json
+- 16:23 orb: evidence/orb.json + fE-source-r2-candidate-extremes-{1x,x4}.png
+- 16:24 orb: evidence/orb.json + fE-source-r2-candidate-extremes-{1x,x4}.png
+- 16:25 orb (watershed-split orbs grown to full outline, rigid sprites, overlap-normalised) + wisps done. STOP: none
+- 16:25 hotspot: evidence/hotspot.json (PNG composites; decoded-video pass NOT done)
+- 16:26 hotspot: evidence/hotspot.json (PNG composites; decoded-video pass NOT done)
+- 16:27 hotspot: evidence/hotspot.json (PNG composites; decoded-video pass NOT done)
+- 16:27 hotspot done: strict same-clock identity on source hotspots outside rock physical occlusion; physical class capped still+0.7 after uint8, counted. STOP: none
+- 16:27 assets: masks/ + plates/ written and hashed (asset-manifest.json, 21 files)
+- 16:27 clips: evidence/P1-wisps-6s-1x-and-x3.mp4, evidence/fA-fE-roots-orb-6s-1x-and-x3.mp4 (ROI only, still board, no cast)
+- 16:32 clips + RESULT.md done; stopped for inspection (no further attempts without escalation). Game md5 unchanged; no file outside isolated-r3/ newer than the start stamp.

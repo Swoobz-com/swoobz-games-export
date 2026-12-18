@@ -1,0 +1,128 @@
+{
+ "what": "Raft variant A (Tim's pick, S13): the 12 raft files exactly as installed in art/s8/crop/. Source of record for tools/s8_crop.py (PRECROPPED).",
+ "note": "These files are ALREADY CROPPED to the manifest box by the S13 post pipeline (preview-s11-harbour/_s11/post_s13_set.py); no full 432x488 canvas of the A rafts exists. tools/s8_crop.py therefore copies them byte for byte and takes box/frames from this file.",
+ "origin": "output/s13-t3-verified/crop/ (variant A reference, MANIFEST.json + HASHES.txt) = preview-s11-harbour/art/s11/objects/crop/",
+ "neverUse": "output/s13-t3-verified/crop-raft-mid/ (variant B)",
+ "files": {
+  "raft_a_idle.png": {
+   "box": [
+    40,
+    240,
+    376,
+    240
+   ],
+   "frames": 1,
+   "md5": "96073c913ca240e2ee37ddfdb4689817"
+  },
+  "raft_a_break_strip.png": {
+   "box": [
+    26,
+    240,
+    394,
+    248
+   ],
+   "frames": 8,
+   "md5": "6db893a70ae93053ad6a4bd1e64d58eb"
+  },
+  "raft_a_foam.png": {
+   "box": [
+    48,
+    391,
+    368,
+    81
+   ],
+   "frames": 1,
+   "md5": "39092cdd0668283dd495babfd3836ef0"
+  },
+  "raft_a_return_strip.png": {
+   "box": [
+    27,
+    240,
+    393,
+    248
+   ],
+   "frames": 5,
+   "md5": "b20e11496b066d6bb1fcc3710aea3168"
+  },
+  "raft_b_idle.png": {
+   "box": [
+    37,
+    236,
+    359,
+    251
+   ],
+   "frames": 1,
+   "md5": "1e2314771c77f40f549e54f200a909dc"
+  },
+  "raft_b_break_strip.png": {
+   "box": [
+    23,
+    236,
+    379,
+    252
+   ],
+   "frames": 8,
+   "md5": "2624a3d6dd8e0525360697b2e24c1814"
+  },
+  "raft_b_foam.png": {
+   "box": [
+    182,
+    456,
+    153,
+    23
+   ],
+   "frames": 1,
+   "md5": "ca8f779e535f30836c8eb05c47963678"
+  },
+  "raft_b_return_strip.png": {
+   "box": [
+    24,
+    236,
+    377,
+    252
+   ],
+   "frames": 5,
+   "md5": "e3293b7811feda1ea4c96e26d4fd9b19"
+  },
+  "raft_c_idle.png": {
+   "box": [
+    38,
+    238,
+    354,
+    247
+   ],
+   "frames": 1,
+   "md5": "4a5c43844431e433d0b68be120552a02"
+  },
+  "raft_c_break_strip.png": {
+   "box": [
+    25,
+    238,
+    373,
+    250
+   ],
+   "frames": 8,
+   "md5": "23540096766cd6923d1036164e17a5b6"
+  },
+  "raft_c_foam.png": {
+   "box": [
+    40,
+    447,
+    221,
+    25
+   ],
+   "frames": 1,
+   "md5": "8004fe97c8883c24888d03790404d2a8"
+  },
+  "raft_c_return_strip.png": {
+   "box": [
+    26,
+    238,
+    371,
+    250
+   ],
+   "frames": 5,
+   "md5": "fba9acd51641d1570f1af6706ac2ead8"
+  }
+ }
+}

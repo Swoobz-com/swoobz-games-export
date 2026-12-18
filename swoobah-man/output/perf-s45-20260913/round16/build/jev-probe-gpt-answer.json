@@ -1,0 +1,18 @@
+{
+  "route": {
+    "type": "choice",
+    "choice": "gpt-5.6-sol(high)",
+    "confidence": 1,
+    "probabilities": {
+      "claude-opus-5": 0,
+      "claude-fable-5-1": 0,
+      "gpt-5.6-luna(medium)": 0,
+      "gpt-5.6-sol(high)": 1,
+      "gpt-6-astra(high)": 0
+    }
+  },
+  "judgement": {
+    "type": "noul",
+    "noul": 0.09
+  }
+}

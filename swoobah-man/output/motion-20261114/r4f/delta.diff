@@ -1,0 +1,104 @@
+--- /c/Users/Erstr/swoobz-work/m4/r4f/before/boardxl.html	2026-11-20 10:54:42.929256800 +0100
++++ /c/Users/Erstr/swoobz-work/scratch-r4a/swoobah-man/boardxl.html	2026-11-20 10:58:31.246081100 +0100
+@@ -77,6 +77,9 @@
+   footer { position: relative; }
+   body:not(.is-portrait) #sfxbtn { position: absolute; top: 10px; right: 16px; }
+   body.is-portrait #sfxbtn { position: fixed; left: 12px; bottom: 10px; z-index: 8; padding: 0 6px; }
++  /* R4F: under 380 px the left pad key comes within 8 px of the switch (at 360 it overlapped it); the switch gives
++     up 4 px of edge margin and 4 px of side padding a side, so it keeps a 44 px target and an 8 px+ gap */
++  @media (max-width: 379px) { body.is-portrait #sfxbtn { left: 8px; padding: 0 2px; } }
+ 
+   /* R3B · FEEL. Press answers on pointer-down (.prs, set by a capture listener) and springs
+      back with a small overshoot. Transitions retarget from the live value, so a second
+@@ -638,6 +641,8 @@
+       e.preventDefault();
+       return;
+     }
++    /* R4F: Space on the focused SOUND switch is the button's own press (it toggles on keyup), never a round */
++    if ((k === ' ' || k === 'spacebar') && e.target === elSfx) return;
+     if (k === ' ' || k === 'spacebar') { go(); e.preventDefault(); return; }
+     if (k === 'g') { showGrid = !showGrid; paint(); }
+     if (k === 'l') { showLava = !showLava; paint(); }
+--- /c/Users/Erstr/swoobz-work/m4/r4f/before/js/xlsfx.js	2026-11-20 10:54:42.959324800 +0100
++++ /c/Users/Erstr/swoobz-work/scratch-r4a/swoobah-man/js/xlsfx.js	2026-11-20 10:58:23.414013000 +0100
+@@ -2,7 +2,7 @@
+  * no stake/win/meter/balance/streak/session. Row = [osc|filter type, Hz from, Hz to, vol, attack ms, ms, delay ms, Q] */
+ (function (W) {
+   'use strict';
+-  const LS = 'swoobah.sfx', MAX_DT = 250, KNEE = .3, CEIL = .49, CURVE_N = 1025, CUT_MS = 6;
++  const LS = 'swoobah.sfx', MAX_DT = 250, WAKE_MS = 250, KNEE = .3, CEIL = .49, CURVE_N = 1025, CUT_MS = 6;
+   const MS = 1e-3, TAIL = .02, FLOOR = 1e-4, NOISE_S = 2, NOISE_SEED = 22222, NOISE_RR = 7, NOISE_HOP = .13;
+   const START = [['bandpass',1800,900,.04,2,45,0,1.2],['triangle',220,209,.11,4,300,0],['sine',330,327,.055,6,280,60]];
+   const DOT = [[['sine',780,562,.055,2,50,0]],[['sine',804,579,.055,2,50,0]],
+@@ -21,7 +21,7 @@
+   const WITHDRAW = [['lowpass',700,250,.05,60,320,0,.7],['sine',147,131,.025,60,300,0]];
+   const K = ['caught','commit','dot','power','rope','ropeLive','cashout','strike','step','search','lunge','withdraw'];
+   const last = new Float64Array(K.length).fill(Infinity); /* first poll: baseline */
+-  let ctx = null, top = null, bus = null, out = null, noise = null, on = true, rd = 0, rs = 0, rn = 0;
++  let ctx = null, top = null, bus = null, out = null, noise = null, on = true, rd = 0, rs = 0, rn = 0, woke = -Infinity;
+   try { on = W.localStorage.getItem(LS) !== '0'; } catch {}
+ 
+   /* master: soft ceiling, linear to KNEE, never past CEIL (-6.2 dBFS) */
+@@ -29,8 +29,12 @@
+     const cv = new Float32Array(CURVE_N), j = CEIL - KNEE, nb = c.createBuffer(1, c.sampleRate * NOISE_S, c.sampleRate), d = nb.getChannelData(0);
+     for (let i = 0; i < CURVE_N; i++) { const x = i * 2 / (CURVE_N - 1) - 1, a = Math.abs(x); cv[i] = a <= KNEE ? x : Math.sign(x) * (KNEE + j * Math.tanh((a - KNEE) / j)); }
+     for (let i = 0, s = NOISE_SEED; i < d.length; i++) { s = s * 16807 % 2147483647; d[i] = s / 1073741823.5 - 1; }
+-    ctx = c; top = c.createWaveShaper(); top.curve = cv; top.connect(c.destination); noise = nb; bus = out = fresh();
++    ctx = c; top = c.createWaveShaper(); top.curve = cv; top.connect(c.destination); noise = nb; bus = out = fresh(); wake();
+   }
++  /* a context we just made or asked to resume may still read "suspended" for a moment; it gets WAKE_MS to start */
++  function wake() { woke = performance.now(); }
++  /* a context that is not running (interrupted, suspended) gets no voices: queued at a frozen clock they would all sound on resume */
++  function live() { return ctx.state === 'running' || performance.now() - woke <= WAKE_MS; }
+   function fresh() { const g = ctx.createGain(); g.connect(top); return g; }
+   function cut(g, t) { g.gain.setValueAtTime(1, t); g.gain.linearRampToValueAtTime(0, t + CUT_MS * MS); }
+   /* a row with a Q is filtered noise, else an oscillator */
+@@ -71,7 +75,7 @@
+     unlock() {
+       if (!on || document.hidden) return;
+       if (!ctx && W.AudioContext) chain(new AudioContext());
+-      if (ctx && ctx.state !== 'running') hush(ctx.resume());
++      if (ctx && ctx.state !== 'running') { wake(); hush(ctx.resume()); }
+     },
+     /* off closes and drops the context; the next on, inside its gesture, builds a new one */
+     toggle() {
+@@ -84,7 +88,7 @@
+     poll(dt) {
+       const P = W.SwoobahXLPlay, c = P && P.cues && P.cues();
+       if (!c) return;
+-      let go = on && ctx && !document.hidden && !(dt > MAX_DT);
++      let go = on && ctx && live() && !document.hidden && !(dt > MAX_DT);
+       for (let i = 0; i < K.length; i++) {
+         const v = +c[K[i]] || 0;
+         if (v > last[i] && go) { X[F[i]](); if (i === 0) go = false; }
+@@ -93,15 +97,16 @@
+     },
+     __ctx(c) { chain(c); }   /* test seam for the QA harnesses (r4 fakereal probe); the game never calls it */
+   };
+-  /* the SOUND switch (button or N) never unlocks here: when it turns sound off, no context may be born */
++  /* the SOUND switch (button or N) never unlocks here: when it turns sound off, no context may be born.
++   * Only a real user's event counts: a script-dispatched one (isTrusted false) never unlocks */
+   function gesture(e) {
+     const t = e.target;
+-    if ((e.type === 'keydown' && /^n$/i.test(e.key)) || (t && t.closest && t.closest('#sfxbtn'))) return;
++    if (!e.isTrusted || (e.type === 'keydown' && /^n$/i.test(e.key)) || (t && t.closest && t.closest('#sfxbtn'))) return;
+     X.unlock();
+   }
+   for (const e of ['pointerup', 'mousedown', 'touchend', 'keydown']) W.addEventListener(e, gesture, true);
+   document.addEventListener('visibilitychange', function () {
+-    if (ctx) hush(document.hidden ? ctx.suspend() : on ? ctx.resume() : null);
++    if (ctx) hush(document.hidden ? ctx.suspend() : on ? (wake(), ctx.resume()) : null);
+   });
+   const F = Object.keys(X); /* play fns, K order */
+   W.SwoobahXLSfx = X;
+--- /c/Users/Erstr/swoobz-work/m4/r4f/before/js/xlplay.js	2026-11-20 10:54:42.987347300 +0100
++++ /c/Users/Erstr/swoobz-work/scratch-r4a/swoobah-man/js/xlplay.js	2026-11-20 10:58:10.598277800 +0100
+@@ -7751,7 +7751,7 @@
+    * reveal); a cue rises on the frame the picture shows it. Reduced motion: no punch, no hold.
+    * cn: 8 of the 12 counters rise here in impAfterUpdate; commit, rope, power and dot rise inline where the
+    * logic does that thing (the round's 'commit' and 'rope-drop' events, the power and dot eats in consumeHere).
+-   * Write-only: no logic reads cn. */
++   * No game logic reads cn; the punch reads cn.commit only to scope itself to its round (impKick, impPunch). */
+   var PUNCH_STRIKE = 0.012, PUNCH_CATCH = 0.02, PUNCH_CASH = 0.015, PUNCH_MS = 180, PUNCH_RISE_MS = 34, PUNCH_K = 7;
+   var CASH_HOLD_MS = 80, CASH_FLARE_MS = 300;
+   var WD_IN_MS = 240, WD_OUT_MS = 360, WD_CAUGHT_HOLD_MS = 500, WD_PATH = 0.5, WD_LANTERN = 0.6, WD_VIGNETTE = 0.32;

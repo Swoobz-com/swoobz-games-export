@@ -1,0 +1,275 @@
+VERDICT: FAIL - 4 BLOCKERS, 3 MAJORS, 6 MINORS. Round 19 is BLOCKED, but not by the build: every build
+defect the brief asked about is fixed or GREEN on my own runs (items 1, 2, 4, 5, 6, 7, U1). The four
+blockers are three CRITERION defects of my own brief (A4 line below HEAD at saturation; ITEM 3 must-fail
+and phone-body line; A7 must-fail line) plus missing LAYER A coverage. ESC-5 needs a user ruling first.
+Primary verifier (Verotty, claude-opus-5-5), 2026-09-23 14:24Z-16:05Z (measurements ended 15:49Z), round19/verify/primary.
+
+VERIFY js/xlplay.js ade7362d (r19) vs round19/BRIEF-R19.md (criterion v6, U1-U8) - round 19
+  1. Acceptance  : FAIL - items 1, 2, 4 (gating) MET and 5, 6, 7, U1 GREEN on my runs; item 3 (gating) NOT
+                   MET (must-fail cannot fire, ESC-1; uncontrolled run GREEN 2 of 3, ESC-2).
+  2. Regression  : PASS (gate diff) - no assertion deleted, widened, downgraded or harness-conditioned
+                   outside U1-U8 / item 1; HEAD executes per clause (S44 18 scored + 11 N-A; dispagree 13 N-A).
+  3. Security    : PASS - dunder exports 38 = 38 identical, URL switch set identical, location/storage/eval
+                   sites 2 = 2, __s41DispOff grep 0; no new setter, no money path touched.
+  4. Performance : FAIL - A4 RED at saturation (71.96-71.99 MiB vs 65 and vs HEAD 65.032); A7 INVALID;
+                   A2/A5/A6/phone NOT REACHED; LAYER B not run. A1 1 pair GREEN, A3 GREEN (reproduced).
+  VERDICT: FAIL (blockers: A4 criterion, item-3 criterion, A7 criterion, LAYER A coverage)
+  NEXT: the user rules on ESC-5 (options a / b / c below) and ratifies the ESC-1..4 criterion repairs;
+        only then a round 20.
+
+== INTAKE ==
+Verotty (primary, claude-opus-5-5), round 19 of the S45 perf patch, stage build, verifying js/xlplay.js
+ade7362d8b37447756d702e7128b9265 (HEAD 7cef96ee) against output/perf-s45-20260913/round19/BRIEF-R19.md
+(criterion v6 + U1-U8). Adversarial: proving it does NOT meet spec. Box 14:24Z-17:24Z (3 h hard).
+Hashes asserted at start: product ade7362d; backups r18 1f21c299, r17 8c0aa2ec, r18a ae63a61d; probes
+dispagree dc59b94b, S44 4eee80f1; builder r18 shipped probe copies 47cb627a / 725e9645 (the gate-diff base).
+Own harness copies in round19/verify/primary (md5 in harness-md5s.txt): probe-dispagree-vero.mjs dc59b94b
+and probe-s44-vero.mjs 4eee80f1 (byte-identical to shipped), a1c/a3c/a4c/a7c-vero.mjs byte-identical to the
+builder copies (73f1a1ba / 8d2bf142 / b3185afc / 2dc5a5ea). One verifier-only variant: a4c-vero-bud.mjs
+938e38c4 (adds served mutation budgetdown for the ESC-5 option-b cost arm; not a gate).
+HEAD only as LF git archive into in-repo worktrees under verify/primary (head-tree-*), node_modules
+junction, removed in finally (6 trees, exists-after false each). Served /js/xlplay.js md5 asserted per
+launch by every harness (dispagree per launch over HTTP; a4c/a7c before launch). One server at a time,
+strict ports 5810-5999; 5332/5333/5334 (other sessions) untouched. No process killed by me.
+BOX: CPU 51-100 % per launch (91-100 on most), chrome.exe before launch 0-38 (not ours), probed 58-60 Hz on every
+dispagree/S44/A7 launch, 30-60 Hz on A1/A3/A4 arms (hz field per row). Chrome flags law: all four flags present
+on every launch (dispagree chromeFlagsOk true; S44 and a4c/a7c carry them in their launch args).
+Full log: round19/verify/primary/VERIFY-LOG-primary.txt; rows: out-a4/rows.jsonl, out-la/rows.jsonl, out-gates/*/.
+
+== (1) GATE DIFF, r18 shipped probes (47cb627a / 725e9645) -> r19 shipped (dc59b94b / 4eee80f1) ==
+Own diffs: verify/primary/gate-diff-dispagree-r18-r19-vero.diff (1148 lines, 346 removed lines) and
+gate-diff-s44-r18-r19-vero.diff (200 lines). Every removed line carrying failures.push / exit / throw was
+traced to its r19 line. Result: NO unlicensed deletion, widening, downgrade to a log, source-text
+substitution or harness-boolean condition. Each change maps to a ruling:
+  census clauses (demandFailed, demandMsMax, syncBuilds, inBlit, inDemandBuild, decodeDead, building,
+    fillsInPaint): same predicates, now censusClause() at dispagree:769-781; undefined field = named N-A
+    only when grep 0, grep > 0 = RED (dispagree:366-369, :387-391). U7. KEPT.
+  demandSync > 0 (uncontrolled vacuity) -> demandSync == 0 positive assertion in every arm, dispagree:775. U6.
+  rim vacuity -> record walk OR late-cell arm, dispagree:685. U6.
+  __s41DispOff hook true -> dispCache.off true in the direct load AND false in the cached load,
+    dispagree:759-760 (+ record-key arm :1065). U8.
+  nomask conjunction (r18 :732-733, :990, :995) -> nomask (a)(b)(c) in the record-key arm dispagree:1068-1074
+    + lateshift late-cell and phone-rim legs dispagree:786-791, :924-930. ITEM 1 split, both arms gated.
+  whole-probe N-A exit(0) in S44 (r18 :70-74) -> per-clause named rows, checks B-H run (S44:124-130). U7.
+  S44 bounded drain RED exit 1 -> INVALID exit 1 with named row (S44:160-165). U7 / fable item 1.
+  S44 B/C service guards -> same check, N-A only when displayServed greps 0. U7.
+  harness writes into product state (r18 clearRect / d.cells[i]=0 / d.filled-1) and the walk bypass: DELETED
+    as ITEM 1 ordered. Verified absent: no clearRect or cells[...]=0 write in the r19 probe walk.
+Verdict of the gate diff: CLEAN (no BLOCKER). Two MINOR harness-comment defects: dispagree:204-207 still says
+nomask "separately shifts late-fill pixels" (false since r19, the shift is kind lateshift); dispagree:797-800
+says the phone-body arm compares "at offset 0 on the same canvas class" (false, see ESC-2).
+_qa-xl-play.mjs: 0-line diff (md5 28d222d1 per builder; not re-derived by me beyond git status).
+
+== PER-ITEM TABLE (BRIEF-R19 section 3; my runs only; r19 = ade7362d, HEAD = LF 18650781, s41 desktop 1600x900) ==
+ITEM 1 nomask/lateshift split ........ GREEN (gating, MET)
+  nomask on the FINAL probe dc59b94b (15:04Z, 60 Hz, CPU 100, chrome.exe 18-26): product line moved =
+  js/xlplay.js:3092 "return !!mask[i];" (s41DispCellReady) -> true. PRODUCT mask reads 33, PRODUCT blank
+  blits 30 (a); 29 of 30 keys RED with source record AND blank-blit delta 1 in the same paint (b); 29 record
+  cells read back blank from the product strip (c). Quoted RED: "FAIL record-key arm: 29 key(s) with max
+  |delta| >= 2 between the cached and the direct load". Late cells unmoved (max 0 on 389). Mutant off: the
+  same 30 keys 0 RED at 15:00Z and 15:12Z. lateshift (15:33Z): product line js/xlplay.js:2282 (kernel
+  drawImage, +1 px under s41DispLateFillOne): 421 of 421 late cells at 255, 10 board keys 73-98 LSB, phone
+  rim 24 of 24 at 255. Both arms fire. Harness product writes gone (gate diff). Comments :3059-3065 and
+  :3076-3083 match my numbers. MINOR: unmutated, only 1 of 30 record-key samples is record-served (29
+  direct), so record-vs-direct agreement rests on 1 key per run (the vacuity guard is recordKeys >= 1).
+ITEM 2 U7 per-clause HEAD execution ... GREEN (gating, MET by my runs; builder PARTIAL superseded)
+  S44 final probe 4eee80f1 on LF HEAD (14:56Z, 60 Hz): exit 0, 18 checks scored (A; B-G for both figures;
+  H x3), 11 named N-A rows, 0 FAIL. dispagree dc59b94b on LF HEAD (14:58Z, 8 launches, 60 Hz):
+  record walk scored (3234 cells / 280 records, 575 at 85 LSB = the known HEAD round-10 defect), 12 board
+  keys scored (10 INVALID, ESC-3), 30 record keys INVALID, phone-body scored (34), phone-rim named N-A,
+  s38 12 keys 0 LSB, 13 named N-A rows each with typeof undefined and grep 0. Must-fails: mis-declared
+  symbol exit 1 on BOTH trees and BOTH probes (r19 15:35Z x2, HEAD 15:40Z x2, quoted "FAIL declared
+  required symbol absent: window.__vero19Misdeclared"); present-and-broken brokenwarm RED (15:36Z).
+  MINOR: page.goto is not a bounded named row (S44:102, dispagree:501/:808/:875); a nav timeout is a crash.
+ITEM 3 U6 vacuity guards .............. NOT MET (gating) -> BLOCKER 2 (criterion-caused, ESC-1/ESC-2)
+  Guards GREEN on r19: rim guard via late arm (late rim 207, 15:00Z); demandSync == 0 (0 in every run).
+  demandwarm must-fail did NOT fire (15:38Z GREEN, demandSync 0). Uncontrolled r19: GREEN 15:00Z (s41+s38)
+  and 15:12Z (s41); the misdeclared run 15:35Z (otherwise uncontrolled) RED by the phone-body arm 34.
+ITEM 4 U8 __s41DispOff removed ......... GREEN (gating, MET)
+  grep __s41DispOff js/xlplay.js = 0; census off (js/xlplay.js:1849) true in every direct load, false in
+  every cached load. directnooff (15:34Z) RED: 10 x "the DIRECT arm still used a record (2)" + "dispCache.off
+  is false in the DIRECT load". Enumeration (mine, grep): dunder properties 38 = 38, identical sets; URL
+  switch set identical (disp, drawn, layers, levers, rimfill, shotsync, touch); location/storage/eval sites
+  2 = 2. Add-side empty.
+ITEM 5 walk-counter writer ............ GREEN. walkItersInPaint 0 and cached == walked on every r19 arm I ran
+  (8 dispagree runs + 8 A4 arms); walkinpaint (15:36Z) RED: "14840 on an arm with 384 late misses (must be 0)".
+ITEM 6 per-draw source ................ GREEN. twoghost (15:37Z) FIRED: ghost 0 record w35 f0, ghost 2 direct
+  w39 f16 in one paint; nullSource 0 on every record-key arm I ran.
+ITEM 7 comments name real kinds ....... GREEN (my grep: demandstick, strip, nomask, nocache, lateshift,
+  walkinpaint all resolve; stuck-flag / no-cache / demand-flag / mask-read grep 0). Its renamed-kind must-fail
+  NOT REACHED by me.
+U1 S44 retry printout ................. GREEN. r19 15:12Z: FIRST sample 101, ONLY after retry 7 (cyan idle
+  2,3,4,9,12,21,25) of 108. noservice (15:35Z) RED, 4 failures, 0 of 30 / 0 of 24 keys served.
+
+== PER-CLAUSE TABLE, LAYER A (desktop 1600x900 dpr1, 4x throttle, cast s41; my launches only) ==
+A1 fill rate ......... INVALID for the round (1 of 5 required pairs reproduced). My pair (15:45-15:49Z):
+  HEAD 46.57 paints/s (late counters asserted absent); r19 fills 46.98 /s <= bound 1.25 x nocache
+  first-demand 49.13 = 61.41, < first-10 57.27, non-fill off-paint 0 -> GREEN pair; cA1 on r19 FIRED
+  (+145.36 /s vs expected 153.74). cA1 on HEAD NOT REACHED. Builder 5 GREEN pairs: not contradicted,
+  4 of 5 NOT REACHED by me.
+A2 direct fraction ... NOT RUN by anyone this round -> NOT REACHED (blocks).
+A3 in-paint late work  GREEN reproduced. a3force (forcewant, served 097b0ad2) + width sweep, 150 s,
+  15:44Z: lateEvicted 2542 in the arm (364 last 10 s), lateFillInPaint 0, lateReserveInPaint 0,
+  lateAnyInPaint 0, lateFillInPaintTotal 0 (6988 off-paint). HEAD: late counters asserted absent.
+A4 observed bytes .... RED (see ESC-5): r19 71.960-71.992 MiB vs line 65 and vs HEAD 65.032, 2 valid
+  pairs; cA4 on HEAD INVALID (launch timeout); phone A4 N-A by U5.
+A5 toDataURL ......... NOT REACHED by me; builder INVALID (HEAD cA5 not run). Blocks.
+A6 read-back ......... NOT RUN by anyone -> NOT REACHED. Blocks.
+A7 slice p95 ......... INVALID (ESC-4): nodeadline p95 3.8 / 4.0 ms < 20 ms. My r19 arm at settle 0:
+  p95 2.4, max 7.8 (1 arm; the 5-arm fixed sample NOT REACHED by me; builder 2.0-2.2).
+R1 phone ............. N-A by U5 (permanent documented).
+Phone A1 / A5 / A6 ... NOT RUN (no phone census launch this round, builder or me) -> NOT REACHED.
+ITEM 5 over layer A .. walkItersInPaint 0 and cached == walked on all 8 of my r19 A4 arms, the A3 arm and
+  3 A1 arms.
+LAYER B .............. NOT RUN (brief: until the user names a quiet-box moment; B4 keeps the commit blocked).
+
+== HEAD EXECUTION PER CLAUSE (U7) ==
+S44 on LF HEAD: 18 clauses scored, 11 named N-A rows (latePending, fillQueued, lateQueued, 4 x displayServed
+service guards, fillsInPaint, builtEver kernel-cost, decodeDead, scratchBlits), 0 crashes, exit 0.
+dispagree on LF HEAD: scored = record walk, 12 board keys (2 comparable RED 78-79 LSB, 10 INVALID), record-
+key arm (30 INVALID), phone-body (34), s38 cast (12 keys 0); named N-A = 13 (dispLate, recordBytesCached,
+recordByteWalkItersInPaint, demandFailed, demandMsMax, inBlit, inDemandBuild, demandSync, decodeDead,
+scratchBlits, fillsInPaint, displaySource, rimCells). Every declared clause has a HEAD row.
+
+== ESCALATION RULINGS ==
+ESC-1 demandSync must-fail cannot fire -> CRITERION DEFECT (mine, BRIEF-R19 item 3), fix is add-only.
+  Code: the only writer is s41DispBuildDemanded (js/xlplay.js:2584-2613, counter :2613), reached from
+  s41DispFind at :2477 only while s41DispWarmOpen() and only for a queued, decoded ONE-SHOT (it returns
+  false on rec.loop, :2585). Every dispagree pinned key paints a loop clip (idle/move), and the harness
+  calls __s41DispWarm(true) before the capture paints, which drains the shot queue. So no served mutation
+  of ONE line can reach it through those keys; the builder demandwarm v1/v2 GREEN is the expected result.
+  My runs: demandSync 0 on r19 uncontrolled (both casts) and nomask. The positive assertion (== 0,
+  dispagree:775) is sound; only its must-fail premise is wrong. Fix (no user ruling needed beyond yes):
+  add a harness key that paints a one-shot clip (move_in / move_out, which S44 E/F already paint) at a
+  width not yet built, BEFORE the warm, in the cached load, with demandwarm served. REPRODUCED: my
+  demandwarm run (15:38Z, s41) exit 0 GREEN, demandSync 0, syncBuilds 0, warmOpen true, fillQueued 2.
+ESC-2 phone-body arm compares two harness draws -> CRITERION DEFECT (mine: BRIEF-R19 section 2 says
+  "offset 0 on the same canvas"; the code never did that). dispagree:835-836 draws rec.img (the SOURCE
+  sheet) at (200,200) on a screen-sized harness canvas and :837-838 compares it with the harness kernel at
+  (0,0); the product supplies only frame and rect. My readings: r19 0 (cyan#23 / violet#11, twice,
+  15:00Z and 15:12Z), r19 34 (violet#10 w125, 15:35Z, the misdeclared-symbol run, otherwise uncontrolled),
+  r19 nomask 28 (cyan#0, 15:04Z), LF HEAD 34 (cyan#22, fractional rect 111.58, 14:58Z); builder HEAD 85,
+  builder r19 0/28/34. Same instrument, frame-dependent, no product pixel: it is
+  the r18 R1 raster-offset artifact. Consequence: "uncontrolled dispagree on r19 must be GREEN" is
+  GREEN in 2 of my 3 uncontrolled-config s41 launches and RED (34) in the third, by this line alone. Needs the user only because
+  U5 froze the arm as a gate: proposed repair = read the PRODUCT screen pixels at the ghost rect (as the
+  record-key arm does) against the kernel, or replay at (0,0) on a w x h canvas; either is harness-only.
+ESC-3 ?disp=off pair on LF HEAD INVALID -> CRITERION DEFECT (mine, U8 wording), not blocking r19.
+  Reproduced 14:58Z: HEAD cached vs ?disp=off paint different rects on 10/12 board keys (RED 78-173 LSB)
+  and 30/30 record keys (INVALID). HEAD draws records at fractional destinations and the kernel at
+  integer ones (the intended round-11 change), so the pair is undefined on HEAD by construction. Encode
+  the HEAD half as a named N-A-by-construction row carrying those counts; the both-trees law is met by a
+  row. Author-fixable; ratify with the user.
+ESC-4 nodeadline must-fail cannot reach 20 ms -> CRITERION DEFECT (mine, U4 line). Reproduced: served
+  mutant 723edfa2 (deadline break at js/xlplay.js:3163 removed) p95 3.8 ms (settle 10 s, max 15.3,
+  21/500 over 4 ms) and p95 4.0 ms (settle 0 = warm-up window, max 12.9, 25/500 over); unmutated r19 at
+  settle 0 p95 2.4 (max 7.8). The mutant roughly doubles p95 and max but a steady or warm-up queue never
+  holds 20 ms of cells. A7 stays INVALID. Repair: must-fail = the GATE going RED (p95 > 4.0 in 2 of 5
+  arms) with nodeadline + the forcewant width sweep in the SAME arm (long queue), or add a max-slice line.
+ESC-5 A4 at saturation -> CRITERION DEFECT (mine: the 65 MiB line and the "0.64 MiB headroom" were read on
+  UNSATURATED arms of BOTH trees). Needs the user. Independent measurement, same session, 150 s arms,
+  harness a4c-vero.mjs (byte-identical to the builder copy), instrument = harness walk of real allocations
+  (strip canvases W x frames x H x 4 + settled late bitmaps W x H x 4), unit MiB (/1048576):
+    tree  arm      control  paints/s  growth last10  evicted/arm  2-figure MiB  6-fig proj MiB  valid
+    HEAD  p1 14:31Z  none     28.11     0.000 %        -            21.677       65.032          yes
+    r19   p1 14:35Z  none     33.57    -0.004 %        2008         23.997       71.992          yes (pair 1, parity 19 %)
+    r19   p2 14:41Z  none      2.29     0.000 %        0            12.814       38.443          INVALID (rAF stalled)
+    HEAD  p2 14:45Z  none     36.08     0.000 %        -            21.677       65.032          yes
+    r19   p3 15:16Z  none     42.12    -0.017 %        2206         23.993       71.980          yes (pair 2, parity 17 %)
+    r19   p4 15:23Z  none     49.05    -0.048 %        2667         23.987       71.960          yes (unpaired, 36 % vs HEAD p2)
+    r19   300 s      none     24.31     0.000 %        3727         23.995       71.986          INVALID (0 paints last 10 s)
+    HEAD  cA4        forcewant  -         -             -            -            -               INVALID (420 s launch timeout)
+  HEAD cross-check: the dispagree full-warm walk on LF HEAD (14:58Z) = 22730460 B in 364 strips, byte-equal
+  to both 150 s HEAD arms. r19 main arms: records 32580-260640 B in 2 strips; late 24891144-25130364 B in 4249-4312 bitmaps.
+  VERDICT A4 desktop-4x: RED on both legs (r19 71.96-71.99 > 65, and > same-session HEAD 65.032). And the
+  line is RED on the REFERENCE: HEAD saturated = 65.032 MiB > 65 by 0.032 MiB.
+  Builder 71.719 / 71.937 REPRODUCED (mine 71.960-71.992, +0.24-0.27 MiB, late-byte variance).
+  WHY r18 READ 55.4-55.6: my r18 arms were 50 s; r18 held 18.46-19.36 MiB with lateEvicted 0 (cache still
+  filling toward its 23.75 MiB cap), and the HEAD arms at 50 s held 331 of the 364 strips (63.437, still
+  warming). Both sides were unsaturated, so the "0.64 MiB below HEAD" headroom (62.8 vs 63.437) compared
+  two 50 s snapshots. The same window produced the derivation comment js/xlplay.js:2255-2258 ("0 evictions
+  in 2/2 arms, saturated at 20.932 MiB"), which is FALSE at 150 s. U3 does not catch HEAD: HEAD grows in
+  strip-sized steps and reads 0.000 % over its last 10 s at 50 s while 33 strips short.
+  SATURATION IS REACHED BY THE SHIPPED CONFIG: 3/3 valid r19 arms, control none, served ade7362d, 150 s,
+  2008-2667 evictions per arm; distinct demand at two figures 32.47-34.96 MiB in 150 s (35.46 at 300 s),
+  i.e. 35-48 % above the cap. No forcewant is needed (the builder cA4 71.937 adds nothing: the cap binds).
+  PROJECTION METHOD: a4c-vero.mjs:192, six-figure = two-figure observed x 3. Exact for r19 at saturation
+  because the late cap is linear in figures (js/xlplay.js:2338, 12 MiB x activeFigureCount - records): six
+  figures cap at 72.0 MiB - records. For HEAD it ASSUMES each added figure brings the same record set; no
+  six-figure cast exists (S41_GHOST_FIGURES = 2 figures, js/xlplay.js:1347), so that half is unmeasured.
+  OPTIONS FOR THE USER (I do not pick; every number below is mine, same session, 150 s, desktop-4x, s41):
+  (a) KEEP 12 MiB/figure, MOVE THE LINE. r19 saturates at its budget ceiling 6 x 12 = 72.0 MiB (observed
+      71.96-71.99), so any line below 72.0 is RED by construction. It is NOT <= HEAD: HEAD saturated is
+      65.032, so (a) also needs the "<= same-session HEAD, no slack" leg dropped or relaxed; the price on
+      record is +6.96 MiB (+10.7 %) over HEAD at six figures on desktop. Warning: a line placed at 72.0 is
+      read off the constant (the circularity my own r17 law forbids); if chosen, state it as two measured
+      legs, e.g. observed <= 6 x budget AND r19 - HEAD <= +7.0 MiB.
+  (b) KEEP 65 MiB AND <= HEAD, CHANGE THE BUDGET. Because HEAD itself sits at 65.032, the 65 line binds:
+      per-figure budget <= 65 / 6 = 10.83 MiB (fill ratio observed/cap 0.996-1.000). Measured with the served
+      mutation budgetdown: 10.8 MiB/fig -> 21.570 MiB, projection 64.709 (0.29 under 65); 10.5 MiB/fig ->
+      20.987 MiB, projection 62.961 and 62.960 (two arms; 2.04 under 65, 2.07 under HEAD). The derivation at
+      js/xlplay.js:2249-2264 would then have to say: "sized by the A4 ceiling (65 MiB over six figures), not by
+      a reuse horizon; the 150 s session demand is 32.5-35.0 MiB at two figures, so every budget under
+      ~16-17.5 MiB/figure is binding and is paid in evictions and direct blits". That overrides BRIEF-R19
+      ("the 12 is never re-tuned against a gate"), so it is a user ruling.
+      COST, measured but NOT resolved beyond box noise (single arms, CPU 97-100 %):
+        budget      arms  evictions/paint  hit rate last10  direct cells/paint  late fills/s last10
+        12 MiB       3    0.35-0.40        75.9-83.8 %      0.62-0.90           17.5-37.0
+        10.8 MiB     1    0.55             65.1 %           1.31                46.2
+        10.5 MiB     2    0.37-0.57        77.1-77.7 %      0.83-0.86           10.6-33.3
+      Direction: more evictions and more direct blits per paint under a smaller budget, magnitude inside
+      the 12 MiB spread. Every fill rate stays under the builder A1 bounds (52.4-63.9 /s). A2 NOT measured.
+  (c) OTHER. c1: line = the same-session HEAD saturated projection only (65.032 today), drop the absolute
+      65: same as (b) with 10.84 MiB/fig. c2: one global late cap instead of per figure (projection becomes
+      records x 3 + cap; six figures then share it, cost moves from bytes to churn; product + criterion
+      change, no six-figure cast exists to measure it). c3: waive A4 this round with +6.96 MiB on record
+      (a documented decision, never a PASS).
+  In EVERY option: (i) correct the false derivation comment js/xlplay.js:2255-2258; (ii) repair U3 for
+  HEAD (e.g. HEAD strips == the full-warm walk count, 364 today, or a 150 s minimum arm), because the
+  last-10 s growth test passes HEAD at 50 s while it is 1.6 MiB (6-fig) short of saturation.
+
+== FINDINGS (ranked) ==
+[BLOCKER 1] A4 desktop-4x RED at saturation, CRITERION defect (needs the user) - BRIEF-R19 A4 clause vs
+  js/xlplay.js:2265/:2338. r19 71.960-71.992 MiB (2 valid pairs + 1 unpaired arm) vs line 65 and vs
+  same-session HEAD 65.032; HEAD itself exceeds the line by 0.032 MiB. Not a build defect: the build obeys
+  its ruled budget exactly. FIX: the user picks an ESC-5 option; nothing may be re-tuned before that.
+[BLOCKER 2] ITEM 3 (gating) NOT MET, CRITERION defect - demandSync must-fail unreachable through loop keys
+  (ESC-1, js/xlplay.js:2585) and the uncontrolled r19 dispagree is not reproducibly GREEN because of a
+  harness-only line (ESC-2, dispagree:835-838: 34 LSB at violet#10 in 1 of my 3 runs). FIX: ESC-1 add-only
+  one-shot key; ESC-2 read product screen pixels (user ratifies the U5 change).
+[BLOCKER 3] A7 INVALID, CRITERION defect - nodeadline p95 3.8 / 4.0 ms can never reach the 20 ms must-fail
+  line (ESC-4). FIX: must-fail = the gate itself going RED with nodeadline + forcewant sweep in one arm.
+[BLOCKER 4] LAYER A incomplete = missing verification: A2 and A6 run by nobody; A5 INVALID; phone A1/A5/A6
+  not run; A1 4 of 5 pairs and the A7 5-arm sample not reproduced by me. LAYER B not run (commit blocked
+  by B4 in any case). FIX: next round, after the criterion repairs, one box slot for A2/A5/A6 + phone.
+[MAJOR 1] js/xlplay.js:2255-2258 derivation comment is FALSE at saturation ("0 evictions in 2/2 measured
+  arms, saturated at 20.932 MiB"): measured 2008-2667 evictions per 150 s arm, plateau at the 23.75-23.97
+  MiB cap, 32.5-35.0 MiB distinct demand at two figures. FIX: comment-only rewrite with the 150 s numbers.
+[MAJOR 2] U3 saturation precondition cannot see HEAD growth - HEAD at 50 s holds 331 of 364 strips (63.437)
+  with 0.000 % last-10 s growth; saturated HEAD is 65.032 (full-warm walk = 364 strips, 22730460 B). The
+  builder ESC-5 paragraph and my r18 verdict both used the unsaturated 63.437. FIX: criterion - HEAD counts
+  as saturated only when its strips equal the full-warm walk count (or arms >= 150 s on both trees).
+[MAJOR 3] (against my own r18 verdict, round18/verify/VERDICT.txt:63-66, :107) A4 was read GREEN and a
+  "0.64 MiB headroom" was quoted from 50 s arms with lateEvicted 0 on r18 and a still-warming HEAD. The
+  12 MiB derivation I checked at :41 inherited the same window. Recorded so the user weighs ESC-5 knowing
+  the 65 line was set on my unsaturated numbers.
+[MINOR 1] dispagree:204-207 comment says nomask also shifts late fills (false since r19; kind lateshift).
+[MINOR 2] dispagree:797-800 comment says the phone-body arm compares at offset 0 (false; :835-836).
+[MINOR 3] page.goto not bounded/named: S44:102, dispagree:501, :808, :875 (builder residual; a nav timeout
+  is a crash = INVALID, never an absence, so no false pass, only a lost row).
+[MINOR 4] record-key arm: unmutated, 1 of 30 samples is record-served; record-vs-direct agreement rests on
+  one key per run (guard recordKeys >= 1 is met, not generous). Consider >= 5.
+[MINOR 5] S44 N-A rows for displayServed print "typeof boolean" with grep 0: the typeof is the harness
+  derived value, not the product symbol (S44 service-guard rows).
+[MINOR 6] BUILD-LOG-R19.txt:567 says "cA4 on HEAD NOT-RUN" while :502 logs a HEAD cA4 row (75.278 MiB,
+  13:32:20Z) and :555 cites it. la-run-r19.mjs md5 6dc009db differs from layer-a-harness-md5s.txt (2ea81949).
+
+== NOT REACHED (missing verification; blocks, never a pass) ==
+A1 pairs 2-5 and cA1 on HEAD; A2 all arms; A5 all arms; A6 all arms; A7 5-arm fixed sample; phone
+A1/A5/A6 census launches; cA4 on HEAD (launch timeout, INVALID); item 7 renamed-kind must-fail;
+LAYER B (by brief). Everything else in this file is my own measurement or code reading.
+
+== ROUTING / RULE 2 ==
+No quota, 429 or unavailable event this run. TypeSafe Jev: not called by me; every status above is a
+numeric comparison against a brief line (policy default claude-opus-5 for QA gates applies either way).
+Nothing committed; no product, probe or builder harness edited; HEAD trees removed (exists after: false x6).

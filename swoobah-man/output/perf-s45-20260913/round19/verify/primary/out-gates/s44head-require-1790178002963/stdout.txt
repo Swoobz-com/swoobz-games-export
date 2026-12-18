@@ -1,0 +1,12 @@
+S44 served xlplay md5 18650781923c1e7ad875167239c99625 (asserted) chrome.exe before launch 20
+S44 launch {"utc":"2026-09-23T15:40:07.140Z","cpuLoad":73,"chromeArgs":["--window-size=1616,1020","--force-color-profile=srgb","--disable-lcd-text","--disable-features=CalculateNativeWinOcclusion","--disable-backgrounding-occluded-windows","--disable-renderer-backgrounding","--disable-background-timer-throttling"],"chromeFlagsOk":true,"osDisplays":"[{\"Name\":\"Parsec Virtual Display Adapter\",\"CurrentHorizontalResolution\":3440,\"CurrentVerticalResolution\":1440,\"CurrentRefreshRate\":60,\"Status\":\"OK\"},{\"Name\":\"AMD Radeon(TM) Graphics\",\"CurrentHorizontalResolution\":null,\"CurrentVerticalResolution\":null,\"CurrentRefreshRate\":null,\"Status\":\"OK\"},{\"Name\":\"NVIDIA GeForce RTX 4070 SUPER\",\"CurrentHorizontalResolution\":5120,\"CurrentVerticalResolution\":1440,\"CurrentRefreshRate\":239,\"Status\":\"OK\"}]"}
+SYMBOL census window.SwoobahXLPlay.__castS41 typeof=function grep=1
+SYMBOL warm-drain window.SwoobahXLPlay.__s41DispWarm typeof=function grep=2
+SYMBOL per-paint-source window.SwoobahXLPlay.__s41Drawn typeof=function grep=2
+SYMBOL late-pending-drain window.SwoobahXLPlay.__castS41().dispCache.latePending typeof=undefined grep=0
+SYMBOL record-fill-drain window.SwoobahXLPlay.__castS41().dispCache.fillQueued typeof=undefined grep=0
+SYMBOL late-fill-drain window.SwoobahXLPlay.__castS41().dispCache.lateQueued typeof=undefined grep=0
+SYMBOL declared-symbol-control window.__vero19Misdeclared typeof=undefined grep=0
+FAIL declared required symbol absent [{"path":"window.__vero19Misdeclared","clause":"declared-symbol-control","absent":"required","type":"undefined","present":false,"grepCount":0}]
+
+--- stderr ---

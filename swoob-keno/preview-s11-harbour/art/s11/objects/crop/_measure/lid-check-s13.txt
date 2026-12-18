@@ -1,0 +1,22 @@
+LID TABLE (CSS px; step = highest cap passing L1, else the floor D and the layout FAILS):
+  desktop 1440x900  S 59.41  step D min 10.64 px · A 0.27 / B 0.27 / C 1.38 / D 10.64 · per frame f0-f5 26.6 / 20.85 / 10.64 / 1.38 / 0.27 / 0.27 · binding tile 28 vs raft#20
+  phone 360x780     S 40.8   step D min 7.01 px · A -0.12 / B -0.12 / C 0.65 / D 7.01 · per frame f0-f5 17.97 / 14.02 / 7.01 / 0.65 / -0.11 / -0.12 · binding tile 10 vs raft#5
+  phone 393x852     S 45.09  step D min 7.83 px · A -0.04 / B -0.04 / C 0.8 / D 7.83 · per frame f0-f5 19.95 / 15.58 / 7.83 / 0.8 / -0.04 / -0.04 · binding tile 10 vs raft#5
+  phone 412x915     S 50.11  step D min 8.82 px · A 0.07 / B 0.07 / C 1.01 / D 8.82 · per frame f0-f5 22.29 / 17.43 / 8.82 / 1.01 / 0.08 / 0.07 · binding tile 32 vs raft#27
+OK   V58 desktop 1440x900 PASS step D (frames 0,1,2,2,2,2, rest f2) min 10.64 px
+OK   V58 phone 360x780 PASS step D (frames 0,1,2,2,2,2, rest f2) min 7.01 px
+OK   V58 phone 393x852 PASS step D (frames 0,1,2,2,2,2, rest f2) min 7.83 px
+OK   V58 phone 412x915 PASS step D (frames 0,1,2,2,2,2, rest f2) min 8.82 px
+OK   [must-fail control FAILED = good] V58 phone 360x780 lid raised by (min - 5) = 2.01 px FAIL min 5 px
+OK   [must-fail control FAILED = good] V58 phone 360x780 step A forced FAIL min -0.12 px
+OK   [must-fail control FAILED = good] V58 phone 360x780 step C forced FAIL min 0.65 px
+OK   V58 phone 360x780 must-PASS control: lid raised by (min - 7) = 0.01 px PASS min 7 px
+OK   V58 geometry cross-check desktop 1440x900 (tile 28 chest f2 vs raft #20 variant b, rest pose) PASS chest top model 576.53 / pixels 576.00 (d 0.53) · raft bottom model 563.35 / pixels 563.50 (d 0.15) · rest clearance pixels 12.50 px, worst bob 10.64 px
+OK   V58 geometry cross-check phone 393x852 (tile 10 chest f2 vs raft #5 variant b, rest pose) PASS chest top model 156.44 / pixels 156.50 (d 0.06) · raft bottom model 146.42 / pixels 145.50 (d 0.92) · rest clearance pixels 11.00 px, worst bob 7.83 px
+OK   V58 desktop 1440x900 font order mask -> font (fallback relayout first, font later) PASS normal order step D min 10.64 · during fallback step D min 10.64 (numerals moved: true) · after the font step D min 10.64 · numerals equal to normal order true
+OK   [must-fail control FAILED = good] V58 desktop 1440x900 font-order control: during the fallback relayout the numerals equal the normal order (must FAIL: the fallback font moves them) FAIL numerals moved during fallback: true
+OK   V58 phone 393x852 font order mask -> font (fallback relayout first, font later) PASS normal order step D min 7.83 · during fallback step D min 7.83 (numerals moved: true) · after the font step D min 7.83 · numerals equal to normal order true
+OK   [must-fail control FAILED = good] V58 phone 393x852 font-order control: during the fallback relayout the numerals equal the normal order (must FAIL: the fallback font moves them) FAIL numerals moved during fallback: true
+server: started pid 40760 · static layout (no timing, no CPU gate)
+NOT RUN / NIET UITGEVOERD (never counted as PASS): V58 desktop board 24 / scale 1.00 (the game has one board (40, js/math.js) and one scale; the preview-only toggles are not ported)
+RESULT PASS (every line passes, every must-fail control fails)

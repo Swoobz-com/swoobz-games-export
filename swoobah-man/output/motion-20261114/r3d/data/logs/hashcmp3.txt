@@ -1,0 +1,24 @@
+desktop  def  dt  16.667 after vs before: seeds 8 frames  24434 identical  24434 (EQUAL) same-round-lengths True firstdiff - pageerrs 1/6 nonlocal []
+desktop  def  dt  16.667 after vs pre   : NOT RUN / incomplete
+desktop  env  dt  16.667 after vs before: seeds 8 frames  24434 identical  24434 (EQUAL) same-round-lengths True firstdiff - pageerrs 1/6 nonlocal []
+desktop  env  dt  16.667 after vs pre   : NOT RUN / incomplete
+desktop  def  dt       8 after vs before: seeds 8 frames  47418 identical  47418 (EQUAL) same-round-lengths True firstdiff - pageerrs 1/6 nonlocal []
+desktop  def  dt       8 after vs pre   : NOT RUN / incomplete
+desktop  env  dt       8 after vs before: seeds 8 frames  47418 identical  47418 (EQUAL) same-round-lengths True firstdiff - pageerrs 1/6 nonlocal []
+desktop  env  dt       8 after vs pre   : NOT RUN / incomplete
+desktop  def  dt      33 after vs before: seeds 8 frames  13948 identical  13948 (EQUAL) same-round-lengths True firstdiff - pageerrs 1/6 nonlocal []
+desktop  def  dt      33 after vs pre   : NOT RUN / incomplete
+desktop  env  dt      33 after vs before: seeds 8 frames  13948 identical  13948 (EQUAL) same-round-lengths True firstdiff - pageerrs 1/6 nonlocal []
+desktop  env  dt      33 after vs pre   : NOT RUN / incomplete
+phone    def  dt  16.667 after vs before: seeds 8 frames  24442 identical  24442 (EQUAL) same-round-lengths True firstdiff - pageerrs 1/6 nonlocal []
+phone    def  dt  16.667 after vs pre   : NOT RUN / incomplete
+desktop  def  dt  16.667 after-vs-before: frames  24434 identical  24434 EQUAL errs 1/6 firstdiff -
+desktop  def  dt       8 after-vs-before: frames  47418 identical  47418 EQUAL errs 1/6 firstdiff -
+desktop  def  dt      33 after-vs-before: frames  13948 identical  13948 EQUAL errs 1/6 firstdiff -
+desktop  env  dt  16.667 after-vs-before: frames  24434 identical  24434 EQUAL errs 1/6 firstdiff -
+desktop  env  dt       8 after-vs-before: frames  47418 identical  47418 EQUAL errs 1/6 firstdiff -
+desktop  env  dt      33 after-vs-before: frames  13948 identical  13948 EQUAL errs 1/6 firstdiff -
+phone    def  dt  16.667 after-vs-before: frames  24442 identical  24442 EQUAL errs 1/6 firstdiff -
+phone    env  dt  16.667 after-vs-before: frames  24442 identical  24442 EQUAL errs 1/6 firstdiff -
+CONTROL (must differ) after dt16.667 vs after dt8: frames 24434 identical 0 -> DIFF (control OK)
+ALL-EQUAL

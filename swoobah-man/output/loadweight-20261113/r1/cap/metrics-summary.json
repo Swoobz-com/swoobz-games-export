@@ -1,0 +1,258 @@
+{
+ "sets": {
+  "default": 128,
+  "env": 221
+ },
+ "bytes": {
+  "default": {
+   "png": 39.05,
+   "webp90": 12.29,
+   "webp80": 10.0,
+   "webp70": 9.02,
+   "sd90": 5.35,
+   "sd80": 4.4
+  },
+  "env": {
+   "png": 39.45,
+   "webp90": 12.44,
+   "webp80": 10.12,
+   "webp70": 9.14,
+   "sd90": 5.46,
+   "sd80": 4.49
+  }
+ },
+ "decoded": {
+  "default": {
+   "full_res_MiB": 252.1,
+   "sd_file_MiB": 63.0
+  },
+  "env": {
+   "full_res_MiB": 254.7,
+   "sd_file_MiB": 64.5
+  }
+ },
+ "worst": {
+  "webp90": {
+   "rgb_max": 97.0,
+   "rgb_p99_worst": 40.0,
+   "alpha_edge_max": 0,
+   "rgb_edge_max": 82.0,
+   "rgb_mean_weighted": 4.9
+  },
+  "webp80": {
+   "rgb_max": 97.0,
+   "rgb_p99_worst": 42.0,
+   "alpha_edge_max": 0,
+   "rgb_edge_max": 83.6,
+   "rgb_mean_weighted": 6.18
+  },
+  "webp70": {
+   "rgb_max": 103.0,
+   "rgb_p99_worst": 45.0,
+   "alpha_edge_max": 0,
+   "rgb_edge_max": 91.05,
+   "rgb_mean_weighted": 7.16
+  },
+  "sd90": {
+   "rgb_max": 146.0,
+   "rgb_p99_worst": 85.43,
+   "alpha_edge_max": 145.0,
+   "rgb_edge_max": 146.0,
+   "rgb_mean_weighted": 13.28
+  },
+  "sd80": {
+   "rgb_max": 148.76,
+   "rgb_p99_worst": 82.63,
+   "alpha_edge_max": 145.0,
+   "rgb_edge_max": 148.76,
+   "rgb_mean_weighted": 14.48
+  }
+ },
+ "top5": {
+  "webp90": [
+   {
+    "path": "assets/player-clips/idle_break/walk_D.png",
+    "rgb_p99": 40.0,
+    "rgb_mean": 7.752,
+    "rgb_max": 97.0,
+    "alpha_edge_max": 0.0
+   },
+   {
+    "path": "assets/player-clips/hit/walk_D.png",
+    "rgb_p99": 39.0,
+    "rgb_mean": 7.971,
+    "rgb_max": 75.0,
+    "alpha_edge_max": 0.0
+   },
+   {
+    "path": "assets/player/walk_D.png",
+    "rgb_p99": 39.0,
+    "rgb_mean": 7.946,
+    "rgb_max": 74.0,
+    "alpha_edge_max": 0.0
+   },
+   {
+    "path": "assets/player-clips/celebrate/walk_D.png",
+    "rgb_p99": 38.45,
+    "rgb_mean": 7.716,
+    "rgb_max": 75.0,
+    "alpha_edge_max": 0.0
+   },
+   {
+    "path": "assets/player-clips/idle_break/walk_L.png",
+    "rgb_p99": 35.68,
+    "rgb_mean": 6.287,
+    "rgb_max": 81.84,
+    "alpha_edge_max": 0.0
+   }
+  ],
+  "webp80": [
+   {
+    "path": "assets/player-clips/hit/walk_D.png",
+    "rgb_p99": 42.0,
+    "rgb_mean": 9.551,
+    "rgb_max": 79.0,
+    "alpha_edge_max": 0.0
+   },
+   {
+    "path": "assets/player-clips/idle_break/walk_D.png",
+    "rgb_p99": 42.0,
+    "rgb_mean": 9.238,
+    "rgb_max": 97.0,
+    "alpha_edge_max": 0.0
+   },
+   {
+    "path": "assets/player/walk_D.png",
+    "rgb_p99": 41.0,
+    "rgb_mean": 9.568,
+    "rgb_max": 80.0,
+    "alpha_edge_max": 0.0
+   },
+   {
+    "path": "assets/player-clips/celebrate/walk_D.png",
+    "rgb_p99": 41.0,
+    "rgb_mean": 9.297,
+    "rgb_max": 77.0,
+    "alpha_edge_max": 0.0
+   },
+   {
+    "path": "assets/player-clips/idle_break/walk_L.png",
+    "rgb_p99": 38.52,
+    "rgb_mean": 7.704,
+    "rgb_max": 88.0,
+    "alpha_edge_max": 0.0
+   }
+  ],
+  "webp70": [
+   {
+    "path": "assets/player/walk_D.png",
+    "rgb_p99": 45.0,
+    "rgb_mean": 10.89,
+    "rgb_max": 98.0,
+    "alpha_edge_max": 0.0
+   },
+   {
+    "path": "assets/player-clips/idle_break/walk_D.png",
+    "rgb_p99": 45.0,
+    "rgb_mean": 10.533,
+    "rgb_max": 102.0,
+    "alpha_edge_max": 0.0
+   },
+   {
+    "path": "assets/player-clips/hit/walk_D.png",
+    "rgb_p99": 44.76,
+    "rgb_mean": 10.874,
+    "rgb_max": 100.0,
+    "alpha_edge_max": 0.0
+   },
+   {
+    "path": "assets/player-clips/celebrate/walk_D.png",
+    "rgb_p99": 44.0,
+    "rgb_mean": 10.577,
+    "rgb_max": 92.0,
+    "alpha_edge_max": 0.0
+   },
+   {
+    "path": "assets/player-clips/idle_break/walk_L.png",
+    "rgb_p99": 41.0,
+    "rgb_mean": 8.736,
+    "rgb_max": 94.0,
+    "alpha_edge_max": 0.0
+   }
+  ],
+  "sd90": [
+   {
+    "path": "assets/env-world/zone1/clean/S15-under.png",
+    "rgb_p99": 85.43,
+    "rgb_mean": 15.015,
+    "rgb_max": 105.4,
+    "alpha_edge_max": 58.0
+   },
+   {
+    "path": "assets/env-world/zone2/clean/S01-under.png",
+    "rgb_p99": 84.2,
+    "rgb_mean": 16.947,
+    "rgb_max": 89.57,
+    "alpha_edge_max": 88.0
+   },
+   {
+    "path": "assets/env-world/zone2/layers/S01.png",
+    "rgb_p99": 80.34,
+    "rgb_mean": 23.557,
+    "rgb_max": 83.29,
+    "alpha_edge_max": 88.0
+   },
+   {
+    "path": "assets/ghosts-small/cyan_D.png",
+    "rgb_p99": 78.16,
+    "rgb_mean": 16.271,
+    "rgb_max": 117.5,
+    "alpha_edge_max": 72.0
+   },
+   {
+    "path": "assets/ghost-clips/cyan/sprint/small_U.png",
+    "rgb_p99": 77.84,
+    "rgb_mean": 13.631,
+    "rgb_max": 109.18,
+    "alpha_edge_max": 75.0
+   }
+  ],
+  "sd80": [
+   {
+    "path": "assets/env-world/zone1/clean/S15-under.png",
+    "rgb_p99": 82.63,
+    "rgb_mean": 15.646,
+    "rgb_max": 111.69,
+    "alpha_edge_max": 58.0
+   },
+   {
+    "path": "assets/env-world/zone2/clean/S01-under.png",
+    "rgb_p99": 82.01,
+    "rgb_mean": 17.039,
+    "rgb_max": 87.25,
+    "alpha_edge_max": 88.0
+   },
+   {
+    "path": "assets/env-world/zone2/layers/S01.png",
+    "rgb_p99": 80.04,
+    "rgb_mean": 24.215,
+    "rgb_max": 83.86,
+    "alpha_edge_max": 88.0
+   },
+   {
+    "path": "assets/ghosts-small/cyan_D.png",
+    "rgb_p99": 78.85,
+    "rgb_mean": 17.631,
+    "rgb_max": 120.05,
+    "alpha_edge_max": 72.0
+   },
+   {
+    "path": "assets/ghost-clips/cyan/sprint/small_U.png",
+    "rgb_p99": 78.35,
+    "rgb_mean": 14.832,
+    "rgb_max": 107.0,
+    "alpha_edge_max": 75.0
+   }
+  ]
+ }
+}

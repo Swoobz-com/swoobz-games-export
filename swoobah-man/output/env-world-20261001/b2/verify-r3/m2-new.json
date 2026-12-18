@@ -1,0 +1,267 @@
+{
+ "cfg": "new",
+ "flags": [],
+ "vars": {
+  "A": {
+   "st": {
+    "ready": true,
+    "settled": true,
+    "zones": [
+     "zone1:true@1787",
+     "zone2:true@1982"
+    ]
+   },
+   "errs": []
+  },
+  "A2": {
+   "st": {
+    "ready": true,
+    "settled": true,
+    "zones": [
+     "zone1:true@1729",
+     "zone2:true@1644"
+    ]
+   },
+   "errs": []
+  },
+  "B": {
+   "st": {
+    "ready": true,
+    "settled": true,
+    "zones": [
+     "zone1:true@1684",
+     "zone2:true@6169"
+    ]
+   },
+   "errs": []
+  },
+  "N1": {
+   "st": {
+    "ready": true,
+    "settled": true,
+    "zones": [
+     "zone1:true@1691",
+     "zone2:false@null"
+    ]
+   },
+   "errs": [
+    "console: EnvWorld: zone zone2: could not load assets/env-world/zone2/manifest.json (HTTP 404); this zone stays on the old board (the other zones are not affected)"
+   ]
+  },
+  "N2": {
+   "st": {
+    "ready": true,
+    "settled": true,
+    "zones": [
+     "zone1:true@1592",
+     "zone2:false@null"
+    ]
+   },
+   "errs": [
+    "console: EnvWorld: zone zone2: could not load assets/env-world/zone2/manifest.json (HTTP 404); this zone stays on the old board (the other zones are not affected)"
+   ]
+  }
+ },
+ "pairs": {
+  "N1_vs_N2": [
+   {
+    "pin": 1500,
+    "diffPx": 0,
+    "max": 0,
+    "box": 0,
+    "bbox": null
+   },
+   {
+    "pin": 4200,
+    "diffPx": 0,
+    "max": 0,
+    "box": 0,
+    "bbox": null
+   },
+   {
+    "pin": 24382,
+    "diffPx": 0,
+    "max": 0,
+    "box": 0,
+    "bbox": null
+   }
+  ],
+  "N1_vs_N2_strip": [
+   {
+    "pin": 1500,
+    "diffPx": 0,
+    "max": 0
+   },
+   {
+    "pin": 4200,
+    "diffPx": 0,
+    "max": 0
+   },
+   {
+    "pin": 24382,
+    "diffPx": 0,
+    "max": 0
+   }
+  ],
+  "A_vs_A2": [
+   {
+    "pin": 1500,
+    "diffPx": 0,
+    "max": 0,
+    "box": 0,
+    "bbox": null
+   },
+   {
+    "pin": 4200,
+    "diffPx": 0,
+    "max": 0,
+    "box": 0,
+    "bbox": null
+   },
+   {
+    "pin": 24382,
+    "diffPx": 0,
+    "max": 0,
+    "box": 0,
+    "bbox": null
+   }
+  ],
+  "A_vs_A2_strip": [
+   {
+    "pin": 1500,
+    "diffPx": 0,
+    "max": 0
+   },
+   {
+    "pin": 4200,
+    "diffPx": 0,
+    "max": 0
+   },
+   {
+    "pin": 24382,
+    "diffPx": 0,
+    "max": 0
+   }
+  ],
+  "A_vs_B": [
+   {
+    "pin": 1500,
+    "diffPx": 407,
+    "max": 8,
+    "box": 0,
+    "bbox": null
+   },
+   {
+    "pin": 4200,
+    "diffPx": 430,
+    "max": 9,
+    "box": 0,
+    "bbox": null
+   },
+   {
+    "pin": 24382,
+    "diffPx": 419,
+    "max": 10,
+    "box": 0,
+    "bbox": null
+   }
+  ],
+  "A_vs_B_strip": [
+   {
+    "pin": 1500,
+    "diffPx": 304,
+    "max": 8
+   },
+   {
+    "pin": 4200,
+    "diffPx": 326,
+    "max": 9
+   },
+   {
+    "pin": 24382,
+    "diffPx": 317,
+    "max": 10
+   }
+  ],
+  "A_vs_N1": [
+   {
+    "pin": 1500,
+    "diffPx": 43877,
+    "max": 143,
+    "box": 0,
+    "bbox": null
+   },
+   {
+    "pin": 4200,
+    "diffPx": 44167,
+    "max": 144,
+    "box": 0,
+    "bbox": null
+   },
+   {
+    "pin": 24382,
+    "diffPx": 44083,
+    "max": 138,
+    "box": 0,
+    "bbox": null
+   }
+  ],
+  "A_vs_N1_strip": [
+   {
+    "pin": 1500,
+    "diffPx": 0,
+    "max": 0
+   },
+   {
+    "pin": 4200,
+    "diffPx": 0,
+    "max": 0
+   },
+   {
+    "pin": 24382,
+    "diffPx": 0,
+    "max": 0
+   }
+  ],
+  "B_vs_N1": [
+   {
+    "pin": 1500,
+    "diffPx": 44284,
+    "max": 143,
+    "box": 0,
+    "bbox": null
+   },
+   {
+    "pin": 4200,
+    "diffPx": 44597,
+    "max": 144,
+    "box": 0,
+    "bbox": null
+   },
+   {
+    "pin": 24382,
+    "diffPx": 44502,
+    "max": 138,
+    "box": 0,
+    "bbox": null
+   }
+  ],
+  "B_vs_N1_strip": [
+   {
+    "pin": 1500,
+    "diffPx": 304,
+    "max": 8
+   },
+   {
+    "pin": 4200,
+    "diffPx": 326,
+    "max": 9
+   },
+   {
+    "pin": 24382,
+    "diffPx": 317,
+    "max": 10
+   }
+  ]
+ }
+}

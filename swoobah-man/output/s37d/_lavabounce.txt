@@ -1,0 +1,15 @@
+  PASS  LB1  the ember copies are all in (12 walker sheets + 16 ghost sheets)
+        {"walkers":12,"ghosts":16} · clip-free after 62 steps
+  PASS  LB2  the two test squares really are near / far from magma
+        near [28,23] s=1.000 towards [0.00,1.00] · far [1,13] s=0.000
+  FAIL  LB3  SPATIAL — the thief beside magma is warmer than the same thief away from it (a* >= +16, b* >= +26)
+        near rgb(170,112,90) (667px) vs far rgb(132,103,92) (608px) · dL* +6.7 · da* +10.5 (floor +16) · db* +11.2 (floor +26)
+  FAIL  LB4  EXACT — with the pass vs without it, same square and same frame, on body pixels only, the cast MEAN at full proximity clears a* +16 / b* +26
+        cast mean AT s=1  da* +10.1 · db* +12.8 over 2 actors
+        thief  @[28,23] s=1.00 713px rgb(149,106,94) -> rgb(164,106,85)  da* +5.7 db* +7.2  (at s=1: da* +5.7 db* +7.2)
+        ghost0 @[19,13] s=0.32 1549px rgb(95,116,145) -> rgb(110,111,134)  da* +4.7 db* +5.9  (at s=1: da* +14.4 db* +18.3)
+        ghost1 @[20,14] s=0.03 1732px rgb(93,107,135) -> rgb(106,103,125)  da* +4.3 db* +5.4  (at s=1: da* +134.6 db* +168.0)
+        ghost2 @[35,14] s=0.02 1308px rgb(151,120,111) -> rgb(151,120,111)  da* +0.0 db* +0.0  (at s=1: da* +0.6 db* +1.4)
+        ghost3 @[35,14] s=0.02 1308px rgb(151,120,111) -> rgb(151,120,111)  da* +0.0 db* +0.0  (at s=1: da* +0.6 db* +1.4)
+
+  4 assertions · 2 failed · RED

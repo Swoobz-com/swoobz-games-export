@@ -1,0 +1,109 @@
+--- a/js/xlplay.js
++++ b/js/xlplay.js
+@@ -3806,6 +3806,15 @@
+    * impact uses, so the ring is the shockwave and the two characters are the picture. */
+   var TIK_FLASH_RGB = '255,120,60';
+   var TIK_FLASH_ALPHA = 0.55;
++  /* S46 r2 (2026-11-13, Tim: "ghosts and warden the same rule as the thief") · WHERE THE STRIKE IS
++   * DRAWN. The striking ghost sits on the player's logical point, and until S46 its box centre was
++   * TIK_STRIKE_LIFT_CELLS 0.30 above it — 0.02 under the thief's own 0.320, so the blow covered his
++   * body. S46 lifted the thief 1.18 squares (PLAYER_ART_LIFT_CELLS 0.320 -> 1.500, his shadow onto the
++   * square), so the strike — the ghost body, its contact shadow's anchor and the shockwave ring — is
++   * raised by the SAME amount and the blow lands on his body again, not on his shadow. Derived off the
++   * thief's live lift, so a later re-lift of the thief carries the strike with it. Paint only. */
++  var TIK_STRIKE_LIFT_CELLS = 0.30;                         // the ghost box over the pre-S46 anchor (unchanged)
++  var TIK_STRIKE_GROUND_CELLS = PLAYER_ART_LIFT_CELLS - 0.320;  // the thief's S46 raise: 1.500 - 0.320 = 1.180
+   /* THE LANE WALK. Each ghost is {col,row,dir,prog,step}; it walks the same walkability the player
+    * has (B.isWalkable, no tunnel), at each square choosing among the open directions by a hash of
+    * (GHOST_SEED, ghost, step) — never turning back unless the lane dead-ends. Pure function of the
+@@ -6428,18 +6437,22 @@
+     var hph = ht / HUNTER_STEP_MS / HUNTER_WALK_CELLS_PER_CYCLE;
+     var frame = Math.floor(hph * PLAYER_ART_FRAMES) % PLAYER_ART_FRAMES;
+     var rise = 0.5 - 0.5 * Math.cos(hph * TAU);
+-    var lift = HUNTER_ART_LIFT_CELLS * s + rise * HUNTER_ART_BOB_FRAC * ra;
+-    var shrink = 1 - PLAYER_SHADOW_RISE_SHRINK * rise;
+-    var sx = (frame % PLAYER_ART_COLS) * PLAYER_ART_BOX;
+-    var sy = Math.floor(frame / PLAYER_ART_COLS) * PLAYER_ART_BOX;
+     /* S38 · the facing is read BEFORE the shadow now, because the shadow's drop is derived from
+      * the warden's own foot line in THAT facing (see the ONE SHADOW RULE block). */
+     var face = hunterFacing(play.hunter);
+     var hdrop = shadowDrop('hunter', face, HUNTER_ART_LIFT_CELLS, HUNTER_ART_RADIUS_CELLS,
+                            PLAYER_SHADOW_RY_CELLS * 1.2, HUNTER_ART_SHADOW_DROP_CELLS);
++    /* S46 r2 (Tim, 2026-11-13: the thief's rule for the warden too) · the contact shadow is centred
++     * ON his logical point and the whole figure — sheet, clip, loom, lava bounce, visor glow, the
++     * aliveness pivot — is raised by that same per-facing drop (0.90-1.28 squares), so his feet meet
++     * the ellipse's top edge exactly as the one shadow rule had it; only the anchor moved. */
++    var lift = (HUNTER_ART_LIFT_CELLS + hdrop) * s + rise * HUNTER_ART_BOB_FRAC * ra;
++    var shrink = 1 - PLAYER_SHADOW_RISE_SHRINK * rise;
++    var sx = (frame % PLAYER_ART_COLS) * PLAYER_ART_BOX;
++    var sy = Math.floor(frame / PLAYER_ART_COLS) * PLAYER_ART_BOX;
+     ctx.fillStyle = PLAYER_SHADOW_FILL;
+     ctx.beginPath();
+-    ctx.ellipse(x, y + hdrop * s,
++    ctx.ellipse(x, y,
+                 PLAYER_SHADOW_RX_CELLS * s * shrink * 1.2, PLAYER_SHADOW_RY_CELLS * s * shrink * 1.2, 0, 0, TAU);
+     ctx.fill();
+     ctx.imageSmoothingEnabled = true;
+@@ -6801,17 +6814,26 @@
+     var p = ghostPose(i);
+     var xy = B.cellToScreen(p.x, p.y);
+     var sq = cellPx(Math.max(0, Math.min(B.MOVE.cols - 1, Math.round(p.x))), Math.max(0, Math.min(B.MOVE.rows - 1, Math.round(p.y))));
+-    var out = { x: xy[0], y: xy[1], sq: sq, dir: p.dir, squash: 0, strike: false, lift: GHOST_ART_LIFT_CELLS };
++    /* S46 r2 · THE THIEF'S RULE FOR THE GHOSTS (Tim, 2026-11-13): the contact shadow ON the
++     * logical square, the body above it. `ground` is how far the whole figure is raised so that
++     * happens: exactly the S38 foot-line drop for this facing, so the shadow-to-foot relation the
++     * one shadow rule approved is unchanged in every facing and only the anchor moved (0.86-0.93
++     * squares). `lift` is the TOTAL box-centre lift above the logical point, ground included. */
++    var ground = shadowDrop('ghost', p.dir, GHOST_ART_LIFT_CELLS, GHOST_ART_RADIUS_CELLS,
++                            PLAYER_SHADOW_RY_CELLS * GHOST_SHADOW_SIZE_FRAC, GHOST_SHADOW_DROP_CELLS);
++    var out = { x: xy[0], y: xy[1], sq: sq, dir: p.dir, squash: 0, strike: false,
++                ground: ground, lift: GHOST_ART_LIFT_CELLS + ground };
+     ghostTurnLean(i, out);
+     var k = play.tik;
+     if (!k || k.ghost !== i) return out;
+     out.chasing = true;
+     if (k.strikeAtMs !== null) {
+       var u = Math.min(1, (play.clockMs - k.strikeAtMs) / TIK_STRIKE_MS);
+-      out.strike = true; out.squash = Math.sin(u * Math.PI); out.lift = 0.30;
++      out.strike = true; out.squash = Math.sin(u * Math.PI);
++      out.ground = TIK_STRIKE_GROUND_CELLS; out.lift = TIK_STRIKE_LIFT_CELLS + TIK_STRIKE_GROUND_CELLS;
+       var pp = screenPos(); out.x = pp[0]; out.y = pp[1];   // on the player, where the blow lands
+     } else {
+-      out.lift = GHOST_ART_LIFT_CELLS * 0.8;                 // running low
++      out.lift = GHOST_ART_LIFT_CELLS * 0.8 + ground;        // running low
+     }
+     return out;
+   }
+@@ -7233,23 +7255,26 @@
+       var wsq = (1 + 0.18 * sqz) * (1 - ALIVE_BREATH * 0.6 * br), hsq = (1 - 0.22 * sqz) * (1 + ALIVE_BREATH * br);
+       if (g.chasing && !g.strike && !cl) { wsq *= 0.88; hsq *= 1.15; }    // the sprint, when no sprint SHEET is in yet
+       if (g.strike) {                       // S35 D2: the shockwave ring, never a disc over the thief
++        /* S46 r2: centred where it was against the BODIES (g.ground squares up with them), not on
++         * the logical point, which since S46 is the thief's shadow */
++        var flashY = g.y - g.ground * g.sq;
+         var flashR = ra * (0.62 + 0.68 * g.squash);
+         var flashA = TIK_FLASH_ALPHA * Math.max(0, Math.min(1, g.squash));
+-        var flashG = ctx.createRadialGradient(g.x, g.y, 0, g.x, g.y, flashR);
++        var flashG = ctx.createRadialGradient(g.x, flashY, 0, g.x, flashY, flashR);
+         flashG.addColorStop(0, 'rgba(' + TIK_FLASH_RGB + ',0)');
+         flashG.addColorStop(0.55, 'rgba(' + TIK_FLASH_RGB + ',0)');
+         flashG.addColorStop(0.80, 'rgba(' + TIK_FLASH_RGB + ',' + flashA.toFixed(3) + ')');
+         flashG.addColorStop(1, 'rgba(' + TIK_FLASH_RGB + ',0)');
+         ctx.fillStyle = flashG;
+-        ctx.beginPath(); ctx.arc(g.x, g.y, flashR, 0, TAU); ctx.fill();
++        ctx.beginPath(); ctx.arc(g.x, flashY, flashR, 0, TAU); ctx.fill();
+       }
+       /* S38 · the drop is the ghost's own foot line in THIS facing (the ONE SHADOW RULE block);
+-       * `g.dir` is the walk sheet's facing and a clip never moves the ground contact. */
+-      var gdrop = shadowDrop('ghost', g.dir, GHOST_ART_LIFT_CELLS, GHOST_ART_RADIUS_CELLS,
+-                             PLAYER_SHADOW_RY_CELLS * GHOST_SHADOW_SIZE_FRAC, GHOST_SHADOW_DROP_CELLS);
++       * `g.dir` is the walk sheet's facing and a clip never moves the ground contact.
++       * S46 r2: that drop is now g.ground, the amount the body was RAISED in ghostScreen, so the
++       * ellipse is centred ON the logical square (g.y) and the foot line still meets its top edge. */
+       ctx.fillStyle = 'rgba(0,0,0,' + GHOST_SHADOW_ALPHA + ')';
+       ctx.beginPath();
+-      ctx.ellipse(g.x, g.y + gdrop * g.sq,
++      ctx.ellipse(g.x, g.y,
+                   PLAYER_SHADOW_RX_CELLS * g.sq * GHOST_SHADOW_SIZE_FRAC,
+                   PLAYER_SHADOW_RY_CELLS * g.sq * GHOST_SHADOW_SIZE_FRAC, 0, 0, TAU);
+       ctx.fill();

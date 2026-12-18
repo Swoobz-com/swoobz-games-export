@@ -1,0 +1,38 @@
+{
+  "model": "jev-latest",
+  "state": {
+    "task": "Final bounded ROI-only repair, max45min before checkpoint: anchor each stem at its own bottom instead of group bottom; rigid orb transform; visible separate steam wisps; prevent new hotspot colour/light drift after quantization; save missing masks/plates. No full-board re-render or encode until isolated crops pass. Keep visually accepted rocks and eruption.",
+    "evidence": "Same codotty opus maker produced two prototype attempts; second90min attempt left formula-root regression and static steam. Technical reviewers now located exact formulas and quantization issues; previous max hotspot was baseline, new defect +1.07 vs +1 cap and colour shift42RGB. Visual accepts rocks/eruption but orb squishes and plume only shimmers. Clear targeted causes now available. Maker knows file layout, but repeated mistakes are negative evidence. No empirical benchmark of other models. User allows Astra with Jev selecting task model.",
+    "policy": "Choose available route described in criteria; continuation keeps context. Do not mistake probability for quality guarantee. If low confidence retain suitable prior default. No paid generation/game changes and no acceptance relaxation."
+  },
+  "questions": {
+    "model": {
+      "type": "choice",
+      "instructions": "Select model route for this scoped repair based on observed evidence, not confidence as a quality benchmark.",
+      "criteria": {
+        "opus": "Agent tool opus override, intended claude-opus-5-5. Known suitable default: prior maker and visual/technical reviewers completed this exact offline lava pipeline. Several iteration defects were found and fixed. No comparative cost or latency benchmarks.",
+        "sonnet": "Agent tool sonnet override. Supported selector, no measured results on this layered cave animation task.",
+        "fable": "Agent tool fable override. Supported selector, no measured results on this task.",
+        "session_fork": "Agent fork inherits the current session model (session environment reports gpt-6-astra(high)); no independent Astra model override exists in the Agent schema. Untested on this pipeline. Must verify actual runtime identity before treating as Astra evidence."
+      }
+    },
+    "agent": {
+      "type": "choice",
+      "instructions": "Select producer for this scoped repair; prior producer context matters but defects are also evidence.",
+      "criteria": {
+        "codotty": "Implements the existing offline compositor and verification tools; source-pipeline experience.",
+        "plateotty": "Prepares art plates and layers, but not normally full composited motion renderer.",
+        "rigotty": "Spine rig author; no new Spine rig is necessary.",
+        "game-feel-engineer": "Implements scene micro-interactions, no established experience on this renderer."
+      }
+    },
+    "judgement_needed": {
+      "type": "noul",
+      "instructions": "Does acceptance need visual judgment of repaired backgrounds and perceptible game-size motion in addition to measured invariants?",
+      "criteria": {
+        "true": "Numbers cannot alone establish that masks/underplates and motion look natural.",
+        "false": "Deterministic numerical gates alone establish visual acceptance."
+      }
+    }
+  }
+}

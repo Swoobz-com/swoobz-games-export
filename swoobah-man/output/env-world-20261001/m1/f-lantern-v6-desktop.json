@@ -1,0 +1,215 @@
+{
+ "vp": "desktop",
+ "engine": "v6",
+ "at": "2026-11-07T00:36:13.119Z",
+ "F1": {
+  "firstPaintCaptured": true,
+  "lanternROIs": 21,
+  "E0_vs_E0b": {
+   "all": {
+    "lanterns": 21,
+    "px": 54858,
+    "over2": 28673,
+    "anyDiff": 39823,
+    "max": 36
+   },
+   "outsideZone1": {
+    "lanterns": 18,
+    "px": 46858,
+    "over2": 26569,
+    "anyDiff": 35071,
+    "max": 36
+   },
+   "insideZone1": {
+    "lanterns": 3,
+    "px": 8000,
+    "over2": 2104,
+    "anyDiff": 4752,
+    "max": 27
+   }
+  },
+  "firstPaintLighterDraws": {
+   "bitmapDraws": 2,
+   "canvasDraws": 0,
+   "ready": true
+  },
+  "secondPaintLighterDraws": {
+   "bitmapDraws": 2,
+   "canvasDraws": 0,
+   "ready": true
+  },
+  "lastRecordedPaintLighterDraws": {
+   "bitmapDraws": 4,
+   "canvasDraws": 0,
+   "ready": true
+  },
+  "pendingBitmapsAtFirstPaint_sourceIsCanvasNotBitmap": 0,
+  "errs": []
+ },
+ "F2z": {
+  "F2z baseline: load unreduced, no toggle": {
+   "envReadyBeforeRelease": false,
+   "firstPaintCaptured": true,
+   "lanternROIs": 21,
+   "lanternAlphaStep": {
+    "lanterns": 21,
+    "maxAlphaDiff": 0,
+    "maxStepLevels": 0,
+    "envLt": 1234,
+    "envLw": 1,
+    "headAlphaSample": 0.11256499565252583,
+    "envAlphaSample": 0.11256499565252583,
+    "note": "level bound = 255 x |alpha_HEAD - alpha_env|: the lantern sprite adds at most 255 x alpha per channel through the lighter blend"
+   },
+   "PRE_vs_E0_lanterns_pixels_includeCrossPathBaseline": {
+    "all": {
+     "lanterns": 21,
+     "px": 54858,
+     "over2": 32410,
+     "anyDiff": 51531,
+     "max": 136
+    },
+    "outsideZone1": {
+     "lanterns": 18,
+     "px": 46858,
+     "over2": 27612,
+     "anyDiff": 43939,
+     "max": 34
+    },
+    "insideZone1": {
+     "lanterns": 3,
+     "px": 8000,
+     "over2": 4798,
+     "anyDiff": 7592,
+     "max": 136
+    }
+   },
+   "errs": []
+  }
+ },
+ "F2a": {
+  "F2a load unreduced, toggle ON before env-ready": {
+   "envReadyBeforeRelease": false,
+   "firstPaintCaptured": true,
+   "lanternROIs": 21,
+   "lanternAlphaStep": {
+    "lanterns": 21,
+    "maxAlphaDiff": 0.045864431551103674,
+    "maxStepLevels": 11.695,
+    "envLt": 1234,
+    "envLw": 1,
+    "headAlphaSample": 0.1,
+    "envAlphaSample": 0.11256499565252583,
+    "note": "level bound = 255 x |alpha_HEAD - alpha_env|: the lantern sprite adds at most 255 x alpha per channel through the lighter blend"
+   },
+   "PRE_vs_E0_lanterns_pixels_includeCrossPathBaseline": {
+    "all": {
+     "lanterns": 21,
+     "px": 54858,
+     "over2": 32942,
+     "anyDiff": 51653,
+     "max": 136
+    },
+    "outsideZone1": {
+     "lanterns": 18,
+     "px": 46858,
+     "over2": 28231,
+     "anyDiff": 44060,
+     "max": 35
+    },
+    "insideZone1": {
+     "lanterns": 3,
+     "px": 8000,
+     "over2": 4711,
+     "anyDiff": 7593,
+     "max": 136
+    }
+   },
+   "errs": []
+  }
+ },
+ "F2b": {
+  "F2b load reduced, toggle OFF before env-ready": {
+   "envReadyBeforeRelease": false,
+   "firstPaintCaptured": true,
+   "lanternROIs": 21,
+   "lanternAlphaStep": {
+    "lanterns": 21,
+    "maxAlphaDiff": 0.045864431551103674,
+    "maxStepLevels": 11.695,
+    "envLt": 1234,
+    "envLw": 0,
+    "headAlphaSample": 0.11256499565252583,
+    "envAlphaSample": 0.1,
+    "note": "level bound = 255 x |alpha_HEAD - alpha_env|: the lantern sprite adds at most 255 x alpha per channel through the lighter blend"
+   },
+   "PRE_vs_E0_lanterns_pixels_includeCrossPathBaseline": {
+    "all": {
+     "lanterns": 21,
+     "px": 54858,
+     "over2": 32410,
+     "anyDiff": 51531,
+     "max": 136
+    },
+    "outsideZone1": {
+     "lanterns": 18,
+     "px": 46858,
+     "over2": 27612,
+     "anyDiff": 43939,
+     "max": 34
+    },
+    "insideZone1": {
+     "lanterns": 3,
+     "px": 8000,
+     "over2": 4798,
+     "anyDiff": 7592,
+     "max": 136
+    }
+   },
+   "errs": []
+  }
+ },
+ "F3": {
+  "viewPre": "{\"x\":116,\"y\":0,\"w\":1336.5833333333333,\"h\":746,\"scale\":0.4856770833333333,\"baseW\":1336.5833333333333,\"baseH\":746}",
+  "viewFirst": "{\"x\":116,\"y\":0,\"w\":1336.5833333333333,\"h\":746,\"scale\":0.4856770833333333,\"baseW\":1336.5833333333333,\"baseH\":746}",
+  "lanternAlphaStep": {
+   "lanterns": 21,
+   "maxAlphaDiff": 0,
+   "maxStepLevels": 0,
+   "envLt": 1234,
+   "envLw": 0,
+   "headAlphaSample": 0.1,
+   "envAlphaSample": 0.1,
+   "note": "level bound = 255 x |alpha_HEAD - alpha_env|: the lantern sprite adds at most 255 x alpha per channel through the lighter blend"
+  },
+  "PRE_vs_E0_lanterns_pixels_includeCrossPathBaseline": {
+   "all": {
+    "lanterns": 21,
+    "px": 54858,
+    "over2": 32942,
+    "anyDiff": 51653,
+    "max": 136
+   },
+   "outsideZone1": {
+    "lanterns": 18,
+    "px": 46858,
+    "over2": 28231,
+    "anyDiff": 44060,
+    "max": 35
+   },
+   "insideZone1": {
+    "lanterns": 3,
+    "px": 8000,
+    "over2": 4711,
+    "anyDiff": 7593,
+    "max": 136
+   }
+  },
+  "lanternMeanInEnv": null,
+  "boardMeanMinMax": [
+   0.05,
+   0.15
+  ],
+  "errs": []
+ }
+}

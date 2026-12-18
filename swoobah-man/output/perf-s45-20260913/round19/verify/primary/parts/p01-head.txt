@@ -1,0 +1,18 @@
+VERDICT: FAIL - 4 BLOCKERS, 3 MAJORS, 6 MINORS. Round 19 is BLOCKED, but not by the build: every build
+defect the brief asked about is fixed or GREEN on my own runs (items 1, 2, 4, 5, 6, 7, U1). The four
+blockers are three CRITERION defects of my own brief (A4 line below HEAD at saturation; ITEM 3 must-fail
+and phone-body line; A7 must-fail line) plus missing LAYER A coverage. ESC-5 needs a user ruling first.
+Primary verifier (Verotty, claude-opus-5-5), 2026-09-23 14:24Z-16:05Z (measurements ended 15:49Z), round19/verify/primary.
+
+VERIFY js/xlplay.js ade7362d (r19) vs round19/BRIEF-R19.md (criterion v6, U1-U8) - round 19
+  1. Acceptance  : FAIL - items 1, 2, 4 (gating) MET and 5, 6, 7, U1 GREEN on my runs; item 3 (gating) NOT
+                   MET (must-fail cannot fire, ESC-1; uncontrolled run GREEN 2 of 3, ESC-2).
+  2. Regression  : PASS (gate diff) - no assertion deleted, widened, downgraded or harness-conditioned
+                   outside U1-U8 / item 1; HEAD executes per clause (S44 18 scored + 11 N-A; dispagree 13 N-A).
+  3. Security    : PASS - dunder exports 38 = 38 identical, URL switch set identical, location/storage/eval
+                   sites 2 = 2, __s41DispOff grep 0; no new setter, no money path touched.
+  4. Performance : FAIL - A4 RED at saturation (71.96-71.99 MiB vs 65 and vs HEAD 65.032); A7 INVALID;
+                   A2/A5/A6/phone NOT REACHED; LAYER B not run. A1 1 pair GREEN, A3 GREEN (reproduced).
+  VERDICT: FAIL (blockers: A4 criterion, item-3 criterion, A7 criterion, LAYER A coverage)
+  NEXT: the user rules on ESC-5 (options a / b / c below) and ratifies the ESC-1..4 criterion repairs;
+        only then a round 20.

@@ -1,0 +1,712 @@
+[
+  {
+    "kind": "bitmap",
+    "firstAfterReset": {
+      "builds": 0,
+      "ds": 0
+    },
+    "builds": 47,
+    "blits": 299,
+    "direct": [
+      0,
+      50
+    ],
+    "directRows": [
+      {
+        "clock": 0,
+        "view": [
+          116,
+          0
+        ],
+        "lag": -6.216031977385886,
+        "state": {
+          "frame": 9,
+          "current": {
+            "scale": 0.4878550727319615,
+            "x": 113,
+            "y": -2,
+            "held": false,
+            "closed": false
+          },
+          "old": {
+            "scale": 0.48812982313516734,
+            "x": 112,
+            "y": -2,
+            "held": false,
+            "closed": false
+          },
+          "build": null
+        }
+      },
+      {
+        "clock": 50,
+        "view": [
+          116,
+          0
+        ],
+        "lag": -6.070886678945215,
+        "state": {
+          "frame": 10,
+          "current": {
+            "scale": 0.4878550727319615,
+            "x": 113,
+            "y": -2,
+            "held": false,
+            "closed": false
+          },
+          "old": {
+            "scale": 0.48812982313516734,
+            "x": 112,
+            "y": -2,
+            "held": false,
+            "closed": false
+          },
+          "build": {
+            "start": 10,
+            "slices": 1,
+            "pending": true,
+            "scale": 0.48586639175331364,
+            "x": 116,
+            "y": 0
+          }
+        }
+      }
+    ],
+    "maxE": 0.48346232532264416,
+    "badBlit": 0,
+    "fallbackBlits": 0,
+    "paintsLast": {
+      "bitmap": 1,
+      "offbitmap": 2,
+      "canvas": 2,
+      "offscreen": 2
+    },
+    "bitmap": {
+      "created": 53,
+      "closed": 51,
+      "live": 2,
+      "maxLive": 3,
+      "doubleClose": 0,
+      "useAfterClose": 0
+    },
+    "final": {
+      "frame": 309,
+      "current": {
+        "scale": 0.4855107449919777,
+        "x": 116,
+        "y": 0,
+        "held": true,
+        "closed": false
+      },
+      "old": null,
+      "build": {
+        "start": 309,
+        "slices": 1,
+        "pending": true,
+        "adopt": 310,
+        "scale": 0.4858155710550231,
+        "x": 116,
+        "y": 0
+      }
+    },
+    "errors": []
+  },
+  {
+    "kind": "offbitmap",
+    "firstAfterReset": {
+      "builds": 0,
+      "ds": 0
+    },
+    "builds": 47,
+    "blits": 296,
+    "direct": [
+      0,
+      50,
+      6450,
+      9900,
+      13650
+    ],
+    "directRows": [
+      {
+        "clock": 0,
+        "view": [
+          116,
+          0
+        ],
+        "lag": -5.853784153670464,
+        "state": {
+          "frame": 20,
+          "current": {
+            "scale": 0.4877281474003997,
+            "x": 113,
+            "y": -2,
+            "held": true,
+            "closed": false
+          },
+          "old": null,
+          "build": null
+        }
+      },
+      {
+        "clock": 50,
+        "view": [
+          116,
+          0
+        ],
+        "lag": -5.708638855229793,
+        "state": {
+          "frame": 21,
+          "current": {
+            "scale": 0.4877281474003997,
+            "x": 113,
+            "y": -2,
+            "held": true,
+            "closed": false
+          },
+          "old": null,
+          "build": {
+            "start": 21,
+            "slices": 1,
+            "pending": true,
+            "adopt": 22,
+            "scale": 0.48586639175331364,
+            "x": 116,
+            "y": 0
+          }
+        }
+      },
+      {
+        "clock": 6450,
+        "view": [
+          114,
+          -1
+        ],
+        "lag": -0.5143893918798076,
+        "state": {
+          "frame": 149,
+          "current": {
+            "scale": 0.486891258762141,
+            "x": 114,
+            "y": -1,
+            "held": true,
+            "closed": false
+          },
+          "old": null,
+          "build": {
+            "start": 148,
+            "slices": 2,
+            "pending": true,
+            "adopt": 150,
+            "scale": 0.4866239036337505,
+            "x": 114,
+            "y": -1
+          }
+        }
+      },
+      {
+        "clock": 9900,
+        "view": [
+          119,
+          2
+        ],
+        "lag": 0.007696049231768667,
+        "state": {
+          "frame": 218,
+          "current": {
+            "scale": 0.483624020532557,
+            "x": 118,
+            "y": 2,
+            "held": true,
+            "closed": false
+          },
+          "old": null,
+          "build": {
+            "start": 217,
+            "slices": 2,
+            "pending": true,
+            "adopt": 219,
+            "scale": 0.4835382342335002,
+            "x": 119,
+            "y": 2
+          }
+        }
+      },
+      {
+        "clock": 13650,
+        "view": [
+          117,
+          1
+        ],
+        "lag": -0.0064218010981046065,
+        "state": {
+          "frame": 293,
+          "current": {
+            "scale": 0.4843781668601645,
+            "x": 118,
+            "y": 1,
+            "held": true,
+            "closed": false
+          },
+          "old": null,
+          "build": {
+            "start": 292,
+            "slices": 2,
+            "pending": true,
+            "adopt": 294,
+            "scale": 0.4844629229738749,
+            "x": 117,
+            "y": 1
+          }
+        }
+      }
+    ],
+    "maxE": 0.48346232532264416,
+    "badBlit": 0,
+    "fallbackBlits": 2,
+    "paintsLast": {
+      "bitmap": 2,
+      "offbitmap": 1,
+      "canvas": 2,
+      "offscreen": 2
+    },
+    "bitmap": {
+      "created": 54,
+      "closed": 52,
+      "live": 2,
+      "maxLive": 3,
+      "doubleClose": 0,
+      "useAfterClose": 0
+    },
+    "final": {
+      "frame": 320,
+      "current": {
+        "scale": 0.4855107449919777,
+        "x": 116,
+        "y": 0,
+        "held": true,
+        "closed": false
+      },
+      "old": null,
+      "build": {
+        "start": 320,
+        "slices": 1,
+        "pending": true,
+        "adopt": 321,
+        "scale": 0.4858155710550231,
+        "x": 116,
+        "y": 0
+      }
+    },
+    "errors": []
+  },
+  {
+    "kind": "canvas",
+    "firstAfterReset": {
+      "builds": 0,
+      "ds": 0
+    },
+    "builds": 47,
+    "blits": 293,
+    "direct": [
+      0,
+      50,
+      5700,
+      7200,
+      7350,
+      9900,
+      12250,
+      12600
+    ],
+    "directRows": [
+      {
+        "clock": 0,
+        "view": [
+          116,
+          0
+        ],
+        "lag": -6.959738043356893,
+        "state": {
+          "frame": 31,
+          "current": {
+            "scale": 0.4881156543913341,
+            "x": 112,
+            "y": -2,
+            "held": true,
+            "closed": false
+          },
+          "old": null,
+          "build": null
+        }
+      },
+      {
+        "clock": 50,
+        "view": [
+          116,
+          0
+        ],
+        "lag": -6.814592744916222,
+        "state": {
+          "frame": 32,
+          "current": {
+            "scale": 0.4881156543913341,
+            "x": 112,
+            "y": -2,
+            "held": true,
+            "closed": false
+          },
+          "old": null,
+          "build": {
+            "start": 32,
+            "slices": 1,
+            "pending": true,
+            "adopt": 33,
+            "scale": 0.48586639175331364,
+            "x": 116,
+            "y": 0
+          }
+        }
+      },
+      {
+        "clock": 5700,
+        "view": [
+          113,
+          -1
+        ],
+        "lag": -0.5285815755557952,
+        "state": {
+          "frame": 145,
+          "current": {
+            "scale": 0.48752462344149855,
+            "x": 113,
+            "y": -1,
+            "held": true,
+            "closed": false
+          },
+          "old": null,
+          "build": {
+            "start": 144,
+            "slices": 2,
+            "pending": true,
+            "adopt": 146,
+            "scale": 0.48725256727041244,
+            "x": 113,
+            "y": -1
+          }
+        }
+      },
+      {
+        "clock": 7200,
+        "view": [
+          115,
+          0
+        ],
+        "lag": -0.6057646388601259,
+        "state": {
+          "frame": 175,
+          "current": {
+            "scale": 0.4861936731232076,
+            "x": 115,
+            "y": 0,
+            "held": true,
+            "closed": false
+          },
+          "old": null,
+          "build": {
+            "start": 174,
+            "slices": 2,
+            "pending": true,
+            "adopt": 176,
+            "scale": 0.4858939836871886,
+            "x": 115,
+            "y": 0
+          }
+        }
+      },
+      {
+        "clock": 7350,
+        "view": [
+          115,
+          0
+        ],
+        "lag": 0.39425479751886455,
+        "state": {
+          "frame": 178,
+          "current": {
+            "scale": 0.4856914054486235,
+            "x": 116,
+            "y": 0,
+            "held": false,
+            "closed": false
+          },
+          "old": null,
+          "build": null
+        }
+      },
+      {
+        "clock": 9900,
+        "view": [
+          119,
+          2
+        ],
+        "lag": 0.007696049231768667,
+        "state": {
+          "frame": 229,
+          "current": {
+            "scale": 0.483624020532557,
+            "x": 118,
+            "y": 2,
+            "held": true,
+            "closed": false
+          },
+          "old": null,
+          "build": {
+            "start": 228,
+            "slices": 2,
+            "pending": true,
+            "adopt": 230,
+            "scale": 0.4835382342335002,
+            "x": 119,
+            "y": 2
+          }
+        }
+      },
+      {
+        "clock": 12250,
+        "view": [
+          119,
+          2
+        ],
+        "lag": 0.5186022528787745,
+        "state": {
+          "frame": 276,
+          "current": {
+            "scale": 0.48327694551661493,
+            "x": 119,
+            "y": 2,
+            "held": true,
+            "closed": false
+          },
+          "old": null,
+          "build": {
+            "start": 275,
+            "slices": 2,
+            "pending": true,
+            "adopt": 277,
+            "scale": 0.4835452684257696,
+            "x": 119,
+            "y": 2
+          }
+        }
+      },
+      {
+        "clock": 12600,
+        "view": [
+          119,
+          2
+        ],
+        "lag": -0.32129023513008637,
+        "state": {
+          "frame": 283,
+          "current": {
+            "scale": 0.483739320277107,
+            "x": 118,
+            "y": 2,
+            "held": false,
+            "closed": false
+          },
+          "old": null,
+          "build": null
+        }
+      }
+    ],
+    "maxE": 0.48346232532264416,
+    "badBlit": 0,
+    "fallbackBlits": 0,
+    "paintsLast": {
+      "bitmap": 2,
+      "offbitmap": 2,
+      "canvas": 1,
+      "offscreen": 2
+    },
+    "bitmap": {
+      "created": 0,
+      "closed": 0,
+      "live": 0,
+      "maxLive": 0,
+      "doubleClose": 0,
+      "useAfterClose": 0
+    },
+    "final": {
+      "frame": 331,
+      "current": {
+        "scale": 0.4855107449919777,
+        "x": 116,
+        "y": 0,
+        "held": true,
+        "closed": false
+      },
+      "old": null,
+      "build": {
+        "start": 331,
+        "slices": 1,
+        "pending": true,
+        "adopt": 332,
+        "scale": 0.4858155710550231,
+        "x": 116,
+        "y": 0
+      }
+    },
+    "errors": []
+  },
+  {
+    "kind": "offscreen",
+    "firstAfterReset": {
+      "builds": 0,
+      "ds": 0
+    },
+    "builds": 47,
+    "blits": 297,
+    "direct": [
+      0,
+      50,
+      7200,
+      7350
+    ],
+    "directRows": [
+      {
+        "clock": 0,
+        "view": [
+          116,
+          0
+        ],
+        "lag": -6.965350826685153,
+        "state": {
+          "frame": 18,
+          "current": {
+            "scale": 0.4881176210129072,
+            "x": 112,
+            "y": -2,
+            "held": true,
+            "closed": false
+          },
+          "old": null,
+          "build": null
+        }
+      },
+      {
+        "clock": 50,
+        "view": [
+          116,
+          0
+        ],
+        "lag": -6.8202055282444825,
+        "state": {
+          "frame": 19,
+          "current": {
+            "scale": 0.4881176210129072,
+            "x": 112,
+            "y": -2,
+            "held": true,
+            "closed": false
+          },
+          "old": null,
+          "build": {
+            "start": 19,
+            "slices": 1,
+            "pending": true,
+            "adopt": 20,
+            "scale": 0.48586639175331364,
+            "x": 116,
+            "y": 0
+          }
+        }
+      },
+      {
+        "clock": 7200,
+        "view": [
+          115,
+          0
+        ],
+        "lag": -0.6057646388601259,
+        "state": {
+          "frame": 162,
+          "current": {
+            "scale": 0.4861936731232076,
+            "x": 115,
+            "y": 0,
+            "held": true,
+            "closed": false
+          },
+          "old": null,
+          "build": {
+            "start": 161,
+            "slices": 2,
+            "pending": true,
+            "adopt": 163,
+            "scale": 0.4858939836871886,
+            "x": 115,
+            "y": 0
+          }
+        }
+      },
+      {
+        "clock": 7350,
+        "view": [
+          115,
+          0
+        ],
+        "lag": 0.39425479751886455,
+        "state": {
+          "frame": 165,
+          "current": {
+            "scale": 0.4856914054486235,
+            "x": 116,
+            "y": 0,
+            "held": false,
+            "closed": false
+          },
+          "old": null,
+          "build": null
+        }
+      }
+    ],
+    "maxE": 0.48346232532264416,
+    "badBlit": 0,
+    "fallbackBlits": 0,
+    "paintsLast": {
+      "bitmap": 2,
+      "offbitmap": 2,
+      "canvas": 2,
+      "offscreen": 1
+    },
+    "bitmap": {
+      "created": 0,
+      "closed": 0,
+      "live": 0,
+      "maxLive": 0,
+      "doubleClose": 0,
+      "useAfterClose": 0
+    },
+    "final": {
+      "frame": 318,
+      "current": {
+        "scale": 0.4855107449919777,
+        "x": 116,
+        "y": 0,
+        "held": true,
+        "closed": false
+      },
+      "old": null,
+      "build": {
+        "start": 318,
+        "slices": 1,
+        "pending": true,
+        "adopt": 319,
+        "scale": 0.4858155710550231,
+        "x": 116,
+        "y": 0
+      }
+    },
+    "errors": []
+  }
+]

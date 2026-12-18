@@ -1,0 +1,145 @@
+diff --git a/js/xlplay.js b/js/xlplay.js
+index 0e12026..aaeb9f0 100644
+--- a/js/xlplay.js
++++ b/js/xlplay.js
+@@ -1753,7 +1753,7 @@
+       for (q = 0; q < list.length; q++) {
+         d = list[q]; key = s41DispBucketKey(fig, d.cellW);
+         if (rec.loop) {
+-          if (!active[fig] || d.used > active[fig].used) active[fig] = { rw: d.cellW, used: d.used };
++          if (d.demanded && (!active[fig] || d.used > active[fig].used)) active[fig] = { rw: d.cellW, used: d.used };
+         } else if (buckets[key] === undefined || d.used > buckets[key]) buckets[key] = d.used;
+       }
+     }
+@@ -1832,7 +1832,7 @@
+      * so they are built in the budgeted slice before their first use, not at it */
+     if (S41_DISP_LAZY_ONESHOTS && rec.loop && s41DispShotBucket[rec.figure] !== rw) s41DispQueueShots(rec.figure, rw);
+     var d = s41DispFind(rec, rw, rh);
+-    if (d) { d.used = s41DispNow(); if (!rec.loop) d.demanded = true; return d.img ? d : null; }
++    if (d) { d.used = s41DispNow(); d.demanded = true; return d.img ? d : null; }
+     if (S41_DISP_LAZY_ONESHOTS && !rec.loop) {
+       /* (b) a one-shot asked for before its figure's loop was (a paint order the game does not
+        * produce, a harness might): queued, never built here; this frame takes the direct path */
+@@ -3924,10 +3924,10 @@
+    * wider sets (hunter/loom embers, ghost strike, s41 sheets) were
+    * measured at 0.3 ms a draw at 4x and dropped. The plate is boardxl.js's, not reachable here. */
+   var TOUCH_LABEL = /^(dead|live) rope |^player (hot )?hit /;   // 4 rope sheets + the 8 lit/hot `hit` sheets
+-  var TOUCH_PER_CADENCE = 3;                                    // one quarter of the 12-sheet set per due touch; at 16 ms all 12 stay recent inside 64 ms
+-  var TOUCH_CADENCE_MS = 16;                                    // measured winner: zero first-draw spikes at the lowest P95; still time-based, never 3 draws every 238 Hz paint
++  var TOUCH_PER_CADENCE = 3, TOUCH_MAX_PER_PAINT = 12;          // adaptive batch below: 238 Hz stays at 3 per due 16 ms slot
++  var TOUCH_CADENCE_MS = 16, TOUCH_REVISIT_MS = 64;             // GAME-clock schedule: deterministic when a harness pins/replays the clock
+   var TOUCH_SRC = 256, TOUCH_DST = 64;                          // one frame box at the paint's own scale (~1/4), so it is the same cache entry the paint uses
+-  var touchSet = [], touchByLabel = {}, touchLastMs = 0, touchMaxMs = 0, touchDraws = 0, touchPaints = 0, touchLastDraws = 0, touchCursor = 0, touchNextMs = 0, touchActive = false, touchWarmRemaining = 0;
++  var touchSet = [], touchLabels = [], touchByLabel = {}, touchLastMs = 0, touchMaxMs = 0, touchDraws = 0, touchPaints = 0, touchLastDraws = 0, touchLastBatch = 0, touchCursor = 0, touchLastSlot = null, touchActive = false, touchWarmRemaining = 0, touchLastLabels = [], touchLastClockMs = 0;
+   /* dev only: `?touch=off` is the no-residency control; `?touchms=N` isolates cadence without another source edit. */
+   var touchQuery = root.location ? root.location.search || '' : '';
+   var touchOff = /[?&]touch=off(&|$)/.test(touchQuery);
+@@ -3938,41 +3938,50 @@
+   function touchSheet(img, label) {
+     if (!img || typeof img !== 'object') return;
+     var prev = touchByLabel[label];
+-    if (prev) { var at = touchSet.indexOf(prev); if (at >= 0) touchSet.splice(at, 1); }
+-    touchByLabel[label] = img;
+-    touchSet.push(img);
++    if (prev) { var at = touchSet.indexOf(prev); if (at >= 0) { touchSet.splice(at, 1); touchLabels.splice(at, 1); } }
++    touchByLabel[label] = img; img.__s45TouchLabel = label; // diagnostic identity; no draw path reads it
++    var put = 0; while (put < touchLabels.length && touchLabels[put] < label) put += 1;
++    touchSet.splice(put, 0, img); touchLabels.splice(put, 0, label); // image arrival order is not paint order
+     touchWarmRemaining = touchSet.length;   // a replacement image has never been resident on this canvas
+-    touchNextMs = 0;
++    touchLastSlot = null;
+   }
+   function touchResident(ctx) {
+     if (touchOff || !touchSet.length || !ctx || typeof ctx.drawImage !== 'function') return;
+-    var now = root.performance ? root.performance.now() : play.clockMs;
+-    var active = roundRunning();
+-    if (active && !touchActive) { touchWarmRemaining = touchSet.length; touchNextMs = 0; }
++    var clock = play.clockMs, slot = Math.floor(clock / TOUCH_CADENCE_MS), active = roundRunning();
++    if (active && !touchActive) {
++      touchWarmRemaining = touchSet.length; touchLastSlot = null; touchLastClockMs = clock; touchCursor = 0;
++    }
+     touchActive = active;
+-    if (!active && touchWarmRemaining <= 0) { touchLastDraws = 0; return; }
+-    if (now < touchNextMs) { touchLastDraws = 0; return; }
+-    touchPaints += 1;
+-    var t0 = now, i, n = touchDraws;
+-    ctx.save();
+-    ctx.globalCompositeOperation = 'destination-over';   // under the opaque plate: dst + src * (1 - 1) = dst
+-    ctx.globalAlpha = 1;
+-    ctx.imageSmoothingEnabled = true;
+-    ctx.imageSmoothingQuality = 'high';
+-    for (i = 0; i < TOUCH_PER_CADENCE && i < touchSet.length; i++) {
+-      touchCursor = (touchCursor + 1) % touchSet.length;
+-      var im = touchSet[touchCursor], w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
+-      if (!(w > 0 && h > 0)) continue;
+-      try {
+-        ctx.drawImage(im, 0, 0, Math.min(TOUCH_SRC, w), Math.min(TOUCH_SRC, h), 0, 0, TOUCH_DST, TOUCH_DST);
+-        touchDraws += 1;
+-        if (touchWarmRemaining > 0) touchWarmRemaining -= 1;
+-      } catch (e) { /* not drawable yet — it pays at first use, as before */ }
++    if (!active && touchWarmRemaining <= 0) { touchLastDraws = 0; touchLastLabels = []; return; }
++    if (touchLastSlot === slot && touchWarmRemaining <= 0) { touchLastDraws = 0; touchLastLabels = []; return; }
++    var gap = touchLastSlot === null ? TOUCH_CADENCE_MS : Math.max(TOUCH_CADENCE_MS, Math.abs(clock - touchLastClockMs));
++    var opportunities = Math.max(1, Math.floor(TOUCH_REVISIT_MS / gap));
++    var batch = Math.min(TOUCH_MAX_PER_PAINT, Math.max(TOUCH_PER_CADENCE, Math.ceil(touchSet.length / opportunities)));
++    touchLastSlot = slot; touchLastClockMs = clock; touchLastBatch = batch; touchPaints += 1;
++    var t0 = root.performance ? root.performance.now() : 0, i, n = touchDraws, saved = false, labels = [];
++    try {
++      ctx.save(); saved = true;
++      ctx.globalCompositeOperation = 'destination-over';   // under the opaque plate: dst + src * (1 - 1) = dst
++      ctx.globalAlpha = 1;
++      ctx.imageSmoothingEnabled = true;
++      ctx.imageSmoothingQuality = 'high';
++      var start = (((slot % 4) + 4) % 4) * TOUCH_PER_CADENCE; // four deterministic label-sorted quarters
++      for (i = 0; i < batch && i < touchSet.length; i++) {
++        touchCursor = (start + i) % touchSet.length;
++        var im = touchSet[touchCursor], w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
++        if (!(w > 0 && h > 0)) continue;
++        try {
++          ctx.drawImage(im, 0, 0, Math.min(TOUCH_SRC, w), Math.min(TOUCH_SRC, h), 0, 0, TOUCH_DST, TOUCH_DST);
++          touchDraws += 1; labels.push(touchLabels[touchCursor]);
++          if (touchWarmRemaining > 0) touchWarmRemaining -= 1;
++        } catch (e) { /* not drawable yet — it pays at first use, as before */ }
++      }
++    } catch (e) { /* residency is opportunistic: never escape into paint ownership */ }
++    finally {
++      if (saved) { try { ctx.restore(); } catch (e) { /* a broken probe context cannot strand the game */ } }
++      if (root.performance) { touchLastMs = root.performance.now() - t0; if (touchLastMs > touchMaxMs) touchMaxMs = touchLastMs; }
++      touchLastDraws = touchDraws - n; touchLastLabels = labels;
+     }
+-    ctx.restore();
+-    touchNextMs = now + TOUCH_CADENCE_MS;
+-    if (root.performance) { touchLastMs = root.performance.now() - t0; if (touchLastMs > touchMaxMs) touchMaxMs = touchLastMs; }
+-    touchLastDraws = touchDraws - n;
+   }
+ 
+   function exportSprite(canvas, label, assign) {
+@@ -5912,13 +5921,12 @@
+         drawHunter(ctx, hp[0], hp[1], cellPx(hg.a[0], hg.a[1]));
+       }
+     } finally {
+-      /* Residency is a target-canvas side effect even though destination-over changes no pixel.
+-       * Record it AFTER every visible actor so source switching cannot change that frame's raster. */
+-      touchResident(ctx);
+       s41DispPaintDepth -= 1;
+       if (s41DispPaintDepth === 0) {
+         s41DispShotDeadline = 0; s41DispShotAttempted = false;
+       }
++      /* Residency runs only after ownership/deadline bookkeeping is restored. It is non-throwing. */
++      touchResident(ctx);
+     }
+   }
+ 
+@@ -6270,8 +6278,10 @@
+                 hunterClipLoaded: art.hclipLoaded,
+                 ghostClips: ghostClipsReady(), ghostClipLoaded: art.ghostClipLoaded,
+                 /* S45: the resident touch — sheets in the fixed set, draws in the last paint, its cost, the worst paint */
+-                touch: { off: touchOff, perCadence: TOUCH_PER_CADENCE, cadenceMs: TOUCH_CADENCE_MS, set: touchSet.length,
+-                         draws: touchLastDraws, totalDraws: touchDraws, warmRemaining: touchWarmRemaining,
++                touch: { off: touchOff, perCadence: TOUCH_PER_CADENCE, maxPerPaint: TOUCH_MAX_PER_PAINT, batch: touchLastBatch,
++                         cadenceMs: TOUCH_CADENCE_MS, revisitMs: TOUCH_REVISIT_MS, clock: 'play', set: touchSet.length,
++                         draws: touchLastDraws, labels: touchLastLabels.slice(), clockMs: touchLastClockMs,
++                         totalDraws: touchDraws, warmRemaining: touchWarmRemaining,
+                          lastMs: Math.round(touchLastMs * 1000) / 1000, maxMs: Math.round(touchMaxMs * 1000) / 1000, paints: touchPaints } };
+       r.all = r.player && r.hunter && r.loom && r.ghosts && r.rope && r.pellets && r.clips && r.hunterClips && r.ghostClips;
+       return r;

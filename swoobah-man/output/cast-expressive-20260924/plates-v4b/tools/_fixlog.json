@@ -1,0 +1,78 @@
+{
+ "side/stub-L": {
+  "core": "alpha>=250 opened 2, largest, filled",
+  "core_texels": 7417,
+  "texels_lowered": 6596,
+  "alpha_sum_removed": 228089,
+  "texels_kept_outside_core": 409
+ },
+ "front/cloak-L": {
+  "ghost_texels_removed": 515,
+  "ghost_alpha_max": 21,
+  "spike_texels": 0,
+  "components_a16_before": 6,
+  "components_a1_before": 5
+ },
+ "front/cloak-R": {
+  "ghost_texels_removed": 382,
+  "ghost_alpha_max": 16,
+  "spike_texels": 13,
+  "components_a16_before": 3,
+  "components_a1_before": 5,
+  "erode": "SKIPPED: BLOCKED: eroding the collar corner opened a gap at the hood junction in 28 idle frames (max 238/255, seen); the corner is part of the idle look. Pose-level fix (rigotty)."
+ },
+ "front/hood": {
+  "ghost_texels_removed": 728,
+  "ghost_alpha_max": 9,
+  "spike_texels": 0,
+  "components_a16_before": 2,
+  "components_a1_before": 3,
+  "final_capped_texels": 1
+ },
+ "back/cloak": {
+  "ghost_texels_removed": 965,
+  "ghost_alpha_max": 15,
+  "spike_texels": 0,
+  "components_a16_before": 2,
+  "components_a1_before": 5,
+  "erode": "SKIPPED: BLOCKED: the run texels (collar side edge) lie under the hood AA fringe at rest (median remaining transmittance 119/255): any erosion changes the rest outline. Pose-level fix (rigotty).",
+  "final_capped_texels": 1
+ },
+ "front/stub-R": {
+  "erode": "SKIPPED: hand end is visible in idle f0 (hidden only in the rest pose); R2-inherited sleeve run, not in the r3b brief"
+ },
+ "side/cloak-L": {
+  "erode_seed_texels": 136,
+  "erode_changed_texels": 676,
+  "erode_changed_visible_texels": 0,
+  "erode_alpha_removed": 167182,
+  "erode_max_depth": 11.0,
+  "params": {
+   "VT": 8,
+   "G0": 2,
+   "GR": 10,
+   "method": "pull",
+   "close": 0
+  }
+ },
+ "front/stub-L": {
+  "erode": "SKIPPED: hand end is visible in idle f0 (hidden only in the rest pose); R2-inherited sleeve run, not in the r3b brief"
+ },
+ "back/stub-R": {
+  "erode": "SKIPPED: hand end is visible in idle f0 (hidden only in the rest pose); R2-inherited sleeve run, not in the r3b brief"
+ },
+ "side/cloak-R": {
+  "erode_seed_texels": 86,
+  "erode_changed_texels": 1036,
+  "erode_changed_visible_texels": 0,
+  "erode_alpha_removed": 254474,
+  "erode_max_depth": 11.0,
+  "params": {
+   "VT": 8,
+   "G0": 2,
+   "GR": 10,
+   "method": "pull",
+   "close": 0
+  }
+ }
+}

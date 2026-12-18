@@ -1,0 +1,104 @@
+{
+ "variant": "ctl_cut_body",
+ "jsonDir": "art/s10-muzzle/ctl_cut_body",
+ "sources": {
+  "cannon_bl.json": "b8cff2892dba5f6d024f745e58aebec8b5f970a05c5b99654a1a3b9ba463d88d",
+  "cannon_br.json": "577324a3b7a2504810315ed59d2a643699391d7b9626e82f761b257c431039c9",
+  "cannon_phone.json": "029b1283edf15fc99db4f476a6c043f9c6302df078e6b11a81b3e9ba077bb5e2",
+  "impact.json": "4c2aa9b1bdd3eb58871c5629ae43c4436ca0f091c02e41774b5968d2a26ff1ce"
+ },
+ "dtMs": 16.666666666666668,
+ "cases": [
+  {
+   "id": "desktop-turbo",
+   "gun": "bl",
+   "viewport": {
+    "width": 1440,
+    "height": 900,
+    "deviceScaleFactor": 1
+   },
+   "canvas": {
+    "W": 1456,
+    "H": 282,
+    "ox": -8,
+    "oy": 519,
+    "dpr": 1
+   },
+   "step": 150,
+   "shots": 10,
+   "turbo": true,
+   "flip": null,
+   "frames": 137,
+   "keptFrames": 60,
+   "stats": {
+    "px": 410592,
+    "frames": 137,
+    "maxTrans": 42,
+    "maxFlashes": 21,
+    "capped": false,
+    "argPx": 205378,
+    "maxRedTrans": 0,
+    "maxRedFlashes": 0,
+    "redCapped": false,
+    "argRedPx": -1,
+    "pxFail": 7961,
+    "pxRedFail": 0,
+    "pxWithGeneral": 7976,
+    "pxWithAnyTransition": 7976,
+    "pxWithRed": 0,
+    "pxSatRedGamma": 0,
+    "pxSatRedLinear": 368,
+    "pxSaturatedRedSeen": 368,
+    "nanSamples": 0,
+    "badTimes": 0,
+    "pass": false
+   },
+   "sc232_perPixel": "FAIL",
+   "area": {
+    "field": {
+     "css": [
+      341,
+      256
+     ],
+     "dev": [
+      341,
+      256
+     ],
+     "which": "341x256 CSS"
+    },
+    "generalWorst": 8.494,
+    "redWorst": 0,
+    "generalAt": {
+     "x": 0,
+     "y": 536
+    },
+    "redAt": null
+   },
+   "sc231": "PASS (area escape: flashing area < 25 % of the field)",
+   "hist": {
+    "1": 15,
+    "14": 3818,
+    "15": 2374,
+    "16": 2,
+    "27": 167,
+    "28": 1336,
+    "29": 136,
+    "41": 101,
+    "42": 27
+   },
+   "rhist": {},
+   "worst": {
+    "x": 82,
+    "y": 141
+   },
+   "clipStarts": 20,
+   "clips": [
+    "fire_turbo",
+    "muzzle_a",
+    "muzzle_b"
+   ],
+   "maxDeviation": 1.6653345369377348e-16,
+   "pageErrs": []
+  }
+ ]
+}

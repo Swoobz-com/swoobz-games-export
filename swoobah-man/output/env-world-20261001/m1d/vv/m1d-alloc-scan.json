@@ -1,0 +1,113 @@
+{
+ "v7c": {
+  "manageZones": {
+   "closures": 1,
+   "arrayLiterals": 1,
+   "objectLiterals": 0,
+   "joins": 0,
+   "forEachCalls": 1
+  },
+  "zoneEvs": {
+   "closures": 0,
+   "arrayLiterals": 1,
+   "objectLiterals": 1,
+   "joins": 0,
+   "forEachCalls": 0
+  },
+  "drawBack": {
+   "closures": 13,
+   "arrayLiterals": 0,
+   "objectLiterals": 0,
+   "joins": 0,
+   "forEachCalls": 2
+  },
+  "drawMid": {
+   "closures": 1,
+   "arrayLiterals": 0,
+   "objectLiterals": 0,
+   "joins": 0,
+   "forEachCalls": 0
+  },
+  "drawFront": {
+   "closures": 3,
+   "arrayLiterals": 0,
+   "objectLiterals": 0,
+   "joins": 0,
+   "forEachCalls": 1
+  },
+  "drawFlash": {
+   "closures": 0,
+   "arrayLiterals": 0,
+   "objectLiterals": 0,
+   "joins": 0,
+   "forEachCalls": 0
+  },
+  "laneClip": {
+   "closures": 0,
+   "arrayLiterals": 1,
+   "objectLiterals": 0,
+   "joins": 1,
+   "forEachCalls": 0
+  },
+  "eachZone": {
+   "closures": 0,
+   "arrayLiterals": 0,
+   "objectLiterals": 0,
+   "joins": 0,
+   "forEachCalls": 0
+  }
+ },
+ "v7d": {
+  "manageZones": {
+   "closures": 0,
+   "arrayLiterals": 0,
+   "objectLiterals": 0,
+   "joins": 0,
+   "forEachCalls": 0
+  },
+  "zoneEvs": {
+   "closures": 0,
+   "arrayLiterals": 0,
+   "objectLiterals": 1,
+   "joins": 0,
+   "forEachCalls": 0
+  },
+  "drawBack": {
+   "closures": 0,
+   "arrayLiterals": 0,
+   "objectLiterals": 0,
+   "joins": 0,
+   "forEachCalls": 0
+  },
+  "drawMid": {
+   "closures": 0,
+   "arrayLiterals": 0,
+   "objectLiterals": 0,
+   "joins": 0,
+   "forEachCalls": 0
+  },
+  "drawFront": {
+   "closures": 0,
+   "arrayLiterals": 0,
+   "objectLiterals": 0,
+   "joins": 0,
+   "forEachCalls": 0
+  },
+  "drawFlash": {
+   "closures": 0,
+   "arrayLiterals": 0,
+   "objectLiterals": 0,
+   "joins": 0,
+   "forEachCalls": 0
+  },
+  "laneClip": {
+   "closures": 0,
+   "arrayLiterals": 1,
+   "objectLiterals": 0,
+   "joins": 0,
+   "forEachCalls": 0
+  },
+  "eachZone": "absent"
+ },
+ "note": "static scan of the per-frame functions; v7d zoneEvs keeps one object literal on the poses() diagnostic branch only (reuse false), never on a frame"
+}

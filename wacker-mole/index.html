@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WACKER MOLE — greybox</title>
+<!-- inline favicon: kills a permanent 404 so any future one is a real signal -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 fill=%22%230B0D14%22/%3E%3Ccircle cx=%228%22 cy=%229%22 r=%224%22 fill=%22%23FF7A1A%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">SW<span>OO</span>BZ</div>
+  <div class="titleblock">
+    <h1>WACKER MOLE</h1>
+    <p class="sub">working title · the frame only</p>
+  </div>
+  <div class="chip">16-BIT CREW + ROOFTOP + COMIC IMPACT · sound wired</div>
+  <!-- The label is written by game.js from the PERSISTED preference, not from
+       this markup, so a muted player who reloads does not see a speaker that
+       lies for a frame. Hidden in landscape — see the note in styles.css. -->
+  <button id="sfx" class="mini" title="sound on / off" aria-label="sound on or off">🔊</button>
+</header>
+
+<main class="stage">
+
+  <section class="boardwrap">
+    <div class="boardhead">
+      <div class="beatno">BEAT <span id="beat">0</span></div>
+      <div class="prompt" id="prompt">pick one, or skip and wait for the next crew</div>
+    </div>
+
+    <!-- THE CLIMB METER. It is a view of the BANK, not of a streak — which is
+         exactly why it cannot be farmed. Filling it is 48% for every policy. -->
+    <div class="meterwrap" id="meterwrap">
+      <div class="meterhead">
+        <span class="meterlabel">THE CLIMB</span>
+        <span class="meterhint" id="meterhint">fill to 2.00&times; &rarr; nine more pops, your total hidden</span>
+      </div>
+      <div class="metertrack">
+        <div class="meterfill" id="meterfill"></div>
+        <!-- NINE segments, one per pop. Outside the climb the count is arbitrary
+             (the bar is a view of the bank); inside it, each clean pop advances
+             exactly one segment, which is the only reason the bar can be read
+             as progress at all — see the C4 note in game.js. -->
+        <div class="meterticks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="metergoal" id="metergoal">2.00&times;</div>
+      </div>
+      <!-- THE ONE SENTENCE THAT HAS TO BE TRUE. This markup is overwritten by
+           syncClimb() the instant the button becomes visible, so it is only ever
+           seen for a frame — which is exactly why it must say the same thing the
+           live copy says. It used to promise something kinder than the code did. -->
+      <button class="climbbtn" id="climbbtn" hidden>RISK YOUR BANK FOR NINE MORE POPS<span class="climbrisk">your bank goes back on the table &mdash; a fox takes all of it</span><span class="climbsub">stop any time and keep what you have</span></button>
+    </div>
+
+    <div class="board" id="board"></div>
+
+    <!-- SKIP's label is written by syncMeters(): inside the climb this same
+         button is STEP DOWN, which leaves the feature and keeps the bank. The
+         label is in its own span so the keycap and the hint survive the swap. -->
+    <div class="actions">
+      <button id="skip" class="btn ghost"><span id="skiplabel">SKIP</span> <kbd>S</kbd><span class="hint" id="skiphint">free · nobody gets hit</span></button>
+      <button id="collect" class="btn cash">COLLECT <kbd>C</kbd><span class="hint" id="collecthint">take 0.96×</span></button>
+    </div>
+
+    <div class="idlebar"><div id="idlefill"></div></div>
+    <div class="idlenote" id="idlenote">the % on each crew member is the chance that whack is clean · stand still and the crew duck by themselves — three times and the round pays out</div>
+  </section>
+
+  <aside class="rail">
+    <div class="meter">
+      <div class="label">YOUR BANK</div>
+      <div class="bank" id="bank">0.96×</div>
+      <div class="cash" id="cash">worth 0.96</div>
+    </div>
+
+    <div class="stakerow">
+      <div class="label">STAKE</div>
+      <div class="stakectl">
+        <button id="stakedown" class="mini">−</button>
+        <span id="stake">1.00</span>
+        <button id="stakeup" class="mini">+</button>
+      </div>
+    </div>
+
+    <button id="newround" class="btn new">NEW ROUND</button>
+
+    <div class="seedrow">
+      <div class="label">SEED</div>
+      <input id="seed" value="swoobz-1" spellcheck="false">
+    </div>
+
+    <div class="receiptbox">
+      <div class="label">RECEIPT <span class="tiny">every draw, as it happened</span></div>
+      <pre id="receipt">drop a stake to start.</pre>
+    </div>
+
+    <div class="rules">
+      <div class="label">THE WHOLE RULE</div>
+      <p>A crew member wears the multiplier you land on. The chance it is clean
+         is <b>your bank ÷ their number</b> — nothing else. So a bigger jump is a
+         longer shot in exactly the same proportion, and no choice here is worth
+         more than any other choice. Pick the shape of run you want.</p>
+      <p class="tiny">Chance of ever seeing any multiplier X is 0.96 ÷ X, whatever route you take.</p>
+      <p class="climbrule"><b>THE CLIMB.</b> Get your bank to 2.00&times; and you can put it back on the
+        table for nine more whacks in a row &mdash; but with your total <b>hidden</b> while you climb.
+        Each pop still shows its own odds; only the running number is covered. Stop whenever you like
+        and it is revealed. A fox in the climb takes <b>everything</b>, including the bank you rode in
+        with &mdash; that is what "back on the table" means, and it is why the nerve is the game.</p>
+    </div>
+  </aside>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card" id="overlaycard">
+    <div class="big" id="overtitle">FOX</div>
+    <div class="small" id="overtext">the sweater came off</div>
+    <button class="btn new" id="overbtn">NEW ROUND</button>
+  </div>
+</div>
+
+<script src="js/math.js"></script>
+<script src="js/round.js"></script>
+<!-- BEFORE game.js, which aliases window.WackerAudio at parse time. It builds no
+     AudioContext at load (on file:// that yields a suspended context and a
+     console warning before the player has touched anything) — the first gesture
+     lights it, and every public cue is a silent no-op if this machine has no
+     audio at all, so game.js needs no guards around any of its calls. -->
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

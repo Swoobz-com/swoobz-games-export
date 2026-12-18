@@ -1,0 +1,43 @@
+{
+	"skeleton": {
+		"hash": "",
+		"spine": "4.2.43",
+		"x": 0,
+		"y": 0,
+		"width": 0,
+		"height": 0,
+		"images": "./images/",
+		"audio": "./audio/",
+		"fps": 30
+	},
+	"bones": [
+		{
+			"name": "root"
+		},
+		{
+			"name": "test",
+			"parent": "root"
+		}
+	],
+	"slots": [
+		{
+			"name": "body",
+			"bone": "test",
+			"attachment": "body"
+		}
+	],
+	"skins": [
+		{
+			"name": "default",
+			"attachments": {
+				"body": {
+					"body": {
+						"width": 40,
+						"height": 32
+					}
+				}
+			}
+		}
+	],
+	"animations": {}
+}

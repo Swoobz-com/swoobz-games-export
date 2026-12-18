@@ -1,0 +1,3 @@
+anim.py: 'SM = CAST.parents[1]' -> "SM = Path(r'C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man')  # gateotty path-only substitution"
+script_r3.py: 'CAST = PROOF.parent' -> "CAST = Path(r'C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/output/cast-expressive-20260924')  # gateotty path-only substitution"
+board_geom.cjs: "const ROOT = path.resolve(__dirname, '../../../..');" -> "const ROOT = 'C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man';  // gateotty path-only substitution"

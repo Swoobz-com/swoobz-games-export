@@ -1,0 +1,230 @@
+{
+ "sheet": "_raw/boats_A.png",
+ "keySolved": {
+  "keyRGB": [
+   0.0275,
+   0.6745,
+   0.3137
+  ],
+  "keyHueDeg": 146.5,
+  "keyS": 0.959,
+  "keyV": 0.675,
+  "thresholds": {
+   "dhMaxDeg": 30.0,
+   "sMin": 0.672,
+   "vMin": 0.459
+  }
+ },
+ "keyRecipe": "key colour solved from the plate corners; |dhue|<30deg & S>0.70*keyS & V>0.68*keyV; MinFilter(3)+blur0.9; edge-band despill 0.95; transparent RGB bleed-filled",
+ "tiers": {
+  "wood": {
+   "srcBBoxInSheet": [
+    101,
+    585,
+    706,
+    981
+   ],
+   "srcSize": [
+    605,
+    396
+   ],
+   "cellSprite": [
+    44,
+    44
+   ],
+   "spriteSizeAtSharedScale": [
+    19,
+    13
+   ],
+   "idle": {
+    "px": 143118,
+    "size": [
+     605,
+     396
+    ],
+    "meanL": 69.5,
+    "p90L": 121.2,
+    "maxL": 208.7,
+    "meanBright": 90.2,
+    "p99Bright": 177.0,
+    "meanS": 0.634,
+    "residuePct": 0.0,
+    "edgevar": 1660.4
+   },
+   "lit": {
+    "px": 143118,
+    "size": [
+     605,
+     396
+    ],
+    "meanL": 71.6,
+    "p90L": 123.0,
+    "maxL": 239.3,
+    "meanBright": 91.9,
+    "p99Bright": 197.0,
+    "meanS": 0.624,
+    "residuePct": 0.65,
+    "edgevar": 1657.4
+   },
+   "silhouetteIoU_idle_vs_lit": 1.0,
+   "alphaMaxAbsDelta_idle_vs_lit": 0.0,
+   "headroom": {
+    "bodyPx": 135334,
+    "meanBrightestChannel": 90.1,
+    "p99BrightestChannel": 178.0,
+    "meanSaturation": 0.633,
+    "PASS_bright_le_148": true,
+    "PASS_sat_ge_0_45": true
+   },
+   "hullLightPx": 7784,
+   "litLightMeanL": 108.8
+  },
+  "steel": {
+   "srcBBoxInSheet": [
+    774,
+    362,
+    1635,
+    1072
+   ],
+   "srcSize": [
+    861,
+    710
+   ],
+   "cellSprite": [
+    44,
+    44
+   ],
+   "spriteSizeAtSharedScale": [
+    28,
+    23
+   ],
+   "idle": {
+    "px": 280546,
+    "size": [
+     861,
+     710
+    ],
+    "meanL": 69.5,
+    "p90L": 110.4,
+    "maxL": 212.4,
+    "meanBright": 87.9,
+    "p99Bright": 145.0,
+    "meanS": 0.615,
+    "residuePct": 0.0,
+    "edgevar": 794.3
+   },
+   "lit": {
+    "px": 280546,
+    "size": [
+     861,
+     710
+    ],
+    "meanL": 72.3,
+    "p90L": 111.2,
+    "maxL": 218.4,
+    "meanBright": 91.7,
+    "p99Bright": 203.0,
+    "meanS": 0.623,
+    "residuePct": 0.0,
+    "edgevar": 794.4
+   },
+   "silhouetteIoU_idle_vs_lit": 1.0,
+   "alphaMaxAbsDelta_idle_vs_lit": 0.0,
+   "headroom": {
+    "bodyPx": 259142,
+    "meanBrightestChannel": 88.6,
+    "p99BrightestChannel": 146.0,
+    "meanSaturation": 0.612,
+    "PASS_bright_le_148": true,
+    "PASS_sat_ge_0_45": true
+   },
+   "hullLightPx": 21404,
+   "litLightMeanL": 95.8
+  },
+  "cruiser": {
+   "srcBBoxInSheet": [
+    1530,
+    320,
+    2651,
+    1217
+   ],
+   "srcSize": [
+    1121,
+    897
+   ],
+   "cellSprite": [
+    44,
+    44
+   ],
+   "spriteSizeAtSharedScale": [
+    36,
+    29
+   ],
+   "idle": {
+    "px": 453769,
+    "size": [
+     1121,
+     897
+    ],
+    "meanL": 69.6,
+    "p90L": 106.8,
+    "maxL": 209.4,
+    "meanBright": 87.9,
+    "p99Bright": 194.0,
+    "meanS": 0.622,
+    "residuePct": 0.0,
+    "edgevar": 747.3
+   },
+   "lit": {
+    "px": 453769,
+    "size": [
+     1121,
+     897
+    ],
+    "meanL": 73.0,
+    "p90L": 108.2,
+    "maxL": 217.4,
+    "meanBright": 92.5,
+    "p99Bright": 213.0,
+    "meanS": 0.632,
+    "residuePct": 0.0,
+    "edgevar": 747.3
+   },
+   "silhouetteIoU_idle_vs_lit": 1.0,
+   "alphaMaxAbsDelta_idle_vs_lit": 0.0,
+   "headroom": {
+    "bodyPx": 412449,
+    "meanBrightestChannel": 88.8,
+    "p99BrightestChannel": 194.0,
+    "meanSaturation": 0.618,
+    "PASS_bright_le_148": true,
+    "PASS_sat_ge_0_45": true
+   },
+   "hullLightPx": 41320,
+   "litLightMeanL": 95.9
+  }
+ },
+ "sharedScale": 0.03211,
+ "ladderGrade": {
+  "wood": {
+   "gamma": 1.1512,
+   "meanL_before": 80.7,
+   "meanL_after": 70.0,
+   "target": 70.0
+  },
+  "steel": {
+   "gamma": 0.7499,
+   "meanL_before": 48.4,
+   "meanL_after": 70.0,
+   "target": 70.0
+  },
+  "cruiser": {
+   "gamma": 0.7869,
+   "meanL_before": 51.8,
+   "meanL_after": 70.0,
+   "target": 70.0
+  }
+ },
+ "cellPx": 44,
+ "padPx": 4
+}

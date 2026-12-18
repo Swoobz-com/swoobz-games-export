@@ -1,0 +1,135 @@
+{
+ "masks": {
+  "P04": {
+   "seed": [
+    1030,
+    330
+   ],
+   "stencil_cc_px": 15739,
+   "after_open_px": 15406,
+   "area_px": 15559,
+   "bbox": [
+    994,
+    246,
+    1279,
+    358
+   ],
+   "file": "masks/P04.png",
+   "x": 989,
+   "y": 241,
+   "w": 295,
+   "h": 122,
+   "kind": "lava",
+   "md5": "c4d2c854939c1b3327320d3a31d291fa",
+   "bytes": 5681
+  },
+  "P02": {
+   "seed": [
+    1390,
+    255
+   ],
+   "stencil_cc_px": 6734,
+   "after_open_px": 6148,
+   "area_px": 6300,
+   "bbox": [
+    1336,
+    239,
+    1435,
+    347
+   ],
+   "file": "masks/P02.png",
+   "x": 1331,
+   "y": 234,
+   "w": 109,
+   "h": 118,
+   "kind": "lava",
+   "md5": "6233c37c55622f5cf577a2b8070b0fcc",
+   "bytes": 3619
+  },
+  "P05": {
+   "seed": [
+    1760,
+    330
+   ],
+   "stencil_cc_px": 18964,
+   "after_open_px": 18455,
+   "area_px": 18683,
+   "bbox": [
+    1517,
+    244,
+    1788,
+    357
+   ],
+   "file": "masks/P05.png",
+   "x": 1512,
+   "y": 239,
+   "w": 281,
+   "h": 123,
+   "kind": "lava",
+   "md5": "52abcacac948920447931cd43ea2f5b6",
+   "bytes": 6892
+  }
+ },
+ "layers": {
+  "S01": {
+   "file": "layers/S01.png",
+   "x": 1685,
+   "y": 274,
+   "w": 64,
+   "h": 57,
+   "pivot": [
+    1717.2,
+    302.3
+   ],
+   "kind": "stone",
+   "group": "S01",
+   "parent": null,
+   "pass": "mid",
+   "depthRow": 4.19,
+   "motion": {
+    "amp_px": 4,
+    "tilt_deg": 6,
+    "hz": 0.12
+   },
+   "body_area_px": 260,
+   "body_bbox": [
+    1706,
+    295,
+    1728,
+    310
+   ],
+   "solid_bbox": [
+    1703,
+    292,
+    1731,
+    313
+   ],
+   "headroom_px": 8,
+   "pad_px": 8,
+   "hole_margin_px": 7,
+   "crossfade_px": 4,
+   "hole_px": 1107,
+   "md5": "f919c0c01e4ea3b2270bc18b390459e4",
+   "bytes": 4209
+  }
+ },
+ "clean": {
+  "S01-under": {
+   "file": "clean/S01-under.png",
+   "x": 1692,
+   "y": 281,
+   "w": 50,
+   "h": 43,
+   "fill": "shift_clone",
+   "shift": [
+    28,
+    24
+   ],
+   "ring_rms": 0.0741,
+   "residual_px": 31,
+   "hole_px": 1107,
+   "md5": "ea3521f5a4379f7d38055d6ee266539e",
+   "bytes": 3397
+  }
+ }
+}

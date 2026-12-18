@@ -1,0 +1,161 @@
+{
+ "engine": "C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/output/env-world-20261001/b2/run4/source-snapshot/envworld.2ae2f520.js",
+ "pin": 4200,
+ "zones": {
+  "gpu/E0/A": [
+   "zone1:true@1631",
+   "zone2:true@1898"
+  ],
+  "gpu/E0/B": [
+   "zone1:true@1667",
+   "zone2:true@6080"
+  ],
+  "gpu/E0/N": [
+   "zone1:true@1559",
+   "zone2:false@0"
+  ],
+  "gpu/E1/A": [
+   "zone1:true@1860",
+   "zone2:true@2063"
+  ],
+  "gpu/E1/B": [
+   "zone1:true@1903",
+   "zone2:true@6078"
+  ],
+  "gpu/E1/N": [
+   "zone1:true@1485",
+   "zone2:false@0"
+  ],
+  "sw/E0/A": [
+   "zone1:true@1588",
+   "zone2:true@1597"
+  ],
+  "sw/E0/B": [
+   "zone1:true@1522",
+   "zone2:true@6217"
+  ],
+  "sw/E0/N": [
+   "zone1:true@1448",
+   "zone2:false@0"
+  ]
+ },
+ "vsGpuE0A": {
+  "gpu/E0/A": {
+   "diffPx": 0,
+   "max": 0,
+   "bbox": null
+  },
+  "gpu/E0/B": {
+   "diffPx": 430,
+   "max": 9,
+   "bbox": [
+    1230,
+    108,
+    1308,
+    318
+   ]
+  },
+  "gpu/E0/N": {
+   "diffPx": 44167,
+   "max": 144,
+   "bbox": [
+    552,
+    13,
+    1012,
+    541
+   ]
+  },
+  "gpu/E1/A": {
+   "diffPx": 3288,
+   "max": 17,
+   "bbox": [
+    1228,
+    73,
+    1316,
+    339
+   ]
+  },
+  "gpu/E1/B": {
+   "diffPx": 3288,
+   "max": 17,
+   "bbox": [
+    1228,
+    73,
+    1316,
+    339
+   ]
+  },
+  "gpu/E1/N": {
+   "diffPx": 47455,
+   "max": 144,
+   "bbox": [
+    552,
+    13,
+    1316,
+    541
+   ]
+  },
+  "sw/E0/A": {
+   "diffPx": 945928,
+   "max": 99,
+   "bbox": [
+    110,
+    0,
+    1452,
+    745
+   ]
+  },
+  "sw/E0/B": {
+   "diffPx": 945928,
+   "max": 99,
+   "bbox": [
+    110,
+    0,
+    1452,
+    745
+   ]
+  },
+  "sw/E0/N": {
+   "diffPx": 947433,
+   "max": 131,
+   "bbox": [
+    110,
+    0,
+    1452,
+    745
+   ]
+  }
+ },
+ "pairs": {
+  "gpu/E0/N_vs_gpu/E1/N": {
+   "diffPx": 3288,
+   "max": 17,
+   "bbox": [
+    1228,
+    73,
+    1316,
+    339
+   ]
+  },
+  "gpu/E1/A_vs_gpu/E1/B": {
+   "diffPx": 0,
+   "max": 0,
+   "bbox": null
+  },
+  "sw/E0/A_vs_sw/E0/B": {
+   "diffPx": 0,
+   "max": 0,
+   "bbox": null
+  },
+  "gpu/E0/B_vs_sw/E0/B": {
+   "diffPx": 945909,
+   "max": 99,
+   "bbox": [
+    110,
+    0,
+    1452,
+    745
+   ]
+  }
+ }
+}

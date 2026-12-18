@@ -1,0 +1,78 @@
+{
+ "new": {
+  "before": {
+   "ready": true,
+   "failed": null,
+   "settled": true,
+   "nZones": 2,
+   "zones": [
+    "zone1:true",
+    "zone2:true"
+   ],
+   "nSurf": 143,
+   "notes": 8,
+   "live": 0,
+   "bytes": 10051837
+  },
+  "after": {
+   "ready": true,
+   "failed": null,
+   "settled": true,
+   "nZones": 4,
+   "zones": [
+    "zone1:false",
+    "zone2:false",
+    "zone1:false",
+    "zone2:false"
+   ],
+   "nSurf": 5,
+   "notes": 8,
+   "live": 1,
+   "bytes": 271360
+  },
+  "cb2": [],
+  "errs": [
+   "console: EnvWorld: zone zone2: could not load plate characterpacman/board-plate-XL.png; this zone stays on the old board (the other zones are not affected)",
+   "console: EnvWorld: zone zone1: could not load plate characterpacman/board-plate-XL.png; this zone stays on the old board (the other zones are not affected)",
+   "console: EnvWorld: zone zone2: could not load plate characterpacman/board-plate-XL.png; this zone stays on the old board (the other zones are not affected)",
+   "console: EnvWorld: zone zone1: could not load plate characterpacman/board-plate-XL.png; this zone stays on the old board (the other zones are not affected)"
+  ]
+ },
+ "old911": {
+  "before": {
+   "ready": true,
+   "failed": null,
+   "nZones": 2,
+   "zones": [
+    "zone1:true",
+    "zone2:true"
+   ],
+   "nSurf": 142,
+   "notes": 8,
+   "live": 0,
+   "bytes": 9989117
+  },
+  "after": {
+   "ready": true,
+   "failed": null,
+   "nZones": 4,
+   "zones": [
+    "zone1:false",
+    "zone2:false",
+    "zone1:true",
+    "zone2:true"
+   ],
+   "nSurf": 142,
+   "notes": 17,
+   "live": 0,
+   "bytes": 9989117
+  },
+  "cb2": [
+   true
+  ],
+  "errs": [
+   "console: EnvWorld: zone zone1: could not load layer id S15 repeats; this zone stays on the old board (the other zones are not affected)",
+   "console: EnvWorld: zone zone2: could not load layer id S01 repeats; this zone stays on the old board (the other zones are not affected)"
+  ]
+ }
+}

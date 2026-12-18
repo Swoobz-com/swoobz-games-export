@@ -1,0 +1,2014 @@
+[
+ {
+  "variant": "?bedfmt=opus",
+  "pass": 67,
+  "total": 68,
+  "fails": [
+   {
+    "check": "M3c-1 before the first gesture: no source started, no bed, a cue is silent, output = 0 (ctx undefined)",
+    "pass": false,
+    "detail": "data not ready in 15 s"
+   }
+  ],
+  "pre": {
+   "done": false,
+   "why": "data not ready in 15 s"
+  },
+  "preState": {
+   "data": "idle",
+   "gestured": false,
+   "files": [],
+   "starts": 0,
+   "prePeak": 0,
+   "prePeakReads": 1532,
+   "bed": null,
+   "cannon": "silent-pre-gesture",
+   "pass": true
+  },
+  "firstTap": {
+   "status": "played",
+   "heardMs": 27,
+   "bedsMusic": "mus_a_cozy_harbour_loop",
+   "loopStarts": [
+    true,
+    true
+   ]
+  },
+  "state": {
+   "packs": [
+    "opus"
+   ],
+   "files": [
+    "sfx/sfx_01_raft_press.wav",
+    "sfx/sfx_02_raft_break.wav",
+    "sfx/sfx_03_boat_land.wav",
+    "sfx/sfx_04_cannon.wav",
+    "sfx/sfx_06_boat_sink.wav",
+    "sfx/sfx_05_boat_hit.wav",
+    "sfx/sfx_07_chest_surface.wav",
+    "sfx/sfx_08a_lid_hinge.wav",
+    "sfx/sfx_08c_lid_hinge_turbo.wav",
+    "sfx/sfx_08b_coin_jingle.wav",
+    "opus/amb_harbour_loop.opus",
+    "opus/mus_a_cozy_harbour_loop.opus",
+    "opus/mus_b_playful_adventure_loop.opus"
+   ],
+   "beds": {
+    "amb_harbour_loop": {
+     "fmt": "opus",
+     "fallback": false,
+     "length": 959819,
+     "sampleRate": 48000,
+     "channels": 2,
+     "loopStart": 0,
+     "loopEnd": 19.996229166666666,
+     "loopLenS": 19.996229166666666,
+     "expectedLoopLenS": 19.996229166666666
+    },
+    "mus_a_cozy_harbour_loop": {
+     "fmt": "opus",
+     "fallback": false,
+     "length": 2093909,
+     "sampleRate": 48000,
+     "channels": 2,
+     "loopStart": 0,
+     "loopEnd": 43.623104166666664,
+     "loopLenS": 43.623104166666664,
+     "expectedLoopLenS": 43.623104166666664
+    },
+    "mus_b_playful_adventure_loop": {
+     "fmt": "opus",
+     "fallback": false,
+     "length": 2093531,
+     "sampleRate": 48000,
+     "channels": 2,
+     "loopStart": 0,
+     "loopEnd": 43.615229166666666,
+     "loopLenS": 43.615229166666666,
+     "expectedLoopLenS": 43.615229166666666
+    }
+   },
+   "data": "ready"
+  },
+  "audioBeforeTap": [],
+  "audioAfterTap": [
+   {
+    "url": "/audio-b1/sfx/sfx_01_raft_press.wav",
+    "bytes": 17838,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/sfx/sfx_02_raft_break.wav",
+    "bytes": 32238,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/sfx/sfx_03_boat_land.wav",
+    "bytes": 28398,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/sfx/sfx_04_cannon.wav",
+    "bytes": 19278,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/sfx/sfx_06_boat_sink.wav",
+    "bytes": 43278,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/sfx/sfx_05_boat_hit.wav",
+    "bytes": 33294,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/sfx/sfx_07_chest_surface.wav",
+    "bytes": 52974,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/sfx/sfx_08a_lid_hinge.wav",
+    "bytes": 11598,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/sfx/sfx_08c_lid_hinge_turbo.wav",
+    "bytes": 7244,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/sfx/sfx_08b_coin_jingle.wav",
+    "bytes": 38574,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/opus/amb_harbour_loop.opus",
+    "bytes": 145094,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/opus/mus_a_cozy_harbour_loop.opus",
+    "bytes": 481198,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/opus/mus_b_playful_adventure_loop.opus",
+    "bytes": 354984,
+    "afterTap": true
+   }
+  ],
+  "pageerrors": [],
+  "rows": [
+   {
+    "check": "zero-param playPress",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "zero-param playRaftBreak",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "zero-param playBoatLand",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "zero-param playUnpick",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "zero-param playCannon",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "zero-param playDrawnSplash",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "zero-param playBoatHit",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "zero-param playChestSurface",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "zero-param playBoatSink",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "zero-param playLidHinge",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "zero-param playCoinJingle",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "zero-param playWin",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "CUE frozen (table + rows)",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "check": "CUE.PRESS file/gain/offsets == S9, caps == S10 M3",
+    "pass": true,
+    "detail": "gain 0.35 · [\"sfx_01_raft_press\",0.35,0,0] · caps [1,40]"
+   },
+   {
+    "check": "CUE.BREAK file/gain/offsets == S9, caps == S10 M3",
+    "pass": true,
+    "detail": "gain 0.55 · [\"sfx_02_raft_break\",0.55,90,null] · caps [2,90]"
+   },
+   {
+    "check": "CUE.LAND file/gain/offsets == S9, caps == S10 M3",
+    "pass": true,
+    "detail": "gain 0.55 · [\"sfx_03_boat_land\",0.55,140,null] · caps [2,90]"
+   },
+   {
+    "check": "CUE.UNPICK file/gain/offsets == S9, caps == S10 M3",
+    "pass": true,
+    "detail": "gain 0.3 · [\"sfx_06_boat_sink\",0.3,0,null] · caps [1,120]"
+   },
+   {
+    "check": "CUE.CANNON file/gain/offsets == S9, caps == S10 M3",
+    "pass": true,
+    "detail": "gain 0.8 · [\"sfx_04_cannon\",0.8,0,0] · caps [2,150]"
+   },
+   {
+    "check": "CUE.DRAWN file/gain/offsets == S9, caps == S10 M3",
+    "pass": true,
+    "detail": "gain 0.3 · [\"sfx_03_boat_land\",0.3,10,10] · caps [2,150]"
+   },
+   {
+    "check": "CUE.HIT file/gain/offsets == S9, caps == S10 M3",
+    "pass": true,
+    "detail": "gain 0.75 · [\"sfx_05_boat_hit\",0.75,10,10] · caps [2,150]"
+   },
+   {
+    "check": "CUE.CHEST file/gain/offsets == S9, caps == S10 M3",
+    "pass": true,
+    "detail": "gain 0.55 · [\"sfx_07_chest_surface\",0.55,110,60] · caps [3,150]"
+   },
+   {
+    "check": "CUE.SINK file/gain/offsets == S9, caps == S10 M3",
+    "pass": true,
+    "detail": "gain 0.4 · [\"sfx_06_boat_sink\",0.4,150,null] · caps [2,150]"
+   },
+   {
+    "check": "CUE.HINGE file/gain/offsets == S9, caps == S10 M3",
+    "pass": true,
+    "detail": "gain 0.45 · [\"sfx_08a_lid_hinge\",0.45,30,0] · caps [3,60]"
+   },
+   {
+    "check": "CUE.JINGLE file/gain/offsets == S9, caps == S10 M3",
+    "pass": true,
+    "detail": "gain 0.5 · [\"sfx_08b_coin_jingle\",0.5,180,0] · caps [1,0]"
+   },
+   {
+    "check": "same cue set as S9 (no extra, none missing)",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "check": "cannon C gain 0.80",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "check": "impact without boost (HIT 0.75)",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "check": "playWin is the coin jingle (one win sound)",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "check": "no loss export",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "check": "API frozen",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "check": "output ceiling: OUT_CEIL 0.51 const; all-max x0.51, default x0.706 (-3.03 dB), low sliders x1",
+    "pass": true,
+    "detail": "all-max 0.51 · default 0.7059 (-3.03 dB) · 0.5/0.5/0.5 1"
+   },
+   {
+    "check": "data ready",
+    "pass": true,
+    "detail": "data=ready ctx=running sr=48000"
+   },
+   {
+    "check": "bed decoded + loop length mus_a_cozy_harbour_loop",
+    "pass": true,
+    "detail": "fmt=opus len=2093909 loop 43.62310 s · RMS(loop, L) -18.98 dBFS · seam step/p99.9 0.435"
+   },
+   {
+    "check": "bed decoded + loop length mus_b_playful_adventure_loop",
+    "pass": true,
+    "detail": "fmt=opus len=2093531 loop 43.61523 s · RMS(loop, L) -21.48 dBFS · seam step/p99.9 0.135"
+   },
+   {
+    "check": "bed decoded + loop length amb_harbour_loop",
+    "pass": true,
+    "detail": "fmt=opus len=959819 loop 19.99623 s · RMS(loop, L) -31.00 dBFS · seam step/p99.9 0.081"
+   },
+   {
+    "check": "jingle once per round",
+    "pass": true,
+    "detail": "played, once-per-round"
+   },
+   {
+    "check": "RUSTIG: raft break silent",
+    "pass": true,
+    "detail": "silent-rm"
+   },
+   {
+    "check": "every played cue used its const gain",
+    "pass": true,
+    "detail": "2 played"
+   },
+   {
+    "check": "music switch a/b",
+    "pass": true,
+    "detail": "b→B a→A stored(after A)=A"
+   },
+   {
+    "check": "TURBO frozen, caps/spacing/file only (no GAIN, no offset)",
+    "pass": true,
+    "detail": "{\"CANNON\":{\"MAX\":3,\"SPACING\":100},\"DRAWN\":{\"MAX\":4,\"SPACING\":100},\"HIT\":{\"MAX\":4,\"SPACING\":100},\"CHEST\":{\"MAX\":5,\"SPACING\":100},\"SINK\":{\"MAX\":4,\"SPACING\":100},\"HINGE\":{\"file\":\"sfx_08c_lid_hinge_turbo\",\"MAX\":5,\"SPACING\":30},\"SFX_VOICES\":24}"
+   },
+   {
+    "check": "turbo lid file decoded, 75 ms",
+    "pass": true,
+    "detail": "75.00 ms"
+   },
+   {
+    "check": "TURBO round 10 hits back to back: every cue played, none dropped",
+    "pass": true,
+    "detail": "{\"CANNON:played\":10,\"HIT:played\":10,\"CHEST:played\":10,\"SINK:played\":10,\"HINGE:played\":10,\"JINGLE:played\":1}"
+   },
+   {
+    "check": "TURBO hinge uses the 75 ms file; gains = CUE consts",
+    "pass": true,
+    "detail": "10 hinges"
+   },
+   {
+    "check": "NORMAL round 10 hits back to back: every cue played, none dropped (SINK was 1 of 2 in a row)",
+    "pass": true,
+    "detail": "{\"CANNON:played\":10,\"HIT:played\":10,\"CHEST:played\":10,\"SINK:played\":10,\"HINGE:played\":10,\"JINGLE:played\":1}"
+   },
+   {
+    "check": "late cue plays: cannon 60 ms late + drawn 85 ms late -> played at once",
+    "pass": true,
+    "detail": "cannon played 60 ms late · drawn played 85 ms late"
+   },
+   {
+    "check": "RM switch mid-round: scheduled BREAK/LAND/SINK and sounding UNPICK stopped; HIT/CHEST kept at their const gain",
+    "pass": true,
+    "detail": "{\"UNPICK\":\"cancelled-rm\",\"SINK\":\"cancelled-rm\",\"BREAK\":\"cancelled-rm\",\"LAND\":\"cancelled-rm\",\"CHEST\":\"played\",\"HIT\":\"played\"} · voices left CHEST,HIT · gains CHEST@0.550000011920929,HIT@0.75 -> CHEST@0.550000011920929,HIT@0.75 · BREAK after silent-rm"
+   },
+   {
+    "check": "M3c-1 before the first gesture: no source started, no bed, a cue is silent, output = 0 (ctx undefined)",
+    "pass": false,
+    "detail": "data not ready in 15 s"
+   },
+   {
+    "check": "M3c-1b first tap (pointerdown = first gesture): the tick plays and reaches the output",
+    "pass": true,
+    "detail": "tick played · heard at the output 27 ms after the gesture"
+   },
+   {
+    "check": "M3c-1c beds start only after the first gesture",
+    "pass": true,
+    "detail": "music mus_a_cozy_harbour_loop · loop starts after the gesture [true,true]"
+   },
+   {
+    "check": "M3c-2 fallback clock (no getOutputTimestamp): output latency counted once; timestamp path adds none",
+    "pass": true,
+    "detail": "fallback: latS 0.04 (outputLatency 0.04, baseLatency 0.01) · target 26.275567 = 26.275567 · played | ts path: clock ts latS 0"
+   },
+   {
+    "check": "M3c-3 cancel(handle): a scheduled cue is removed and never starts; re-timed copy plays; sounding / foreign handles -> false",
+    "pass": true,
+    "detail": "voices 1 -> 0 · cancel true (cancelled) · re-timed played, cancel true · twice false · {} false · null false · sounding press false"
+   },
+   {
+    "check": "S11b-1 CHOKE table frozen, no gain / offset, cues DRAWN HIT CHEST SINK HINGE, MIN_GAP 30 / FADE 12 / FADE_MIN 4, FLOOR 40/120/150/155/110",
+    "pass": true,
+    "detail": "{\"CUES\":[\"DRAWN\",\"HIT\",\"CHEST\",\"SINK\",\"HINGE\"],\"MIN_GAP_MS\":30,\"FADE_MS\":12,\"FADE_MIN_MS\":4,\"BURST_PER_FRAME\":4,\"FLOOR_MS\":{\"DRAWN\":40,\"HIT\":120,\"CHEST\":150,\"SINK\":155,\"HINGE\":110}}"
+   },
+   {
+    "check": "S11b-2 TURBO: same cue 80 ms apart (< SPACING 100) -> BOTH played AND heard (>= 50 % energy, peak reached); older fades at max(new onset, its FLOOR); newer full; const gains",
+    "pass": true,
+    "detail": "{\"DRAWN\":{\"st\":\"played/played\",\"gap\":80,\"firstEnd\":0,\"secondLen\":295,\"full\":295,\"gains\":\"0.3/0.3\",\"choked\":1,\"heard\":\"98%/100%\",\"heardOk\":true},\"HIT\":{\"st\":\"played/played\",\"gap\":80,\"firstEnd\":52,\"secondLen\":346,\"full\":346,\"gains\":\"0.75/0.75\",\"choked\":1,\"heard\":\"55%/100%\",\"heardOk\":true},\"CHEST\":{\"st\":\"played/played\",\"gap\":80,\"firstEnd\":82,\"secondLen\":551,\"full\":551,\"gains\":\"0.55/0.55\",\"choked\":1,\"heard\":\"81%/100%\",\"heardOk\":true},\"SINK\":{\"st\":\"played/played\",\"gap\":80,\"firstEnd\":87,\"secondLen\":450,\"full\":450,\"gains\":\"0.4/0.4\",\"choked\":1,\"heard\":\"78%/100%\",\"heardOk\":true},\"HINGE\":{\"st\":\"played/played\",\"gap\":80,\"firstEnd\":-5,\"secondLen\":75,\"full\":75,\"gains\":\"0.45/0.45\",\"choked\":0,\"heard\":\"100%/100%\",\"heardOk\":true}}"
+   },
+   {
+    "check": "S11b-3 NORMAL: same cue 80 ms apart (< SPACING 150) -> BOTH played AND heard, same floor",
+    "pass": true,
+    "detail": "{\"DRAWN\":{\"st\":\"played/played\",\"gap\":80,\"firstEnd\":0,\"secondLen\":295,\"full\":295,\"gains\":\"0.3/0.3\",\"choked\":1,\"heard\":\"98%/100%\",\"heardOk\":true},\"HIT\":{\"st\":\"played/played\",\"gap\":80,\"firstEnd\":52,\"secondLen\":346,\"full\":346,\"gains\":\"0.75/0.75\",\"choked\":1,\"heard\":\"55%/100%\",\"heardOk\":true},\"CHEST\":{\"st\":\"played/played\",\"gap\":80,\"firstEnd\":82,\"secondLen\":551,\"full\":551,\"gains\":\"0.55/0.55\",\"choked\":1,\"heard\":\"81%/100%\",\"heardOk\":true},\"SINK\":{\"st\":\"played/played\",\"gap\":80,\"firstEnd\":87,\"secondLen\":450,\"full\":450,\"gains\":\"0.4/0.4\",\"choked\":1,\"heard\":\"78%/100%\",\"heardOk\":true},\"HINGE\":{\"st\":\"played/played\",\"gap\":80,\"firstEnd\":40,\"secondLen\":120,\"full\":120,\"gains\":\"0.45/0.45\",\"choked\":0,\"heard\":\"100%/100%\",\"heardOk\":true}}"
+   },
+   {
+    "check": "S11b-4 same-frame burst: 4 HITs played at +0/+30/+60/+90 ms (later only, <= LATE_PLAY_MS) and all 4 heard; the 5th = dropped-burst (S14: the 5th of one frame; no game frame here, so the timeline fallback groups them)",
+    "pass": true,
+    "detail": "played heard 55%, played+30 heard 55%, played+60 heard 55%, played+90 heard 100%, dropped-burst · start - intended [0,30,60,90]"
+   },
+   {
+    "check": "S11b-5 cancel the newer voice before it starts -> the older one is given back its full length (choked: SINK FLOOR 155 + FADE 12 = 167)",
+    "pass": true,
+    "detail": "older length while choked 167 ms · after cancel 450 ms (file 450) · voices 1"
+   },
+   {
+    "check": "S11b-6 voice cap (normal HIT MAX 2): 6 HITs 150 ms apart all played and heard (was dropped-voices); at the last onset <= 2 HIT voices sound (oldest stolen after its floor)",
+    "pass": true,
+    "detail": "played, played, played choke1, played choke1, played choke1, played choke1 · sounding at the last onset 2"
+   },
+   {
+    "check": "S11b-7 CANNON (not in CHOKE) keeps drop-never-shift: 50 ms apart -> 2nd dropped-spacing",
+    "pass": true,
+    "detail": "played, dropped-spacing"
+   },
+   {
+    "check": "S11b-8 audible share: a same-frame burst of 4 of each CHOKE cue (turbo + normal): every voice keeps >= 50 % of its energy and reaches its envelope peak",
+    "pass": true,
+    "detail": "T DRAWN 92%/92%/92%/100% · T HIT 55%/55%/55%/100% · T CHEST 81%/81%/81%/100% · T SINK 78%/78%/78%/100% · T HINGE 100%/100%/100%/100% · N DRAWN 92%/92%/92%/100% · N HIT 55%/55%/55%/100% · N CHEST 81%/81%/81%/100% · N SINK 78%/78%/78%/100% · N HINGE 100%/100%/100%/100%"
+   },
+   {
+    "check": "S11b-9 cancel the newer voice while the older one is fading -> the older one ramps back to its const gain",
+    "pass": true,
+    "detail": "cancelled mid-fade (7 ms into a 12 ms fade) · cancel true · older gain now 0.30000001192092896 (const 0.3) · unchoked true · tries 1"
+   },
+   {
+    "check": "S11b-10 (S11t9) same-frame burst handed over NOW (4 lids): all 4 played, spread 30 ms, none dropped-burst",
+    "pass": true,
+    "detail": "played late 51, played+30 late 81, played+60 late 111, played+90 late 141"
+   },
+   {
+    "check": "S14-1 game frame: 5 HITs of ONE game frame -> 4 played +0/+30/+60/+90, the 5th dropped-burst (frameRank 5), every record frameSrc game",
+    "pass": true,
+    "detail": "played fgame#1 +0, played fgame#2 +30, played fgame#3 +60, played fgame#4 +90, dropped-burst fgame#5"
+   },
+   {
+    "check": "S14-2 4+1 in two consecutive 60 Hz game frames: all 5 played, in landing order, <= LATE_PLAY_MS, equal steps g = min over pairs (w_j + 100 - w_k) / (j - k) (= (100 + F) / 4, from the records 29.167 ms)",
+    "pass": true,
+    "detail": "played fgame#1 +0, played fgame#2 +29.2, played fgame#3 +58.3, played fgame#4 +87.5, played fgame#1 +116.7 · min gap 29.167 ms"
+   },
+   {
+    "check": "S14-3 4+4+2 in three consecutive 240 Hz game frames: 0 dropped, in landing order, <= LATE_PLAY_MS, equal steps (min gap 12.037 ms)",
+    "pass": true,
+    "detail": "played fgame#1 +0, played fgame#2 +12, played fgame#3 +24.1, played fgame#4 +36.1, played fgame#1 +48.1, played fgame#2 +60.2, played fgame#3 +72.2, played fgame#4 +84.3, played fgame#1 +96.3, played fgame#2 +108.3 · min gap 12.037 ms"
+   },
+   {
+    "check": "S14-4 m1: 6 HITs of ONE game frame, hand-over tasks 35 ms apart -> grouped by the frame: 4 played, the 5th and 6th dropped-burst",
+    "pass": true,
+    "detail": "played fgame#1 +0, played fgame#2 +41.2, played fgame#3 +80.3, played fgame#4 +121, dropped-burst fgame#5, dropped-burst fgame#6"
+   },
+   {
+    "check": "S14-5 M1/X9: 4 HITs of frame N + 1 of frame N+1 in ONE late task: game frames -> 0 dropped, in order; the timeline fallback (no frame passed, counted) -> 1 dropped-burst",
+    "pass": true,
+    "detail": "game: played fgame#1 +0, played fgame#2 +25, played fgame#3 +50, played fgame#4 +75, played fgame#1 +100 · min gap 25 ms | fallback: played ftimeline#1 +0, played ftimeline#2 +30, played ftimeline#3 +60, played ftimeline#4 +90, dropped-burst ftimeline#5"
+   },
+   {
+    "check": "S14-7 R5: 4+4+4 HITs of 3 game frames in ONE task at one instant -> 0 dropped, all distinct, in order, equal steps 100 / 11 = 9.09 ms (from the records)",
+    "pass": true,
+    "detail": "played fgame#1 +0, played fgame#2 +9.1, played fgame#3 +18.2, played fgame#4 +27.3, played fgame#1 +36.4, played fgame#2 +45.5, played fgame#3 +54.5, played fgame#4 +63.6, played fgame#1 +72.7, played fgame#2 +81.8, played fgame#3 +90.9, played fgame#4 +100 · min gap 9.091 ms"
+   },
+   {
+    "check": "S14-6 counts: state().burst.HIT droppedBurst / spreadCapped / frameFallback / frameNone rise by exactly the S14 records (4 / 16 / 5 / 0)",
+    "pass": true,
+    "detail": "delta {\"droppedBurst\":4,\"spreadCapped\":16,\"frameFallback\":5,\"frameNone\":0} · records {\"droppedBurst\":4,\"spreadCapped\":16,\"frameFallback\":5}"
+   }
+  ]
+ },
+ {
+  "variant": "?bedfmt=aac",
+  "pass": 67,
+  "total": 68,
+  "fails": [
+   {
+    "check": "M3c-1 before the first gesture: no source started, no bed, a cue is silent, output = 0 (ctx undefined)",
+    "pass": false,
+    "detail": "data not ready in 15 s"
+   }
+  ],
+  "pre": {
+   "done": false,
+   "why": "data not ready in 15 s"
+  },
+  "preState": {
+   "data": "idle",
+   "gestured": false,
+   "files": [],
+   "starts": 0,
+   "prePeak": 0,
+   "prePeakReads": 1540,
+   "bed": null,
+   "cannon": "silent-pre-gesture",
+   "pass": true
+  },
+  "firstTap": {
+   "status": "played",
+   "heardMs": 17,
+   "bedsMusic": "mus_a_cozy_harbour_loop",
+   "loopStarts": [
+    true,
+    true
+   ]
+  },
+  "state": {
+   "packs": [
+    "aac"
+   ],
+   "files": [
+    "sfx/sfx_01_raft_press.wav",
+    "sfx/sfx_02_raft_break.wav",
+    "sfx/sfx_03_boat_land.wav",
+    "sfx/sfx_04_cannon.wav",
+    "sfx/sfx_05_boat_hit.wav",
+    "sfx/sfx_06_boat_sink.wav",
+    "sfx/sfx_07_chest_surface.wav",
+    "sfx/sfx_08a_lid_hinge.wav",
+    "sfx/sfx_08b_coin_jingle.wav",
+    "sfx/sfx_08c_lid_hinge_turbo.wav",
+    "aac/amb_harbour_loop.m4a",
+    "aac/mus_a_cozy_harbour_loop.m4a",
+    "aac/mus_b_playful_adventure_loop.m4a"
+   ],
+   "beds": {
+    "amb_harbour_loop": {
+     "fmt": "aac",
+     "fallback": false,
+     "length": 979008,
+     "sampleRate": 48000,
+     "channels": 2,
+     "loopStart": 0.2,
+     "loopEnd": 20.196229166666665,
+     "loopLenS": 19.996229166666666,
+     "expectedLoopLenS": 19.996229166666666
+    },
+    "mus_a_cozy_harbour_loop": {
+     "fmt": "aac",
+     "fallback": false,
+     "length": 2113104,
+     "sampleRate": 48000,
+     "channels": 2,
+     "loopStart": 0.2,
+     "loopEnd": 43.82310416666667,
+     "loopLenS": 43.623104166666664,
+     "expectedLoopLenS": 43.623104166666664
+    },
+    "mus_b_playful_adventure_loop": {
+     "fmt": "aac",
+     "fallback": false,
+     "length": 2112720,
+     "sampleRate": 48000,
+     "channels": 2,
+     "loopStart": 0.2,
+     "loopEnd": 43.81522916666667,
+     "loopLenS": 43.615229166666666,
+     "expectedLoopLenS": 43.615229166666666
+    }
+   },
+   "data": "ready"
+  },
+  "audioBeforeTap": [],
+  "audioAfterTap": [
+   {
+    "url": "/audio-b1/sfx/sfx_01_raft_press.wav",
+    "bytes": 17838,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/sfx/sfx_02_raft_break.wav",
+    "bytes": 32238,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/sfx/sfx_03_boat_land.wav",
+    "bytes": 28398,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/sfx/sfx_04_cannon.wav",
+    "bytes": 19278,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/sfx/sfx_05_boat_hit.wav",
+    "bytes": 33294,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/sfx/sfx_06_boat_sink.wav",
+    "bytes": 43278,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/sfx/sfx_07_chest_surface.wav",
+    "bytes": 52974,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/sfx/sfx_08a_lid_hinge.wav",
+    "bytes": 11598,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/sfx/sfx_08b_coin_jingle.wav",
+    "bytes": 38574,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/sfx/sfx_08c_lid_hinge_turbo.wav",
+    "bytes": 7244,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/aac/amb_harbour_loop.m4a",
+    "bytes": 291621,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/aac/mus_a_cozy_harbour_loop.m4a",
+    "bytes": 539657,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/aac/mus_b_playful_adventure_loop.m4a",
+    "bytes": 539212,
+    "afterTap": true
+   }
+  ],
+  "pageerrors": [],
+  "rows": [
+   {
+    "check": "zero-param playPress",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "zero-param playRaftBreak",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "zero-param playBoatLand",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "zero-param playUnpick",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "zero-param playCannon",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "zero-param playDrawnSplash",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "zero-param playBoatHit",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "zero-param playChestSurface",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "zero-param playBoatSink",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "zero-param playLidHinge",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "zero-param playCoinJingle",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "zero-param playWin",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "CUE frozen (table + rows)",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "check": "CUE.PRESS file/gain/offsets == S9, caps == S10 M3",
+    "pass": true,
+    "detail": "gain 0.35 · [\"sfx_01_raft_press\",0.35,0,0] · caps [1,40]"
+   },
+   {
+    "check": "CUE.BREAK file/gain/offsets == S9, caps == S10 M3",
+    "pass": true,
+    "detail": "gain 0.55 · [\"sfx_02_raft_break\",0.55,90,null] · caps [2,90]"
+   },
+   {
+    "check": "CUE.LAND file/gain/offsets == S9, caps == S10 M3",
+    "pass": true,
+    "detail": "gain 0.55 · [\"sfx_03_boat_land\",0.55,140,null] · caps [2,90]"
+   },
+   {
+    "check": "CUE.UNPICK file/gain/offsets == S9, caps == S10 M3",
+    "pass": true,
+    "detail": "gain 0.3 · [\"sfx_06_boat_sink\",0.3,0,null] · caps [1,120]"
+   },
+   {
+    "check": "CUE.CANNON file/gain/offsets == S9, caps == S10 M3",
+    "pass": true,
+    "detail": "gain 0.8 · [\"sfx_04_cannon\",0.8,0,0] · caps [2,150]"
+   },
+   {
+    "check": "CUE.DRAWN file/gain/offsets == S9, caps == S10 M3",
+    "pass": true,
+    "detail": "gain 0.3 · [\"sfx_03_boat_land\",0.3,10,10] · caps [2,150]"
+   },
+   {
+    "check": "CUE.HIT file/gain/offsets == S9, caps == S10 M3",
+    "pass": true,
+    "detail": "gain 0.75 · [\"sfx_05_boat_hit\",0.75,10,10] · caps [2,150]"
+   },
+   {
+    "check": "CUE.CHEST file/gain/offsets == S9, caps == S10 M3",
+    "pass": true,
+    "detail": "gain 0.55 · [\"sfx_07_chest_surface\",0.55,110,60] · caps [3,150]"
+   },
+   {
+    "check": "CUE.SINK file/gain/offsets == S9, caps == S10 M3",
+    "pass": true,
+    "detail": "gain 0.4 · [\"sfx_06_boat_sink\",0.4,150,null] · caps [2,150]"
+   },
+   {
+    "check": "CUE.HINGE file/gain/offsets == S9, caps == S10 M3",
+    "pass": true,
+    "detail": "gain 0.45 · [\"sfx_08a_lid_hinge\",0.45,30,0] · caps [3,60]"
+   },
+   {
+    "check": "CUE.JINGLE file/gain/offsets == S9, caps == S10 M3",
+    "pass": true,
+    "detail": "gain 0.5 · [\"sfx_08b_coin_jingle\",0.5,180,0] · caps [1,0]"
+   },
+   {
+    "check": "same cue set as S9 (no extra, none missing)",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "check": "cannon C gain 0.80",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "check": "impact without boost (HIT 0.75)",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "check": "playWin is the coin jingle (one win sound)",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "check": "no loss export",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "check": "API frozen",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "check": "output ceiling: OUT_CEIL 0.51 const; all-max x0.51, default x0.706 (-3.03 dB), low sliders x1",
+    "pass": true,
+    "detail": "all-max 0.51 · default 0.7059 (-3.03 dB) · 0.5/0.5/0.5 1"
+   },
+   {
+    "check": "data ready",
+    "pass": true,
+    "detail": "data=ready ctx=running sr=48000"
+   },
+   {
+    "check": "bed decoded + loop length mus_a_cozy_harbour_loop",
+    "pass": true,
+    "detail": "fmt=aac len=2113104 loop 43.62310 s · RMS(loop, L) -19.00 dBFS · seam step/p99.9 0.392"
+   },
+   {
+    "check": "bed decoded + loop length mus_b_playful_adventure_loop",
+    "pass": true,
+    "detail": "fmt=aac len=2112720 loop 43.61523 s · RMS(loop, L) -21.55 dBFS · seam step/p99.9 0.349"
+   },
+   {
+    "check": "bed decoded + loop length amb_harbour_loop",
+    "pass": true,
+    "detail": "fmt=aac len=979008 loop 19.99623 s · RMS(loop, L) -31.08 dBFS · seam step/p99.9 0.038"
+   },
+   {
+    "check": "jingle once per round",
+    "pass": true,
+    "detail": "played, once-per-round"
+   },
+   {
+    "check": "RUSTIG: raft break silent",
+    "pass": true,
+    "detail": "silent-rm"
+   },
+   {
+    "check": "every played cue used its const gain",
+    "pass": true,
+    "detail": "2 played"
+   },
+   {
+    "check": "music switch a/b",
+    "pass": true,
+    "detail": "b→B a→A stored(after A)=A"
+   },
+   {
+    "check": "TURBO frozen, caps/spacing/file only (no GAIN, no offset)",
+    "pass": true,
+    "detail": "{\"CANNON\":{\"MAX\":3,\"SPACING\":100},\"DRAWN\":{\"MAX\":4,\"SPACING\":100},\"HIT\":{\"MAX\":4,\"SPACING\":100},\"CHEST\":{\"MAX\":5,\"SPACING\":100},\"SINK\":{\"MAX\":4,\"SPACING\":100},\"HINGE\":{\"file\":\"sfx_08c_lid_hinge_turbo\",\"MAX\":5,\"SPACING\":30},\"SFX_VOICES\":24}"
+   },
+   {
+    "check": "turbo lid file decoded, 75 ms",
+    "pass": true,
+    "detail": "75.00 ms"
+   },
+   {
+    "check": "TURBO round 10 hits back to back: every cue played, none dropped",
+    "pass": true,
+    "detail": "{\"CANNON:played\":10,\"HIT:played\":10,\"CHEST:played\":10,\"SINK:played\":10,\"HINGE:played\":10,\"JINGLE:played\":1}"
+   },
+   {
+    "check": "TURBO hinge uses the 75 ms file; gains = CUE consts",
+    "pass": true,
+    "detail": "10 hinges"
+   },
+   {
+    "check": "NORMAL round 10 hits back to back: every cue played, none dropped (SINK was 1 of 2 in a row)",
+    "pass": true,
+    "detail": "{\"CANNON:played\":10,\"HIT:played\":10,\"CHEST:played\":10,\"SINK:played\":10,\"HINGE:played\":10,\"JINGLE:played\":1}"
+   },
+   {
+    "check": "late cue plays: cannon 60 ms late + drawn 85 ms late -> played at once",
+    "pass": true,
+    "detail": "cannon played 60 ms late · drawn played 85 ms late"
+   },
+   {
+    "check": "RM switch mid-round: scheduled BREAK/LAND/SINK and sounding UNPICK stopped; HIT/CHEST kept at their const gain",
+    "pass": true,
+    "detail": "{\"UNPICK\":\"cancelled-rm\",\"SINK\":\"cancelled-rm\",\"BREAK\":\"cancelled-rm\",\"LAND\":\"cancelled-rm\",\"CHEST\":\"played\",\"HIT\":\"played\"} · voices left CHEST,HIT · gains CHEST@0.550000011920929,HIT@0.75 -> CHEST@0.550000011920929,HIT@0.75 · BREAK after silent-rm"
+   },
+   {
+    "check": "M3c-1 before the first gesture: no source started, no bed, a cue is silent, output = 0 (ctx undefined)",
+    "pass": false,
+    "detail": "data not ready in 15 s"
+   },
+   {
+    "check": "M3c-1b first tap (pointerdown = first gesture): the tick plays and reaches the output",
+    "pass": true,
+    "detail": "tick played · heard at the output 17 ms after the gesture"
+   },
+   {
+    "check": "M3c-1c beds start only after the first gesture",
+    "pass": true,
+    "detail": "music mus_a_cozy_harbour_loop · loop starts after the gesture [true,true]"
+   },
+   {
+    "check": "M3c-2 fallback clock (no getOutputTimestamp): output latency counted once; timestamp path adds none",
+    "pass": true,
+    "detail": "fallback: latS 0.04 (outputLatency 0.04, baseLatency 0.01) · target 26.366333 = 26.366333 · played | ts path: clock ts latS 0"
+   },
+   {
+    "check": "M3c-3 cancel(handle): a scheduled cue is removed and never starts; re-timed copy plays; sounding / foreign handles -> false",
+    "pass": true,
+    "detail": "voices 1 -> 0 · cancel true (cancelled) · re-timed played, cancel true · twice false · {} false · null false · sounding press false"
+   },
+   {
+    "check": "S11b-1 CHOKE table frozen, no gain / offset, cues DRAWN HIT CHEST SINK HINGE, MIN_GAP 30 / FADE 12 / FADE_MIN 4, FLOOR 40/120/150/155/110",
+    "pass": true,
+    "detail": "{\"CUES\":[\"DRAWN\",\"HIT\",\"CHEST\",\"SINK\",\"HINGE\"],\"MIN_GAP_MS\":30,\"FADE_MS\":12,\"FADE_MIN_MS\":4,\"BURST_PER_FRAME\":4,\"FLOOR_MS\":{\"DRAWN\":40,\"HIT\":120,\"CHEST\":150,\"SINK\":155,\"HINGE\":110}}"
+   },
+   {
+    "check": "S11b-2 TURBO: same cue 80 ms apart (< SPACING 100) -> BOTH played AND heard (>= 50 % energy, peak reached); older fades at max(new onset, its FLOOR); newer full; const gains",
+    "pass": true,
+    "detail": "{\"DRAWN\":{\"st\":\"played/played\",\"gap\":80,\"firstEnd\":0,\"secondLen\":295,\"full\":295,\"gains\":\"0.3/0.3\",\"choked\":1,\"heard\":\"98%/100%\",\"heardOk\":true},\"HIT\":{\"st\":\"played/played\",\"gap\":80,\"firstEnd\":52,\"secondLen\":346,\"full\":346,\"gains\":\"0.75/0.75\",\"choked\":1,\"heard\":\"55%/100%\",\"heardOk\":true},\"CHEST\":{\"st\":\"played/played\",\"gap\":80,\"firstEnd\":82,\"secondLen\":551,\"full\":551,\"gains\":\"0.55/0.55\",\"choked\":1,\"heard\":\"81%/100%\",\"heardOk\":true},\"SINK\":{\"st\":\"played/played\",\"gap\":80,\"firstEnd\":87,\"secondLen\":450,\"full\":450,\"gains\":\"0.4/0.4\",\"choked\":1,\"heard\":\"78%/100%\",\"heardOk\":true},\"HINGE\":{\"st\":\"played/played\",\"gap\":80,\"firstEnd\":-5,\"secondLen\":75,\"full\":75,\"gains\":\"0.45/0.45\",\"choked\":0,\"heard\":\"100%/100%\",\"heardOk\":true}}"
+   },
+   {
+    "check": "S11b-3 NORMAL: same cue 80 ms apart (< SPACING 150) -> BOTH played AND heard, same floor",
+    "pass": true,
+    "detail": "{\"DRAWN\":{\"st\":\"played/played\",\"gap\":80,\"firstEnd\":0,\"secondLen\":295,\"full\":295,\"gains\":\"0.3/0.3\",\"choked\":1,\"heard\":\"98%/100%\",\"heardOk\":true},\"HIT\":{\"st\":\"played/played\",\"gap\":80,\"firstEnd\":52,\"secondLen\":346,\"full\":346,\"gains\":\"0.75/0.75\",\"choked\":1,\"heard\":\"55%/100%\",\"heardOk\":true},\"CHEST\":{\"st\":\"played/played\",\"gap\":80,\"firstEnd\":82,\"secondLen\":551,\"full\":551,\"gains\":\"0.55/0.55\",\"choked\":1,\"heard\":\"81%/100%\",\"heardOk\":true},\"SINK\":{\"st\":\"played/played\",\"gap\":80,\"firstEnd\":87,\"secondLen\":450,\"full\":450,\"gains\":\"0.4/0.4\",\"choked\":1,\"heard\":\"78%/100%\",\"heardOk\":true},\"HINGE\":{\"st\":\"played/played\",\"gap\":80,\"firstEnd\":40,\"secondLen\":120,\"full\":120,\"gains\":\"0.45/0.45\",\"choked\":0,\"heard\":\"100%/100%\",\"heardOk\":true}}"
+   },
+   {
+    "check": "S11b-4 same-frame burst: 4 HITs played at +0/+30/+60/+90 ms (later only, <= LATE_PLAY_MS) and all 4 heard; the 5th = dropped-burst (S14: the 5th of one frame; no game frame here, so the timeline fallback groups them)",
+    "pass": true,
+    "detail": "played heard 55%, played+30 heard 55%, played+60 heard 55%, played+90 heard 100%, dropped-burst · start - intended [0,30,60,90]"
+   },
+   {
+    "check": "S11b-5 cancel the newer voice before it starts -> the older one is given back its full length (choked: SINK FLOOR 155 + FADE 12 = 167)",
+    "pass": true,
+    "detail": "older length while choked 167 ms · after cancel 450 ms (file 450) · voices 1"
+   },
+   {
+    "check": "S11b-6 voice cap (normal HIT MAX 2): 6 HITs 150 ms apart all played and heard (was dropped-voices); at the last onset <= 2 HIT voices sound (oldest stolen after its floor)",
+    "pass": true,
+    "detail": "played, played, played choke1, played choke1, played choke1, played choke1 · sounding at the last onset 2"
+   },
+   {
+    "check": "S11b-7 CANNON (not in CHOKE) keeps drop-never-shift: 50 ms apart -> 2nd dropped-spacing",
+    "pass": true,
+    "detail": "played, dropped-spacing"
+   },
+   {
+    "check": "S11b-8 audible share: a same-frame burst of 4 of each CHOKE cue (turbo + normal): every voice keeps >= 50 % of its energy and reaches its envelope peak",
+    "pass": true,
+    "detail": "T DRAWN 92%/92%/92%/100% · T HIT 55%/55%/55%/100% · T CHEST 81%/81%/81%/100% · T SINK 78%/78%/78%/100% · T HINGE 100%/100%/100%/100% · N DRAWN 92%/92%/92%/100% · N HIT 55%/55%/55%/100% · N CHEST 81%/81%/81%/100% · N SINK 78%/78%/78%/100% · N HINGE 100%/100%/100%/100%"
+   },
+   {
+    "check": "S11b-9 cancel the newer voice while the older one is fading -> the older one ramps back to its const gain",
+    "pass": true,
+    "detail": "cancelled mid-fade (3 ms into a 12 ms fade) · cancel true · older gain now 0.30000001192092896 (const 0.3) · unchoked true · tries 1"
+   },
+   {
+    "check": "S11b-10 (S11t9) same-frame burst handed over NOW (4 lids): all 4 played, spread 30 ms, none dropped-burst",
+    "pass": true,
+    "detail": "played late 49, played+30 late 79, played+60 late 109, played+90 late 139"
+   },
+   {
+    "check": "S14-1 game frame: 5 HITs of ONE game frame -> 4 played +0/+30/+60/+90, the 5th dropped-burst (frameRank 5), every record frameSrc game",
+    "pass": true,
+    "detail": "played fgame#1 +0, played fgame#2 +30, played fgame#3 +60, played fgame#4 +90, dropped-burst fgame#5"
+   },
+   {
+    "check": "S14-2 4+1 in two consecutive 60 Hz game frames: all 5 played, in landing order, <= LATE_PLAY_MS, equal steps g = min over pairs (w_j + 100 - w_k) / (j - k) (= (100 + F) / 4, from the records 29.167 ms)",
+    "pass": true,
+    "detail": "played fgame#1 +0, played fgame#2 +29.2, played fgame#3 +58.3, played fgame#4 +87.5, played fgame#1 +116.7 · min gap 29.167 ms"
+   },
+   {
+    "check": "S14-3 4+4+2 in three consecutive 240 Hz game frames: 0 dropped, in landing order, <= LATE_PLAY_MS, equal steps (min gap 12.037 ms)",
+    "pass": true,
+    "detail": "played fgame#1 +0, played fgame#2 +12, played fgame#3 +24.1, played fgame#4 +36.1, played fgame#1 +48.1, played fgame#2 +60.2, played fgame#3 +72.2, played fgame#4 +84.3, played fgame#1 +96.3, played fgame#2 +108.3 · min gap 12.037 ms"
+   },
+   {
+    "check": "S14-4 m1: 6 HITs of ONE game frame, hand-over tasks 35 ms apart -> grouped by the frame: 4 played, the 5th and 6th dropped-burst",
+    "pass": true,
+    "detail": "played fgame#1 +0, played fgame#2 +37.9, played fgame#3 +84.6, played fgame#4 +130.2, dropped-burst fgame#5, dropped-burst fgame#6"
+   },
+   {
+    "check": "S14-5 M1/X9: 4 HITs of frame N + 1 of frame N+1 in ONE late task: game frames -> 0 dropped, in order; the timeline fallback (no frame passed, counted) -> 1 dropped-burst",
+    "pass": true,
+    "detail": "game: played fgame#1 +0, played fgame#2 +25, played fgame#3 +50, played fgame#4 +75, played fgame#1 +100 · min gap 25 ms | fallback: played ftimeline#1 +0, played ftimeline#2 +30, played ftimeline#3 +60, played ftimeline#4 +90, dropped-burst ftimeline#5"
+   },
+   {
+    "check": "S14-7 R5: 4+4+4 HITs of 3 game frames in ONE task at one instant -> 0 dropped, all distinct, in order, equal steps 100 / 11 = 9.09 ms (from the records)",
+    "pass": true,
+    "detail": "played fgame#1 +0, played fgame#2 +9.1, played fgame#3 +18.2, played fgame#4 +27.3, played fgame#1 +36.4, played fgame#2 +45.5, played fgame#3 +54.5, played fgame#4 +63.6, played fgame#1 +72.7, played fgame#2 +81.8, played fgame#3 +90.9, played fgame#4 +100 · min gap 9.091 ms"
+   },
+   {
+    "check": "S14-6 counts: state().burst.HIT droppedBurst / spreadCapped / frameFallback / frameNone rise by exactly the S14 records (4 / 16 / 5 / 0)",
+    "pass": true,
+    "detail": "delta {\"droppedBurst\":4,\"spreadCapped\":16,\"frameFallback\":5,\"frameNone\":0} · records {\"droppedBurst\":4,\"spreadCapped\":16,\"frameFallback\":5}"
+   }
+  ]
+ },
+ {
+  "variant": "?",
+  "pass": 67,
+  "total": 68,
+  "fails": [
+   {
+    "check": "M3c-1 before the first gesture: no source started, no bed, a cue is silent, output = 0 (ctx undefined)",
+    "pass": false,
+    "detail": "data not ready in 15 s"
+   }
+  ],
+  "pre": {
+   "done": false,
+   "why": "data not ready in 15 s"
+  },
+  "preState": {
+   "data": "idle",
+   "gestured": false,
+   "files": [],
+   "starts": 0,
+   "prePeak": 0,
+   "prePeakReads": 1536,
+   "bed": null,
+   "cannon": "silent-pre-gesture",
+   "pass": true
+  },
+  "firstTap": {
+   "status": "played",
+   "heardMs": 23,
+   "bedsMusic": "mus_a_cozy_harbour_loop",
+   "loopStarts": [
+    true,
+    true
+   ]
+  },
+  "state": {
+   "packs": [
+    "opus"
+   ],
+   "files": [
+    "sfx/sfx_01_raft_press.wav",
+    "sfx/sfx_02_raft_break.wav",
+    "sfx/sfx_03_boat_land.wav",
+    "sfx/sfx_04_cannon.wav",
+    "sfx/sfx_05_boat_hit.wav",
+    "sfx/sfx_06_boat_sink.wav",
+    "sfx/sfx_07_chest_surface.wav",
+    "sfx/sfx_08a_lid_hinge.wav",
+    "sfx/sfx_08c_lid_hinge_turbo.wav",
+    "sfx/sfx_08b_coin_jingle.wav",
+    "opus/amb_harbour_loop.opus",
+    "opus/mus_a_cozy_harbour_loop.opus",
+    "opus/mus_b_playful_adventure_loop.opus"
+   ],
+   "beds": {
+    "amb_harbour_loop": {
+     "fmt": "opus",
+     "fallback": false,
+     "length": 959819,
+     "sampleRate": 48000,
+     "channels": 2,
+     "loopStart": 0,
+     "loopEnd": 19.996229166666666,
+     "loopLenS": 19.996229166666666,
+     "expectedLoopLenS": 19.996229166666666
+    },
+    "mus_a_cozy_harbour_loop": {
+     "fmt": "opus",
+     "fallback": false,
+     "length": 2093909,
+     "sampleRate": 48000,
+     "channels": 2,
+     "loopStart": 0,
+     "loopEnd": 43.623104166666664,
+     "loopLenS": 43.623104166666664,
+     "expectedLoopLenS": 43.623104166666664
+    },
+    "mus_b_playful_adventure_loop": {
+     "fmt": "opus",
+     "fallback": false,
+     "length": 2093531,
+     "sampleRate": 48000,
+     "channels": 2,
+     "loopStart": 0,
+     "loopEnd": 43.615229166666666,
+     "loopLenS": 43.615229166666666,
+     "expectedLoopLenS": 43.615229166666666
+    }
+   },
+   "data": "ready"
+  },
+  "audioBeforeTap": [],
+  "audioAfterTap": [
+   {
+    "url": "/audio-b1/sfx/sfx_01_raft_press.wav",
+    "bytes": 17838,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/sfx/sfx_02_raft_break.wav",
+    "bytes": 32238,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/sfx/sfx_03_boat_land.wav",
+    "bytes": 28398,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/sfx/sfx_04_cannon.wav",
+    "bytes": 19278,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/sfx/sfx_05_boat_hit.wav",
+    "bytes": 33294,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/sfx/sfx_06_boat_sink.wav",
+    "bytes": 43278,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/sfx/sfx_07_chest_surface.wav",
+    "bytes": 52974,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/sfx/sfx_08a_lid_hinge.wav",
+    "bytes": 11598,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/sfx/sfx_08c_lid_hinge_turbo.wav",
+    "bytes": 7244,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/sfx/sfx_08b_coin_jingle.wav",
+    "bytes": 38574,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/opus/amb_harbour_loop.opus",
+    "bytes": 145094,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/opus/mus_a_cozy_harbour_loop.opus",
+    "bytes": 481198,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/opus/mus_b_playful_adventure_loop.opus",
+    "bytes": 354984,
+    "afterTap": true
+   }
+  ],
+  "pageerrors": [],
+  "rows": [
+   {
+    "check": "zero-param playPress",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "zero-param playRaftBreak",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "zero-param playBoatLand",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "zero-param playUnpick",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "zero-param playCannon",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "zero-param playDrawnSplash",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "zero-param playBoatHit",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "zero-param playChestSurface",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "zero-param playBoatSink",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "zero-param playLidHinge",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "zero-param playCoinJingle",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "zero-param playWin",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "CUE frozen (table + rows)",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "check": "CUE.PRESS file/gain/offsets == S9, caps == S10 M3",
+    "pass": true,
+    "detail": "gain 0.35 · [\"sfx_01_raft_press\",0.35,0,0] · caps [1,40]"
+   },
+   {
+    "check": "CUE.BREAK file/gain/offsets == S9, caps == S10 M3",
+    "pass": true,
+    "detail": "gain 0.55 · [\"sfx_02_raft_break\",0.55,90,null] · caps [2,90]"
+   },
+   {
+    "check": "CUE.LAND file/gain/offsets == S9, caps == S10 M3",
+    "pass": true,
+    "detail": "gain 0.55 · [\"sfx_03_boat_land\",0.55,140,null] · caps [2,90]"
+   },
+   {
+    "check": "CUE.UNPICK file/gain/offsets == S9, caps == S10 M3",
+    "pass": true,
+    "detail": "gain 0.3 · [\"sfx_06_boat_sink\",0.3,0,null] · caps [1,120]"
+   },
+   {
+    "check": "CUE.CANNON file/gain/offsets == S9, caps == S10 M3",
+    "pass": true,
+    "detail": "gain 0.8 · [\"sfx_04_cannon\",0.8,0,0] · caps [2,150]"
+   },
+   {
+    "check": "CUE.DRAWN file/gain/offsets == S9, caps == S10 M3",
+    "pass": true,
+    "detail": "gain 0.3 · [\"sfx_03_boat_land\",0.3,10,10] · caps [2,150]"
+   },
+   {
+    "check": "CUE.HIT file/gain/offsets == S9, caps == S10 M3",
+    "pass": true,
+    "detail": "gain 0.75 · [\"sfx_05_boat_hit\",0.75,10,10] · caps [2,150]"
+   },
+   {
+    "check": "CUE.CHEST file/gain/offsets == S9, caps == S10 M3",
+    "pass": true,
+    "detail": "gain 0.55 · [\"sfx_07_chest_surface\",0.55,110,60] · caps [3,150]"
+   },
+   {
+    "check": "CUE.SINK file/gain/offsets == S9, caps == S10 M3",
+    "pass": true,
+    "detail": "gain 0.4 · [\"sfx_06_boat_sink\",0.4,150,null] · caps [2,150]"
+   },
+   {
+    "check": "CUE.HINGE file/gain/offsets == S9, caps == S10 M3",
+    "pass": true,
+    "detail": "gain 0.45 · [\"sfx_08a_lid_hinge\",0.45,30,0] · caps [3,60]"
+   },
+   {
+    "check": "CUE.JINGLE file/gain/offsets == S9, caps == S10 M3",
+    "pass": true,
+    "detail": "gain 0.5 · [\"sfx_08b_coin_jingle\",0.5,180,0] · caps [1,0]"
+   },
+   {
+    "check": "same cue set as S9 (no extra, none missing)",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "check": "cannon C gain 0.80",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "check": "impact without boost (HIT 0.75)",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "check": "playWin is the coin jingle (one win sound)",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "check": "no loss export",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "check": "API frozen",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "check": "output ceiling: OUT_CEIL 0.51 const; all-max x0.51, default x0.706 (-3.03 dB), low sliders x1",
+    "pass": true,
+    "detail": "all-max 0.51 · default 0.7059 (-3.03 dB) · 0.5/0.5/0.5 1"
+   },
+   {
+    "check": "data ready",
+    "pass": true,
+    "detail": "data=ready ctx=running sr=48000"
+   },
+   {
+    "check": "bed decoded + loop length mus_a_cozy_harbour_loop",
+    "pass": true,
+    "detail": "fmt=opus len=2093909 loop 43.62310 s · RMS(loop, L) -18.98 dBFS · seam step/p99.9 0.435"
+   },
+   {
+    "check": "bed decoded + loop length mus_b_playful_adventure_loop",
+    "pass": true,
+    "detail": "fmt=opus len=2093531 loop 43.61523 s · RMS(loop, L) -21.48 dBFS · seam step/p99.9 0.135"
+   },
+   {
+    "check": "bed decoded + loop length amb_harbour_loop",
+    "pass": true,
+    "detail": "fmt=opus len=959819 loop 19.99623 s · RMS(loop, L) -31.00 dBFS · seam step/p99.9 0.081"
+   },
+   {
+    "check": "jingle once per round",
+    "pass": true,
+    "detail": "played, once-per-round"
+   },
+   {
+    "check": "RUSTIG: raft break silent",
+    "pass": true,
+    "detail": "silent-rm"
+   },
+   {
+    "check": "every played cue used its const gain",
+    "pass": true,
+    "detail": "2 played"
+   },
+   {
+    "check": "music switch a/b",
+    "pass": true,
+    "detail": "b→B a→A stored(after A)=A"
+   },
+   {
+    "check": "TURBO frozen, caps/spacing/file only (no GAIN, no offset)",
+    "pass": true,
+    "detail": "{\"CANNON\":{\"MAX\":3,\"SPACING\":100},\"DRAWN\":{\"MAX\":4,\"SPACING\":100},\"HIT\":{\"MAX\":4,\"SPACING\":100},\"CHEST\":{\"MAX\":5,\"SPACING\":100},\"SINK\":{\"MAX\":4,\"SPACING\":100},\"HINGE\":{\"file\":\"sfx_08c_lid_hinge_turbo\",\"MAX\":5,\"SPACING\":30},\"SFX_VOICES\":24}"
+   },
+   {
+    "check": "turbo lid file decoded, 75 ms",
+    "pass": true,
+    "detail": "75.00 ms"
+   },
+   {
+    "check": "TURBO round 10 hits back to back: every cue played, none dropped",
+    "pass": true,
+    "detail": "{\"CANNON:played\":10,\"HIT:played\":10,\"CHEST:played\":10,\"SINK:played\":10,\"HINGE:played\":10,\"JINGLE:played\":1}"
+   },
+   {
+    "check": "TURBO hinge uses the 75 ms file; gains = CUE consts",
+    "pass": true,
+    "detail": "10 hinges"
+   },
+   {
+    "check": "NORMAL round 10 hits back to back: every cue played, none dropped (SINK was 1 of 2 in a row)",
+    "pass": true,
+    "detail": "{\"CANNON:played\":10,\"HIT:played\":10,\"CHEST:played\":10,\"SINK:played\":10,\"HINGE:played\":10,\"JINGLE:played\":1}"
+   },
+   {
+    "check": "late cue plays: cannon 60 ms late + drawn 85 ms late -> played at once",
+    "pass": true,
+    "detail": "cannon played 60 ms late · drawn played 85 ms late"
+   },
+   {
+    "check": "RM switch mid-round: scheduled BREAK/LAND/SINK and sounding UNPICK stopped; HIT/CHEST kept at their const gain",
+    "pass": true,
+    "detail": "{\"UNPICK\":\"cancelled-rm\",\"SINK\":\"cancelled-rm\",\"BREAK\":\"cancelled-rm\",\"LAND\":\"cancelled-rm\",\"CHEST\":\"played\",\"HIT\":\"played\"} · voices left CHEST,HIT · gains CHEST@0.550000011920929,HIT@0.75 -> CHEST@0.550000011920929,HIT@0.75 · BREAK after silent-rm"
+   },
+   {
+    "check": "M3c-1 before the first gesture: no source started, no bed, a cue is silent, output = 0 (ctx undefined)",
+    "pass": false,
+    "detail": "data not ready in 15 s"
+   },
+   {
+    "check": "M3c-1b first tap (pointerdown = first gesture): the tick plays and reaches the output",
+    "pass": true,
+    "detail": "tick played · heard at the output 23 ms after the gesture"
+   },
+   {
+    "check": "M3c-1c beds start only after the first gesture",
+    "pass": true,
+    "detail": "music mus_a_cozy_harbour_loop · loop starts after the gesture [true,true]"
+   },
+   {
+    "check": "M3c-2 fallback clock (no getOutputTimestamp): output latency counted once; timestamp path adds none",
+    "pass": true,
+    "detail": "fallback: latS 0.04 (outputLatency 0.04, baseLatency 0.01) · target 26.355567 = 26.355567 · played | ts path: clock ts latS 0"
+   },
+   {
+    "check": "M3c-3 cancel(handle): a scheduled cue is removed and never starts; re-timed copy plays; sounding / foreign handles -> false",
+    "pass": true,
+    "detail": "voices 1 -> 0 · cancel true (cancelled) · re-timed played, cancel true · twice false · {} false · null false · sounding press false"
+   },
+   {
+    "check": "S11b-1 CHOKE table frozen, no gain / offset, cues DRAWN HIT CHEST SINK HINGE, MIN_GAP 30 / FADE 12 / FADE_MIN 4, FLOOR 40/120/150/155/110",
+    "pass": true,
+    "detail": "{\"CUES\":[\"DRAWN\",\"HIT\",\"CHEST\",\"SINK\",\"HINGE\"],\"MIN_GAP_MS\":30,\"FADE_MS\":12,\"FADE_MIN_MS\":4,\"BURST_PER_FRAME\":4,\"FLOOR_MS\":{\"DRAWN\":40,\"HIT\":120,\"CHEST\":150,\"SINK\":155,\"HINGE\":110}}"
+   },
+   {
+    "check": "S11b-2 TURBO: same cue 80 ms apart (< SPACING 100) -> BOTH played AND heard (>= 50 % energy, peak reached); older fades at max(new onset, its FLOOR); newer full; const gains",
+    "pass": true,
+    "detail": "{\"DRAWN\":{\"st\":\"played/played\",\"gap\":80,\"firstEnd\":0,\"secondLen\":295,\"full\":295,\"gains\":\"0.3/0.3\",\"choked\":1,\"heard\":\"98%/100%\",\"heardOk\":true},\"HIT\":{\"st\":\"played/played\",\"gap\":80,\"firstEnd\":52,\"secondLen\":346,\"full\":346,\"gains\":\"0.75/0.75\",\"choked\":1,\"heard\":\"55%/100%\",\"heardOk\":true},\"CHEST\":{\"st\":\"played/played\",\"gap\":80,\"firstEnd\":82,\"secondLen\":551,\"full\":551,\"gains\":\"0.55/0.55\",\"choked\":1,\"heard\":\"81%/100%\",\"heardOk\":true},\"SINK\":{\"st\":\"played/played\",\"gap\":80,\"firstEnd\":87,\"secondLen\":450,\"full\":450,\"gains\":\"0.4/0.4\",\"choked\":1,\"heard\":\"78%/100%\",\"heardOk\":true},\"HINGE\":{\"st\":\"played/played\",\"gap\":80,\"firstEnd\":-5,\"secondLen\":75,\"full\":75,\"gains\":\"0.45/0.45\",\"choked\":0,\"heard\":\"100%/100%\",\"heardOk\":true}}"
+   },
+   {
+    "check": "S11b-3 NORMAL: same cue 80 ms apart (< SPACING 150) -> BOTH played AND heard, same floor",
+    "pass": true,
+    "detail": "{\"DRAWN\":{\"st\":\"played/played\",\"gap\":80,\"firstEnd\":0,\"secondLen\":295,\"full\":295,\"gains\":\"0.3/0.3\",\"choked\":1,\"heard\":\"98%/100%\",\"heardOk\":true},\"HIT\":{\"st\":\"played/played\",\"gap\":80,\"firstEnd\":52,\"secondLen\":346,\"full\":346,\"gains\":\"0.75/0.75\",\"choked\":1,\"heard\":\"55%/100%\",\"heardOk\":true},\"CHEST\":{\"st\":\"played/played\",\"gap\":80,\"firstEnd\":82,\"secondLen\":551,\"full\":551,\"gains\":\"0.55/0.55\",\"choked\":1,\"heard\":\"81%/100%\",\"heardOk\":true},\"SINK\":{\"st\":\"played/played\",\"gap\":80,\"firstEnd\":87,\"secondLen\":450,\"full\":450,\"gains\":\"0.4/0.4\",\"choked\":1,\"heard\":\"78%/100%\",\"heardOk\":true},\"HINGE\":{\"st\":\"played/played\",\"gap\":80,\"firstEnd\":40,\"secondLen\":120,\"full\":120,\"gains\":\"0.45/0.45\",\"choked\":0,\"heard\":\"100%/100%\",\"heardOk\":true}}"
+   },
+   {
+    "check": "S11b-4 same-frame burst: 4 HITs played at +0/+30/+60/+90 ms (later only, <= LATE_PLAY_MS) and all 4 heard; the 5th = dropped-burst (S14: the 5th of one frame; no game frame here, so the timeline fallback groups them)",
+    "pass": true,
+    "detail": "played heard 55%, played+30 heard 55%, played+60 heard 55%, played+90 heard 100%, dropped-burst · start - intended [0,30,60,90]"
+   },
+   {
+    "check": "S11b-5 cancel the newer voice before it starts -> the older one is given back its full length (choked: SINK FLOOR 155 + FADE 12 = 167)",
+    "pass": true,
+    "detail": "older length while choked 167 ms · after cancel 450 ms (file 450) · voices 1"
+   },
+   {
+    "check": "S11b-6 voice cap (normal HIT MAX 2): 6 HITs 150 ms apart all played and heard (was dropped-voices); at the last onset <= 2 HIT voices sound (oldest stolen after its floor)",
+    "pass": true,
+    "detail": "played, played, played choke1, played choke1, played choke1, played choke1 · sounding at the last onset 2"
+   },
+   {
+    "check": "S11b-7 CANNON (not in CHOKE) keeps drop-never-shift: 50 ms apart -> 2nd dropped-spacing",
+    "pass": true,
+    "detail": "played, dropped-spacing"
+   },
+   {
+    "check": "S11b-8 audible share: a same-frame burst of 4 of each CHOKE cue (turbo + normal): every voice keeps >= 50 % of its energy and reaches its envelope peak",
+    "pass": true,
+    "detail": "T DRAWN 92%/92%/92%/100% · T HIT 55%/55%/55%/100% · T CHEST 81%/81%/81%/100% · T SINK 78%/78%/78%/100% · T HINGE 100%/100%/100%/100% · N DRAWN 92%/92%/92%/100% · N HIT 55%/55%/55%/100% · N CHEST 81%/81%/81%/100% · N SINK 78%/78%/78%/100% · N HINGE 100%/100%/100%/100%"
+   },
+   {
+    "check": "S11b-9 cancel the newer voice while the older one is fading -> the older one ramps back to its const gain",
+    "pass": true,
+    "detail": "cancelled mid-fade (7 ms into a 12 ms fade) · cancel true · older gain now 0.30000001192092896 (const 0.3) · unchoked true · tries 1"
+   },
+   {
+    "check": "S11b-10 (S11t9) same-frame burst handed over NOW (4 lids): all 4 played, spread 30 ms, none dropped-burst",
+    "pass": true,
+    "detail": "played late 50, played+30 late 80, played+60 late 110, played+90 late 140"
+   },
+   {
+    "check": "S14-1 game frame: 5 HITs of ONE game frame -> 4 played +0/+30/+60/+90, the 5th dropped-burst (frameRank 5), every record frameSrc game",
+    "pass": true,
+    "detail": "played fgame#1 +0, played fgame#2 +30, played fgame#3 +60, played fgame#4 +90, dropped-burst fgame#5"
+   },
+   {
+    "check": "S14-2 4+1 in two consecutive 60 Hz game frames: all 5 played, in landing order, <= LATE_PLAY_MS, equal steps g = min over pairs (w_j + 100 - w_k) / (j - k) (= (100 + F) / 4, from the records 29.167 ms)",
+    "pass": true,
+    "detail": "played fgame#1 +0, played fgame#2 +29.2, played fgame#3 +58.3, played fgame#4 +87.5, played fgame#1 +116.7 · min gap 29.167 ms"
+   },
+   {
+    "check": "S14-3 4+4+2 in three consecutive 240 Hz game frames: 0 dropped, in landing order, <= LATE_PLAY_MS, equal steps (min gap 12.037 ms)",
+    "pass": true,
+    "detail": "played fgame#1 +0, played fgame#2 +12, played fgame#3 +24.1, played fgame#4 +36.1, played fgame#1 +48.1, played fgame#2 +60.2, played fgame#3 +72.2, played fgame#4 +84.3, played fgame#1 +96.3, played fgame#2 +108.3 · min gap 12.037 ms"
+   },
+   {
+    "check": "S14-4 m1: 6 HITs of ONE game frame, hand-over tasks 35 ms apart -> grouped by the frame: 4 played, the 5th and 6th dropped-burst",
+    "pass": true,
+    "detail": "played fgame#1 +0, played fgame#2 +40.1, played fgame#3 +79.8, played fgame#4 +119.1, dropped-burst fgame#5, dropped-burst fgame#6"
+   },
+   {
+    "check": "S14-5 M1/X9: 4 HITs of frame N + 1 of frame N+1 in ONE late task: game frames -> 0 dropped, in order; the timeline fallback (no frame passed, counted) -> 1 dropped-burst",
+    "pass": true,
+    "detail": "game: played fgame#1 +0, played fgame#2 +25, played fgame#3 +50, played fgame#4 +75, played fgame#1 +100 · min gap 25 ms | fallback: played ftimeline#1 +0, played ftimeline#2 +30, played ftimeline#3 +60, played ftimeline#4 +90, dropped-burst ftimeline#5"
+   },
+   {
+    "check": "S14-7 R5: 4+4+4 HITs of 3 game frames in ONE task at one instant -> 0 dropped, all distinct, in order, equal steps 100 / 11 = 9.09 ms (from the records)",
+    "pass": true,
+    "detail": "played fgame#1 +0, played fgame#2 +9.1, played fgame#3 +18.2, played fgame#4 +27.3, played fgame#1 +36.4, played fgame#2 +45.5, played fgame#3 +54.5, played fgame#4 +63.6, played fgame#1 +72.7, played fgame#2 +81.8, played fgame#3 +90.9, played fgame#4 +100 · min gap 9.091 ms"
+   },
+   {
+    "check": "S14-6 counts: state().burst.HIT droppedBurst / spreadCapped / frameFallback / frameNone rise by exactly the S14 records (4 / 16 / 5 / 0)",
+    "pass": true,
+    "detail": "delta {\"droppedBurst\":4,\"spreadCapped\":16,\"frameFallback\":5,\"frameNone\":0} · records {\"droppedBurst\":4,\"spreadCapped\":16,\"frameFallback\":5}"
+   }
+  ]
+ },
+ {
+  "variant": "?music=b",
+  "pass": 67,
+  "total": 68,
+  "fails": [
+   {
+    "check": "M3c-1 before the first gesture: no source started, no bed, a cue is silent, output = 0 (ctx undefined)",
+    "pass": false,
+    "detail": "data not ready in 15 s"
+   }
+  ],
+  "pre": {
+   "done": false,
+   "why": "data not ready in 15 s"
+  },
+  "preState": {
+   "data": "idle",
+   "gestured": false,
+   "files": [],
+   "starts": 0,
+   "prePeak": 0,
+   "prePeakReads": 1544,
+   "bed": null,
+   "cannon": "silent-pre-gesture",
+   "pass": true
+  },
+  "firstTap": {
+   "status": "played",
+   "heardMs": 21,
+   "bedsMusic": "mus_b_playful_adventure_loop",
+   "loopStarts": [
+    true,
+    true
+   ]
+  },
+  "state": {
+   "packs": [
+    "opus"
+   ],
+   "files": [
+    "sfx/sfx_01_raft_press.wav",
+    "sfx/sfx_02_raft_break.wav",
+    "sfx/sfx_03_boat_land.wav",
+    "sfx/sfx_04_cannon.wav",
+    "sfx/sfx_05_boat_hit.wav",
+    "sfx/sfx_06_boat_sink.wav",
+    "sfx/sfx_07_chest_surface.wav",
+    "sfx/sfx_08a_lid_hinge.wav",
+    "sfx/sfx_08b_coin_jingle.wav",
+    "sfx/sfx_08c_lid_hinge_turbo.wav",
+    "opus/amb_harbour_loop.opus",
+    "opus/mus_b_playful_adventure_loop.opus",
+    "opus/mus_a_cozy_harbour_loop.opus"
+   ],
+   "beds": {
+    "amb_harbour_loop": {
+     "fmt": "opus",
+     "fallback": false,
+     "length": 959819,
+     "sampleRate": 48000,
+     "channels": 2,
+     "loopStart": 0,
+     "loopEnd": 19.996229166666666,
+     "loopLenS": 19.996229166666666,
+     "expectedLoopLenS": 19.996229166666666
+    },
+    "mus_b_playful_adventure_loop": {
+     "fmt": "opus",
+     "fallback": false,
+     "length": 2093531,
+     "sampleRate": 48000,
+     "channels": 2,
+     "loopStart": 0,
+     "loopEnd": 43.615229166666666,
+     "loopLenS": 43.615229166666666,
+     "expectedLoopLenS": 43.615229166666666
+    },
+    "mus_a_cozy_harbour_loop": {
+     "fmt": "opus",
+     "fallback": false,
+     "length": 2093909,
+     "sampleRate": 48000,
+     "channels": 2,
+     "loopStart": 0,
+     "loopEnd": 43.623104166666664,
+     "loopLenS": 43.623104166666664,
+     "expectedLoopLenS": 43.623104166666664
+    }
+   },
+   "data": "ready"
+  },
+  "audioBeforeTap": [],
+  "audioAfterTap": [
+   {
+    "url": "/audio-b1/sfx/sfx_01_raft_press.wav",
+    "bytes": 17838,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/sfx/sfx_02_raft_break.wav",
+    "bytes": 32238,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/sfx/sfx_03_boat_land.wav",
+    "bytes": 28398,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/sfx/sfx_04_cannon.wav",
+    "bytes": 19278,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/sfx/sfx_05_boat_hit.wav",
+    "bytes": 33294,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/sfx/sfx_06_boat_sink.wav",
+    "bytes": 43278,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/sfx/sfx_07_chest_surface.wav",
+    "bytes": 52974,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/sfx/sfx_08a_lid_hinge.wav",
+    "bytes": 11598,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/sfx/sfx_08b_coin_jingle.wav",
+    "bytes": 38574,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/sfx/sfx_08c_lid_hinge_turbo.wav",
+    "bytes": 7244,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/opus/amb_harbour_loop.opus",
+    "bytes": 145094,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/opus/mus_b_playful_adventure_loop.opus",
+    "bytes": 354984,
+    "afterTap": true
+   },
+   {
+    "url": "/audio-b1/opus/mus_a_cozy_harbour_loop.opus",
+    "bytes": 481198,
+    "afterTap": true
+   }
+  ],
+  "pageerrors": [],
+  "rows": [
+   {
+    "check": "zero-param playPress",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "zero-param playRaftBreak",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "zero-param playBoatLand",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "zero-param playUnpick",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "zero-param playCannon",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "zero-param playDrawnSplash",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "zero-param playBoatHit",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "zero-param playChestSurface",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "zero-param playBoatSink",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "zero-param playLidHinge",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "zero-param playCoinJingle",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "zero-param playWin",
+    "pass": true,
+    "detail": "length=0"
+   },
+   {
+    "check": "CUE frozen (table + rows)",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "check": "CUE.PRESS file/gain/offsets == S9, caps == S10 M3",
+    "pass": true,
+    "detail": "gain 0.35 · [\"sfx_01_raft_press\",0.35,0,0] · caps [1,40]"
+   },
+   {
+    "check": "CUE.BREAK file/gain/offsets == S9, caps == S10 M3",
+    "pass": true,
+    "detail": "gain 0.55 · [\"sfx_02_raft_break\",0.55,90,null] · caps [2,90]"
+   },
+   {
+    "check": "CUE.LAND file/gain/offsets == S9, caps == S10 M3",
+    "pass": true,
+    "detail": "gain 0.55 · [\"sfx_03_boat_land\",0.55,140,null] · caps [2,90]"
+   },
+   {
+    "check": "CUE.UNPICK file/gain/offsets == S9, caps == S10 M3",
+    "pass": true,
+    "detail": "gain 0.3 · [\"sfx_06_boat_sink\",0.3,0,null] · caps [1,120]"
+   },
+   {
+    "check": "CUE.CANNON file/gain/offsets == S9, caps == S10 M3",
+    "pass": true,
+    "detail": "gain 0.8 · [\"sfx_04_cannon\",0.8,0,0] · caps [2,150]"
+   },
+   {
+    "check": "CUE.DRAWN file/gain/offsets == S9, caps == S10 M3",
+    "pass": true,
+    "detail": "gain 0.3 · [\"sfx_03_boat_land\",0.3,10,10] · caps [2,150]"
+   },
+   {
+    "check": "CUE.HIT file/gain/offsets == S9, caps == S10 M3",
+    "pass": true,
+    "detail": "gain 0.75 · [\"sfx_05_boat_hit\",0.75,10,10] · caps [2,150]"
+   },
+   {
+    "check": "CUE.CHEST file/gain/offsets == S9, caps == S10 M3",
+    "pass": true,
+    "detail": "gain 0.55 · [\"sfx_07_chest_surface\",0.55,110,60] · caps [3,150]"
+   },
+   {
+    "check": "CUE.SINK file/gain/offsets == S9, caps == S10 M3",
+    "pass": true,
+    "detail": "gain 0.4 · [\"sfx_06_boat_sink\",0.4,150,null] · caps [2,150]"
+   },
+   {
+    "check": "CUE.HINGE file/gain/offsets == S9, caps == S10 M3",
+    "pass": true,
+    "detail": "gain 0.45 · [\"sfx_08a_lid_hinge\",0.45,30,0] · caps [3,60]"
+   },
+   {
+    "check": "CUE.JINGLE file/gain/offsets == S9, caps == S10 M3",
+    "pass": true,
+    "detail": "gain 0.5 · [\"sfx_08b_coin_jingle\",0.5,180,0] · caps [1,0]"
+   },
+   {
+    "check": "same cue set as S9 (no extra, none missing)",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "check": "cannon C gain 0.80",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "check": "impact without boost (HIT 0.75)",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "check": "playWin is the coin jingle (one win sound)",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "check": "no loss export",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "check": "API frozen",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "check": "output ceiling: OUT_CEIL 0.51 const; all-max x0.51, default x0.706 (-3.03 dB), low sliders x1",
+    "pass": true,
+    "detail": "all-max 0.51 · default 0.7059 (-3.03 dB) · 0.5/0.5/0.5 1"
+   },
+   {
+    "check": "data ready",
+    "pass": true,
+    "detail": "data=ready ctx=running sr=48000"
+   },
+   {
+    "check": "bed decoded + loop length mus_a_cozy_harbour_loop",
+    "pass": true,
+    "detail": "fmt=opus len=2093909 loop 43.62310 s · RMS(loop, L) -18.98 dBFS · seam step/p99.9 0.435"
+   },
+   {
+    "check": "bed decoded + loop length mus_b_playful_adventure_loop",
+    "pass": true,
+    "detail": "fmt=opus len=2093531 loop 43.61523 s · RMS(loop, L) -21.48 dBFS · seam step/p99.9 0.135"
+   },
+   {
+    "check": "bed decoded + loop length amb_harbour_loop",
+    "pass": true,
+    "detail": "fmt=opus len=959819 loop 19.99623 s · RMS(loop, L) -31.00 dBFS · seam step/p99.9 0.081"
+   },
+   {
+    "check": "jingle once per round",
+    "pass": true,
+    "detail": "played, once-per-round"
+   },
+   {
+    "check": "RUSTIG: raft break silent",
+    "pass": true,
+    "detail": "silent-rm"
+   },
+   {
+    "check": "every played cue used its const gain",
+    "pass": true,
+    "detail": "2 played"
+   },
+   {
+    "check": "music switch a/b",
+    "pass": true,
+    "detail": "b→B a→A stored(after A)=A"
+   },
+   {
+    "check": "TURBO frozen, caps/spacing/file only (no GAIN, no offset)",
+    "pass": true,
+    "detail": "{\"CANNON\":{\"MAX\":3,\"SPACING\":100},\"DRAWN\":{\"MAX\":4,\"SPACING\":100},\"HIT\":{\"MAX\":4,\"SPACING\":100},\"CHEST\":{\"MAX\":5,\"SPACING\":100},\"SINK\":{\"MAX\":4,\"SPACING\":100},\"HINGE\":{\"file\":\"sfx_08c_lid_hinge_turbo\",\"MAX\":5,\"SPACING\":30},\"SFX_VOICES\":24}"
+   },
+   {
+    "check": "turbo lid file decoded, 75 ms",
+    "pass": true,
+    "detail": "75.00 ms"
+   },
+   {
+    "check": "TURBO round 10 hits back to back: every cue played, none dropped",
+    "pass": true,
+    "detail": "{\"CANNON:played\":10,\"HIT:played\":10,\"CHEST:played\":10,\"SINK:played\":10,\"HINGE:played\":10,\"JINGLE:played\":1}"
+   },
+   {
+    "check": "TURBO hinge uses the 75 ms file; gains = CUE consts",
+    "pass": true,
+    "detail": "10 hinges"
+   },
+   {
+    "check": "NORMAL round 10 hits back to back: every cue played, none dropped (SINK was 1 of 2 in a row)",
+    "pass": true,
+    "detail": "{\"CANNON:played\":10,\"HIT:played\":10,\"CHEST:played\":10,\"SINK:played\":10,\"HINGE:played\":10,\"JINGLE:played\":1}"
+   },
+   {
+    "check": "late cue plays: cannon 60 ms late + drawn 85 ms late -> played at once",
+    "pass": true,
+    "detail": "cannon played 60 ms late · drawn played 85 ms late"
+   },
+   {
+    "check": "RM switch mid-round: scheduled BREAK/LAND/SINK and sounding UNPICK stopped; HIT/CHEST kept at their const gain",
+    "pass": true,
+    "detail": "{\"UNPICK\":\"cancelled-rm\",\"SINK\":\"cancelled-rm\",\"BREAK\":\"cancelled-rm\",\"LAND\":\"cancelled-rm\",\"CHEST\":\"played\",\"HIT\":\"played\"} · voices left CHEST,HIT · gains CHEST@0.550000011920929,HIT@0.75 -> CHEST@0.550000011920929,HIT@0.75 · BREAK after silent-rm"
+   },
+   {
+    "check": "M3c-1 before the first gesture: no source started, no bed, a cue is silent, output = 0 (ctx undefined)",
+    "pass": false,
+    "detail": "data not ready in 15 s"
+   },
+   {
+    "check": "M3c-1b first tap (pointerdown = first gesture): the tick plays and reaches the output",
+    "pass": true,
+    "detail": "tick played · heard at the output 21 ms after the gesture"
+   },
+   {
+    "check": "M3c-1c beds start only after the first gesture",
+    "pass": true,
+    "detail": "music mus_b_playful_adventure_loop · loop starts after the gesture [true,true]"
+   },
+   {
+    "check": "M3c-2 fallback clock (no getOutputTimestamp): output latency counted once; timestamp path adds none",
+    "pass": true,
+    "detail": "fallback: latS 0.04 (outputLatency 0.04, baseLatency 0.01) · target 26.446233 = 26.446233 · played | ts path: clock ts latS 0"
+   },
+   {
+    "check": "M3c-3 cancel(handle): a scheduled cue is removed and never starts; re-timed copy plays; sounding / foreign handles -> false",
+    "pass": true,
+    "detail": "voices 1 -> 0 · cancel true (cancelled) · re-timed played, cancel true · twice false · {} false · null false · sounding press false"
+   },
+   {
+    "check": "S11b-1 CHOKE table frozen, no gain / offset, cues DRAWN HIT CHEST SINK HINGE, MIN_GAP 30 / FADE 12 / FADE_MIN 4, FLOOR 40/120/150/155/110",
+    "pass": true,
+    "detail": "{\"CUES\":[\"DRAWN\",\"HIT\",\"CHEST\",\"SINK\",\"HINGE\"],\"MIN_GAP_MS\":30,\"FADE_MS\":12,\"FADE_MIN_MS\":4,\"BURST_PER_FRAME\":4,\"FLOOR_MS\":{\"DRAWN\":40,\"HIT\":120,\"CHEST\":150,\"SINK\":155,\"HINGE\":110}}"
+   },
+   {
+    "check": "S11b-2 TURBO: same cue 80 ms apart (< SPACING 100) -> BOTH played AND heard (>= 50 % energy, peak reached); older fades at max(new onset, its FLOOR); newer full; const gains",
+    "pass": true,
+    "detail": "{\"DRAWN\":{\"st\":\"played/played\",\"gap\":80,\"firstEnd\":0,\"secondLen\":295,\"full\":295,\"gains\":\"0.3/0.3\",\"choked\":1,\"heard\":\"98%/100%\",\"heardOk\":true},\"HIT\":{\"st\":\"played/played\",\"gap\":80,\"firstEnd\":52,\"secondLen\":346,\"full\":346,\"gains\":\"0.75/0.75\",\"choked\":1,\"heard\":\"55%/100%\",\"heardOk\":true},\"CHEST\":{\"st\":\"played/played\",\"gap\":80,\"firstEnd\":82,\"secondLen\":551,\"full\":551,\"gains\":\"0.55/0.55\",\"choked\":1,\"heard\":\"81%/100%\",\"heardOk\":true},\"SINK\":{\"st\":\"played/played\",\"gap\":80,\"firstEnd\":87,\"secondLen\":450,\"full\":450,\"gains\":\"0.4/0.4\",\"choked\":1,\"heard\":\"78%/100%\",\"heardOk\":true},\"HINGE\":{\"st\":\"played/played\",\"gap\":80,\"firstEnd\":-5,\"secondLen\":75,\"full\":75,\"gains\":\"0.45/0.45\",\"choked\":0,\"heard\":\"100%/100%\",\"heardOk\":true}}"
+   },
+   {
+    "check": "S11b-3 NORMAL: same cue 80 ms apart (< SPACING 150) -> BOTH played AND heard, same floor",
+    "pass": true,
+    "detail": "{\"DRAWN\":{\"st\":\"played/played\",\"gap\":80,\"firstEnd\":0,\"secondLen\":295,\"full\":295,\"gains\":\"0.3/0.3\",\"choked\":1,\"heard\":\"98%/100%\",\"heardOk\":true},\"HIT\":{\"st\":\"played/played\",\"gap\":80,\"firstEnd\":52,\"secondLen\":346,\"full\":346,\"gains\":\"0.75/0.75\",\"choked\":1,\"heard\":\"55%/100%\",\"heardOk\":true},\"CHEST\":{\"st\":\"played/played\",\"gap\":80,\"firstEnd\":82,\"secondLen\":551,\"full\":551,\"gains\":\"0.55/0.55\",\"choked\":1,\"heard\":\"81%/100%\",\"heardOk\":true},\"SINK\":{\"st\":\"played/played\",\"gap\":80,\"firstEnd\":87,\"secondLen\":450,\"full\":450,\"gains\":\"0.4/0.4\",\"choked\":1,\"heard\":\"78%/100%\",\"heardOk\":true},\"HINGE\":{\"st\":\"played/played\",\"gap\":80,\"firstEnd\":40,\"secondLen\":120,\"full\":120,\"gains\":\"0.45/0.45\",\"choked\":0,\"heard\":\"100%/100%\",\"heardOk\":true}}"
+   },
+   {
+    "check": "S11b-4 same-frame burst: 4 HITs played at +0/+30/+60/+90 ms (later only, <= LATE_PLAY_MS) and all 4 heard; the 5th = dropped-burst (S14: the 5th of one frame; no game frame here, so the timeline fallback groups them)",
+    "pass": true,
+    "detail": "played heard 55%, played+30 heard 55%, played+60 heard 55%, played+90 heard 100%, dropped-burst · start - intended [0,30,60,90]"
+   },
+   {
+    "check": "S11b-5 cancel the newer voice before it starts -> the older one is given back its full length (choked: SINK FLOOR 155 + FADE 12 = 167)",
+    "pass": true,
+    "detail": "older length while choked 167 ms · after cancel 450 ms (file 450) · voices 1"
+   },
+   {
+    "check": "S11b-6 voice cap (normal HIT MAX 2): 6 HITs 150 ms apart all played and heard (was dropped-voices); at the last onset <= 2 HIT voices sound (oldest stolen after its floor)",
+    "pass": true,
+    "detail": "played, played, played choke1, played choke1, played choke1, played choke1 · sounding at the last onset 2"
+   },
+   {
+    "check": "S11b-7 CANNON (not in CHOKE) keeps drop-never-shift: 50 ms apart -> 2nd dropped-spacing",
+    "pass": true,
+    "detail": "played, dropped-spacing"
+   },
+   {
+    "check": "S11b-8 audible share: a same-frame burst of 4 of each CHOKE cue (turbo + normal): every voice keeps >= 50 % of its energy and reaches its envelope peak",
+    "pass": true,
+    "detail": "T DRAWN 92%/92%/92%/100% · T HIT 55%/55%/55%/100% · T CHEST 81%/81%/81%/100% · T SINK 78%/78%/78%/100% · T HINGE 100%/100%/100%/100% · N DRAWN 92%/92%/92%/100% · N HIT 55%/55%/55%/100% · N CHEST 81%/81%/81%/100% · N SINK 78%/78%/78%/100% · N HINGE 100%/100%/100%/100%"
+   },
+   {
+    "check": "S11b-9 cancel the newer voice while the older one is fading -> the older one ramps back to its const gain",
+    "pass": true,
+    "detail": "cancelled mid-fade (3 ms into a 12 ms fade) · cancel true · older gain now 0.30000001192092896 (const 0.3) · unchoked true · tries 1"
+   },
+   {
+    "check": "S11b-10 (S11t9) same-frame burst handed over NOW (4 lids): all 4 played, spread 30 ms, none dropped-burst",
+    "pass": true,
+    "detail": "played late 45, played+30 late 75, played+60 late 105, played+82 late 136"
+   },
+   {
+    "check": "S14-1 game frame: 5 HITs of ONE game frame -> 4 played +0/+30/+60/+90, the 5th dropped-burst (frameRank 5), every record frameSrc game",
+    "pass": true,
+    "detail": "played fgame#1 +0, played fgame#2 +30, played fgame#3 +60, played fgame#4 +90, dropped-burst fgame#5"
+   },
+   {
+    "check": "S14-2 4+1 in two consecutive 60 Hz game frames: all 5 played, in landing order, <= LATE_PLAY_MS, equal steps g = min over pairs (w_j + 100 - w_k) / (j - k) (= (100 + F) / 4, from the records 29.167 ms)",
+    "pass": true,
+    "detail": "played fgame#1 +0, played fgame#2 +29.2, played fgame#3 +58.3, played fgame#4 +87.5, played fgame#1 +116.7 · min gap 29.167 ms"
+   },
+   {
+    "check": "S14-3 4+4+2 in three consecutive 240 Hz game frames: 0 dropped, in landing order, <= LATE_PLAY_MS, equal steps (min gap 12.037 ms)",
+    "pass": true,
+    "detail": "played fgame#1 +0, played fgame#2 +12, played fgame#3 +24.1, played fgame#4 +36.1, played fgame#1 +48.1, played fgame#2 +60.2, played fgame#3 +72.2, played fgame#4 +84.3, played fgame#1 +96.3, played fgame#2 +108.3 · min gap 12.037 ms"
+   },
+   {
+    "check": "S14-4 m1: 6 HITs of ONE game frame, hand-over tasks 35 ms apart -> grouped by the frame: 4 played, the 5th and 6th dropped-burst",
+    "pass": true,
+    "detail": "played fgame#1 +0, played fgame#2 +39, played fgame#3 +78.8, played fgame#4 +119, dropped-burst fgame#5, dropped-burst fgame#6"
+   },
+   {
+    "check": "S14-5 M1/X9: 4 HITs of frame N + 1 of frame N+1 in ONE late task: game frames -> 0 dropped, in order; the timeline fallback (no frame passed, counted) -> 1 dropped-burst",
+    "pass": true,
+    "detail": "game: played fgame#1 +0, played fgame#2 +25, played fgame#3 +50, played fgame#4 +75, played fgame#1 +100 · min gap 25 ms | fallback: played ftimeline#1 +0, played ftimeline#2 +30, played ftimeline#3 +60, played ftimeline#4 +90, dropped-burst ftimeline#5"
+   },
+   {
+    "check": "S14-7 R5: 4+4+4 HITs of 3 game frames in ONE task at one instant -> 0 dropped, all distinct, in order, equal steps 100 / 11 = 9.09 ms (from the records)",
+    "pass": true,
+    "detail": "played fgame#1 +0, played fgame#2 +9.1, played fgame#3 +18.2, played fgame#4 +27.3, played fgame#1 +36.4, played fgame#2 +45.5, played fgame#3 +54.5, played fgame#4 +63.6, played fgame#1 +72.7, played fgame#2 +81.8, played fgame#3 +90.9, played fgame#4 +100 · min gap 9.091 ms"
+   },
+   {
+    "check": "S14-6 counts: state().burst.HIT droppedBurst / spreadCapped / frameFallback / frameNone rise by exactly the S14 records (4 / 16 / 5 / 0)",
+    "pass": true,
+    "detail": "delta {\"droppedBurst\":4,\"spreadCapped\":16,\"frameFallback\":5,\"frameNone\":0} · records {\"droppedBurst\":4,\"spreadCapped\":16,\"frameFallback\":5}"
+   }
+  ]
+ }
+]

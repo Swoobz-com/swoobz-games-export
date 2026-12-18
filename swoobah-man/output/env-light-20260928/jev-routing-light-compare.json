@@ -1,0 +1,91 @@
+{
+ "request": {
+  "model": "jev-latest",
+  "state": {
+   "task": "Offline art comparison for a Pac-Man-shaped lava board game: capture the running board at a pinned clock (no game-code edits), composite the NEW thief+cyan sprite sheets and the existing ghosts/warden at fixed positions, then produce three lighting/grade variants of the SAME frame (A darker lane + lit cast, B lighter lane + calmer lava, C balanced), warden bronze vs obsidian, full board + game-size crops, luminance/contrast measurements. Python/numpy/PIL compositing + a headless-browser capture. Taste matters (saturated lava, no blown-out white bodies). Model fixed to claude-opus-5-5."
+  },
+  "questions": {
+   "maker": {
+    "type": "choice",
+    "instructions": "Which single agent should BUILD the three variants (maker, not judge)?",
+    "criteria": {
+     "lighting-designer": "specifies named light sources, warmth, mood dominance for a scene; has Write/Bash",
+     "color-palette-curator": "picks 4-6 hex colours per game with usage notes",
+     "game-art-director": "lead taste-keeper and final reviewer of game art; routes to specialists",
+     "codotty": "builder/engine coder; turns specs into working code and tools",
+     "plateotty": "symbol art generator + layer cutter for Spine rigs"
+    }
+   },
+   "judge": {
+    "type": "choice",
+    "instructions": "Which agent should JUDGE readability + appeal of the three variants together and recommend one (read-only)?",
+    "criteria": {
+     "game-art-director": "lead taste-keeper, final reviewer of game art",
+     "swoobz-cohesion-gate": "final cohesion gate for Originals: slop / one theme / register",
+     "autisk": "pixel-level visual QA perfectionist",
+     "aliveness-director": "scores game aliveness and motion"
+    }
+   },
+   "verifier": {
+    "type": "choice",
+    "instructions": "Which agent should independently re-measure contrast numbers and prove the invariants (same camera, positions, dots, layout untouched) with its own instrument?",
+    "criteria": {
+     "verotty": "independent adversarial verifier; runs real gates, re-measures, defaults to FAIL",
+     "gateotty": "independent verifier of Spine symbol rigs",
+     "swoobz-accessibility-qa": "WCAG contrast and flash-safety QA"
+    }
+   },
+   "needs_judgement": {
+    "type": "noul",
+    "instructions": "Does this task need taste judgement beyond a fixed measurable norm?"
+   }
+  }
+ },
+ "response": {
+  "model": "jev-1.13.0",
+  "answers": {
+   "maker": {
+    "type": "choice",
+    "choice": "codotty",
+    "confidence": 0.51,
+    "probabilities": {
+     "codotty": 0.61,
+     "color-palette-curator": 0.0,
+     "plateotty": 0.0,
+     "game-art-director": 0.0,
+     "lighting-designer": 0.39
+    }
+   },
+   "judge": {
+    "type": "choice",
+    "choice": "game-art-director",
+    "confidence": 0.96,
+    "probabilities": {
+     "autisk": 0.0,
+     "swoobz-cohesion-gate": 0.03,
+     "game-art-director": 0.97,
+     "aliveness-director": 0.0
+    }
+   },
+   "verifier": {
+    "type": "choice",
+    "choice": "verotty",
+    "confidence": 0.9,
+    "probabilities": {
+     "verotty": 0.93,
+     "gateotty": 0.01,
+     "swoobz-accessibility-qa": 0.06
+    }
+   },
+   "needs_judgement": {
+    "type": "noul",
+    "noul": 0.96
+   }
+  },
+  "usage": {
+   "input_tokens": 862,
+   "output_tokens": 203
+  }
+ },
+ "decision": "maker codotty (0.61, conf 0.51 >= 0.5 -> Jev choice kept); judge game-art-director (0.97); verifier verotty (0.93); needs_judgement noul 0.96 -> taste stays with game-art-director. Model fixed by user rule 2026-09-28: claude-opus-5-5 for every dispatch."
+}

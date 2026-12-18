@@ -1,0 +1,577 @@
+{
+ "1_gold_game_size": {
+  "target": "G/R 0.68-0.72 \u00b7 blue 55-70 \u00b7 p95 >= 215 \u00b7 share>225 >= 2 % \u00b7 lumaStd >= 27",
+  "note": "OLD row = the left cell read through the right cell mask position (same as MEASURE-R3: OLD art has no gold mask)",
+  "d1920": {
+   "OLD": {
+    "n": 1009,
+    "G/R": 0.914,
+    "blueMean": 85.9,
+    "p95": 191.4,
+    "share>225": 0.0099,
+    "lumaStd": 25.0,
+    "median": 149.9,
+    "hueStd": 4.06
+   },
+   "R3": {
+    "n": 995,
+    "G/R": 0.814,
+    "blueMean": 91.5,
+    "p95": 221.5,
+    "share>225": 0.0372,
+    "lumaStd": 27.8,
+    "median": 186.5,
+    "hueStd": 3.61
+   },
+   "R4": {
+    "n": 940,
+    "G/R": 0.71,
+    "blueMean": 59.3,
+    "p95": 222.9,
+    "share>225": 0.0457,
+    "lumaStd": 41.0,
+    "median": 131.6,
+    "hueStd": 6.29
+   }
+  },
+  "d1440": {
+   "OLD": {
+    "n": 638,
+    "G/R": 0.915,
+    "blueMean": 86.0,
+    "p95": 189.3,
+    "share>225": 0.0157,
+    "lumaStd": 25.8,
+    "median": 150.0,
+    "hueStd": 4.6
+   },
+   "R3": {
+    "n": 630,
+    "G/R": 0.814,
+    "blueMean": 91.1,
+    "p95": 218.4,
+    "share>225": 0.0302,
+    "lumaStd": 27.6,
+    "median": 186.0,
+    "hueStd": 3.77
+   },
+   "R4": {
+    "n": 592,
+    "G/R": 0.709,
+    "blueMean": 59.2,
+    "p95": 224.6,
+    "share>225": 0.0507,
+    "lumaStd": 40.5,
+    "median": 132.8,
+    "hueStd": 6.14
+   }
+  },
+  "pixel7": {
+   "OLD": {
+    "n": 3160,
+    "G/R": 0.916,
+    "blueMean": 86.9,
+    "p95": 199.8,
+    "share>225": 0.0259,
+    "lumaStd": 27.9,
+    "median": 150.9,
+    "hueStd": 4.85
+   },
+   "R3": {
+    "n": 3203,
+    "G/R": 0.814,
+    "blueMean": 91.0,
+    "p95": 227.0,
+    "share>225": 0.0628,
+    "lumaStd": 32.3,
+    "median": 187.7,
+    "hueStd": 3.97
+   },
+   "R4": {
+    "n": 3026,
+    "G/R": 0.709,
+    "blueMean": 58.8,
+    "p95": 239.4,
+    "share>225": 0.1067,
+    "lumaStd": 47.8,
+    "median": 127.4,
+    "hueStd": 7.49
+   }
+  },
+  "iphone14pro": {
+   "OLD": {
+    "n": 3312,
+    "G/R": 0.916,
+    "blueMean": 86.7,
+    "p95": 195.5,
+    "share>225": 0.0202,
+    "lumaStd": 27.2,
+    "median": 150.8,
+    "hueStd": 4.75
+   },
+   "R3": {
+    "n": 3362,
+    "G/R": 0.814,
+    "blueMean": 91.2,
+    "p95": 230.7,
+    "share>225": 0.0738,
+    "lumaStd": 33.8,
+    "median": 187.9,
+    "hueStd": 4.0
+   },
+   "R4": {
+    "n": 3170,
+    "G/R": 0.708,
+    "blueMean": 58.8,
+    "p95": 235.5,
+    "share>225": 0.0801,
+    "lumaStd": 46.0,
+    "median": 128.9,
+    "hueStd": 7.13
+   }
+  },
+  "phone360": {
+   "OLD": {
+    "n": 2609,
+    "G/R": 0.917,
+    "blueMean": 87.2,
+    "p95": 202.5,
+    "share>225": 0.0261,
+    "lumaStd": 27.4,
+    "median": 151.0,
+    "hueStd": 4.59
+   },
+   "R3": {
+    "n": 2712,
+    "G/R": 0.814,
+    "blueMean": 91.3,
+    "p95": 229.9,
+    "share>225": 0.069,
+    "lumaStd": 33.6,
+    "median": 188.5,
+    "hueStd": 3.98
+   },
+   "R4": {
+    "n": 2511,
+    "G/R": 0.707,
+    "blueMean": 58.5,
+    "p95": 239.9,
+    "share>225": 0.0992,
+    "lumaStd": 47.7,
+    "median": 127.0,
+    "hueStd": 7.37
+   }
+  }
+ },
+ "2_sail": {
+  "target": "luma <= 50, R-B <= 10 (other boats ~48,44,40)",
+  "d1920": {
+   "neighbour OLD": {
+    "n": 1709,
+    "median RGB": [
+     45.0,
+     45.0,
+     43.0
+    ],
+    "lumaMedian": 45.0,
+    "R-B": 2.0
+   },
+   "R3": {
+    "n": 1484,
+    "median RGB": [
+     91.0,
+     72.0,
+     66.0
+    ],
+    "lumaMedian": 76.9,
+    "R-B": 25.0
+   },
+   "R4": {
+    "n": 1507,
+    "median RGB": [
+     46.0,
+     42.0,
+     38.0
+    ],
+    "lumaMedian": 42.7,
+    "R-B": 8.0
+   }
+  },
+  "d1440": {
+   "neighbour OLD": {
+    "n": 1070,
+    "median RGB": [
+     45.0,
+     45.0,
+     43.0
+    ],
+    "lumaMedian": 44.2,
+    "R-B": 2.0
+   },
+   "R3": {
+    "n": 900,
+    "median RGB": [
+     91.0,
+     71.0,
+     66.0
+    ],
+    "lumaMedian": 76.8,
+    "R-B": 25.0
+   },
+   "R4": {
+    "n": 917,
+    "median RGB": [
+     46.0,
+     42.0,
+     38.0
+    ],
+    "lumaMedian": 42.7,
+    "R-B": 8.0
+   }
+  },
+  "pixel7": {
+   "neighbour OLD": {
+    "n": 5112,
+    "median RGB": [
+     43.0,
+     43.0,
+     42.0
+    ],
+    "lumaMedian": 43.2,
+    "R-B": 1.0
+   },
+   "R3": {
+    "n": 4444,
+    "median RGB": [
+     91.0,
+     71.0,
+     66.0
+    ],
+    "lumaMedian": 76.6,
+    "R-B": 25.0
+   },
+   "R4": {
+    "n": 4619,
+    "median RGB": [
+     46.0,
+     42.0,
+     38.0
+    ],
+    "lumaMedian": 42.7,
+    "R-B": 8.0
+   }
+  },
+  "iphone14pro": {
+   "neighbour OLD": {
+    "n": 5524,
+    "median RGB": [
+     42.0,
+     43.0,
+     42.0
+    ],
+    "lumaMedian": 42.8,
+    "R-B": 0.0
+   },
+   "R3": {
+    "n": 5055,
+    "median RGB": [
+     91.0,
+     71.0,
+     66.0
+    ],
+    "lumaMedian": 76.5,
+    "R-B": 25.0
+   },
+   "R4": {
+    "n": 5088,
+    "median RGB": [
+     46.0,
+     42.0,
+     38.0
+    ],
+    "lumaMedian": 42.7,
+    "R-B": 8.0
+   }
+  },
+  "phone360": {
+   "neighbour OLD": {
+    "n": 4125,
+    "median RGB": [
+     43.0,
+     43.0,
+     42.0
+    ],
+    "lumaMedian": 43.2,
+    "R-B": 1.0
+   },
+   "R3": {
+    "n": 3966,
+    "median RGB": [
+     91.0,
+     71.0,
+     66.0
+    ],
+    "lumaMedian": 76.4,
+    "R-B": 25.0
+   },
+   "R4": {
+    "n": 3845,
+    "median RGB": [
+     46.0,
+     42.0,
+     38.0
+    ],
+    "lumaMedian": 42.7,
+    "R-B": 8.0
+   }
+  },
+  "sprite R4 (boat_rig.png, cloth px)": {
+   "n": 27424,
+   "median RGB": [
+    45.0,
+    41.0,
+    38.0
+   ],
+   "lumaMedian": 41.9,
+   "R-B": 7.0,
+   "creamSkullPx(L>150,s<0.4)": 4231
+  }
+ },
+ "3_rig": {
+  "rigAlphaOutsideBox_px": 0,
+  "box": [
+   124,
+   15,
+   232,
+   305
+  ],
+  "fit (tripo_setup boat_rig_fit)": "yaw -8 deg, scale 0.91 about the mast foot, lift 0.105 BU, seam 29 canvas px above the pivot (behind the cloth)",
+  "sway -4/-0.8/0/+0.8/+2 deg (hull + rotated rig, canvas px)": "enclosed holes 115 at every angle (static rope/rail gaps; sway adds 0) \u00b7 weak interior px 201-209 (edge AA)"
+ },
+ "4_footprint_vs_OLD": {
+  "raft_b_idle.png": {
+   "size": [
+    359,
+    251
+   ],
+   "perFrame(IoU,dTop,dBottom)": [
+    [
+     0.909,
+     0,
+     0
+    ]
+   ]
+  },
+  "raft_b_break_strip.png": {
+   "size": [
+    3032,
+    252
+   ],
+   "perFrame(IoU,dTop,dBottom)": [
+    [
+     0.906,
+     0,
+     1
+    ],
+    [
+     0.91,
+     -5,
+     -1
+    ],
+    [
+     0.928,
+     0,
+     -1
+    ],
+    [
+     0.993,
+     0,
+     -1
+    ],
+    [
+     0.989,
+     0,
+     -1
+    ],
+    [
+     0.983,
+     0,
+     -2
+    ],
+    [
+     0.954,
+     0,
+     -3
+    ],
+    null
+   ]
+  },
+  "boat_hull.png": {
+   "size": [
+    255,
+    238
+   ],
+   "perFrame(IoU,dTop,dBottom)": [
+    [
+     0.927,
+     2,
+     1
+    ]
+   ]
+  },
+  "boat_rig.png": {
+   "size": [
+    232,
+    305
+   ],
+   "perFrame(IoU,dTop,dBottom)": [
+    [
+     0.796,
+     -1,
+     -1
+    ]
+   ]
+  },
+  "chest_closed.png": {
+   "size": [
+    315,
+    289
+   ],
+   "perFrame(IoU,dTop,dBottom)": [
+    [
+     0.915,
+     13,
+     -4
+    ]
+   ]
+  },
+  "chest_lid_open_strip.png": {
+   "size": [
+    2022,
+    415
+   ],
+   "perFrame(IoU,dTop,dBottom)": [
+    [
+     0.915,
+     13,
+     -4
+    ],
+    [
+     0.93,
+     8,
+     -4
+    ],
+    [
+     0.941,
+     2,
+     -4
+    ],
+    [
+     0.928,
+     -6,
+     -4
+    ],
+    [
+     0.939,
+     -2,
+     -4
+    ],
+    [
+     0.935,
+     -5,
+     -4
+    ]
+   ]
+  }
+ },
+ "5_numeral": {
+  "d1920": {
+   "OLD": {
+    "woodMedian": 74.1,
+    "numeralMedian": 232.3,
+    "ratio": 3.14
+   },
+   "R4 (=R2 raft)": {
+    "woodMedian": 74.9,
+    "numeralMedian": 232.3,
+    "ratio": 3.1
+   }
+  },
+  "d1440": {
+   "OLD": {
+    "woodMedian": 61.5,
+    "numeralMedian": 232.3,
+    "ratio": 3.78
+   },
+   "R4 (=R2 raft)": {
+    "woodMedian": 68.6,
+    "numeralMedian": 232.3,
+    "ratio": 3.39
+   }
+  },
+  "pixel7": {
+   "OLD": {
+    "woodMedian": 76.3,
+    "numeralMedian": 232.3,
+    "ratio": 3.05
+   },
+   "R4 (=R2 raft)": {
+    "woodMedian": 58.1,
+    "numeralMedian": 232.3,
+    "ratio": 4.0
+   }
+  },
+  "iphone14pro": {
+   "OLD": {
+    "woodMedian": 67.0,
+    "numeralMedian": 232.3,
+    "ratio": 3.47
+   },
+   "R4 (=R2 raft)": {
+    "woodMedian": 52.9,
+    "numeralMedian": 232.3,
+    "ratio": 4.39
+   }
+  },
+  "phone360": {
+   "OLD": {
+    "woodMedian": 64.9,
+    "numeralMedian": 232.3,
+    "ratio": 3.58
+   },
+   "R4 (=R2 raft)": {
+    "woodMedian": 50.2,
+    "numeralMedian": 232.3,
+    "ratio": 4.63
+   }
+  }
+ },
+ "6_lid_table": {
+  "rest angle": "50 deg (unchanged, strip frame f2)",
+  "rest-frame top (canvas px, alpha >= 0.1)": {
+   "today": 105,
+   "R4": 107
+  },
+  "min CSS px step D (today -> R4)": {
+   "desktop 1440x900": [
+    10.27,
+    10.62
+   ],
+   "phone 360x780": [
+    6.75,
+    7.0
+   ],
+   "phone 393x852": [
+    7.55,
+    7.82
+   ],
+   "phone 412x915": [
+    8.51,
+    8.81
+   ]
+  },
+  "controls": "must-fail x3 FAIL (good); must-PASS lid raised by (min-7) PASS; font-order + geometry cross-checks PASS; RESULT PASS",
+  "note": "frames f3-f5 (85/110/100 deg) reach 2-6 px higher than today, so the unused caps A-C drop (360: A 0.14 -> -0.13); the game plays step D on every layout before and after",
+  "log": "C:/Users/Erstr/swoobz-archive/keno-s11-swapgate/lid-check-r4.txt"
+ }
+}

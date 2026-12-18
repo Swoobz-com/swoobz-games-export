@@ -1,0 +1,30 @@
+{
+ "port": "5491",
+ "env": "env",
+ "vp": "desk",
+ "settled": true,
+ "forced": false,
+ "wallS": 26,
+ "keys": 75,
+ "end": {
+  "phase": "settled",
+  "banner": "CASHED OUT",
+  "plays": 90,
+  "kinds": [
+   "playStart",
+   "playDot",
+   "playRopeDrop",
+   "playStep",
+   "playWithdraw",
+   "playStrike",
+   "playRopeLive",
+   "playCashout"
+  ],
+  "ctx": true
+ },
+ "consoleTotal": 2,
+ "msgs": [
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5491/favicon.ico",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5491/favicon.ico"
+ ]
+}

@@ -1,0 +1,112 @@
+[
+ {
+  "id": "F-ctl",
+  "desc": "control: harmless re-spacing in commit() (rebuilt)",
+  "verdict": "SURVIVED",
+  "code": 0,
+  "failedCount": 0,
+  "passed": 76,
+  "failed": []
+ },
+ {
+  "id": "P1",
+  "desc": "named: commit() float parse BigInt(typed * 1000000) (rebuilt)",
+  "verdict": "KILLED",
+  "code": 1,
+  "failedCount": 2,
+  "passed": 74,
+  "failed": [
+   "typed bet: the BET value turns into a field in the bar > float-edge amounts reach the rung exactly as typed: the micro amount of 1.005, 8.2, 0.07, 0.29, 2.675, ",
+   "keno-console.js source: no float on the way > no float arithmetic on an amount: every *, /, %, |, ~ and >> in the money functions has a bigint operand"
+  ]
+ },
+ {
+  "id": "P2",
+  "desc": "named: commit() float parse BigInt((typed * 1000000) | 0) (rebuilt)",
+  "verdict": "KILLED",
+  "code": 1,
+  "failedCount": 2,
+  "passed": 74,
+  "failed": [
+   "typed bet: the BET value turns into a field in the bar > float-edge amounts reach the rung exactly as typed: the micro amount of 1.005, 8.2, 0.07, 0.29, 2.675, ",
+   "keno-console.js source: no float on the way > no float arithmetic on an amount: every *, /, %, |, ~ and >> in the money functions has a bigint operand"
+  ]
+ },
+ {
+  "id": "O1",
+  "desc": "own: range() high probe BigInt(2 ** 62) instead of 1n << 62n (rebuilt)",
+  "verdict": "KILLED",
+  "code": 1,
+  "failedCount": 2,
+  "passed": 74,
+  "failed": [
+   "keno-console.js source: no float on the way > the stake and loss-limit functions make no number of an amount: no Math, no Number, no unary plus",
+   "keno-console.js source: no float on the way > no float arithmetic on an amount: every *, /, %, |, ~ and >> in the money functions has a bigint operand"
+  ]
+ },
+ {
+  "id": "O2",
+  "desc": "own: parseStakeMicro fraction through a number remainder (% 1000000) (rebuilt)",
+  "verdict": "KILLED",
+  "code": 1,
+  "failedCount": 1,
+  "passed": 75,
+  "failed": [
+   "keno-console.js source: no float on the way > no float arithmetic on an amount: every *, /, %, |, ~ and >> in the money functions has a bigint operand"
+  ]
+ },
+ {
+  "id": "O3",
+  "desc": "own: lossLimitMicro multiplier through a number shift (setting >> 0) (rebuilt)",
+  "verdict": "KILLED",
+  "code": 1,
+  "failedCount": 2,
+  "passed": 74,
+  "failed": [
+   "keno-console.js source: no float on the way > the stake and loss-limit functions make no number of an amount: no Math, no Number, no unary plus",
+   "keno-console.js source: no float on the way > no float arithmetic on an amount: every *, /, %, |, ~ and >> in the money functions has a bigint operand"
+  ]
+ },
+ {
+  "id": "S-ctl",
+  "desc": "control: harmless spacing in the tab-hidden stop (built game.js)",
+  "verdict": "SURVIVED",
+  "code": 0,
+  "failedCount": 0,
+  "passed": 76,
+  "failed": []
+ },
+ {
+  "id": "X1",
+  "desc": "named: stop on win >= becomes > (built game.js)",
+  "verdict": "KILLED",
+  "code": 1,
+  "failedCount": 1,
+  "passed": 75,
+  "failed": [
+   "the BUILT autoplay loop and its loss limit > stop on win stops at a win of exactly the chosen multiple (>=), and not below it"
+  ]
+ },
+ {
+  "id": "X2",
+  "desc": "named: balance-below-bet stop removed (built game.js)",
+  "verdict": "KILLED",
+  "code": 1,
+  "failedCount": 1,
+  "passed": 75,
+  "failed": [
+   "the BUILT autoplay loop and its loss limit > a balance under the bet stops the run before the round it cannot pay for"
+  ]
+ },
+ {
+  "id": "X4",
+  "desc": "named: tab-hidden stop removed (built game.js)",
+  "verdict": "KILLED",
+  "code": 1,
+  "failedCount": 1,
+  "passed": 75,
+  "failed": [
+   "the BUILT autoplay loop and its loss limit > a hidden tab stops the run before its next round"
+  ]
+ }
+]

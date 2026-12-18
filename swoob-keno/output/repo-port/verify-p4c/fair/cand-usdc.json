@@ -1,0 +1,19 @@
+{
+ "sheet": {
+  "chip": "Fair Check",
+  "chipAria": "Fair Check: the session lock and how your rounds are checked",
+  "menuEntry": "⚖",
+  "h3": "Fair Check",
+  "lead": "The server locked this session with the code below before your first bet. When you close the session it reveals the secret, and this sheet checks every round you played here.",
+  "pill": "USDCReal money play.",
+  "foot": "The lock is a SHA-256 hash of the session secret. A round this device did not record is listed, not guessed.",
+  "pairs": [
+   "Status => Session open, checked when you close it",
+   "Rounds => 0 rounds recorded on this device",
+   "Session lock => abababababababababababababababababababababababababababababababab"
+  ],
+  "sheetText": "×\nFair Check\n\nUSDC\nReal money play.\n\nThe server locked this session with the code below before your first bet. When you close the session it reveals the secret, and this sheet checks every round you played here.\n\nStatus\nSession open, checked when you close it\nRounds\n0 rounds recorded on this device\nCheck the session yourself\n\nThis lock was set before your first bet. When the session closes, the revealed secret must hash to it.\n\nSession lock\nabababababababababababababababababababababababababababababababab\n\nThe lock is a SHA-256 hash of the session secret. A round this device did not record is listed, not guessed.",
+  "open": true,
+  "listAria": "close"
+ }
+}

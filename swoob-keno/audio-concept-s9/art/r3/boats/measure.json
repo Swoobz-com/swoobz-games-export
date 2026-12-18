@@ -1,0 +1,158 @@
+[
+ {
+  "tier": "t1_dinghy",
+  "gamma": 1.1547,
+  "volt_amp": 0.1093,
+  "idle": {
+   "bright_mean_hull": 138.0,
+   "sat_mean_hull": 0.619,
+   "mean_L_hull": 94.6
+  },
+  "lit": {
+   "bright_mean_hull": 139.7,
+   "sat_mean_hull": 0.45,
+   "mean_L_hull": 110.9
+  },
+  "headroom_PASS": true,
+  "ladder_70_110_PASS": true,
+  "lit_vs_idle_IoU": 1.0,
+  "idle_at_cell": {
+   "file": "boats/t1_dinghy_idle.png",
+   "size": [
+    528,
+    679
+   ],
+   "body_px": 190994,
+   "mast_groups_at_cell": 4,
+   "mean_L_body": 114.2,
+   "mean_L_hull": 94.1,
+   "bright_mean_hull": 137.5,
+   "sat_mean_hull": 0.622,
+   "display_cell": [
+    58,
+    51
+   ],
+   "display_size": [
+    39,
+    51
+   ],
+   "sail_clusters_at_cell": 14,
+   "cluster_px": [
+    108,
+    23,
+    13,
+    8,
+    7,
+    7
+   ]
+  },
+  "size": [
+   528,
+   679
+  ]
+ },
+ {
+  "tier": "t2_sloop",
+  "gamma": 1.0,
+  "volt_amp": 0.1203,
+  "idle": {
+   "bright_mean_hull": 125.9,
+   "sat_mean_hull": 0.534,
+   "mean_L_hull": 92.8
+  },
+  "lit": {
+   "bright_mean_hull": 133.4,
+   "sat_mean_hull": 0.45,
+   "mean_L_hull": 108.6
+  },
+  "headroom_PASS": true,
+  "ladder_70_110_PASS": true,
+  "lit_vs_idle_IoU": 1.0,
+  "idle_at_cell": {
+   "file": "boats/t2_sloop_idle.png",
+   "size": [
+    919,
+    946
+   ],
+   "body_px": 414490,
+   "mast_groups_at_cell": 3,
+   "mean_L_body": 113.3,
+   "mean_L_hull": 92.8,
+   "bright_mean_hull": 125.9,
+   "sat_mean_hull": 0.534,
+   "display_cell": [
+    58,
+    51
+   ],
+   "display_size": [
+    49,
+    51
+   ],
+   "sail_clusters_at_cell": 11,
+   "cluster_px": [
+    166,
+    21,
+    19,
+    13,
+    10,
+    10
+   ]
+  },
+  "size": [
+   919,
+   946
+  ]
+ },
+ {
+  "tier": "t3_galleon",
+  "gamma": 1.0,
+  "volt_amp": 0.0514,
+  "idle": {
+   "bright_mean_hull": 116.4,
+   "sat_mean_hull": 0.514,
+   "mean_L_hull": 86.1
+  },
+  "lit": {
+   "bright_mean_hull": 116.7,
+   "sat_mean_hull": 0.45,
+   "mean_L_hull": 91.4
+  },
+  "headroom_PASS": true,
+  "ladder_70_110_PASS": true,
+  "lit_vs_idle_IoU": 1.0,
+  "idle_at_cell": {
+   "file": "boats/t3_galleon_idle.png",
+   "size": [
+    1054,
+    1098
+   ],
+   "body_px": 655551,
+   "mast_groups_at_cell": 2,
+   "mean_L_body": 88.0,
+   "mean_L_hull": 86.1,
+   "bright_mean_hull": 116.4,
+   "sat_mean_hull": 0.514,
+   "display_cell": [
+    58,
+    51
+   ],
+   "display_size": [
+    48,
+    51
+   ],
+   "sail_clusters_at_cell": 13,
+   "cluster_px": [
+    153,
+    127,
+    46,
+    46,
+    17,
+    13
+   ]
+  },
+  "size": [
+   1054,
+   1098
+  ]
+ }
+]

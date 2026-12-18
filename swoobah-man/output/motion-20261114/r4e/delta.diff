@@ -1,0 +1,143 @@
+--- a/boardxl.html
++++ b/boardxl.html
+@@ -72,6 +72,10 @@
+   #sfxbtn[aria-pressed=false] { color: #6c6880; text-decoration: line-through; }
+   /* R4D: hidden until js/xlsfx.js is in, but its box is kept so nothing moves when it shows */
+   #sfxbtn[hidden] { display: inline-block; visibility: hidden; }
++  /* R4E: on the desktop it sits out of the bet row's flow, at the readout row's free right end, so the row
++     and the board keep their BASE size */
++  footer { position: relative; }
++  body:not(.is-portrait) #sfxbtn { position: absolute; top: 10px; right: 16px; }
+   body.is-portrait #sfxbtn { position: fixed; left: 12px; bottom: 10px; z-index: 8; padding: 0 6px; }
+ 
+   /* R3B · FEEL. Press answers on pointer-down (.prs, set by a capture listener) and springs
+@@ -230,12 +234,12 @@
+       <button id="bet-up" type="button" aria-label="raise bet">+</button>
+       <button id="go" class="go" type="button">PLAY</button>
+       <button id="helpbtn" type="button" aria-label="how to play">?</button>
+-      <button id="sfxbtn" type="button" aria-pressed="true" hidden>SOUND</button>
++      <button id="sfxbtn" type="button" aria-pressed="true" aria-keyshortcuts="N" title="sound on/off (N)" hidden>SOUND</button>
+       <span class="legend" style="margin-left:14px">
+         <kbd>&larr;&uarr;&rarr;&darr;</kbd>/<kbd>WASD</kbd> walk &nbsp;·&nbsp;
+         <kbd>SPACE</kbd> bet &nbsp;·&nbsp;
+         <kbd>G</kbd> grid &nbsp;·&nbsp; <kbd>L</kbd> lava &nbsp;·&nbsp;
+-        <kbd>M</kbd> marks &nbsp;·&nbsp; <kbd>D</kbd> freeze drift &nbsp;·&nbsp; <kbd>N</kbd> sound &nbsp;·&nbsp;
++        <kbd>M</kbd> marks &nbsp;·&nbsp; <kbd>D</kbd> freeze drift &nbsp;·&nbsp;
+         walk onto the rope to cash out
+       </span>
+     </div>
+@@ -313,6 +317,7 @@
+    * on the plate; the pellets and path lights are then HEAD's own B.drawBoardMarks, with the state B.draw would have given them;
+    * mid layers; the cast untouched; front layers (sparks, steam). */
+   function paintEnv() {
++    B.unpunch();   /* r4e: the camera step reads the unpunched view; the punch is re-applied by B.draw */
+     M.beforeDraw();
+     var cw = canvas.width, ch = canvas.height;
+     B.draw(ctx, cw, ch, { grid: false, gridLava: showLava, marks: false, breath: false, lanterns: false, t: tNow, eaten: P.eatenMask() });
+@@ -332,6 +337,7 @@
+ 
+   function paint() {
+     if (envNew) { paintEnv(); return; }
++    B.unpunch();   /* r4e: see paintEnv */
+     M.beforeDraw();
+     B.draw(ctx, canvas.width, canvas.height,
+       { grid: showGrid, gridLava: showLava, marks: showMarks, t: tNow, eaten: P.eatenMask() });
+--- a/js/boardxl.js
++++ b/js/boardxl.js
+@@ -257,12 +257,25 @@
+ 
+   /* r4a PUNCH: xlplay's zoom m >= 1 about a plate-px pivot, over the drift; base size untouched.
+    * Live camera only (like the drift), never reduced motion. */
+-  var punchM = 1, punchX = 0, punchY = 0, punchAlways = false;
++  var punchM = 1, punchX = 0, punchY = 0, punchAlways = false, punchSrc = null, punchBase = null;
+   function camPunch(m, px, py) { punchM = m > 1 ? m : 1; punchX = px; punchY = py; }
++  /* r4e: the play layer's punch is also READ at paint time, so a paint between a commit and the next update shows 1 */
++  function punchSource(fn) { punchSrc = typeof fn === 'function' ? fn : null; }
+   function punchLive() { return punchM !== 1 && (driftIsLive || punchAlways) && !prefersReducedMotion(); }
++  /* r4e: a pure post-transform. unpunch() (the page, before js/xlmobile.js beforeDraw) puts the pre-punch view
++   * back, so the follow-cam solve never sees a punched scale and the camera stays the unpunched one exactly. */
++  function unpunch() {
++    var b = punchBase;
++    if (!b) return;
++    punchBase = null; view.x = b[0]; view.y = b[1]; view.scale = b[2]; view.w = b[3]; view.h = b[4];
++  }
+   function punch(cw, ch) {
+-    var v = view, s = v.scale, k = punchM;
++    var v = view, s = v.scale, k, q;
++    punchBase = null;
++    if (punchSrc) { q = punchSrc(); camPunch(q[0], q[1], q[2]); }
++    k = punchM;
+     if (!punchLive()) return v;
++    punchBase = [v.x, v.y, s, v.w, v.h];
+     v.scale = s * k; v.w *= k; v.h *= k;
+     v.x -= punchX * s * (k - 1); v.y -= punchY * s * (k - 1);
+     if (CAM.on) { if (v.w > cw) v.x = Math.min(0, Math.max(cw - v.w, v.x)); if (v.h > ch) v.y = Math.min(0, Math.max(ch - v.h, v.y)); }
+@@ -1249,7 +1262,7 @@
+     if (!lanternsReady()) return;
+     ctx.save();
+     ctx.globalCompositeOperation = 'lighter';
+-    var lk = 1 - (marksFx && marksFx.dimLantern || 0);   // r4a
++    var lk = 1 - (marksFx && marksFx.lanternDim ? marksFx.lanternDim() : 0);   // r4e: the guarded dim (0 with no warden), = SwoobahXLPlay.lanternDim()
+     for (var i = 0; i < LANTERNS.length; i++) {
+       var c = lanternClasses[i];
+       if (!c) continue;
+@@ -1308,7 +1321,7 @@
+      * window.pinDrift(0) calls, and it is what makes every gate see the un-drifted board. */
+     camClock: camClock,
+     camDriftZoom: camDriftZoom,
+-    camPunch: camPunch, __punchAlways: function (v) { punchAlways = !!v; },   /* __punchAlways: test seam for the QA harnesses (vrun 'punch', integrity probe); the game never calls it */
++    camPunch: camPunch, punchSource: punchSource, unpunch: unpunch, __punchAlways: function (v) { punchAlways = !!v; },   /* __punchAlways: test seam for the QA harnesses (vrun 'punch', integrity probe); the game never calls it */
+     CAM_DRIFT_DEPTH: CAM_DRIFT_DEPTH, CAM_DRIFT_PERIOD_MS: CAM_DRIFT_PERIOD_MS,
+     /* S45 round 3 — the path-light layer's instrument seam (read-only counters + the A/B switch).
+      * __lightsLayer() = {mode, builds, blits, direct, refused, scaleB, pmax, w, h, n, lagPx,
+--- a/js/xlplay.js
++++ b/js/xlplay.js
+@@ -7717,7 +7717,10 @@
+    * dissolves into the new one under a soft dim. The commit itself is not delayed. */
+   var FX_BREATH_MS = 220, FX_BREATH_DIM = 0.2;
+   var fx = { pick: new Float64Array(COLS * ROWS).fill(-1e9), flare: null, lightAt: -1e9, breathAt: -1e9,
+-             cv: null, snap: null, snapOk: false, rm: false, clock: function () { return play.clockMs; } };
++             cv: null, snap: null, snapOk: false, rm: false, clock: function () { return play.clockMs; },
++             /* r4e: the warden's lantern dim while a warden is on the board, else 0 (a commit clears the warden
++              * before the next update refreshes imp.d); the one value both boards read */
++             lanternDim: function () { return play.hunter && fx.dimLantern || 0; } };
+   if (B.setMarksFx) B.setMarksFx(fx);
+   function fxBreath() {
+     fx.breathAt = fx.lightAt = play.clockMs; fx.flare = null; fx.snapOk = false;
+@@ -7755,14 +7758,16 @@
+   var cn = { commit: 0, dot: 0, power: 0, rope: 0, ropeLive: 0, cashout: 0, strike: 0, step: 0, search: 0, lunge: 0, caught: 0, withdraw: 0 }, cueN = {};
+   Object.keys(cn).forEach(function (k) { Object.defineProperty(cueN, k, { get: function () { return cn[k]; }, enumerable: true }); });
+   Object.freeze(cueN);   // read-only view
+-  var imp = { at: -1e9, amp: 0, rise: 0, px: 0, py: 0, hit: -1e9, cheer: -1e9, h: null, st: '', foot: 0, live: false, d: 0, vg: null, vw: 0 };
++  var imp = { at: -1e9, amp: 0, rise: 0, px: 0, py: 0, hit: -1e9, cheer: -1e9, h: null, st: '', foot: 0, live: false, d: 0, vg: null, vw: 0, cm: 0 };
+   function impKick(amp, rise) {
+     var v = B.view, p = screenPos();
+-    if (v.scale) { imp.at = play.clockMs; imp.amp = amp; imp.rise = rise; imp.px = (p[0] - v.x) / v.scale; imp.py = (p[1] - v.y) / v.scale; }
++    if (v.scale) { imp.at = play.clockMs; imp.amp = amp; imp.rise = rise; imp.cm = cn.commit; imp.px = (p[0] - v.x) / v.scale; imp.py = (p[1] - v.y) / v.scale; }
+   }
++  /* r4e: a punch belongs to the round it was kicked in. Once the commit cue has risen past imp.cm the punch is
++   * exactly 1, from the first paint of the new round (boardxl reads this at paint time, see punchSource). */
+   function impPunch() {
+     var a = play.clockMs - imp.at, k = PUNCH_K * (a - imp.rise) / (PUNCH_MS - imp.rise);
+-    if (!(a >= 0 && a < PUNCH_MS) || prefersReducedMotionXL()) return 1;
++    if (imp.cm !== cn.commit || !(a >= 0 && a < PUNCH_MS) || prefersReducedMotionXL()) return 1;
+     return 1 + imp.amp * (a < imp.rise ? Math.sin(a / imp.rise * Math.PI / 2) : (1 + k) * Math.exp(-k));
+   }
+   function wardenDim(h) {
+@@ -7788,6 +7793,7 @@
+     imp.live = ff; imp.d = wardenDim(h); fx.dimPath = imp.d * WD_PATH; fx.dimLantern = imp.d * WD_LANTERN;
+     if (B.camPunch) B.camPunch(impPunch(), imp.px, imp.py);
+   }
++  if (B.punchSource) B.punchSource(function () { return [impPunch(), imp.px, imp.py]; });   // r4e: read at paint time
+   function drawVignette(ctx, a) {
+     var c = ctx.canvas, w = c.width, ht = c.height, r = Math.hypot(w, ht) / 2;
+     if (a <= 0.004) return;
+@@ -8051,7 +8057,7 @@
+     cues: function () { return cueN; },
+     /* r4d, read-only: the warden's lantern dim (= imp.d * WD_LANTERN) while a warden is on the board, else 0
+      * (a commit clears the warden before the next update refreshes imp.d) */
+-    lanternDim: function () { return play.hunter && fx.dimLantern || 0; },
++    lanternDim: function () { return fx.lanternDim(); },
+     __imp: function () { return [impPunch(), imp.d, cashFlare()]; },
+     hud: hud, banner: function () { return play.banner; },
+     formatUnits: formatUnits,

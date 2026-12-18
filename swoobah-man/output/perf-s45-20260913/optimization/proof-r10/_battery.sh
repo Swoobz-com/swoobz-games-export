@@ -1,0 +1,67 @@
+#!/bin/sh
+# S45 round 10 — the whole re-measure battery on the FINAL bytes, strictly sequential, one server
+# at a time, every harness killing its own PID. Ports 5250-5266.
+G="C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man"
+P="$G/output/perf-s45-20260913/optimization/proof-r10"
+H="/c/Users/Erstr/AppData/Local/Temp/r10head"
+cd "$G" || exit 1
+md5sum js/xlplay.js js/boardxl.js boardxl.html > "$P/final-md5.txt"
+echo "== 1 dispagree clean (both casts)"
+node tools/s45/_probe-dispagree.mjs --port 5250 > "$P/dispagree.log" 2>&1; echo "  exit=$?"
+echo "== 2 dispagree controls"
+for c in rounding shotsync demandstick; do
+  node tools/s45/_probe-dispagree.mjs --port 5251 --casts s41 --control=$c > "$P/dispagree-control-$c.log" 2>&1
+  echo "  $c exit=$? (1 = RED, required)"
+done
+echo "== 3 cell-111 NEW vs HEAD, rep A"
+rm -rf "$P/vis111"; mkdir -p "$P/vis111"
+HEAD_DIR="$H" NEW_DIR="$G" HEAD_PORT=5252 NEW_PORT=5253 VERIFY_OUT="$P/vis111" MAX_DUMPS=12 node "$P/vis10.mjs" > "$P/vis111-repA.log" 2>&1; echo "  exit=$?"
+echo "== 4 cell-111 NEW vs HEAD, rep B"
+rm -rf "$P/vis111-repB"; mkdir -p "$P/vis111-repB"
+HEAD_DIR="$H" NEW_DIR="$G" HEAD_PORT=5254 NEW_PORT=5255 VERIFY_OUT="$P/vis111-repB" MAX_DUMPS=0 node "$P/vis10.mjs" > "$P/vis111-repB.log" 2>&1; echo "  exit=$?"
+echo "== 5 cell-111 identical pair (control)"
+rm -rf "$P/vis111-identical"; mkdir -p "$P/vis111-identical"
+HEAD_DIR="/c/Users/Erstr/AppData/Local/Temp/r10new" NEW_DIR="$G" HEAD_PORT=5256 NEW_PORT=5257 VERIFY_OUT="$P/vis111-identical" MAX_DUMPS=0 node "$P/vis10.mjs" > "$P/vis111-identical.log" 2>&1; echo "  exit=$?"
+echo "== 6 cache breakdown"
+node "$P/cache9.mjs" desktop > "$P/cache.log" 2>&1; echo "  exit=$?"
+echo "== 7 ghostpath s41 x24"
+GP_CAST=s41 node "$P/ghostpath9.mjs" "$G" 24 r10-s41 5258 > "$P/gp-r10-s41.log" 2>&1; echo "  exit=$?"
+echo "== 8 ghostpath s38 x24"
+GP_CAST=s38 node "$P/ghostpath9.mjs" "$G" 24 r10-s38 5259 > "$P/gp-r10-s38.log" 2>&1; echo "  exit=$?"
+echo "== 9 budgetstall"
+node "$P/budgetstall9.mjs" "$G" r10 5260 > "$P/budgetstall.log" 2>&1; echo "  exit=$?"
+echo "== 10 s38 pin x12"
+node "$P/s38pin.mjs" "$G" 12 r10 5261 > "$P/s38pin.log" 2>&1; echo "  exit=$?"
+echo "== 11 probe-s44"
+node "$P/run-s449.mjs" > "$P/probe-s44.log" 2>&1; echo "  exit=$?"
+echo "== 12 blink"
+node "$P/blink9.mjs" "$G" r10 5262 > "$P/blink.log" 2>&1; echo "  exit=$?"
+echo "== 13 shotsync must-fail"
+node "$P/shotsync-mustfail.mjs" "$G" 5263 > "$P/shotsync.log" 2>&1; echo "  exit=$?"
+echo "== 14 evict-cancel (r10) + the committed one"
+node tools/s45/_evict-cancel-r10.mjs > "$P/evict-cancel-r10.log" 2>&1; echo "  r10 exit=$?"
+node tools/s45/_evict-cancel-test.mjs > "$P/evict-cancel-committed.log" 2>&1; echo "  committed exit=$? (expected 1: its four races are rim races and the rim is gone)"
+echo "== 15 lavabounce s38 / s41 / control=fill"
+node serve.mjs 5264 > "$P/serve-5264.log" 2>&1 &
+SRV=$!
+sleep 4
+CAM_PORT=5264 node _qa-lavabounce.mjs > "$P/lavabounce-s38.log" 2>&1; echo "  s38 exit=$?"
+CAM_PORT=5264 node _qa-lavabounce.mjs --cast=s41 > "$P/lavabounce-s41.log" 2>&1; echo "  s41 exit=$?"
+CAM_PORT=5264 node _qa-lavabounce.mjs --cast=s41 --control=fill > "$P/lavabounce-s41-fill.log" 2>&1; echo "  fill exit=$? (1 = RED, required)"
+kill $SRV 2>/dev/null; sleep 1
+echo "== 16 probe-ticks s38 / s41"
+node tools/s45/_probe-ticks.mjs s38 5265 > "$P/ticks-s38.log" 2>&1; echo "  s38 exit=$?"
+node tools/s45/_probe-ticks.mjs s41 5266 > "$P/ticks-s41.log" 2>&1; echo "  s41 exit=$?"
+echo "== 17 forced throws"
+node "$P/throw9.mjs" > "$P/throw.log" 2>&1; echo "  exit=$?"
+echo "== 18 demand cost at 4x (final bytes)"
+node "$P/demandcost4x.mjs" "$G" r10-final-4x 5267 4 20000 > "$P/demandcost-final-4x.log" 2>&1; echo "  exit=$?"
+echo "== 19 histogram desktop-4x-s38 (new, then head)"
+node "$P/histogram9.mjs" --cell desktop-4x-s38 --rep 5 > "$P/histogram-s38-4x-final.log" 2>&1; echo "  new exit=$?"
+node "$P/histogram9-head.mjs" --cell desktop-4x-s38 --rep 5 > "$P/histogram-head-s38-4x-final.log" 2>&1; echo "  head exit=$?"
+echo "== 20 histogram desktop-4x-s41 (new, then head)"
+node "$P/histogram9.mjs" --cell desktop-4x-s41 --rep 5 > "$P/histogram-s41-4x-final.log" 2>&1; echo "  new exit=$?"
+node "$P/histogram9-head.mjs" --cell desktop-4x-s41 --rep 5 > "$P/histogram-head-s41-4x-final.log" 2>&1; echo "  head exit=$?"
+echo "== BATTERY DONE"
+md5sum js/xlplay.js
+netstat -ano | findstr LISTENING | findstr ":52" || echo "  nothing of mine listening on 52xx"

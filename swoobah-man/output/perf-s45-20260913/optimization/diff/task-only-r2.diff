@@ -1,0 +1,247 @@
+diff --git a/js/xlplay.js b/js/xlplay.js
+index 5fb7363..c388bf3 100644
+--- a/js/xlplay.js
++++ b/js/xlplay.js
+@@ -1722,6 +1722,7 @@
+    * has started, so removing its queue pair releases that ownership now. An async loop build is
+    * marked evicted: its already-running callback releases the count and discards its result. */
+   function s41DispDrop(rec, d) {
++    if (d.evicted) return false;
+     var list = rec.disp || [], at = list.indexOf(d);
+     if (at >= 0) list.splice(at, 1);
+     d.evicted = true;
+@@ -1733,6 +1734,7 @@
+     }
+     if (d.img && s41DispBuilt > 0) s41DispBuilt -= 1;
+     s41DispEvictedRecords += 1;
++    return true;
+   }
+   /** Evict the lazy one-shot population for stale figure/width buckets while retaining every
+    * loop at all seven 1.07 buckets. A recently used loop keeps its matching one-shots resident.
+@@ -1768,7 +1770,7 @@
+       for (clip in oldSheets) for (skin in oldSheets[clip]) {
+         var oldRec = oldSheets[clip][skin], oldList = oldRec.disp || [];
+         if (oldRec.loop) continue;
+-        for (q = oldList.length - 1; q >= 0; q--) if (oldList[q].cellW === rw) { s41DispDrop(oldRec, oldList[q]); dropped += 1; }
++        for (q = oldList.length - 1; q >= 0; q--) if (oldList[q].cellW === rw && s41DispDrop(oldRec, oldList[q])) dropped += 1;
+       }
+     }
+     return dropped;
+@@ -1919,7 +1921,11 @@
+       console.error('swoobah-xlplay: the ' + s41DispLabel(rec, d) + ' copy never decoded - drawing it unproved');
+     }
+     d.img = c;
+-    exportSprite(c, s41DispLabel(rec, d), function (v) { if (!d.evicted && d.img === c) d.img = v; });
++    exportSprite(c, s41DispLabel(rec, d), function (v) {
++      if (d.evicted) return false;
++      if (d.img === c) d.img = v;
++      return true;
++    });
+     /* Do not repaint synchronously here: exportSprite's onload repaints after the Image lands. */
+     s41DispCopyLanded(rec, d, c, false);
+     /* Account only after every synchronous completion step: any throw above leaves this claimed
+@@ -2029,6 +2035,7 @@
+   /** The copy `v` is in: bake its rim (warm clips), then optionally repaint. One-shot completion
+    *  passes false because exportSprite's Image onload owns that asynchronous repaint. */
+   function s41DispCopyLanded(rec, d, v, repaint) {
++    if (d.evicted) return;
+     var C = CS41();
+     if (C && C.WARM_CLIPS.indexOf(rec.clip) >= 0) {
+       if (S41_DISP_RIM_FROM_SOURCE && rec.rim) s41ResampleRim(rec, d);
+@@ -2051,6 +2058,7 @@
+     var rw = Math.ceil(d.cellW / 2), rh = Math.ceil(d.cellH / 2), attempt = 0;
+     var label = s41DispLabel(rec, d).replace('disp', 'rim/2');
+     var build = function () {
++      if (d.evicted) return;             // cancellation covers deferred decode and every retry
+       var c = root.document.createElement('canvas');
+       c.width = rw * rec.frames; c.height = rh;
+       var g2 = c.getContext('2d', { willReadFrequently: true });
+@@ -2064,7 +2072,11 @@
+         if (attempt <= LIT_RETRIES) { root.setTimeout(build, LIT_RETRY_MS); return; }
+         console.error('swoobah-xlplay: the ' + label + ' copy never decoded - drawing it unproved');
+       }
+-      exportSprite(c, label, function (v) { d.rimW = rw; d.rimH = rh; d.rim = v; if (needsPaint) needsPaint(); });
++      exportSprite(c, label, function (v) {
++        if (d.evicted) return false;
++        d.rimW = rw; d.rimH = rh; d.rim = v;
++        return true;
++      });
+     };
+     if (typeof r.decode === 'function') { r.decode().then(build, build); } else { build(); }
+   }
+@@ -2081,7 +2093,7 @@
+       }
+       exportSprite(c, label, function (v) {
+         if (d.building) { d.building = false; s41DispBuilding -= 1; }
+-        if (d.evicted) return;
++        if (d.evicted) return false;
+         d.img = v;
+         s41DispBuilt += 1; s41DispBuiltEver += 1;
+         s41DispCopyLanded(rec, d, v, true);
+@@ -2097,6 +2109,7 @@
+     var attempt = 0, src = rec.rim;
+     var label = 's41 rim ' + rec.figure + ' ' + rec.clip + ' ' + rec.skin + ' ' + d.key;
+     var build = function () {
++      if (d.evicted) return;
+       var c = root.document.createElement('canvas');
+       c.width = d.cellW * rec.frames; c.height = d.cellH;
+       var g2 = c.getContext('2d', { willReadFrequently: true });
+@@ -2117,7 +2130,11 @@
+         if (attempt <= LIT_RETRIES) { root.setTimeout(build, LIT_RETRY_MS); return; }
+         console.error('swoobah-xlplay: the ' + label + ' copy never decoded - drawing it unproved');
+       }
+-      exportSprite(c, label, function (v) { s41DispRimLanded(rec, d, v); });
++      exportSprite(c, label, function (v) {
++        if (d.evicted) return false;
++        s41DispRimLanded(rec, d, v);
++        return true;
++      });
+     };
+     if (typeof src.decode === 'function') { src.decode().then(build, build); } else { build(); }
+   }
+@@ -3954,7 +3971,11 @@
+       return;
+     }
+     var im = new root.Image();
+-    im.onload = function () { if (TOUCH_LABEL.test(label)) touchSheet(im, label); assign(im); if (needsPaint) needsPaint(); };
++    im.onload = function () {
++      if (assign(im) === false) return;  // cancelled async owner: no touch and no repaint
++      if (TOUCH_LABEL.test(label)) touchSheet(im, label);
++      if (needsPaint) needsPaint();
++    };
+     im.onerror = function () {
+       console.error('swoobah-xlplay: could not re-import the ' + label + ' sprite');
+       assign(canvas);
+diff --git a/tools/s45/_evict-cancel-test.mjs b/tools/s45/_evict-cancel-test.mjs
+new file mode 100644
+index 0000000..4df6a3c
+--- /dev/null
++++ b/tools/s45/_evict-cancel-test.mjs
+@@ -0,0 +1,127 @@
++/* S45 durable regression: an evicted display-cache record owns no late draw,
++ * assignment, repaint, or second counter release when deferred rim callbacks land.
++ * The harness evaluates the exact functions extracted from js/xlplay.js in a VM. */
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { dirname, resolve } from 'node:path';
++import { fileURLToPath } from 'node:url';
++import vm from 'node:vm';
++
++const GAME = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
++const XLPLAY = resolve(GAME, 'js', 'xlplay.js');
++const source = readFileSync(XLPLAY, 'utf8');
++
++function between(start, end) {
++  const a = source.indexOf(start);
++  const b = source.indexOf(end, a + start.length);
++  assert.ok(a >= 0 && b > a, `source anchors missing: ${start} .. ${end}`);
++  return source.slice(a, b);
++}
++
++const subjectFns = [
++  between('  function s41DispDrop(rec, d) {', '  /** Evict the lazy one-shot population'),
++  between('  function s41DispRimLanded(rec, d, r) {', '  function s41Resample(rec, d) {'),
++  between('  function exportSprite(canvas, label, assign) {', '  /* sRGB <-> CIE Lab'),
++].join('\n');
++
++async function exercise(code) {
++  const metrics = { active: null, lateDraws: 0, lateRepaints: 0, images: [] };
++  class FakeImage {
++    constructor() { metrics.images.push(this); }
++    set src(v) { this._src = v; }
++    get src() { return this._src; }
++  }
++  const drawContext = {
++    imageSmoothingEnabled: false,
++    imageSmoothingQuality: 'low',
++    drawImage() { if (metrics.active && metrics.active.evicted) metrics.lateDraws += 1; },
++  };
++  const sandbox = {
++    console,
++    __metrics: metrics,
++    __root: {
++      Image: FakeImage,
++      document: { createElement: () => ({ width: 0, height: 0, getContext: () => drawContext, toDataURL: () => 'data:image/png;base64,AA==' }) },
++      setTimeout: (fn) => fn(),
++    },
++  };
++  vm.createContext(sandbox);
++  vm.runInContext(`
++    var root = __root;
++    var s41DispShotQueue = [], s41DispBuilding = 0, s41DispCancelledShots = 0;
++    var s41DispBuilt = 0, s41DispEvictedRecords = 0;
++    var S41_DISP_RIM_HALF_RES = true, LIT_RETRIES = 1, LIT_RETRY_MS = 1;
++    var TOUCH_LABEL = /$a/, needsPaint = function () {
++      if (__metrics.active && __metrics.active.evicted) __metrics.lateRepaints += 1;
++    };
++    function touchSheet() {}
++    function s41DispLabel() { return 's41 rim test'; }
++    function s41DispProved() { return true; }
++    ${code}
++    globalThis.__api = {
++      drop: s41DispDrop,
++      rim: s41DispRimLanded,
++      reset: function (building, built) {
++        s41DispShotQueue.length = 0; s41DispBuilding = building; s41DispBuilt = built;
++        s41DispCancelledShots = 0; s41DispEvictedRecords = 0;
++      },
++      queueShot: function (rec, d) { s41DispShotQueue.push(rec, d); },
++      stats: function () { return { building: s41DispBuilding, built: s41DispBuilt, evictedRecords: s41DispEvictedRecords }; }
++    };
++  `, sandbox, { filename: XLPLAY });
++  const api = sandbox.__api;
++
++  // Ownership is released once even if two eviction paths name the same record.
++  const owned = { evicted: false, building: true, img: null };
++  const ownedRec = { disp: [owned] };
++  api.reset(1, 0);
++  api.queueShot(ownedRec, owned);
++  assert.equal(api.drop(ownedRec, owned), true);
++  assert.equal(api.drop(ownedRec, owned), false);
++  assert.deepEqual(JSON.parse(JSON.stringify(api.stats())), { building: 0, built: 0, evictedRecords: 1 });
++
++  // Race 1: eviction while the half-rim source decode is in flight.
++  let releaseDecode;
++  const decode = new Promise((resolveDecode) => { releaseDecode = resolveDecode; });
++  const decodeD = { evicted: false, building: false, img: {}, rim: null, cellW: 20, cellH: 20, key: '20x20' };
++  const decodeRec = { disp: [decodeD], frames: 1, figure: 'cyan', clip: 'idle', skin: 'side' };
++  metrics.active = decodeD;
++  api.reset(0, 1);
++  api.rim(decodeRec, decodeD, { decode: () => decode });
++  api.drop(decodeRec, decodeD);
++  releaseDecode();
++  await Promise.resolve();
++  await Promise.resolve();
++  const afterDecode = { lateDraws: metrics.lateDraws, lateAssign: !!decodeD.rim, lateRepaints: metrics.lateRepaints, ...JSON.parse(JSON.stringify(api.stats())) };
++
++  // Race 2: eviction after export starts but before Image.onload assigns/repaints.
++  metrics.lateDraws = 0; metrics.lateRepaints = 0; metrics.images.length = 0;
++  const exportD = { evicted: false, building: false, img: {}, rim: null, cellW: 20, cellH: 20, key: '20x20' };
++  const exportRec = { disp: [exportD], frames: 1, figure: 'cyan', clip: 'idle', skin: 'side' };
++  metrics.active = exportD;
++  api.reset(0, 1);
++  api.rim(exportRec, exportD, {});
++  assert.equal(metrics.images.length, 1, 'export race did not reach Image creation');
++  api.drop(exportRec, exportD);
++  metrics.images[0].onload();
++  const afterExport = { lateDraws: metrics.lateDraws, lateAssign: !!exportD.rim, lateRepaints: metrics.lateRepaints, ...JSON.parse(JSON.stringify(api.stats())) };
++
++  return { decode: afterDecode, export: afterExport };
++}
++
++const expected = { lateDraws: 0, lateAssign: false, lateRepaints: 0, building: 0, built: 0, evictedRecords: 1 };
++const result = await exercise(subjectFns);
++assert.deepEqual(result.decode, expected, 'evict-during-decode leaked work');
++assert.deepEqual(result.export, expected, 'evict-during-export leaked completion');
++
++// Must-fail control: remove both cancellation boundaries and prove this instrument turns red.
++const mutant = subjectFns
++  .replace("      if (d.evicted) return;             // cancellation covers deferred decode and every retry\n", '')
++  .replace("      if (assign(im) === false) return;  // cancelled async owner: no touch and no repaint\n", '      assign(im);\n');
++const control = await exercise(mutant);
++assert.ok(control.decode.lateDraws > 0 || control.export.lateRepaints > 0, 'must-fail control escaped the gate');
++
++console.log('GREEN _evict-cancel-test');
++console.log('decode', JSON.stringify(result.decode));
++console.log('export', JSON.stringify(result.export));
++console.log('control caught', JSON.stringify(control));

@@ -1,0 +1,146 @@
+{
+ "label": "L_before_d1env_2",
+ "sigs": [],
+ "firsts": [],
+ "url": "http://127.0.0.1:5883/boardxl.html?env=new",
+ "cpu": 1,
+ "rows": {
+  "idle": {
+   "frames": 169,
+   "p50": 17.6,
+   "p99": 18.6,
+   "worst": 52.5,
+   "over50": 1
+  },
+  "ALL": {
+   "frames": 1918,
+   "p50": 17.6,
+   "p99": 18.6,
+   "worst": 175.2,
+   "over50": 4
+  },
+  "run": {
+   "frames": 858,
+   "p50": 17.6,
+   "p99": 18.5,
+   "worst": 105,
+   "over50": 1
+  },
+  "warden-approach": {
+   "frames": 146,
+   "p50": 17.6,
+   "p99": 18.8,
+   "worst": 35.2,
+   "over50": 0
+  },
+  "warden-withdraw": {
+   "frames": 98,
+   "p50": 17.7,
+   "p99": 175.2,
+   "worst": 175.2,
+   "over50": 1
+  },
+  "ghost-strike": {
+   "frames": 307,
+   "p50": 17.6,
+   "p99": 18.7,
+   "worst": 106,
+   "over50": 1
+  },
+  "celebrate": {
+   "frames": 87,
+   "p50": 17.6,
+   "p99": 18.5,
+   "worst": 18.5,
+   "over50": 0
+  },
+  "settled": {
+   "frames": 233,
+   "p50": 17.6,
+   "p99": 18.5,
+   "worst": 18.7,
+   "over50": 0
+  },
+  "warden-search": {
+   "frames": 20,
+   "p50": 17.7,
+   "p99": 18.1,
+   "worst": 18.1,
+   "over50": 0
+  }
+ },
+ "spikes": [
+  {
+   "i": 126,
+   "ts": 5955.2,
+   "t0": 5958.9,
+   "tag": "idle",
+   "heap": 5304247,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0.1,
+   "eback": 2.7,
+   "marks": 1.2,
+   "emid": 0,
+   "pdraw": 0.2,
+   "efront": 0.1,
+   "dt": 52.5,
+   "heapPrev": 5304247
+  },
+  {
+   "i": 249,
+   "ts": 8157.9,
+   "t0": 8163.3,
+   "tag": "run",
+   "heap": 6498931,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0.1,
+   "eback": 2.9,
+   "marks": 3,
+   "emid": 0,
+   "pdraw": 4.1,
+   "efront": 0.1,
+   "dt": 105,
+   "heapPrev": 6498931
+  },
+  {
+   "i": 410,
+   "ts": 11075.8,
+   "t0": 11080.1,
+   "tag": "warden-withdraw",
+   "heap": 6906461,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0.1,
+   "eback": 2.6,
+   "marks": 0.8,
+   "emid": 0,
+   "pdraw": 4.6,
+   "efront": 0.1,
+   "dt": 175.2,
+   "heapPrev": 6906461
+  },
+  {
+   "i": 592,
+   "ts": 14442.6,
+   "t0": 14447.4,
+   "tag": "ghost-strike",
+   "heap": 5596990,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0,
+   "eback": 2.4,
+   "marks": 2.9,
+   "emid": 0.1,
+   "pdraw": 3.5,
+   "efront": 0.1,
+   "dt": 106,
+   "heapPrev": 7665215
+  }
+ ],
+ "longtasks": [],
+ "errs": [
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ]
+}

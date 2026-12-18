@@ -1,0 +1,41 @@
+{
+ "request": {
+  "model": "jev-latest",
+  "state": {
+   "task": "Resume an interrupted sheet rebuild (r4) of thief+cyan Spine rigs from a recorded restart point: inventory complete/usable files, finish the v5.1 gate stage and fixes, write the bake log. Model is FIXED by the user to claude-opus-5-5."
+  },
+  "questions": {
+   "agent": {
+    "type": "choice",
+    "instructions": "Which agent should resume this work?",
+    "criteria": {
+     "rigotty": "Spine rig maker: resumes its own interrupted sheet rebuild, gates, fixes",
+     "codotty": "engine code",
+     "plateotty": "art plates",
+     "gateotty": "verifier"
+    }
+   }
+  }
+ },
+ "response": {
+  "model": "jev-1.13.0",
+  "answers": {
+   "agent": {
+    "type": "choice",
+    "choice": "rigotty",
+    "confidence": 1.0,
+    "probabilities": {
+     "codotty": 0.0,
+     "rigotty": 1.0,
+     "plateotty": 0.0,
+     "gateotty": 0.0
+    }
+   }
+  },
+  "usage": {
+   "input_tokens": 423,
+   "output_tokens": 55
+  },
+  "note": "model fixed by user rule 2026-09-28: claude-opus-5-5 only"
+ }
+}

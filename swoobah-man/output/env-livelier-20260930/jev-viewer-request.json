@@ -1,0 +1,27 @@
+{
+  "model": "jev-latest",
+  "state": {
+    "task": "Create local comparison viewer around frozen10s current/livelier videos, same-clock equal full-board scale rate1, truthful reviewer warnings, no video rendering or candidate changes. Existing codotty viewer agent already built a working5s wrapper which can be read/reused into a new folder.",
+    "policy": "Jev chooses supported model each task. No benchmark/cost evidence beyond prior successful Opus wrapper. Independent assessment already done; this is UI presentation only."
+  },
+  "questions": {
+    "model": {
+      "type": "choice",
+      "instructions": "Select best supported route for this small local HTML wrapper task, reusing known suitable context where warranted.",
+      "criteria": {
+        "opus": "Continue known Opus codotty viewer producer; previous wrapper functional check passed.",
+        "sonnet": "Supported selector,new context; no measured task results.",
+        "fable": "Supported selector,new context; no measured task results.",
+        "session_fork": "Inherits current model, not explicitly Astra-selectable; new context and no measured task results."
+      }
+    },
+    "judgement_needed": {
+      "type": "noul",
+      "instructions": "Does the task need contextual judgment to faithfully represent unresolved verdicts?",
+      "criteria": {
+        "true": "Avoid misleading fullPASS or describing cropped footage as full coverage.",
+        "false": "Mechanical file operations suffice."
+      }
+    }
+  }
+}

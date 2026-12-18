@@ -1,0 +1,109 @@
+{
+ "what": "F0 (muzzle_flash_0) seated 3 plate px back along the barrel axis (build_v2.F0_BACK_PX); RULING-GUNS Gate wording v3 item 4",
+ "instrument": "gateotty verify/delta/src/mouthgap.py (+_th), run read-only via f0seat_gate/run_gate.sh; positive control: prev-f0 reproduces verify/delta/new numbers_mouthgap*.json, numbers_cannon_seq.json, numbers_floorv2.json by JSON equality",
+ "units": "desktop px = backdrop px; phone px = bastion px; solid = muzzle alpha > 0.5 vs barrel alpha > 0.5",
+ "F0": {
+  "bl": {
+   "prev": {
+    "front_face_euclid_max_px": 4.0,
+    "lateral_gap_max_px": 13.6,
+    "bins_gap_gt2px_max": 25,
+    "bins": 47,
+    "gap_area_px_max": 124
+   },
+   "new": {
+    "front_face_euclid_max_px": 1.0,
+    "lateral_gap_max_px": 10.0,
+    "bins_gap_gt2px_max": 15,
+    "bins": 47,
+    "gap_area_px_max": 60
+   }
+  },
+  "br": {
+   "prev": {
+    "front_face_euclid_max_px": 4.39,
+    "lateral_gap_max_px": 18.03,
+    "bins_gap_gt2px_max": 29,
+    "bins": 49,
+    "gap_area_px_max": 165
+   },
+   "new": {
+    "front_face_euclid_max_px": 2.0,
+    "lateral_gap_max_px": 14.42,
+    "bins_gap_gt2px_max": 19,
+    "bins": 49,
+    "gap_area_px_max": 94
+   }
+  },
+  "phone": {
+   "prev": {
+    "front_face_euclid_max_px": 4.2,
+    "lateral_gap_max_px": 13.44,
+    "bins_gap_gt2px_max": 25,
+    "bins": 47,
+    "gap_area_px_max": 115
+   },
+   "new": {
+    "front_face_euclid_max_px": 1.0,
+    "lateral_gap_max_px": 10.63,
+    "bins_gap_gt2px_max": 14,
+    "bins": 47,
+    "gap_area_px_max": 55
+   }
+  }
+ },
+ "F1_unchanged": {
+  "bl": {
+   "prev": {
+    "front_face_euclid_max_px": 2.0,
+    "lateral_gap_max_px": 3.61,
+    "bins_gap_gt2px_max": 10,
+    "bins": 46,
+    "gap_area_px_max": 15
+   },
+   "new": {
+    "front_face_euclid_max_px": 2.0,
+    "lateral_gap_max_px": 3.61,
+    "bins_gap_gt2px_max": 10,
+    "bins": 46,
+    "gap_area_px_max": 15
+   }
+  },
+  "br": {
+   "prev": {
+    "front_face_euclid_max_px": 2.8,
+    "lateral_gap_max_px": 5.0,
+    "bins_gap_gt2px_max": 12,
+    "bins": 48,
+    "gap_area_px_max": 25
+   },
+   "new": {
+    "front_face_euclid_max_px": 2.8,
+    "lateral_gap_max_px": 5.0,
+    "bins_gap_gt2px_max": 12,
+    "bins": 48,
+    "gap_area_px_max": 25
+   }
+  },
+  "phone": {
+   "prev": {
+    "front_face_euclid_max_px": 2.0,
+    "lateral_gap_max_px": 4.23,
+    "bins_gap_gt2px_max": 9,
+    "bins": 46,
+    "gap_area_px_max": 15
+   },
+   "new": {
+    "front_face_euclid_max_px": 2.0,
+    "lateral_gap_max_px": 4.23,
+    "bins_gap_gt2px_max": 9,
+    "bins": 46,
+    "gap_area_px_max": 15
+   }
+  }
+ },
+ "json_diff": "only skins/default/muzzle_a|muzzle_b/muzzle_flash_0/x: bl,phone 65.084807->63.510174, br 64.80149->63.233712 (= 3 px / s); animations tail 6417 B byte-identical on all 3",
+ "runtime_quads": "all frames identical except F0 frames (5 per shot at 120 fps); every differing quad is muzzle_flash_0, shifted exactly 3.00 px along -axis; rest_bl/br/phone identical",
+ "numbers_v2_runtime_identical": true,
+ "floor_gate_v2_wording_v3": "changed only on F0 frames; 96 gated frames (R3 count >= 300) PASS in both; worst |mean_R3| 3.03 -> 2.98, |step_S3| 1.97 -> 1.97"
+}

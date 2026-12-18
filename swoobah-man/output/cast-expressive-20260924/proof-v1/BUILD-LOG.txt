@@ -1,0 +1,34 @@
+ROUGH MOVING PROOF v1 - thief + cyan (rigotty, claude-opus-5-5, 2026-09-24). Self-check only; awaiting gateotty.
+Spec: KEY-POSES-THIEF-CYAN-v2.md §6 (+ v1 where v2 is silent). Plates: plates-v2 thief C-sunlit-form (GRADE PROPOSED (C)),
+plates-v2 cyan images + cyan-plates-v2.json rig changes (applied in tools/build_rigs.py). Cyan SIZE PROPOSED 2.00 tiles (pinned).
+Open PROOF.html (relative paths). Deviations: build/deviations.json (also on the page). Numbers: build/selfcheck.json.
+
+WHAT IS HERE
+  PROOF.html                 side-by-side playback, 0.25/0.5/1x, frame stepping, 1x/3x toggle, strips, self-check, deviations
+  video/<name>-1x.mp4|gif, <name>-3x.mp4   thief-main, cyan-main, I-1 .. I-14 (60 fps; GIF 30 fps, see D16)
+  strips/I-*-contact.png     k-2 .. k+7 around every event, 3x native, figure-centred, event frame framed red
+  size-card-1x.png / -3x.png the §6.4 line-up (heights measured, build/size-card.json)
+  rigs/thief/thief-proof.json, rigs/cyan/cyan-proof.json   the Spine files that made every frame: one single-key animation
+                             p_<pose id> per distinct pose (4.2.43 header; the r4 single-pass renderer path)
+  rigs/*/<rig>-structure.json  skeleton without poses (build_rigs.py output)
+  build/timeline.json        per 60 fps frame: pose id, root plate px, state label, events (the engine emulation)
+  build/control.json         input-frame control rows (counterfactual runs without each event)
+  tools/                     build_rigs.py, thief_poses_v1.py (v1 tables), anim.py (v2 tables + clip samplers), script.py
+                             (timelines), render_frames.mjs (ONE process), compose.py, sizecard.py, measure.py, make_html.py,
+                             board_geom.cjs (engine cell geometry, headless), renderer-r4-thief.mjs (= poseboards-verify r4-s46-singleall, md5 da31b342)
+
+REBUILD ($0, about 25 min; <tmp> = any scratch dir, deleted afterwards)
+  node tools/board_geom.cjs <tmp>/board_geom.json
+  python tools/build_rigs.py
+  python tools/script.py <tmp>
+  node tools/render_frames.mjs <tmp> all          (stops with exit 3 if perf-s45 round20 QUIET-BOX-CONFIRMED.txt appears)
+  python tools/compose.py <tmp>                   (all videos + strips; add names to limit)
+  python tools/sizecard.py <tmp> && python tools/measure.py <tmp> && python tools/make_html.py
+
+FINDINGS FOR THE NEXT STEP
+  - v1 board bug (D8): the cyan hem chain was keyed k/6 x hem-6 LOCALLY on a parent->child chain = 3.5x the spec at hem-6.
+    Fixed here. The v1 pose boards and gateotty's v1 hem numbers likely carry it.
+  - Ground (D10): the §3.2 conversions are not enough on their own; the post-pass lifted 98/283 thief poses and had to scale the
+    cloak rotation in 6 side poses (celebrate spin x0.61). Every clip then sits at <= 0.50 px below ground (AT the bound).
+  - Side-view thief walk: W1 vs W3 outline 1.0 px (mirror twins, as v2 §1a-3 predicts); whole-body share 0.07 (game size).
+    The side step reads only through the near stub, cloak tone and hood nod. Judge it in motion.

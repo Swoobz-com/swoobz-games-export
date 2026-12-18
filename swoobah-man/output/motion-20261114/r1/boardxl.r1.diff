@@ -1,0 +1,17 @@
+--- a/js/boardxl.js
++++ b/js/boardxl.js
+@@ -284,10 +284,12 @@
+     /* the focus point at the middle of the window, then clamped so the plate can never leave a
+      * gap: an edge of the world is a hard stop, not a black band. An axis the plate is smaller
+      * than falls back to the centred contain-fit for that axis. */
++    /* S47: the FOLLOWED axis is carried at sub-pixel precision. Rounded, a camera that moves 0.4-1.6 px
++     * a frame steps 0,1,2,1,0 px and the world stutters under a smoothly walking thief (xlmobile.js). */
+     view.x = view.w <= cw ? Math.round((cw - view.w) / 2)
+-      : Math.round(Math.min(0, Math.max(cw - view.w, cw / 2 - CAM.fx * s)));
++      : Math.min(0, Math.max(cw - view.w, cw / 2 - CAM.fx * s));
+     view.y = view.h <= ch ? Math.round((ch - view.h) / 2)
+-      : Math.round(Math.min(0, Math.max(ch - view.h, ch / 2 - CAM.fy * s)));
++      : Math.min(0, Math.max(ch - view.h, ch / 2 - CAM.fy * s));
+     return view;
+   }
+ 

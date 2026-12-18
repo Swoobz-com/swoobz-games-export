@@ -1,0 +1,18 @@
+#!/bin/sh
+# verify-r9 gates, part B: item 6 closed laws + the histogram cell.
+G="C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man"
+P="$G/output/perf-s45-20260913/verify-r9/primary"
+cd "$G"
+echo "### item 6a: warm drain pinned (12/12 distinct)"
+node "$P/warmpin9v.mjs" > "$P/warmpin.log" 2>&1; tail -8 "$P/warmpin.log"
+echo "### item 6b: the 2-sweep give-up positive test"
+node "$P/warmgiveup9v.mjs" "$G" 5274 r9 > "$P/warmgiveup.log" 2>&1; tail -4 "$P/warmgiveup.log"
+echo "### item 6c: the ?touch=off control bites"
+node "$P/touchoff-check9v.mjs" > "$P/touchoff-check.log" 2>&1; cat "$P/touchoff-check.log"
+echo "### item 6d: cache census + Table D"
+node "$P/cache9v.mjs" desktop > "$P/cache.log" 2>&1; tail -12 "$P/cache.log"
+echo "### item 6e: ?shotsync=on must-fail"
+node "$P/shotsync9v.mjs" "$G" 5275 > "$P/shotsync.log" 2>&1; tail -6 "$P/shotsync.log"
+echo "### item 7f: histogram desktop-4x-s38, one cell"
+PORT_XL=5276 node "$P/histogram9v.mjs" --matrix --only desktop-4x-s38 --reps 1 > "$P/histogram.log" 2>&1; tail -14 "$P/histogram.log"
+echo "### GATES9B DONE"

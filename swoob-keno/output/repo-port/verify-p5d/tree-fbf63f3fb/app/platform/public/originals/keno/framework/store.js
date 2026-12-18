@@ -1,0 +1,1 @@
+function a(c){const r=t=>`${c}:${t}`;return{get(t,e){try{const o=localStorage.getItem(r(t));return o===null?e:JSON.parse(o)}catch{return e}},set(t,e){try{localStorage.setItem(r(t),JSON.stringify(e))}catch{}},del(t){try{localStorage.removeItem(r(t))}catch{}}}}export{a as makeStore};

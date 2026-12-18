@@ -1,0 +1,19 @@
+{
+  "Task": "One authorized face-only local finish of generation2 with highlight rolloff, gold hue rotation and conditional seam restoration.",
+  "Outcome": "FAIL under amendment: hue44.7229 misses45..48; all original eight gates pass. Not installed.",
+  "What I did right": [
+    "Solved soft-knee constant deterministically for centre215, rather than globally darkening.",
+    "Measured seam energy width before restoration and copied original idle seam through a soft mask.",
+    "Preserved logs and outside-face bytes exactly.",
+    "Stopped after one pass and disclosed stricter hue miss rather than quietly using old threshold."
+  ],
+  "What I did wrong": [
+    "A fixed+3.2degree rotation did not account sufficiently for brown hue reintroduced by original seam restoration and boundary feathering. It needed an analytically solved hue delta before rendering the single pass.",
+    "Highpass width tracks edge energy more than full groove anatomy; saved full profiles and explicit caveat."
+  ],
+  "Next steps": [
+    "No further edits or spending without authorization.",
+    "If another pass is authorized, solve the hue rotation using the post-seam fixed face mask before final quantization, not from pre-seam mean.",
+    "Independent art review still missing."
+  ]
+}

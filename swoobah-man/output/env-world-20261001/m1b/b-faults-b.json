@@ -1,0 +1,3186 @@
+{
+ "engineMd5": "60f48e42962c75035d6a264f8d01a981",
+ "part": "b",
+ "pins": [
+  1500,
+  4300,
+  7000,
+  12500
+ ],
+ "rois": {
+  "zone1": [
+   1790,
+   56,
+   650,
+   894
+  ],
+  "ztest": [
+   390,
+   456,
+   650,
+   494
+  ]
+ },
+ "cases": {
+  "vent_glowAlpha_neg": {
+   "kind": "range",
+   "expect": {
+    "z1": true,
+    "zt": false
+   },
+   "census": {
+    "ready": true,
+    "failed": null,
+    "mode": "new",
+    "transientMaxMs": 14000,
+    "planner": {
+     "gate": "hard",
+     "events": 1,
+     "scan": 96,
+     "minGapMs": null,
+     "minPopGapMs": null,
+     "pair": null,
+     "minAllowedMs": 1000,
+     "shiftedInScan": 0,
+     "rejectedInScan": 0
+    },
+    "MiB": 6.899,
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true,
+      "layers": 30,
+      "reachPx": 87,
+      "buildMarginPx": 160
+     },
+     {
+      "id": "ztest",
+      "ready": false,
+      "failed": "assets/env-world/ztest/manifest.json (vent VZ.glowAlpha = -0.1 (allowed 0..1))",
+      "cacheBuilt": false,
+      "layers": 0,
+      "reachPx": null,
+      "buildMarginPx": null
+     }
+    ]
+   },
+   "consoleErrors": [
+    "console: EnvWorld: zone ztest: could not load assets/env-world/ztest/manifest.json (vent VZ.glowAlpha = -0.1 (allowed 0..1)); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrors": 0,
+   "ztestImagesRequested": 0,
+   "zone1VsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ztestRoiVsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "zone1VsZtestOnly": [
+    {
+     "diffPx": 66069,
+     "max": 197
+    },
+    {
+     "diffPx": 66064,
+     "max": 194
+    },
+    {
+     "diffPx": 65977,
+     "max": 193
+    },
+    {
+     "diffPx": 66101,
+     "max": 197
+    }
+   ],
+   "ok": {
+    "zone1State": true,
+    "ztestState": true,
+    "mode": true,
+    "tmax": true,
+    "noPageError": true,
+    "zone1Roi0px": true,
+    "ztestNoHalfState0px": true,
+    "noZtestImageRequested": true,
+    "droppedForTheField": true
+   },
+   "PASS": true
+  },
+  "vent_phaseMs_neg": {
+   "kind": "range",
+   "expect": {
+    "z1": true,
+    "zt": false
+   },
+   "census": {
+    "ready": true,
+    "failed": null,
+    "mode": "new",
+    "transientMaxMs": 14000,
+    "planner": {
+     "gate": "hard",
+     "events": 1,
+     "scan": 96,
+     "minGapMs": null,
+     "minPopGapMs": null,
+     "pair": null,
+     "minAllowedMs": 1000,
+     "shiftedInScan": 0,
+     "rejectedInScan": 0
+    },
+    "MiB": 6.899,
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true,
+      "layers": 30,
+      "reachPx": 87,
+      "buildMarginPx": 160
+     },
+     {
+      "id": "ztest",
+      "ready": false,
+      "failed": "assets/env-world/ztest/manifest.json (vent VZ.phaseMs = -5 (allowed 0..600000))",
+      "cacheBuilt": false,
+      "layers": 0,
+      "reachPx": null,
+      "buildMarginPx": null
+     }
+    ]
+   },
+   "consoleErrors": [
+    "console: EnvWorld: zone ztest: could not load assets/env-world/ztest/manifest.json (vent VZ.phaseMs = -5 (allowed 0..600000)); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrors": 0,
+   "ztestImagesRequested": 0,
+   "zone1VsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ztestRoiVsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "zone1VsZtestOnly": [
+    {
+     "diffPx": 66069,
+     "max": 197
+    },
+    {
+     "diffPx": 66064,
+     "max": 194
+    },
+    {
+     "diffPx": 65977,
+     "max": 193
+    },
+    {
+     "diffPx": 66101,
+     "max": 197
+    }
+   ],
+   "ok": {
+    "zone1State": true,
+    "ztestState": true,
+    "mode": true,
+    "tmax": true,
+    "noPageError": true,
+    "zone1Roi0px": true,
+    "ztestNoHalfState0px": true,
+    "noZtestImageRequested": true,
+    "droppedForTheField": true
+   },
+   "PASS": true
+  },
+  "vent_phaseMs_1e9": {
+   "kind": "range",
+   "expect": {
+    "z1": true,
+    "zt": false
+   },
+   "census": {
+    "ready": true,
+    "failed": null,
+    "mode": "new",
+    "transientMaxMs": 14000,
+    "planner": {
+     "gate": "hard",
+     "events": 1,
+     "scan": 96,
+     "minGapMs": null,
+     "minPopGapMs": null,
+     "pair": null,
+     "minAllowedMs": 1000,
+     "shiftedInScan": 0,
+     "rejectedInScan": 0
+    },
+    "MiB": 6.899,
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true,
+      "layers": 30,
+      "reachPx": 87,
+      "buildMarginPx": 160
+     },
+     {
+      "id": "ztest",
+      "ready": false,
+      "failed": "assets/env-world/ztest/manifest.json (vent VZ.phaseMs = 1000000000 (allowed 0..600000))",
+      "cacheBuilt": false,
+      "layers": 0,
+      "reachPx": null,
+      "buildMarginPx": null
+     }
+    ]
+   },
+   "consoleErrors": [
+    "console: EnvWorld: zone ztest: could not load assets/env-world/ztest/manifest.json (vent VZ.phaseMs = 1000000000 (allowed 0..600000)); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrors": 0,
+   "ztestImagesRequested": 0,
+   "zone1VsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ztestRoiVsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "zone1VsZtestOnly": [
+    {
+     "diffPx": 66069,
+     "max": 197
+    },
+    {
+     "diffPx": 66064,
+     "max": 194
+    },
+    {
+     "diffPx": 65977,
+     "max": 193
+    },
+    {
+     "diffPx": 66101,
+     "max": 197
+    }
+   ],
+   "ok": {
+    "zone1State": true,
+    "ztestState": true,
+    "mode": true,
+    "tmax": true,
+    "noPageError": true,
+    "zone1Roi0px": true,
+    "ztestNoHalfState0px": true,
+    "noZtestImageRequested": true,
+    "droppedForTheField": true
+   },
+   "PASS": true
+  },
+  "vent_phaseMs_string": {
+   "kind": "range",
+   "expect": {
+    "z1": true,
+    "zt": false
+   },
+   "census": {
+    "ready": true,
+    "failed": null,
+    "mode": "new",
+    "transientMaxMs": 14000,
+    "planner": {
+     "gate": "hard",
+     "events": 1,
+     "scan": 96,
+     "minGapMs": null,
+     "minPopGapMs": null,
+     "pair": null,
+     "minAllowedMs": 1000,
+     "shiftedInScan": 0,
+     "rejectedInScan": 0
+    },
+    "MiB": 6.899,
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true,
+      "layers": 30,
+      "reachPx": 87,
+      "buildMarginPx": 160
+     },
+     {
+      "id": "ztest",
+      "ready": false,
+      "failed": "assets/env-world/ztest/manifest.json (vent VZ.phaseMs = \"0\" (allowed 0..600000))",
+      "cacheBuilt": false,
+      "layers": 0,
+      "reachPx": null,
+      "buildMarginPx": null
+     }
+    ]
+   },
+   "consoleErrors": [
+    "console: EnvWorld: zone ztest: could not load assets/env-world/ztest/manifest.json (vent VZ.phaseMs = \"0\" (allowed 0..600000)); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrors": 0,
+   "ztestImagesRequested": 0,
+   "zone1VsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ztestRoiVsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "zone1VsZtestOnly": [
+    {
+     "diffPx": 66069,
+     "max": 197
+    },
+    {
+     "diffPx": 66064,
+     "max": 194
+    },
+    {
+     "diffPx": 65977,
+     "max": 193
+    },
+    {
+     "diffPx": 66101,
+     "max": 197
+    }
+   ],
+   "ok": {
+    "zone1State": true,
+    "ztestState": true,
+    "mode": true,
+    "tmax": true,
+    "noPageError": true,
+    "zone1Roi0px": true,
+    "ztestNoHalfState0px": true,
+    "noZtestImageRequested": true,
+    "droppedForTheField": true
+   },
+   "PASS": true
+  },
+  "vent_laneAlpha_2": {
+   "kind": "range",
+   "expect": {
+    "z1": true,
+    "zt": false
+   },
+   "census": {
+    "ready": true,
+    "failed": null,
+    "mode": "new",
+    "transientMaxMs": 14000,
+    "planner": {
+     "gate": "hard",
+     "events": 1,
+     "scan": 96,
+     "minGapMs": null,
+     "minPopGapMs": null,
+     "pair": null,
+     "minAllowedMs": 1000,
+     "shiftedInScan": 0,
+     "rejectedInScan": 0
+    },
+    "MiB": 6.899,
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true,
+      "layers": 30,
+      "reachPx": 87,
+      "buildMarginPx": 160
+     },
+     {
+      "id": "ztest",
+      "ready": false,
+      "failed": "assets/env-world/ztest/manifest.json (vent VZ.laneAlpha = 2 (allowed 0..1))",
+      "cacheBuilt": false,
+      "layers": 0,
+      "reachPx": null,
+      "buildMarginPx": null
+     }
+    ]
+   },
+   "consoleErrors": [
+    "console: EnvWorld: zone ztest: could not load assets/env-world/ztest/manifest.json (vent VZ.laneAlpha = 2 (allowed 0..1)); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrors": 0,
+   "ztestImagesRequested": 0,
+   "zone1VsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ztestRoiVsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "zone1VsZtestOnly": [
+    {
+     "diffPx": 66069,
+     "max": 197
+    },
+    {
+     "diffPx": 66064,
+     "max": 194
+    },
+    {
+     "diffPx": 65977,
+     "max": 193
+    },
+    {
+     "diffPx": 66101,
+     "max": 197
+    }
+   ],
+   "ok": {
+    "zone1State": true,
+    "ztestState": true,
+    "mode": true,
+    "tmax": true,
+    "noPageError": true,
+    "zone1Roi0px": true,
+    "ztestNoHalfState0px": true,
+    "noZtestImageRequested": true,
+    "droppedForTheField": true
+   },
+   "PASS": true
+  },
+  "vent_laneAlpha_neg": {
+   "kind": "range",
+   "expect": {
+    "z1": true,
+    "zt": false
+   },
+   "census": {
+    "ready": true,
+    "failed": null,
+    "mode": "new",
+    "transientMaxMs": 14000,
+    "planner": {
+     "gate": "hard",
+     "events": 1,
+     "scan": 96,
+     "minGapMs": null,
+     "minPopGapMs": null,
+     "pair": null,
+     "minAllowedMs": 1000,
+     "shiftedInScan": 0,
+     "rejectedInScan": 0
+    },
+    "MiB": 6.899,
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true,
+      "layers": 30,
+      "reachPx": 87,
+      "buildMarginPx": 160
+     },
+     {
+      "id": "ztest",
+      "ready": false,
+      "failed": "assets/env-world/ztest/manifest.json (vent VZ.laneAlpha = -1 (allowed 0..1))",
+      "cacheBuilt": false,
+      "layers": 0,
+      "reachPx": null,
+      "buildMarginPx": null
+     }
+    ]
+   },
+   "consoleErrors": [
+    "console: EnvWorld: zone ztest: could not load assets/env-world/ztest/manifest.json (vent VZ.laneAlpha = -1 (allowed 0..1)); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrors": 0,
+   "ztestImagesRequested": 0,
+   "zone1VsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ztestRoiVsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "zone1VsZtestOnly": [
+    {
+     "diffPx": 66069,
+     "max": 197
+    },
+    {
+     "diffPx": 66064,
+     "max": 194
+    },
+    {
+     "diffPx": 65977,
+     "max": 193
+    },
+    {
+     "diffPx": 66101,
+     "max": 197
+    }
+   ],
+   "ok": {
+    "zone1State": true,
+    "ztestState": true,
+    "mode": true,
+    "tmax": true,
+    "noPageError": true,
+    "zone1Roi0px": true,
+    "ztestNoHalfState0px": true,
+    "noZtestImageRequested": true,
+    "droppedForTheField": true
+   },
+   "PASS": true
+  },
+  "vent_pass_unknown": {
+   "kind": "range",
+   "expect": {
+    "z1": true,
+    "zt": false
+   },
+   "census": {
+    "ready": true,
+    "failed": null,
+    "mode": "new",
+    "transientMaxMs": 14000,
+    "planner": {
+     "gate": "hard",
+     "events": 1,
+     "scan": 96,
+     "minGapMs": null,
+     "minPopGapMs": null,
+     "pair": null,
+     "minAllowedMs": 1000,
+     "shiftedInScan": 0,
+     "rejectedInScan": 0
+    },
+    "MiB": 6.899,
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true,
+      "layers": 30,
+      "reachPx": 87,
+      "buildMarginPx": 160
+     },
+     {
+      "id": "ztest",
+      "ready": false,
+      "failed": "assets/env-world/ztest/manifest.json (vent VZ.pass \"top\")",
+      "cacheBuilt": false,
+      "layers": 0,
+      "reachPx": null,
+      "buildMarginPx": null
+     }
+    ]
+   },
+   "consoleErrors": [
+    "console: EnvWorld: zone ztest: could not load assets/env-world/ztest/manifest.json (vent VZ.pass \"top\"); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrors": 0,
+   "ztestImagesRequested": 0,
+   "zone1VsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ztestRoiVsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "zone1VsZtestOnly": [
+    {
+     "diffPx": 66069,
+     "max": 197
+    },
+    {
+     "diffPx": 66064,
+     "max": 194
+    },
+    {
+     "diffPx": 65977,
+     "max": 193
+    },
+    {
+     "diffPx": 66101,
+     "max": 197
+    }
+   ],
+   "ok": {
+    "zone1State": true,
+    "ztestState": true,
+    "mode": true,
+    "tmax": true,
+    "noPageError": true,
+    "zone1Roi0px": true,
+    "ztestNoHalfState0px": true,
+    "noZtestImageRequested": true,
+    "droppedForTheField": true
+   },
+   "PASS": true
+  },
+  "layer_pass_unknown": {
+   "kind": "range",
+   "expect": {
+    "z1": true,
+    "zt": false
+   },
+   "census": {
+    "ready": true,
+    "failed": null,
+    "mode": "new",
+    "transientMaxMs": 14000,
+    "planner": {
+     "gate": "hard",
+     "events": 1,
+     "scan": 96,
+     "minGapMs": null,
+     "minPopGapMs": null,
+     "pair": null,
+     "minAllowedMs": 1000,
+     "shiftedInScan": 0,
+     "rejectedInScan": 0
+    },
+    "MiB": 6.899,
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true,
+      "layers": 30,
+      "reachPx": 87,
+      "buildMarginPx": 160
+     },
+     {
+      "id": "ztest",
+      "ready": false,
+      "failed": "assets/env-world/ztest/manifest.json (layer FB-stemA.pass \"top\")",
+      "cacheBuilt": false,
+      "layers": 0,
+      "reachPx": null,
+      "buildMarginPx": null
+     }
+    ]
+   },
+   "consoleErrors": [
+    "console: EnvWorld: zone ztest: could not load assets/env-world/ztest/manifest.json (layer FB-stemA.pass \"top\"); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrors": 0,
+   "ztestImagesRequested": 0,
+   "zone1VsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ztestRoiVsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "zone1VsZtestOnly": [
+    {
+     "diffPx": 66069,
+     "max": 197
+    },
+    {
+     "diffPx": 66064,
+     "max": 194
+    },
+    {
+     "diffPx": 65977,
+     "max": 193
+    },
+    {
+     "diffPx": 66101,
+     "max": 197
+    }
+   ],
+   "ok": {
+    "zone1State": true,
+    "ztestState": true,
+    "mode": true,
+    "tmax": true,
+    "noPageError": true,
+    "zone1Roi0px": true,
+    "ztestNoHalfState0px": true,
+    "noZtestImageRequested": true,
+    "droppedForTheField": true
+   },
+   "PASS": true
+  },
+  "layer_kind_unknown": {
+   "kind": "range",
+   "expect": {
+    "z1": true,
+    "zt": false
+   },
+   "census": {
+    "ready": true,
+    "failed": null,
+    "mode": "new",
+    "transientMaxMs": 14000,
+    "planner": {
+     "gate": "hard",
+     "events": 1,
+     "scan": 96,
+     "minGapMs": null,
+     "minPopGapMs": null,
+     "pair": null,
+     "minAllowedMs": 1000,
+     "shiftedInScan": 0,
+     "rejectedInScan": 0
+    },
+    "MiB": 6.899,
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true,
+      "layers": 30,
+      "reachPx": 87,
+      "buildMarginPx": 160
+     },
+     {
+      "id": "ztest",
+      "ready": false,
+      "failed": "assets/env-world/ztest/manifest.json (layer S15.kind \"glow\")",
+      "cacheBuilt": false,
+      "layers": 0,
+      "reachPx": null,
+      "buildMarginPx": null
+     }
+    ]
+   },
+   "consoleErrors": [
+    "console: EnvWorld: zone ztest: could not load assets/env-world/ztest/manifest.json (layer S15.kind \"glow\"); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrors": 0,
+   "ztestImagesRequested": 0,
+   "zone1VsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ztestRoiVsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "zone1VsZtestOnly": [
+    {
+     "diffPx": 66069,
+     "max": 197
+    },
+    {
+     "diffPx": 66064,
+     "max": 194
+    },
+    {
+     "diffPx": 65977,
+     "max": 193
+    },
+    {
+     "diffPx": 66101,
+     "max": 197
+    }
+   ],
+   "ok": {
+    "zone1State": true,
+    "ztestState": true,
+    "mode": true,
+    "tmax": true,
+    "noPageError": true,
+    "zone1Roi0px": true,
+    "ztestNoHalfState0px": true,
+    "noZtestImageRequested": true,
+    "droppedForTheField": true
+   },
+   "PASS": true
+  },
+  "cap_parent_missing": {
+   "kind": "range",
+   "expect": {
+    "z1": true,
+    "zt": false
+   },
+   "census": {
+    "ready": true,
+    "failed": null,
+    "mode": "new",
+    "transientMaxMs": 14000,
+    "planner": {
+     "gate": "hard",
+     "events": 1,
+     "scan": 96,
+     "minGapMs": null,
+     "minPopGapMs": null,
+     "pair": null,
+     "minAllowedMs": 1000,
+     "shiftedInScan": 0,
+     "rejectedInScan": 0
+    },
+    "MiB": 6.899,
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true,
+      "layers": 30,
+      "reachPx": 87,
+      "buildMarginPx": 160
+     },
+     {
+      "id": "ztest",
+      "ready": false,
+      "failed": "assets/env-world/ztest/manifest.json (layer FB-capA.parent undefined is not a stem of this zone)",
+      "cacheBuilt": false,
+      "layers": 0,
+      "reachPx": null,
+      "buildMarginPx": null
+     }
+    ]
+   },
+   "consoleErrors": [
+    "console: EnvWorld: zone ztest: could not load assets/env-world/ztest/manifest.json (layer FB-capA.parent undefined is not a stem of this zone); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrors": 0,
+   "ztestImagesRequested": 0,
+   "zone1VsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ztestRoiVsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "zone1VsZtestOnly": [
+    {
+     "diffPx": 66069,
+     "max": 197
+    },
+    {
+     "diffPx": 66064,
+     "max": 194
+    },
+    {
+     "diffPx": 65977,
+     "max": 193
+    },
+    {
+     "diffPx": 66101,
+     "max": 197
+    }
+   ],
+   "ok": {
+    "zone1State": true,
+    "ztestState": true,
+    "mode": true,
+    "tmax": true,
+    "noPageError": true,
+    "zone1Roi0px": true,
+    "ztestNoHalfState0px": true,
+    "noZtestImageRequested": true,
+    "droppedForTheField": true
+   },
+   "PASS": true
+  },
+  "cap_parent_nonexistent": {
+   "kind": "range",
+   "expect": {
+    "z1": true,
+    "zt": false
+   },
+   "census": {
+    "ready": true,
+    "failed": null,
+    "mode": "new",
+    "transientMaxMs": 14000,
+    "planner": {
+     "gate": "hard",
+     "events": 1,
+     "scan": 96,
+     "minGapMs": null,
+     "minPopGapMs": null,
+     "pair": null,
+     "minAllowedMs": 1000,
+     "shiftedInScan": 0,
+     "rejectedInScan": 0
+    },
+    "MiB": 6.899,
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true,
+      "layers": 30,
+      "reachPx": 87,
+      "buildMarginPx": 160
+     },
+     {
+      "id": "ztest",
+      "ready": false,
+      "failed": "assets/env-world/ztest/manifest.json (layer FB-capA.parent \"nope\" is not a stem of this zone)",
+      "cacheBuilt": false,
+      "layers": 0,
+      "reachPx": null,
+      "buildMarginPx": null
+     }
+    ]
+   },
+   "consoleErrors": [
+    "console: EnvWorld: zone ztest: could not load assets/env-world/ztest/manifest.json (layer FB-capA.parent \"nope\" is not a stem of this zone); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrors": 0,
+   "ztestImagesRequested": 0,
+   "zone1VsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ztestRoiVsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "zone1VsZtestOnly": [
+    {
+     "diffPx": 66069,
+     "max": 197
+    },
+    {
+     "diffPx": 66064,
+     "max": 194
+    },
+    {
+     "diffPx": 65977,
+     "max": 193
+    },
+    {
+     "diffPx": 66101,
+     "max": 197
+    }
+   ],
+   "ok": {
+    "zone1State": true,
+    "ztestState": true,
+    "mode": true,
+    "tmax": true,
+    "noPageError": true,
+    "zone1Roi0px": true,
+    "ztestNoHalfState0px": true,
+    "noZtestImageRequested": true,
+    "droppedForTheField": true
+   },
+   "PASS": true
+  },
+  "cap_parent_isCap": {
+   "kind": "range",
+   "expect": {
+    "z1": true,
+    "zt": false
+   },
+   "census": {
+    "ready": true,
+    "failed": null,
+    "mode": "new",
+    "transientMaxMs": 14000,
+    "planner": {
+     "gate": "hard",
+     "events": 1,
+     "scan": 96,
+     "minGapMs": null,
+     "minPopGapMs": null,
+     "pair": null,
+     "minAllowedMs": 1000,
+     "shiftedInScan": 0,
+     "rejectedInScan": 0
+    },
+    "MiB": 6.899,
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true,
+      "layers": 30,
+      "reachPx": 87,
+      "buildMarginPx": 160
+     },
+     {
+      "id": "ztest",
+      "ready": false,
+      "failed": "assets/env-world/ztest/manifest.json (layer FB-capA.parent \"FB-capB\" is not a stem of this zone)",
+      "cacheBuilt": false,
+      "layers": 0,
+      "reachPx": null,
+      "buildMarginPx": null
+     }
+    ]
+   },
+   "consoleErrors": [
+    "console: EnvWorld: zone ztest: could not load assets/env-world/ztest/manifest.json (layer FB-capA.parent \"FB-capB\" is not a stem of this zone); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrors": 0,
+   "ztestImagesRequested": 0,
+   "zone1VsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ztestRoiVsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "zone1VsZtestOnly": [
+    {
+     "diffPx": 66069,
+     "max": 197
+    },
+    {
+     "diffPx": 66064,
+     "max": 194
+    },
+    {
+     "diffPx": 65977,
+     "max": 193
+    },
+    {
+     "diffPx": 66101,
+     "max": 197
+    }
+   ],
+   "ok": {
+    "zone1State": true,
+    "ztestState": true,
+    "mode": true,
+    "tmax": true,
+    "noPageError": true,
+    "zone1Roi0px": true,
+    "ztestNoHalfState0px": true,
+    "noZtestImageRequested": true,
+    "droppedForTheField": true
+   },
+   "PASS": true
+  },
+  "stem_parent_set": {
+   "kind": "range",
+   "expect": {
+    "z1": true,
+    "zt": false
+   },
+   "census": {
+    "ready": true,
+    "failed": null,
+    "mode": "new",
+    "transientMaxMs": 14000,
+    "planner": {
+     "gate": "hard",
+     "events": 1,
+     "scan": 96,
+     "minGapMs": null,
+     "minPopGapMs": null,
+     "pair": null,
+     "minAllowedMs": 1000,
+     "shiftedInScan": 0,
+     "rejectedInScan": 0
+    },
+    "MiB": 6.899,
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true,
+      "layers": 30,
+      "reachPx": 87,
+      "buildMarginPx": 160
+     },
+     {
+      "id": "ztest",
+      "ready": false,
+      "failed": "assets/env-world/ztest/manifest.json (layer FB-stemA.parent: only a cap follows a parent)",
+      "cacheBuilt": false,
+      "layers": 0,
+      "reachPx": null,
+      "buildMarginPx": null
+     }
+    ]
+   },
+   "consoleErrors": [
+    "console: EnvWorld: zone ztest: could not load assets/env-world/ztest/manifest.json (layer FB-stemA.parent: only a cap follows a parent); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrors": 0,
+   "ztestImagesRequested": 0,
+   "zone1VsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ztestRoiVsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "zone1VsZtestOnly": [
+    {
+     "diffPx": 66069,
+     "max": 197
+    },
+    {
+     "diffPx": 66064,
+     "max": 194
+    },
+    {
+     "diffPx": 65977,
+     "max": 193
+    },
+    {
+     "diffPx": 66101,
+     "max": 197
+    }
+   ],
+   "ok": {
+    "zone1State": true,
+    "ztestState": true,
+    "mode": true,
+    "tmax": true,
+    "noPageError": true,
+    "zone1Roi0px": true,
+    "ztestNoHalfState0px": true,
+    "noZtestImageRequested": true,
+    "droppedForTheField": true
+   },
+   "PASS": true
+  },
+  "jitter_negative": {
+   "kind": "range",
+   "expect": {
+    "z1": true,
+    "zt": false
+   },
+   "census": {
+    "ready": true,
+    "failed": null,
+    "mode": "new",
+    "transientMaxMs": 14000,
+    "planner": {
+     "gate": "hard",
+     "events": 1,
+     "scan": 96,
+     "minGapMs": null,
+     "minPopGapMs": null,
+     "pair": null,
+     "minAllowedMs": 1000,
+     "shiftedInScan": 0,
+     "rejectedInScan": 0
+    },
+    "MiB": 6.899,
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true,
+      "layers": 30,
+      "reachPx": 87,
+      "buildMarginPx": 160
+     },
+     {
+      "id": "ztest",
+      "ready": false,
+      "failed": "assets/env-world/ztest/manifest.json (event EZ.jitterMs = -900 (allowed 0..300000))",
+      "cacheBuilt": false,
+      "layers": 0,
+      "reachPx": null,
+      "buildMarginPx": null
+     }
+    ]
+   },
+   "consoleErrors": [
+    "console: EnvWorld: zone ztest: could not load assets/env-world/ztest/manifest.json (event EZ.jitterMs = -900 (allowed 0..300000)); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrors": 0,
+   "ztestImagesRequested": 0,
+   "zone1VsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ztestRoiVsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "zone1VsZtestOnly": [
+    {
+     "diffPx": 66069,
+     "max": 197
+    },
+    {
+     "diffPx": 66064,
+     "max": 194
+    },
+    {
+     "diffPx": 65977,
+     "max": 193
+    },
+    {
+     "diffPx": 66101,
+     "max": 197
+    }
+   ],
+   "ok": {
+    "zone1State": true,
+    "ztestState": true,
+    "mode": true,
+    "tmax": true,
+    "noPageError": true,
+    "zone1Roi0px": true,
+    "ztestNoHalfState0px": true,
+    "noZtestImageRequested": true,
+    "droppedForTheField": true
+   },
+   "PASS": true
+  },
+  "jitter_oversize": {
+   "kind": "range",
+   "expect": {
+    "z1": true,
+    "zt": false
+   },
+   "census": {
+    "ready": true,
+    "failed": null,
+    "mode": "new",
+    "transientMaxMs": 14000,
+    "planner": {
+     "gate": "hard",
+     "events": 1,
+     "scan": 96,
+     "minGapMs": null,
+     "minPopGapMs": null,
+     "pair": null,
+     "minAllowedMs": 1000,
+     "shiftedInScan": 0,
+     "rejectedInScan": 0
+    },
+    "MiB": 6.899,
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true,
+      "layers": 30,
+      "reachPx": 87,
+      "buildMarginPx": 160
+     },
+     {
+      "id": "ztest",
+      "ready": false,
+      "failed": "assets/env-world/ztest/manifest.json (event EZ: period 9600 - 2 x |jitter 4000| leaves less rest than its longest run (4024 ms))",
+      "cacheBuilt": false,
+      "layers": 0,
+      "reachPx": null,
+      "buildMarginPx": null
+     }
+    ]
+   },
+   "consoleErrors": [
+    "console: EnvWorld: zone ztest: could not load assets/env-world/ztest/manifest.json (event EZ: period 9600 - 2 x |jitter 4000| leaves less rest than its longest run (4024 ms)); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrors": 0,
+   "ztestImagesRequested": 0,
+   "zone1VsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ztestRoiVsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "zone1VsZtestOnly": [
+    {
+     "diffPx": 66069,
+     "max": 197
+    },
+    {
+     "diffPx": 66064,
+     "max": 194
+    },
+    {
+     "diffPx": 65977,
+     "max": 193
+    },
+    {
+     "diffPx": 66101,
+     "max": 197
+    }
+   ],
+   "ok": {
+    "zone1State": true,
+    "ztestState": true,
+    "mode": true,
+    "tmax": true,
+    "noPageError": true,
+    "zone1Roi0px": true,
+    "ztestNoHalfState0px": true,
+    "noZtestImageRequested": true,
+    "droppedForTheField": true
+   },
+   "PASS": true
+  },
+  "pool_amp_oversize": {
+   "kind": "range",
+   "expect": {
+    "z1": true,
+    "zt": false
+   },
+   "census": {
+    "ready": true,
+    "failed": null,
+    "mode": "new",
+    "transientMaxMs": 14000,
+    "planner": {
+     "gate": "hard",
+     "events": 1,
+     "scan": 96,
+     "minGapMs": null,
+     "minPopGapMs": null,
+     "pair": null,
+     "minAllowedMs": 1000,
+     "shiftedInScan": 0,
+     "rejectedInScan": 0
+    },
+    "MiB": 6.899,
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true,
+      "layers": 30,
+      "reachPx": 87,
+      "buildMarginPx": 160
+     },
+     {
+      "id": "ztest",
+      "ready": false,
+      "failed": "assets/env-world/ztest/manifest.json (pool P03: |rows.ay| + |cols.ay| = 10.9 exceeds the lane cut (8.6 px))",
+      "cacheBuilt": false,
+      "layers": 0,
+      "reachPx": null,
+      "buildMarginPx": null
+     }
+    ]
+   },
+   "consoleErrors": [
+    "console: EnvWorld: zone ztest: could not load assets/env-world/ztest/manifest.json (pool P03: |rows.ay| + |cols.ay| = 10.9 exceeds the lane cut (8.6 px)); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrors": 0,
+   "ztestImagesRequested": 0,
+   "zone1VsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ztestRoiVsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "zone1VsZtestOnly": [
+    {
+     "diffPx": 66069,
+     "max": 197
+    },
+    {
+     "diffPx": 66064,
+     "max": 194
+    },
+    {
+     "diffPx": 65977,
+     "max": 193
+    },
+    {
+     "diffPx": 66101,
+     "max": 197
+    }
+   ],
+   "ok": {
+    "zone1State": true,
+    "ztestState": true,
+    "mode": true,
+    "tmax": true,
+    "noPageError": true,
+    "zone1Roi0px": true,
+    "ztestNoHalfState0px": true,
+    "noZtestImageRequested": true,
+    "droppedForTheField": true
+   },
+   "PASS": true
+  },
+  "pool_dir_0": {
+   "kind": "range",
+   "expect": {
+    "z1": true,
+    "zt": false
+   },
+   "census": {
+    "ready": true,
+    "failed": null,
+    "mode": "new",
+    "transientMaxMs": 14000,
+    "planner": {
+     "gate": "hard",
+     "events": 1,
+     "scan": 96,
+     "minGapMs": null,
+     "minPopGapMs": null,
+     "pair": null,
+     "minAllowedMs": 1000,
+     "shiftedInScan": 0,
+     "rejectedInScan": 0
+    },
+    "MiB": 6.899,
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true,
+      "layers": 30,
+      "reachPx": 87,
+      "buildMarginPx": 160
+     },
+     {
+      "id": "ztest",
+      "ready": false,
+      "failed": "assets/env-world/ztest/manifest.json (pool P03.cols.dir must be 1 or -1)",
+      "cacheBuilt": false,
+      "layers": 0,
+      "reachPx": null,
+      "buildMarginPx": null
+     }
+    ]
+   },
+   "consoleErrors": [
+    "console: EnvWorld: zone ztest: could not load assets/env-world/ztest/manifest.json (pool P03.cols.dir must be 1 or -1); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrors": 0,
+   "ztestImagesRequested": 0,
+   "zone1VsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ztestRoiVsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "zone1VsZtestOnly": [
+    {
+     "diffPx": 66069,
+     "max": 197
+    },
+    {
+     "diffPx": 66064,
+     "max": 194
+    },
+    {
+     "diffPx": 65977,
+     "max": 193
+    },
+    {
+     "diffPx": 66101,
+     "max": 197
+    }
+   ],
+   "ok": {
+    "zone1State": true,
+    "ztestState": true,
+    "mode": true,
+    "tmax": true,
+    "noPageError": true,
+    "zone1Roi0px": true,
+    "ztestNoHalfState0px": true,
+    "noZtestImageRequested": true,
+    "droppedForTheField": true
+   },
+   "PASS": true
+  },
+  "flash_weight_2": {
+   "kind": "range",
+   "expect": {
+    "z1": true,
+    "zt": false
+   },
+   "census": {
+    "ready": true,
+    "failed": null,
+    "mode": "new",
+    "transientMaxMs": 14000,
+    "planner": {
+     "gate": "hard",
+     "events": 1,
+     "scan": 96,
+     "minGapMs": null,
+     "minPopGapMs": null,
+     "pair": null,
+     "minAllowedMs": 1000,
+     "shiftedInScan": 0,
+     "rejectedInScan": 0
+    },
+    "MiB": 6.899,
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true,
+      "layers": 30,
+      "reachPx": 87,
+      "buildMarginPx": 160
+     },
+     {
+      "id": "ztest",
+      "ready": false,
+      "failed": "assets/env-world/ztest/manifest.json (event EZ.flash.spots[0] weight = 2 (allowed 0..1))",
+      "cacheBuilt": false,
+      "layers": 0,
+      "reachPx": null,
+      "buildMarginPx": null
+     }
+    ]
+   },
+   "consoleErrors": [
+    "console: EnvWorld: zone ztest: could not load assets/env-world/ztest/manifest.json (event EZ.flash.spots[0] weight = 2 (allowed 0..1)); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrors": 0,
+   "ztestImagesRequested": 0,
+   "zone1VsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ztestRoiVsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "zone1VsZtestOnly": [
+    {
+     "diffPx": 66069,
+     "max": 197
+    },
+    {
+     "diffPx": 66064,
+     "max": 194
+    },
+    {
+     "diffPx": 65977,
+     "max": 193
+    },
+    {
+     "diffPx": 66101,
+     "max": 197
+    }
+   ],
+   "ok": {
+    "zone1State": true,
+    "ztestState": true,
+    "mode": true,
+    "tmax": true,
+    "noPageError": true,
+    "zone1Roi0px": true,
+    "ztestNoHalfState0px": true,
+    "noZtestImageRequested": true,
+    "droppedForTheField": true
+   },
+   "PASS": true
+  },
+  "reactsWith_unknown": {
+   "kind": "range",
+   "expect": {
+    "z1": true,
+    "zt": false
+   },
+   "census": {
+    "ready": true,
+    "failed": null,
+    "mode": "new",
+    "transientMaxMs": 14000,
+    "planner": {
+     "gate": "hard",
+     "events": 1,
+     "scan": 96,
+     "minGapMs": null,
+     "minPopGapMs": null,
+     "pair": null,
+     "minAllowedMs": 1000,
+     "shiftedInScan": 0,
+     "rejectedInScan": 0
+    },
+    "MiB": 6.899,
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true,
+      "layers": 30,
+      "reachPx": 87,
+      "buildMarginPx": 160
+     },
+     {
+      "id": "ztest",
+      "ready": false,
+      "failed": "assets/env-world/ztest/manifest.json (event EZ.reactsWith \"S99\" is not a stone of this zone)",
+      "cacheBuilt": false,
+      "layers": 0,
+      "reachPx": null,
+      "buildMarginPx": null
+     }
+    ]
+   },
+   "consoleErrors": [
+    "console: EnvWorld: zone ztest: could not load assets/env-world/ztest/manifest.json (event EZ.reactsWith \"S99\" is not a stone of this zone); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrors": 0,
+   "ztestImagesRequested": 0,
+   "zone1VsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ztestRoiVsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "zone1VsZtestOnly": [
+    {
+     "diffPx": 66069,
+     "max": 197
+    },
+    {
+     "diffPx": 66064,
+     "max": 194
+    },
+    {
+     "diffPx": 65977,
+     "max": 193
+    },
+    {
+     "diffPx": 66101,
+     "max": 197
+    }
+   ],
+   "ok": {
+    "zone1State": true,
+    "ztestState": true,
+    "mode": true,
+    "tmax": true,
+    "noPageError": true,
+    "zone1Roi0px": true,
+    "ztestNoHalfState0px": true,
+    "noZtestImageRequested": true,
+    "droppedForTheField": true
+   },
+   "PASS": true
+  },
+  "stone_hz_2": {
+   "kind": "range",
+   "expect": {
+    "z1": true,
+    "zt": false
+   },
+   "census": {
+    "ready": true,
+    "failed": null,
+    "mode": "new",
+    "transientMaxMs": 14000,
+    "planner": {
+     "gate": "hard",
+     "events": 1,
+     "scan": 96,
+     "minGapMs": null,
+     "minPopGapMs": null,
+     "pair": null,
+     "minAllowedMs": 1000,
+     "shiftedInScan": 0,
+     "rejectedInScan": 0
+    },
+    "MiB": 6.899,
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true,
+      "layers": 30,
+      "reachPx": 87,
+      "buildMarginPx": 160
+     },
+     {
+      "id": "ztest",
+      "ready": false,
+      "failed": "assets/env-world/ztest/manifest.json (layer S15.motion.hz = 2 (allowed 0..0.5))",
+      "cacheBuilt": false,
+      "layers": 0,
+      "reachPx": null,
+      "buildMarginPx": null
+     }
+    ]
+   },
+   "consoleErrors": [
+    "console: EnvWorld: zone ztest: could not load assets/env-world/ztest/manifest.json (layer S15.motion.hz = 2 (allowed 0..0.5)); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrors": 0,
+   "ztestImagesRequested": 0,
+   "zone1VsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ztestRoiVsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "zone1VsZtestOnly": [
+    {
+     "diffPx": 66069,
+     "max": 197
+    },
+    {
+     "diffPx": 66064,
+     "max": 194
+    },
+    {
+     "diffPx": 65977,
+     "max": 193
+    },
+    {
+     "diffPx": 66101,
+     "max": 197
+    }
+   ],
+   "ok": {
+    "zone1State": true,
+    "ztestState": true,
+    "mode": true,
+    "tmax": true,
+    "noPageError": true,
+    "zone1Roi0px": true,
+    "ztestNoHalfState0px": true,
+    "noZtestImageRequested": true,
+    "droppedForTheField": true
+   },
+   "PASS": true
+  },
+  "coord_typo": {
+   "kind": "range",
+   "expect": {
+    "z1": true,
+    "zt": false
+   },
+   "census": {
+    "ready": true,
+    "failed": null,
+    "mode": "new",
+    "transientMaxMs": 14000,
+    "planner": {
+     "gate": "hard",
+     "events": 1,
+     "scan": 96,
+     "minGapMs": null,
+     "minPopGapMs": null,
+     "pair": null,
+     "minAllowedMs": 1000,
+     "shiftedInScan": 0,
+     "rejectedInScan": 0
+    },
+    "MiB": 6.899,
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true,
+      "layers": 30,
+      "reachPx": 87,
+      "buildMarginPx": 160
+     },
+     {
+      "id": "ztest",
+      "ready": false,
+      "failed": "assets/env-world/ztest/manifest.json (layer S15.x = 23300 (allowed -256..3008))",
+      "cacheBuilt": false,
+      "layers": 0,
+      "reachPx": null,
+      "buildMarginPx": null
+     }
+    ]
+   },
+   "consoleErrors": [
+    "console: EnvWorld: zone ztest: could not load assets/env-world/ztest/manifest.json (layer S15.x = 23300 (allowed -256..3008)); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrors": 0,
+   "ztestImagesRequested": 0,
+   "zone1VsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ztestRoiVsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "zone1VsZtestOnly": [
+    {
+     "diffPx": 66069,
+     "max": 197
+    },
+    {
+     "diffPx": 66064,
+     "max": 194
+    },
+    {
+     "diffPx": 65977,
+     "max": 193
+    },
+    {
+     "diffPx": 66101,
+     "max": 197
+    }
+   ],
+   "ok": {
+    "zone1State": true,
+    "ztestState": true,
+    "mode": true,
+    "tmax": true,
+    "noPageError": true,
+    "zone1Roi0px": true,
+    "ztestNoHalfState0px": true,
+    "noZtestImageRequested": true,
+    "droppedForTheField": true
+   },
+   "PASS": true
+  },
+  "inj_transient_ztest": {
+   "kind": "inject",
+   "expect": {
+    "z1": true,
+    "zt": false
+   },
+   "census": {
+    "ready": true,
+    "failed": null,
+    "mode": "new",
+    "transientMaxMs": 14000,
+    "planner": {
+     "gate": "hard",
+     "events": 1,
+     "scan": 96,
+     "minGapMs": null,
+     "minPopGapMs": null,
+     "pair": null,
+     "minAllowedMs": 1000,
+     "shiftedInScan": 0,
+     "rejectedInScan": 0
+    },
+    "MiB": 6.899,
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true,
+      "layers": 30,
+      "reachPx": 87,
+      "buildMarginPx": 160
+     },
+     {
+      "id": "ztest",
+      "ready": false,
+      "failed": "transient window: injected fault (M1b minor 6 test)",
+      "cacheBuilt": false,
+      "layers": 0,
+      "reachPx": 87,
+      "buildMarginPx": 160
+     }
+    ]
+   },
+   "consoleErrors": [
+    "console: EnvWorld: zone ztest: transient window: injected fault (M1b minor 6 test); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrors": 0,
+   "ztestImagesRequested": 87,
+   "zone1VsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ztestRoiVsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "zone1VsZtestOnly": [
+    {
+     "diffPx": 66069,
+     "max": 197
+    },
+    {
+     "diffPx": 66064,
+     "max": 194
+    },
+    {
+     "diffPx": 65977,
+     "max": 193
+    },
+    {
+     "diffPx": 66101,
+     "max": 197
+    }
+   ],
+   "ok": {
+    "zone1State": true,
+    "ztestState": true,
+    "mode": true,
+    "tmax": true,
+    "noPageError": true,
+    "zone1Roi0px": true,
+    "ztestNoHalfState0px": true
+   },
+   "PASS": true
+  },
+  "inj_planner_ztest": {
+   "kind": "inject",
+   "expect": {
+    "z1": true,
+    "zt": false
+   },
+   "census": {
+    "ready": true,
+    "failed": null,
+    "mode": "new",
+    "transientMaxMs": 14000,
+    "planner": {
+     "gate": "hard",
+     "events": 1,
+     "scan": 96,
+     "minGapMs": null,
+     "minPopGapMs": null,
+     "pair": null,
+     "minAllowedMs": 1000,
+     "shiftedInScan": 0,
+     "rejectedInScan": 0
+    },
+    "MiB": 6.899,
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true,
+      "layers": 30,
+      "reachPx": 87,
+      "buildMarginPx": 160
+     },
+     {
+      "id": "ztest",
+      "ready": false,
+      "failed": "planner: injected fault (M1b minor 6 test)",
+      "cacheBuilt": false,
+      "layers": 0,
+      "reachPx": 87,
+      "buildMarginPx": 160
+     }
+    ]
+   },
+   "consoleErrors": [
+    "console: EnvWorld: zone ztest: planner: injected fault (M1b minor 6 test); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrors": 0,
+   "ztestImagesRequested": 87,
+   "zone1VsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ztestRoiVsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "zone1VsZtestOnly": [
+    {
+     "diffPx": 66069,
+     "max": 197
+    },
+    {
+     "diffPx": 66064,
+     "max": 194
+    },
+    {
+     "diffPx": 65977,
+     "max": 193
+    },
+    {
+     "diffPx": 66101,
+     "max": 197
+    }
+   ],
+   "ok": {
+    "zone1State": true,
+    "ztestState": true,
+    "mode": true,
+    "tmax": true,
+    "noPageError": true,
+    "zone1Roi0px": true,
+    "ztestNoHalfState0px": true
+   },
+   "PASS": true
+  },
+  "inj_planner_zone1": {
+   "kind": "inject",
+   "expect": {
+    "z1": false,
+    "zt": true
+   },
+   "census": {
+    "ready": true,
+    "failed": null,
+    "mode": "new",
+    "transientMaxMs": 14000,
+    "planner": {
+     "gate": "hard",
+     "events": 1,
+     "scan": 96,
+     "minGapMs": null,
+     "minPopGapMs": null,
+     "pair": null,
+     "minAllowedMs": 1000,
+     "shiftedInScan": 0,
+     "rejectedInScan": 0
+    },
+    "MiB": 6.899,
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": false,
+      "failed": "planner: injected fault (M1b minor 6 test)",
+      "cacheBuilt": false,
+      "layers": 0,
+      "reachPx": 87,
+      "buildMarginPx": 160
+     },
+     {
+      "id": "ztest",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true,
+      "layers": 30,
+      "reachPx": 87,
+      "buildMarginPx": 160
+     }
+    ]
+   },
+   "consoleErrors": [
+    "console: EnvWorld: zone zone1: planner: injected fault (M1b minor 6 test); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrors": 0,
+   "ztestImagesRequested": 87,
+   "zone1VsZone1Only": [
+    {
+     "diffPx": 66069,
+     "max": 197
+    },
+    {
+     "diffPx": 66064,
+     "max": 194
+    },
+    {
+     "diffPx": 65977,
+     "max": 193
+    },
+    {
+     "diffPx": 66101,
+     "max": 197
+    }
+   ],
+   "ztestRoiVsZone1Only": [
+    {
+     "diffPx": 27950,
+     "max": 201
+    },
+    {
+     "diffPx": 27961,
+     "max": 201
+    },
+    {
+     "diffPx": 27947,
+     "max": 201
+    },
+    {
+     "diffPx": 28032,
+     "max": 201
+    }
+   ],
+   "zone1VsZtestOnly": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ok": {
+    "zone1State": true,
+    "ztestState": true,
+    "mode": true,
+    "tmax": true,
+    "noPageError": true,
+    "zone1RoiEqualsZtestOnly0px": true
+   },
+   "PASS": true
+  },
+  "inj_audit_violation": {
+   "kind": "inject",
+   "expect": {
+    "z1": true,
+    "zt": false
+   },
+   "census": {
+    "ready": true,
+    "failed": null,
+    "mode": "new",
+    "transientMaxMs": 14000,
+    "planner": {
+     "gate": "hard",
+     "events": 1,
+     "scan": 96,
+     "minGapMs": null,
+     "minPopGapMs": null,
+     "pair": null,
+     "minAllowedMs": 1000,
+     "shiftedInScan": 0,
+     "rejectedInScan": 0
+    },
+    "MiB": 6.899,
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true,
+      "layers": 30,
+      "reachPx": 87,
+      "buildMarginPx": 160
+     },
+     {
+      "id": "ztest",
+      "ready": false,
+      "failed": "planner: two eruptions 3116 ms apart (zone1/E1 / ztest/EZ)",
+      "cacheBuilt": false,
+      "layers": 0,
+      "reachPx": 87,
+      "buildMarginPx": 160
+     }
+    ]
+   },
+   "consoleErrors": [
+    "console: EnvWorld: zone ztest: planner: two eruptions 3116 ms apart (zone1/E1 / ztest/EZ); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrors": 0,
+   "ztestImagesRequested": 87,
+   "zone1VsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ztestRoiVsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "zone1VsZtestOnly": [
+    {
+     "diffPx": 66069,
+     "max": 197
+    },
+    {
+     "diffPx": 66064,
+     "max": 194
+    },
+    {
+     "diffPx": 65977,
+     "max": 193
+    },
+    {
+     "diffPx": 66101,
+     "max": 197
+    }
+   ],
+   "ok": {
+    "zone1State": true,
+    "ztestState": true,
+    "mode": true,
+    "tmax": true,
+    "noPageError": true,
+    "zone1Roi0px": true,
+    "ztestNoHalfState0px": true
+   },
+   "PASS": true
+  },
+  "m0window_v7b": {
+   "kind": "m0",
+   "expect": {
+    "zt": true,
+    "mode": "new",
+    "tmax": null
+   },
+   "census": {
+    "ready": true,
+    "failed": null,
+    "mode": "new",
+    "transientMaxMs": null,
+    "planner": {
+     "gate": "hard",
+     "events": 0,
+     "scan": 96,
+     "minGapMs": null,
+     "minPopGapMs": null,
+     "pair": null,
+     "minAllowedMs": 1000,
+     "shiftedInScan": 0,
+     "rejectedInScan": 0
+    },
+    "MiB": 3.123,
+    "zones": [
+     {
+      "id": "ztest",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true,
+      "layers": 30,
+      "reachPx": 87,
+      "buildMarginPx": 160
+     }
+    ]
+   },
+   "consoleErrors": [],
+   "pageErrors": 0,
+   "ztestImagesRequested": 80,
+   "zone1VsZone1Only": [
+    {
+     "diffPx": 121837,
+     "max": 197
+    },
+    {
+     "diffPx": 121861,
+     "max": 194
+    },
+    {
+     "diffPx": 121855,
+     "max": 193
+    },
+    {
+     "diffPx": 121862,
+     "max": 197
+    }
+   ],
+   "ztestRoiVsZone1Only": [
+    {
+     "diffPx": 61587,
+     "max": 201
+    },
+    {
+     "diffPx": 61653,
+     "max": 201
+    },
+    {
+     "diffPx": 61656,
+     "max": 201
+    },
+    {
+     "diffPx": 61616,
+     "max": 201
+    }
+   ],
+   "zone1VsZtestOnly": [
+    {
+     "diffPx": 108990,
+     "max": 29
+    },
+    {
+     "diffPx": 108990,
+     "max": 29
+    },
+    {
+     "diffPx": 108990,
+     "max": 29
+    },
+    {
+     "diffPx": 108990,
+     "max": 29
+    }
+   ],
+   "ok": {
+    "zone1State": true,
+    "ztestState": true,
+    "mode": true,
+    "tmax": true,
+    "noPageError": true
+   },
+   "PASS": true
+  },
+  "m0window_v7_control": {
+   "kind": "m0",
+   "expect": {
+    "mode": "old"
+   },
+   "census": {
+    "ready": false,
+    "failed": "transient window is not a positive number",
+    "mode": "old",
+    "transientMaxMs": 200,
+    "planner": null,
+    "MiB": 0,
+    "zones": [
+     {
+      "id": "ztest",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": false,
+      "layers": 0
+     }
+    ]
+   },
+   "consoleErrors": [
+    "console: EnvWorld: could not load transient window is not a positive number; staying on the old board"
+   ],
+   "pageErrors": 0,
+   "ztestImagesRequested": 80,
+   "zone1VsZone1Only": [
+    {
+     "diffPx": 121885,
+     "max": 197
+    },
+    {
+     "diffPx": 121886,
+     "max": 194
+    },
+    {
+     "diffPx": 121855,
+     "max": 193
+    },
+    {
+     "diffPx": 121948,
+     "max": 197
+    }
+   ],
+   "ztestRoiVsZone1Only": [
+    {
+     "diffPx": 60334,
+     "max": 26
+    },
+    {
+     "diffPx": 60334,
+     "max": 26
+    },
+    {
+     "diffPx": 60334,
+     "max": 26
+    },
+    {
+     "diffPx": 60334,
+     "max": 26
+    }
+   ],
+   "zone1VsZtestOnly": [
+    {
+     "diffPx": 109178,
+     "max": 29
+    },
+    {
+     "diffPx": 109100,
+     "max": 29
+    },
+    {
+     "diffPx": 108998,
+     "max": 29
+    },
+    {
+     "diffPx": 109317,
+     "max": 29
+    }
+   ],
+   "ok": {
+    "zone1State": true,
+    "ztestState": true,
+    "mode": true,
+    "tmax": true,
+    "noPageError": true
+   },
+   "PASS": true
+  }
+ },
+ "ref": {
+  "ready": true,
+  "failed": null,
+  "mode": "new",
+  "transientMaxMs": 14000,
+  "planner": {
+   "gate": "hard",
+   "events": 1,
+   "scan": 96,
+   "minGapMs": null,
+   "minPopGapMs": null,
+   "pair": null,
+   "minAllowedMs": 1000,
+   "shiftedInScan": 0,
+   "rejectedInScan": 0
+  },
+  "MiB": 6.899,
+  "zones": [
+   {
+    "id": "zone1",
+    "ready": true,
+    "failed": null,
+    "cacheBuilt": true,
+    "layers": 30,
+    "reachPx": 87,
+    "buildMarginPx": 160
+   }
+  ]
+ },
+ "refZtestOnly": {
+  "ready": true,
+  "failed": null,
+  "mode": "new",
+  "transientMaxMs": 14000,
+  "planner": {
+   "gate": "hard",
+   "events": 1,
+   "scan": 96,
+   "minGapMs": null,
+   "minPopGapMs": null,
+   "pair": null,
+   "minAllowedMs": 1000,
+   "shiftedInScan": 0,
+   "rejectedInScan": 0
+  },
+  "MiB": 6.899,
+  "zones": [
+   {
+    "id": "ztest",
+    "ready": true,
+    "failed": null,
+    "cacheBuilt": true,
+    "layers": 30,
+    "reachPx": 87,
+    "buildMarginPx": 160
+   }
+  ]
+ },
+ "roiCanvas": {
+  "zone1": {
+   "x": 985,
+   "y": 27,
+   "w": 316,
+   "h": 434
+  },
+  "ztest": {
+   "x": 305,
+   "y": 221,
+   "w": 316,
+   "h": 240
+  }
+ },
+ "summary": {
+  "cases": 27,
+  "pass": 27,
+  "fail": 0
+ }
+}

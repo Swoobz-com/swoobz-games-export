@@ -1,0 +1,69 @@
+<title>Cyan Idle S46</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#f3efe8;--ink:#1b1620;--mute:#6b6270;--cyan:#1f9a92;--magma:#c9602a;--warm:#8a6a4a;--panel:#ffffff;--line:#d9d2c8;--ok:#2e8b57;--warn:#b8860b;--bad:#b3392f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15111a;--ink:#e9e4dc;--mute:#a79fa9;--cyan:#3fc9c0;--magma:#e0743a;--warm:#c99a6a;--panel:#1e1924;--line:#3a3242;--ok:#5fbf85;--warn:#e0b34a;--bad:#e06b5f}}
+:root[data-theme="dark"]{--bg:#15111a;--ink:#e9e4dc;--mute:#a79fa9;--cyan:#3fc9c0;--magma:#e0743a;--warm:#c99a6a;--panel:#1e1924;--line:#3a3242;--ok:#5fbf85;--warn:#e0b34a;--bad:#e06b5f}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif;line-height:1.5;font-size:16px}
+main{max-width:980px;margin:0 auto;padding:40px 24px 80px}
+h1{font-family:Fraunces,Georgia,serif;font-size:2.4rem;line-height:1.1;margin:0 0 6px;text-wrap:balance}
+h2{font-family:Fraunces,Georgia,serif;font-size:1.4rem;margin:44px 0 10px}
+.eyebrow{font-family:"IBM Plex Mono",monospace;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan)}
+p{max-width:64ch}
+.lead{color:var(--mute);max-width:64ch}
+figure{margin:18px 0}
+figure img{display:block;width:100%;max-width:100%;border:1px solid var(--line);background:#2a2430}
+figcaption{font-size:.85rem;color:var(--mute);margin-top:6px;max-width:70ch}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:500}
+td.n{font-family:"IBM Plex Mono",monospace}
+.tag{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:.7rem;padding:2px 7px;border-radius:3px;letter-spacing:.06em}
+.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.warn{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}
+.bad{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
+.q{background:var(--panel);border-left:4px solid var(--magma);padding:14px 18px;margin:14px 0}
+.q b{display:block;margin-bottom:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+ul{padding-left:20px}li{margin:4px 0}
+</style>
+<main>
+<div class="eyebrow">Swoobah Man · sessie 46 · cyaan ghost</div>
+<h1>De nieuwe idle van cyaan</h1>
+<p class="lead">Links de oude idle uit S41 (1,0 s, glanzend), rechts de nieuwe (1,7 s gewichtsverplaatsing, zes-segment zoom, mat). Beide op dezelfde klok, 2× vergroot. Niets is geïnstalleerd; dit wacht op jouw oordeel.</p>
+
+<figure><img src="old-vs-new.gif" alt="Oude cyaan idle naast de nieuwe, bewegend"><figcaption>Oud (links) versus nieuw (rechts). De nieuwe leunt traag van heup naar heup, het hoofd volgt ~3 frames later, de zoom sleept na. Op het bord is de figuur 45 px hoog: de zwaai is daar ~1,2 px, dus kijk naar het ritme, niet naar de afstand.</figcaption></figure>
+
+<figure><img src="original-vs-matte.gif" alt="Zijaanzicht met originele plates naast matte plates"><figcaption>Zelfde beweging, links met de originele glanzende plates, rechts met de matte plates (L* max 80,7 buiten de ogen; jouw eis was &lt; 85). Alleen de twee speculaire vlekken zijn verzacht tot een brede cyaan sheen; kleur, ogen, rand en silhouet zijn identiek.</figcaption></figure>
+
+<figure><img src="crop-4x.png" alt="Vier fases van de nieuwe idle op 4x naast de oude cel"><figcaption>Vier fases van de nieuwe cyclus op 4×, rechts de oude S41-cel. Geen bandjes meer in de romp (ronde 2 had die wel); de nabije rand wordt 11–12 % breder bij elke draai.</figcaption></figure>
+
+<h2>Gemeten tegen jouw spec</h2>
+<div class="wrap"><table>
+<tr><th>Wat</th><th>Jouw doel</th><th>Gemeten (verifier, eigen instrument)</th><th></th></tr>
+<tr><td>Periode</td><td class="n">~1,7 s</td><td class="n">1,700 s (51 cellen @ 30 fps)</td><td><span class="tag ok">ok</span></td></tr>
+<tr><td>Heupen zijwaarts</td><td class="n">2,7 % van hoogte</td><td class="n">2,58 %</td><td><span class="tag ok">ok</span></td></tr>
+<tr><td>Hoofd</td><td class="n">1,5 %, 100–150 ms later</td><td class="n">1,55 %, 102 ms (≈3 frames)</td><td><span class="tag warn">krap</span></td></tr>
+<tr><td>Romp volgt</td><td class="n">tussen heup en hoofd</td><td class="n">1,77 %, 82 ms</td><td><span class="tag ok">ok</span></td></tr>
+<tr><td>Zoom als chain</td><td class="n">≥ 6 segmenten, nasleep, demping</td><td class="n">6 onafhankelijke banden, 17→85 ms vertraging, amplitude 0,99→0,97</td><td><span class="tag ok">ok</span></td></tr>
+<tr><td>Stap per frame</td><td class="n">&lt; 0,5 % van hoogte</td><td class="n">0,34 % (landmark), 0,45 % (contour)</td><td><span class="tag ok">ok</span></td></tr>
+<tr><td>As-draai</td><td class="n">±3–5° gefaket</td><td class="n">gezicht schuift 1 %, rand +12 % / +11 % nabij</td><td><span class="tag warn">alleen op 4× zichtbaar</span></td></tr>
+<tr><td>Mat</td><td class="n">geen piek &gt; L* 85</td><td class="n">80,7 (ogen uitgesloten)</td><td><span class="tag ok">ok</span></td></tr>
+<tr><td>Identiteit</td><td class="n">zelfde skin</td><td class="n">silhouet IoU 0,9997 t.o.v. S41</td><td><span class="tag ok">ok</span></td></tr>
+<tr><td>Loop</td><td class="n">naadloos</td><td class="n">exacte herhaling 0/255, 0 px onder de grond</td><td><span class="tag ok">ok</span></td></tr>
+</table></div>
+<p class="lead">Vier verificatierondes (gateotty) plus een onafhankelijke second opinion. De hoofd-vertraging zit 2 ms boven de ondergrens: op 30 fps is dat drie frames, dus "≈3 frames" is de eerlijke lezing.</p>
+
+<h2>Wat ik nog niet heb gedaan</h2>
+<ul>
+<li>Niet geïnstalleerd in de engine. De S45-prestatiepoort is nog rood op desktop 4× (zie onder), en jij zei: eerst S45 groen, dan S46.</li>
+<li>De demping is gebakken in de sheets (Spine-physics uitgerekend en vastgelegd), niet live. Voor PNG-strips maakt dat niets uit.</li>
+<li>De randasymmetrie is ~0,1 px op bordschaal. De "draai" lees je vooral in het schuiven van het gezicht.</li>
+</ul>
+
+<h2>Waar ik jouw antwoord op nodig heb</h2>
+<div class="q"><b>1 · Keur je deze cyaan idle goed als de nieuwe standaard?</b>Ja → violet, roze, wit, dief en warden krijgen dezelfde opbouw. Nee → zeg wat er niet klopt (te traag, te weinig draai, mat te grijs, iets anders).</div>
+<div class="q"><b>2 · Mat of origineel?</b>De matte plates halen jouw L*-eis. Als je de glans toch wilt houden zoals in S43 ("ORIGINAL"), zeg dat; dan blijft de beweging en gaat alleen het materiaal terug.</div>
+<div class="q"><b>3 · Prestatie op desktop 4× CPU-throttle.</b>Telefoon 4× haalt de 16,7 ms (12,5–16,7). Desktop 4× niet (25–58 ms P95); de pellets kosten daar 9–13 ms per frame en geen enkele Canvas2D-truc is pixelidentiek. Kies: (A) WebGL-pellets met een nieuwe s38-referentie, (B) een ≤1-LSB atlas na jouw visuele check, of (C) telefoon-4× als de poort van S45 en desktop-4× als bekende beperking.</div>
+</main>

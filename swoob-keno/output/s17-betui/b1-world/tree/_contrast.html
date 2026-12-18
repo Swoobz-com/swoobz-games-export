@@ -1,0 +1,21 @@
+<!doctype html>
+<meta charset="utf-8"><title>UI contrast: voor | na</title>
+<style>
+body{margin:0;background:#0b1a24;color:#e8f1f5;font:15px system-ui;padding:16px}
+h1{font-size:16px;margin:0 0 4px}p{margin:0 0 14px;color:#9db4bf;font-size:13px}
+.row{display:flex;gap:24px;justify-content:center;flex-wrap:wrap;margin-bottom:28px}
+figure{margin:0}figcaption{margin:0 0 8px;font-weight:600}
+iframe{border:0;border-radius:18px;display:block;background:#000}
+.scale{width:768px;height:432px;overflow:hidden;border-radius:10px}
+.scale iframe{width:1920px;height:1080px;border-radius:0;transform:scale(.4);transform-origin:0 0}
+</style>
+<h1>UI contrast: huidig (?contrast=0) naast nieuw (standaard)</h1>
+<p>Zelfde spel, alleen het uiterlijk verschilt. Links het S16 H-v2 uiterlijk, rechts het nieuwe contrast. Tik cijfers aan om Clear/Random/FIRE-staten te vergelijken. Open een kant los met <code>index.html?contrast=0</code> of <code>index.html</code>.</p>
+<div class="row">
+  <figure><figcaption>voor: ?contrast=0 (Pixel 7, 412 x 915)</figcaption><iframe src="./index.html?contrast=0" width="412" height="915"></iframe></figure>
+  <figure><figcaption>na: standaard (Pixel 7, 412 x 915)</figcaption><iframe src="./index.html" width="412" height="915"></iframe></figure>
+</div>
+<div class="row">
+  <figure><figcaption>voor: ?contrast=0 (desktop 1920 x 1080, op 40 %)</figcaption><div class="scale"><iframe src="./index.html?contrast=0"></iframe></div></figure>
+  <figure><figcaption>na: standaard (desktop 1920 x 1080, op 40 %)</figcaption><div class="scale"><iframe src="./index.html"></iframe></div></figure>
+</div>

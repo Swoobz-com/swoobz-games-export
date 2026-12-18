@@ -1,0 +1,34 @@
+SYMBOL s41 s41-census window.SwoobahXLPlay.__castS41 typeof=function grep=1
+SYMBOL s41 record-and-late-warm window.SwoobahXLPlay.__s41DispWarm typeof=function grep=4
+SYMBOL s41 cached-vs-direct-pair window.SwoobahXLPlay.__s41DispOff typeof=function grep=1
+SYMBOL s41 record-and-late-enumeration window.SwoobahCastS41.__sheets typeof=function grep=6
+s41 cam0-f0 px 1229 max 85 display-cache-served 2 direct-cache-served 0
+s41 cam0-f1 px 1224 max 86 display-cache-served 2 direct-cache-served 0
+s41 cam0-f30 px 0 max 0 display-cache-served 0 direct-cache-served 0
+s41 cam0-f59 px 0 max 0 display-cache-served 0 direct-cache-served 0
+s41 cam0-f88 px 0 max 0 display-cache-served 0 direct-cache-served 0
+s41 cam0-f89 px 0 max 0 display-cache-served 0 direct-cache-served 0
+s41 cam3750-f0 px 1227 max 85 display-cache-served 2 direct-cache-served 0
+s41 cam3750-f1 px 1223 max 86 display-cache-served 2 direct-cache-served 0
+s41 cam3750-f30 px 1171 max 73 display-cache-served 2 direct-cache-served 0
+s41 cam3750-f59 px 1162 max 81 display-cache-served 2 direct-cache-served 0
+s41 cam3750-f88 px 1155 max 82 display-cache-served 2 direct-cache-served 0
+s41 cam3750-f89 px 1167 max 98 display-cache-served 2 direct-cache-served 0
+all-cells: 6 body cells + 0 rim cells over 2 records / 2 sheets | maxRecVsKer 0 maxRecVsRef 0 maxRimRecVsKer 0 | cells >= 2 LSB: 0 body, 0 rim, 0 vs reference | unfilled cells skipped: 0 body, 0 rim (round 12: never drawn from)
+late-cells: 235 resident bitmaps (body 125 rim 110 ) max 255 cells >=2 235
+nomask-control coverage: 8 key(s), 0 full-record cell(s), 235 late cell(s) >= floor; PRODUCT mask reads 52
+phone arm: 2 body cells, dpr 2.625 | max |delta| vs the kernel 0 | records retained on the phone 0
+phone resident rim arm: 24 key(s), 24 filled cells, 24 differing, max 255
+--- _probe-dispagree RED (control=nomask) ---
+  FAIL s41 cam0-f0: max |delta| 85 over 1229 px (floor 2), bbox [642,225,687,411]
+  FAIL s41 cam0-f1: max |delta| 86 over 1224 px (floor 2), bbox [640,225,685,411]
+  FAIL s41 cam3750-f0: max |delta| 85 over 1227 px (floor 2), bbox [641,224,686,411]
+  FAIL s41 cam3750-f1: max |delta| 86 over 1223 px (floor 2), bbox [639,224,684,411]
+  FAIL s41 cam3750-f30: max |delta| 73 over 1171 px (floor 2), bbox [643,277,674,338]
+  FAIL s41 cam3750-f59: max |delta| 81 over 1162 px (floor 2), bbox [584,245,680,304]
+  FAIL s41 cam3750-f88: max |delta| 82 over 1155 px (floor 2), bbox [531,222,719,310]
+  FAIL s41 cam3750-f89: max |delta| 98 over 1167 px (floor 2), bbox [529,222,721,312]
+  FAIL s41 all-cells: no RIM record cells were walked - the rim half of the law is vacuous
+  FAIL s41 late-cell arm: bitmap vs kernel max |delta| 255 on 235 of 235 cells
+  FAIL nomask control must reach >= 1 key AND > 0 full-record cells AND > 0 late cells
+  FAIL phone rim arm: resident rim bitmap vs harness reference max |delta| 255 (must be <= 1)

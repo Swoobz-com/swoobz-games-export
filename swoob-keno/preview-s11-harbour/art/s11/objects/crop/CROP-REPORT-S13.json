@@ -1,0 +1,296 @@
+{
+ "raft_a_idle.png": {
+  "box": [
+   40,
+   240,
+   376,
+   240
+  ],
+  "frames": 1,
+  "alphaOutsideBoxShare": 0.0,
+  "spillBeforeEdgeFade": null
+ },
+ "raft_a_break_strip.png": {
+  "box": [
+   26,
+   240,
+   394,
+   248
+  ],
+  "frames": 8,
+  "alphaOutsideBoxShare": 0.0,
+  "f0": "idle canvas (exact)"
+ },
+ "raft_a_foam.png": {
+  "box": [
+   48,
+   391,
+   368,
+   81
+  ],
+  "frames": 1,
+  "alphaOutsideBoxShare": 0.0,
+  "spillBeforeEdgeFade": null
+ },
+ "raft_b_idle.png": {
+  "box": [
+   37,
+   236,
+   359,
+   251
+  ],
+  "frames": 1,
+  "alphaOutsideBoxShare": 0.0,
+  "spillBeforeEdgeFade": null
+ },
+ "raft_b_break_strip.png": {
+  "box": [
+   23,
+   236,
+   379,
+   252
+  ],
+  "frames": 8,
+  "alphaOutsideBoxShare": -0.0,
+  "f0": "idle canvas (exact)"
+ },
+ "raft_b_foam.png": {
+  "box": [
+   182,
+   456,
+   153,
+   23
+  ],
+  "frames": 1,
+  "alphaOutsideBoxShare": 0.0,
+  "spillBeforeEdgeFade": null
+ },
+ "raft_c_idle.png": {
+  "box": [
+   38,
+   238,
+   354,
+   247
+  ],
+  "frames": 1,
+  "alphaOutsideBoxShare": 0.0,
+  "spillBeforeEdgeFade": null
+ },
+ "raft_c_break_strip.png": {
+  "box": [
+   25,
+   238,
+   373,
+   250
+  ],
+  "frames": 8,
+  "alphaOutsideBoxShare": 0.0,
+  "f0": "idle canvas (exact)"
+ },
+ "raft_c_foam.png": {
+  "box": [
+   40,
+   447,
+   221,
+   25
+  ],
+  "frames": 1,
+  "alphaOutsideBoxShare": 0.0,
+  "spillBeforeEdgeFade": null
+ },
+ "sail": {
+  "clothPx": 27813,
+  "medianLumaBefore": 74.8,
+  "lumaGain": 0.561
+ },
+ "boat_rig_spill_to_hull": {
+  "holesFilledPx": 276,
+  "rigAlphaOutsideBox_px": 0
+ },
+ "pennant_skull": {
+  "px": 527,
+  "bboxCanvas": [
+   262,
+   55,
+   291,
+   86
+  ],
+  "insideRigBox": true
+ },
+ "boat_hull.png": {
+  "box": [
+   105,
+   194,
+   255,
+   238
+  ],
+  "frames": 1,
+  "alphaOutsideBoxShare": 0.0,
+  "spillBeforeEdgeFade": null
+ },
+ "boat_rig.png": {
+  "box": [
+   124,
+   15,
+   232,
+   305
+  ],
+  "frames": 1,
+  "alphaOutsideBoxShare": 0.0,
+  "spillBeforeEdgeFade": null
+ },
+ "boat_water_shadow.png": {
+  "box": [
+   52,
+   295,
+   341,
+   171
+  ],
+  "frames": 1,
+  "alphaOutsideBoxShare": 0.0,
+  "spillBeforeEdgeFade": 0.04516
+ },
+ "boat_foam.png": {
+  "box": [
+   114,
+   292,
+   232,
+   142
+  ],
+  "frames": 1,
+  "alphaOutsideBoxShare": 0.0,
+  "spillBeforeEdgeFade": null
+ },
+ "boat_wreck_strip.png": {
+  "box": [
+   98,
+   15,
+   266,
+   473
+  ],
+  "frames": 5,
+  "alphaOutsideBoxShare": -0.0,
+  "spillBeforeEdgeFade": null
+ },
+ "wreck_frames": [
+  {
+   "f": 1,
+   "holesFull": 278,
+   "holesAbove": 278,
+   "abovePx": 63861,
+   "fullPx": 65642
+  },
+  {
+   "f": 2,
+   "holesFull": 290,
+   "holesAbove": 282,
+   "abovePx": 51662,
+   "fullPx": 61131
+  },
+  {
+   "f": 3,
+   "holesFull": 220,
+   "holesAbove": 220,
+   "abovePx": 29556,
+   "fullPx": 49404
+  },
+  {
+   "f": 4,
+   "holesFull": 3,
+   "holesAbove": 0,
+   "abovePx": 0,
+   "fullPx": 37378
+  }
+ ],
+ "boat_idle.png": {
+  "box": [
+   105,
+   15,
+   255,
+   419
+  ],
+  "frames": 1,
+  "alphaOutsideBoxShare": 0.0,
+  "spillBeforeEdgeFade": null
+ },
+ "pick_splash_strip.png": {
+  "frames": 6,
+  "size": [
+   2118,
+   182
+  ],
+  "recolour": "crest 255,255,250 (alpha = live) + a deeper-water trough 36,168,200 outside it: clip(G(a, 2.4) x 1.5 - a) x 0.75",
+  "alphaShareRemovedPerFrame": [
+   0.0,
+   0.787,
+   0.649,
+   0.566,
+   0.394,
+   0.0
+  ]
+ },
+ "chest_surface_foam_strip.png": {
+  "frames": 6,
+  "box": [
+   50,
+   337,
+   307,
+   111
+  ],
+  "re-authored": "offset curves of the closed-chest waterline (3 -> 23 px), live per-frame peak alpha kept",
+  "perFrame": [
+   {
+    "f": 0,
+    "offsetPx": 3.0,
+    "peakAlpha": 0.898,
+    "alphaInsideChestSilhouette": 0.0
+   },
+   {
+    "f": 1,
+    "offsetPx": 7.0,
+    "peakAlpha": 0.706,
+    "alphaInsideChestSilhouette": 0.0
+   },
+   {
+    "f": 2,
+    "offsetPx": 11.0,
+    "peakAlpha": 0.514,
+    "alphaInsideChestSilhouette": 0.0
+   },
+   {
+    "f": 3,
+    "offsetPx": 15.0,
+    "peakAlpha": 0.329,
+    "alphaInsideChestSilhouette": 0.0
+   },
+   {
+    "f": 4,
+    "offsetPx": 19.0,
+    "peakAlpha": 0.153,
+    "alphaInsideChestSilhouette": 0.0
+   },
+   {
+    "f": 5,
+    "offsetPx": 23.0,
+    "peakAlpha": 0.0,
+    "alphaInsideChestSilhouette": 0.0
+   }
+  ]
+ },
+ "boat_ripple.png": {
+  "frames": 1,
+  "size": [
+   266,
+   97
+  ],
+  "recolour": "crest 239,249,246 (alpha = live) + a deeper-water trough 36,168,200 outside it: clip(G(a, 2.4) x 1.5 - a) x 0.40",
+  "alphaShareRemovedPerFrame": []
+ },
+ "chest_coins.png": {
+  "size": [
+   352,
+   352
+  ],
+  "ramp": "160,90,25 / 235,170,55 / 255,235,170 (luma-matched), luma curve p2 72 / p50 152 / p90 225 / p99.5 250"
+ }
+}

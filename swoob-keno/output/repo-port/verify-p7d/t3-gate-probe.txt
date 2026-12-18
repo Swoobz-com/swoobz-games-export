@@ -1,0 +1,21 @@
+﻿base {"id":"UNMUTATED","moneyFloatUse":[],"floatUse":[]}
+unary plus   C-micro:CAUGHT  C-rung:CAUGHT  R-lo:CAUGHT
+Math.round   C-micro:CAUGHT  C-rung:CAUGHT  R-lo:CAUGHT
+parseFloat   C-micro:CAUGHT  C-rung:CAUGHT  R-lo:CAUGHT
+/ 1          C-micro:MISSED  C-rung:MISSED  R-lo:MISSED
+* 1          C-micro:MISSED  C-rung:MISSED  R-lo:MISSED
+- 0          C-micro:MISSED  C-rung:MISSED  R-lo:MISSED
+| 0          C-micro:MISSED  C-rung:MISSED  R-lo:MISSED
+~~           C-micro:MISSED  C-rung:MISSED  R-lo:MISSED
+>>> 0        C-micro:MISSED  C-rung:MISSED  R-lo:MISSED
+Number()     C-micro:CAUGHT  C-rung:CAUGHT  R-lo:CAUGHT
+parseInt     C-micro:CAUGHT  C-rung:CAUGHT  R-lo:CAUGHT
+Math.floor   C-micro:CAUGHT  C-rung:CAUGHT  R-lo:CAUGHT
+.toFixed     C-micro:CAUGHT  C-rung:CAUGHT  R-lo:CAUGHT
+JSON.parse   C-micro:MISSED  C-rung:MISSED  R-lo:MISSED
+x * 1.5      C-micro:MISSED  C-rung:MISSED  R-lo:MISSED
+1e6 * x      C-micro:MISSED  C-rung:MISSED  R-lo:MISSED
+x % 1        C-micro:MISSED  C-rung:MISSED  R-lo:MISSED
+x ** 1       C-micro:MISSED  C-rung:MISSED  R-lo:MISSED
+Math.max     C-micro:CAUGHT  C-rung:CAUGHT  R-lo:CAUGHT
+BigInt(x)    C-micro:MISSED  C-rung:MISSED  R-lo:MISSED

@@ -1,0 +1,52 @@
+{
+ "name": "r3e",
+ "design": {
+  "MODE": "two",
+  "FB_ORDER": "above",
+  "FB_PEAK": 1,
+  "FB_SX": 1.2,
+  "FB_SY": 0.95,
+  "FB_DX": 0.0,
+  "FB_HOLD": 0.016,
+  "FB_IN_FIRE": true,
+  "TURBO_PEAK": 0.85,
+  "FB_ON_TOP": false,
+  "FB_END": 0.032,
+  "FB_A_END": 0.5,
+  "SMOKE_ON": 0.0,
+  "RAMP_END": 0.05,
+  "PEAK": 0.6,
+  "RAMP_EASE": [
+   0.33,
+   0.33,
+   0.67,
+   0.67
+  ],
+  "A_ON": 0.0,
+  "END": 0.34,
+  "SMOKE_EASE": [
+   0.55,
+   0.0,
+   0.85,
+   0.6
+  ],
+  "PER_RIG": {
+   "cannon_phone": {
+    "FB_A_END": 1.0,
+    "RAMP_EASE": [
+     0.3,
+     0.6,
+     0.6,
+     1.0
+    ],
+    "FB_ORDER": "above",
+    "RAMP_END": 0.032
+   }
+  }
+ },
+ "files": {
+  "r3e/cannon_bl.json": "658520d7feb0a0b6d691530ad1688a3d",
+  "r3e/cannon_br.json": "fef8635a889307fcea195e786a8da952",
+  "r3e/cannon_phone.json": "8bb4b5d89bc8db78629f6b07a41e926e"
+ }
+}

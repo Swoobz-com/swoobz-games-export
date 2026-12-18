@@ -1,0 +1,93 @@
+{
+ "tap1pre": [
+  "normal",
+  "normal",
+  "SPEED Normal"
+ ],
+ "tap1post": [
+  "normal",
+  "turbo",
+  "SPEED Turbo"
+ ],
+ "tap2pre": [
+  "turbo",
+  "turbo",
+  "SPEED Turbo"
+ ],
+ "tap2post": [
+  "turbo",
+  "instant",
+  "SPEED Instant"
+ ],
+ "rounds": [
+  {
+   "i": 1,
+   "paceInForce": "normal",
+   "paceNext": "normal",
+   "left": "6 LEFT",
+   "settleMs": 3939.4,
+   "rearmMs": 4673.2,
+   "shotSpan": 3025.5,
+   "shots": 10
+  },
+  {
+   "i": 2,
+   "paceInForce": "turbo",
+   "paceNext": "turbo",
+   "left": "5 LEFT",
+   "settleMs": 1826.3,
+   "rearmMs": 2363.5,
+   "shotSpan": 1302.9,
+   "shots": 10
+  },
+  {
+   "i": 3,
+   "paceInForce": "turbo",
+   "paceNext": "turbo",
+   "left": "4 LEFT",
+   "settleMs": 1833.1,
+   "rearmMs": 2034.5,
+   "shotSpan": 1290.7,
+   "shots": 10
+  },
+  {
+   "i": 4,
+   "paceInForce": "instant",
+   "paceNext": "instant",
+   "left": "3 LEFT",
+   "settleMs": 408.1,
+   "rearmMs": 1780.8,
+   "shotSpan": 16.5,
+   "shots": 10
+  },
+  {
+   "i": 5,
+   "paceInForce": "instant",
+   "paceNext": "instant",
+   "left": "2 LEFT",
+   "settleMs": 405.4,
+   "rearmMs": 1783.8,
+   "shotSpan": 17.2,
+   "shots": 10
+  },
+  {
+   "i": 6,
+   "paceInForce": "instant",
+   "paceNext": "instant",
+   "left": "1 LEFT",
+   "settleMs": 386.4,
+   "rearmMs": 1781.3,
+   "shotSpan": 13.7,
+   "shots": 10
+  }
+ ],
+ "end": {
+  "pace": [
+   "instant",
+   "instant",
+   "SPEED Instant"
+  ],
+  "status": "AUTO COMPLETE · 6 rounds · wagered 6.00 · returned 35.34 · net +29.34"
+ },
+ "errs": []
+}

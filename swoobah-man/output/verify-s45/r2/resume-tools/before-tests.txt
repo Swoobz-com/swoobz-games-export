@@ -1,0 +1,139 @@
+not ok - newer failed attempt supersedes an older passing JSON
+  failing summary CLI exited 0, want 1
+  # S45 step 1 — frame-time histogram of 10 s of PLAY (boardxl.html), headed Chrome
+  
+  Generated 2026-09-13T15:55:24.973Z by tools/s45/histogram.mjs. Frame time = the delta between distinct rAF timestamps, 10 s after a 1 s warm-up, real round, seeded steering policy. PASS: P95 <= 16.7 ms. PASS*: 16.7 < P95 <= the measured display period x 1.05. FAIL: above that allowance or any unattributed gap > 250 ms. A run is INVALID if either throttle check fails, the page reports an error, or the collector drops a sample.
+  
+  Display refresh measured on about:blank at rate 1 (median rAF delta): 60 Hz. PASS* uses each run's own measured period x 1.05 and prints that run's measured Hz.
+  
+  FRAME = delta between DISTINCT rAF timestamps (what the display shows). CALLBACK = delta between consecutive rAF callbacks. GATE reads FRAME P95 and the run's measured display cadence; long gaps remain listed and force FAIL because lifecycle attribution is not collected yet.
+  
+  | cell | rep | valid | display Hz | frames | FRAME mean | FRAME P95 | P99 | max | >16.7 | >33.4 | cb/vsync (first2s->last2s) | callbacks | CB mean | CB P95 | our/frame mean / P95 | warm-up CB P95 (n cb) | pauses | restarts | lights-layer rebuilds in window (ms mean/max) | GATE |
+  |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+  | desktop-1x-s38 | r1 | yes | 60 | 10 | 10 | **10** | 10 | 10 | 0 | 0 | 1 (1->1) | 10 | 10 | 10 | 10 / 10 | 10 (2) | 0 | 0 | no layer (pre-S45r3 run) | PASS (60 Hz; limit applied 16.7 ms) |
+  
+  Verdict: PASS — every requested run had FRAME P95 <= 16.7 ms, with no invalid data or unattributed long gap.
+  
+  ## Per-run component times (ms PER CALLBACK inside the rAF callback; references wrapped at runtime, no game file edited)
+  | cell | rep | update mean/P95 | board draw mean/P95 | cast draw mean/P95 | our total mean/P95 | loop pauses (>250 ms gaps; at ms:gap) | cache MB before->after (s41) |
+  |---|---|---|---|---|---|---|---|
+  | desktop-1x-s38 | r1 | 10/10 | 10/10 | 10/10 | 10/10 | - | - |
+  
+  ## Ticks (rAF callbacks) per display frame, per second from round start (second 0 = warm-up). 1.0 = one paint per frame.
+  | cell | rep | s0 | s1 | s2 | s3 | s4 | s5 | s6 | s7 | s8 | s9 | s10 | s11 |
+  |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+  | desktop-1x-s38 | r1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+  
+not ok - aborted attempt marker supersedes an older passing JSON
+  failing summary CLI exited 0, want 1
+  # S45 step 1 — frame-time histogram of 10 s of PLAY (boardxl.html), headed Chrome
+  
+  Generated 2026-09-13T15:55:25.137Z by tools/s45/histogram.mjs. Frame time = the delta between distinct rAF timestamps, 10 s after a 1 s warm-up, real round, seeded steering policy. PASS: P95 <= 16.7 ms. PASS*: 16.7 < P95 <= the measured display period x 1.05. FAIL: above that allowance or any unattributed gap > 250 ms. A run is INVALID if either throttle check fails, the page reports an error, or the collector drops a sample.
+  
+  Display refresh measured on about:blank at rate 1 (median rAF delta): 60 Hz. PASS* uses each run's own measured period x 1.05 and prints that run's measured Hz.
+  
+  FRAME = delta between DISTINCT rAF timestamps (what the display shows). CALLBACK = delta between consecutive rAF callbacks. GATE reads FRAME P95 and the run's measured display cadence; long gaps remain listed and force FAIL because lifecycle attribution is not collected yet.
+  
+  | cell | rep | valid | display Hz | frames | FRAME mean | FRAME P95 | P99 | max | >16.7 | >33.4 | cb/vsync (first2s->last2s) | callbacks | CB mean | CB P95 | our/frame mean / P95 | warm-up CB P95 (n cb) | pauses | restarts | lights-layer rebuilds in window (ms mean/max) | GATE |
+  |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+  | desktop-1x-s38 | r1 | yes | 60 | 10 | 10 | **10** | 10 | 10 | 0 | 0 | 1 (1->1) | 10 | 10 | 10 | 10 / 10 | 10 (2) | 0 | 0 | no layer (pre-S45r3 run) | PASS (60 Hz; limit applied 16.7 ms) |
+  
+  Verdict: PASS — every requested run had FRAME P95 <= 16.7 ms, with no invalid data or unattributed long gap.
+  
+  ## Per-run component times (ms PER CALLBACK inside the rAF callback; references wrapped at runtime, no game file edited)
+  | cell | rep | update mean/P95 | board draw mean/P95 | cast draw mean/P95 | our total mean/P95 | loop pauses (>250 ms gaps; at ms:gap) | cache MB before->after (s41) |
+  |---|---|---|---|---|---|---|---|
+  | desktop-1x-s38 | r1 | 10/10 | 10/10 | 10/10 | 10/10 | - | - |
+  
+  ## Ticks (rAF callbacks) per display frame, per second from round start (second 0 = warm-up). 1.0 = one paint per frame.
+  | cell | rep | s0 | s1 | s2 | s3 | s4 | s5 | s6 | s7 | s8 | s9 | s10 | s11 |
+  |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+  | desktop-1x-s38 | r1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+  
+not ok - failed-only attempt appears and fails the matrix
+  failing summary CLI exited 0, want 1
+  # S45 step 1 — frame-time histogram of 10 s of PLAY (boardxl.html), headed Chrome
+  
+  Generated 2026-09-13T15:55:25.312Z by tools/s45/histogram.mjs. Frame time = the delta between distinct rAF timestamps, 10 s after a 1 s warm-up, real round, seeded steering policy. PASS: P95 <= 16.7 ms. PASS*: 16.7 < P95 <= the measured display period x 1.05. FAIL: above that allowance or any unattributed gap > 250 ms. A run is INVALID if either throttle check fails, the page reports an error, or the collector drops a sample.
+  
+  Display refresh measured on about:blank at rate 1 (median rAF delta):  Hz. PASS* uses each run's own measured period x 1.05 and prints that run's measured Hz.
+  
+  FRAME = delta between DISTINCT rAF timestamps (what the display shows). CALLBACK = delta between consecutive rAF callbacks. GATE reads FRAME P95 and the run's measured display cadence; long gaps remain listed and force FAIL because lifecycle attribution is not collected yet.
+  
+  | cell | rep | valid | display Hz | frames | FRAME mean | FRAME P95 | P99 | max | >16.7 | >33.4 | cb/vsync (first2s->last2s) | callbacks | CB mean | CB P95 | our/frame mean / P95 | warm-up CB P95 (n cb) | pauses | restarts | lights-layer rebuilds in window (ms mean/max) | GATE |
+  |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+  | desktop-1x-s38 | r1 | MISSING | | | | | | | | | | | | | | | | | | INCOMPLETE |
+  
+  Verdict: INCOMPLETE — missing requested runs: desktop-1x-s38-r1. The matrix cannot PASS.
+  
+  ## Per-run component times (ms PER CALLBACK inside the rAF callback; references wrapped at runtime, no game file edited)
+  | cell | rep | update mean/P95 | board draw mean/P95 | cast draw mean/P95 | our total mean/P95 | loop pauses (>250 ms gaps; at ms:gap) | cache MB before->after (s41) |
+  |---|---|---|---|---|---|---|---|
+  
+  ## Ticks (rAF callbacks) per display frame, per second from round start (second 0 = warm-up). 1.0 = one paint per frame.
+  | cell | rep | s0 | s1 | s2 | s3 | s4 | s5 | s6 | s7 | s8 | s9 | s10 | s11 |
+  |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+  
+not ok - newer success wins ordering and retires an older active failure marker
+  retire helper exited 1
+  ReferenceError: writeResultFile is not defined
+      at file:///C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/tools/s45/._resume-29628-3.mjs:689:5
+      at file:///C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/tools/s45/._resume-29628-3.mjs:723:3
+      at ModuleJob.run (node:internal/modules/esm/module_job:437:25)
+      at async node:internal/modules/esm/loader:639:26
+      at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+  
+not ok - tie favors failure and an older success cannot retire a newer failure
+  equal-start failure did not win
+  # S45 step 1 — frame-time histogram of 10 s of PLAY (boardxl.html), headed Chrome
+  
+  Generated 2026-09-13T15:55:25.676Z by tools/s45/histogram.mjs. Frame time = the delta between distinct rAF timestamps, 10 s after a 1 s warm-up, real round, seeded steering policy. PASS: P95 <= 16.7 ms. PASS*: 16.7 < P95 <= the measured display period x 1.05. FAIL: above that allowance or any unattributed gap > 250 ms. A run is INVALID if either throttle check fails, the page reports an error, or the collector drops a sample.
+  
+  Display refresh measured on about:blank at rate 1 (median rAF delta): 60 Hz. PASS* uses each run's own measured period x 1.05 and prints that run's measured Hz.
+  
+  FRAME = delta between DISTINCT rAF timestamps (what the display shows). CALLBACK = delta between consecutive rAF callbacks. GATE reads FRAME P95 and the run's measured display cadence; long gaps remain listed and force FAIL because lifecycle attribution is not collected yet.
+  
+  | cell | rep | valid | display Hz | frames | FRAME mean | FRAME P95 | P99 | max | >16.7 | >33.4 | cb/vsync (first2s->last2s) | callbacks | CB mean | CB P95 | our/frame mean / P95 | warm-up CB P95 (n cb) | pauses | restarts | lights-layer rebuilds in window (ms mean/max) | GATE |
+  |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+  | desktop-1x-s38 | r1 | yes | 60 | 10 | 10 | **10** | 10 | 10 | 0 | 0 | 1 (1->1) | 10 | 10 | 10 | 10 / 10 | 10 (2) | 0 | 0 | no layer (pre-S45r3 run) | PASS (60 Hz; limit applied 16.7 ms) |
+  
+  Verdict: PASS — every requested run had FRAME P95 <= 16.7 ms, with no invalid data or unattributed long gap.
+  
+  ## Per-run component times (ms PER CALLBACK inside the rAF callback; references wrapped at runtime, no game file edited)
+  | cell | rep | update mean/P95 | board draw mean/P95 | cast draw mean/P95 | our total mean/P95 | loop pauses (>250 ms gaps; at ms:gap) | cache MB before->after (s41) |
+  |---|---|---|---|---|---|---|---|
+  | desktop-1x-s38 | r1 | 10/10 | 10/10 | 10/10 | 10/10 | - | - |
+  
+  ## Ticks (rAF callbacks) per display frame, per second from round start (second 0 = warm-up). 1.0 = one paint per frame.
+  | cell | rep | s0 | s1 | s2 | s3 | s4 | s5 | s6 | s7 | s8 | s9 | s10 | s11 |
+  |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+  | desktop-1x-s38 | r1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+  
+not ok - malformed and incomplete result JSON fail closed
+  malformed JSON did not fail closed
+  SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)
+      at JSON.parse (<anonymous>)
+      at summary (file:///C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/tools/s45/._resume-29628-5.mjs:542:43)
+      at file:///C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/tools/s45/._resume-29628-5.mjs:693:35
+      at file:///C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/tools/s45/._resume-29628-5.mjs:712:3
+      at ModuleJob.run (node:internal/modules/esm/module_job:437:25)
+      at async node:internal/modules/esm/loader:639:26
+      at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+  
+not ok - cache coverage needs 3 distinct cached-path squares and validates sizes
+  cache helper regression exited 1
+  file:///C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/tools/s45/._resume-29628-6.mjs:418
+    const expect = (ok, message) => { if (!ok) throw new Error(message); };
+                                                     ^
+  
+  Error: 1 distinct cached square passed
+      at expect (file:///C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/tools/s45/._resume-29628-6.mjs:418:52)
+      at file:///C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/tools/s45/._resume-29628-6.mjs:420:3
+      at ModuleJob.run (node:internal/modules/esm/module_job:437:25)
+      at async node:internal/modules/esm/loader:639:26
+      at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+  
+  Node.js v24.15.0
+  
+FAIL 7/7 targeted regressions
+EXIT 1

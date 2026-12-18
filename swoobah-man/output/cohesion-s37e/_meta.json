@@ -1,0 +1,5232 @@
+{
+  "seed": 70,
+  "geo": {
+    "canvas": [
+      1568,
+      746
+    ],
+    "dpr": 1,
+    "cols": 57,
+    "rows": 29
+  },
+  "parked": {
+    "clockMs": 15454,
+    "playerCell": [
+      25,
+      22
+    ],
+    "playerPose": {
+      "facing": "L",
+      "moving": false,
+      "frame": 0,
+      "rise": 0,
+      "walkCells": 88.35040000000083
+    },
+    "ghosts": [
+      {
+        "i": 0,
+        "cell": [
+          32,
+          23
+        ],
+        "screen": [
+          883,
+          536
+        ],
+        "clip": "walk"
+      },
+      {
+        "i": 1,
+        "cell": [
+          14,
+          13
+        ],
+        "screen": [
+          554,
+          306
+        ],
+        "clip": "taunt#3"
+      },
+      {
+        "i": 2,
+        "cell": [
+          50,
+          20
+        ],
+        "screen": [
+          1207,
+          464
+        ],
+        "clip": "walk"
+      },
+      {
+        "i": 3,
+        "cell": [
+          53,
+          27
+        ],
+        "screen": [
+          1313,
+          649
+        ],
+        "clip": "walk"
+      }
+    ],
+    "ghostsHidden": false,
+    "rope": {
+      "dropped": true,
+      "cell": [
+        0,
+        7
+      ],
+      "live": true,
+      "dropAtMs": 2510
+    },
+    "hunter": null,
+    "meter": "1.170x",
+    "phase": "game",
+    "tik": null
+  },
+  "rope": {
+    "cell": [
+      0,
+      7
+    ],
+    "xy": [
+      365,
+      195
+    ],
+    "deadWhole": false,
+    "deadHud": false,
+    "whole": true,
+    "liveHud": true,
+    "deadState": {
+      "clockMs": 3918,
+      "playerCell": [
+        0,
+        13
+      ],
+      "playerPose": {
+        "facing": "U",
+        "moving": false,
+        "frame": 0,
+        "rise": 0,
+        "walkCells": 9.999999999999993
+      },
+      "ghosts": [
+        {
+          "i": 0,
+          "cell": [
+            17,
+            13
+          ],
+          "screen": [
+            613,
+            307
+          ],
+          "clip": "walk"
+        },
+        {
+          "i": 1,
+          "cell": [
+            20,
+            12
+          ],
+          "screen": [
+            666,
+            287
+          ],
+          "clip": "walk"
+        },
+        {
+          "i": 2,
+          "cell": [
+            35,
+            16
+          ],
+          "screen": [
+            918,
+            374
+          ],
+          "clip": "walk"
+        },
+        {
+          "i": 3,
+          "cell": [
+            37,
+            14
+          ],
+          "screen": [
+            950,
+            331
+          ],
+          "clip": "taunt#20"
+        }
+      ],
+      "ghostsHidden": false,
+      "rope": {
+        "dropped": true,
+        "cell": [
+          0,
+          7
+        ],
+        "live": false,
+        "dropAtMs": 2510
+      },
+      "hunter": null,
+      "meter": "0.250x",
+      "phase": "runup",
+      "tik": null
+    },
+    "liveState": {
+      "clockMs": 8734,
+      "playerCell": [
+        0,
+        13
+      ],
+      "playerPose": {
+        "facing": "L",
+        "moving": false,
+        "frame": 0,
+        "rise": 0,
+        "walkCells": 40.06720000000026
+      },
+      "ghosts": [
+        {
+          "i": 0,
+          "cell": [
+            13,
+            26
+          ],
+          "screen": [
+            488,
+            627
+          ],
+          "clip": "taunt#9"
+        },
+        {
+          "i": 1,
+          "cell": [
+            19,
+            4
+          ],
+          "screen": [
+            665,
+            157
+          ],
+          "clip": "walk"
+        },
+        {
+          "i": 2,
+          "cell": [
+            33,
+            27
+          ],
+          "screen": [
+            905,
+            647
+          ],
+          "clip": "walk"
+        },
+        {
+          "i": 3,
+          "cell": [
+            48,
+            20
+          ],
+          "screen": [
+            1162,
+            474
+          ],
+          "clip": "walk"
+        }
+      ],
+      "ghostsHidden": false,
+      "rope": {
+        "dropped": true,
+        "cell": [
+          0,
+          7
+        ],
+        "live": true,
+        "dropAtMs": 2510
+      },
+      "hunter": null,
+      "meter": "1.000x",
+      "phase": "game",
+      "tik": null
+    }
+  },
+  "warden": {
+    "approach": {
+      "stage": "approach"
+    },
+    "search": {
+      "stage": "search",
+      "t": 176,
+      "clip": {
+        "clip": "search",
+        "frame": 15
+      }
+    },
+    "context": {
+      "stage": "approach2",
+      "apartPx": 200
+    },
+    "lunge": {
+      "stage": "lunge",
+      "t": 32,
+      "clip": {
+        "clip": "lunge",
+        "frame": 2
+      }
+    },
+    "caught": {
+      "stage": "caught",
+      "t": 50,
+      "clip": {
+        "clip": "lunge",
+        "frame": 8
+      },
+      "banner": "THE BUSTER GOT YOU"
+    },
+    "loom": 1,
+    "state": {
+      "clockMs": 67120,
+      "playerCell": [
+        28,
+        23
+      ],
+      "playerPose": {
+        "facing": "R",
+        "moving": false,
+        "frame": 0,
+        "rise": 0,
+        "walkCells": 437.3504000000114
+      },
+      "ghosts": [
+        {
+          "i": 0,
+          "cell": [
+            48,
+            21
+          ],
+          "screen": [
+            1168,
+            503
+          ],
+          "clip": "taunt#3"
+        },
+        {
+          "i": 1,
+          "cell": [
+            50,
+            27
+          ],
+          "screen": [
+            1249,
+            649
+          ],
+          "clip": "walk"
+        },
+        {
+          "i": 2,
+          "cell": [
+            9,
+            10
+          ],
+          "screen": [
+            509,
+            249
+          ],
+          "clip": "walk"
+        },
+        {
+          "i": 3,
+          "cell": [
+            15,
+            1
+          ],
+          "screen": [
+            622,
+            105
+          ],
+          "clip": "walk"
+        }
+      ],
+      "ghostsHidden": false,
+      "rope": {
+        "dropped": true,
+        "cell": [
+          0,
+          7
+        ],
+        "live": true,
+        "dropAtMs": 2510
+      },
+      "hunter": {
+        "stage": "caught",
+        "t": 50,
+        "cell": [
+          null,
+          null
+        ],
+        "script": "B"
+      },
+      "meter": "1.178x",
+      "phase": "game",
+      "tik": null
+    }
+  },
+  "refs": {
+    "lane": {
+      "c": 47,
+      "r": 23,
+      "xy": [
+        1157.0545081561404,
+        538.10572268044
+      ]
+    },
+    "wall": {
+      "x": 1278,
+      "y": 238,
+      "score": 0.7966942148760331
+    },
+    "lava": {
+      "x": 1070,
+      "y": 390,
+      "score": 112.78698979591837
+    },
+    "out": {
+      "lane": {
+        "litFrac": 1,
+        "centreInk": [
+          98,
+          41,
+          61
+        ],
+        "edgeInk": [
+          134,
+          42,
+          42
+        ],
+        "centreVsEdge": 40.3,
+        "rect": [
+          1047,
+          428,
+          220,
+          220
+        ],
+        "zoom": 2,
+        "pixels": [
+          440,
+          440
+        ],
+        "note": "BARE PLATE: a lane square with its pellets, cell 47,23",
+        "state": {
+          "clockMs": 64158,
+          "playerCell": [
+            0,
+            13
+          ],
+          "playerPose": {
+            "facing": "R",
+            "moving": false,
+            "frame": 0,
+            "rise": 0,
+            "walkCells": 437.3504000000114
+          },
+          "ghosts": [
+            {
+              "i": 0,
+              "cell": [
+                41,
+                23
+              ],
+              "screen": [
+                1061,
+                537
+              ],
+              "clip": "walk"
+            },
+            {
+              "i": 1,
+              "cell": [
+                42,
+                24
+              ],
+              "screen": [
+                1069,
+                585
+              ],
+              "clip": "walk"
+            },
+            {
+              "i": 2,
+              "cell": [
+                8,
+                7
+              ],
+              "screen": [
+                491,
+                191
+              ],
+              "clip": "walk"
+            },
+            {
+              "i": 3,
+              "cell": [
+                13,
+                10
+              ],
+              "screen": [
+                561,
+                233
+              ],
+              "clip": "walk"
+            }
+          ],
+          "ghostsHidden": true,
+          "rope": {
+            "dropped": true,
+            "cell": [
+              0,
+              7
+            ],
+            "live": true,
+            "dropAtMs": 2510
+          },
+          "hunter": null,
+          "meter": "1.178x",
+          "phase": "game",
+          "tik": null
+        }
+      },
+      "wall": {
+        "litFrac": 0.9854338842975207,
+        "centreInk": [
+          63,
+          21,
+          47
+        ],
+        "edgeInk": [
+          80,
+          34,
+          54
+        ],
+        "centreVsEdge": 22.5,
+        "rect": [
+          1168,
+          128,
+          220,
+          220
+        ],
+        "zoom": 2,
+        "pixels": [
+          440,
+          440
+        ],
+        "note": "BARE PLATE: the densest RUIN/BASALT window on the plate (80% stone pixels), off the ghost house",
+        "state": {
+          "clockMs": 64158,
+          "playerCell": [
+            0,
+            13
+          ],
+          "playerPose": {
+            "facing": "R",
+            "moving": false,
+            "frame": 0,
+            "rise": 0,
+            "walkCells": 437.3504000000114
+          },
+          "ghosts": [
+            {
+              "i": 0,
+              "cell": [
+                41,
+                23
+              ],
+              "screen": [
+                1061,
+                537
+              ],
+              "clip": "walk"
+            },
+            {
+              "i": 1,
+              "cell": [
+                42,
+                24
+              ],
+              "screen": [
+                1069,
+                585
+              ],
+              "clip": "walk"
+            },
+            {
+              "i": 2,
+              "cell": [
+                8,
+                7
+              ],
+              "screen": [
+                491,
+                191
+              ],
+              "clip": "walk"
+            },
+            {
+              "i": 3,
+              "cell": [
+                13,
+                10
+              ],
+              "screen": [
+                561,
+                233
+              ],
+              "clip": "walk"
+            }
+          ],
+          "ghostsHidden": true,
+          "rope": {
+            "dropped": true,
+            "cell": [
+              0,
+              7
+            ],
+            "live": true,
+            "dropAtMs": 2510
+          },
+          "hunter": null,
+          "meter": "1.178x",
+          "phase": "game",
+          "tik": null
+        }
+      },
+      "lava": {
+        "litFrac": 1,
+        "centreInk": [
+          140,
+          50,
+          48
+        ],
+        "edgeInk": [
+          139,
+          45,
+          38
+        ],
+        "centreVsEdge": 11.1,
+        "rect": [
+          960,
+          280,
+          220,
+          220
+        ],
+        "zoom": 2,
+        "pixels": [
+          440,
+          440
+        ],
+        "note": "BARE PLATE: the lava edge (reddest 220x220 window on the plate, r-b 112.8)",
+        "state": {
+          "clockMs": 64158,
+          "playerCell": [
+            0,
+            13
+          ],
+          "playerPose": {
+            "facing": "R",
+            "moving": false,
+            "frame": 0,
+            "rise": 0,
+            "walkCells": 437.3504000000114
+          },
+          "ghosts": [
+            {
+              "i": 0,
+              "cell": [
+                41,
+                23
+              ],
+              "screen": [
+                1061,
+                537
+              ],
+              "clip": "walk"
+            },
+            {
+              "i": 1,
+              "cell": [
+                42,
+                24
+              ],
+              "screen": [
+                1069,
+                585
+              ],
+              "clip": "walk"
+            },
+            {
+              "i": 2,
+              "cell": [
+                8,
+                7
+              ],
+              "screen": [
+                491,
+                191
+              ],
+              "clip": "walk"
+            },
+            {
+              "i": 3,
+              "cell": [
+                13,
+                10
+              ],
+              "screen": [
+                561,
+                233
+              ],
+              "clip": "walk"
+            }
+          ],
+          "ghostsHidden": true,
+          "rope": {
+            "dropped": true,
+            "cell": [
+              0,
+              7
+            ],
+            "live": true,
+            "dropAtMs": 2510
+          },
+          "hunter": null,
+          "meter": "1.178x",
+          "phase": "game",
+          "tik": null
+        }
+      }
+    }
+  },
+  "pair": {
+    "thief": [
+      3,
+      15
+    ],
+    "near": [
+      {
+        "i": 2,
+        "colour": "pink",
+        "px": 168
+      },
+      {
+        "i": 3,
+        "colour": "white",
+        "px": 189
+      }
+    ]
+  },
+  "taunt": {
+    "i": 1,
+    "colour": "violet",
+    "frame": 5
+  },
+  "strike": {
+    "i": 2,
+    "colour": "pink",
+    "clip": "strike#2"
+  },
+  "errs": [],
+  "meta": {
+    "rope-dead-1x": {
+      "litFrac": 1,
+      "centreInk": [
+        83,
+        42,
+        61
+      ],
+      "edgeInk": [
+        97,
+        36,
+        47
+      ],
+      "centreVsEdge": 19.9,
+      "subjectScreen": [
+        365,
+        195
+      ],
+      "subjectOffsetInCrop": [
+        110,
+        110
+      ],
+      "subjectInsideCrop": true,
+      "rect": [
+        255,
+        85,
+        220,
+        220
+      ],
+      "zoom": 1,
+      "pixels": [
+        220,
+        220
+      ],
+      "note": "the landed rope BEFORE 1.000x — dead",
+      "state": {
+        "clockMs": 3918,
+        "playerCell": [
+          0,
+          13
+        ],
+        "playerPose": {
+          "facing": "U",
+          "moving": false,
+          "frame": 0,
+          "rise": 0,
+          "walkCells": 9.999999999999993
+        },
+        "ghosts": [
+          {
+            "i": 0,
+            "cell": [
+              17,
+              13
+            ],
+            "screen": [
+              613,
+              307
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 1,
+            "cell": [
+              20,
+              12
+            ],
+            "screen": [
+              666,
+              287
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 2,
+            "cell": [
+              35,
+              16
+            ],
+            "screen": [
+              918,
+              374
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 3,
+            "cell": [
+              37,
+              14
+            ],
+            "screen": [
+              950,
+              331
+            ],
+            "clip": "taunt#20"
+          }
+        ],
+        "ghostsHidden": false,
+        "rope": {
+          "dropped": true,
+          "cell": [
+            0,
+            7
+          ],
+          "live": false,
+          "dropAtMs": 2510
+        },
+        "hunter": null,
+        "meter": "0.250x",
+        "phase": "runup",
+        "tik": null
+      }
+    },
+    "rope-dead-2x": {
+      "litFrac": 1,
+      "centreInk": [
+        83,
+        42,
+        60
+      ],
+      "edgeInk": [
+        97,
+        36,
+        47
+      ],
+      "centreVsEdge": 19.9,
+      "subjectScreen": [
+        365,
+        195
+      ],
+      "subjectOffsetInCrop": [
+        110,
+        110
+      ],
+      "subjectInsideCrop": true,
+      "rect": [
+        255,
+        85,
+        220,
+        220
+      ],
+      "zoom": 2,
+      "pixels": [
+        440,
+        440
+      ],
+      "note": "the same pixels at 2x",
+      "state": {
+        "clockMs": 3918,
+        "playerCell": [
+          0,
+          13
+        ],
+        "playerPose": {
+          "facing": "U",
+          "moving": false,
+          "frame": 0,
+          "rise": 0,
+          "walkCells": 9.999999999999993
+        },
+        "ghosts": [
+          {
+            "i": 0,
+            "cell": [
+              17,
+              13
+            ],
+            "screen": [
+              613,
+              307
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 1,
+            "cell": [
+              20,
+              12
+            ],
+            "screen": [
+              666,
+              287
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 2,
+            "cell": [
+              35,
+              16
+            ],
+            "screen": [
+              918,
+              374
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 3,
+            "cell": [
+              37,
+              14
+            ],
+            "screen": [
+              950,
+              331
+            ],
+            "clip": "taunt#20"
+          }
+        ],
+        "ghostsHidden": false,
+        "rope": {
+          "dropped": true,
+          "cell": [
+            0,
+            7
+          ],
+          "live": false,
+          "dropAtMs": 2510
+        },
+        "hunter": null,
+        "meter": "0.250x",
+        "phase": "runup",
+        "tik": null
+      }
+    },
+    "detail-rope-dead-4x": {
+      "litFrac": 1,
+      "centreInk": [
+        92,
+        50,
+        67
+      ],
+      "edgeInk": [
+        77,
+        33,
+        53
+      ],
+      "centreVsEdge": 26.6,
+      "subjectScreen": [
+        365,
+        195
+      ],
+      "subjectOffsetInCrop": [
+        55,
+        55
+      ],
+      "subjectInsideCrop": true,
+      "rect": [
+        310,
+        140,
+        110,
+        110
+      ],
+      "zoom": 4,
+      "pixels": [
+        440,
+        440
+      ],
+      "note": "THE ROPE, dead, at 4x",
+      "state": {
+        "clockMs": 3918,
+        "playerCell": [
+          0,
+          13
+        ],
+        "playerPose": {
+          "facing": "U",
+          "moving": false,
+          "frame": 0,
+          "rise": 0,
+          "walkCells": 9.999999999999993
+        },
+        "ghosts": [
+          {
+            "i": 0,
+            "cell": [
+              17,
+              13
+            ],
+            "screen": [
+              613,
+              307
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 1,
+            "cell": [
+              20,
+              12
+            ],
+            "screen": [
+              666,
+              287
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 2,
+            "cell": [
+              35,
+              16
+            ],
+            "screen": [
+              918,
+              374
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 3,
+            "cell": [
+              37,
+              14
+            ],
+            "screen": [
+              950,
+              331
+            ],
+            "clip": "taunt#20"
+          }
+        ],
+        "ghostsHidden": false,
+        "rope": {
+          "dropped": true,
+          "cell": [
+            0,
+            7
+          ],
+          "live": false,
+          "dropAtMs": 2510
+        },
+        "hunter": null,
+        "meter": "0.250x",
+        "phase": "runup",
+        "tik": null
+      }
+    },
+    "rope-context-1x": {
+      "litFrac": 0.99667,
+      "centreInk": [
+        80,
+        36,
+        56
+      ],
+      "edgeInk": [
+        95,
+        32,
+        44
+      ],
+      "centreVsEdge": 18.7,
+      "subjectScreen": [
+        365,
+        195
+      ],
+      "subjectOffsetInCrop": [
+        250,
+        195
+      ],
+      "subjectInsideCrop": true,
+      "rect": [
+        115,
+        0,
+        500,
+        400
+      ],
+      "zoom": 1,
+      "pixels": [
+        500,
+        400
+      ],
+      "note": "the dead rope with its lane, its pellets and the CASHOUT sign",
+      "state": {
+        "clockMs": 3918,
+        "playerCell": [
+          0,
+          13
+        ],
+        "playerPose": {
+          "facing": "U",
+          "moving": false,
+          "frame": 0,
+          "rise": 0,
+          "walkCells": 9.999999999999993
+        },
+        "ghosts": [
+          {
+            "i": 0,
+            "cell": [
+              17,
+              13
+            ],
+            "screen": [
+              613,
+              307
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 1,
+            "cell": [
+              20,
+              12
+            ],
+            "screen": [
+              666,
+              287
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 2,
+            "cell": [
+              35,
+              16
+            ],
+            "screen": [
+              918,
+              374
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 3,
+            "cell": [
+              37,
+              14
+            ],
+            "screen": [
+              950,
+              331
+            ],
+            "clip": "taunt#20"
+          }
+        ],
+        "ghostsHidden": false,
+        "rope": {
+          "dropped": true,
+          "cell": [
+            0,
+            7
+          ],
+          "live": false,
+          "dropAtMs": 2510
+        },
+        "hunter": null,
+        "meter": "0.250x",
+        "phase": "runup",
+        "tik": null
+      }
+    },
+    "rope-live-1x": {
+      "litFrac": 1,
+      "centreInk": [
+        96,
+        48,
+        58
+      ],
+      "edgeInk": [
+        97,
+        36,
+        47
+      ],
+      "centreVsEdge": 16.6,
+      "subjectScreen": [
+        365,
+        195
+      ],
+      "subjectOffsetInCrop": [
+        110,
+        110
+      ],
+      "subjectInsideCrop": true,
+      "rect": [
+        255,
+        85,
+        220,
+        220
+      ],
+      "zoom": 1,
+      "pixels": [
+        220,
+        220
+      ],
+      "note": "the SAME pixels after 1.000x — live",
+      "state": {
+        "clockMs": 8734,
+        "playerCell": [
+          0,
+          13
+        ],
+        "playerPose": {
+          "facing": "L",
+          "moving": false,
+          "frame": 0,
+          "rise": 0,
+          "walkCells": 40.06720000000026
+        },
+        "ghosts": [
+          {
+            "i": 0,
+            "cell": [
+              13,
+              26
+            ],
+            "screen": [
+              488,
+              627
+            ],
+            "clip": "taunt#9"
+          },
+          {
+            "i": 1,
+            "cell": [
+              19,
+              4
+            ],
+            "screen": [
+              665,
+              157
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 2,
+            "cell": [
+              33,
+              27
+            ],
+            "screen": [
+              905,
+              647
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 3,
+            "cell": [
+              48,
+              20
+            ],
+            "screen": [
+              1162,
+              474
+            ],
+            "clip": "walk"
+          }
+        ],
+        "ghostsHidden": false,
+        "rope": {
+          "dropped": true,
+          "cell": [
+            0,
+            7
+          ],
+          "live": true,
+          "dropAtMs": 2510
+        },
+        "hunter": null,
+        "meter": "1.000x",
+        "phase": "game",
+        "tik": null
+      }
+    },
+    "rope-live-2x": {
+      "litFrac": 1,
+      "centreInk": [
+        95,
+        48,
+        58
+      ],
+      "edgeInk": [
+        97,
+        36,
+        47
+      ],
+      "centreVsEdge": 16.5,
+      "subjectScreen": [
+        365,
+        195
+      ],
+      "subjectOffsetInCrop": [
+        110,
+        110
+      ],
+      "subjectInsideCrop": true,
+      "rect": [
+        255,
+        85,
+        220,
+        220
+      ],
+      "zoom": 2,
+      "pixels": [
+        440,
+        440
+      ],
+      "note": "the same pixels at 2x",
+      "state": {
+        "clockMs": 8734,
+        "playerCell": [
+          0,
+          13
+        ],
+        "playerPose": {
+          "facing": "L",
+          "moving": false,
+          "frame": 0,
+          "rise": 0,
+          "walkCells": 40.06720000000026
+        },
+        "ghosts": [
+          {
+            "i": 0,
+            "cell": [
+              13,
+              26
+            ],
+            "screen": [
+              488,
+              627
+            ],
+            "clip": "taunt#9"
+          },
+          {
+            "i": 1,
+            "cell": [
+              19,
+              4
+            ],
+            "screen": [
+              665,
+              157
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 2,
+            "cell": [
+              33,
+              27
+            ],
+            "screen": [
+              905,
+              647
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 3,
+            "cell": [
+              48,
+              20
+            ],
+            "screen": [
+              1162,
+              474
+            ],
+            "clip": "walk"
+          }
+        ],
+        "ghostsHidden": false,
+        "rope": {
+          "dropped": true,
+          "cell": [
+            0,
+            7
+          ],
+          "live": true,
+          "dropAtMs": 2510
+        },
+        "hunter": null,
+        "meter": "1.000x",
+        "phase": "game",
+        "tik": null
+      }
+    },
+    "detail-rope-live-4x": {
+      "litFrac": 1,
+      "centreInk": [
+        135,
+        71,
+        58
+      ],
+      "edgeInk": [
+        77,
+        33,
+        52
+      ],
+      "centreVsEdge": 69.7,
+      "subjectScreen": [
+        365,
+        195
+      ],
+      "subjectOffsetInCrop": [
+        55,
+        55
+      ],
+      "subjectInsideCrop": true,
+      "rect": [
+        310,
+        140,
+        110,
+        110
+      ],
+      "zoom": 4,
+      "pixels": [
+        440,
+        440
+      ],
+      "note": "THE ROPE, live, at 4x",
+      "state": {
+        "clockMs": 8734,
+        "playerCell": [
+          0,
+          13
+        ],
+        "playerPose": {
+          "facing": "L",
+          "moving": false,
+          "frame": 0,
+          "rise": 0,
+          "walkCells": 40.06720000000026
+        },
+        "ghosts": [
+          {
+            "i": 0,
+            "cell": [
+              13,
+              26
+            ],
+            "screen": [
+              488,
+              627
+            ],
+            "clip": "taunt#9"
+          },
+          {
+            "i": 1,
+            "cell": [
+              19,
+              4
+            ],
+            "screen": [
+              665,
+              157
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 2,
+            "cell": [
+              33,
+              27
+            ],
+            "screen": [
+              905,
+              647
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 3,
+            "cell": [
+              48,
+              20
+            ],
+            "screen": [
+              1162,
+              474
+            ],
+            "clip": "walk"
+          }
+        ],
+        "ghostsHidden": false,
+        "rope": {
+          "dropped": true,
+          "cell": [
+            0,
+            7
+          ],
+          "live": true,
+          "dropAtMs": 2510
+        },
+        "hunter": null,
+        "meter": "1.000x",
+        "phase": "game",
+        "tik": null
+      }
+    },
+    "rope-context-live-1x": {
+      "litFrac": 0.99667,
+      "centreInk": [
+        84,
+        39,
+        55
+      ],
+      "edgeInk": [
+        95,
+        32,
+        44
+      ],
+      "centreVsEdge": 16.1,
+      "subjectScreen": [
+        365,
+        195
+      ],
+      "subjectOffsetInCrop": [
+        250,
+        195
+      ],
+      "subjectInsideCrop": true,
+      "rect": [
+        115,
+        0,
+        500,
+        400
+      ],
+      "zoom": 1,
+      "pixels": [
+        500,
+        400
+      ],
+      "note": "the live rope with lane, pellets and the CASHOUT sign lit",
+      "state": {
+        "clockMs": 8734,
+        "playerCell": [
+          0,
+          13
+        ],
+        "playerPose": {
+          "facing": "L",
+          "moving": false,
+          "frame": 0,
+          "rise": 0,
+          "walkCells": 40.06720000000026
+        },
+        "ghosts": [
+          {
+            "i": 0,
+            "cell": [
+              13,
+              26
+            ],
+            "screen": [
+              488,
+              627
+            ],
+            "clip": "taunt#9"
+          },
+          {
+            "i": 1,
+            "cell": [
+              19,
+              4
+            ],
+            "screen": [
+              665,
+              157
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 2,
+            "cell": [
+              33,
+              27
+            ],
+            "screen": [
+              905,
+              647
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 3,
+            "cell": [
+              48,
+              20
+            ],
+            "screen": [
+              1162,
+              474
+            ],
+            "clip": "walk"
+          }
+        ],
+        "ghostsHidden": false,
+        "rope": {
+          "dropped": true,
+          "cell": [
+            0,
+            7
+          ],
+          "live": true,
+          "dropAtMs": 2510
+        },
+        "hunter": null,
+        "meter": "1.000x",
+        "phase": "game",
+        "tik": null
+      }
+    },
+    "thief-2x": {
+      "litFrac": 1,
+      "centreInk": [
+        133,
+        60,
+        61
+      ],
+      "edgeInk": [
+        129,
+        44,
+        48
+      ],
+      "centreVsEdge": 20.7,
+      "subjectScreen": [
+        739,
+        505
+      ],
+      "subjectOffsetInCrop": [
+        110,
+        110
+      ],
+      "subjectInsideCrop": true,
+      "rect": [
+        629,
+        395,
+        220,
+        220
+      ],
+      "zoom": 2,
+      "pixels": [
+        440,
+        440
+      ],
+      "note": "the thief parked, mid-glide pose, on his lane",
+      "state": {
+        "clockMs": 15454,
+        "playerCell": [
+          25,
+          22
+        ],
+        "playerPose": {
+          "facing": "L",
+          "moving": false,
+          "frame": 0,
+          "rise": 0,
+          "walkCells": 88.35040000000083
+        },
+        "ghosts": [
+          {
+            "i": 0,
+            "cell": [
+              32,
+              23
+            ],
+            "screen": [
+              883,
+              536
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 1,
+            "cell": [
+              14,
+              13
+            ],
+            "screen": [
+              554,
+              306
+            ],
+            "clip": "taunt#3"
+          },
+          {
+            "i": 2,
+            "cell": [
+              50,
+              20
+            ],
+            "screen": [
+              1207,
+              464
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 3,
+            "cell": [
+              53,
+              27
+            ],
+            "screen": [
+              1313,
+              649
+            ],
+            "clip": "walk"
+          }
+        ],
+        "ghostsHidden": false,
+        "rope": {
+          "dropped": true,
+          "cell": [
+            0,
+            7
+          ],
+          "live": true,
+          "dropAtMs": 2510
+        },
+        "hunter": null,
+        "meter": "1.170x",
+        "phase": "game",
+        "tik": null
+      }
+    },
+    "thief-1x": {
+      "litFrac": 1,
+      "centreInk": [
+        133,
+        60,
+        61
+      ],
+      "edgeInk": [
+        129,
+        44,
+        48
+      ],
+      "centreVsEdge": 21,
+      "subjectScreen": [
+        739,
+        505
+      ],
+      "subjectOffsetInCrop": [
+        110,
+        110
+      ],
+      "subjectInsideCrop": true,
+      "rect": [
+        629,
+        395,
+        220,
+        220
+      ],
+      "zoom": 1,
+      "pixels": [
+        220,
+        220
+      ],
+      "note": "the same crop at true on-screen size",
+      "state": {
+        "clockMs": 15454,
+        "playerCell": [
+          25,
+          22
+        ],
+        "playerPose": {
+          "facing": "L",
+          "moving": false,
+          "frame": 0,
+          "rise": 0,
+          "walkCells": 88.35040000000083
+        },
+        "ghosts": [
+          {
+            "i": 0,
+            "cell": [
+              32,
+              23
+            ],
+            "screen": [
+              883,
+              536
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 1,
+            "cell": [
+              14,
+              13
+            ],
+            "screen": [
+              554,
+              306
+            ],
+            "clip": "taunt#3"
+          },
+          {
+            "i": 2,
+            "cell": [
+              50,
+              20
+            ],
+            "screen": [
+              1207,
+              464
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 3,
+            "cell": [
+              53,
+              27
+            ],
+            "screen": [
+              1313,
+              649
+            ],
+            "clip": "walk"
+          }
+        ],
+        "ghostsHidden": false,
+        "rope": {
+          "dropped": true,
+          "cell": [
+            0,
+            7
+          ],
+          "live": true,
+          "dropAtMs": 2510
+        },
+        "hunter": null,
+        "meter": "1.170x",
+        "phase": "game",
+        "tik": null
+      }
+    },
+    "detail-thief-4x": {
+      "litFrac": 1,
+      "centreInk": [
+        162,
+        91,
+        67
+      ],
+      "edgeInk": [
+        155,
+        51,
+        49
+      ],
+      "centreVsEdge": 44.2,
+      "subjectScreen": [
+        739,
+        505
+      ],
+      "subjectOffsetInCrop": [
+        55,
+        55
+      ],
+      "subjectInsideCrop": true,
+      "rect": [
+        684,
+        450,
+        110,
+        110
+      ],
+      "zoom": 4,
+      "pixels": [
+        440,
+        440
+      ],
+      "note": "THE THIEF at 4x — material, key, rim and gloss",
+      "state": {
+        "clockMs": 15454,
+        "playerCell": [
+          25,
+          22
+        ],
+        "playerPose": {
+          "facing": "L",
+          "moving": false,
+          "frame": 0,
+          "rise": 0,
+          "walkCells": 88.35040000000083
+        },
+        "ghosts": [
+          {
+            "i": 0,
+            "cell": [
+              32,
+              23
+            ],
+            "screen": [
+              883,
+              536
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 1,
+            "cell": [
+              14,
+              13
+            ],
+            "screen": [
+              554,
+              306
+            ],
+            "clip": "taunt#3"
+          },
+          {
+            "i": 2,
+            "cell": [
+              50,
+              20
+            ],
+            "screen": [
+              1207,
+              464
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 3,
+            "cell": [
+              53,
+              27
+            ],
+            "screen": [
+              1313,
+              649
+            ],
+            "clip": "walk"
+          }
+        ],
+        "ghostsHidden": false,
+        "rope": {
+          "dropped": true,
+          "cell": [
+            0,
+            7
+          ],
+          "live": true,
+          "dropAtMs": 2510
+        },
+        "hunter": null,
+        "meter": "1.170x",
+        "phase": "game",
+        "tik": null
+      }
+    },
+    "ghost-cyan-2x": {
+      "litFrac": 1,
+      "centreInk": [
+        124,
+        76,
+        80
+      ],
+      "edgeInk": [
+        146,
+        43,
+        41
+      ],
+      "centreVsEdge": 55.8,
+      "subjectScreen": [
+        883,
+        536
+      ],
+      "subjectOffsetInCrop": [
+        110,
+        110
+      ],
+      "subjectInsideCrop": true,
+      "rect": [
+        773,
+        426,
+        220,
+        220
+      ],
+      "zoom": 2,
+      "pixels": [
+        440,
+        440
+      ],
+      "note": "ghost 0 (cyan) walking its lane",
+      "state": {
+        "clockMs": 15454,
+        "playerCell": [
+          25,
+          22
+        ],
+        "playerPose": {
+          "facing": "L",
+          "moving": false,
+          "frame": 0,
+          "rise": 0,
+          "walkCells": 88.35040000000083
+        },
+        "ghosts": [
+          {
+            "i": 0,
+            "cell": [
+              32,
+              23
+            ],
+            "screen": [
+              883,
+              536
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 1,
+            "cell": [
+              14,
+              13
+            ],
+            "screen": [
+              554,
+              306
+            ],
+            "clip": "taunt#3"
+          },
+          {
+            "i": 2,
+            "cell": [
+              50,
+              20
+            ],
+            "screen": [
+              1207,
+              464
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 3,
+            "cell": [
+              53,
+              27
+            ],
+            "screen": [
+              1313,
+              649
+            ],
+            "clip": "walk"
+          }
+        ],
+        "ghostsHidden": false,
+        "rope": {
+          "dropped": true,
+          "cell": [
+            0,
+            7
+          ],
+          "live": true,
+          "dropAtMs": 2510
+        },
+        "hunter": null,
+        "meter": "1.170x",
+        "phase": "game",
+        "tik": null
+      }
+    },
+    "detail-ghost-cyan-4x": {
+      "litFrac": 1,
+      "centreInk": [
+        142,
+        131,
+        108
+      ],
+      "edgeInk": [
+        133,
+        42,
+        49
+      ],
+      "centreVsEdge": 107.2,
+      "subjectScreen": [
+        883,
+        536
+      ],
+      "subjectOffsetInCrop": [
+        55,
+        55
+      ],
+      "subjectInsideCrop": true,
+      "rect": [
+        828,
+        481,
+        110,
+        110
+      ],
+      "zoom": 4,
+      "pixels": [
+        440,
+        440
+      ],
+      "note": "ghost cyan at 4x — material, key, rim and gloss",
+      "state": {
+        "clockMs": 15454,
+        "playerCell": [
+          25,
+          22
+        ],
+        "playerPose": {
+          "facing": "L",
+          "moving": false,
+          "frame": 0,
+          "rise": 0,
+          "walkCells": 88.35040000000083
+        },
+        "ghosts": [
+          {
+            "i": 0,
+            "cell": [
+              32,
+              23
+            ],
+            "screen": [
+              883,
+              536
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 1,
+            "cell": [
+              14,
+              13
+            ],
+            "screen": [
+              554,
+              306
+            ],
+            "clip": "taunt#3"
+          },
+          {
+            "i": 2,
+            "cell": [
+              50,
+              20
+            ],
+            "screen": [
+              1207,
+              464
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 3,
+            "cell": [
+              53,
+              27
+            ],
+            "screen": [
+              1313,
+              649
+            ],
+            "clip": "walk"
+          }
+        ],
+        "ghostsHidden": false,
+        "rope": {
+          "dropped": true,
+          "cell": [
+            0,
+            7
+          ],
+          "live": true,
+          "dropAtMs": 2510
+        },
+        "hunter": null,
+        "meter": "1.170x",
+        "phase": "game",
+        "tik": null
+      }
+    },
+    "ghost-violet-2x": {
+      "litFrac": 1,
+      "centreInk": [
+        107,
+        60,
+        85
+      ],
+      "edgeInk": [
+        139,
+        46,
+        46
+      ],
+      "centreVsEdge": 53.3,
+      "subjectScreen": [
+        554,
+        306
+      ],
+      "subjectOffsetInCrop": [
+        110,
+        110
+      ],
+      "subjectInsideCrop": true,
+      "rect": [
+        444,
+        196,
+        220,
+        220
+      ],
+      "zoom": 2,
+      "pixels": [
+        440,
+        440
+      ],
+      "note": "ghost 1 (violet) walking its lane",
+      "state": {
+        "clockMs": 15454,
+        "playerCell": [
+          25,
+          22
+        ],
+        "playerPose": {
+          "facing": "L",
+          "moving": false,
+          "frame": 0,
+          "rise": 0,
+          "walkCells": 88.35040000000083
+        },
+        "ghosts": [
+          {
+            "i": 0,
+            "cell": [
+              32,
+              23
+            ],
+            "screen": [
+              883,
+              536
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 1,
+            "cell": [
+              14,
+              13
+            ],
+            "screen": [
+              554,
+              306
+            ],
+            "clip": "taunt#3"
+          },
+          {
+            "i": 2,
+            "cell": [
+              50,
+              20
+            ],
+            "screen": [
+              1207,
+              464
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 3,
+            "cell": [
+              53,
+              27
+            ],
+            "screen": [
+              1313,
+              649
+            ],
+            "clip": "walk"
+          }
+        ],
+        "ghostsHidden": false,
+        "rope": {
+          "dropped": true,
+          "cell": [
+            0,
+            7
+          ],
+          "live": true,
+          "dropAtMs": 2510
+        },
+        "hunter": null,
+        "meter": "1.170x",
+        "phase": "game",
+        "tik": null
+      }
+    },
+    "detail-ghost-violet-4x": {
+      "litFrac": 1,
+      "centreInk": [
+        114,
+        100,
+        153
+      ],
+      "edgeInk": [
+        143,
+        41,
+        37
+      ],
+      "centreVsEdge": 133.1,
+      "subjectScreen": [
+        554,
+        306
+      ],
+      "subjectOffsetInCrop": [
+        55,
+        55
+      ],
+      "subjectInsideCrop": true,
+      "rect": [
+        499,
+        251,
+        110,
+        110
+      ],
+      "zoom": 4,
+      "pixels": [
+        440,
+        440
+      ],
+      "note": "ghost violet at 4x — material, key, rim and gloss",
+      "state": {
+        "clockMs": 15454,
+        "playerCell": [
+          25,
+          22
+        ],
+        "playerPose": {
+          "facing": "L",
+          "moving": false,
+          "frame": 0,
+          "rise": 0,
+          "walkCells": 88.35040000000083
+        },
+        "ghosts": [
+          {
+            "i": 0,
+            "cell": [
+              32,
+              23
+            ],
+            "screen": [
+              883,
+              536
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 1,
+            "cell": [
+              14,
+              13
+            ],
+            "screen": [
+              554,
+              306
+            ],
+            "clip": "taunt#3"
+          },
+          {
+            "i": 2,
+            "cell": [
+              50,
+              20
+            ],
+            "screen": [
+              1207,
+              464
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 3,
+            "cell": [
+              53,
+              27
+            ],
+            "screen": [
+              1313,
+              649
+            ],
+            "clip": "walk"
+          }
+        ],
+        "ghostsHidden": false,
+        "rope": {
+          "dropped": true,
+          "cell": [
+            0,
+            7
+          ],
+          "live": true,
+          "dropAtMs": 2510
+        },
+        "hunter": null,
+        "meter": "1.170x",
+        "phase": "game",
+        "tik": null
+      }
+    },
+    "ghost-pink-2x": {
+      "litFrac": 1,
+      "centreInk": [
+        141,
+        48,
+        46
+      ],
+      "edgeInk": [
+        121,
+        38,
+        46
+      ],
+      "centreVsEdge": 23.2,
+      "subjectScreen": [
+        1207,
+        464
+      ],
+      "subjectOffsetInCrop": [
+        110,
+        110
+      ],
+      "subjectInsideCrop": true,
+      "rect": [
+        1097,
+        354,
+        220,
+        220
+      ],
+      "zoom": 2,
+      "pixels": [
+        440,
+        440
+      ],
+      "note": "ghost 2 (pink) walking its lane",
+      "state": {
+        "clockMs": 15454,
+        "playerCell": [
+          25,
+          22
+        ],
+        "playerPose": {
+          "facing": "L",
+          "moving": false,
+          "frame": 0,
+          "rise": 0,
+          "walkCells": 88.35040000000083
+        },
+        "ghosts": [
+          {
+            "i": 0,
+            "cell": [
+              32,
+              23
+            ],
+            "screen": [
+              883,
+              536
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 1,
+            "cell": [
+              14,
+              13
+            ],
+            "screen": [
+              554,
+              306
+            ],
+            "clip": "taunt#3"
+          },
+          {
+            "i": 2,
+            "cell": [
+              50,
+              20
+            ],
+            "screen": [
+              1207,
+              464
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 3,
+            "cell": [
+              53,
+              27
+            ],
+            "screen": [
+              1313,
+              649
+            ],
+            "clip": "walk"
+          }
+        ],
+        "ghostsHidden": false,
+        "rope": {
+          "dropped": true,
+          "cell": [
+            0,
+            7
+          ],
+          "live": true,
+          "dropAtMs": 2510
+        },
+        "hunter": null,
+        "meter": "1.170x",
+        "phase": "game",
+        "tik": null
+      }
+    },
+    "detail-ghost-pink-4x": {
+      "litFrac": 1,
+      "centreInk": [
+        203,
+        91,
+        71
+      ],
+      "edgeInk": [
+        124,
+        32,
+        37
+      ],
+      "centreVsEdge": 104.1,
+      "subjectScreen": [
+        1207,
+        464
+      ],
+      "subjectOffsetInCrop": [
+        55,
+        55
+      ],
+      "subjectInsideCrop": true,
+      "rect": [
+        1152,
+        409,
+        110,
+        110
+      ],
+      "zoom": 4,
+      "pixels": [
+        440,
+        440
+      ],
+      "note": "ghost pink at 4x — material, key, rim and gloss",
+      "state": {
+        "clockMs": 15454,
+        "playerCell": [
+          25,
+          22
+        ],
+        "playerPose": {
+          "facing": "L",
+          "moving": false,
+          "frame": 0,
+          "rise": 0,
+          "walkCells": 88.35040000000083
+        },
+        "ghosts": [
+          {
+            "i": 0,
+            "cell": [
+              32,
+              23
+            ],
+            "screen": [
+              883,
+              536
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 1,
+            "cell": [
+              14,
+              13
+            ],
+            "screen": [
+              554,
+              306
+            ],
+            "clip": "taunt#3"
+          },
+          {
+            "i": 2,
+            "cell": [
+              50,
+              20
+            ],
+            "screen": [
+              1207,
+              464
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 3,
+            "cell": [
+              53,
+              27
+            ],
+            "screen": [
+              1313,
+              649
+            ],
+            "clip": "walk"
+          }
+        ],
+        "ghostsHidden": false,
+        "rope": {
+          "dropped": true,
+          "cell": [
+            0,
+            7
+          ],
+          "live": true,
+          "dropAtMs": 2510
+        },
+        "hunter": null,
+        "meter": "1.170x",
+        "phase": "game",
+        "tik": null
+      }
+    },
+    "ghost-white-2x": {
+      "litFrac": 0.9999173553719009,
+      "centreInk": [
+        118,
+        73,
+        79
+      ],
+      "edgeInk": [
+        90,
+        26,
+        41
+      ],
+      "centreVsEdge": 66.7,
+      "subjectScreen": [
+        1313,
+        649
+      ],
+      "subjectOffsetInCrop": [
+        110,
+        123
+      ],
+      "subjectInsideCrop": true,
+      "rect": [
+        1203,
+        526,
+        220,
+        220
+      ],
+      "zoom": 2,
+      "pixels": [
+        440,
+        440
+      ],
+      "note": "ghost 3 (white) walking its lane",
+      "state": {
+        "clockMs": 15454,
+        "playerCell": [
+          25,
+          22
+        ],
+        "playerPose": {
+          "facing": "L",
+          "moving": false,
+          "frame": 0,
+          "rise": 0,
+          "walkCells": 88.35040000000083
+        },
+        "ghosts": [
+          {
+            "i": 0,
+            "cell": [
+              32,
+              23
+            ],
+            "screen": [
+              883,
+              536
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 1,
+            "cell": [
+              14,
+              13
+            ],
+            "screen": [
+              554,
+              306
+            ],
+            "clip": "taunt#3"
+          },
+          {
+            "i": 2,
+            "cell": [
+              50,
+              20
+            ],
+            "screen": [
+              1207,
+              464
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 3,
+            "cell": [
+              53,
+              27
+            ],
+            "screen": [
+              1313,
+              649
+            ],
+            "clip": "walk"
+          }
+        ],
+        "ghostsHidden": false,
+        "rope": {
+          "dropped": true,
+          "cell": [
+            0,
+            7
+          ],
+          "live": true,
+          "dropAtMs": 2510
+        },
+        "hunter": null,
+        "meter": "1.170x",
+        "phase": "game",
+        "tik": null
+      }
+    },
+    "detail-ghost-white-4x": {
+      "litFrac": 0.9998347107438017,
+      "centreInk": [
+        179,
+        136,
+        118
+      ],
+      "edgeInk": [
+        78,
+        27,
+        50
+      ],
+      "centreVsEdge": 163.3,
+      "subjectScreen": [
+        1313,
+        649
+      ],
+      "subjectOffsetInCrop": [
+        55,
+        55
+      ],
+      "subjectInsideCrop": true,
+      "rect": [
+        1258,
+        594,
+        110,
+        110
+      ],
+      "zoom": 4,
+      "pixels": [
+        440,
+        440
+      ],
+      "note": "ghost white at 4x — material, key, rim and gloss",
+      "state": {
+        "clockMs": 15454,
+        "playerCell": [
+          25,
+          22
+        ],
+        "playerPose": {
+          "facing": "L",
+          "moving": false,
+          "frame": 0,
+          "rise": 0,
+          "walkCells": 88.35040000000083
+        },
+        "ghosts": [
+          {
+            "i": 0,
+            "cell": [
+              32,
+              23
+            ],
+            "screen": [
+              883,
+              536
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 1,
+            "cell": [
+              14,
+              13
+            ],
+            "screen": [
+              554,
+              306
+            ],
+            "clip": "taunt#3"
+          },
+          {
+            "i": 2,
+            "cell": [
+              50,
+              20
+            ],
+            "screen": [
+              1207,
+              464
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 3,
+            "cell": [
+              53,
+              27
+            ],
+            "screen": [
+              1313,
+              649
+            ],
+            "clip": "walk"
+          }
+        ],
+        "ghostsHidden": false,
+        "rope": {
+          "dropped": true,
+          "cell": [
+            0,
+            7
+          ],
+          "live": true,
+          "dropAtMs": 2510
+        },
+        "hunter": null,
+        "meter": "1.170x",
+        "phase": "game",
+        "tik": null
+      }
+    },
+    "ghost-taunt-2x": {
+      "litFrac": 1,
+      "centreInk": [
+        108,
+        61,
+        87
+      ],
+      "edgeInk": [
+        138,
+        45,
+        45
+      ],
+      "centreVsEdge": 53.3,
+      "subjectScreen": [
+        550,
+        306
+      ],
+      "subjectOffsetInCrop": [
+        110,
+        110
+      ],
+      "subjectInsideCrop": true,
+      "rect": [
+        440,
+        196,
+        220,
+        220
+      ],
+      "zoom": 2,
+      "pixels": [
+        440,
+        440
+      ],
+      "note": "ghost 1 (violet) mid-TAUNT, clip frame 5",
+      "state": {
+        "clockMs": 15518,
+        "playerCell": [
+          25,
+          22
+        ],
+        "playerPose": {
+          "facing": "D",
+          "moving": true,
+          "frame": 2,
+          "rise": 0.3538809117306012,
+          "walkCells": 88.81120000000084
+        },
+        "ghosts": [
+          {
+            "i": 0,
+            "cell": [
+              32,
+              23
+            ],
+            "screen": [
+              888,
+              536
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 1,
+            "cell": [
+              14,
+              13
+            ],
+            "screen": [
+              550,
+              306
+            ],
+            "clip": "taunt#5"
+          },
+          {
+            "i": 2,
+            "cell": [
+              50,
+              20
+            ],
+            "screen": [
+              1211,
+              464
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 3,
+            "cell": [
+              53,
+              27
+            ],
+            "screen": [
+              1317,
+              650
+            ],
+            "clip": "walk"
+          }
+        ],
+        "ghostsHidden": false,
+        "rope": {
+          "dropped": true,
+          "cell": [
+            0,
+            7
+          ],
+          "live": true,
+          "dropAtMs": 2510
+        },
+        "hunter": null,
+        "meter": "1.170x",
+        "phase": "game",
+        "tik": null
+      }
+    },
+    "ghosts-1x": {
+      "litFrac": 1,
+      "centreInk": [
+        137,
+        47,
+        42
+      ],
+      "edgeInk": [
+        116,
+        42,
+        47
+      ],
+      "centreVsEdge": 22.5,
+      "subjectScreen": [
+        382,
+        345
+      ],
+      "subjectOffsetInCrop": [
+        144,
+        246
+      ],
+      "subjectInsideCrop": true,
+      "rect": [
+        238,
+        99,
+        460,
+        360
+      ],
+      "zoom": 1,
+      "pixels": [
+        460,
+        360
+      ],
+      "note": "two ghosts on the lanes beside the thief, true size",
+      "state": {
+        "clockMs": 63630,
+        "playerCell": [
+          3,
+          15
+        ],
+        "playerPose": {
+          "facing": "R",
+          "moving": true,
+          "frame": 6,
+          "rise": 0.9727365542436228,
+          "walkCells": 434.21120000001105
+        },
+        "ghosts": [
+          {
+            "i": 0,
+            "cell": [
+              40,
+              23
+            ],
+            "screen": [
+              1025,
+              537
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 1,
+            "cell": [
+              43,
+              23
+            ],
+            "screen": [
+              1065,
+              537
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 2,
+            "cell": [
+              8,
+              8
+            ],
+            "screen": [
+              486,
+              213
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 3,
+            "cell": [
+              13,
+              11
+            ],
+            "screen": [
+              554,
+              267
+            ],
+            "clip": "walk"
+          }
+        ],
+        "ghostsHidden": false,
+        "rope": {
+          "dropped": true,
+          "cell": [
+            0,
+            7
+          ],
+          "live": true,
+          "dropAtMs": 2510
+        },
+        "hunter": null,
+        "meter": "1.178x",
+        "phase": "game",
+        "tik": null
+      }
+    },
+    "ghosts-2x": {
+      "litFrac": 1,
+      "centreInk": [
+        137,
+        47,
+        43
+      ],
+      "edgeInk": [
+        116,
+        42,
+        47
+      ],
+      "centreVsEdge": 22.1,
+      "subjectScreen": [
+        382,
+        345
+      ],
+      "subjectOffsetInCrop": [
+        144,
+        246
+      ],
+      "subjectInsideCrop": true,
+      "rect": [
+        238,
+        99,
+        460,
+        360
+      ],
+      "zoom": 2,
+      "pixels": [
+        920,
+        720
+      ],
+      "note": "the same frame at 2x",
+      "state": {
+        "clockMs": 63630,
+        "playerCell": [
+          3,
+          15
+        ],
+        "playerPose": {
+          "facing": "R",
+          "moving": true,
+          "frame": 6,
+          "rise": 0.9727365542436228,
+          "walkCells": 434.21120000001105
+        },
+        "ghosts": [
+          {
+            "i": 0,
+            "cell": [
+              40,
+              23
+            ],
+            "screen": [
+              1025,
+              537
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 1,
+            "cell": [
+              43,
+              23
+            ],
+            "screen": [
+              1065,
+              537
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 2,
+            "cell": [
+              8,
+              8
+            ],
+            "screen": [
+              486,
+              213
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 3,
+            "cell": [
+              13,
+              11
+            ],
+            "screen": [
+              554,
+              267
+            ],
+            "clip": "walk"
+          }
+        ],
+        "ghostsHidden": false,
+        "rope": {
+          "dropped": true,
+          "cell": [
+            0,
+            7
+          ],
+          "live": true,
+          "dropAtMs": 2510
+        },
+        "hunter": null,
+        "meter": "1.178x",
+        "phase": "game",
+        "tik": null
+      }
+    },
+    "ghost-strike-2x": {
+      "litFrac": 1,
+      "centreInk": [
+        126,
+        65,
+        71
+      ],
+      "edgeInk": [
+        126,
+        46,
+        48
+      ],
+      "centreVsEdge": 29.5,
+      "subjectScreen": [
+        388,
+        345
+      ],
+      "subjectOffsetInCrop": [
+        110,
+        110
+      ],
+      "subjectInsideCrop": true,
+      "rect": [
+        278,
+        235,
+        220,
+        220
+      ],
+      "zoom": 2,
+      "pixels": [
+        440,
+        440
+      ],
+      "note": "ghost 2 (pink) mid-STRIKE on the thief — INDUCED tik (play.tik + strikeAtMs set on the page, the same two fields a real tik writes)",
+      "state": {
+        "clockMs": 63678,
+        "playerCell": [
+          4,
+          15
+        ],
+        "playerPose": {
+          "facing": "R",
+          "moving": true,
+          "frame": 7,
+          "rise": 0.8206444713973984,
+          "walkCells": 434.55680000001104
+        },
+        "ghosts": [
+          {
+            "i": 0,
+            "cell": [
+              40,
+              23
+            ],
+            "screen": [
+              1028,
+              537
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 1,
+            "cell": [
+              42,
+              23
+            ],
+            "screen": [
+              1063,
+              538
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 2,
+            "cell": [
+              8,
+              8
+            ],
+            "screen": [
+              388,
+              345
+            ],
+            "clip": "strike#2"
+          },
+          {
+            "i": 3,
+            "cell": [
+              13,
+              11
+            ],
+            "screen": [
+              555,
+              264
+            ],
+            "clip": "walk"
+          }
+        ],
+        "ghostsHidden": false,
+        "rope": {
+          "dropped": true,
+          "cell": [
+            0,
+            7
+          ],
+          "live": true,
+          "dropAtMs": 2510
+        },
+        "hunter": null,
+        "meter": "1.178x",
+        "phase": "game",
+        "tik": {
+          "ghost": 2,
+          "striking": true
+        }
+      }
+    },
+    "ref-lane-2x": {
+      "litFrac": 1,
+      "centreInk": [
+        98,
+        41,
+        61
+      ],
+      "edgeInk": [
+        134,
+        42,
+        42
+      ],
+      "centreVsEdge": 40.3,
+      "rect": [
+        1047,
+        428,
+        220,
+        220
+      ],
+      "zoom": 2,
+      "pixels": [
+        440,
+        440
+      ],
+      "note": "BARE PLATE: a lane square with its pellets, cell 47,23",
+      "state": {
+        "clockMs": 64158,
+        "playerCell": [
+          0,
+          13
+        ],
+        "playerPose": {
+          "facing": "R",
+          "moving": false,
+          "frame": 0,
+          "rise": 0,
+          "walkCells": 437.3504000000114
+        },
+        "ghosts": [
+          {
+            "i": 0,
+            "cell": [
+              41,
+              23
+            ],
+            "screen": [
+              1061,
+              537
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 1,
+            "cell": [
+              42,
+              24
+            ],
+            "screen": [
+              1069,
+              585
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 2,
+            "cell": [
+              8,
+              7
+            ],
+            "screen": [
+              491,
+              191
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 3,
+            "cell": [
+              13,
+              10
+            ],
+            "screen": [
+              561,
+              233
+            ],
+            "clip": "walk"
+          }
+        ],
+        "ghostsHidden": true,
+        "rope": {
+          "dropped": true,
+          "cell": [
+            0,
+            7
+          ],
+          "live": true,
+          "dropAtMs": 2510
+        },
+        "hunter": null,
+        "meter": "1.178x",
+        "phase": "game",
+        "tik": null
+      }
+    },
+    "ref-ruin-2x": {
+      "litFrac": 0.9854338842975207,
+      "centreInk": [
+        63,
+        21,
+        47
+      ],
+      "edgeInk": [
+        80,
+        34,
+        54
+      ],
+      "centreVsEdge": 22.5,
+      "rect": [
+        1168,
+        128,
+        220,
+        220
+      ],
+      "zoom": 2,
+      "pixels": [
+        440,
+        440
+      ],
+      "note": "BARE PLATE: the densest RUIN/BASALT window on the plate (80% stone pixels), off the ghost house",
+      "state": {
+        "clockMs": 64158,
+        "playerCell": [
+          0,
+          13
+        ],
+        "playerPose": {
+          "facing": "R",
+          "moving": false,
+          "frame": 0,
+          "rise": 0,
+          "walkCells": 437.3504000000114
+        },
+        "ghosts": [
+          {
+            "i": 0,
+            "cell": [
+              41,
+              23
+            ],
+            "screen": [
+              1061,
+              537
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 1,
+            "cell": [
+              42,
+              24
+            ],
+            "screen": [
+              1069,
+              585
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 2,
+            "cell": [
+              8,
+              7
+            ],
+            "screen": [
+              491,
+              191
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 3,
+            "cell": [
+              13,
+              10
+            ],
+            "screen": [
+              561,
+              233
+            ],
+            "clip": "walk"
+          }
+        ],
+        "ghostsHidden": true,
+        "rope": {
+          "dropped": true,
+          "cell": [
+            0,
+            7
+          ],
+          "live": true,
+          "dropAtMs": 2510
+        },
+        "hunter": null,
+        "meter": "1.178x",
+        "phase": "game",
+        "tik": null
+      }
+    },
+    "ref-lava-2x": {
+      "litFrac": 1,
+      "centreInk": [
+        140,
+        50,
+        48
+      ],
+      "edgeInk": [
+        139,
+        45,
+        38
+      ],
+      "centreVsEdge": 11.1,
+      "rect": [
+        960,
+        280,
+        220,
+        220
+      ],
+      "zoom": 2,
+      "pixels": [
+        440,
+        440
+      ],
+      "note": "BARE PLATE: the lava edge (reddest 220x220 window on the plate, r-b 112.8)",
+      "state": {
+        "clockMs": 64158,
+        "playerCell": [
+          0,
+          13
+        ],
+        "playerPose": {
+          "facing": "R",
+          "moving": false,
+          "frame": 0,
+          "rise": 0,
+          "walkCells": 437.3504000000114
+        },
+        "ghosts": [
+          {
+            "i": 0,
+            "cell": [
+              41,
+              23
+            ],
+            "screen": [
+              1061,
+              537
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 1,
+            "cell": [
+              42,
+              24
+            ],
+            "screen": [
+              1069,
+              585
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 2,
+            "cell": [
+              8,
+              7
+            ],
+            "screen": [
+              491,
+              191
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 3,
+            "cell": [
+              13,
+              10
+            ],
+            "screen": [
+              561,
+              233
+            ],
+            "clip": "walk"
+          }
+        ],
+        "ghostsHidden": true,
+        "rope": {
+          "dropped": true,
+          "cell": [
+            0,
+            7
+          ],
+          "live": true,
+          "dropAtMs": 2510
+        },
+        "hunter": null,
+        "meter": "1.178x",
+        "phase": "game",
+        "tik": null
+      }
+    },
+    "detail-plate-lane-4x": {
+      "litFrac": 1,
+      "centreInk": [
+        96,
+        49,
+        70
+      ],
+      "edgeInk": [
+        133,
+        31,
+        34
+      ],
+      "centreVsEdge": 55,
+      "rect": [
+        1102,
+        483,
+        110,
+        110
+      ],
+      "zoom": 4,
+      "pixels": [
+        440,
+        440
+      ],
+      "note": "BARE PLATE lane at 4x — the material the cast has to sit in",
+      "state": {
+        "clockMs": 64158,
+        "playerCell": [
+          0,
+          13
+        ],
+        "playerPose": {
+          "facing": "R",
+          "moving": false,
+          "frame": 0,
+          "rise": 0,
+          "walkCells": 437.3504000000114
+        },
+        "ghosts": [
+          {
+            "i": 0,
+            "cell": [
+              41,
+              23
+            ],
+            "screen": [
+              1061,
+              537
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 1,
+            "cell": [
+              42,
+              24
+            ],
+            "screen": [
+              1069,
+              585
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 2,
+            "cell": [
+              8,
+              7
+            ],
+            "screen": [
+              491,
+              191
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 3,
+            "cell": [
+              13,
+              10
+            ],
+            "screen": [
+              561,
+              233
+            ],
+            "clip": "walk"
+          }
+        ],
+        "ghostsHidden": true,
+        "rope": {
+          "dropped": true,
+          "cell": [
+            0,
+            7
+          ],
+          "live": true,
+          "dropAtMs": 2510
+        },
+        "hunter": null,
+        "meter": "1.178x",
+        "phase": "game",
+        "tik": null
+      }
+    },
+    "detail-plate-ruin-4x": {
+      "litFrac": 1,
+      "centreInk": [
+        64,
+        21,
+        47
+      ],
+      "edgeInk": [
+        68,
+        24,
+        49
+      ],
+      "centreVsEdge": 5.4,
+      "rect": [
+        1223,
+        183,
+        110,
+        110
+      ],
+      "zoom": 4,
+      "pixels": [
+        440,
+        440
+      ],
+      "note": "BARE PLATE ruin/basalt wall at 4x",
+      "state": {
+        "clockMs": 64158,
+        "playerCell": [
+          0,
+          13
+        ],
+        "playerPose": {
+          "facing": "R",
+          "moving": false,
+          "frame": 0,
+          "rise": 0,
+          "walkCells": 437.3504000000114
+        },
+        "ghosts": [
+          {
+            "i": 0,
+            "cell": [
+              41,
+              23
+            ],
+            "screen": [
+              1061,
+              537
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 1,
+            "cell": [
+              42,
+              24
+            ],
+            "screen": [
+              1069,
+              585
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 2,
+            "cell": [
+              8,
+              7
+            ],
+            "screen": [
+              491,
+              191
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 3,
+            "cell": [
+              13,
+              10
+            ],
+            "screen": [
+              561,
+              233
+            ],
+            "clip": "walk"
+          }
+        ],
+        "ghostsHidden": true,
+        "rope": {
+          "dropped": true,
+          "cell": [
+            0,
+            7
+          ],
+          "live": true,
+          "dropAtMs": 2510
+        },
+        "hunter": null,
+        "meter": "1.178x",
+        "phase": "game",
+        "tik": null
+      }
+    },
+    "detail-plate-lava-4x": {
+      "litFrac": 1,
+      "centreInk": [
+        119,
+        45,
+        57
+      ],
+      "edgeInk": [
+        168,
+        45,
+        35
+      ],
+      "centreVsEdge": 53.4,
+      "rect": [
+        1015,
+        335,
+        110,
+        110
+      ],
+      "zoom": 4,
+      "pixels": [
+        440,
+        440
+      ],
+      "note": "BARE PLATE lava edge at 4x",
+      "state": {
+        "clockMs": 64158,
+        "playerCell": [
+          0,
+          13
+        ],
+        "playerPose": {
+          "facing": "R",
+          "moving": false,
+          "frame": 0,
+          "rise": 0,
+          "walkCells": 437.3504000000114
+        },
+        "ghosts": [
+          {
+            "i": 0,
+            "cell": [
+              41,
+              23
+            ],
+            "screen": [
+              1061,
+              537
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 1,
+            "cell": [
+              42,
+              24
+            ],
+            "screen": [
+              1069,
+              585
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 2,
+            "cell": [
+              8,
+              7
+            ],
+            "screen": [
+              491,
+              191
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 3,
+            "cell": [
+              13,
+              10
+            ],
+            "screen": [
+              561,
+              233
+            ],
+            "clip": "walk"
+          }
+        ],
+        "ghostsHidden": true,
+        "rope": {
+          "dropped": true,
+          "cell": [
+            0,
+            7
+          ],
+          "live": true,
+          "dropAtMs": 2510
+        },
+        "hunter": null,
+        "meter": "1.178x",
+        "phase": "game",
+        "tik": null
+      }
+    },
+    "warden-approach-1x": {
+      "litFrac": 0.9999793388429752,
+      "centreInk": [
+        100,
+        44,
+        49
+      ],
+      "edgeInk": [
+        101,
+        35,
+        49
+      ],
+      "centreVsEdge": 9.2,
+      "subjectScreen": [
+        798,
+        108
+      ],
+      "subjectOffsetInCrop": [
+        110,
+        108
+      ],
+      "subjectInsideCrop": true,
+      "rect": [
+        688,
+        0,
+        220,
+        220
+      ],
+      "zoom": 1,
+      "pixels": [
+        220,
+        220
+      ],
+      "note": "the warden walking leg 1 toward the thief (stage approach)",
+      "state": {
+        "clockMs": 64462,
+        "playerCell": [
+          28,
+          23
+        ],
+        "playerPose": {
+          "facing": "R",
+          "moving": false,
+          "frame": 0,
+          "rise": 0,
+          "walkCells": 437.3504000000114
+        },
+        "ghosts": [
+          {
+            "i": 0,
+            "cell": [
+              42,
+              22
+            ],
+            "screen": [
+              1058,
+              511
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 1,
+            "cell": [
+              42,
+              25
+            ],
+            "screen": [
+              1074,
+              615
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 2,
+            "cell": [
+              8,
+              6
+            ],
+            "screen": [
+              495,
+              173
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 3,
+            "cell": [
+              13,
+              8
+            ],
+            "screen": [
+              564,
+              214
+            ],
+            "clip": "walk"
+          }
+        ],
+        "ghostsHidden": false,
+        "rope": {
+          "dropped": true,
+          "cell": [
+            0,
+            7
+          ],
+          "live": true,
+          "dropAtMs": 2510
+        },
+        "hunter": {
+          "stage": "approach",
+          "t": 304,
+          "cell": [
+            null,
+            null
+          ],
+          "script": "B"
+        },
+        "meter": "1.178x",
+        "phase": "game",
+        "tik": null
+      }
+    },
+    "warden-approach-2x": {
+      "litFrac": 0.9999793388429752,
+      "centreInk": [
+        100,
+        44,
+        49
+      ],
+      "edgeInk": [
+        101,
+        35,
+        49
+      ],
+      "centreVsEdge": 9.1,
+      "subjectScreen": [
+        798,
+        108
+      ],
+      "subjectOffsetInCrop": [
+        110,
+        108
+      ],
+      "subjectInsideCrop": true,
+      "rect": [
+        688,
+        0,
+        220,
+        220
+      ],
+      "zoom": 2,
+      "pixels": [
+        440,
+        440
+      ],
+      "note": "the same frame at 2x",
+      "state": {
+        "clockMs": 64462,
+        "playerCell": [
+          28,
+          23
+        ],
+        "playerPose": {
+          "facing": "R",
+          "moving": false,
+          "frame": 0,
+          "rise": 0,
+          "walkCells": 437.3504000000114
+        },
+        "ghosts": [
+          {
+            "i": 0,
+            "cell": [
+              42,
+              22
+            ],
+            "screen": [
+              1058,
+              511
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 1,
+            "cell": [
+              42,
+              25
+            ],
+            "screen": [
+              1074,
+              615
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 2,
+            "cell": [
+              8,
+              6
+            ],
+            "screen": [
+              495,
+              173
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 3,
+            "cell": [
+              13,
+              8
+            ],
+            "screen": [
+              564,
+              214
+            ],
+            "clip": "walk"
+          }
+        ],
+        "ghostsHidden": false,
+        "rope": {
+          "dropped": true,
+          "cell": [
+            0,
+            7
+          ],
+          "live": true,
+          "dropAtMs": 2510
+        },
+        "hunter": {
+          "stage": "approach",
+          "t": 304,
+          "cell": [
+            null,
+            null
+          ],
+          "script": "B"
+        },
+        "meter": "1.178x",
+        "phase": "game",
+        "tik": null
+      }
+    },
+    "detail-warden-approach-4x": {
+      "litFrac": 1,
+      "centreInk": [
+        106,
+        64,
+        56
+      ],
+      "edgeInk": [
+        87,
+        33,
+        49
+      ],
+      "centreVsEdge": 36.7,
+      "subjectScreen": [
+        798,
+        108
+      ],
+      "subjectOffsetInCrop": [
+        55,
+        55
+      ],
+      "subjectInsideCrop": true,
+      "rect": [
+        743,
+        53,
+        110,
+        110
+      ],
+      "zoom": 4,
+      "pixels": [
+        440,
+        440
+      ],
+      "note": "THE WARDEN mid-approach (walk sheet, not a clip) at 4x",
+      "state": {
+        "clockMs": 64462,
+        "playerCell": [
+          28,
+          23
+        ],
+        "playerPose": {
+          "facing": "R",
+          "moving": false,
+          "frame": 0,
+          "rise": 0,
+          "walkCells": 437.3504000000114
+        },
+        "ghosts": [
+          {
+            "i": 0,
+            "cell": [
+              42,
+              22
+            ],
+            "screen": [
+              1058,
+              511
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 1,
+            "cell": [
+              42,
+              25
+            ],
+            "screen": [
+              1074,
+              615
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 2,
+            "cell": [
+              8,
+              6
+            ],
+            "screen": [
+              495,
+              173
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 3,
+            "cell": [
+              13,
+              8
+            ],
+            "screen": [
+              564,
+              214
+            ],
+            "clip": "walk"
+          }
+        ],
+        "ghostsHidden": false,
+        "rope": {
+          "dropped": true,
+          "cell": [
+            0,
+            7
+          ],
+          "live": true,
+          "dropAtMs": 2510
+        },
+        "hunter": {
+          "stage": "approach",
+          "t": 304,
+          "cell": [
+            null,
+            null
+          ],
+          "script": "B"
+        },
+        "meter": "1.178x",
+        "phase": "game",
+        "tik": null
+      }
+    },
+    "warden-search-2x": {
+      "litFrac": 1,
+      "centreInk": [
+        103,
+        52,
+        60
+      ],
+      "edgeInk": [
+        109,
+        41,
+        51
+      ],
+      "centreVsEdge": 15.3,
+      "subjectScreen": [
+        829,
+        169
+      ],
+      "subjectOffsetInCrop": [
+        110,
+        110
+      ],
+      "subjectInsideCrop": true,
+      "rect": [
+        719,
+        59,
+        220,
+        220
+      ],
+      "zoom": 2,
+      "pixels": [
+        440,
+        440
+      ],
+      "note": "the warden mid-SEARCH (\"NOBODY HERE\" hold, script B)",
+      "state": {
+        "clockMs": 65022,
+        "playerCell": [
+          28,
+          23
+        ],
+        "playerPose": {
+          "facing": "R",
+          "moving": false,
+          "frame": 0,
+          "rise": 0,
+          "walkCells": 437.3504000000114
+        },
+        "ghosts": [
+          {
+            "i": 0,
+            "cell": [
+              42,
+              20
+            ],
+            "screen": [
+              1052,
+              463
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 1,
+            "cell": [
+              42,
+              27
+            ],
+            "screen": [
+              1097,
+              648
+            ],
+            "clip": "taunt#5"
+          },
+          {
+            "i": 2,
+            "cell": [
+              8,
+              4
+            ],
+            "screen": [
+              500,
+              155
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 3,
+            "cell": [
+              13,
+              6
+            ],
+            "screen": [
+              570,
+              180
+            ],
+            "clip": "walk"
+          }
+        ],
+        "ghostsHidden": false,
+        "rope": {
+          "dropped": true,
+          "cell": [
+            0,
+            7
+          ],
+          "live": true,
+          "dropAtMs": 2510
+        },
+        "hunter": {
+          "stage": "search",
+          "t": 176,
+          "cell": [
+            null,
+            null
+          ],
+          "script": "B"
+        },
+        "meter": "1.178x",
+        "phase": "game",
+        "tik": null
+      }
+    },
+    "warden-context-1x": {
+      "litFrac": 1,
+      "centreInk": [
+        139,
+        45,
+        46
+      ],
+      "edgeInk": [
+        136,
+        63,
+        69
+      ],
+      "centreVsEdge": 29.5,
+      "subjectScreen": [
+        918,
+        377
+      ],
+      "subjectOffsetInCrop": [
+        311,
+        121
+      ],
+      "subjectInsideCrop": true,
+      "rect": [
+        607,
+        256,
+        500,
+        400
+      ],
+      "zoom": 1,
+      "pixels": [
+        500,
+        400
+      ],
+      "note": "the warden closing on the thief, both bodies whole and separated (200 px apart), true on-screen size",
+      "state": {
+        "clockMs": 66206,
+        "playerCell": [
+          28,
+          23
+        ],
+        "playerPose": {
+          "facing": "R",
+          "moving": false,
+          "frame": 0,
+          "rise": 0,
+          "walkCells": 437.3504000000114
+        },
+        "ghosts": [
+          {
+            "i": 0,
+            "cell": [
+              46,
+              20
+            ],
+            "screen": [
+              1129,
+              464
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 1,
+            "cell": [
+              47,
+              27
+            ],
+            "screen": [
+              1183,
+              649
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 2,
+            "cell": [
+              8,
+              8
+            ],
+            "screen": [
+              483,
+              225
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 3,
+            "cell": [
+              13,
+              2
+            ],
+            "screen": [
+              582,
+              114
+            ],
+            "clip": "taunt#15"
+          }
+        ],
+        "ghostsHidden": false,
+        "rope": {
+          "dropped": true,
+          "cell": [
+            0,
+            7
+          ],
+          "live": true,
+          "dropAtMs": 2510
+        },
+        "hunter": {
+          "stage": "approach2",
+          "t": 1008,
+          "cell": [
+            null,
+            null
+          ],
+          "script": "B"
+        },
+        "meter": "1.178x",
+        "phase": "game",
+        "tik": null
+      }
+    },
+    "warden-lunge-2x": {
+      "litFrac": 0.9999380165289257,
+      "centreInk": [
+        101,
+        54,
+        62
+      ],
+      "edgeInk": [
+        131,
+        45,
+        50
+      ],
+      "centreVsEdge": 34.1,
+      "subjectScreen": [
+        804,
+        535
+      ],
+      "subjectOffsetInCrop": [
+        110,
+        110
+      ],
+      "subjectInsideCrop": true,
+      "rect": [
+        694,
+        425,
+        220,
+        220
+      ],
+      "zoom": 2,
+      "pixels": [
+        440,
+        440
+      ],
+      "note": "the warden mid-LUNGE, on the square next to the thief",
+      "state": {
+        "clockMs": 67038,
+        "playerCell": [
+          28,
+          23
+        ],
+        "playerPose": {
+          "facing": "R",
+          "moving": false,
+          "frame": 0,
+          "rise": 0,
+          "walkCells": 437.3504000000114
+        },
+        "ghosts": [
+          {
+            "i": 0,
+            "cell": [
+              48,
+              21
+            ],
+            "screen": [
+              1167,
+              496
+            ],
+            "clip": "taunt#1"
+          },
+          {
+            "i": 1,
+            "cell": [
+              50,
+              27
+            ],
+            "screen": [
+              1243,
+              649
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 2,
+            "cell": [
+              9,
+              10
+            ],
+            "screen": [
+              504,
+              249
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 3,
+            "cell": [
+              15,
+              1
+            ],
+            "screen": [
+              618,
+              105
+            ],
+            "clip": "walk"
+          }
+        ],
+        "ghostsHidden": false,
+        "rope": {
+          "dropped": true,
+          "cell": [
+            0,
+            7
+          ],
+          "live": true,
+          "dropAtMs": 2510
+        },
+        "hunter": {
+          "stage": "lunge",
+          "t": 32,
+          "cell": [
+            null,
+            null
+          ],
+          "script": "B"
+        },
+        "meter": "1.178x",
+        "phase": "game",
+        "tik": null
+      }
+    },
+    "warden-context-lunge-1x": {
+      "litFrac": 0.999985,
+      "centreInk": [
+        129,
+        47,
+        49
+      ],
+      "edgeInk": [
+        140,
+        64,
+        69
+      ],
+      "centreVsEdge": 28.3,
+      "subjectScreen": [
+        804,
+        535
+      ],
+      "subjectOffsetInCrop": [
+        254,
+        200
+      ],
+      "subjectInsideCrop": true,
+      "rect": [
+        550,
+        335,
+        500,
+        400
+      ],
+      "zoom": 1,
+      "pixels": [
+        500,
+        400
+      ],
+      "note": "the warden at the moment of contact, on top of the thief, true on-screen size",
+      "state": {
+        "clockMs": 67038,
+        "playerCell": [
+          28,
+          23
+        ],
+        "playerPose": {
+          "facing": "R",
+          "moving": false,
+          "frame": 0,
+          "rise": 0,
+          "walkCells": 437.3504000000114
+        },
+        "ghosts": [
+          {
+            "i": 0,
+            "cell": [
+              48,
+              21
+            ],
+            "screen": [
+              1167,
+              496
+            ],
+            "clip": "taunt#1"
+          },
+          {
+            "i": 1,
+            "cell": [
+              50,
+              27
+            ],
+            "screen": [
+              1243,
+              649
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 2,
+            "cell": [
+              9,
+              10
+            ],
+            "screen": [
+              504,
+              249
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 3,
+            "cell": [
+              15,
+              1
+            ],
+            "screen": [
+              618,
+              105
+            ],
+            "clip": "walk"
+          }
+        ],
+        "ghostsHidden": false,
+        "rope": {
+          "dropped": true,
+          "cell": [
+            0,
+            7
+          ],
+          "live": true,
+          "dropAtMs": 2510
+        },
+        "hunter": {
+          "stage": "lunge",
+          "t": 32,
+          "cell": [
+            null,
+            null
+          ],
+          "script": "B"
+        },
+        "meter": "1.178x",
+        "phase": "game",
+        "tik": null
+      }
+    },
+    "warden-caught-2x": {
+      "litFrac": 1,
+      "centreInk": [
+        99,
+        52,
+        58
+      ],
+      "edgeInk": [
+        129,
+        44,
+        50
+      ],
+      "centreVsEdge": 31.7,
+      "subjectScreen": [
+        795,
+        535
+      ],
+      "subjectOffsetInCrop": [
+        110,
+        110
+      ],
+      "subjectInsideCrop": true,
+      "rect": [
+        685,
+        425,
+        220,
+        220
+      ],
+      "zoom": 2,
+      "pixels": [
+        440,
+        440
+      ],
+      "note": "the warden at CAUGHT — contact, the round is over",
+      "state": {
+        "clockMs": 67120,
+        "playerCell": [
+          28,
+          23
+        ],
+        "playerPose": {
+          "facing": "R",
+          "moving": false,
+          "frame": 0,
+          "rise": 0,
+          "walkCells": 437.3504000000114
+        },
+        "ghosts": [
+          {
+            "i": 0,
+            "cell": [
+              48,
+              21
+            ],
+            "screen": [
+              1168,
+              503
+            ],
+            "clip": "taunt#3"
+          },
+          {
+            "i": 1,
+            "cell": [
+              50,
+              27
+            ],
+            "screen": [
+              1249,
+              649
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 2,
+            "cell": [
+              9,
+              10
+            ],
+            "screen": [
+              509,
+              249
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 3,
+            "cell": [
+              15,
+              1
+            ],
+            "screen": [
+              622,
+              105
+            ],
+            "clip": "walk"
+          }
+        ],
+        "ghostsHidden": false,
+        "rope": {
+          "dropped": true,
+          "cell": [
+            0,
+            7
+          ],
+          "live": true,
+          "dropAtMs": 2510
+        },
+        "hunter": {
+          "stage": "caught",
+          "t": 50,
+          "cell": [
+            null,
+            null
+          ],
+          "script": "B"
+        },
+        "meter": "1.178x",
+        "phase": "game",
+        "tik": null
+      }
+    },
+    "warden-2x": {
+      "litFrac": 1,
+      "centreInk": [
+        99,
+        52,
+        58
+      ],
+      "edgeInk": [
+        129,
+        44,
+        50
+      ],
+      "centreVsEdge": 31.7,
+      "subjectScreen": [
+        795,
+        535
+      ],
+      "subjectOffsetInCrop": [
+        110,
+        110
+      ],
+      "subjectInsideCrop": true,
+      "rect": [
+        685,
+        425,
+        220,
+        220
+      ],
+      "zoom": 2,
+      "pixels": [
+        440,
+        440
+      ],
+      "note": "the warden, line-up tile (caught pose)",
+      "state": {
+        "clockMs": 67120,
+        "playerCell": [
+          28,
+          23
+        ],
+        "playerPose": {
+          "facing": "R",
+          "moving": false,
+          "frame": 0,
+          "rise": 0,
+          "walkCells": 437.3504000000114
+        },
+        "ghosts": [
+          {
+            "i": 0,
+            "cell": [
+              48,
+              21
+            ],
+            "screen": [
+              1168,
+              503
+            ],
+            "clip": "taunt#3"
+          },
+          {
+            "i": 1,
+            "cell": [
+              50,
+              27
+            ],
+            "screen": [
+              1249,
+              649
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 2,
+            "cell": [
+              9,
+              10
+            ],
+            "screen": [
+              509,
+              249
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 3,
+            "cell": [
+              15,
+              1
+            ],
+            "screen": [
+              622,
+              105
+            ],
+            "clip": "walk"
+          }
+        ],
+        "ghostsHidden": false,
+        "rope": {
+          "dropped": true,
+          "cell": [
+            0,
+            7
+          ],
+          "live": true,
+          "dropAtMs": 2510
+        },
+        "hunter": {
+          "stage": "caught",
+          "t": 50,
+          "cell": [
+            null,
+            null
+          ],
+          "script": "B"
+        },
+        "meter": "1.178x",
+        "phase": "game",
+        "tik": null
+      }
+    },
+    "detail-warden-4x": {
+      "litFrac": 1,
+      "centreInk": [
+        56,
+        46,
+        47
+      ],
+      "edgeInk": [
+        143,
+        39,
+        39
+      ],
+      "centreVsEdge": 87.1,
+      "subjectScreen": [
+        795,
+        535
+      ],
+      "subjectOffsetInCrop": [
+        55,
+        55
+      ],
+      "subjectInsideCrop": true,
+      "rect": [
+        740,
+        480,
+        110,
+        110
+      ],
+      "zoom": 4,
+      "pixels": [
+        440,
+        440
+      ],
+      "note": "THE WARDEN at 4x — material, key, rim and gloss (caught pose)",
+      "state": {
+        "clockMs": 67120,
+        "playerCell": [
+          28,
+          23
+        ],
+        "playerPose": {
+          "facing": "R",
+          "moving": false,
+          "frame": 0,
+          "rise": 0,
+          "walkCells": 437.3504000000114
+        },
+        "ghosts": [
+          {
+            "i": 0,
+            "cell": [
+              48,
+              21
+            ],
+            "screen": [
+              1168,
+              503
+            ],
+            "clip": "taunt#3"
+          },
+          {
+            "i": 1,
+            "cell": [
+              50,
+              27
+            ],
+            "screen": [
+              1249,
+              649
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 2,
+            "cell": [
+              9,
+              10
+            ],
+            "screen": [
+              509,
+              249
+            ],
+            "clip": "walk"
+          },
+          {
+            "i": 3,
+            "cell": [
+              15,
+              1
+            ],
+            "screen": [
+              622,
+              105
+            ],
+            "clip": "walk"
+          }
+        ],
+        "ghostsHidden": false,
+        "rope": {
+          "dropped": true,
+          "cell": [
+            0,
+            7
+          ],
+          "live": true,
+          "dropAtMs": 2510
+        },
+        "hunter": {
+          "stage": "caught",
+          "t": 50,
+          "cell": [
+            null,
+            null
+          ],
+          "script": "B"
+        },
+        "meter": "1.178x",
+        "phase": "game",
+        "tik": null
+      }
+    },
+    "cast-lineup-2x": {
+      "composedFrom": [
+        "thief-2x",
+        "warden-2x",
+        "ghost-cyan-2x",
+        "ghost-violet-2x",
+        "ghost-pink-2x",
+        "ghost-white-2x",
+        "rope-live-2x",
+        "rope-dead-2x"
+      ],
+      "pixels": [
+        3646,
+        498
+      ],
+      "note": "every cast member as its 2x crop, each on the board background it was photographed on — no black backing"
+    },
+    "cast-vs-plate-detail-4x": {
+      "composedFrom": [
+        "detail-thief-4x",
+        "detail-warden-approach-4x",
+        "detail-warden-4x",
+        "detail-ghost-cyan-4x",
+        "detail-ghost-violet-4x",
+        "detail-ghost-pink-4x",
+        "detail-ghost-white-4x",
+        "detail-rope-live-4x",
+        "detail-rope-dead-4x",
+        "detail-plate-lane-4x",
+        "detail-plate-ruin-4x",
+        "detail-plate-lava-4x"
+      ],
+      "pixels": [
+        5462,
+        498
+      ],
+      "note": "every cast member AND the three bare-plate materials at the SAME 4x magnification, each on its real board background — the sheet for judging material, key, rim and gloss against the map"
+    },
+    "reference-map-crops": {
+      "composedFrom": [
+        "ref-lane-2x",
+        "ref-ruin-2x",
+        "ref-lava-2x"
+      ],
+      "pixels": [
+        1376,
+        498
+      ],
+      "note": "three 220x220 crops of BARE PLATE at 2x, for material / light comparison against the cast"
+    }
+  }
+}

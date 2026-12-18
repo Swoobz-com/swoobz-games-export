@@ -1,0 +1,22 @@
+# validation-5s build log (codotty)
+Model: session runtime reports claude-opus-5-5[1m] (environment string). Jev validation: opus p.97 / conf .95 (jev-validation-response.json).
+- 16:41 start per VALIDATION-ONLY.md (user 'ja'). Adapter only; the isolated-r3 candidate is frozen (md5 of every imported dependency in MANIFEST.json). STOP/QUIET: none.
+- 16:41 start stages ['frames', 'encode', 'details', 'replay', 'verify']; candidate hash d2c944478216a6aa6f1c5911837c557e over 135 dependency files (md5 in MANIFEST.json)
+- 16:45 frames desktop: 300 full + 300 reduced PNG (chunk markers keyed by candidate hash d2c9444782)
+- 16:52 frames phone: 300 full + 300 reduced PNG (chunk markers keyed by candidate hash d2c9444782)
+- 16:52 encode: 6 MP4 in video/ with the r3 recipe: -c:v libx264 -preset slow -crf 1 -x264-params aq-mode=0:psy-rd=0.0,0.0 -g 720 -keyint_min 720 -sc_threshold 0 -bf 2 -vf scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -profile:v high -movflags +faststart
+- 16:52 details: 2 clips cut from video/desktop-full.mp4 (x3 nearest): {"fE-root-orb": [26, 530, 148, 672], "P1-steam": [1302, 36, 1356, 110]}
+- 16:53 replay: {"desktop/f0000": true, "desktop/f0150": true, "desktop/f0299": true, "phone/f0000": true, "phone/f0150": true, "phone/f0299": true, "assets/fA": true, "assets/fE": true, "assets/fB": true}
+- 16:53 verify: MANIFEST.json written; dependency files changed during the run: none
+- 16:54 checkpoint COMPLETE (about 13 min, one renderer at a time). No own process is left: ffmpeg was waited/killed in finally, and no server was started.
+  - Outputs: video/ has 6 MP4s (desktop, phone, fixed-crop x full/reduced) plus 2 details. Each is 300 frames at 60 fps, yuv420p, BT.709 matrix/transfer/primaries tagged, limited range, 1 keyframe.
+  - Lossless frames: frames/*/f0000-f0299.png (6 x 300). Pixel md5 per frame is in chunks/*-d2c9444782.json.
+  - Replay: 6 of 6 re-rendered sample frames are byte-identical to the saved PNGs. The in-memory candidate assets equal the saved isolated-r3 masks (fA/fB/fE).
+  - Dependencies: 135 files hashed before/after (MANIFEST.json), 0 changed. The three game js md5s are unchanged. No file outside validation-5s/ is newer than the start stamp.
+- Caveats, reported as found and not fixed:
+  - Decoded vs lossless PNG: max abs RGB 107-130 on every view. Full and reduced show the SAME max, so this is the shared 4:2:0 chroma coding of saturated edges, not a new-layer effect. Means are 1.6-2.4.
+  - The candidate's hotspot rule acts in every frame: at most 27 rock-class pixels reset to baseline per frame, at most 8 non-occlusion identity resets per frame (chunks/*.json, hotspot_guard).
+  - The fixed crop is a Lanczos resample of the desktop frames to the phone CSS scale; it is not new phone art.
+  - The phone view is the existing phone framing pasted into the captured page; it is not a device capture.
+- NOT run here (independent stage): decoded hotspot/lane/flash (general + red) gates, visual/aliveness review, live playback, real phone.
+- Resume/regenerate: set PYTHONDONTWRITEBYTECODE=1; python validation-5s/render-validation.py frames encode details replay verify. Chunks keyed by candidate hash are skipped; delete video/*.mp4 to re-encode.

@@ -1,0 +1,256 @@
+{
+ "rows": [
+  {
+   "vp": "desktop",
+   "arm": "before-911f7ebe",
+   "pageErrors": [],
+   "ready": true,
+   "loadMs": 2376.5,
+   "totalMiB": 9.526,
+   "byKindMiB": {
+    "clean-patch": 0.275,
+    "layer-stone": 0.022,
+    "mask-alpha": 0.287,
+    "pool-native": 1.58,
+    "pool-inner": 1.149,
+    "pool-full": 1.149,
+    "static-layer": 1.994,
+    "layer-stem": 0.125,
+    "layer-cap": 0.098,
+    "layer-sheet": 0.422,
+    "layer-ring": 0.422,
+    "sprite": 0.259,
+    "pool-surface": 0.375,
+    "pool-scratch": 0.375,
+    "pool-output": 0.375,
+    "halo": 0.14,
+    "group-canvas": 0.24,
+    "group-output": 0.24
+   },
+   "cut": [],
+   "zones": [
+    {
+     "id": "zone1",
+     "ready": true,
+     "cacheBuilt": true
+    },
+    {
+     "id": "zone2",
+     "ready": true,
+     "cacheBuilt": true
+    }
+   ],
+   "notes": [
+    "lane cut: 18 lane cells subtracted from the flow of 989,241",
+    "lane cut: 5 lane cells subtracted from the flow of 1331,234",
+    "flow exclude: 1 footprints subtracted from the flow of 1331,234",
+    "lane cut: 21 lane cells subtracted from the flow of 1512,239",
+    "flow exclude: 1 footprints subtracted from the flow of 1512,239",
+    "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+    "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+    "flow exclude: 5 footprints subtracted from the flow of 1910,542"
+   ]
+  },
+  {
+   "vp": "desktop",
+   "arm": "after-worktree",
+   "pageErrors": [],
+   "ready": true,
+   "settled": true,
+   "settleMs": 2198,
+   "loadMs": 2098.3,
+   "inflight": 0,
+   "totalMiB": 9.586,
+   "byKindMiB": {
+    "clean-patch": 0.275,
+    "layer-stone": 0.022,
+    "mask-alpha": 0.287,
+    "pool-native": 1.58,
+    "pool-inner": 1.149,
+    "pool-full": 1.149,
+    "static-layer": 1.994,
+    "sprite": 0.259,
+    "layer-stem": 0.125,
+    "layer-cap": 0.098,
+    "layer-sheet": 0.422,
+    "layer-ring": 0.422,
+    "pool-surface": 0.375,
+    "pool-scratch": 0.375,
+    "pool-output": 0.375,
+    "halo": 0.14,
+    "group-canvas": 0.24,
+    "group-output": 0.24,
+    "steam-cut": 0.06
+   },
+   "cut": [
+    "zone2:steam-cut:steam 98x160 62720"
+   ],
+   "zones": [
+    {
+     "id": "zone1",
+     "ready": true,
+     "joinMs": 2198,
+     "finished": true,
+     "inflight": 0,
+     "cacheBuilt": true,
+     "wd": {
+      "progress": 171,
+      "idleTicks": 0,
+      "maxGapMs": 1729,
+      "done": true
+     }
+    },
+    {
+     "id": "zone2",
+     "ready": true,
+     "joinMs": 2098,
+     "finished": true,
+     "inflight": 0,
+     "cacheBuilt": true,
+     "wd": {
+      "progress": 14,
+      "idleTicks": 0,
+      "maxGapMs": 1729,
+      "done": true
+     }
+    }
+   ],
+   "notes": [
+    "lane cut: 18 lane cells subtracted from the flow of 989,241",
+    "lane cut: 5 lane cells subtracted from the flow of 1331,234",
+    "flow exclude: 1 footprints subtracted from the flow of 1331,234",
+    "lane cut: 21 lane cells subtracted from the flow of 1512,239",
+    "flow exclude: 1 footprints subtracted from the flow of 1512,239",
+    "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+    "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+    "flow exclude: 5 footprints subtracted from the flow of 1910,542"
+   ]
+  },
+  {
+   "vp": "phone",
+   "arm": "before-911f7ebe",
+   "pageErrors": [],
+   "ready": true,
+   "loadMs": 1402.4,
+   "totalMiB": 30.903,
+   "byKindMiB": {
+    "clean-patch": 0.275,
+    "layer-stone": 0.022,
+    "layer-stem": 0.125,
+    "layer-cap": 0.098,
+    "layer-sheet": 0.422,
+    "layer-ring": 0.422,
+    "mask-alpha": 0.287,
+    "pool-native": 1.58,
+    "pool-inner": 1.149,
+    "pool-full": 1.149,
+    "static-layer": 1.994,
+    "sprite": 0.259,
+    "pool-surface": 4.984,
+    "pool-scratch": 4.984,
+    "pool-output": 4.984,
+    "halo": 1.846,
+    "group-canvas": 3.161,
+    "group-output": 3.161
+   },
+   "cut": [],
+   "zones": [
+    {
+     "id": "zone1",
+     "ready": true,
+     "cacheBuilt": true
+    },
+    {
+     "id": "zone2",
+     "ready": true,
+     "cacheBuilt": true
+    }
+   ],
+   "notes": [
+    "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+    "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+    "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+    "lane cut: 18 lane cells subtracted from the flow of 989,241",
+    "lane cut: 5 lane cells subtracted from the flow of 1331,234",
+    "flow exclude: 1 footprints subtracted from the flow of 1331,234",
+    "lane cut: 21 lane cells subtracted from the flow of 1512,239",
+    "flow exclude: 1 footprints subtracted from the flow of 1512,239"
+   ]
+  },
+  {
+   "vp": "phone",
+   "arm": "after-worktree",
+   "pageErrors": [],
+   "ready": true,
+   "settled": true,
+   "settleMs": 2086,
+   "loadMs": 2065.1,
+   "inflight": 0,
+   "totalMiB": 31.622,
+   "byKindMiB": {
+    "clean-patch": 0.275,
+    "layer-stone": 0.022,
+    "layer-stem": 0.125,
+    "layer-cap": 0.098,
+    "layer-sheet": 0.422,
+    "layer-ring": 0.422,
+    "mask-alpha": 0.287,
+    "pool-native": 1.58,
+    "pool-inner": 1.149,
+    "pool-full": 1.149,
+    "static-layer": 1.994,
+    "sprite": 0.259,
+    "pool-surface": 4.967,
+    "pool-scratch": 4.967,
+    "pool-output": 4.967,
+    "halo": 1.84,
+    "group-canvas": 3.156,
+    "group-output": 3.156,
+    "steam-cut": 0.788
+   },
+   "cut": [
+    "zone2:steam-cut:steam 355x582 826440"
+   ],
+   "zones": [
+    {
+     "id": "zone1",
+     "ready": true,
+     "joinMs": 2064,
+     "finished": true,
+     "inflight": 0,
+     "cacheBuilt": true,
+     "wd": {
+      "progress": 171,
+      "idleTicks": 0,
+      "maxGapMs": 830,
+      "done": true
+     }
+    },
+    {
+     "id": "zone2",
+     "ready": true,
+     "joinMs": 2086,
+     "finished": true,
+     "inflight": 0,
+     "cacheBuilt": true,
+     "wd": {
+      "progress": 14,
+      "idleTicks": 0,
+      "maxGapMs": 837,
+      "done": true
+     }
+    }
+   ],
+   "notes": [
+    "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+    "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+    "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+    "lane cut: 18 lane cells subtracted from the flow of 989,241",
+    "lane cut: 5 lane cells subtracted from the flow of 1331,234",
+    "flow exclude: 1 footprints subtracted from the flow of 1331,234",
+    "lane cut: 21 lane cells subtracted from the flow of 1512,239",
+    "flow exclude: 1 footprints subtracted from the flow of 1512,239"
+   ]
+  }
+ ]
+}

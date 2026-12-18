@@ -1,0 +1,21 @@
+{
+  "candidate_for_failed_preview": {
+    "type": "choice",
+    "choice": "proof1_graded",
+    "confidence": 0.99,
+    "probabilities": {
+      "proof1_graded": 0.99,
+      "proof2": 0.01
+    }
+  },
+  "delivery_status": {
+    "type": "choice",
+    "choice": "partial_failed_candidate",
+    "confidence": 0.98,
+    "probabilities": {
+      "partial_failed_candidate": 0.99,
+      "no_work": 0.01,
+      "pass": 0
+    }
+  }
+}

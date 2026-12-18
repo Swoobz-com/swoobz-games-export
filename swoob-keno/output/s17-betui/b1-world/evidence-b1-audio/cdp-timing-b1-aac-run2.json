@@ -1,0 +1,476 @@
+{
+ "label": "b1-aac-run2",
+ "extra": "&bedfmt=aac",
+ "rounds": [
+  {
+   "turbo": false,
+   "beforeGesture": {
+    "allBytes": 2539603,
+    "allRequests": 90,
+    "audioBytes": 0,
+    "audio": [],
+    "moduleData": "idle",
+    "moduleFiles": [],
+    "ctx": "suspended",
+    "played": 0
+   },
+   "afterGesture": {
+    "audioBytes": 1657924,
+    "audio": [
+     {
+      "url": "/audio-b1/sfx/sfx_01_raft_press.wav",
+      "bytes": 18047
+     },
+     {
+      "url": "/audio-b1/sfx/sfx_02_raft_break.wav",
+      "bytes": 32447
+     },
+     {
+      "url": "/audio-b1/sfx/sfx_03_boat_land.wav",
+      "bytes": 28607
+     },
+     {
+      "url": "/audio-b1/sfx/sfx_04_cannon.wav",
+      "bytes": 19487
+     },
+     {
+      "url": "/audio-b1/sfx/sfx_05_boat_hit.wav",
+      "bytes": 33503
+     },
+     {
+      "url": "/audio-b1/sfx/sfx_06_boat_sink.wav",
+      "bytes": 43487
+     },
+     {
+      "url": "/audio-b1/sfx/sfx_08a_lid_hinge.wav",
+      "bytes": 11807
+     },
+     {
+      "url": "/audio-b1/sfx/sfx_07_chest_surface.wav",
+      "bytes": 53183
+     },
+     {
+      "url": "/audio-b1/sfx/sfx_08b_coin_jingle.wav",
+      "bytes": 38783
+     },
+     {
+      "url": "/audio-b1/sfx/sfx_08c_lid_hinge_turbo.wav",
+      "bytes": 7453
+     },
+     {
+      "url": "/audio-b1/aac/amb_harbour_loop.m4a",
+      "bytes": 291831
+     },
+     {
+      "url": "/audio-b1/aac/mus_a_cozy_harbour_loop.m4a",
+      "bytes": 539867
+     },
+     {
+      "url": "/audio-b1/aac/mus_b_playful_adventure_loop.m4a",
+      "bytes": 539422
+     }
+    ],
+    "format": "aac",
+    "formats": [
+     "aac"
+    ]
+   },
+   "firstCues": [
+    {
+     "cue": "GESTURE",
+     "at": 4451
+    },
+    {
+     "cue": "BREAK",
+     "status": "played",
+     "at": 4452
+    },
+    {
+     "cue": "LAND",
+     "status": "played",
+     "at": 4452
+    },
+    {
+     "cue": "PRESS",
+     "status": "played",
+     "at": 4483
+    }
+   ],
+   "poll": [
+    {
+     "t": 33,
+     "k": "none|idle|0"
+    },
+    {
+     "t": 492,
+     "k": "suspended|idle|0"
+    },
+    {
+     "t": 4523,
+     "k": "suspended|loading|0"
+    },
+    {
+     "t": 4589,
+     "k": "running|loading|0"
+    },
+    {
+     "t": 4602,
+     "k": "running|loading|10"
+    },
+    {
+     "t": 4648,
+     "k": "running|loading|11"
+    },
+    {
+     "t": 4708,
+     "k": "running|loading|12"
+    },
+    {
+     "t": 4822,
+     "k": "running|loading|13"
+    },
+    {
+     "t": 4946,
+     "k": "running|ready|13"
+    }
+   ],
+   "counts": {
+    "CANNON:played": 10,
+    "DRAWN:played": 7,
+    "HIT:played": 3,
+    "CHEST:played": 3,
+    "SINK:played": 3,
+    "HINGE:played": 3,
+    "JINGLE:played": 1
+   },
+   "timing": {
+    "perCue": {
+     "CANNON": {
+      "n": 10,
+      "min": 0,
+      "med": 0,
+      "max": 0
+     },
+     "DRAWN": {
+      "n": 7,
+      "min": 0,
+      "med": 0,
+      "max": 0
+     },
+     "HIT": {
+      "n": 3,
+      "min": 0,
+      "med": 0,
+      "max": 0
+     },
+     "CHEST": {
+      "n": 3,
+      "min": 0.45,
+      "med": 0.94,
+      "max": 1.89
+     },
+     "SINK": {
+      "n": 3,
+      "min": 0,
+      "med": 0,
+      "max": 0
+     },
+     "HINGE": {
+      "n": 3,
+      "min": 0,
+      "med": 30,
+      "max": 60
+     },
+     "JINGLE": {
+      "n": 1,
+      "min": 0,
+      "med": 0,
+      "max": 0
+     }
+    },
+    "raw": {
+     "CANNON": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "DRAWN": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "HIT": [
+      0,
+      0,
+      0
+     ],
+     "CHEST": [
+      0.45,
+      0.94,
+      1.89
+     ],
+     "SINK": [
+      0,
+      0,
+      0
+     ],
+     "HINGE": [
+      0,
+      30,
+      60
+     ],
+     "JINGLE": [
+      0
+     ]
+    }
+   },
+   "errors": []
+  },
+  {
+   "turbo": true,
+   "beforeGesture": {
+    "allBytes": 2539603,
+    "allRequests": 90,
+    "audioBytes": 0,
+    "audio": [],
+    "moduleData": "idle",
+    "moduleFiles": [],
+    "ctx": "suspended",
+    "played": 0
+   },
+   "afterGesture": {
+    "audioBytes": 1657924,
+    "audio": [
+     {
+      "url": "/audio-b1/sfx/sfx_03_boat_land.wav",
+      "bytes": 28607
+     },
+     {
+      "url": "/audio-b1/sfx/sfx_01_raft_press.wav",
+      "bytes": 18047
+     },
+     {
+      "url": "/audio-b1/sfx/sfx_04_cannon.wav",
+      "bytes": 19487
+     },
+     {
+      "url": "/audio-b1/sfx/sfx_05_boat_hit.wav",
+      "bytes": 33503
+     },
+     {
+      "url": "/audio-b1/sfx/sfx_02_raft_break.wav",
+      "bytes": 32447
+     },
+     {
+      "url": "/audio-b1/sfx/sfx_06_boat_sink.wav",
+      "bytes": 43487
+     },
+     {
+      "url": "/audio-b1/sfx/sfx_07_chest_surface.wav",
+      "bytes": 53183
+     },
+     {
+      "url": "/audio-b1/sfx/sfx_08a_lid_hinge.wav",
+      "bytes": 11807
+     },
+     {
+      "url": "/audio-b1/sfx/sfx_08b_coin_jingle.wav",
+      "bytes": 38783
+     },
+     {
+      "url": "/audio-b1/sfx/sfx_08c_lid_hinge_turbo.wav",
+      "bytes": 7453
+     },
+     {
+      "url": "/audio-b1/aac/amb_harbour_loop.m4a",
+      "bytes": 291831
+     },
+     {
+      "url": "/audio-b1/aac/mus_a_cozy_harbour_loop.m4a",
+      "bytes": 539867
+     },
+     {
+      "url": "/audio-b1/aac/mus_b_playful_adventure_loop.m4a",
+      "bytes": 539422
+     }
+    ],
+    "format": "aac",
+    "formats": [
+     "aac"
+    ]
+   },
+   "firstCues": [
+    {
+     "cue": "GESTURE",
+     "at": 3543
+    },
+    {
+     "cue": "BREAK",
+     "status": "played",
+     "at": 3544
+    },
+    {
+     "cue": "LAND",
+     "status": "played",
+     "at": 3544
+    },
+    {
+     "cue": "PRESS",
+     "status": "played",
+     "at": 3567
+    }
+   ],
+   "poll": [
+    {
+     "t": 28,
+     "k": "none|idle|0"
+    },
+    {
+     "t": 247,
+     "k": "suspended|idle|0"
+    },
+    {
+     "t": 3469,
+     "k": "running|idle|0"
+    },
+    {
+     "t": 3595,
+     "k": "running|loading|0"
+    },
+    {
+     "t": 3628,
+     "k": "running|loading|10"
+    },
+    {
+     "t": 3651,
+     "k": "running|loading|11"
+    },
+    {
+     "t": 3706,
+     "k": "running|loading|12"
+    },
+    {
+     "t": 3788,
+     "k": "running|loading|13"
+    },
+    {
+     "t": 3869,
+     "k": "running|ready|13"
+    }
+   ],
+   "counts": {
+    "CANNON:played": 10,
+    "DRAWN:played": 7,
+    "HIT:played": 3,
+    "CHEST:played": 3,
+    "SINK:played": 3,
+    "HINGE:played": 3,
+    "JINGLE:played": 1
+   },
+   "timing": {
+    "perCue": {
+     "CANNON": {
+      "n": 10,
+      "min": 0,
+      "med": 0,
+      "max": 0
+     },
+     "DRAWN": {
+      "n": 7,
+      "min": 0,
+      "med": 0,
+      "max": 0
+     },
+     "HIT": {
+      "n": 3,
+      "min": 0,
+      "med": 0,
+      "max": 0
+     },
+     "CHEST": {
+      "n": 3,
+      "min": 0,
+      "med": 0,
+      "max": 0
+     },
+     "SINK": {
+      "n": 3,
+      "min": 0,
+      "med": 0,
+      "max": 0
+     },
+     "HINGE": {
+      "n": 3,
+      "min": 0,
+      "med": 30,
+      "max": 60
+     },
+     "JINGLE": {
+      "n": 1,
+      "min": 0,
+      "med": 0,
+      "max": 0
+     }
+    },
+    "raw": {
+     "CANNON": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "DRAWN": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "HIT": [
+      0,
+      0,
+      0
+     ],
+     "CHEST": [
+      0,
+      0,
+      0
+     ],
+     "SINK": [
+      0,
+      0,
+      0
+     ],
+     "HINGE": [
+      0,
+      30,
+      60
+     ],
+     "JINGLE": [
+      0
+     ]
+    }
+   },
+   "errors": []
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+{
+ "model": "jev-1.13.0",
+ "answers": {
+  "route": {
+   "type": "choice",
+   "choice": "claude-opus-5-5",
+   "confidence": 0.75,
+   "probabilities": {
+    "claude-opus-5-5": 0.8200000000000001,
+    "claude-sonnet-5": 0.18,
+    "claude-opus-5": 0.0,
+    "claude-fable-5-1": 0.0
+   }
+  },
+  "agent": {
+   "type": "choice",
+   "choice": "gateotty",
+   "confidence": 1.0,
+   "probabilities": {
+    "gateotty": 1.0,
+    "verotty": 0.0,
+    "animotty": 0.0,
+    "rigotty": 0.0
+   }
+  },
+  "judgement": {
+   "type": "noul",
+   "noul": 0.66
+  }
+ },
+ "usage": {
+  "input_tokens": 709,
+  "output_tokens": 147
+ }
+}

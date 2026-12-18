@@ -1,0 +1,112 @@
+{
+ "bl": {
+  "rest_vs_d14": {
+   "max_abs_rgb": 105.0,
+   "mean_abs_rgb_region": 0.5078,
+   "px_dL_gt8": 1493,
+   "px_dL_gt2": 2821,
+   "carriage_px": 26976
+  },
+  "carriage_best_integer_shift": {
+   "dx": 0,
+   "dy": 0,
+   "mean_abs_err_opaque": 2.252
+  },
+  "revealed_px_at_peak": 7385,
+  "fringe_dL_by_ring": {
+   "light": {
+    "ring0": 41.44,
+    "ring1": 16.98,
+    "ring2": 9.57,
+    "ring3": 7.78,
+    "inner_self_variation": 6.62
+   },
+   "dark": {
+    "ring0": 23.86,
+    "ring1": 13.64,
+    "ring2": 9.57,
+    "ring3": 7.78,
+    "inner_self_variation": 6.62
+   }
+  },
+  "partial_alpha_px": 550,
+  "partial_alpha_band_width_px": 0.699,
+  "stone_contamination_by_ring": {
+   "ring0": {
+    "S_mean": 0.594,
+    "stone_like_pct": 0.77
+   },
+   "ring1": {
+    "S_mean": 0.566,
+    "stone_like_pct": 0.15
+   },
+   "ring2": {
+    "S_mean": 0.577,
+    "stone_like_pct": 0.13
+   },
+   "ring3": {
+    "S_mean": 0.592,
+    "stone_like_pct": 0.31
+   },
+   "interior": {
+    "S_mean": 0.634,
+    "stone_like_pct": 0.2
+   }
+  }
+ },
+ "br": {
+  "rest_vs_d14": {
+   "max_abs_rgb": 144.0,
+   "mean_abs_rgb_region": 0.5337,
+   "px_dL_gt8": 1330,
+   "px_dL_gt2": 2395,
+   "carriage_px": 27125
+  },
+  "carriage_best_integer_shift": {
+   "dx": 0,
+   "dy": 0,
+   "mean_abs_err_opaque": 2.541
+  },
+  "revealed_px_at_peak": 7510,
+  "fringe_dL_by_ring": {
+   "light": {
+    "ring0": 40.52,
+    "ring1": 14.98,
+    "ring2": 7.95,
+    "ring3": 6.32,
+    "inner_self_variation": 5.53
+   },
+   "dark": {
+    "ring0": 20.68,
+    "ring1": 10.61,
+    "ring2": 7.95,
+    "ring3": 6.32,
+    "inner_self_variation": 5.53
+   }
+  },
+  "partial_alpha_px": 555,
+  "partial_alpha_band_width_px": 0.708,
+  "stone_contamination_by_ring": {
+   "ring0": {
+    "S_mean": 0.577,
+    "stone_like_pct": 0.15
+   },
+   "ring1": {
+    "S_mean": 0.55,
+    "stone_like_pct": 0.0
+   },
+   "ring2": {
+    "S_mean": 0.553,
+    "stone_like_pct": 1.04
+   },
+   "ring3": {
+    "S_mean": 0.567,
+    "stone_like_pct": 1.1
+   },
+   "interior": {
+    "S_mean": 0.586,
+    "stone_like_pct": 0.27
+   }
+  }
+ }
+}

@@ -1,0 +1,75 @@
+{
+ "mode": "new",
+ "phone": false,
+ "headed": false,
+ "served": {
+  "mode": "new",
+  "envGlobal": true,
+  "scripts": [
+   "js/envworld.js",
+   "js/xlmath.js",
+   "js/xlround.js",
+   "js/boardxl-map.js",
+   "js/boardxl.js",
+   "js/xlplay.js",
+   "js/xlmobile.js"
+  ]
+ },
+ "frames": 3008,
+ "screencastSpanS": 30.234063148498535,
+ "screencastFps": 99.45735659910241,
+ "wallS": 30.667,
+ "marks": [
+  {
+   "what": "space (start round)",
+   "wallMs": 11
+  },
+  {
+   "what": "placeAt(47,9) stand",
+   "wallMs": 26
+  },
+  {
+   "what": "walk start",
+   "wallMs": 6033
+  },
+  {
+   "what": "walk end; placeAt(49,9) stand",
+   "wallMs": 23252
+  },
+  {
+   "what": "end",
+   "wallMs": 30252
+  }
+ ],
+ "info": {
+  "rafFrames": 4571,
+  "fiMean": 6.707328812076085,
+  "fiP50": 5.5,
+  "fiP95": 11.100000000002183,
+  "fiMax": 23.899999999999636,
+  "walkLog": [
+   [
+    49,
+    9,
+    10780
+   ],
+   [
+    49,
+    14,
+    12344
+   ],
+   [
+    55,
+    14,
+    13242
+   ]
+  ],
+  "roundPhase": "runup",
+  "banner": "",
+  "census": {
+   "totalMiB": 6.899,
+   "cacheKey": "5346x2984"
+  }
+ },
+ "errors": []
+}

@@ -1,0 +1,97 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><title>Swoobah Man · licht ronde 3</title><style>body{background:#0e0b12;color:#e8e2ea;font:14px/1.45 system-ui,sans-serif;margin:18px}h1{font-size:20px}h2{font-size:17px;margin-top:32px;border-bottom:1px solid #3a3040}h3{font-size:14px;margin:12px 0 4px}.grid{display:grid;gap:10px}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}figure{margin:0;padding:4px;border:2px solid transparent}figure.pick{border-color:#ffb347;background:#231a14}figcaption{font-size:12px;color:#b9aebf;margin:3px 0}img{max-width:100%;display:block}img.px{image-rendering:pixelated}.small{max-width:420px}.status{background:#1b1520;border:1px solid #5a4a62;padding:10px 14px;border-radius:6px}table{border-collapse:collapse;font-size:12px}td,th{border:1px solid #3a3040;padding:3px 6px;text-align:right}th{background:#221a28}td:first-child,th:first-child{text-align:left}.ok{color:#8fe08f}.bad{color:#ff8a7a}.warn{color:#ffd27a}.note{color:#b9aebf;font-size:12px}.scroll{overflow-x:auto}</style></head><body>
+<h1>Swoobah Man · omgevingslicht — ronde 3: één gerichte duw op C</h1>
+<div class="status"><b>Status:</b> ronde 3, gebouwd 2026-09-28 17:24. Ronde 2 was geverifieerd (PASS) en C gekozen, maar C leek op 1:1 te veel op NU. Alleen C is opnieuw gemaakt; NU, A en B zijn byte-gelijk overgenomen uit ronde 2. <b>Nog niet geverifieerd of beoordeeld.</b> Geen spelcode gewijzigd.<br><b>Wat C nu doet:</b> twee lagen lava — het grote vlak dieper rood-oranje (L* 53.8 → 47.7), de hotspots zijn de eigen felste scheurcellen van het schilderij midden in de poelen, als gloed naar geel-oranje (verschil hotspot–vlak 12.2 → 25.2 L*). Alleen het looppad is donkerder (L* 28.3 → 24.8). De rand naast de lava volgt nu de baan zonder naad. <b>Voorstel (geen huidige engine):</b> de warme lava-weerkaatsing op de obsidiaan bewaker wordt een dunne rand aan de lavakant (~31 % van de huidige vulling), goudrand en vizier ongemoeid.<br><b>Poorten voor C (steen blijft steen, lava blijft geschilderd, keien donker, niet bruin):</b> <span class="ok">gehaald</span>.</div>
+<h2>1 · Het hele bord: NU · A · C (bewaker obsidiaan)</h2><div class="grid g3">
+<figure class=""><figcaption>NU (referentie)</figcaption><a href="img-r3/full-desktop-now-obsidian.png"><img src="img-r3/full-desktop-now-obsidian.png"></a></figure>
+<figure class=""><figcaption>A · donkere baan, cast opgelicht</figcaption><a href="img-r3/full-desktop-A-obsidian.png"><img src="img-r3/full-desktop-A-obsidian.png"></a></figure>
+<figure class="pick"><figcaption>C ronde 3 · aanbeveling art director (wacht op verificatie)</figcaption><a href="img-r3/full-desktop-C-obsidian.png"><img src="img-r3/full-desktop-C-obsidian.png"></a></figure>
+</div><figure class="small"><figcaption>B · afgewezen (ter vergelijking, klein)</figcaption><img src="img-r3/full-desktop-B-obsidian.png"></figure>
+<h2>2 · Contexten op spelgrootte (1:1) en 3×</h2>
+<h3>Donkere baan (dief + bewaker) — 1:1</h3><div class="grid g3">
+<figure class=""><figcaption>now</figcaption><img src="img-r3/ctx-a_dark_lane-now-obsidian-1x.png"></figure>
+<figure class=""><figcaption>A</figcaption><img src="img-r3/ctx-a_dark_lane-A-obsidian-1x.png"></figure>
+<figure class="pick"><figcaption>C</figcaption><img src="img-r3/ctx-a_dark_lane-C-obsidian-1x.png"></figure>
+</div><h3>Donkere baan (dief + bewaker) — 3×</h3><div class="scroll"><div class="grid g3">
+<figure class=""><figcaption>now</figcaption><img class="px" src="img-r3/ctx-a_dark_lane-now-obsidian-3x.png"></figure>
+<figure class=""><figcaption>A</figcaption><img class="px" src="img-r3/ctx-a_dark_lane-A-obsidian-3x.png"></figure>
+<figure class="pick"><figcaption>C</figcaption><img class="px" src="img-r3/ctx-a_dark_lane-C-obsidian-3x.png"></figure>
+</div></div>
+<h3>Naast fel lava (roze, cyaan, wit) — 1:1</h3><div class="grid g3">
+<figure class=""><figcaption>now</figcaption><img src="img-r3/ctx-b_bright_lava-now-obsidian-1x.png"></figure>
+<figure class=""><figcaption>A</figcaption><img src="img-r3/ctx-b_bright_lava-A-obsidian-1x.png"></figure>
+<figure class="pick"><figcaption>C</figcaption><img src="img-r3/ctx-b_bright_lava-C-obsidian-1x.png"></figure>
+</div><h3>Naast fel lava (roze, cyaan, wit) — 3×</h3><div class="scroll"><div class="grid g3">
+<figure class=""><figcaption>now</figcaption><img class="px" src="img-r3/ctx-b_bright_lava-now-obsidian-3x.png"></figure>
+<figure class=""><figcaption>A</figcaption><img class="px" src="img-r3/ctx-b_bright_lava-A-obsidian-3x.png"></figure>
+<figure class="pick"><figcaption>C</figcaption><img class="px" src="img-r3/ctx-b_bright_lava-C-obsidian-3x.png"></figure>
+</div></div>
+<h3>Drukke kruising (dief, cyaan, violet) — 1:1</h3><div class="grid g3">
+<figure class=""><figcaption>now</figcaption><img src="img-r3/ctx-c_busy_crossing-now-obsidian-1x.png"></figure>
+<figure class=""><figcaption>A</figcaption><img src="img-r3/ctx-c_busy_crossing-A-obsidian-1x.png"></figure>
+<figure class="pick"><figcaption>C</figcaption><img src="img-r3/ctx-c_busy_crossing-C-obsidian-1x.png"></figure>
+</div><h3>Drukke kruising (dief, cyaan, violet) — 3×</h3><div class="scroll"><div class="grid g3">
+<figure class=""><figcaption>now</figcaption><img class="px" src="img-r3/ctx-c_busy_crossing-now-obsidian-3x.png"></figure>
+<figure class=""><figcaption>A</figcaption><img class="px" src="img-r3/ctx-c_busy_crossing-A-obsidian-3x.png"></figure>
+<figure class="pick"><figcaption>C</figcaption><img class="px" src="img-r3/ctx-c_busy_crossing-C-obsidian-3x.png"></figure>
+</div></div>
+<h3>Bewaker naast fel lava — 1:1</h3><div class="grid g3">
+<figure class=""><figcaption>now</figcaption><img src="img-r3/ctx-d_warden_lava-now-obsidian-1x.png"></figure>
+<figure class=""><figcaption>A</figcaption><img src="img-r3/ctx-d_warden_lava-A-obsidian-1x.png"></figure>
+<figure class="pick"><figcaption>C</figcaption><img src="img-r3/ctx-d_warden_lava-C-obsidian-1x.png"></figure>
+</div><h3>Bewaker naast fel lava — 3×</h3><div class="scroll"><div class="grid g3">
+<figure class=""><figcaption>now</figcaption><img class="px" src="img-r3/ctx-d_warden_lava-now-obsidian-3x.png"></figure>
+<figure class=""><figcaption>A</figcaption><img class="px" src="img-r3/ctx-d_warden_lava-A-obsidian-3x.png"></figure>
+<figure class="pick"><figcaption>C</figcaption><img class="px" src="img-r3/ctx-d_warden_lava-C-obsidian-3x.png"></figure>
+</div></div>
+<h2>3 · Bewaker brons vs obsidiaan (3×), beide plekken</h2><p class="note">In C ronde 3 is de obsidiaan bewaker naast lava getekend met de VOORGESTELDE dunne lava-rand (rand 3.26 px, 31 % van de huidige warme vulling; goudrand en rood vizier uitgezonderd). NU, A en B tonen de huidige engine-regel (drie banden, onderste derde volledig warm). Dit is een voorstel voor een engine-wijziging, niet wat het spel nu doet.</p>
+<h3>donkere baan: brons | obsidiaan</h3><div class="grid g3">
+<figure class=""><figcaption>now</figcaption><div class="grid g2"><img class="px" src="img-r3/warden-now-bronze-3x.png"><img class="px" src="img-r3/warden-now-obsidian-3x.png"></div></figure>
+<figure class=""><figcaption>A</figcaption><div class="grid g2"><img class="px" src="img-r3/warden-A-bronze-3x.png"><img class="px" src="img-r3/warden-A-obsidian-3x.png"></div></figure>
+<figure class="pick"><figcaption>C</figcaption><div class="grid g2"><img class="px" src="img-r3/warden-C-bronze-3x.png"><img class="px" src="img-r3/warden-C-obsidian-3x.png"></div></figure>
+</div>
+<h3>naast fel lava: brons | obsidiaan</h3><div class="grid g3">
+<figure class=""><figcaption>now</figcaption><div class="grid g2"><img class="px" src="img-r3/wardenlava-now-bronze-3x.png"><img class="px" src="img-r3/wardenlava-now-obsidian-3x.png"></div></figure>
+<figure class=""><figcaption>A</figcaption><div class="grid g2"><img class="px" src="img-r3/wardenlava-A-bronze-3x.png"><img class="px" src="img-r3/wardenlava-A-obsidian-3x.png"></div></figure>
+<figure class="pick"><figcaption>C</figcaption><div class="grid g2"><img class="px" src="img-r3/wardenlava-C-bronze-3x.png"><img class="px" src="img-r3/wardenlava-C-obsidian-3x.png"></div></figure>
+</div>
+<h2>4 · Telefoon (390×844)</h2><div class="grid g3">
+<figure class=""><figcaption>now</figcaption><img src="img-r3/phone-now-obsidian-css.png" style="width:390px;max-width:100%"></figure>
+<figure class=""><figcaption>A</figcaption><img src="img-r3/phone-A-obsidian-css.png" style="width:390px;max-width:100%"></figure>
+<figure class="pick"><figcaption>C</figcaption><img src="img-r3/phone-C-obsidian-css.png" style="width:390px;max-width:100%"></figure>
+</div><div class="grid g3">
+<figure class=""><figcaption>now · 1:1 apparaatpixels</figcaption><img class="px" src="img-r3/phone-now-obsidian-dev1x.png"></figure>
+<figure class=""><figcaption>A · 1:1 apparaatpixels</figcaption><img class="px" src="img-r3/phone-A-obsidian-dev1x.png"></figure>
+<figure class="pick"><figcaption>C · 1:1 apparaatpixels</figcaption><img class="px" src="img-r3/phone-C-obsidian-dev1x.png"></figure>
+</div>
+<h2>5 · De poorten in gewone woorden (NU · C ronde 2 → C ronde 3)</h2><div class="scroll"><table><tr><th>Wat we meten</th><th>Doel</th><th>NU</th><th>C r2</th><th>C r3</th></tr>
+<tr><td>Steen 1–3 px naast de lava die lavakleurig wordt (%)</td><td>max NU + 1</td><td>0.00</td><td>0.00</td><td>0.00</td></tr>
+<tr><td>Steen 4–7 px naast de lava die lavakleurig wordt (%)</td><td>max NU + 1</td><td>0.00</td><td>0.00</td><td>0.00</td></tr>
+<tr><td>Lava-oppervlak gelijk aan NU (overlap)</td><td>≥ 0,97</td><td>1.000</td><td>0.985</td><td>0.973</td></tr>
+<tr><td>Fijne scheurtjes gelijk aan NU (correlatie)</td><td>≥ 0,95</td><td>1.000</td><td>0.957</td><td>0.953</td></tr>
+<tr><td>Groot lavavlak: mediaan L*</td><td>≈ NU − 5</td><td>53.8</td><td>54.2</td><td>47.7</td></tr>
+<tr><td>Groot lavavlak: chroma</td><td>≥ 95 gevraagd</td><td>96.0</td><td>100.2</td><td>89.9</td></tr>
+<tr><td>Groot lavavlak: tint°</td><td>≈ 38</td><td>41.8</td><td>41.7</td><td>40.1</td></tr>
+<tr><td>Hotspots: tint°</td><td>60–65</td><td>56.8</td><td>56.6</td><td>58.3</td></tr>
+<tr><td>Verschil felste 10 % (≥ 1 vakje van een pad) vs rest, L*</td><td>≥ 25</td><td>12.2</td><td>12.2</td><td>25.2</td></tr>
+<tr><td>Hetzelfde op de r3-hotspotpixels zelf, L*</td><td>≥ 25</td><td>12.5</td><td>12.6</td><td>24.3</td></tr>
+<tr><td>Hotspotpixels binnen 1 vakje van een pad (%)</td><td>laag</td><td>2.3</td><td>0.3</td><td>0.1</td></tr>
+<tr><td>Looppad mediaan L*</td><td>≈ 24–25</td><td>25.6</td><td>28.3</td><td>24.8</td></tr>
+<tr><td>Keien mediaan L* (donker blijven)</td><td>≈ NU</td><td>22.0</td><td>22.0</td><td>21.4</td></tr>
+<tr><td>Grotwand / tunnel mediaan L*</td><td>als r2</td><td>14.3 / 22.1</td><td>8.9 / 22.0</td><td>8.9 / 22.0</td></tr>
+<tr><td>Naad in de overgangsband 5–9 px naast lava t.o.v. NU (ΔL* / ΔC*)</td><td>0 / PASS</td><td>0.00 / 0.00</td><td>1.30 / 2.97</td><td>0.14 / -0.40</td></tr>
+<tr><td>Bruin-check (eerste definitie)</td><td>0 / PASS</td><td>PASS (16 % bruin, L* 52.2)</td><td>PASS (13 % bruin, L* 54.0)</td><td>PASS (11 % bruin, L* 46.4)</td></tr>
+</table></div><p class="note"><b>Wat niet samen kan (eerlijk):</b> sRGB kan bij L* ≈ 48 geen chroma 95 tonen bij deze tint (max ≈ 90–93): het grote vlak haalt 89.9. En een verzadigd geel-oranje boven L* ≈ 77 bestaat niet op een scherm (bij tint 62: max chroma 58 bij L* 75, 43 bij L* 80), dus de hotspots worden een zachte gloed (6 px) rond de eigen felste scheurcellen, afgetopt op de lage band. Alle vier de lava-poorten halen hun doel samen alleen net: overlap 0.973, scheurtjes 0.953, verschil 25.2 (op de r3-hotspotpixels zelf 24.3). Ronde 1 en 2 hadden bovendien een fout in de kleurruimte-omzetting: buiten-gamut kleuren werden per kanaal afgekapt in plaats van in chroma teruggebracht. Ronde 3 doet het goed; ronde 1/2-beelden zijn niet opnieuw gemaakt.</p>
+<h3>Figuren tegen hun directe omgeving (WCAG, lichaamsmediaan, rand 6–12 px; rood &lt; 2:1)</h3><div class="scroll"><table><tr><th>Figuur</th><th>NU</th><th>A</th><th>C r2</th><th>C r3</th></tr>
+<tr><td>dief (donkere baan)</td><td><span class="ok">3.11</span></td><td><span class="ok">4.88</span></td><td><span class="ok">3.91</span></td><td><span class="ok">3.92</span></td></tr>
+<tr><td>dief (kruising)</td><td><span class="warn">2.59</span></td><td><span class="ok">4.32</span></td><td><span class="warn">2.95</span></td><td><span class="ok">3.17</span></td></tr>
+<tr><td>cyaan (bij lava)</td><td><span class="warn">2.85</span></td><td><span class="ok">4.84</span></td><td><span class="ok">3.36</span></td><td><span class="ok">3.63</span></td></tr>
+<tr><td>cyaan (kruising)</td><td><span class="warn">2.90</span></td><td><span class="ok">4.82</span></td><td><span class="ok">3.17</span></td><td><span class="ok">3.55</span></td></tr>
+<tr><td>violet spook</td><td><span class="bad">1.88</span></td><td><span class="ok">3.28</span></td><td><span class="warn">2.12</span></td><td><span class="warn">2.35</span></td></tr>
+<tr><td>roze spook</td><td><span class="warn">2.65</span></td><td><span class="ok">4.28</span></td><td><span class="ok">3.21</span></td><td><span class="ok">3.31</span></td></tr>
+<tr><td>wit spook</td><td><span class="ok">3.09</span></td><td><span class="ok">4.88</span></td><td><span class="ok">3.36</span></td><td><span class="ok">3.67</span></td></tr>
+<tr><td>bewaker brons (baan)</td><td><span class="bad">1.66</span></td><td><span class="warn">2.74</span></td><td><span class="bad">1.98</span></td><td><span class="warn">2.05</span></td></tr>
+<tr><td>bewaker brons (naast lava)</td><td><span class="bad">1.38</span></td><td><span class="warn">2.66</span></td><td><span class="bad">1.58</span></td><td><span class="bad">1.81</span></td></tr>
+<tr><td>bewaker obsidiaan (baan)</td><td><span class="bad">1.05</span></td><td><span class="bad">1.42</span></td><td><span class="bad">1.08</span></td><td><span class="bad">1.12</span></td></tr>
+<tr><td>bewaker obsidiaan (naast lava)</td><td><span class="bad">1.03</span></td><td><span class="bad">1.84</span></td><td><span class="bad">1.10</span></td><td><span class="bad">1.08</span></td></tr>
+</table></div><p class="note">Obsidiaan bewaker naast lava: de huidige engine-weerkaatsing maakt het gewaad warm (mediaan L* 35.0, 31.5 % warme pixels); met de voorgestelde dunne rand: L* 30.9, 23.4 % warm. Zijn contrast met de grond blijft onder 2:1 (hij is donker op een donkere baan); hij leest via silhouet, goudrand en rood vizier.</p>
+<h2>6 · Herbouwen</h2><p class="note"><code>python output/env-light-20260928/build-light-compare-r3.py</code> · parameters en afwegingen: BUILD-LOG-R3.md, build-r3/variants-C.json · metingen: build-r3/measurements.json.</p></body></html>

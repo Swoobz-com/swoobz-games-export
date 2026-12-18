@@ -1,0 +1,11 @@
+{"state": {
+  "model_facts": {
+    "opus": "Opus 5.5 at HIGH effort: deep reasoning, careful verification; mid cost.",
+    "sonnet": "Sonnet 5.5 at HIGH effort: strong bulk coding and checks against measurable criteria; cheapest and fastest.",
+    "fable": "Fable 5.1 at MEDIUM effort: most capable of the three but at medium effort; most expensive. Fable produced the current ST2 patch (plateotty) which came out mottled."
+  },
+  "task": "inpaintotty: re-inpaint one small wall patch (164x201 px) behind a mushroom group on a hand-painted volcano-cave plate, where a baked steam plume was removed. Current patch is mottled at game size (clone seam, a dark blob, two pale dots). The fill must continue the real painted basalt wall structure (striations, hue and luminance continuous with neighbours), no blur, no foreign hue; seam gated on hue AND luminance continuity; optionally one fal.ai inpaint call (cap $0.50). Small scope, mostly image work with Python, taste-sensitive but with measurable seam gates."
+ },
+ "questions": {
+  "t7": {"type":"choice","instructions":"Pick the best model for `task` using `model_facts`, weighing taste on painted texture, measurability, amount of code, and cost.","criteria":{"opus":"Opus 5.5 high","sonnet":"Sonnet 5.5 high","fable":"Fable 5.1 medium"}}
+ }}

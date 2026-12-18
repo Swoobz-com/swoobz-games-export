@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vulkaangrot levendiger</title>
+<style>
+  :root {
+    --bg: #141414;
+    --panel: #1c1c1c;
+    --line: #333333;
+    --text: #e4e4e4;
+    --muted: #a0a0a0;
+    --warn: #e0b04a;
+    --major: #ff8a7a;
+    --focus: #8ab4ff;
+    --gutter: 16px;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --mono: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 var(--sans); }
+  main { padding: var(--gutter); max-width: calc(1568px + 2 * var(--gutter)); margin: 0 auto; }
+  h1 { font-size: 20px; margin: 0 0 8px; }
+  h2 { font-size: 16px; margin: 0 0 8px; }
+  h3 { font-size: 14px; margin: 12px 0 4px; }
+  p, ul { margin: 0 0 8px; }
+  section { margin: 0 0 var(--gutter); }
+  a { color: var(--focus); }
+  .box { background: var(--panel); border: 1px solid var(--line); padding: var(--gutter); }
+  .status { font-weight: 600; font-size: 16px; }
+  .warn { border-left: 3px solid var(--warn); padding-left: 10px; margin: 8px 0; }
+  .warn.major { border-left-color: var(--major); }
+  .mono, code { font-family: var(--mono); font-size: 13px; }
+  .muted { color: var(--muted); }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 8px; }
+  button {
+    font: 14px var(--sans); color: var(--text); background: #262626; border: 1px solid #4a4a4a;
+    padding: 7px 12px; cursor: pointer;
+  }
+  button:hover { background: #2e2e2e; }
+  button[aria-pressed="true"], button[aria-selected="true"] { background: #3a3a3a; border-color: #8a8a8a; }
+  button:disabled { opacity: .5; cursor: default; }
+  button.primary { font-weight: 600; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  input[type=range] { width: 300px; }
+  .sep { width: 1px; height: 24px; background: var(--line); }
+  .readout { font-family: var(--mono); font-size: 13px; color: var(--muted); white-space: pre-wrap; margin: 0 0 8px; }
+  #msg { font-family: var(--mono); font-size: 13px; color: var(--warn); min-height: 1.2em; margin: 0 0 8px; }
+  #viewNote { border-left: 3px solid var(--line); padding-left: 10px; }
+  /* Stage: both players share one CSS size. No filters, overlays or tints on the video. */
+  #stage { background: var(--bg); }
+  #stage figure { margin: 0 0 var(--gutter); }
+  #stage figcaption { font-family: var(--mono); font-size: 13px; margin: 0 0 6px; }
+  #stage figcaption b { font-family: var(--sans); font-size: 14px; }
+  video { display: block; width: 100%; height: auto; background: #000; }
+  #stage.mode-ab { display: grid; }
+  #stage.mode-ab figure { grid-area: 1 / 1; }
+  #stage.mode-ab figure.inactive { visibility: hidden; }
+  #stage:fullscreen { padding: var(--gutter); overflow: auto; }
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--gutter); }
+  .check { list-style: none; padding: 0; }
+  .check li::before { content: "\2610  "; font-family: var(--mono); }
+  kbd { font-family: var(--mono); font-size: 12px; border: 1px solid #555; padding: 0 4px; }
+</style>
+</head>
+<body>
+<main>
+  <section>
+    <h1>Vulkaangrot levendiger</h1>
+    <p class="status">Beoordelingsproef · 10 seconden · GEEN technisch PASS</p>
+    <p class="warn major"><b>Bevestigd MAJOR, niet gerepareerd:</b> de vonken verdwijnen deels en komen terug terwijl ze een felle lavastreep kruisen, 2,88–3,18 s (frames 173–191).</p>
+    <p class="warn">Klein of nog niet bevestigd: de rand van rots R-c kan vervagen bij de grens van de uitsnijding; 4 wortelpixels van plant fE zijn onzeker; de oude punten fA deel 3 en fB deel 0 zijn nog steeds niet gecontroleerd.</p>
+    <p class="warn">Visueel: de stoom is duidelijk terug en zit vast aan de bron; geen visuele blokkade. De gevraagde levendigheid is maar deels gehaald: plant en steen linksonder liggen buiten de route van de dief, en de kleine beweging van steen R-a is nauwelijks te zien.</p>
+    <p class="warn">Stoom: de oorspronkelijke hoeveelheid en uitstraling blijven het minimum. Hersteld tot ongeveer 1,43–1,50× het zichtbare oppervlak (onafhankelijke meting).</p>
+    <p class="muted">Niemand heeft dit live bekeken en er is niet getest op een echte telefoon; alles is frame-analyse. A = huidige instellingen, doorgetrokken tot 10 s. B = levendiger variant. Zelfde klok 0–10 s, 600 frames op 60 fps. De exacte 5 s-referentie blijft ongewijzigd: <a href="../../env-cave-life-20260929/validation-5s/video/desktop-full.mp4">validation-5s/video/desktop-full.mp4</a> (<a href="../../env-cave-life-20260929/review-viewer/index.html">vorige 5 s-vergelijking</a>). Hashes: <span class="mono">REFERENCE.json</span>.</p>
+  </section>
+
+  <section>
+    <div class="controls" role="toolbar" aria-label="Weergave kiezen">
+      <span class="mono">bron</span>
+      <button data-view="board" aria-pressed="true">Volledig bord</button>
+      <button data-view="boardRM" aria-pressed="false">Volledig bord · RM</button>
+      <button data-view="crop" aria-pressed="false">Vaste telefoon-uitsnede</button>
+      <button data-view="cropRM" aria-pressed="false">Vaste uitsnede · RM</button>
+    </div>
+    <p id="viewNote" class="mono"></p>
+    <div class="controls" role="toolbar" aria-label="Afspelen">
+      <button id="btnStart" class="primary" disabled>Speel beide vanaf begin · 1×</button>
+      <button id="btnPause" disabled>Pauze</button>
+      <button id="btnReplay" disabled>Opnieuw</button>
+      <label class="mono" for="seek">tijd</label>
+      <input id="seek" type="range" min="0" max="9.983" step="0.016667" value="0" disabled aria-label="Zoek 0 tot 10 seconden">
+      <span id="tLabel" class="mono">0.000 s</span>
+      <span class="sep"></span>
+      <button id="btnFs">Volledig scherm</button>
+    </div>
+    <div class="controls">
+      <span class="mono">weergave</span>
+      <button id="modeAB" aria-pressed="true">A/B wisselen (één beeld)</button>
+      <button id="modeStack" aria-pressed="false">Onder elkaar (beide volledig)</button>
+      <span class="sep"></span>
+      <div role="tablist" aria-label="A/B keuze" id="abTabs" class="controls" style="margin:0">
+        <button role="tab" id="tabA" aria-selected="true">A · huidig</button>
+        <button role="tab" id="tabB" aria-selected="false">B · levendiger</button>
+      </div>
+    </div>
+    <p class="muted">Toetsen: <kbd>Spatie</kbd> pauze/verder · <kbd>R</kbd> opnieuw vanaf 0 · <kbd>A</kbd>/<kbd>B</kbd>/<kbd>X</kbd> wissel · <kbd>←</kbd>/<kbd>→</kbd> één frame · <kbd>F</kbd> volledig scherm. Niets speelt automatisch af en er is geen herhaling: bij 10 s stoppen beide.</p>
+    <div id="msg" role="status" aria-live="polite">Video's laden…</div>
+    <div id="readout" class="readout"></div>
+  </section>
+
+  <section id="stage" class="mode-ab" aria-label="Beelden">
+    <figure id="figA">
+      <figcaption><b id="capA">A · huidig</b> <span id="dimA"></span></figcaption>
+      <video id="vA" preload="auto" muted playsinline disablepictureinpicture disableremoteplayback></video>
+    </figure>
+    <figure id="figB" class="inactive">
+      <figcaption><b id="capB">B · levendiger</b> <span id="dimB"></span></figcaption>
+      <video id="vB" preload="auto" muted playsinline disablepictureinpicture disableremoteplayback></video>
+    </figure>
+  </section>
+
+  <section class="box">
+    <h2>Detailclips (bestaande bestanden, uitvergroot; openen apart)</h2>
+    <ul>
+      <li><a href="../media/video/detail-fE-cycle-current-vs-livelier-1x-x3.mp4">Plant fE, volledige cyclus</a> · <span class="mono">ZOOM: huidig 1× | levendiger 1× | huidig ×3 | levendiger ×3 (nearest) · bron desktop px (20,524)–(154,678) · 1096×478 · 10 s</span></li>
+      <li><a href="../media/video/detail-steam-eruption-current-vs-livelier-x2.mp4">Stoom P1 + uitbarsting E1</a> · <span class="mono">ZOOM ×2 (nearest) · boven huidig, onder levendiger · bron P1 (1280,6)–(1368,124), E1 (1096,330)–(1192,446) · 380×504 · 10 s</span></li>
+    </ul>
+    <p class="muted">Normale snelheid, geen slow motion. Uitvergrote beelden zijn voor inspectie, niet voor de indruk op spelgrootte.</p>
+  </section>
+
+  <section class="box">
+    <h2>Vragen voor jou</h2>
+    <p>Voelt de grot levend terwijl je de dief volgt, zonder dat je naar kleine bewegingen moet zoeken?</p>
+    <ul class="check">
+      <li>Voelen de planten organisch aan, zonder rubberachtig gedrag?</li>
+      <li>Liggen de rotsen zwaar in hete lava?</li>
+      <li>Stijgen de vonken zichtbaar op?</li>
+      <li>Blijven de speler en het pad goed te volgen?</li>
+    </ul>
+  </section>
+
+  <section class="box">
+    <h2>Technisch (uit <a href="../reviews/technical/VERDICT.md">reviews/technical/VERDICT.md</a>; visueel: <a href="../reviews/visual/JUDGEMENT.md">reviews/visual/JUDGEMENT.md</a>; <a href="../KNOWN-LIMITATIONS.md">KNOWN-LIMITATIONS.md</a>)</h2>
+    <div class="cols">
+      <div>
+        <h3>1 · Wat de basis al heeft</h3>
+        <p>De absolute grens still +1 wordt in beide versies al overschreden: 109 px, maximaal +21,26 L* over 10 s.</p>
+        <p>Eerder was dat 41 px / +5,08 over alleen 5 s. Dezelfde maat; het verschil komt uit de nieuwe frames 300–599 (slechtste frame 593). De drempel is niet opnieuw gedefinieerd.</p>
+      </div>
+      <div>
+        <h3>2 · Wat de nieuwe variant verandert</h3>
+        <p>In alle 600 lossless frames voegt de variant 0 pixels boven +1 toe ten opzichte van huidig.</p>
+        <p>Wel andere rotsbeweging en rand-occlusie: 280 hotspot-pixels veranderen, waarvan 276 in de rand/ring-alfaband en 4 echt dekkend; tot −50 L* donkerder en tot +32 blootgelegd, alles op of onder still +1.</p>
+        <p>Het knipperen van de vonken door het identiteitsmasker is een echt nieuw artefact, niet alleen codec.</p>
+      </div>
+      <div>
+        <h3>3 · Zelfde meetmethode</h3>
+        <p>Huidig en variant zijn gemeten op dezelfde klok, met dezelfde methode. Uitgezonden (lossless) en gedecodeerd zijn apart gehouden; fysieke occlusie door rotsen is apart gerapporteerd.</p>
+        <p>Telefoon-flits is niet onafhankelijk opnieuw gemeten. Geen medische garantie en geen veiligheidsgarantie voor een toestel.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  "use strict";
+  const FPS = 60, END = 10, LAST = 599 / FPS;     // last frame (599) presents at 9.9833 s
+  const V = "../media/video/";
+  const VIEWS = {
+    board:  { a: "current-desktop-10s.mp4", b: "livelier-desktop-10s.mp4", w: 1568, h: 846,
+              note: "Volledig bord, native 1568×846, 1 CSS px per desktop px." },
+    boardRM:{ a: "current-desktop-reduced-10s.mp4", b: "livelier-desktop-reduced-10s.mp4", w: 1568, h: 846,
+              note: "Verminderde beweging (RM), volledig bord. Beide bestanden zijn byte-identiek (zelfde sha256): geen nieuwe plant-, steen-, stoom- of vonkbeweging; de gebakken stoom blijft zichtbaar." },
+    crop:   { a: "current-phonecrop-10s.mp4", b: "livelier-phonecrop-10s.mp4", w: 390, h: 428,
+              note: "Vaste uitsnede; geen toestelopname; toont plant/steen linksonder niet en snijdt bovenkant nieuwe stoom af. Bron desktop px (996,40)–(1360,440), 1,0719 CSS px per desktop px (Lanczos), 390×428." },
+    cropRM: { a: "current-phonecrop-reduced-10s.mp4", b: "livelier-phonecrop-reduced-10s.mp4", w: 390, h: 428,
+              note: "Vaste uitsnede · RM; geen toestelopname; toont plant/steen linksonder niet en snijdt bovenkant nieuwe stoom af. Beide bestanden zijn byte-identiek." }
+  };
+  const A = document.getElementById("vA"), B = document.getElementById("vB");
+  const vids = [A, B];
+  const $ = (id) => document.getElementById(id);
+  const msg = (t) => { $("msg").textContent = t; };
+  const state = { view: "board", playing: false, stops: {}, hardSeeks: [], rateResets: 0, ab: "A", mode: "ab", ready: false, loadId: 0 };
+  window.__review = state;
+
+  function forceRate(v) { v.defaultPlaybackRate = 1; v.playbackRate = 1; }
+  vids.forEach((v) => {
+    forceRate(v); v.loop = false; v.autoplay = false;
+    v.addEventListener("ratechange", () => {
+      if (v.playbackRate !== 1 || v.defaultPlaybackRate !== 1) { state.rateResets++; forceRate(v); }
+    });
+    v.addEventListener("error", () => msg("Bron ontbreekt of kan niet laden: " + v.getAttribute("src")));
+  });
+
+  const loaded = (v) => new Promise((res) => {
+    if (v.readyState >= 4) return res();
+    v.addEventListener("canplaythrough", () => res(), { once: true });
+  });
+  const controls = ["btnStart", "btnPause", "btnReplay", "seek"];
+
+  async function loadView(name) {
+    const cfg = VIEWS[name]; const id = ++state.loadId;
+    state.view = name; state.ready = false; state.stops = {}; pauseAll();
+    controls.forEach((c) => $(c).disabled = true);
+    document.querySelectorAll("[data-view]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === name)));
+    $("viewNote").textContent = cfg.note;
+    vids.forEach((v) => { v.style.maxWidth = cfg.w + "px"; v.style.aspectRatio = cfg.w + " / " + cfg.h; });
+    A.src = V + cfg.a; B.src = V + cfg.b; A.load(); B.load(); forceRate(A); forceRate(B);
+    msg("Video's laden…");
+    await Promise.all(vids.map(loaded));
+    if (id !== state.loadId) return;
+    state.ready = true;
+    controls.forEach((c) => $(c).disabled = false);
+    msg("Beide geladen (" + cfg.a + " | " + cfg.b + "). Klik 'Speel beide vanaf begin · 1×'.");
+    updateDims();
+  }
+
+  const seekTo = (v, t) => new Promise((res) => {
+    const to = setTimeout(res, 2000);
+    v.addEventListener("seeked", () => { clearTimeout(to); res(); }, { once: true });
+    v.currentTime = t;
+  });
+
+  function pauseAll() { vids.forEach((v) => v.pause()); state.playing = false; $("btnPause").textContent = "Verder"; }
+
+  async function playFrom(t) {
+    if (!state.ready) return;
+    pauseAll(); state.stops = {};
+    await Promise.all(vids.map((v) => seekTo(v, t)));
+    vids.forEach(forceRate);
+    const ps = vids.map((v) => v.play());
+    try {
+      await Promise.all(ps);
+      state.playing = true; $("btnPause").textContent = "Pauze";
+      msg("Speelt · 1× · beide gestart vanaf " + t.toFixed(3) + " s");
+      vids.forEach(watchStop);
+    } catch (e) {
+      pauseAll();
+      msg("Afspelen is door de browser geblokkeerd (" + e.name + "). Klik opnieuw op de startknop.");
+    }
+  }
+
+  function stopOne(v, key) {
+    if (!v.paused) v.pause();
+    if (state.stops[key] !== undefined) return;
+    state.stops[key] = v.currentTime;
+    if (v.currentTime > END + 1e-3) {
+      state.hardSeeks.push({ video: key, from: v.currentTime });
+      v.currentTime = LAST + 0.001;
+    }
+    if (state.stops.A !== undefined && state.stops.B !== undefined) {
+      state.playing = false; $("btnPause").textContent = "Verder";
+      msg("Gestopt bij 10 s. A stopte op " + state.stops.A.toFixed(3) + " s, B op " + state.stops.B.toFixed(3) + " s" +
+          (state.hardSeeks.length ? " · harde seek toegepast (" + state.hardSeeks.length + "×)" : " · geen harde seek nodig"));
+    }
+  }
+  function watchStop(v) {
+    const key = v === A ? "A" : "B";
+    if ("requestVideoFrameCallback" in v) {
+      const cb = (_n, meta) => {
+        if (v.paused) return;
+        if (meta.mediaTime >= LAST - 1e-3) stopOne(v, key); else v.requestVideoFrameCallback(cb);
+      };
+      v.requestVideoFrameCallback(cb);
+    }
+    v.addEventListener("ended", () => stopOne(v, key), { once: true });
+    const tick = () => {
+      if (v.paused) { if (v.ended || v.currentTime >= LAST - 1e-3) stopOne(v, key); return; }
+      if (v.currentTime >= END - 1e-3) { stopOne(v, key); return; }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  async function togglePause() {
+    if (!state.ready) return;
+    if (state.playing) { pauseAll(); msg("Gepauzeerd op " + A.currentTime.toFixed(3) + " s"); return; }
+    const t = A.currentTime;
+    if (t >= LAST - 1e-3) { msg("Einde van de 10 s bereikt. Gebruik 'Opnieuw'."); return; }
+    const drift = Math.abs(B.currentTime - t);
+    if (drift > 1 / FPS) state.hardSeeks.push({ video: "B", from: B.currentTime, to: t, reason: "resume align" });
+    await playFrom(t);
+    if (drift > 1 / FPS) msg("Verder vanaf " + t.toFixed(3) + " s · B met een harde seek gelijkgezet (verschil was " + (drift * 1000).toFixed(0) + " ms)");
+  }
+
+  async function seekBoth(t) {
+    if (!state.ready) return;
+    pauseAll();
+    t = Math.max(0, Math.min(LAST, t));
+    await Promise.all(vids.map((v) => seekTo(v, t)));
+    msg("Gepauzeerd, beide op " + t.toFixed(3) + " s (frame " + Math.round(t * FPS) + ")");
+  }
+
+  function setAB(which) {
+    state.ab = which;
+    $("figA").classList.toggle("inactive", state.mode === "ab" && which !== "A");
+    $("figB").classList.toggle("inactive", state.mode === "ab" && which !== "B");
+    $("tabA").setAttribute("aria-selected", String(which === "A"));
+    $("tabB").setAttribute("aria-selected", String(which === "B"));
+  }
+  function setMode(m) {
+    state.mode = m;
+    $("stage").classList.toggle("mode-ab", m === "ab");
+    $("modeAB").setAttribute("aria-pressed", String(m === "ab"));
+    $("modeStack").setAttribute("aria-pressed", String(m === "stack"));
+    $("abTabs").style.visibility = m === "ab" ? "visible" : "hidden";
+    setAB(state.ab); updateDims();
+  }
+
+  function updateDims() {
+    const cfg = VIEWS[state.view];
+    [[A, "dimA"], [B, "dimB"]].forEach(([v, id]) => {
+      const r = v.getBoundingClientRect();
+      const nw = v.videoWidth || cfg.w, nh = v.videoHeight || cfg.h;
+      $(id).textContent = "native " + nw + "×" + nh + " · weergave " + r.width.toFixed(0) + "×" + r.height.toFixed(0) +
+        " CSS px · schaal " + (r.width / nw * 100).toFixed(1) + "% · DPR " + window.devicePixelRatio;
+    });
+  }
+  new ResizeObserver(updateDims).observe($("stage"));
+  window.addEventListener("resize", updateDims);
+
+  function readout() {
+    const d = (B.currentTime - A.currentTime) * 1000;
+    $("readout").textContent =
+      "A " + A.currentTime.toFixed(3) + " s  rate " + A.playbackRate + "  |  B " + B.currentTime.toFixed(3) + " s  rate " + B.playbackRate +
+      "  |  B−A " + d.toFixed(1) + " ms (alleen gemeten, nooit gecorrigeerd met snelheid)" +
+      "  |  harde seeks " + state.hardSeeks.length + "  |  rate-resets " + state.rateResets;
+    if (document.activeElement !== $("seek")) $("seek").value = Math.min(A.currentTime, LAST);
+    $("tLabel").textContent = A.currentTime.toFixed(3) + " s";
+    requestAnimationFrame(readout);
+  }
+
+  document.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => loadView(b.dataset.view)));
+  $("btnStart").addEventListener("click", () => playFrom(0));
+  $("btnReplay").addEventListener("click", () => playFrom(0));
+  $("btnPause").addEventListener("click", togglePause);
+  $("seek").addEventListener("input", (e) => seekBoth(parseFloat(e.target.value)));
+  $("modeAB").addEventListener("click", () => setMode("ab"));
+  $("modeStack").addEventListener("click", () => setMode("stack"));
+  $("tabA").addEventListener("click", () => setAB("A"));
+  $("tabB").addEventListener("click", () => setAB("B"));
+  $("btnFs").addEventListener("click", () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else $("stage").requestFullscreen().catch(() => msg("Volledig scherm niet toegestaan door de browser."));
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const tag = (e.target.tagName || "").toLowerCase();
+    const k = e.key.toLowerCase();
+    if (k === " " && (tag === "button" || tag === "input")) return;
+    if (k === " " || k === "k") { e.preventDefault(); togglePause(); }
+    else if (k === "r") playFrom(0);
+    else if (k === "a") setAB("A");
+    else if (k === "b") setAB("B");
+    else if (k === "x") setAB(state.ab === "A" ? "B" : "A");
+    else if (k === "f") $("btnFs").click();
+    else if ((k === "arrowleft" || k === "arrowright") && tag !== "input") {
+      e.preventDefault();
+      seekBoth(Math.round(A.currentTime * FPS) / FPS + (k === "arrowright" ? 1 : -1) / FPS);
+    }
+  });
+
+  loadView("board");
+  requestAnimationFrame(readout);
+})();
+</script>
+</body>
+</html>

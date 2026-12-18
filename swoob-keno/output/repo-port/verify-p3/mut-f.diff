@@ -1,0 +1,11 @@
+# keno exactMaximum no longer asserts a ladder stake
+--- C:\Users\Erstr\AppData\Local\Temp\claude\C--Users-Erstr-OneDrive-Bureaublad-swoobz-games-export\4c455da7-964b-480d-a1df-2b4243622478\scratchpad\vp3\mutrepo\app\platform\lib\originals\session\session-v3-game-catalog.server.ts.orig2	2026-11-09 13:22:12.228174200 +0100
++++ C:\Users\Erstr\AppData\Local\Temp\claude\C--Users-Erstr-OneDrive-Bureaublad-swoobz-games-export\4c455da7-964b-480d-a1df-2b4243622478\scratchpad\vp3\mutrepo\app\platform\lib\originals\session\session-v3-game-catalog.server.ts	2026-11-09 13:22:54.608205800 +0100
+@@ -198,7 +198,6 @@
+ 				throw new Error("keno is closed for new wagers");
+ 		},
+ 		exactMaximum: (params, stakeMicro) => {
+-			assertKenoLadderStake(stakeMicro);
+ 			// floor: the quoted maximum is never rounded up; matches the settle floor
+ 			// (kenoSettlePayoutMicro). Exact on the ladder: every rung is a multiple of 100_000 micro.
+ 			return (stakeMicro * kenoGameContract.maxMultiplierBps(params)) / 10_000n;

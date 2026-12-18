@@ -1,0 +1,11 @@
+{"model":"jev-latest","state":{
+"task_audio":"Fix the game audio module: fixed voice limits drop cannon/impact/hinge cues at turbo cadence (1 cannon voice with a 200 ms sound vs 150 ms step; 60 ms hinge spacing vs 40 ms lid stagger; turbo spec asks a 75 ms lid sound), and base64 audio decode on the main thread causes 86-97 ms first-tap and 54-63 ms pack-load long frames on a phone at 4x; keep gains and RG-C5.",
+"task_rg":"RG-C5 structural audit of the integrated keno game after adding turbo, reduced-motion CALM mode and the audio layer: zero-param audio, module-const timings, identical celebration regardless of payout, and a pre-existing big-win screen shake gated on multiplier >= SHAKE_MIN_BPS.",
+"task_verify":"Independent 4-axis verification of integration milestone M3 (turbo, softer muzzle rig, audio wiring, phone shot origin, reduced-motion self-heal and sweep gate).",
+"task_second":"Diff-only second opinion on the M3 diff.",
+"policy":"AGENTS.md s1: audio-design-director owns audio; swoobz-rg-c5-qa (sonnet-5) RG-C5; verotty primary verify; second-opinion fable diff-only."},
+"questions":{
+"route_audio":{"type":"choice","instructions":"Who executes `task_audio`?","criteria":{"audio_design_director":"audio-design-director","codotty":"codotty"}},
+"route_rg":{"type":"choice","instructions":"Who executes `task_rg`?","criteria":{"swoobz_rg_c5_qa":"swoobz-rg-c5-qa","verotty":"verotty"}},
+"route_verify":{"type":"choice","instructions":"Who executes `task_verify`?","criteria":{"verotty":"verotty","swoobz_game_qa_orchestrator":"swoobz-game-qa-orchestrator"}},
+"route_second":{"type":"choice","instructions":"Who executes `task_second`?","criteria":{"second_opinion":"second-opinion (fable)","verotty":"verotty"}}}}

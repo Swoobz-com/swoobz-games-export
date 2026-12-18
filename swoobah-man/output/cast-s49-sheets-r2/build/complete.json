@@ -1,0 +1,270 @@
+{
+ "source_md5": {
+  "thief": "06d90288ce0cf7aad10ff69a35c83571",
+  "cyan": "59a8409b4edd5381ed200c85be523181"
+ },
+ "left_for_animotty": [
+  {
+   "figure": "thief",
+   "clip": "idle_break_a",
+   "skin": "front",
+   "cells": 30,
+   "why": "G7: animotty spec (idle-break A, v2 design not exported; NOT generated in r2)"
+  },
+  {
+   "figure": "thief",
+   "clip": "idle_break_b",
+   "skin": "front",
+   "cells": 30,
+   "why": "G7: animotty spec (idle-break B, v2 design not exported; NOT generated in r2)"
+  }
+ ],
+ "new_poses": {
+  "thief": 86,
+  "cyan": 126
+ },
+ "control_regenerate_source_entries": {
+  "thief": {
+   "source_poses": 282,
+   "regenerated_equal_json": 282,
+   "not_regenerated": [],
+   "differ": []
+  },
+  "cyan": {
+   "source_poses": 197,
+   "regenerated_equal_json": 197,
+   "not_regenerated": [],
+   "differ": []
+  }
+ },
+ "control_ground_raw_rows": {
+  "source_thief_poses": 282,
+  "equal_to_proof_ground_raw": 282,
+  "differ": []
+ },
+ "ground_new": {
+  "rule": "proof-r3c rebuild.py st_ground (b) on the new poses: need = max(0, raw rows - 4), twins the larger, cap 14 rows, then cloak x0.85^m (first m 1..12 that passes), twins share m",
+  "L_walk_rows": 0,
+  "raw_rows": {
+   "01491f41007f": -3,
+   "0b18242b4c88": -7,
+   "0c23fe733685": -4,
+   "0d8dbf9f9571": -7,
+   "100062e49abd": 1,
+   "162756c544f9": 4,
+   "19d2e33eeb89": 4,
+   "1ac7f0431136": -1,
+   "1e7b5ef98e80": 5,
+   "1e7c89505a26": 4,
+   "238945737341": 2,
+   "25b02e44733a": -1,
+   "289932871ce6": 4,
+   "29559b90adbd": 0,
+   "2be427f05827": 5,
+   "2fd2204fa5b3": 1,
+   "3d61cf3a9a02": 1,
+   "3e47e7944d65": 5,
+   "3efc2d4c3a7a": -1,
+   "436b3660b7bb": 6,
+   "43f92f95bd46": 5,
+   "4540bc17529d": 2,
+   "47a0d0d478fc": -1,
+   "50e87bad13b2": 4,
+   "58e95a08b61c": 2,
+   "5cb745621a6a": -1,
+   "602748bc7618": -7,
+   "67372e8e8045": -2,
+   "69b5c1b59dc7": -4,
+   "6cf1951db076": 2,
+   "6d483fad14cf": -7,
+   "707855b4a08a": 0,
+   "73b5a7abac77": 2,
+   "786de63eed3e": 3,
+   "7a54018a6e53": 0,
+   "7f72cd4fd147": -2,
+   "831b7ff8863f": 0,
+   "887e1c3f5453": -1,
+   "8a8849f551ba": 3,
+   "8b6aa352ca0f": -1,
+   "8cdacca89e07": 6,
+   "8dbd8100582c": 4,
+   "8eb77e892553": 4,
+   "91470706db51": -4,
+   "9233e649027f": -4,
+   "93eb5eaefa81": 5,
+   "95b813f94446": 1,
+   "9cc0323beafe": 6,
+   "a131433d455e": 0,
+   "a4d0f6f1c616": 6,
+   "abbac3a65a15": 2,
+   "ac8c159d0624": -2,
+   "ae35fe8d94b5": -3,
+   "afc1251ae4cf": 1,
+   "b0bf7b2d4bb3": -4,
+   "b36ba6c911d3": -1,
+   "b43fc20b59b9": -4,
+   "b47baf7e26f6": 7,
+   "b5be063e6114": 2,
+   "b8bfc17b6ac4": 0,
+   "bf13767594d8": 4,
+   "c3492216f5ae": 0,
+   "c7c3e62cf438": 1,
+   "c7f35f339098": 4,
+   "c982a86bc19f": 2,
+   "cf5981f43e50": 4,
+   "cfb31bcc9e3a": 0,
+   "d640476e0a31": 6,
+   "d84823b3480b": -4,
+   "dc71373b56d4": 2,
+   "dcee22c04958": 5,
+   "deaefe750c25": 2,
+   "e03ba13587a6": -1,
+   "e04063344017": -4,
+   "e43c09b15350": 5,
+   "e48cd8edf358": 0,
+   "e6b1144dcdb9": 5,
+   "e96c3f531b55": -2,
+   "ea98998cbd43": -4,
+   "eb4d380f2fbc": 1,
+   "ebfe63c0e65f": 5,
+   "f7806667894d": 4,
+   "f87caf55d3c6": 5,
+   "fc507c3afbd6": 9,
+   "fcc0917ee80c": 2,
+   "fe1d52d71e53": 2
+  },
+  "solved": {
+   "1e7b5ef98e80": {
+    "lift_rows": 1,
+    "m": 0
+   },
+   "2be427f05827": {
+    "lift_rows": 1,
+    "m": 0
+   },
+   "3e47e7944d65": {
+    "lift_rows": 1,
+    "m": 0
+   },
+   "436b3660b7bb": {
+    "lift_rows": 2,
+    "m": 0
+   },
+   "43f92f95bd46": {
+    "lift_rows": 1,
+    "m": 0
+   },
+   "8cdacca89e07": {
+    "lift_rows": 2,
+    "m": 0
+   },
+   "93eb5eaefa81": {
+    "lift_rows": 1,
+    "m": 0
+   },
+   "9cc0323beafe": {
+    "lift_rows": 2,
+    "m": 0
+   },
+   "a4d0f6f1c616": {
+    "lift_rows": 2,
+    "m": 0
+   },
+   "b47baf7e26f6": {
+    "lift_rows": 3,
+    "m": 0
+   },
+   "d640476e0a31": {
+    "lift_rows": 2,
+    "m": 0
+   },
+   "dcee22c04958": {
+    "lift_rows": 1,
+    "m": 0
+   },
+   "e43c09b15350": {
+    "lift_rows": 1,
+    "m": 0
+   },
+   "e6b1144dcdb9": {
+    "lift_rows": 1,
+    "m": 0
+   },
+   "ebfe63c0e65f": {
+    "lift_rows": 1,
+    "m": 0
+   },
+   "f87caf55d3c6": {
+    "lift_rows": 1,
+    "m": 0
+   },
+   "fc507c3afbd6": {
+    "lift_rows": 5,
+    "m": 0
+   }
+  },
+  "lifted": 17,
+  "cloak_reduced": 0
+ },
+ "unresolved_attachment_keys_inherited_from_source": {
+  "thief": [],
+  "cyan": [
+   "back eyelid-L:eyelid-L",
+   "back eyelid-R:eyelid-R"
+  ]
+ },
+ "assert_new_thief": {
+  "poses": 86,
+  "exit": 0,
+  "failed": null,
+  "max_below_a64_game_px": 0.3333
+ },
+ "new_cells_by_gap": {
+  "G1": {
+   "thief turn/side": 1,
+   "thief turn/back": 11
+  },
+  "G3": {
+   "thief move_out/back": 2,
+   "thief move_out_w2/back": 2,
+   "thief move_out_w4/back": 2
+  },
+  "G2": {
+   "thief look_s_up/side": 16,
+   "thief look_f_l/front": 8,
+   "thief look_f_r/front": 12,
+   "thief look_b_l/back": 16,
+   "thief look_b_r/back": 16
+  },
+  "G6": {
+   "cyan turn_0172/front": 7,
+   "cyan turn_0506/front": 7,
+   "cyan turn_0172/side": 7,
+   "cyan turn_0506/side": 7,
+   "cyan turn_0839/side": 7,
+   "cyan turn_0172/back": 7,
+   "cyan turn_0506/back": 7,
+   "cyan turn_0839/back": 7
+  },
+  "G5": {
+   "cyan move_out/side": 6,
+   "cyan move/back": 12,
+   "cyan taunt/back": 38,
+   "cyan move_in/back": 5,
+   "cyan move_out/back": 6
+  },
+  "G4": {
+   "cyan idle/front": 4
+  }
+ },
+ "new_poses_that_are_only_step_twins": [],
+ "note_cells_vs_poses": "cells count engine cells; poses count distinct pose ids (a pose that serves two cells is exported once), so the per-gap cell sum can exceed the new pose count",
+ "export_md5": {
+  "thief": "e717e87e0c2b1d7299579f2c31c6d02a",
+  "cyan": "1c47967f6c21d63ee5b2ecae9e4ee253"
+ },
+ "poses_total": {
+  "thief": 368,
+  "cyan": 323
+ }
+}

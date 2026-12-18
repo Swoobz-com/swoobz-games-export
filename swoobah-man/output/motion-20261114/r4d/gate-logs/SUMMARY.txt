@@ -1,0 +1,25 @@
+== gt
+  GREEN  1  2000 steps, four ghosts: (col,row,dir,prog) identical BEFORE vs AFTER
+  GREEN  2  400 steps WITH a tik chase running: identical BEFORE vs AFTER
+  GREEN  3  ghostPeek == the direction actually taken at the next square (960 turns checked)
+  GREEN  4  ghostTurnLean mutates no walker state and writes only lean/stretchX/stretchY/dir
+  GREEN  5  ghostClip mutates nothing, answers the same twice, and two runs give the same clip stream
+  GREEN  6  every clip is reachable from the deterministic triggers  {"taunt":1875,"sprint":254,"strike":150,"spook":294}
+6/6  GREEN  ·  TESTED BUILD: C:\Users\Erstr\swoobz-work\scratch-r4a\swoobah-man\js\xlplay.js  md5 07caeeb067238cb3fddce23dffc71532  (--build)
+== hv-def
+  VERDICT  5 of 5 passed · GREEN  ·  SERVED js/xlplay.js: C:\Users\Erstr\AppData\Local\Temp\claude\a69e7365727ef6d6\8b38abea-4d54-49bd-8169-316b1976c758\scratchpad\r4c\gate\js\xlplay.js  md5 07caeeb067238cb3fddce23dffc
+== hv-env
+  VERDICT  5 of 5 passed · GREEN  ·  SERVED js/xlplay.js: C:\Users\Erstr\AppData\Local\Temp\claude\a69e7365727ef6d6\8b38abea-4d54-49bd-8169-316b1976c758\scratchpad\r4c\gate\js\xlplay.js  md5 07caeeb067238cb3fddce23dffc
+== lb
+  5 assertions · 0 failed · GREEN
+== ws
+  FAIL  W1  the warden HAS a contact shadow: part of his dropped ellipse is not covered by his body
+  FAIL  W2  and it DARKENS the stone it falls on, measured against the same pixels with no Buster
+  FAIL  W4  CONTACT, WALKING: the eight rows under his RAISED body's lowest ink are darker WITH his shadow than without it
+  5 assertions · 3 failed · RED · 1 INFO line(s) with the floor pending an owner ruling
+== xp-core.1
+  54 passed · 0 failed · 37.6s
+== xp-core.2
+  54 passed · 0 failed · 42.6s
+== xp-core.3
+  54 passed · 0 failed · 38.7s

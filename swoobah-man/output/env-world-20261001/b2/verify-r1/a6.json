@@ -1,0 +1,303 @@
+{
+ "cases": {
+  "index-throw": {
+   "name": "index-throw",
+   "state": {
+    "ready": false,
+    "failed": "zones.json (injected index throw)",
+    "notes": [],
+    "zones": [],
+    "z2surfaces": 0,
+    "allSurfaces": 0,
+    "guard": "ok"
+   },
+   "pageErrors": [],
+   "consoleErrors": [
+    "console: EnvWorld: could not load zones.json (injected index throw); staying on the old board"
+   ],
+   "lanternWarns": 0,
+   "hostThrowLogs": 0,
+   "pix": [
+    {
+     "vs": "D",
+     "pin": 4200,
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "vs": "D",
+     "pin": 24382,
+     "diffPx": 0,
+     "max": 0
+    }
+   ]
+  },
+  "host-cb-throw": {
+   "name": "host-cb-throw",
+   "state": {
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "lane cut: 18 lane cells subtracted from the flow of 989,241",
+     "lane cut: 5 lane cells subtracted from the flow of 1331,234",
+     "flow exclude: 1 footprints subtracted from the flow of 1331,234",
+     "lane cut: 21 lane cells subtracted from the flow of 1512,239",
+     "flow exclude: 1 footprints subtracted from the flow of 1512,239"
+    ],
+    "zones": [
+     "zone1:true",
+     "zone2:true"
+    ],
+    "z2surfaces": 30,
+    "allSurfaces": 142,
+    "guard": "ok"
+   },
+   "pageErrors": [],
+   "consoleErrors": [
+    "console: EnvWorld: the host load callback threw Error: injected host throw"
+   ],
+   "lanternWarns": 0,
+   "hostThrowLogs": 1,
+   "pix": []
+  },
+  "late-bitmaps-drop": {
+   "name": "late-bitmaps-drop",
+   "state": {
+    "ready": false,
+    "failed": "no zone (zone1: load timed out (nothing settled for 4000 ms, stage: zones); zone2: load timed out (n",
+    "notes": [],
+    "zones": [
+     "zone1:false",
+     "zone2:false"
+    ],
+    "z2surfaces": 0,
+    "allSurfaces": 0,
+    "guard": "ok"
+   },
+   "late": {
+    "delayed": 4,
+    "closes": 4
+   },
+   "pageErrors": [],
+   "consoleErrors": [
+    "console: EnvWorld: zone zone1: could not load load timed out (nothing settled for 4000 ms, stage: zones); this zone stays on the old board (the other zones are not affected)",
+    "console: EnvWorld: zone zone2: could not load load timed out (nothing settled for 4000 ms, stage: zones); this zone stays on the old board (the other zones are not affected)",
+    "console: EnvWorld: could not load no zone (zone1: load timed out (nothing settled for 4000 ms, stage: zones); zone2: load timed out (nothing settled for 4000 ms, stage: zones)); staying on the old board"
+   ],
+   "lanternWarns": 0,
+   "hostThrowLogs": 0
+  },
+  "late-bitmaps-control-no-drop": {
+   "name": "late-bitmaps-control-no-drop",
+   "state": {
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "lane cut: 18 lane cells subtracted from the flow of 989,241",
+     "lane cut: 5 lane cells subtracted from the flow of 1331,234",
+     "flow exclude: 1 footprints subtracted from the flow of 1331,234",
+     "lane cut: 21 lane cells subtracted from the flow of 1512,239",
+     "flow exclude: 1 footprints subtracted from the flow of 1512,239"
+    ],
+    "zones": [
+     "zone1:true",
+     "zone2:true"
+    ],
+    "z2surfaces": 30,
+    "allSurfaces": 142,
+    "guard": "ok"
+   },
+   "late": {
+    "delayed": 4,
+    "closes": 0
+   },
+   "pageErrors": [],
+   "consoleErrors": [],
+   "lanternWarns": 0,
+   "hostThrowLogs": 0
+  },
+  "sprite-bitmap-fail": {
+   "name": "sprite-bitmap-fail",
+   "state": {
+    "ready": false,
+    "failed": "sprites (sprite glow)",
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "lane cut: 18 lane cells subtracted from the flow of 989,241",
+     "lane cut: 5 lane cells subtracted from the flow of 1331,234",
+     "flow exclude: 1 footprints subtracted from the flow of 1331,234",
+     "lane cut: 21 lane cells subtracted from the flow of 1512,239",
+     "flow exclude: 1 footprints subtracted from the flow of 1512,239"
+    ],
+    "zones": [
+     "zone1:false",
+     "zone2:false"
+    ],
+    "z2surfaces": 0,
+    "allSurfaces": 0,
+    "guard": "ok"
+   },
+   "pageErrors": [],
+   "consoleErrors": [
+    "console: EnvWorld: createImageBitmap failed Error: injected bitmap failure",
+    "console: EnvWorld: createImageBitmap failed Error: injected bitmap failure",
+    "console: EnvWorld: createImageBitmap failed Error: injected bitmap failure",
+    "console: EnvWorld: could not load sprites (sprite glow); staying on the old board"
+   ],
+   "lanternWarns": 0,
+   "hostThrowLogs": 0,
+   "pix": [
+    {
+     "vs": "D",
+     "pin": 4200,
+     "diffPx": 793712,
+     "max": 29
+    },
+    {
+     "vs": "D",
+     "pin": 24382,
+     "diffPx": 793712,
+     "max": 29
+    }
+   ]
+  },
+  "lantern-pending-stub": {
+   "name": "lantern-pending-stub",
+   "state": {
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "lane cut: 18 lane cells subtracted from the flow of 989,241",
+     "lane cut: 5 lane cells subtracted from the flow of 1331,234",
+     "flow exclude: 1 footprints subtracted from the flow of 1331,234",
+     "lane cut: 21 lane cells subtracted from the flow of 1512,239",
+     "flow exclude: 1 footprints subtracted from the flow of 1512,239",
+     "lantern guard pending > 10000 ms while unreduced"
+    ],
+    "zones": [
+     "zone1:true",
+     "zone2:true"
+    ],
+    "z2surfaces": 30,
+    "allSurfaces": 142,
+    "guard": "pending (the board is reduced)"
+   },
+   "pageErrors": [],
+   "consoleErrors": [],
+   "lanternWarns": 0,
+   "hostThrowLogs": 0,
+   "lanternWarnsAfter10sMore": 0,
+   "state2": {
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "lane cut: 18 lane cells subtracted from the flow of 989,241",
+     "lane cut: 5 lane cells subtracted from the flow of 1331,234",
+     "flow exclude: 1 footprints subtracted from the flow of 1331,234",
+     "lane cut: 21 lane cells subtracted from the flow of 1512,239",
+     "flow exclude: 1 footprints subtracted from the flow of 1512,239",
+     "lantern guard pending > 10000 ms while unreduced"
+    ],
+    "zones": [
+     "zone1:true",
+     "zone2:true"
+    ],
+    "z2surfaces": 30,
+    "allSurfaces": 142,
+    "guard": "pending (the board is reduced)"
+   }
+  },
+  "lantern-pending-reduced": {
+   "name": "lantern-pending-reduced",
+   "state": {
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "lane cut: 18 lane cells subtracted from the flow of 989,241",
+     "lane cut: 5 lane cells subtracted from the flow of 1331,234",
+     "flow exclude: 1 footprints subtracted from the flow of 1331,234",
+     "lane cut: 21 lane cells subtracted from the flow of 1512,239",
+     "flow exclude: 1 footprints subtracted from the flow of 1512,239"
+    ],
+    "zones": [
+     "zone1:true",
+     "zone2:true"
+    ],
+    "z2surfaces": 30,
+    "allSurfaces": 142,
+    "guard": "pending (the board is reduced)"
+   },
+   "pageErrors": [],
+   "consoleErrors": [],
+   "lanternWarns": 0,
+   "hostThrowLogs": 0,
+   "lanternWarnsAfter10sMore": 0,
+   "state2": {
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "lane cut: 18 lane cells subtracted from the flow of 989,241",
+     "lane cut: 5 lane cells subtracted from the flow of 1331,234",
+     "flow exclude: 1 footprints subtracted from the flow of 1331,234",
+     "lane cut: 21 lane cells subtracted from the flow of 1512,239",
+     "flow exclude: 1 footprints subtracted from the flow of 1512,239"
+    ],
+    "zones": [
+     "zone1:true",
+     "zone2:true"
+    ],
+    "z2surfaces": 30,
+    "allSurfaces": 142,
+    "guard": "pending (the board is reduced)"
+   }
+  },
+  "lantern-control-normal": {
+   "name": "lantern-control-normal",
+   "state": {
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "lane cut: 18 lane cells subtracted from the flow of 989,241",
+     "lane cut: 5 lane cells subtracted from the flow of 1331,234",
+     "flow exclude: 1 footprints subtracted from the flow of 1331,234",
+     "lane cut: 21 lane cells subtracted from the flow of 1512,239",
+     "flow exclude: 1 footprints subtracted from the flow of 1512,239"
+    ],
+    "zones": [
+     "zone1:true",
+     "zone2:true"
+    ],
+    "z2surfaces": 30,
+    "allSurfaces": 142,
+    "guard": "ok"
+   },
+   "pageErrors": [],
+   "consoleErrors": [],
+   "lanternWarns": 0,
+   "hostThrowLogs": 0
+  }
+ }
+}

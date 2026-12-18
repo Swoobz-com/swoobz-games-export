@@ -1,0 +1,881 @@
+{
+ "what": "ONE livelier 10 s variant vs the unchanged isolated-r3 candidate, same clock/camera/cast/pellets/encode (user GO 2026-09-30)",
+ "generated": "2026-09-30 01:15:00",
+ "maker": "codotty; session runtime reports claude-opus-5-5[1m] (environment string)",
+ "jev_routing": {
+  "producer_model": {
+   "type": "choice",
+   "choice": "opus",
+   "confidence": 0.93,
+   "probabilities": {
+    "session_fork": 0.01,
+    "opus": 0.96,
+    "fable": 0.01,
+    "sonnet": 0.02
+   }
+  },
+  "visual_model": {
+   "type": "choice",
+   "choice": "opus",
+   "confidence": 0.95,
+   "probabilities": {
+    "session_fork": 0.01,
+    "opus": 0.96,
+    "fable": 0.01,
+    "sonnet": 0.02
+   }
+  },
+  "technical_model": {
+   "type": "choice",
+   "choice": "opus",
+   "confidence": 0.95,
+   "probabilities": {
+    "session_fork": 0.01,
+    "opus": 0.96,
+    "fable": 0.01,
+    "sonnet": 0.02
+   }
+  },
+  "producer_agent": {
+   "type": "choice",
+   "choice": "codotty",
+   "confidence": 1.0,
+   "probabilities": {
+    "game-feel-engineer": 0.0,
+    "rigotty": 0.0,
+    "motion-director": 0.0,
+    "codotty": 1.0
+   }
+  },
+  "producer_context": {
+   "type": "choice",
+   "choice": "new_focused",
+   "confidence": 0.92,
+   "probabilities": {
+    "continue_prior": 0.04,
+    "new_focused": 0.96
+   }
+  },
+  "judgement_needed": {
+   "type": "noul",
+   "noul": 0.95
+  }
+ },
+ "candidate_hash_d2c94447_reproduced": "d2c944478216a6aa6f1c5911837c557e",
+ "dependency_md5_now": {
+  "output/env-cave-life-20260929/isolated-r3/build-isolated-r3.py": "5c62549f87f2f5b6f926afdf17f4e6b3",
+  "output/env-cave-life-20260929/build-cave-life-r2.py": "b708cc637ef29c34a71ac5bcecc267fe",
+  "output/env-cave-life-20260929/build-cave-life.py": "3fbe036339b0af4f836de646e8ba4e90",
+  "output/env-cave-life-20260929/build-r2/e1-site.json": "2a487e3f3df9b93290b670ae22f25631",
+  "output/env-cave-life-20260929/isolated-r3/masks/fA-cutout-rgba.png": "313eed255ae70ebf3d0c24712553f353",
+  "output/env-cave-life-20260929/isolated-r3/masks/fA.npz": "f2d479b8252cd1152e4ea541def1e79d",
+  "output/env-cave-life-20260929/isolated-r3/masks/fB-cutout-rgba.png": "d16d1b30f6120af9bf9c0ce2c2d10f82",
+  "output/env-cave-life-20260929/isolated-r3/masks/fB.npz": "1469d821aa72327e10b47fadebe3f8ba",
+  "output/env-cave-life-20260929/isolated-r3/masks/fE-cutout-rgba.png": "b3982f68300653eb56c22e30927714a3",
+  "output/env-cave-life-20260929/isolated-r3/masks/fE.npz": "34418503d1d8a5251bdbcaa655ae96d2",
+  "output/env-cave-life-20260929/isolated-r3/masks/P1.npz": "d637d93a12b91184c7b8fa55159459f6",
+  "output/env-cave-life-20260929/isolated-r3/masks/rock-R-a-desktop.npz": "2c0da69f8d224797348e99751661b3c1",
+  "output/env-cave-life-20260929/isolated-r3/masks/rock-R-a-phone.npz": "491c1e5655ecfdf63abae6e840cc5940",
+  "output/env-cave-life-20260929/isolated-r3/masks/rock-R-b-desktop.npz": "117d2768a37098f970de995653445252",
+  "output/env-cave-life-20260929/isolated-r3/masks/rock-R-b-phone.npz": "4852bdb4792d440ecca18f3c18260365",
+  "output/env-cave-life-20260929/isolated-r3/masks/rock-R-c-desktop.npz": "ec8bcd300c772d3ba7d15a83bd3af737",
+  "output/env-cave-life-20260929/isolated-r3/plates/fA-plate.png": "47a18eed55e728da84df856f242a6dc2",
+  "output/env-cave-life-20260929/isolated-r3/plates/fB-plate.png": "65984b93c4e25df9ff9b2aefbcb648d9",
+  "output/env-cave-life-20260929/isolated-r3/plates/fE-plate.png": "a3ded87575eead74a0558267e841f00e",
+  "output/env-cave-life-20260929/isolated-r3/plates/P1-wall-plate.png": "a87d6a1ed9ee98fd30fcea1106a3b8d3",
+  "output/env-cave-life-20260929/isolated-r3/plates/rock-R-a-desktop-plate.png": "b2ae3fd758b10b244d371ba4fb05cf87",
+  "output/env-cave-life-20260929/isolated-r3/plates/rock-R-a-phone-plate.png": "fd13decc8d3fdbea6e3acc89d4951d04",
+  "output/env-cave-life-20260929/isolated-r3/plates/rock-R-b-desktop-plate.png": "b13edcc1b959da24d458eda16be18816",
+  "output/env-cave-life-20260929/isolated-r3/plates/rock-R-b-phone-plate.png": "1d3b199ee29fabf1e9e698a5c1c16e8f",
+  "output/env-cave-life-20260929/isolated-r3/plates/rock-R-c-desktop-plate.png": "d0328ee0a0c0823eca2b2d1723256330",
+  "output/env-cave-life-20260929/isolated-r3/asset-manifest.json": "7853ff0520b35734fe8edbc3a7ecc569",
+  "output/env-motion-20260929/build-motion-preview.py": "606af1be2325336a984de72e4254268b",
+  "output/env-motion-20260929/build-motion-preview-r2.py": "12a025c227692179c6b66a8ecd6d9106",
+  "output/env-motion-20260929/build-motion-preview-r3.py": "6d642013874218f8a2745e57e0432d0b",
+  "output/env-motion-20260929/build-r3/phases-r3.json": "5eb9bbbd8a29ae25f8e8899b73243084",
+  "output/env-motion-20260929/build-r3/pellet-schedule-r3.json": "ba2350d5dff85b6269b1d27910d28d66",
+  "output/env-motion-20260929/build-r3/hot-desktop.npy": "e72b8e6e7ab6e7cadbc9e7a2d39e6df0",
+  "output/env-motion-20260929/build-r3/hot-phone.npy": "e0e32ea5791f1c5103f074818bf1fe0c",
+  "output/env-light-20260928/build-light-compare.py": "16e84df8adf9fada249e82ee360ab745",
+  "output/env-light-20260928/build-light-compare-r2.py": "22c171e4add95d83b5deda85a9c7dde5",
+  "output/env-light-20260928/build-light-compare-r3.py": "ace2fed657d1589bb5cf834b25bb7f5a",
+  "output/env-light-20260928/img-r3/board-desktop-C.png": "45dba2d24235b0640f63cec3de97a51a",
+  "output/env-light-20260928/build-r3/masks-desktop.npz": "f678bdd28fb0001e6cf25571bf1a5232",
+  "output/env-light-20260928/build-r3/figures-desktop.npz": "7535e811806d3fc9088c3c8bff309181",
+  "output/env-light-20260928/build/geometry-desktop.json": "ca46aef184bed93c1936457efde649d1",
+  "output/env-light-20260928/build/pellets-desktop.npz": "4cc0c07ea3cdd2c873e397245fdfd6f0",
+  "output/env-light-20260928/img-r3/board-phone-C.png": "27af1198559d2f098469f1a9ed869a29",
+  "output/env-light-20260928/build-r3/masks-phone.npz": "dbacfe731987a1477d89d2788907a41e",
+  "output/env-light-20260928/build-r3/figures-phone.npz": "1b97abebe8c08ef3e67cae22606c7825",
+  "output/env-light-20260928/build/geometry-phone.json": "86e372e08814643d4067ccbc2f23da7d",
+  "output/env-light-20260928/build/pellets-phone.npz": "79ae05f4c2d773ac29855afade6ee184",
+  "output/env-light-20260928/build/page-phone-noactors.png": "eb2e74b471a174f9422322b85e87921d",
+  "output/cast-s49-sheets-r4/sheets.json": "1fba4bfc9bf4ac25c3cb3fe1158f9455",
+  "output/cast-s49-sheets-r4/tools/s49_sim.py": "e7b36c18672636f290f07bc124147a24",
+  "output/cast-s49-sheets-r4/cyan/blink-front.png": "ffbfa8a75cc5971da3757ef1e99ff1da",
+  "output/cast-s49-sheets-r4/cyan/idle-front.png": "734f31d576a78f6914fdcc44e477e9c2",
+  "output/cast-s49-sheets-r4/cyan/move-back.png": "69ee153e54a789c786c2a70642c9664f",
+  "output/cast-s49-sheets-r4/cyan/move-front.png": "139289ee18829412244f82d650a972e9",
+  "output/cast-s49-sheets-r4/cyan/move-side.png": "21cdc8f0d176e666a6b80466bd4abedc",
+  "output/cast-s49-sheets-r4/cyan/move_in-back.png": "5929c623d47df1b9a9589b5a80704e0f",
+  "output/cast-s49-sheets-r4/cyan/move_in-front.png": "4c7bca378d5f5cee8e15284070c991bb",
+  "output/cast-s49-sheets-r4/cyan/move_in-side.png": "0b680ca53b069f6d77487f7eef3518ce",
+  "output/cast-s49-sheets-r4/cyan/move_out-back.png": "80fe593781f771c3025911845475d412",
+  "output/cast-s49-sheets-r4/cyan/move_out-front.png": "93ca417e40b7cfe34ee033b1271e463a",
+  "output/cast-s49-sheets-r4/cyan/move_out-side.png": "257c6bc467821186cc744edc8206fd2b",
+  "output/cast-s49-sheets-r4/cyan/perk-front.png": "43335cc7cfcf75c81348804d416a2275",
+  "output/cast-s49-sheets-r4/cyan/spook-back.png": "fd691eedc6f32571cd415fafc70eb4b3",
+  "output/cast-s49-sheets-r4/cyan/spook-front.png": "aa92224d0e83df99e005921f8432649f",
+  "output/cast-s49-sheets-r4/cyan/spook-side.png": "3b15414361d642cbefd7f5915831796e",
+  "output/cast-s49-sheets-r4/cyan/strike-back.png": "d3a2dd95849164f1408eb10a1ce06326",
+  "output/cast-s49-sheets-r4/cyan/strike-front.png": "44e1ba0553ab1fe59d5012916a17490d",
+  "output/cast-s49-sheets-r4/cyan/strike-side.png": "099ad5dc8ad7de4705a3840d0498b162",
+  "output/cast-s49-sheets-r4/cyan/taunt-back.png": "2f554a238f9b524de02c0645dbfdb107",
+  "output/cast-s49-sheets-r4/cyan/taunt-front.png": "fb9e635da99b12362d92813f1d6b6177",
+  "output/cast-s49-sheets-r4/cyan/taunt-side.png": "be29bdcef0a555e18a423adc3a03f36b",
+  "output/cast-s49-sheets-r4/cyan/turn_0172-back.png": "c3f00ac0951b8edc9ddd3b2c3258bce5",
+  "output/cast-s49-sheets-r4/cyan/turn_0172-front.png": "85724bc1bae6a92f6ed017bc8b38f1a3",
+  "output/cast-s49-sheets-r4/cyan/turn_0172-side.png": "607b3cab8c28c302dcf5ce1bba5ac21d",
+  "output/cast-s49-sheets-r4/cyan/turn_0506-back.png": "7351684628d201ed98afb705d3640e74",
+  "output/cast-s49-sheets-r4/cyan/turn_0506-front.png": "a3145b2e551db1a579414982bb524974",
+  "output/cast-s49-sheets-r4/cyan/turn_0506-side.png": "902a3e8d1cae59a1a3ffc2b7ff7b238c",
+  "output/cast-s49-sheets-r4/cyan/turn_0839-back.png": "482feb8b5c848615716863245847340e",
+  "output/cast-s49-sheets-r4/cyan/turn_0839-front.png": "eea179f415067fecd8b3439de19ae382",
+  "output/cast-s49-sheets-r4/cyan/turn_0839-side.png": "0dd27471205c7227fbca7d4602a25702",
+  "output/cast-s49-sheets-r4/partial/cyan/rest-back.png": "890c64ca8063cc1c6f7dcbd53747b3c2",
+  "output/cast-s49-sheets-r4/partial/cyan/rest-front.png": "3dd7bd892ff015ad0042374a0a31b5ad",
+  "output/cast-s49-sheets-r4/partial/cyan/rest-side.png": "b453105033a64256917a0f55b35bb7b5",
+  "output/cast-s49-sheets-r4/partial/thief/rest-back.png": "bf790b0e020285d172fe177cf86e6d3c",
+  "output/cast-s49-sheets-r4/partial/thief/rest-front.png": "2f246b55db4167ba071f4a1513b202f3",
+  "output/cast-s49-sheets-r4/partial/thief/rest-side.png": "8a1b3d15bf21e838861ecc94eef8c27e",
+  "output/cast-s49-sheets-r4/thief/caught-front.png": "f994854ace91d7ada54cd9aa5bb84c0c",
+  "output/cast-s49-sheets-r4/thief/celebrate-front.png": "4ab45285200119299e2d303e0cebf744",
+  "output/cast-s49-sheets-r4/thief/hit-front.png": "74acb1876dd94d25541684a9df2adf39",
+  "output/cast-s49-sheets-r4/thief/idle-back.png": "c1e4c809c12178d53c0f63cbbc1386e4",
+  "output/cast-s49-sheets-r4/thief/idle-front.png": "40deb207789193f5fb08133af69ee081",
+  "output/cast-s49-sheets-r4/thief/idle-side.png": "cae1dc2f825286bc40567dfc6b68a3df",
+  "output/cast-s49-sheets-r4/thief/idle_break_a-back.png": "8f5b0d6e44c84a83803edab9a5c6f7ba",
+  "output/cast-s49-sheets-r4/thief/idle_break_a-front.png": "70ad7d75e742912e1386354174359b04",
+  "output/cast-s49-sheets-r4/thief/idle_break_a-side.png": "ebac9229ffdb38519cac21ff311b74f7",
+  "output/cast-s49-sheets-r4/thief/idle_break_b-front.png": "2bc824f51c34d7164435b6f2eb5b51f7",
+  "output/cast-s49-sheets-r4/thief/idle_break_b-side.png": "b23a515b090003a02dfa1c49bf85d1ac",
+  "output/cast-s49-sheets-r4/thief/look_b_l-back.png": "fee9690f5bcaf57cec6daa5ee8563806",
+  "output/cast-s49-sheets-r4/thief/look_b_r-back.png": "260ce82356bba180035d77be62200aff",
+  "output/cast-s49-sheets-r4/thief/look_f_l-front.png": "21fcac056b4289145696cc2537ae9f27",
+  "output/cast-s49-sheets-r4/thief/look_f_r-front.png": "86f27b92293a6e71928a3477473aa419",
+  "output/cast-s49-sheets-r4/thief/look_s_cam-side.png": "4f6106c7ecd28a88455a34e260b0913f",
+  "output/cast-s49-sheets-r4/thief/look_s_up-side.png": "4ce49e1ed5f233e6e2ca6ace4e35e8bf",
+  "output/cast-s49-sheets-r4/thief/move-back.png": "0202c4397b8e3efc60de56a9f204e69b",
+  "output/cast-s49-sheets-r4/thief/move-front.png": "aa1247c693a67f7b0a9c14065c5e6da9",
+  "output/cast-s49-sheets-r4/thief/move-side.png": "5a148ed40f92bf26ae2ae0fca11e25df",
+  "output/cast-s49-sheets-r4/thief/move_hit-back.png": "c41e3944ec14ffc31932337fa818aba9",
+  "output/cast-s49-sheets-r4/thief/move_hit-front.png": "cd88c58e7c0e4ef80339d9d333296115",
+  "output/cast-s49-sheets-r4/thief/move_hit-side.png": "bac8637a62936fb1cd1584564648fa0e",
+  "output/cast-s49-sheets-r4/thief/move_in-back.png": "b12b3df0092b5565901a93965a209c18",
+  "output/cast-s49-sheets-r4/thief/move_in-front.png": "3c0b6a7079c5ccbc7fbc58b766815b6c",
+  "output/cast-s49-sheets-r4/thief/move_in-side.png": "27bf2235a5b1e63ab22d1eebb71cc047",
+  "output/cast-s49-sheets-r4/thief/move_in_from_b-front.png": "a698ec2467e7a2ca2f71fbfca674e6e4",
+  "output/cast-s49-sheets-r4/thief/move_in_from_b-side.png": "7c352b91c35ce94eb4bfa7eb01d81ad3",
+  "output/cast-s49-sheets-r4/thief/move_out-back.png": "780a9f4a0ad84c57654445d765126292",
+  "output/cast-s49-sheets-r4/thief/move_out-front.png": "a245280c69cba71d073a2a5c06d96a97",
+  "output/cast-s49-sheets-r4/thief/move_out-side.png": "9e63ad3c9fc149e9dadc50c1501b7e8f",
+  "output/cast-s49-sheets-r4/thief/move_out_w1-back.png": "692d2ba33281b88b045b86c86b9ac72e",
+  "output/cast-s49-sheets-r4/thief/move_out_w1-front.png": "5e581193b26bd64e5618c1593897c673",
+  "output/cast-s49-sheets-r4/thief/move_out_w1-side.png": "c88ce3dd5403f84594728b20941341eb",
+  "output/cast-s49-sheets-r4/thief/move_out_w2-back.png": "940cb2e1b2513569f2066ffe8fef5501",
+  "output/cast-s49-sheets-r4/thief/move_out_w2-front.png": "9c826f4a624d9d4a73c46c5ff02b5ac8",
+  "output/cast-s49-sheets-r4/thief/move_out_w2-side.png": "6ea005bad190f32044cfd79ed79a31b0",
+  "output/cast-s49-sheets-r4/thief/move_out_w3-back.png": "fe807e20ea1881e5e63873d65fa680f6",
+  "output/cast-s49-sheets-r4/thief/move_out_w3-front.png": "c942b15cc8a3e8cd325bfce5eb1adcd3",
+  "output/cast-s49-sheets-r4/thief/move_out_w3-side.png": "d4035a2a72def398e7298664555dffc2",
+  "output/cast-s49-sheets-r4/thief/move_out_w4-back.png": "8db313ba4fc0d8543aef2ec544b39487",
+  "output/cast-s49-sheets-r4/thief/move_out_w4-front.png": "b05717ae5ca6433e675732a911f8b8a6",
+  "output/cast-s49-sheets-r4/thief/move_out_w4-side.png": "2f52e88a4d31355cf102d5bd0e7ca78d",
+  "output/cast-s49-sheets-r4/thief/turn-back.png": "2f2b82f1a9e955bd0fe3b74e62032530",
+  "output/cast-s49-sheets-r4/thief/turn-front.png": "ddc3aa4327151cf5fa829c4304a35516",
+  "output/cast-s49-sheets-r4/thief/turn-side.png": "898c61e28fe99d45e57d36466d2f06d9",
+  "js/xlplay.js": "546b89d6c02bd12c95f62058bf3257a5",
+  "js/boardxl.js": "a22e946b82a50fdab16510217fd0b4f9",
+  "js/boardxl-map.js": "b1d51d8b7d3be695056cda058806c7c5",
+  "output/env-cave-life-20260929/validation-5s/render-validation.py": "fd9b9547a8f01ddeebce4a2488eb443d"
+ },
+ "protected_game_md5_now": {
+  "js/xlplay.js": "546b89d6c02bd12c95f62058bf3257a5",
+  "js/boardxl.js": "a22e946b82a50fdab16510217fd0b4f9",
+  "js/boardxl-map.js": "b1d51d8b7d3be695056cda058806c7c5"
+ },
+ "protected_game_md5_expected": {
+  "js/xlplay.js": "546b89d6c02bd12c95f62058bf3257a5",
+  "js/boardxl.js": "a22e946b82a50fdab16510217fd0b4f9",
+  "js/boardxl-map.js": "b1d51d8b7d3be695056cda058806c7c5"
+ },
+ "protected_ok": true,
+ "frozen_5s_reference": {
+  "path": "output/env-cave-life-20260929/validation-5s/video/desktop-full.mp4",
+  "sha256_now": "20ba2b7a25d87331d6388876ddabb203b0021e63f38c0c47030358d9b7cec520",
+  "sha256_expected": "20ba2b7a25d87331d6388876ddabb203b0021e63f38c0c47030358d9b7cec520",
+  "unchanged": true,
+  "relation": "NOT replaced or re-encoded. The 10 s \"current\" file is a NEW render of the same candidate at the same clock; its lossless frames 0-299 are pixel-identical to the validation-5s PNGs (evidence/verify-match5s.json). MP4 bytes differ by design (different encode run/length)."
+ },
+ "clock": {
+  "frames": 600,
+  "fps": 60,
+  "clock_ms": "frame k -> k*1000/60 (0 .. 9983.3); r3 cast/pellet schedule (12 s loop) frames 0-599; no reset/hold/loop",
+  "label_current": "huidige instellingen, doorgetrokken tot 10 s (current isolated-r3 functions/settings, rendered on for 10 s; not two copies of the 5 s file, no frame holds)"
+ },
+ "views": {
+  "desktop": {
+   "px": [
+    1568,
+    846
+   ],
+   "css_scale": 1.0,
+   "camera": "desktop capture dpr 1, full board, fixed"
+  },
+  "phonecrop": {
+   "px": [
+    390,
+    428
+   ],
+   "source_desktop_px": [
+    996,
+    40,
+    1360,
+    440
+   ],
+   "scale_css_px_per_desktop_px": 1.0719,
+   "resample": "Lanczos",
+   "label": "FIXED phone-CSS-scale crop of the desktop frames (P1 steam, fB, E1 eruption, R-a). Not a device capture, not a live follow camera; the lower-left fE/R-c are outside this crop -> see the fE detail clip (1x labelled) and the full desktop view."
+  },
+  "details": {
+   "detail-fE-cycle-current-vs-livelier-1x-x3.mp4": "desktop px (20,524)-(154,678): current 1x | livelier 1x | current x3 | livelier x3 (nearest)",
+   "detail-steam-eruption-current-vs-livelier-x2.mp4": "desktop px P1 (1280,6)-(1368,124) and E1 (1096,330)-(1192,446), x2 nearest; top current, bottom livelier"
+  }
+ },
+ "composition": "r3 ambient lava + r3 sparks (Ambient2) -> candidate layers (Cave3.apply, or CaveL = Cave3 + livelier patches) -> r3 pellets -> r1 cast composite; reduced = r3 reduced board (no new layers, baked P1 plume visible) + the same cast/pellets, identical for both variants",
+ "encode": {
+  "ENC": [
+   "-c:v",
+   "libx264",
+   "-preset",
+   "slow",
+   "-crf",
+   "1",
+   "-x264-params",
+   "aq-mode=0:psy-rd=0.0,0.0",
+   "-g",
+   "720",
+   "-keyint_min",
+   "720",
+   "-sc_threshold",
+   "0",
+   "-bf",
+   "2",
+   "-vf",
+   "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv",
+   "-colorspace",
+   "bt709",
+   "-color_primaries",
+   "bt709",
+   "-color_trc",
+   "bt709",
+   "-color_range",
+   "tv",
+   "-profile:v",
+   "high",
+   "-movflags",
+   "+faststart"
+  ],
+  "source": "B2.ENC of the loaded r3 stack (identical for every delivery MP4 here)"
+ },
+ "lossless": "media/lossless/*.ffv1.mkv (FFV1 level 3, bgr0, every frame intra) = the exact uint8 frames; their decoded md5 equals evidence/<v>-frames.json",
+ "params_changed": {
+  "fE": {
+   "amp_orb": 5.6,
+   "amp_other_scale": 1.3,
+   "lag_orb": 0.9,
+   "harm2": 0.22,
+   "harm2_phase": -0.6,
+   "delay_ms_per_400px": 110.0,
+   "delay_clip": [
+    0.3,
+    1.2
+   ],
+   "rot_gain": 0.9,
+   "rot_cap_deg": 8.0,
+   "hole_amp": 6.6,
+   "root_y": 660.0,
+   "map_sigma": 2.5
+  },
+  "R-c": {
+   "deg": [
+    6.0,
+    -3.5
+   ],
+   "sink": 2.0,
+   "half_ms": 6000.0,
+   "rest0": 0.06,
+   "rise_end": 0.4,
+   "hold_end": 0.5,
+   "ret_end": 0.93,
+   "ring_px": 6.0
+  },
+  "R-a": {
+   "burst_ms": 2550.0,
+   "deg": 6.0,
+   "sink": 1.4,
+   "attack": 450.0,
+   "hold": 150.0,
+   "recover": 2400.0,
+   "cap_deg": 8.0,
+   "lip_bob": 2.8
+  },
+  "sparks": {
+   "k": 1.5,
+   "g": 45.0,
+   "angles": [
+    -16,
+    -5,
+    7,
+    17
+   ],
+   "v0": [
+    112.0,
+    126.0,
+    118.0,
+    104.0
+   ],
+   "life": [
+    1650.0,
+    1900.0,
+    1750.0,
+    1550.0
+   ],
+   "hold": 0.55,
+   "site": [
+    1142.0,
+    403.0
+   ]
+  },
+  "steam": {
+   "roi": [
+    1296,
+    8,
+    1364,
+    110
+   ],
+   "vent_y": 94.0,
+   "curl_amp": 3.2,
+   "curl_h": [
+    6.0,
+    44.0
+   ],
+   "curl_lambda": 46.0,
+   "curl_T": 4600.0,
+   "sway_amp": 1.0,
+   "sway_T": 9000.0,
+   "dens": 0.14,
+   "dens_h": [
+    8.0,
+    16.0
+   ],
+   "dens_v": 9.0,
+   "dens_scale": 0.7,
+   "puff_every": 1300.0,
+   "puff_life": 6500.0,
+   "puff_h0": 30.0,
+   "puff_v": 9.0,
+   "puff_dec": 0.3,
+   "puff_a0": 0.5,
+   "puff_sig0": [
+    4.5,
+    3.6
+   ],
+   "puff_sigk": [
+    0.16,
+    0.1
+   ],
+   "puff_amax": 0.85,
+   "edge": 4.0,
+   "walk_clear": [
+    2.0,
+    4.0
+   ]
+  }
+ },
+ "outputs": {
+  "media/keyframes/cmp-phonecrop-f219-current-livelier-reducedbake-1x.png": {
+   "bytes": 340150,
+   "md5": "6fff97271657c559ca517ac153153e4d"
+  },
+  "media/keyframes/cmp-Rc-still-current-livelier-f150-f540-x5.png": {
+   "bytes": 60683,
+   "md5": "2db4ffc082e2b2314580a5c179f4a03e"
+  },
+  "media/keyframes/current-f0000.png": {
+   "bytes": 1968695,
+   "md5": "724556ee5704869286d7edc82e94700c"
+  },
+  "media/keyframes/current-f0060.png": {
+   "bytes": 1969132,
+   "md5": "17208c5d2bb0eea3aa33e046cba16119"
+  },
+  "media/keyframes/current-f0150.png": {
+   "bytes": 1968055,
+   "md5": "98eb2ac440431cd035453014b10b4d9f"
+  },
+  "media/keyframes/current-f0153.png": {
+   "bytes": 1968081,
+   "md5": "43995bd73ce006bbf4b7a37f26fc8a9b"
+  },
+  "media/keyframes/current-f0186.png": {
+   "bytes": 1967360,
+   "md5": "ca232adcd865856eb1e8b608b28811bf"
+  },
+  "media/keyframes/current-f0204.png": {
+   "bytes": 1967674,
+   "md5": "dacedece652456f61b3abd21cf983f6b"
+  },
+  "media/keyframes/current-f0219.png": {
+   "bytes": 1967629,
+   "md5": "dae0c8f61421a2fc1e2649c5382f4a36"
+  },
+  "media/keyframes/current-f0240.png": {
+   "bytes": 1967545,
+   "md5": "e5d430e50867a2e5d03c5b3e4f6a2d7f"
+  },
+  "media/keyframes/current-f0258.png": {
+   "bytes": 1967755,
+   "md5": "22385ff1e3b145b82a25e419fb5d8d81"
+  },
+  "media/keyframes/current-f0299.png": {
+   "bytes": 1967654,
+   "md5": "4c66363a366e08147f5523c07cd70e99"
+  },
+  "media/keyframes/current-f0300.png": {
+   "bytes": 1967607,
+   "md5": "5f4c1fd9cc63473f2dacf57ec505f331"
+  },
+  "media/keyframes/current-f0336.png": {
+   "bytes": 1966283,
+   "md5": "d2eb83486d0a7c74baa6a7bb34328e53"
+  },
+  "media/keyframes/current-f0360.png": {
+   "bytes": 1965576,
+   "md5": "2284576cc261aad2637b98f1913fb56a"
+  },
+  "media/keyframes/current-f0420.png": {
+   "bytes": 1965076,
+   "md5": "203031c99b2418c7a4f39e5edf1f5a2e"
+  },
+  "media/keyframes/current-f0480.png": {
+   "bytes": 1965027,
+   "md5": "96013e6097cbdd0f3fef815247b7f442"
+  },
+  "media/keyframes/current-f0510.png": {
+   "bytes": 1965564,
+   "md5": "0a8ad17261b0a4cc6959df029bf7a95f"
+  },
+  "media/keyframes/current-f0540.png": {
+   "bytes": 1966003,
+   "md5": "df60ea9b5f4b9cd3e167646bd642b805"
+  },
+  "media/keyframes/current-f0599.png": {
+   "bytes": 1966623,
+   "md5": "577886643c26d8889eead8ea8fb2d45a"
+  },
+  "media/keyframes/current-reduced-f0000.png": {
+   "bytes": 1947415,
+   "md5": "19d31be5dba36ac91838576682d3f1bc"
+  },
+  "media/keyframes/current-reduced-f0300.png": {
+   "bytes": 1945189,
+   "md5": "1936896b78a851e4b337b1aa2b22786d"
+  },
+  "media/keyframes/current-reduced-f0599.png": {
+   "bytes": 1946283,
+   "md5": "957297847dd9d4a9abfa02288763b24b"
+  },
+  "media/keyframes/livelier-f0000.png": {
+   "bytes": 1969020,
+   "md5": "3d7771e03e0500cddc9afc160c0dafa2"
+  },
+  "media/keyframes/livelier-f0060.png": {
+   "bytes": 1969584,
+   "md5": "c24fa88a8e66ab15a1b2931985a5044e"
+  },
+  "media/keyframes/livelier-f0150.png": {
+   "bytes": 1968308,
+   "md5": "4bd33bb75faaca19c535f0f3542d51be"
+  },
+  "media/keyframes/livelier-f0153.png": {
+   "bytes": 1968309,
+   "md5": "6d9db681757b99dc676fef9ae41b9a44"
+  },
+  "media/keyframes/livelier-f0186.png": {
+   "bytes": 1967625,
+   "md5": "cedbf028ae2f59f42bd377e2ca403b89"
+  },
+  "media/keyframes/livelier-f0204.png": {
+   "bytes": 1967879,
+   "md5": "156b4c968155b715e23163b40e4ac408"
+  },
+  "media/keyframes/livelier-f0219.png": {
+   "bytes": 1967939,
+   "md5": "000683d7f48cdcfa63fa87664a0d4a06"
+  },
+  "media/keyframes/livelier-f0240.png": {
+   "bytes": 1968027,
+   "md5": "2604298f8777cdffb21e26af5da55656"
+  },
+  "media/keyframes/livelier-f0258.png": {
+   "bytes": 1967922,
+   "md5": "f4d33515e7bb2b6560dc398a24d94f0a"
+  },
+  "media/keyframes/livelier-f0299.png": {
+   "bytes": 1967902,
+   "md5": "71dc7f1fb9875735700d2d0b7e33ddfa"
+  },
+  "media/keyframes/livelier-f0300.png": {
+   "bytes": 1967889,
+   "md5": "5876ca8d80c29baf73876d74ab897c1f"
+  },
+  "media/keyframes/livelier-f0336.png": {
+   "bytes": 1966589,
+   "md5": "0155f4b8fa6f726711216c7e0d397970"
+  },
+  "media/keyframes/livelier-f0360.png": {
+   "bytes": 1965875,
+   "md5": "52872b7dce76e0cae6eab94760ae74c7"
+  },
+  "media/keyframes/livelier-f0420.png": {
+   "bytes": 1965259,
+   "md5": "5a5f3ef4c3db6395bab33ff6c7ff5222"
+  },
+  "media/keyframes/livelier-f0480.png": {
+   "bytes": 1965409,
+   "md5": "071fca09bcc250a654c04627657c8792"
+  },
+  "media/keyframes/livelier-f0510.png": {
+   "bytes": 1965768,
+   "md5": "da926662dd971a748dd8b65a6fd46fd4"
+  },
+  "media/keyframes/livelier-f0540.png": {
+   "bytes": 1966035,
+   "md5": "ce91c67bb93e62690c2d7a57d98e7a31"
+  },
+  "media/keyframes/livelier-f0599.png": {
+   "bytes": 1966963,
+   "md5": "59968db499360b7b0174f607ac9fe7ce"
+  },
+  "media/keyframes/livelier-reduced-f0000.png": {
+   "bytes": 1947415,
+   "md5": "19d31be5dba36ac91838576682d3f1bc"
+  },
+  "media/keyframes/livelier-reduced-f0300.png": {
+   "bytes": 1945189,
+   "md5": "1936896b78a851e4b337b1aa2b22786d"
+  },
+  "media/keyframes/livelier-reduced-f0599.png": {
+   "bytes": 1946283,
+   "md5": "957297847dd9d4a9abfa02288763b24b"
+  },
+  "media/keyframes/probe-E1-current-top-livelier-bottom-1x.png": {
+   "bytes": 115399,
+   "md5": "394c762cd0ebe714742970ade9728d07"
+  },
+  "media/keyframes/probe-E1-current-top-livelier-bottom-3x.png": {
+   "bytes": 166808,
+   "md5": "ea2ee05b5a702c98796f27ce5d6f17b9"
+  },
+  "media/keyframes/probe-fE-current-top-livelier-bottom-1x.png": {
+   "bytes": 81175,
+   "md5": "9a962afb8883aa68070c443063151348"
+  },
+  "media/keyframes/probe-fE-current-top-livelier-bottom-3x.png": {
+   "bytes": 120309,
+   "md5": "c94b1e326a0f81296dae5c13ed4995db"
+  },
+  "media/keyframes/probe-P1-current-top-livelier-bottom-1x.png": {
+   "bytes": 74279,
+   "md5": "271f1d4927275052f858ee5e3fec5723"
+  },
+  "media/keyframes/probe-P1-current-top-livelier-bottom-3x.png": {
+   "bytes": 113756,
+   "md5": "f1fcd9fa7a6a307b097a2a3dc4761f30"
+  },
+  "media/keyframes/probe-Rc-current-top-livelier-bottom-1x.png": {
+   "bytes": 59813,
+   "md5": "272da064a7e4d29026381b8eaca745a8"
+  },
+  "media/keyframes/probe-Rc-current-top-livelier-bottom-3x.png": {
+   "bytes": 85006,
+   "md5": "04417d3bba28e21fcb188743f1d49c3f"
+  },
+  "media/lossless/current-desktop-10s.ffv1.mkv": {
+   "bytes": 937579820,
+   "md5": null,
+   "ffprobe": {
+    "codec_name": "ffv1",
+    "width": 1568,
+    "height": 846,
+    "pix_fmt": "bgr0",
+    "color_range": "pc",
+    "color_space": "gbr",
+    "r_frame_rate": "60/1",
+    "nb_read_packets": "600"
+   }
+  },
+  "media/lossless/current-desktop-reduced-10s.ffv1.mkv": {
+   "bytes": 925286033,
+   "md5": null,
+   "ffprobe": {
+    "codec_name": "ffv1",
+    "width": 1568,
+    "height": 846,
+    "pix_fmt": "bgr0",
+    "color_range": "pc",
+    "color_space": "gbr",
+    "r_frame_rate": "60/1",
+    "nb_read_packets": "600"
+   }
+  },
+  "media/lossless/livelier-desktop-10s.ffv1.mkv": {
+   "bytes": 937626814,
+   "md5": null,
+   "ffprobe": {
+    "codec_name": "ffv1",
+    "width": 1568,
+    "height": 846,
+    "pix_fmt": "bgr0",
+    "color_range": "pc",
+    "color_space": "gbr",
+    "r_frame_rate": "60/1",
+    "nb_read_packets": "600"
+   }
+  },
+  "media/video/current-desktop-10s.mp4": {
+   "bytes": 11917235,
+   "md5": "b8dcdeb6d624a3babb18951a3a899c09",
+   "ffprobe": {
+    "codec_name": "h264",
+    "width": 1568,
+    "height": 846,
+    "pix_fmt": "yuv420p",
+    "color_range": "tv",
+    "color_space": "bt709",
+    "color_transfer": "bt709",
+    "color_primaries": "bt709",
+    "r_frame_rate": "60/1",
+    "nb_read_packets": "600"
+   },
+   "sha256": "7daf8edca04c11bcc31112bfee8831ad1100a518d3b4d7e1abb86cd4eb3e9414"
+  },
+  "media/video/current-desktop-reduced-10s.mp4": {
+   "bytes": 1832119,
+   "md5": "26cc7c9471fe332bdd7136080eb069aa",
+   "ffprobe": {
+    "codec_name": "h264",
+    "width": 1568,
+    "height": 846,
+    "pix_fmt": "yuv420p",
+    "color_range": "tv",
+    "color_space": "bt709",
+    "color_transfer": "bt709",
+    "color_primaries": "bt709",
+    "r_frame_rate": "60/1",
+    "nb_read_packets": "600"
+   },
+   "sha256": "646d69699a0f59edca3e920b6eb5fb0916921cf71c577b77d13209d78b8619fa"
+  },
+  "media/video/current-phonecrop-10s.mp4": {
+   "bytes": 2432597,
+   "md5": "416fe2f4601e00b0f68641942cd37ac5",
+   "ffprobe": {
+    "codec_name": "h264",
+    "width": 390,
+    "height": 428,
+    "pix_fmt": "yuv420p",
+    "color_range": "tv",
+    "color_space": "bt709",
+    "color_transfer": "bt709",
+    "color_primaries": "bt709",
+    "r_frame_rate": "60/1",
+    "nb_read_packets": "600"
+   },
+   "sha256": "5b053e288a34a1216409511e92a78c8df4d76100a30d922a9637ce1abf909221"
+  },
+  "media/video/current-phonecrop-reduced-10s.mp4": {
+   "bytes": 806780,
+   "md5": "c793c7f4918794147eaa9b9615d67319",
+   "ffprobe": {
+    "codec_name": "h264",
+    "width": 390,
+    "height": 428,
+    "pix_fmt": "yuv420p",
+    "color_range": "tv",
+    "color_space": "bt709",
+    "color_transfer": "bt709",
+    "color_primaries": "bt709",
+    "r_frame_rate": "60/1",
+    "nb_read_packets": "600"
+   },
+   "sha256": "35d70276234db272cec98a115780e6fee50f25b370c6948d47c14454a4f794e2"
+  },
+  "media/video/detail-fE-cycle-current-vs-livelier-1x-x3.mp4": {
+   "bytes": 2215747,
+   "md5": "30b649f9ffa548ac67a93b9aacfbbf35",
+   "ffprobe": {
+    "codec_name": "h264",
+    "width": 1096,
+    "height": 478,
+    "pix_fmt": "yuv420p",
+    "color_range": "tv",
+    "color_space": "bt709",
+    "color_transfer": "bt709",
+    "color_primaries": "bt709",
+    "r_frame_rate": "60/1",
+    "nb_read_packets": "600"
+   },
+   "sha256": "c44c8d0e4d2f64acfe717bf1cbe362e5c1319b3bfaa5ac1abdbe1ba2389d37da"
+  },
+  "media/video/detail-steam-eruption-current-vs-livelier-x2.mp4": {
+   "bytes": 2767645,
+   "md5": "3bec94a8ea8a9caa70f643c93e97db10",
+   "ffprobe": {
+    "codec_name": "h264",
+    "width": 380,
+    "height": 504,
+    "pix_fmt": "yuv420p",
+    "color_range": "tv",
+    "color_space": "bt709",
+    "color_transfer": "bt709",
+    "color_primaries": "bt709",
+    "r_frame_rate": "60/1",
+    "nb_read_packets": "600"
+   },
+   "sha256": "0050a2e0e355bbc24fa69ac7312d0430c577819e02dca84e438eaf6e579d5270"
+  },
+  "media/video/livelier-desktop-10s.mp4": {
+   "bytes": 11964861,
+   "md5": "54a4c9c612c4c7e4184ad04528f17366",
+   "ffprobe": {
+    "codec_name": "h264",
+    "width": 1568,
+    "height": 846,
+    "pix_fmt": "yuv420p",
+    "color_range": "tv",
+    "color_space": "bt709",
+    "color_transfer": "bt709",
+    "color_primaries": "bt709",
+    "r_frame_rate": "60/1",
+    "nb_read_packets": "600"
+   },
+   "sha256": "624fc34ac7b6f6499574f262f5097564b4911c6d3e4dcb747aa5b3e08ef62d86"
+  },
+  "media/video/livelier-desktop-reduced-10s.mp4": {
+   "bytes": 1832119,
+   "md5": "26cc7c9471fe332bdd7136080eb069aa",
+   "ffprobe": {
+    "codec_name": "h264",
+    "width": 1568,
+    "height": 846,
+    "pix_fmt": "yuv420p",
+    "color_range": "tv",
+    "color_space": "bt709",
+    "color_transfer": "bt709",
+    "color_primaries": "bt709",
+    "r_frame_rate": "60/1",
+    "nb_read_packets": "600"
+   },
+   "sha256": "646d69699a0f59edca3e920b6eb5fb0916921cf71c577b77d13209d78b8619fa"
+  },
+  "media/video/livelier-phonecrop-10s.mp4": {
+   "bytes": 2451428,
+   "md5": "f0a38f1aa46bcfb3493e8a937f8103dd",
+   "ffprobe": {
+    "codec_name": "h264",
+    "width": 390,
+    "height": 428,
+    "pix_fmt": "yuv420p",
+    "color_range": "tv",
+    "color_space": "bt709",
+    "color_transfer": "bt709",
+    "color_primaries": "bt709",
+    "r_frame_rate": "60/1",
+    "nb_read_packets": "600"
+   },
+   "sha256": "1edb6491ccfd6c0d6fd2f50e002c6bfb59e9d9b5cc73e41c9b320e6098096a5b"
+  },
+  "media/video/livelier-phonecrop-reduced-10s.mp4": {
+   "bytes": 806780,
+   "md5": "c793c7f4918794147eaa9b9615d67319",
+   "ffprobe": {
+    "codec_name": "h264",
+    "width": 390,
+    "height": 428,
+    "pix_fmt": "yuv420p",
+    "color_range": "tv",
+    "color_space": "bt709",
+    "color_transfer": "bt709",
+    "color_primaries": "bt709",
+    "r_frame_rate": "60/1",
+    "nb_read_packets": "600"
+   },
+   "sha256": "35d70276234db272cec98a115780e6fee50f25b370c6948d47c14454a4f794e2"
+  }
+ },
+ "scripts_md5": {
+  "assets_livelier.py": "0eb6e529e8e1d74f4376a4eba7c47686",
+  "livelier.py": "0b13f76800f3dbea41c3d28309a20a81",
+  "lv_common.py": "62bf7659d0ba28bf36192f1b907563c5",
+  "make_manifest.py": "bc2ea14f0bbd980c5da52d84ca44cc63",
+  "probe0.py": "4c26758b56f7863c46264df477d448e0",
+  "probe1.py": "82e12bf778d4373e5c3c7b1660e97548",
+  "probe2.py": "848eda07502299ac9fdae82ff6b523cb",
+  "probe3.py": "664e251fb5024ea0246ba56092d0b680",
+  "render10.py": "417479b9ffdd23e7f4dc41a506501eb9",
+  "replay10.py": "7c53c83c18e91fd58b91fe34c2866681",
+  "verify10.py": "5a1e673d3a8f88c283fc860eeeefc8b5"
+ },
+ "masks_md5": {
+  "current-own-union-10s.npz": "915334b21f6b7135d8c4cd24ffd027e4",
+  "fE-livelier-plate.png": "a3ded87575eead74a0558267e841f00e",
+  "fE-livelier.npz": "088d20704d89bc53eaaf4da3a59fb2d2",
+  "livelier-own-union-10s.npz": "deb8793951b1bcaed49894933cfd72b6",
+  "P1-livelier-wall-plate.png": "b548862c7b3df35fa5a8ae4cbca791be",
+  "P1-livelier.npz": "a7213e3feafc86783e98fbe49f57199b",
+  "rock-R-a-livelier-plate.png": "d0b0e8e84e0d316416e8141cd5159f3f",
+  "rock-R-a-livelier.npz": "069c4ef44d886314792ea3f5e8f99430",
+  "rock-R-c-livelier-plate.png": "513f9eae4faa3c3ac9b827d72b44876b",
+  "rock-R-c-livelier.npz": "fe0c72c709780f6d5a83ed7a8d628fa8"
+ },
+ "evidence": [
+  "_P1-2000ms-current-x7.png",
+  "_P1-2000ms-livelier-x7.png",
+  "_detail-fE-2.4s.png",
+  "_detail-steam-eruption-3.6s.png",
+  "_look-E1-source-x4.png",
+  "_look-P1-source-x4.png",
+  "_look-lowerleft-source-x2.png",
+  "current-frames.json",
+  "encode-recipe.json",
+  "livelier-frames.json",
+  "livelier-render.out",
+  "plants-rocks-steam-assets.json",
+  "probe0.json",
+  "probe1-site.json",
+  "probe2-arcs.json",
+  "probe3.json",
+  "replay-current.json",
+  "replay-livelier.json",
+  "verify-decoded.json",
+  "verify-flash.json",
+  "verify-lossless.json",
+  "verify-match5s.json",
+  "verify-rm.json",
+  "verify-run1.out",
+  "verify-run2.out"
+ ],
+ "known_gaps": "KNOWN-LIMITATIONS.md"
+}

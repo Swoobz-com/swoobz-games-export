@@ -1,0 +1,3039 @@
+{
+ "scn": "all-404",
+ "q": "",
+ "net": "none",
+ "vp": "desktop",
+ "rules": [
+  "/_img/ship/::404"
+ ],
+ "when": "2026-11-14T01:33:21.458Z",
+ "url": "http://localhost:5903/boardxl.html",
+ "readyMs": 2801,
+ "state": {
+  "board": true,
+  "art": {
+   "player": true,
+   "hunter": true,
+   "loom": true,
+   "ghosts": true,
+   "rope": true,
+   "pellets": true,
+   "clips": true,
+   "hunterClips": true,
+   "ghostClips": true,
+   "all": true
+  },
+  "env": null
+ },
+ "hash": "c679205cea6cf8f1",
+ "det": {
+  "badDraw": [],
+  "badBm": [],
+  "srcSets": [
+   [
+    "assets/rope/_img/ship/drop.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/rope/_img/ship/hang.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/rope/_img/ship/drop-live.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/rope/_img/ship/hang-live.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/hunter/_img/ship/walk_U.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/hunter-loom/_img/ship/walk_U.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/hunter/_img/ship/walk_D.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/hunter-loom/_img/ship/walk_D.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/hunter/_img/ship/walk_L.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/hunter-loom/_img/ship/walk_L.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/hunter/_img/ship/walk_R.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/hunter-loom/_img/ship/walk_R.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/hunter-clips/search/_img/ship/walk_U.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/hunter-clips/search/_img/ship/walk_D.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/hunter-clips/search/_img/ship/walk_L.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/hunter-clips/search/_img/ship/walk_R.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/hunter-clips/lunge/_img/ship/walk_U.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/hunter-clips/lunge/_img/ship/walk_D.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/hunter-clips/lunge/_img/ship/walk_L.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/hunter-clips/lunge/_img/ship/walk_R.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/hunter-clips/caught/_img/ship/walk_U.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/hunter-clips/caught/_img/ship/walk_D.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/hunter-clips/caught/_img/ship/walk_L.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/hunter-clips/caught/_img/ship/walk_R.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/hunter-clips/withdraw/_img/ship/walk_U.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/hunter-clips/withdraw/_img/ship/walk_D.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/hunter-clips/withdraw/_img/ship/walk_L.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/hunter-clips/withdraw/_img/ship/walk_R.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/player-clips/idle_break/_img/ship/walk_U.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/player-clips/idle_break/_img/ship/walk_D.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/player-clips/idle_break/_img/ship/walk_L.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/player-clips/idle_break/_img/ship/walk_R.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/player-clips/hit/_img/ship/walk_U.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/player-clips/hit/_img/ship/walk_D.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/player-clips/hit/_img/ship/walk_L.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/player-clips/hit/_img/ship/walk_R.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/player-clips/celebrate/_img/ship/walk_U.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/player-clips/celebrate/_img/ship/walk_D.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/player-clips/celebrate/_img/ship/walk_L.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/player-clips/celebrate/_img/ship/walk_R.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghosts-small/_img/ship/cyan_U.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghosts-small/_img/ship/cyan_D.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghosts-small/_img/ship/cyan_L.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghosts-small/_img/ship/cyan_R.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/cyan/taunt/_img/ship/small_U.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/cyan/taunt/_img/ship/small_D.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/cyan/taunt/_img/ship/small_L.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/cyan/taunt/_img/ship/small_R.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/cyan/sprint/_img/ship/small_U.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/cyan/sprint/_img/ship/small_D.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/cyan/sprint/_img/ship/small_L.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/cyan/sprint/_img/ship/small_R.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/cyan/strike/_img/ship/small_U.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/cyan/strike/_img/ship/small_D.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/cyan/strike/_img/ship/small_L.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/cyan/strike/_img/ship/small_R.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/cyan/spook/_img/ship/small_U.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/cyan/spook/_img/ship/small_D.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/cyan/spook/_img/ship/small_L.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/cyan/spook/_img/ship/small_R.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghosts-small/_img/ship/violet_U.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghosts-small/_img/ship/violet_D.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghosts-small/_img/ship/violet_L.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghosts-small/_img/ship/violet_R.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/violet/taunt/_img/ship/small_U.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/violet/taunt/_img/ship/small_D.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/violet/taunt/_img/ship/small_L.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/violet/taunt/_img/ship/small_R.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/violet/sprint/_img/ship/small_U.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/violet/sprint/_img/ship/small_D.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/violet/sprint/_img/ship/small_L.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/violet/sprint/_img/ship/small_R.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/violet/strike/_img/ship/small_U.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/violet/strike/_img/ship/small_D.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/violet/strike/_img/ship/small_L.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/violet/strike/_img/ship/small_R.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/violet/spook/_img/ship/small_U.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/violet/spook/_img/ship/small_D.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/violet/spook/_img/ship/small_L.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/violet/spook/_img/ship/small_R.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghosts-small/_img/ship/pink_U.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghosts-small/_img/ship/pink_D.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghosts-small/_img/ship/pink_L.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghosts-small/_img/ship/pink_R.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/pink/taunt/_img/ship/small_U.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/pink/taunt/_img/ship/small_D.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/pink/taunt/_img/ship/small_L.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/pink/taunt/_img/ship/small_R.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/pink/sprint/_img/ship/small_U.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/pink/sprint/_img/ship/small_D.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/pink/sprint/_img/ship/small_L.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/pink/sprint/_img/ship/small_R.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/pink/strike/_img/ship/small_U.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/pink/strike/_img/ship/small_D.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/pink/strike/_img/ship/small_L.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/pink/strike/_img/ship/small_R.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/pink/spook/_img/ship/small_U.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/pink/spook/_img/ship/small_D.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/pink/spook/_img/ship/small_L.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/pink/spook/_img/ship/small_R.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghosts-small/_img/ship/white_U.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghosts-small/_img/ship/white_D.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghosts-small/_img/ship/white_L.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghosts-small/_img/ship/white_R.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/white/taunt/_img/ship/small_U.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/white/taunt/_img/ship/small_D.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/white/taunt/_img/ship/small_L.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/white/taunt/_img/ship/small_R.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/white/sprint/_img/ship/small_U.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/white/sprint/_img/ship/small_D.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/white/sprint/_img/ship/small_L.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/white/sprint/_img/ship/small_R.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/white/strike/_img/ship/small_U.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/white/strike/_img/ship/small_D.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/white/strike/_img/ship/small_L.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/white/strike/_img/ship/small_R.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/white/spook/_img/ship/small_U.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/white/spook/_img/ship/small_D.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/white/spook/_img/ship/small_L.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/white/spook/_img/ship/small_R.webp",
+    27,
+    true,
+    0
+   ],
+   [
+    "output/rope-preview/_img/ship/sign-plate.webp",
+    28,
+    true,
+    0
+   ],
+   [
+    "assets/player/_img/ship/walk_U.webp",
+    28,
+    true,
+    0
+   ],
+   [
+    "assets/player/_img/ship/walk_D.webp",
+    28,
+    true,
+    0
+   ],
+   [
+    "assets/player/_img/ship/walk_L.webp",
+    28,
+    true,
+    0
+   ],
+   [
+    "assets/player/_img/ship/walk_R.webp",
+    28,
+    true,
+    0
+   ],
+   [
+    "characterpacman/_img/ship/board-plate-XL.webp",
+    29,
+    true,
+    0
+   ],
+   [
+    "assets/pellets/_img/ship/dot.webp",
+    29,
+    true,
+    0
+   ],
+   [
+    "assets/pellets/_img/ship/power.webp",
+    29,
+    true,
+    0
+   ],
+   [
+    "HMABr+6dC4/FPs02fj8AAAD///AclV8AAAAGSURBVAMAgbqAGXSm8X0AAAAASUVORK5CYII=",
+    269,
+    true,
+    0
+   ],
+   [
+    "3JtkKjhu0oOBGQvJ4hcAAP//Yq4u1QAAAAZJREFUAwAtGaMdEeEHgQAAAABJRU5ErkJggg==",
+    570,
+    true,
+    0
+   ],
+   [
+    "QqKaPOot61rAcuim9z8AAAD//+k/lIEAAAAGSURBVAMAtCnOIQr+JVIAAAAASUVORK5CYII=",
+    572,
+    true,
+    0
+   ],
+   [
+    "twTmnr1kvFIuBa0k/2H8AgAA//+TDKQlAAAABklEQVQDAAJ/BjQ0KN+7AAAAAElFTkSuQmCC",
+    610,
+    true,
+    0
+   ],
+   [
+    "QBOic64YkLe1Y4a6CeoGAAD//0s0774AAAAGSURBVAMAx3ISERjJUc4AAAAASUVORK5CYII=",
+    616,
+    true,
+    0
+   ],
+   [
+    "EAszO3kbGssCuTCzuw0DAAD//yUghBkAAAAGSURBVAMAdSMGDfhjGEIAAAAASUVORK5CYII=",
+    616,
+    true,
+    0
+   ],
+   [
+    "zu4Ugf79EQ7zhlU4u9MFAAD///6GFyQAAAAGSURBVAMAqGAGCVnsjoYAAAAASUVORK5CYII=",
+    618,
+    true,
+    0
+   ],
+   [
+    "ADOeXipGeQMaL4tTpA4fAAD//2vtzNAAAAAGSURBVAMA084HCS8v6DAAAAAASUVORK5CYII=",
+    618,
+    true,
+    0
+   ],
+   [
+    "IOapyQg0QEZW/mN69BwvAAAA//8asZM9AAAABklEQVQDAOr5EhGn8dJMAAAAAElFTkSuQmCC",
+    619,
+    true,
+    0
+   ],
+   [
+    "wQGmqpp6h0szKAcdT/oCAAD//3QJb90AAAAGSURBVAMAeOYIDQPuuboAAAAASUVORK5CYII=",
+    620,
+    true,
+    0
+   ],
+   [
+    "duJGWgkm4Z9KwmVePwAAAP//D3fRPwAAAAZJREFUAwAx1wsN63ZyaQAAAABJRU5ErkJggg==",
+    622,
+    true,
+    0
+   ],
+   [
+    "hK6zQrb9qDyHwKTBNgEAAP//2+4vcwAAAAZJREFUAwAOVQwN7s7DtwAAAABJRU5ErkJggg==",
+    623,
+    true,
+    0
+   ],
+   [
+    "gRcvlGHHPyh0ElsCqZMBAAD//9n92uMAAAAGSURBVAMArLkNDbBPCrwAAAAASUVORK5CYII=",
+    624,
+    true,
+    0
+   ],
+   [
+    "FTXyhnj/oZF6WSoviOd0AAAA//8na/k2AAAABklEQVQDANErDg38oE2gAAAAAElFTkSuQmCC",
+    625,
+    true,
+    0
+   ],
+   [
+    "TegCGgZk+OvitCIMZPcsAAAA///i14R8AAAABklEQVQDAAGBDA08LU4NAAAAAElFTkSuQmCC",
+    626,
+    true,
+    0
+   ],
+   [
+    "5mu4ChzQeSOP2goc6hfdGwAA//+KEmcvAAAABklEQVQDAJZ/HhXIeCFPAAAAAElFTkSuQmCC",
+    627,
+    true,
+    0
+   ],
+   [
+    "3CgOeBQ1kZ2+RF2QvrgBAAD//+9KWr4AAAAGSURBVAMA9jscEbGWVcsAAAAASUVORK5CYII=",
+    628,
+    true,
+    0
+   ],
+   [
+    "assets/rope/drop.png",
+    645,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/cyan/spook/small_D.png",
+    698,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/cyan/spook/small_L.png",
+    698,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/cyan/spook/small_R.png",
+    699,
+    true,
+    0
+   ],
+   [
+    "assets/ghosts-small/violet_U.png",
+    699,
+    true,
+    0
+   ],
+   [
+    "assets/ghosts-small/violet_D.png",
+    699,
+    true,
+    0
+   ],
+   [
+    "assets/ghosts-small/violet_L.png",
+    699,
+    true,
+    0
+   ],
+   [
+    "assets/ghosts-small/violet_R.png",
+    699,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/violet/taunt/small_U.png",
+    699,
+    true,
+    0
+   ],
+   [
+    "assets/rope/hang.png",
+    699,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/violet/taunt/small_D.png",
+    699,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/violet/taunt/small_L.png",
+    700,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/violet/taunt/small_R.png",
+    700,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/violet/sprint/small_U.png",
+    700,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/violet/sprint/small_D.png",
+    700,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/violet/sprint/small_L.png",
+    700,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/violet/sprint/small_R.png",
+    700,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/violet/strike/small_U.png",
+    701,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/violet/strike/small_D.png",
+    701,
+    true,
+    0
+   ],
+   [
+    "assets/rope/drop-live.png",
+    701,
+    true,
+    0
+   ],
+   [
+    "assets/rope/hang-live.png",
+    701,
+    true,
+    0
+   ],
+   [
+    "assets/hunter/walk_U.png",
+    701,
+    true,
+    0
+   ],
+   [
+    "assets/hunter-loom/walk_U.png",
+    701,
+    true,
+    0
+   ],
+   [
+    "assets/hunter/walk_D.png",
+    701,
+    true,
+    0
+   ],
+   [
+    "assets/hunter-loom/walk_D.png",
+    702,
+    true,
+    0
+   ],
+   [
+    "assets/hunter/walk_L.png",
+    702,
+    true,
+    0
+   ],
+   [
+    "assets/hunter-loom/walk_L.png",
+    702,
+    true,
+    0
+   ],
+   [
+    "assets/hunter/walk_R.png",
+    702,
+    true,
+    0
+   ],
+   [
+    "assets/hunter-loom/walk_R.png",
+    702,
+    true,
+    0
+   ],
+   [
+    "assets/hunter-clips/search/walk_U.png",
+    702,
+    true,
+    0
+   ],
+   [
+    "assets/hunter-clips/search/walk_D.png",
+    702,
+    true,
+    0
+   ],
+   [
+    "assets/hunter-clips/search/walk_L.png",
+    703,
+    true,
+    0
+   ],
+   [
+    "assets/hunter-clips/search/walk_R.png",
+    703,
+    true,
+    0
+   ],
+   [
+    "assets/hunter-clips/lunge/walk_U.png",
+    703,
+    true,
+    0
+   ],
+   [
+    "assets/hunter-clips/lunge/walk_D.png",
+    703,
+    true,
+    0
+   ],
+   [
+    "assets/hunter-clips/lunge/walk_L.png",
+    703,
+    true,
+    0
+   ],
+   [
+    "assets/hunter-clips/lunge/walk_R.png",
+    704,
+    true,
+    0
+   ],
+   [
+    "assets/hunter-clips/caught/walk_U.png",
+    705,
+    true,
+    0
+   ],
+   [
+    "assets/hunter-clips/caught/walk_D.png",
+    705,
+    true,
+    0
+   ],
+   [
+    "assets/hunter-clips/caught/walk_L.png",
+    706,
+    true,
+    0
+   ],
+   [
+    "assets/hunter-clips/caught/walk_R.png",
+    706,
+    true,
+    0
+   ],
+   [
+    "assets/hunter-clips/withdraw/walk_U.png",
+    706,
+    true,
+    0
+   ],
+   [
+    "assets/hunter-clips/withdraw/walk_D.png",
+    707,
+    true,
+    0
+   ],
+   [
+    "assets/hunter-clips/withdraw/walk_L.png",
+    707,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/violet/strike/small_L.png",
+    707,
+    true,
+    0
+   ],
+   [
+    "assets/hunter-clips/withdraw/walk_R.png",
+    707,
+    true,
+    0
+   ],
+   [
+    "assets/player-clips/idle_break/walk_U.png",
+    708,
+    true,
+    0
+   ],
+   [
+    "assets/player-clips/idle_break/walk_D.png",
+    708,
+    true,
+    0
+   ],
+   [
+    "assets/player-clips/idle_break/walk_L.png",
+    708,
+    true,
+    0
+   ],
+   [
+    "assets/player-clips/idle_break/walk_R.png",
+    709,
+    true,
+    0
+   ],
+   [
+    "assets/player-clips/hit/walk_U.png",
+    709,
+    true,
+    0
+   ],
+   [
+    "assets/player-clips/hit/walk_D.png",
+    709,
+    true,
+    0
+   ],
+   [
+    "assets/player-clips/hit/walk_L.png",
+    709,
+    true,
+    0
+   ],
+   [
+    "assets/player-clips/hit/walk_R.png",
+    709,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/violet/strike/small_R.png",
+    710,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/violet/spook/small_U.png",
+    710,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/violet/spook/small_D.png",
+    710,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/violet/spook/small_L.png",
+    710,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/violet/spook/small_R.png",
+    710,
+    true,
+    0
+   ],
+   [
+    "assets/player-clips/celebrate/walk_U.png",
+    710,
+    true,
+    0
+   ],
+   [
+    "assets/player-clips/celebrate/walk_D.png",
+    711,
+    true,
+    0
+   ],
+   [
+    "assets/player-clips/celebrate/walk_L.png",
+    711,
+    true,
+    0
+   ],
+   [
+    "assets/player-clips/celebrate/walk_R.png",
+    711,
+    true,
+    0
+   ],
+   [
+    "assets/ghosts-small/cyan_U.png",
+    711,
+    true,
+    0
+   ],
+   [
+    "assets/ghosts-small/cyan_D.png",
+    711,
+    true,
+    0
+   ],
+   [
+    "assets/ghosts-small/cyan_L.png",
+    711,
+    true,
+    0
+   ],
+   [
+    "assets/ghosts-small/cyan_R.png",
+    711,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/cyan/taunt/small_U.png",
+    712,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/cyan/taunt/small_D.png",
+    712,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/cyan/taunt/small_L.png",
+    712,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/cyan/taunt/small_R.png",
+    713,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/cyan/sprint/small_U.png",
+    713,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/cyan/sprint/small_D.png",
+    713,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/cyan/sprint/small_L.png",
+    713,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/cyan/sprint/small_R.png",
+    713,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/cyan/strike/small_U.png",
+    713,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/cyan/strike/small_D.png",
+    714,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/cyan/strike/small_L.png",
+    714,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/cyan/strike/small_R.png",
+    714,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/cyan/spook/small_U.png",
+    714,
+    true,
+    0
+   ],
+   [
+    "assets/ghosts-small/pink_U.png",
+    714,
+    true,
+    0
+   ],
+   [
+    "assets/ghosts-small/pink_D.png",
+    714,
+    true,
+    0
+   ],
+   [
+    "assets/ghosts-small/pink_L.png",
+    714,
+    true,
+    0
+   ],
+   [
+    "assets/ghosts-small/pink_R.png",
+    714,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/pink/taunt/small_U.png",
+    715,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/pink/taunt/small_D.png",
+    715,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/pink/taunt/small_L.png",
+    715,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/pink/taunt/small_R.png",
+    716,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/pink/sprint/small_U.png",
+    719,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/pink/sprint/small_D.png",
+    719,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/pink/sprint/small_L.png",
+    719,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/pink/sprint/small_R.png",
+    720,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/pink/strike/small_U.png",
+    720,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/pink/strike/small_D.png",
+    720,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/pink/strike/small_L.png",
+    720,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/pink/strike/small_R.png",
+    720,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/pink/spook/small_U.png",
+    720,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/pink/spook/small_D.png",
+    720,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/pink/spook/small_L.png",
+    721,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/pink/spook/small_R.png",
+    721,
+    true,
+    0
+   ],
+   [
+    "assets/ghosts-small/white_U.png",
+    721,
+    true,
+    0
+   ],
+   [
+    "assets/ghosts-small/white_D.png",
+    721,
+    true,
+    0
+   ],
+   [
+    "assets/ghosts-small/white_L.png",
+    721,
+    true,
+    0
+   ],
+   [
+    "assets/ghosts-small/white_R.png",
+    721,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/white/taunt/small_U.png",
+    721,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/white/taunt/small_D.png",
+    722,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/white/taunt/small_L.png",
+    722,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/white/taunt/small_R.png",
+    722,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/white/sprint/small_U.png",
+    722,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/white/sprint/small_D.png",
+    722,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/white/sprint/small_L.png",
+    722,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/white/sprint/small_R.png",
+    722,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/white/strike/small_U.png",
+    722,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/white/strike/small_D.png",
+    723,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/white/strike/small_L.png",
+    723,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/white/strike/small_R.png",
+    723,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/white/spook/small_U.png",
+    723,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/white/spook/small_D.png",
+    723,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/white/spook/small_L.png",
+    723,
+    true,
+    0
+   ],
+   [
+    "assets/ghost-clips/white/spook/small_R.png",
+    723,
+    true,
+    0
+   ],
+   [
+    "output/rope-preview/sign-plate.png",
+    723,
+    true,
+    0
+   ],
+   [
+    "assets/player/walk_U.png",
+    724,
+    true,
+    0
+   ],
+   [
+    "assets/player/walk_D.png",
+    724,
+    true,
+    0
+   ],
+   [
+    "assets/player/walk_L.png",
+    725,
+    true,
+    0
+   ],
+   [
+    "assets/player/walk_R.png",
+    725,
+    true,
+    0
+   ],
+   [
+    "characterpacman/board-plate-XL.png",
+    725,
+    true,
+    0
+   ],
+   [
+    "assets/pellets/dot.png",
+    725,
+    true,
+    0
+   ],
+   [
+    "assets/pellets/power.png",
+    725,
+    true,
+    0
+   ],
+   [
+    "CAQEArs/AmKEAoG3QuD/AwAA///K3FJ5AAAABklEQVQDAD/eYs/FLU2nAAAAAElFTkSuQmCC",
+    809,
+    true,
+    0
+   ],
+   [
+    "oUxAbCcCzCwXoagyep8HAAD//0MmpVYAAAAGSURBVAMAW5oXETXZeo8AAAAASUVORK5CYII=",
+    890,
+    true,
+    0
+   ],
+   [
+    "joAj4Ag4Ao5A8xH4PwAAAP//yML3jQAAAAZJREFUAwCola7QczJjLAAAAABJRU5ErkJggg==",
+    906,
+    true,
+    0
+   ],
+   [
+    "AXvOEDAEDAFDoDwI/B8AAAD//9pgg5QAAAAGSURBVAMAiIIP/TiqqDoAAAAASUVORK5CYII=",
+    914,
+    true,
+    0
+   ],
+   [
+    "YAgYAoaAITC5EJgMrf1fAAAA//9LqePVAAAABklEQVQDAGf2bP2rngG8AAAAAElFTkSuQmCC",
+    919,
+    true,
+    0
+   ],
+   [
+    "7hbFydtGOe8fNn6TAwBcAQAA//+TPHeDAAAABklEQVQDACP2vDjV3j32AAAAAElFTkSuQmCC",
+    925,
+    true,
+    0
+   ],
+   [
+    "uWJfaL1/3KmKAxUX0W5xAgAA///k6yKUAAAABklEQVQDAFuwEg1pdRGzAAAAAElFTkSuQmCC",
+    926,
+    true,
+    0
+   ],
+   [
+    "PyW58zOkhJyaB5AjbgAAAP///DoGJgAAAAZJREFUAwCtLBINPnEZXAAAAABJRU5ErkJggg==",
+    927,
+    true,
+    0
+   ],
+   [
+    "Q6w8lux44kLTeGO6/NluAAAA//+O9bgRAAAABklEQVQDALXxERERoc/DAAAAAElFTkSuQmCC",
+    928,
+    true,
+    0
+   ],
+   [
+    "IcKeN2g/aQNABFCthFztCQAA///ESLujAAAABklEQVQDAEGEGBGbXV/BAAAAAElFTkSuQmCC",
+    928,
+    true,
+    0
+   ],
+   [
+    "VdSqBplrnVcJu5hdlgj9BQAA//+vJCTBAAAABklEQVQDAOPVGREIWvuJAAAAAElFTkSuQmCC",
+    930,
+    true,
+    0
+   ],
+   [
+    "ppWUviAb6iAANBKeInW9AAAA///QgYGVAAAABklEQVQDAKyOGxGZ8hAxAAAAAElFTkSuQmCC",
+    931,
+    true,
+    0
+   ],
+   [
+    "ZVEslogIQA7IULRHnAAAAP//GIxyLgAAAAZJREFUAwA/ER0RlhIGMAAAAABJRU5ErkJggg==",
+    931,
+    true,
+    0
+   ],
+   [
+    "AO+O+gT4VwURB3UP/grjAAAA//+vwoqRAAAABklEQVQDACG0JZ6T/5tdAAAAAElFTkSuQmCC",
+    933,
+    true,
+    0
+   ],
+   [
+    "YCG4kEV/LjyNtxIshA8AAP//LHuzHAAAAAZJREFUAwB2yAQJejoudgAAAABJRU5ErkJggg==",
+    933,
+    true,
+    0
+   ],
+   [
+    "4x14saTNDHDgajwmVfgAAAD//xrhT3cAAAAGSURBVAMArtgFCZznLTEAAAAASUVORK5CYII=",
+    934,
+    true,
+    0
+   ],
+   [
+    "ihCFCejiQXZ2LMBubQAAAP//q9Hi3QAAAAZJREFUAwC/nwcNNMwgFQAAAABJRU5ErkJggg==",
+    935,
+    true,
+    0
+   ],
+   [
+    "WrlRhwvlMJrIpA5Z/OwAAAD//zqcM/oAAAAGSURBVAMAQcgHDTuGebQAAAAASUVORK5CYII=",
+    936,
+    true,
+    0
+   ],
+   [
+    "g6lWjSZWEQZVsPa4TwAAAP//95Zs8wAAAAZJREFUAwBQiggNJ6UMLwAAAABJRU5ErkJggg==",
+    936,
+    true,
+    0
+   ],
+   [
+    "yb94mwDt8E8lyc+8EgAAAP//IO8J/QAAAAZJREFUAwAFUQsNcYd6rQAAAABJRU5ErkJggg==",
+    937,
+    true,
+    0
+   ],
+   [
+    "zjk3B3HKVOtMiEL5fwbwBwAA///2kBM9AAAABklEQVQDAMlVkZ/fuhM3AAAAAElFTkSuQmCC",
+    938,
+    true,
+    0
+   ],
+   [
+    "jf784CyKQaOzQW8XJwAAAP//X93FagAAAAZJREFUAwB08xENyNXOgQAAAABJRU5ErkJggg==",
+    939,
+    true,
+    0
+   ],
+   [
+    "c7zfhYclTTnpg7MeUtULAAD//x9MEs0AAAAGSURBVAMAMHMSDRa7SagAAAAASUVORK5CYII=",
+    940,
+    true,
+    0
+   ],
+   [
+    "5CLTDK3dWEUNRL5klPIDAAD//+e/oGcAAAAGSURBVAMAIOgSDbfkSSYAAAAASUVORK5CYII=",
+    940,
+    true,
+    0
+   ],
+   [
+    "iufGYnidjQwZVItljuvcAAAA//9MMZ2HAAAABklEQVQDAGO0Eg1b42khAAAAAElFTkSuQmCC",
+    941,
+    true,
+    0
+   ],
+   [
+    "TQdPFZGAgDX+/5iKnvACAAD//10p64IAAAAGSURBVAMAfPcRER5pEv0AAAAASUVORK5CYII=",
+    942,
+    true,
+    0
+   ],
+   [
+    "IDWuBnV6Zn8MndNUHQAAAP//uW2jPwAAAAZJREFUAwBuMBMRQq9vrgAAAABJRU5ErkJggg==",
+    943,
+    true,
+    0
+   ],
+   [
+    "gYR+JYhh+lEqSVfXcgIAAP//qv96KwAAAAZJREFUAwCOghgRsf7dIwAAAABJRU5ErkJggg==",
+    944,
+    true,
+    0
+   ],
+   [
+    "yeEN8iNcAAgDshWQp7wBAAD//wYOQyEAAAAGSURBVAMAjbEYEYVmKQQAAAAASUVORK5CYII=",
+    945,
+    true,
+    0
+   ],
+   [
+    "/vGM+ALzfu0K7bgSysn0AAAA//+QYzoCAAAABklEQVQDADgENHRotlUuAAAAAElFTkSuQmCC",
+    946,
+    true,
+    0
+   ],
+   [
+    "ihCFCejiQXZ2LMBubQAAAP//OsFyWQAAAAZJREFUAwDbdwcNJ3nBWQAAAABJRU5ErkJggg==",
+    947,
+    true,
+    0
+   ],
+   [
+    "VocRAZKxeM3VYUQPYwMAAP//u6sOMgAAAAZJREFUAwDzEwYNFDoUNQAAAABJRU5ErkJggg==",
+    948,
+    true,
+    0
+   ],
+   [
+    "iQttwAzITrrr4kb0EHUOAAAA//+paqAbAAAABklEQVQDANfODA1E1GK1AAAAAElFTkSuQmCC",
+    948,
+    true,
+    0
+   ],
+   [
+    "uOEBXczsuh8/Rha6cK36AQAA//8Kw1WZAAAABklEQVQDAM96DA0TLksJAAAAAElFTkSuQmCC",
+    949,
+    true,
+    0
+   ],
+   [
+    "rmA9LxSD5iXDohbso3YAAAD//wB5/4wAAAAGSURBVAMA9nkODa59IPkAAAAASUVORK5CYII=",
+    950,
+    true,
+    0
+   ],
+   [
+    "PvleOYDBlVhG6YGZUwEAAP//4y090QAAAAZJREFUAwAPfg8NSUdeEAAAAABJRU5ErkJggg==",
+    951,
+    true,
+    0
+   ],
+   [
+    "3YkKEvqkEi4A6CRK3PoAAAD///fSEyYAAAAGSURBVAMAMXdIcbDpDtgAAAAASUVORK5CYII=",
+    952,
+    true,
+    0
+   ],
+   [
+    "hK6zQrb9qDyHwKTBNgEAAP//fBOo9QAAAAZJREFUAwA5QQwNmB0IAwAAAABJRU5ErkJggg==",
+    953,
+    true,
+    0
+   ],
+   [
+    "VNAM9Dq8e5F/woKG3mYBAAD//1rDzJIAAAAGSURBVAMAcZ8NDVixUaoAAAAASUVORK5CYII=",
+    954,
+    true,
+    0
+   ],
+   [
+    "D3kjMnd2hgvCFGT80ecHAAD//2AaiEQAAAAGSURBVAMAcOwQDUnWjNoAAAAASUVORK5CYII=",
+    955,
+    true,
+    0
+   ],
+   [
+    "eHKg3wX/ohmyZFCclxsAAP//AMn0OgAAAAZJREFUAwAFvxINSfsuHwAAAABJRU5ErkJggg==",
+    956,
+    true,
+    0
+   ],
+   [
+    "URc9rwsaFEVDURd2JCcAAAD///UJngUAAAAGSURBVAMAol4SDTFntTQAAAAASUVORK5CYII=",
+    957,
+    true,
+    0
+   ],
+   [
+    "v+RukdOLCAJAwME1P/oBAAD//8kaksgAAAAGSURBVAMAAGwTDejxZAUAAAAASUVORK5CYII=",
+    958,
+    true,
+    0
+   ],
+   [
+    "2lMHtwdOD1zMcRz3Hd4AAAD//wR7BlcAAAAGSURBVAMA/zdC2u0KiMcAAAAASUVORK5CYII=",
+    959,
+    true,
+    0
+   ],
+   [
+    "6GrSQahhExUOM0jyiBMAAP//twJZoQAAAAZJREFUAwCoXB4R5eqSfQAAAABJRU5ErkJggg==",
+    960,
+    true,
+    0
+   ],
+   [
+    "ZEG8EAG2rGHPif1mbgAAAP//ruIiWQAAAAZJREFUAwBoWR0RvkHtUwAAAABJRU5ErkJggg==",
+    960,
+    true,
+    0
+   ],
+   [
+    "LxSLtR+4ik3DhGbUb58AAAD//2Eivf0AAAAGSURBVAMAh4UcFaq4hTEAAAAASUVORK5CYII=",
+    961,
+    true,
+    0
+   ],
+   [
+    "AsoflYFjYQehTGZ5jwcAAAD//y4HrOsAAAAGSURBVAMAmYQiFVp51NcAAAAASUVORK5CYII=",
+    962,
+    true,
+    0
+   ],
+   [
+    "xeO2PImBsXAvlo4ncwcAAP//kHJrPAAAAAZJREFUAwDVKyMVQIQYTgAAAABJRU5ErkJggg==",
+    963,
+    true,
+    0
+   ],
+   [
+    "ERlYI10MYFYCfZDox7QAAAD//5WyieQAAAAGSURBVAMACpwmFYPVrVEAAAAASUVORK5CYII=",
+    964,
+    true,
+    0
+   ],
+   [
+    "phLMTBQhdx1B0Pg2egAAAP//MKc0kwAAAAZJREFUAwAZMSgVjlq2nQAAAABJRU5ErkJggg==",
+    965,
+    true,
+    0
+   ],
+   [
+    "gOHCB1BnWQ9xjKOf6Q0AAP//JEdbPQAAAAZJREFUAwAcySYVnNBJSQAAAABJRU5ErkJggg==",
+    966,
+    true,
+    0
+   ],
+   [
+    "5HmHe3a2e3tu+1Z3WX8AAAD//+HBEegAAAAGSURBVAMAAxMtGmf/ejwAAAAASUVORK5CYII=",
+    968,
+    true,
+    0
+   ],
+   [
+    "/xuUxiZOAXLhIcMiXgAAAP//FDWcagAAAAZJREFUAwDXOxkR1G9p1QAAAABJRU5ErkJggg==",
+    968,
+    true,
+    0
+   ],
+   [
+    "yJZ6MHiQToiOuMlS1gUAAP//ALcd+AAAAAZJREFUAwC8GhkRAcc1AAAAAABJRU5ErkJggg==",
+    969,
+    true,
+    0
+   ],
+   [
+    "og7E4AGWgHNuJKD2Jy4AAAD//1DbL5AAAAAGSURBVAMAnS4dEV5HdRMAAAAASUVORK5CYII=",
+    970,
+    true,
+    0
+   ],
+   [
+    "6KSGeRmlr3ZnWIV/jycAAAD//4JxLZUAAAAGSURBVAMAZVEcFVxOkW4AAAAASUVORK5CYII=",
+    970,
+    true,
+    0
+   ],
+   [
+    "JNsdNeB9Uu6YUDmtdBcAAAD//9BQtLAAAAAGSURBVAMARA8cFSLiWo8AAAAASUVORK5CYII=",
+    972,
+    true,
+    0
+   ],
+   [
+    "Fah9swxsjeBYyhRGjuEMAAD//zEye60AAAAGSURBVAMAEpoiFXaZa5cAAAAASUVORK5CYII=",
+    972,
+    true,
+    0
+   ],
+   [
+    "Yq6ub8RAmKE214mlMwIAAP//N0h2agAAAAZJREFUAwCj3iMVvd9WNQAAAABJRU5ErkJggg==",
+    973,
+    true,
+    0
+   ],
+   [
+    "cgBrxMBLSubU6aM4vr1GAAAA//+PFQoTAAAABklEQVQDAIpIJhXkDIaGAAAAAElFTkSuQmCC",
+    974,
+    true,
+    0
+   ],
+   [
+    "zX1Ve9P4g4VvKv5/fP8FAAD//x5F/4MAAAAGSURBVAMAkgVyaheOE5gAAAAASUVORK5CYII=",
+    1027,
+    true,
+    0
+   ],
+   [
+    "1Zz38X82sfcp8nNi/wsAAP//D9cS4gAAAAZJREFUAwBd5JOYhVYGwgAAAABJRU5ErkJggg==",
+    1028,
+    true,
+    0
+   ],
+   [
+    "KI4Qfk1rfMby2v/afdf/BQAA///S6679AAAABklEQVQDAGKmOH3Dk8ROAAAAAElFTkSuQmCC",
+    1029,
+    true,
+    0
+   ],
+   [
+    "oJAYIeZVF+ScY9c5b8r/AQAA//+Av5G+AAAABklEQVQDAP3+y1OnWPUFAAAAAElFTkSuQmCC",
+    1030,
+    true,
+    0
+   ],
+   [
+    "x3DESjF9eqXuPE/d/wMAAP//uA82rgAAAAZJREFUAwDNpe88G39RmgAAAABJRU5ErkJggg==",
+    1031,
+    true,
+    0
+   ],
+   [
+    "x+ix0K/cu0T+xfz9PwAAAP//fUh5qwAAAAZJREFUAwBJG0AUqq6rMAAAAABJRU5ErkJggg==",
+    1032,
+    true,
+    0
+   ],
+   [
+    "oq/5Ptf+UUI/R/ynnvstAAAA//+4pRjaAAAABklEQVQDABJqFr45c5HQAAAAAElFTkSuQmCC",
+    1033,
+    true,
+    0
+   ],
+   [
+    "+Ee4+dEB/wg2fy+V/wwAAP//uHD20QAAAAZJREFUAwAXzIBLOZRrPwAAAABJRU5ErkJggg==",
+    1035,
+    true,
+    0
+   ],
+   [
+    "gJ8w8bMA/4Q8P7vJ/wEAAP//ON0jMAAAAAZJREFUAwCS65fVzCVHhgAAAABJRU5ErkJggg==",
+    1036,
+    true,
+    0
+   ],
+   [
+    "hBFoOFZj7o3Ej/LzZwAAAP//XYhI8wAAAAZJREFUAwC/WQ4O6SUgFAAAAABJRU5ErkJggg==",
+    1037,
+    true,
+    0
+   ],
+   [
+    "AWPg5DBgrRoDxsAsGfh/AAAA//+nmh9tAAAABklEQVQDAGGzeu5gguVCAAAAAElFTkSuQmCC",
+    1115,
+    true,
+    0
+   ],
+   [
+    "gAAEIACBn1/gxjnC/wAAAP//HmY6lwAAAAZJREFUAwAwIzZotjcTaQAAAABJRU5ErkJggg==",
+    1122,
+    true,
+    0
+   ],
+   [
+    "2UvAV2YCJmACJjBeBP4fAAD//2QhM9IAAAAGSURBVAMAu0x8DI+trIAAAAAASUVORK5CYII=",
+    1127,
+    true,
+    0
+   ],
+   [
+    "AAIQgMDJBbAXAm1J4H8BAAD//04yZbkAAAAGSURBVAMAuwZPSQB9dLkAAAAASUVORK5CYII=",
+    1133,
+    true,
+    0
+   ],
+   [
+    "CAQCgUAgEAgEpgWB/wMAAP//W1qBwAAAAAZJREFUAwBwoHgbaaasgAAAAABJRU5ErkJggg==",
+    1139,
+    true,
+    0
+   ],
+   [
+    "S8ASsAQsAUvgGCfwfwAAAP//fCcg4gAAAAZJREFUAwDbl3WFcPEBnwAAAABJRU5ErkJggg==",
+    1145,
+    true,
+    0
+   ],
+   [
+    "AUfAEXAEHAFHoGcI/BcAAAD//87TbGMAAAAGSURBVAMAGDKzSLPPETkAAAAASUVORK5CYII=",
+    1151,
+    true,
+    0
+   ],
+   [
+    "EBACQkAICAEh0AII/B8AAAD//xv+iJ0AAAAGSURBVAMAKq+Y/z9T0fYAAAAASUVORK5CYII=",
+    1157,
+    true,
+    0
+   ],
+   [
+    "wBAwBAwBQ8AQMARqFoH/BgAA///qKQ3KAAAABklEQVQDAHMo2YRDmUorAAAAAElFTkSuQmCC",
+    1163,
+    true,
+    0
+   ],
+   [
+    "ECUQJRAlECUQJfCEk8D/BwAA//9di68DAAAABklEQVQDAMG3dXstHS+fAAAAAElFTkSuQmCC",
+    1168,
+    true,
+    0
+   ],
+   [
+    "3xHw+3cEHAFHwBHoIQK/BwAA//9gSVnNAAAABklEQVQDAJPyxO5H81+vAAAAAElFTkSuQmCC",
+    1173,
+    true,
+    0
+   ],
+   [
+    "BAsECwQLBAtMJgv8fwAAAP//LgZiEAAAAAZJREFUAwAH2GepLZnRcwAAAABJRU5ErkJggg==",
+    1179,
+    true,
+    0
+   ],
+   [
+    "CDgCjUfAS3QEug+BXwEAAP//lTWxVAAAAAZJREFUAwBHBuj94YeAHQAAAABJRU5ErkJggg==",
+    1184,
+    true,
+    0
+   ],
+   [
+    "NVBroNZArYGTUAP/PwAAAP//j7yRsQAAAAZJREFUAwDmJUGKn//l+wAAAABJRU5ErkJggg==",
+    1189,
+    true,
+    0
+   ],
+   [
+    "AUfAEXAEeoHAoqnj/wEAAP//aDrxBwAAAAZJREFUAwCIPV79VQh9AgAAAABJRU5ErkJggg==",
+    1193,
+    true,
+    0
+   ],
+   [
+    "EDQQNBA0EDRwgjTw/wMAAP//UrjzRQAAAAZJREFUAwBBMfOanygTtQAAAABJRU5ErkJggg==",
+    1198,
+    true,
+    0
+   ],
+   [
+    "CDgCjoAj4AiUFYGyl/v/AQAA//+4yTnQAAAABklEQVQDAAYeBwzDRmAkAAAAAElFTkSuQmCC",
+    1203,
+    true,
+    0
+   ],
+   [
+    "eAQ8Au81Ar79fxyB/w8AAP//nKFyTQAAAAZJREFUAwCndMaNO48FCwAAAABJRU5ErkJggg==",
+    1215,
+    true,
+    0
+   ],
+   [
+    "/C8QiMuMEYgR+G8j8P8BAAD//yPRds4AAAAGSURBVAMAT5JTf9quLaEAAAAASUVORK5CYII=",
+    1229,
+    true,
+    0
+   ],
+   [
+    "QMaBjAMZBzIO/DcO/H8AAAD//8g/e5gAAAAGSURBVAMAZwGs+zmMFpIAAAAASUVORK5CYII=",
+    1245,
+    true,
+    0
+   ],
+   [
+    "iQQSCSQSSCSQSOBVS+D/AQAA//9KiTvVAAAABklEQVQDAKyZZqHRaxHzAAAAAElFTkSuQmCC",
+    1260,
+    true,
+    0
+   ],
+   [
+    "CIAACIAACIBAdBP4fwAAAP//T4scGQAAAAZJREFUAwB6IcCN05wvkgAAAABJRU5ErkJggg==",
+    1284,
+    true,
+    0
+   ],
+   [
+    "QgABBBBAAAEEEEBAC4G/AAAA//8LxPheAAAABklEQVQDAOHv4OSDBg8jAAAAAElFTkSuQmCC",
+    1316,
+    true,
+    0
+   ],
+   [
+    "QCOgEdAIaAQ0An0cgf8HAAD//yEM5F4AAAAGSURBVAMA/32yjui99IEAAAAASUVORK5CYII=",
+    1341,
+    true,
+    0
+   ],
+   [
+    "EfAIeAQ8Ah6B3YbA/wcAAP//xCfpvQAAAAZJREFUAwD4jEROGO5RVAAAAABJRU5ErkJggg==",
+    1369,
+    true,
+    0
+   ],
+   [
+    "hEDXIyA9FgJCQAj4PoH/AQAA//9Bm0/xAAAABklEQVQDAIsv+Q0E5H3AAAAAAElFTkSuQmCC",
+    1386,
+    true,
+    0
+   ],
+   [
+    "Q8BDwEPAQ8BDYMdD4P8BAAD//4gu1+IAAAAGSURBVAMA310b/l8Ca8MAAAAASUVORK5CYII=",
+    1399,
+    true,
+    0
+   ],
+   [
+    "CFRHoDoC1RGojsDzjsD/BwAA///U6fXxAAAABklEQVQDAM7rPjt1iT9DAAAAAElFTkSuQmCC",
+    1412,
+    true,
+    0
+   ],
+   [
+    "t6hqoKqBqgaqGthZNfD/AQAA//+EXaB9AAAABklEQVQDAMqDBh15vQuKAAAAAElFTkSuQmCC",
+    1424,
+    true,
+    0
+   ],
+   [
+    "QAgIASEgBITAsSLwvwAAAP//vR9IwwAAAAZJREFUAwBGsXE2NR8lhgAAAABJRU5ErkJggg==",
+    1438,
+    true,
+    0
+   ],
+   [
+    "GIEYgRiBGIF/WgT+LwAAAP//yUfiFAAAAAZJREFUAwAUd1UTe9U9vAAAAABJRU5ErkJggg==",
+    1452,
+    true,
+    0
+   ],
+   [
+    "Al4Br8DmK+BregWqW4H/AQAA//8SXBknAAAABklEQVQDACyQ2jT79ho4AAAAAElFTkSuQmCC",
+    1465,
+    true,
+    0
+   ],
+   [
+    "HMg4kHEg40DGga3Bgf8PAAD//7JSGUIAAAAGSURBVAMAhkqTGqRTqjwAAAAASUVORK5CYII=",
+    1478,
+    true,
+    0
+   ],
+   [
+    "pBxIOZByIOVAyoGlwYH/BwAA////iiVQAAAABklEQVQDAEujzhPwjux1AAAAAElFTkSuQmCC",
+    1490,
+    true,
+    0
+   ],
+   [
+    "CHgEPAIeAY+AR+APHYH/BAAA//91XngJAAAABklEQVQDADWDGmkWp+UDAAAAAElFTkSuQmCC",
+    1503,
+    true,
+    0
+   ],
+   [
+    "Az88DhRPKjhQcOBF4cD/BwAA//+uYNHwAAAABklEQVQDAK5huBP6YcEhAAAAAElFTkSuQmCC",
+    1516,
+    true,
+    0
+   ],
+   [
+    "BQcKDhQcKDhQcOCsOfD/AwAA///ytGujAAAABklEQVQDAJck6snvmD09AAAAAElFTkSuQmCC",
+    1530,
+    true,
+    0
+   ],
+   [
+    "ESBAgAABAgQIEEgk8AcAAP//6jwrpAAAAAZJREFUAwBszDEN58s3/gAAAABJRU5ErkJggg==",
+    1576,
+    true,
+    0
+   ],
+   [
+    "BERABERABESgKAL59vv/AQAA//+WOzKFAAAABklEQVQDAEf/oUDP+fM/AAAAAElFTkSuQmCC",
+    1593,
+    true,
+    0
+   ],
+   [
+    "ip8Az5AJMAEmUDgE/n8AAAD//3T5N8UAAAAGSURBVAMARCDx8V1E8JIAAAAASUVORK5CYII=",
+    1619,
+    true,
+    0
+   ],
+   [
+    "CIiACIiACIiACFRA4DEAAAD//2cMlTAAAAAGSURBVAMA5f4YxhiFe2IAAAAASUVORK5CYII=",
+    1638,
+    true,
+    0
+   ],
+   [
+    "BEAABEAABEAABEDAVgK/AQAA//8H84TLAAAABklEQVQDAJM64+GSNTejAAAAAElFTkSuQmCC",
+    1659,
+    true,
+    0
+   ],
+   [
+    "IvBSAnouAiIgAg0k8P8DAAD//wOXmhYAAAAGSURBVAMAEifVLybuqBwAAAAASUVORK5CYII=",
+    1675,
+    true,
+    0
+   ],
+   [
+    "CAEhIASEgBDoGAL/PwAAAP//RKWvOAAAAAZJREFUAwABe1yomHmyOAAAAABJRU5ErkJggg==",
+    1698,
+    true,
+    0
+   ],
+   [
+    "REAEREAEREAE6kvg/wUAAP//wKwEYQAAAAZJREFUAwDKuak+27m6mAAAAABJRU5ErkJggg==",
+    1714,
+    true,
+    0
+   ],
+   [
+    "Au7ZHQIOAYeAQ2BEEfh/AAAA//+K+5VAAAAABklEQVQDAO4bYF3gllcaAAAAAElFTkSuQmCC",
+    1726,
+    true,
+    0
+   ],
+   [
+    "JQ6UOFDiQIkDv8SB/w8AAP//OBdhzgAAAAZJREFUAwC54nHBpjnUIQAAAABJRU5ErkJggg==",
+    1740,
+    true,
+    0
+   ],
+   [
+    "pBpINZBqINVAqoGRqYH/BwAA//+Do14DAAAABklEQVQDAMqizotafUxqAAAAAElFTkSuQmCC",
+    1754,
+    true,
+    0
+   ],
+   [
+    "DUxUDST9SjSwk2ng/wMAAP//4FNuQQAAAAZJREFUAwCPaCZuLEiY4AAAAABJRU5ErkJggg==",
+    1766,
+    true,
+    0
+   ],
+   [
+    "BAyBckHA2mkIlAkCvwMAAP//QP+nRAAAAAZJREFUAwD/XDbQAg756gAAAABJRU5ErkJggg==",
+    1775,
+    true,
+    0
+   ],
+   [
+    "EDAEDIHJCNieITATEfh/AAAA//8FnOoPAAAABklEQVQDACHfXO55hQwfAAAAAElFTkSuQmCC",
+    1780,
+    true,
+    0
+   ],
+   [
+    "joAj4Ag4Ao6AIzBREPg1AAAA//8LHbXWAAAABklEQVQDAGp96O5vxTGRAAAAAElFTkSuQmCC",
+    1784,
+    true,
+    0
+   ],
+   [
+    "AUPAEDAEDAFDYBwQ+BMAAAD//0QnI2EAAAAGSURBVAMACdkj/TSX05sAAAAASUVORK5CYII=",
+    1788,
+    true,
+    0
+   ],
+   [
+    "AY+AR8Aj4BHwCFQFAv8PAAD//7HbHfoAAAAGSURBVAMAtMaK7jeO5+8AAAAASUVORK5CYII=",
+    1792,
+    true,
+    0
+   ],
+   [
+    "GAPGgDFgDBgDxkC3M/D/AAAA//9txoTNAAAABklEQVQDAI8fif09b4TtAAAAAElFTkSuQmCC",
+    1797,
+    true,
+    0
+   ],
+   [
+    "eAY8A54Bz4BnwDMwLAz8BQAA//9eSyR9AAAABklEQVQDAKmumwzO5FJxAAAAAElFTkSuQmCC",
+    1801,
+    true,
+    0
+   ],
+   [
+    "j4BHwCPgEfAIeASaEoH/BwAA//+dDrAoAAAABklEQVQDAPRRrAzZHBHXAAAAAElFTkSuQmCC",
+    1805,
+    true,
+    0
+   ],
+   [
+    "PAIeAY+AR8Aj0LgI/D8AAAD//3O/jVgAAAAGSURBVAMA4NjSDFk/pWgAAAAASUVORK5CYII=",
+    1810,
+    true,
+    0
+   ],
+   [
+    "QVSAMWAMGAPGgDHQzQz8FAAA//99WBaSAAAABklEQVQDAANDhv143kZ1AAAAAElFTkSuQmCC",
+    1814,
+    true,
+    0
+   ],
+   [
+    "Q+D1I2BXGAKGwIQj8P8AAAD//yC+sxsAAAAGSURBVAMAYo9PGzCgkn0AAAAASUVORK5CYII=",
+    1818,
+    true,
+    0
+   ],
+   [
+    "Ag4Bh4BDwCFQEwj8PwAAAP//kVuGqAAAAAZJREFUAwDOdkob8H+I2gAAAABJRU5ErkJggg==",
+    1821,
+    true,
+    0
+   ],
+   [
+    "AwkHEg4kHEg48EfAgf8fAAD//3/v86kAAAAGSURBVAMA/ZvdMs9pGNcAAAAASUVORK5CYII=",
+    1826,
+    true,
+    0
+   ],
+   [
+    "GAKGgCFgCBgChxmBvwIAAP//ku+skwAAAAZJREFUAwBSlmOTCS6SnwAAAABJRU5ErkJggg==",
+    1831,
+    true,
+    0
+   ],
+   [
+    "YAgsLwSsNoaAITCICPwfAAAA//+qPGrpAAAABklEQVQDAIUd+3WvPKCBAAAAAElFTkSuQmCC",
+    1834,
+    true,
+    0
+   ],
+   [
+    "QwACEIAABCAAAQhESOAPAAAA//8W777XAAAABklEQVQDALR/K/S3f1aiAAAAAElFTkSuQmCC",
+    1839,
+    true,
+    0
+   ],
+   [
+    "gYoCFQUqClQUOCYF/gUAAP//VB3cRgAAAAZJREFUAwDiXwLe/qkWAQAAAABJRU5ErkJggg==",
+    1844,
+    true,
+    0
+   ],
+   [
+    "gYoDFQcqDlQcWCsc+P8AAAD//+tdqfsAAAAGSURBVAMA4sI7z29WkOoAAAAASUVORK5CYII=",
+    1847,
+    true,
+    0
+   ],
+   [
+    "lDiQfpeUAykHzkkO/H8AAAD//6ikrqsAAAAGSURBVAMAU+YBM2R+N2cAAAAASUVORK5CYII=",
+    1852,
+    true,
+    0
+   ],
+   [
+    "QEAgIDBXBMJ1AYEBR+D/AAAA///f4MiPAAAABklEQVQDAIf6wsAcF2SWAAAAAElFTkSuQmCC",
+    1857,
+    true,
+    0
+   ],
+   [
+    "AhGBiEBEICIQEegvAv8HAAD//8XNsI0AAAAGSURBVAMAdxOusdII/B8AAAAASUVORK5CYII=",
+    1860,
+    true,
+    0
+   ],
+   [
+    "gay/jAMZBzIOPA858P8BAAD//y2/iy4AAAAGSURBVAMAmtxCu37w4XkAAAAASUVORK5CYII=",
+    1865,
+    true,
+    0
+   ],
+   [
+    "PwKeQ4+AR8Aj0DsI/C8AAAD//5Sam68AAAAGSURBVAMAsRJH3tJdE54AAAAASUVORK5CYII=",
+    1869,
+    true,
+    0
+   ],
+   [
+    "iEBEICIQEYgIRAT6icD/AgAA//8XTXcsAAAABklEQVQDANUTPsBjKeYhAAAAAElFTkSuQmCC",
+    1872,
+    true,
+    0
+   ],
+   [
+    "8BjwGNj3GfCucA8G/n8AAAD//7OcUJMAAAAGSURBVAMAnuOxTMLtAUIAAAAASUVORK5CYII=",
+    1913,
+    true,
+    0
+   ],
+   [
+    "AFeAK8AV4ApwBbqNAv8PAAD//9SbgykAAAAGSURBVAMAUn578hZx2hAAAAAASUVORK5CYII=",
+    1978,
+    true,
+    0
+   ],
+   [
+    "RsCNgBsBNwJ/aQT+fwAAAP//qzW4vQAAAAZJREFUAwDEOlg9TLvpNAAAAABJRU5ErkJggg==",
+    2044,
+    true,
+    0
+   ],
+   [
+    "8BjwGNj3GfCucA8G/n8AAAD//7OcUJMAAAAGSURBVAMAnuOxTMLtAUIAAAAASUVORK5CYII=",
+    2101,
+    true,
+    0
+   ],
+   [
+    "AFeAK8AV4ApwBbqNAv8PAAD//9SbgykAAAAGSURBVAMAUn578hZx2hAAAAAASUVORK5CYII=",
+    2131,
+    true,
+    0
+   ],
+   [
+    "RsCNgBsBNwJ/aQT+fwAAAP//qzW4vQAAAAZJREFUAwDEOlg9TLvpNAAAAABJRU5ErkJggg==",
+    2169,
+    true,
+    0
+   ],
+   [
+    "8BjwGNj3GfCucA8G/n8AAAD//7OcUJMAAAAGSURBVAMAnuOxTMLtAUIAAAAASUVORK5CYII=",
+    2208,
+    true,
+    0
+   ],
+   [
+    "AFeAK8AV4ApwBbqNAv8PAAD//9SbgykAAAAGSURBVAMAUn578hZx2hAAAAAASUVORK5CYII=",
+    2239,
+    true,
+    0
+   ],
+   [
+    "RsCNgBsBNwJ/aQT+fwAAAP//qzW4vQAAAAZJREFUAwDEOlg9TLvpNAAAAABJRU5ErkJggg==",
+    2273,
+    true,
+    0
+   ]
+  ],
+  "loadErr": []
+ },
+ "tier": {
+  "tier": "ship",
+  "mapped": 128,
+  "webp": 0,
+  "sdScaled": 0,
+  "fallback": [
+   "assets/rope/drop.png (did not load)",
+   "assets/ghost-clips/cyan/spook/small_D.png (did not load)",
+   "assets/ghost-clips/cyan/spook/small_L.png (did not load)",
+   "assets/ghost-clips/cyan/spook/small_R.png (did not load)",
+   "assets/ghosts-small/violet_U.png (did not load)",
+   "assets/ghosts-small/violet_D.png (did not load)",
+   "assets/ghosts-small/violet_L.png (did not load)",
+   "assets/ghosts-small/violet_R.png (did not load)",
+   "assets/ghost-clips/violet/taunt/small_U.png (did not load)",
+   "assets/rope/hang.png (did not load)",
+   "assets/ghost-clips/violet/taunt/small_D.png (did not load)",
+   "assets/ghost-clips/violet/taunt/small_L.png (did not load)",
+   "assets/ghost-clips/violet/taunt/small_R.png (did not load)",
+   "assets/ghost-clips/violet/sprint/small_U.png (did not load)",
+   "assets/ghost-clips/violet/sprint/small_D.png (did not load)",
+   "assets/ghost-clips/violet/sprint/small_L.png (did not load)",
+   "assets/ghost-clips/violet/sprint/small_R.png (did not load)",
+   "assets/ghost-clips/violet/strike/small_U.png (did not load)",
+   "assets/ghost-clips/violet/strike/small_D.png (did not load)",
+   "assets/rope/drop-live.png (did not load)",
+   "assets/rope/hang-live.png (did not load)",
+   "assets/hunter/walk_U.png (did not load)",
+   "assets/hunter-loom/walk_U.png (did not load)",
+   "assets/hunter/walk_D.png (did not load)",
+   "assets/hunter-loom/walk_D.png (did not load)",
+   "assets/hunter/walk_L.png (did not load)",
+   "assets/hunter-loom/walk_L.png (did not load)",
+   "assets/hunter/walk_R.png (did not load)",
+   "assets/hunter-loom/walk_R.png (did not load)",
+   "assets/hunter-clips/search/walk_U.png (did not load)",
+   "assets/hunter-clips/search/walk_D.png (did not load)",
+   "assets/hunter-clips/search/walk_L.png (did not load)",
+   "assets/hunter-clips/search/walk_R.png (did not load)",
+   "assets/hunter-clips/lunge/walk_U.png (did not load)",
+   "assets/hunter-clips/lunge/walk_D.png (did not load)",
+   "assets/hunter-clips/lunge/walk_L.png (did not load)",
+   "assets/hunter-clips/lunge/walk_R.png (did not load)",
+   "assets/hunter-clips/caught/walk_U.png (did not load)",
+   "assets/hunter-clips/caught/walk_D.png (did not load)",
+   "assets/hunter-clips/caught/walk_L.png (did not load)",
+   "assets/hunter-clips/caught/walk_R.png (did not load)",
+   "assets/hunter-clips/withdraw/walk_U.png (did not load)",
+   "assets/hunter-clips/withdraw/walk_D.png (did not load)",
+   "assets/hunter-clips/withdraw/walk_L.png (did not load)",
+   "assets/ghost-clips/violet/strike/small_L.png (did not load)",
+   "assets/hunter-clips/withdraw/walk_R.png (did not load)",
+   "assets/player-clips/idle_break/walk_U.png (did not load)",
+   "assets/player-clips/idle_break/walk_D.png (did not load)",
+   "assets/player-clips/idle_break/walk_L.png (did not load)",
+   "assets/player-clips/idle_break/walk_R.png (did not load)",
+   "assets/player-clips/hit/walk_U.png (did not load)",
+   "assets/player-clips/hit/walk_D.png (did not load)",
+   "assets/player-clips/hit/walk_L.png (did not load)",
+   "assets/player-clips/hit/walk_R.png (did not load)",
+   "assets/ghost-clips/violet/strike/small_R.png (did not load)",
+   "assets/ghost-clips/violet/spook/small_U.png (did not load)",
+   "assets/ghost-clips/violet/spook/small_D.png (did not load)",
+   "assets/ghost-clips/violet/spook/small_L.png (did not load)",
+   "assets/ghost-clips/violet/spook/small_R.png (did not load)",
+   "assets/player-clips/celebrate/walk_U.png (did not load)",
+   "assets/player-clips/celebrate/walk_D.png (did not load)",
+   "assets/player-clips/celebrate/walk_L.png (did not load)",
+   "assets/player-clips/celebrate/walk_R.png (did not load)",
+   "assets/ghosts-small/cyan_U.png (did not load)",
+   "assets/ghosts-small/cyan_D.png (did not load)",
+   "assets/ghosts-small/cyan_L.png (did not load)",
+   "assets/ghosts-small/cyan_R.png (did not load)",
+   "assets/ghost-clips/cyan/taunt/small_U.png (did not load)",
+   "assets/ghost-clips/cyan/taunt/small_D.png (did not load)",
+   "assets/ghost-clips/cyan/taunt/small_L.png (did not load)",
+   "assets/ghost-clips/cyan/taunt/small_R.png (did not load)",
+   "assets/ghost-clips/cyan/sprint/small_U.png (did not load)",
+   "assets/ghost-clips/cyan/sprint/small_D.png (did not load)",
+   "assets/ghost-clips/cyan/sprint/small_L.png (did not load)",
+   "assets/ghost-clips/cyan/sprint/small_R.png (did not load)",
+   "assets/ghost-clips/cyan/strike/small_U.png (did not load)",
+   "assets/ghost-clips/cyan/strike/small_D.png (did not load)",
+   "assets/ghost-clips/cyan/strike/small_L.png (did not load)",
+   "assets/ghost-clips/cyan/strike/small_R.png (did not load)",
+   "assets/ghost-clips/cyan/spook/small_U.png (did not load)",
+   "assets/ghosts-small/pink_U.png (did not load)",
+   "assets/ghosts-small/pink_D.png (did not load)",
+   "assets/ghosts-small/pink_L.png (did not load)",
+   "assets/ghosts-small/pink_R.png (did not load)",
+   "assets/ghost-clips/pink/taunt/small_U.png (did not load)",
+   "assets/ghost-clips/pink/taunt/small_D.png (did not load)",
+   "assets/ghost-clips/pink/taunt/small_L.png (did not load)",
+   "assets/ghost-clips/pink/taunt/small_R.png (did not load)",
+   "assets/ghost-clips/pink/sprint/small_U.png (did not load)",
+   "assets/ghost-clips/pink/sprint/small_D.png (did not load)",
+   "assets/ghost-clips/pink/sprint/small_L.png (did not load)",
+   "assets/ghost-clips/pink/sprint/small_R.png (did not load)",
+   "assets/ghost-clips/pink/strike/small_U.png (did not load)",
+   "assets/ghost-clips/pink/strike/small_D.png (did not load)",
+   "assets/ghost-clips/pink/strike/small_L.png (did not load)",
+   "assets/ghost-clips/pink/strike/small_R.png (did not load)",
+   "assets/ghost-clips/pink/spook/small_U.png (did not load)",
+   "assets/ghost-clips/pink/spook/small_D.png (did not load)",
+   "assets/ghost-clips/pink/spook/small_L.png (did not load)",
+   "assets/ghost-clips/pink/spook/small_R.png (did not load)",
+   "assets/ghosts-small/white_U.png (did not load)",
+   "assets/ghosts-small/white_D.png (did not load)",
+   "assets/ghosts-small/white_L.png (did not load)",
+   "assets/ghosts-small/white_R.png (did not load)",
+   "assets/ghost-clips/white/taunt/small_U.png (did not load)",
+   "assets/ghost-clips/white/taunt/small_D.png (did not load)",
+   "assets/ghost-clips/white/taunt/small_L.png (did not load)",
+   "assets/ghost-clips/white/taunt/small_R.png (did not load)",
+   "assets/ghost-clips/white/sprint/small_U.png (did not load)",
+   "assets/ghost-clips/white/sprint/small_D.png (did not load)",
+   "assets/ghost-clips/white/sprint/small_L.png (did not load)",
+   "assets/ghost-clips/white/sprint/small_R.png (did not load)",
+   "assets/ghost-clips/white/strike/small_U.png (did not load)",
+   "assets/ghost-clips/white/strike/small_D.png (did not load)",
+   "assets/ghost-clips/white/strike/small_L.png (did not load)",
+   "assets/ghost-clips/white/strike/small_R.png (did not load)",
+   "assets/ghost-clips/white/spook/small_U.png (did not load)",
+   "assets/ghost-clips/white/spook/small_D.png (did not load)",
+   "assets/ghost-clips/white/spook/small_L.png (did not load)",
+   "assets/ghost-clips/white/spook/small_R.png (did not load)",
+   "output/rope-preview/sign-plate.png (did not load)",
+   "assets/player/walk_U.png (did not load)",
+   "assets/player/walk_D.png (did not load)",
+   "assets/player/walk_L.png (did not load)",
+   "assets/player/walk_R.png (did not load)",
+   "characterpacman/board-plate-XL.png (did not load)",
+   "assets/pellets/dot.png (did not load)",
+   "assets/pellets/power.png (did not load)"
+  ]
+ },
+ "console": [
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ],
+ "pageErrors": [],
+ "netfail": [],
+ "server": {
+  "total": 269,
+  "ship": 128,
+  "png": 128,
+  "faulted": [
+   "/assets/rope/_img/ship/drop.webp 404 404",
+   "/assets/rope/_img/ship/hang.webp 404 404",
+   "/assets/rope/_img/ship/drop-live.webp 404 404",
+   "/assets/rope/_img/ship/hang-live.webp 404 404",
+   "/assets/hunter/_img/ship/walk_U.webp 404 404",
+   "/assets/hunter-loom/_img/ship/walk_U.webp 404 404",
+   "/assets/hunter/_img/ship/walk_D.webp 404 404",
+   "/assets/hunter-loom/_img/ship/walk_D.webp 404 404",
+   "/assets/hunter/_img/ship/walk_L.webp 404 404",
+   "/assets/hunter-loom/_img/ship/walk_L.webp 404 404",
+   "/assets/hunter/_img/ship/walk_R.webp 404 404",
+   "/assets/hunter-loom/_img/ship/walk_R.webp 404 404",
+   "/assets/hunter-clips/search/_img/ship/walk_U.webp 404 404",
+   "/assets/hunter-clips/search/_img/ship/walk_D.webp 404 404",
+   "/assets/hunter-clips/search/_img/ship/walk_L.webp 404 404",
+   "/assets/hunter-clips/search/_img/ship/walk_R.webp 404 404",
+   "/assets/hunter-clips/lunge/_img/ship/walk_U.webp 404 404",
+   "/assets/hunter-clips/lunge/_img/ship/walk_D.webp 404 404",
+   "/assets/hunter-clips/lunge/_img/ship/walk_L.webp 404 404",
+   "/assets/hunter-clips/lunge/_img/ship/walk_R.webp 404 404",
+   "/assets/hunter-clips/caught/_img/ship/walk_U.webp 404 404",
+   "/assets/hunter-clips/caught/_img/ship/walk_D.webp 404 404",
+   "/assets/hunter-clips/caught/_img/ship/walk_L.webp 404 404",
+   "/assets/hunter-clips/caught/_img/ship/walk_R.webp 404 404",
+   "/assets/hunter-clips/withdraw/_img/ship/walk_U.webp 404 404",
+   "/assets/hunter-clips/withdraw/_img/ship/walk_D.webp 404 404",
+   "/assets/hunter-clips/withdraw/_img/ship/walk_L.webp 404 404",
+   "/assets/hunter-clips/withdraw/_img/ship/walk_R.webp 404 404",
+   "/assets/player-clips/idle_break/_img/ship/walk_U.webp 404 404",
+   "/assets/player-clips/idle_break/_img/ship/walk_D.webp 404 404",
+   "/assets/player-clips/idle_break/_img/ship/walk_L.webp 404 404",
+   "/assets/player-clips/idle_break/_img/ship/walk_R.webp 404 404",
+   "/assets/player-clips/hit/_img/ship/walk_U.webp 404 404",
+   "/assets/player-clips/hit/_img/ship/walk_D.webp 404 404",
+   "/assets/player-clips/hit/_img/ship/walk_L.webp 404 404",
+   "/assets/player-clips/hit/_img/ship/walk_R.webp 404 404",
+   "/assets/player-clips/celebrate/_img/ship/walk_U.webp 404 404",
+   "/assets/player-clips/celebrate/_img/ship/walk_D.webp 404 404",
+   "/assets/player-clips/celebrate/_img/ship/walk_L.webp 404 404",
+   "/assets/player-clips/celebrate/_img/ship/walk_R.webp 404 404"
+  ],
+  "nFaulted": 128,
+  "pngReqs": [
+   "/assets/ghost-clips/cyan/spook/small_D.png",
+   "/assets/ghost-clips/cyan/spook/small_L.png",
+   "/assets/ghost-clips/cyan/spook/small_R.png",
+   "/assets/ghost-clips/cyan/spook/small_U.png",
+   "/assets/ghost-clips/cyan/sprint/small_D.png",
+   "/assets/ghost-clips/cyan/sprint/small_L.png",
+   "/assets/ghost-clips/cyan/sprint/small_R.png",
+   "/assets/ghost-clips/cyan/sprint/small_U.png",
+   "/assets/ghost-clips/cyan/strike/small_D.png",
+   "/assets/ghost-clips/cyan/strike/small_L.png",
+   "/assets/ghost-clips/cyan/strike/small_R.png",
+   "/assets/ghost-clips/cyan/strike/small_U.png",
+   "/assets/ghost-clips/cyan/taunt/small_D.png",
+   "/assets/ghost-clips/cyan/taunt/small_L.png",
+   "/assets/ghost-clips/cyan/taunt/small_R.png",
+   "/assets/ghost-clips/cyan/taunt/small_U.png",
+   "/assets/ghost-clips/pink/spook/small_D.png",
+   "/assets/ghost-clips/pink/spook/small_L.png",
+   "/assets/ghost-clips/pink/spook/small_R.png",
+   "/assets/ghost-clips/pink/spook/small_U.png",
+   "/assets/ghost-clips/pink/sprint/small_D.png",
+   "/assets/ghost-clips/pink/sprint/small_L.png",
+   "/assets/ghost-clips/pink/sprint/small_R.png",
+   "/assets/ghost-clips/pink/sprint/small_U.png",
+   "/assets/ghost-clips/pink/strike/small_D.png",
+   "/assets/ghost-clips/pink/strike/small_L.png",
+   "/assets/ghost-clips/pink/strike/small_R.png",
+   "/assets/ghost-clips/pink/strike/small_U.png",
+   "/assets/ghost-clips/pink/taunt/small_D.png",
+   "/assets/ghost-clips/pink/taunt/small_L.png",
+   "/assets/ghost-clips/pink/taunt/small_R.png",
+   "/assets/ghost-clips/pink/taunt/small_U.png",
+   "/assets/ghost-clips/violet/spook/small_D.png",
+   "/assets/ghost-clips/violet/spook/small_L.png",
+   "/assets/ghost-clips/violet/spook/small_R.png",
+   "/assets/ghost-clips/violet/spook/small_U.png",
+   "/assets/ghost-clips/violet/sprint/small_D.png",
+   "/assets/ghost-clips/violet/sprint/small_L.png",
+   "/assets/ghost-clips/violet/sprint/small_R.png",
+   "/assets/ghost-clips/violet/sprint/small_U.png",
+   "/assets/ghost-clips/violet/strike/small_D.png",
+   "/assets/ghost-clips/violet/strike/small_L.png",
+   "/assets/ghost-clips/violet/strike/small_R.png",
+   "/assets/ghost-clips/violet/strike/small_U.png",
+   "/assets/ghost-clips/violet/taunt/small_D.png",
+   "/assets/ghost-clips/violet/taunt/small_L.png",
+   "/assets/ghost-clips/violet/taunt/small_R.png",
+   "/assets/ghost-clips/violet/taunt/small_U.png",
+   "/assets/ghost-clips/white/spook/small_D.png",
+   "/assets/ghost-clips/white/spook/small_L.png",
+   "/assets/ghost-clips/white/spook/small_R.png",
+   "/assets/ghost-clips/white/spook/small_U.png",
+   "/assets/ghost-clips/white/sprint/small_D.png",
+   "/assets/ghost-clips/white/sprint/small_L.png",
+   "/assets/ghost-clips/white/sprint/small_R.png",
+   "/assets/ghost-clips/white/sprint/small_U.png",
+   "/assets/ghost-clips/white/strike/small_D.png",
+   "/assets/ghost-clips/white/strike/small_L.png",
+   "/assets/ghost-clips/white/strike/small_R.png",
+   "/assets/ghost-clips/white/strike/small_U.png",
+   "/assets/ghost-clips/white/taunt/small_D.png",
+   "/assets/ghost-clips/white/taunt/small_L.png",
+   "/assets/ghost-clips/white/taunt/small_R.png",
+   "/assets/ghost-clips/white/taunt/small_U.png",
+   "/assets/ghosts-small/cyan_D.png",
+   "/assets/ghosts-small/cyan_L.png",
+   "/assets/ghosts-small/cyan_R.png",
+   "/assets/ghosts-small/cyan_U.png",
+   "/assets/ghosts-small/pink_D.png",
+   "/assets/ghosts-small/pink_L.png",
+   "/assets/ghosts-small/pink_R.png",
+   "/assets/ghosts-small/pink_U.png",
+   "/assets/ghosts-small/violet_D.png",
+   "/assets/ghosts-small/violet_L.png",
+   "/assets/ghosts-small/violet_R.png",
+   "/assets/ghosts-small/violet_U.png",
+   "/assets/ghosts-small/white_D.png",
+   "/assets/ghosts-small/white_L.png",
+   "/assets/ghosts-small/white_R.png",
+   "/assets/ghosts-small/white_U.png",
+   "/assets/hunter-clips/caught/walk_D.png",
+   "/assets/hunter-clips/caught/walk_L.png",
+   "/assets/hunter-clips/caught/walk_R.png",
+   "/assets/hunter-clips/caught/walk_U.png",
+   "/assets/hunter-clips/lunge/walk_D.png",
+   "/assets/hunter-clips/lunge/walk_L.png",
+   "/assets/hunter-clips/lunge/walk_R.png",
+   "/assets/hunter-clips/lunge/walk_U.png",
+   "/assets/hunter-clips/search/walk_D.png",
+   "/assets/hunter-clips/search/walk_L.png",
+   "/assets/hunter-clips/search/walk_R.png",
+   "/assets/hunter-clips/search/walk_U.png",
+   "/assets/hunter-clips/withdraw/walk_D.png",
+   "/assets/hunter-clips/withdraw/walk_L.png",
+   "/assets/hunter-clips/withdraw/walk_R.png",
+   "/assets/hunter-clips/withdraw/walk_U.png",
+   "/assets/hunter-loom/walk_D.png",
+   "/assets/hunter-loom/walk_L.png",
+   "/assets/hunter-loom/walk_R.png",
+   "/assets/hunter-loom/walk_U.png",
+   "/assets/hunter/walk_D.png",
+   "/assets/hunter/walk_L.png",
+   "/assets/hunter/walk_R.png",
+   "/assets/hunter/walk_U.png",
+   "/assets/pellets/dot.png",
+   "/assets/pellets/power.png",
+   "/assets/player-clips/celebrate/walk_D.png",
+   "/assets/player-clips/celebrate/walk_L.png",
+   "/assets/player-clips/celebrate/walk_R.png",
+   "/assets/player-clips/celebrate/walk_U.png",
+   "/assets/player-clips/hit/walk_D.png",
+   "/assets/player-clips/hit/walk_L.png",
+   "/assets/player-clips/hit/walk_R.png",
+   "/assets/player-clips/hit/walk_U.png",
+   "/assets/player-clips/idle_break/walk_D.png",
+   "/assets/player-clips/idle_break/walk_L.png",
+   "/assets/player-clips/idle_break/walk_R.png",
+   "/assets/player-clips/idle_break/walk_U.png",
+   "/assets/player/walk_D.png",
+   "/assets/player/walk_L.png",
+   "/assets/player/walk_R.png",
+   "/assets/player/walk_U.png",
+   "/assets/rope/drop-live.png",
+   "/assets/rope/drop.png",
+   "/assets/rope/hang-live.png",
+   "/assets/rope/hang.png",
+   "/characterpacman/board-plate-XL.png",
+   "/output/rope-preview/sign-plate.png"
+  ]
+ }
+}

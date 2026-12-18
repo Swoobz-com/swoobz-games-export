@@ -1,0 +1,177 @@
+--- output/perf-s45-20260913/round17/verify/primary/probe-s44-vero.mjs	2026-09-21 23:19:17.362816700 +0200
++++ tools/s41/_probe-s44.mjs	2026-09-23 00:38:46.529429000 +0200
+@@ -30,7 +30,19 @@
+ const OUT = process.env.VOUT || 'output/live-s41/s44-probe/';
+ const T0 = 24000;
+ const CONTROL = (process.argv.find((a) => a.startsWith('--control=')) || '').split('=')[1] || '';
+-if (CONTROL && CONTROL !== 'lsb2') throw new Error('unknown --control ' + CONTROL);
++const EXTRA_REQUIRED_SYMBOL = (process.argv.find((a) => a.startsWith('--require-symbol=')) || '').split('=')[1] || '';
++if (CONTROL && !['lsb2','noservice'].includes(CONTROL)) throw new Error('unknown --control ' + CONTROL);
++const WAIT_MS = Number(process.env.VWAIT_MS || 120000); /* round-18 continuation: r17's 120 s wait restored as the default */
++/* Round 18 item 1: one table declares every product symbol used by this probe. */
++const DECLARED_PRODUCT_SYMBOLS = [
++  { path:'window.SwoobahXLPlay.__castS41', clause:'census', absent:'na' },
++  { path:'window.SwoobahXLPlay.__s41DispWarm', clause:'warm-drain', absent:'na' },
++  { path:'window.SwoobahXLPlay.__s41Drawn', clause:'per-paint-source', absent:'na' },
++  { path:'window.SwoobahXLPlay.__castS41().dispCache.latePending', clause:'late-pending-drain', absent:'na' },
++  { path:'window.SwoobahXLPlay.__castS41().dispCache.fillQueued', clause:'record-fill-drain', absent:'na' },
++  { path:'window.SwoobahXLPlay.__castS41().dispCache.lateQueued', clause:'late-fill-drain', absent:'na' },
++];
++if(EXTRA_REQUIRED_SYMBOL)DECLARED_PRODUCT_SYMBOLS.push({path:EXTRA_REQUIRED_SYMBOL,clause:'declared-symbol-control',absent:'required'});
+ mkdirSync(OUT, { recursive: true });
+ const EXPECTED_MD5 = process.env.VMD5 || '';
+ if (!EXPECTED_MD5) throw new Error('VMD5 required');
+@@ -48,10 +60,44 @@
+ const page = (await browser.pages())[0];
+ const errs = [];
+ page.on('pageerror', (e) => { errs.push(e.message); console.log('PAGEERROR', e.message); });
++let servedPageMd5=servedMd5;
++if(CONTROL==='noservice'){
++  let src=servedBytes.toString('utf8');
++  const rep=(a,b,label)=>{if(!src.includes(a))throw new Error('noservice anchor absent '+label);src=src.replace(a,b);};
++  rep('    return !!mask[i];','    return false;','record');
++  rep('    if (e && e.bmp) { e.used = ++s41DispLateSeq; s41DispLateHits += 1; s41DispLateWasHit = true; return e.bmp; }',
++      '    if (false && e && e.bmp) { e.used = ++s41DispLateSeq; s41DispLateHits += 1; s41DispLateWasHit = true; return e.bmp; }','late');
++  servedPageMd5=createHash('md5').update(src).digest('hex');
++  await page.setRequestInterception(true);
++  page.on('request',q=>{if(new URL(q.url()).pathname==='/js/xlplay.js')q.respond({status:200,contentType:'application/javascript',body:src}).catch(()=>{});else q.continue().catch(()=>{});});
++}
+ await page.goto(`http://127.0.0.1:${PORT}/boardxl.html?cast=s41&drawn=on`, { waitUntil: 'load' });
+ await page.waitForFunction('window.BOARD_XL_READY === true', { timeout: 30000 });
+ await page.waitForFunction('window.SwoobahBoardXL.pelletsReady()', { timeout: 30000 });
+ await page.waitForFunction('window.SwoobahXLPlay.__artReady().all', { timeout: 60000 });
++const symbolRows=await page.evaluate((decls)=>decls.map(d=>{let type='undefined';try{type=Function('return typeof '+d.path)();}catch(e){type='broken:'+e.message;}return {...d,type,present:type!=='undefined'&&!type.startsWith('broken:')};}),DECLARED_PRODUCT_SYMBOLS);
++const servedSource=servedBytes.toString('utf8');
++for(const row of symbolRows){const leaf=(row.path.match(/[A-Za-z_$][A-Za-z0-9_$]*$/)||[''])[0];row.grepCount=leaf?servedSource.split(leaf).length-1:0;console.log('SYMBOL',row.clause,row.path,'typeof='+row.type,'grep='+row.grepCount);}
++const hardMissing=symbolRows.filter(r=>!r.present&&r.absent==='required');
++if(hardMissing.length){
++  const early={status:'RED',reason:'declared required symbol absent',symbolRows,servedMd5,servedPageMd5,chromeExeBeforeLaunch,errs};
++  writeFileSync(OUT+'s44-probe.json',JSON.stringify(early,null,2));
++  await browser.close(); console.log('FAIL declared required symbol absent',JSON.stringify(hardMissing)); process.exit(1);
++}
++/* Round 18 continuation (added gate): an ABSENCE is only an absence when the served source agrees
++ * (grep 0). A declared symbol that the source carries but the page cannot reach is BROKEN -> RED. */
++const brokenAbsent=symbolRows.filter(r=>!r.present&&r.absent==='na'&&r.grepCount>0);
++if(brokenAbsent.length){
++  const early={status:'RED',reason:'declared symbol unreachable in page but present in the served source (not an absence)',symbolRows,servedMd5,servedPageMd5,chromeExeBeforeLaunch,errs};
++  writeFileSync(OUT+'s44-probe.json',JSON.stringify(early,null,2));
++  await browser.close(); console.log('FAIL declared symbol present in source but unreachable',JSON.stringify(brokenAbsent)); process.exit(1);
++}
++const absent=symbolRows.filter(r=>!r.present&&r.absent==='na');
++if(absent.length){
++  const early={status:'N-A',reason:'asserted product-symbol absence',symbolRows,servedMd5,servedPageMd5,chromeExeBeforeLaunch,errs};
++  writeFileSync(OUT+'s44-probe.json',JSON.stringify(early,null,2));
++  await browser.close(); console.log('N-A asserted absence',JSON.stringify(absent)); process.exit(0);
++}
+ await page.waitForFunction('window.SwoobahXLPlay.__castS41().ready', { timeout: 60000 });
+ const displayRefresh = await page.evaluate(()=>new Promise(resolve=>{const d=[];let l=0;function f(t){if(l)d.push(t-l);l=t;if(d.length<60)requestAnimationFrame(f);else{d.sort((a,b)=>a-b);const m=d[d.length>>1];resolve({medianDeltaMs:+m.toFixed(2),hz:Math.round(1000/m)});}}requestAnimationFrame(f);}));
+ console.log('S44 display refresh',JSON.stringify(displayRefresh));
+@@ -65,7 +111,7 @@
+ const waitSamples = [];
+ const waitStarted = Date.now();
+ let waitState = null;
+-while (Date.now() - waitStarted < 120000) {
++while (Date.now() - waitStarted < WAIT_MS) {
+   waitState = await page.evaluate(() => { const c=window.SwoobahXLPlay.__castS41().dispCache; return {
+     building:c.building, queued:c.queued, latePending:c.latePending, fillQueued:c.fillQueued,
+     lateQueued:c.lateQueued, warmComplete:c.warmComplete, paintSeq:c.paintSeq }; });
+@@ -76,7 +122,15 @@
+ }
+ if (!waitState || waitState.building!==0 || waitState.queued!==0 || waitState.latePending!==0 || waitState.fillQueued!==0 || (waitState.lateQueued||0)!==0) {
+   const stuck = ['building','queued','latePending','fillQueued','lateQueued'].filter((k)=>(waitState&&waitState[k]||0)!==0);
+-  throw new Error('S44 purity wait unreachable: '+stuck.join(',')+' never returned to 0; last='+JSON.stringify(waitState));
++  const early={status:'N-A',reason:'bounded warm/drain timeout',clause:'S44 purity reachability',timeoutMs:WAIT_MS,stuck,last:waitState,
++    symbolRows,servedMd5,servedPageMd5,chromeExeBeforeLaunch,displayRefresh,errs,waitSamples};
++  writeFileSync(OUT+'s44-probe.json',JSON.stringify(early,null,2));
++  /* Round 18 continuation (added gate): this line is reachable only on a tree that DECLARES every
++   * symbol (an absent tree exited above), so an expired wait here is a stranded mechanism, not an
++   * absence: named row, RED, exit 1 - r17 threw here; the bounded row keeps the name, not a pass. */
++  early.status='RED'; early.reason='bounded warm/drain timeout on a tree that declares every symbol';
++  writeFileSync(OUT+'s44-probe.json',JSON.stringify(early,null,2));
++  console.log('FAIL S44 purity reachability bounded timeout on a declaring tree',JSON.stringify(early)); process.exit(1);
+ }
+ console.log('S44-WAIT-CLEAR mechanism=shipped-cap warm/drain counters all zero',JSON.stringify(waitState));
+ /* S45 ROUND 11 (verify-r10 item 7). The wait for "every warm idle/move record already carries its
+@@ -87,7 +141,7 @@
+  * instead of waiting for it. A missing rim is never a raster difference (the kernel draws the same
+  * pixels), which is why this is a report and not a gate. */
+ 
+-const results = { checks: [], errs, servedMd5, chromeExeBeforeLaunch, displayRefresh, waitSamples, waitState, waitMechanism: 'shipped-cap warm/drain counters all zero' };
++const results = { checks: [], errs, servedMd5, servedPageMd5, chromeExeBeforeLaunch, displayRefresh, symbolRows, waitSamples, waitState, waitMechanism: 'shipped-cap warm/drain counters all zero' };
+ let fails = 0;
+ const check = (name, ok, detail) => {
+   results.checks.push({ name, ok: !!ok, detail });
+@@ -152,7 +206,8 @@
+     }
+   }
+   return { diff, clip: d.clip, skin: d.skin, frame: d.frame, frames: d.frames, fps: d.fps, loop: d.loop, clipMs: d.clipMs,
+-           disp: d.disp, blink: d.blink, blinkFrame: d.blinkFrame, moveInMs: d.moveInMs, moveOutMs: d.moveOutMs, turnMs: d.turnMs,
++           disp: d.disp, displaySource:d.displaySource, displayServed:!!d.displayServed,
++           blink: d.blink, blinkFrame: d.blinkFrame, moveInMs: d.moveInMs, moveOutMs: d.moveOutMs, turnMs: d.turnMs,
+            scale: d.scale, cellBoard: d.cellBoard, rect: d.rect, sq: d.sq, hash: h, col: g.col, row: g.row };
+ }, G, state, clockMs, !!hash, key || null);
+ 
+@@ -171,7 +226,7 @@
+       const u = (T0 + dt) / 1000 * 0.9 + PHASE[G] / (2 * Math.PI);
+       const exp = ((Math.floor(u * r.frames) % r.frames) + r.frames) % r.frames;
+       if (r.clip !== 'idle' || r.frame !== exp) mism++;
+-      cells.add(r.frame); rows.push({ dt, clip: r.clip, frame: r.frame, exp, disp: r.disp && r.disp.key, rim: r.disp && r.disp.rim });
++      cells.add(r.frame); rows.push({ dt, clip: r.clip, frame: r.frame, exp, disp: r.disp && r.disp.key, displaySource:r.displaySource, displayServed:r.displayServed, rim: r.disp && r.disp.rim });
+     }
+     const r0 = rows[0];
+     F.idle = { frames: (await paint(G, { ...home, dir: null }, T0)).frames, fps: (await paint(G, { ...home, dir: null }, T0)).fps, distinct: cells.size, mismatches: mism, sample: rows.slice(0, 12) };
+@@ -188,8 +243,15 @@
+      * over every cell of every record including the rim cells). The rim's own VALUES stay
+      * _qa-lavabounce's. */
+     const rimRows = rows.filter((q) => q.rim).length;
+-    check(`B ${fig} idle drawn from the display cache (round 11: the rim is a record again, but it lands one bake a paint — ${rimRows} of ${rows.length} sampled frames already had it)`,
+-          rows.every((q) => q.disp), { servedFromRecord: rows.filter((q) => q.disp).length, of: rows.length, withRim: rimRows });
++    const idleKeys=new Set(rows.map(q=>q.frame)); let idleServedKeys=new Set(rows.filter(q=>q.displayServed).map(q=>q.frame));
++    for(const key of idleKeys)if(!idleServedKeys.has(key)){
++      const q=rows.find(x=>x.frame===key); await new Promise(r=>setTimeout(r,80));
++      const r=await paint(G,{...home,dir:null},T0+q.dt); rows.push({dt:q.dt,retry:true,clip:r.clip,frame:r.frame,exp:key,disp:r.disp&&r.disp.key,displaySource:r.displaySource,displayServed:r.displayServed,rim:r.disp&&r.disp.rim});
++    }
++    idleServedKeys=new Set(rows.filter(q=>q.displayServed).map(q=>q.frame));
++    check(`B ${fig} idle: every sampled frame-key was served from EITHER the late display cache or a full record`,
++          idleServedKeys.size===idleKeys.size && idleServedKeys.size>0,
++          {servedKeys:idleServedKeys.size,ofKeys:idleKeys.size,servedSamples:rows.filter(q=>q.displayServed).length,ofSamples:rows.length,sources:[...new Set(rows.map(q=>q.displaySource))],withRim:rimRows});
+   }
+   /* C · move by the odometer */
+   {
+@@ -200,11 +262,20 @@
+       fr = r.frames; fps = r.fps;
+       const exp = ((Math.floor(t / 2 * r.frames) % r.frames) + r.frames) % r.frames;
+       if (r.clip !== 'move' || r.frame !== exp) mism++;
+-      cells.add(r.frame); rows.push({ t, clip: r.clip, frame: r.frame, exp, disp: r.disp && r.disp.key });
++      cells.add(r.frame); rows.push({ t, clip: r.clip, frame: r.frame, exp, disp: r.disp && r.disp.key, displaySource:r.displaySource, displayServed:r.displayServed });
+     }
+     F.move = { frames: fr, fps, distinct: cells.size, mismatches: mism, sample: rows.slice(0, 10) };
+     check(`C ${fig} move 24 cells by the odometer (2 tiles a loop), 0 mismatches, all cells over 4 tiles`, fr === 24 && fps === 30 && mism === 0 && cells.size === 24, { frames: fr, fps, distinct: cells.size, mismatches: mism });
+-    check(`C ${fig} move drawn from the display cache`, rows.every((q) => q.disp));
++    const moveKeys=new Set(rows.map(q=>q.frame)); let moveServedKeys=new Set(rows.filter(q=>q.displayServed).map(q=>q.frame));
++    for(const key of moveKeys)if(!moveServedKeys.has(key)){
++      const q=rows.find(x=>x.frame===key); await new Promise(r=>setTimeout(r,80));
++      const r=await paint(G,{...home,dir:[1,0],step:Math.floor(q.t),prog:+(q.t-Math.floor(q.t)).toFixed(2)},T0+5000+Math.round(q.t*1000));
++      rows.push({t:q.t,retry:true,clip:r.clip,frame:r.frame,exp:key,disp:r.disp&&r.disp.key,displaySource:r.displaySource,displayServed:r.displayServed});
++    }
++    moveServedKeys=new Set(rows.filter(q=>q.displayServed).map(q=>q.frame));
++    check(`C ${fig} move: every sampled frame-key was served from EITHER the late display cache or a full record`,
++          moveServedKeys.size===moveKeys.size && moveServedKeys.size>0,
++          {servedKeys:moveServedKeys.size,ofKeys:moveKeys.size,servedSamples:rows.filter(q=>q.displayServed).length,ofSamples:rows.length,sources:[...new Set(rows.map(q=>q.displaySource))]});
+   }
+   /* D · power loops */
+   {
+@@ -317,6 +388,13 @@
+   results[fig] = F;
+ }
+ 
++if(CONTROL==='noservice'){
++  const guards=results.checks.filter(q=>(q.name.startsWith('B ')||q.name.startsWith('C '))&&q.name.includes('EITHER'));
++  const red=guards.filter(q=>!q.ok);
++  results.noServiceControl={guards:guards.map(q=>({name:q.name,ok:q.ok})),red:red.map(q=>q.name)};
++  check('R4/R5 late-or-record service guard must go RED when PRODUCT serves 0 cells from either source',red.length>0,{red:red.map(q=>q.name)});
++}
++
+ /* H · purity: forward, reversed, forward — differences below 2 LSB are recorded, not failed */
+ {
+   await page.evaluate((on) => { window.__s44Lsb2 = on; window.__s44LsbSeen = 0; }, CONTROL === 'lsb2');

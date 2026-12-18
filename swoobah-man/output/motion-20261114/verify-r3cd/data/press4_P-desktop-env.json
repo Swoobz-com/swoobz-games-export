@@ -1,0 +1,306 @@
+{
+ "dev": "desktop",
+ "port": "5893",
+ "pg": "env",
+ "all": [
+  {
+   "id": "bet-down",
+   "cls": "",
+   "dir": "",
+   "vis": true,
+   "dis": false,
+   "box": [
+    16,
+    864.5,
+    34.92,
+    27.5
+   ]
+  },
+  {
+   "id": "bet-up",
+   "cls": "",
+   "dir": "",
+   "vis": true,
+   "dis": false,
+   "box": [
+    150.92,
+    864.5,
+    34.92,
+    27.5
+   ]
+  },
+  {
+   "id": "go",
+   "cls": "go",
+   "dir": "",
+   "vis": true,
+   "dis": false,
+   "box": [
+    193.84,
+    864.5,
+    61.67,
+    27.5
+   ]
+  },
+  {
+   "id": "helpbtn",
+   "cls": "",
+   "dir": "",
+   "vis": false,
+   "dis": false,
+   "box": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "",
+   "cls": "k up",
+   "dir": "up",
+   "vis": false,
+   "dis": false,
+   "box": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "",
+   "cls": "k lf",
+   "dir": "left",
+   "vis": false,
+   "dis": false,
+   "box": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "",
+   "cls": "k rt",
+   "dir": "right",
+   "vis": false,
+   "dis": false,
+   "box": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "",
+   "cls": "k dn",
+   "dir": "down",
+   "vis": false,
+   "dis": false,
+   "box": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "helpclose",
+   "cls": "",
+   "dir": "",
+   "vis": false,
+   "dis": false,
+   "box": [
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "controls": {
+  "bet-down": {
+   "i0": {
+    "box": [
+     16,
+     864.5,
+     34.92,
+     27.5
+    ],
+    "cls": "",
+    "tr": "none",
+    "dis": false,
+    "txt": "−"
+   },
+   "syncCls": "",
+   "f1": {
+    "box": [
+     16,
+     864.5,
+     34.92,
+     27.5
+    ],
+    "cls": "",
+    "tr": "none",
+    "dis": false,
+    "txt": "−"
+   },
+   "f3": {
+    "box": [
+     16,
+     864.5,
+     34.92,
+     27.5
+    ],
+    "cls": "",
+    "tr": "none",
+    "dis": false,
+    "txt": "−"
+   },
+   "iN": {
+    "box": [
+     16,
+     864.5,
+     34.92,
+     27.5
+    ],
+    "cls": "",
+    "tr": "none",
+    "dis": false,
+    "txt": "−"
+   },
+   "moved": false,
+   "clsChanged": false
+  },
+  "bet-up": {
+   "i0": {
+    "box": [
+     150.92,
+     864.5,
+     34.92,
+     27.5
+    ],
+    "cls": "",
+    "tr": "none",
+    "dis": false,
+    "txt": "+"
+   },
+   "syncCls": "",
+   "f1": {
+    "box": [
+     150.92,
+     864.5,
+     34.92,
+     27.5
+    ],
+    "cls": "",
+    "tr": "none",
+    "dis": false,
+    "txt": "+"
+   },
+   "f3": {
+    "box": [
+     150.92,
+     864.5,
+     34.92,
+     27.5
+    ],
+    "cls": "",
+    "tr": "none",
+    "dis": false,
+    "txt": "+"
+   },
+   "iN": {
+    "box": [
+     150.92,
+     864.5,
+     34.92,
+     27.5
+    ],
+    "cls": "",
+    "tr": "none",
+    "dis": false,
+    "txt": "+"
+   },
+   "moved": false,
+   "clsChanged": false
+  },
+  "help": {
+   "visible": false
+  },
+  "helpclose": {
+   "visible": false
+  },
+  "pad-up": {
+   "visible": false
+  },
+  "pad-left": {
+   "visible": false
+  },
+  "pad-right": {
+   "visible": false
+  },
+  "pad-down": {
+   "visible": false
+  },
+  "go": {
+   "i0": {
+    "box": [
+     193.84,
+     864.5,
+     61.67,
+     27.5
+    ],
+    "cls": "go",
+    "tr": "none",
+    "dis": false,
+    "txt": "PLAY"
+   },
+   "syncCls": "go",
+   "f1": {
+    "box": [
+     193.84,
+     864.5,
+     61.67,
+     27.5
+    ],
+    "cls": "go",
+    "tr": "none",
+    "dis": false,
+    "txt": "PLAY"
+   },
+   "f3": {
+    "box": [
+     193.84,
+     864.5,
+     61.67,
+     27.5
+    ],
+    "cls": "go",
+    "tr": "none",
+    "dis": false,
+    "txt": "PLAY"
+   },
+   "iN": {
+    "box": [
+     193.84,
+     864.5,
+     61.67,
+     27.5
+    ],
+    "cls": "go",
+    "tr": "none",
+    "dis": true,
+    "txt": "PLAY"
+   },
+   "moved": false,
+   "clsChanged": false
+  }
+ },
+ "errs": [
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found) @http://127.0.0.1:5893/favicon.ico"
+ ]
+}

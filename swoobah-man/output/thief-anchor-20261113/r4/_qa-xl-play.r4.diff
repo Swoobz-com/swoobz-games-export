@@ -1,0 +1,130 @@
+--- C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/output/thief-anchor-20261113/r4/_qa-xl-play.pre-r4.mjs	2026-11-13 18:18:04.752547800 +0100
++++ _qa-xl-play.mjs	2026-11-13 18:19:48.512487700 +0100
+@@ -300,6 +300,29 @@
+             '    if (tint) ctx.globalAlpha = 0.99;\n' },
+     ],
+   },
++  /* S46 r4 (2026-11-13) · THE BODY-ONLY LEAK. `tintfake` dims the WHOLE warden, so it reaches
++   * the logical point (his shadow and feet) and stayed red through S46 r2 even though 13k's window
++   * had stopped covering his body. This one cannot: a REAL Buster carries a faint dark smudge on
++   * his CHEST only — alpha 0.04 black, 0.5 x 0.30 box radii, from the raised box centre upwards,
++   * i.e. at least HUNTER_ART_LIFT_CELLS + the smallest drop (~0.9 squares) above the logical point
++   * and clear of the contact shadow. Same square, same speed, same HUD, same 6e count (the seal is
++   * copied under `__tint`, as tintfake does). verify-r3 measured the pre-r4 window reading
++   * "0 bytes differed" on exactly this mutant (controls/xp-cur-realleak.log). */
++  chestsmudge: {
++    why: 'a REAL Buster carries a 4 %-alpha dark smudge on his raised chest only — same square, same speed, same HUD, nothing at his feet',
++    breaks: '13k',
++    edits: [
++      { from: '      __sealedFake: !!evt.fake,',
++        to: '      __sealedFake: !!evt.fake, __tint: evt.fake ? 0 : 1,' },
++      { from: '      drawHunter(ctx, hp[0], hp[1], cellPx(hg.a[0], hg.a[1]));',
++        to: '      drawHunter(ctx, hp[0], hp[1], cellPx(hg.a[0], hg.a[1]), play.hunter.__tint || 0);' },
++      { from: '  function drawHunter(ctx, x, y, s) {\n',
++        to: '  function drawHunter(ctx, x, y, s, tint) {\n' },
++      { from: '    ctx.restore();\n    ctx.restore();\n  }\n\n  /** R5: how far into the loom',
++        to: '    if (tint) { ctx.globalAlpha = 0.04; ctx.fillStyle = "#000"; ctx.fillRect(x - 0.25 * ra, y - lift - 0.30 * ra, 0.5 * ra, 0.30 * ra); }\n' +
++            '    ctx.restore();\n    ctx.restore();\n  }\n\n  /** R5: how far into the loom' },
++    ],
++  },
+ };
+ 
+ /* ─────────────────────────────────────────────────────────────────────────
+@@ -319,6 +342,8 @@
+  * property the annulus HAD been catching by accident — "there is barely any rope here" — needed
+  * its own number: 7c, with `thincord` as its control and `flatrope` as the control that proves
+  * the ink mask has not made 1b self-passing. 16 controls -> 18. */
++/* S46 r4 (2026-11-13): 13k's window moved onto the warden's raised body and `chestsmudge` was
++ * added as its body-only control. 19 controls -> 20 (camowarden had made it 19). */
+ const PLANNED_CORE = 54;
+ const PLANNED = CORE_ONLY ? PLANNED_CORE : PLANNED_CORE + Object.keys(CONTROLS).length;
+ 
+@@ -804,9 +829,14 @@
+    * drop for his facing (js/xlplay.js drawHunter: `lift = (HUNTER_ART_LIFT_CELLS + hdrop) * s`).
+    * 1c used to probe the logical point, which was his body when the body sat 0.16 squares above it;
+    * it is now his shadow. So 1c probes `y - hdrop * s`, the same body-relative point as before the
+-   * move. The drop is NOT copied in as a literal: it is shadowDrop()'s own arithmetic on the
+-   * constants and the ART_FOOT_FRAC row in the file the browser actually received (a mutant under
+-   * a control), so a re-lift in the engine moves this probe with the picture. None of these
++   * move. The drop is NOT copied in as a literal number: the block below re-evaluates
++   * shadowDrop()'s arithmetic on the constants and the ART_FOOT_FRAC row read out of the file the
++   * browser actually received (a mutant under a control). S46 r4 (2026-11-13) · WHAT THAT DOES AND
++   * DOES NOT FOLLOW: it MIRRORS the engine's FORMULA (`-lift + (2 * foot - 1) * radius + ry`, and
++   * drawHunter's `(HUNTER_ART_LIFT_CELLS + hdrop) * s`), so it follows any change to those
++   * constants or to the foot-line table, but it does NOT follow a change to the formula itself —
++   * an engine that computes the drop or the lift a different way leaves this block stale and every
++   * probe placed with it (1c, 13k) aimed where the old formula put the body. None of these
+    * constants is on the module's export object, hence the source read (as _qa-warden-shadow does). */
+   const servedSrc = servedBytes.toString('utf8');
+   const srcNum = (name) => {
+@@ -826,6 +856,30 @@
+     }
+     return out;
+   })();
++  /* S46 r4 (2026-11-13) · 13k's WINDOW, ON THE WHOLE RAISED WARDEN. Until r4 13k photographed a
++   * square of HUNTER_RADIUS_CELLS (0.78) + 3 px around the LOGICAL point. Since S46 r2 that point
++   * holds only his contact shadow and his feet; the body is raised by HUNTER_ART_LIFT_CELLS + the
++   * per-facing drop (0.90-1.28 squares), so a 4 %-alpha smudge on a real warden's chest passed 13k
++   * with "0 bytes differed" (verify-r3/controls/xp-cur-realleak.log). The window is now the union,
++   * over all four facings, of his drawn box (box radius HUNTER_ART_RADIUS_CELLS, centre raised by
++   * lift + drop, plus the full bob at rise 1), and it is asserted to contain the shadow ellipse as
++   * well — so it sees everything the old window saw and the body on top. Same mirror caveat as the
++   * block above: constants are followed, a new lift FORMULA is not. All in squares, relative to
++   * the logical point (+y down); the page multiplies by the square the warden stands on. */
++  const BODY13K = (() => {
++    const L = srcNum('HUNTER_ART_LIFT_CELLS'), R = srcNum('HUNTER_ART_RADIUS_CELLS');
++    const BOB = srcNum('HUNTER_ART_BOB_FRAC');
++    const drops = ['U', 'D', 'L', 'R'].map((k) => HUNTER_DROP[k]);
++    if (!drops.every((d) => typeof d === 'number' && isFinite(d))) throw new Error('13k: a hunter drop is not a number');
++    const top = -(L + Math.max(...drops)) - R - BOB * R;   // the highest box edge any facing reaches
++    const bot = -(L + Math.min(...drops)) + R;             // the lowest box edge any facing reaches
++    const shX = srcNum('PLAYER_SHADOW_RX_CELLS') * 1.2, shY = srcNum('PLAYER_SHADOW_RY_CELLS') * 1.2;
++    const cy = (top + bot) / 2, half = Math.max((bot - top) / 2, R, shX);
++    if (cy - half > -shY || cy + half < shY || half < shX) throw new Error('13k: the body window does not contain the shadow ellipse');
++    return { cy, half, top, bot };
++  })();
++  console.log(`  13k window: centre ${BODY13K.cy.toFixed(3)} sq, half-side ${BODY13K.half.toFixed(3)} sq + 3 px ` +
++              `(box top ${BODY13K.top.toFixed(3)} .. bottom ${BODY13K.bot.toFixed(3)} sq off the logical point, all facings)`);
+ 
+   browser = await puppeteer.launch({
+     executablePath: CHROME, headless: true, protocolTimeout: 600000,   // S32: the 13k frame-compare evaluate is long; under machine load (OneDrive syncing the render output) the 180 s default tripped
+@@ -2563,7 +2617,7 @@
+    *             above for why forcing is the honest choice here, not a
+    *             weaker one — 13e/13f separately prove the UNFORCED draw is
+    *             unbiased and roughly the intended rate). ────────────────── */
+-  const huntB = await page.evaluate(async () => {
++  const huntB = await page.evaluate(async (BODY13K) => {
+     const Q = window.__qa, P = window.SwoobahXLPlay;
+     const FRAMES = 160, DOT = 233;
+     /* ── S38c · THE TWO TRACES START AT THE SAME PLAY CLOCK ──────────────────
+@@ -2617,11 +2671,17 @@
+          * looking at the thing it names. 13k's own liveness counter is what
+          * proves this line does its job; it is not taken on trust.
+          *
+-         * The radius is the hunter's own, sized off the square it is STANDING
+-         * on — the same idiom section 1c uses — so the patch is the hunter's
+-         * footprint plus a 3px collar of the board it is standing on. */
++         * The window is sized off the square it is STANDING on — the same idiom
++         * section 1c uses. S46 r4: it is the warden's WHOLE RAISED BOX (BODY13K,
++         * computed node-side off the served source: every facing's box, the bob,
++         * and the contact shadow on the logical point) plus a 3px collar, not the
++         * old 0.78-square disc on the logical point, which since S46 r2 held only
++         * his shadow and feet and so could not see his body at all. */
+         P.repaint();
+-        px.push(h ? Q.patch(h.x, h.y, P.HUNTER_RADIUS_CELLS * P.__cellPx(h.col, h.row) + 3) : null);
++        if (h) {
++          const hs = P.__cellPx(h.col, h.row);
++          px.push(Q.patch(h.x, h.y + BODY13K.cy * hs, BODY13K.half * hs + 3));
++        } else px.push(null);
+         /* the reveal has to be read WHILE the hunter is alive — a fake
+          * withdraws and is gone well before the trace ends */
+         if (h && h.revealReads > 0 && !reveal) reveal = { reads: h.revealReads, at: h.revealedAtMs };
+@@ -2757,7 +2817,7 @@
+       revealA: A.reveal, revealB: B.reveal,
+       searchMs: P.HUNTER_SEARCH_MS, sawBanner, bannerOkA, bannerOkB,
+     };
+-  });
++  }, BODY13K);
+ 
+   ok('13a', 'script B: a FAKE and a REAL WALK byte-identical frames right up to the TURN — the end of ' +
+      'the fixed search-hold at the search square, not the old approach-end',

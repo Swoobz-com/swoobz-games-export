@@ -1,0 +1,470 @@
+{
+ "desktop-normal": {
+  "final": {
+   "maxTrans": 32,
+   "maxRedTrans": 7,
+   "pxFail": 13921,
+   "pxRedFail": 168
+  },
+  "final_area_pct": {
+   "field": {
+    "css": [
+     341,
+     256
+    ],
+    "dev": [
+     341,
+     256
+    ],
+    "which": "341x256 CSS"
+   },
+   "generalWorst": 11.745,
+   "redWorst": 0.188,
+   "generalAt": {
+    "x": 0,
+    "y": 527
+   },
+   "redAt": {
+    "x": 0,
+    "y": 391
+   }
+  },
+  "sc232_final": "FAIL",
+  "sc231_final": "PASS (area escape: flashing area < 25 % of the field)",
+  "recoil_floor": {
+   "maxTrans": 32,
+   "maxRedTrans": 0,
+   "pxFail": 8745,
+   "pxRedFail": 0
+  },
+  "muzzle_zone": {
+   "max_general": 7,
+   "max_red": 7,
+   "px_general_ge7": 5034,
+   "px_red_ge7": 168,
+   "px_any": 5481
+  },
+  "muzzle_still": {
+   "maxTrans": 7,
+   "maxRedTrans": 7,
+   "pxFail": 5285,
+   "pxRedFail": 168
+  }
+ },
+ "desktop-turbo": {
+  "final": {
+   "maxTrans": 42,
+   "maxRedTrans": 15,
+   "pxFail": 11995,
+   "pxRedFail": 11
+  },
+  "final_area_pct": {
+   "field": {
+    "css": [
+     341,
+     256
+    ],
+    "dev": [
+     341,
+     256
+    ],
+    "which": "341x256 CSS"
+   },
+   "generalWorst": 13.106,
+   "redWorst": 0.013,
+   "generalAt": {
+    "x": 0,
+    "y": 536
+   },
+   "redAt": {
+    "x": 0,
+    "y": 392
+   }
+  },
+  "sc232_final": "FAIL",
+  "sc231_final": "PASS (area escape: flashing area < 25 % of the field)",
+  "recoil_floor": {
+   "maxTrans": 42,
+   "maxRedTrans": 0,
+   "pxFail": 7961,
+   "pxRedFail": 0
+  },
+  "muzzle_zone": {
+   "max_general": 15,
+   "max_red": 15,
+   "px_general_ge7": 4088,
+   "px_red_ge7": 11,
+   "px_any": 5840
+  },
+  "muzzle_still": {
+   "maxTrans": 15,
+   "maxRedTrans": 15,
+   "pxFail": 4279,
+   "pxRedFail": 10
+  }
+ },
+ "desktop-br-normal": {
+  "final": {
+   "maxTrans": 37,
+   "maxRedTrans": 7,
+   "pxFail": 13392,
+   "pxRedFail": 161
+  },
+  "final_area_pct": {
+   "field": {
+    "css": [
+     341,
+     256
+    ],
+    "dev": [
+     341,
+     256
+    ],
+    "which": "341x256 CSS"
+   },
+   "generalWorst": 11.013,
+   "redWorst": 0.182,
+   "generalAt": {
+    "x": 1099,
+    "y": 529
+   },
+   "redAt": {
+    "x": 945,
+    "y": 394
+   }
+  },
+  "sc232_final": "FAIL",
+  "sc231_final": "PASS (area escape: flashing area < 25 % of the field)",
+  "recoil_floor": {
+   "maxTrans": 37,
+   "maxRedTrans": 0,
+   "pxFail": 8064,
+   "pxRedFail": 0
+  },
+  "muzzle_zone": {
+   "max_general": 7,
+   "max_red": 7,
+   "px_general_ge7": 5187,
+   "px_red_ge7": 161,
+   "px_any": 5620
+  },
+  "muzzle_still": {
+   "maxTrans": 7,
+   "maxRedTrans": 7,
+   "pxFail": 5484,
+   "pxRedFail": 161
+  }
+ },
+ "phone-normal": {
+  "final": {
+   "maxTrans": 34,
+   "maxRedTrans": 7,
+   "pxFail": 32357,
+   "pxRedFail": 340
+  },
+  "final_area_pct": {
+   "field": {
+    "css": [
+     131,
+     284
+    ],
+    "dev": [
+     393,
+     852
+    ],
+    "which": "1/3 x 1/3 viewport"
+   },
+   "generalWorst": 6.379,
+   "redWorst": 0.101,
+   "generalAt": {
+    "x": 0,
+    "y": 1613
+   },
+   "redAt": {
+    "x": 0,
+    "y": 1366
+   }
+  },
+  "sc232_final": "FAIL",
+  "sc231_final": "PASS (area escape: flashing area < 25 % of the field)",
+  "recoil_floor": {
+   "maxTrans": 34,
+   "maxRedTrans": 2,
+   "pxFail": 23347,
+   "pxRedFail": 0
+  },
+  "muzzle_zone": {
+   "max_general": 7,
+   "max_red": 7,
+   "px_general_ge7": 8614,
+   "px_red_ge7": 340,
+   "px_any": 10926
+  },
+  "muzzle_still": {
+   "maxTrans": 7,
+   "maxRedTrans": 7,
+   "pxFail": 9203,
+   "pxRedFail": 338
+  }
+ },
+ "phone-turbo": {
+  "final": {
+   "maxTrans": 42,
+   "maxRedTrans": 14,
+   "pxFail": 26752,
+   "pxRedFail": 14
+  },
+  "final_area_pct": {
+   "field": {
+    "css": [
+     131,
+     284
+    ],
+    "dev": [
+     393,
+     852
+    ],
+    "which": "1/3 x 1/3 viewport"
+   },
+   "generalWorst": 7.99,
+   "redWorst": 0.004,
+   "generalAt": {
+    "x": 0,
+    "y": 1618
+   },
+   "redAt": {
+    "x": 0,
+    "y": 1366
+   }
+  },
+  "sc232_final": "FAIL",
+  "sc231_final": "PASS (area escape: flashing area < 25 % of the field)",
+  "recoil_floor": {
+   "maxTrans": 42,
+   "maxRedTrans": 0,
+   "pxFail": 21355,
+   "pxRedFail": 0
+  },
+  "muzzle_zone": {
+   "max_general": 15,
+   "max_red": 14,
+   "px_general_ge7": 5379,
+   "px_red_ge7": 14,
+   "px_any": 12089
+  },
+  "muzzle_still": {
+   "maxTrans": 15,
+   "maxRedTrans": 14,
+   "pxFail": 5744,
+   "pxRedFail": 14
+  }
+ },
+ "desktop-normal-flipRM+0": {
+  "final": {
+   "maxTrans": 31,
+   "maxRedTrans": 7,
+   "pxFail": 13022,
+   "pxRedFail": 161
+  },
+  "final_area_pct": {
+   "field": {
+    "css": [
+     341,
+     256
+    ],
+    "dev": [
+     341,
+     256
+    ],
+    "which": "341x256 CSS"
+   },
+   "generalWorst": 11.695,
+   "redWorst": 0.182,
+   "generalAt": {
+    "x": 0,
+    "y": 527
+   },
+   "redAt": {
+    "x": 0,
+    "y": 391
+   }
+  },
+  "sc232_final": "FAIL",
+  "sc231_final": "PASS (area escape: flashing area < 25 % of the field)",
+  "recoil_floor": {
+   "maxTrans": 31,
+   "maxRedTrans": 0,
+   "pxFail": 8059,
+   "pxRedFail": 0
+  },
+  "muzzle_zone": {
+   "max_general": 7,
+   "max_red": 7,
+   "px_general_ge7": 4836,
+   "px_red_ge7": 161,
+   "px_any": 5492
+  },
+  "muzzle_still": {
+   "maxTrans": 7,
+   "maxRedTrans": 7,
+   "pxFail": 4994,
+   "pxRedFail": 161
+  }
+ },
+ "desktop-normal-flipRM+100": {
+  "final": {
+   "maxTrans": 31,
+   "maxRedTrans": 7,
+   "pxFail": 13018,
+   "pxRedFail": 161
+  },
+  "final_area_pct": {
+   "field": {
+    "css": [
+     341,
+     256
+    ],
+    "dev": [
+     341,
+     256
+    ],
+    "which": "341x256 CSS"
+   },
+   "generalWorst": 11.694,
+   "redWorst": 0.182,
+   "generalAt": {
+    "x": 0,
+    "y": 527
+   },
+   "redAt": {
+    "x": 0,
+    "y": 391
+   }
+  },
+  "sc232_final": "FAIL",
+  "sc231_final": "PASS (area escape: flashing area < 25 % of the field)",
+  "recoil_floor": {
+   "maxTrans": 31,
+   "maxRedTrans": 0,
+   "pxFail": 8044,
+   "pxRedFail": 0
+  },
+  "muzzle_zone": {
+   "max_general": 7,
+   "max_red": 7,
+   "px_general_ge7": 4828,
+   "px_red_ge7": 161,
+   "px_any": 5476
+  },
+  "muzzle_still": {
+   "maxTrans": 7,
+   "maxRedTrans": 7,
+   "pxFail": 4994,
+   "pxRedFail": 161
+  }
+ },
+ "desktop-normal-flipRM+200": {
+  "final": {
+   "maxTrans": 31,
+   "maxRedTrans": 7,
+   "pxFail": 13013,
+   "pxRedFail": 161
+  },
+  "final_area_pct": {
+   "field": {
+    "css": [
+     341,
+     256
+    ],
+    "dev": [
+     341,
+     256
+    ],
+    "which": "341x256 CSS"
+   },
+   "generalWorst": 11.697,
+   "redWorst": 0.182,
+   "generalAt": {
+    "x": 0,
+    "y": 527
+   },
+   "redAt": {
+    "x": 0,
+    "y": 391
+   }
+  },
+  "sc232_final": "FAIL",
+  "sc231_final": "PASS (area escape: flashing area < 25 % of the field)",
+  "recoil_floor": {
+   "maxTrans": 31,
+   "maxRedTrans": 0,
+   "pxFail": 8044,
+   "pxRedFail": 0
+  },
+  "muzzle_zone": {
+   "max_general": 7,
+   "max_red": 7,
+   "px_general_ge7": 4823,
+   "px_red_ge7": 161,
+   "px_any": 5473
+  },
+  "muzzle_still": {
+   "maxTrans": 7,
+   "maxRedTrans": 7,
+   "pxFail": 4995,
+   "pxRedFail": 161
+  }
+ },
+ "desktop-turbo-flipRM+50": {
+  "final": {
+   "maxTrans": 31,
+   "maxRedTrans": 10,
+   "pxFail": 11333,
+   "pxRedFail": 8
+  },
+  "final_area_pct": {
+   "field": {
+    "css": [
+     341,
+     256
+    ],
+    "dev": [
+     341,
+     256
+    ],
+    "which": "341x256 CSS"
+   },
+   "generalWorst": 12.357,
+   "redWorst": 0.009,
+   "generalAt": {
+    "x": 0,
+    "y": 536
+   },
+   "redAt": {
+    "x": 0,
+    "y": 392
+   }
+  },
+  "sc232_final": "FAIL",
+  "sc231_final": "PASS (area escape: flashing area < 25 % of the field)",
+  "recoil_floor": {
+   "maxTrans": 31,
+   "maxRedTrans": 0,
+   "pxFail": 7962,
+   "pxRedFail": 0
+  },
+  "muzzle_zone": {
+   "max_general": 11,
+   "max_red": 10,
+   "px_general_ge7": 3464,
+   "px_red_ge7": 8,
+   "px_any": 5838
+  },
+  "muzzle_still": {
+   "maxTrans": 11,
+   "maxRedTrans": 10,
+   "pxFail": 3598,
+   "pxRedFail": 8
+  }
+ }
+}

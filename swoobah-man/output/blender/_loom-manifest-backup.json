@@ -1,0 +1,99 @@
+{
+  "box": 256,
+  "fit": 221,
+  "cols": 6,
+  "frames": 30,
+  "fps": 24,
+  "every": 1,
+  "dirs": {
+    "L": "walk_L.png",
+    "U": "walk_U.png",
+    "D": "walk_D.png",
+    "R": "walk_R.png"
+  },
+  "source": {
+    "L": {
+      "common_bbox": [
+        143,
+        114,
+        370,
+        415
+      ],
+      "scale": 0.7342,
+      "tile_wh": [
+        167,
+        221
+      ],
+      "bob_px_256": 12,
+      "rows": 5,
+      "tag": "wardenglb_loomL",
+      "frames": 30
+    },
+    "U": {
+      "common_bbox": [
+        147,
+        84,
+        365,
+        402
+      ],
+      "scale": 0.695,
+      "tile_wh": [
+        152,
+        221
+      ],
+      "bob_px_256": 14,
+      "rows": 5,
+      "tag": "wardenglb_loomU",
+      "frames": 30
+    },
+    "D": {
+      "common_bbox": [
+        145,
+        102,
+        367,
+        410
+      ],
+      "scale": 0.7175,
+      "tile_wh": [
+        159,
+        221
+      ],
+      "bob_px_256": 5,
+      "rows": 5,
+      "tag": "wardenglb_loomD",
+      "frames": 30
+    },
+    "R": {
+      "common_bbox": [
+        143,
+        114,
+        370,
+        415
+      ],
+      "scale": 0.7342,
+      "tile_wh": [
+        167,
+        221
+      ],
+      "bob_px_256": 12,
+      "rows": 5,
+      "tag": "wardenglb_loomL (mirrored)",
+      "frames": 30
+    }
+  },
+  "loom": {
+    "what": "R5 warden LOOM \u2014 the same wardenglb model, root pitched forward about its own X axis before the facing spin",
+    "pitch_deg": 13,
+    "render": "blender -b output/blender/cast.blend --python tools/blender-cast.py -- render wardenglb D,U,L 30 --pitch 13 --tag wardenglb_loom",
+    "post": "python tools/blender-post.py wardenglb_loom D,U,L --lift 1.3 --gamma 0.85 --bloom 0.55  (the SAME values assets/hunter went through; recovered by replaying the post on the shipped raws and matching output/fal/wardenglbD/f000-k.png to 0.024/255 mean abs)",
+    "sheets": "python tools/build-sheets.py --out assets/hunter-loom --L wardenglb_loomL --U wardenglb_loomU --D wardenglb_loomD --every 1 --frames 30 --bbox-D 145,102,367,410 --bbox-U 147,84,365,402 --bbox-L 143,114,370,415",
+    "registers_with": "assets/hunter \u2014 the per-direction common_bbox, scale and tile_wh are IDENTICAL by construction (assets/hunter/manifest.json forced in with --bbox-<DIR>), so the engine can cross-fade the two without the warden moving or resizing",
+    "clipped_by_that_bbox_pct": {
+      "D": 0.108,
+      "U": 0.004,
+      "L": 0.983,
+      "R": 0.983
+    },
+    "note": "the pitched pose reaches a little outside the flat set's box; keeping the flat box was the trade (registration over the last 1% of the silhouette). 22 deg costs 2.6% on L and 28 deg 4.9%, and above ~20 deg the hem lifts off the base, which is why 13 was kept."
+  }
+}

@@ -1,0 +1,9 @@
+Reproduce (all deterministic, no network):
+ python mkhole.py                       # veil + pellet mask -> hole.npz
+ python run_q2.py 60 0 1 d4 9999 3      # quilt (B=60, seed 0, top-1, lava banned, gradient weight 3) -> q_d4.npz (label map, srcmap)
+ python one.py d4                       # chroma/luminance/rim post -> qg_d4.npz
+ python write_patch.py                  # -> clean/ST3-repair.png (+ ST3-repair.new.png here)
+ python manifest_edit.py 0.0307 ; python manifest_verify.py <manifest>
+ python evidence.py ; python metrics.py
+Old patch kept as zone1/clean/ST3-repair.prev.png (worktree). Pristine manifest: manifest.before.json
+(q_d4.npz itself was deleted to save 33 MB; qg_d4.npz holds the final fill + footprint mask.)

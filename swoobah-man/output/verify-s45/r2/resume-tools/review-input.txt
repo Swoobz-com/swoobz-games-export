@@ -1,0 +1,20 @@
+S45 r2 resumed tools packet, final primary compatibility fix
+Date: 2026-09-13
+Scope: original two helper findings, impossible-stat validation, and the primary's historical raw-P95 compatibility residual. No browser/perf matrix, game, art, money, thresholds, broad work, or autonomous reviewers.
+
+Current acceptance
+1. Attempt freshness and evidence handling remain fail closed.
+2. Cache Table D still requires three distinct integer cached-path squares and exact renderer sizing.
+3. Persisted timing stats reject zero/noninteger counts, negative values, impossible percentile/mean/count order, while legitimate rounded zero durations remain valid.
+4. measurement.gate.frameP95RawMs is optional for historical producer results. When absent, summary uses the existing vsyncDeltaMs.p95 fallback. When the property is present, null, nonnumeric/nonfinite, or negative values are INVALID.
+
+Evidence
+- after-tests.txt: PASS 12/12, exit 0. Includes the real historical output/perf-s45/desktop-1x-s38-r2.json copied byte-for-byte into a temporary fixture; its row remains valid with rounded p95 18.3 and PASS* through the fallback.
+- Historical fixture SHA256 before and after test: 52a6c5753aef5e3f297c1256f47446f8b906790bf699925cd40d75dba083c82b. The evidence file was not modified.
+- Separate present-null, present-negative, and present-nonnumeric raw-P95 controls remain INVALID.
+- adjacent-tests.txt: node --check 3/3, helper self-tests, existing r2 _tools-unit replay; exit 0.
+- primary-statfix-before-tests.txt retains the prior impossible-stat reproduction.
+- task-only.diff and after-manifest.json are regenerated from the original pre-task byte captures.
+
+Verdict status
+fable-diff-verdict.txt remains explicitly STALE. The coordinator prohibited another autonomous review. Primary verification owns final acceptance.

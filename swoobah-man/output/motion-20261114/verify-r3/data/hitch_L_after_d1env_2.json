@@ -1,0 +1,70 @@
+{
+ "label": "L_after_d1env_2",
+ "sigs": [],
+ "firsts": [],
+ "url": "http://127.0.0.1:5881/boardxl.html?env=new",
+ "cpu": 1,
+ "rows": {
+  "idle": {
+   "frames": 171,
+   "p50": 17.6,
+   "p99": 18.5,
+   "worst": 36.2,
+   "over50": 0
+  },
+  "ALL": {
+   "frames": 1736,
+   "p50": 17.6,
+   "p99": 18.6,
+   "worst": 36.2,
+   "over50": 0
+  },
+  "run": {
+   "frames": 989,
+   "p50": 17.6,
+   "p99": 18.6,
+   "worst": 19.4,
+   "over50": 0
+  },
+  "celebrate": {
+   "frames": 144,
+   "p50": 17.5,
+   "p99": 18.4,
+   "worst": 18.6,
+   "over50": 0
+  },
+  "settled": {
+   "frames": 226,
+   "p50": 17.6,
+   "p99": 18.6,
+   "worst": 19.1,
+   "over50": 0
+  },
+  "warden-approach": {
+   "frames": 111,
+   "p50": 17.6,
+   "p99": 18.6,
+   "worst": 18.6,
+   "over50": 0
+  },
+  "warden-search": {
+   "frames": 20,
+   "p50": 17.7,
+   "p99": 18.2,
+   "worst": 18.2,
+   "over50": 0
+  },
+  "warden-withdraw": {
+   "frames": 75,
+   "p50": 17.6,
+   "p99": 20.2,
+   "worst": 20.2,
+   "over50": 0
+  }
+ },
+ "spikes": [],
+ "longtasks": [],
+ "errs": [
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ]
+}

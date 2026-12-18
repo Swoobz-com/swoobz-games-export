@@ -1,0 +1,631 @@
+{
+ "what": "immutable review handoff: ONE current-vs-livelier 10 s pair (env-livelier-20260930)",
+ "written": "2026-09-30 01:34:12",
+ "writer_statement": "No writer remains. Every process of this run has exited: both renders, verify lossless/decoded, flash/details/replay, the manifest job and the ffmpeg children. The only live python processes are foreign (blender-mcp, a main.py started 2026-09-28). No further build/tuning/re-render is planned. Nothing here will be modified without a new instruction.",
+ "harness_background_tasks": {
+  "b9z85q2rd": "render10 current: completed exit 0 (00:42)",
+  "bsap4tmyn": "render10 livelier: completed exit 0 (01:02)",
+  "b6bsp2gtx": "wait-loop only (no writer): completed",
+  "bjid3x9u2": "verify lossless+decoded: completed exit 0 (01:06)",
+  "bofitz2zg": "verify flash+details + replay x2: completed exit 0 (01:14)",
+  "bd5luit2s": "make_manifest.py + ffprobe listing + read-only find checks. The foreground call hit the tool 600 s limit while hashing the large MKVs, so it was moved to background. manifest.json was complete at 01:15 and its output lists all 13 media files. No process is alive now. Its whole-tree find output was not captured; a separate scoped find at 01:22 (source folders + js, newer than the start stamp) returned nothing."
+ },
+ "known_evidence_gaps": [
+  "manifest.json predates the DELTA.md as-built append, KNOWN-LIMITATIONS.md and the last BUILD-LOG lines; those are hashed HERE, not in manifest",
+  "manifest.json has md5=null for the three >200 MB lossless MKVs; their sha256 is here",
+  "livelier-desktop-reduced lossless deleted as a 600/600 md5 duplicate of current-desktop-reduced (evidence/verify-rm.json)",
+  "the whole-tree outside-write find (bd5luit2s) output was not captured; only the scoped check is on record",
+  "no live playback, independent review, real-phone or phone-framing render; see KNOWN-LIMITATIONS.md"
+ ],
+ "snapshot": {
+  "delivered_videos": [
+   {
+    "path": "media/video/current-desktop-10s.mp4",
+    "bytes": 11917235,
+    "sha256": "7daf8edca04c11bcc31112bfee8831ad1100a518d3b4d7e1abb86cd4eb3e9414"
+   },
+   {
+    "path": "media/video/current-desktop-reduced-10s.mp4",
+    "bytes": 1832119,
+    "sha256": "646d69699a0f59edca3e920b6eb5fb0916921cf71c577b77d13209d78b8619fa"
+   },
+   {
+    "path": "media/video/current-phonecrop-10s.mp4",
+    "bytes": 2432597,
+    "sha256": "5b053e288a34a1216409511e92a78c8df4d76100a30d922a9637ce1abf909221"
+   },
+   {
+    "path": "media/video/current-phonecrop-reduced-10s.mp4",
+    "bytes": 806780,
+    "sha256": "35d70276234db272cec98a115780e6fee50f25b370c6948d47c14454a4f794e2"
+   },
+   {
+    "path": "media/video/detail-fE-cycle-current-vs-livelier-1x-x3.mp4",
+    "bytes": 2215747,
+    "sha256": "c44c8d0e4d2f64acfe717bf1cbe362e5c1319b3bfaa5ac1abdbe1ba2389d37da"
+   },
+   {
+    "path": "media/video/detail-steam-eruption-current-vs-livelier-x2.mp4",
+    "bytes": 2767645,
+    "sha256": "0050a2e0e355bbc24fa69ac7312d0430c577819e02dca84e438eaf6e579d5270"
+   },
+   {
+    "path": "media/video/livelier-desktop-10s.mp4",
+    "bytes": 11964861,
+    "sha256": "624fc34ac7b6f6499574f262f5097564b4911c6d3e4dcb747aa5b3e08ef62d86"
+   },
+   {
+    "path": "media/video/livelier-desktop-reduced-10s.mp4",
+    "bytes": 1832119,
+    "sha256": "646d69699a0f59edca3e920b6eb5fb0916921cf71c577b77d13209d78b8619fa"
+   },
+   {
+    "path": "media/video/livelier-phonecrop-10s.mp4",
+    "bytes": 2451428,
+    "sha256": "1edb6491ccfd6c0d6fd2f50e002c6bfb59e9d9b5cc73e41c9b320e6098096a5b"
+   },
+   {
+    "path": "media/video/livelier-phonecrop-reduced-10s.mp4",
+    "bytes": 806780,
+    "sha256": "35d70276234db272cec98a115780e6fee50f25b370c6948d47c14454a4f794e2"
+   }
+  ],
+  "lossless": [
+   {
+    "path": "media/lossless/current-desktop-10s.ffv1.mkv",
+    "bytes": 937579820,
+    "sha256": "4838a00d971a5d18a5c6ffe87c474bd7d3f251f7611c57dcacb7ce36237bb84f"
+   },
+   {
+    "path": "media/lossless/current-desktop-reduced-10s.ffv1.mkv",
+    "bytes": 925286033,
+    "sha256": "84165ab6e7daab7f473787c120505dceb33ec38957643e73fcd00ab2917aec3e"
+   },
+   {
+    "path": "media/lossless/livelier-desktop-10s.ffv1.mkv",
+    "bytes": 937626814,
+    "sha256": "f3c19a526bae7cfe22f3689e6111efb2ec1acb3a413f3679b3729126620c12fb"
+   }
+  ],
+  "keyframes": [
+   {
+    "path": "media/keyframes/cmp-phonecrop-f219-current-livelier-reducedbake-1x.png",
+    "bytes": 340150,
+    "sha256": "f59c8cf4737b8cd94385ac3cc353f0e460ec1b1aac9f895732d00637875aa022"
+   },
+   {
+    "path": "media/keyframes/cmp-Rc-still-current-livelier-f150-f540-x5.png",
+    "bytes": 60683,
+    "sha256": "7d30d7345301638de7e419445853783324d1d2d0e09837c9731975d04a24c1ac"
+   },
+   {
+    "path": "media/keyframes/current-f0000.png",
+    "bytes": 1968695,
+    "sha256": "6c604807d97339a18df2aab4f8f80ae40f0a1e84a3a3cd2300f2f623c2b1dbaa"
+   },
+   {
+    "path": "media/keyframes/current-f0060.png",
+    "bytes": 1969132,
+    "sha256": "80a9c72efd3fe8109bbdc79af99ef98c8d0800268c3e9c0539df0e48e37bf5df"
+   },
+   {
+    "path": "media/keyframes/current-f0150.png",
+    "bytes": 1968055,
+    "sha256": "4fac0f0712395337c41c7c4013f941aecf160e3d953a4f7353a01fb0cdfc9358"
+   },
+   {
+    "path": "media/keyframes/current-f0153.png",
+    "bytes": 1968081,
+    "sha256": "3f75c17fe6bbc39f3a819e3700f71f10ba20ec3620694a674f7892467063b8bd"
+   },
+   {
+    "path": "media/keyframes/current-f0186.png",
+    "bytes": 1967360,
+    "sha256": "e0e0fa2a45024534d0b534a696a7141cc5117432ec012c92be3fc17503c51528"
+   },
+   {
+    "path": "media/keyframes/current-f0204.png",
+    "bytes": 1967674,
+    "sha256": "7a436538f156d923acc236de255cb0143d7e2e8e7a0624810203b2384ff49982"
+   },
+   {
+    "path": "media/keyframes/current-f0219.png",
+    "bytes": 1967629,
+    "sha256": "2635f1955cbb95051f5cb2d6fa33f20825f9a98e857d8c290ec259e32efcb5c2"
+   },
+   {
+    "path": "media/keyframes/current-f0240.png",
+    "bytes": 1967545,
+    "sha256": "6d061e4faa40445f625a7f2de23798f9038ecb1592f6240f0d6251a47e77e415"
+   },
+   {
+    "path": "media/keyframes/current-f0258.png",
+    "bytes": 1967755,
+    "sha256": "e86450cb2b9995f948c3d61a095391abdadbd26fa4c9dc4451b3281b6b6dea7e"
+   },
+   {
+    "path": "media/keyframes/current-f0299.png",
+    "bytes": 1967654,
+    "sha256": "3185c5b7b52f0f618287d299abd8c551915b43e0d604a29093d94b358a44ab7c"
+   },
+   {
+    "path": "media/keyframes/current-f0300.png",
+    "bytes": 1967607,
+    "sha256": "bced193af7c2f05c61e51f666af9eb86eeddda5737502975a217e558b4d0f8be"
+   },
+   {
+    "path": "media/keyframes/current-f0336.png",
+    "bytes": 1966283,
+    "sha256": "cf4b5056bb28dd3f693bf66bfcf1591a2084ca81655b1e4ab89778e30ebe1b2a"
+   },
+   {
+    "path": "media/keyframes/current-f0360.png",
+    "bytes": 1965576,
+    "sha256": "f41bad5dc2849afc00d93fb1c914632d07c165723f6a23ea4eb9b46d846c9008"
+   },
+   {
+    "path": "media/keyframes/current-f0420.png",
+    "bytes": 1965076,
+    "sha256": "ea6fb83d301c797b1b7ffa3d5587843cc4b8f0da70e3d6fabccf24149558ab51"
+   },
+   {
+    "path": "media/keyframes/current-f0480.png",
+    "bytes": 1965027,
+    "sha256": "617fbb50c6b7db437fc19bb2b0d7d8de0b448493579ee8225533a2fee1b457d3"
+   },
+   {
+    "path": "media/keyframes/current-f0510.png",
+    "bytes": 1965564,
+    "sha256": "4e766e51327bdcb2b9a7a186646cfbcc58b72b9531bc38488ae74d8a765b5456"
+   },
+   {
+    "path": "media/keyframes/current-f0540.png",
+    "bytes": 1966003,
+    "sha256": "d2b39a347aad31b120490e5979eabdfde85f8f87d71c20fa2b9d19d34ceaa9c7"
+   },
+   {
+    "path": "media/keyframes/current-f0599.png",
+    "bytes": 1966623,
+    "sha256": "38e089efa7372e4e490ee34f70dcbe54db74f4ed1bd1c6fb4c0e826ca63a421c"
+   },
+   {
+    "path": "media/keyframes/current-reduced-f0000.png",
+    "bytes": 1947415,
+    "sha256": "b85096c20caa31d52436768fdd5f78be38b77a13c5b1ac87c61966edfe34a135"
+   },
+   {
+    "path": "media/keyframes/current-reduced-f0300.png",
+    "bytes": 1945189,
+    "sha256": "b73dab83e166dd50a914973dc3478198423ad22dbd662127abf6dcb38250e978"
+   },
+   {
+    "path": "media/keyframes/current-reduced-f0599.png",
+    "bytes": 1946283,
+    "sha256": "bcb54890d74b03ea2fe251444ad9801a2d5a5de88ce4f7b4ac38a16b9f3e1e2e"
+   },
+   {
+    "path": "media/keyframes/livelier-f0000.png",
+    "bytes": 1969020,
+    "sha256": "07552e592c7beed8918ce2eba1ae78d07ddb7d8d25c4d09da037e1a10feb9e49"
+   },
+   {
+    "path": "media/keyframes/livelier-f0060.png",
+    "bytes": 1969584,
+    "sha256": "953b211147a777bd92d2a4a6ff31ac0dc13a4f97185b98f8b310a633100a257e"
+   },
+   {
+    "path": "media/keyframes/livelier-f0150.png",
+    "bytes": 1968308,
+    "sha256": "1ee54332254fa2f2fa4a93b10cb1880ee85e77fa74deaa64bfe558fffbaa0b08"
+   },
+   {
+    "path": "media/keyframes/livelier-f0153.png",
+    "bytes": 1968309,
+    "sha256": "e34c5710787dfd71eaa6e5d21025bb4c9b9c2cda3e6e2bef05aab8b008cfc434"
+   },
+   {
+    "path": "media/keyframes/livelier-f0186.png",
+    "bytes": 1967625,
+    "sha256": "be838904b40278d9ac932e0cd6e9e3ccd2ddb23adefc47293f3a319b26cd2936"
+   },
+   {
+    "path": "media/keyframes/livelier-f0204.png",
+    "bytes": 1967879,
+    "sha256": "020c44fdad1dea06cc335ae78aa32f16c2583c36a6d668c2447e25bbca9e2342"
+   },
+   {
+    "path": "media/keyframes/livelier-f0219.png",
+    "bytes": 1967939,
+    "sha256": "5caf51402ee6b5dbd414e38c043d7250861d3ddaccde4f9d9fb37aec1d28e879"
+   },
+   {
+    "path": "media/keyframes/livelier-f0240.png",
+    "bytes": 1968027,
+    "sha256": "ba17980629f5444bdf7351109d2a53bbc38bb4e040e8a7dc3cbcf9a11ac2a652"
+   },
+   {
+    "path": "media/keyframes/livelier-f0258.png",
+    "bytes": 1967922,
+    "sha256": "8ee5b766ca1335954fa88f94d827c027ff647e59602fd666f866c44f19d80d19"
+   },
+   {
+    "path": "media/keyframes/livelier-f0299.png",
+    "bytes": 1967902,
+    "sha256": "9e0d89e12b2a2ac5ae07ecfc2aab1d187e9b49f66d56bb76a0303de0093718a7"
+   },
+   {
+    "path": "media/keyframes/livelier-f0300.png",
+    "bytes": 1967889,
+    "sha256": "a92372acb2db4d6f828a96dc45442eaf1a2f45c9ba847dadb60c9daa244e973a"
+   },
+   {
+    "path": "media/keyframes/livelier-f0336.png",
+    "bytes": 1966589,
+    "sha256": "7fea04d546fb20f14d3b32d2caea6305c0445cb3c4bbdda02b3f1f1777a264ad"
+   },
+   {
+    "path": "media/keyframes/livelier-f0360.png",
+    "bytes": 1965875,
+    "sha256": "a14ff009b828b84e276f77f31183848f3b0b4cb3cda5c20e6af68a6462eb9c3d"
+   },
+   {
+    "path": "media/keyframes/livelier-f0420.png",
+    "bytes": 1965259,
+    "sha256": "17e410928bce202b6cf2dc07c6475d9b42076c97251012f4c7f79c5c984f9e21"
+   },
+   {
+    "path": "media/keyframes/livelier-f0480.png",
+    "bytes": 1965409,
+    "sha256": "7fcebfa436cf5f17051edc47a4c9cc7e0c020e3c9e87b1195d7c442a35849023"
+   },
+   {
+    "path": "media/keyframes/livelier-f0510.png",
+    "bytes": 1965768,
+    "sha256": "4941d3e79f6211b415a0c3fd6cca80a757d8a4b59ce18ac37fbe7fb95f8b7757"
+   },
+   {
+    "path": "media/keyframes/livelier-f0540.png",
+    "bytes": 1966035,
+    "sha256": "1eb41ee907a55661a28088de24844716d749d6aa9ad680612e87011a1952c2c7"
+   },
+   {
+    "path": "media/keyframes/livelier-f0599.png",
+    "bytes": 1966963,
+    "sha256": "4264d98c7c383c207520fb44d722ca4c92a1960944d2479b047dbbf93130fb86"
+   },
+   {
+    "path": "media/keyframes/livelier-reduced-f0000.png",
+    "bytes": 1947415,
+    "sha256": "b85096c20caa31d52436768fdd5f78be38b77a13c5b1ac87c61966edfe34a135"
+   },
+   {
+    "path": "media/keyframes/livelier-reduced-f0300.png",
+    "bytes": 1945189,
+    "sha256": "b73dab83e166dd50a914973dc3478198423ad22dbd662127abf6dcb38250e978"
+   },
+   {
+    "path": "media/keyframes/livelier-reduced-f0599.png",
+    "bytes": 1946283,
+    "sha256": "bcb54890d74b03ea2fe251444ad9801a2d5a5de88ce4f7b4ac38a16b9f3e1e2e"
+   },
+   {
+    "path": "media/keyframes/probe-E1-current-top-livelier-bottom-1x.png",
+    "bytes": 115399,
+    "sha256": "ab3249ce00b3832bb128ca38888451010a34bdccb27d5aac3e4f62f94a14d410"
+   },
+   {
+    "path": "media/keyframes/probe-E1-current-top-livelier-bottom-3x.png",
+    "bytes": 166808,
+    "sha256": "344d001eaa62556d30cc61f8b578b833d24e349c9b03fe7fa847bf5d74eff977"
+   },
+   {
+    "path": "media/keyframes/probe-fE-current-top-livelier-bottom-1x.png",
+    "bytes": 81175,
+    "sha256": "60ea38eb3c0819a186e0c207297bd95a6d8fd3138cc1aa85328cf642fc27cde6"
+   },
+   {
+    "path": "media/keyframes/probe-fE-current-top-livelier-bottom-3x.png",
+    "bytes": 120309,
+    "sha256": "47a14de5a063494a4085cd005dbce1593d94aa5d6f197a2720a5ec82d9388b6d"
+   },
+   {
+    "path": "media/keyframes/probe-P1-current-top-livelier-bottom-1x.png",
+    "bytes": 74279,
+    "sha256": "9009b26b89fdf7f8c114fd99e9bc87e7250c3307ca7c9b63c8ecb138a530f250"
+   },
+   {
+    "path": "media/keyframes/probe-P1-current-top-livelier-bottom-3x.png",
+    "bytes": 113756,
+    "sha256": "585b796f73f79c07d7de1d94b2c69e7b4b9ac6a1aea1d639ab273e9f9fd5269d"
+   },
+   {
+    "path": "media/keyframes/probe-Rc-current-top-livelier-bottom-1x.png",
+    "bytes": 59813,
+    "sha256": "b48f7447d55b4c735ff79a9bbec75394d1e851605d85b5ded04a60374ce3b885"
+   },
+   {
+    "path": "media/keyframes/probe-Rc-current-top-livelier-bottom-3x.png",
+    "bytes": 85006,
+    "sha256": "80fcb3fa56c7523f6b1ba1bb686706a5d30bdf78ac277835548218f3a3cfa2ce"
+   }
+  ],
+  "scripts": [
+   {
+    "path": "scripts/assets_livelier.py",
+    "bytes": 9051,
+    "sha256": "19c48f1d83897e82da79ddd7dd432952cd2a7785a3ef1ee73d77da28bf06c448"
+   },
+   {
+    "path": "scripts/livelier.py",
+    "bytes": 15420,
+    "sha256": "acf100893cdd5b4b166debc186638cb88513ff7a39c33b400a820be90283f4ec"
+   },
+   {
+    "path": "scripts/lv_common.py",
+    "bytes": 6344,
+    "sha256": "78b1e89f2b3c4daf180ae5e36a1b52a0df1c733cd6ae9fbd2c7c1e515c78d89f"
+   },
+   {
+    "path": "scripts/make_manifest.py",
+    "bytes": 5197,
+    "sha256": "3f7e3480eb6ab0317016a905b81ed4c02e3a0b2d4003ca1ed783be336c12a4cf"
+   },
+   {
+    "path": "scripts/probe0.py",
+    "bytes": 3238,
+    "sha256": "947d607ee50eb4b962f3031a13b7ad4fad86de6dd2c5ed7337648b5b0996a2b8"
+   },
+   {
+    "path": "scripts/probe1.py",
+    "bytes": 5489,
+    "sha256": "bf400e2e21174845fe5868eeaa92c929267ea0798ea68183592637e950593543"
+   },
+   {
+    "path": "scripts/probe2.py",
+    "bytes": 2938,
+    "sha256": "870a3ecc02795a1ef7b6084fe7f4cc4b8fc02ae19eed6479ac36078b7fe3d182"
+   },
+   {
+    "path": "scripts/probe3.py",
+    "bytes": 7499,
+    "sha256": "47cda9e795efcfef5b7cbb73356a529f7d3a31399edb1f57a4effecabde979a9"
+   },
+   {
+    "path": "scripts/render10.py",
+    "bytes": 6568,
+    "sha256": "0552f50d9af618bc701c61bd073b7b2c97de2768f335491d390eaba976b7fff1"
+   },
+   {
+    "path": "scripts/replay10.py",
+    "bytes": 1953,
+    "sha256": "bd807a35c7aa7753cf198af9c098355eb54bbb9e7af0a3f19af51c3c86acf5ae"
+   },
+   {
+    "path": "scripts/verify10.py",
+    "bytes": 17481,
+    "sha256": "94077862bfa09fe4f2bd897e2bad57bd4ad2853193ae4b5763d28cb728a1bb8f"
+   }
+  ],
+  "masks": [
+   {
+    "path": "masks/current-own-union-10s.npz",
+    "bytes": 9633,
+    "sha256": "41569ac1aecafcd1467ed64b1ea9d5569ae942216e1a9b911ea5a7fb756ec9dd"
+   },
+   {
+    "path": "masks/fE-livelier-plate.png",
+    "bytes": 26176,
+    "sha256": "27eda41a6106cc212d70178f82f9d47191a21c6d9ded5df2820a9ceebbc37770"
+   },
+   {
+    "path": "masks/fE-livelier.npz",
+    "bytes": 53436,
+    "sha256": "f26db51aa9fb2020b6b2790bd1c56083b4c11891dada3fc9d36a4b8c616aae34"
+   },
+   {
+    "path": "masks/livelier-own-union-10s.npz",
+    "bytes": 9798,
+    "sha256": "34ec8373c6bbd6c70ae672535d929d6b4e80dfead43aa610a347420d2b730026"
+   },
+   {
+    "path": "masks/P1-livelier-wall-plate.png",
+    "bytes": 16496,
+    "sha256": "412dfc6fb7cd2b9cef6ad879ccf4239c40a212358b21f31838bd4d21e22f54c3"
+   },
+   {
+    "path": "masks/P1-livelier.npz",
+    "bytes": 5163,
+    "sha256": "3a799af7594fb4f6e6d347221b1c5705d65c65f1e09c8239e1c5fb2d118681af"
+   },
+   {
+    "path": "masks/rock-R-a-livelier-plate.png",
+    "bytes": 3662,
+    "sha256": "13a8e12c6f5acbfeb9914f3b9db3064d809d57fbf724d3792a85485224eb0095"
+   },
+   {
+    "path": "masks/rock-R-a-livelier.npz",
+    "bytes": 2138,
+    "sha256": "a7de4e34b260b72060ee5f462913e1dcd8e2d7c426b2300e5679bb6790bff71a"
+   },
+   {
+    "path": "masks/rock-R-c-livelier-plate.png",
+    "bytes": 7934,
+    "sha256": "37258bfeeda3f382205a539233ef88c0820de7253d50b83b1de06d4b46611703"
+   },
+   {
+    "path": "masks/rock-R-c-livelier.npz",
+    "bytes": 3772,
+    "sha256": "73851cc9f05a6b25443f37a41e6bf0e33a250ebdf443ea509315cfff27c39c77"
+   }
+  ],
+  "evidence": [
+   {
+    "path": "evidence/_detail-fE-2.4s.png",
+    "bytes": 220395,
+    "sha256": "029c9dbe1e050161d080db8206faf27d1782f338eee67cb50704bde8b6651179"
+   },
+   {
+    "path": "evidence/_detail-steam-eruption-3.6s.png",
+    "bytes": 123828,
+    "sha256": "dca31aa8926e2bec9865c99cf4e578eafcdc17d68b3164b68b1d1a15772d1834"
+   },
+   {
+    "path": "evidence/_look-E1-source-x4.png",
+    "bytes": 47630,
+    "sha256": "fd52fe81a2f5757d6ec5b1c4b75e7b6436b573bd958671b7e7389083d4bfbf28"
+   },
+   {
+    "path": "evidence/_look-lowerleft-source-x2.png",
+    "bytes": 156541,
+    "sha256": "4b110761f26d9a1a56a3a9c0df8ff7bad451355429b51cbea3c4d34287123a00"
+   },
+   {
+    "path": "evidence/_look-P1-source-x4.png",
+    "bytes": 42902,
+    "sha256": "0df4e85502cebbbcaf3d2d4d887b0be290c2fa1d242c07cd54a054d3e7d1ace0"
+   },
+   {
+    "path": "evidence/_P1-2000ms-current-x7.png",
+    "bytes": 31271,
+    "sha256": "2dabd055fba2fe8dc0b38dc3fd1364caf8c8003ce4bbbcfd073137aa7b5e6fc4"
+   },
+   {
+    "path": "evidence/_P1-2000ms-livelier-x7.png",
+    "bytes": 31644,
+    "sha256": "982bc1bec658ee10f34dfc3f4c363ca65d8334fe532c7707bee149652a1ccd1a"
+   },
+   {
+    "path": "evidence/current-frames.json",
+    "bytes": 191229,
+    "sha256": "9648e98e73efaa45b3037f661e5430ab8785031c403c1f47a27519e24bbb5396"
+   },
+   {
+    "path": "evidence/encode-recipe.json",
+    "bytes": 645,
+    "sha256": "4a5fbff0681377bf76b07c503f988f278c6f82515fdef553a261de2af80ddbbc"
+   },
+   {
+    "path": "evidence/livelier-frames.json",
+    "bytes": 483749,
+    "sha256": "564ed84fb073ac913d279d04e19028c9473f65cc429d41a2190e2df31eca93c4"
+   },
+   {
+    "path": "evidence/livelier-render.out",
+    "bytes": 201,
+    "sha256": "a82f3942723c3a82e5cb873b140a15e91f56c1111b590babe40abfe9656103af"
+   },
+   {
+    "path": "evidence/plants-rocks-steam-assets.json",
+    "bytes": 7512,
+    "sha256": "12afba1880251288a110f65dfaf35dbd1b68a94be19b8bb6a9bf635072c767e2"
+   },
+   {
+    "path": "evidence/probe0.json",
+    "bytes": 4548,
+    "sha256": "22ad00156d35728e02edb0041a950afaf52f7c204573765c8a35422dcac8f2da"
+   },
+   {
+    "path": "evidence/probe1-site.json",
+    "bytes": 1807,
+    "sha256": "bfee0756acb9447ed94da3fed33af5c2ac0e8a29edf3463ae811983522b9e73f"
+   },
+   {
+    "path": "evidence/probe2-arcs.json",
+    "bytes": 2649,
+    "sha256": "79806ea78736fb0417d52d16e4310e2475afb377ef6efffcb4cb206ebb44e969"
+   },
+   {
+    "path": "evidence/probe3.json",
+    "bytes": 4477,
+    "sha256": "3731125c4dbd071849554ad908db835ed208e1a0528cbbd6e2b1283ba5923d94"
+   },
+   {
+    "path": "evidence/replay-current.json",
+    "bytes": 628,
+    "sha256": "4e8a24b4ee10930895407255d42f9d0f990a682a7f8f33a3930e102e94d4372f"
+   },
+   {
+    "path": "evidence/replay-livelier.json",
+    "bytes": 628,
+    "sha256": "b5b8ba0a94a166dd4fc68319600d8d3e37f25734a78b9e9aae055fe4d217f2fc"
+   },
+   {
+    "path": "evidence/verify-decoded.json",
+    "bytes": 221575,
+    "sha256": "1d77dc4c34fc3c3113c9625721693cdfa1c99360e8d519bcf783948a7f9e95a5"
+   },
+   {
+    "path": "evidence/verify-flash.json",
+    "bytes": 3543,
+    "sha256": "54e8403e0e084f1bc44b024f8a2a8eadb7727910b31f9b17130132e820efcfbc"
+   },
+   {
+    "path": "evidence/verify-lossless.json",
+    "bytes": 318093,
+    "sha256": "1658dcbcc98432eed066b35954804b49abe326a97bcb59513643ef4ad07368af"
+   },
+   {
+    "path": "evidence/verify-match5s.json",
+    "bytes": 200,
+    "sha256": "dcd0ed4d2075f08f2728463232faad57bee0bf8863ebc27fa47d2cc648b335f3"
+   },
+   {
+    "path": "evidence/verify-rm.json",
+    "bytes": 57,
+    "sha256": "519250a68520e55fadefa526b0b1fc015095e80946b15eab827058b120747119"
+   },
+   {
+    "path": "evidence/verify-run1.out",
+    "bytes": 1942,
+    "sha256": "4f1c3d9bd4e9fe118eba86c59edf2eb8d178795df389f4a40783980e95fc4ba4"
+   },
+   {
+    "path": "evidence/verify-run2.out",
+    "bytes": 4815,
+    "sha256": "9492e53fd945437c549383213eaf3eb4a0588cc758a1d1ce8035ea80d3ef2989"
+   }
+  ],
+  "docs": [
+   {
+    "path": "DELTA.md",
+    "bytes": 5867,
+    "sha256": "99686122d2ed479f6a5ea2e6204b297d76bb7ddbe4c7a4597a1d505b09e84348"
+   },
+   {
+    "path": "KNOWN-LIMITATIONS.md",
+    "bytes": 5551,
+    "sha256": "8a9651cca655c94b4b68f138a854c973bb134ebf1264c4b19410afe9585baf51"
+   },
+   {
+    "path": "manifest.json",
+    "bytes": 33875,
+    "sha256": "3ad1a6ea207a34fdeb6211bc2db0653a244dc467e0efa4df816fd4eb7c8d8921"
+   },
+   {
+    "path": "BUILD-LOG.md",
+    "bytes": 4976,
+    "sha256": "b6feadbe236440770c64d9c46029f314e46d376bee4a9c7d3a63d231c5c76e89"
+   },
+   {
+    "path": "BRIEF.md",
+    "bytes": 10247,
+    "sha256": "39eb3744916b62d833866d287b79290a3b201a686976b4929fdf3ef2ea1db503"
+   },
+   {
+    "path": "jev-request.json",
+    "bytes": 5863,
+    "sha256": "3a575b12748c749253958292277e1578ff267325db9481d74e26fd390daf7de2"
+   },
+   {
+    "path": "jev-response.json",
+    "bytes": 1422,
+    "sha256": "397d95295e43f0849180f711cf74aaab282e377b93f7284943b8f6d3fd1c1d49"
+   },
+   {
+    "path": "route.py",
+    "bytes": 4309,
+    "sha256": "6536bf6361a33da7052e826a48a613fd10e85a89a2fa2e815c633970d6bd39a2"
+   }
+  ]
+ }
+}

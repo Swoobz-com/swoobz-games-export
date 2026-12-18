@@ -1,0 +1,75 @@
+{
+ "hotspot_px_total": 11855,
+ "A_new_minus_r3_diff_px_outside_all_layer_ROIs_max_per_frame": 0,
+ "A_new_minus_r3_diff_px_not_in_maker_own_mask_max_per_frame": 0,
+ "B_hotspot_new_layer_contribution_dL_max_by_roi": {
+  "R-a": 6.02,
+  "R-b": 4.12,
+  "R-c": 6.47,
+  "E1": 25.21,
+  "P1fB": 0.0,
+  "fA": 0.0,
+  "fE": 0.0
+ },
+ "B_hotspot_px_raised_gt0.5_by_roi_max_per_frame": {
+  "R-a": 3,
+  "R-b": 4,
+  "R-c": 53,
+  "E1": 16,
+  "P1fB": 0,
+  "fA": 0,
+  "fE": 0
+ },
+ "B_hotspot_px_raised_union_all_frames": 154,
+ "B_hotspot_L_over_still_max_by_roi_emitted": {
+  "R-a": 6.02,
+  "R-b": 4.81,
+  "R-c": 6.47,
+  "E1": 23.29,
+  "P1fB": 0.0,
+  "fA": 0.0,
+  "fE": 0.0,
+  "outside_roi": 5.63
+ },
+ "B_hotspot_px_over_still_plus1_by_roi_max_per_frame": {
+  "R-a": 3,
+  "R-b": 5,
+  "R-c": 52,
+  "E1": 14,
+  "P1fB": 0,
+  "fA": 0,
+  "fE": 0,
+  "outside_roi": 91
+ },
+ "B_rock_roi_max_brightening_dL_vs_r3_and_px_gt1": {
+  "R-a": [
+   23.61,
+   201
+  ],
+  "R-b": [
+   22.03,
+   105
+  ],
+  "R-c": [
+   34.79,
+   625
+  ]
+ },
+ "C_E1_support_min_dist_to_walk_px": 37.36,
+ "C_E1_support_min_dist_to_actor_occ_px": 42.45,
+ "C_E1_support_union_px": 640,
+ "C_E1_support_union_bbox": [
+  1116,
+  332,
+  1139,
+  370
+ ],
+ "C_E1_support_touches_window_edge": false,
+ "D_RM_diff_px_60_vs_240": {
+  "total": 9125,
+  "in_cast_occ": 5181,
+  "in_pellets_dil2_not_occ": 3944,
+  "other": 0
+ },
+ "D_RM_new_vs_r3_reduced_max_abs_all_300": 0
+}

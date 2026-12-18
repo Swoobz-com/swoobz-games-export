@@ -1,0 +1,17 @@
+const fs = require('fs');
+let d = fs.readFileSync('probe-dispagree-vero.mjs', 'utf8');
+const start = d.indexOf("      apply(\n        \"    g2.drawImage(img, sx, 0, sw, sh, 0, 0, cw, ch);\",\n        \"    var s45LateMutant");
+const endTok = "kind + '-late-fill');";
+const end = d.indexOf(endTok, start);
+if (start < 0 || end < 0) throw new Error('late-fill leg anchor not found');
+d = d.slice(0, start) + "      /* VEROTTY MASKONLY VARIANT: the late-fill leg of the nomask mutant is removed; only the PRODUCT mask read is mutated. */\n" + d.slice(end + endTok.length);
+fs.writeFileSync('probe-dispagree-maskonly.mjs', d);
+let r = fs.readFileSync('r1c-vero.mjs', 'utf8');
+const a1 = "const kernelPresent = grep('function s41DispKernel') > 0;";
+if (!r.includes(a1)) throw new Error('r1 anchor1');
+r = r.replace(a1, "const kernelPresent = grep('function s41DispKernel') > 0 || (process.env.VFORCE === '1' && !CONTROL);");
+const a2 = "destFractional: a.slice(4, 8).some((v) => v !== Math.round(v)), transform: k.body.t });";
+if (!r.includes(a2)) throw new Error('r1 anchor2');
+r = r.replace(a2, "destFractional: a.slice(4, 8).some((v) => v !== Math.round(v)), transform: k.body.t, args: a, cell: k.rec.cell, sheetWH: [k.rec.img.width, k.rec.img.height], smoothing: k.body.smoothing, quality: k.body.quality });");
+fs.writeFileSync('r1-vero-x.mjs', r);
+console.log('ok');

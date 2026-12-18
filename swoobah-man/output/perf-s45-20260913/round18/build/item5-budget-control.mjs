@@ -1,0 +1,53 @@
+import puppeteer from 'puppeteer-core';
+import { createServer } from 'node:http';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { resolve, join, extname, normalize } from 'node:path';
+import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+
+const GAME=resolve(process.env.VGAME||'');
+const EXPECTED=process.env.VMD5||'';
+const PORT=Number(process.env.VPORT||5619);
+const OUT=resolve(process.env.VOUT||join(GAME,'output/perf-s45-20260913/round18/build/item5-budget-control'));
+if(!GAME||!EXPECTED)throw new Error('VGAME/VMD5 required');
+mkdirSync(OUT,{recursive:true});
+const md5=b=>createHash('md5').update(b).digest('hex');
+const base=readFileSync(join(GAME,'js/xlplay.js'));
+if(md5(base)!==EXPECTED)throw new Error(`local md5 ${md5(base)} != ${EXPECTED}`);
+let src=base.toString('utf8');
+const anchor=`  function draw(ctx) {\n    s41DispPaintDepth += 1;`;
+const mutation=`  function draw(ctx) {\n    s41DispPaintDepth += 1;\n    /* Round-18 harness control: one retained PRODUCT record is allocated and filled while the\n     * top-level paint owns depth 1. It proves the cached record budget updates without a sheet walk. */\n    if (!root.__r18BudgetControl && s41DispPaintDepth === 1) {\n      var s45C = CS41(), s45Sh = s45C && s45C.__sheets(), s45Done = false;\n      for (var s45Fig in s45Sh) {\n        for (var s45Clip in s45Sh[s45Fig]) {\n          for (var s45Skin in s45Sh[s45Fig][s45Clip]) {\n            var s45Rec = s45Sh[s45Fig][s45Clip][s45Skin];\n            if (!s45Rec || !s45Rec.img || !(s45Rec.frames > 0)) continue;\n            var s45W = Math.max(8, Math.round(s45Rec.cell[0] * 0.37));\n            var s45H = s41DispHeight(s45Rec, s45W);\n            var s45D = { key:'r18-control', cellW:s45W, cellH:s45H, used:s41DispNow(), usedPaint:s41DispPaintSeq,\n              createdPaint:s41DispPaintSeq, demanded:false, building:false, evicted:false, img:null, cells:null, filled:0,\n              rim:null, rimCells:null, rimFilled:0, ratioX:s45W/s45Rec.cell[0], ratioY:s45H/s45Rec.cell[1] };\n            (s45Rec.disp || (s45Rec.disp=[])).push(s45D);\n            var s45Before=s41DispRecordBytesCached, s45Updates=s41DispRecordByteUpdates, s45Walk=s41DispRecordByteWalkItersInPaint;\n            var s45Ok=s41DispCellFill(s45Rec,s45D,0,0,1);\n            root.__r18BudgetControl={ok:s45Ok,before:s45Before,after:s41DispRecordBytesCached,\n              updatesBefore:s45Updates,updatesAfter:s41DispRecordByteUpdates,walkInPaintBefore:s45Walk,\n              walkInPaintAfter:s41DispRecordByteWalkItersInPaint,expectedDelta:s45W*s45Rec.frames*s45H*4,\n              actualDelta:s41DispRecordBytesCached-s45Before,paintDepth:s41DispPaintDepth,figure:s45Fig,clip:s45Clip,skin:s45Skin};\n            s45Done=true; break;\n          } if(s45Done)break;\n        } if(s45Done)break;\n      }\n    }`;
+if(!src.includes(anchor))throw new Error('draw anchor absent');
+src=src.replace(anchor,mutation);
+const mutantMd5=md5(Buffer.from(src));
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json','.css':'text/css; charset=utf-8','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2'};
+let server,browser;
+const report={when:new Date().toISOString(),baseMd5:EXPECTED,mutantMd5,chromeExeBeforeLaunch:Number(execFileSync('powershell.exe',['-NoProfile','-Command','(Get-Process chrome -ErrorAction SilentlyContinue|Measure-Object).Count'],{encoding:'utf8'}).trim()),failures:[]};
+try{
+ server=createServer((q,r)=>{try{const rel=normalize(decodeURIComponent(q.url.split('?')[0])).replace(/^[/\\]+/,'')||'index.html';const file=resolve(join(GAME,rel));if(!file.startsWith(GAME)){r.writeHead(403).end();return;}const body=rel.replace(/\\/g,'/')==='js/xlplay.js'?Buffer.from(src):readFileSync(file);r.writeHead(200,{'content-type':mime[extname(file)]||'application/octet-stream','cache-control':'no-store'});r.end(body);}catch(e){r.writeHead(404).end(String(e));}});
+ await new Promise((res,rej)=>{server.once('error',rej);server.listen(PORT,'127.0.0.1',res)});
+ const served=Buffer.from(await (await fetch(`http://127.0.0.1:${PORT}/js/xlplay.js`)).arrayBuffer());report.servedMd5=md5(served);
+ if(report.servedMd5!==mutantMd5)report.failures.push('served mutant md5 mismatch');
+ browser=await puppeteer.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:false,args:['--window-size=1616,1020','--force-color-profile=srgb','--disable-lcd-text'],defaultViewport:{width:1600,height:900,deviceScaleFactor:1}});
+ const page=(await browser.pages())[0];const errs=[];page.on('pageerror',e=>errs.push(e.message));
+ await page.goto(`http://127.0.0.1:${PORT}/boardxl.html?cast=s41&drawn=on`,{waitUntil:'load'});
+ await page.waitForFunction('window.BOARD_XL_READY===true',{timeout:30000});
+ await page.waitForFunction('window.SwoobahXLPlay.__artReady().all',{timeout:60000});
+ report.displayRefresh=await page.evaluate(()=>new Promise(res=>{const d=[];let l=0;function f(t){if(l)d.push(t-l);l=t;if(d.length<60)requestAnimationFrame(f);else{d.sort((a,b)=>a-b);const m=d[d.length>>1];res({medianDeltaMs:+m.toFixed(2),hz:Math.round(1000/m)});}}requestAnimationFrame(f)}));
+ await page.waitForFunction('window.__r18BudgetControl',{timeout:60000});
+ report.control=await page.evaluate(()=>window.__r18BudgetControl);report.pageErrors=errs;
+ const c=report.control;
+ if(!c.ok)report.failures.push('forced PRODUCT record fill returned false');
+ if(c.paintDepth!==1)report.failures.push(`forced fill paintDepth ${c.paintDepth} != 1`);
+ if(c.actualDelta!==c.expectedDelta)report.failures.push(`cached budget delta ${c.actualDelta} != allocation ${c.expectedDelta}`);
+ if(c.updatesAfter-c.updatesBefore!==1)report.failures.push(`budget update delta ${c.updatesAfter-c.updatesBefore} != 1`);
+ if(c.walkInPaintAfter-c.walkInPaintBefore!==0)report.failures.push(`sheet-walk iterations in paint delta ${c.walkInPaintAfter-c.walkInPaintBefore} != 0`);
+ if(errs.length)report.failures.push(`${errs.length} page errors`);
+ report.verdict=report.failures.length?'RED':'GREEN';
+ writeFileSync(join(OUT,'item5-budget-control.json'),JSON.stringify(report,null,2));
+ console.log(JSON.stringify(report,null,2));
+ process.exitCode=report.failures.length?1:0;
+}finally{
+ if(browser)await browser.close().catch(()=>{});
+ if(server)await new Promise(res=>{try{server.closeAllConnections();server.close(res)}catch{res()}});
+}

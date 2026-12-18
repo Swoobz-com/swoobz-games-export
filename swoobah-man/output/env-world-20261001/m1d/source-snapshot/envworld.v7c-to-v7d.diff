@@ -1,0 +1,461 @@
+--- C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/output/env-world-20261001/m1c/source-snapshot/envworld.v7c-2779e7d6.js	2026-11-07 05:04:01.232683800 +0100
++++ C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/output/env-world-20261001/m1d/source-snapshot/envworld.v7d-bec92b17.js	2026-11-07 07:09:31.991320300 +0100
+@@ -42,6 +42,13 @@
+  *
+  * v7c (M1c, closing the M1b verifier round): the pool wave phases are range-checked (RANGE_PHASE_RAD), every list has a length cap (MAX_*), pool bubbles are range-checked against the zone box and
+  * counted in zoneReach, the planner audit is inside the per-zone guard, and an event the planner skips in more than PLANNER_SKIP_WARN_SHARE of its scanned windows logs one warning. Zone 1 draws exactly what v7b drew.
++ * (v7d corrects the v7c claim: v7c capped five lists, not every one.)
++ *
++ * v7d (M1d, closing the M1c second opinion): every list a manifest can carry has a length cap (MAX_*: layers, pools, vents, events, bubbles, cleanPatches, flowExclude per mask, flash spots, sigs, reactsWith;
++ * masks are bounded by pools, since every mask is a lava mask that needs its own pools[] entry). No load step can leave the env neither ready nor failed: a throw in one zone's buildStatic or in any of its
++ * async load callbacks drops only that zone, each plate waiter runs in its own try, and a throw or a lost bitmap in the global steps (settle, buildSprites) fails closed to the old board. The lantern guard
++ * checks that boardxl.js still exports lanternAlpha before it calls it. The draw loop allocates nothing new per frame (reused zone and event arrays, plain loops, the lane-clip key parsed once).
++ * zoneReach counts the whole event (sprite half-size, dome-top offset, ripple ring) and an event must lie inside its zone box. Zone 1 draws exactly what v7c drew.
+  */
+ (function (root) {
+   'use strict';
+@@ -156,7 +163,15 @@
+   var RANGE_PHASE_MS = [0, 600000];   /* phase offsets (vent / pool phaseMs, bubble off): ten minutes exceeds every period here and keeps float precision; negative phases are not used */
+   var RANGE_PHASE_RAD = [-1e6, 1e6];  /* wave phase offsets in radians (pool rows / cols ph, phx, phy): wave() feeds ph x 1.7 to sin(); 1.8e308 x 1.7 overflows to Infinity -> NaN reaches drawImage. A phase only matters modulo 2 pi, 1e6 rad keeps sin() accurate to ~1e-10 and the product finite */
+   var MAX_LAYERS = 120, MAX_POOLS = 8, MAX_VENTS = 16, MAX_EVENTS = 12, MAX_BUBBLES = 64;   /* list-length caps per zone (per pool for bubbles); over the cap the zone is dropped whole. Zone 1 has 30 layers, 2 pools, 1 vent, 1 event, 1-2 bubbles per pool; each cap is >= 4x that: layers = one decoded bitmap each (the phone memory budget is still open), pools = one flow canvas each, vents = one steam canvas each, events = the planner load cost grows ~E^2.2 (measured 224 ms at 16, 857 ms at 32), bubbles = a loop in every frame (20,000 measured p95 63 ms) */
+-  var BUBBLE_REACH_PAD_PX = 11;        /* a bubble can paint this far past bubbleMaxR x 1.9 (its ripple at the end of the pop): jitter +-8 plate px + about 3 px of stroke and anti-alias */
++  var MAX_PATCHES = 16;                /* cleanPatches per zone; zone 1 has 3, zone 2 plans 2 (S01-under, ST1-wall): one decoded bitmap each plus their share of the static composite (the phone memory budget is still open) */
++  var MAX_FLOW_EXCLUDE = 24;           /* flowExclude footprints per mask; zone 1 has 5 on one mask, zone 2 plans 1 (S01 in P05): one decoded alpha PNG each, dilated once at load */
++  var MAX_FLASH_SPOTS = 16;            /* flash spots per event; zone 1 has 2: one additive blit each on every flash frame (verotty measured 20,000 spots = 69.9 ms per env frame) */
++  var MAX_SIGS = 32;                   /* signatures per event; zone 1 has 7: one is picked per eruption, the transient window and the validation loop over all of them at load */
++  var MAX_REACTS = 16;                 /* reactsWith ids per event; zone 1 has 1, zone 2 plans 1 (S01): an indexOf over the list for every stone of the zone on every frame */
++  var EV_SPARK_HALF_PX = SPARK_R * 1.2 * 3.75, SPARK_WOB_PX = 1.4, EV_AA_PX = 1;      /* zoneReach of an event (drawSparks): the largest spark sprite's half-size = core radius x the largest size (0.78 + 0.42) x 3.75
++                                                                                         * = 25.2 plate px, the lateral wobble amplitude of sparkPos, one px of anti-alias */
++  var EV_RING_REACH_PX = 44 + 2.4 / 2 + 1 + 1;      /* zoneReach of an event (drawE1Back): the settle ripple grows to r 44 (lerp(31, 44)), at most half its 2.4 px stroke, 1 px of the 0.8 canvas-px minimum stroke at small scales, 1 px anti-alias */
++  var BUBBLE_REACH_PAD_PX = 11;       /* a bubble can paint this far past bubbleMaxR x 1.9 (its ripple at the end of the pop): jitter +-8 plate px + about 3 px of stroke and anti-alias */
+   var PLANNER_SKIP_WARN_SHARE = 0.25;  /* the planner skips an eruption it cannot place; an event that loses more than this share of its scanned windows is starved and logs one warning (measured: zone 1 skips 0 %, a sane second zone 0-7 %) */
+   var RANGE_EV_FIRST_MS = [0, 600000], RANGE_EV_OFFSET_MS = [-600000, 600000], RANGE_EV_PERIOD_MS = [2000, 600000];   /* event schedule (first start >= 0 after the offset; a period shorter than 2 s cannot hold one run plus rest) */
+   var RANGE_EV_JITTER_MS = [0, 300000];    /* jitter is a +- half-width, so it is >= 0 (minor 3: a negative one passed the rest check and broke the eventAt +-1 search); its upper bound is the rest check: period - 2 x jitter >= the longest run */
+@@ -330,12 +345,14 @@
+     if (man.box !== undefined) { if (!numArr(man.box, 4) || !(man.box[0] < man.box[2] && man.box[1] < man.box[3])) bad('box'); xy({ x: man.box[0], y: man.box[1] }, 'box'); xy({ x: man.box[2], y: man.box[3] }, 'box'); }
+     var pa = listOf(man, 'cleanPatches'), ma = listOf(man, 'masks'), la = listOf(man, 'layers'), va = listOf(man, 'vents'), ea = listOf(man, 'events'), po = listOf(man, 'pools');
+     capLen(la, MAX_LAYERS, 'layers'); capLen(po, MAX_POOLS, 'pools'); capLen(va, MAX_VENTS, 'vents'); capLen(ea, MAX_EVENTS, 'events');       /* M1c minor 4 */
++    capLen(pa, MAX_PATCHES, 'cleanPatches');       /* M1d: the lists v7c left uncapped (masks are bounded by pools: each is a lava mask with its own pools[] entry) */
+     uniq(pa, 'cleanPatches'); pa.forEach(function (p) { var w = 'patch ' + p.id; if (typeof p.file !== 'string' || !p.file) bad(w + '.file'); xy(p, w); });
+     var maskIds = uniq(ma, 'masks'), lava = {};
+     ma.forEach(function (m) {
+       var w = 'mask ' + m.id; if (typeof m.file !== 'string' || !m.file) bad(w + '.file'); xy(m, w);
+       if (MASK_KINDS.indexOf(m.kind) < 0) bad(w + '.kind ' + JSON.stringify(m.kind)); if (m.kind === 'lava') lava[m.id] = 1;
+       if (m.flowExclude !== undefined && !Array.isArray(m.flowExclude)) bad(w + '.flowExclude must be a list');
++      if (m.flowExclude !== undefined) capLen(m.flowExclude, MAX_FLOW_EXCLUDE, w + '.flowExclude');
+       (m.flowExclude || []).forEach(function (ex, i) { var wx = w + '.flowExclude[' + i + ']'; if (!ex || typeof ex.file !== 'string' || !ex.file) bad(wx + '.file'); xy(ex, wx); optR(ex, 'dilate', RANGE_DILATE_PX, wx); });
+     });
+     var lay = uniq(la, 'layers'), byId = {}, groupsUsed = {};
+@@ -384,10 +401,12 @@
+     uniq(ea, 'events');
+     ea.forEach(function (e) {
+       var w = 'event ' + e.id, maxTotal = 0; xy(e, w);
+-      if (e.reactsWith !== undefined) { if (!Array.isArray(e.reactsWith)) bad(w + '.reactsWith'); e.reactsWith.forEach(function (id) { if (!lay[id] || (byId[id].kind || 'stone') !== 'stone') bad(w + '.reactsWith ' + JSON.stringify(id) + ' is not a stone of this zone'); }); }
++      if (man.box !== undefined) inBox(e, man.box, w);       /* M1d minor 5: an event lies in its zone box, like the bubbles (without a box: after assembly, against the derived one) */
++      if (e.reactsWith !== undefined) { if (!Array.isArray(e.reactsWith)) bad(w + '.reactsWith'); capLen(e.reactsWith, MAX_REACTS, w + '.reactsWith'); e.reactsWith.forEach(function (id) { if (!lay[id] || (byId[id].kind || 'stone') !== 'stone') bad(w + '.reactsWith ' + JSON.stringify(id) + ' is not a stone of this zone'); }); }
+       optR(e, 'firstMs', RANGE_EV_FIRST_MS, w); optR(e, 'offsetMs', RANGE_EV_OFFSET_MS, w); optR(e, 'periodMs', RANGE_EV_PERIOD_MS, w); optR(e, 'jitterMs', RANGE_EV_JITTER_MS, w);
+       if (num(e.firstMs, EV_FIRST_MS) + num(e.offsetMs, 0) < 0) bad(w + ': firstMs + offsetMs < 0');
+       if (e.sigs !== undefined && (!Array.isArray(e.sigs) || !e.sigs.length)) bad(w + '.sigs');
++      if (e.sigs !== undefined) capLen(e.sigs, MAX_SIGS, w + '.sigs');
+       (e.sigs || E1_SIGS).forEach(function (g, i) {
+         var ws = w + '.sigs[' + i + ']'; if (!g || typeof g !== 'object') bad(ws);
+         inR(g.n, RANGE_SIG_N, ws + '.n'); if (g.n !== Math.floor(g.n)) bad(ws + '.n'); inR(g.lean, RANGE_SIG_LEAN, ws + '.lean'); inR(g.swell, RANGE_SIG_SWELL, ws + '.swell'); inR(g.stag, RANGE_SIG_STAG, ws + '.stag');
+@@ -398,6 +417,7 @@
+       optR(e, 'riseMin', RANGE_RISE_PX, w); optR(e, 'riseMax', RANGE_RISE_PX, w); optR(e, 'dxMin', RANGE_DX_PX, w); optR(e, 'dxMax', RANGE_DX_PX, w);
+       if (e.flash !== undefined) {
+         var fl = e.flash; if (!fl || !Array.isArray(fl.spots) || !numArr(fl.laneRect, 4)) bad(w + '.flash {spots, laneRect}');
++        capLen(fl.spots, MAX_FLASH_SPOTS, w + '.flash.spots');
+         fl.spots.forEach(function (s, i) { var wf = w + '.flash.spots[' + i + ']'; if (!numArr(s, 4)) bad(wf); xy({ x: s[0], y: s[1] }, wf); inR(s[2], RANGE_FLASH_R, wf + ' r'); inR(s[3], RANGE_ALPHA, wf + ' weight'); });
+         var lr = fl.laneRect; lr.forEach(function (q) { if (q !== Math.floor(q) || q < 0) bad(w + '.flash.laneRect'); });
+         if (!(lr[0] <= lr[2] && lr[1] <= lr[3] && lr[2] <= B.MOVE.cols && lr[3] <= B.MOVE.rows)) bad(w + '.flash.laneRect ' + JSON.stringify(lr) + ' is not [col0, row0, col1, row1] on the move grid (one past its edge allowed: laneAt is false there)');
+@@ -426,19 +446,37 @@
+ 
+   /* F3: the lantern formula is copied from boardxl.js (only MIN / MAX / the period are exported). Compare the whole formula with B.lanternAlpha over a grid; on drift say so LOUDLY (console.error, census
+    * lanternDrift) and draw the lanterns through B.lanternAlpha instead of the copy (that loses only the hold under reduced motion). B.lanternAlpha answers the mean for everything while the board is reduced:
+-   * then the check cannot see the formula and is retried on the first frame after reduced motion goes off. */
++   * then the check cannot see the formula and is retried on the first frame after reduced motion goes off.
++   * M1d: the export is checked BEFORE it is called. lanternAlpha gone but MIN / MAX there = DRIFT, said loudly, and the env keeps its own copy (there is no board formula left to follow). Both gone = FATAL
++   * (no lantern formula can be trusted): load() then fails closed to the old board. Any throw = ERROR, said once; at load that also fails closed, after load the copy stays in use. Every outcome but 'pending'
++   * is final (lanternGuardDone), so the per-frame retry is one boolean test. The probe point (t 0, phase 0) is the bottom of the breath, LANTERN_BREATH_MIN = the mean - 0.05: an unreduced board cannot
++   * answer the mean there, so 'pending' really means "the board is reduced". */
++  var lanternGuardDone = false;
+   function lanternGuard() {
+-    if (S.lanternGuard === 'ok' || S.lanternGuard === 'DRIFT') return;
+-    var p0 = B.lanternAlpha(0, 0);
+-    if (!isNum(LANTERN_MEAN) || !isNum(p0)) { S.lanternGuard = 'DRIFT'; S.lanternDrift = true; console.error('EnvWorld: LANTERN GUARD: boardxl.js no longer exports LANTERN_BREATH_MIN / MAX or lanternAlpha; the lantern constants of the env cannot follow them'); return; }
+-    if (Math.abs(p0 - LANTERN_MEAN) < 1e-12) { S.lanternGuard = 'pending (the board is reduced)'; return; }
+-    var worst = 0;
+-    for (var ti = 0; ti < 40; ti++) for (var pi = 0; pi < 12; pi++) {
+-      var t = ti * 65, ph = pi / 12 + 0.013 * pi, d = Math.abs(lanternAlphaHeld(t, ph, 1) - B.lanternAlpha(t, ph));
+-      if (d > worst) worst = d;
++    if (lanternGuardDone) return;
++    try {
++      var fnOk = typeof B.lanternAlpha === 'function', meanOk = isNum(LANTERN_MEAN);
++      if (!fnOk || !meanOk) {
++        S.lanternGuard = fnOk || meanOk ? 'DRIFT' : 'FATAL'; S.lanternDrift = fnOk; lanternGuardDone = true;
++        console.error('EnvWorld: LANTERN GUARD: boardxl.js no longer exports ' + (fnOk ? 'LANTERN_BREATH_MIN / MAX' : meanOk ? 'lanternAlpha' : 'lanternAlpha nor LANTERN_BREATH_MIN / MAX') + '; the lantern constants of the env cannot follow them' +
++          (fnOk ? '; the env now draws the lanterns through B.lanternAlpha' : meanOk ? '; the env keeps its own copy of the formula' : '; the env stays on the old board'));
++        return;
++      }
++      var p0 = B.lanternAlpha(0, 0);
++      if (!isNum(p0)) { S.lanternGuard = 'DRIFT'; S.lanternDrift = true; lanternGuardDone = true; console.error('EnvWorld: LANTERN GUARD: boardxl.js lanternAlpha answers ' + p0 + '; the lantern constants of the env cannot follow it'); return; }
++      if (Math.abs(p0 - LANTERN_MEAN) < 1e-12) { S.lanternGuard = 'pending (the board is reduced)'; return; }
++      var worst = 0;
++      for (var ti = 0; ti < 40; ti++) for (var pi = 0; pi < 12; pi++) {
++        var t = ti * 65, ph = pi / 12 + 0.013 * pi, d = Math.abs(lanternAlphaHeld(t, ph, 1) - B.lanternAlpha(t, ph));
++        if (d > worst) worst = d;
++      }
++      if (worst > 1e-9) { S.lanternGuard = 'DRIFT'; S.lanternDrift = true; console.error('EnvWorld: LANTERN GUARD: the env copy of the lantern formula differs from boardxl.js lanternAlpha by ' + worst + '; the env now draws the lanterns through B.lanternAlpha'); }
++      else S.lanternGuard = 'ok';
++      lanternGuardDone = true;
++    } catch (e) {
++      S.lanternGuard = 'ERROR'; S.lanternDrift = false; lanternGuardDone = true;
++      console.error('EnvWorld: LANTERN GUARD threw (' + (e && e.message) + '); ' + (S.ready ? 'the env keeps its own copy of the lantern formula' : 'the env stays on the old board'));
+     }
+-    if (worst > 1e-9) { S.lanternGuard = 'DRIFT'; S.lanternDrift = true; console.error('EnvWorld: LANTERN GUARD: the env copy of the lantern formula differs from boardxl.js lanternAlpha by ' + worst + '; the env now draws the lanterns through B.lanternAlpha'); }
+-    else S.lanternGuard = 'ok';
+   }
+ 
+   function load(cb) {
+@@ -447,12 +485,15 @@
+     var abort = function (what) {
+       if (S.aborted || S.ready) return;
+       S.aborted = true; S.failed = what; console.error('EnvWorld: could not load ' + what + '; staying on the old board');
+-      S.zones.forEach(zoneRelease); if (cb) cb(false);
++      S.zones.forEach(function (Z) { try { zoneRelease(Z); } catch (e) { /* a half-built zone: what could be freed is freed */ } }); if (cb) cb(false);
+     };
+     lanternGuard();
++    if (S.lanternGuard === 'FATAL' || S.lanternGuard === 'ERROR') { abort('the lantern guard (' + S.lanternGuard + ')'); return; }      /* M1d major 1: a global step, so it fails closed */
+     loadImage(B.PLATE_SRC, function (e, im) {
+       plate.done = true; if (e) plate.err = e; else plate.img = im;
+-      var w = plate.waiters; plate.waiters = []; w.forEach(function (f) { f(); });
++      /* M1d major 1: each waiter in its own try, so one bad waiter cannot stop the others; a waiter that throws anyway drops its own zone (w.fail), so no zone is left unfinished */
++      var w = plate.waiters; plate.waiters = [];
++      for (var wi = 0; wi < w.length; wi++) { try { w[wi].go(); } catch (err) { try { w[wi].fail('plate waiter: ' + (err && err.message)); } catch (err2) { console.error('EnvWorld: a plate waiter failed twice', err2); } } }
+     });
+     loadJSON(INDEX_URL, function (err, idx) {
+       if (err) { abort('zones.json (' + httpWhat(err) + ')'); return; }
+@@ -471,8 +512,12 @@
+       var left = S.zones.length;
+       S.zones.forEach(function (Z) { loadZone(Z, plate, function () { if (--left === 0) settle(); }); });
+     });
++    /* M1d major 1: settle runs the global steps; any throw in them (or a sprite bitmap that never lands) fails closed to the old board, so the env always ends ready or failed, never neither */
+     function settle() {
+       if (S.aborted) return;
++      try { settleSteps(); } catch (e) { abort('the global load steps (' + (e && e.message) + ')'); }
++    }
++    function settleSteps() {
+       plate.img = null;       /* the whole plate was only needed for the crops; the board keeps its own copy */
+       var okZ = S.zones.filter(function (Z) { return Z.ready; });
+       if (!okZ.length) { abort('no zone (' + S.zones.map(function (Z) { return Z.id + ': ' + Z.failed; }).join('; ') + ')'); return; }
+@@ -485,7 +530,7 @@
+         S.spritesReady = true; S.ready = true; S.loadMs = nowMs() - S.loadStartMs;
+         if (S.zones.length > okZ.length) S.notes.push('zones not loaded: ' + S.zones.filter(function (Z) { return !Z.ready; }).map(function (Z) { return Z.id; }).join(', '));
+         if (cb) cb(true);
+-      });
++      }, function (what) { abort('sprites (' + what + ')'); });
+     }
+   }
+ 
+@@ -629,11 +674,14 @@
+     var end = function () { if (finished) return; finished = true; done(); };
+     var fail = function (what) {
+       if (finished) return;
+-      Z.failed = what; Z.ready = false; zoneRelease(Z);
++      Z.failed = what; Z.ready = false;
++      try { zoneRelease(Z); } catch (e) { /* a half-built zone: what could be freed is freed; end() still runs */ }
+       console.error('EnvWorld: zone ' + Z.id + ': could not load ' + what + '; this zone stays on the old board' + (S.zones.length > 1 ? ' (the other zones are not affected)' : ''));
+       end();
+     };
+-    loadJSON(Z.url, function (err, man) {
++    /* M1d major 1: every async step of the zone runs through guard(), so a throw in any of them (assembly, buildStatic, a bitmap callback, the plate waiter) drops THIS zone and still calls done */
++    var guard = function (what, fn) { return function () { try { return fn.apply(null, arguments); } catch (e) { fail(what + ': ' + (e && e.message)); } }; };
++    loadJSON(Z.url, guard('manifest', function (err, man) {
+       if (S.aborted) { end(); return; }
+       if (err) { fail(Z.url + ' (' + httpWhat(err) + ')'); return; }
+       if (!man || typeof man !== 'object' || Array.isArray(man)) { fail(Z.url + ' (not an object)'); return; }
+@@ -656,7 +704,7 @@
+         } else jobs.push({ key: 'layer:' + l.id, url: Z.base + l.file, meta: l, kind: 'layer' });
+       });
+       var left = jobs.length, badUrl = null;
+-      var next = function () {
++      var next = guard('bitmaps', function () {
+         if (badUrl) { fail(badUrl); return; }
+         var pending = 0, fired = false;
+         var one = function () { if (--pending === 0 && !fired) { fired = true; withPlate(); } };
+@@ -667,17 +715,18 @@
+           root.createImageBitmap(j.img).then(function (bm) { j.bm = bm; Z.bitmaps.push(bm); one(); }, function () { badUrl = badUrl || j.url; one(); });
+         });
+         pending++; one();            /* releases the guard when there were no bitmaps to wait for */
+-      };
+-      var withPlate = function () {
++      });
++      var withPlate = guard('assembly', function () {
+         if (badUrl) { fail('bitmap ' + badUrl); return; }
+-        var go = function () {
++        var go = guard('assembly', function () {
+           if (S.aborted) { zoneRelease(Z); end(); return; }
+           if (!plate.img) { fail('plate ' + B.PLATE_SRC); return; }
+           try { assembleZone(Z, jobs, plate.img); } catch (e) { fail(e.message); return; }
+-          buildStatic(Z, function () { if (finished) return; Z.ready = true; Z.loadMs = nowMs() - t0z; S.buildMs.push({ what: 'zone ' + Z.id + ' (load, pools, masks, native crops)', ms: Z.loadMs }); end(); });
+-        };
+-        if (plate.done) go(); else plate.waiters.push(go);
+-      };
++          try { buildStatic(Z, function () { if (finished) return; Z.ready = true; Z.loadMs = nowMs() - t0z; S.buildMs.push({ what: 'zone ' + Z.id + ' (load, pools, masks, native crops)', ms: Z.loadMs }); end(); }); }
++          catch (e) { fail('static layer: ' + (e && e.message)); }      /* M1d major 1: v7c called buildStatic outside any try */
++        });
++        if (plate.done) go(); else plate.waiters.push({ go: go, fail: fail });
++      });
+       if (!left) { next(); return; }
+       jobs.forEach(function (j) {
+         loadImage(j.url, function (e, im) {
+@@ -685,7 +734,7 @@
+           if (--left === 0) next();
+         });
+       });
+-    });
++    }));
+   }
+ 
+   /* drop a zone whole: its bitmaps, its caches, its census surfaces; nothing half-registered */
+@@ -751,6 +800,7 @@
+     buildPools(Z, jobs, man, plateImg);
+     Z.box = zoneBox(Z, man);
+     Object.keys(Z.pools).forEach(function (id) { Z.pools[id].cfg.bubbles.forEach(function (b, i) { inBox(b, Z.box, 'pool ' + id + '.bubbles[' + i + ']'); }); });       /* M1c minor 3: also when the box is derived */
++    Z.events.forEach(function (c) { inBox(c, Z.box, 'event ' + c.id); });       /* M1d minor 5: likewise for the events */
+     Z.reach = zoneReach(Z);
+     Z.buildMargin = Math.max(ZONE_BUILD_MARGIN_PX, Math.ceil(Z.reach)); Z.keepMargin = Math.max(ZONE_KEEP_MARGIN_PX, Z.buildMargin + (ZONE_KEEP_MARGIN_PX - ZONE_BUILD_MARGIN_PX));
+     if (!(isFinite(Z.reach) && Z.buildMargin >= Z.reach && Z.keepMargin > Z.buildMargin)) bad('build margin ' + Z.buildMargin + ' does not cover the reach ' + Z.reach);
+@@ -778,7 +828,11 @@
+     Object.keys(Z.pools).forEach(function (id) { var cf = Z.pools[id].cfg, bp = BUBBLE_REACH_PAD_PX + cf.bubbleMaxR * 1.9; cf.bubbles.forEach(function (bb) { out(bb.x - bp, bb.y - bp, bb.x + bp, bb.y + bp); }); });       /* M1c minor 3: pool bubbles */
+     Z.events.forEach(function (c) {
+       (c.flash ? c.flash.spots : []).forEach(function (sp) { out(sp[0] - sp[2], sp[1] - sp[2] * 0.8, sp[0] + sp[2], sp[1] + sp[2] * 0.8); });
+-      out(c.x + c.dxMin - 24, c.y - c.riseMax - 24, c.x + c.dxMax + 24, c.y + EV_DOME_R1 + 24);
++      /* M1d minor 5: the sparks (centre c.x + dx x q + the 1.4 px wobble, at the dome top c.y - EV_DOME_R1 x 0.7 minus the rise; q runs 0..1, so 0 is in the band) plus the sprite half-size, and the dome /
++       * ripple / crater around (c.x, c.y), whose widest ring is the settle ripple */
++      var sx = SPARK_WOB_PX + EV_SPARK_HALF_PX + EV_AA_PX, ring = EV_RING_REACH_PX;
++      out(c.x + Math.min(-ring, Math.min(0, c.dxMin) - sx), c.y + Math.min(-ring, -EV_DOME_R1 * 0.7 - c.riseMax - EV_SPARK_HALF_PX - EV_AA_PX),
++        c.x + Math.max(ring, Math.max(0, c.dxMax) + sx), c.y + ring);
+     });
+     var groups = {};
+     Z.layers.forEach(function (L) {
+@@ -831,8 +885,9 @@
+     if (e.flash) {
+       var sp = e.flash.spots, lr = e.flash.laneRect;
+       if (!Array.isArray(sp) || sp.some(function (s) { return !numArr(s, 4); }) || !numArr(lr, 4)) bad('event ' + c.id + ': flash {spots, laneRect}');
+-      c.flash = { spots: sp, laneRect: lr };
++      c.flash = { spots: sp, laneRect: lr, laneKey: lr.join(',') };      /* M1d minor 2: the lane-clip key, built once here instead of on every flash frame */
+     }
++    c.run = { cfg: c, ev: null };      /* M1d minor 2: this event's entry in Z.evs, reused every frame */
+     return c;
+   }
+ 
+@@ -1004,9 +1059,19 @@
+   }
+ 
+   /* ───────────────────────────── scale-independent sprites (bitmaps, built once) ───────────────────────────── */
+-  function buildSprites(done) {
+-    var todo = 0, fin = false;
+-    var put = function (name, canvas) { todo++; bmpOf(canvas, function (bm) { S.sprites[name] = bm; addSurface('sprite:' + name, 'sprite', bm.width, bm.height); if (--todo === 0 && fin) done(); }); };
++  /* M1d major 1: `failed` is called once when a sprite bitmap cannot be made (no createImageBitmap, or it rejects); v7c waited for it forever. A synchronous throw goes to the caller (settle), which fails closed. */
++  function buildSprites(done, failed) {
++    var todo = 0, fin = false, lost = null;
++    var put = function (name, canvas) {
++      todo++;
++      if (!root.createImageBitmap) { lost = lost || 'no createImageBitmap'; return; }
++      root.createImageBitmap(canvas).then(function (bm) {
++        if (lost) { bm.close(); return; }
++        S.sprites[name] = bm; addSurface('sprite:' + name, 'sprite', bm.width, bm.height);
++        if (--todo === 0 && fin) done();
++        needPaint();      /* the same order as bmpOf */
++      },function (e) { console.error('EnvWorld: createImageBitmap failed', e); if (!lost) { lost = 'sprite ' + name; failed(lost); } });
++    };
+     /* soft radial glow, white-hot core to transparent; tinted at draw time through 'lighter' + globalAlpha */
+     var c = mkCanvas(128, 128), g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+     gr.addColorStop(0, 'rgba(255,120,40,1)'); gr.addColorStop(0.3, 'rgba(255,107,26,0.55)'); gr.addColorStop(0.65, 'rgba(255,100,20,0.14)'); gr.addColorStop(1, 'rgba(255,100,20,0)');
+@@ -1031,7 +1096,9 @@
+       }
+       put('puff' + v, c);
+     }
+-    fin = true; if (todo === 0) done();
++    fin = true;
++    if (lost) { failed(lost); return; }
++    if (todo === 0) done();
+   }
+ 
+   /* ─────────────────────────── the scale-dependent caches (one per zone; lazy; evicted on layout change or when the zone is far) ─────────────────────────── */
+@@ -1091,17 +1158,19 @@
+     var b = Z.box, s = view.scale;
+     return !(view.x + (b[0] - margin) * s > cw || view.y + (b[1] - margin) * s > ch || view.x + (b[2] + margin) * s < 0 || view.y + (b[3] + margin) * s < 0);
+   }
+-  /* once per frame: a layout change releases every cache; then each ready zone builds its cache when it is near and releases it when it is far. Returns the zones that hold a cache. */
++  /* once per frame: a layout change releases every cache; then each ready zone builds its cache when it is near and releases it when it is far. Fills `active` (the zones that hold a cache) in place.
++   * M1d minor 2: one reused array and a plain loop, so nothing is allocated per frame. */
+   function manageZones(cw, ch) {
+-    var key = cacheKey(), out = [];
+-    S.zones.forEach(function (Z) {
+-      if (!Z.ready) return;
++    var key = cacheKey();
++    active.length = 0;
++    for (var zi = 0; zi < S.zones.length; zi++) {
++      var Z = S.zones[zi];
++      if (!Z.ready) continue;
+       if (Z.cache && Z.cache.key !== key) evictZone(Z);
+       if (Z.cache && !zoneNear(Z, cw, ch, Z.keepMargin)) evictZone(Z);
+       if (!Z.cache && zoneNear(Z, cw, ch, Z.buildMargin)) buildCache(Z);
+-      if (Z.cache) out.push(Z);
+-    });
+-    return out;
++      if (Z.cache) active.push(Z);
++    }
+   }
+ 
+   /* the base warmth: the pool mask blurred twice (near + far, plate sigmas 9 / 34), the pool itself punched out so lava is never lit, tinted, one bitmap */
+@@ -1186,18 +1255,20 @@
+ 
+   function frameFacts(tNow) {
+     if (!lanAligned) { lanOff = (+tNow || 0) - lc; lanAligned = true; }      /* the first env paint: the lanterns continue from the phase HEAD's board just drew them at */
+-    if (S.lanternGuard !== 'ok' && S.lanternGuard !== 'DRIFT') lanternGuard();      /* retried while the board was reduced at load (see lanternGuard) */
++    if (!lanternGuardDone) lanternGuard();      /* retried while the board was reduced at load (see lanternGuard) */
+     fr.t = now(); fr.mt = mt; fr.tw = TW = twAt(fr.t); fr.amp = MA = ampNow();
+     fr.lt = (((lanOff + lc) % 2600) + 2600) % 2600; fr.lw = smooth(lwT / RAMP_MS);
+   }
+-  /* the events of a zone running at the env clock clk (weight w): [{cfg, ev}] */
+-  function zoneEvs(Z, clk, w) {
+-    var out = [];
++  /* the events of a zone running at the env clock clk (weight w), into `out`: [{cfg, ev}]. M1d minor 2: a frame passes Z.evs, which is reused, and each event's entry is its own reused wrapper (c.run, made
++   * in parseEvent), so a frame allocates nothing beyond what v6 did (eventAt's result). Any other `out` (the poses() diagnostic) gets fresh wrappers and leaves the frame's Z.evs alone. */
++  function zoneEvs(Z, clk, w, out) {
++    var reuse = out === Z.evs;
++    out.length = 0;
+     if (!opt.events || !(w > 0)) return out;
+     for (var i = 0; i < Z.events.length; i++) {
+       var ev = eventAt(Z.events[i], clk);
+       if (ev && blocked(ev.start)) ev = null;                  /* none starts while reduced motion is on; one that was faded out is not brought back mid-flight */
+-      if (ev) out.push({ cfg: Z.events[i], ev: ev });
++      if (ev) { var run = reuse ? Z.events[i].run : { cfg: Z.events[i], ev: null }; run.ev = ev; out.push(run); }
+     }
+     return out;
+   }
+@@ -1346,7 +1417,7 @@
+     if (env < 0.01) return;
+     var s = view.scale, spots = fl.spots;
+     ctx.save();
+-    laneClip(ctx, fl.laneRect);
++    laneClip(ctx, fl);
+     ctx.globalCompositeOperation = 'lighter';
+     for (var i = 0; i < spots.length; i++) {
+       var sp = spots[i], r = sp[2] * s;
+@@ -1358,8 +1429,8 @@
+ 
+   /* the complement of the lane cells near the event (laneRect = [col0, row0, col1, row1] of the manifest flash), as an even-odd clip: time-varying warmth must be zero on lanes (STYLE-REFERENCE 5) */
+   var laneCellsBy = {};
+-  function laneClip(ctx, lr) {
+-    var key = lr.join(','), laneCells = laneCellsBy[key];
++  function laneClip(ctx, fl) {
++    var lr = fl.laneRect, key = fl.laneKey, laneCells = laneCellsBy[key];
+     if (!laneCells) {
+       laneCells = laneCellsBy[key] = [];
+       for (var r = lr[1]; r <= lr[3]; r++) for (var c = lr[0]; c <= lr[2]; c++) if (B.laneAt(c, r)) laneCells.push([c, r]);
+@@ -1690,13 +1761,14 @@
+   }
+ 
+   /* ─────────────────────────────────── the three passes ─────────────────────────────────── */
+-  function eachZone(fn) { for (var i = 0; i < active.length; i++) fn(active[i]); }
++  /* M1d minor 2: every step is a plain loop over `active` (no closure per step per frame). Each step still runs over all the zones before the next step starts, in the same order as v7c. */
+   function drawBack(ctx, cw, ch, tNow) {
+     if (!S.ready || !B.ready()) return;
+     var t0 = nowMs(); passLog.back.draws = 0;
+     frameFacts(tNow);
+-    active = manageZones(cw, ch);
+-    eachZone(function (Z) { Z.evs = zoneEvs(Z, fr.t, fr.tw); });
++    manageZones(cw, ch);
++    var zi, Z, id, ei, n = active.length;
++    for (zi = 0; zi < n; zi++) zoneEvs(active[zi], fr.t, fr.tw, active[zi].evs);
+     mapView();
+     ctx.save();
+     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+@@ -1707,29 +1779,29 @@
+      *   lighter:     the board's own lanterns (over the plants, as HEAD's lanterns were over the baked mushrooms)
+      * then B.drawBoardMarks. Each step runs over all the zones that hold a cache before the next step starts. */
+     /* 1. clean patches: the plate with the cut-out holes, the baked plume and the lane smudge repaired */
+-    if (opt.patches) eachZone(function (Z) {
+-      var su = Z.staticUnder;
++    if (opt.patches) for (zi = 0; zi < n; zi++) {
++      Z = active[zi]; var su = Z.staticUnder;
+       if (su && su.bm) { ctx.drawImage(su.bm, X(su.x), Y(su.y), su.w * view.scale, su.h * view.scale); passLog.back.draws++; }
+       else for (var i = 0; i < Z.patches.length; i++) { var p = Z.patches[i]; ctx.drawImage(p.bm, X(p.x), Y(p.y), p.w * view.scale, p.h * view.scale); passLog.back.draws++; }
+-    });
++    }
+     /* 2. lava flow, per pool (a bitmap rastered at 30 Hz, one blit each) */
+-    if (opt.flow) eachZone(function (Z) { for (var id in Z.pools) drawPoolFlow(ctx, Z, id, fr.mt); });
++    if (opt.flow) for (zi = 0; zi < n; zi++) { Z = active[zi]; for (id in Z.pools) drawPoolFlow(ctx, Z, id, fr.mt); }
+     /* 3. all the additive light in one run */
+     ctx.globalCompositeOperation = 'lighter';
+     if (opt.oldAmbience) oldLavaBreath(ctx, tNow || 0);
+     ctx.globalAlpha = HALO_ALPHA;
+-    if (opt.halo) eachZone(function (Z) { for (var id in Z.pools) drawHalo(ctx, Z, id); });
++    if (opt.halo) for (zi = 0; zi < n; zi++) { Z = active[zi]; for (id in Z.pools) drawHalo(ctx, Z, id); }
+     ctx.globalAlpha = 1;
+-    if (opt.flash) eachZone(function (Z) { Z.evs.forEach(function (e) { drawFlash(ctx, e); }); });
+-    eachZone(function (Z) { drawPlantGroups(ctx, Z, 'back', fr.mt, passLog.back, 'glow'); });
++    if (opt.flash) for (zi = 0; zi < n; zi++) { Z = active[zi]; for (ei = 0; ei < Z.evs.length; ei++) drawFlash(ctx, Z.evs[ei]); }
++    for (zi = 0; zi < n; zi++) drawPlantGroups(ctx, active[zi], 'back', fr.mt, passLog.back, 'glow');
+     ctx.globalCompositeOperation = 'source-over';
+     /* 4. bubbles, the event domes */
+-    if (opt.bubbles) eachZone(function (Z) { for (var id in Z.pools) drawBubbles(ctx, Z, id, fr.t); });
+-    eachZone(function (Z) { Z.evs.forEach(function (e) { drawE1Back(ctx, e); }); });
++    if (opt.bubbles) for (zi = 0; zi < n; zi++) { Z = active[zi]; for (id in Z.pools) drawBubbles(ctx, Z, id, fr.t); }
++    for (zi = 0; zi < n; zi++) { Z = active[zi]; for (ei = 0; ei < Z.evs.length; ei++) drawE1Back(ctx, Z.evs[ei]); }
+     /* 5. plants (group canvases), then the moving stones (S15, SN1) with their rings and anything else flagged "back" */
+-    eachZone(function (Z) { drawPlantGroups(ctx, Z, 'back', fr.mt, passLog.back, 'body'); });
+-    eachZone(function (Z) { drawLayers(ctx, Z, 'back', fr.mt); });
+-    if (opt.steam) eachZone(function (Z) { drawSteams(ctx, Z, 'back', fr.mt); });
++    for (zi = 0; zi < n; zi++) drawPlantGroups(ctx, active[zi], 'back', fr.mt, passLog.back, 'body');
++    for (zi = 0; zi < n; zi++) drawLayers(ctx, active[zi], 'back', fr.mt);
++    if (opt.steam) for (zi = 0; zi < n; zi++) drawSteams(ctx, active[zi], 'back', fr.mt);
+     /* 6. the board's own lanterns */
+     if (opt.oldAmbience) oldLanterns(ctx, fr.lt, fr.lw);
+     paintedBmSeq = bmSeq;
+@@ -1742,11 +1814,12 @@
+     var t0 = nowMs(); passLog.mid.draws = 0;
+     mapView();
+     ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+-    eachZone(function (Z) {
++    for (var zi = 0; zi < active.length; zi++) {
++      var Z = active[zi];
+       drawPlantGroups(ctx, Z, 'mid', fr.mt, passLog.mid, 'glow'); drawPlantGroups(ctx, Z, 'mid', fr.mt, passLog.mid, 'body');
+       drawLayers(ctx, Z, 'mid', fr.mt);
+       if (opt.steam) drawSteams(ctx, Z, 'mid', fr.mt);
+-    });
++    }
+     ctx.restore();
+     logPass(passLog.mid, nowMs() - t0);
+   }
+@@ -1756,12 +1829,14 @@
+     var t0 = nowMs(); passLog.front.draws = 0;
+     mapView();
+     ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+-    eachZone(function (Z) {
++    var zi, Z, ei;
++    for (zi = 0; zi < active.length; zi++) {
++      Z = active[zi];
+       drawPlantGroups(ctx, Z, 'front', fr.mt, passLog.front, 'glow'); drawPlantGroups(ctx, Z, 'front', fr.mt, passLog.front, 'body');
+       drawLayers(ctx, Z, 'front', fr.mt);
+       if (opt.steam) drawSteams(ctx, Z, 'front', fr.mt);
+-    });
+-    eachZone(function (Z) { Z.evs.forEach(function (e) { drawSparks(ctx, e); }); });          /* last, over everything: sparks are never clipped by a mask */
++    }
++    for (zi = 0; zi < active.length; zi++) { Z = active[zi]; for (ei = 0; ei < Z.evs.length; ei++) drawSparks(ctx, Z.evs[ei]); }          /* last, over everything: sparks are never clipped by a mask */
+     ctx.restore();
+     logPass(passLog.front, nowMs() - t0);
+   }
+@@ -1832,7 +1907,7 @@
+    * ready zone); the S15 eruption nudge follows the same rules as a frame (events on, not blocked, times the transient weight). Fix t13r2 (second-opinion minor 6): it mixed the two clocks and ignored them. */
+   function poses(t, clk, zid) {
+     var mtv = t === undefined ? mt : +t, ct = clk !== undefined ? +clk : (t === undefined ? now() : +t), Z = zoneOf(zid);
+-    var w = twAt(ct), evl = Z ? zoneEvs(Z, ct, w) : [];
++    var w = twAt(ct), evl = Z ? zoneEvs(Z, ct, w, []) : [];
+     var keep = MA; MA = ampNow();
+     var o = { stems: {}, caps: {}, stones: {}, amp: MA, mt: mtv, clock: ct };
+     (Z ? Z.layers : []).forEach(function (L) {

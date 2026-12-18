@@ -1,0 +1,1641 @@
+{
+ "skeleton": {
+  "hash": "",
+  "spine": "4.3.0",
+  "x": 0,
+  "y": 0,
+  "width": 0,
+  "height": 0,
+  "images": "./images",
+  "audio": "./audio/",
+  "fps": 30
+ },
+ "bones": [
+  {
+   "name": "root"
+  },
+  {
+   "name": "splash",
+   "parent": "root",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "name": "spray",
+   "parent": "root",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "name": "burst",
+   "parent": "root",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "name": "ring",
+   "parent": "root",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "name": "shard_0",
+   "parent": "root",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "name": "shard_1",
+   "parent": "root",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "name": "shard_2",
+   "parent": "root",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "name": "shard_3",
+   "parent": "root",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "name": "shard_4",
+   "parent": "root",
+   "x": 0,
+   "y": 0
+  }
+ ],
+ "slots": [
+  {
+   "name": "bounds_anchor",
+   "bone": "root",
+   "color": "ffffff00",
+   "blend": "normal",
+   "attachment": "anchor"
+  },
+  {
+   "name": "splash",
+   "bone": "splash",
+   "blend": "normal"
+  },
+  {
+   "name": "spray",
+   "bone": "spray",
+   "blend": "normal"
+  },
+  {
+   "name": "burst_L0",
+   "bone": "burst",
+   "blend": "additive"
+  },
+  {
+   "name": "burst_L1",
+   "bone": "burst",
+   "blend": "additive"
+  },
+  {
+   "name": "burst_L2",
+   "bone": "burst",
+   "blend": "additive"
+  },
+  {
+   "name": "burst_S0",
+   "bone": "burst",
+   "blend": "additive"
+  },
+  {
+   "name": "burst_S1",
+   "bone": "burst",
+   "blend": "additive"
+  },
+  {
+   "name": "burst_S2",
+   "bone": "burst",
+   "blend": "additive"
+  },
+  {
+   "name": "ring",
+   "bone": "ring",
+   "blend": "additive"
+  },
+  {
+   "name": "shard_0",
+   "bone": "shard_0",
+   "blend": "normal"
+  },
+  {
+   "name": "shard_1",
+   "bone": "shard_1",
+   "blend": "normal"
+  },
+  {
+   "name": "shard_2",
+   "bone": "shard_2",
+   "blend": "normal"
+  },
+  {
+   "name": "shard_3",
+   "bone": "shard_3",
+   "blend": "normal"
+  },
+  {
+   "name": "shard_4",
+   "bone": "shard_4",
+   "blend": "normal"
+  }
+ ],
+ "skins": [
+  {
+   "name": "default",
+   "attachments": {
+    "bounds_anchor": {
+     "anchor": {
+      "x": 0,
+      "y": 0,
+      "scaleX": 75,
+      "scaleY": 75,
+      "width": 4,
+      "height": 4
+     }
+    },
+    "splash": {
+     "splash_0": {
+      "scaleX": 0.645161,
+      "scaleY": 0.645161,
+      "width": 160,
+      "height": 160
+     },
+     "splash_1": {
+      "scaleX": 0.645161,
+      "scaleY": 0.645161,
+      "width": 160,
+      "height": 160
+     },
+     "splash_2": {
+      "scaleX": 0.645161,
+      "scaleY": 0.645161,
+      "width": 160,
+      "height": 160
+     },
+     "splash_3": {
+      "scaleX": 0.645161,
+      "scaleY": 0.645161,
+      "width": 160,
+      "height": 160
+     }
+    },
+    "spray": {
+     "spray": {
+      "scaleX": 0.5,
+      "scaleY": 0.5,
+      "width": 160,
+      "height": 160
+     }
+    },
+    "burst_L0": {
+     "flame": {
+      "path": "muzzle_1",
+      "x": 0,
+      "y": 31.472393,
+      "rotation": 0,
+      "scaleX": 0.380368,
+      "scaleY": 0.380368,
+      "width": 192,
+      "height": 192
+     }
+    },
+    "burst_L1": {
+     "flame": {
+      "path": "muzzle_1",
+      "x": -27.255892,
+      "y": -15.736196,
+      "rotation": 120,
+      "scaleX": 0.380368,
+      "scaleY": 0.380368,
+      "width": 192,
+      "height": 192
+     }
+    },
+    "burst_L2": {
+     "flame": {
+      "path": "muzzle_1",
+      "x": 27.255892,
+      "y": -15.736196,
+      "rotation": 240,
+      "scaleX": 0.380368,
+      "scaleY": 0.380368,
+      "width": 192,
+      "height": 192
+     }
+    },
+    "burst_S0": {
+     "flame": {
+      "path": "muzzle_0",
+      "x": 27.255892,
+      "y": 15.736196,
+      "rotation": -60,
+      "scaleX": 0.380368,
+      "scaleY": 0.380368,
+      "width": 192,
+      "height": 192
+     }
+    },
+    "burst_S1": {
+     "flame": {
+      "path": "muzzle_0",
+      "x": -27.255892,
+      "y": 15.736196,
+      "rotation": 60,
+      "scaleX": 0.380368,
+      "scaleY": 0.380368,
+      "width": 192,
+      "height": 192
+     }
+    },
+    "burst_S2": {
+     "flame": {
+      "path": "muzzle_0",
+      "x": 0,
+      "y": -31.472393,
+      "rotation": 180,
+      "scaleX": 0.380368,
+      "scaleY": 0.380368,
+      "width": 192,
+      "height": 192
+     }
+    },
+    "ring": {
+     "ring": {
+      "scaleX": 0.390625,
+      "scaleY": 0.390625,
+      "width": 256,
+      "height": 256
+     }
+    },
+    "shard_0": {
+     "shard": {
+      "path": "shard_0",
+      "rotation": 20,
+      "scaleX": 0.34,
+      "scaleY": 0.34,
+      "width": 44,
+      "height": 18
+     }
+    },
+    "shard_1": {
+     "shard": {
+      "path": "shard_1",
+      "rotation": 95,
+      "scaleX": 0.34,
+      "scaleY": 0.34,
+      "width": 44,
+      "height": 18
+     }
+    },
+    "shard_2": {
+     "shard": {
+      "path": "shard_2",
+      "rotation": 165,
+      "scaleX": 0.34,
+      "scaleY": 0.34,
+      "width": 44,
+      "height": 18
+     }
+    },
+    "shard_3": {
+     "shard": {
+      "path": "shard_3",
+      "rotation": 235,
+      "scaleX": 0.34,
+      "scaleY": 0.34,
+      "width": 44,
+      "height": 18
+     }
+    },
+    "shard_4": {
+     "shard": {
+      "path": "shard_4",
+      "rotation": 310,
+      "scaleX": 0.34,
+      "scaleY": 0.34,
+      "width": 44,
+      "height": 18
+     }
+    }
+   }
+  }
+ ],
+ "animations": {
+  "hit_pad": {
+   "bones": {
+    "burst": {
+     "scale": [
+      {
+       "time": 0.0,
+       "x": 0.75,
+       "y": 0.75
+      },
+      {
+       "time": 0.06,
+       "x": 0.75,
+       "y": 0.75,
+       "curve": [
+        0.06,
+        0.75,
+        0.1064,
+        1.15,
+        0.06,
+        0.75,
+        0.1064,
+        1.15
+       ]
+      },
+      {
+       "time": 0.14,
+       "x": 1.15,
+       "y": 1.15
+      },
+      {
+       "time": 0.24,
+       "x": 1.15,
+       "y": 1.15
+      }
+     ]
+    },
+    "ring": {
+     "scale": [
+      {
+       "time": 0.0,
+       "x": 0.06,
+       "y": 0.06,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.06,
+       "x": 0.06,
+       "y": 0.06,
+       "curve": [
+        0.06,
+        0.06,
+        0.0948,
+        0.9,
+        0.06,
+        0.06,
+        0.0948,
+        0.9
+       ]
+      },
+      {
+       "time": 0.12,
+       "x": 0.9,
+       "y": 0.9
+      },
+      {
+       "time": 0.18
+      },
+      {
+       "time": 0.24
+      }
+     ]
+    },
+    "shard_0": {
+     "translate": [
+      {
+       "time": 0.0,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.06,
+       "x": 5.638156,
+       "y": 2.052121,
+       "curve": [
+        0.06,
+        5.6382,
+        0.1122,
+        37.7045,
+        0.06,
+        2.0521,
+        0.1122,
+        23.3009
+       ]
+      },
+      {
+       "time": 0.15,
+       "x": 37.704478,
+       "y": 23.300908,
+       "curve": [
+        0.15,
+        37.7045,
+        0.2022,
+        58.2609,
+        0.15,
+        23.3009,
+        0.2022,
+        21.2052
+       ]
+      },
+      {
+       "time": 0.24,
+       "x": 58.260942,
+       "y": 21.205249
+      }
+     ],
+     "rotate": [
+      {
+       "time": 0.0,
+       "value": 0,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.06,
+       "value": 0,
+       "curve": [
+        0.06,
+        0,
+        0.1644,
+        210
+       ]
+      },
+      {
+       "time": 0.24,
+       "value": 210
+      }
+     ]
+    },
+    "shard_1": {
+     "translate": [
+      {
+       "time": 0.0,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.06,
+       "x": -0.522934,
+       "y": 5.977168,
+       "curve": [
+        0.06,
+        -0.5229,
+        0.1122,
+        -13.2364,
+        0.06,
+        5.9772,
+        0.1122,
+        48.0291
+       ]
+      },
+      {
+       "time": 0.15,
+       "x": -13.236384,
+       "y": 48.029139,
+       "curve": [
+        0.15,
+        -13.2364,
+        0.2022,
+        -6.1009,
+        0.15,
+        48.0291,
+        0.2022,
+        69.7336
+       ]
+      },
+      {
+       "time": 0.24,
+       "x": -6.100902,
+       "y": 69.733629
+      }
+     ],
+     "rotate": [
+      {
+       "time": 0.0,
+       "value": 0,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.06,
+       "value": 0,
+       "curve": [
+        0.06,
+        0,
+        0.1644,
+        -180
+       ]
+      },
+      {
+       "time": 0.24,
+       "value": -180
+      }
+     ]
+    },
+    "shard_2": {
+     "translate": [
+      {
+       "time": 0.0,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.06,
+       "x": -5.795555,
+       "y": 1.552914,
+       "curve": [
+        0.06,
+        -5.7956,
+        0.1122,
+        -42.8983,
+        0.06,
+        1.5529,
+        0.1122,
+        2.1771
+       ]
+      },
+      {
+       "time": 0.15,
+       "x": -42.898256,
+       "y": 2.177067,
+       "curve": [
+        0.15,
+        -42.8983,
+        0.2022,
+        -57.9555,
+        0.15,
+        2.1771,
+        0.2022,
+        15.5291
+       ]
+      },
+      {
+       "time": 0.24,
+       "x": -57.95555,
+       "y": 15.529143
+      }
+     ],
+     "rotate": [
+      {
+       "time": 0.0,
+       "value": 0,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.06,
+       "value": 0,
+       "curve": [
+        0.06,
+        0,
+        0.1644,
+        240
+       ]
+      },
+      {
+       "time": 0.24,
+       "value": 240
+      }
+     ]
+    },
+    "shard_3": {
+     "translate": [
+      {
+       "time": 0.0,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.06,
+       "x": -3.441459,
+       "y": -4.914912,
+       "curve": [
+        0.06,
+        -3.4415,
+        0.1122,
+        -19.9299,
+        0.06,
+        -4.9149,
+        0.1122,
+        -44.1538
+       ]
+      },
+      {
+       "time": 0.15,
+       "x": -19.92987,
+       "y": -44.153825,
+       "curve": [
+        0.15,
+        -19.9299,
+        0.2022,
+        -39.0032,
+        0.15,
+        -44.1538,
+        0.2022,
+        -55.7023
+       ]
+      },
+      {
+       "time": 0.24,
+       "x": -39.003198,
+       "y": -55.702339
+      }
+     ],
+     "rotate": [
+      {
+       "time": 0.0,
+       "value": 0,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.06,
+       "value": 0,
+       "curve": [
+        0.06,
+        0,
+        0.1644,
+        -220
+       ]
+      },
+      {
+       "time": 0.24,
+       "value": -220
+      }
+     ]
+    },
+    "shard_4": {
+     "translate": [
+      {
+       "time": 0.0,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.06,
+       "x": 3.856726,
+       "y": -4.596267,
+       "curve": [
+        0.06,
+        3.8567,
+        0.1122,
+        35.6913,
+        0.06,
+        -4.5963,
+        0.1122,
+        -28.5337
+       ]
+      },
+      {
+       "time": 0.15,
+       "x": 35.691285,
+       "y": -28.533703,
+       "curve": [
+        0.15,
+        35.6913,
+        0.2022,
+        41.1384,
+        0.15,
+        -28.5337,
+        0.2022,
+        -49.0268
+       ]
+      },
+      {
+       "time": 0.24,
+       "x": 41.138407,
+       "y": -49.026844
+      }
+     ],
+     "rotate": [
+      {
+       "time": 0.0,
+       "value": 0,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.06,
+       "value": 0,
+       "curve": [
+        0.06,
+        0,
+        0.1644,
+        190
+       ]
+      },
+      {
+       "time": 0.24,
+       "value": 190
+      }
+     ]
+    }
+   },
+   "slots": {
+    "splash": {
+     "attachment": [
+      {
+       "time": 0.0,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.24,
+       "name": null,
+       "curve": "stepped"
+      }
+     ]
+    },
+    "spray": {
+     "attachment": [
+      {
+       "time": 0.0,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.24,
+       "name": null,
+       "curve": "stepped"
+      }
+     ]
+    },
+    "burst_L0": {
+     "attachment": [
+      {
+       "time": 0.0,
+       "name": "flame",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.16,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.24,
+       "name": null,
+       "curve": "stepped"
+      }
+     ],
+     "alpha": [
+      {
+       "time": 0.0,
+       "value": 1
+      },
+      {
+       "time": 0.06,
+       "value": 1,
+       "curve": [
+        0.0978,
+        1,
+        0.15,
+        0
+       ]
+      },
+      {
+       "time": 0.15,
+       "value": 0
+      },
+      {
+       "time": 0.24,
+       "value": 0
+      }
+     ]
+    },
+    "burst_L1": {
+     "attachment": [
+      {
+       "time": 0.0,
+       "name": "flame",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.16,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.24,
+       "name": null,
+       "curve": "stepped"
+      }
+     ],
+     "alpha": [
+      {
+       "time": 0.0,
+       "value": 1
+      },
+      {
+       "time": 0.06,
+       "value": 1,
+       "curve": [
+        0.0978,
+        1,
+        0.15,
+        0
+       ]
+      },
+      {
+       "time": 0.15,
+       "value": 0
+      },
+      {
+       "time": 0.24,
+       "value": 0
+      }
+     ]
+    },
+    "burst_L2": {
+     "attachment": [
+      {
+       "time": 0.0,
+       "name": "flame",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.16,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.24,
+       "name": null,
+       "curve": "stepped"
+      }
+     ],
+     "alpha": [
+      {
+       "time": 0.0,
+       "value": 1
+      },
+      {
+       "time": 0.06,
+       "value": 1,
+       "curve": [
+        0.0978,
+        1,
+        0.15,
+        0
+       ]
+      },
+      {
+       "time": 0.15,
+       "value": 0
+      },
+      {
+       "time": 0.24,
+       "value": 0
+      }
+     ]
+    },
+    "burst_S0": {
+     "attachment": [
+      {
+       "time": 0.0,
+       "name": "flame",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.16,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.24,
+       "name": null,
+       "curve": "stepped"
+      }
+     ],
+     "alpha": [
+      {
+       "time": 0.0,
+       "value": 1
+      },
+      {
+       "time": 0.06,
+       "value": 1,
+       "curve": [
+        0.0978,
+        1,
+        0.15,
+        0
+       ]
+      },
+      {
+       "time": 0.15,
+       "value": 0
+      },
+      {
+       "time": 0.24,
+       "value": 0
+      }
+     ]
+    },
+    "burst_S1": {
+     "attachment": [
+      {
+       "time": 0.0,
+       "name": "flame",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.16,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.24,
+       "name": null,
+       "curve": "stepped"
+      }
+     ],
+     "alpha": [
+      {
+       "time": 0.0,
+       "value": 1
+      },
+      {
+       "time": 0.06,
+       "value": 1,
+       "curve": [
+        0.0978,
+        1,
+        0.15,
+        0
+       ]
+      },
+      {
+       "time": 0.15,
+       "value": 0
+      },
+      {
+       "time": 0.24,
+       "value": 0
+      }
+     ]
+    },
+    "burst_S2": {
+     "attachment": [
+      {
+       "time": 0.0,
+       "name": "flame",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.16,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.24,
+       "name": null,
+       "curve": "stepped"
+      }
+     ],
+     "alpha": [
+      {
+       "time": 0.0,
+       "value": 1
+      },
+      {
+       "time": 0.06,
+       "value": 1,
+       "curve": [
+        0.0978,
+        1,
+        0.15,
+        0
+       ]
+      },
+      {
+       "time": 0.15,
+       "value": 0
+      },
+      {
+       "time": 0.24,
+       "value": 0
+      }
+     ]
+    },
+    "ring": {
+     "attachment": [
+      {
+       "time": 0.0,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.06,
+       "name": "ring",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.18,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.24,
+       "name": null,
+       "curve": "stepped"
+      }
+     ],
+     "alpha": [
+      {
+       "time": 0.0,
+       "value": 0,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.06,
+       "value": 0.9
+      },
+      {
+       "time": 0.12,
+       "value": 0.5
+      },
+      {
+       "time": 0.18,
+       "value": 0
+      },
+      {
+       "time": 0.24,
+       "value": 0
+      }
+     ]
+    },
+    "shard_0": {
+     "attachment": [
+      {
+       "time": 0.0,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.06,
+       "name": "shard",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.235,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.24,
+       "name": null,
+       "curve": "stepped"
+      }
+     ],
+     "alpha": [
+      {
+       "time": 0.0,
+       "value": 0,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.06,
+       "value": 1
+      },
+      {
+       "time": 0.16,
+       "value": 1
+      },
+      {
+       "time": 0.23,
+       "value": 0
+      },
+      {
+       "time": 0.24,
+       "value": 0
+      }
+     ]
+    },
+    "shard_1": {
+     "attachment": [
+      {
+       "time": 0.0,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.06,
+       "name": "shard",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.235,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.24,
+       "name": null,
+       "curve": "stepped"
+      }
+     ],
+     "alpha": [
+      {
+       "time": 0.0,
+       "value": 0,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.06,
+       "value": 1
+      },
+      {
+       "time": 0.16,
+       "value": 1
+      },
+      {
+       "time": 0.23,
+       "value": 0
+      },
+      {
+       "time": 0.24,
+       "value": 0
+      }
+     ]
+    },
+    "shard_2": {
+     "attachment": [
+      {
+       "time": 0.0,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.06,
+       "name": "shard",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.235,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.24,
+       "name": null,
+       "curve": "stepped"
+      }
+     ],
+     "alpha": [
+      {
+       "time": 0.0,
+       "value": 0,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.06,
+       "value": 1
+      },
+      {
+       "time": 0.16,
+       "value": 1
+      },
+      {
+       "time": 0.23,
+       "value": 0
+      },
+      {
+       "time": 0.24,
+       "value": 0
+      }
+     ]
+    },
+    "shard_3": {
+     "attachment": [
+      {
+       "time": 0.0,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.06,
+       "name": "shard",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.235,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.24,
+       "name": null,
+       "curve": "stepped"
+      }
+     ],
+     "alpha": [
+      {
+       "time": 0.0,
+       "value": 0,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.06,
+       "value": 1
+      },
+      {
+       "time": 0.16,
+       "value": 1
+      },
+      {
+       "time": 0.23,
+       "value": 0
+      },
+      {
+       "time": 0.24,
+       "value": 0
+      }
+     ]
+    },
+    "shard_4": {
+     "attachment": [
+      {
+       "time": 0.0,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.06,
+       "name": "shard",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.235,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.24,
+       "name": null,
+       "curve": "stepped"
+      }
+     ],
+     "alpha": [
+      {
+       "time": 0.0,
+       "value": 0,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.06,
+       "value": 1
+      },
+      {
+       "time": 0.16,
+       "value": 1
+      },
+      {
+       "time": 0.23,
+       "value": 0
+      },
+      {
+       "time": 0.24,
+       "value": 0
+      }
+     ]
+    },
+    "bounds_anchor": {
+     "alpha": [
+      {
+       "time": 0,
+       "value": 0
+      },
+      {
+       "time": 2.0,
+       "value": 0
+      }
+     ]
+    }
+   }
+  },
+  "splash_pad": {
+   "bones": {
+    "splash": {
+     "scale": [
+      {
+       "time": 0.0,
+       "x": 0.85,
+       "y": 0.85,
+       "curve": [
+        0.0,
+        0.85,
+        0.1218,
+        1.1,
+        0.0,
+        0.85,
+        0.1218,
+        1.1
+       ]
+      },
+      {
+       "time": 0.21,
+       "x": 1.1,
+       "y": 1.1
+      },
+      {
+       "time": 0.3,
+       "x": 1.1,
+       "y": 1.1
+      }
+     ]
+    },
+    "spray": {
+     "scale": [
+      {
+       "time": 0.0,
+       "x": 0.4,
+       "y": 0.4,
+       "curve": [
+        0.0,
+        0.4,
+        0.0696,
+        1,
+        0.0,
+        0.4,
+        0.0696,
+        1
+       ]
+      },
+      {
+       "time": 0.12
+      },
+      {
+       "time": 0.24,
+       "x": 1.12,
+       "y": 1.12
+      },
+      {
+       "time": 0.3,
+       "x": 1.12,
+       "y": 1.12
+      }
+     ]
+    }
+   },
+   "slots": {
+    "burst_L0": {
+     "attachment": [
+      {
+       "time": 0.0,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.3,
+       "name": null,
+       "curve": "stepped"
+      }
+     ]
+    },
+    "burst_L1": {
+     "attachment": [
+      {
+       "time": 0.0,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.3,
+       "name": null,
+       "curve": "stepped"
+      }
+     ]
+    },
+    "burst_L2": {
+     "attachment": [
+      {
+       "time": 0.0,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.3,
+       "name": null,
+       "curve": "stepped"
+      }
+     ]
+    },
+    "burst_S0": {
+     "attachment": [
+      {
+       "time": 0.0,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.3,
+       "name": null,
+       "curve": "stepped"
+      }
+     ]
+    },
+    "burst_S1": {
+     "attachment": [
+      {
+       "time": 0.0,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.3,
+       "name": null,
+       "curve": "stepped"
+      }
+     ]
+    },
+    "burst_S2": {
+     "attachment": [
+      {
+       "time": 0.0,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.3,
+       "name": null,
+       "curve": "stepped"
+      }
+     ]
+    },
+    "ring": {
+     "attachment": [
+      {
+       "time": 0.0,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.3,
+       "name": null,
+       "curve": "stepped"
+      }
+     ]
+    },
+    "shard_0": {
+     "attachment": [
+      {
+       "time": 0.0,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.3,
+       "name": null,
+       "curve": "stepped"
+      }
+     ]
+    },
+    "shard_1": {
+     "attachment": [
+      {
+       "time": 0.0,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.3,
+       "name": null,
+       "curve": "stepped"
+      }
+     ]
+    },
+    "shard_2": {
+     "attachment": [
+      {
+       "time": 0.0,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.3,
+       "name": null,
+       "curve": "stepped"
+      }
+     ]
+    },
+    "shard_3": {
+     "attachment": [
+      {
+       "time": 0.0,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.3,
+       "name": null,
+       "curve": "stepped"
+      }
+     ]
+    },
+    "shard_4": {
+     "attachment": [
+      {
+       "time": 0.0,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.3,
+       "name": null,
+       "curve": "stepped"
+      }
+     ]
+    },
+    "splash": {
+     "attachment": [
+      {
+       "time": 0.0,
+       "name": "splash_0",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.06,
+       "name": "splash_1",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.12,
+       "name": "splash_2",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.18,
+       "name": "splash_3",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.3,
+       "name": null,
+       "curve": "stepped"
+      }
+     ],
+     "alpha": [
+      {
+       "time": 0.0,
+       "value": 1
+      },
+      {
+       "time": 0.21,
+       "value": 1
+      },
+      {
+       "time": 0.29,
+       "value": 0
+      },
+      {
+       "time": 0.3,
+       "value": 0
+      }
+     ]
+    },
+    "spray": {
+     "attachment": [
+      {
+       "time": 0.0,
+       "name": "spray",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.25,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.3,
+       "name": null,
+       "curve": "stepped"
+      }
+     ],
+     "alpha": [
+      {
+       "time": 0.0,
+       "value": 0.95
+      },
+      {
+       "time": 0.12,
+       "value": 0.95
+      },
+      {
+       "time": 0.24,
+       "value": 0
+      },
+      {
+       "time": 0.3,
+       "value": 0
+      }
+     ]
+    },
+    "bounds_anchor": {
+     "alpha": [
+      {
+       "time": 0,
+       "value": 0
+      },
+      {
+       "time": 2.0,
+       "value": 0
+      }
+     ]
+    }
+   }
+  }
+ }
+}

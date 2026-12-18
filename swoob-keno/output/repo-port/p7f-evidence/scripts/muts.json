@@ -1,0 +1,6 @@
+[
+ { "id": "M1", "file": "game", "desc": "balance target > changed to >=", "from": "c.get().balance>r.startBalance", "to": "c.get().balance>=r.startBalance" },
+ { "id": "M2", "file": "game", "desc": "the STOP request ignored by the loop", "from": "n<e&&!r.stopRequested;n++", "to": "n<e;n++" },
+ { "id": "M3", "file": "game", "desc": "post-round loss-limit check removed", "from": "break}if(Ut(t,r.wagered,r.returned)){D(\"loss limit reached\");break}n+1<e", "to": "break}n+1<e" },
+ { "id": "C0", "file": "game", "desc": "control: spacing only in the loop header", "from": "for(let n=0;n<e&&!r.stopRequested;n++)", "to": "for (let n = 0; n < e && !r.stopRequested; n++)" }
+]

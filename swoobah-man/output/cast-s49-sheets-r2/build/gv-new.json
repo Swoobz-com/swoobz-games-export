@@ -1,0 +1,142 @@
+{
+ "instrument": "gateotty proof-r3b-verify tools (byte copies in proof-r3c/gvtools, PROVENANCE.json), run in place read-only by rigotty",
+ "export_thief_md5": "e717e87e0c2b1d7299579f2c31c6d02a",
+ "poses_rendered": 89,
+ "new_poses": 86,
+ "rows": {
+  "A7 (gateotty method, new side poses with an exposed near stub)": {
+   "poses_exposed": 3,
+   "fails": {},
+   "all": {
+    "289932871ce6": {
+     "cells": [
+      "look_s_up/side wf0",
+      "step twin of 19d2e33eeb89"
+     ],
+     "C": 1.5833,
+     "exposed_px2": 6.8889,
+     "neck_v1": [
+      7.0
+     ],
+     "base_v4": [
+      6.917
+     ]
+    },
+    "a131433d455e": {
+     "cells": [
+      "look_s_up/side wf1",
+      "step twin of c3492216f5ae"
+     ],
+     "C": 2.0833,
+     "exposed_px2": 10.5,
+     "neck_v1": [
+      7.75
+     ],
+     "base_v4": [
+      7.75
+     ]
+    },
+    "ac8c159d0624": {
+     "cells": [
+      "look_s_up/side wf2",
+      "step twin of 67372e8e8045"
+     ],
+     "C": 1.3333,
+     "exposed_px2": 5.5139,
+     "neck_v1": [
+      7.0
+     ],
+     "base_v4": [
+      7.0
+     ]
+    }
+   },
+   "PASS": true
+  },
+  "L2 COMP reading (R9) + R11 rim, every new pose": {
+   "hidden_runs": [
+    {
+     "pose": "look_f_l/front wf4; step twin of 0d8dbf9f9571 (6d483fad14cf)",
+     "pid": "6d483fad14cf",
+     "slot": "F_cloak-L",
+     "extent_px": 2.826,
+     "hires_px": 32,
+     "rim_run": [
+      76.5,
+      76.0,
+      4
+     ],
+     "rim_rest_of_slot_outline": [
+      19.5,
+      21.9,
+      301
+     ],
+     "median_delta": 54.1,
+     "class": "CUT",
+     "run_bbox_game_px_from_root": [
+      11.83,
+      -26.92,
+      13.0,
+      -24.33
+     ],
+     "picture": "newcells/l2-run-6d483fad14cf.png"
+    }
+   ],
+   "cuts": [
+    {
+     "pose": "look_f_l/front wf4; step twin of 0d8dbf9f9571 (6d483fad14cf)",
+     "pid": "6d483fad14cf",
+     "slot": "F_cloak-L",
+     "extent_px": 2.826,
+     "hires_px": 32,
+     "rim_run": [
+      76.5,
+      76.0,
+      4
+     ],
+     "rim_rest_of_slot_outline": [
+      19.5,
+      21.9,
+      301
+     ],
+     "median_delta": 54.1,
+     "class": "CUT",
+     "run_bbox_game_px_from_root": [
+      11.83,
+      -26.92,
+      13.0,
+      -24.33
+     ],
+     "picture": "newcells/l2-run-6d483fad14cf.png"
+    }
+   ],
+   "PASS": false
+  },
+  "L2 TOP reading (reported only; withdrawn as R9)": {
+   "poses_with_runs": 11
+  },
+  "L1 islands (new poses)": {
+   "a64_poses": [],
+   "a128_poses": [],
+   "PASS": true
+  },
+  "G ground a>=64 (new poses)": {
+   "max_px": 0.3333,
+   "PASS": true
+  },
+  "L3 / CLIP / canvas edge (new poses)": {
+   "hole_max_a128_px2": 0.2986,
+   "clip_max_px2": 0.0,
+   "canvas_edge_poses": 0,
+   "PASS": true
+  },
+  "A8 near reach (new side poses)": {
+   "C_max": 2.0833,
+   "exposed_max_px2": 10.5
+  },
+  "tip P (new side poses)": {
+   "max": 4.5833
+  }
+ },
+ "r3c_reference": "proof-r3c/build/gv-rerun.json (the same instrument on the 282 r3c poses)"
+}

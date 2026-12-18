@@ -1,0 +1,20 @@
+--- /c/Users/Erstr/swoobz-keno/app/platform/lib/casino/keno/keno-math.ts	2026-11-09 09:56:30.909806000 +0100
++++ /c/Users/Erstr/AppData/Local/Temp/claude/kv-mut/keno-a2/keno-math.ts	2026-11-09 10:29:04.413490200 +0100
+@@ -36,7 +36,7 @@
+ /** SHA-256 of the canonical table string (see tableFingerprint), taken by
+  * generate-oracle.mjs from the frozen source tables. */
+ export const KENO_TABLES_SHA256 =
+-	"dfb3e257096a554b66be098ad05e1d2cc35bbad803e414d19057405d2c0209ab";
++	"9aec637caa3fc66ddd782490417e36e298373ad8baf14df03599bc9e69db6519";
+ 
+ export type KenoRisk = "classic" | "low" | "medium" | "high";
+ export const KENO_RISKS: readonly KenoRisk[] = Object.freeze([
+@@ -81,7 +81,7 @@
+ 			165600n,
+ 			487100n,
+ 			779500n,
+-			1000000n,
++			1000001n,
+ 		],
+ 	]),
+ 	low: deepFreeze([

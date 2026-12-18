@@ -1,0 +1,123 @@
+diff -ru --strip-trailing-cr tree-n3b-snapshot/ui-s17/look-n.css tree/ui-s17/look-n.css
+--- tree-n3b-snapshot/ui-s17/look-n.css	2026-11-07 18:31:50.220008600 +0100
++++ tree/ui-s17/look-n.css	2026-11-07 18:53:26.350247600 +0100
+@@ -1727,3 +1727,74 @@
+ html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .lkn-nw { white-space: nowrap; }
+ html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .layout-drawer .drawer-utilities #rustig { grid-column: auto !important; }
+ html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .auto-config .lkn-chip { box-shadow: 0 0 0 1.5px var(--k-ring, #5a3c14) !important; border-radius: 22px !important; }   /* N3b B1: the chip edge holds >= 3:1 on the pearl panel */
++
++/* ---- N3c F1 / F5: autoplay card on phones. It runs from the top of the screen down to the FIRE wheel (look-n.js placeAuto sets --lkn-auto-b / --lkn-auto-h), spacing is tightened so all three chip groups and the Stop-above checkbox show without scrolling; a cue shows only if a very short screen still has to scroll. Desktop is untouched. ---- */
++.lkn-automore { display: none; }
++@media (max-width: 1023px) and (orientation: portrait) {
++  html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd) .auto-config:not([hidden]) { top: auto !important; bottom: var(--lkn-auto-b, calc(var(--safe-b, 0px) + var(--r4-dock) + 8px)) !important; max-height: var(--lkn-auto-h, calc(100vh - var(--safe-b, 0px) - var(--r4-dock) - 72px)) !important; gap: 4px !important; overflow: hidden !important; }
++  /* the card is built inside .bottom-zone (z 5), under the deck (#v2, z 7); while it is open the zone goes above the deck so the card is whole and tappable over the chart and risk rail. The zone itself takes no taps. */
++  html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd):has(.auto-config:not([hidden])) .bottom-zone { z-index: 9 !important; pointer-events: none !important; }
++  html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd) .auto-config:not([hidden]) { pointer-events: auto !important; }
++  html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd):has(.auto-config:not([hidden])) :is(#lknSafe, #lknSeal) { visibility: hidden; }   /* the two tags sit under the card: no half-cut words peeking out above it */
++  /* the body fills the card's inner width (it used to be wider than the card at 375 px and ran under the frame: chips and the checkbox were clipped on the left) */
++  html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd) .auto-config:not([hidden]) { padding: 2px 0 4px !important; }
++  html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd) .auto-config .lkn-autobody { min-width: 0; width: auto; align-self: stretch; }
++  html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd) .auto-config .lkn-chip { padding: 0 2px !important; }
++  html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd) .auto-config .lkn-autotitle { min-height: 32px; padding: 0 8px !important; }
++  html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd) .auto-config .lkn-autorow { padding: 0 8px; gap: 8px; align-self: stretch; width: auto; }
++  /* the status line sits to the right of the title (look-n.js homeHint moves it there on phones) */
++  html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd) .auto-config > .lkn-autohint { position: absolute; top: 25px; left: 142px; right: 30px; margin: 0; font: 500 12px/1.2 'Rubik', system-ui, sans-serif !important; text-align: right; display: flex; align-items: center; justify-content: flex-end; min-height: 32px; }
++  html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd) .auto-config :is(.lkn-autogo, .lkn-autoclose) { padding: 0 2px !important; white-space: nowrap; }
++  html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd) .auto-config:not([hidden]) .lkn-autogo { min-width: 0; flex: 1 1 auto; }
++  html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd) .auto-config .lkn-autoclose { min-width: 76px; flex: 0 0 auto; }
++  html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd) .auto-config .lkn-autobody { gap: 5px !important; padding: 2px 8px 2px !important; }
++  html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd) .auto-config .lkn-chips { gap: 3px; }
++  html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd) .auto-config .lkn-autorow { padding-top: 0; }
++  html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd) .auto-config :is(.auto-law, .lkn-autohint) { line-height: 1.25 !important; }
++  html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd) .auto-config[data-more] .lkn-autobody { box-shadow: inset 0 -14px 10px -10px rgba(10, 40, 50, .4); }
++  html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd) .auto-config[data-more] .lkn-automore { display: flex; flex: 0 0 auto; align-items: center; justify-content: center; gap: 6px; min-height: 18px; font: 600 12px/1 'Rubik', system-ui, sans-serif; color: var(--k-ink, #10262b); }
++  html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd) .auto-config[data-more] .lkn-automore::after { content: ''; width: 7px; height: 7px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
++}
++/* very short phones (375 x 664): the same card, 16 px tighter, so it still fits whole between the header and the wheel */
++@media (max-width: 1023px) and (orientation: portrait) and (max-height: 700px) {
++  html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd) .auto-config .lkn-autotitle { min-height: 28px; }
++  html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd) .auto-config > .lkn-autohint { top: 23px; min-height: 28px; }
++  html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd) .auto-config .lkn-autobody { gap: 3px !important; padding: 0 8px !important; }
++}
++/* F5: the Stop-above checkbox is a 44 px target; the painted ring stays 30 px (drawn as background layers) and the label text keeps its place */
++html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd) .auto-config input[type="checkbox"] { box-sizing: border-box !important; width: 44px !important; height: 44px !important; margin: 0 5px 0 -7px !important; border-radius: 50% !important; box-shadow: none !important;
++  background: url('../art-s17/nautilus/nau-round.png') center / 30px 30px no-repeat, radial-gradient(circle at 50% 50%, transparent 14.5px, var(--k-ring, #5a3c14) 15.2px, var(--k-ring, #5a3c14) 16.4px, transparent 17px) !important; }
++html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd) .auto-config input[type="checkbox"]:checked { background-image: url('../art-s17/nautilus/nau-round-on.png'), radial-gradient(circle at 50% 50%, transparent 14.5px, var(--k-ring, #5a3c14) 15.2px, var(--k-ring, #5a3c14) 16.4px, transparent 17px) !important; }
++html.v2on[data-look="n"]:not(#nza):not(#nzb):not(#nzc):not(#nzd) .auto-config input[type="checkbox"]:checked::after { left: 18px !important; top: 12px !important; }
++
++/* ---- N3c F2: the two-row Captain's Chart on SHORT phones too (portrait, height <= 764). Same cells as the tall phones (8 shown at 10 picks: the 3-hit to 10-hit columns, 9 and 10 included). Room is made by lifting the risk rail 16 px into the slack under the board (the board keeps 4 px or more above the rail), and the chart sits 4 px above the painted wheel. One-row chart keeps its 62 px and the same 6 px gap under the risk rail. ---- */
++@media (max-width: 1023px) and (orientation: portrait) and (max-height: 764px) {
++  html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) #v2 #v2Risk { bottom: calc(var(--sb) + 241px) !important; }
++  html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) #v2 #v2Chart { bottom: calc(var(--sb) + 171px) !important; }
++  html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) #v2 #v2Chart[data-rows="2"] { height: 74px !important; bottom: calc(var(--sb) + 162px) !important; }
++  html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) #v2 #v2Chart[data-rows="2"] .v2-chart-head { visibility: hidden; }
++  html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) #v2 #v2Chart .v2-cells[data-rows="2"] { display: grid !important; grid-template-columns: repeat(var(--cols, 5), minmax(0, 1fr)); grid-template-rows: 1fr 1fr; top: 12px !important; height: 56px !important; overflow: hidden !important; }
++  html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) #v2 #v2Chart .v2-cells[data-rows="2"] .v2-cell { height: auto; min-width: 0; flex: none; row-gap: 1px; }
++  html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) #v2 #v2Chart .v2-cells[data-rows="2"] .v2-cell.lkn-rs::before { display: none !important; }
++  html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) #v2 #v2Chart .v2-cells[data-rows="2"] .v2-cell b { font-size: 13px !important; }
++}
++
++/* N3c F2 (tall phones): the chart is 3 px shorter and 2 px higher so it keeps >= 4 px to the risk rail above and to the painted wheel below (it was 3 px / 2 px). Cells move up with it. */
++@media (max-width: 1023px) and (orientation: portrait) and (min-height: 765px) {
++  html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) #v2 #v2Chart { height: 76px !important; bottom: calc(var(--sb) + 243px) !important; }
++  html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) #v2 #v2Chart .v2-chart-head { top: 14px; }
++  html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) #v2 #v2Chart .v2-cells { top: 33px; }
++  html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) #v2 #v2Chart .v2-cells[data-rows="2"] { top: 12px !important; }
++}
++@media (max-width: 1023px) and (orientation: portrait) and (max-height: 764px) {
++  html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) #v2 #v2Chart .v2-cells[data-rows="2"] .v2-cell :is(em, b) { line-height: 1; }
++}
++/* ---- N3c F3: the Check row of the Fair sheet on a phone breaks 2 + 2 (never "money ok" alone) ---- */
++@media (max-width: 1023px) {
++  html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) .drawer .lkn-receipt :is(dd.ok, dd.bad):has(> .lkn-seg) { display: grid; grid-template-columns: repeat(2, max-content); justify-content: start; column-gap: 14px; row-gap: 2px; }
++}
++
++/* ---- N3c F4: the pay table has ONE layout in the menu and in How it pays: the pick name on its own line, the pills two to a line ---- */
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) :is(.drawer, .layout-drawer) .paytable .row { grid-template-columns: minmax(0, 1fr) !important; row-gap: 3px; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) :is(.drawer, .layout-drawer) .paytable .row .cells { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
++html[data-look="n"]:not(#nza):not(#nzb):not(#nzc) :is(.drawer, .layout-drawer) .paytable .row .cells .c { min-width: 0; text-align: center; white-space: nowrap; padding: 4px 4px !important; }
+diff -ru --strip-trailing-cr tree-n3b-snapshot/ui-s17/look-n.js tree/ui-s17/look-n.js
+--- tree-n3b-snapshot/ui-s17/look-n.js	2026-11-07 18:31:50.230038600 +0100
++++ tree/ui-s17/look-n.js	2026-11-07 18:48:26.297073600 +0100
+@@ -102,7 +102,8 @@
+   const row = mk('div', 'lkn-autorow'); row.append(autoClose, autoGo); autoCfg.append(autoHint);
+   const body = mk('div', 'lkn-autobody'); while (autoCfg.firstChild) body.append(autoCfg.firstChild);
+   const title = mk('h2', 'lkn-autotitle', 'Autoplay'); title.id = 'lknAutoT';   // N3 A4: the sheet names itself
+-  autoCfg.append(title, body, row);
++  const more = mk('div', 'lkn-automore', 'Scroll for more'); more.setAttribute('aria-hidden', 'true');   // N3c F1: the cue shows only when a very short screen still has to scroll
++  autoCfg.append(title, body, more, row);
+ }
+ function syncChips() { for (const { sel, g } of chipGroups) for (const b of g.querySelectorAll('.lkn-chip')) { const on = b.dataset.v === sel.value; b.setAttribute('aria-checked', String(on)); b.tabIndex = on || (!sel.value && b === g.querySelector('.lkn-chip')) ? 0 : -1; b.toggleAttribute('disabled', sel.disabled); } }
+ 
+@@ -314,7 +315,7 @@
+   const ch = $('v2Chart'); if (ch) ch.toggleAttribute('data-r4-dense', shown > 5 || (!PHONE_MQ.matches && shown > 8)); }   /* F8: a zero cell stays out at settle too (it popped in and shifted the row) */
+ const cellsEl = $('v2Cells');
+ /* N3 A3: on a phone, 7 or more columns go on TWO rows (columns = ceil(n / 2)) so the top prize is always on screen, never behind a scroll. The head line steps aside for those rows (data-rows on #v2Chart). */
+-function chartRows() { if (!cellsEl) return; const n = [...cellsEl.querySelectorAll('.v2-cell')].filter(c => !c.classList.contains('lkn-zero')).length, two = PHONE_MQ.matches && innerHeight > 764 && n > 6, ch = $('v2Chart'), cells = [...cellsEl.querySelectorAll('.v2-cell')].filter(c => !c.classList.contains('lkn-zero')), cols = Math.ceil(n / 2);
++function chartRows() { if (!cellsEl) return; const n = [...cellsEl.querySelectorAll('.v2-cell')].filter(c => !c.classList.contains('lkn-zero')).length, two = PHONE_MQ.matches && n > 6, ch = $('v2Chart'), cells = [...cellsEl.querySelectorAll('.v2-cell')].filter(c => !c.classList.contains('lkn-zero')), cols = Math.ceil(n / 2);
+   cells.forEach((c, k) => c.classList.toggle('lkn-rs', two && k % cols === 0));
+   if (two) { cellsEl.style.setProperty('--cols', String(Math.ceil(n / 2))); cellsEl.dataset.rows = '2'; if (ch) ch.dataset.rows = '2'; } else { cellsEl.style.removeProperty('--cols'); delete cellsEl.dataset.rows; if (ch) delete ch.dataset.rows; } }
+ if (cellsEl) { new MutationObserver(() => { markZeroCells(); chartRows(); renderChartUnit(); markReach(); chartMore(); }).observe(cellsEl, { childList: true, subtree: true, characterData: true }); addEventListener('resize', chartRows); chartRows(); }
+@@ -369,6 +370,22 @@
+ autoGo.addEventListener('click', () => { if (autoGo.getAttribute('aria-disabled') === 'true') return; const f = $('v2Fire'); if (f) f.click(); });
+ autoClose.addEventListener('click', () => { const a = $('auto'); if (a && autoCfg && !autoCfg.hidden) a.click(); const v = $('v2Auto'); if (v) v.focus(); });
+ renderAuto(); syncChips();
++/* N3c F1: on a phone the autoplay card runs from the top of the screen down to the FIRE wheel and never over it, so Rounds, Loss limit, Stop on a win and the Stop-above checkbox are all on screen.
++   The two px values are layout only (--lkn-auto-b the gap under the card, --lkn-auto-h its tallest height). If a very short screen still cannot hold the card, the body scrolls and a cue shows. */
++const AUTO_FIRE_GAP = 14, AUTO_TOP_GAP = 4;
++/* on a phone the status line ("Runs 10 rounds...") sits in the title row, so the card stays short; on a wider screen it keeps its place at the end of the body */
++function homeHint() { const body = autoCfg && autoCfg.querySelector('.lkn-autobody'); if (!body) return; if (PHONE_MQ.matches) { if (autoHint.parentNode !== autoCfg) autoCfg.insertBefore(autoHint, body); } else if (autoHint.parentNode !== body) body.append(autoHint); }
++homeHint(); PHONE_MQ.addEventListener('change', () => { homeHint(); placeAuto(); });
++function placeAuto() {
++  if (!autoCfg || autoCfg.hidden) return; const f = $('v2Fire'), body = autoCfg.querySelector('.lkn-autobody');
++  if (PHONE_MQ.matches && f) {
++    const t = f.getBoundingClientRect().top, plate = document.querySelector('#v2 .v2-plate'), autoSafeT = plate ? plate.getBoundingClientRect().bottom : 0;   // the card starts under the header plate
++    autoCfg.style.setProperty('--lkn-auto-b', Math.max(0, Math.round(innerHeight - t + AUTO_FIRE_GAP)) + 'px');
++    autoCfg.style.setProperty('--lkn-auto-h', Math.max(120, Math.round(t - AUTO_FIRE_GAP - autoSafeT - AUTO_TOP_GAP)) + 'px');
++  } else { autoCfg.style.removeProperty('--lkn-auto-b'); autoCfg.style.removeProperty('--lkn-auto-h'); }
++  if (body) autoCfg.toggleAttribute('data-more', body.scrollHeight > body.clientHeight + 2 && body.scrollTop + body.clientHeight < body.scrollHeight - 2);
++}
++if (autoCfg) { new MutationObserver(() => requestAnimationFrame(placeAuto)).observe(autoCfg, { attributes: true, attributeFilter: ['hidden'] }); addEventListener('resize', placeAuto); const ab = autoCfg.querySelector('.lkn-autobody'); if (ab) ab.addEventListener('scroll', placeAuto, { passive: true }); }
+ /* arrow keys move inside a chip group (radio pattern) */
+ if (autoCfg) autoCfg.addEventListener('keydown', ev => { const b = ev.target.closest && ev.target.closest('.lkn-chip'); if (!b || !['ArrowLeft', 'ArrowRight'].includes(ev.key)) return;
+   const all = [...b.parentNode.children], k = all.indexOf(b) + (ev.key === 'ArrowRight' ? 1 : -1), n = all[(k + all.length) % all.length]; n.click(); n.focus(); ev.preventDefault(); });

@@ -1,0 +1,11 @@
+# keno loses payoutPolicy refuse (would be clamped)
+--- C:\Users\Erstr\AppData\Local\Temp\claude\C--Users-Erstr-OneDrive-Bureaublad-swoobz-games-export\4c455da7-964b-480d-a1df-2b4243622478\scratchpad\vp3\mutrepo\app\platform\lib\originals\session\session-v3-game-catalog.server.ts.orig	2026-11-09 13:19:46.895957600 +0100
++++ C:\Users\Erstr\AppData\Local\Temp\claude\C--Users-Erstr-OneDrive-Bureaublad-swoobz-games-export\4c455da7-964b-480d-a1df-2b4243622478\scratchpad\vp3\mutrepo\app\platform\lib\originals\session\session-v3-game-catalog.server.ts	2026-11-09 13:21:29.641200400 +0100
+@@ -204,7 +204,6 @@
+ 			return (stakeMicro * kenoGameContract.maxMultiplierBps(params)) / 10_000n;
+ 		},
+ 		// No max-win cap and no clamp (PLAN H F3): a stake the cover cannot back is refused.
+-		payoutPolicy: "refuse",
+ 	}),
+ ];
+ const byCode = new Map(GAMES.map((game) => [game.gameCode, game]));

@@ -1,0 +1,282 @@
+{
+ "md5": "bec92b17259922372bfab3151071be05",
+ "faults": [
+  {
+   "name": "buildStatic throws in ztest (zone 2 of 2)",
+   "firstTryPx": null,
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zone1:ready",
+    "ztest:DROPPED static layer: m1d buildStatic ztest"
+   ],
+   "lantern": {
+    "mean": 0.1,
+    "guard": "ok",
+    "drift": false
+   },
+   "waitersQueued": 0,
+   "plateLate": 0,
+   "pageErr": [],
+   "consoleErr": [
+    "console: EnvWorld: zone ztest: could not load static layer: m1d buildStatic ztest; this zone stays on the old board (the other zones are not"
+   ],
+   "zone1px": [
+    0,
+    0
+   ],
+   "ztestpx": [
+    0,
+    0
+   ],
+   "pass": true
+  },
+  {
+   "name": "buildStatic throws in zone1 (zone 1 of 2)",
+   "firstTryPx": null,
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zone1:DROPPED static layer: m1d buildStatic zone1",
+    "ztest:ready"
+   ],
+   "lantern": {
+    "mean": 0.1,
+    "guard": "ok",
+    "drift": false
+   },
+   "waitersQueued": 0,
+   "plateLate": 0,
+   "pageErr": [],
+   "consoleErr": [
+    "console: EnvWorld: zone zone1: could not load static layer: m1d buildStatic zone1; this zone stays on the old board (the other zones are not"
+   ],
+   "zone1px": [
+    0,
+    0
+   ],
+   "ztestpx": [
+    0,
+    0
+   ],
+   "pass": true
+  },
+  {
+   "name": "plate late (waiter path), no fault: control",
+   "firstTryPx": null,
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zone1:ready",
+    "ztest:ready"
+   ],
+   "lantern": {
+    "mean": 0.1,
+    "guard": "ok",
+    "drift": false
+   },
+   "waitersQueued": 2,
+   "plateLate": 1,
+   "pageErr": [],
+   "consoleErr": [],
+   "zone1px": [
+    0,
+    0
+   ],
+   "ztestpx": [
+    0,
+    0
+   ],
+   "pass": true
+  },
+  {
+   "name": "plate late, zone1 waiter throws (the others still run)",
+   "firstTryPx": null,
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zone1:DROPPED plate waiter: m1d waiter zone1",
+    "ztest:ready"
+   ],
+   "lantern": {
+    "mean": 0.1,
+    "guard": "ok",
+    "drift": false
+   },
+   "waitersQueued": 2,
+   "plateLate": 1,
+   "pageErr": [],
+   "consoleErr": [
+    "console: EnvWorld: zone zone1: could not load plate waiter: m1d waiter zone1; this zone stays on the old board (the other zones are not affe"
+   ],
+   "zone1px": [
+    0,
+    0
+   ],
+   "ztestpx": [
+    0,
+    0
+   ],
+   "pass": true
+  },
+  {
+   "name": "buildSprites throws (fail closed)",
+   "firstTryPx": null,
+   "ready": false,
+   "failed": "the global load steps (m1d buildSprites)",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready"
+   ],
+   "lantern": {
+    "mean": 0.1,
+    "guard": "ok",
+    "drift": false
+   },
+   "waitersQueued": 0,
+   "plateLate": 0,
+   "pageErr": [],
+   "consoleErr": [
+    "console: EnvWorld: could not load the global load steps (m1d buildSprites); staying on the old board"
+   ],
+   "pass": true
+  },
+  {
+   "name": "lanternAlpha missing (fail loudly, env keeps its copy)",
+   "firstTryPx": null,
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zone1:ready",
+    "ztest:ready"
+   ],
+   "lantern": {
+    "mean": 0.1,
+    "guard": "DRIFT",
+    "drift": false
+   },
+   "waitersQueued": 0,
+   "plateLate": 0,
+   "pageErr": [],
+   "consoleErr": [
+    "console: EnvWorld: LANTERN GUARD: boardxl.js no longer exports lanternAlpha; the lantern constants of the env cannot follow them; the env ke"
+   ],
+   "zone1px": [
+    0,
+    0
+   ],
+   "ztestpx": [
+    0,
+    0
+   ],
+   "pass": true
+  }
+ ],
+ "lantern": [
+  {
+   "vp": "desktop",
+   "reducedMotionEmulated": false,
+   "guard": "ok",
+   "drift": false,
+   "mean": 0.1,
+   "probe00": 0.05,
+   "reduced": false,
+   "ready": true,
+   "pass": true
+  },
+  {
+   "vp": "phone",
+   "reducedMotionEmulated": false,
+   "guard": "ok",
+   "drift": false,
+   "mean": 0.1,
+   "probe00": 0.05,
+   "reduced": false,
+   "ready": true,
+   "pass": true
+  },
+  {
+   "vp": "desktop",
+   "reducedMotionEmulated": true,
+   "guard": "pending (the board is reduced)",
+   "drift": false,
+   "mean": 0.1,
+   "probe00": 0.1,
+   "reduced": true,
+   "ready": true,
+   "pass": true
+  }
+ ],
+ "evictions": {
+  "vp": "phone",
+  "steps": 1500,
+  "distinctCells": 82,
+  "atStart": {
+   "evictions": 0,
+   "cacheBuilds": 1
+  },
+  "atEnd": {
+   "evictions": 0,
+   "cacheBuilds": 1
+  },
+  "maxEvictions": 0,
+  "framesWithoutZone1Cache": 0,
+  "errs": [],
+  "pass": true
+ },
+ "baseStability": {
+  "base2": [
+   [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ]
+  ],
+  "base1": [
+   [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ]
+  ],
+  "baseT": [
+   [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ]
+  ]
+ },
+ "base": {
+  "base2": [
+   "zone1:true",
+   "ztest:true"
+  ],
+  "base1": [
+   "zone1:true"
+  ],
+  "baseT_zone1_404": [
+   "zone1:false",
+   "ztest:true"
+  ],
+  "reach": [
+   "zone1 reach 87 build 160 keep 640",
+   "ztest reach 87 build 160 keep 640"
+  ]
+ }
+}

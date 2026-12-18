@@ -1,0 +1,344 @@
+{
+ "md5": "2779e7d626fb8c09b074161b9c5362b2",
+ "tag": "v7c",
+ "rows": [
+  {
+   "list": "c3",
+   "i": 0,
+   "n": "hz = 5e-324 (denormal)",
+   "e": "accept",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c3",
+   "i": 1,
+   "n": "hz = 1e-300",
+   "e": "accept",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c3",
+   "i": 2,
+   "n": "amp_px = 5e-324",
+   "e": "accept",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c3",
+   "i": 3,
+   "n": "tilt_deg = 20",
+   "e": "accept",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c3",
+   "i": 4,
+   "n": "hz = 0.5000001",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (layer S15.motion.hz = 0.5000001 (allowed 0)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c3",
+   "i": 5,
+   "n": "amp_px = 12.0001",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (layer S15.motion.amp_px = 12.0001 (allowed)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c3",
+   "i": 6,
+   "n": "ph = 1.0574e308 (x1.7 just under max)",
+   "e": "accept",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (pool P03.rows.ph = 1.0574e+308 (allowed -1)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c3",
+   "i": 7,
+   "n": "ph = -1.0574e308",
+   "e": "accept",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (pool P03.cols.ph = -1.0574e+308 (allowed -)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c3",
+   "i": 8,
+   "n": "phx = 1e300 (accepted by validator)",
+   "e": "accept",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (pool P03.rows.phx = 1e+300 (allowed -10000)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c3",
+   "i": 9,
+   "n": "ph = 5e-324",
+   "e": "accept",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c3",
+   "i": 10,
+   "n": "capGlowRadius = 2 with scale hi",
+   "e": "accept",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c3",
+   "i": 11,
+   "n": "stem ampScale = 2 and amp_px = 12",
+   "e": "accept",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c3",
+   "i": 12,
+   "n": "rows+cols ax sum = 8.6 exactly",
+   "e": "accept",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c3",
+   "i": 13,
+   "n": "rows+cols ax sum = 8.6000001",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (pool P03: |rows.ax| + |cols.ax| = 8.600000)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c3",
+   "i": 14,
+   "n": "rows.ax = -4.3 cols.ax = 4.3 (abs sum 8.6)",
+   "e": "accept",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c3",
+   "i": 15,
+   "n": "rows.ax = 1e308, cols.ax = -1e308 (sum cancels?)",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (pool P03: |rows.ax| + |cols.ax| = Infinity)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c3",
+   "i": 16,
+   "n": "flash weight = 1, r = 400",
+   "e": "accept",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c3",
+   "i": 17,
+   "n": "vent clampX degenerate [x,x]",
+   "e": "accept",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c3",
+   "i": 18,
+   "n": "sheet period_ms = 2000",
+   "e": "accept",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c3",
+   "i": 19,
+   "n": "sheet period_ms = 1999",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (layer SN1.motion.period_ms = 1999 (allowed)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c3",
+   "i": 20,
+   "n": "two vents, second with laneAlpha 0.3",
+   "e": "accept",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c3",
+   "i": 21,
+   "n": "CONTROL zone1 vent glowAlpha 0.6 (z1 ROI MUST differ)",
+   "e": "accept",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c3",
+   "i": 22,
+   "n": "INDEX duplicate zone ids (whole page must stay old)",
+   "e": "drop",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c3",
+   "i": 23,
+   "n": "INDEX id with colon",
+   "e": "drop",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c3",
+   "i": 24,
+   "n": "INDEX entry without manifest",
+   "e": "drop",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c3",
+   "i": 25,
+   "n": "INDEX zones: [] ",
+   "e": "drop",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  }
+ ]
+}

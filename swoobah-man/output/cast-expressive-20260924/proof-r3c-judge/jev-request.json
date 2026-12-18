@@ -1,0 +1,15 @@
+{"model":"jev-latest",
+ "state":{"task":"Judge a baked animation proof for a maze game cast (cyan ghost + hooded thief) at 1x game size. User GO item 5: make the enthusiastic grin on the perk clearly visible and keep the difference between the calm smile and the enthusiastic reaction. Second question: did dropping the invisible far arm and removing the arm shadow halo on the thief side walk regress anything or remove the dark smudge in front of the reaching arm. Then pick the overall verdict.",
+  "observations":[
+   "Perk grin frames k30-k49 (20 frames, one swap in at k30 and one swap out at k50): R3c differs from R2 on 26-33 face px in every frame, max luma gain 169-184 (a near-white teeth strip inside a dark rim); 0 px differ on k28-29 and k50-52.",
+   "Calm smile (k10, k60), the o mouth (k26, k28), idle and float frames: R2 vs R3c max channel diff 12-21, 0 px above 25 (codec level): unchanged.",
+   "Visual at 1x x6 nearest: calm smile = thin dark curve; perk grin = open dark D with a white upper-teeth strip; wide eyes unchanged; same body, eyes, colours; no talking, the grin holds steady for 333 ms.",
+   "Taunt grin k251-k320 uses the same plate: 14-21 px differ on every sampled frame, teeth strip visible, reads as a cheeky open grin.",
+   "Thief side walk k98-k134 R3 vs R3c: diffs are codec level everywhere except the lower rim of the near arm stub: 3-19 px per frame, R3c lighter by 18-40 luma; the dark lump at the arm tip on the cloak front edge (k102-k104) is lighter; silhouette, hood tip, eye, bob identical; far-arm frames k114-k124 show no structural diff.",
+   "The stub underside reads slightly softer at k128-k132 but the stub is still readable in every frame.",
+   "Perf gate and real-DPR filtering are not measurable in a baked proof; they belong to the integration step."]},
+ "questions":{
+  "grin":{"type":"choice","instructions":"Is user GO item 5 met at 1x?","criteria":{"MET":"grin clearly more enthusiastic than the calm smile, same character, no flicker","PARTLY":"better but not clearly enthusiastic or the calm difference is weak","NOT_MET":"no visible gain or it breaks the character"}},
+  "thief":{"type":"choice","instructions":"Thief side walk after the far-arm drop and halo removal vs the previous round?","criteria":{"IMPROVED_NO_REGRESSION":"the dark smudge is lighter or gone and nothing else changed visibly","NO_VISIBLE_CHANGE":"nothing visible changed","REGRESSION":"something visible got worse"}},
+  "verdict":{"type":"choice","instructions":"Overall verdict for the proof","criteria":{"SHIP_TO_INTEGRATION":"all user GO items read at 1x; the remaining checks can only be done in the running game","NEEDS_A_NARROW_ROUND":"at least one GO item still fails at 1x in the baked proof"}},
+  "judgement_needed":{"type":"noul","instructions":"Does any remaining point need the user's taste call rather than a fixed norm?"}}}

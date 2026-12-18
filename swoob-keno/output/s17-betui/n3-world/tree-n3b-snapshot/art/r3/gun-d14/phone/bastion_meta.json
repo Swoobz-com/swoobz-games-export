@@ -1,0 +1,26 @@
+{
+ "bl": {
+  "png": "phone/bastion_bl.png",
+  "backdrop_rect": [
+   0,
+   1030,
+   540,
+   1536
+  ],
+  "anchor": "bottom-left corner of the sprite = screen bottom-left",
+  "layer_offset_rule": "carriage/occluder/barrel/basepatch keep their backdrop offsets minus (x0, y0)",
+  "water_keyed_pct": 13.2
+ },
+ "br": {
+  "png": "phone/bastion_br.png",
+  "backdrop_rect": [
+   2212,
+   1030,
+   2752,
+   1536
+  ],
+  "anchor": "bottom-right corner = screen bottom-right",
+  "layer_offset_rule": "carriage/occluder/barrel/basepatch keep their backdrop offsets minus (x0, y0)",
+  "water_keyed_pct": 14.1
+ }
+}

@@ -1,0 +1,9 @@
+persist_click_def fresh true/true/null | off false/false/0 | reload false/false/0 | on true/true/1 | reload true/true/1 | errs 0 0
+persist_keyN_def fresh true/true/null | off false/false/0 | reload false/false/0 | on true/true/1 | reload true/true/1 | errs 0 0
+blocked_methods_def throws SecurityError | fresh true/true/THROWS | clickOff false/false/THROWS | N on true/true/THROWS | off+reload true/true/THROWS | errs [] pe 0 msgs 1
+blocked_accessor_def throws SecurityError | fresh true/true/THROWS | clickOff false/false/THROWS | N on true/true/THROWS | off+reload true/true/THROWS | errs [] pe 0 msgs 1
+persist_click_env fresh true/true/null | off false/false/0 | reload false/false/0 | on true/true/1 | reload true/true/1 | errs 0 0
+persist_keyN_env fresh true/true/null | off false/false/0 | reload false/false/0 | on true/true/1 | reload true/true/1 | errs 0 0
+blocked_methods_env throws SecurityError | fresh true/true/THROWS | clickOff false/false/THROWS | N on true/true/THROWS | off+reload true/true/THROWS | errs [] pe 0 msgs 1
+blocked_accessor_env throws SecurityError | fresh true/true/THROWS | clickOff false/false/THROWS | N on true/true/THROWS | off+reload true/true/THROWS | errs [] pe 0 msgs 1
+lengths {"keys":["playCatch","playStart","playDot","playPower","playRopeDrop","playRopeLive","playCashout","playStrike","playStep","playSearch","playLunge","playWithdraw"],"n":12,"lens":[0,0,0,0,0,0,0,0,0,0,0,0],"allZero":true,"nonPlayKeys":["on:0","unlock:0","toggle:0","poll:1","__ctx:1"]}

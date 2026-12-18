@@ -1,0 +1,11 @@
+LAUNCH {"utc":"2026-09-23T12:53:49.073Z","treeMd5":"ade7362d8b37447756d702e7128b9265","servedMd5AssertedThisLaunch":"ade7362d8b37447756d702e7128b9265","chromeExeBeforeLaunch":1,"cpuLoad":100,"chromeArgs":["--window-size=1616,1020","--force-color-profile=srgb","--disable-lcd-text","--no-first-run","--disable-features=CalculateNativeWinOcclusion","--disable-backgrounding-occluded-windows","--disable-renderer-backgrounding","--disable-background-timer-throttling"],"chromeFlagsOk":true,"cast":"s41","viewport":"desktop-cached","query":"","kinds":["brokenwarm"],"held":false}
+SYMBOL s41 s41-census window.SwoobahXLPlay.__castS41 typeof=function grep=1
+SYMBOL s41 record-and-late-warm window.SwoobahXLPlay.__s41DispWarm typeof=function grep=4
+SYMBOL s41 cached-vs-direct-pair window.SwoobahXLPlay.__castS41().dispCache.off typeof=boolean grep=161
+SYMBOL s41 per-paint-source window.SwoobahXLPlay.__s41Drawn typeof=function grep=2
+SYMBOL s41 record-and-late-enumeration window.SwoobahCastS41.__sheets typeof=function grep=7
+PRESENT-AND-BROKEN {"cast":"s41","clause":"record-and-late-warm","symbol":"window.SwoobahXLPlay.__s41DispWarm","status":"RED present-and-broken","error":"PRODUCT brokenwarm control fired"}
+--- _probe-dispagree RED (control=brokenwarm) --- named N-A rows 0 wait rows 0
+  FAIL declared symbol PRESENT-AND-BROKEN: window.SwoobahXLPlay.__s41DispWarm threw on s41: PRODUCT brokenwarm control fired
+
+--- stderr ---

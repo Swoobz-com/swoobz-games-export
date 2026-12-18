@@ -1,0 +1,35 @@
+{
+  "verdict": "FAIL",
+  "round": 1,
+  "authority": "Read final-checks.json and supplement.json withdrawals before measurements.json. Raw exploratory detectors are not all accepted gate evidence.",
+  "refutations": [
+    {"claim":"Torso and physical head follow hip with smaller delayed motion", "result":"REFUTED", "measurement":"Torso 2.6978% H at 0.752ms; crown 2.7092% H at 0.6605ms; face alone front1.5056%/127.09ms, side1.4661%/111.19ms.","cause":"Legacy idle.deform schema is ignored by bundled Spine4.2 reader. Removing it yields identical RGBA at tested f0 and f1 for all skins. Correct schema is idle.attachments.<skin>.<slot>.<attachment>.deform.","control":"Verifier copy schema repair yields hip2.6532%, torso2.2631%/35.37ms, crown1.6759%/96.53ms; candidate unchanged."},
+    {"claim":"0.345% maximum landmark step describes visible motion", "result":"REFUTED as visible-motion maximum", "measurement":"Own isolated hem 2D template translations max0.476006% H; named isolated eye/mouth centroids <=0.206561%; chromatic body-band centroid <=0.383070%. These accepted measurements remain below0.5%.","cause":"Maker measures diagnostic bone dots, not rendered features."},
+    {"claim":"All period digits independently established by 60 renders", "result":"REFUTED precision only", "measurement":"Autocorrelation peak51 frames =1.700s; only9 overlapping samples. Local quadratic interpolation1.69568s is not reliable extra precision. Independent continued-clock render differs from modulo-reset sequence by up to12/255.","cause":"Maker resets phase modulo51, manufactures the repeat, and fits diagnostic dots."},
+    {"claim":"face-scale compression demonstrates +/-3-5 degrees yaw", "result":"FAIL", "measurement":"Width ratio0.949806 front/0.949757 side vs frontal orthographic cosine5deg0.996195; visual squeeze. Maker itself disclosed axis uncalibrated."}
+  ],
+  "accepted_gates": {
+    "period": "PASS at30fps resolution, 1.700s peak51; approximate1.7s target",
+    "hip": "PASS under half-stroke interpretation and +/-0.1 percentage point engineering tolerance:2.716% vs2.7%; full stroke5.432%, so full-stroke reading FAIL; gate text ambiguous",
+    "head": "FAIL physical crown all skins; face-only front/side PASS target1.5+/-0.1% and100-150ms",
+    "torso_follow": "FAIL:0.752ms not meaningful sequential follow; proposed minimumone30fps frame33.3ms",
+    "chain": "PASS six weighted segments, independent physics run; rendered bands positive adjacent delay50.87-58.00ms, amplitude ratio0.9812-0.9875. Not identical to61ms bone-center claim because bands mix adjacent weights.",
+    "landmark_step": "PASS accepted measured landmark set max0.476006%<0.5%; not a guarantee over every untracked material point",
+    "silhouette_step": "PASS high-resolution alpha128 boundary0.444444%, interpolated alpha127.5 contour0.445497%; FAIL literal delivery binary movement0.888889%. Resolution makes literal binary gate unfit for subpixel limit.",
+    "loop_delivery": "PASS geometric50->0 contour0.445497%; f0/f50 should not be identical. RGBA maxdifference123, changedpixels8513/8500/8435. Runtime exactphase repeat FAIL ownf51 vsf0 max12/255, threshold0; distinguish from delivered51-cell strip repeat.",
+    "matte": "FAIL all skins:99.68206max,99.43441max-framep99.9; own eye-excluded matte isolation alpha>=250; target85. Original matte max99.97517 at600x560 confirms inherited failure.",
+    "identity": "PASS alpha128 setupIoU0.999993161 vs old currentS41 setup rendered atsame fixedcamera; alpha>0 IoU1.0. Alpha250 opacityIoU0.96246-0.96622 is mesh-AA opacity, not silhouette.",
+    "ground": "PASS zero alpha at/belowrow130 all60frames, lastoccupiedrow122",
+    "delivery": "PASS3x7650x140 strips,51cells150x140,60PNGsper skin, strips byte-equal first51cells. Root75x130 follows fixed render transform;2.5x equals150/60nominal cell contract, not an anatomical landmark recoverable fromPNG. H112.5px=45boardpx. Ownfull matches suppliedhi exactly and downsample matchesdelivery exactly; cameraoffset0px."
+  },
+  "eye_findings": {
+    "yaw":"FAIL:face width min/max0.9498 vs proposed>=0.9962 forfrontal5degree orthographic rotation; cosine is calibration reference, not proof of physical angle. Review signed face-center and rim asymmetry after schemafix; back has noface.",
+    "seams":"PASS proposed Laplacianratio<=1.2 and no new detectedHough lines:1.02471 and0old/0new in statedbodyROI. Fine diagonals visible inhigh-resolutioncrop; these metrics do not prove seams absent elsewhere."
+  },
+  "rulings": ["2.7% side amplitude lacks half-vs-fullstroke definition; usehalf-stroke and state fullstroke5.432%.","One150x140deliverypixel/112.5figureheight=0.888889%; sub0.5%limit must use subpixel boundary motion, notbinary pixel occupancy.","Lstar85 conflicts with unchangednear-white material. Peaklinear luminancegain<=0.665528 (33.447%reduction) would meet ceiling; prefer local specular repaint preservingbodyalpha rather than dimmingtheentirecyan.","Generated Blender reference equivalence and browser60fps recording remain unverified andoutofscope per no-browser instruction."],
+  "visual_review":"On the delivered4xstrip the cyan identity,clear floor and modest sway survive. The face narrows within a crown thattravels withthehips ratherthan trailingthem; it reads assqueezing/sliding facialfeatures,not a signedturn. The rounded skirt shows delayedlateral follow-through. Chest,crown andhem retain hardwhite glossyspots. Fine meshdiagonals arevisible in the largerrawcrop but muchweaker on delivery.",
+  "backlog": ["Repairattachmentdeform schema,then calibrate visiblecrown1.676%/96.53mstoward1.5%/100-150ms; torso35.37ms toward60ms.","Repaint/localcompress specularpeaks byatleast33.45%linear luminance toLstar<=85,preservealpha.","Reduceunmotivatedfacewidth modulation5.02%toward<=0.38%,then addcoherent signedface/rim yawcue;review at4x.","Replace modulo-reset verification withcontinued-clock sampling; exactphaseRGBAdelta12->0, retain adjacentseamcontour<0.5%.","Keep subpixelcontourgateandmateriallandmarks; improve premultipliedmesh-AA soopaque-setupIoU0.962-0.966approaches0.98withoutalteringalpha128silhouette."],
+  "report_file_policy":"No GATE-VERDICT.md written because developer forbids reportMarkdown. Results returned in final message; all candidate-local outputs under verify only.",
+  "md5_before":"455f15c0e54bbeb6eb972ef5fbeddbc4",
+  "md5_after":"455f15c0e54bbeb6eb972ef5fbeddbc4"
+}

@@ -1,0 +1,701 @@
+{
+  "rig": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\output\\spine-s46\\cyan\\cyan.json",
+  "round": 4,
+  "verdict": "PASS",
+  "scope": "Requested R4 raster repair and retained-gate spot checks, not whole S46 or installation acceptance. Second verifier agreement outstanding.",
+  "ready_for_TIM_visual_approval": true,
+  "installation_authorized": false,
+  "md5_before": "57e08ebb21b6fb83c622c5e2b8c37ee1",
+  "md5_after": "57e08ebb21b6fb83c622c5e2b8c37ee1",
+  "build_log_substitute": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\output\\spine-s46\\cyan\\r4\\final-report.json",
+  "spec": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\output\\verify-s45\\r2\\S46-PLAN.md sections0 and4.3-4.10 plus round4 dispatch",
+  "reference_measure_files": [
+    "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\output\\spine-s46\\cyan\\verify\\round3\\measurements.json",
+    "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\output\\spine-s46\\cyan\\verify\\round3\\GATE-VERDICT.json"
+  ],
+  "reference_caveat": "No reference-video teardown measure files supplied. S41 setup independently rendered; no new video-equivalence claim.",
+  "definitions": {
+    "camera": "600x560 root(300,520), scale5; delivered4x premultiplied box to150x140",
+    "window": "f0..50; repeat f0..51 versus f51..102; persistent four120Hz steps per30Hz frame",
+    "height": "H450 hi-res =112.5 delivered =45 boardpx; opaque setup bbox height; no cell-height denominator",
+    "masks": "body alpha>0 AND chroma>40 for diagnostics; motion alpha-weighted isolated body; bright core premultiplied Rec709 L>220; energy=sum L; bbox alpha>0",
+    "face_mask": "fresh isolation of shipped slots matching eye|pupil|mouth including eyelids; delivery mask alpha>0, no heuristic; composite alpha>=250",
+    "seams": "premultiplied Rec709 absolute4-neighbor Laplacian torso x230:370 y270:340; delivery x57:93 y67:85; same S41 baseline; Hough Canny5/15 horizontal>=35 hi or9 delivery",
+    "fidelity": "delivered SHIPPED frames versus freshly rendered installed stock library, premultiplied4x BOX reduction; alpha>=128; f0..50;intersection/union; no registration adjustment",
+    "independence": "bottom35 silhouette anchored y332.5:490 six fractional-area bins; adjacent phase>5ms or amplitude change>.2%; rigid repeated-track control must count1",
+    "r3_mask": "common full alpha>=128, eroded square9x9 hi or5x5 delivery; independent of maker mask; compare all RGBA",
+    "stock_mask": "common isolated body alpha>=250 eroded9x9; each posed triangle edge excluded7px stroke; all RGBA; NOT a whole-body identity claim",
+    "join": "full premultiplied Rec709 four-neighbor Laplacian ROI x210:390 y360:400 hi and x52:98 y90:100 delivery; ratio to R3 and S41; threshold <=1.25; R3 join RGBA must be zero"
+  },
+  "provenance": {
+    "fresh_stock": true,
+    "installed_MCP_code_export_only_match": true,
+    "method": "Direct stock loadSkeleton/drawSkeleton calls via export-only adapter, not MCP RPC. Fixed root300,520 scale5; no camera adjustment. structuredClone candidate for isolations; shipped slots relisted.",
+    "own_instrument": "New coverage_measure.py, own prior round3 retained instrument with round4 renderer path substitution. No maker measure imports.",
+    "hi_size": [
+      600,
+      560
+    ],
+    "delivery_size": [
+      150,
+      140
+    ],
+    "frames": 153,
+    "isolations": [
+      "body",
+      "hem",
+      "face",
+      "nodeform"
+    ]
+  },
+  "refutations": [],
+  "gates_per_skin": {
+    "front": {
+      "silhouette_delivery": {
+        "ours": {
+          "min_IoU": 0.9998902546093064,
+          "max_disagreement": 1,
+          "nonzero_frames": [
+            2,
+            4,
+            9,
+            23
+          ],
+          "zero_frames": 47
+        },
+        "maker": {
+          "min_IoU": 0.9998902546093064,
+          "max_disagreement": 1
+        },
+        "threshold": "IoU>=.999;claimmax<=1",
+        "status": "PASS",
+        "layer_window_denominator": "full shipped150x140 alpha>=128;f0..50;fresh stock intersection/union"
+      },
+      "r3_interior_RGBA": {
+        "ours": [
+          0,
+          0
+        ],
+        "maker": 0,
+        "threshold": "RGBA=0",
+        "status": "PASS",
+        "layer_window_denominator": "common full alpha>=128, eroded square9x9 hi or5x5 delivery; independent of maker mask; compare all RGBA;all51frames"
+      },
+      "stock_interior_RGBA": {
+        "ours": 1,
+        "maker": 1,
+        "threshold": "RGBA<=1",
+        "status": "PASS",
+        "layer_window_denominator": "common isolated body alpha>=250 eroded9x9; each posed triangle edge excluded7px stroke; all RGBA; NOT a whole-body identity claim;all51frames;minimum3670pixels/frame"
+      },
+      "delivered_pixels": {
+        "ours": [
+          0,
+          0
+        ],
+        "maker": 0,
+        "threshold": "RGBA=0",
+        "status": "PASS",
+        "layer_window_denominator": "fresh custom downsample versus shipped51frames;all7650x140sheetcells versusframes"
+      },
+      "hem_join": {
+        "ours": {
+          "RGBA_vs_r3": 0,
+          "hi_lap_ratio_S41": [
+            0.9660044616156741,
+            1.0695997742359145
+          ],
+          "delivery_lap_ratio_S41": [
+            0.9530777422749971,
+            1.0866664412588485
+          ]
+        },
+        "maker": "no new artefact",
+        "threshold": "R3RGBA=0;Laplacian<=1.25xS41",
+        "status": "PASS",
+        "layer_window_denominator": "full premultiplied Rec709 four-neighbor Laplacian ROI x210:390 y360:400 hi and x52:98 y90:100 delivery; ratio to R3 and S41; threshold <=1.25; R3 join RGBA must be zero;all51frames;UVv1 bodycut y379.19 atf0"
+      },
+      "hip": {
+        "ours": 2.5841637280803287,
+        "maker": 2.584,
+        "threshold": "2.2..3.2%H",
+        "status": "PASS",
+        "layer_window_denominator": "bodyalpha centroid;hip259:349/head40:175;halfstroke/H450;f0..50"
+      },
+      "head": {
+        "ours": 1.5461591762876183,
+        "maker": 1.546,
+        "threshold": "1.1..1.9%H",
+        "status": "PASS",
+        "layer_window_denominator": "bodyalpha centroid;hip259:349/head40:175;halfstroke/H450;f0..50"
+      },
+      "head_lag": {
+        "ours": 101.96468344471056,
+        "maker": 102,
+        "threshold": "100..150ms",
+        "status": "PASS",
+        "layer_window_denominator": "bodyhead40:175 versus ruledgroundhip259:349;51framefundamentalphase;period1700ms"
+      },
+      "matte": {
+        "ours": {
+          "max_Lstar": 80.71907076241399,
+          "pixels_gt85": 0
+        },
+        "maker": 80.72,
+        "threshold": "L*<=85",
+        "status": "PASS",
+        "layer_window_denominator": "fresh isolation of shipped slots matching eye|pupil|mouth including eyelids; delivery mask alpha>0, no heuristic; composite alpha>=250;f0..50;sRGBlinearized D65CIELAB"
+      },
+      "repeat": {
+        "ours": [
+          0,
+          true
+        ],
+        "maker": 0,
+        "threshold": "RGBA=0;PNGbytes identical",
+        "status": "PASS",
+        "layer_window_denominator": "fullpersistent103frames;52pairs f0..51 versusf51..102;period1.7s"
+      },
+      "ground": {
+        "ours": 0,
+        "maker": 0,
+        "threshold": "0pixels",
+        "status": "PASS",
+        "layer_window_denominator": "fullalpha>0 rows>=520;103frames;deliveryroot130"
+      },
+      "six_bands": {
+        "ours": 6,
+        "maker": 6,
+        "threshold": "6",
+        "status": "PASS",
+        "layer_window_denominator": "bottom35 silhouette anchored y332.5:490 six fractional-area bins; adjacent phase>5ms or amplitude change>.2%; rigid repeated-track control must count1;f0..50;not new physicalprovenance verification"
+      },
+      "step": {
+        "ours": [
+          0.33712027014799634,
+          0.44710178078245616
+        ],
+        "maker": [
+          0.337,
+          0.447
+        ],
+        "threshold": "<.5%H",
+        "status": "PASS",
+        "layer_window_denominator": "bodycentroids and fullalpha127.5Hausdorff;51stepsincludingwrap;H450"
+      },
+      "turning_rim": {
+        "ours": {
+          "widths_delivery_px_f0_f13_f38": [
+            [
+              3.0614976782893053,
+              2.752592392440438
+            ],
+            [
+              2.5227774693844607,
+              3.06440357862569
+            ],
+            [
+              3.4324027020227548,
+              2.4703269482630916
+            ]
+          ],
+          "percent_f13": [
+            -17.596623140536536,
+            11.327909902010646
+          ],
+          "percent_f38": [
+            12.115149600266983,
+            -10.254531144986956
+          ]
+        },
+        "maker": [
+          12.1,
+          11.3
+        ],
+        "threshold": "near>=10%;far<=-10%",
+        "status": "PASS",
+        "layer_window_denominator": "bodyrows180:260;L*60..65softwidth;first35pxfromalpha128edge;f13/f38relativef0"
+      },
+      "seams": {
+        "ours": {
+          "hi": {
+            "reference_lap": 1.683769941329956,
+            "ratio_range": [
+              0.7826824990304072,
+              0.8338941325015297
+            ],
+            "horizontal_lines_max": 0
+          },
+          "delivered": {
+            "reference_lap": 2.9269800186157227,
+            "ratio_range": [
+              0.6620130468880583,
+              0.7516054876234906
+            ],
+            "horizontal_lines_max": 1
+          }
+        },
+        "maker": 0.752,
+        "threshold": "Laplacian<=1.25xS41",
+        "status": "PASS",
+        "layer_window_denominator": "premultiplied Rec709 absolute4-neighbor Laplacian torso x230:370 y270:340; delivery x57:93 y67:85; same S41 baseline; Hough Canny5/15 horizontal>=35 hi or9 delivery;f0..50"
+      },
+      "setup_S41": {
+        "ours": 0.9997059406820809,
+        "maker": 0.999706,
+        "threshold": "IoU>=.998",
+        "status": "PASS",
+        "layer_window_denominator": "fullsetupalpha128 versusfreshS41setup;intersection/union"
+      }
+    },
+    "side": {
+      "silhouette_delivery": {
+        "ours": {
+          "min_IoU": 0.9998902546093064,
+          "max_disagreement": 1,
+          "nonzero_frames": [
+            2,
+            4,
+            9,
+            23
+          ],
+          "zero_frames": 47
+        },
+        "maker": {
+          "min_IoU": 0.9998902546093064,
+          "max_disagreement": 1
+        },
+        "threshold": "IoU>=.999;claimmax<=1",
+        "status": "PASS",
+        "layer_window_denominator": "full shipped150x140 alpha>=128;f0..50;fresh stock intersection/union"
+      },
+      "r3_interior_RGBA": {
+        "ours": [
+          0,
+          0
+        ],
+        "maker": 0,
+        "threshold": "RGBA=0",
+        "status": "PASS",
+        "layer_window_denominator": "common full alpha>=128, eroded square9x9 hi or5x5 delivery; independent of maker mask; compare all RGBA;all51frames"
+      },
+      "stock_interior_RGBA": {
+        "ours": 1,
+        "maker": 1,
+        "threshold": "RGBA<=1",
+        "status": "PASS",
+        "layer_window_denominator": "common isolated body alpha>=250 eroded9x9; each posed triangle edge excluded7px stroke; all RGBA; NOT a whole-body identity claim;all51frames;minimum3670pixels/frame"
+      },
+      "delivered_pixels": {
+        "ours": [
+          0,
+          0
+        ],
+        "maker": 0,
+        "threshold": "RGBA=0",
+        "status": "PASS",
+        "layer_window_denominator": "fresh custom downsample versus shipped51frames;all7650x140sheetcells versusframes"
+      },
+      "hem_join": {
+        "ours": {
+          "RGBA_vs_r3": 0,
+          "hi_lap_ratio_S41": [
+            0.9660044616156741,
+            1.0695997742359145
+          ],
+          "delivery_lap_ratio_S41": [
+            0.9530777422749971,
+            1.0866664412588485
+          ]
+        },
+        "maker": "no new artefact",
+        "threshold": "R3RGBA=0;Laplacian<=1.25xS41",
+        "status": "PASS",
+        "layer_window_denominator": "full premultiplied Rec709 four-neighbor Laplacian ROI x210:390 y360:400 hi and x52:98 y90:100 delivery; ratio to R3 and S41; threshold <=1.25; R3 join RGBA must be zero;all51frames;UVv1 bodycut y379.19 atf0"
+      },
+      "hip": {
+        "ours": 2.5841637280803287,
+        "maker": 2.584,
+        "threshold": "2.2..3.2%H",
+        "status": "PASS",
+        "layer_window_denominator": "bodyalpha centroid;hip259:349/head40:175;halfstroke/H450;f0..50"
+      },
+      "head": {
+        "ours": 1.5461591762876183,
+        "maker": 1.546,
+        "threshold": "1.1..1.9%H",
+        "status": "PASS",
+        "layer_window_denominator": "bodyalpha centroid;hip259:349/head40:175;halfstroke/H450;f0..50"
+      },
+      "head_lag": {
+        "ours": 101.96468344471056,
+        "maker": 102,
+        "threshold": "100..150ms",
+        "status": "PASS",
+        "layer_window_denominator": "bodyhead40:175 versus ruledgroundhip259:349;51framefundamentalphase;period1700ms"
+      },
+      "matte": {
+        "ours": {
+          "max_Lstar": 80.71907076241399,
+          "pixels_gt85": 0
+        },
+        "maker": 80.72,
+        "threshold": "L*<=85",
+        "status": "PASS",
+        "layer_window_denominator": "fresh isolation of shipped slots matching eye|pupil|mouth including eyelids; delivery mask alpha>0, no heuristic; composite alpha>=250;f0..50;sRGBlinearized D65CIELAB"
+      },
+      "repeat": {
+        "ours": [
+          0,
+          true
+        ],
+        "maker": 0,
+        "threshold": "RGBA=0;PNGbytes identical",
+        "status": "PASS",
+        "layer_window_denominator": "fullpersistent103frames;52pairs f0..51 versusf51..102;period1.7s"
+      },
+      "ground": {
+        "ours": 0,
+        "maker": 0,
+        "threshold": "0pixels",
+        "status": "PASS",
+        "layer_window_denominator": "fullalpha>0 rows>=520;103frames;deliveryroot130"
+      },
+      "six_bands": {
+        "ours": 6,
+        "maker": 6,
+        "threshold": "6",
+        "status": "PASS",
+        "layer_window_denominator": "bottom35 silhouette anchored y332.5:490 six fractional-area bins; adjacent phase>5ms or amplitude change>.2%; rigid repeated-track control must count1;f0..50;not new physicalprovenance verification"
+      },
+      "step": {
+        "ours": [
+          0.33712027014799634,
+          0.44710178078245616
+        ],
+        "maker": [
+          0.337,
+          0.447
+        ],
+        "threshold": "<.5%H",
+        "status": "PASS",
+        "layer_window_denominator": "bodycentroids and fullalpha127.5Hausdorff;51stepsincludingwrap;H450"
+      },
+      "turning_rim": {
+        "ours": {
+          "widths_delivery_px_f0_f13_f38": [
+            [
+              3.0614976782893053,
+              2.752592392440438
+            ],
+            [
+              2.5227774693844607,
+              3.06440357862569
+            ],
+            [
+              3.4324027020227548,
+              2.4703269482630916
+            ]
+          ],
+          "percent_f13": [
+            -17.596623140536536,
+            11.327909902010646
+          ],
+          "percent_f38": [
+            12.115149600266983,
+            -10.254531144986956
+          ]
+        },
+        "maker": [
+          12.1,
+          11.3
+        ],
+        "threshold": "near>=10%;far<=-10%",
+        "status": "PASS",
+        "layer_window_denominator": "bodyrows180:260;L*60..65softwidth;first35pxfromalpha128edge;f13/f38relativef0"
+      },
+      "seams": {
+        "ours": {
+          "hi": {
+            "reference_lap": 1.683769941329956,
+            "ratio_range": [
+              0.7826824990304072,
+              0.8338941325015297
+            ],
+            "horizontal_lines_max": 0
+          },
+          "delivered": {
+            "reference_lap": 2.9269800186157227,
+            "ratio_range": [
+              0.6620130468880583,
+              0.7516054876234906
+            ],
+            "horizontal_lines_max": 1
+          }
+        },
+        "maker": 0.752,
+        "threshold": "Laplacian<=1.25xS41",
+        "status": "PASS",
+        "layer_window_denominator": "premultiplied Rec709 absolute4-neighbor Laplacian torso x230:370 y270:340; delivery x57:93 y67:85; same S41 baseline; Hough Canny5/15 horizontal>=35 hi or9 delivery;f0..50"
+      },
+      "setup_S41": {
+        "ours": 0.9997059406820809,
+        "maker": 0.999706,
+        "threshold": "IoU>=.998",
+        "status": "PASS",
+        "layer_window_denominator": "fullsetupalpha128 versusfreshS41setup;intersection/union"
+      }
+    },
+    "back": {
+      "silhouette_delivery": {
+        "ours": {
+          "min_IoU": 0.9998902546093064,
+          "max_disagreement": 1,
+          "nonzero_frames": [
+            2,
+            4,
+            9,
+            23
+          ],
+          "zero_frames": 47
+        },
+        "maker": {
+          "min_IoU": 0.9998902546093064,
+          "max_disagreement": 1
+        },
+        "threshold": "IoU>=.999;claimmax<=1",
+        "status": "PASS",
+        "layer_window_denominator": "full shipped150x140 alpha>=128;f0..50;fresh stock intersection/union"
+      },
+      "r3_interior_RGBA": {
+        "ours": [
+          0,
+          0
+        ],
+        "maker": 0,
+        "threshold": "RGBA=0",
+        "status": "PASS",
+        "layer_window_denominator": "common full alpha>=128, eroded square9x9 hi or5x5 delivery; independent of maker mask; compare all RGBA;all51frames"
+      },
+      "stock_interior_RGBA": {
+        "ours": 1,
+        "maker": 1,
+        "threshold": "RGBA<=1",
+        "status": "PASS",
+        "layer_window_denominator": "common isolated body alpha>=250 eroded9x9; each posed triangle edge excluded7px stroke; all RGBA; NOT a whole-body identity claim;all51frames;minimum3670pixels/frame"
+      },
+      "delivered_pixels": {
+        "ours": [
+          0,
+          0
+        ],
+        "maker": 0,
+        "threshold": "RGBA=0",
+        "status": "PASS",
+        "layer_window_denominator": "fresh custom downsample versus shipped51frames;all7650x140sheetcells versusframes"
+      },
+      "hem_join": {
+        "ours": {
+          "RGBA_vs_r3": 0,
+          "hi_lap_ratio_S41": [
+            0.9660044616156741,
+            1.0695997742359145
+          ],
+          "delivery_lap_ratio_S41": [
+            0.9530777422749971,
+            1.0866664412588485
+          ]
+        },
+        "maker": "no new artefact",
+        "threshold": "R3RGBA=0;Laplacian<=1.25xS41",
+        "status": "PASS",
+        "layer_window_denominator": "full premultiplied Rec709 four-neighbor Laplacian ROI x210:390 y360:400 hi and x52:98 y90:100 delivery; ratio to R3 and S41; threshold <=1.25; R3 join RGBA must be zero;all51frames;UVv1 bodycut y379.19 atf0"
+      },
+      "hip": {
+        "ours": 2.5841637280803287,
+        "maker": 2.584,
+        "threshold": "2.2..3.2%H",
+        "status": "PASS",
+        "layer_window_denominator": "bodyalpha centroid;hip259:349/head40:175;halfstroke/H450;f0..50"
+      },
+      "head": {
+        "ours": 1.5461591762876183,
+        "maker": 1.546,
+        "threshold": "1.1..1.9%H",
+        "status": "PASS",
+        "layer_window_denominator": "bodyalpha centroid;hip259:349/head40:175;halfstroke/H450;f0..50"
+      },
+      "head_lag": {
+        "ours": 101.96468344471056,
+        "maker": 102,
+        "threshold": "100..150ms",
+        "status": "PASS",
+        "layer_window_denominator": "bodyhead40:175 versus ruledgroundhip259:349;51framefundamentalphase;period1700ms"
+      },
+      "matte": {
+        "ours": {
+          "max_Lstar": 80.71907076241399,
+          "pixels_gt85": 0
+        },
+        "maker": 80.72,
+        "threshold": "L*<=85",
+        "status": "PASS",
+        "layer_window_denominator": "fresh isolation of shipped slots matching eye|pupil|mouth including eyelids; delivery mask alpha>0, no heuristic; composite alpha>=250;f0..50;sRGBlinearized D65CIELAB"
+      },
+      "repeat": {
+        "ours": [
+          0,
+          true
+        ],
+        "maker": 0,
+        "threshold": "RGBA=0;PNGbytes identical",
+        "status": "PASS",
+        "layer_window_denominator": "fullpersistent103frames;52pairs f0..51 versusf51..102;period1.7s"
+      },
+      "ground": {
+        "ours": 0,
+        "maker": 0,
+        "threshold": "0pixels",
+        "status": "PASS",
+        "layer_window_denominator": "fullalpha>0 rows>=520;103frames;deliveryroot130"
+      },
+      "six_bands": {
+        "ours": 6,
+        "maker": 6,
+        "threshold": "6",
+        "status": "PASS",
+        "layer_window_denominator": "bottom35 silhouette anchored y332.5:490 six fractional-area bins; adjacent phase>5ms or amplitude change>.2%; rigid repeated-track control must count1;f0..50;not new physicalprovenance verification"
+      },
+      "step": {
+        "ours": [
+          0.33712027014799634,
+          0.44710178078245616
+        ],
+        "maker": [
+          0.337,
+          0.447
+        ],
+        "threshold": "<.5%H",
+        "status": "PASS",
+        "layer_window_denominator": "bodycentroids and fullalpha127.5Hausdorff;51stepsincludingwrap;H450"
+      },
+      "turning_rim": {
+        "ours": {
+          "widths_delivery_px_f0_f13_f38": [
+            [
+              3.0614976782893053,
+              2.752592392440438
+            ],
+            [
+              2.5227774693844607,
+              3.06440357862569
+            ],
+            [
+              3.4324027020227548,
+              2.4703269482630916
+            ]
+          ],
+          "percent_f13": [
+            -17.596623140536536,
+            11.327909902010646
+          ],
+          "percent_f38": [
+            12.115149600266983,
+            -10.254531144986956
+          ]
+        },
+        "maker": [
+          12.1,
+          11.3
+        ],
+        "threshold": "near>=10%;far<=-10%",
+        "status": "PASS",
+        "layer_window_denominator": "bodyrows180:260;L*60..65softwidth;first35pxfromalpha128edge;f13/f38relativef0"
+      },
+      "seams": {
+        "ours": {
+          "hi": {
+            "reference_lap": 1.683769941329956,
+            "ratio_range": [
+              0.7826824990304072,
+              0.8338941325015297
+            ],
+            "horizontal_lines_max": 0
+          },
+          "delivered": {
+            "reference_lap": 2.9269800186157227,
+            "ratio_range": [
+              0.6620130468880583,
+              0.7516054876234906
+            ],
+            "horizontal_lines_max": 1
+          }
+        },
+        "maker": 0.752,
+        "threshold": "Laplacian<=1.25xS41",
+        "status": "PASS",
+        "layer_window_denominator": "premultiplied Rec709 absolute4-neighbor Laplacian torso x230:370 y270:340; delivery x57:93 y67:85; same S41 baseline; Hough Canny5/15 horizontal>=35 hi or9 delivery;f0..50"
+      },
+      "setup_S41": {
+        "ours": 0.9997059406820809,
+        "maker": 0.999706,
+        "threshold": "IoU>=.998",
+        "status": "PASS",
+        "layer_window_denominator": "fullsetupalpha128 versusfreshS41setup;intersection/union"
+      }
+    }
+  },
+  "confirmed_claims": "Requested R4 numeric claims reproduced at stated masks/windows. No new maker refutations.",
+  "rulings": [
+    "Fidelity gate is delivered full composite. Body-only hiIoU0.996738746 includes deliberately excluded internalcut hidden byhem;do not repair that by copying stocktriangleholes.",
+    "Groundhip lag101.964683ms passes;bottomanchored alternative87.146284ms fails100..150 but is not ruledgate. No retiming.",
+    "Short horizontal highlight detections remain:1line onf3/f12 atdelivery;literalzero does not reproduce but repeatedmeshgrid absent and roughness passes.",
+    "Unchanged skeleton does not imply unchanged alpha-centroid measurements after coverage changes.",
+    "Six-band response is baked;live physicaldamping/provenance retained from round3,not re-certified."
+  ],
+  "eye_findings": {
+    "E1": {
+      "value": "join max1.086666441xS41delivery;0RGBA versusR3;no open join in4xstrip",
+      "threshold": "Laplacian<=1.25;no new visible seam",
+      "status": "PASS"
+    },
+    "E2": {
+      "value": "torso max0.751605488xS41;contourstep0.447101781%H;near-rim+12.115/+11.328%;no repeated meshbands or pinch in inspected8phases/skin",
+      "threshold": "roughness<=1.25;step<.5%H;near-rim>=10%;no visual banding/pinch",
+      "status": "PASS"
+    }
+  },
+  "visual_review": "Viewed whole-cycle4x front,side,back and join comparison. Broad belly shading stays soft; face and rim asymmetry support restrained turning while lower contour trails. No open join, repeated mesh bands or new pinch appears. A short flat belly-highlight segment and back-skin socket shading remain inherited art features,not new coverage damage. Sampled strip review,not claimed real-time playback.",
+  "backlog_ranked": [
+    "1:TIM visual approval before any installation.",
+    "2:Required second verifier agreement outstanding.",
+    "3:Preserve R4 rasterizer and2.5xdelivery recipe;stockpreview retains interiortriangle seams.",
+    "4:HANDOFF onepixel residual f2/4/9/23 per skin;141/153frames exactsilhouette;no deformationfix indicated.",
+    "5:HANDOFF ground/bottomlag101.965/87.146ms,short-highlight detectorresidual,and baked-only damping scope."
+  ],
+  "self_evaluation": {
+    "Task": "Adversarial cyan idle round4 verification",
+    "Outcome": "PASS dispatchedtechnicalgates;visualapproval andsecondverifier outstanding",
+    "What I did right": "Freshstock/candidate isolations;153frames andactualsheetcells;independent erosion andRGBA;allskinstrips viewed.",
+    "What I did wrong": "Overbroadfilesystem discovery;largeBashheredocs failed so usedWritefallback;defaultskinattachmentquery failed then corrected.",
+    "Next steps": "Present toTIM;preserve source/adapter;obtainsecondverifier.",
+    "Improved Input (for next time)": "Preload installedrendererpath,exportadapter,ruledbodybands andr3verifierpaths;requireRGBA andsheetcellidentity.",
+    "durable_lesson": "Coverage-only updates shift alpha-centroidlag without deformation changes.",
+    "memory_constraint": "Self-evaluation stored in authorizedJSON;no reportMarkdown written under finaldeveloperrestriction."
+  },
+  "evidence": [
+    "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\output\\spine-s46\\cyan\\verify\\round4\\coverage_measure.py",
+    "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\output\\spine-s46\\cyan\\verify\\round4\\cyan_measure.py",
+    "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\output\\spine-s46\\cyan\\verify\\round4\\render.mjs",
+    "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\output\\spine-s46\\cyan\\verify\\round4\\geometry.mjs",
+    "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\output\\spine-s46\\cyan\\verify\\round4\\coverage-per-frame.csv",
+    "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\output\\spine-s46\\cyan\\verify\\round4\\coverage-measurements.json",
+    "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\output\\spine-s46\\cyan\\verify\\round4\\measurements.json",
+    "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\output\\spine-s46\\cyan\\verify\\round4\\sheet-check.json",
+    "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\output\\spine-s46\\cyan\\verify\\round4\\join.json",
+    "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\output\\spine-s46\\cyan\\verify\\round4\\whole-cycle-4x-front.png",
+    "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\output\\spine-s46\\cyan\\verify\\round4\\whole-cycle-4x-side.png",
+    "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\output\\spine-s46\\cyan\\verify\\round4\\whole-cycle-4x-back.png",
+    "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\output\\spine-s46\\cyan\\verify\\round4\\join-4x-side.png"
+  ]
+}

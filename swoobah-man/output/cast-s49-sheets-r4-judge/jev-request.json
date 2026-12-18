@@ -1,0 +1,16 @@
+{"model":"jev-latest",
+ "state":{"task":"Re-judge a narrow round of a baked 1x animation proof for a maze game thief (hooded, sneaky). Four fixes were asked after the previous round. Pick the overall verdict: READY for integration, or NEEDS A NARROW ROUND. A separate gate agent handles static art-edge (plate) rows; not counted here.",
+  "observations":[
+   "Standing hit: frames 0-4 unchanged (arms flung out around the striker still read). The former 300 ms dead hold is now both mittens flying onto the hood sides at eye height and pressing there (clutch, 'ow'); every frame in the window changes by 18-300 px; the striker hops off exactly while the clutch shows; the hands let go fast into the unchanged head shake-off; no floating hand. Clearly distinct from the celebrate pose and from the old shrug.",
+   "Break B front: the hand now rises and presses onto the hood rim at eye height while the eyes sink and dim; the old raised hand beside the hood (wave) is gone. The hand top sits about 1 px above the sunk eye glow (spec wanted 2 px); geometry cannot reach higher; at 1x it reads as a hand on the hood while hiding, not a wave.",
+   "Release during a walking hit: side, front and back all stay in the travel view and play the ordinary stop; the old one-frame snap to the front arms-out view is gone in all three. The worst-case side release (walk frames 11-13, not in the proof) changes the 1x silhouette by 285-309 px vs 283-287 px for the already accepted plain-walk release: indistinguishable.",
+   "Walking exit eyes: front glow grows 21 to 44 px in one step (was 7-12 to 43 px); reads as eyes opening, not a flash. Side walking-hit eye is now close to the walk eye (about 80 percent), so on the side the hit is carried by the head toss more than by the eyes.",
+   "Regressions: break A, hit frames 13-29, cyan and every untouched record are pixel-identical R3 vs R4 within video noise."
+  ]},
+ "questions":{
+  "verdict":{"type":"choice","instructions":"Overall verdict for the re-judged thief actions?",
+   "criteria":{"READY":"every asked fix reads at 1x in character with no visible pops; only in-game checks remain",
+               "NEEDS_A_NARROW_ROUND":"a specific visible issue (gesture reads wrong, a visible pop) still needs a small targeted fix before integration",
+               "NEEDS_REWORK":"several actions do not read or break character"}},
+  "judgement_needed":{"type":"noul","instructions":"Does this verdict need human taste judgement beyond the listed observations?"}
+ }}

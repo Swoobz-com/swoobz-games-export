@@ -1,0 +1,10 @@
+[
+  [
+    "import puppeteer from 'puppeteer-core';",
+    "import puppeteer from 'puppeteer-core'; import {appendFileSync as __pidlog} from 'node:fs'; const __launch = puppeteer.launch.bind(puppeteer); puppeteer.launch = async (...a) => { const __b = await __launch(...a); __pidlog(\"C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/output/verify-s45/r2/astra-evidence-20260910T1942/ticks/owned-pids.txt\", String(__b.process().pid)+String.fromCharCode(10)); return __b; };"
+  ],
+  [
+    "['serve.mjs', String(PORT)]",
+    "[\"C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/serve.mjs\", String(PORT)]"
+  ]
+]

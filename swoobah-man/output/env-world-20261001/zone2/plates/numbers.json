@@ -1,0 +1,227 @@
+{
+ "a_rebuild": {
+  "S01_real_box_28x21 (stone+rim)": {
+   "box": [
+    1703,
+    292,
+    1731,
+    313
+   ],
+   "px": 588,
+   "mean_abs_diff_float01": 0.0,
+   "mean_abs_diff_levels8": 0.0,
+   "max_level_8bit": 0,
+   "px_over_1_level": 0,
+   "max_float01": 0.0
+  },
+  "S01_layer_extent": {
+   "box": [
+    1685,
+    274,
+    1749,
+    331
+   ],
+   "px": 3648,
+   "mean_abs_diff_float01": 7e-06,
+   "mean_abs_diff_levels8": 9e-05,
+   "max_level_8bit": 1,
+   "px_over_1_level": 0,
+   "max_float01": 0.002075
+  },
+  "S01_hole_footprint+pad": {
+   "box": [
+    1692,
+    281,
+    1742,
+    324
+   ],
+   "px": 2150,
+   "mean_abs_diff_float01": 1.2e-05,
+   "mean_abs_diff_levels8": 0.00016,
+   "max_level_8bit": 1,
+   "px_over_1_level": 0,
+   "max_float01": 0.002075
+  },
+  "inventory_box_1738_252_1766_273 (NOT where the stone is; untouched)": {
+   "box": [
+    1738,
+    252,
+    1766,
+    273
+   ],
+   "px": 588,
+   "mean_abs_diff_float01": 0.0,
+   "mean_abs_diff_levels8": 0.0,
+   "max_level_8bit": 0,
+   "px_over_1_level": 0,
+   "max_float01": 0.0
+  },
+  "whole_plate_px_differing": 1,
+  "whole_plate_max_level": 1
+ },
+ "b_halo": {
+  "fringe_px(0<a<0.5)": 448,
+  "fringe_mean_rgb": [
+   0.909,
+   0.115,
+   0.007
+  ],
+  "inner_ring_mean_rgb": [
+   0.936,
+   0.113,
+   0.004
+  ],
+  "fringe_px_dark(max-channel<0.45)": 0,
+  "fringe_px_dark_frac": 0.0,
+  "fringe_min_maxchannel": 0.659,
+  "fringe_max_dist_from_inner_ring_rgb": 0.278,
+  "transparent_px_rgb_greenkey(g>0.6&r<0.3&b<0.3)": 0,
+  "alpha_>0.02_on_non_lava_non_body_px": 0
+ },
+ "c_seam": {
+  "boundary_pairs": 154,
+  "boundary_step_mean_L8": 1.851,
+  "boundary_step_p95_L8": 4.257,
+  "boundary_step_max_L8": 9.692,
+  "baseline_neighbour_step_mean_L8 (plate lava ring 8-10px out)": 1.707,
+  "baseline_p95_L8": 5.719,
+  "fill_shift_dx_dy": [
+   28,
+   24
+  ],
+  "ring_rms": 0.0741,
+  "residual_px_nearest_filled": 31,
+  "hole_px": 1107,
+  "source_L_std": 5.981,
+  "hole_ring_L_std": 12.349,
+  "source_bbox": [
+   1724,
+   309,
+   1765,
+   343
+  ]
+ },
+ "d_masks": {
+  "P02": {
+   "coverage_area_px (sum alpha)": 6300.2,
+   "bin_area_px(a>=0.5)": 6336,
+   "bbox": [
+    1333,
+    1437,
+    236,
+    349
+   ],
+   "partial_px(0<a<1)": 3821,
+   "partial_frac_of_nonzero": 0.4741,
+   "perimeter_px": 470,
+   "edge_width_10_90_px": 3.545,
+   "partial_width_px (partial px / perimeter)": 8.13,
+   "lane_cell_overlap_px(a>=0.5 & undilated lane cells)": 0,
+   "lane_overlap_components(top8)": [],
+   "lane_dilated8.6_overlap_px": 274,
+   "slab_B07_box_overlap_px(a>=0.5)": 2761,
+   "slab_B07_box_px": 5124,
+   "slab_B07_box_alpha_sum": 2722.5,
+   "share_of_mask_px_not_bright_lava(max-channel<0.5)": 0.6731,
+   "P02_mask_px_below_y285_outside_slab_box": 240,
+   "P02_mask_px_inside_slab_box_x1348-1431_y285-345": 2761
+  },
+  "P04": {
+   "coverage_area_px (sum alpha)": 15559.0,
+   "bin_area_px(a>=0.5)": 15576,
+   "bbox": [
+    991,
+    1281,
+    243,
+    360
+   ],
+   "partial_px(0<a<1)": 6619,
+   "partial_frac_of_nonzero": 0.3519,
+   "perimeter_px": 885,
+   "edge_width_10_90_px": 3.273,
+   "partial_width_px (partial px / perimeter)": 7.479,
+   "lane_cell_overlap_px(a>=0.5 & undilated lane cells)": 293,
+   "lane_overlap_components(top8)": [
+    {
+     "px": 180,
+     "bbox": [
+      1117,
+      294,
+      1148,
+      299
+     ]
+    },
+    {
+     "px": 113,
+     "bbox": [
+      1267,
+      310,
+      1277,
+      329
+     ]
+    }
+   ],
+   "lane_dilated8.6_overlap_px": 1358,
+   "slab_B07_box_overlap_px(a>=0.5)": 0,
+   "slab_B07_box_px": 5124,
+   "slab_B07_box_alpha_sum": 0.0,
+   "share_of_mask_px_not_bright_lava(max-channel<0.5)": 0.2843
+  },
+  "P05": {
+   "coverage_area_px (sum alpha)": 18683.4,
+   "bin_area_px(a>=0.5)": 18783,
+   "bbox": [
+    1514,
+    1790,
+    241,
+    359
+   ],
+   "partial_px(0<a<1)": 8203,
+   "partial_frac_of_nonzero": 0.368,
+   "perimeter_px": 1051,
+   "edge_width_10_90_px": 3.403,
+   "partial_width_px (partial px / perimeter)": 7.805,
+   "lane_cell_overlap_px(a>=0.5 & undilated lane cells)": 0,
+   "lane_overlap_components(top8)": [],
+   "lane_dilated8.6_overlap_px": 1043,
+   "slab_B07_box_overlap_px(a>=0.5)": 0,
+   "slab_B07_box_px": 5124,
+   "slab_B07_box_alpha_sum": 0.0,
+   "share_of_mask_px_not_bright_lava(max-channel<0.5)": 0.4045,
+   "S01_body_px_inside_mask(a>=0.5)": 194
+  },
+  "P03": {
+   "coverage_area_px (sum alpha)": 29745.7,
+   "bin_area_px(a>=0.5)": 29881,
+   "bbox": [
+    1865,
+    2169,
+    235,
+    424
+   ],
+   "partial_px(0<a<1)": 12971,
+   "partial_frac_of_nonzero": 0.3651,
+   "perimeter_px": 1641,
+   "edge_width_10_90_px": 3.503,
+   "partial_width_px (partial px / perimeter)": 7.904,
+   "share_of_mask_px_not_bright_lava(max-channel<0.5)": 0.4436
+  },
+  "P10": {
+   "coverage_area_px (sum alpha)": 64279.2,
+   "bin_area_px(a>=0.5)": 64499,
+   "bbox": [
+    1912,
+    2319,
+    544,
+    922
+   ],
+   "partial_px(0<a<1)": 22589,
+   "partial_frac_of_nonzero": 0.3038,
+   "perimeter_px": 2927,
+   "edge_width_10_90_px": 3.514,
+   "partial_width_px (partial px / perimeter)": 7.717,
+   "share_of_mask_px_not_bright_lava(max-channel<0.5)": 0.2953
+  }
+ },
+ "lane_cells_scanned": 138
+}

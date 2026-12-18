@@ -1,0 +1,42 @@
+{
+ "mode": "live",
+ "vp": "desktop",
+ "meta": {
+  "env": "new",
+  "cw": 1568,
+  "ch": 746,
+  "dpr": 1,
+  "portrait": false,
+  "md5hint": "n/a"
+ },
+ "rounds": [
+  {
+   "seed": 8,
+   "rf": 3378,
+   "phase": "settled",
+   "capped": false,
+   "vstat": {
+    "frames": 3398,
+    "dropped": 10,
+    "lateMax": 29.066666642815107
+   },
+   "wallS": 56.8
+  },
+  {
+   "seed": 20,
+   "rf": 2555,
+   "phase": "settled",
+   "capped": false,
+   "vstat": {
+    "frames": 5969,
+    "dropped": 18,
+    "lateMax": 29.066666642815107
+   },
+   "wallS": 43
+  }
+ ],
+ "errs": [
+  "console: Failed to load resource: net::ERR_CONNECTION_REFUSED"
+ ],
+ "libErrs": []
+}

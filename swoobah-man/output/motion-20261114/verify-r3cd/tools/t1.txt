@@ -1,0 +1,2 @@
+const info = (sel) => p.evaluate((s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); const m = getComputedStyle(e).transform; return { box: [r.x] }; }, sel);
+const down = async (x, y) => { if (phone) await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); else { await p.mouse.move(x, y); await p.mouse.down(); } };

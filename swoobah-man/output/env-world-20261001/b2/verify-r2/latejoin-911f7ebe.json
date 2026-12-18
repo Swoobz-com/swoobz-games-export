@@ -1,0 +1,583 @@
+{
+ "arm": "911f7ebe",
+ "variants": {
+  "A": {
+   "delay": {},
+   "st": {
+    "ready": true,
+    "failed": null,
+    "loadMs": 1189.3,
+    "notes": [
+     "lane cut: 18 lane cells subtracted from the flow of 989,241",
+     "lane cut: 5 lane cells subtracted from the flow of 1331,234",
+     "flow exclude: 1 footprints subtracted from the flow of 1331,234",
+     "lane cut: 21 lane cells subtracted from the flow of 1512,239",
+     "flow exclude: 1 footprints subtracted from the flow of 1512,239",
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542"
+    ],
+    "planner": {
+     "gate": "hard",
+     "events": 1,
+     "scan": 96,
+     "minGapMs": null,
+     "minPopGapMs": null,
+     "pair": null,
+     "minAllowedMs": 1000,
+     "shiftedInScan": 0,
+     "rejectedInScan": 0,
+     "starved": []
+    },
+    "totalBytes": 9989117,
+    "nSurf": 142,
+    "transientMaxMs": 15500,
+    "lanternGuard": "ok",
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "layers": 30,
+      "pools": [
+       "P03",
+       "P10"
+      ],
+      "events": [
+       {
+        "id": "E1",
+        "firstMs": 2300,
+        "periodMs": 9600,
+        "maxTotal": 4024
+       }
+      ],
+      "vents": [
+       "ST2"
+      ],
+      "transientMax": 13800,
+      "planner": [
+       {
+        "id": "E1",
+        "salt": 0,
+        "shiftMax": 1888,
+        "prior": 0
+       }
+      ],
+      "reachPx": 87,
+      "laneAlpha": [
+       1
+      ]
+     },
+     {
+      "id": "zone2",
+      "ready": true,
+      "failed": null,
+      "layers": 1,
+      "pools": [
+       "P04",
+       "P02",
+       "P05"
+      ],
+      "events": [],
+      "vents": [
+       "ST1"
+      ],
+      "transientMax": 15300,
+      "planner": [],
+      "reachPx": 51,
+      "laneAlpha": [
+       0.06
+      ]
+     }
+    ],
+    "live": 0,
+    "timersTotal": 1
+   },
+   "medianDt": 4.2,
+   "joins": [
+    {
+     "atMs": 2146,
+     "rcFrom": 0,
+     "rcTo": 2,
+     "maxDtAround": 777.3
+    }
+   ],
+   "liveTimersAfterSettle": 0,
+   "msgs": [
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "pageErrs": [],
+   "cmpA": {}
+  },
+  "B": {
+   "delay": {
+    "assets/env-world/zone2/manifest.json": 6000
+   },
+   "st": {
+    "ready": true,
+    "failed": null,
+    "loadMs": 6098.5,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "lane cut: 18 lane cells subtracted from the flow of 989,241",
+     "lane cut: 5 lane cells subtracted from the flow of 1331,234",
+     "flow exclude: 1 footprints subtracted from the flow of 1331,234",
+     "lane cut: 21 lane cells subtracted from the flow of 1512,239",
+     "flow exclude: 1 footprints subtracted from the flow of 1512,239"
+    ],
+    "planner": {
+     "gate": "hard",
+     "events": 1,
+     "scan": 96,
+     "minGapMs": null,
+     "minPopGapMs": null,
+     "pair": null,
+     "minAllowedMs": 1000,
+     "shiftedInScan": 0,
+     "rejectedInScan": 0,
+     "starved": []
+    },
+    "totalBytes": 9989117,
+    "nSurf": 142,
+    "transientMaxMs": 15500,
+    "lanternGuard": "ok",
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "layers": 30,
+      "pools": [
+       "P03",
+       "P10"
+      ],
+      "events": [
+       {
+        "id": "E1",
+        "firstMs": 2300,
+        "periodMs": 9600,
+        "maxTotal": 4024
+       }
+      ],
+      "vents": [
+       "ST2"
+      ],
+      "transientMax": 13800,
+      "planner": [
+       {
+        "id": "E1",
+        "salt": 0,
+        "shiftMax": 1888,
+        "prior": 0
+       }
+      ],
+      "reachPx": 87,
+      "laneAlpha": [
+       1
+      ]
+     },
+     {
+      "id": "zone2",
+      "ready": true,
+      "failed": null,
+      "layers": 1,
+      "pools": [
+       "P04",
+       "P02",
+       "P05"
+      ],
+      "events": [],
+      "vents": [
+       "ST1"
+      ],
+      "transientMax": 15300,
+      "planner": [],
+      "reachPx": 51,
+      "laneAlpha": [
+       0.06
+      ]
+     }
+    ],
+    "live": 0,
+    "timersTotal": 1
+   },
+   "medianDt": 4.2,
+   "joins": [
+    {
+     "atMs": 2006,
+     "rcFrom": 0,
+     "rcTo": 1,
+     "maxDtAround": 1003.6
+    },
+    {
+     "atMs": 6282,
+     "rcFrom": 1,
+     "rcTo": 2,
+     "maxDtAround": 24.5
+    }
+   ],
+   "liveTimersAfterSettle": 0,
+   "msgs": [],
+   "pageErrs": [],
+   "cmpA": {
+    "1500": {
+     "diffPx": 0,
+     "max": 0,
+     "over1": 0
+    },
+    "4200": {
+     "diffPx": 0,
+     "max": 0,
+     "over1": 0
+    },
+    "9000": {
+     "diffPx": 0,
+     "max": 0,
+     "over1": 0
+    },
+    "15000": {
+     "diffPx": 0,
+     "max": 0,
+     "over1": 0
+    },
+    "24382": {
+     "diffPx": 0,
+     "max": 0,
+     "over1": 0
+    }
+   }
+  },
+  "C": {
+   "delay": {
+    "assets/env-world/zone1/manifest.json": 6000
+   },
+   "st": {
+    "ready": true,
+    "failed": null,
+    "loadMs": 6173.5,
+    "notes": [
+     "lane cut: 18 lane cells subtracted from the flow of 989,241",
+     "lane cut: 5 lane cells subtracted from the flow of 1331,234",
+     "flow exclude: 1 footprints subtracted from the flow of 1331,234",
+     "lane cut: 21 lane cells subtracted from the flow of 1512,239",
+     "flow exclude: 1 footprints subtracted from the flow of 1512,239",
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542"
+    ],
+    "planner": {
+     "gate": "hard",
+     "events": 1,
+     "scan": 96,
+     "minGapMs": null,
+     "minPopGapMs": null,
+     "pair": null,
+     "minAllowedMs": 1000,
+     "shiftedInScan": 0,
+     "rejectedInScan": 0,
+     "starved": []
+    },
+    "totalBytes": 9989117,
+    "nSurf": 142,
+    "transientMaxMs": 15500,
+    "lanternGuard": "ok",
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "layers": 30,
+      "pools": [
+       "P03",
+       "P10"
+      ],
+      "events": [
+       {
+        "id": "E1",
+        "firstMs": 2300,
+        "periodMs": 9600,
+        "maxTotal": 4024
+       }
+      ],
+      "vents": [
+       "ST2"
+      ],
+      "transientMax": 13800,
+      "planner": [
+       {
+        "id": "E1",
+        "salt": 0,
+        "shiftMax": 1888,
+        "prior": 0
+       }
+      ],
+      "reachPx": 87,
+      "laneAlpha": [
+       1
+      ]
+     },
+     {
+      "id": "zone2",
+      "ready": true,
+      "failed": null,
+      "layers": 1,
+      "pools": [
+       "P04",
+       "P02",
+       "P05"
+      ],
+      "events": [],
+      "vents": [
+       "ST1"
+      ],
+      "transientMax": 15300,
+      "planner": [],
+      "reachPx": 51,
+      "laneAlpha": [
+       0.06
+      ]
+     }
+    ],
+    "live": 0,
+    "timersTotal": 1
+   },
+   "medianDt": 4.2,
+   "joins": [
+    {
+     "atMs": 2005,
+     "rcFrom": 0,
+     "rcTo": 1,
+     "maxDtAround": 848.6
+    },
+    {
+     "atMs": 6283,
+     "rcFrom": 1,
+     "rcTo": 2,
+     "maxDtAround": 37.9
+    }
+   ],
+   "liveTimersAfterSettle": 0,
+   "msgs": [],
+   "pageErrs": [],
+   "cmpA": {
+    "1500": {
+     "diffPx": 0,
+     "max": 0,
+     "over1": 0
+    },
+    "4200": {
+     "diffPx": 0,
+     "max": 0,
+     "over1": 0
+    },
+    "9000": {
+     "diffPx": 0,
+     "max": 0,
+     "over1": 0
+    },
+    "15000": {
+     "diffPx": 0,
+     "max": 0,
+     "over1": 0
+    },
+    "24382": {
+     "diffPx": 0,
+     "max": 0,
+     "over1": 0
+    }
+   }
+  },
+  "D": {
+   "delay": {
+    "assets/env-world/zone1/manifest.json": 6000,
+    "assets/env-world/zone2/layers/": 3000,
+    "assets/env-world/zone2/clean/": 3000
+   },
+   "st": {
+    "ready": true,
+    "failed": null,
+    "loadMs": 6155.4,
+    "notes": [
+     "lane cut: 18 lane cells subtracted from the flow of 989,241",
+     "lane cut: 5 lane cells subtracted from the flow of 1331,234",
+     "flow exclude: 1 footprints subtracted from the flow of 1331,234",
+     "lane cut: 21 lane cells subtracted from the flow of 1512,239",
+     "flow exclude: 1 footprints subtracted from the flow of 1512,239",
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542"
+    ],
+    "planner": {
+     "gate": "hard",
+     "events": 1,
+     "scan": 96,
+     "minGapMs": null,
+     "minPopGapMs": null,
+     "pair": null,
+     "minAllowedMs": 1000,
+     "shiftedInScan": 0,
+     "rejectedInScan": 0,
+     "starved": []
+    },
+    "totalBytes": 9989117,
+    "nSurf": 142,
+    "transientMaxMs": 15500,
+    "lanternGuard": "ok",
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "layers": 30,
+      "pools": [
+       "P03",
+       "P10"
+      ],
+      "events": [
+       {
+        "id": "E1",
+        "firstMs": 2300,
+        "periodMs": 9600,
+        "maxTotal": 4024
+       }
+      ],
+      "vents": [
+       "ST2"
+      ],
+      "transientMax": 13800,
+      "planner": [
+       {
+        "id": "E1",
+        "salt": 0,
+        "shiftMax": 1888,
+        "prior": 0
+       }
+      ],
+      "reachPx": 87,
+      "laneAlpha": [
+       1
+      ]
+     },
+     {
+      "id": "zone2",
+      "ready": true,
+      "failed": null,
+      "layers": 1,
+      "pools": [
+       "P04",
+       "P02",
+       "P05"
+      ],
+      "events": [],
+      "vents": [
+       "ST1"
+      ],
+      "transientMax": 15300,
+      "planner": [],
+      "reachPx": 51,
+      "laneAlpha": [
+       0.06
+      ]
+     }
+    ],
+    "live": 0,
+    "timersTotal": 1
+   },
+   "medianDt": 4.2,
+   "joins": [
+    {
+     "atMs": 3310,
+     "rcFrom": 0,
+     "rcTo": 1,
+     "maxDtAround": 80.8
+    },
+    {
+     "atMs": 6245,
+     "rcFrom": 1,
+     "rcTo": 2,
+     "maxDtAround": 36.3
+    }
+   ],
+   "liveTimersAfterSettle": 0,
+   "msgs": [],
+   "pageErrs": [],
+   "cmpA": {
+    "1500": {
+     "diffPx": 0,
+     "max": 0,
+     "over1": 0
+    },
+    "4200": {
+     "diffPx": 0,
+     "max": 0,
+     "over1": 0
+    },
+    "9000": {
+     "diffPx": 0,
+     "max": 0,
+     "over1": 0
+    },
+    "15000": {
+     "diffPx": 0,
+     "max": 0,
+     "over1": 0
+    },
+    "24382": {
+     "diffPx": 0,
+     "max": 0,
+     "over1": 0
+    }
+   }
+  }
+ },
+ "stateEqualToA": {
+  "A": true,
+  "B": true,
+  "C": true,
+  "D": true
+ },
+ "notesByVariant": {
+  "A": [
+   "lane cut: 18 lane cells subtracted from the flow of 989,241",
+   "lane cut: 5 lane cells subtracted from the flow of 1331,234",
+   "flow exclude: 1 footprints subtracted from the flow of 1331,234",
+   "lane cut: 21 lane cells subtracted from the flow of 1512,239",
+   "flow exclude: 1 footprints subtracted from the flow of 1512,239",
+   "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+   "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+   "flow exclude: 5 footprints subtracted from the flow of 1910,542"
+  ],
+  "B": [
+   "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+   "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+   "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+   "lane cut: 18 lane cells subtracted from the flow of 989,241",
+   "lane cut: 5 lane cells subtracted from the flow of 1331,234",
+   "flow exclude: 1 footprints subtracted from the flow of 1331,234",
+   "lane cut: 21 lane cells subtracted from the flow of 1512,239",
+   "flow exclude: 1 footprints subtracted from the flow of 1512,239"
+  ],
+  "C": [
+   "lane cut: 18 lane cells subtracted from the flow of 989,241",
+   "lane cut: 5 lane cells subtracted from the flow of 1331,234",
+   "flow exclude: 1 footprints subtracted from the flow of 1331,234",
+   "lane cut: 21 lane cells subtracted from the flow of 1512,239",
+   "flow exclude: 1 footprints subtracted from the flow of 1512,239",
+   "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+   "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+   "flow exclude: 5 footprints subtracted from the flow of 1910,542"
+  ],
+  "D": [
+   "lane cut: 18 lane cells subtracted from the flow of 989,241",
+   "lane cut: 5 lane cells subtracted from the flow of 1331,234",
+   "flow exclude: 1 footprints subtracted from the flow of 1331,234",
+   "lane cut: 21 lane cells subtracted from the flow of 1512,239",
+   "flow exclude: 1 footprints subtracted from the flow of 1512,239",
+   "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+   "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+   "flow exclude: 5 footprints subtracted from the flow of 1910,542"
+  ]
+ }
+}

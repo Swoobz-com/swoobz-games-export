@@ -1,0 +1,42 @@
+{
+ "extends": "C:/Users/Erstr/swoobz-keno/app/platform/tsconfig.json",
+ "compilerOptions": {
+  "noEmit": true,
+  "incremental": false,
+  "plugins": []
+ },
+ "include": [
+  "C:/Users/Erstr/swoobz-keno/app/platform/next-env.d.ts",
+  "C:/Users/Erstr/swoobz-keno/app/platform/**/*.d.ts"
+ ],
+ "exclude": [
+  "C:/Users/Erstr/swoobz-keno/app/platform/node_modules",
+  "C:/Users/Erstr/swoobz-keno/app/platform/.next"
+ ],
+ "files": [
+  "C:/Users/Erstr/swoobz-keno/app/platform/app/casino/[gameId]/page.tsx",
+  "C:/Users/Erstr/swoobz-keno/app/platform/components/casino/GameCard.rtp-honesty.test.tsx",
+  "C:/Users/Erstr/swoobz-keno/app/platform/components/casino/detail/GameDetail.tsx",
+  "C:/Users/Erstr/swoobz-keno/app/platform/components/casino/detail/game-detail-branch.test.ts",
+  "C:/Users/Erstr/swoobz-keno/app/platform/components/casino/filter/category-count-agreement.test.ts",
+  "C:/Users/Erstr/swoobz-keno/app/platform/components/casino/floor/CasinoFilterSheet.test.tsx",
+  "C:/Users/Erstr/swoobz-keno/app/platform/components/casino/floor/lobby-view.test.ts",
+  "C:/Users/Erstr/swoobz-keno/app/platform/components/casino/floor/originals-art.test.ts",
+  "C:/Users/Erstr/swoobz-keno/app/platform/components/casino/original-card-art.ts",
+  "C:/Users/Erstr/swoobz-keno/app/platform/components/home/home-format.test.ts",
+  "C:/Users/Erstr/swoobz-keno/app/platform/components/home/home-originals-data.ts",
+  "C:/Users/Erstr/swoobz-keno/app/platform/lib/casino/detail/game-detail-branch.ts",
+  "C:/Users/Erstr/swoobz-keno/app/platform/lib/casino/keno/build-presentation.test.ts",
+  "C:/Users/Erstr/swoobz-keno/app/platform/lib/casino/originals-tile-rtp.test.ts",
+  "C:/Users/Erstr/swoobz-keno/app/platform/lib/casino/originals-tile-rtp.ts",
+  "C:/Users/Erstr/swoobz-keno/app/platform/lib/data/games.catalog-gate.test.ts",
+  "C:/Users/Erstr/swoobz-keno/app/platform/lib/data/games.test.ts",
+  "C:/Users/Erstr/swoobz-keno/app/platform/lib/data/games.ts",
+  "C:/Users/Erstr/swoobz-keno/app/platform/lib/data/originals-lead-order.test.ts",
+  "C:/Users/Erstr/swoobz-keno/app/platform/lib/data/originals-lead-order.ts",
+  "C:/Users/Erstr/swoobz-keno/app/platform/lib/originals/originals-tile-variants.generated.ts",
+  "C:/Users/Erstr/swoobz-keno/app/platform/app/casino/keno/loading.tsx",
+  "C:/Users/Erstr/swoobz-keno/app/platform/app/casino/keno/page.test.tsx",
+  "C:/Users/Erstr/swoobz-keno/app/platform/app/casino/keno/page.tsx"
+ ]
+}

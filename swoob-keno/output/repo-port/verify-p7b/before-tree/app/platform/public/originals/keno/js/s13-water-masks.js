@@ -1,0 +1,1 @@
+const t=new URL("../art-b1/masks/water-light-desktop.webp",import.meta.url).href,e=new URL("../art-b1/masks/water-light-phone.webp",import.meta.url).href;export{t as WATER_MASK_LIGHT,e as WATER_MASK_LIGHT_PHONE};

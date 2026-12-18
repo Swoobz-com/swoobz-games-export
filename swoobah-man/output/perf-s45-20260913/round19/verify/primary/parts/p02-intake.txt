@@ -1,0 +1,19 @@
+
+== INTAKE ==
+Verotty (primary, claude-opus-5-5), round 19 of the S45 perf patch, stage build, verifying js/xlplay.js
+ade7362d8b37447756d702e7128b9265 (HEAD 7cef96ee) against output/perf-s45-20260913/round19/BRIEF-R19.md
+(criterion v6 + U1-U8). Adversarial: proving it does NOT meet spec. Box 14:24Z-17:24Z (3 h hard).
+Hashes asserted at start: product ade7362d; backups r18 1f21c299, r17 8c0aa2ec, r18a ae63a61d; probes
+dispagree dc59b94b, S44 4eee80f1; builder r18 shipped probe copies 47cb627a / 725e9645 (the gate-diff base).
+Own harness copies in round19/verify/primary (md5 in harness-md5s.txt): probe-dispagree-vero.mjs dc59b94b
+and probe-s44-vero.mjs 4eee80f1 (byte-identical to shipped), a1c/a3c/a4c/a7c-vero.mjs byte-identical to the
+builder copies (73f1a1ba / 8d2bf142 / b3185afc / 2dc5a5ea). One verifier-only variant: a4c-vero-bud.mjs
+938e38c4 (adds served mutation budgetdown for the ESC-5 option-b cost arm; not a gate).
+HEAD only as LF git archive into in-repo worktrees under verify/primary (head-tree-*), node_modules
+junction, removed in finally (6 trees, exists-after false each). Served /js/xlplay.js md5 asserted per
+launch by every harness (dispagree per launch over HTTP; a4c/a7c before launch). One server at a time,
+strict ports 5810-5999; 5332/5333/5334 (other sessions) untouched. No process killed by me.
+BOX: CPU 91-100 % on every launch, chrome.exe before launch 9-38 (not ours), probed 58-60 Hz on every
+dispagree/S44/A7 launch, 30-60 Hz on A1/A3/A4 arms (hz field per row). Chrome flags law: all four flags present
+on every launch (dispagree chromeFlagsOk true; S44 and a4c/a7c carry them in their launch args).
+Full log: round19/verify/primary/VERIFY-LOG-primary.txt; rows: out-a4/rows.jsonl, out-gates/*/.

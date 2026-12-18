@@ -1,0 +1,77 @@
+{
+ "engineMd5": "31c209613a11226638aa97decf3dff92",
+ "census": {
+  "ready": true,
+  "failed": null,
+  "mode": "new",
+  "MiB": 6.899,
+  "transientMaxMs": 14000,
+  "planner": {
+   "gate": "hard",
+   "events": 1,
+   "scan": 96,
+   "minGapMs": null,
+   "minPopGapMs": null,
+   "pair": null,
+   "minAllowedMs": 1000,
+   "shiftedInScan": 0,
+   "rejectedInScan": 0
+  },
+  "notes": [
+   "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+   "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+   "flow exclude: 5 footprints subtracted from the flow of 1910,542"
+  ],
+  "zones": [
+   {
+    "id": "zone1",
+    "idx": 0,
+    "ready": true,
+    "failed": null,
+    "box": [
+     1790,
+     56,
+     2440,
+     950
+    ],
+    "cacheBuilt": true,
+    "cacheKey": "5346x2984",
+    "layers": 30,
+    "pools": [
+     "P03",
+     "P10"
+    ],
+    "events": [
+     {
+      "id": "E1",
+      "firstMs": 2300,
+      "periodMs": 9600,
+      "maxTotal": 4024
+     }
+    ],
+    "vents": [
+     "ST2"
+    ],
+    "transientMax": 13800,
+    "loadMs": 1975.5,
+    "reachPx": 87,
+    "buildMarginPx": 160,
+    "keepMarginPx": 640,
+    "planner": [
+     {
+      "id": "E1",
+      "salt": 0,
+      "shiftMax": 1888,
+      "prior": 0
+     }
+    ],
+    "laneAlpha": [
+     1
+    ]
+   }
+  ]
+ },
+ "errors": [
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ]
+}

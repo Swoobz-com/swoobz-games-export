@@ -1,0 +1,10 @@
+import { launch, open, pick, sleep } from "./lib.mjs";
+const [w, h, typed] = process.argv.slice(2);
+const b = await launch();
+const { p, f } = await open(b, +w, +h);
+await pick(f);
+await f.evaluate(() => document.getElementById("auto").click()); await sleep(500);
+await f.focus("#kenoRoundsIn"); await p.keyboard.type(typed || "999"); await sleep(400);
+const r = await f.evaluate(() => { const c = document.getElementById("autoConfig"), cr = c.getBoundingClientRect(); const q = (s) => { const e = document.querySelector(s); if (!e) return null; const x = e.getBoundingClientRect(); const t = document.elementFromPoint(x.left + x.width / 2, x.top + x.height / 2); return { top: Math.round(x.top - cr.top), bottom: Math.round(x.bottom - cr.top), hit: !!t && (t === e || e.contains(t)) }; }; return { card: [Math.round(cr.height), c.scrollHeight, c.clientHeight, getComputedStyle(c).overflowY], go: q("#lknAutoGo"), close: q("#lknAutoClose"), stopBal: q("#autoStopBalance"), note: (document.getElementById("kenoRoundsNote") || {}).innerText }; });
+console.log(w + "x" + h, typed, JSON.stringify(r));
+await b.close();

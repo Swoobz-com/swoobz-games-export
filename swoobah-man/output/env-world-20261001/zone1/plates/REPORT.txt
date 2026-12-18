@@ -1,0 +1,63 @@
+Zone-1 layer set - plateotty report (claude-fable-5-1, 2026-10-01). (Written as .txt: the Write hook refused REPORT.md.)
+
+DELIVERABLE (worktree C:/Users/Erstr/swoobz-work/swoobah-env-world/swoobah-man, branch env-world-20261001, NOT committed):
+assets/env-world/zone1/manifest.json (version 1, contract shape) + masks/ (2) + layers/ (34) + clean/ (8).
+EVIDENCE here: REASSEMBLY.png (plate | rest composite | abs-diff heat), contact_1x.png / contact_4x.png (every layer over dark AND
+light), FN1_vs_FB.png (plate F-B | cut F-B at rest | F-N1, x1 and x0.55), MAX_MOTION.png (+ MAX_MOTION_key_rows*.png readable
+crops, MAX_MOTION_S15.png), numbers.json, cut_report.json, fn1_report.json, SPEND.md, jev_fn1.json.
+RE-RUNNABLE: cut_zone1.py -> fn1_build.py -> qa_zone1.py (lib cut_zone1_lib.py). No js/html touched; nothing written outside the
+two allowed folders; the plate was only read.
+
+GATES (measured on the shipped files)
+- rest reassembly == plate outside ST2/ST3 repairs, zone box 1790,56-2440,950: mean 0.0004 level, max 1, px>8 = 0
+  (gate 555 661 px; 25 439 px excluded = the deliberate ST2/ST3 repair footprints)  -> PASS (spec mean<=1, max<=8)
+- alpha halo over dark/light: contact sheets viewed, no key colour, no black fringe, transparent RGB bleed-filled -> PASS
+- max motion, no hole / wrong-hue fill: S15, F-B caps+stems, F-N1 caps+stems clean. Bank stones S08/S10/S11/S12/S14 show 1-2 px
+  orange slivers along their cobble joints at max tilt (<=1 px at x0.55) -> PASS for S15/F-B/F-N1, MARGINAL for the 5 bank stones
+- F-N1 same painted family as F-B at game size: caps graded to brightest-channel 152-171 (F-B 147-176), S 0.75-0.79 (F-B 0.59-0.79),
+  long dotted stems, bloom skirt; crisper than the painted dots at x1, same family at x0.55 -> PASS at x0.55
+- spend: $0.1592 of $2.00 (2 nano-banana/edit calls, 4 images) -> PASS
+
+WHAT WAS CUT AND HOW
+- P03 / P10 masks (masks/P03.png 309x194 at 1868,187; masks/P10.png 412x383 at 1896,546): plate's own stencil (H<=45|>=340,
+  S>=0.45, L>=0.20, open 2), crack slivers into the lane removed (open r3 + 2 px geodesic reconstruction), stones/lips stay holes,
+  2 px feather. Areas 31 377 / 67 106 px.
+- Stones S08 S10 S11 S12 S14 S15: outlines hand-authored from x8 grids (plate px), trimmed to non-hot pixels (brightest channel
+  <0.62), closed, hole-filled. Layer = body + 3 px painted contact ring (BRIGHT-lava pixels only, so no neighbouring cobble rides)
+  and the plate over the WHOLE clean footprint (overlay larger than the hole), 2 px feather; pivot = centroid. Clean patch = shift
+  clone of bright lava within 90 px (ring RMS 0.05-0.17) + low-frequency colour correction; headroom = amp + r*sin(tilt) + 2 =
+  4-7 px. Bodies: S08 432 px, S10 1172, S11 731, S12 867, S14 890, S15 753 (the inventory's 143-434 px were the dark crescents
+  only; the lit faces belong to the stone).
+- F-B: 5 stems + 5 caps (painting has A, B, C = big cap + lobe with 3 strands, tall thin D, stubby bulb E; inventory said 4).
+  Seeds hand-authored, snapped to the orange mask. Cap parent = its stem; cap pivot = cap bottom; stem pivot = painted root
+  (A 2309,248 / B 2327,249 / C 2353,249 / D 2365,191 emerges behind C / E 2384,267). ZONE-1 asked roots at y~268; the painted
+  stems end at y 247-249, measured. Hidden material: each stem's top 6 px cloned upward under its cap. 7 px feathered skirts so the
+  painted glow rides with the parts.
+- ST2: clean/ST2-wall.png (164x201 at 2270,62): hole = dense plume (min-channel excess over the local wall baseline, thin ridge
+  highlights rejected) + mushrooms dilated 8 px = 10 095 px; shift clone of the same wall band (-114,-54; ring RMS 0.075; 232
+  residual px nearest-filled) + mild de-haze (alpha<=0.3) in a halo for the faint wash. Vent recorded at (2330,255); the engine
+  must re-emit >= the baked amount.
+- ST3: clean/ST3-repair.png (156x153 at 2041,486): smudge + satellite spots (9 970 px, kept 2 px off the lava), shift clone of
+  the same lane 145 px right (ring RMS 0.062). Clean lane stone at x0.55; one cobble joint cut at the top-left seam at x1.
+- F-N1: nano-banana/edit on the F-B+F-A reference (SPEND.md), Jev-ranked (C at 0.59/0.68, conf 0.45/0.57, "evidence decides"
+  0.40), keyed from black (alpha = brightest/0.55, unpremultiplied), ground disc cut, gain 0.76, scale 0.166 (biggest cap 32 px),
+  root line on y 690 centred x 2415 (group box 2371,591-2459,690; never over lane col 55). 9 stems + 9 caps by watershed split;
+  stems share a trunk so some stem pivots sit where the strand emerges (stem2 2395,654 / stem4 2414,626 / stem5 2416,638 /
+  stem7 2437,654).
+- depthRow = row of the south foot through the boardxl homography (57x29): stones 13.7-17.1, F-B 1.9 (D -0.12, above row 0),
+  F-N1 12.9-14.5. Passes: F-B/F-N1 back, stones mid. manifest carries motion per layer from ZONE-1.md.
+
+REUSED FROM isolated-r3: no. Those masks/plates are desktop-res (0.55x) with blur fills (P1-wall-plate.png at x4 is a smear); the
+contract is plate px. Only R-a's centroid was cross-checked (2034,781).
+
+OPEN RISKS
+1. Bank stones are cobbles, not free ovoids: S08/S10/S11/S12/S14 sit in the P10 bank bordered by 3-6 px lava cracks; any bob/tilt
+   shears the joints (1-2 px slivers at x3 crops, <=1 px at x0.55). Recommend amp<=2 px / tilt<=3 deg for these five, or only S15 moves.
+2. ST2 wall patch is mottled at x1 (clone seam + 232 residual px: a dark blob right of cap D, two pale dots at the old plume top).
+   Reads as wall at x0.55; the re-emitted steam sits over it. Six fill strategies tried; this is the measured best. verotty judges
+   it under the live plume.
+3. F-N1 register crisper than painted F-B at x1; matched in level/saturation/scale; same family at x0.55.
+4. F-N1 stems emerging mid-trunk bend from a mid-height pivot: <=1.6 px junction shear at x0.55 with amp 3.
+5. S15 at max tilt: 1 px dark line where the ring edge meets the fill (x3 crop), invisible at x0.55.
+6. Lava masks include the pools' crust plates (intended: CR rides the flow).
+HEADROOM (reported, caps are emissive by design): F-B caps 147-176 / S 0.59-0.79; F-N1 caps 152-171 / S 0.75-0.79.

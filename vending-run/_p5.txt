@@ -1,0 +1,11 @@
+ S.vending=await p.evaluate(M); await p.screenshot({path:OUT+'/A-'+tag+'-vending.png'})
+ let settled=false
+ for(let i=0;i<90;i++){await sleep(200)
+  if(await p.evaluate(()=>!!document.querySelector('.vend-collect'))){settled=true;break}
+  if(i>6){const s=await p.evaluate(()=>{const st=document.querySelector('.vend-stage')||document.body;const r=st.getBoundingClientRect();return{x:r.x+r.width*0.5,y:r.y+r.height*0.42}});await p.mouse.click(s.x,s.y)}}
+ await sleep(1500)
+ S.settled=await p.evaluate(M); await p.screenshot({path:OUT+'/A-'+tag+'-settled.png'})
+ let collectOk=null
+ if(settled){const c=await p.evaluate(()=>{const e=document.querySelector('.vend-collect');if(!e)return null;const r=e.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2}})
+  if(c){await p.mouse.click(c.x,c.y);await sleep(1400);collectOk=await p.evaluate(()=>!document.querySelector('.vend-collect')&&!!document.querySelector('.vend-console'))}}
+ rows.push({tag,settled,collectOk,S})

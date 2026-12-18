@@ -1,0 +1,1500 @@
+{
+ "start__el0": {
+  "endpoint": "elevenlabs/sound-effects/v3",
+  "input": {
+   "text": "Cartoon game start jingle: three quick bright xylophone notes going up, ending on one sparkling glockenspiel ding. Cheerful, bouncy, very short. Dry, close. Then silence.",
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.3,
+   "output_format": "pcm_44100"
+  },
+  "est_usd": 0.004,
+  "request_id": "01a1f8c4-b2f7-79b2-b7f8-b8845fa48795",
+  "status_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a1f8c4-b2f7-79b2-b7f8-b8845fa48795/status",
+  "response_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a1f8c4-b2f7-79b2-b7f8-b8845fa48795",
+  "files": [
+   "start__el0.wav"
+  ],
+  "billable_units": "2"
+ },
+ "start__el1": {
+  "endpoint": "elevenlabs/sound-effects/v3",
+  "input": {
+   "text": "Cartoon game start jingle: three quick bright xylophone notes going up, ending on one sparkling glockenspiel ding. Cheerful, bouncy, very short. Dry, close. Then silence.",
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.5,
+   "output_format": "pcm_44100"
+  },
+  "est_usd": 0.004,
+  "request_id": "01a1f8c4-b446-7b21-b7f9-669b06f6e2f8",
+  "status_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a1f8c4-b446-7b21-b7f9-669b06f6e2f8/status",
+  "response_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a1f8c4-b446-7b21-b7f9-669b06f6e2f8",
+  "files": [
+   "start__el1.wav"
+  ],
+  "billable_units": "2"
+ },
+ "start__el2": {
+  "endpoint": "elevenlabs/sound-effects/v3",
+  "input": {
+   "text": "Cartoon game start jingle: three quick bright xylophone notes going up, ending on one sparkling glockenspiel ding. Cheerful, bouncy, very short. Dry, close. Then silence.",
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.7,
+   "output_format": "pcm_44100"
+  },
+  "est_usd": 0.004,
+  "request_id": "01a1f8c4-b5b2-7591-acb6-d52f8879baea",
+  "status_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a1f8c4-b5b2-7591-acb6-d52f8879baea/status",
+  "response_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a1f8c4-b5b2-7591-acb6-d52f8879baea",
+  "error": "result 404: {\"status\":\"NOT_FOUND\"}"
+ },
+ "start__mm0": {
+  "endpoint": "fal-ai/mmaudio-v2/text-to-audio",
+  "input": {
+   "prompt": "Cartoon game start jingle: three quick bright xylophone notes going up, ending on one sparkling glockenspiel ding. Cheerful, bouncy, very short. Dry, close. Then silence.",
+   "negative_prompt": "voices, speech, singing, crowd, long reverb tail, background noise, drum loop",
+   "duration": 1.5,
+   "seed": 11
+  },
+  "est_usd": 0.0015,
+  "request_id": "01a21179-9ee2-71f1-a523-8a823fb58ccf",
+  "status_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-9ee2-71f1-a523-8a823fb58ccf/status",
+  "response_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-9ee2-71f1-a523-8a823fb58ccf",
+  "billable_units": "1.5",
+  "seed": null,
+  "files": [
+   "start__mm0.mp3"
+  ]
+ },
+ "start__mm1": {
+  "endpoint": "fal-ai/mmaudio-v2/text-to-audio",
+  "input": {
+   "prompt": "Cartoon game start jingle: three quick bright xylophone notes going up, ending on one sparkling glockenspiel ding. Cheerful, bouncy, very short. Dry, close. Then silence.",
+   "negative_prompt": "voices, speech, singing, crowd, long reverb tail, background noise, drum loop",
+   "duration": 1.5,
+   "seed": 23
+  },
+  "est_usd": 0.0015,
+  "request_id": "01a21179-a034-7941-ab23-aa02931bb454",
+  "status_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-a034-7941-ab23-aa02931bb454/status",
+  "response_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-a034-7941-ab23-aa02931bb454",
+  "billable_units": "1.5",
+  "seed": null,
+  "files": [
+   "start__mm1.mp3"
+  ]
+ },
+ "start__mi": {
+  "endpoint": "mirelo-ai/sfx2.0/text-to-audio",
+  "input": {
+   "prompt": "Cartoon game start jingle: three quick bright xylophone notes going up, ending on one sparkling glockenspiel ding. Cheerful, bouncy, very short. Dry, close. Then silence.",
+   "negative_prompt": "voices, speech, singing, crowd, long reverb tail, background noise, drum loop",
+   "duration": 1.5,
+   "num_samples": 3,
+   "seed": 101,
+   "upload_audio_format": "wav"
+  },
+  "est_usd": 0.045,
+  "request_id": "01a21179-a186-72e3-9f6b-bf9b1d277387",
+  "status_url": "https://queue.fal.run/mirelo-ai/sfx2.0/requests/01a21179-a186-72e3-9f6b-bf9b1d277387/status",
+  "response_url": "https://queue.fal.run/mirelo-ai/sfx2.0/requests/01a21179-a186-72e3-9f6b-bf9b1d277387",
+  "billable_units": "5",
+  "seed": [
+   101,
+   102,
+   103
+  ],
+  "files": [
+   "start__mi_0.wav",
+   "start__mi_1.wav",
+   "start__mi_2.wav"
+  ]
+ },
+ "dot__el0": {
+  "endpoint": "elevenlabs/sound-effects/v3",
+  "input": {
+   "text": "One tiny cute bubble pop, like a cartoon coin blip. Bright, round, very short. A single pop, then silence.",
+   "duration_seconds": 1.0,
+   "prompt_influence": 0.3,
+   "output_format": "pcm_44100"
+  },
+  "est_usd": 0.002,
+  "request_id": "01a21179-a2da-79c0-9d72-bd0173a0b7b9",
+  "status_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-a2da-79c0-9d72-bd0173a0b7b9/status",
+  "response_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-a2da-79c0-9d72-bd0173a0b7b9",
+  "billable_units": "1",
+  "seed": null,
+  "files": [
+   "dot__el0.wav"
+  ]
+ },
+ "dot__el1": {
+  "endpoint": "elevenlabs/sound-effects/v3",
+  "input": {
+   "text": "One tiny cute bubble pop, like a cartoon coin blip. Bright, round, very short. A single pop, then silence.",
+   "duration_seconds": 1.0,
+   "prompt_influence": 0.5,
+   "output_format": "pcm_44100"
+  },
+  "est_usd": 0.002,
+  "request_id": "01a21179-a432-74d2-9924-f346c2e27f79",
+  "status_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-a432-74d2-9924-f346c2e27f79/status",
+  "response_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-a432-74d2-9924-f346c2e27f79",
+  "billable_units": "1",
+  "seed": null,
+  "files": [
+   "dot__el1.wav"
+  ]
+ },
+ "dot__el2": {
+  "endpoint": "elevenlabs/sound-effects/v3",
+  "input": {
+   "text": "One tiny cute bubble pop, like a cartoon coin blip. Bright, round, very short. A single pop, then silence.",
+   "duration_seconds": 1.0,
+   "prompt_influence": 0.7,
+   "output_format": "pcm_44100"
+  },
+  "est_usd": 0.002,
+  "request_id": "01a21179-a588-76b1-b54a-d48105a3e42f",
+  "status_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-a588-76b1-b54a-d48105a3e42f/status",
+  "response_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-a588-76b1-b54a-d48105a3e42f",
+  "billable_units": "1",
+  "seed": null,
+  "files": [
+   "dot__el2.wav"
+  ]
+ },
+ "dot__mm0": {
+  "endpoint": "fal-ai/mmaudio-v2/text-to-audio",
+  "input": {
+   "prompt": "One tiny cute bubble pop, like a cartoon coin blip. Bright, round, very short. A single pop, then silence.",
+   "negative_prompt": "voices, speech, singing, crowd, long reverb tail, background noise, drum loop",
+   "duration": 1.0,
+   "seed": 11
+  },
+  "est_usd": 0.001,
+  "request_id": "01a21179-a6db-7fa3-9691-e02a9b07f79c",
+  "status_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-a6db-7fa3-9691-e02a9b07f79c/status",
+  "response_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-a6db-7fa3-9691-e02a9b07f79c",
+  "billable_units": "1.0",
+  "seed": null,
+  "files": [
+   "dot__mm0.mp3"
+  ]
+ },
+ "dot__mm1": {
+  "endpoint": "fal-ai/mmaudio-v2/text-to-audio",
+  "input": {
+   "prompt": "One tiny cute bubble pop, like a cartoon coin blip. Bright, round, very short. A single pop, then silence.",
+   "negative_prompt": "voices, speech, singing, crowd, long reverb tail, background noise, drum loop",
+   "duration": 1.0,
+   "seed": 23
+  },
+  "est_usd": 0.001,
+  "request_id": "01a21179-a82f-7f11-b9d2-70ae294a14ef",
+  "status_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-a82f-7f11-b9d2-70ae294a14ef/status",
+  "response_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-a82f-7f11-b9d2-70ae294a14ef",
+  "billable_units": "1.0",
+  "seed": null,
+  "files": [
+   "dot__mm1.mp3"
+  ]
+ },
+ "dot__mi": {
+  "endpoint": "mirelo-ai/sfx2.0/text-to-audio",
+  "input": {
+   "prompt": "One tiny cute bubble pop, like a cartoon coin blip. Bright, round, very short. A single pop, then silence.",
+   "negative_prompt": "voices, speech, singing, crowd, long reverb tail, background noise, drum loop",
+   "duration": 1.0,
+   "num_samples": 3,
+   "seed": 101,
+   "upload_audio_format": "wav"
+  },
+  "est_usd": 0.03,
+  "request_id": "01a21179-a988-7531-86c1-d56221880282",
+  "status_url": "https://queue.fal.run/mirelo-ai/sfx2.0/requests/01a21179-a988-7531-86c1-d56221880282/status",
+  "response_url": "https://queue.fal.run/mirelo-ai/sfx2.0/requests/01a21179-a988-7531-86c1-d56221880282",
+  "billable_units": "3",
+  "seed": [
+   101,
+   102,
+   103
+  ],
+  "files": [
+   "dot__mi_0.wav",
+   "dot__mi_1.wav",
+   "dot__mi_2.wav"
+  ]
+ },
+ "power__el0": {
+  "endpoint": "elevenlabs/sound-effects/v3",
+  "input": {
+   "text": "Cartoon power-up: a fast sparkling upward glissando on glockenspiel with a magical shimmer. Bright, happy, short. One event, then silence.",
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.3,
+   "output_format": "pcm_44100"
+  },
+  "est_usd": 0.004,
+  "request_id": "01a21179-aad9-7592-b62b-5b05aba96dd2",
+  "status_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-aad9-7592-b62b-5b05aba96dd2/status",
+  "response_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-aad9-7592-b62b-5b05aba96dd2",
+  "billable_units": "2",
+  "seed": null,
+  "files": [
+   "power__el0.wav"
+  ]
+ },
+ "power__el1": {
+  "endpoint": "elevenlabs/sound-effects/v3",
+  "input": {
+   "text": "Cartoon power-up: a fast sparkling upward glissando on glockenspiel with a magical shimmer. Bright, happy, short. One event, then silence.",
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.5,
+   "output_format": "pcm_44100"
+  },
+  "est_usd": 0.004,
+  "request_id": "01a21179-ac2b-76c0-a56e-840463d63d41",
+  "status_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-ac2b-76c0-a56e-840463d63d41/status",
+  "response_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-ac2b-76c0-a56e-840463d63d41",
+  "billable_units": "2",
+  "seed": null,
+  "files": [
+   "power__el1.wav"
+  ]
+ },
+ "power__el2": {
+  "endpoint": "elevenlabs/sound-effects/v3",
+  "input": {
+   "text": "Cartoon power-up: a fast sparkling upward glissando on glockenspiel with a magical shimmer. Bright, happy, short. One event, then silence.",
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.7,
+   "output_format": "pcm_44100"
+  },
+  "est_usd": 0.004,
+  "request_id": "01a21179-ad7f-7851-a7a8-88ac46d20a37",
+  "status_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-ad7f-7851-a7a8-88ac46d20a37/status",
+  "response_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-ad7f-7851-a7a8-88ac46d20a37",
+  "billable_units": "2",
+  "seed": null,
+  "files": [
+   "power__el2.wav"
+  ]
+ },
+ "power__mm0": {
+  "endpoint": "fal-ai/mmaudio-v2/text-to-audio",
+  "input": {
+   "prompt": "Cartoon power-up: a fast sparkling upward glissando on glockenspiel with a magical shimmer. Bright, happy, short. One event, then silence.",
+   "negative_prompt": "voices, speech, singing, crowd, long reverb tail, background noise, drum loop",
+   "duration": 1.5,
+   "seed": 11
+  },
+  "est_usd": 0.0015,
+  "request_id": "01a21179-aed4-7b80-bbf9-b29977869b40",
+  "status_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-aed4-7b80-bbf9-b29977869b40/status",
+  "response_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-aed4-7b80-bbf9-b29977869b40",
+  "billable_units": "1.5",
+  "seed": null,
+  "files": [
+   "power__mm0.mp3"
+  ]
+ },
+ "power__mm1": {
+  "endpoint": "fal-ai/mmaudio-v2/text-to-audio",
+  "input": {
+   "prompt": "Cartoon power-up: a fast sparkling upward glissando on glockenspiel with a magical shimmer. Bright, happy, short. One event, then silence.",
+   "negative_prompt": "voices, speech, singing, crowd, long reverb tail, background noise, drum loop",
+   "duration": 1.5,
+   "seed": 23
+  },
+  "est_usd": 0.0015,
+  "request_id": "01a21179-b03b-7001-bc89-39e9399f25d9",
+  "status_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-b03b-7001-bc89-39e9399f25d9/status",
+  "response_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-b03b-7001-bc89-39e9399f25d9",
+  "billable_units": "1.5",
+  "seed": null,
+  "files": [
+   "power__mm1.mp3"
+  ]
+ },
+ "power__mi": {
+  "endpoint": "mirelo-ai/sfx2.0/text-to-audio",
+  "input": {
+   "prompt": "Cartoon power-up: a fast sparkling upward glissando on glockenspiel with a magical shimmer. Bright, happy, short. One event, then silence.",
+   "negative_prompt": "voices, speech, singing, crowd, long reverb tail, background noise, drum loop",
+   "duration": 1.5,
+   "num_samples": 3,
+   "seed": 101,
+   "upload_audio_format": "wav"
+  },
+  "est_usd": 0.045,
+  "request_id": "01a21179-b191-77c3-819b-583960fb08aa",
+  "status_url": "https://queue.fal.run/mirelo-ai/sfx2.0/requests/01a21179-b191-77c3-819b-583960fb08aa/status",
+  "response_url": "https://queue.fal.run/mirelo-ai/sfx2.0/requests/01a21179-b191-77c3-819b-583960fb08aa",
+  "billable_units": "5",
+  "seed": [
+   101,
+   102,
+   103
+  ],
+  "files": [
+   "power__mi_0.wav",
+   "power__mi_1.wav",
+   "power__mi_2.wav"
+  ]
+ },
+ "rope__el0": {
+  "endpoint": "elevenlabs/sound-effects/v3",
+  "input": {
+   "text": "Cartoon slide whistle going down quickly, ending in a springy boing. Playful, funny, short. One event, then silence.",
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.3,
+   "output_format": "pcm_44100"
+  },
+  "est_usd": 0.004,
+  "request_id": "01a21179-b2de-7592-ac2d-058a9cf0e251",
+  "status_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-b2de-7592-ac2d-058a9cf0e251/status",
+  "response_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-b2de-7592-ac2d-058a9cf0e251",
+  "billable_units": "2",
+  "seed": null,
+  "files": [
+   "rope__el0.wav"
+  ]
+ },
+ "rope__el1": {
+  "endpoint": "elevenlabs/sound-effects/v3",
+  "input": {
+   "text": "Cartoon slide whistle going down quickly, ending in a springy boing. Playful, funny, short. One event, then silence.",
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.5,
+   "output_format": "pcm_44100"
+  },
+  "est_usd": 0.004,
+  "request_id": "01a21179-b434-7700-a323-169020da7f44",
+  "status_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-b434-7700-a323-169020da7f44/status",
+  "response_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-b434-7700-a323-169020da7f44",
+  "billable_units": "2",
+  "seed": null,
+  "files": [
+   "rope__el1.wav"
+  ]
+ },
+ "rope__el2": {
+  "endpoint": "elevenlabs/sound-effects/v3",
+  "input": {
+   "text": "Cartoon slide whistle going down quickly, ending in a springy boing. Playful, funny, short. One event, then silence.",
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.7,
+   "output_format": "pcm_44100"
+  },
+  "est_usd": 0.004,
+  "request_id": "01a21179-b585-7913-873a-317568d063ec",
+  "status_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-b585-7913-873a-317568d063ec/status",
+  "response_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-b585-7913-873a-317568d063ec",
+  "billable_units": "2",
+  "seed": null,
+  "files": [
+   "rope__el2.wav"
+  ]
+ },
+ "rope__mm0": {
+  "endpoint": "fal-ai/mmaudio-v2/text-to-audio",
+  "input": {
+   "prompt": "Cartoon slide whistle going down quickly, ending in a springy boing. Playful, funny, short. One event, then silence.",
+   "negative_prompt": "voices, speech, singing, crowd, long reverb tail, background noise, drum loop",
+   "duration": 1.5,
+   "seed": 11
+  },
+  "est_usd": 0.0015,
+  "request_id": "01a21179-b6d7-7a32-93d6-a082835c6fb8",
+  "status_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-b6d7-7a32-93d6-a082835c6fb8/status",
+  "response_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-b6d7-7a32-93d6-a082835c6fb8",
+  "billable_units": "1.5",
+  "seed": null,
+  "files": [
+   "rope__mm0.mp3"
+  ]
+ },
+ "rope__mm1": {
+  "endpoint": "fal-ai/mmaudio-v2/text-to-audio",
+  "input": {
+   "prompt": "Cartoon slide whistle going down quickly, ending in a springy boing. Playful, funny, short. One event, then silence.",
+   "negative_prompt": "voices, speech, singing, crowd, long reverb tail, background noise, drum loop",
+   "duration": 1.5,
+   "seed": 23
+  },
+  "est_usd": 0.0015,
+  "request_id": "01a21179-b824-70c3-a9f5-44f9b62efcd5",
+  "status_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-b824-70c3-a9f5-44f9b62efcd5/status",
+  "response_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-b824-70c3-a9f5-44f9b62efcd5",
+  "billable_units": "1.5",
+  "seed": null,
+  "files": [
+   "rope__mm1.mp3"
+  ]
+ },
+ "rope__mi": {
+  "endpoint": "mirelo-ai/sfx2.0/text-to-audio",
+  "input": {
+   "prompt": "Cartoon slide whistle going down quickly, ending in a springy boing. Playful, funny, short. One event, then silence.",
+   "negative_prompt": "voices, speech, singing, crowd, long reverb tail, background noise, drum loop",
+   "duration": 1.5,
+   "num_samples": 3,
+   "seed": 101,
+   "upload_audio_format": "wav"
+  },
+  "est_usd": 0.045,
+  "request_id": "01a21179-b977-7f51-9e86-0ca475216358",
+  "status_url": "https://queue.fal.run/mirelo-ai/sfx2.0/requests/01a21179-b977-7f51-9e86-0ca475216358/status",
+  "response_url": "https://queue.fal.run/mirelo-ai/sfx2.0/requests/01a21179-b977-7f51-9e86-0ca475216358",
+  "billable_units": "5",
+  "seed": [
+   101,
+   102,
+   103
+  ],
+  "files": [
+   "rope__mi_0.wav",
+   "rope__mi_1.wav",
+   "rope__mi_2.wav"
+  ]
+ },
+ "ropeLive__el0": {
+  "endpoint": "elevenlabs/sound-effects/v3",
+  "input": {
+   "text": "Two quick bright toy bell dings, the second higher than the first. Happy, clear, short. Then silence.",
+   "duration_seconds": 1.0,
+   "prompt_influence": 0.3,
+   "output_format": "pcm_44100"
+  },
+  "est_usd": 0.002,
+  "request_id": "01a21179-baca-7240-94f7-9f550d08263e",
+  "status_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-baca-7240-94f7-9f550d08263e/status",
+  "response_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-baca-7240-94f7-9f550d08263e",
+  "billable_units": "1",
+  "seed": null,
+  "files": [
+   "ropeLive__el0.wav"
+  ]
+ },
+ "ropeLive__el1": {
+  "endpoint": "elevenlabs/sound-effects/v3",
+  "input": {
+   "text": "Two quick bright toy bell dings, the second higher than the first. Happy, clear, short. Then silence.",
+   "duration_seconds": 1.0,
+   "prompt_influence": 0.5,
+   "output_format": "pcm_44100"
+  },
+  "est_usd": 0.002,
+  "request_id": "01a21179-bc23-70b1-84ce-fd75cb0e118d",
+  "status_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-bc23-70b1-84ce-fd75cb0e118d/status",
+  "response_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-bc23-70b1-84ce-fd75cb0e118d",
+  "billable_units": "1",
+  "seed": null,
+  "files": [
+   "ropeLive__el1.wav"
+  ]
+ },
+ "ropeLive__el2": {
+  "endpoint": "elevenlabs/sound-effects/v3",
+  "input": {
+   "text": "Two quick bright toy bell dings, the second higher than the first. Happy, clear, short. Then silence.",
+   "duration_seconds": 1.0,
+   "prompt_influence": 0.7,
+   "output_format": "pcm_44100"
+  },
+  "est_usd": 0.002,
+  "request_id": "01a21179-bd71-7111-a91f-15a17ed1a4cb",
+  "status_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-bd71-7111-a91f-15a17ed1a4cb/status",
+  "response_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-bd71-7111-a91f-15a17ed1a4cb",
+  "billable_units": "1",
+  "seed": null,
+  "files": [
+   "ropeLive__el2.wav"
+  ]
+ },
+ "ropeLive__mm0": {
+  "endpoint": "fal-ai/mmaudio-v2/text-to-audio",
+  "input": {
+   "prompt": "Two quick bright toy bell dings, the second higher than the first. Happy, clear, short. Then silence.",
+   "negative_prompt": "voices, speech, singing, crowd, long reverb tail, background noise, drum loop",
+   "duration": 1.0,
+   "seed": 11
+  },
+  "est_usd": 0.001,
+  "request_id": "01a21179-bec1-7813-95aa-8c4c32919f59",
+  "status_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-bec1-7813-95aa-8c4c32919f59/status",
+  "response_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-bec1-7813-95aa-8c4c32919f59",
+  "billable_units": "1.0",
+  "seed": null,
+  "files": [
+   "ropeLive__mm0.mp3"
+  ]
+ },
+ "ropeLive__mm1": {
+  "endpoint": "fal-ai/mmaudio-v2/text-to-audio",
+  "input": {
+   "prompt": "Two quick bright toy bell dings, the second higher than the first. Happy, clear, short. Then silence.",
+   "negative_prompt": "voices, speech, singing, crowd, long reverb tail, background noise, drum loop",
+   "duration": 1.0,
+   "seed": 23
+  },
+  "est_usd": 0.001,
+  "request_id": "01a21179-c015-7c60-9ee4-60760da026ea",
+  "status_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-c015-7c60-9ee4-60760da026ea/status",
+  "response_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-c015-7c60-9ee4-60760da026ea",
+  "billable_units": "1.0",
+  "seed": null,
+  "files": [
+   "ropeLive__mm1.mp3"
+  ]
+ },
+ "ropeLive__mi": {
+  "endpoint": "mirelo-ai/sfx2.0/text-to-audio",
+  "input": {
+   "prompt": "Two quick bright toy bell dings, the second higher than the first. Happy, clear, short. Then silence.",
+   "negative_prompt": "voices, speech, singing, crowd, long reverb tail, background noise, drum loop",
+   "duration": 1.0,
+   "num_samples": 3,
+   "seed": 101,
+   "upload_audio_format": "wav"
+  },
+  "est_usd": 0.03,
+  "request_id": "01a21179-c168-7122-9b11-a413fa67232a",
+  "status_url": "https://queue.fal.run/mirelo-ai/sfx2.0/requests/01a21179-c168-7122-9b11-a413fa67232a/status",
+  "response_url": "https://queue.fal.run/mirelo-ai/sfx2.0/requests/01a21179-c168-7122-9b11-a413fa67232a",
+  "billable_units": "3",
+  "seed": [
+   101,
+   102,
+   103
+  ],
+  "files": [
+   "ropeLive__mi_0.wav",
+   "ropeLive__mi_1.wav",
+   "ropeLive__mi_2.wav"
+  ]
+ },
+ "cashout__el0": {
+  "endpoint": "elevenlabs/sound-effects/v3",
+  "input": {
+   "text": "Short happy cartoon success jingle: a quick rising marimba and glockenspiel arpeggio that ends on a bright sparkling chord. Cheerful, warm, under one second. No coins, no voice. Then silence.",
+   "duration_seconds": 2.0,
+   "prompt_influence": 0.3,
+   "output_format": "pcm_44100"
+  },
+  "est_usd": 0.004,
+  "request_id": "01a21179-c2bf-7103-a5f1-38a2dd72aa8e",
+  "status_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-c2bf-7103-a5f1-38a2dd72aa8e/status",
+  "response_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-c2bf-7103-a5f1-38a2dd72aa8e",
+  "billable_units": "2",
+  "seed": null,
+  "files": [
+   "cashout__el0.wav"
+  ]
+ },
+ "cashout__el1": {
+  "endpoint": "elevenlabs/sound-effects/v3",
+  "input": {
+   "text": "Short happy cartoon success jingle: a quick rising marimba and glockenspiel arpeggio that ends on a bright sparkling chord. Cheerful, warm, under one second. No coins, no voice. Then silence.",
+   "duration_seconds": 2.0,
+   "prompt_influence": 0.5,
+   "output_format": "pcm_44100"
+  },
+  "est_usd": 0.004,
+  "request_id": "01a21179-c419-74f1-b29d-4d2fc5ccf7b6",
+  "status_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-c419-74f1-b29d-4d2fc5ccf7b6/status",
+  "response_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-c419-74f1-b29d-4d2fc5ccf7b6",
+  "billable_units": "2",
+  "seed": null,
+  "files": [
+   "cashout__el1.wav"
+  ]
+ },
+ "cashout__el2": {
+  "endpoint": "elevenlabs/sound-effects/v3",
+  "input": {
+   "text": "Short happy cartoon success jingle: a quick rising marimba and glockenspiel arpeggio that ends on a bright sparkling chord. Cheerful, warm, under one second. No coins, no voice. Then silence.",
+   "duration_seconds": 2.0,
+   "prompt_influence": 0.7,
+   "output_format": "pcm_44100"
+  },
+  "est_usd": 0.004,
+  "request_id": "01a21179-c574-7b52-af1b-034e3db3d676",
+  "status_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-c574-7b52-af1b-034e3db3d676/status",
+  "response_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-c574-7b52-af1b-034e3db3d676",
+  "billable_units": "2",
+  "seed": null,
+  "files": [
+   "cashout__el2.wav"
+  ]
+ },
+ "cashout__mm0": {
+  "endpoint": "fal-ai/mmaudio-v2/text-to-audio",
+  "input": {
+   "prompt": "Short happy cartoon success jingle: a quick rising marimba and glockenspiel arpeggio that ends on a bright sparkling chord. Cheerful, warm, under one second. No coins, no voice. Then silence.",
+   "negative_prompt": "voices, speech, singing, crowd, long reverb tail, background noise, drum loop",
+   "duration": 2.0,
+   "seed": 11
+  },
+  "est_usd": 0.002,
+  "request_id": "01a21179-c6c4-7fc3-a03f-5858da85db48",
+  "status_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-c6c4-7fc3-a03f-5858da85db48/status",
+  "response_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-c6c4-7fc3-a03f-5858da85db48",
+  "billable_units": "2.0",
+  "seed": null,
+  "files": [
+   "cashout__mm0.mp3"
+  ]
+ },
+ "cashout__mm1": {
+  "endpoint": "fal-ai/mmaudio-v2/text-to-audio",
+  "input": {
+   "prompt": "Short happy cartoon success jingle: a quick rising marimba and glockenspiel arpeggio that ends on a bright sparkling chord. Cheerful, warm, under one second. No coins, no voice. Then silence.",
+   "negative_prompt": "voices, speech, singing, crowd, long reverb tail, background noise, drum loop",
+   "duration": 2.0,
+   "seed": 23
+  },
+  "est_usd": 0.002,
+  "request_id": "01a21179-c814-75d3-82e5-271f16fac7a5",
+  "status_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-c814-75d3-82e5-271f16fac7a5/status",
+  "response_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-c814-75d3-82e5-271f16fac7a5",
+  "billable_units": "2.0",
+  "seed": null,
+  "files": [
+   "cashout__mm1.mp3"
+  ]
+ },
+ "cashout__mi": {
+  "endpoint": "mirelo-ai/sfx2.0/text-to-audio",
+  "input": {
+   "prompt": "Short happy cartoon success jingle: a quick rising marimba and glockenspiel arpeggio that ends on a bright sparkling chord. Cheerful, warm, under one second. No coins, no voice. Then silence.",
+   "negative_prompt": "voices, speech, singing, crowd, long reverb tail, background noise, drum loop",
+   "duration": 2.0,
+   "num_samples": 3,
+   "seed": 101,
+   "upload_audio_format": "wav"
+  },
+  "est_usd": 0.06,
+  "request_id": "01a21179-c964-7762-93cb-6de0023db4b3",
+  "status_url": "https://queue.fal.run/mirelo-ai/sfx2.0/requests/01a21179-c964-7762-93cb-6de0023db4b3/status",
+  "response_url": "https://queue.fal.run/mirelo-ai/sfx2.0/requests/01a21179-c964-7762-93cb-6de0023db4b3",
+  "billable_units": "6",
+  "seed": [
+   101,
+   102,
+   103
+  ],
+  "files": [
+   "cashout__mi_0.wav",
+   "cashout__mi_1.wav",
+   "cashout__mi_2.wav"
+  ]
+ },
+ "strike__el0": {
+  "endpoint": "elevenlabs/sound-effects/v3",
+  "input": {
+   "text": "One cartoon bonk: a hollow wooden knock with a short rubbery boing. Funny, punchy, very short. A single hit, then silence.",
+   "duration_seconds": 1.0,
+   "prompt_influence": 0.3,
+   "output_format": "pcm_44100"
+  },
+  "est_usd": 0.002,
+  "request_id": "01a21179-cab5-7ea0-91c6-84f2e63a9cbc",
+  "status_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-cab5-7ea0-91c6-84f2e63a9cbc/status",
+  "response_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-cab5-7ea0-91c6-84f2e63a9cbc",
+  "billable_units": "1",
+  "seed": null,
+  "files": [
+   "strike__el0.wav"
+  ]
+ },
+ "strike__el1": {
+  "endpoint": "elevenlabs/sound-effects/v3",
+  "input": {
+   "text": "One cartoon bonk: a hollow wooden knock with a short rubbery boing. Funny, punchy, very short. A single hit, then silence.",
+   "duration_seconds": 1.0,
+   "prompt_influence": 0.5,
+   "output_format": "pcm_44100"
+  },
+  "est_usd": 0.002,
+  "request_id": "01a21179-cc04-7732-9d64-4bb4bf79ccc7",
+  "status_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-cc04-7732-9d64-4bb4bf79ccc7/status",
+  "response_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-cc04-7732-9d64-4bb4bf79ccc7",
+  "billable_units": "1",
+  "seed": null,
+  "files": [
+   "strike__el1.wav"
+  ]
+ },
+ "strike__el2": {
+  "endpoint": "elevenlabs/sound-effects/v3",
+  "input": {
+   "text": "One cartoon bonk: a hollow wooden knock with a short rubbery boing. Funny, punchy, very short. A single hit, then silence.",
+   "duration_seconds": 1.0,
+   "prompt_influence": 0.7,
+   "output_format": "pcm_44100"
+  },
+  "est_usd": 0.002,
+  "request_id": "01a21179-cd55-7500-af19-79829175cb4c",
+  "status_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-cd55-7500-af19-79829175cb4c/status",
+  "response_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-cd55-7500-af19-79829175cb4c",
+  "billable_units": "1",
+  "seed": null,
+  "files": [
+   "strike__el2.wav"
+  ]
+ },
+ "strike__mm0": {
+  "endpoint": "fal-ai/mmaudio-v2/text-to-audio",
+  "input": {
+   "prompt": "One cartoon bonk: a hollow wooden knock with a short rubbery boing. Funny, punchy, very short. A single hit, then silence.",
+   "negative_prompt": "voices, speech, singing, crowd, long reverb tail, background noise, drum loop",
+   "duration": 1.0,
+   "seed": 11
+  },
+  "est_usd": 0.001,
+  "request_id": "01a21179-ceaa-7481-826d-90f8b41cef4d",
+  "status_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-ceaa-7481-826d-90f8b41cef4d/status",
+  "response_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-ceaa-7481-826d-90f8b41cef4d",
+  "billable_units": "1.0",
+  "seed": null,
+  "files": [
+   "strike__mm0.mp3"
+  ]
+ },
+ "strike__mm1": {
+  "endpoint": "fal-ai/mmaudio-v2/text-to-audio",
+  "input": {
+   "prompt": "One cartoon bonk: a hollow wooden knock with a short rubbery boing. Funny, punchy, very short. A single hit, then silence.",
+   "negative_prompt": "voices, speech, singing, crowd, long reverb tail, background noise, drum loop",
+   "duration": 1.0,
+   "seed": 23
+  },
+  "est_usd": 0.001,
+  "request_id": "01a21179-cffb-73e2-b8c4-da9f11de2b4e",
+  "status_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-cffb-73e2-b8c4-da9f11de2b4e/status",
+  "response_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-cffb-73e2-b8c4-da9f11de2b4e",
+  "billable_units": "1.0",
+  "seed": null,
+  "files": [
+   "strike__mm1.mp3"
+  ]
+ },
+ "strike__mi": {
+  "endpoint": "mirelo-ai/sfx2.0/text-to-audio",
+  "input": {
+   "prompt": "One cartoon bonk: a hollow wooden knock with a short rubbery boing. Funny, punchy, very short. A single hit, then silence.",
+   "negative_prompt": "voices, speech, singing, crowd, long reverb tail, background noise, drum loop",
+   "duration": 1.0,
+   "num_samples": 3,
+   "seed": 101,
+   "upload_audio_format": "wav"
+  },
+  "est_usd": 0.03,
+  "request_id": "01a21179-d147-7263-a429-00bc5f791785",
+  "status_url": "https://queue.fal.run/mirelo-ai/sfx2.0/requests/01a21179-d147-7263-a429-00bc5f791785/status",
+  "response_url": "https://queue.fal.run/mirelo-ai/sfx2.0/requests/01a21179-d147-7263-a429-00bc5f791785",
+  "billable_units": "3",
+  "seed": [
+   101,
+   102,
+   103
+  ],
+  "files": [
+   "strike__mi_0.wav",
+   "strike__mi_1.wav",
+   "strike__mi_2.wav"
+  ]
+ },
+ "step__el0": {
+  "endpoint": "elevenlabs/sound-effects/v3",
+  "input": {
+   "text": "One soft comic stomp: a single short round tuba note like a big cartoon character taking one step. Bouncy, short, dry. One note, then silence.",
+   "duration_seconds": 1.0,
+   "prompt_influence": 0.3,
+   "output_format": "pcm_44100"
+  },
+  "est_usd": 0.002,
+  "request_id": "01a21179-d295-7232-9452-1fbd437d5a3c",
+  "status_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-d295-7232-9452-1fbd437d5a3c/status",
+  "response_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-d295-7232-9452-1fbd437d5a3c",
+  "billable_units": "1",
+  "seed": null,
+  "files": [
+   "step__el0.wav"
+  ]
+ },
+ "step__el1": {
+  "endpoint": "elevenlabs/sound-effects/v3",
+  "input": {
+   "text": "One soft comic stomp: a single short round tuba note like a big cartoon character taking one step. Bouncy, short, dry. One note, then silence.",
+   "duration_seconds": 1.0,
+   "prompt_influence": 0.5,
+   "output_format": "pcm_44100"
+  },
+  "est_usd": 0.002,
+  "request_id": "01a21179-d3e3-7012-a45c-ea0cca50a9ce",
+  "status_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-d3e3-7012-a45c-ea0cca50a9ce/status",
+  "response_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-d3e3-7012-a45c-ea0cca50a9ce",
+  "billable_units": "1",
+  "seed": null,
+  "files": [
+   "step__el1.wav"
+  ]
+ },
+ "step__el2": {
+  "endpoint": "elevenlabs/sound-effects/v3",
+  "input": {
+   "text": "One soft comic stomp: a single short round tuba note like a big cartoon character taking one step. Bouncy, short, dry. One note, then silence.",
+   "duration_seconds": 1.0,
+   "prompt_influence": 0.7,
+   "output_format": "pcm_44100"
+  },
+  "est_usd": 0.002,
+  "request_id": "01a21179-d530-75f2-ba38-302a16e235d1",
+  "status_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-d530-75f2-ba38-302a16e235d1/status",
+  "response_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-d530-75f2-ba38-302a16e235d1",
+  "billable_units": "1",
+  "seed": null,
+  "files": [
+   "step__el2.wav"
+  ]
+ },
+ "step__mm0": {
+  "endpoint": "fal-ai/mmaudio-v2/text-to-audio",
+  "input": {
+   "prompt": "One soft comic stomp: a single short round tuba note like a big cartoon character taking one step. Bouncy, short, dry. One note, then silence.",
+   "negative_prompt": "voices, speech, singing, crowd, long reverb tail, background noise, drum loop",
+   "duration": 1.0,
+   "seed": 11
+  },
+  "est_usd": 0.001,
+  "request_id": "01a21179-d681-7903-a0a0-59d7c31cb6b9",
+  "status_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-d681-7903-a0a0-59d7c31cb6b9/status",
+  "response_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-d681-7903-a0a0-59d7c31cb6b9",
+  "billable_units": "1.0",
+  "seed": null,
+  "files": [
+   "step__mm0.mp3"
+  ]
+ },
+ "step__mm1": {
+  "endpoint": "fal-ai/mmaudio-v2/text-to-audio",
+  "input": {
+   "prompt": "One soft comic stomp: a single short round tuba note like a big cartoon character taking one step. Bouncy, short, dry. One note, then silence.",
+   "negative_prompt": "voices, speech, singing, crowd, long reverb tail, background noise, drum loop",
+   "duration": 1.0,
+   "seed": 23
+  },
+  "est_usd": 0.001,
+  "request_id": "01a21179-d7da-7660-9d46-d8c7afb8bd84",
+  "status_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-d7da-7660-9d46-d8c7afb8bd84/status",
+  "response_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-d7da-7660-9d46-d8c7afb8bd84",
+  "billable_units": "1.0",
+  "seed": null,
+  "files": [
+   "step__mm1.mp3"
+  ]
+ },
+ "step__mi": {
+  "endpoint": "mirelo-ai/sfx2.0/text-to-audio",
+  "input": {
+   "prompt": "One soft comic stomp: a single short round tuba note like a big cartoon character taking one step. Bouncy, short, dry. One note, then silence.",
+   "negative_prompt": "voices, speech, singing, crowd, long reverb tail, background noise, drum loop",
+   "duration": 1.0,
+   "num_samples": 3,
+   "seed": 101,
+   "upload_audio_format": "wav"
+  },
+  "est_usd": 0.03,
+  "request_id": "01a21179-d92b-7512-a657-d75a36217165",
+  "status_url": "https://queue.fal.run/mirelo-ai/sfx2.0/requests/01a21179-d92b-7512-a657-d75a36217165/status",
+  "response_url": "https://queue.fal.run/mirelo-ai/sfx2.0/requests/01a21179-d92b-7512-a657-d75a36217165",
+  "billable_units": "3",
+  "seed": [
+   101,
+   102,
+   103
+  ],
+  "files": [
+   "step__mi_0.wav",
+   "step__mi_1.wav",
+   "step__mi_2.wav"
+  ]
+ },
+ "search__el0": {
+  "endpoint": "elevenlabs/sound-effects/v3",
+  "input": {
+   "text": "Two plucked pizzicato string notes going up like a curious question. Playful, sneaky, short and dry. Then silence.",
+   "duration_seconds": 1.0,
+   "prompt_influence": 0.3,
+   "output_format": "pcm_44100"
+  },
+  "est_usd": 0.002,
+  "request_id": "01a21179-da7c-78c2-aad3-1291bb042334",
+  "status_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-da7c-78c2-aad3-1291bb042334/status",
+  "response_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-da7c-78c2-aad3-1291bb042334",
+  "billable_units": "1",
+  "seed": null,
+  "files": [
+   "search__el0.wav"
+  ]
+ },
+ "search__el1": {
+  "endpoint": "elevenlabs/sound-effects/v3",
+  "input": {
+   "text": "Two plucked pizzicato string notes going up like a curious question. Playful, sneaky, short and dry. Then silence.",
+   "duration_seconds": 1.0,
+   "prompt_influence": 0.5,
+   "output_format": "pcm_44100"
+  },
+  "est_usd": 0.002,
+  "request_id": "01a21179-dbe5-72e1-a5f3-b9c43387cadb",
+  "status_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-dbe5-72e1-a5f3-b9c43387cadb/status",
+  "response_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-dbe5-72e1-a5f3-b9c43387cadb",
+  "billable_units": "1",
+  "seed": null,
+  "files": [
+   "search__el1.wav"
+  ]
+ },
+ "search__el2": {
+  "endpoint": "elevenlabs/sound-effects/v3",
+  "input": {
+   "text": "Two plucked pizzicato string notes going up like a curious question. Playful, sneaky, short and dry. Then silence.",
+   "duration_seconds": 1.0,
+   "prompt_influence": 0.7,
+   "output_format": "pcm_44100"
+  },
+  "est_usd": 0.002,
+  "request_id": "01a21179-dd33-7540-9615-2610746da7eb",
+  "status_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-dd33-7540-9615-2610746da7eb/status",
+  "response_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-dd33-7540-9615-2610746da7eb",
+  "billable_units": "1",
+  "seed": null,
+  "files": [
+   "search__el2.wav"
+  ]
+ },
+ "search__mm0": {
+  "endpoint": "fal-ai/mmaudio-v2/text-to-audio",
+  "input": {
+   "prompt": "Two plucked pizzicato string notes going up like a curious question. Playful, sneaky, short and dry. Then silence.",
+   "negative_prompt": "voices, speech, singing, crowd, long reverb tail, background noise, drum loop",
+   "duration": 1.0,
+   "seed": 11
+  },
+  "est_usd": 0.001,
+  "request_id": "01a21179-de8c-7362-97b0-9be6bb5af99b",
+  "status_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-de8c-7362-97b0-9be6bb5af99b/status",
+  "response_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-de8c-7362-97b0-9be6bb5af99b",
+  "billable_units": "1.0",
+  "seed": null,
+  "files": [
+   "search__mm0.mp3"
+  ]
+ },
+ "search__mm1": {
+  "endpoint": "fal-ai/mmaudio-v2/text-to-audio",
+  "input": {
+   "prompt": "Two plucked pizzicato string notes going up like a curious question. Playful, sneaky, short and dry. Then silence.",
+   "negative_prompt": "voices, speech, singing, crowd, long reverb tail, background noise, drum loop",
+   "duration": 1.0,
+   "seed": 23
+  },
+  "est_usd": 0.001,
+  "request_id": "01a21179-dfdd-7ff0-b6a3-1944c99c7edf",
+  "status_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-dfdd-7ff0-b6a3-1944c99c7edf/status",
+  "response_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-dfdd-7ff0-b6a3-1944c99c7edf",
+  "billable_units": "1.0",
+  "seed": null,
+  "files": [
+   "search__mm1.mp3"
+  ]
+ },
+ "search__mi": {
+  "endpoint": "mirelo-ai/sfx2.0/text-to-audio",
+  "input": {
+   "prompt": "Two plucked pizzicato string notes going up like a curious question. Playful, sneaky, short and dry. Then silence.",
+   "negative_prompt": "voices, speech, singing, crowd, long reverb tail, background noise, drum loop",
+   "duration": 1.0,
+   "num_samples": 3,
+   "seed": 101,
+   "upload_audio_format": "wav"
+  },
+  "est_usd": 0.03,
+  "request_id": "01a21179-e12b-7ea2-8553-16489c853995",
+  "status_url": "https://queue.fal.run/mirelo-ai/sfx2.0/requests/01a21179-e12b-7ea2-8553-16489c853995/status",
+  "response_url": "https://queue.fal.run/mirelo-ai/sfx2.0/requests/01a21179-e12b-7ea2-8553-16489c853995",
+  "billable_units": "3",
+  "seed": [
+   101,
+   102,
+   103
+  ],
+  "files": [
+   "search__mi_0.wav",
+   "search__mi_1.wav",
+   "search__mi_2.wav"
+  ]
+ },
+ "lunge__el0": {
+  "endpoint": "elevenlabs/sound-effects/v3",
+  "input": {
+   "text": "One fast cartoon zip whoosh, like a character dashing off screen. Bright, quick, dry. One event, no impact, then silence.",
+   "duration_seconds": 1.0,
+   "prompt_influence": 0.3,
+   "output_format": "pcm_44100"
+  },
+  "est_usd": 0.002,
+  "request_id": "01a21179-e278-7a63-83bf-0ce37774a0b2",
+  "status_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-e278-7a63-83bf-0ce37774a0b2/status",
+  "response_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-e278-7a63-83bf-0ce37774a0b2",
+  "billable_units": "1",
+  "seed": null,
+  "files": [
+   "lunge__el0.wav"
+  ]
+ },
+ "lunge__el1": {
+  "endpoint": "elevenlabs/sound-effects/v3",
+  "input": {
+   "text": "One fast cartoon zip whoosh, like a character dashing off screen. Bright, quick, dry. One event, no impact, then silence.",
+   "duration_seconds": 1.0,
+   "prompt_influence": 0.5,
+   "output_format": "pcm_44100"
+  },
+  "est_usd": 0.002,
+  "request_id": "01a21179-e3dd-7d51-98d6-32f5399a82bd",
+  "status_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-e3dd-7d51-98d6-32f5399a82bd/status",
+  "response_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-e3dd-7d51-98d6-32f5399a82bd",
+  "billable_units": "1",
+  "seed": null,
+  "files": [
+   "lunge__el1.wav"
+  ]
+ },
+ "lunge__el2": {
+  "endpoint": "elevenlabs/sound-effects/v3",
+  "input": {
+   "text": "One fast cartoon zip whoosh, like a character dashing off screen. Bright, quick, dry. One event, no impact, then silence.",
+   "duration_seconds": 1.0,
+   "prompt_influence": 0.7,
+   "output_format": "pcm_44100"
+  },
+  "est_usd": 0.002,
+  "request_id": "01a21179-e52e-71f3-a0bd-1700481ef2ca",
+  "status_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-e52e-71f3-a0bd-1700481ef2ca/status",
+  "response_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-e52e-71f3-a0bd-1700481ef2ca",
+  "billable_units": "1",
+  "seed": null,
+  "files": [
+   "lunge__el2.wav"
+  ]
+ },
+ "lunge__mm0": {
+  "endpoint": "fal-ai/mmaudio-v2/text-to-audio",
+  "input": {
+   "prompt": "One fast cartoon zip whoosh, like a character dashing off screen. Bright, quick, dry. One event, no impact, then silence.",
+   "negative_prompt": "voices, speech, singing, crowd, long reverb tail, background noise, drum loop",
+   "duration": 1.0,
+   "seed": 11
+  },
+  "est_usd": 0.001,
+  "request_id": "01a21179-e67d-73c0-9f11-66799d51592c",
+  "status_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-e67d-73c0-9f11-66799d51592c/status",
+  "response_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-e67d-73c0-9f11-66799d51592c",
+  "billable_units": "1.0",
+  "seed": null,
+  "files": [
+   "lunge__mm0.mp3"
+  ]
+ },
+ "lunge__mm1": {
+  "endpoint": "fal-ai/mmaudio-v2/text-to-audio",
+  "input": {
+   "prompt": "One fast cartoon zip whoosh, like a character dashing off screen. Bright, quick, dry. One event, no impact, then silence.",
+   "negative_prompt": "voices, speech, singing, crowd, long reverb tail, background noise, drum loop",
+   "duration": 1.0,
+   "seed": 23
+  },
+  "est_usd": 0.001,
+  "request_id": "01a21179-e7ca-70f0-874b-54fc5de1c674",
+  "status_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-e7ca-70f0-874b-54fc5de1c674/status",
+  "response_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-e7ca-70f0-874b-54fc5de1c674",
+  "billable_units": "1.0",
+  "seed": null,
+  "files": [
+   "lunge__mm1.mp3"
+  ]
+ },
+ "lunge__mi": {
+  "endpoint": "mirelo-ai/sfx2.0/text-to-audio",
+  "input": {
+   "prompt": "One fast cartoon zip whoosh, like a character dashing off screen. Bright, quick, dry. One event, no impact, then silence.",
+   "negative_prompt": "voices, speech, singing, crowd, long reverb tail, background noise, drum loop",
+   "duration": 1.0,
+   "num_samples": 3,
+   "seed": 101,
+   "upload_audio_format": "wav"
+  },
+  "est_usd": 0.03,
+  "request_id": "01a21179-e91e-72c1-adee-4887499bfd1c",
+  "status_url": "https://queue.fal.run/mirelo-ai/sfx2.0/requests/01a21179-e91e-72c1-adee-4887499bfd1c/status",
+  "response_url": "https://queue.fal.run/mirelo-ai/sfx2.0/requests/01a21179-e91e-72c1-adee-4887499bfd1c",
+  "billable_units": "3",
+  "seed": [
+   101,
+   102,
+   103
+  ],
+  "files": [
+   "lunge__mi_0.wav",
+   "lunge__mi_1.wav",
+   "lunge__mi_2.wav"
+  ]
+ },
+ "caught__el0": {
+  "endpoint": "elevenlabs/sound-effects/v3",
+  "input": {
+   "text": "One cartoon bump: a soft rubber mallet bonk on a hollow wooden block with a tiny spring wobble. Comic, short, dry. A single hit, no voice, then silence.",
+   "duration_seconds": 1.0,
+   "prompt_influence": 0.3,
+   "output_format": "pcm_44100"
+  },
+  "est_usd": 0.002,
+  "request_id": "01a21179-ea6d-7720-8782-e5d9e22c19eb",
+  "status_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-ea6d-7720-8782-e5d9e22c19eb/status",
+  "response_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-ea6d-7720-8782-e5d9e22c19eb",
+  "billable_units": "1",
+  "seed": null,
+  "files": [
+   "caught__el0.wav"
+  ]
+ },
+ "caught__el1": {
+  "endpoint": "elevenlabs/sound-effects/v3",
+  "input": {
+   "text": "One cartoon bump: a soft rubber mallet bonk on a hollow wooden block with a tiny spring wobble. Comic, short, dry. A single hit, no voice, then silence.",
+   "duration_seconds": 1.0,
+   "prompt_influence": 0.5,
+   "output_format": "pcm_44100"
+  },
+  "est_usd": 0.002,
+  "request_id": "01a21179-ebbd-77e2-9cf4-06265883d53d",
+  "status_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-ebbd-77e2-9cf4-06265883d53d/status",
+  "response_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-ebbd-77e2-9cf4-06265883d53d",
+  "billable_units": "1",
+  "seed": null,
+  "files": [
+   "caught__el1.wav"
+  ]
+ },
+ "caught__el2": {
+  "endpoint": "elevenlabs/sound-effects/v3",
+  "input": {
+   "text": "One cartoon bump: a soft rubber mallet bonk on a hollow wooden block with a tiny spring wobble. Comic, short, dry. A single hit, no voice, then silence.",
+   "duration_seconds": 1.0,
+   "prompt_influence": 0.7,
+   "output_format": "pcm_44100"
+  },
+  "est_usd": 0.002,
+  "request_id": "01a21179-ed16-7921-a358-f084b2ae7487",
+  "status_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-ed16-7921-a358-f084b2ae7487/status",
+  "response_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-ed16-7921-a358-f084b2ae7487",
+  "billable_units": "1",
+  "seed": null,
+  "files": [
+   "caught__el2.wav"
+  ]
+ },
+ "caught__mm0": {
+  "endpoint": "fal-ai/mmaudio-v2/text-to-audio",
+  "input": {
+   "prompt": "One cartoon bump: a soft rubber mallet bonk on a hollow wooden block with a tiny spring wobble. Comic, short, dry. A single hit, no voice, then silence.",
+   "negative_prompt": "voices, speech, singing, crowd, long reverb tail, background noise, drum loop",
+   "duration": 1.0,
+   "seed": 11
+  },
+  "est_usd": 0.001,
+  "request_id": "01a21179-ee62-76a1-b72c-d556fb00f25d",
+  "status_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-ee62-76a1-b72c-d556fb00f25d/status",
+  "response_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-ee62-76a1-b72c-d556fb00f25d",
+  "billable_units": "1.0",
+  "seed": null,
+  "files": [
+   "caught__mm0.mp3"
+  ]
+ },
+ "caught__mm1": {
+  "endpoint": "fal-ai/mmaudio-v2/text-to-audio",
+  "input": {
+   "prompt": "One cartoon bump: a soft rubber mallet bonk on a hollow wooden block with a tiny spring wobble. Comic, short, dry. A single hit, no voice, then silence.",
+   "negative_prompt": "voices, speech, singing, crowd, long reverb tail, background noise, drum loop",
+   "duration": 1.0,
+   "seed": 23
+  },
+  "est_usd": 0.001,
+  "request_id": "01a21179-efcf-7980-99fa-6a61337437a6",
+  "status_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-efcf-7980-99fa-6a61337437a6/status",
+  "response_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-efcf-7980-99fa-6a61337437a6",
+  "billable_units": "1.0",
+  "seed": null,
+  "files": [
+   "caught__mm1.mp3"
+  ]
+ },
+ "caught__mi": {
+  "endpoint": "mirelo-ai/sfx2.0/text-to-audio",
+  "input": {
+   "prompt": "One cartoon bump: a soft rubber mallet bonk on a hollow wooden block with a tiny spring wobble. Comic, short, dry. A single hit, no voice, then silence.",
+   "negative_prompt": "voices, speech, singing, crowd, long reverb tail, background noise, drum loop",
+   "duration": 1.0,
+   "num_samples": 3,
+   "seed": 101,
+   "upload_audio_format": "wav"
+  },
+  "est_usd": 0.03,
+  "request_id": "01a21179-f122-7b31-834e-3c1d1acd6a07",
+  "status_url": "https://queue.fal.run/mirelo-ai/sfx2.0/requests/01a21179-f122-7b31-834e-3c1d1acd6a07/status",
+  "response_url": "https://queue.fal.run/mirelo-ai/sfx2.0/requests/01a21179-f122-7b31-834e-3c1d1acd6a07",
+  "billable_units": "3",
+  "seed": [
+   101,
+   102,
+   103
+  ],
+  "files": [
+   "caught__mi_0.wav",
+   "caught__mi_1.wav",
+   "caught__mi_2.wav"
+  ]
+ },
+ "withdraw__el0": {
+  "endpoint": "elevenlabs/sound-effects/v3",
+  "input": {
+   "text": "Cartoon tiptoe away: four quick soft pizzicato plucks going down and getting quieter. Sneaky, playful, dry. Then silence.",
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.3,
+   "output_format": "pcm_44100"
+  },
+  "est_usd": 0.004,
+  "request_id": "01a21179-f27b-73f0-8257-4881e45cd178",
+  "status_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-f27b-73f0-8257-4881e45cd178/status",
+  "response_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-f27b-73f0-8257-4881e45cd178",
+  "billable_units": "2",
+  "seed": null,
+  "files": [
+   "withdraw__el0.wav"
+  ]
+ },
+ "withdraw__el1": {
+  "endpoint": "elevenlabs/sound-effects/v3",
+  "input": {
+   "text": "Cartoon tiptoe away: four quick soft pizzicato plucks going down and getting quieter. Sneaky, playful, dry. Then silence.",
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.5,
+   "output_format": "pcm_44100"
+  },
+  "est_usd": 0.004,
+  "request_id": "01a21179-f3cd-7ca0-94a3-b6a5807c6d97",
+  "status_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-f3cd-7ca0-94a3-b6a5807c6d97/status",
+  "response_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-f3cd-7ca0-94a3-b6a5807c6d97",
+  "billable_units": "2",
+  "seed": null,
+  "files": [
+   "withdraw__el1.wav"
+  ]
+ },
+ "withdraw__el2": {
+  "endpoint": "elevenlabs/sound-effects/v3",
+  "input": {
+   "text": "Cartoon tiptoe away: four quick soft pizzicato plucks going down and getting quieter. Sneaky, playful, dry. Then silence.",
+   "duration_seconds": 1.5,
+   "prompt_influence": 0.7,
+   "output_format": "pcm_44100"
+  },
+  "est_usd": 0.004,
+  "request_id": "01a21179-f523-71a1-93f4-22220977143d",
+  "status_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-f523-71a1-93f4-22220977143d/status",
+  "response_url": "https://queue.fal.run/elevenlabs/sound-effects/requests/01a21179-f523-71a1-93f4-22220977143d",
+  "billable_units": "2",
+  "seed": null,
+  "files": [
+   "withdraw__el2.wav"
+  ]
+ },
+ "withdraw__mm0": {
+  "endpoint": "fal-ai/mmaudio-v2/text-to-audio",
+  "input": {
+   "prompt": "Cartoon tiptoe away: four quick soft pizzicato plucks going down and getting quieter. Sneaky, playful, dry. Then silence.",
+   "negative_prompt": "voices, speech, singing, crowd, long reverb tail, background noise, drum loop",
+   "duration": 1.5,
+   "seed": 11
+  },
+  "est_usd": 0.0015,
+  "request_id": "01a21179-f673-7001-b82b-f383620f0daa",
+  "status_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-f673-7001-b82b-f383620f0daa/status",
+  "response_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-f673-7001-b82b-f383620f0daa",
+  "billable_units": "1.5",
+  "seed": null,
+  "files": [
+   "withdraw__mm0.mp3"
+  ]
+ },
+ "withdraw__mm1": {
+  "endpoint": "fal-ai/mmaudio-v2/text-to-audio",
+  "input": {
+   "prompt": "Cartoon tiptoe away: four quick soft pizzicato plucks going down and getting quieter. Sneaky, playful, dry. Then silence.",
+   "negative_prompt": "voices, speech, singing, crowd, long reverb tail, background noise, drum loop",
+   "duration": 1.5,
+   "seed": 23
+  },
+  "est_usd": 0.0015,
+  "request_id": "01a21179-f7bf-78e1-b25f-8e5c3d03f605",
+  "status_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-f7bf-78e1-b25f-8e5c3d03f605/status",
+  "response_url": "https://queue.fal.run/fal-ai/mmaudio-v2/requests/01a21179-f7bf-78e1-b25f-8e5c3d03f605",
+  "billable_units": "1.5",
+  "seed": null,
+  "files": [
+   "withdraw__mm1.mp3"
+  ]
+ },
+ "withdraw__mi": {
+  "endpoint": "mirelo-ai/sfx2.0/text-to-audio",
+  "input": {
+   "prompt": "Cartoon tiptoe away: four quick soft pizzicato plucks going down and getting quieter. Sneaky, playful, dry. Then silence.",
+   "negative_prompt": "voices, speech, singing, crowd, long reverb tail, background noise, drum loop",
+   "duration": 1.5,
+   "num_samples": 3,
+   "seed": 101,
+   "upload_audio_format": "wav"
+  },
+  "est_usd": 0.045,
+  "request_id": "01a21179-f90f-7e02-b602-df4fa3356e33",
+  "status_url": "https://queue.fal.run/mirelo-ai/sfx2.0/requests/01a21179-f90f-7e02-b602-df4fa3356e33/status",
+  "response_url": "https://queue.fal.run/mirelo-ai/sfx2.0/requests/01a21179-f90f-7e02-b602-df4fa3356e33",
+  "billable_units": "5",
+  "seed": [
+   101,
+   102,
+   103
+  ],
+  "files": [
+   "withdraw__mi_0.wav",
+   "withdraw__mi_1.wav",
+   "withdraw__mi_2.wav"
+  ]
+ },
+ "musBoard__elm": {
+  "endpoint": "elevenlabs/music/v2.5",
+  "input": {
+   "prompt": "Cheerful instrumental background music for a cartoon party board game, 120 BPM, 4/4, C major. Bouncy marimba and xylophone melody, pizzicato strings, a playful tuba bass line, ukulele chords, handclaps, shaker and bongos. Bright, silly, friendly. The same steady groove and energy from the first bar to the last, made to loop. No intro, no outro, no breakdown, no vocals.",
+   "music_length_ms": 60000,
+   "force_instrumental": true,
+   "output_format": "mp3_48000_192"
+  },
+  "est_usd": 0.6,
+  "request_id": "01a21179-fa5f-7821-bc82-4c9962e83a7f",
+  "status_url": "https://queue.fal.run/elevenlabs/music/requests/01a21179-fa5f-7821-bc82-4c9962e83a7f/status",
+  "response_url": "https://queue.fal.run/elevenlabs/music/requests/01a21179-fa5f-7821-bc82-4c9962e83a7f",
+  "billable_units": "2",
+  "seed": null,
+  "files": [
+   "musBoard__elm.mp3"
+  ]
+ },
+ "musBoard__sam0": {
+  "endpoint": "fal-ai/stable-audio-3/medium/text-to-audio",
+  "input": {
+   "prompt": "Cheerful instrumental background music for a cartoon party board game, 120 BPM, 4/4, C major. Bouncy marimba and xylophone melody, pizzicato strings, a playful tuba bass line, ukulele chords, handclaps, shaker and bongos. Bright, silly, friendly. The same steady groove and energy from the first bar to the last, made to loop. No intro, no outro, no breakdown, no vocals.",
+   "negative_prompt": "vocals, singing, speech, crowd, applause, sad, dark, slow, long intro, fade out, silence",
+   "duration": 48,
+   "seed": 7,
+   "output_format": "wav"
+  },
+  "est_usd": 0.0376,
+  "request_id": "01a21179-fbb3-77e3-8e58-e4d9a5f90e97",
+  "status_url": "https://queue.fal.run/fal-ai/stable-audio-3/requests/01a21179-fbb3-77e3-8e58-e4d9a5f90e97/status",
+  "response_url": "https://queue.fal.run/fal-ai/stable-audio-3/requests/01a21179-fbb3-77e3-8e58-e4d9a5f90e97",
+  "billable_units": "1",
+  "seed": 7,
+  "files": [
+   "musBoard__sam0.wav"
+  ]
+ },
+ "musBoard__sam1": {
+  "endpoint": "fal-ai/stable-audio-3/medium/text-to-audio",
+  "input": {
+   "prompt": "Cheerful instrumental background music for a cartoon party board game, 120 BPM, 4/4, C major. Bouncy marimba and xylophone melody, pizzicato strings, a playful tuba bass line, ukulele chords, handclaps, shaker and bongos. Bright, silly, friendly. The same steady groove and energy from the first bar to the last, made to loop. No intro, no outro, no breakdown, no vocals.",
+   "negative_prompt": "vocals, singing, speech, crowd, applause, sad, dark, slow, long intro, fade out, silence",
+   "duration": 48,
+   "seed": 31,
+   "output_format": "wav"
+  },
+  "est_usd": 0.0376,
+  "request_id": "01a21179-fd04-79a0-bf61-28a936459387",
+  "status_url": "https://queue.fal.run/fal-ai/stable-audio-3/requests/01a21179-fd04-79a0-bf61-28a936459387/status",
+  "response_url": "https://queue.fal.run/fal-ai/stable-audio-3/requests/01a21179-fd04-79a0-bf61-28a936459387",
+  "billable_units": "1",
+  "seed": 31,
+  "files": [
+   "musBoard__sam1.wav"
+  ]
+ },
+ "musChase__elm": {
+  "endpoint": "elevenlabs/music/v2.5",
+  "input": {
+   "prompt": "Fast playful instrumental music for a cartoon party minigame where a sneaky thief runs through a maze, 140 BPM, 4/4, G major. Xylophone and pizzicato strings play a quick tiptoe melody, bouncy bassoon and tuba bass, short brass stabs, woodblock, shaker and snare brushes. Funny, bright, exciting. The same steady groove and energy from the first bar to the last, made to loop. No intro, no outro, no breakdown, no vocals.",
+   "music_length_ms": 60000,
+   "force_instrumental": true,
+   "output_format": "mp3_48000_192"
+  },
+  "est_usd": 0.6,
+  "request_id": "01a21179-fe56-7d53-929d-c1d0337b80d1",
+  "status_url": "https://queue.fal.run/elevenlabs/music/requests/01a21179-fe56-7d53-929d-c1d0337b80d1/status",
+  "response_url": "https://queue.fal.run/elevenlabs/music/requests/01a21179-fe56-7d53-929d-c1d0337b80d1",
+  "billable_units": "2",
+  "seed": null,
+  "files": [
+   "musChase__elm.mp3"
+  ]
+ },
+ "musChase__sam0": {
+  "endpoint": "fal-ai/stable-audio-3/medium/text-to-audio",
+  "input": {
+   "prompt": "Fast playful instrumental music for a cartoon party minigame where a sneaky thief runs through a maze, 140 BPM, 4/4, G major. Xylophone and pizzicato strings play a quick tiptoe melody, bouncy bassoon and tuba bass, short brass stabs, woodblock, shaker and snare brushes. Funny, bright, exciting. The same steady groove and energy from the first bar to the last, made to loop. No intro, no outro, no breakdown, no vocals.",
+   "negative_prompt": "vocals, singing, speech, crowd, applause, sad, dark, slow, long intro, fade out, silence",
+   "duration": 48,
+   "seed": 7,
+   "output_format": "wav"
+  },
+  "est_usd": 0.0376,
+  "request_id": "01a21179-ffa6-7fa3-be39-4c655e5690d0",
+  "status_url": "https://queue.fal.run/fal-ai/stable-audio-3/requests/01a21179-ffa6-7fa3-be39-4c655e5690d0/status",
+  "response_url": "https://queue.fal.run/fal-ai/stable-audio-3/requests/01a21179-ffa6-7fa3-be39-4c655e5690d0",
+  "billable_units": "1",
+  "seed": 7,
+  "files": [
+   "musChase__sam0.wav"
+  ]
+ },
+ "musChase__sam1": {
+  "endpoint": "fal-ai/stable-audio-3/medium/text-to-audio",
+  "input": {
+   "prompt": "Fast playful instrumental music for a cartoon party minigame where a sneaky thief runs through a maze, 140 BPM, 4/4, G major. Xylophone and pizzicato strings play a quick tiptoe melody, bouncy bassoon and tuba bass, short brass stabs, woodblock, shaker and snare brushes. Funny, bright, exciting. The same steady groove and energy from the first bar to the last, made to loop. No intro, no outro, no breakdown, no vocals.",
+   "negative_prompt": "vocals, singing, speech, crowd, applause, sad, dark, slow, long intro, fade out, silence",
+   "duration": 48,
+   "seed": 31,
+   "output_format": "wav"
+  },
+  "est_usd": 0.0376,
+  "request_id": "01a2117a-00f2-7e92-869c-563a5d35d6bf",
+  "status_url": "https://queue.fal.run/fal-ai/stable-audio-3/requests/01a2117a-00f2-7e92-869c-563a5d35d6bf/status",
+  "response_url": "https://queue.fal.run/fal-ai/stable-audio-3/requests/01a2117a-00f2-7e92-869c-563a5d35d6bf",
+  "billable_units": "1",
+  "seed": 31,
+  "files": [
+   "musChase__sam1.wav"
+  ]
+ }
+}

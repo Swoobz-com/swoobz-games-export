@@ -1,0 +1,138 @@
+{
+ "acMade": 1,
+ "sfx": "on",
+ "wd": [],
+ "label": "after_d1def_5",
+ "sigs": [],
+ "firsts": [],
+ "url": "http://127.0.0.1:5491/boardxl.html",
+ "cpu": 1,
+ "rows": {
+  "idle": {
+   "frames": 156,
+   "p50": 17.6,
+   "p99": 71.3,
+   "worst": 141.3,
+   "over50": 4
+  },
+  "ALL": {
+   "frames": 1598,
+   "p50": 17.6,
+   "p99": 18.6,
+   "worst": 141.3,
+   "over50": 6
+  },
+  "run": {
+   "frames": 871,
+   "p50": 17.6,
+   "p99": 18.6,
+   "worst": 71.5,
+   "over50": 2
+  },
+  "ghost-strike": {
+   "frames": 391,
+   "p50": 17.6,
+   "p99": 18.6,
+   "worst": 18.8,
+   "over50": 0
+  },
+  "celebrate": {
+   "frames": 71,
+   "p50": 17.6,
+   "p99": 18.5,
+   "worst": 18.5,
+   "over50": 0
+  },
+  "settled": {
+   "frames": 109,
+   "p50": 17.6,
+   "p99": 18.7,
+   "worst": 18.7,
+   "over50": 0
+  }
+ },
+ "spikes": [
+  {
+   "i": 38,
+   "ts": 3654.8,
+   "t0": 3655.9,
+   "tag": "idle",
+   "heap": 5509313,
+   "upd": 0,
+   "bdraw": 0.8,
+   "pdraw": 0.1,
+   "dt": 70.4,
+   "heapPrev": 5509313
+  },
+  {
+   "i": 43,
+   "ts": 3796,
+   "t0": 3797.2,
+   "tag": "idle",
+   "heap": 6691375,
+   "upd": 0,
+   "bdraw": 2.1,
+   "pdraw": 0.1,
+   "dt": 71.3,
+   "heapPrev": 5033893
+  },
+  {
+   "i": 50,
+   "ts": 3971.9,
+   "t0": 3973.1,
+   "tag": "idle",
+   "heap": 5774998,
+   "upd": 0,
+   "bdraw": 1.4,
+   "pdraw": 2.4,
+   "dt": 141.3,
+   "heapPrev": 5774998
+  },
+  {
+   "i": 55,
+   "ts": 4183.8,
+   "t0": 4185,
+   "tag": "idle",
+   "heap": 5120716,
+   "upd": 0.1,
+   "bdraw": 1.1,
+   "pdraw": 0.2,
+   "dt": 71.1,
+   "heapPrev": 5147281
+  },
+  {
+   "i": 156,
+   "ts": 6013.8,
+   "t0": 6092.6,
+   "tag": "run",
+   "heap": 6086766,
+   "upd": 0.1,
+   "bdraw": 3.6,
+   "pdraw": 6.7,
+   "dt": 71.5,
+   "heapPrev": 6807826
+  },
+  {
+   "i": 160,
+   "ts": 6137.8,
+   "t0": 6145.2,
+   "tag": "run",
+   "heap": 6972394,
+   "upd": 0.4,
+   "bdraw": 2.7,
+   "pdraw": 4.2,
+   "dt": 53.1,
+   "heapPrev": 6086766
+  }
+ ],
+ "longtasks": [
+  [
+   6012.8,
+   70
+  ]
+ ],
+ "errs": [
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ]
+}

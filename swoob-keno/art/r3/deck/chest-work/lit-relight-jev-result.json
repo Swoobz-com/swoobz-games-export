@@ -1,0 +1,19 @@
+{
+  "model": "jev-1.13.0",
+  "answers": {
+    "delivery_class": {
+      "type": "choice",
+      "choice": "failed_replacement_with_evidence",
+      "confidence": 1.0,
+      "probabilities": {
+        "pending_generation": 0.0,
+        "approved_replacement": 0.0,
+        "failed_replacement_with_evidence": 1.0
+      }
+    }
+  },
+  "usage": {
+    "input_tokens": 496,
+    "output_tokens": 57
+  }
+}

@@ -1,0 +1,85 @@
+{
+ "format_and_length": {
+  "pass": true,
+  "formats": {
+   "cannonC_+0dB": [
+    2,
+    3,
+    48000,
+    1008000
+   ],
+   "cannonC_+2dB": [
+    2,
+    3,
+    48000,
+    1008000
+   ],
+   "cannonC_+4dB": [
+    2,
+    3,
+    48000,
+    1008000
+   ],
+   "impact_+0dB": [
+    2,
+    3,
+    48000,
+    1008000
+   ],
+   "impact_+2dB": [
+    2,
+    3,
+    48000,
+    1008000
+   ]
+  }
+ },
+ "impact+0_equals_cannonC+0": {
+  "pass": true
+ },
+ "null_cannon+2": {
+  "pass": true,
+  "residual_peak_dBFS": -138.5,
+  "residual_rms_dBFS": -153.5,
+  "difference_peak_dBFS": -17.8,
+  "trim_claimed_dB": 0.0,
+  "trim_least_squares_dB": 0.0
+ },
+ "null_cannon+4": {
+  "pass": true,
+  "residual_peak_dBFS": -138.5,
+  "residual_rms_dBFS": -153.6,
+  "difference_peak_dBFS": -10.7,
+  "trim_claimed_dB": 0.0,
+  "trim_least_squares_dB": 0.0
+ },
+ "null_impact+2": {
+  "pass": true,
+  "residual_peak_dBFS": -138.5,
+  "residual_rms_dBFS": -157.3,
+  "difference_peak_dBFS": -21.1,
+  "trim_claimed_dB": 0.0,
+  "trim_least_squares_dB": 0.0
+ },
+ "impact_boost_one_constant": {
+  "pass": true,
+  "per_impact_boost_dB": [
+   2.0,
+   2.0,
+   2.0,
+   2.0,
+   2.0
+  ],
+  "n_impacts": 5
+ },
+ "true_peak_le_-1dBTP": {
+  "pass": true,
+  "true_peak_dBTP": {
+   "cannonC_+0dB": -5.918,
+   "cannonC_+2dB": -3.927,
+   "cannonC_+4dB": -1.935,
+   "impact_+0dB": -5.918,
+   "impact_+2dB": -4.981
+  }
+ }
+}

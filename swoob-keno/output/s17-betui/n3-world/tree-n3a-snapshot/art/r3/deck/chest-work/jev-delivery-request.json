@@ -1,0 +1,23 @@
+{
+  "state": {
+    "task": "Producer supplies raft/chest still sprites. A separate Claude art judge owns independent approval.",
+    "observed_by_producer": "Viewed final checkerboard, native88px strip and2880x900 two-panel static composite. Closed chest reads as closed barrel lid; middle has diagonal raised lid plus exposed coins; open has raised dark back panel plus gold heap. Ten detached coins visible. Common body stays in same position. Reference palette is not independently judged.",
+    "numbers": "Requested raft measurements pass. Generic rest headroom fails raft: brightest168.28>148, S0.463. Three chest stills pass headroom. DOM numeral contrast delegated, not run.",
+    "policy": "A producer observation is not independent art approval; semantic classification must preserve missing checks."
+  },
+  "questions": {
+    "readable_from_observation": {
+      "type": "noul",
+      "instructions": "Does the producer observation explicitly describe closed versus open lid states as visually distinguishable at native88px cell scale? This evaluates the supplied observation, not an independent image inspection."
+    },
+    "delivery_label": {
+      "type": "choice",
+      "instructions": "Classify report completeness using the stated missing checks and producer-only scope. Do not approve art from prose.",
+      "criteria": {
+        "partial_producer_evidence": "Assets and measured evidence delivered but a documented headroom failure and independent/DOM verification remain.",
+        "fully_approved": "All requested and mandatory independent gates were actually run and passed.",
+        "no_art_delivered": "No requested sprite files were created."
+      }
+    }
+  }
+}

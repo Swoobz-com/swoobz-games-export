@@ -1,0 +1,290 @@
+[
+ {
+  "id": "c1",
+  "desc": "CONTROL: a comment line in commit()",
+  "verdict": "SURVIVED",
+  "note": "",
+  "code": 0,
+  "failedCount": 0,
+  "passed": 76,
+  "failedNames": []
+ },
+ {
+  "id": "c2",
+  "desc": "CONTROL: bigint multiplication by 1n in lossLimitMicro",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 2,
+  "passed": 74,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > the stake and loss-limit functions make no number of an",
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > no float arithmetic on an amount: every *, /, %, |, ~ a"
+  ]
+ },
+ {
+  "id": "f01",
+  "desc": "commit: BigInt(Math.round(Number(typed) * 1000000)) (multiplication by a number)",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 5,
+  "passed": 71,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > typed bet: the BET value turns into a field in the bar > float-edge amounts reach the rung exactly as",
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > the stake and loss-limit functions make no number of an",
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > no float arithmetic on an amount: every *, /, %, |, ~ a",
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > uses no Number(, parseFloat, .toFixed, Math.round, Math"
+  ]
+ },
+ {
+  "id": "f02",
+  "desc": "commit: BigInt(1000000 / 1000000) (division of numbers; same result)",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 1,
+  "passed": 75,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > no float arithmetic on an amount: every *, /, %, |, ~ a"
+  ]
+ },
+ {
+  "id": "f03",
+  "desc": "parseStakeMicro: frac | 0 (same result for 6 digits)",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 1,
+  "passed": 75,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > no float arithmetic on an amount: every *, /, %, |, ~ a"
+  ]
+ },
+ {
+  "id": "f04",
+  "desc": "parseStakeMicro: ~~frac (same result for 6 digits)",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 1,
+  "passed": 75,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > no float arithmetic on an amount: every *, /, %, |, ~ a"
+  ]
+ },
+ {
+  "id": "f05",
+  "desc": "lossLimitMicro: BigInt(Number(setting))",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 4,
+  "passed": 72,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > the stake and loss-limit functions make no number of an",
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > no float arithmetic on an amount: every *, /, %, |, ~ a",
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > uses no Number(, parseFloat, .toFixed, Math.round, Math",
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > the gate itself catches each one (control: it is not va"
+  ]
+ },
+ {
+  "id": "f06",
+  "desc": "stakeRungFor: parseFloat in the first guard",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 3,
+  "passed": 73,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > the stake and loss-limit functions make no number of an",
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > uses no Number(, parseFloat, .toFixed, Math.round, Math",
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > the gate itself catches each one (control: it is not va"
+  ]
+ },
+ {
+  "id": "f07",
+  "desc": "lossLimitMicro: * BigInt(10 ** 0) (exponent)",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 2,
+  "passed": 74,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > the stake and loss-limit functions make no number of an",
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > no float arithmetic on an amount: every *, /, %, |, ~ a"
+  ]
+ },
+ {
+  "id": "f08",
+  "desc": "stakeRungFor: float literal comparison micro < 0.5 (same result)",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 1,
+  "passed": 75,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > the stake and loss-limit functions make no number of an"
+  ]
+ },
+ {
+  "id": "f09",
+  "desc": "wagerRequestOpen: float literal comparison micro > 0.5 (0n and negatives now refused)",
+  "verdict": "SURVIVED",
+  "note": "",
+  "code": 0,
+  "failedCount": 0,
+  "passed": 76,
+  "failedNames": []
+ },
+ {
+  "id": "f10",
+  "desc": "lossLimitMicro: BigInt(setting - 0) (string to number by minus)",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 2,
+  "passed": 74,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > the stake and loss-limit functions make no number of an",
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > no float arithmetic on an amount: every *, /, %, |, ~ a"
+  ]
+ },
+ {
+  "id": "f11",
+  "desc": "parseStakeMicro: Math[\"floor\"] bracket access (same result)",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 1,
+  "passed": 75,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > no float arithmetic on an amount: every *, /, %, |, ~ a"
+  ]
+ },
+ {
+  "id": "f12",
+  "desc": "parseStakeMicro: frac % 1000000 (same result)",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 1,
+  "passed": 75,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > no float arithmetic on an amount: every *, /, %, |, ~ a"
+  ]
+ },
+ {
+  "id": "f13",
+  "desc": "lossLimitMicro: setting >> 0 (same result)",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 2,
+  "passed": 74,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > the stake and loss-limit functions make no number of an",
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > no float arithmetic on an amount: every *, /, %, |, ~ a"
+  ]
+ },
+ {
+  "id": "f14",
+  "desc": "parseStakeMicro: + BigInt(1e0 - 1) (exponent literal and minus, adds 0n)",
+  "verdict": "SURVIVED",
+  "note": "",
+  "code": 0,
+  "failedCount": 0,
+  "passed": 76,
+  "failedNames": []
+ },
+ {
+  "id": "f15",
+  "desc": "lossLimitMicro: BigInt(+setting) (unary plus)",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 2,
+  "passed": 74,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > the stake and loss-limit functions make no number of an",
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > no float arithmetic on an amount: every *, /, %, |, ~ a"
+  ]
+ },
+ {
+  "id": "f16",
+  "desc": "lossLimitMicro: BigInt(parseInt(setting, 10))",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 2,
+  "passed": 74,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > the stake and loss-limit functions make no number of an",
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > no float arithmetic on an amount: every *, /, %, |, ~ a"
+  ]
+ },
+ {
+  "id": "f17",
+  "desc": "lossLimitMicro: BigInt(JSON.parse(setting)) (same result)",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 2,
+  "passed": 74,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > the stake and loss-limit functions make no number of an",
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > no float arithmetic on an amount: every *, /, %, |, ~ a"
+  ]
+ },
+ {
+  "id": "f18",
+  "desc": "range(): lo stakeRungFor(BigInt(0.0)) float literal (same result)",
+  "verdict": "SURVIVED",
+  "note": "",
+  "code": 0,
+  "failedCount": 0,
+  "passed": 76,
+  "failedNames": []
+ },
+ {
+  "id": "f19",
+  "desc": "parseStakeMicro: Number(frac) round trip through a float",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 4,
+  "passed": 72,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > the stake and loss-limit functions make no number of an",
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > no float arithmetic on an amount: every *, /, %, |, ~ a",
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > uses no Number(, parseFloat, .toFixed, Math.round, Math",
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > the gate itself catches each one (control: it is not va"
+  ]
+ },
+ {
+  "id": "f20",
+  "desc": "lossLimitReached: float literal compare (wagered - returned) >= limit && 0.1 < 1",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 1,
+  "passed": 75,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > the stake and loss-limit functions make no number of an"
+  ]
+ },
+ {
+  "id": "f21",
+  "desc": "commit: BigInt(typed.length ? micro : 0) with parseFloat on rung",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 3,
+  "passed": 73,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > the stake and loss-limit functions make no number of an",
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > uses no Number(, parseFloat, .toFixed, Math.round, Math",
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > the gate itself catches each one (control: it is not va"
+  ]
+ }
+]

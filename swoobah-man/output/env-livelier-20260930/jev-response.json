@@ -1,0 +1,66 @@
+{
+  "model": "jev-1.13.0",
+  "answers": {
+    "producer_model": {
+      "type": "choice",
+      "choice": "opus",
+      "confidence": 0.93,
+      "probabilities": {
+        "session_fork": 0.01,
+        "opus": 0.96,
+        "fable": 0.01,
+        "sonnet": 0.02
+      }
+    },
+    "visual_model": {
+      "type": "choice",
+      "choice": "opus",
+      "confidence": 0.95,
+      "probabilities": {
+        "session_fork": 0.01,
+        "opus": 0.96,
+        "fable": 0.01,
+        "sonnet": 0.02
+      }
+    },
+    "technical_model": {
+      "type": "choice",
+      "choice": "opus",
+      "confidence": 0.95,
+      "probabilities": {
+        "session_fork": 0.01,
+        "opus": 0.96,
+        "fable": 0.01,
+        "sonnet": 0.02
+      }
+    },
+    "producer_agent": {
+      "type": "choice",
+      "choice": "codotty",
+      "confidence": 1.0,
+      "probabilities": {
+        "game-feel-engineer": 0.0,
+        "rigotty": 0.0,
+        "motion-director": 0.0,
+        "codotty": 1.0
+      }
+    },
+    "producer_context": {
+      "type": "choice",
+      "choice": "new_focused",
+      "confidence": 0.92,
+      "probabilities": {
+        "continue_prior": 0.04,
+        "new_focused": 0.96
+      }
+    },
+    "judgement_needed": {
+      "type": "noul",
+      "noul": 0.95
+    }
+  },
+  "usage": {
+    "input_tokens": 1470,
+    "output_tokens": 256
+  }
+}

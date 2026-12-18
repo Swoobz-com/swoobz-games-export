@@ -1,0 +1,250 @@
+/* SWOOB KENO — game-specific control-bar extensions on top of framework/arcade.css.
+ * TURBO + AUTO are utility circles in the plaque material (HIT-RULES-D14 §2.2, A1-A10). They sit inside the
+ * plaque on desktop and float in the bottom-right corner above the plaque on phones (mobile-portrait-ui §4). */
+.run-controls { position: relative; display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.run-controls .btn.util {
+  width: var(--touch); height: var(--touch); min-height: var(--touch); padding: 0;
+  font: 600 9px/1 var(--mono); letter-spacing: .06em;
+  background: linear-gradient(180deg, rgba(35,40,48,.96), rgba(12,15,21,.98));
+  border: 1px solid var(--hairline); box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 6px 14px rgba(0,0,0,.35);
+}
+.run-controls .btn.util[aria-pressed="true"],
+.run-controls .btn.util.armed { color: var(--volt-ink); background: var(--volt); border-color: var(--volt-glow); box-shadow: 0 0 14px rgba(0,208,222,.28), inset 0 1px rgba(255,255,255,.28); }
+.run-controls .btn.util[aria-expanded="true"] { border-color: var(--volt-glow); }
+.auto-state {
+  position: absolute; right: 0; bottom: calc(100% + 6px); white-space: nowrap;
+  padding: 4px 9px; border-radius: 999px; border: 1px solid var(--hairline);
+  background: linear-gradient(180deg, rgba(35,40,48,.96), rgba(12,15,21,.98));
+  font: 600 10px/1.2 var(--mono); letter-spacing: .04em; color: var(--text); text-transform: uppercase; font-variant-numeric: tabular-nums;
+}
+.auto-state[hidden] { display: none; }
+.auto-config {
+  position: absolute; z-index: 8; right: 0; bottom: calc(100% + 34px);
+  width: min(340px, calc(100vw - 16px));
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; align-items: end; padding: 12px;
+  background: linear-gradient(180deg, rgba(35,40,48,.98), rgba(12,15,21,.99));
+  border: 1px solid var(--hairline); border-radius: 16px;
+  box-shadow: inset 0 1px 0 var(--hairline-hi), 0 18px 42px rgba(0,0,0,.55);
+}
+.auto-config[hidden] { display: none; }
+.auto-config label { display: grid; gap: 4px; font: 600 9px/1.1 var(--mono); letter-spacing: .12em; color: var(--muted); text-transform: uppercase; }
+.auto-config select {
+  min-height: 44px; width: 100%; color: var(--text); background: var(--surface-2);
+  border: 1px solid var(--hairline); border-radius: 10px; font: 600 13px/1 var(--mono); padding: 0 8px;
+}
+.auto-config .check { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.auto-config .check input { width: 22px; height: 22px; margin: 0; accent-color: var(--volt); }
+.auto-law { grid-column: 1 / -1; margin: 0; font: 500 9.5px/1.4 var(--mono); letter-spacing: .04em; color: var(--dim-lift); }
+
+@media (min-width: 1024px) and (orientation: landscape) {
+  /* controls take their natural width (QUICK · SAME NUMBERS · PLAY · CLEAR never overlap the wells) */
+  .bottom-zone { width: min(60vw, 880px); }
+  .action-plaque { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 12px; }
+  .action-plaque > .controls { grid-template-columns: auto 88px auto; }
+  .run-controls { padding-left: 2px; }
+}
+
+/* the settings popover replaces the state pill while it is open */
+.run-controls:has(.auto-config:not([hidden])) .auto-state { display: none; }
+
+/* Phone: the two circles sit in the TOP corners beside the marquee (the only band that is free on every phone
+ * height: the pay ladder scrolls full-width and the short phones have no free water above the plaque). The
+ * settings popover drops from AUTO. During a run the n / N · net pill sits bottom-left in the water beside the plaque
+ * (the plaque is right-anchored, width 100% - 166px, min 216px), so it never covers the marquee's win plate or the
+ * live status (S7r2 A3: 0 px² measured). Long runs wrap to a second line instead of widening into the plaque. */
+@media (max-width: 1023px) and (orientation: portrait) {
+  .run-controls { position: static; display: contents; }
+  .run-controls .btn.util { position: fixed; z-index: 6; top: 6px; }
+  .run-controls #turbo { left: 5px; }
+  .run-controls #auto { right: 5px; }
+  .auto-state {
+    position: fixed; z-index: 6; top: auto; right: auto; left: 8px; bottom: var(--plaque-bottom);
+    max-width: calc(100vw - 32px - max(100vw - 166px, 216px)); white-space: normal; overflow-wrap: anywhere;
+    font-size: 10px; padding: 3px 8px; border-radius: 12px;
+  }
+  .auto-state[data-kind="turbo"] { display: none; } /* phone: the turbo note goes to the status line on toggle */
+  .auto-config { position: fixed; top: 60px; right: 8px; left: auto; bottom: auto; width: min(300px, calc(100vw - 16px)); }
+}
+
+/* ======================================================================================================================
+ * S10 M2 · the approved preview's board (output/REFERENCE-r15/preview.css), scoped to #board. html.s8 is set by js/board-fx.js.
+ * EVERY art layer is registered on ONE 432 x 488 canvas with the 352 x 320 tile frame at (40,168): .can = left -11.364 % W,
+ * width 122.727 % W, top -52.5 % S, height 152.5 % S. Board-wide z (no per-cell isolation, so labels always win): raft ripples
+ * + tap ripple 0 · raft + strips + raft foam 1 · boat shadow + ripples 2 · hull + rig (WL-clipped), boat foam, chest 3 ·
+ * splash, impact, flash 4 · numeral + ring + badge 5. The board and the ground no longer swell (the preview's tiles bob).
+ * ====================================================================================================================== */
+@font-face { font-family: 'Lilita One'; src: url('art/s8/font/LilitaOne-Regular.ttf') format('truetype'); font-display: block; }
+html.s8 #board { --num: 'Lilita One', 'Anton', 'Impact', sans-serif; --cream: #F6E8C6; --ink: #3A1E10; --row-gap-s: .40; --cols: 8; --cgap: 8px; }
+html.s8 .ground { animation: none; }
+html.s8 .stage, html.s8.gfx .stage { padding: 0; background: transparent; border-color: transparent; box-shadow: none; container-type: inline-size; }
+html.s8 .stage #board, html.s8.gfx .stage #board { display: grid; grid-template-columns: repeat(var(--cols), 1fr); column-gap: var(--cgap);
+  row-gap: calc((100cqw - (var(--cols) - 1) * var(--cgap)) / var(--cols) * 0.90909 * var(--row-gap-s)); animation: none; transform: none; will-change: auto; }
+html.s8 .waterlight { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; opacity: 0; mix-blend-mode: soft-light;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+html.s8 .wl-tex { position: absolute; left: 0; top: 0; width: calc(100% + 420px); height: calc(100% + 420px); background-repeat: repeat; }
+html.s8 .ambient { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+html.s8 .amb-box { position: absolute; left: 0; top: 0; overflow: clip; }
+html.s8 .amb-strip { position: absolute; left: 0; top: 0; height: 100%; background-size: 100% 100%; background-repeat: no-repeat; }
+.s8-warm { position: fixed; left: 0; bottom: 0; z-index: -1; opacity: .01; pointer-events: none; }
+.s8-warm .can { position: absolute; }
+
+html.s8 #board .cell { position: relative; aspect-ratio: 352 / 320; width: auto; height: auto; min-height: 0; padding: 0; margin: 0; border: 0; border-radius: 0;
+  background: transparent; box-shadow: none; isolation: auto; overflow: visible; transform: none; color: var(--cream); font-size: inherit; cursor: pointer;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; }
+html.s8 #board .cell:is(.picked, .hit, .drawn, .miss) { background: transparent; border: 0; color: var(--cream); }
+html.s8 #board .cell.drawn::after { content: none; }
+html.s8 #board .cell.pressed:not(:disabled), html.s8 #board .cell:active:not(:disabled) { transform: none; }
+html.s8 #board .cell > * { position: absolute; pointer-events: none; transition: scale 80ms cubic-bezier(0.16, 1, 0.3, 1); }
+html.s8 #board .cell > .can { transform-origin: 50% 67.2131%; }
+html.s8 #board .cell.pressed > * { scale: .985; }
+html.s8 #board .cell:focus-visible { outline: 2px solid #00D0DE; outline-offset: 2px; }
+:is(#board, .s8-warm) .can { left: -11.364%; width: 122.727%; top: -52.5%; height: 152.5%; }
+:is(#board, .s8-warm) :is(.fill, .strip-box, .wrap) { position: absolute; background-size: 100% 100%; background-repeat: no-repeat; }
+#board :is(.wrap, .rfl, .bdrop, .hf, .rf, .rigfx) { position: absolute; inset: 0; }
+:is(#board, .s8-warm) .strip-box { overflow: clip; }
+:is(#board, .s8-warm) .strip { position: absolute; left: 0; top: 0; height: 100%; opacity: 0; background-size: 100% 100%; background-repeat: no-repeat; }
+#board :is(.rrips, .rtapc) { z-index: 0; }
+#board :is(.rip, .rtap) { opacity: 0; }
+#board :is(.rafts, .rfoamc) { z-index: 1; }
+#board .rfl { transform-origin: 50% 73.6%; }
+#board .spl { z-index: 4; }
+#board .nums { z-index: 5; }
+#board .tf { position: absolute; left: 9.2593%; top: 34.4262%; width: 81.4815%; height: 65.5738%; }
+#board .tfu { position: absolute; left: 0; top: 0; width: 352px; height: 320px; transform-origin: 0 0; transform: scale(var(--tfs, .25)); }
+#board .num { position: absolute; left: 0; top: 0; transform-origin: 0 0; color: var(--cream); font: 400 176px/1 var(--num); white-space: nowrap;
+  font-variant-numeric: lining-nums; -webkit-text-stroke: 3px var(--cream); paint-order: stroke fill;
+  text-shadow: 3px 0 0 var(--ink), -3px 0 0 var(--ink), 0 -3px 0 var(--ink),
+    0 1.9px 0 var(--ink), 0 3.8px 0 var(--ink), 0 5.8px 0 var(--ink), 0 7.7px 0 var(--ink), 3px 7.7px 0 var(--ink), -3px 7.7px 0 var(--ink),
+    0 11.5px 5px rgba(40, 16, 4, .5), var(--halo); }
+#board .bA { z-index: 2; opacity: 0; }
+#board .bB { z-index: 3; opacity: 0; clip-path: polygon(-30% -45%, 130% -45%, 130% 90.98%, -30% 90.98%); }
+#board .bF { z-index: 3; opacity: 0; }
+#board :is(.hf, .rf) { transform-origin: 51.6% 74.7%; }
+#board .rigfx { transform-origin: 52.1065% 57.9918%; }
+#board :is(.foamb, .bshb) { transform-origin: 51.505% 74.590%; inset: 0; }
+#board :is(.raft, .hull, .rig) { transition: filter 160ms ease-in; }
+@media (hover: hover) and (pointer: fine) {
+  #board .cell:not(.picked):not(:disabled):hover .raft,
+  #board .cell.picked:not(.hit):not(:disabled):hover .hull,
+  #board .cell.picked:not(.hit):not(:disabled):hover .rig { filter: brightness(1.06) sepia(.10); transition: filter 120ms ease-out; }
+}
+#board .lbl { inset: 0; z-index: 5; container-type: size; }
+#board .badge { position: absolute; top: 4cqmin; left: 4cqmin; width: 31.3cqmin; height: 24.35cqmin; display: grid; place-items: center;
+  border-radius: 7.3cqmin; background: #3A2416; color: var(--cream); font: 400 18.26cqmin/1 var(--num); padding-top: 1cqmin;
+  font-variant-numeric: lining-nums tabular-nums; box-shadow: inset 0 0 0 1px var(--cream), 0 1px 0 rgba(0,0,0,.45); opacity: 0; transform: scale(.6); }
+#board .ring { position: absolute; inset: 22%; border: 2px solid #8FA3AA; border-radius: 50%; opacity: 0; }
+#board .cell.drawn .ring { opacity: .7; }
+#board .chA { z-index: 2; opacity: .6; }
+#board .chB { z-index: 3; clip-path: polygon(-30% -45%, 130% -45%, 130% 90.98%, -30% 90.98%); }
+#board .chF { z-index: 3; }
+#board :is(.chA, .chB, .chF).off { visibility: hidden; }
+#board :is(.chd, .chf) { position: absolute; inset: 0; }
+#board .chf { transform-origin: 46.99% 80.33%; }
+#board .lid .strip { opacity: 1; }
+#board .coins { position: absolute; left: 16.9%; top: 17.4%; width: 60.2%; height: 53.3%; opacity: 0; background-size: 100% 100%; background-repeat: no-repeat; }
+#board .hitflash { z-index: 4; inset: -8%; opacity: 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,255,255,.9), rgba(255,255,255,0)); }
+#board .rig-impact { position: absolute; z-index: 4; pointer-events: none; }
+#board .cell.picked :is(.raft, .rfoamc, .rrips, .num) { opacity: 0; }
+#board .cell.picked :is(.bA, .bB, .bF) { opacity: 1; }
+#board .cell.picked .badge { opacity: 1; transform: scale(1); }
+#board .cell.hit :is(.bA, .bB, .bF) { opacity: 0; }
+/* phones: the badge keeps its 1.00 size (S8.31) */
+@media (max-width: 1023px) and (orientation: portrait) {
+  #board .badge { width: 36cqmin; height: 28cqmin; font-size: 19.77cqmin; border-radius: 8.4cqmin; }
+}
+/* touch target (S8.43 P5; M2b verotty m-4): the tile's OWN hit box is at least 48 x 48 CSS px about its centre (44 + 2 px margin per side),
+ * never the art spilling out of it: an invisible ::before of the button (children are pointer-events: none). Phone rows are 0.40 S
+ * (>= 16 px) apart and columns 4 px, so a 48 px box never reaches a neighbour's; on desktop tiles are larger and the insets are 0. */
+html.s8 #board .cell::before { content: ''; position: absolute; left: min(0px, calc(50% - 24px)); right: min(0px, calc(50% - 24px));
+  top: min(0px, calc(50% - 24px)); bottom: min(0px, calc(50% - 24px)); }
+/* reduced motion (S8.42): the OS query or CALM (js/rm.js). M2b: the board's RM styling hangs on a per-tile .rml class that js/board-fx.js sets in
+ * chunks (never on the root attribute), so a switch never restyles or re-layers the whole board in one frame */
+/* M2b: explicit subjects (never `> *`): a root-attribute flip then invalidates only these, not every tile child (83 -> ? ms at 4x) */
+#board .cell.rml > :is(.can, .lbl), #board .cell.rml :is(.raft, .hull, .rig) { transition: none; }
+/* M3 (verotty m-c): the tile button itself (press / colour 140 ms), the glow layers (press scale 80 ms) and the (hover: hover) filter
+ * (120 ms, whose selector outranks the line above) take no transition under reduced motion either; !important because the hover rule
+ * is more specific. Still on the per-tile class, so a switch never restyles the board in one frame. */
+#board .cell.rml, #board .cell.rml > .rmhl, #board .cell.rml :is(.raft, .hull, .rig) { transition: none !important; }
+#board .cell.rml.pressed > :is(.can, .lbl) { scale: none; }
+#board .rmhl { left: 0; top: 40%; width: 100%; height: 60%; z-index: 0; opacity: 0;
+  background: radial-gradient(closest-side, #F6E8C6 calc(100% - 6px), rgba(246, 232, 198, 0) 100%); }
+#board .rmhl2 { z-index: 4; top: 0; height: 100%; background: #F6E8C6; }
+#board .rmhl.live { will-change: opacity; }
+#board .rmhl.live { opacity: 0.002; }   /* live only under RM */
+#board .lid2 { opacity: 0; }
+#board .lid2 .strip { opacity: 1; }
+#board .cell.rml.picked :is(.bA, .bB, .bF), #board .cell.rml :is(.chA, .chB, .chF), #board .cell.rml .ring { will-change: opacity; }
+#board .cell.rml :is(.chA, .chB, .chF).off { visibility: visible; opacity: 0; }
+#board .swp { position: absolute; inset: 0; z-index: 3; isolation: isolate; pointer-events: none; }
+#board .swp > .grp { position: absolute; inset: 0; will-change: opacity; }
+#board .swp .can { position: absolute; }
+#board .lidg { position: absolute; inset: 0; isolation: isolate; }
+#board .lidg > .lid2 { mix-blend-mode: plus-lighter; }
+#board .cell.rml .lidg > :is(.lid, .lid2) { will-change: opacity; }
+#board .swp > .grpC { mix-blend-mode: plus-lighter; opacity: 0; }
+#board .cell.hit .swp :is(.bA, .bB, .bF) { opacity: 1; }   /* the wrap exists only on the RM path */
+/* TEMPORARY (Tim S9 §C): dark backing under the procedural gold pile so the water does not show through its translucent gaps */
+#board .goldback { position: absolute; inset: 0; background: #4A1C12; clip-path: polygon(21.991% 73.975%, 22.454% 73.156%, 28.241% 68.033%, 29.167% 67.623%, 30.324% 67.418%, 32.87% 67.008%, 77.546% 66.189%, 77.778% 66.189%, 78.704% 66.393%, 78.704% 66.803%, 77.315% 73.361%, 75.694% 80.533%, 75.463% 80.738%, 74.537% 80.738%, 48.611% 78.893%, 46.759% 78.689%, 41.667% 78.074%, 40.278% 77.869%, 22.222% 74.385%, 21.991% 74.18%); }
+/* RUSTIG (the player's reduced-motion setting, S10 M2): a drawer utility next to the sound button */
+.drawer-utilities .rustig { font: 600 9px/1 var(--mono); letter-spacing: .06em; }
+.drawer-utilities .rustig[aria-pressed="true"] { color: var(--volt-ink); background: var(--volt); border-color: var(--volt-glow); }
+/* S11 T1 (Tim 2026-09-29): CALM + a visible "Reduced motion" line (touch has no hover, so no tooltip-only explanation). A pill over two
+ * grid tracks on desktop (1fr + 4 x 48: rank, sound, CALM, CALM, history), the flexible track on phones (48 · 1fr · 48 · 48: sound, CALM,
+ * history, fairness), so the drawer keeps its rows. Both lines >= 11 CSS px; the 48 px touch height stays. */
+.drawer-utilities #rustig { grid-column: span 2; width: 100%; min-width: 0; height: var(--touch); padding: 0 8px; display: grid; place-content: center;
+  justify-items: center; gap: 3px; line-height: 1; letter-spacing: 0; }
+#rustig .rl-main { font: 600 12px/1 var(--mono); letter-spacing: .08em; }
+#rustig .rl-sub { font: 500 11px/1 var(--body); letter-spacing: 0; text-transform: none; white-space: nowrap; color: var(--dim-lift); }
+#rustig[aria-pressed="true"] .rl-sub { color: inherit; }
+#rustig:disabled .rl-sub { color: inherit; }
+@media (max-width: 1023px) and (orientation: portrait) {
+  .drawer-utilities { grid-template-columns: var(--touch) minmax(0, 1fr) var(--touch) var(--touch); }
+  .drawer-utilities #rustig { grid-column: auto; }
+}
+/* S11 T4: the pay-ladder hint was the last 10 px text (framework/arcade.css .ladder-hint); 11 px everywhere, letter-spacing tightened so the
+ * chip keeps its one line on a 360 px phone */
+.ladder-hint { font-size: 11px; letter-spacing: .08em; }
+/* S10 M2b: the chrome's reduced-motion rules (framework/arcade.css @media blocks) mirrored for the CALM setting (html[data-rm="1"]), with
+ * named subjects only, so CALM and the OS setting give the same chrome and neither flip restyles the whole document */
+html[data-rm="1"] :is(.btn, .ladder .rung, .ladder .rung .k, .ladder .rung .x, .money .val, .rankchip .bar i, .drawer, .scrim, .toast, .layout-drawer, .cell .rim) { transition-duration: 1ms !important; }
+html[data-rm="1"] :is(.ground, .marquee .status, .cannon-burst, .cannon-shell, .cannon-splash, .burst) { animation: none !important; }
+html[data-rm="1"] .plate.show { animation: none !important; opacity: 1; transform: translate(-50%, -50%); }
+html[data-rm="1"] .plate.hide { animation: none !important; opacity: 0; }
+/* S10 M3f (simulated phone test): on phones the marquee plate sits right of the title with only a Y centring (framework/arcade.css
+ * platein-p); the CALM rule above used the desktop X + Y centring and pulled it half its width over the title */
+@media (max-width: 640px) { html[data-rm="1"] .marquee .plate.show { transform: translateY(-50%); } }
+html[data-rm="1"] :is(.drawer, .layout-drawer) { transition: none; }
+/* the rest of the framework's former @media (prefers-reduced-motion) blocks (the old gfx classes are gone from the S10 board) */
+html[data-rm="1"] :is(.cannon-burst, .cannon-shell, .cannon-splash) { animation: none !important; }
+/* S10 M2b · phone chrome (artotty M2): the marquee copy fits without an ellipsis; the dock's ghost circles and the pay-ladder hint + cap
+ * sit on dark glass, so their labels read >= 4.5:1 whatever the water behind them shows */
+.ladder-hint .chip { display: inline-block; }   /* the cap keeps its own display (hidden on desktop) */
+.ladder-hint .chip, .ladder-cap { justify-self: center; max-width: 100%; box-sizing: border-box; padding: 3px 10px; border-radius: 999px;   /* auto width: never widens the stage-wrap track */
+  background: rgba(7, 12, 18, .86); color: var(--dim-lift); }
+@media (max-width: 1023px) and (orientation: portrait) {
+  .marquee .status { letter-spacing: .06em; }
+  .controls .btn.ghost { background: rgba(12, 15, 21, .92); border: 1px solid var(--hairline); }
+}
+/* S10 M3 · turbo: the r15 draw-phase beat tables as tokens (HIT-RULES-D14 S8.5, S8.42, §2.2). Names from the spec where it has one
+ * (--hit-wreck-ms, --rm-*-ms); --chest-breach-ms (S8.5: the chest breaks the surface at 240 / 160) and --coin-delay-ms (§1 row 71: coins
+ * at ceremony t0 + 180; §2.2 chest window: coins at 120) have no spec name yet. The turbo value lives only in html.turbo (§3.1.2 law). */
+:root { --hit-wreck-ms: 150ms; --chest-breach-ms: 240ms; --coin-delay-ms: 180ms; --rm-hl-in-ms: 100ms; --rm-swap-at-ms: 60ms; --rm-swap-ms: 120ms; --rm-hl-out-ms: 120ms; }
+html.turbo { --hit-wreck-ms: 90ms; --chest-breach-ms: 160ms; --coin-delay-ms: 120ms; --rm-hl-in-ms: 60ms; --rm-swap-at-ms: 40ms; --rm-swap-ms: 80ms; --rm-hl-out-ms: 60ms; }
+/* S10 M3f (simulated phone test, coordinator): no readable text under 11 CSS px on phones, and the win plate's text never clipped.
+ * Letter-spacing is tightened where the larger size would otherwise overflow; the 40 tiles and the 44 px targets stay. */
+@media (max-width: 1023px) and (orientation: portrait) {
+  .marquee .status { font-size: 11px; letter-spacing: 0; white-space: normal; line-height: 1.1; text-overflow: clip; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }   /* a long line wraps to two, never an ellipsis (phone 360) */
+  .ladder .rung .k { font-size: 11px; letter-spacing: .04em; }
+  .ladder-cap { font-size: 11px; letter-spacing: .04em; }
+  .controls #quick, .controls #lucky, .controls #clear { font-size: 11px; letter-spacing: 0; line-height: 1.05; }
+  .btn.hero small { font-size: 11px; letter-spacing: .02em; }
+  .money .lbl { font-size: 11px; letter-spacing: .04em; }
+  .run-controls .btn.util { font-size: 11px; letter-spacing: 0; }
+  .card h4 { font-size: 11px; letter-spacing: .08em; }
+  .drawer-utilities .rustig { font-size: 11px; letter-spacing: 0; }
+  .rankchip .t { font-size: 11px; letter-spacing: .02em; }
+  #board .badge { font-size: max(11px, 19.77cqmin); }
+  .layout-drawer-tab span[aria-hidden] { font-size: 11px; }
+  .marquee .plate { height: auto; min-height: 30px; padding: 3px 10px; }
+  .marquee .plate .sub { font-size: 11px; letter-spacing: .01em; overflow: visible; text-overflow: clip; white-space: normal; line-height: 1.1; }
+}

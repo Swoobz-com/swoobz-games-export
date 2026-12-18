@@ -1,0 +1,12 @@
+
+  _qa-xl-play  ·  js/xlplay.js in real Chrome  ·  port 5368  ·  CONTROL "searchseal" — a fake's search hold ends early, diverging from a real one BEFORE the turn
+
+
+FAIL  !! THE RUN THREW: TimeoutError: Waiting failed: 30000ms exceeded
+             at new WaitTask (file:///C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/node_modules/puppeteer-core/lib/puppeteer/common/WaitTask.js:46:34)
+             at IsolatedWorld.waitForFunction (file:///C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/node_modules/puppeteer-core/lib/puppeteer/api/Realm.js:49:26)
+             at CdpFrame.waitForFunction (file:///C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/node_modules/puppeteer-core/lib/puppeteer/api/Frame.js:580:43)
+
+FAIL  !! 0 of 54 assertions ran   <- A RUN THAT DID NOT EXECUTE EVERY ASSERTION IS NOT A GREEN RUN
+  -1 passed · 1 failed · 31.6s  [control searchseal]
+

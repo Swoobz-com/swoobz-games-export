@@ -1,0 +1,410 @@
+{
+ "viewport": "phone 390x844@3 (thief at 55,3)",
+ "stepMs": 50,
+ "pageErrors": [],
+ "load": {
+  "frames": 129,
+  "steadyContinuousMeanPerFrame_dLstar": 0.1295,
+  "maxContinuousMeanPerFrame": 0.1607,
+  "maxContinuousStep_between_adjacent_frames": 0.0902,
+  "sameStatistic_atFullSpeed_last40frames": 0.0369,
+  "around_the_end_of_the_ramp_3500ms": {
+   "3000": 0.1076,
+   "3100": 0.1063,
+   "3200": 0.1048,
+   "3300": 0.1088,
+   "3400": 0.1106,
+   "3500": 0.1163,
+   "3600": 0.1202,
+   "3700": 0.1236,
+   "3800": 0.1267,
+   "3900": 0.1395,
+   "4000": 0.1412
+  },
+  "maxZoneMeanPerFrame": 0.0951,
+  "zoneMeanPerFrame_before_first_event(<2.8s)_max": 0.0213,
+  "maxAbsDeviationFromTheSpeedRampModel": 0.0909,
+  "perWindow_rampVsFullSpeed": {
+   "steam": {
+    "maxPerFrameDuringRamp(0-3.5s)": 0.1768,
+    "maxPerFrameAtFullSpeed(last 40 frames)": 0.2316,
+    "maxPixelChangeDuringRamp_dLstar": 7.36,
+    "maxPixelChangeAtFullSpeed_dLstar": 8.47
+   },
+   "fb": {
+    "maxPerFrameDuringRamp(0-3.5s)": 0.216,
+    "maxPerFrameAtFullSpeed(last 40 frames)": 0.3018,
+    "maxPixelChangeDuringRamp_dLstar": 7.36,
+    "maxPixelChangeAtFullSpeed_dLstar": 8.47
+   },
+   "fn1": {
+    "maxPerFrameDuringRamp(0-3.5s)": 0.0767,
+    "maxPerFrameAtFullSpeed(last 40 frames)": 0.0667,
+    "maxPixelChangeDuringRamp_dLstar": 9.33,
+    "maxPixelChangeAtFullSpeed_dLstar": 7.86
+   },
+   "p10": {
+    "maxPerFrameDuringRamp(0-3.5s)": 0.044,
+    "maxPerFrameAtFullSpeed(last 40 frames)": 0.0618,
+    "maxPixelChangeDuringRamp_dLstar": 0.67,
+    "maxPixelChangeAtFullSpeed_dLstar": 0.8
+   }
+  },
+  "sn1": "one stone draw + one ring draw per paint in every frame: True"
+ },
+ "reducedOnOff": {
+  "rm@4100": {
+   "label": "mid eruption (sparks rising, S15 nudge)",
+   "clockAtToggle": 4300,
+   "mtAtToggle": 4300,
+   "preToggleContinuousMeanPerFrame": 0.1258,
+   "repaintAtToggle_maxPixelChange_dLstar": 0,
+   "ON_continuousWindows_maxPixelChange_while_held": 0,
+   "ON_transientWeight_first10frames": [
+    0.875,
+    0.75,
+    0.625,
+    0.5,
+    0.375,
+    0.25,
+    0.125,
+    0,
+    0,
+    0
+   ],
+   "ON_lastFrameWithAnyChange_ms_after_toggle": 400,
+   "ON_everyFrameAfter_that_isIdentical": true,
+   "repaintAtResume_maxPixelChange_dLstar": 0,
+   "OFF_continuousMeanPerFrame_at_0.5s/1.5s/3s/5s": [
+    0.0,
+    0.0104,
+    0.1145,
+    0.1234
+   ],
+   "OFF_steadyContinuousMeanPerFrame": 0.1313,
+   "OFF_maxStepBetweenAdjacentFramesContinuous": 0.1047,
+   "OFF_maxContinuousMeanPerFrame": 0.1543
+  },
+  "rm@3300": {
+   "label": "mid dome swell",
+   "clockAtToggle": 3500,
+   "mtAtToggle": 3500,
+   "preToggleContinuousMeanPerFrame": 0.1373,
+   "repaintAtToggle_maxPixelChange_dLstar": 0,
+   "ON_continuousWindows_maxPixelChange_while_held": 0,
+   "ON_transientWeight_first10frames": [
+    0.875,
+    0.75,
+    0.625,
+    0.5,
+    0.375,
+    0.25,
+    0.125,
+    0,
+    0,
+    0
+   ],
+   "ON_lastFrameWithAnyChange_ms_after_toggle": 400,
+   "ON_everyFrameAfter_that_isIdentical": true,
+   "repaintAtResume_maxPixelChange_dLstar": 0,
+   "OFF_continuousMeanPerFrame_at_0.5s/1.5s/3s/5s": [
+    0.0,
+    0.0488,
+    0.1211,
+    0.1378
+   ],
+   "OFF_steadyContinuousMeanPerFrame": 0.1307,
+   "OFF_maxStepBetweenAdjacentFramesContinuous": 0.1078,
+   "OFF_maxContinuousMeanPerFrame": 0.1543
+  },
+  "rm@10300": {
+   "label": "mid bubble (P03 second bubble, no eruption)",
+   "clockAtToggle": 10500,
+   "mtAtToggle": 10500,
+   "preToggleContinuousMeanPerFrame": 0.1319,
+   "repaintAtToggle_maxPixelChange_dLstar": 0,
+   "ON_continuousWindows_maxPixelChange_while_held": 0,
+   "ON_transientWeight_first10frames": [
+    0.875,
+    0.75,
+    0.625,
+    0.5,
+    0.375,
+    0.25,
+    0.125,
+    0,
+    0,
+    0
+   ],
+   "ON_lastFrameWithAnyChange_ms_after_toggle": 400,
+   "ON_everyFrameAfter_that_isIdentical": true,
+   "repaintAtResume_maxPixelChange_dLstar": 0,
+   "OFF_continuousMeanPerFrame_at_0.5s/1.5s/3s/5s": [
+    0.0,
+    0.0417,
+    0.132,
+    0.1152
+   ],
+   "OFF_steadyContinuousMeanPerFrame": 0.1304,
+   "OFF_maxStepBetweenAdjacentFramesContinuous": 0.0991,
+   "OFF_maxContinuousMeanPerFrame": 0.147
+  },
+  "rm@19000": {
+   "label": "quiet",
+   "clockAtToggle": 19200,
+   "mtAtToggle": 19200,
+   "preToggleContinuousMeanPerFrame": 0.1179,
+   "repaintAtToggle_maxPixelChange_dLstar": 0,
+   "ON_continuousWindows_maxPixelChange_while_held": 0,
+   "ON_transientWeight_first10frames": [
+    0.875,
+    0.75,
+    0.625,
+    0.5,
+    0.375,
+    0.25,
+    0.125,
+    0,
+    0,
+    0
+   ],
+   "ON_lastFrameWithAnyChange_ms_after_toggle": 0,
+   "ON_everyFrameAfter_that_isIdentical": true,
+   "repaintAtResume_maxPixelChange_dLstar": 0,
+   "OFF_continuousMeanPerFrame_at_0.5s/1.5s/3s/5s": [
+    0.0,
+    0.022,
+    0.1357,
+    0.1534
+   ],
+   "OFF_steadyContinuousMeanPerFrame": 0.1314,
+   "OFF_maxStepBetweenAdjacentFramesContinuous": 0.0961,
+   "OFF_maxContinuousMeanPerFrame": 0.1625
+  },
+  "rm@4900": {
+   "label": "late sparks",
+   "clockAtToggle": 5100,
+   "mtAtToggle": 5100,
+   "preToggleContinuousMeanPerFrame": 0.1157,
+   "repaintAtToggle_maxPixelChange_dLstar": 0,
+   "ON_continuousWindows_maxPixelChange_while_held": 0,
+   "ON_transientWeight_first10frames": [
+    0.875,
+    0.75,
+    0.625,
+    0.5,
+    0.375,
+    0.25,
+    0.125,
+    0,
+    0,
+    0
+   ],
+   "ON_lastFrameWithAnyChange_ms_after_toggle": 400,
+   "ON_everyFrameAfter_that_isIdentical": true,
+   "repaintAtResume_maxPixelChange_dLstar": 0,
+   "OFF_continuousMeanPerFrame_at_0.5s/1.5s/3s/5s": [
+    0.0,
+    0.0123,
+    0.1321,
+    0.1273
+   ],
+   "OFF_steadyContinuousMeanPerFrame": 0.1263,
+   "OFF_maxStepBetweenAdjacentFramesContinuous": 0.0966,
+   "OFF_maxContinuousMeanPerFrame": 0.1514
+  },
+  "rm@3922": {
+   "label": "at the pop",
+   "clockAtToggle": 4122,
+   "mtAtToggle": 4122,
+   "preToggleContinuousMeanPerFrame": 0.1399,
+   "repaintAtToggle_maxPixelChange_dLstar": 0,
+   "ON_continuousWindows_maxPixelChange_while_held": 0,
+   "ON_transientWeight_first10frames": [
+    0.875,
+    0.75,
+    0.625,
+    0.5,
+    0.375,
+    0.25,
+    0.125,
+    0,
+    0,
+    0
+   ],
+   "ON_lastFrameWithAnyChange_ms_after_toggle": 400,
+   "ON_everyFrameAfter_that_isIdentical": true,
+   "repaintAtResume_maxPixelChange_dLstar": 0,
+   "OFF_continuousMeanPerFrame_at_0.5s/1.5s/3s/5s": [
+    0.0,
+    0.0982,
+    0.1205,
+    0.1247
+   ],
+   "OFF_steadyContinuousMeanPerFrame": 0.1318,
+   "OFF_maxStepBetweenAdjacentFramesContinuous": 0.1019,
+   "OFF_maxContinuousMeanPerFrame": 0.1579
+  },
+  "rm@4100 quick on/off (200 ms)": {
+   "label": "",
+   "clockAtToggle": 4300,
+   "mtAtToggle": 4300,
+   "preToggleContinuousMeanPerFrame": 0.1258,
+   "repaintAtToggle_maxPixelChange_dLstar": 0,
+   "ON_continuousWindows_maxPixelChange_while_held": 0,
+   "ON_transientWeight_first10frames": [
+    0.875,
+    0.75,
+    0.625,
+    0.5
+   ],
+   "ON_lastFrameWithAnyChange_ms_after_toggle": 200,
+   "ON_everyFrameAfter_that_isIdentical": true,
+   "repaintAtResume_maxPixelChange_dLstar": 0,
+   "OFF_continuousMeanPerFrame_at_0.5s/1.5s/3s/5s": [
+    0.0,
+    0.0104
+   ],
+   "OFF_steadyContinuousMeanPerFrame": null,
+   "OFF_maxStepBetweenAdjacentFramesContinuous": 0.1047,
+   "OFF_maxContinuousMeanPerFrame": 0.1047
+  }
+ },
+ "sn1_everyFrame_oneStoneOneRing_opaque": {
+  "frames_checked": 962,
+  "allOk": true
+ },
+ "sn1_loop": {
+  "frames": 24,
+  "periodMs": 8400,
+  "frameMs": 350,
+  "stone_step_meanAbsRGBA": [
+   3.868,
+   3.051,
+   2.067,
+   1.188,
+   0.434,
+   0.677,
+   1.148,
+   1.379,
+   1.601,
+   1.979,
+   2.248,
+   2.905,
+   3.164,
+   3.373,
+   3.341,
+   2.79,
+   2.044,
+   1.078,
+   0.535,
+   1.562,
+   2.716,
+   3.504,
+   4.264,
+   4.317
+  ],
+  "wrap_23_to_0": {
+   "from": 23,
+   "to": 0,
+   "meanAbsRGBA": 4.317,
+   "meanAbsAlpha": 1.976,
+   "centroidShiftPx": 0.496
+  },
+  "step_22_to_23": {
+   "from": 22,
+   "to": 23,
+   "meanAbsRGBA": 4.264,
+   "meanAbsAlpha": 1.865,
+   "centroidShiftPx": 0.468
+  },
+  "step_0_to_1": {
+   "from": 0,
+   "to": 1,
+   "meanAbsRGBA": 3.868,
+   "meanAbsAlpha": 1.794,
+   "centroidShiftPx": 0.454
+  },
+  "ring_wrap_23_to_0": {
+   "from": 23,
+   "to": 0,
+   "meanAbsRGBA": 6.406,
+   "meanAbsAlpha": 1.407,
+   "centroidShiftPx": 0.331
+  },
+  "ring_step_22_to_23": {
+   "from": 22,
+   "to": 23,
+   "meanAbsRGBA": 5.441,
+   "meanAbsAlpha": 1.145,
+   "centroidShiftPx": 0.289
+  },
+  "centroidShift_max_px": 0.496,
+  "indexAt": [
+   [
+    0,
+    0
+   ],
+   [
+    1,
+    0
+   ],
+   [
+    349,
+    0
+   ],
+   [
+    350,
+    1
+   ],
+   [
+    7699,
+    21
+   ],
+   [
+    8049,
+    22
+   ],
+   [
+    8050,
+    23
+   ],
+   [
+    8399,
+    23
+   ],
+   [
+    8400,
+    0
+   ],
+   [
+    8401,
+    0
+   ],
+   [
+    8750,
+    1
+   ],
+   [
+    25199,
+    23
+   ],
+   [
+    25200,
+    0
+   ],
+   [
+    -1,
+    23
+   ],
+   [
+    -350,
+    23
+   ],
+   [
+    -8400,
+    0
+   ]
+  ]
+ }
+}

@@ -1,0 +1,5 @@
+STALE VERDICT, DO NOT USE
+
+The prior diff-only PASS predates the primary verifier's finding that resultShapeErrors accepted impossible finite statistics, including n=0 and p95=-10. The implementation and task-only diff changed after that verdict.
+
+No replacement autonomous review was requested or run. Use the refreshed review-input.txt, task-only.diff, primary-statfix-before-tests.txt, after-tests.txt, adjacent-tests.txt, and after-manifest.json for primary verification.

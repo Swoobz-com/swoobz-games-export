@@ -1,0 +1,379 @@
+{
+ "rows": [
+  {
+   "name": "cleanPatches (16)",
+   "k": 16,
+   "accepted": true,
+   "expected": true,
+   "zone1Px": [
+    0,
+    0,
+    0
+   ],
+   "ztestVsZone1Only": [
+    60461,
+    61006,
+    60559
+   ],
+   "ztestVsHealthy": [
+    308,
+    274,
+    328
+   ],
+   "nonFinite": 0,
+   "maxFrameMs": 7,
+   "reason": "",
+   "PASS": true
+  },
+  {
+   "name": "cleanPatches (16)",
+   "k": 17,
+   "accepted": false,
+   "expected": false,
+   "zone1Px": [
+    0,
+    0,
+    0
+   ],
+   "ztestVsZone1Only": [
+    0,
+    0,
+    0
+   ],
+   "ztestVsHealthy": [
+    60461,
+    61006,
+    60559
+   ],
+   "nonFinite": 0,
+   "maxFrameMs": 7,
+   "reason": "assets/env-world/ztest/manifest.json (cleanPatches has 17 entries (max 16))",
+   "PASS": true
+  },
+  {
+   "name": "cleanPatches (16)",
+   "k": 320,
+   "accepted": false,
+   "expected": false,
+   "zone1Px": [
+    0,
+    0,
+    0
+   ],
+   "ztestVsZone1Only": [
+    0,
+    0,
+    0
+   ],
+   "ztestVsHealthy": [
+    60461,
+    61006,
+    60559
+   ],
+   "nonFinite": 0,
+   "maxFrameMs": 7,
+   "reason": "assets/env-world/ztest/manifest.json (cleanPatches has 320 entries (max 16))",
+   "PASS": true
+  },
+  {
+   "name": "flowExclude one mask (24)",
+   "k": 24,
+   "accepted": true,
+   "expected": true,
+   "zone1Px": [
+    0,
+    0,
+    0
+   ],
+   "ztestVsZone1Only": [
+    60461,
+    61006,
+    60559
+   ],
+   "ztestVsHealthy": [
+    0,
+    0,
+    0
+   ],
+   "nonFinite": 0,
+   "maxFrameMs": 7,
+   "reason": "",
+   "PASS": true
+  },
+  {
+   "name": "flowExclude one mask (24)",
+   "k": 25,
+   "accepted": false,
+   "expected": false,
+   "zone1Px": [
+    0,
+    0,
+    0
+   ],
+   "ztestVsZone1Only": [
+    0,
+    0,
+    0
+   ],
+   "ztestVsHealthy": [
+    60461,
+    61006,
+    60559
+   ],
+   "nonFinite": 0,
+   "maxFrameMs": 7,
+   "reason": "assets/env-world/ztest/manifest.json (mask P10.flowExclude has 25 entries (max 24))",
+   "PASS": true
+  },
+  {
+   "name": "flowExclude one mask (24)",
+   "k": 480,
+   "accepted": false,
+   "expected": false,
+   "zone1Px": [
+    0,
+    0,
+    0
+   ],
+   "ztestVsZone1Only": [
+    0,
+    0,
+    0
+   ],
+   "ztestVsHealthy": [
+    60461,
+    61006,
+    60559
+   ],
+   "nonFinite": 0,
+   "maxFrameMs": 7,
+   "reason": "assets/env-world/ztest/manifest.json (mask P10.flowExclude has 480 entries (max 24))",
+   "PASS": true
+  },
+  {
+   "name": "flash spots (16)",
+   "k": 16,
+   "accepted": true,
+   "expected": true,
+   "zone1Px": [
+    0,
+    0,
+    0
+   ],
+   "ztestVsZone1Only": [
+    60461,
+    61006,
+    60559
+   ],
+   "ztestVsHealthy": [
+    0,
+    0,
+    0
+   ],
+   "nonFinite": 0,
+   "maxFrameMs": 7,
+   "reason": "",
+   "PASS": true
+  },
+  {
+   "name": "flash spots (16)",
+   "k": 17,
+   "accepted": false,
+   "expected": false,
+   "zone1Px": [
+    0,
+    0,
+    0
+   ],
+   "ztestVsZone1Only": [
+    0,
+    0,
+    0
+   ],
+   "ztestVsHealthy": [
+    60461,
+    61006,
+    60559
+   ],
+   "nonFinite": 0,
+   "maxFrameMs": 7,
+   "reason": "assets/env-world/ztest/manifest.json (event E1.flash.spots has 17 entries (max 16))",
+   "PASS": true
+  },
+  {
+   "name": "flash spots (16)",
+   "k": 320,
+   "accepted": false,
+   "expected": false,
+   "zone1Px": [
+    0,
+    0,
+    0
+   ],
+   "ztestVsZone1Only": [
+    0,
+    0,
+    0
+   ],
+   "ztestVsHealthy": [
+    60461,
+    61006,
+    60559
+   ],
+   "nonFinite": 0,
+   "maxFrameMs": 7,
+   "reason": "assets/env-world/ztest/manifest.json (event E1.flash.spots has 320 entries (max 16))",
+   "PASS": true
+  },
+  {
+   "name": "sigs (32)",
+   "k": 32,
+   "accepted": true,
+   "expected": true,
+   "zone1Px": [
+    0,
+    0,
+    0
+   ],
+   "ztestVsZone1Only": [
+    60461,
+    61006,
+    60559
+   ],
+   "ztestVsHealthy": [
+    0,
+    0,
+    0
+   ],
+   "nonFinite": 0,
+   "maxFrameMs": 6,
+   "reason": "",
+   "PASS": true
+  },
+  {
+   "name": "sigs (32)",
+   "k": 33,
+   "accepted": false,
+   "expected": false,
+   "zone1Px": [
+    0,
+    0,
+    0
+   ],
+   "ztestVsZone1Only": [
+    0,
+    0,
+    0
+   ],
+   "ztestVsHealthy": [
+    60461,
+    61006,
+    60559
+   ],
+   "nonFinite": 0,
+   "maxFrameMs": 7,
+   "reason": "assets/env-world/ztest/manifest.json (event E1.sigs has 33 entries (max 32))",
+   "PASS": true
+  },
+  {
+   "name": "sigs (32)",
+   "k": 640,
+   "accepted": false,
+   "expected": false,
+   "zone1Px": [
+    0,
+    0,
+    0
+   ],
+   "ztestVsZone1Only": [
+    0,
+    0,
+    0
+   ],
+   "ztestVsHealthy": [
+    60461,
+    61006,
+    60559
+   ],
+   "nonFinite": 0,
+   "maxFrameMs": 7,
+   "reason": "assets/env-world/ztest/manifest.json (event E1.sigs has 640 entries (max 32))",
+   "PASS": true
+  },
+  {
+   "name": "reactsWith (16)",
+   "k": 16,
+   "accepted": true,
+   "expected": true,
+   "zone1Px": [
+    0,
+    0,
+    0
+   ],
+   "ztestVsZone1Only": [
+    60461,
+    61006,
+    60559
+   ],
+   "ztestVsHealthy": [
+    0,
+    0,
+    0
+   ],
+   "nonFinite": 0,
+   "maxFrameMs": 7,
+   "reason": "",
+   "PASS": true
+  },
+  {
+   "name": "reactsWith (16)",
+   "k": 17,
+   "accepted": false,
+   "expected": false,
+   "zone1Px": [
+    0,
+    0,
+    0
+   ],
+   "ztestVsZone1Only": [
+    0,
+    0,
+    0
+   ],
+   "ztestVsHealthy": [
+    60461,
+    61006,
+    60559
+   ],
+   "nonFinite": 0,
+   "maxFrameMs": 7,
+   "reason": "assets/env-world/ztest/manifest.json (event E1.reactsWith has 17 entries (max 16))",
+   "PASS": true
+  },
+  {
+   "name": "reactsWith (16)",
+   "k": 320,
+   "accepted": false,
+   "expected": false,
+   "zone1Px": [
+    0,
+    0,
+    0
+   ],
+   "ztestVsZone1Only": [
+    0,
+    0,
+    0
+   ],
+   "ztestVsHealthy": [
+    60461,
+    61006,
+    60559
+   ],
+   "nonFinite": 0,
+   "maxFrameMs": 7,
+   "reason": "assets/env-world/ztest/manifest.json (event E1.reactsWith has 320 entries (max 16))",
+   "PASS": true
+  }
+ ]
+}

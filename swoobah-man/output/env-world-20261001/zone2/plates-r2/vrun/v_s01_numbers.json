@@ -1,0 +1,125 @@
+{
+ "A1": {
+  "whole_plate_px_diff_gt0": 0,
+  "max_level": 0.0,
+  "mean_level_in_layer_box": 0.0,
+  "mean_level_in_under_box": 0.0,
+  "px_gt1": 0,
+  "S01_rgb_vs_plate_where_a>0_maxabs": 20.0
+ },
+ "alpha": {
+  "S01_a255": 470,
+  "S01_partial": 182,
+  "S01_a0": 148,
+  "U_a255": 470,
+  "U_partial": 182,
+  "U_a0": 148
+ },
+ "A6": {
+  "claimed_1703_292_1731_313": {
+   "nonlava_px": 246,
+   "frac": 0.418,
+   "meanL": 39.11
+  },
+  "inventory_1738_252_1766_273": {
+   "nonlava_px": 571,
+   "frac": 0.971,
+   "meanL": 19.51
+  },
+  "S01_opaque_bbox_plate": [
+   1703,
+   292,
+   1731,
+   313
+  ],
+  "S01_nonlava_body_bbox_plate": [
+   1707,
+   295,
+   1728,
+   310
+  ],
+  "S01_nonlava_body_px": 246
+ },
+ "A2": {
+  "fringe_px": 182,
+  "fringe_vs_nearest_opaque_rgb_p95": 60.0,
+  "max": 79.0,
+  "fringe_dL_vs_nearest_opaque_mean": 3.706029611407516,
+  "dL_p95": 10.001791259249297,
+  "fringe_mean_rgb": [
+   0.968,
+   0.172,
+   0.004
+  ],
+  "fringe_min_maxchannel": 0.9098039215686274,
+  "fringe_px_pale(all ch>0.6)": 0,
+  "fringe_px_dark(maxch<0.35)": 0,
+  "fringe_px_nonlava_colour": 0,
+  "fringe_vs_plate_maxabs_rgb": 20.0
+ },
+ "A3_engine_effective_dy_px": [
+  -7.44,
+  5.67
+ ],
+ "A3": {
+  "fill_meanL": 52.40571801005463,
+  "ring_meanL": 48.54351660310873,
+  "fill_stdL": 1.2139952897089177,
+  "ring_stdL": 6.014443062572919,
+  "fill_minus_ring_dL": 3.8622014069459,
+  "natural_n": 2,
+  "natural_dL_p5_p50_p95": [
+   5.5,
+   5.92,
+   6.34
+  ],
+  "natural_blur3_peak_p50_p95_max": [
+   10.27,
+   11.16,
+   11.26
+  ],
+  "fill_blur3_peak_minus_ring": 6.611919403076172,
+  "fill_blur3_peak_at_plate": [
+   1701,
+   302
+  ]
+ },
+ "A3_exposed": {
+  "dy0_r0": {
+   "exposed_px": 0,
+   "exposed_meanL_minus_ring": null
+  },
+  "dy-4_r-6": {
+   "exposed_px": 123,
+   "exposed_meanL_minus_ring": 4.11
+  },
+  "dy-4_r6": {
+   "exposed_px": 126,
+   "exposed_meanL_minus_ring": 4.31
+  },
+  "dy4_r-6": {
+   "exposed_px": 128,
+   "exposed_meanL_minus_ring": 3.85
+  },
+  "dy4_r6": {
+   "exposed_px": 126,
+   "exposed_meanL_minus_ring": 3.65
+  },
+  "dy-7.44_r-6": {
+   "exposed_px": 224,
+   "exposed_meanL_minus_ring": 4.04
+  },
+  "dy-7.44_r6": {
+   "exposed_px": 226,
+   "exposed_meanL_minus_ring": 4.15
+  },
+  "dy5.67_r-6": {
+   "exposed_px": 177,
+   "exposed_meanL_minus_ring": 3.8
+  },
+  "dy5.67_r6": {
+   "exposed_px": 176,
+   "exposed_meanL_minus_ring": 3.66
+  }
+ }
+}

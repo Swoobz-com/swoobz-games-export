@@ -1,0 +1,135 @@
+{
+  "when": "2026-09-23T01:17:36.759Z",
+  "port": 5983,
+  "control": "brokenwarm",
+  "lsbMax": 1,
+  "demandMsCeil": 6,
+  "launches": [
+    {
+      "cast": "s41",
+      "viewport": "desktop",
+      "treeMd5": "1f21c299cc69fc0069374903de22be67",
+      "chromeExeBeforeLaunch": 36,
+      "osDisplays": "[{\"Name\":\"Parsec Virtual Display Adapter\",\"CurrentHorizontalResolution\":2880,\"CurrentVerticalResolution\":1800,\"CurrentRefreshRate\":60,\"Status\":\"OK\"},{\"Name\":\"AMD Radeon(TM) Graphics\",\"CurrentHorizontalResolution\":null,\"CurrentVerticalResolution\":null,\"CurrentRefreshRate\":null,\"Status\":\"OK\"},{\"Name\":\"NVIDIA GeForce RTX 4070 SUPER\",\"CurrentHorizontalResolution\":5120,\"CurrentVerticalResolution\":1440,\"CurrentRefreshRate\":239,\"Status\":\"OK\"}]",
+      "mutantMd5": "92ea36d1c77fd66b5ad0cac56239880a",
+      "displayRefresh": {
+        "medianDeltaMs": 4.2,
+        "hz": 238
+      }
+    }
+  ],
+  "xlplay": "1f21c299cc69fc0069374903de22be67",
+  "boardxl": "a22e946b82a50fdab16510217fd0b4f9",
+  "declaredSymbols": [
+    {
+      "path": "window.SwoobahXLPlay.__castS41",
+      "clause": "s41-census",
+      "absent": "na"
+    },
+    {
+      "path": "window.SwoobahXLPlay.__s41DispWarm",
+      "clause": "record-and-late-warm",
+      "absent": "na"
+    },
+    {
+      "path": "window.SwoobahXLPlay.__s41DispOff",
+      "clause": "cached-vs-direct-pair",
+      "absent": "na"
+    },
+    {
+      "path": "window.SwoobahCastS41.__sheets",
+      "clause": "record-and-late-enumeration",
+      "absent": "na"
+    }
+  ],
+  "symbolRows": {
+    "s41": [
+      {
+        "path": "window.SwoobahXLPlay.__castS41",
+        "clause": "s41-census",
+        "absent": "na",
+        "type": "function",
+        "present": true,
+        "grepCount": 1
+      },
+      {
+        "path": "window.SwoobahXLPlay.__s41DispWarm",
+        "clause": "record-and-late-warm",
+        "absent": "na",
+        "type": "function",
+        "present": true,
+        "grepCount": 4
+      },
+      {
+        "path": "window.SwoobahXLPlay.__s41DispOff",
+        "clause": "cached-vs-direct-pair",
+        "absent": "na",
+        "type": "function",
+        "present": true,
+        "grepCount": 1
+      },
+      {
+        "path": "window.SwoobahCastS41.__sheets",
+        "clause": "record-and-late-enumeration",
+        "absent": "na",
+        "type": "function",
+        "present": true,
+        "grepCount": 6
+      }
+    ]
+  },
+  "absences": [],
+  "casts": {
+    "s41": {
+      "status": "RED present-and-broken",
+      "symbols": [
+        {
+          "path": "window.SwoobahXLPlay.__castS41",
+          "clause": "s41-census",
+          "absent": "na",
+          "type": "function",
+          "present": true,
+          "grepCount": 1
+        },
+        {
+          "path": "window.SwoobahXLPlay.__s41DispWarm",
+          "clause": "record-and-late-warm",
+          "absent": "na",
+          "type": "function",
+          "present": true,
+          "grepCount": 4
+        },
+        {
+          "path": "window.SwoobahXLPlay.__s41DispOff",
+          "clause": "cached-vs-direct-pair",
+          "absent": "na",
+          "type": "function",
+          "present": true,
+          "grepCount": 1
+        },
+        {
+          "path": "window.SwoobahCastS41.__sheets",
+          "clause": "record-and-late-enumeration",
+          "absent": "na",
+          "type": "function",
+          "present": true,
+          "grepCount": 6
+        }
+      ],
+      "errs": []
+    }
+  },
+  "failures": [
+    "declared symbol PRESENT-AND-BROKEN: window.SwoobahXLPlay.__s41DispWarm threw on s41: PRODUCT brokenwarm control fired"
+  ],
+  "verdict": "RED",
+  "presentBroken": [
+    {
+      "cast": "s41",
+      "clause": "record-and-late-warm",
+      "symbol": "window.SwoobahXLPlay.__s41DispWarm",
+      "status": "RED present-and-broken",
+      "error": "PRODUCT brokenwarm control fired"
+    }
+  ]
+}

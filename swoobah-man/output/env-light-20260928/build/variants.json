@@ -1,0 +1,148 @@
+{
+ "outputs": {
+  "desktop/now/bronze": {
+   "file": "full-desktop-now-bronze.png",
+   "md5": "aaa2f68732e41ea67147e81e77cbf657"
+  },
+  "desktop/now/obsidian": {
+   "file": "full-desktop-now-obsidian.png",
+   "md5": "cc7d61b6fdd50c56bd091bf465db2b0f"
+  },
+  "desktop/now/grade": {},
+  "desktop/now/cast_pass": {},
+  "desktop/A/bronze": {
+   "file": "full-desktop-A-bronze.png",
+   "md5": "b443ffa606974b074abbf43ad9116f02"
+  },
+  "desktop/A/obsidian": {
+   "file": "full-desktop-A-obsidian.png",
+   "md5": "f18d74e5adcdd11117a92b0cc8ea720d"
+  },
+  "desktop/A/grade": {
+   "lane": "L* x0.74, C* x0.90",
+   "mass": "L* x0.70, C* x0.90",
+   "wall": "L* x0.72, C* x0.85",
+   "lava": "unchanged",
+   "seam": "L* x0.92"
+  },
+  "desktop/A/cast_pass": {
+   "gain": 1.1,
+   "offset": 7.0,
+   "chroma": 1.12,
+   "soft_knee": 78.0,
+   "cap": 90.0,
+   "authored_highlights_kept": "L* > 85"
+  },
+  "desktop/B/bronze": {
+   "file": "full-desktop-B-bronze.png",
+   "md5": "35e69130558fa3ad3e27dc05ecb78580"
+  },
+  "desktop/B/obsidian": {
+   "file": "full-desktop-B-obsidian.png",
+   "md5": "ac782c0af2c464a85980bc9ebc21aad8"
+  },
+  "desktop/B/grade": {
+   "lane": "L* x1.16 + 5 (cap 64), C* x0.95",
+   "mass": "L* x1.06 + 1.5",
+   "wall": "L* x0.90",
+   "lava": "texture amplitude x0.62 around a 4 px local base floored at L* 55 (never darker), the 5 px crust kept (-30 %); C* x1.04 clamped 80-104; hue pulled halfway to 46 (hot orange), 40-60"
+  },
+  "desktop/B/cast_pass": {},
+  "desktop/C/bronze": {
+   "file": "full-desktop-C-bronze.png",
+   "md5": "9d30d1e80d34c860b2da00467a07763c"
+  },
+  "desktop/C/obsidian": {
+   "file": "full-desktop-C-obsidian.png",
+   "md5": "83c65375158e267c42786a31dc07ceac"
+  },
+  "desktop/C/grade": {
+   "lava": "saturated plateau: L* 58 + 0.30 (base - 55) + 0.26 detail (6 px base), crust -10 within 5 px of the stone; C* x1.06 clamped 86-106; hue pulled to 45 (x0.4 of the offset, 40-52). Hotspots = top 8 % of the 3 px-smoothed L*, opened 5x5 so only blobs survive, ring = 2.6 px glow round each blob -> L* 74 / hue 60 / C* 98 (orange-yellow); core = blob interior by distance transform (0.5-3.5 px) -> L* 91 / hue 80 / C* 70 (white-hot yellow)",
+   "lane": "texture x0.70 (2.5 px base) then x1.02 + 3 (cap 60), C* x0.78, hue nudged <= 4.5 deg toward 322 (cooler plum)",
+   "mass": "L* x0.80, C* x0.82",
+   "seam": "L* x0.86, C* x0.92",
+   "wall": "L* x0.58 x vignette (to -25 %), C* x0.50"
+  },
+  "desktop/C/cast_pass": {
+   "gain": 1.06,
+   "offset": 4.0,
+   "chroma": 1.1,
+   "soft_knee": 80.0,
+   "cap": 90.0,
+   "authored_highlights_kept": "L* > 85"
+  },
+  "phone/now/bronze": {
+   "file": "full-phone-now-bronze.png",
+   "md5": "bffda2798bd99f9bee5cff7d1817346f"
+  },
+  "phone/now/obsidian": {
+   "file": "full-phone-now-obsidian.png",
+   "md5": "48e67abd78d358f1759e24503becd94c"
+  },
+  "phone/now/grade": {},
+  "phone/now/cast_pass": {},
+  "phone/A/bronze": {
+   "file": "full-phone-A-bronze.png",
+   "md5": "f323841a62db8ac84d093d0c85a8a2c6"
+  },
+  "phone/A/obsidian": {
+   "file": "full-phone-A-obsidian.png",
+   "md5": "61ebf99930fc9c600d3090493abcbc43"
+  },
+  "phone/A/grade": {
+   "lane": "L* x0.74, C* x0.90",
+   "mass": "L* x0.70, C* x0.90",
+   "wall": "L* x0.72, C* x0.85",
+   "lava": "unchanged",
+   "seam": "L* x0.92"
+  },
+  "phone/A/cast_pass": {
+   "gain": 1.1,
+   "offset": 7.0,
+   "chroma": 1.12,
+   "soft_knee": 78.0,
+   "cap": 90.0,
+   "authored_highlights_kept": "L* > 85"
+  },
+  "phone/B/bronze": {
+   "file": "full-phone-B-bronze.png",
+   "md5": "68ff3933076014e2c2f16f010d65382c"
+  },
+  "phone/B/obsidian": {
+   "file": "full-phone-B-obsidian.png",
+   "md5": "ee443cd4dc2d6b0a462db0066e57877b"
+  },
+  "phone/B/grade": {
+   "lane": "L* x1.16 + 5 (cap 64), C* x0.95",
+   "mass": "L* x1.06 + 1.5",
+   "wall": "L* x0.90",
+   "lava": "texture amplitude x0.62 around a 4 px local base floored at L* 55 (never darker), the 5 px crust kept (-30 %); C* x1.04 clamped 80-104; hue pulled halfway to 46 (hot orange), 40-60"
+  },
+  "phone/B/cast_pass": {},
+  "phone/C/bronze": {
+   "file": "full-phone-C-bronze.png",
+   "md5": "c9a28bd020ed42e97737a44bee70f5e9"
+  },
+  "phone/C/obsidian": {
+   "file": "full-phone-C-obsidian.png",
+   "md5": "53a1b5b89abadca3eb7676dacf8dd860"
+  },
+  "phone/C/grade": {
+   "lava": "saturated plateau: L* 58 + 0.30 (base - 55) + 0.26 detail (6 px base), crust -10 within 5 px of the stone; C* x1.06 clamped 86-106; hue pulled to 45 (x0.4 of the offset, 40-52). Hotspots = top 8 % of the 3 px-smoothed L*, opened 5x5 so only blobs survive, ring = 2.6 px glow round each blob -> L* 74 / hue 60 / C* 98 (orange-yellow); core = blob interior by distance transform (0.5-3.5 px) -> L* 91 / hue 80 / C* 70 (white-hot yellow)",
+   "lane": "texture x0.70 (2.5 px base) then x1.02 + 3 (cap 60), C* x0.78, hue nudged <= 4.5 deg toward 322 (cooler plum)",
+   "mass": "L* x0.80, C* x0.82",
+   "seam": "L* x0.86, C* x0.92",
+   "wall": "L* x0.58 x vignette (to -25 %), C* x0.50"
+  },
+  "phone/C/cast_pass": {
+   "gain": 1.06,
+   "offset": 4.0,
+   "chroma": 1.1,
+   "soft_knee": 80.0,
+   "cap": 90.0,
+   "authored_highlights_kept": "L* > 85"
+  }
+ },
+ "stage": "variants",
+ "done_at": "2026-09-28T16:23:14"
+}

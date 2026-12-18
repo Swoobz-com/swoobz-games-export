@@ -1,0 +1,38 @@
+{
+ "N": {
+  "loaded": [
+   "zone1"
+  ],
+  "lavaCells": 252,
+  "expectedOff": 36,
+  "expectedOffByZone": {
+   "zone1": 36
+  },
+  "measuredOff": 36,
+  "breathOnInsideLoadedMask": 0,
+  "breathOffOutsideMasks": 0,
+  "examplesOn": [],
+  "examplesOff": [],
+  "noisePx": 0,
+  "pass": true
+ },
+ "B": {
+  "loaded": [
+   "zone1",
+   "zone2"
+  ],
+  "lavaCells": 252,
+  "expectedOff": 56,
+  "expectedOffByZone": {
+   "zone2": 20,
+   "zone1": 36
+  },
+  "measuredOff": 56,
+  "breathOnInsideLoadedMask": 0,
+  "breathOffOutsideMasks": 0,
+  "examplesOn": [],
+  "examplesOff": [],
+  "noisePx": 0,
+  "pass": true
+ }
+}

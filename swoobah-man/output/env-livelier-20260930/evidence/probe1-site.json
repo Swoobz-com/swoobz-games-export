@@ -1,0 +1,98 @@
+{
+ "e1_current_site_with_new_arcs": {
+  "hot": -5.59,
+  "walk": 9.84,
+  "nonpool_incl_boulders": -5.59,
+  "actor_all_720": 2.19,
+  "ring_hot": 2.21,
+  "ring_nonpool": 1.67
+ },
+ "e1_candidates_walk3_actor6": 1931,
+ "e1_candidates_plus_nonpool3": 0,
+ "e1_candidates_plus_nonpool1": 0,
+ "e1_site": "NONE feasible",
+ "arcs": {
+  "0": {
+   "apex_up_px": 33.0,
+   "apex_ms": 930.0,
+   "x_at_apex": -20.4,
+   "x_end": -24.8,
+   "up_end": 24.6,
+   "life_ms": 1650.0
+  },
+  "1": {
+   "apex_up_px": 45.1,
+   "apex_ms": 1050.0,
+   "x_at_apex": -8.5,
+   "x_end": -10.1,
+   "up_end": 34.0,
+   "life_ms": 1900.0
+  },
+  "2": {
+   "apex_up_px": 39.6,
+   "apex_ms": 1000.0,
+   "x_at_apex": 9.5,
+   "x_end": 11.4,
+   "up_end": 30.6,
+   "life_ms": 1750.0
+  },
+  "3": {
+   "apex_up_px": 29.0,
+   "apex_ms": 885.0,
+   "x_at_apex": 19.0,
+   "x_end": 23.4,
+   "up_end": 21.7,
+   "life_ms": 1550.0
+  }
+ },
+ "feasibility_by_scale": {
+  "pool_nonpool1": {
+   "scale": 0.9,
+   "n": 66,
+   "best_hot_site": [
+    1135,
+    385
+   ],
+   "margins": {
+    "hot": -5.59,
+    "walk": 20.78,
+    "nonpool_incl_boulders": 1.04,
+    "actor_all_720": 10.99,
+    "ring_hot": 5.77,
+    "ring_nonpool": 15.9
+   }
+  },
+  "air_hot0": {
+   "scale": 0.8,
+   "n": 21,
+   "best_hot_site": [
+    1164,
+    422
+   ],
+   "margins": {
+    "hot": 8.37,
+    "walk": 3.16,
+    "nonpool_incl_boulders": -5.59,
+    "actor_all_720": 6.84,
+    "ring_hot": 3.43,
+    "ring_nonpool": 1.1
+   }
+  },
+  "air_hotmax": {
+   "scale": 1.0,
+   "n": 1931,
+   "best_hot_site": [
+    1120,
+    337
+   ],
+   "margins": {
+    "hot": -3.38,
+    "walk": 3.32,
+    "nonpool_incl_boulders": -5.59,
+    "actor_all_720": 9.88,
+    "ring_hot": -3.02,
+    "ring_nonpool": 11.9
+   }
+  }
+ }
+}

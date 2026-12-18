@@ -1,0 +1,50 @@
+{
+ "plate": "_raw/sea_B4.png",
+ "cropOriginInPlate": [
+  0,
+  748
+ ],
+ "gun_cut": {
+  "file": "gun/gun_cut.png",
+  "size": [
+   428,
+   287
+  ],
+  "offsetInPlate": [
+   129,
+   804
+  ],
+  "compositeBack": {
+   "overlapPx": 65274,
+   "meanAbsDRGB": 0.2587,
+   "maxAbsDRGB": 38.07,
+   "pxDiffOver1": 1803,
+   "pctDiffOver1": 2.7622
+  },
+  "stats": null
+ },
+ "base_patch": {
+  "file": "gun/base_patch.png",
+  "size": [
+   927,
+   788
+  ],
+  "offsetInPlate": [
+   0,
+   748
+  ]
+ },
+ "gun_gen": {
+  "bestSilhouetteIoUvsCut": 0.7697,
+  "offset": [
+   0,
+   32
+  ],
+  "scaleApplied": 0.2319,
+  "file": "gun/gun_gen.png",
+  "size": [
+   1575,
+   1362
+  ]
+ }
+}

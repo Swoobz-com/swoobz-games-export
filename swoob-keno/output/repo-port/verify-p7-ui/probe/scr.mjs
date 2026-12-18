@@ -1,0 +1,12 @@
+import { launch, open, pick, sleep } from "./lib.mjs";
+const [w, h] = process.argv.slice(2).map(Number);
+const b = await launch();
+const { p, f, el } = await open(b, w, h);
+await pick(f);
+const bb = async (s) => JSON.stringify(await (await f.$(s)).boundingBox());
+console.log("page", await p.evaluate(() => [document.documentElement.scrollHeight, innerHeight, scrollY].join(",")));
+console.log("iframe", JSON.stringify(await el.boundingBox()), "fire", await bb("#v2Fire"));
+await p.evaluate(() => window.scrollTo(0, 400)); await sleep(500);
+console.log("after scrollTo", await p.evaluate(() => scrollY), "fire", await bb("#v2Fire"), "bet", await bb("#v2Bet"));
+await p.screenshot({ path: "../shots/scr-" + w + "x" + h + ".png" });
+await b.close();

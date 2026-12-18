@@ -1,0 +1,670 @@
+{
+ "plateShadowOffsets": {
+  "rock_a": {
+   "offsetDeg": 285.9,
+   "px": [
+    5.7,
+    -20.1
+   ],
+   "casterPx": 709,
+   "shadePx": 494
+  },
+  "rock_b": null,
+  "barrel": {
+   "offsetDeg": 309.2,
+   "px": [
+    28.7,
+    -35.2
+   ],
+   "casterPx": 5450,
+   "shadePx": 52
+  },
+  "rock_c": null
+ },
+ "spriteShadowOffsets(new, canvas px)": {
+  "raft_b": {
+   "offsetDeg": 346.4,
+   "px": [
+    76.1,
+    -18.4
+   ]
+  },
+  "boat": {
+   "offsetDeg": 355.7,
+   "px": [
+    131.3,
+    -9.9
+   ]
+  },
+  "chest": {
+   "offsetDeg": 359.4,
+   "px": [
+    96.6,
+    -1.0
+   ]
+  }
+ },
+ "objects": {
+  "raft_b_idle": {
+   "old": {
+    "leftRightLuma": 0.985,
+    "woodLit": [
+     213.0,
+     128.0,
+     67.0
+    ],
+    "woodShade": [
+     105.0,
+     56.0,
+     40.0
+    ],
+    "warmTop R-B": 147.0,
+    "shade B-R (cool>0)": -66.0,
+    "shade G/R": 0.529,
+    "goldMean": null
+   },
+   "new": {
+    "leftRightLuma": 1.032,
+    "woodLit": [
+     227.0,
+     142.0,
+     87.0
+    ],
+    "woodShade": [
+     63.0,
+     42.0,
+     34.0
+    ],
+    "warmTop R-B": 140.0,
+    "shade B-R (cool>0)": -29.0,
+    "shade G/R": 0.665,
+    "goldMean": null
+   }
+  },
+  "boat_hull": {
+   "old": {
+    "leftRightLuma": 1.052,
+    "woodLit": [
+     208.0,
+     121.0,
+     61.0
+    ],
+    "woodShade": [
+     85.0,
+     51.0,
+     37.0
+    ],
+    "warmTop R-B": 147.0,
+    "shade B-R (cool>0)": -48.0,
+    "shade G/R": 0.605,
+    "goldMean": null
+   },
+   "new": {
+    "leftRightLuma": 1.04,
+    "woodLit": [
+     230.0,
+     129.0,
+     68.0
+    ],
+    "woodShade": [
+     65.0,
+     46.0,
+     37.0
+    ],
+    "warmTop R-B": 162.0,
+    "shade B-R (cool>0)": -27.0,
+    "shade G/R": 0.721,
+    "goldMean": null
+   }
+  },
+  "chest_closed": {
+   "old": {
+    "leftRightLuma": 0.982,
+    "woodLit": [
+     205.0,
+     113.0,
+     55.0
+    ],
+    "woodShade": [
+     110.0,
+     50.0,
+     41.0
+    ],
+    "warmTop R-B": 150.0,
+    "shade B-R (cool>0)": -69.0,
+    "shade G/R": 0.457,
+    "goldMean": null
+   },
+   "new": {
+    "leftRightLuma": 0.998,
+    "woodLit": [
+     221.0,
+     109.0,
+     65.0
+    ],
+    "woodShade": [
+     92.0,
+     58.0,
+     39.0
+    ],
+    "warmTop R-B": 156.0,
+    "shade B-R (cool>0)": -53.0,
+    "shade G/R": 0.629,
+    "goldMean": null
+   }
+  },
+  "chest_open(rest f2)": {
+   "old": {
+    "leftRightLuma": 0.99,
+    "woodLit": [
+     201.0,
+     108.0,
+     54.0
+    ],
+    "woodShade": [
+     90.0,
+     43.0,
+     37.0
+    ],
+    "warmTop R-B": 147.0,
+    "shade B-R (cool>0)": -53.0,
+    "shade G/R": 0.479,
+    "goldMean": [
+     174.0,
+     159.0,
+     86.0
+    ]
+   },
+   "new": {
+    "leftRightLuma": 1.059,
+    "woodLit": [
+     225.0,
+     133.0,
+     38.0
+    ],
+    "woodShade": [
+     80.0,
+     54.0,
+     36.0
+    ],
+    "warmTop R-B": 187.0,
+    "shade B-R (cool>0)": -44.0,
+    "shade G/R": 0.677,
+    "goldMean": [
+     244.0,
+     192.0,
+     73.0
+    ]
+   }
+  }
+ },
+ "plateWood": {
+  "jetty_L": {
+   "woodLit": [
+    222.0,
+    116.0,
+    92.0
+   ],
+   "woodShade": [
+    149.0,
+    58.0,
+    42.0
+   ],
+   "warmTop R-B": 130,
+   "shade B-R (cool>0)": -108,
+   "shade G/R": 0.385
+  },
+  "palisade_back": {
+   "woodLit": [
+    231.0,
+    133.0,
+    83.0
+   ],
+   "woodShade": [
+    82.0,
+    31.0,
+    16.0
+   ],
+   "warmTop R-B": 147,
+   "shade B-R (cool>0)": -66,
+   "shade G/R": 0.378
+  },
+  "bigship_L_hull": {
+   "woodLit": [
+    212.0,
+    146.0,
+    84.0
+   ],
+   "woodShade": [
+    83.0,
+    49.0,
+    36.0
+   ],
+   "warmTop R-B": 129,
+   "shade B-R (cool>0)": -48,
+   "shade G/R": 0.59
+  }
+ },
+ "numeral": {
+  "old": {
+   "topMean": [
+    175.0,
+    105.0,
+    58.0
+   ],
+   "creamContrast(mean)": 3.54,
+   "creamContrast(brightest 10%)": 2.38
+  },
+  "new": {
+   "topMean": [
+    172.0,
+    104.0,
+    63.0
+   ],
+   "creamContrast(mean)": 3.6,
+   "creamContrast(brightest 10%)": 1.97
+  }
+ },
+ "badge": {
+  "d1920": {
+   "boat": {
+    "old": {
+     "surround": [
+      84.0,
+      166.0,
+      173.0
+     ],
+     "chipVsSurround": 5.17,
+     "badgeCssPx": [
+      23.3,
+      18.1
+     ]
+    },
+    "new": {
+     "surround": [
+      83.0,
+      167.0,
+      174.0
+     ],
+     "chipVsSurround": 5.19,
+     "badgeCssPx": [
+      23.3,
+      18.1
+     ]
+    }
+   },
+   "chestClosed": {
+    "old": {
+     "surround": [
+      131.0,
+      167.0,
+      165.0
+     ],
+     "chipVsSurround": 5.55,
+     "badgeCssPx": [
+      23.3,
+      18.1
+     ]
+    },
+    "new": {
+     "surround": [
+      121.0,
+      166.0,
+      167.0
+     ],
+     "chipVsSurround": 5.42,
+     "badgeCssPx": [
+      23.3,
+      18.1
+     ]
+    }
+   },
+   "chestOpen": {
+    "old": {
+     "surround": [
+      131.0,
+      140.0,
+      127.0
+     ],
+     "chipVsSurround": 4.19,
+     "badgeCssPx": [
+      23.3,
+      18.1
+     ]
+    },
+    "new": {
+     "surround": [
+      128.0,
+      141.0,
+      130.0
+     ],
+     "chipVsSurround": 4.19,
+     "badgeCssPx": [
+      23.3,
+      18.1
+     ]
+    }
+   }
+  },
+  "d1440": {
+   "boat": {
+    "old": {
+     "surround": [
+      91.0,
+      168.0,
+      175.0
+     ],
+     "chipVsSurround": 5.31,
+     "badgeCssPx": [
+      18.6,
+      14.4
+     ]
+    },
+    "new": {
+     "surround": [
+      89.0,
+      168.0,
+      177.0
+     ],
+     "chipVsSurround": 5.32,
+     "badgeCssPx": [
+      18.6,
+      14.4
+     ]
+    }
+   },
+   "chestClosed": {
+    "old": {
+     "surround": [
+      142.0,
+      161.0,
+      160.0
+     ],
+     "chipVsSurround": 5.36,
+     "badgeCssPx": [
+      18.6,
+      14.4
+     ]
+    },
+    "new": {
+     "surround": [
+      128.0,
+      159.0,
+      161.0
+     ],
+     "chipVsSurround": 5.12,
+     "badgeCssPx": [
+      18.6,
+      14.4
+     ]
+    }
+   },
+   "chestOpen": {
+    "old": {
+     "surround": [
+      129.0,
+      137.0,
+      124.0
+     ],
+     "chipVsSurround": 4.01,
+     "badgeCssPx": [
+      18.6,
+      14.5
+     ]
+    },
+    "new": {
+     "surround": [
+      127.0,
+      138.0,
+      127.0
+     ],
+     "chipVsSurround": 4.03,
+     "badgeCssPx": [
+      18.6,
+      14.5
+     ]
+    }
+   }
+  },
+  "pixel7": {
+   "boat": {
+    "old": {
+     "surround": [
+      112.0,
+      158.0,
+      162.0
+     ],
+     "chipVsSurround": 4.9,
+     "badgeCssPx": [
+      18.0,
+      14.0
+     ]
+    },
+    "new": {
+     "surround": [
+      108.0,
+      157.0,
+      164.0
+     ],
+     "chipVsSurround": 4.85,
+     "badgeCssPx": [
+      18.0,
+      14.0
+     ]
+    }
+   },
+   "chestClosed": {
+    "old": {
+     "surround": [
+      151.0,
+      167.0,
+      163.0
+     ],
+     "chipVsSurround": 5.79,
+     "badgeCssPx": [
+      18.0,
+      14.0
+     ]
+    },
+    "new": {
+     "surround": [
+      139.0,
+      165.0,
+      164.0
+     ],
+     "chipVsSurround": 5.56,
+     "badgeCssPx": [
+      18.0,
+      14.0
+     ]
+    }
+   },
+   "chestOpen": {
+    "old": {
+     "surround": [
+      140.0,
+      151.0,
+      133.0
+     ],
+     "chipVsSurround": 4.75,
+     "badgeCssPx": [
+      18.0,
+      14.0
+     ]
+    },
+    "new": {
+     "surround": [
+      144.0,
+      148.0,
+      126.0
+     ],
+     "chipVsSurround": 4.68,
+     "badgeCssPx": [
+      18.0,
+      14.0
+     ]
+    }
+   }
+  },
+  "iphone14pro": {
+   "boat": {
+    "old": {
+     "surround": [
+      112.0,
+      157.0,
+      162.0
+     ],
+     "chipVsSurround": 4.86,
+     "badgeCssPx": [
+      16.2,
+      12.6
+     ]
+    },
+    "new": {
+     "surround": [
+      109.0,
+      156.0,
+      163.0
+     ],
+     "chipVsSurround": 4.82,
+     "badgeCssPx": [
+      16.2,
+      12.6
+     ]
+    }
+   },
+   "chestClosed": {
+    "old": {
+     "surround": [
+      149.0,
+      167.0,
+      163.0
+     ],
+     "chipVsSurround": 5.77,
+     "badgeCssPx": [
+      16.2,
+      12.6
+     ]
+    },
+    "new": {
+     "surround": [
+      135.0,
+      165.0,
+      164.0
+     ],
+     "chipVsSurround": 5.51,
+     "badgeCssPx": [
+      16.2,
+      12.6
+     ]
+    }
+   },
+   "chestOpen": {
+    "old": {
+     "surround": [
+      144.0,
+      153.0,
+      134.0
+     ],
+     "chipVsSurround": 4.93,
+     "badgeCssPx": [
+      16.2,
+      12.6
+     ]
+    },
+    "new": {
+     "surround": [
+      150.0,
+      150.0,
+      125.0
+     ],
+     "chipVsSurround": 4.83,
+     "badgeCssPx": [
+      16.2,
+      12.6
+     ]
+    }
+   }
+  },
+  "phone360": {
+   "boat": {
+    "old": {
+     "surround": [
+      119.0,
+      161.0,
+      165.0
+     ],
+     "chipVsSurround": 5.15,
+     "badgeCssPx": [
+      14.7,
+      11.4
+     ]
+    },
+    "new": {
+     "surround": [
+      116.0,
+      161.0,
+      166.0
+     ],
+     "chipVsSurround": 5.13,
+     "badgeCssPx": [
+      14.7,
+      11.4
+     ]
+    }
+   },
+   "chestClosed": {
+    "old": {
+     "surround": [
+      150.0,
+      168.0,
+      165.0
+     ],
+     "chipVsSurround": 5.87,
+     "badgeCssPx": [
+      14.7,
+      11.4
+     ]
+    },
+    "new": {
+     "surround": [
+      136.0,
+      167.0,
+      166.0
+     ],
+     "chipVsSurround": 5.6,
+     "badgeCssPx": [
+      14.7,
+      11.4
+     ]
+    }
+   },
+   "chestOpen": {
+    "old": {
+     "surround": [
+      141.0,
+      154.0,
+      137.0
+     ],
+     "chipVsSurround": 4.92,
+     "badgeCssPx": [
+      14.7,
+      11.4
+     ]
+    },
+    "new": {
+     "surround": [
+      147.0,
+      152.0,
+      130.0
+     ],
+     "chipVsSurround": 4.87,
+     "badgeCssPx": [
+      14.7,
+      11.4
+     ]
+    }
+   }
+  }
+ }
+}

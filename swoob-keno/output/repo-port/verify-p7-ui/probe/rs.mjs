@@ -1,0 +1,10 @@
+import { launch, open, pick, sleep } from "./lib.mjs";
+const b = await launch();
+const { p, f } = await open(b, 390, 844);
+const st = () => f.evaluate(() => [document.documentElement.dataset.roundState, document.getElementById("v2Fire").getAttribute("aria-disabled"), document.documentElement.dataset.lknPhase, document.documentElement.hasAttribute("data-lkn-auto")].join(" | "));
+console.log("open", await st());
+await pick(f); await sleep(500); console.log("picked", await st());
+await f.evaluate(() => document.getElementById("v2Turbo").click()); await sleep(300); console.log("turbo", await st());
+await f.evaluate(() => document.getElementById("v2Fire").click()); await sleep(600); console.log("fired", await st());
+await sleep(9000); console.log("later", await st());
+await b.close();

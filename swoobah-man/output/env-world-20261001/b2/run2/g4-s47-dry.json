@@ -1,0 +1,96 @@
+{
+ "N": 64,
+ "DT": 125,
+ "T0": 10000,
+ "arms": {
+  "desktop": {
+   "blocks": 292432,
+   "wh": [
+    784,
+    373
+   ],
+   "movedBlocksPct": 3.703,
+   "inBandPct": {
+    "ampGE0.5": 0.883,
+    "ampGE1": 0.412,
+    "ampGE2": 0.136
+   },
+   "controlInBandPct": {
+    "ampGE0.5": 10.798,
+    "ampGE1": 10.374,
+    "ampGE2": 10.123
+   },
+   "bandFreqHistAmpGE1": {
+    "1": 37,
+    "2": 1,
+    "3": 9,
+    "0.5": 728,
+    "0.625": 175,
+    "0.75": 96,
+    "1.125": 56,
+    "1.375": 17,
+    "1.25": 34,
+    "0.875": 19,
+    "1.5": 5,
+    "1.875": 3,
+    "1.75": 4,
+    "2.25": 4,
+    "2.125": 4,
+    "2.375": 4,
+    "2.875": 3,
+    "2.5": 1,
+    "2.75": 2,
+    "2.625": 1,
+    "1.625": 2
+   },
+   "worstFrameStepGT3Pct": 0.132,
+   "errs": [
+    "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ]
+  },
+  "phone@24,2": {
+   "blocks": 479700,
+   "wh": [
+    585,
+    820
+   ],
+   "movedBlocksPct": 2.249,
+   "inBandPct": {
+    "ampGE0.5": 0.024,
+    "ampGE1": 0.005,
+    "ampGE2": 0
+   },
+   "controlInBandPct": {
+    "ampGE0.5": 10.023,
+    "ampGE1": 10.005,
+    "ampGE2": 10
+   },
+   "bandFreqHistAmpGE1": {
+    "0.5": 23,
+    "0.625": 3
+   },
+   "worstFrameStepGT3Pct": 0.029,
+   "errs": []
+  }
+ },
+ "reduced_desktop": {
+  "md5s": [
+   "a0efee2b63632cc9d85402d48a64847f",
+   "a0efee2b63632cc9d85402d48a64847f",
+   "9484778bb734d54060587f6f807ae856",
+   "9484778bb734d54060587f6f807ae856"
+  ],
+  "sameAcrossClocks": true,
+  "reduced": true
+ },
+ "reduced_phone": {
+  "md5s": [
+   "f34edccd8ced6caeb42f66b9027a52e4",
+   "f34edccd8ced6caeb42f66b9027a52e4",
+   "4fb74f692ec1030fed7f5684c15dbbd5",
+   "4fb74f692ec1030fed7f5684c15dbbd5"
+  ],
+  "sameAcrossClocks": true,
+  "reduced": true
+ }
+}

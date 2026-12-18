@@ -1,0 +1,65 @@
+  canvas 1568x746 @ DPR 1 · board 57x29
+  artReady {"player":true,"hunter":true,"loom":true,"ghosts":true,"rope":true,"pellets":true,"clips":true,"hunterClips":true,"loaded":4,"hunterLoaded":4,"loomLoaded":4,"ghostLoaded":16,"hunterClipLoaded":16,"ghostClips":true,"ghostClipLoaded":64,"all":true}
+  seed 70 (reaches 1.000x)
+  rope cell [0,7] at [365,195] · dead(whole=false, hud=false) -> live(whole=true, hud=true) · meter 1.000x
+  board-full · thief [25,22] · ghosts 32,23 | 14,13 | 50,20 | 53,27 · meter 1.170x
+  ghost-cyan-2x · lit 100.0% · centre 117,76,80 vs edge 146,43,41 (Δ59.5) · inside true
+  ghost-violet-2x · lit 100.0% · centre 108,58,88 vs edge 139,46,46 (Δ53.9) · inside true
+  ghost-pink-2x · lit 100.0% · centre 128,45,50 vs edge 121,38,46 (Δ11.7) · inside true
+  ghost-white-2x · lit 100.0% · centre 117,77,85 vs edge 90,26,41 (Δ72.6) · inside true
+  ghosts-{1x,2x} · thief [3,15] · nearest [{"i":2,"colour":"pink","px":168},{"i":3,"colour":"white","px":189}]
+  ghost-taunt-2x · {"i":1,"colour":"violet","frame":5}
+  ghost-strike-2x · pink · clip strike#2 · lit 100.0%
+  reference crops · lane cell [47,23] · ruin px [1278,238,"80% stone"] · lava px [1070,390]
+  warden approach ✓ {"stage":"approach"}
+  warden search ✓ {"stage":"search","t":176,"clip":{"clip":"search","frame":15}}
+  warden lunge ✓ {"stage":"lunge","t":32,"clip":{"clip":"lunge","frame":2}}
+  warden context ✓ {"stage":"approach2","apartPx":200}
+  warden caught ✓ {"stage":"caught","t":50,"clip":{"clip":"lunge","frame":8},"banner":"THE BUSTER GOT YOU"}
+  cast-lineup-2x · thief-2x · warden-2x · ghost-cyan-2x · ghost-violet-2x · ghost-pink-2x · ghost-white-2x · rope-live-2x · rope-dead-2x
+  cast-vs-plate-detail-4x · 12 tiles
+
+  MEASUREMENTS (litFrac must be > 0.20; subjectInsideCrop must be true where a subject is named)
+    rope-dead-1x             lit 100.0%  centre 84,43,60 edge 98,37,48 Δ  18.9  inside true
+    rope-dead-2x             lit 100.0%  centre 84,43,60 edge 98,37,48 Δ    19  inside true
+    detail-rope-dead-4x      lit 100.0%  centre 96,55,63 edge 77,33,53 Δ  30.8  inside true
+    rope-context-1x          lit  99.7%  centre 81,36,55 edge 95,32,44 Δ  18.4  inside true
+    rope-live-1x             lit 100.0%  centre 97,50,60 edge 97,37,48 Δ  18.6  inside true
+    rope-live-2x             lit 100.0%  centre 97,50,60 edge 97,37,48 Δ  18.5  inside true
+    detail-rope-live-4x      lit 100.0%  centre 140,78,64 edge 77,33,53 Δ    78  inside true
+    rope-context-live-1x     lit  99.7%  centre 85,39,55 edge 95,32,44 Δ  16.4  inside true
+    thief-2x                 lit 100.0%  centre 140,69,68 edge 129,43,47 Δ  34.9  inside true
+    thief-1x                 lit 100.0%  centre 140,69,68 edge 129,43,47 Δ  35.1  inside true
+    detail-thief-4x          lit 100.0%  centre 181,117,88 edge 155,51,49 Δ  80.9  inside true
+    ghost-cyan-2x            lit 100.0%  centre 117,76,80 edge 146,43,41 Δ  59.5  inside true
+    detail-ghost-cyan-4x     lit 100.0%  centre 111,129,102 edge 133,42,49 Δ 103.9  inside true
+    ghost-violet-2x          lit 100.0%  centre 108,58,88 edge 139,46,46 Δ  53.9  inside true
+    detail-ghost-violet-4x   lit 100.0%  centre 112,85,156 edge 143,41,37 Δ 130.9  inside true
+    ghost-pink-2x            lit 100.0%  centre 128,45,50 edge 121,38,46 Δ  11.7  inside true
+    detail-ghost-pink-4x     lit 100.0%  centre 159,77,82 edge 124,32,37 Δ  72.7  inside true
+    ghost-white-2x           lit 100.0%  centre 117,77,85 edge 90,26,41 Δ  72.6  inside true
+    detail-ghost-white-4x    lit 100.0%  centre 175,144,130 edge 78,27,50 Δ 171.6  inside true
+    ghost-taunt-2x           lit 100.0%  centre 109,59,89 edge 138,45,45 Δ    54  inside true
+    ghosts-1x                lit 100.0%  centre 137,47,42 edge 116,42,48 Δ  22.3  inside true
+    ghosts-2x                lit 100.0%  centre 137,47,43 edge 116,42,47 Δ  21.9  inside true
+    ghost-strike-2x          lit 100.0%  centre 123,66,71 edge 126,46,48 Δ  30.6  inside true
+    ref-lane-2x              lit 100.0%  centre 98,41,61 edge 134,42,42 Δ  40.3  
+    ref-ruin-2x              lit  98.5%  centre 63,21,47 edge 80,34,54 Δ  22.5  
+    ref-lava-2x              lit 100.0%  centre 140,50,48 edge 139,45,38 Δ  11.1  
+    detail-plate-lane-4x     lit 100.0%  centre 96,49,70 edge 133,31,34 Δ    55  
+    detail-plate-ruin-4x     lit 100.0%  centre 64,21,47 edge 68,24,49 Δ   5.4  
+    detail-plate-lava-4x     lit 100.0%  centre 119,45,57 edge 168,45,35 Δ  53.4  
+    warden-approach-1x       lit 100.0%  centre 96,43,49 edge 101,35,49 Δ   9.3  inside true
+    warden-approach-2x       lit 100.0%  centre 95,43,49 edge 101,35,49 Δ   9.4  inside true
+    detail-warden-approach-4x lit 100.0%  centre 92,58,55 edge 87,33,49 Δ  26.4  inside true
+    warden-search-2x         lit 100.0%  centre 95,46,55 edge 109,41,50 Δ  15.6  inside true
+    warden-context-1x        lit 100.0%  centre 139,45,46 edge 126,46,55 Δ    16  inside true
+    warden-lunge-2x          lit 100.0%  centre 102,55,63 edge 131,45,50 Δ  33.4  inside true
+    warden-context-lunge-1x  lit 100.0%  centre 129,47,50 edge 126,42,51 Δ   6.2  inside true
+    warden-caught-2x         lit 100.0%  centre 101,53,59 edge 129,44,50 Δ  30.4  inside true
+    warden-2x                lit 100.0%  centre 101,53,59 edge 129,44,50 Δ  30.4  inside true
+    detail-warden-4x         lit 100.0%  centre 59,50,50 edge 143,39,39 Δ  84.8  inside true
+    cast-lineup-2x           composed 3646x498 from 8 tiles
+    cast-vs-plate-detail-4x  composed 5462x498 from 12 tiles
+    reference-map-crops      composed 1376x498 from 3 tiles
+  43 PNGs written to output/cohesion-s37h-b65/

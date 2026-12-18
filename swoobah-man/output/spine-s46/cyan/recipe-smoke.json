@@ -1,0 +1,44 @@
+{
+  "file": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\output\\spine-s46\\cyan\\smoke.json",
+  "verbose": true,
+  "steps": [
+    {
+      "tool": "spine_new",
+      "spineVersion": "4.2.43"
+    },
+    {
+      "tool": "spine_add_bone",
+      "name": "test",
+      "parent": "root"
+    },
+    {
+      "tool": "spine_add_slot",
+      "name": "body",
+      "bone": "test"
+    },
+    {
+      "tool": "spine_add_region",
+      "slot": "body",
+      "name": "body",
+      "path": "body",
+      "width": 40,
+      "height": 32,
+      "setAsDefault": true
+    },
+    {
+      "tool": "spine_save"
+    },
+    {
+      "tool": "spine_render_sequence",
+      "outDir": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\output\\spine-s46\\cyan\\smoke\\frames",
+      "prefix": "f",
+      "duration": 0.06666666666666667,
+      "fps": 30,
+      "width": 150,
+      "height": 140,
+      "scale": 2.5,
+      "fitSetupPose": true,
+      "imagesDir": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\output\\spine-s46\\cyan\\images"
+    }
+  ]
+}

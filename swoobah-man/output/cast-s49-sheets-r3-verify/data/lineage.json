@@ -1,0 +1,221 @@
+{
+ "record_diff": {
+  "r1->r3": {
+   "same": 34,
+   "differ": [
+    {
+     "rec": "thief/turn/side",
+     "fields": [
+      "s49"
+     ],
+     "cells_changed": [
+      [
+       10,
+       "17d451497a0e",
+       "b0bf7b2d4bb3"
+      ]
+     ],
+     "s49_keys_changed": [
+      "cells",
+      "drive",
+      "substituted"
+     ]
+    },
+    {
+     "rec": "cyan/idle/front",
+     "fields": [
+      "s49"
+     ],
+     "cells_changed": [
+      [
+       8,
+       "f340cef05155",
+       "9244a40dc3bd"
+      ],
+      [
+       9,
+       "e70e8b9e9849",
+       "9847e2cbabff"
+      ],
+      [
+       10,
+       "378d7ba98409",
+       "182f1af53b63"
+      ],
+      [
+       11,
+       "ee045a3ed2c0",
+       "a9037ece4e6d"
+      ]
+     ],
+     "s49_keys_changed": [
+      "cells",
+      "drive",
+      "substituted"
+     ]
+    }
+   ],
+   "removed": [],
+   "added_in_r3": [
+    "thief/turn/back",
+    "thief/move_out/back",
+    "thief/move_out_w2/back",
+    "thief/move_out_w4/back",
+    "thief/look_s_up/side",
+    "thief/look_f_l/front",
+    "thief/look_f_r/front",
+    "thief/look_b_l/back",
+    "thief/look_b_r/back",
+    "thief/idle_break_a/front",
+    "thief/idle_break_a/side",
+    "thief/idle_break_a/back",
+    "thief/move_hit/front",
+    "thief/move_hit/side",
+    "thief/move_hit/back",
+    "thief/idle_break_b/front",
+    "thief/idle_break_b/side",
+    "thief/move_in_from_b/front",
+    "thief/move_in_from_b/side",
+    "thief/hit/front",
+    "thief/caught/front",
+    "cyan/move/back",
+    "cyan/move_in/back",
+    "cyan/move_out/side",
+    "cyan/move_out/back",
+    "cyan/taunt/back",
+    "cyan/turn_0172/front",
+    "cyan/turn_0172/side",
+    "cyan/turn_0172/back",
+    "cyan/turn_0506/front",
+    "cyan/turn_0506/side",
+    "cyan/turn_0506/back",
+    "cyan/turn_0839/side",
+    "cyan/turn_0839/back",
+    "cyan/strike/front",
+    "cyan/strike/side",
+    "cyan/strike/back",
+    "cyan/spook/front",
+    "cyan/spook/side",
+    "cyan/spook/back"
+   ]
+  },
+  "r2->r3": {
+   "same": 57,
+   "differ": [
+    {
+     "rec": "thief/look_f_l/front",
+     "fields": [
+      "s49"
+     ],
+     "cells_changed": [
+      [
+       4,
+       "6d483fad14cf",
+       "b1bb7f2467b2"
+      ]
+     ],
+     "s49_keys_changed": [
+      "cells"
+     ]
+    }
+   ],
+   "removed": [],
+   "added_in_r3": [
+    "thief/idle_break_a/front",
+    "thief/idle_break_a/side",
+    "thief/idle_break_a/back",
+    "thief/move_hit/front",
+    "thief/move_hit/side",
+    "thief/move_hit/back",
+    "thief/idle_break_b/front",
+    "thief/idle_break_b/side",
+    "thief/move_in_from_b/front",
+    "thief/move_in_from_b/side",
+    "thief/hit/front",
+    "thief/caught/front",
+    "cyan/strike/front",
+    "cyan/strike/side",
+    "cyan/strike/back",
+    "cyan/spook/front",
+    "cyan/spook/side",
+    "cyan/spook/back"
+   ]
+  }
+ },
+ "cell_diff": {
+  "r1->r3": {
+   "cells": 549,
+   "identical": 549,
+   "differ": [],
+   "pid_gone": [],
+   "file_md5_same": 34,
+   "file_md5_differ": [
+    "thief/turn-side.png",
+    "cyan/idle-front.png"
+   ]
+  },
+  "r2->r3": {
+   "cells": 790,
+   "identical": 789,
+   "differ": [],
+   "pid_gone": [
+    [
+     "thief",
+     "look_f_l",
+     "front",
+     4,
+     "6d483fad14cf"
+    ]
+   ],
+   "file_md5_same": 57,
+   "file_md5_differ": [
+    "thief/look_f_l-front.png"
+   ]
+  }
+ },
+ "json": {
+  "thief": {
+   "r2_anims": 369,
+   "r3_anims": 592,
+   "equal": 368,
+   "changed": [],
+   "removed": [
+    "p_6d483fad14cf"
+   ],
+   "added": 224,
+   "added_non_p": [],
+   "top_level_equal": {
+    "slots": true,
+    "bones": true,
+    "skeleton": true,
+    "skins": true
+   },
+   "order_kept": true,
+   "images_r2": 27,
+   "images_r3": 27,
+   "images_differ": [],
+   "images_only_r3": []
+  },
+  "cyan": {
+   "r2_anims": 324,
+   "r3_anims": 443,
+   "equal": 324,
+   "changed": [],
+   "removed": [],
+   "added": 119,
+   "added_non_p": [],
+   "top_level_equal": {
+    "slots": true,
+    "bones": true,
+    "skeleton": true,
+    "physics": true,
+    "skins": true
+   },
+   "order_kept": true,
+   "images_r2": 18,
+   "images_r3": 18,
+   "images_differ": [],
+   "images_only_r3": []
+  }
+ }
+}

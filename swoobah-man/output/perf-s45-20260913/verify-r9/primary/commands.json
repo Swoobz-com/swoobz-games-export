@@ -1,0 +1,50 @@
+{
+ "round": 9,
+ "role": "PRIMARY verifier (AGENTS.md section 3)",
+ "artifact": { "js/xlplay.js": "7a121a8ef1437e04c408b7e9e49d510a (checked at start AND at end, unchanged)",
+               "js/boardxl.js": "a22e946b82a50fdab16510217fd0b4f9", "boardxl.html": "664c71f7c01baa3ae811117a88405097" },
+ "trees": {
+  "r9": "the working tree itself, served read-only",
+  "head": "%TEMP%/vr9head = git archive 01c3068a swoobah-man, 10120 files, xlplay 6af86769a6d1f732cfdacc2c0967b4a8 (CRLF; CR-stripped = the HEAD blob 18650781923c1e7ad875167239c99625). DELETED in the finally.",
+  "r8ctl": "%TEMP%/vr9r8 = the same archive + the working js/boardxl.js + boardxl.html + optimization/_xlplay-r8-backup.js (08361acccca8fbdf52b8dd41af4fb515) as js/xlplay.js. DELETED in the finally.",
+  "cell010": "optimization/trees-r7/cell010/swoobah-man, read-only (HEAD xlplay + patched boardxl.js)",
+  "reverse/full-apply": "%TEMP%/vr9rev and %TEMP%/vr9full. DELETED in the finally."
+ },
+ "harness_discipline": "EVERY reused harness was copied into verify-r9/primary and its output path repointed BEFORE running: rasterab9v, budgetstall9v, ghostpath9v, vis9 (from vis7 + a VIS_NOWARM lazy arm + a per-frame disp signature), shotsync9v, and the ten r7 tools as *9v.mjs (s449v, run-s449v, blink9v, warmpin9v, warm9v, warmgiveup9v, throw9v, touchoff-check9v, cache9v, histogram9v, demandreal9v). Verified after the run: 0 files under swoobah-man outside verify-r9/ have an mtime later than the session start, so no verify-r7/ or verify-r8/ artifact and no game-tree gate artifact was overwritten. This is the round-8 deviation, avoided.",
+ "new_harnesses_written_this_round": {
+  "binab.mjs": "pairwise raw-RGBA diff of the rasterab dumps for N tags (px, max |delta|, bbox, per-channel) + the disp-signature table",
+  "demandforce.mjs": "serves the tree with THREE response-level rewrites (s41DispProved -> false, s41DispDrawCopy -> throw, census + shotQueueProbe) to EXECUTE the unproved-ink and throw paths of s41DispBuildDemanded; drain stalled by the budgetstall growing-clock so the demand path is the only builder",
+  "dready.mjs": "delays the arming of ONE label's d.ready (response rewrite of the decode().then(arm,arm) line) at a pinned clock and a fixed paint ordinal; r9 and HEAD",
+  "decodereject.mjs": "makes ONE label's decode() REJECT, to test whether d.ready is armed by failure as well as success",
+  "demandcost9.mjs": "per-rAF-frame recorder at desktop-4x: frame interval + demandSync/demandFailed/demandMsMax/syncBuilds/built at that frame, so a spike is attributable to a demanded build",
+  "run-loop9.sh, gates9a.sh, gates9b.sh": "the loop and gate runners, stderr captured per rep (verify-r8 MINOR 6)"
+ },
+ "commands": [
+  "md5sum js/xlplay.js js/boardxl.js boardxl.html  (start and end)",
+  "git archive 01c3068a swoobah-man | tar -x -C %TEMP%/vr9head",
+  "node PRIM/rasterab9v.mjs <r9|r8ctl|head> <tag> 5231|5232|5233",
+  "node PRIM/binab.mjs rasterab-head-r8-r9.json head r8 r9",
+  "sh PRIM/run-loop9.sh 17 nvh 5240 5241            (cell 111 NEW vs HEAD, warm arm)",
+  "VIS_NOWARM=1 sh PRIM/run-loop9.sh 3 nwh 5242 5243 (the LAZY arm)",
+  "HEAD_DIR=vr9head NEW_DIR=trees-r7/cell010 ... node PRIM/vis9.mjs  (cell 010, ports 5277/5278)",
+  "GP_CAST=s41 node PRIM/ghostpath9v.mjs <r9> 24 r9-s41 5260",
+  "GP_CAST=s38 node PRIM/ghostpath9v.mjs <r9> 24 r9-s38 5261",
+  "PLAYMS=250 node PRIM/budgetstall9v.mjs <r9> r9 5254   and <r8ctl> r8ctl 5255",
+  "node PRIM/demandforce.mjs <r9> r9 5250            (control / unproved / throw)",
+  "node PRIM/dready.mjs <r9> r9 5252   and <head> head 5253",
+  "node PRIM/decodereject.mjs <r9> r9 5256   and <head> head 5257",
+  "node PRIM/demandcost9.mjs <r9> r9-4x 5262 4 20000",
+  "sh PRIM/gates9a.sh   (_probe-s44 / _qa-blink / _probe-ticks s38+s41 / _evict-cancel-test / _qa-lavabounce on its own server 5273)",
+  "sh PRIM/gates9b.sh   (warmpin / warmgiveup / touch=off / cache+Table D / shotsync must-fail / histogram desktop-4x-s38)",
+  "PORT_XL=5279 node PRIM/histogram9v.mjs --matrix --only desktop-4x-s38 --reps 1   (second rep)",
+  "sha256sum + CR count + node --check on both diffs and all three product files",
+  "patch -R -p1 task-only-r9.diff on a copy of js/xlplay.js -> md5",
+  "git apply --check -p1 and git apply -p1 full-vs-head-r9.diff on a fresh HEAD archive -> md5 of all four files"
+ ],
+ "ports": "5231-5233 rasterab, 5240/5241 the cell-111 warm loop, 5242/5243 the lazy loop, 5250 demandforce, 5252/5253 dready, 5254/5255 budgetstall, 5256/5257 decodereject, 5260/5261 ghostpath, 5262 demandcost, 5272 _probe-ticks, 5273 _qa-lavabounce's own server, 5274 warmgiveup, 5275 shotsync, 5276/5279 histogram, 5277/5278 cell 010, 5282 _probe-s44. All >= 5200. One server pair at a time, gates strictly sequential, every harness kills its own server in a finally.",
+ "hygiene": "Before the run: nothing of mine listening on 52xx/53xx; the machine's node.exe processes were Adobe Creative Cloud and four spine-mcp instances in other projects (yokai-reels-spine, projects/spine-mcp) - NONE with a swoobah-man command line, so NOTHING WAS KILLED. After the run: nothing listening on 52xx/53xx, no swoobah-man node process, all four %TEMP% trees deleted.",
+ "failed_attempts_retained": [
+  "The first two attempts to write demandforce.mjs / dready.mjs as one shell heredoc were truncated by the shell; both were re-written in two appends and node --check'd before use. No measurement came from a truncated file.",
+  "The first histogram rep FAILED (P95 16.7 ms) and the second PASSED (P95 16.6 ms) on the same bytes; BOTH are reported, neither is discarded."
+ ]
+}

@@ -1,0 +1,210 @@
+{
+ "file": "output/perf-s45-20260913/optimization/proof-r7/gaps-final-r7-s38-4x.json",
+ "windows": 3,
+ "bound": 64,
+ "touchedPaints": 751,
+ "perLabel": {
+  "dead rope drop": {
+   "draws": 178,
+   "over": 1,
+   "stall": 1,
+   "schedule": 0,
+   "worst": [
+    {
+     "gap": 145.1,
+     "paintsInGap": 14,
+     "maxPaintInterval": 24.2,
+     "cause": "STALL"
+    }
+   ]
+  },
+  "dead rope hang": {
+   "draws": 178,
+   "over": 1,
+   "stall": 1,
+   "schedule": 0,
+   "worst": [
+    {
+     "gap": 145,
+     "paintsInGap": 13,
+     "maxPaintInterval": 24.2,
+     "cause": "STALL"
+    }
+   ]
+  },
+  "live rope drop": {
+   "draws": 178,
+   "over": 1,
+   "stall": 1,
+   "schedule": 0,
+   "worst": [
+    {
+     "gap": 143.9,
+     "paintsInGap": 13,
+     "maxPaintInterval": 24.2,
+     "cause": "STALL"
+    }
+   ]
+  },
+  "live rope hang": {
+   "draws": 178,
+   "over": 1,
+   "stall": 1,
+   "schedule": 0,
+   "worst": [
+    {
+     "gap": 129.5,
+     "paintsInGap": 12,
+     "maxPaintInterval": 24.2,
+     "cause": "STALL"
+    }
+   ]
+  },
+  "player hit D": {
+   "draws": 180,
+   "over": 1,
+   "stall": 1,
+   "schedule": 0,
+   "worst": [
+    {
+     "gap": 93.8,
+     "paintsInGap": 6,
+     "maxPaintInterval": 24.2,
+     "cause": "STALL"
+    }
+   ]
+  },
+  "player hit L": {
+   "draws": 180,
+   "over": 1,
+   "stall": 1,
+   "schedule": 0,
+   "worst": [
+    {
+     "gap": 80.7,
+     "paintsInGap": 5,
+     "maxPaintInterval": 24.2,
+     "cause": "STALL"
+    }
+   ]
+  },
+  "player hit R": {
+   "draws": 180,
+   "over": 2,
+   "stall": 2,
+   "schedule": 0,
+   "worst": [
+    {
+     "gap": 77.6,
+     "paintsInGap": 5,
+     "maxPaintInterval": 24.2,
+     "cause": "STALL"
+    },
+    {
+     "gap": 70.8,
+     "paintsInGap": 5,
+     "maxPaintInterval": 30.6,
+     "cause": "STALL"
+    }
+   ]
+  },
+  "player hit U": {
+   "draws": 180,
+   "over": 2,
+   "stall": 2,
+   "schedule": 0,
+   "worst": [
+    {
+     "gap": 77.7,
+     "paintsInGap": 6,
+     "maxPaintInterval": 24.2,
+     "cause": "STALL"
+    },
+    {
+     "gap": 70.8,
+     "paintsInGap": 5,
+     "maxPaintInterval": 30.6,
+     "cause": "STALL"
+    }
+   ]
+  },
+  "player hot hit D": {
+   "draws": 180,
+   "over": 2,
+   "stall": 2,
+   "schedule": 0,
+   "worst": [
+    {
+     "gap": 68.7,
+     "paintsInGap": 5,
+     "maxPaintInterval": 30.6,
+     "cause": "STALL"
+    },
+    {
+     "gap": 68.4,
+     "paintsInGap": 6,
+     "maxPaintInterval": 24.2,
+     "cause": "STALL"
+    }
+   ]
+  },
+  "player hot hit L": {
+   "draws": 180,
+   "over": 1,
+   "stall": 1,
+   "schedule": 0,
+   "worst": [
+    {
+     "gap": 68.7,
+     "paintsInGap": 5,
+     "maxPaintInterval": 30.6,
+     "cause": "STALL"
+    }
+   ]
+  },
+  "player hot hit R": {
+   "draws": 180,
+   "over": 1,
+   "stall": 1,
+   "schedule": 0,
+   "worst": [
+    {
+     "gap": 68.7,
+     "paintsInGap": 5,
+     "maxPaintInterval": 30.6,
+     "cause": "STALL"
+    }
+   ]
+  },
+  "player hot hit U": {
+   "draws": 180,
+   "over": 1,
+   "stall": 1,
+   "schedule": 0,
+   "worst": [
+    {
+     "gap": 68.5,
+     "paintsInGap": 4,
+     "maxPaintInterval": 30.6,
+     "cause": "STALL"
+    }
+   ]
+  }
+ },
+ "totals": {
+  "over": 15,
+  "stall": 15,
+  "schedule": 0,
+  "noPaintAtAll": 0
+ },
+ "worstSchedule": null,
+ "paintInterval": {
+  "n": 750,
+  "p50": 15.2,
+  "p95": 20.3,
+  "p99": 25.4,
+  "max": 30.6,
+  "overBoundOverWindows": 25,
+  "share": "3.3%"
+ }
+}

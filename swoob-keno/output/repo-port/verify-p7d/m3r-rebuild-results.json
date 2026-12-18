@@ -1,0 +1,135 @@
+[
+ {
+  "id": "RB-ctl",
+  "desc": "control (rebuilt): harmless re-spacing in commit()",
+  "verdict": "SURVIVED",
+  "note": "",
+  "code": 0,
+  "failedCount": 0,
+  "passed": 69,
+  "failedNames": []
+ },
+ {
+  "id": "RB-C4",
+  "desc": "commit(): micro / 1",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 9,
+  "passed": 60,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > typed bet: the BET value turns into a field in the bar > Enter sets the typed rung as a bigint and cl",
+   "lib/casino/keno/keno-console.test.ts > typed bet: the BET value turns into a field in the bar > leaving the field sets it too",
+   "lib/casino/keno/keno-console.test.ts > typed bet: the BET value turns into a field in the bar > a tap on - or + sets the typed amount first,",
+   "lib/casino/keno/keno-console.test.ts > typed bet: the BET value turns into a field in the bar > between rungs it sets the rung below and say"
+  ]
+ },
+ {
+  "id": "RB-C5",
+  "desc": "commit(): typed * 1",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 9,
+  "passed": 60,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > typed bet: the BET value turns into a field in the bar > Enter sets the typed rung as a bigint and cl",
+   "lib/casino/keno/keno-console.test.ts > typed bet: the BET value turns into a field in the bar > leaving the field sets it too",
+   "lib/casino/keno/keno-console.test.ts > typed bet: the BET value turns into a field in the bar > a tap on - or + sets the typed amount first,",
+   "lib/casino/keno/keno-console.test.ts > typed bet: the BET value turns into a field in the bar > between rungs it sets the rung below and say"
+  ]
+ },
+ {
+  "id": "RB-C6",
+  "desc": "commit(): micro * 1",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 9,
+  "passed": 60,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > typed bet: the BET value turns into a field in the bar > Enter sets the typed rung as a bigint and cl",
+   "lib/casino/keno/keno-console.test.ts > typed bet: the BET value turns into a field in the bar > leaving the field sets it too",
+   "lib/casino/keno/keno-console.test.ts > typed bet: the BET value turns into a field in the bar > a tap on - or + sets the typed amount first,",
+   "lib/casino/keno/keno-console.test.ts > typed bet: the BET value turns into a field in the bar > between rungs it sets the rung below and say"
+  ]
+ },
+ {
+  "id": "RB-C7",
+  "desc": "commit(): micro - 0",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 9,
+  "passed": 60,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > typed bet: the BET value turns into a field in the bar > Enter sets the typed rung as a bigint and cl",
+   "lib/casino/keno/keno-console.test.ts > typed bet: the BET value turns into a field in the bar > leaving the field sets it too",
+   "lib/casino/keno/keno-console.test.ts > typed bet: the BET value turns into a field in the bar > a tap on - or + sets the typed amount first,",
+   "lib/casino/keno/keno-console.test.ts > typed bet: the BET value turns into a field in the bar > between rungs it sets the rung below and say"
+  ]
+ },
+ {
+  "id": "RB-C9",
+  "desc": "commit(): micro * 1.0",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 9,
+  "passed": 60,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > typed bet: the BET value turns into a field in the bar > Enter sets the typed rung as a bigint and cl",
+   "lib/casino/keno/keno-console.test.ts > typed bet: the BET value turns into a field in the bar > leaving the field sets it too",
+   "lib/casino/keno/keno-console.test.ts > typed bet: the BET value turns into a field in the bar > a tap on - or + sets the typed amount first,",
+   "lib/casino/keno/keno-console.test.ts > typed bet: the BET value turns into a field in the bar > between rungs it sets the rung below and say"
+  ]
+ },
+ {
+  "id": "RB-R8",
+  "desc": "range(): low probe a float 0",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 2,
+  "passed": 67,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > typed bet: the BET value turns into a field in the bar > a tap on the value opens a decimal field in ",
+   "lib/casino/keno/keno-console.test.ts > typed bet: the BET value turns into a field in the bar > clamps to the host's open rungs: a table cap"
+  ]
+ },
+ {
+  "id": "RB-R4",
+  "desc": "range(): low probe 0n / 1",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 4,
+  "passed": 65,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > typed bet: the BET value turns into a field in the bar > a tap on the value opens a decimal field in ",
+   "lib/casino/keno/keno-console.test.ts > typed bet: the BET value turns into a field in the bar > leaving the field sets it too",
+   "lib/casino/keno/keno-console.test.ts > typed bet: the BET value turns into a field in the bar > clamps to the host's open rungs: a table cap",
+   "lib/casino/keno/keno-console.test.ts > typed bet: the BET value turns into a field in the bar > a closed card (no open rung) keeps the bet"
+  ]
+ },
+ {
+  "id": "RB-P1",
+  "desc": "commit(): float parse with no flagged token: BigInt(typed * 1000000) for a valid text",
+  "verdict": "SURVIVED",
+  "note": "",
+  "code": 0,
+  "failedCount": 0,
+  "passed": 69,
+  "failedNames": []
+ },
+ {
+  "id": "RB-P2",
+  "desc": "commit(): float rung land: lands on the rung via a number compare (micro * 1n kept bigint, but typed*1e6 rounding by | 0)",
+  "verdict": "SURVIVED",
+  "note": "",
+  "code": 0,
+  "failedCount": 0,
+  "passed": 69,
+  "failedNames": []
+ }
+]

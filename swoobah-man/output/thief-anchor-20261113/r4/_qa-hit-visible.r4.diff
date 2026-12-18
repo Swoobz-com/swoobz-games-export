@@ -1,0 +1,127 @@
+--- C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/output/thief-anchor-20261113/r4/_qa-hit-visible.pre-r4.mjs	2026-11-13 18:18:04.789060400 +0100
++++ _qa-hit-visible.mjs	2026-11-13 18:28:20.983054000 +0100
+@@ -26,6 +26,10 @@
+  *        (r<150, g>140, b>140 — the play gate's own 1c ink) must be present inside his drawn box.
+  *        Under the shipped flat TIK disc, rgba(255,120,60,0.55) over the visor's cyan reads
+  *        rgb(169,167,134) and the test is destroyed, which is exactly what --control paints back.
++ *        S46 r4 (2026-11-13): only cyan px that CHANGE against a repaint of the same instant with
++ *        the thief's sprite left out count (the teal ghost's ink is cyan too and sits in his box
++ *        now); H1a also requires the flash to change > 0 px; the control's disc is painted on the
++ *        RAISED strike (gs.lift), where the ghost's body is drawn since S46 r2.
+  *
+  * THE CONTROL. `--control` does not change js/xlplay.js. After the page has drawn its own finished
+  * frame, this harness paints the two OLD artefacts on top of it — the source-atop fillRect over the
+@@ -89,11 +93,46 @@
+     g.fillStyle = 'rgba(255,240,220,0.55)';
+     g.fillRect(b.x0, b.y0, b.w, b.h); g.restore();
+   }
++  /* S46 r4 (2026-11-13) · the old disc goes where the strike IS DRAWN now. Since S46 r2 the ghost's
++   * body is raised off its logical point by gs.lift squares (ghostScreen: during a strike
++   * TIK_STRIKE_LIFT_CELLS + TIK_STRIKE_GROUND_CELLS, i.e. onto the thief's raised body), and the
++   * shipped defect was a flat disc over the STRIKE. Painted at the logical point it covered the
++   * thief's feet, not his visor, and 6-9 cyan px survived: verify-r3 saw --control exit
++   * "BROKEN CONTROL" 4 runs of 5 (gate-logs/hv-control-repeats.log). */
+   function paintOldDisc(i) {
+     var gs = P.__ghostScreen(i);
+     var ra = 1.85 * gs.sq;
+     g.save(); g.fillStyle = 'rgba(255,120,60,0.55)';
+-    g.beginPath(); g.arc(gs.x, gs.y, ra * (0.6 + 0.5 * gs.squash), 0, Math.PI * 2); g.fill(); g.restore();
++    g.beginPath(); g.arc(gs.x, gs.y - (gs.lift || 0) * gs.sq, ra * (0.6 + 0.5 * gs.squash), 0, Math.PI * 2); g.fill(); g.restore();
++  }
++  /* S46 r4 · ONE repaint of the same instant with the THIEF'S SPRITE left out — the sheet or clip,
++   * the lava bounce and the hit flash, i.e. every drawImage drawPlayer makes — while his spotlight,
++   * his shadow, the ghosts and the board are drawn as usual. drawPlayer opens with ctx.save() and a
++   * spotlight createRadialGradient centred on his own screen point with a NON-ZERO inner radius
++   * (the ghosts' strike flashes start at 0, the rope's halo sits on the rope), and it closes with
++   * the matching ctx.restore(); every drawImage on that context between the two is skipped. The
++   * prototypes are restored in the finally block. It reports what it skipped so the caller can refuse a
++   * comparison in which nothing was left out. */
++  function repaintNoThief() {
++    var pos = P.__pos(), pr = CanvasRenderingContext2D.prototype;
++    var oS = pr.save, oR = pr.restore, oG = pr.createRadialGradient, oD = pr.drawImage;
++    var depth = new WeakMap(), on = null, onAt = -1, marks = 0, skipped = 0;
++    var near = function (a, b) { return Math.abs(a - b) < 0.01; };
++    pr.save = function () { depth.set(this, (depth.get(this) || 0) + 1); return oS.apply(this, arguments); };
++    pr.restore = function () {
++      var d = (depth.get(this) || 0) - 1; depth.set(this, d);
++      if (this === on && d < onAt) { on = null; onAt = -1; }
++      return oR.apply(this, arguments);
++    };
++    pr.createRadialGradient = function (x0, y0, r0, x1, y1) {
++      if (!marks && r0 > 0 && near(x0, pos[0]) && near(y0, pos[1]) && near(x1, pos[0]) && near(y1, pos[1])) {
++        marks++; on = this; onAt = depth.get(this) || 0;
++      }
++      return oG.apply(this, arguments);
++    };
++    pr.drawImage = function () { if (this === on) { skipped++; return undefined; } return oD.apply(this, arguments); };
++    try { P.repaint(); } finally { pr.save = oS; pr.restore = oR; pr.createRadialGradient = oG; pr.drawImage = oD; }
++    return { marks: marks, skipped: skipped };
+   }
+ 
+   async function fresh(seed) {
+@@ -153,17 +192,32 @@
+       if (!landed) return { landed: null };
+       P.update(DT); await pump();                 // THE FRAME AFTER hitAtMs
+       pl.facing = 'D';
++      /* S46 r4 · H2b IS MEASURED AGAINST THE SAME INSTANT WITH THE THIEF NOT DRAWN. The cyan test
++       * alone cannot tell the thief's visor from the teal ghost's own ink, which since S46 r2 sits
++       * in his box at the moment of the blow: verify-r3 counted 128 "visor" px with the thief never
++       * drawn at all (controls/hv-cur-nothief.log). So the same instant is painted twice — once
++       * without his sprite (repaintNoThief), once as shipped — and only cyan pixels that CHANGED
++       * between the two (the H1 threshold, d > 6) count as his. The control's disc goes on both,
++       * as an engine artefact would. */
++      var b = box();
++      var nt = repaintNoThief();
++      if (control) paintOldDisc(0);
++      var off = grab(b);
+       P.repaint();
+       if (control) paintOldDisc(0);
+-      var b = box();
+-      var im = grab(b), n = b.w * b.h, cyan = 0, ink = 0;
++      var im = grab(b), n = b.w * b.h, cyan = 0, cyanOwn = 0, cyanOff = 0, ink = 0;
+       for (var p = 0; p < n; p++) {
+         var r = im.data[p*4], gg = im.data[p*4+1], bb = im.data[p*4+2];
+-        if (r < 150 && gg > 140 && bb > 140) cyan++;
++        var isCyan = r < 150 && gg > 140 && bb > 140;
++        var d = Math.abs(r - off.data[p*4]) + Math.abs(gg - off.data[p*4+1]) + Math.abs(bb - off.data[p*4+2]);
++        if (isCyan) cyan++;
++        if (isCyan && d > 6) cyanOwn++;
++        if (off.data[p*4] < 150 && off.data[p*4+1] > 140 && off.data[p*4+2] > 140) cyanOff++;
+         if (r > 150 && gg > 60 && gg < 190 && bb < 110) ink++;   // the warm cloak, for the record
+       }
+       var gs = P.__ghostScreen(0);
+-      return { landed: landed, box: b, cyan: cyan, ink: ink, n: n,
++      return { landed: landed, box: b, cyan: cyan, cyanOwn: cyanOwn, cyanOff: cyanOff, ink: ink, n: n,
++               noThief: nt, discAt: [gs.x, gs.y - (gs.lift || 0) * gs.sq], lift: gs.lift,
+                afterHitMs: pl.clockMs - pl.hitAtMs, squash: gs.squash, strike: gs.strike, png: png(b) };
+     },
+ 
+@@ -201,8 +255,10 @@
+   writeFileSync(OUT + 'flash-off.png', Buffer.from(F.pngOff.split(',')[1], 'base64'));
+   writeFileSync(OUT + 'flash-on.png', Buffer.from(F.pngOn.split(',')[1], 'base64'));
+ 
+-  ok('H1a', 'the hit flash covers the CHARACTER, not the whole drawn box (changed fraction of the box < 0.70)',
+-     F.frac < 0.70, `${F.changed} of ${F.n} box px changed = ${(100 * F.frac).toFixed(1)} % · box ${F.box.w}x${F.box.h}`);
++  /* S46 r4 · and the flash has to EXIST: with the thief never drawn there is no flash either, and
++   * "0 of 3969 px changed" passed "< 0.70" (verify-r3/controls/hv-cur-nothief.log). */
++  ok('H1a', 'the hit flash covers the CHARACTER, not the whole drawn box (changed fraction of the box < 0.70, and > 0: the flash is drawn at all)',
++     F.frac < 0.70 && F.changed > 0, `${F.changed} of ${F.n} box px changed = ${(100 * F.frac).toFixed(1)} % · box ${F.box.w}x${F.box.h}`);
+   ok('H1b', "and the box's four corners — transparent in every sheet — do not change at all",
+      F.cornerChanged === 0, `${F.cornerChanged} of ${F.cornerPx} corner px changed`);
+ 
+@@ -211,8 +267,13 @@
+   if (S.landed) writeFileSync(OUT + 'strike-frame.png', Buffer.from(S.png.split(',')[1], 'base64'));
+   ok('H2a', 'a forced tik actually lands a blow (play.hitAtMs is set by the chase, not by the harness)',
+      !!S.landed, S.landed ? `struck after ${S.landed.at} ticks · hitAtMs ${Math.round(S.landed.hitAtMs)} · clock ${Math.round(S.landed.clock)}` : 'the chase never reached the player');
+-  ok('H2b', "on the frame after hitAtMs the thief's OWN ink is still on screen: his cyan visor (r<150,g>140,b>140) inside his drawn box > 0",
+-     !!S.landed && S.cyan > 0, S.landed ? `${S.cyan} cyan px (and ${S.ink} warm-cloak px) of ${S.n} box px · ${Math.round(S.afterHitMs)} ms after the blow · ghost squash ${(S.squash || 0).toFixed(3)}` : 'no strike');
++  ok('H2b', "on the frame after hitAtMs the thief's OWN ink is still on screen: cyan visor px (r<150,g>140,b>140) inside his drawn box that are THERE BECAUSE HE IS DRAWN (changed vs a thief-not-drawn repaint of the same instant) > 0",
++     !!S.landed && S.cyanOwn > 0 && S.noThief && S.noThief.marks === 1 && S.noThief.skipped > 0,
++     S.landed ? `${S.cyanOwn} of his own cyan px (${S.cyan} cyan in the box as shipped, ${S.cyanOff} with him not drawn — the ghost's teal) · ` +
++                `thief-off repaint left out ${S.noThief.skipped} sprite draw(s) (marker found ${S.noThief.marks}×, must be 1) · ` +
++                `${S.ink} warm-cloak px of ${S.n} box px · ${Math.round(S.afterHitMs)} ms after the blow · ghost squash ${(S.squash || 0).toFixed(3)} · ` +
++                `strike lift ${(S.lift || 0).toFixed(3)} sq${CONTROL ? ` · control disc at [${S.discAt.map((v) => v.toFixed(1))}]` : ''}`
++              : 'no strike');
+ 
+   const clean = errs.length === 0;
+   if (clean) pass++; else fail++;

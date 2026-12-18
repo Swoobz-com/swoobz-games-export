@@ -1,0 +1,5 @@
+import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';import {loadSkeleton} from '../../renderer-library.mjs';
+const V=path.dirname(fileURLToPath(import.meta.url)),H=path.resolve(V,'../..'),file=path.join(H,'cyan.json'),doc=JSON.parse(fs.readFileSync(file)),ld=await loadSkeleton({doc,file,imagesDir:path.join(H,'images-matte-v2')}),sp=ld.spine,all={};
+for(const skin of ['front','side','back']){const sk=new sp.Skeleton(ld.skeletonData);sk.setSkinByName(skin);sk.setToSetupPose();const st=new sp.AnimationState(new sp.AnimationStateData(ld.skeletonData));st.setAnimation(0,'idle',true);st.apply(sk);sk.updateWorldTransform(sp.Physics.update);all[skin]=[];
+for(let f=0;f<51;f++){const slot=sk.findSlot('body'),a=slot.getAttachment(),v=new Float32Array(a.worldVerticesLength);a.computeWorldVertices(slot,0,v.length,v,0,2);all[skin].push({xy:Array.from(v,(x,i)=>i%2?520-5*x:300+5*x),triangles:Array.from(a.triangles)});for(let k=0;k<4;k++){st.update(1/120);st.apply(sk);sk.update(1/120);sk.updateWorldTransform(sp.Physics.update);}}}
+fs.writeFileSync(path.join(V,'geometry.json'),JSON.stringify(all));

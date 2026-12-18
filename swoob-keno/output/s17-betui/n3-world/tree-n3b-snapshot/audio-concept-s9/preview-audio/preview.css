@@ -1,0 +1,226 @@
+/* SWOOB KENO S8 preview, round 6. EVERY art layer is registered on ONE 432 x 488 canvas with the 352 x 320 tile frame at
+ * (40,168): .can = left -11.364 % W, width 122.727 % W, top -52.5 % S, height 152.5 % S. Cropped files are placed
+ * inside .can at their manifest box (preview.js art()), so every pixel lands where the uncropped canvas put it.
+ * Board-wide z (no per-cell isolation, so labels always win): raft ripples + tap ripple 0 · raft + strips + raft foam 1 ·
+ * boat shadow + ripples 2 · hull + rig (WL-clipped), boat foam, chest 3 · splash, impact, flash 4 · numeral + ring + badge 5.
+ * Page z: backdrop 0 · water light 1 · ambient accents 1 · gun canvas 2 · stage 3 · shells 4 · HUD 10. */
+@font-face { font-family: 'Lilita One'; src: url('../art/s8/font/LilitaOne-Regular.ttf') format('truetype'); font-display: block; }
+
+:root {
+  --num: 'Lilita One', 'Anton', 'Impact', sans-serif;
+  --mono: 'Geist Mono', ui-monospace, 'JetBrains Mono', Consolas, monospace;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --text: #EAF2F4; --muted: #8FA3AA; --cream: #F6E8C6; --ink: #3A1E10;
+  --row-gap-s: .40;                         /* row gap in tile heights (set by preview.js): no boat pixel ever reaches another tile's LABEL */
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #168fa5; color: var(--text); font-family: var(--mono); }
+.ground { position: fixed; inset: 0; z-index: 0; background: #168fa5 url('../art/r3/backdrop/desktop-d14.png') center / cover no-repeat; }
+
+/* ---------- water light (S8.33): one layer, water pixels only (mask), one drifting texture ---------- */
+.waterlight { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; opacity: 0; mix-blend-mode: soft-light;
+  -webkit-mask-size: cover; mask-size: cover; -webkit-mask-position: center; mask-position: center; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.wl-tex { position: absolute; left: 0; top: 0; width: calc(100% + 420px); height: calc(100% + 420px); background-repeat: repeat; }
+/* ---------- ambient accents (S8.32): v4 strips, stepped by transform inside a clip box ---------- */
+.ambient { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+.amb-box { position: absolute; left: 0; top: 0; overflow: clip; }
+.amb-strip { position: absolute; left: 0; top: 0; height: 100%; background-size: 100% 100%; background-repeat: no-repeat; }
+
+/* decode warm-up (perf): a 1 %-opacity stack that rasterises the big v4 strips at tile scale from load, so a hit never
+ * pays a synchronous first-use decode (traced: 72 ms at 4x CPU). Sized to one tile by preview.js; invisible in practice. */
+.warm { position: fixed; left: 0; bottom: 0; z-index: 1; opacity: .01; pointer-events: none; }
+.warm .can { position: absolute; }
+
+/* ---------- chrome ---------- */
+.top { position: fixed; z-index: 10; top: 10px; left: 50%; transform: translateX(-50%); width: min(1240px, calc(100vw - 20px));
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; padding: 10px 18px;
+  background: rgba(7, 12, 18, .84); border: 1px solid rgba(255,255,255,.10); border-radius: 999px; }
+.title { font-family: var(--num); font-size: 22px; letter-spacing: .04em; white-space: nowrap; }
+.title b { color: #00D0DE; font-weight: 400; }
+.title span { font-family: var(--mono); font-size: 10px; letter-spacing: .12em; color: var(--muted); margin-left: 8px; }
+.caption { font-size: 12px; letter-spacing: .02em; text-align: center; color: var(--cream); min-height: 18px; }
+.meta { font-size: 11px; letter-spacing: .12em; color: var(--muted); white-space: nowrap; }
+.bar { position: fixed; z-index: 10; bottom: 16px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px;
+  padding: 10px 14px; background: rgba(7, 12, 18, .86); border: 1px solid rgba(255,255,255,.10); border-radius: 999px; }
+.btn { font-family: var(--mono); font-size: 12px; letter-spacing: .1em; color: var(--text); background: #1A242C; border: 1px solid rgba(255,255,255,.14);
+  border-radius: 999px; min-height: 44px; padding: 0 14px; cursor: pointer; display: grid; place-items: center; line-height: 1.1; white-space: nowrap;
+  transition: transform 80ms var(--ease), filter 120ms var(--ease); touch-action: manipulation; }
+.btn small { display: block; font-size: 9px; letter-spacing: .1em; color: var(--muted); }
+.btn:active:not(:disabled) { transform: scale(.965); filter: brightness(.92); }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn.hero { background: #00D0DE; color: #04141A; border-color: transparent; font-weight: 600; }
+.toggle { font-size: 12px; letter-spacing: .08em; white-space: nowrap; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 6px; cursor: pointer; }
+.toggle input { width: 18px; height: 18px; accent-color: #00D0DE; }
+.status { font-size: 11px; letter-spacing: .1em; color: var(--muted); max-width: 200px; }
+.status:empty { display: none; }
+.sh { display: none; }
+@media (hover: hover) { .btn:hover:not(:disabled) { filter: brightness(1.12); } }
+
+/* ---------- board: 8 x 3 over the lagoon; play scale A/B (S8.31) = the tile size; row gap buys room for the sails ---------- */
+.stage { position: fixed; inset: 0; z-index: 3; display: grid; place-items: start center; padding: 0; pointer-events: none; }   /* board width + top: preview.js layoutBoard() */
+.boardwrap { width: min(55.28vw, 780px); container-type: inline-size; pointer-events: auto; }
+[data-scale="115"] .boardwrap { width: min(63.57vw, 897px); }
+.board { --cols: 8; --cgap: 8px; display: grid; grid-template-columns: repeat(var(--cols), 1fr); column-gap: var(--cgap);
+  row-gap: calc((100cqw - (var(--cols) - 1) * var(--cgap)) / var(--cols) * 0.90909 * var(--row-gap-s)); }
+.fx { position: fixed; inset: 0; z-index: 4; pointer-events: none; }
+.veil { position: fixed; inset: 0; z-index: 5; display: none; cursor: default; }   /* the draw lock: catches taps + hover */
+.rig-gun { position: fixed; z-index: 2; pointer-events: none; }
+.shell { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; background: url('../art/r3/fx/shell_0.png') center / contain no-repeat; }
+
+.cell { position: relative; aspect-ratio: 352 / 320; padding: 0; margin: 0; border: 0; background: transparent; cursor: pointer;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; }
+.cell > * { position: absolute; pointer-events: none; transition: scale 80ms var(--ease); }
+.cell > .can { transform-origin: 50% 67.2131%; }
+.cell.pressed > * { scale: .985; }
+.cell:focus-visible { outline: 2px solid #00D0DE; outline-offset: 2px; }
+
+.can { left: -11.364%; width: 122.727%; top: -52.5%; height: 152.5%; }
+.fill, .strip-box, .wrap { position: absolute; background-size: 100% 100%; background-repeat: no-repeat; }
+.wrap, .rfl, .bdrop, .hf, .rf, .rigfx { position: absolute; inset: 0; }
+.strip-box { overflow: clip; }
+.strip { position: absolute; left: 0; top: 0; height: 100%; opacity: 0; background-size: 100% 100%; background-repeat: no-repeat; }
+
+/* raft (free number) */
+.rrips, .rtapc { z-index: 0; }
+.rip, .rtap { opacity: 0; }
+.rafts, .rfoamc { z-index: 1; }
+.rfl { transform-origin: 50% 73.6%; }
+.spl { z-index: 4; }
+
+/* numeral: Lilita One, lying on the raft's 'inner' top-face quad through a per-tile matrix3d (preview.js). .tfu is the
+ * 352 x 320 tile frame in tile px, scaled to the real tile by --tfs, so the numeral, its extrusion and its halo are all
+ * authored in tile px. */
+.nums { z-index: 5; }
+.tf { position: absolute; left: 9.2593%; top: 34.4262%; width: 81.4815%; height: 65.5738%; }
+.tfu { position: absolute; left: 0; top: 0; width: 352px; height: 320px; transform-origin: 0 0; transform: scale(var(--tfs, .25)); }
+.num { position: absolute; left: 0; top: 0; transform-origin: 0 0; color: var(--cream); font: 400 176px/1 var(--num); white-space: nowrap;
+  font-variant-numeric: lining-nums; -webkit-text-stroke: 3px var(--cream); paint-order: stroke fill;
+  text-shadow: 3px 0 0 var(--ink), -3px 0 0 var(--ink), 0 -3px 0 var(--ink),
+    0 1.9px 0 var(--ink), 0 3.8px 0 var(--ink), 0 5.8px 0 var(--ink), 0 7.7px 0 var(--ink), 3px 7.7px 0 var(--ink), -3px 7.7px 0 var(--ink),
+    0 11.5px 5px rgba(40, 16, 4, .5),
+    var(--halo); }
+/* V45 halo, r8: 12 soft copies on a ring with a CONSTANT CSS-px reach (set by preview.js on .board as --halo in tile px =
+ * css / tile scale), so small tiles keep the contrast. Measured fill vs the pixels
+ * 1.5-3.5 CSS px beside it: desktop median 6.73 / worst tile 4.92 (no halo: 3.81 / 3.02). */
+
+
+/* boat (my claim): A = water shadow + ripples (never clipped), B = hull + rig (clipped at the waterline), F = foam */
+.bA { z-index: 2; opacity: 0; }
+.bB { z-index: 3; opacity: 0; clip-path: polygon(-30% -45%, 130% -45%, 130% 90.98%, -30% 90.98%); }
+.bF { z-index: 3; opacity: 0; }
+.bdrop { }
+.hf, .rf { transform-origin: 51.6% 74.7%; }
+.rigfx { transform-origin: 52.1065% 57.9918%; }          /* rig pivot = the mast cut, canvas (225.1, 283.0) (addendum r6) */
+.foamb { transform-origin: 51.505% 74.590%; }            /* boat WL (222.5, 364) */
+.bshb { transform-origin: 51.505% 74.590%; }
+.bshb, .foamb { inset: 0; }
+
+/* hover (desktop only, S8.30): a soft warm lift on the top object, no motion, no scale, no glow radius; the draw's veil
+ * (.veil) sits above the board, so no tile can be hovered or tapped while it is locked */
+.raft, .hull, .rig { transition: filter 160ms ease-in; }
+@media (hover: hover) and (pointer: fine) {
+  .cell:not(.picked):hover .raft,
+  .cell.picked:not(.hit):hover .hull,
+  .cell.picked:not(.hit):hover .rig { filter: brightness(1.06) sepia(.10); transition: filter 120ms ease-out; }
+}
+
+/* labels + drawn ring */
+.lbl { inset: 0; z-index: 5; container-type: size; }
+.badge { position: absolute; top: 4cqmin; left: 4cqmin; width: 36cqmin; height: 28cqmin; display: grid; place-items: center;
+  border-radius: 8.4cqmin; background: #3A2416; color: var(--cream); font: 400 21cqmin/1 var(--num); padding-top: 1cqmin;
+  font-variant-numeric: lining-nums tabular-nums; box-shadow: inset 0 0 0 1px var(--cream), 0 1px 0 rgba(0,0,0,.45);
+  opacity: 0; transform: scale(.6); }
+[data-scale="115"] .badge { width: 31.3cqmin; height: 24.35cqmin; font-size: 18.26cqmin; border-radius: 7.3cqmin; }   /* the badge does not scale (S8.31) */
+.ring { position: absolute; inset: 22%; border: 2px solid #8FA3AA; border-radius: 50%; opacity: 0; }
+.cell.drawn .ring { opacity: .7; }
+
+/* hit: v4 chest stack on the 432 x 488 canvas (A = water shadow z2, B = chest + lid strip z3 clipped at the WL, F = foam z3),
+ * flash, impact canvas. The chest floats about its waterline centre (203, 392). */
+.chA { z-index: 2; opacity: .6; }                 /* terminal: water shadow at .6 (the hit beat fills 0 -> .6 backwards) */
+.chB { z-index: 3; clip-path: polygon(-30% -45%, 130% -45%, 130% 90.98%, -30% 90.98%); }
+.chF { z-index: 3; }
+.chA.off, .chB.off, .chF.off { visibility: hidden; }
+.chd, .chf { position: absolute; inset: 0; }
+.chf { transform-origin: 46.99% 80.33%; }
+.lid .strip { opacity: 1; }
+.coins { position: absolute; left: 16.9%; top: 17.4%; width: 60.2%; height: 53.3%; opacity: 0; background-size: 100% 100%; background-repeat: no-repeat; }
+.hitflash { z-index: 4; inset: -8%; opacity: 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,255,255,.9), rgba(255,255,255,0)); }
+.rig-impact { position: absolute; z-index: 4; pointer-events: none; }
+
+/* terminal poses */
+.cell.picked .raft, .cell.picked .rfoamc, .cell.picked .rrips, .cell.picked .num { opacity: 0; }
+.cell.picked .bA, .cell.picked .bB, .cell.picked .bF { opacity: 1; }
+.cell.picked .badge { opacity: 1; transform: scale(1); }
+.cell.hit .bA, .cell.hit .bB, .cell.hit .bF { opacity: 0; }
+
+/* ---------- phone portrait ---------- */
+@media (max-width: 700px) and (orientation: portrait) {
+  .top { top: 8px; width: calc(100vw - 16px); grid-template-columns: 1fr auto; gap: 2px 10px; padding: 7px 12px; border-radius: 16px; }
+  .title { font-size: 17px; }
+  .title span { display: none; }
+  .caption { grid-column: 1 / -1; grid-row: 2; font-size: 10.5px; text-align: left; line-height: 1.3; }
+  /* phones: the game's grid (5 columns, 4 px gap); width, top and the backdrop zoom are set by preview.js layoutBoard() */
+  .stage { place-items: start center; padding: 0; }
+  .board, [data-scale="115"] .board { --cols: 5; --cgap: 4px; }
+  #scale { display: none; }
+  .bar { bottom: 8px; width: calc(100vw - 16px); flex-wrap: wrap; justify-content: center; gap: 4px; padding: 7px; border-radius: 16px; }
+  .btn { padding: 0 8px; font-size: 10px; letter-spacing: .04em; min-height: 38px; }
+  .btn small, .lg { display: none; }
+  .sh { display: inline; }
+  .toggle { font-size: 10px; min-height: 38px; }
+  .status { flex-basis: 100%; text-align: center; max-width: none; }
+  [data-scale="115"] .badge { width: 36cqmin; height: 28cqmin; font-size: 19.77cqmin; border-radius: 8.4cqmin; }
+  /* 40 tiles, height-fitted phone tiles (54-61 px): the ring grows in tile px to keep ~3 CSS px reach.
+   * Measured over all 40: 393 px median 8.18 / worst 4.59, 360 px 7.17 / 4.69 */
+  
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cell > *, .btn, .raft, .hull, .rig { transition: none; }
+  .cell.pressed > * { scale: none; }
+}
+
+/* ---------- r9 ---------- */
+.btn[hidden] { display: none; }                  /* .btn's display:grid beat the [hidden] attribute (BORD showed on phones) */
+.btn.on { border-color: var(--cream); color: var(--cream); background: #2A2418; }
+/* reduced motion (S8.42): the real media query above OR the RUSTIG toggle (html[data-rm="1"]) */
+html[data-rm="1"] .cell > *, html[data-rm="1"] .btn, html[data-rm="1"] .raft, html[data-rm="1"] .hull, html[data-rm="1"] .rig { transition: none; }
+html[data-rm="1"] .cell.pressed > * { scale: none; }
+/* the reduced-motion landing highlight: ONE soft warm-cream ellipse on the water under the tile's object, below every object
+ * and label (z 0, first child), inside the tile frame: 100 % W x 60 % S centred on the chest waterline (0.70 S), feather
+ * 6 px, fixed scale 1.00; peak opacity RMT.HL_PEAK (draw.js). Same element and beat for a hit and a drawn-not-picked tile. */
+.rmhl { left: 0; top: 40%; width: 100%; height: 60%; z-index: 0; opacity: 0;
+  background: radial-gradient(closest-side, #F6E8C6 calc(100% - 6px), rgba(246, 232, 198, 0) 100%); }
+.lid2 { opacity: 0; }
+.lid2 .strip { opacity: 1; }
+
+/* ---------- r9 perf meter (TELEFOONTEST-S9 part B, ?perf=1 or PERF): off by default; while a step records it collapses
+ * to a pill over the HUD (never over tiles) and writes nothing per frame ---------- */
+.perf { position: fixed; z-index: 30; top: 8px; right: 8px; width: min(420px, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow: auto;
+  background: rgba(7, 12, 18, .95); border: 1px solid rgba(255,255,255,.18); border-radius: 12px; padding: 10px; font: 11px/1.35 var(--mono); color: var(--text); }
+.perf[hidden] { display: none; }
+.perf h3 { margin: 0 0 6px; font-size: 12px; letter-spacing: .1em; color: var(--cream); }
+.perf .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0; }
+.perf label { display: flex; gap: 4px; align-items: center; }
+.perf input[type=text], .perf select { font: 11px var(--mono); background: #1A242C; color: var(--text); border: 1px solid rgba(255,255,255,.2); border-radius: 6px; padding: 4px 6px; min-height: 32px; }
+.perf input.wide { flex: 1 1 100%; }
+.perf .pbtn { font: 11px var(--mono); letter-spacing: .06em; color: var(--text); background: #1A242C; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; min-height: 36px; padding: 0 10px; cursor: pointer; }
+.perf .pbtn.go { background: #00D0DE; color: #04141A; border-color: transparent; }
+.perf .pbtn:disabled { opacity: .45; }
+.perf pre { white-space: pre-wrap; word-break: break-word; background: #0B141B; border-radius: 8px; padding: 8px; margin: 6px 0 0; max-height: 40vh; overflow: auto; font-size: 10.5px; user-select: text; }
+.perf.rec { width: auto; top: 8px; left: 50%; right: auto; transform: translateX(-50%); padding: 6px 10px; border-radius: 999px; max-height: none; overflow: visible; }
+.perf.rec .full { display: none; }
+.perf .pill { display: none; align-items: center; gap: 8px; }
+.perf.rec .pill { display: flex; }
+.perf .dot { width: 9px; height: 9px; border-radius: 50%; background: #E0443A; }
+/* r10: phone touch target. The hit box is the .cell button; when a tile is under 44 CSS px in a dimension, an invisible
+ * ::before extends the button's hit area to 44 px about its centre (art does not move; rows are 0.40 S apart and columns
+ * 4 px apart with tiles >= 44 px wide, so neighbours never overlap; on desktop the insets are 0). */
+.cell::before { content: ''; position: absolute; left: min(0px, calc(50% - 22px)); right: min(0px, calc(50% - 22px));
+  top: min(0px, calc(50% - 22px)); bottom: min(0px, calc(50% - 22px)); }
+/* r11 (artotty b): the second reduced-motion glow, above raft / boat / chest (z 4), below numeral + ring + badge (z 5) */
+.rmhl2 { z-index: 4; }
+/* r11 TEMPORARY: dark backing (#4A1C12) under the procedural gold pile so the water does not show through its translucent gaps.
+ * Polygon = convex hull of the enclosed translucent interior of lid frames f1-f3 (canvas %, tools: see HANDOFF r11); behind the
+ * strip, so the closed lid (f0, opaque there) hides it; measured 0 px of it over non-interior translucent pixels in f0-f5. */
+.goldback { position: absolute; inset: 0; background: #4A1C12; clip-path: polygon(21.991% 73.975%, 22.454% 73.156%, 28.241% 68.033%, 29.167% 67.623%, 30.324% 67.418%, 32.87% 67.008%, 77.546% 66.189%, 77.778% 66.189%, 78.704% 66.393%, 78.704% 66.803%, 77.315% 73.361%, 75.694% 80.533%, 75.463% 80.738%, 74.537% 80.738%, 48.611% 78.893%, 46.759% 78.689%, 41.667% 78.074%, 40.278% 77.869%, 22.222% 74.385%, 21.991% 74.18%); }

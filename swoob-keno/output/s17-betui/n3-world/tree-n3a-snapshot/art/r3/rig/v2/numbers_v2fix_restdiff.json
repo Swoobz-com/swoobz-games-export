@@ -1,0 +1,82 @@
+{
+ "bl": {
+  "window_px": [
+   640,
+   640
+  ],
+  "px_changed_8bit": 4767,
+  "px_dL_gt8": 517,
+  "max_abs_dL": 97.5,
+  "attribution": {
+   "shadow": {
+    "plate_px_changed": 7783,
+    "rest_px_changed_inside_alpha_change": 4013
+   },
+   "barrel": {
+    "plate_px_changed": 646,
+    "rest_px_changed_inside_alpha_change": 611
+   },
+   "basepatch": {
+    "plate_px_changed": 28180,
+    "rest_px_changed_inside_alpha_change": 955
+   },
+   "carriage": {
+    "plate_px_changed": 0,
+    "rest_px_changed_inside_alpha_change": 0
+   },
+   "occluder": {
+    "plate_px_changed": 0,
+    "rest_px_changed_inside_alpha_change": 0
+   }
+  },
+  "changed_outside_shadow_and_barrel_edits": {
+   "px": 101,
+   "max_8bit": 1.0
+  }
+ },
+ "br": {
+  "window_px": [
+   640,
+   640
+  ],
+  "px_changed_8bit": 3185,
+  "px_dL_gt8": 238,
+  "max_abs_dL": 20.5,
+  "attribution": {
+   "shadow": {
+    "plate_px_changed": 6606,
+    "rest_px_changed_inside_alpha_change": 3019
+   },
+   "barrel": {
+    "plate_px_changed": 0,
+    "rest_px_changed_inside_alpha_change": 0
+   },
+   "basepatch": {
+    "plate_px_changed": 28163,
+    "rest_px_changed_inside_alpha_change": 209
+   },
+   "carriage": {
+    "plate_px_changed": 0,
+    "rest_px_changed_inside_alpha_change": 0
+   },
+   "occluder": {
+    "plate_px_changed": 0,
+    "rest_px_changed_inside_alpha_change": 0
+   }
+  },
+  "changed_outside_shadow_and_barrel_edits": {
+   "px": 89,
+   "max_8bit": 1.0
+  }
+ },
+ "phone": {
+  "window_px": [
+   709,
+   709
+  ],
+  "px_changed_8bit": 4011,
+  "px_dL_gt8": 991,
+  "max_abs_dL": 136.5,
+  "note": "phone: occluder_bl -> occluder_phone (plateotty v2fix2: rest composite 999 px changed = 443 wedge + 556 floor shadow no longer painted on the parapet top), shadow top edge, barrel flecks, bastion re-grade"
+ }
+}

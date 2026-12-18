@@ -1,0 +1,52 @@
+{
+ "cannon_a": {
+  "raw": "cannon_a_take1.wav",
+  "onset_raw_ms": 0.0,
+  "onset_in_file_ms": 0.0,
+  "minus30dB_at_ms": 215,
+  "length_ms": 235,
+  "loudest_10ms_at_ms": 14,
+  "lufs_m_before": -15.96,
+  "gain_dB": -7.16,
+  "lufs_m_after": -23.12,
+  "peak_dBFS": -3.54
+ },
+ "cannon_b": {
+  "raw": "cannon_b_take1.wav",
+  "onset_raw_ms": 0.0,
+  "onset_in_file_ms": 0.0,
+  "minus30dB_at_ms": 203,
+  "length_ms": 223,
+  "loudest_10ms_at_ms": 19,
+  "lufs_m_before": -16.6,
+  "gain_dB": -6.52,
+  "lufs_m_after": -23.12,
+  "peak_dBFS": -1.08
+ },
+ "cannon_c": {
+  "raw": "cannon_c_take1.wav",
+  "onset_raw_ms": 0.0,
+  "onset_in_file_ms": 0.0,
+  "minus30dB_at_ms": 118,
+  "length_ms": 200,
+  "loudest_10ms_at_ms": 13,
+  "lufs_m_before": -17.88,
+  "gain_dB": -5.24,
+  "lufs_m_after": -23.12,
+  "peak_dBFS": -1.0
+ },
+ "current": {
+  "file": "edit/sfx_04_cannon.wav (untouched)",
+  "lufs_m_before": -14.94,
+  "compare_gain_dB": -8.18,
+  "lufs_m_after": -23.12,
+  "peak_dBFS": -11.18,
+  "length_ms": 300.0,
+  "onset_in_file_ms": 1.0
+ },
+ "_match": {
+  "method": "BS.1770 K-weighted momentary loudness, 400 ms from onset, mono, ungated",
+  "target_LUFS_M": -23.12,
+  "current_native_LUFS_M": -14.94
+ }
+}

@@ -1,0 +1,50 @@
+s41 cam0-f0 px 4125 max 172 cached-records 2 direct-records 0
+s41 cam0-f1 px 3921 max 176 cached-records 2 direct-records 0
+s41 cam0-f30 px 4153 max 183 cached-records 2 direct-records 0
+s41 cam0-f59 px 4399 max 174 cached-records 2 direct-records 0
+s41 cam0-f88 px 4421 max 175 cached-records 2 direct-records 0
+s41 cam0-f89 px 4320 max 167 cached-records 2 direct-records 0
+s41 cam3750-f0 px 4258 max 173 cached-records 2 direct-records 0
+s41 cam3750-f1 px 4121 max 176 cached-records 2 direct-records 0
+s41 cam3750-f30 px 4212 max 183 cached-records 2 direct-records 0
+s41 cam3750-f59 px 4393 max 174 cached-records 2 direct-records 0
+s41 cam3750-f88 px 4398 max 175 cached-records 2 direct-records 0
+s41 cam3750-f89 px 4246 max 167 cached-records 2 direct-records 0
+all-cells: 1566 body cells + 726 rim cells over 146 records / 40 sheets | maxRecVsKer 0 maxRecVsRef 0 maxRimRecVsKer 0 | cells >= 2 LSB: 0 body, 0 rim, 0 vs reference | unfilled cells skipped: 0 body, 0 rim (round 12: never drawn from)
+s38 cam0-f0 px 4725 max 104 cached-records 0 direct-records 0
+s38 cam0-f1 px 4582 max 99 cached-records 0 direct-records 0
+s38 cam0-f30 px 4774 max 93 cached-records 0 direct-records 0
+s38 cam0-f59 px 5139 max 98 cached-records 0 direct-records 0
+s38 cam0-f88 px 5081 max 120 cached-records 0 direct-records 0
+s38 cam0-f89 px 4972 max 111 cached-records 0 direct-records 0
+s38 cam3750-f0 px 4802 max 119 cached-records 0 direct-records 0
+s38 cam3750-f1 px 4806 max 109 cached-records 0 direct-records 0
+s38 cam3750-f30 px 4812 max 112 cached-records 0 direct-records 0
+s38 cam3750-f59 px 5120 max 89 cached-records 0 direct-records 0
+s38 cam3750-f88 px 5115 max 119 cached-records 0 direct-records 0
+s38 cam3750-f89 px 4961 max 116 cached-records 0 direct-records 0
+--- _probe-dispagree RED (control=rounding) ---
+  FAIL s41 cam0-f0: max |delta| 172 over 4125 px (floor 2), bbox [642,225,952,557]
+  FAIL s41 cam0-f1: max |delta| 176 over 3921 px (floor 2), bbox [640,225,957,557]
+  FAIL s41 cam0-f30: max |delta| 183 over 4153 px (floor 2), bbox [643,277,1090,556]
+  FAIL s41 cam0-f59: max |delta| 174 over 4399 px (floor 2), bbox [585,246,1191,558]
+  FAIL s41 cam0-f88: max |delta| 175 over 4421 px (floor 2), bbox [533,222,1190,558]
+  FAIL s41 cam0-f89: max |delta| 167 over 4320 px (floor 2), bbox [531,222,1190,558]
+  FAIL s41 cam3750-f0: max |delta| 173 over 4258 px (floor 2), bbox [641,224,952,558]
+  FAIL s41 cam3750-f1: max |delta| 176 over 4121 px (floor 2), bbox [639,224,957,558]
+  FAIL s41 cam3750-f30: max |delta| 183 over 4212 px (floor 2), bbox [643,277,1090,557]
+  FAIL s41 cam3750-f59: max |delta| 174 over 4393 px (floor 2), bbox [583,245,1192,559]
+  FAIL s41 cam3750-f88: max |delta| 175 over 4398 px (floor 2), bbox [531,222,1192,559]
+  FAIL s41 cam3750-f89: max |delta| 167 over 4246 px (floor 2), bbox [529,222,1192,559]
+  FAIL s38 cam0-f0: max |delta| 104 over 4725 px (floor 2), bbox [635,229,952,557]
+  FAIL s38 cam0-f1: max |delta| 99 over 4582 px (floor 2), bbox [632,229,957,557]
+  FAIL s38 cam0-f30: max |delta| 93 over 4774 px (floor 2), bbox [640,282,1090,556]
+  FAIL s38 cam0-f59: max |delta| 98 over 5139 px (floor 2), bbox [582,248,1191,558]
+  FAIL s38 cam0-f88: max |delta| 120 over 5081 px (floor 2), bbox [527,226,1190,558]
+  FAIL s38 cam0-f89: max |delta| 111 over 4972 px (floor 2), bbox [526,227,1190,558]
+  FAIL s38 cam3750-f0: max |delta| 119 over 4802 px (floor 2), bbox [634,229,952,558]
+  FAIL s38 cam3750-f1: max |delta| 109 over 4806 px (floor 2), bbox [631,229,957,558]
+  FAIL s38 cam3750-f30: max |delta| 112 over 4812 px (floor 2), bbox [639,282,1090,557]
+  FAIL s38 cam3750-f59: max |delta| 89 over 5120 px (floor 2), bbox [580,247,1192,559]
+  FAIL s38 cam3750-f88: max |delta| 119 over 5115 px (floor 2), bbox [524,226,1192,559]
+  FAIL s38 cam3750-f89: max |delta| 116 over 4961 px (floor 2), bbox [524,226,1192,559]

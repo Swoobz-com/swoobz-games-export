@@ -1,0 +1,10 @@
+{"model":"jev-latest","state":{
+"plate_task":"Free plate fixes for SWOOB KENO rig v2: re-grade the floor revealed under the recoiling cannon on the DISPLAYED composite (incl. the moving shadow layer) for bl, br and the phone bastion to within +3 L*, remove a baked ragged dark patch, feather a shadow top edge 6 px, delete 4 stray flecks on a barrel plate. Same filenames.",
+"gate_task":"Ratify or reject a verifier's proposed change to an art acceptance gate: measure the fire value-contrast term on the fire layer over a flat raft colour instead of the real cell, threshold >= 20 %, so a flat orange disc fails.",
+"wire_task":"Wire the verified Spine cannon + impact rig (art/r3/rig/v2) into the SWOOB KENO web game via the existing installRig seam with the exact documented tick order, remove old gun sprites, pin the phone bastion overlay, plus small fixes: chest open overshoot 1.12 -> 1.066, STOP label count, @property fallback for boat rock.",
+"policy":"AGENTS.md s1 ALL-CLAUDE: plateotty (plates), rigotty (rigs), codotty (coding), artotty (art gates/taste), gateotty/verotty (verifiers) all on claude-opus-5-5; fable diff-only second opinion."},
+"questions":{
+"plate_route":{"type":"choice","instructions":"Who executes `plate_task`?","criteria":{"plateotty":"plateotty","rigotty":"rigotty","inpaintotty":"inpaintotty","codotty":"codotty"}},
+"gate_route":{"type":"choice","instructions":"Who rules `gate_task`?","criteria":{"artotty":"artotty (owner of the gate)","gateotty":"gateotty (the verifier who proposed it)","verotty":"verotty","game_art_director":"game-art-director"}},
+"wire_route":{"type":"choice","instructions":"Who executes `wire_task`?","criteria":{"codotty":"codotty","game_feel_engineer":"game-feel-engineer","rigotty":"rigotty","animotty":"animotty"}},
+"judgement":{"type":"noul","instructions":"Does routing these tasks need judgement beyond the fixed norm in `policy`?"}}}

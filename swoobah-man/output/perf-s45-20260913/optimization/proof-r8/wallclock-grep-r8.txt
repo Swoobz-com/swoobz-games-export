@@ -1,0 +1,32 @@
+=== every performance.now() in js/xlplay.js, with its role ===
+1538:   * performance.now() the same game state painted two different rasters on two loads of the same
+1742:  function s41DispNow() { return root.performance ? root.performance.now() : play.clockMs; }
+1776:   *      s41DispPaintSeq, never performance.now(). Three ways a bucket is not eligible at all: it is
+1935:    var t0 = root.performance.now();
+1942:        if (s41DispShotAttempted && root.performance.now() >= s41DispShotDeadline) break;
+1948:        var tb = root.performance.now(), done;
+1958:          var ms = root.performance.now() - tb;
+1967:      var slice = root.performance.now() - t0;
+4055:    var t0 = root.performance ? root.performance.now() : 0, i = 0, n = touchDraws, saved = false, labels = [];
+4085:      if (root.performance) { touchLastMs = root.performance.now() - t0; if (touchLastMs > touchMaxMs) touchMaxMs = touchLastMs; }
+
+=== s41DispNow() call sites (must be the two stamp writers only) ===
+1742:  function s41DispNow() { return root.performance ? root.performance.now() : play.clockMs; }
+1887:    if (d) { d.used = s41DispNow(); d.usedPaint = s41DispPaintSeq; if (d.img) d.demanded = true; return d.img ? d : null; }
+2007:              ratioX: rx, ratioY: ry, key: cw + 'x' + ch, used: s41DispNow(), usedPaint: s41DispPaintSeq,
+
+=== every read/write of the wall stamp .used (must be writes only) ===
+1887:    if (d) { d.used = s41DispNow(); d.usedPaint = s41DispPaintSeq; if (d.img) d.demanded = true; return d.img ? d : null; }
+2007:              ratioX: rx, ratioY: ry, key: cw + 'x' + ch, used: s41DispNow(), usedPaint: s41DispPaintSeq,
+
+=== the eviction decision's clock reads ===
+2:    var seq = s41DispPaintSeq;
+3:    if (seq < s41DispEvictNextPaint) return 0;
+4:    s41DispEvictNextPaint = seq + S41_DISP_EVICT_SWEEP_PAINTS;
+17:        if (d.demanded && d.img && (served[key] === undefined || d.usedPaint > served[key])) served[key] = d.usedPaint;
+18:        if (touched[key] === undefined || d.usedPaint > touched[key]) touched[key] = d.usedPaint;
+22:    var dropped = 0, cutoff = seq - S41_DISP_RETAIN_PAINTS, demandCutoff = seq - S41_DISP_DEMAND_RETAIN_PAINTS;
+28:      s41DispEvictedBuckets[key] = seq;
+
+=== paint counter increment sites ===
+5985:      s41DispPaintSeq += 1;              // the display cache's whole clock: one tick per top-level paint

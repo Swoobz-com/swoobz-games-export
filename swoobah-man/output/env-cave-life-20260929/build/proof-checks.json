@@ -1,0 +1,414 @@
+{
+ "generated": "2026-09-29 14:11:34",
+ "model_runtime_reported": "claude-opus-5-5[1m] (session environment string)",
+ "identity_vs_r3_png": {
+  "max_abs_diff_outside_new_layer_px_all_300_frames": 1,
+  "max_new_layer_owned_px_per_frame": 17608,
+  "reduced_vs_r3_reduced_max_abs_diff_every_30th_frame": 0,
+  "meaning": "cast frames, lava ambient, r3 sparks, pellets and camera are byte-identical to the approved r3 preview"
+ },
+ "reduced_motion": {
+  "board_px_differing_between_clock_1000_and_4000_outside_cast": 3944,
+  "new_layers_drawn": false
+ },
+ "fungi": {
+  "fA": {
+   "root_band_max_abs_dL_emitted": 0.0,
+   "root_px": 5,
+   "centroid_x_range_px_emitted": {
+    "root": 0.0,
+    "stem": 1.244,
+    "cap": 3.634
+   },
+   "cap_lag_behind_stem_ms_emitted": 450.0,
+   "expected_lag_ms_model": 133.7,
+   "visibility_px_dL_gt_6": 241,
+   "visibility_PASS": true,
+   "CONTROL_motion_off_visibility_px": 0,
+   "CONTROL_motion_off_must_fail": true,
+   "note": "centroid of (emitted L* - plate L*) per band; 5 s covers 1.04 periods"
+  },
+  "fE": {
+   "root_band_max_abs_dL_emitted": 0.0,
+   "root_px": 89,
+   "centroid_x_range_px_emitted": {
+    "root": 0.085,
+    "stem": 1.472,
+    "cap": 4.265
+   },
+   "cap_lag_behind_stem_ms_emitted": 0.0,
+   "expected_lag_ms_model": 318.3,
+   "visibility_px_dL_gt_6": 655,
+   "visibility_PASS": true,
+   "CONTROL_motion_off_visibility_px": 0,
+   "CONTROL_motion_off_must_fail": true,
+   "note": "centroid of (emitted L* - plate L*) per band; 5 s covers 0.62 periods"
+  },
+  "fB": {
+   "root_band_max_abs_dL_emitted": 0.0,
+   "root_px": 22,
+   "centroid_x_range_px_emitted": {
+    "root": 0.0,
+    "stem": 1.148,
+    "cap": 3.358
+   },
+   "cap_lag_behind_stem_ms_emitted": 166.7,
+   "expected_lag_ms_model": 191.0,
+   "visibility_px_dL_gt_6": 204,
+   "visibility_PASS": true,
+   "CONTROL_motion_off_visibility_px": 0,
+   "CONTROL_motion_off_must_fail": true,
+   "note": "centroid of (emitted L* - plate L*) per band; 5 s covers 0.83 periods"
+  }
+ },
+ "extreme_pose_cleanliness": {
+  "fA": {
+   "ext+": {
+    "r": 0.264,
+    "uncovered_px": 34,
+    "CONTROL_unrepaired_r": 1.072
+   },
+   "ext-": {
+    "r": 0.202,
+    "uncovered_px": 29,
+    "CONTROL_unrepaired_r": 1.082
+   }
+  },
+  "fE": {
+   "ext+": {
+    "r": 0.119,
+    "uncovered_px": 96,
+    "CONTROL_unrepaired_r": 0.996
+   },
+   "ext-": {
+    "r": 0.159,
+    "uncovered_px": 74,
+    "CONTROL_unrepaired_r": 0.996
+   }
+  },
+  "fB": {
+   "ext+": {
+    "r": 0.14,
+    "uncovered_px": 29,
+    "CONTROL_unrepaired_r": 0.633
+   },
+   "ext-": {
+    "r": 0.125,
+    "uncovered_px": 29,
+    "CONTROL_unrepaired_r": 0.943
+   }
+  },
+  "R-a-desktop": {
+   "sink": {
+    "r": null,
+    "uncovered_px": 0,
+    "CONTROL_unrepaired_r": null
+   },
+   "rise": {
+    "r": null,
+    "uncovered_px": 0,
+    "CONTROL_unrepaired_r": null
+   },
+   "tilt": {
+    "r": null,
+    "uncovered_px": 0,
+    "CONTROL_unrepaired_r": null
+   }
+  },
+  "R-b-desktop": {
+   "sink": {
+    "r": 0.143,
+    "uncovered_px": 1,
+    "CONTROL_unrepaired_r": 0.67
+   },
+   "rise": {
+    "r": null,
+    "uncovered_px": 0,
+    "CONTROL_unrepaired_r": null
+   },
+   "tilt": {
+    "r": null,
+    "uncovered_px": 0,
+    "CONTROL_unrepaired_r": null
+   }
+  },
+  "R-c-desktop": {
+   "sink": {
+    "r": 0.267,
+    "uncovered_px": 4,
+    "CONTROL_unrepaired_r": 0.812
+   },
+   "rise": {
+    "r": null,
+    "uncovered_px": 0,
+    "CONTROL_unrepaired_r": null
+   },
+   "tilt": {
+    "r": 0.568,
+    "uncovered_px": 1,
+    "CONTROL_unrepaired_r": 1.127
+   }
+  },
+  "R-a-phone": {
+   "sink": {
+    "r": 0.273,
+    "uncovered_px": 5,
+    "CONTROL_unrepaired_r": 0.866
+   },
+   "rise": {
+    "r": 0.219,
+    "uncovered_px": 1,
+    "CONTROL_unrepaired_r": 0.705
+   },
+   "tilt": {
+    "r": null,
+    "uncovered_px": 0,
+    "CONTROL_unrepaired_r": null
+   }
+  },
+  "R-b-phone": {
+   "sink": {
+    "r": -0.015,
+    "uncovered_px": 31,
+    "CONTROL_unrepaired_r": 0.624
+   },
+   "rise": {
+    "r": null,
+    "uncovered_px": 0,
+    "CONTROL_unrepaired_r": null
+   },
+   "tilt": {
+    "r": null,
+    "uncovered_px": 0,
+    "CONTROL_unrepaired_r": null
+   }
+  },
+  "_rule": "r = (median L* of uncovered source-silhouette px now - plate) / (object - plate); PASS r < 0.35, the unrepaired control (source left under the moved sprite) must give r > 0.65. Numeric seam detection beyond this is NOT claimed: see proof/stills/*-ext*.png and *-CONTROL-unrepaired*.png for the visual evidence."
+ },
+ "rocks": {
+  "R-a": {
+   "centroid_y_range_px_emitted": 2.693,
+   "centroid_x_range_px_emitted": 0.252,
+   "axis_angle_range_deg_emitted": 11.777,
+   "model_bob_px": 1.4,
+   "model_tilt_deg": 3.0,
+   "period_ms": 8000,
+   "swept_footprint_px_beyond_source_silhouette": 291,
+   "plate_hole_px": 354,
+   "contact_lip_max_L_above_still_max_within_6px": 0.148
+  },
+  "R-b": {
+   "centroid_y_range_px_emitted": 0.94,
+   "centroid_x_range_px_emitted": 0.268,
+   "axis_angle_range_deg_emitted": 8.873,
+   "model_bob_px": 1.2,
+   "model_tilt_deg": 3.5,
+   "period_ms": 12000,
+   "swept_footprint_px_beyond_source_silhouette": 169,
+   "plate_hole_px": 219,
+   "contact_lip_max_L_above_still_max_within_6px": 0.0
+  },
+  "R-c": {
+   "centroid_y_range_px_emitted": 2.706,
+   "centroid_x_range_px_emitted": 0.318,
+   "axis_angle_range_deg_emitted": 4.871,
+   "model_bob_px": 1.6,
+   "model_tilt_deg": 2.0,
+   "period_ms": 6000,
+   "swept_footprint_px_beyond_source_silhouette": 665,
+   "plate_hole_px": 1289,
+   "contact_lip_max_L_above_still_max_within_6px": 0.674
+  }
+ },
+ "eruption_E1": {
+  "t0_ms": 1500.0,
+  "sparks_authored": 4,
+  "max_simultaneous_spark_blobs_emitted": 4,
+  "frames_with_>=3_blobs": 21,
+  "tracks_>=12_frames": [
+   {
+    "frames": 15,
+    "first_k": 197,
+    "rise_px": 1.85,
+    "mean_up_speed_first_half_px_s": 8.5,
+    "mean_up_speed_second_half_px_s": 7.4,
+    "slowing": true,
+    "peak_dL_first_quarter": 12.7,
+    "peak_dL_last_quarter": 3.8
+   },
+   {
+    "frames": 13,
+    "first_k": 205,
+    "rise_px": 1.75,
+    "mean_up_speed_first_half_px_s": 8.8,
+    "mean_up_speed_second_half_px_s": 8.7,
+    "slowing": true,
+    "peak_dL_first_quarter": 12.7,
+    "peak_dL_last_quarter": 3.7
+   },
+   {
+    "frames": 56,
+    "first_k": 165,
+    "rise_px": 15.28,
+    "mean_up_speed_first_half_px_s": 24.4,
+    "mean_up_speed_second_half_px_s": 8.6,
+    "slowing": true,
+    "peak_dL_first_quarter": 29.2,
+    "peak_dL_last_quarter": 7.6
+   },
+   {
+    "frames": 35,
+    "first_k": 188,
+    "rise_px": 7.39,
+    "mean_up_speed_first_half_px_s": 18.5,
+    "mean_up_speed_second_half_px_s": 7.6,
+    "slowing": true,
+    "peak_dL_first_quarter": 29.2,
+    "peak_dL_last_quarter": 4.6
+   }
+  ],
+  "window_peak_dL_emitted_max": 36.0,
+  "footprint_radius_px_incl_glow_and_AA": 6.08,
+  "continuous_path_min_margin_px (1 ms samples, minus footprint)": {
+   "walk": 34.81,
+   "nonpool_edge": 6.96,
+   "hotspot": -2.08
+  },
+  "bubble_burst_ring_min_margin_px": {
+   "walk": 44.24,
+   "hotspot": -5.1
+  },
+  "actor_footprint_min_distance_px_emitted (shadow+ring+sprite alpha > 0.002)": 42.7,
+  "actor_margin_after_interframe_motion_px": 39.7,
+  "rule": "sparks: 3-6 authored, drag-slowed upward flight, fade after 45 % of life; margins must stay > 0 (lanes/pellets > 3 px, actors > 6 px)"
+ },
+ "plume_P1": {
+  "vertical_shift_px_per_0.5s_emitted (neg = upward)": [
+   0.5,
+   -0.25,
+   0.5,
+   -0.5,
+   0.5,
+   0.25,
+   -0.25,
+   0.5,
+   -0.5
+  ],
+  "mean_rise_px_per_s": -0.17,
+  "CONTROL_static_plume_shift": -0.0,
+  "CONTROL_must_fail": 1.0,
+  "footprint_bbox_px": [
+   1306,
+   41,
+   1350,
+   98
+  ],
+  "footprint_px": 1887,
+  "footprint_min_distance_to_walk_px": 76.9,
+  "note": "two-phase flow map: the measured shift is the blend of two copies, not a single rigid translation; P2 not built"
+ },
+ "flash_desktop_decoded": {
+  "frames": 300,
+  "pixels_with_any_10pct_swing": 42783,
+  "general_max_transitions_per_s_any_px": 15,
+  "general_max_simultaneous_failing_px": 794,
+  "red_candidates_px": 102344,
+  "red_max_transitions_per_s_any_px": 11,
+  "red_max_simultaneous_failing_px": 136,
+  "area_allowance_px": 21824,
+  "note": "WCAG 2.x general + red flash thresholds; area allowance = 1/4 of the 341x256 10-degree field at 1024x768 (21 824 px), applied to desktop px 1:1 (dpr 1 capture). Screen-level estimate on the decoded MP4, not a medical-safety claim; phone viewport not checked.",
+  "pass": true
+ },
+ "flash_fixed_crop_decoded": {
+  "frames": 300,
+  "pixels_with_any_10pct_swing": 33457,
+  "general_max_transitions_per_s_any_px": 15,
+  "general_max_simultaneous_failing_px": 915,
+  "red_candidates_px": 20888,
+  "red_max_transitions_per_s_any_px": 10,
+  "red_max_simultaneous_failing_px": 143,
+  "area_allowance_px": 21824,
+  "note": "WCAG 2.x general + red flash thresholds; area allowance = 1/4 of the 341x256 10-degree field at 1024x768 (21 824 px), applied to desktop px 1:1 (dpr 1 capture). Screen-level estimate on the decoded MP4, not a medical-safety claim; phone viewport not checked.",
+  "pass": true
+ },
+ "decoded_invariants_desktop": {
+  "hotspot_peak_dL_over_still_outside_cast_and_new_layers": 0.236,
+  "hotspot_cap": 1.0,
+  "r3_reference_mp4_hotspot_peak": 0.778,
+  "lane_max_abs_dL_outside_cast_pellets_new_layers": 7.568,
+  "lane_p99.9_max": 5.222,
+  "lane_cap": 3.0,
+  "motion_area_max_windows": {
+   "250ms": {
+    "all_px_pct": 2.243,
+    "excl_cast_pct": 1.917,
+    "new_layers_only_pct": 0.222
+   },
+   "1s": {
+    "all_px_pct": 6.362,
+    "excl_cast_pct": 5.991,
+    "new_layers_only_pct": 0.427
+   }
+  },
+  "note": "decoded with explicit BT.709 limited->full; hotspot/lane measured against the C still; all layers counted"
+ },
+ "game_md5_end": {
+  "js/xlplay.js": "546b89d6c02bd12c95f62058bf3257a5",
+  "js/boardxl.js": "a22e946b82a50fdab16510217fd0b4f9",
+  "js/boardxl-map.js": "b1d51d8b7d3be695056cda058806c7c5"
+ },
+ "seconds": 247.4,
+ "addenda": {
+  "reduced_motion_px_differing_outside_cast_AND_pellets": 0,
+  "eruption_on_hotspot_px": {
+   "hotspot_px_in_window": 246,
+   "max_abs_dL_emitted": 15.13,
+   "max_px_with_dL_gt_0.5": 27
+  },
+  "lane_decoded_full_vs_reduced": {
+   "new_5s": [
+    1.729,
+    0.482
+   ],
+   "r3_same_frames": [
+    1.919,
+    0.496
+   ],
+   "fields": "(max, p99.9) |dL*| on lane px outside cast/pellets/new layers (+2 px)"
+  },
+  "flash_in_new_layer_px": {
+   "px": 18650,
+   "max_transitions_per_s": 7,
+   "max_simultaneous_px_ge_7_transitions": 1
+  },
+  "plume_P1_farneback_vy_px_per_250ms (neg = up)": {
+   "emitted": [
+    -0.633,
+    -0.511,
+    -0.434,
+    -0.511,
+    -0.662,
+    -0.724,
+    -0.571,
+    -0.488,
+    -0.567,
+    -0.682,
+    -0.708,
+    -0.56,
+    -0.506,
+    -0.616,
+    -0.743,
+    -0.721,
+    -0.568,
+    -0.542,
+    -0.669
+   ],
+   "mean_px_per_s": -2.404,
+   "CONTROL_static": [
+    0.0,
+    0.0,
+    -0.0
+   ]
+  }
+ }
+}

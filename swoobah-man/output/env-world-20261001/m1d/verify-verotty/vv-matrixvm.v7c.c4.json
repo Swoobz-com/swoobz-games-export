@@ -1,0 +1,396 @@
+{
+ "md5": "2779e7d626fb8c09b074161b9c5362b2",
+ "tag": "v7c",
+ "rows": [
+  {
+   "list": "c4",
+   "i": 0,
+   "n": "ph = 1e6 (boundary)",
+   "e": "accept",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c4",
+   "i": 1,
+   "n": "ph = -1e6 (boundary)",
+   "e": "accept",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c4",
+   "i": 2,
+   "n": "phx = 1000000.0000001",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (pool P03.rows.phx = 1000000.0000001 (allow)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c4",
+   "i": 3,
+   "n": "phy = -1000000.0000001",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (pool P10.cols.phy = -1000000.0000001 (allo)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c4",
+   "i": 4,
+   "n": "ph = -0",
+   "e": "accept",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c4",
+   "i": 5,
+   "n": "phy = 5e-324",
+   "e": "accept",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c4",
+   "i": 6,
+   "n": "depthRow = +max on every layer",
+   "e": "accept",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c4",
+   "i": 7,
+   "n": "layers[].w/h = 1e300 (unread)",
+   "e": "accept",
+   "outcome": "dropped",
+   "reason": "uild margin Infinity does not cover the reach Infinity)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c4",
+   "i": 8,
+   "n": "masks[].w/h = max (unread)",
+   "e": "accept",
+   "outcome": "dropped",
+   "reason": "nvalid typed array length: Infinity)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c4",
+   "i": 9,
+   "n": "cleanPatches[].w/h/shift = max (unread)",
+   "e": "accept",
+   "outcome": "dropped",
+   "reason": "uild margin 1.7976931348623157e+308 does not cover the reach 1.7976931348623157)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c4",
+   "i": 10,
+   "n": "sheet.frame_w/h + motion.frames + lag_ms = 1e300",
+   "e": "accept",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c4",
+   "i": 11,
+   "n": "ampScale = 5e-324 on stems",
+   "e": "accept",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c4",
+   "i": 12,
+   "n": "capGlowScale = 5e-324, capGlowRadius = 0.05",
+   "e": "accept",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c4",
+   "i": 13,
+   "n": "vent laneAlpha = 5e-324, glowAlpha = -0",
+   "e": "accept",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c4",
+   "i": 14,
+   "n": "flash spot weight 5e-324",
+   "e": "accept",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c4",
+   "i": 15,
+   "n": "offsetMs = -0, jitterMs = -0",
+   "e": "accept",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c4",
+   "i": 16,
+   "n": "CAP layers = 120",
+   "e": "accept",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c4",
+   "i": 17,
+   "n": "CAP layers = 121",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (layers has 121 entries (max 120)))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c4",
+   "i": 18,
+   "n": "CAP pools = 8",
+   "e": "accept",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c4",
+   "i": 19,
+   "n": "CAP pools = 9",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (pools has 9 entries (max 8)))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c4",
+   "i": 20,
+   "n": "CAP vents = 16",
+   "e": "accept",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c4",
+   "i": 21,
+   "n": "CAP vents = 17",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (vents has 17 entries (max 16)))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c4",
+   "i": 22,
+   "n": "CAP events = 12",
+   "e": "accept",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c4",
+   "i": 23,
+   "n": "CAP events = 13",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (events has 13 entries (max 12)))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c4",
+   "i": 24,
+   "n": "CAP bubbles = 64 in pool 0",
+   "e": "accept",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c4",
+   "i": 25,
+   "n": "CAP bubbles = 65 in pool 0",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (pool P03.bubbles has 65 entries (max 64)))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c4",
+   "i": 26,
+   "n": "bubble outside box (inside plate)",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (pool P03.bubbles[2] lies outside the zone )",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c4",
+   "i": 27,
+   "n": "bubble on box edge",
+   "e": "accept",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c4",
+   "i": 28,
+   "n": "no box + bubble far from art (derived-box check)",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ool P03.bubbles[2] lies outside the zone box [413,449,1017,1375])",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "c4",
+   "i": 29,
+   "n": "no box + normal bubbles (derived box accepts)",
+   "e": "accept",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+{
+  "purpose": "Reference log for the local review viewer 'Vulkaangrot levendiger'. Viewer only; no media was rendered, re-encoded, copied or modified.",
+  "created": "2026-09-30",
+  "model": "claude-opus-5-5[1m] (Jev: continue opus, see ../jev-viewer-response.json)",
+  "clock": { "start_s": 0, "end_s": 10, "frames": "0-599 at 60 fps" },
+  "requested_playback_rate": 1,
+  "dimension_source": "ffprobe stream metadata only, no frames decoded",
+  "status": "Review candidate, NOT a technical PASS (../reviews/technical/VERDICT.md, ../reviews/visual/JUDGEMENT.md)",
+  "fullboard_pair": {
+    "A_current": { "path_from_viewer": "../media/video/current-desktop-10s.mp4", "label": "huidige instellingen, doorgetrokken tot 10 s",
+      "sha256": "7daf8edca04c11bcc31112bfee8831ad1100a518d3b4d7e1abb86cd4eb3e9414", "width": 1568, "height": 846, "fps": "60/1", "nb_frames": 600, "duration_s": 10.0 },
+    "B_livelier": { "path_from_viewer": "../media/video/livelier-desktop-10s.mp4", "label": "levendiger variant",
+      "sha256": "624fc34ac7b6f6499574f262f5097564b4911c6d3e4dcb747aa5b3e08ef62d86", "width": 1568, "height": 846, "fps": "60/1", "nb_frames": 600, "duration_s": 10.0 }
+  },
+  "other_media_used": [
+    { "path_from_viewer": "../media/video/current-desktop-reduced-10s.mp4", "sha256": "646d69699a0f59edca3e920b6eb5fb0916921cf71c577b77d13209d78b8619fa", "px": [1568, 846] },
+    { "path_from_viewer": "../media/video/livelier-desktop-reduced-10s.mp4", "sha256": "646d69699a0f59edca3e920b6eb5fb0916921cf71c577b77d13209d78b8619fa", "px": [1568, 846], "note": "byte-identical to current RM" },
+    { "path_from_viewer": "../media/video/current-phonecrop-10s.mp4", "sha256": "5b053e288a34a1216409511e92a78c8df4d76100a30d922a9637ce1abf909221", "px": [390, 428] },
+    { "path_from_viewer": "../media/video/livelier-phonecrop-10s.mp4", "sha256": "1edb6491ccfd6c0d6fd2f50e002c6bfb59e9d9b5cc73e41c9b320e6098096a5b", "px": [390, 428] },
+    { "path_from_viewer": "../media/video/current-phonecrop-reduced-10s.mp4", "sha256": "35d70276234db272cec98a115780e6fee50f25b370c6948d47c14454a4f794e2", "px": [390, 428] },
+    { "path_from_viewer": "../media/video/livelier-phonecrop-reduced-10s.mp4", "sha256": "35d70276234db272cec98a115780e6fee50f25b370c6948d47c14454a4f794e2", "px": [390, 428], "note": "byte-identical to current RM crop" },
+    { "path_from_viewer": "../media/video/detail-fE-cycle-current-vs-livelier-1x-x3.mp4", "sha256": "c44c8d0e4d2f64acfe717bf1cbe362e5c1319b3bfaa5ac1abdbe1ba2389d37da", "px": [1096, 478], "zoom": "1x and x3 nearest" },
+    { "path_from_viewer": "../media/video/detail-steam-eruption-current-vs-livelier-x2.mp4", "sha256": "0050a2e0e355bbc24fa69ac7312d0430c577819e02dca84e438eaf6e579d5270", "px": [380, 504], "zoom": "x2 nearest" }
+  ],
+  "phonecrop": { "source_desktop_px": [996, 40, 1360, 440], "scale_css_px_per_desktop_px": 1.0719, "label": "vaste uitsnede; geen toestelopname; toont plant/steen linksonder niet en snijdt bovenkant nieuwe stoom af" },
+  "exact_5s_reference_preserved": {
+    "path_from_viewer": "../../env-cave-life-20260929/validation-5s/video/desktop-full.mp4",
+    "sha256": "20ba2b7a25d87331d6388876ddabb203b0021e63f38c0c47030358d9b7cec520"
+  },
+  "hash_check": "sha256 of every file above equals REVIEW-READY.json snapshot before the viewer check; re-hashed after (see after_check)",
+  "after_check": "2026-09-30: all 10 media sha256 + the exact 5 s reference re-hashed after the headless Edge UI check; all identical to the values above"
+}

@@ -1,0 +1,288 @@
+{
+ "sets": {
+  "cases2": {
+   "old": 143,
+   "now": 143
+  },
+  "cases3": {
+   "old": 26,
+   "now": 26
+  }
+ },
+ "newlyDropped": [
+  {
+   "set": "cases2",
+   "i": 0,
+   "n": "HUGE rows.ph=1.7976931348623157e308",
+   "was": "accepted",
+   "why": "assets/env-world/ztest/manifest.json (pool P03.rows.ph = 1.7976931348623157e+308 (allowed -1000000..1000000))"
+  },
+  {
+   "set": "cases2",
+   "i": 1,
+   "n": "HUGE rows.ph=-1.7976931348623157e308",
+   "was": "accepted",
+   "why": "assets/env-world/ztest/manifest.json (pool P03.rows.ph = -1.7976931348623157e+308 (allowed -1000000..1000000))"
+  },
+  {
+   "set": "cases2",
+   "i": 2,
+   "n": "HUGE rows.phx=1.7976931348623157e308",
+   "was": "accepted",
+   "why": "assets/env-world/ztest/manifest.json (pool P03.rows.phx = 1.7976931348623157e+308 (allowed -1000000..1000000))"
+  },
+  {
+   "set": "cases2",
+   "i": 3,
+   "n": "HUGE rows.phx=-1.7976931348623157e308",
+   "was": "accepted",
+   "why": "assets/env-world/ztest/manifest.json (pool P03.rows.phx = -1.7976931348623157e+308 (allowed -1000000..1000000)"
+  },
+  {
+   "set": "cases2",
+   "i": 4,
+   "n": "HUGE cols.ph=1.7976931348623157e308",
+   "was": "accepted",
+   "why": "assets/env-world/ztest/manifest.json (pool P03.cols.ph = 1.7976931348623157e+308 (allowed -1000000..1000000))"
+  },
+  {
+   "set": "cases2",
+   "i": 5,
+   "n": "HUGE cols.ph=-1.7976931348623157e308",
+   "was": "accepted",
+   "why": "assets/env-world/ztest/manifest.json (pool P03.cols.ph = -1.7976931348623157e+308 (allowed -1000000..1000000))"
+  },
+  {
+   "set": "cases2",
+   "i": 6,
+   "n": "HUGE cols.phy=1.7976931348623157e308",
+   "was": "accepted",
+   "why": "assets/env-world/ztest/manifest.json (pool P03.cols.phy = 1.7976931348623157e+308 (allowed -1000000..1000000))"
+  },
+  {
+   "set": "cases2",
+   "i": 7,
+   "n": "HUGE cols.phy=-1.7976931348623157e308",
+   "was": "accepted",
+   "why": "assets/env-world/ztest/manifest.json (pool P03.cols.phy = -1.7976931348623157e+308 (allowed -1000000..1000000)"
+  },
+  {
+   "set": "cases2",
+   "i": 8,
+   "n": "ph=1e308 (x1.7 still finite)",
+   "was": "accepted",
+   "why": "assets/env-world/ztest/manifest.json (pool P03.rows.ph = 1e+308 (allowed -1000000..1000000))"
+  },
+  {
+   "set": "cases2",
+   "i": 9,
+   "n": "ph=1.06e308 (x1.7 overflows)",
+   "was": "accepted",
+   "why": "assets/env-world/ztest/manifest.json (pool P03.rows.ph = 1.06e+308 (allowed -1000000..1000000))"
+  },
+  {
+   "set": "cases2",
+   "i": 10,
+   "n": "ph=1e9",
+   "was": "accepted",
+   "why": "assets/env-world/ztest/manifest.json (pool P03.rows.ph = 1000000000 (allowed -1000000..1000000))"
+  },
+  {
+   "set": "cases2",
+   "i": 140,
+   "n": "bubbles x20000 (array size)",
+   "was": "accepted",
+   "why": "assets/env-world/ztest/manifest.json (pool P03.bubbles has 20002 entries (max 64))"
+  },
+  {
+   "set": "cases2",
+   "i": 142,
+   "n": "events x40 in one zone",
+   "was": "accepted",
+   "why": "assets/env-world/ztest/manifest.json (events has 40 entries (max 12))"
+  },
+  {
+   "set": "cases3",
+   "i": 6,
+   "n": "ph = 1.0574e308 (x1.7 just under max)",
+   "was": "accepted",
+   "why": "assets/env-world/ztest/manifest.json (pool P03.rows.ph = 1.0574e+308 (allowed -1000000..1000000))"
+  },
+  {
+   "set": "cases3",
+   "i": 7,
+   "n": "ph = -1.0574e308",
+   "was": "accepted",
+   "why": "assets/env-world/ztest/manifest.json (pool P03.cols.ph = -1.0574e+308 (allowed -1000000..1000000))"
+  },
+  {
+   "set": "cases3",
+   "i": 8,
+   "n": "phx = 1e300 (accepted by validator)",
+   "was": "accepted",
+   "why": "assets/env-world/ztest/manifest.json (pool P03.rows.phx = 1e+300 (allowed -1000000..1000000))"
+  }
+ ],
+ "newlyAccepted": [],
+ "sameOutcome": 153,
+ "total": 169,
+ "nonFiniteCallsInV7c": 0,
+ "alphaBadInV7c": 0,
+ "zone1NonZeroInV7c": [],
+ "pageErrInV7c": [],
+ "verifierNineNowDropped": [
+  {
+   "i": 0,
+   "n": "HUGE rows.ph=1.7976931348623157e308",
+   "outcome": "dropped",
+   "z1px": [
+    0,
+    0,
+    0
+   ],
+   "ztpx": [
+    0,
+    0,
+    0
+   ],
+   "nonFinite": 0,
+   "why": "assets/env-world/ztest/manifest.json (pool P03.rows.ph = 1.7976931348623157e+308 (allowed "
+  },
+  {
+   "i": 1,
+   "n": "HUGE rows.ph=-1.7976931348623157e308",
+   "outcome": "dropped",
+   "z1px": [
+    0,
+    0,
+    0
+   ],
+   "ztpx": [
+    0,
+    0,
+    0
+   ],
+   "nonFinite": 0,
+   "why": "assets/env-world/ztest/manifest.json (pool P03.rows.ph = -1.7976931348623157e+308 (allowed"
+  },
+  {
+   "i": 2,
+   "n": "HUGE rows.phx=1.7976931348623157e308",
+   "outcome": "dropped",
+   "z1px": [
+    0,
+    0,
+    0
+   ],
+   "ztpx": [
+    0,
+    0,
+    0
+   ],
+   "nonFinite": 0,
+   "why": "assets/env-world/ztest/manifest.json (pool P03.rows.phx = 1.7976931348623157e+308 (allowed"
+  },
+  {
+   "i": 3,
+   "n": "HUGE rows.phx=-1.7976931348623157e308",
+   "outcome": "dropped",
+   "z1px": [
+    0,
+    0,
+    0
+   ],
+   "ztpx": [
+    0,
+    0,
+    0
+   ],
+   "nonFinite": 0,
+   "why": "assets/env-world/ztest/manifest.json (pool P03.rows.phx = -1.7976931348623157e+308 (allowe"
+  },
+  {
+   "i": 4,
+   "n": "HUGE cols.ph=1.7976931348623157e308",
+   "outcome": "dropped",
+   "z1px": [
+    0,
+    0,
+    0
+   ],
+   "ztpx": [
+    0,
+    0,
+    0
+   ],
+   "nonFinite": 0,
+   "why": "assets/env-world/ztest/manifest.json (pool P03.cols.ph = 1.7976931348623157e+308 (allowed "
+  },
+  {
+   "i": 5,
+   "n": "HUGE cols.ph=-1.7976931348623157e308",
+   "outcome": "dropped",
+   "z1px": [
+    0,
+    0,
+    0
+   ],
+   "ztpx": [
+    0,
+    0,
+    0
+   ],
+   "nonFinite": 0,
+   "why": "assets/env-world/ztest/manifest.json (pool P03.cols.ph = -1.7976931348623157e+308 (allowed"
+  },
+  {
+   "i": 6,
+   "n": "HUGE cols.phy=1.7976931348623157e308",
+   "outcome": "dropped",
+   "z1px": [
+    0,
+    0,
+    0
+   ],
+   "ztpx": [
+    0,
+    0,
+    0
+   ],
+   "nonFinite": 0,
+   "why": "assets/env-world/ztest/manifest.json (pool P03.cols.phy = 1.7976931348623157e+308 (allowed"
+  },
+  {
+   "i": 7,
+   "n": "HUGE cols.phy=-1.7976931348623157e308",
+   "outcome": "dropped",
+   "z1px": [
+    0,
+    0,
+    0
+   ],
+   "ztpx": [
+    0,
+    0,
+    0
+   ],
+   "nonFinite": 0,
+   "why": "assets/env-world/ztest/manifest.json (pool P03.cols.phy = -1.7976931348623157e+308 (allowe"
+  },
+  {
+   "i": 9,
+   "n": "ph=1.06e308 (x1.7 overflows)",
+   "outcome": "dropped",
+   "z1px": [
+    0,
+    0,
+    0
+   ],
+   "ztpx": [
+    0,
+    0,
+    0
+   ],
+   "nonFinite": 0,
+   "why": "assets/env-world/ztest/manifest.json (pool P03.rows.ph = 1.06e+308 (allowed -1000000..1000"
+  }
+ ]
+}

@@ -1,0 +1,310 @@
+[
+ {
+  "anim": "setup",
+  "action": "setup",
+  "pose": "rest",
+  "views": "FSB",
+  "frame": null,
+  "label": "setup (plate rest)"
+ },
+ {
+  "anim": "idle.I1",
+  "action": "idle",
+  "pose": "I1",
+  "views": "FSB",
+  "frame": 0,
+  "label": "I1 f0 exhale"
+ },
+ {
+  "anim": "idle.Ip",
+  "action": "idle",
+  "pose": "Ip",
+  "views": "FSB",
+  "frame": 7,
+  "label": "Ip f7 passing"
+ },
+ {
+  "anim": "idle.I2",
+  "action": "idle",
+  "pose": "I2",
+  "views": "FSB",
+  "frame": 13,
+  "label": "I2 f13 inhale top"
+ },
+ {
+  "anim": "breakA.A1",
+  "action": "breakA",
+  "pose": "A1",
+  "views": "FSB",
+  "frame": 2,
+  "label": "A1 f2 gather"
+ },
+ {
+  "anim": "breakA.A2a",
+  "action": "breakA",
+  "pose": "A2a",
+  "views": "FSB",
+  "frame": 6,
+  "label": "A2a f6 peek R"
+ },
+ {
+  "anim": "breakA.A2b",
+  "action": "breakA",
+  "pose": "A2b",
+  "views": "FSB",
+  "frame": 17,
+  "label": "A2b f17 peek L"
+ },
+ {
+  "anim": "breakA.A3",
+  "action": "breakA",
+  "pose": "A3",
+  "views": "FSB",
+  "frame": 26,
+  "label": "A3 f26 catch"
+ },
+ {
+  "anim": "breakB.B1",
+  "action": "breakB",
+  "pose": "B1",
+  "views": "FSB",
+  "frame": 7,
+  "label": "B1 f7 reach"
+ },
+ {
+  "anim": "breakB.B2",
+  "action": "breakB",
+  "pose": "B2",
+  "views": "FSB",
+  "frame": 12,
+  "label": "B2 f12 tug"
+ },
+ {
+  "anim": "breakB.B3",
+  "action": "breakB",
+  "pose": "B3",
+  "views": "FSB",
+  "frame": 26,
+  "label": "B3 f26 release"
+ },
+ {
+  "anim": "move.W1",
+  "action": "move",
+  "pose": "W1",
+  "views": "FSB",
+  "frame": 0,
+  "label": "W1 f0 E_R"
+ },
+ {
+  "anim": "move.W2",
+  "action": "move",
+  "pose": "W2",
+  "views": "FSB",
+  "frame": 4,
+  "label": "W2 f4 pass"
+ },
+ {
+  "anim": "move.W3",
+  "action": "move",
+  "pose": "W3",
+  "views": "FSB",
+  "frame": 8,
+  "label": "W3 f8 E_L"
+ },
+ {
+  "anim": "move.W4",
+  "action": "move",
+  "pose": "W4",
+  "views": "FSB",
+  "frame": 12,
+  "label": "W4 f12 pass"
+ },
+ {
+  "anim": "start.S1",
+  "action": "start",
+  "pose": "S1",
+  "views": "FSB",
+  "frame": 0,
+  "label": "S1 f0 launch",
+  "note": "W1 + S1 overlay"
+ },
+ {
+  "anim": "start.S2",
+  "action": "start",
+  "pose": "S2",
+  "views": "FSB",
+  "frame": 3,
+  "label": "S2 f3 catch-up",
+  "note": "walk f3 (W1->W2 ease-in u^2) + S2 overlay"
+ },
+ {
+  "anim": "start.S3",
+  "action": "start",
+  "pose": "S3",
+  "views": "FSB",
+  "frame": 4,
+  "label": "S3 f4 = walk",
+  "note": "overlay 0 = W2 hand-off"
+ },
+ {
+  "anim": "stop.X1",
+  "action": "stop",
+  "pose": "X1",
+  "views": "FSB",
+  "frame": 0,
+  "label": "X1 f0 brace"
+ },
+ {
+  "anim": "stop.X2",
+  "action": "stop",
+  "pose": "X2",
+  "views": "FSB",
+  "frame": 2,
+  "label": "X2 f2 overshoot"
+ },
+ {
+  "anim": "stop.X3",
+  "action": "stop",
+  "pose": "X3",
+  "views": "FSB",
+  "frame": 4,
+  "label": "X3 f4 back-swing"
+ },
+ {
+  "anim": "turn.Q0-L",
+  "action": "turn",
+  "pose": "Q0-L",
+  "views": "F",
+  "frame": null,
+  "label": "Q0 front->L",
+  "note": "old-view walk W1, visor lead"
+ },
+ {
+  "anim": "turn.Q0-U",
+  "action": "turn",
+  "pose": "Q0-U",
+  "views": "F",
+  "frame": null,
+  "label": "Q0 front->U",
+  "note": "old-view walk W1, visor lead"
+ },
+ {
+  "anim": "turn.Q0s-D",
+  "action": "turn",
+  "pose": "Q0s-D",
+  "views": "S",
+  "frame": null,
+  "label": "Q0 side->D",
+  "note": "old-view walk W1, visor lead"
+ },
+ {
+  "anim": "turn.Q0s-U",
+  "action": "turn",
+  "pose": "Q0s-U",
+  "views": "S",
+  "frame": null,
+  "label": "Q0 side->U",
+  "note": "old-view walk W1, visor lead"
+ },
+ {
+  "anim": "turn.Q0s-rev",
+  "action": "turn",
+  "pose": "Q0s-rev",
+  "views": "S",
+  "frame": null,
+  "label": "Q0 side->rev",
+  "note": "old-view walk W1, visor lead"
+ },
+ {
+  "anim": "turn.Q0-none",
+  "action": "turn",
+  "pose": "Q0-none",
+  "views": "B",
+  "frame": null,
+  "label": "Q0 (no visor)",
+  "note": "back: no visor from behind, walk W1 unchanged"
+ },
+ {
+  "anim": "turn.Q1",
+  "action": "turn",
+  "pose": "Q1",
+  "views": "FSB",
+  "frame": 0,
+  "label": "Q1 f0 turn cell",
+  "note": "F T-a / S T-b / B T-c, o = screen-left / from D,U"
+ },
+ {
+  "anim": "turn.Q2",
+  "action": "turn",
+  "pose": "Q2",
+  "views": "FSB",
+  "frame": 3,
+  "label": "Q2 f3 overshoot",
+  "note": "walk f3 + Q2 overlay"
+ },
+ {
+  "anim": "turn.Te-Q1",
+  "action": "turn",
+  "pose": "Te-Q1",
+  "views": "S",
+  "frame": 0,
+  "label": "T-e Q1 reversal"
+ },
+ {
+  "anim": "turn.Te-Q2",
+  "action": "turn",
+  "pose": "Te-Q2",
+  "views": "S",
+  "frame": 3,
+  "label": "T-e Q2 (-0.4 Q1)"
+ },
+ {
+  "anim": "turn.Tf-Q1",
+  "action": "turn",
+  "pose": "Tf-Q1",
+  "views": "FB",
+  "frame": 0,
+  "label": "T-f Q1 reversal",
+  "note": "front: U->D, back: D->U"
+ },
+ {
+  "anim": "turn.Tf-Q2",
+  "action": "turn",
+  "pose": "Tf-Q2",
+  "views": "FB",
+  "frame": 3,
+  "label": "T-f Q2 (-0.4 Q1)"
+ },
+ {
+  "anim": "celebrate.K1",
+  "action": "celebrate",
+  "pose": "K1",
+  "views": "FSB",
+  "frame": 3,
+  "label": "K1 f3 dip"
+ },
+ {
+  "anim": "celebrate.spin",
+  "action": "celebrate",
+  "pose": "spin",
+  "views": "SB",
+  "frame": 5,
+  "label": "spin f5-7 (side) / ramp f8 (back)"
+ },
+ {
+  "anim": "celebrate.K2",
+  "action": "celebrate",
+  "pose": "K2",
+  "views": "B",
+  "frame": 11,
+  "label": "K2 f11 flare (back only)"
+ },
+ {
+  "anim": "celebrate.K3",
+  "action": "celebrate",
+  "pose": "K3",
+  "views": "F",
+  "frame": 16,
+  "label": "K3 f16 side-eye (front only)"
+ }
+]

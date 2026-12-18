@@ -1,0 +1,19 @@
+{
+  "working_directory_independent": true,
+  "requirements": [
+    "python with Pillow, numpy, scipy",
+    "node",
+    "ffmpeg",
+    "installed Spine MCP bundle at path in bootstrap.py"
+  ],
+  "ordered_commands": [
+    "python <output>/bootstrap.py",
+    "node <output>/bake_render.mjs baseline",
+    "python <output>/build_cyan.py",
+    "node <output>/bake_render.mjs",
+    "python <output>/measure_cyan.py",
+    "node C:/Users/Erstr/OneDrive/Bureaublad/asset generation test/vespertine/rig/drive_spine.mjs <output>/recipe_cyan.json",
+    "python <output>/finalize.py"
+  ],
+  "output": "This folder only; do not run archived source/_build.py"
+}

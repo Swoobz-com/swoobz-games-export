@@ -1,0 +1,279 @@
+{
+ "newLiterals": [
+  {
+   "lit": "160",
+   "lines": [
+    65
+   ],
+   "src": [
+    "var ZONE_BUILD_MARGIN_PX = 160, ZONE_KEEP_MARGIN_PX = 640;"
+   ]
+  },
+  {
+   "lit": "640",
+   "lines": [
+    65
+   ],
+   "src": [
+    "var ZONE_BUILD_MARGIN_PX = 160, ZONE_KEEP_MARGIN_PX = 640;"
+   ]
+  },
+  {
+   "lit": "1700",
+   "lines": [
+    68
+   ],
+   "src": [
+    "var PLANNER_STAGGER_MS = 1700, PLANNER_MIN_GAP_MS = 1000, PLANNER_SCAN = 96;"
+   ]
+  },
+  {
+   "lit": "96",
+   "lines": [
+    68
+   ],
+   "src": [
+    "var PLANNER_STAGGER_MS = 1700, PLANNER_MIN_GAP_MS = 1000, PLANNER_SCAN = 96;"
+   ]
+  },
+  {
+   "lit": "100",
+   "lines": [
+    70
+   ],
+   "src": [
+    "var PLANNER_SHIFT_STEP_MS = 100, PLANNER_SHIFT_MAX_MS = 2000;"
+   ]
+  },
+  {
+   "lit": "4096",
+   "lines": [
+    71
+   ],
+   "src": [
+    "var PLANNER_MEMO_MAX = 4096;"
+   ]
+  },
+  {
+   "lit": "256",
+   "lines": [
+    139
+   ],
+   "src": [
+    "var COORD_SLACK_PX = 256;"
+   ]
+  },
+  {
+   "lit": "20",
+   "lines": [
+    147
+   ],
+   "src": [
+    "var RANGE_TILT_DEG = [0, 20];"
+   ]
+  },
+  {
+   "lit": "2.5",
+   "lines": [
+    149
+   ],
+   "src": [
+    "var RANGE_PERIOD_S = [2.5, 120];"
+   ]
+  },
+  {
+   "lit": "120000",
+   "lines": [
+    150
+   ],
+   "src": [
+    "var RANGE_SHEET_PERIOD_MS = [2000, 120000];"
+   ]
+  },
+  {
+   "lit": "240",
+   "lines": [
+    151
+   ],
+   "src": [
+    "var RANGE_SHEET_COUNT = [1, 240], RANGE_SPRITE_PX = [1, 1024];"
+   ]
+  },
+  {
+   "lit": "1024",
+   "lines": [
+    151
+   ],
+   "src": [
+    "var RANGE_SHEET_COUNT = [1, 240], RANGE_SPRITE_PX = [1, 1024];"
+   ]
+  },
+  {
+   "lit": "600000",
+   "lines": [
+    153,
+    154,
+    154,
+    154
+   ],
+   "src": [
+    "var RANGE_PHASE_MS = [0, 600000];",
+    "var RANGE_EV_FIRST_MS = [0, 600000], RANGE_EV_OFFSET_MS = [-600000, 600000], RANGE_EV_PERIOD_MS = [2000, 600000];"
+   ]
+  },
+  {
+   "lit": "300000",
+   "lines": [
+    155
+   ],
+   "src": [
+    "var RANGE_EV_JITTER_MS = [0, 300000];"
+   ]
+  },
+  {
+   "lit": "5000",
+   "lines": [
+    156
+   ],
+   "src": [
+    "var RANGE_SIG_N = [1, 12], RANGE_SIG_LEAN = [-45, 45], RANGE_SIG_SWELL = [1, 5000], RANGE_SIG_STAG = [0, 500];"
+   ]
+  },
+  {
+   "lit": "500",
+   "lines": [
+    156
+   ],
+   "src": [
+    "var RANGE_SIG_N = [1, 12], RANGE_SIG_LEAN = [-45, 45], RANGE_SIG_SWELL = [1, 5000], RANGE_SIG_STAG = [0, 500];"
+   ]
+  },
+  {
+   "lit": "60000",
+   "lines": [
+    160
+   ],
+   "src": [
+    "var RANGE_BUBBLE_PERIOD_MS = [BUBBLE_SWELL_MS + BUBBLE_POP_MS + 1, 60000], RANGE_BUBBLE_R = [0.5, 40];"
+   ]
+  },
+  {
+   "lit": "1e-12",
+   "lines": [
+    413
+   ],
+   "src": [
+    "if (Math.abs(p0 - LANTERN_MEAN) < 1e-12) { S.lanternGuard = 'pending (the board is reduced)'; return; }"
+   ]
+  },
+  {
+   "lit": "65",
+   "lines": [
+    416
+   ],
+   "src": [
+    "var t = ti * 65, ph = pi / 12 + 0.013 * pi, d = Math.abs(lanternAlphaHeld(t, ph, 1) - B.lanternAlpha(t, ph));"
+   ]
+  },
+  {
+   "lit": "0.013",
+   "lines": [
+    416
+   ],
+   "src": [
+    "var t = ti * 65, ph = pi / 12 + 0.013 * pi, d = Math.abs(lanternAlphaHeld(t, ph, 1) - B.lanternAlpha(t, ph));"
+   ]
+  },
+  {
+   "lit": "1e-9",
+   "lines": [
+    419
+   ],
+   "src": [
+    "if (worst > 1e-9) { S.lanternGuard = ''; S.lanternDrift = true; console.error('EnvWorld: LANTERN GUARD: the env copy of the lantern formula differs from boardxl.js lanter"
+   ]
+  },
+  {
+   "lit": "65521",
+   "lines": [
+    543
+   ],
+   "src": [
+    "c.salt = (Z.idx === 0 && ei === 0) ? 0 : ((hashId(Z.id + '' + c.id) >>> 1) % 65521) + 1;"
+   ]
+  },
+  {
+   "lit": "58",
+   "lines": [
+    721,
+    752,
+    1028
+   ],
+   "src": [
+    "Z.vents.forEach(function (v) { grow(v.x - 58, v.y - STEAM_RISE - STEAM_R1 - 14, v.x + 82, v.y + 12); });",
+    "Z.vents.forEach(function (v) { out(v.x - 58 - GROUP_PAD, v.y - STEAM_RISE - STEAM_R1 - 14 - GROUP_PAD, v.x + 82 + GROUP_PAD, v.y + 12 + GROUP_PAD); });"
+   ]
+  },
+  {
+   "lit": "82",
+   "lines": [
+    721,
+    752,
+    1028
+   ],
+   "src": [
+    "Z.vents.forEach(function (v) { grow(v.x - 58, v.y - STEAM_RISE - STEAM_R1 - 14, v.x + 82, v.y + 12); });",
+    "Z.vents.forEach(function (v) { out(v.x - 58 - GROUP_PAD, v.y - STEAM_RISE - STEAM_R1 - 14 - GROUP_PAD, v.x + 82 + GROUP_PAD, v.y + 12 + GROUP_PAD); });"
+   ]
+  },
+  {
+   "lit": "140",
+   "lines": [
+    722
+   ],
+   "src": [
+    "Z.events.forEach(function (c) { grow(c.x - 60, c.y - 140, c.x + 60, c.y + 30); });"
+   ]
+  },
+  {
+   "lit": "38",
+   "lines": [
+    761
+   ],
+   "src": [
+    "var cl = v.clampX === undefined ? [v.x - 38, v.x + 78] : v.clampX;"
+   ]
+  }
+ ],
+ "mathRandom": {
+  "v6": 0,
+  "v7": []
+ },
+ "wallClock": {
+  "v6": 1,
+  "v7": [
+   "164: function nowMs() { return (root.performance && root.performance.now) ? root.performance.now() : Date.now(); }"
+  ]
+ },
+ "gameStateReads": {
+  "v7": [
+   "489: Z.events.forEach(function (c) { c.sigs.forEach(function (g) { if (!(sigTotal(g) <= m)) bad('an event run of '' is longer than the zone windo",
+   "490: Object.keys(Z.pools).forEach(function (id) { var cf = Z.pools[id].cfg; if (!(BUBBLE_SWELL_MS + BUBBLE_POP_MS <= cf.bubblePeriod && cf.bubble",
+   "496: okZ.forEach(function (Z) { try { m = Math.max(m, zoneTransientCheck(Z)); keep.push(Z); } catch (e) { dropReady(Z, 'transient window: ' + e.m",
+   "499: if (!isFinite(transientMaxMs)) S.notes.push('transient window: no transient in the loaded zones; window = Infinity (safe: no suppression int",
+   "1006: var P = Z.pools[id], W = Math.max(1, Math.ceil(P.nw * cs)), H = Math.max(1, Math.ceil(P.nh * cs));",
+   "1009: g.drawImage(P.native, 0, 0, P.nw, P.nh, 0, 0, W, H);",
+   "1012: g.drawImage(P.innerCanvas, 0, 0, P.mk.w, P.mk.h, (P.mk.ox - P.rx) * W / P.nw, (P.mk.oy - P.ry) * H / P.nh, P.mk.w * W / P.nw, P.mk.h * H / P",
+   "1057: var wP = P.mk.w + 2 * padPx, hP = P.mk.h + 2 * padPx, W = Math.max(2, Math.ceil(wP * res)), H = Math.max(2, Math.ceil(hP * res));",
+   "1060: mg.drawImage(P.full, 0, 0, P.mk.w, P.mk.h, padPx * res, padPx * res, P.mk.w * res, P.mk.h * res);",
+   "1166: var P = Z.pools[id], pc = Z.cache.pools[id], cs = Z.cache.cs, W = pc.W, H = pc.H, cfg = P.cfg, tg = pc.tg, S0 = pc.S, y, x, n = 0;",
+   "1171: var hh = Math.min(pc.stepY, H - y), Yp = P.ry + (y + hh * 0.5) / cs;",
+   "1179: var ww = Math.min(pc.stepX, W - x), Xp = P.rx + (x + ww * 0.5) / cs;",
+   "1194: var X0 = view.x + P.rx * view.scale, Y0 = view.y + P.ry * view.scale, cw = ctx.canvas.width, ch = ctx.canvas.height;",
+   "1196: var tq = qclock(t, FLOW_STEP_MS, P.cfg.phaseMs || 0);",
+   "1211: var px = P.mk.ox - h.pad, py = P.mk.oy - h.pad, w = P.mk.w + 2 * h.pad, hh = P.mk.h + 2 * h.pad;",
+   "1827: var g = P.innerCanvas.getContext('', { willReadFrequently: true }), x = Math.round(px - P.mk.ox), y = Math.round(py - P.mk.oy); if (x < 0 ||",
+   "1836: })(typeof window !== 'undefined' ? window : this);"
+  ]
+ }
+}

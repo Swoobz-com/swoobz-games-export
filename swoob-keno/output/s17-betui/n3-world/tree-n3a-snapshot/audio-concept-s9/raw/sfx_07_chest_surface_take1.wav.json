@@ -1,0 +1,47 @@
+{
+ "id": "sfx_07_chest_surface",
+ "take": 1,
+ "endpoint": "fal-ai/elevenlabs/sound-effects/v2",
+ "request_id": "01a0d83d-8a38-7e31-8a3a-97b730be4d76",
+ "utc": "2026-09-25T11:05:11.053360Z",
+ "payload": {
+  "text": "A wooden treasure chest rising up out of calm water: water running and dripping off a wooden box, a soft rising pour that peaks quickly and trickles away, a faint wet wood creak. Close, cartoon style. No splash impact, no bubbles, no coins, no music.",
+  "duration_seconds": 2.0,
+  "prompt_influence": 0.6,
+  "loop": false,
+  "output_format": "pcm_48000"
+ },
+ "payload_sha256": "f469932d4d2a2766",
+ "retake_reason": null,
+ "wall_s": 4.4,
+ "result_headers": {
+  "x-fal-billable-units": "2",
+  "x-fal-served-from": "d2ca0a38-9c23-4b72-8351-2bbfe51c3ce7",
+  "x-fal-request-id": "01a0d83d-8a38-7e31-8a3a-97b730be4d76"
+ },
+ "status_body": {
+  "status": "COMPLETED",
+  "request_id": "01a0d83d-8a38-7e31-8a3a-97b730be4d76",
+  "response_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d83d-8a38-7e31-8a3a-97b730be4d76",
+  "status_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d83d-8a38-7e31-8a3a-97b730be4d76/status",
+  "cancel_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d83d-8a38-7e31-8a3a-97b730be4d76/cancel",
+  "logs": null,
+  "metrics": {
+   "inference_time": 2.8989999294281006
+  }
+ },
+ "cost_pro_rata_usd": 0.004,
+ "cost_worst_usd": 0.004,
+ "status": "ok",
+ "file": "sfx_07_chest_surface_take1.wav",
+ "bytes": 384044,
+ "audio": {
+  "url": "https://v3b.fal.media/files/b/0aabd556/bIKeK4h7zmdxCwbHCg453_sound_effect.wav",
+  "content_type": "audio/L16; rate=48000; channels=2",
+  "file_name": "sound_effect.wav",
+  "file_size": 384044
+ },
+ "billable_units": 2.0,
+ "billed_usd": 0.004,
+ "note": "fal returned RIFF/WAV (content-type audio/L16 48k stereo) although pcm_48000 was requested; renamed .pcm -> .wav, bytes untouched"
+}

@@ -1,0 +1,827 @@
+--- a/js/xlplay.js
++++ b/js/xlplay.js
+@@ -1546,19 +1546,32 @@
+    * THE LAW (S45 round 10, verify-r9 blocker 1; round 11, verify-r10 blocker 1 + MAJORs 3 and 4).
+    *
+    * WHICH DRAWS RESAMPLE, EXACTLY - because round 10's one-line form ("THE BLIT NEVER RESAMPLES")
+-   * was measured false in two places and the honest statement is a list:
+-   *   - `s41DispKernel` RESAMPLES. It is the only thing in this subsystem that does: one source
++   * was measured false in two places and the honest statement is a list. S45 ROUND 12 restates the
++   * last two entries, which verify-r11 finding 5 measured false AS WRITTEN on the phone:
++   *   - `s41DispKernel` RESAMPLES, and it is the only resample on the DESKTOP path: one source
+    *     cell (body or rim) -> one canvas at the integer display size, smoothing high. It runs once
+-   *     per cell of a record at BUILD time, and once per blit that has no record to draw from.
+-   *   - the BLIT never resamples the body or the rim: both are already at (w, h) and go down at an
+-   *     INTEGER destination, 1:1, bands included (integer sub-rects of a rim already at (w, h)).
++   *     per cell of a record the first time that cell is asked for (round 12: cells fill lazily -
++   *     see the note below), and once per blit that has no record cell to draw from.
++   *   - a blit that draws FROM A RECORD CELL never resamples: the cell is already at (w, h) and
++   *     goes down at an INTEGER destination, 1:1, bands included (integer sub-rects of a rim
++   *     already at (w, h)). The same is true of the kernel pad when the cell is not resident.
+    *   - a record is the kernel's own output assembled with 1:1 blits, so "cached" and "direct" are
+    *     the same operation rather than two implementations of one sentence. Round 10 had two, and
+    *     they disagreed by up to 85 LSB on 281 of 1719 cells.
+    *   - a sheet at scale 1 is untouched HEAD code (cellBoard == cell, no resample to remove), and
+-   *     that is the only path left in this file with a fractional destination rect.
+-   *   - the PHONE takes the kernel too since round 11: it retains no record (every width is above
+-   *     the ratio) but it draws the same raster, one resample, integer destination.
++   *     that is the only path left in this file with a FRACTIONAL destination rect.
++   *   - THE PHONE IS THE ONE PLACE A SCREEN-CONTEXT RESAMPLE IS STILL SHIPPED, AND IT IS EXACTLY
++   *     ONE DRAW (verify-r11 finding 10; round 11 wrote "the blit never resamples the body" here
++   *     and that sentence was false on this platform). Every phone board width is above
++   *     S41_DISP_MAX_RATIO, so `s41DispWants` refuses to retain a record and there is no second
++   *     path to agree with. The BODY is then drawn by `s41Blit`'s uncacheable branch as ONE
++   *     resample of the source cell, made on the SCREEN context, into the same INTEGER rect the
++   *     desktop uses (`:2641`; `s41BlinkOverlay` at `:2686` is the same draw for the lid). The RIM
++   *     on that platform does NOT resample on the screen context: it goes through the kernel
++   *     (`s41DispRimScratch`) and the bands are integer 1:1 sub-rects of its output. Measured
++   *     equal to the kernel's own raster at the phone's ratios (0 px, max 0, verify-r11 item 10);
++   *     the choice is cost, not raster, and the pad form was measured slower on that platform
++   *     (BUILD-LOG-R11 §4 / `proof-r11/histogram-padform-firstruns.txt`).
+    *     A cached record is used ONLY when it is exactly the destination size (s41Blit checks
+    *     d.cellW/d.cellH against the geometry and falls through if they ever disagree), and the
+    *     destination rect is integer-rounded. The DIRECT fallback - a record not built yet, an
+@@ -1571,7 +1584,46 @@
+    *     construction; `tools/s45/_probe-dispagree.mjs` proves it on every ghostpath key of both
+    *     casts, with a must-fail control. What this buys is bigger than the blocker: once the raster
+    *     does not depend on WHICH path served it, no schedule, budget, eviction or cap can move a
+-   *     pixel, so all of those become pure perf knobs. */
++   *     pixel, so all of those become pure perf knobs.
++   *
++   * S45 ROUND 12 - A RECORD IS A SPARSE STRIP: ITS CELLS FILL WHEN THEY ARE FIRST ASKED FOR
++   * (verify-r11 blocker 1). Rounds 10 and 11 built a record ALL AT ONCE - `rec.frames` kernel cells
++   * (about 27 on these sheets), a full-strip `getImageData` ink proof, a `toDataURL` PNG export,
++   * then the same three again for the rim. With every width its own record (round 10) and a
++   * four-slot per-sheet cap, a ONE-PIXEL width hop therefore cost a whole 40-cell rebuild, and the
++   * verifier measured the result as the desktop-4x P95 itself: 7.19 record builds/s on an IDLE
++   * board against HEAD's 0.40, 12.90 full-strip read-backs/s (0.43 Mpx/s), and a callback P95 of
++   * 19.05 ms against HEAD's 14.5 with 3 of 6 reps over the 16.7 ms gate.
++   * THE COST WAS NEVER THE RECORD, IT WAS THE 27 CELLS NOBODY ASKED FOR. A figure's width and its
++   * animation frame advance TOGETHER (the ghost walks INTO a new perspective size), so at any one
++   * width only a handful of a sheet's cells are ever painted. So:
++   *   - a build now creates the strip canvas and fills ONE cell (the frame the paint wants, or 0),
++   *     and PROVES THAT CELL - which is what the ink proof was always for (S34's lilac square: a
++   *     strip drawn from an undecoded Image is a blank, and a cache would serve it for ever). One
++   *     cell-sized `getImageData` (about 1.2 k px) replaces a whole-strip one (about 33 k px).
++   *   - every other cell is filled by `s41DispCell` the first time a blit asks for it: ONE kernel
++   *     call - the same call the direct path would have made for that same frame - plus a 1:1
++   *     integer copy into the strip. A cell that is never painted is never drawn, never proved and
++   *     never exported. `d.cells` is the per-cell mask and the blit checks it: A CELL THAT IS NOT
++   *     FILLED IS NEVER DRAWN FROM. That is what keeps the law above true cell by cell.
++   *   - THE PNG EXPORT IS GONE from this subsystem. The record IS its build canvas. A canvas at 1:1
++   *     and the same strip exported as a PNG are the same pixels (the kernel probe's term B0: 0 px,
++   *     max 0), so the law is untouched; what goes with the export is one `toDataURL` plus one
++   *     image LOAD per build, which is the churn that pushed `_qa-lavabounce --cast=s41` past
++   *     `networkidle0` in round 11. S28's 13k finding (an Image blit beats a canvas blit) was
++   *     measured on a canvas built with `willReadFrequently`, which forces Chrome's software
++   *     backing; the strip is no longer read back at all (the proof reads the kernel PAD, which is
++   *     the surface that already carries that flag), so it stays a GPU-side surface.
++   *   - THE PAINT NO LONGER PREWARMS. `s41DispScan` speculated S41_DISP_PREWARM_KEYS widths per
++   *     sheet into a four-slot cap, which is the amplifier the verifier attributed +62 % of the
++   *     churn to (LRU evictions 314 per 55 s against 145). With cells filling on demand a prewarmed
++   *     record does no work ahead of time - it only takes a cap slot from a width that is being
++   *     painted - so the scan is now the HARNESS's alone (`__s41DispWarm`, which also fills every
++   *     cell so the agreement gate's walk is exhaustive rather than sparse).
++   * NONE OF THIS CAN MOVE A PIXEL, and that is the same argument as the cap's: a cell that is not
++   * resident is drawn through the kernel at the same pixels, so WHEN a cell is filled is a cost
++   * decision end to end. `s41DispRebuilt` counts the one thing that would prove the churn is back -
++   * a (sheet, width) built a second time - and `tools/s41/_probe-s44.mjs` H gates it at 0. */
+   var S41_DISP_RIM_HALF_RES = false;               // (a) retired in round 10: the rim never lives on a record
+   var S41_DISP_LAZY_ONESHOTS = s41LeverOn('b');    // (b)
+   var S41_DISP_BUCKET_RATIO = 1;                   // (c) retired in round 10: every width is its own record
+@@ -1616,12 +1668,39 @@
+   var S41_DISP_DECODE_TRIES = 3;        // rejections a sheet may collect before the ink proof takes over from decode()
+   var s41DispDecodeOptional = 0;        // ... sheets now built without waiting for decode(), on the proof alone
+   /* S45 round 11: a record whose BODY landed before its sheet's rim Image had decoded carries no rim
+-   * yet. The blit that finds it says so (d.rimWanted) and the paint's housekeeping bakes ONE per
+-   * paint - never inside a blit, and never as a condition of drawing: until it lands the blit draws
+-   * the rim through the same kernel at the same pixels, so this bound is cost, not raster. */
+-  var s41DispRimQueue = [], S41_DISP_RIM_PER_PAINT = 1, s41DispRimBakeMsMax = 0;
++   * yet, and the blit rim-scratches at the same pixels meanwhile.
++   * S45 ROUND 12 - THE DEFERRED-RIM QUEUE IS GONE, because the thing it deferred no longer exists.
++   * Round 11 queued one whole-strip rim BAKE per paint; a rim strip now costs one cell at a time,
++   * on the same lazy path as the body, so the catch-up IS the next blit that asks for that cell
++   * (`s41DispRimCell`). `s41DispRimQueue` / `s41DispDrainRims` / `d.rimWanted` and the
++   * `rimQueued` / `rimPerPaint` / `rimBakeMsMax` census fields went with it; `rimDeferred` stays and
++   * still counts a blit that found no rim record to draw from. */
+   var s41DispDecodeRetried = 0;         // ... rejections that left a retry available
+   var s41DispDecodeDead = 0;            // ... sheets that used all of them up
++  /* S45 ROUND 12 - THE RIM DECODE GETS THE BODY'S BOUNDED RETRY (verify-r11 finding 4). Round 11's
++   * `dispRimAsked` was set before the ask and never cleared, so ONE rejection put that sheet on the
++   * rim kernel for the life of the page - one resample per sprite per frame, which is the cost the
++   * round-11 rim work existed to remove. A rejection now clears the ask so the next record that
++   * wants a rim asks again, bounded at S41_DISP_DECODE_TRIES per SHEET (a rejection is a property
++   * of the Image, not of the width); after that the sheet keeps the kernel for ever, at no growth
++   * and at the same pixels. */
++  var s41DispRimDecodeDead = 0;
++  /* S45 ROUND 12 - THE LAZY CELL (see the note above the levers). `cellFills` / `rimCellFills` are
++   * monotone counts of cells actually drawn into a record; `cellProofs` is the cell-sized ink proof
++   * a BUILD makes (one per record, never per cell); `rebuilt` is the churn's own counter: a
++   * (sheet, width) that this page has built before and is building again. */
++  var s41DispCellFills = 0, s41DispRimCellFills = 0, s41DispCellProofs = 0, s41DispCellUnproved = 0;
++  var s41DispRebuilt = 0, s41DispFillMsMax = 0;
++  /* Which cell a build should fill and prove: THE FRAME THE PAINT IS ABOUT TO DRAW. `s41Blit` and
++   * `s41BlinkOverlay` publish it just before they ask `s41Display` for a record, so the one cell a
++   * build makes is the one that is wanted, rather than frame 0 and then the wanted one. It is a
++   * pure function of the paint (the frame number the walker's own clock produced), never of wall
++   * time, and it can only change WHICH cell is filled first - never what any cell contains. */
++  var s41DispWantFrame = 0;
++  function s41DispWantCell(rec) {
++    var i = s41DispWantFrame;
++    return (i >= 0 && i < rec.frames) ? i : 0;
++  }
+   /* S45 round 11 (verify-r10 MAJOR 3 / finding 10): the rim record, and evictions BY CAUSE. */
+   var s41DispRimRecords = 0, s41DispRimUnproved = 0, s41DispRimDeferred = 0, s41DispRimDecodeRejected = 0;
+   var s41DispEvictBy = { lru: 0, stale: 0, decode: 0, other: 0 };
+@@ -1638,8 +1717,30 @@
+    * 16.41), and the budget is 60 MB for SIX. The rim is ~45 % of a figure's record bytes, so the
+    * two bounds below come down by the same factor and the population is the one the
+    * 60 MB was measured against. NEITHER bound can move a pixel (the law): a width outside them is
+-   * drawn through the same kernel with no record behind it. */
++   * drawn through the same kernel with no record behind it.
++   *
++   * S45 ROUND 12 - THE CAP STAYS AT 4, AND IT WAS MEASURED AT 4 / 8 / 12 / 24 BEFORE IT STAYED.
++   * The obvious answer to the churn is to stop capping: the bigger the cap the fewer REBUILDS (a
++   * (sheet, width) built a SECOND time - `s41DispRebuilt`), and lazy cells make a record cost only
++   * what is painted, so a big cap is far cheaper than it used to be. It is still too expensive.
++   * One idle board, 80 s, two figures, all four caps on this code
++   * (proof-r12/churn-k4|k8|k12|k24-idle.json):
++   *     KEYS  4  builds 7.62/s  rebuilds 5.47/s  LRU 493   7.8 MB =  3.9 a figure ->  23 MB  PASS
++   *     KEYS  8  builds 4.40/s  rebuilds 2.26/s  LRU 204  18.7 MB =  9.3 a figure ->  56 MB  PASS*
++   *     KEYS 12  builds 3.18/s  rebuilds 1.03/s  LRU  60  32.8 MB = 16.4 a figure ->  98 MB  FAIL
++   *     KEYS 24  builds 2.70/s  rebuilds 0.60/s  LRU   0  36.5 MB = 18.2 a figure -> 109 MB  FAIL
++   * (* 8 is under the line in an 80 s window that is still CLIMBING - 8.5 -> 18.7 MB across it - so
++   * it is not a bound, it is a snapshot before the bound is reached.)
++   * (Tim's budget, cache-breakdown.mjs: 60 MB desktop for SIX figures, the six-figure number
++   * projected as the mean measured figure x 6.) And the cap is NOT what the desktop-4x P95 was
++   * about: measured interleaved against HEAD on the same machine, the 24 tree is no faster than the
++   * 4 tree (proof-r12/histogram-k24). What the cap costs is rebuilds, and round 12 makes a rebuild
++   * cost an object - so the cap is the right place to pay, and 4 is where the budget is met. */
+   var S41_DISP_KEYS = 4;                // hard per-sheet LRU cap (paint-ordinal LRU)
++  /* S45 ROUND 12: the scan is the HARNESS's alone (`__s41DispWarm`) - the paint does not prewarm any
++   * more, because a record whose cells fill on demand does no work ahead of its first blit and a
++   * speculative one only takes a cap slot from a width that is being painted. This is the width
++   * neighbourhood that scan still uses. */
+   var S41_DISP_PREWARM_KEYS = 3;        // widths the board scan queues per sheet, nearest the painted width
+   var S41_DISP_RETAIN_MS = 250;         // unused prewarm tail (read as paints below, never as ms)
+   var S41_DISP_DEMAND_RETAIN_MS = 1000;  // a requested reaction stays stable across the forward/reverse replay window
+@@ -1750,8 +1851,16 @@
+                 rimRecords: s41DispRimRecords, rimUnproved: s41DispRimUnproved,
+                 rimDeferred: s41DispRimDeferred, rimDecodeRejected: s41DispRimDecodeRejected,
+                 rimScratchBlits: s41DispRimScratchBlits, rimCopyCells: s41DispRimCopyCells,
+-                rimQueued: s41DispRimQueue.length / 2, rimPerPaint: S41_DISP_RIM_PER_PAINT,
+-                rimBakeMsMax: Math.round(s41DispRimBakeMsMax * 100) / 100,
++                rimDecodeDead: s41DispRimDecodeDead,
++                /* S45 round 12: the lazy cell. `cellsFilled` / `cellsTotal` are the population's
++                 * OCCUPANCY (how much of every retained strip has actually been drawn), `cellFills`
++                 * / `rimCellFills` / `cellProofs` are monotone work counters, and `rebuilt` is the
++                 * churn's own: a (sheet, width) built a second time. A record's BYTES are counted
++                 * whole as soon as one cell of it is drawn, because a canvas allocates its whole
++                 * backing store on the first draw - occupancy buys time, not memory. */
++                cellFills: s41DispCellFills, rimCellFills: s41DispRimCellFills,
++                cellProofs: s41DispCellProofs, cellUnproved: s41DispCellUnproved,
++                rebuilt: s41DispRebuilt, fillMsMax: Math.round(s41DispFillMsMax * 100) / 100,
+                 scratchBlits: s41DispScratchBlits, demandStick: s41DispDemandStickControl,
+                 stripControl: s41DispStripControl,
+                 /* the two paint flags AS THEY READ RIGHT NOW. Between paints both must be false:
+@@ -1765,7 +1874,8 @@
+     if (!C) return out;
+     var sh = C.__sheets(), fig, clip, skin, q;
+     for (fig in sh) {
+-      var f = { sheets: 0, cached: 0, scale: null, sizes: {}, records: 0, oneShotRecords: 0, bytes: 0, rimBytes: 0, srcBytes: 0 };
++      var f = { sheets: 0, cached: 0, scale: null, sizes: {}, records: 0, oneShotRecords: 0, bytes: 0, rimBytes: 0, srcBytes: 0,
++                cellsFilled: 0, cellsTotal: 0, rimCellsFilled: 0 };
+       for (clip in sh[fig]) for (skin in sh[fig][clip]) {
+         var rec = sh[fig][clip][skin];
+         f.sheets += 1;
+@@ -1779,9 +1889,15 @@
+           f.records += 1;
+           if (!rec.loop) f.oneShotRecords += 1;
+           f.sizes[d.key] = (f.sizes[d.key] || 0) + 1;
+-          f.bytes += d.cellW * rec.frames * d.cellH * 4;
++          /* r12: a strip is billed WHOLE from its first drawn cell (a canvas allocates its backing
++           * store on the first draw, not when its size is set) and not at all before that - an OPEN
++           * but undrawn record is an object and an empty canvas. `cellsFilled` / `cellsTotal`
++           * report the occupancy that bill is carrying. */
++          if (d.filled) f.bytes += d.cellW * rec.frames * d.cellH * 4;
++          f.cellsFilled += d.filled || 0; f.cellsTotal += rec.frames;
+           /* the rim at ITS OWN size (half the copy's under lever (a)) */
+-          if (d.rim) { var rb = d.rimW * rec.frames * d.rimH * 4; f.bytes += rb; f.rimBytes += rb; }
++          if (d.rimFilled) { var rb = d.rimW * rec.frames * d.rimH * 4; f.bytes += rb; f.rimBytes += rb; }
++          if (d.rim) { f.rimCellsFilled += d.rimFilled || 0; f.cellsTotal += rec.frames; }
+         }
+       }
+       f.mb = Math.round(f.bytes / 1048576 * 100) / 100;
+@@ -1790,6 +1906,11 @@
+       out.totalBytes += f.bytes;
+     }
+     out.totalMb = Math.round(out.totalBytes / 1048576 * 100) / 100;
++    out.cellsFilled = 0; out.cellsTotal = 0;
++    for (fig in out.figures) {
++      out.cellsFilled += out.figures[fig].cellsFilled + out.figures[fig].rimCellsFilled;
++      out.cellsTotal += out.figures[fig].cellsTotal;
++    }
+     return out;
+   }
+   /** Every base figure the s41 paint can ask for — what the loader is told to build. */
+@@ -1885,7 +2006,17 @@
+   function s41DispNow() { return root.performance ? root.performance.now() : play.clockMs; }
+   /** Drop one retained record. A queued one-shot owns one `building` count even though no build
+    * has started, so removing its queue pair releases that ownership now. An async loop build is
+-   * marked evicted: its already-running callback releases the count and discards its result. */
++   * marked evicted: its already-running callback releases the count and discards its result.
++   *
++   * S45 ROUND 12 (verify-r11 finding 2) - THE RELEASE IS UNCONDITIONAL, NOT "WHILE STILL QUEUED".
++   * Round 11 released `d.building` only inside the queue-splice loop below, so a record that had
++   * already been CLAIMED off the queue (the drain at `:2225` / the demanded build at `:2304` splice
++   * before they build) and was then dropped - which is exactly what the dead-decode path does -
++   * leaked its claim for ever. The verifier proved it: 6 ink-less sheets -> `building` 6 and static
++   * after the page was quiesced, control 0. `s41DispBuilding` is instrument-only in the product, so
++   * no pixel moved; what it broke is every `building === 0` wait in this tree - this round's own
++   * agreement gate, `cache-breakdown` and `_probe-s44` all hang once one sheet dies. The claim
++   * belongs to the RECORD (`d.building`), so releasing it belongs wherever the record dies. */
+   function s41DispDrop(rec, d, cause) {
+     if (d.evicted) return false;
+     s41DispEvictBy[cause || 'other'] = (s41DispEvictBy[cause || 'other'] || 0) + 1;
+@@ -1895,9 +2026,9 @@
+     for (var q = s41DispShotQueue.length - 2; q >= 0; q -= 2) {
+       if (s41DispShotQueue[q + 1] !== d) continue;
+       s41DispShotQueue.splice(q, 2);
+-      if (d.building) { d.building = false; s41DispBuilding -= 1; }
+       s41DispCancelledShots += 1;
+     }
++    if (d.building) { d.building = false; s41DispBuilding -= 1; }
+     if (d.img && s41DispBuilt > 0) s41DispBuilt -= 1;
+     s41DispEvictedRecords += 1;
+     return true;
+@@ -2026,7 +2157,8 @@
+    *  through this function and through nothing else: the direct fallback's surface, the cells of a
+    *  cached record, the direct rim and the cells of a cached rim. Round 10 had two parallel
+    *  implementations of "one clean resample" - this one, and a per-cell drawImage into a WIDE STRIP
+-   *  inside s41DispDrawCopy - and they are not the same operation in Skia: the verifier measured the
++   *  inside round 10's `s41DispDrawCopy` (retired in round 12; `?dispstrip=on` is what keeps that
++   *  operation executable as the must-fail) - and they are not the same operation in Skia: the verifier measured the
+    *  record against the lone-cell draw at up to 85 LSB on 281 of 1719 cells, and 46 of 79 live paints
+    *  broke the <= 1 LSB law at max 10. A strip is not a cell. So the strip is now ASSEMBLED from this
+    *  kernel's output with a 1:1 integer blit (term A0/B0 of proof-r10/kernel-probe.json: 0 px, max 0),
+@@ -2058,7 +2190,13 @@
+     g2.imageSmoothingEnabled = true;
+     g2.imageSmoothingQuality = 'high';
+     g2.drawImage(img, sx, 0, sw, sh, 0, 0, cw, ch);
+-    if (s41DispInCopy) { if (slot) s41DispRimCopyCells += 1; else s41DispCopyCells += 1; }
++    /* S45 round 12 - THREE CALLERS, THREE COUNTERS, because the blit-time lazy fill is neither of
++     * the two round 11 had. 1 = BUILD work (`copyCells`), 2 = a BLIT filling a record cell it just
++     * asked for (`cellFills`, counted by s41DispCellFill itself so it is not double-counted here),
++     * false = the DIRECT path, no record cell to draw from (`scratchBlits`, which is the one the
++     * agreement gate reads to prove the direct arm was exercised at all). */
++    if (s41DispInCopy === 2) { /* the lazy fill counts itself */ }
++    else if (s41DispInCopy) { if (slot) s41DispRimCopyCells += 1; else s41DispCopyCells += 1; }
+     else if (slot) s41DispRimScratchBlits += 1; else s41DispScratchBlits += 1;
+     return c;
+   }
+@@ -2246,42 +2384,12 @@
+     s41DispDemandFailed += 1;
+     return false;
+   }
+-  /** ROUND 11 · THE RIM CATCH-UP, from the paint's housekeeping, at most one bake a paint. It runs
+-   *  OUTSIDE every blit (so it is not a `syncBuilds` case) and it is guarded like touchResident: a
+-   *  throw here would abandon the actor's raster mid-paint, and a rim is never worth that. */
+-  function s41DispDrainRims() {
+-    var n = 0;
+-    while (s41DispRimQueue.length >= 2 && n < S41_DISP_RIM_PER_PAINT) {
+-      var rec = s41DispRimQueue.shift(), d = s41DispRimQueue.shift();
+-      d.rimWanted = false;
+-      if (d.evicted || d.rim || !d.img) continue;      // evicted, already done, or the body never landed
+-      var t0 = root.performance.now();
+-      try { s41DispLandRim(rec, d); } catch (err) {
+-        try { console.error('swoobah-xlplay: the ' + s41DispLabel(rec, d) + ' rim bake threw - that record stays on the kernel', err); } catch (e2) { /* nothing left to report with */ }
+-      }
+-      var ms = root.performance.now() - t0;
+-      if (ms > s41DispRimBakeMsMax) s41DispRimBakeMsMax = ms;
+-      n += 1;
+-    }
+-    return n;
+-  }
+-  /** Land the rim of every record that can have one, now. Harness hook only (__s41DispWarm). */
+-  function s41DispWarmRims() {
+-    var C = CS41();
+-    if (!C) return 0;
+-    var sh = C.__sheets(), fig, clip, skin, q, n = 0;
+-    for (fig in sh) for (clip in sh[fig]) for (skin in sh[fig][clip]) {
+-      var rec = sh[fig][clip][skin], list = rec && rec.disp;
+-      if (!list || !rec.rim) continue;
+-      for (q = 0; q < list.length; q++) {
+-        var d = list[q];
+-        if (!d.img || d.rim || d.evicted) continue;
+-        s41DispLandRim(rec, d);
+-        if (d.rim) n += 1;
+-      }
+-    }
+-    return n;
+-  }
++  /** S45 ROUND 12 · THE RIM CATCH-UP IS THE NEXT BLIT. Round 11 queued one whole-strip rim BAKE per
++   *  paint here (`s41DispDrainRims`) because a bake was ~27 kernel cells and a full read-back; a rim
++   *  strip now opens on one proved cell and every other cell fills at the blit that wants it
++   *  (`s41DispRimCell`), so there is nothing left to defer and nothing left to bound. The function,
++   *  its queue, `d.rimWanted`, `S41_DISP_RIM_PER_PAINT` and the `rimBakeMsMax` instrument are gone;
++   *  `rimDeferred` stays and still counts a blit that found no rim record to draw from. */
+   /** (b) THE BUDGETED SLICE, from the paint's housekeeping. The first ghost pass starts ONE
+    *  deadline for the whole paint; the second pass continues that deadline instead of receiving
+    *  another budget. Every attempted build counts, proved or not. The queue pair is claimed before
+@@ -2338,29 +2446,42 @@
+      * form also exempted a demanded build inside a RE-ENTRANT paint, which is a different defect
+      * and was never sanctioned; a nested paint trips the counter now whatever the demand flag says. */
+     if ((s41DispPaintDepth > 1) || (s41DispInBlit && !s41DispInDemandBuild)) s41DispSyncBuilds += 1;
+-    var c = s41DispDrawCopy(rec, d);
+-    if (!s41DispProved(c)) {
++    /* S45 ROUND 12: the build is ONE CELL, proved (the note above s41DispCellFill). An unproved
++     * cell keeps the whole round-11 ladder - LIT_RETRIES on a later drain, then the decode-optional
++     * sheet is declared dead - because the thing being proved is the same thing: that this Image
++     * draws ink at all. */
++    if (!s41DispMake(rec, d, 0)) {
+       d.attempt += 1;
+-      if (d.attempt <= LIT_RETRIES) return false;
++      if (d.attempt <= LIT_RETRIES) return false;      // the caller puts the claim back on the queue
+       if (d.decodeOptional) {
+         /* r11: its decode() rejected S41_DISP_DECODE_TRIES times AND its ink never proved, so the
+          * Image really is unusable. Drop it, mark the sheet, and never queue it again: every blit
+-         * draws it through the kernel at the same pixels. A blank record would be served for ever. */
++         * draws it through the kernel at the same pixels. A blank record would be served for ever.
++         * ROUND 12 (verify-r11 finding 2): s41DispDrop releases `d.building` whether or not the
++         * record is still on the queue - and it is NOT, because this build's caller claimed it -
++         * so the dead path no longer leaks one claim per dead sheet. */
+         rec.dispDecodeDead = true; s41DispDecodeDead += 1;
+         s41DispDrop(rec, d, 'decode');
+         return true;                    // the claim is consumed; nothing to retry
+       }
+       console.error('swoobah-xlplay: the ' + s41DispLabel(rec, d) + ' copy never decoded - drawing it unproved');
+-    }
+-    d.img = c;
+-    s41DispLandRim(rec, d);                 // round 11: the rim record, same kernel, same size
+-    exportSprite(c, s41DispLabel(rec, d), function (v) {
+-      if (d.evicted) return false;
+-      if (d.img === c) d.img = v;
+-      return true;
+-    });
+-    /* Do not repaint synchronously here: exportSprite's onload repaints after the Image lands. */
+-    s41DispCopyLanded(rec, d, c, false);
++      /* the last resort is round 11's: keep the record anyway. The cell is drawn WITHOUT its proof,
++       * exactly as s41Resample's own give-up does, and every cell after it fills normally. */
++      s41DispCellFill(rec, d, s41DispWantCell(rec), 0, 2);
++      /* the source was gone or the record was evicted under the give-up: leave nothing half-made -
++       * drop it (which releases the claim) so the next ask starts clean */
++      if (!d.img) { s41DispDrop(rec, d, 'other'); return true; }
++    }
++    /* ROUND 12 (verify-r11 finding 8): the rim bake is GUARDED here. A rim is never worth the
++     * actor's raster, and on the drain path an escaping throw would skip `ctx.restore()`; the body
++     * has already landed at this point, so a rim throw must not undo it or re-queue it. */
++    try { s41DispLandRim(rec, d); } catch (err) {
++      try { console.error('swoobah-xlplay: the ' + s41DispLabel(rec, d) + ' rim bake threw - that record stays on the kernel', err); } catch (e2) { /* nothing left to report with */ }
++    }
++    /* r12: nothing lands asynchronously any more (the PNG export is gone), so there is no later
++     * repaint to schedule: the demanding blit uses this record on the paint that made it, and a
++     * drain build changes no pixel of the frame it landed in (the law). */
++    s41DispCopyLanded(rec, d, d.img, false);
+     /* Account only after every synchronous completion step: any throw above leaves this claimed
+      * record building, so the drain can restore it without double-decrementing on its clean retry. */
+     if (d.building) { d.building = false; s41DispBuilding -= 1; }
+@@ -2374,10 +2495,18 @@
+   function s41DispStart(rec, cw, ch, queued) {
+     var list = rec.disp || (rec.disp = []);
+     var rx = cw / rec.cellBoard[0], ry = ch / rec.cellBoard[1];
+-    var d = { cellW: cw, cellH: ch, img: null, rim: null, rimW: 0, rimH: 0,
++    var d = { cellW: cw, cellH: ch, img: null, imgG: null, cells: null, filled: 0,
++              rim: null, rimG: null, rimCells: null, rimFilled: 0, rimW: 0, rimH: 0,
+               rootX: rec.rootBoard[0] * rx, rootY: rec.rootBoard[1] * ry,
+               ratioX: rx, ratioY: ry, key: cw + 'x' + ch, used: s41DispNow(), usedPaint: s41DispPaintSeq,
+               demanded: false, building: true, evicted: false };
++    /* S45 ROUND 12 · THE CHURN'S OWN COUNTER. A (sheet, width) this page has already built once and
++     * is building again is the ONLY thing that distinguishes a cache that is filling from a cache
++     * that is thrashing - net population cannot, because eviction moves it both ways (that is how
++     * `_probe-s44` H went green through round 11's 38 builds). `tools/s41/_probe-s44.mjs` gates it
++     * at 0 over the probe; nothing in the product reads it. */
++    if (!rec.dispEverW) rec.dispEverW = {};
++    if (rec.dispEverW[d.key]) s41DispRebuilt += 1; else rec.dispEverW[d.key] = 1;
+     if (list.length >= S41_DISP_KEYS) {
+       /* the hard cap's victim is the least recently PAINTED record, by paint ordinal - the one
+        * remaining drop decision in this file, and it reads no wall clock either */
+@@ -2479,39 +2608,186 @@
+    *  high-quality downscale into a wide canvas is NOT bit-equal to the same downscale into a lone
+    *  one-cell canvas: 281 of 1719 cells differed, worst 85 LSB, and 46 of 79 live paints broke the
+    *  law. The two paths are now one operation by construction, not two implementations of one
+-   *  description. `slot` picks the source class: 0 the body sheet, 1 the rim bake. */
+-  function s41DispStrip(rec, d, img, slot) {
++   *  description. `slot` picks the source class: 0 the body sheet, 1 the rim bake.
++   *
++   *  S45 ROUND 12 · AND IT IS ASSEMBLED ONE CELL AT A TIME, WHEN THAT CELL IS ASKED FOR
++   *  (verify-r11 blocker 1). The assembly above is unchanged in every pixel - kernel call, 1:1
++   *  integer copy - and what changed is only WHEN each of the ~27 copies happens: the build makes
++   *  ONE (and proves it), and each later cell is made by the first blit that wants it, in place of
++   *  the kernel call that blit was going to make anyway. A 1-pixel width hop therefore costs one
++   *  cell, not a 40-cell rebuild.
++   *
++   *  THE STRIP IS NOT READ BACK. Round 11 gave it `willReadFrequently`, which pins a canvas to
++   *  Chrome's software backing and makes every blit FROM it an upload - the shape of S28's 13k
++   *  finding that an Image blit beats a canvas blit, and the reason round 11 needed the PNG export
++   *  at all. The proof now reads the kernel PAD (which carries that flag already and is one cell
++   *  wide), so the strip stays a plain accelerated surface and the export is gone. */
++  /** Open a record's strip for `slot` (0 body, 1 rim) and return its cell mask. A strip exists
++   *  ONLY once a cell of it has been proved, which is the invariant the blit-time fill rests on:
++   *  `d.img` non-null means this sheet's ink was proved at this size, so no later cell of it can be
++   *  the S34 blank (that is a property of an undecoded source, and the source is the same Image). */
++  function s41DispOpen(rec, d, slot) {
+     var c = root.document.createElement('canvas');
+     c.width = d.cellW * rec.frames; c.height = d.cellH;
+-    var g2 = c.getContext('2d', { willReadFrequently: true });
+-    g2.imageSmoothingEnabled = true;
+-    g2.imageSmoothingQuality = 'high';
+-    var was = s41DispInCopy;
+-    s41DispInCopy = true;
+-    try {
+-      for (var i = 0; i < rec.frames; i++) {
+-        if (s41DispStripControl) {      // DEV ONLY must-fail: round 10's kernel, straight into the strip
+-          g2.drawImage(img, i * rec.cell[0], 0, rec.cell[0], rec.cell[1], i * d.cellW, 0, d.cellW, d.cellH);
+-          continue;
+-        }
+-        var k = s41DispKernel(slot, img, i * rec.cell[0], rec.cell[0], rec.cell[1], d.cellW, d.cellH);
+-        g2.drawImage(k, 0, 0, d.cellW, d.cellH, i * d.cellW, 0, d.cellW, d.cellH);
+-      }
+-    } finally { s41DispInCopy = was; }
+-    return c;
++    /* the CONTEXT is deferred to the first fill with the backing store: a prewarmed record that no
++     * blit ever asks a cell of must cost an object and nothing else */
++    if (slot) { d.rim = c; d.rimCells = new Uint8Array(rec.frames); d.rimFilled = 0;
++                d.rimW = d.cellW; d.rimH = d.cellH; return d.rimCells; }
++    d.img = c; d.cells = new Uint8Array(rec.frames); d.filled = 0;
++    return d.cells;
++  }
++  /** The strip's own 2d context, made on the first cell that is actually drawn.
++   *
++   *  `willReadFrequently` IS SET, AND IT WAS MEASURED BOTH WAYS. The product never reads the strip
++   *  back (round 12's ink proof reads the kernel pad), so the flag looked like pure cost - and it
++   *  was dropped first, on S28's 13k finding that a canvas blit costs about twice an Image blit,
++   *  which is what that flag's software backing does. Two measurements put it back:
++   *    - it bought nothing. Desktop-4x s41 against HEAD, interleaved, was +1.6 to +2.1 ms of
++   *      callback P95 with the flag off, which is the same gap the flag-on tree carries.
++   *    - it cost the gate's ZERO. With the strip on Chrome's accelerated backing,
++   *      `_probe-dispagree`'s all-cells walk read max |delta| 1 on 34 of 40 sheets instead of 0 -
++   *      a premultiplied-alpha round-trip in the READ-BACK, not a raster difference (the same run's
++   *      24 cached-vs-direct SCREEN keys were 0 px, max 0 on both casts, and the phone arm 0). The
++   *      law is stated over every cell of every record; a gate that has to explain away its own
++   *      numbers is worth less than a millisecond that was never there. */
++  function s41DispStripG(d, slot) {
++    var g2 = slot ? d.rimG : d.imgG;
++    if (!g2) {
++      g2 = (slot ? d.rim : d.img).getContext('2d', { willReadFrequently: true });
++      g2.imageSmoothingEnabled = true;
++      g2.imageSmoothingQuality = 'high';
++      if (slot) d.rimG = g2; else d.imgG = g2;
++    }
++    return g2;
+   }
+-  /** Draw every cell of `rec` into a fresh canvas at `d`'s size, through the one kernel. */
+-  function s41DispDrawCopy(rec, d) { return s41DispStrip(rec, d, rec.img, 0); }
+-  /** THE PROOF: a keyed sheet has ink; a strip drawn from an undecoded Image is a blank (S34's
++  /** THE PROOF: a keyed sheet has ink; a cell drawn from an undecoded Image is a blank (S34's
+    *  lilac square, which a cache would then serve forever). A tainted canvas (file://) cannot be
+-   *  read back and counts as proved - the honest degradation, as before. */
+-  function s41DispProved(c) {
++   *  read back and counts as proved - the honest degradation, as before.
++   *
++   *  S45 round 12: it reads ONE CELL's rect, not the whole strip - about 1.2 k pixels against 33 k -
++   *  and on the normal path the canvas it reads is the kernel's own pad, whose context was already
++   *  made `willReadFrequently`. The ink threshold and the 64-pixel early exit are round 11's. */
++  function s41DispProvedCell(c, x, w, h) {
+     try {
+-      var dat = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, ink = 0;
++      var dat = c.getContext('2d', { willReadFrequently: true }).getImageData(x, 0, w, h).data, ink = 0;
+       for (var n = 3; n < dat.length; n += 4) if (dat[n] > 8) { ink += 1; if (ink > 64) return true; }
+       return false;
+     } catch (e) { return true; }
+   }
++  /** ONE CELL OF A RECORD, FILLED IF IT IS NOT THERE YET. Returns whether cell `i` of `d`'s `slot`
++   *  strip may now be drawn from; false means this blit takes the kernel instead, at the same
++   *  pixels (the law).
++   *    `prove` 0 = a BLIT's fill: the strip must already exist, and no read-back is made, because
++   *      the strip's existence is already the proof that this sheet's Image draws ink at this size.
++   *    `prove` 1 = the record's FIRST cell: the cell is proved before anything is kept, and only a
++   *      proved cell opens the strip.
++   *    `prove` 2 = the build's last resort, after LIT_RETRIES (round 11's "drawing it unproved",
++   *      unchanged in meaning): open the strip and keep the cell without a proof.
++   *    `?dispstrip=on` (the must-fail) keeps round 10's operation exactly: the source cell is
++   *      resampled STRAIGHT into the wide strip instead of through the one-cell kernel, so the
++   *      all-cells pass of `_probe-dispagree` still goes red under it. */
++  function s41DispCellFill(rec, d, i, slot, prove) {
++    /* the EVICTED test comes first, and `_evict-cancel-r12` is why: a cell that is already filled
++     * used to short-circuit to true before anything looked at `d.evicted`, so a caller still
++     * holding a dropped record would have been handed its detached strip to draw from. No paint can
++     * reach that today (a blit resolves its record through s41Display, which reads rec.disp, and
++     * the eviction has already spliced it out) - but "no caller can" is an argument, and this is a
++     * check. */
++    if (d.evicted) return false;
++    var mask = slot ? d.rimCells : d.cells;
++    if (mask && mask[i]) return true;
++    if (!mask && !prove) return false;          // no strip yet: only a build may open one
++    var img = slot ? rec.rim : rec.img;
++    if (!img) return false;
++    var t0 = root.performance ? root.performance.now() : 0;
++    var was = s41DispInCopy, ok = true, k = null;
++    s41DispInCopy = prove ? 1 : 2;      // 1 = this fill IS the build; 2 = a blit filling a cell
++    try {
++      if (!s41DispStripControl) {
++        k = s41DispKernel(slot, img, i * rec.cell[0], rec.cell[0], rec.cell[1], d.cellW, d.cellH);
++        if (prove === 1) { s41DispCellProofs += 1; ok = s41DispProvedCell(k, 0, d.cellW, d.cellH); if (ok) s41DispInkProved(rec, slot); }
++      }
++      if (ok) {
++        if (!mask) mask = s41DispOpen(rec, d, slot);
++        var g2 = s41DispStripG(d, slot);
++        if (k) g2.drawImage(k, 0, 0, d.cellW, d.cellH, i * d.cellW, 0, d.cellW, d.cellH);
++        else {
++          g2.drawImage(img, i * rec.cell[0], 0, rec.cell[0], rec.cell[1], i * d.cellW, 0, d.cellW, d.cellH);
++          if (prove === 1) { s41DispCellProofs += 1; ok = s41DispProvedCell(slot ? d.rim : d.img, i * d.cellW, d.cellW, d.cellH); if (ok) s41DispInkProved(rec, slot); }
++        }
++      }
++    } finally {
++      s41DispInCopy = was;
++      if (root.performance) { var ms = root.performance.now() - t0; if (ms > s41DispFillMsMax) s41DispFillMsMax = ms; }
++    }
++    if (!ok) {
++      s41DispCellUnproved += 1;
++      /* only reachable under `?dispstrip=on`, where the draw has to happen before it can be read:
++       * leave nothing half-open, so the invariant above ("a strip exists = its ink was proved")
++       * holds on the control tree too */
++      if (mask && !(slot ? d.rimFilled : d.filled)) {
++        if (slot) { d.rim = null; d.rimG = null; d.rimCells = null; } else { d.img = null; d.imgG = null; d.cells = null; }
++      }
++      return false;
++    }
++    mask[i] = 1;
++    if (slot) { d.rimFilled += 1; s41DispRimCellFills += 1; } else { d.filled += 1; s41DispCellFills += 1; }
++    return true;
++  }
++  /** S45 ROUND 12 - THE INK PROOF IS A PROPERTY OF THE IMAGE, NOT OF THE SIZE, so it is made ONCE
++   *  PER SHEET. What S34's lilac square proved is that `drawImage` of a not-yet-decoded Image draws
++   *  a blank; once THIS Image has been seen to draw ink, no later resample of it at another width
++   *  can be that blank, and a second read-back would only re-measure the same fact. So the first
++   *  record of a sheet proves its cell and every record after it opens its strip with no read-back
++   *  at all - which is what takes the ink proof off the churn entirely (r11: 12.90 full-strip
++   *  read-backs a second on an idle board, 0.43 Mpx/s). The rim's ink is proved apart from the
++   *  body's: they are two Images. */
++  function s41DispInkProved(rec, slot) { if (slot) rec.dispRimInkProved = true; else rec.dispInkProved = true; }
++  /** Open `d`'s strip so the blits can fill it. A sheet whose ink is already proved needs no cell
++   *  at all here: the strip is an EMPTY canvas until a blit asks for a cell, which is what makes a
++   *  record creation free in both work and bytes (a canvas allocates its backing store on the first
++   *  draw, not when its size is set). Returns false only while the ink is unproved AND the proving
++   *  cell could not be drawn - which is the S34 case the whole ladder above exists for. */
++  function s41DispMake(rec, d, slot) {
++    if (slot ? d.rim : d.img) return true;
++    if (slot ? rec.dispRimInkProved : rec.dispInkProved) { s41DispOpen(rec, d, slot); return true; }
++    return s41DispCellFill(rec, d, s41DispWantCell(rec), slot, 1);
++  }
++  /* S45 ROUND 12, AND IT WAS TRIED AND MEASURED AND REJECTED: COMPLETING A LOOP RECORD OFF THE
++   * PAINT. The lazy cells move the resamples out of the build and into the blits that want them,
++   * which is less total work but is work inside `castDraw`; HEAD does about 356 kernel cells a
++   * second and is still faster, all of them in `s41Resample`'s `decode().then`, which is not inside
++   * a paint. So the obvious next step was to finish a LOOP record there, in that same off-paint
++   * callback (its cells are exactly the frames it will be asked for, so nothing is speculative).
++   * Measured on this tree, idle 85 s, against the lazy tree: kernel cells 320/s against 80, records
++   * 18.36 MB against 13.06 - r11's own work profile back - and the desktop-4x P95 gap against HEAD
++   * did NOT close (proof-r12/churn-r12c-idle.json, histogram r301-r303). It is not kept. What that
++   * refutes is the in-paint-work explanation of the residual: see BUILD-LOG-R12 §5. */
++  /** The body cell a blit wants, filled on demand. False = draw it from the kernel this frame. */
++  function s41DispCell(rec, d, i) { return s41DispCellFill(rec, d, i, 0, 0); }
++  /** The rim cell a blit wants. The rim strip is opened by the body's build (s41DispLandRim); until
++   *  then, and whenever the rim Image has not decoded, every blit rim-scratches at the same pixels. */
++  function s41DispRimCell(rec, d, i) { return s41DispCellFill(rec, d, i, 1, 0); }
++  /** Fill EVERY cell of every record, body and rim. Harness hook only (`__s41DispWarm`): it is what
++   *  makes the agreement gate's all-cells walk exhaustive on a cache whose cells are otherwise only
++   *  as populated as the board actually painted. It opens no strip that a proved build has not
++   *  already opened. */
++  function s41DispFillAll() {
++    var C = CS41();
++    if (!C) return 0;
++    var sh = C.__sheets(), fig, clip, skin, q, i, n = 0;
++    for (fig in sh) for (clip in sh[fig]) for (skin in sh[fig][clip]) {
++      var rec = sh[fig][clip][skin], list = rec && rec.disp;
++      for (q = 0; list && q < list.length; q++) {
++        var d = list[q];
++        if (d.evicted) continue;
++        if (d.img) for (i = 0; i < rec.frames; i++) { if (s41DispCellFill(rec, d, i, 0, 0)) n += 1; }
++        if (!d.rim && d.img) s41DispLandRim(rec, d);
++        if (d.rim) for (i = 0; i < rec.frames; i++) { if (s41DispCellFill(rec, d, i, 1, 0)) n += 1; }
++      }
++    }
++    return n;
++  }
+   /** S45 ROUND 11 · THE RIM IS BAKED ONCE PER (SHEET, WIDTH) AGAIN - THROUGH THE SAME KERNEL
+    *  (verify-r10 MAJOR 3). Round 10 took the display rim off the record because a rim that lives on
+    *  a record cannot obey direct-vs-cached agreement - and that was true of the round-9 rim, which
+@@ -2539,21 +2815,35 @@
+    *  the new tree and passed on HEAD. A canvas at 1:1 and a PNG at 1:1 are the same pixels (the
+    *  kernel probe's term B0: 0 px, max 0), so the law is untouched by the choice. */
+   function s41DispWantRimDecode(rec) {
+-    if (!rec.rim || rec.dispRimAsked) return;
++    if (!rec.rim || rec.dispRimAsked || rec.dispRimDead) return;
+     rec.dispRimAsked = true;
+     if (typeof rec.rim.decode !== 'function') { rec.dispRimReady = true; return; }
+     rec.rim.decode().then(function () { rec.dispRimReady = true; },
+-                          function () { rec.dispRimReady = false; s41DispRimDecodeRejected += 1; });
++      function () {
++        /* S45 ROUND 12 (verify-r11 finding 4) - A REJECTED RIM DECODE IS NOT TERMINAL EITHER. Round
++         * 11 left `dispRimAsked` raised, so one rejection meant rim-scratch per sprite per frame for
++         * the life of the page. Clear the ask so the next record that wants a rim asks again,
++         * S41_DISP_DECODE_TRIES times per SHEET; after that the sheet keeps the kernel for ever, at
++         * the same pixels and at no growth - the body's own ladder, minus the ink hand-off, which
++         * the rim cannot take: a rim record is never required, so there is nothing to force. */
++        rec.dispRimReady = false; s41DispRimDecodeRejected += 1;
++        rec.dispRimFails = (rec.dispRimFails || 0) + 1;
++        if (rec.dispRimFails >= S41_DISP_DECODE_TRIES) { rec.dispRimDead = true; s41DispRimDecodeDead += 1; return; }
++        rec.dispRimAsked = false;
++      });
+   }
++  /** Open this record's RIM strip and prove its first cell - the rim's half of the build, on the
++   *  body's own kernel and at the body's own size. Never required and never retried: a missing,
++   *  undecoded or unproved rim leaves `d.rim` null and every blit rim-scratches at the same pixels.
++   *  Round 12: one cell, not `rec.frames` of them; the rest fill through `s41DispRimCell`. */
+   function s41DispLandRim(rec, d) {
+     if (!rec.rim || d.rim || d.evicted || !rec.dispRimReady) { if (rec.rim && !d.rim && !d.evicted) s41DispRimDeferred += 1; return; }
+-    var c = s41DispStrip(rec, d, rec.rim, 1);
+-    if (!s41DispProved(c)) { s41DispRimUnproved += 1; return; }   // stay on the rim scratch: same pixels, a cost only
+-    d.rim = c; d.rimW = d.cellW; d.rimH = d.cellH;
++    if (!s41DispMake(rec, d, 1)) { s41DispRimUnproved += 1; return; }
+     s41DispRimRecords += 1;
+   }
+-  /** The copy `v` is in; the only thing left to do is repaint. One-shot completion passes false
+-   *  because exportSprite's Image onload owns that asynchronous repaint.
++  /** The copy `v` is in; the only thing left to do is repaint. A one-shot build passes false: since
++   *  round 12 nothing about it arrives later (the PNG export is gone), so there is no asynchronous
++   *  landing to announce - the async LOOP build (s41Resample) is the one caller that passes true.
+    *
+    *  S45 ROUND 11 - THE DISPLAY-SIZE RIM IS BACK, ON THE BODY'S OWN KERNEL (see s41DispLandRim).
+    *  What follows is round 10's reasoning, kept because it names the defect the round-11 shape has
+@@ -2579,20 +2869,24 @@
+     var label = s41DispLabel(rec, d);
+     var build = function () {
+       if (d.evicted) { if (d.building) { d.building = false; s41DispBuilding -= 1; } return; }
+-      var c = s41DispDrawCopy(rec, d);
+-      if (!s41DispProved(c)) {
++      /* S45 ROUND 12: one proved cell opens the record; the rest fill at the blits that want them.
++       * WHICH cell opens it is the frame the last paint asked for, and that is a COST choice, not a
++       * raster one - every cell holds the same pixels whenever it is filled, which is the same
++       * argument the schedule, the budget, the cap and the eviction clock all rest on. `_probe-s44`
++       * H (forward / reversed / forward whole-canvas hashes) is the gate that holds it. */
++      if (!s41DispMake(rec, d, 0)) {
+         attempt += 1;
+         if (attempt <= LIT_RETRIES) { root.setTimeout(build, LIT_RETRY_MS); return; }
+         console.error('swoobah-xlplay: the ' + label + ' copy never decoded - drawing it unproved');
++        s41DispCellFill(rec, d, s41DispWantCell(rec), 0, 2);
+       }
+-      exportSprite(c, label, function (v) {
+-        if (d.building) { d.building = false; s41DispBuilding -= 1; }
+-        if (d.evicted) return false;
+-        d.img = v;
+-        s41DispLandRim(rec, d);             // round 11: the rim record, same kernel, same size
+-        s41DispBuilt += 1; s41DispBuiltEver += 1;
+-        s41DispCopyLanded(rec, d, v, true);
+-      });
++      if (d.building) { d.building = false; s41DispBuilding -= 1; }
++      if (d.evicted || !d.img) return;
++      try { s41DispLandRim(rec, d); } catch (err) {         // r12: a rim is never worth the body
++        try { console.error('swoobah-xlplay: the ' + label + ' rim bake threw - that record stays on the kernel', err); } catch (e2) { /* nothing left to report with */ }
++      }
++      s41DispBuilt += 1; s41DispBuiltEver += 1;
++      s41DispCopyLanded(rec, d, d.img, true);
+     };
+     if (typeof rec.img.decode === 'function') { rec.img.decode().then(build, build); } else { build(); }
+   }
+@@ -2608,6 +2902,7 @@
+     if (!rec || !rec.img) return null;
+     var i = ((n % rec.frames) + rec.frames) % rec.frames;
+     var d = null;
++    s41DispWantFrame = i;                 // r12: the cell a build should fill and prove is this one
+     s41DispInBlit = true;                 // (b) instrument: no record may be built under this
+     try { d = s41Display(rec, s); } finally { s41DispInBlit = false; }   // r10 finding 8: never strand the flag
+     var src, sx, sw, sh, w, h, dx, dy, rim, rimSx, rimCell, rimOne = false, pivot = x, left;
+@@ -2627,13 +2922,21 @@
+       var gm = s41DispGeom(rec, cw);
+       w = gm[0]; h = gm[1];
+       dx = Math.round(x - gm[2]); dy = Math.round(y - gm[3]);
+-      if (d && d.img && d.cellW === w && d.cellH === h) { src = d.img; sx = i * w; sw = w; sh = h; }
++      /* ROUND 12: the record serves this frame only if ITS CELL IS FILLED - and asking fills it,
++       * once, from the same kernel call this blit would otherwise have made (s41DispCell). A cell
++       * that cannot be filled (no strip yet, an evicted record) takes the kernel, same pixels. */
++      if (d && d.img && d.cellW === w && d.cellH === h && s41DispCell(rec, d, i)) { src = d.img; sx = i * w; sw = w; sh = h; }
+       else if (s41DispWants(rec, cw)) { src = s41DispScratch(rec, i, w, h); sx = 0; sw = w; sh = h; d = null; }
+       else {
+         /* S45 ROUND 11 - THE UNCACHEABLE WIDTH (the phone; verify-r10 MAJOR 4). No record can ever
+          * exist at this width, so there is no second path to agree WITH, and the pad would buy
+          * nothing while costing a whole extra cell-sized fill per blit: measured at phone-4x, the
+-         * pad form runs P95 16.7 ms against HEAD's 11.7 (proof-r11/histogram-*). So the blit here IS
++         * pad form runs P95 16.7 ms against HEAD's 11.7 (the FIRST runs of round 11, kept out of the
++         * way of later re-runs at `proof-r11/histogram-padform-firstruns.txt` and tabulated in
++         * BUILD-LOG-R11 §4 - verify-r11 finding 7: a shipped comment must not cite a moving
++         * artifact, and `proof-r11/histogram-*.log` now holds the SHIPPED form's numbers). Round 12
++         * re-measured the shipped phone path against HEAD and kept it (BUILD-LOG-R12 §5). So the
++         * blit here IS
+          * the single resample - source cell straight into the destination - and what round 11 fixes
+          * on this platform is the half that was free: the destination is the same INTEGER rect the
+          * desktop uses (dx/dy rounded, w/h integer), where round 10 and HEAD drew at a fractional
+@@ -2654,7 +2957,7 @@
+         /* ROUND 11: the rim at the DISPLAY size, from the record when there is one and from the
+          * same kernel when there is not - so it is one resample of the sheet's own S43 bake either
+          * way, blitted 1:1 like the body, and the bands below index it at integer offsets. */
+-        if (d && d.rim && d.rimW === w && d.rimH === h) { rim = d.rim; rimSx = i * w; }
++        if (d && d.rim && d.rimW === w && d.rimH === h && s41DispRimCell(rec, d, i)) { rim = d.rim; rimSx = i * w; }
+         else if (!s41DispWants(rec, cw)) {
+           /* uncacheable (phone): the rim still goes through the kernel ONCE and the bands are still
+            * 1:1 integer blits of it - that is the S44 bake law, and it is the cheaper half of the
+@@ -2663,10 +2966,11 @@
+           rim = s41DispRimScratch(rec, i, w, h); rimSx = 0;
+         }
+         else {
+-          /* the record is serving the body but has no rim of its own yet (its sheet's rim Image had
+-           * not decoded when it was built): ask the housekeeping for one, draw this frame from the
+-           * kernel meanwhile - the same pixels either way. */
+-          if (d && !d.rim && !d.rimWanted && rec.dispRimReady) { d.rimWanted = true; s41DispRimQueue.push(rec, d); }
++          /* the record is serving the body but has no rim strip of its own yet (its sheet's rim
++           * Image had not decoded when the body was built): open one NOW if the decode has landed
++           * since - one proved cell, the same cost as the kernel call this branch is making anyway -
++           * and draw this frame from the kernel either way, which is the same pixels. */
++          if (d && !d.rim && rec.dispRimReady) s41DispLandRim(rec, d);
+           rim = s41DispRimScratch(rec, i, w, h); rimSx = 0;
+         }
+         rimCell = null; rimOne = true;
+@@ -2764,6 +3068,7 @@
+     if (!rec || !rec.img || !rect) return;
+     var i = ((n % rec.frames) + rec.frames) % rec.frames;
+     var d = null;
++    s41DispWantFrame = i;                 // r12: the cell a build should fill and prove is this one
+     s41DispInBlit = true;
+     try { d = s41Display(rec, s); } finally { s41DispInBlit = false; }   // r10 finding 8
+     /* `rect` is the eyelid box in 1x BOARD cell px (the installer's blink_clip), so it scales by
+@@ -2776,7 +3081,7 @@
+       var gm = s41DispGeom(rec, cw);
+       w = gm[0]; h = gm[1];
+       dx = Math.round(x - gm[2]); dy = Math.round(y - gm[3]); rx = gm[4]; ry = gm[5];
+-      if (d && d.img && d.cellW === w && d.cellH === h) { src = d.img; sx = i * w; }
++      if (d && d.img && d.cellW === w && d.cellH === h && s41DispCell(rec, d, i)) { src = d.img; sx = i * w; }
+       else { src = s41DispScratch(rec, i, w, h); sx = 0; }
+       sw = w; sh = h;
+       if (flip) pivot = (dx + w + Math.round(x - w + gm[2])) / 2;
+@@ -6435,13 +6740,21 @@
+     }
+     /* S44 - THE DISPLAY CACHE'S HOUSEKEEPING, s41 only: a lazy miss above asked for the board
+      * scan; it runs here, once, and its queue is started a few builds per paint. Nothing on the
+-     * s38 path reaches this branch. */
++     * s38 path reaches this branch.
++     * S45 ROUND 12 - THE PREWARM IS KEPT, AND MEASUREMENT IS WHY. Round 12 first took it out, on
++     * the reasoning that a record whose cells fill on demand does no work ahead of its first blit.
++     * What that missed is that the record ITSELF is what a blit looks for: without the scan the
++     * first seconds of a round paint through the kernel instead of the cache, and the desktop-4x
++     * s41 callback P95 read 21.0 ms against HEAD's 18.6 on this machine - the whole gap inside
++     * castDraw, with 7 records at the round's start against HEAD's 159 (proof-r12/histogram-*,
++     * the `-noprewarm` runs). What round 12 takes out of the scan is its COST, not the scan: a
++     * prewarm build is now an EMPTY strip - no kernel cells, no ink proof, no PNG export, and no
++     * bytes at all until a blit fills a cell of it. */
+     if (s41()) {
+       s41DispEvictStale();
+       if (s41DispScanWanted) { s41DispScanWanted = false; s41DispScan(); }
+       if (s41DispQueue.length) s41DispDrain(S41_DISP_PER_PAINT);
+       if (s41DispShotQueue.length) s41DispDrainShots();   // (b) both ghost passes share this paint's deadline
+-      if (s41DispRimQueue.length) s41DispDrainRims();     // r11: one deferred rim bake a paint
+     }
+     ctx.restore();
+   }
+@@ -6712,17 +7025,23 @@
+     __s41DispScratch: function (rec, i, cw, ch) { return s41DispScratch(rec, i, cw, ch); },
+     __s41DispRimScratch: function (rec, i, cw, ch) { return rec && rec.rim ? s41DispRimScratch(rec, i, cw, ch) : null; },
+     __s41DispWarm: function (oneShotsToo) {
+-      /* S45 (b): the game's scan pre-warms loops only; a harness that must photograph a one-shot
+-       * from the cache before its first use passes true and gets the S44 all-sheets scan. */
++      /* S45 (b): the scan builds LOOPS only; a harness that must photograph a one-shot from the
++       * cache before its first use passes true and gets the S44 all-sheets scan. S45 round 12: the
++       * PAINT no longer runs this scan at all (the churn's second term) - it is the harness's. */
+       if (s41()) {
+         s41DispScanWanted = false; s41DispScan(!!oneShotsToo); s41DispDrain(1e9);
+-        /* S45 round 11: a WARM cache carries its rims. In play a rim lands one bake a paint from
+-         * the housekeeping, which is a cost bound and never a raster one (the kernel draws the same
+-         * pixels meanwhile); but a harness that asks for a warm cache and then kills rAF gets no
+-         * paints at all, so it would wait for rims that cannot arrive - the shape verify-r10 found
+-         * in cache-breakdown's rim wait. This lands every rim whose sheet has decoded, now, on the
+-         * harness's own call. Records whose rim Image has not decoded yet stay on the kernel. */
+-        s41DispWarmRims();
++        /* S45 ROUND 12: a WARM cache is a FILLED cache. Records now fill one cell at a time as the
++         * board asks for them, so a harness that photographs the cache - or walks every cell of it,
++         * which is what `tools/s45/_probe-dispagree.mjs` does - must be handed the whole population
++         * drawn, not the handful of cells this board happened to paint. This fills every body and
++         * rim cell of every record through the same s41DispCell path the blit uses, so the gate
++         * walks the product's own operation and not a harness re-implementation of it. */
++        s41DispFillAll();
++        /* S45 round 11: a WARM cache carries its rims - a harness that asks for a warm cache and
++         * then kills rAF gets no paints at all, so it must not be left waiting for a rim that
++         * cannot arrive (the shape verify-r10 found in cache-breakdown's rim wait). s41DispFillAll
++         * opens and fills every rim whose sheet has decoded; a sheet whose rim Image has not
++         * decoded stays on the kernel, at the same pixels. */
+       }
+       return s41DispCensus();
+     },

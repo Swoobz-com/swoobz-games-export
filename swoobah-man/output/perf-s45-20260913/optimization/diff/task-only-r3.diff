@@ -1,0 +1,233 @@
+diff --git a/js/boardxl.js b/js/boardxl.js
+index b40cbd5..0873876 100644
+--- a/js/boardxl.js
++++ b/js/boardxl.js
+@@ -1141,8 +1141,9 @@
+     if (!view.w || lanternWarmedFor === sig) return;
+     lanternWarmedFor = sig;
+     lanternClasses = [];
++    var scale = view.baseW / PLATE_W;       /* same drift-free geometry that owns `sig` above */
+     for (var i = 0; i < LANTERNS.length; i++) {
+-      var R = LANTERNS[i].g * view.scale;
++      var R = LANTERNS[i].g * scale;
+       lanternClasses.push(R < 1 ? null : lanternSprite(R));
+     }
+   }
+diff --git a/js/xlplay.js b/js/xlplay.js
+index c388bf3..0d495a6 100644
+--- a/js/xlplay.js
++++ b/js/xlplay.js
+@@ -1529,8 +1529,8 @@
+   var s41DispLastReq = 0;               // the width the LAST s41Display call was asked for (scratch)
+   var s41DispGeomScratch = [0, 0, 0, 0, 0, 0];
+   var S41_DISP_KEYS = 24;               // hard per-sheet LRU cap, unchanged; stale size buckets below reduce the retained population before this ceiling
+-  var S41_DISP_RETAIN_MS = 3000;        // retain one-shots for a size bucket used in the last 3 s; loops stay at every 1.07 bucket
+-  var S41_DISP_EVICT_SWEEP_MS = 1000;   // bucket eviction is housekeeping, not per-blit work
++  var S41_DISP_RETAIN_MS = 1000;        // retain a used one-shot size for 1 s; loops stay at every 1.07 bucket
++  var S41_DISP_EVICT_SWEEP_MS = 250;    // prune superseded one-shot families within one quarter-second; never per blit
+   var S41_DISP_PER_PAINT = 6;           // queued pre-warm builds started per paint (spreads the work)
+   var s41DispBuilding = 0;              // resamples in flight, for the probe and the harnesses
+   var s41DispBuilt = 0;                 // ...and finished records still retained
+@@ -1749,6 +1749,7 @@
+     var sh = C.__sheets(), buckets = {}, fig, clip, skin, q, d, key;
+     for (fig in sh) for (clip in sh[fig]) for (skin in sh[fig][clip]) {
+       var rec = sh[fig][clip][skin], list = rec.disp || [];
++      if (rec.loop) continue;             // loops stay warm at every 1.07 bucket
+       for (q = 0; q < list.length; q++) {
+         d = list[q]; key = s41DispBucketKey(fig, d.cellW);
+         if (buckets[key] === undefined || d.used > buckets[key]) buckets[key] = d.used;
+@@ -1758,10 +1759,13 @@
+     for (key in buckets) {
+       if (buckets[key] >= cutoff) continue;
+       var slash = key.lastIndexOf('/'), oldFig = key.slice(0, slash), rw = +key.slice(slash + 1);
++      /* Freshness belongs to the lazy records themselves. An idle/move loop must not keep unused
++       * reactions alive forever. Keep the shot-bucket marker so that same loop does not immediately
++       * rebuild what housekeeping dropped; a real one-shot request clears the tombstone and queues
++       * its exact record, while a genuine width change queues the new family as before. */
+       s41DispEvictedBuckets[key] = now;
+-      if (s41DispShotBucket[oldFig] === rw) delete s41DispShotBucket[oldFig];
+       for (q = s41DispQueue.length - 3; q >= 0; q -= 3) {
+-        if (s41DispQueue[q].figure === oldFig && s41DispQueue[q + 1] === rw) {
++        if (!s41DispQueue[q].loop && s41DispQueue[q].figure === oldFig && s41DispQueue[q + 1] === rw) {
+           s41DispQueue.splice(q, 3); s41DispCancelledQueued += 1;
+         }
+       }
+@@ -1980,7 +1984,7 @@
+           var cw = Math.max(1, Math.round(rec.cellBoard[0] * ks[q]));
+           if (!s41DispWants(rec, cw)) continue;
+           var rw = s41DispRefW(cw);                          // (c) one record per bucket
+-          if (s41DispEvictedBuckets[s41DispBucketKey(fig, rw)] !== undefined) continue;
++          if (!rec.loop && s41DispEvictedBuckets[s41DispBucketKey(fig, rw)] !== undefined) continue;
+           if (seen.indexOf(rw) >= 0) continue;
+           seen.push(rw);
+           var rh = s41DispHeight(rec, rw);
+@@ -2040,7 +2044,11 @@
+     if (C && C.WARM_CLIPS.indexOf(rec.clip) >= 0) {
+       if (S41_DISP_RIM_FROM_SOURCE && rec.rim) s41ResampleRim(rec, d);
+       else s41RimSprite(v, d.cellW, d.cellH, s41DispLabel(rec, d).replace('disp', 'rim'),
+-                        function (r) { s41DispRimLanded(rec, d, r); });
++                        function (r) {
++                          if (d.evicted) return false;
++                          s41DispRimLanded(rec, d, r);
++                          return true;
++                        }, function () { return d.evicted; });
+     }
+     if (repaint && needsPaint) needsPaint();
+   }
+@@ -4018,10 +4026,15 @@
+    *  `cellW/cellH` are the sheet's cell size, so the centroid and radius are the SPRITE's, not the
+    *  strip's. A tainted canvas (file://, no server) cannot be read back: the rim is skipped and
+    *  the figure simply draws with no bounce, which is the honest degradation. */
+-  function s41RimSprite(img, cellW, cellH, label, assign) {
++  function s41RimSprite(img, cellW, cellH, label, assign, cancelled) {
++    var land = function (v) {
++      if (cancelled && cancelled()) return false;
++      return assign(v);
++    };
+     /* the must-fail control: the S38 bake, verbatim â€” a whole-body warm fill through litSprite */
+     if (s41RimFill) {
+-      litSprite(img, LAVA_BOUNCE_RGB, 1, 'source-atop', label + ' [CONTROL fill]', assign);
++      if (cancelled && cancelled()) return;
++      litSprite(img, LAVA_BOUNCE_RGB, 1, 'source-atop', label + ' [CONTROL fill]', land);
+       return;
+     }
+     var attempt = 0;
+@@ -4031,6 +4044,7 @@
+     var hE = Math.atan2(ember[2], ember[1]);
+     var MAXH = S41_RIM_HUE_DEG * Math.PI / 180;
+     function build() {
++      if (cancelled && cancelled()) return;  // deferred decode and every retry honour eviction
+       var c = root.document.createElement('canvas');
+       c.width = img.naturalWidth || img.width; c.height = img.naturalHeight || img.height;
+       var g2 = c.getContext('2d', { willReadFrequently: true });
+@@ -4126,7 +4140,8 @@
+         }
+       }
+       g2.putImageData(dat, 0, 0);
+-      exportSprite(c, label, assign);
++      if (cancelled && cancelled()) return;
++      exportSprite(c, label, land);
+     }
+     if (typeof img.decode === 'function') { img.decode().then(build, build); } else { build(); }
+   }
+diff --git a/tools/s45/_evict-cancel-test.mjs b/tools/s45/_evict-cancel-test.mjs
+index 4df6a3c..dc6d487 100644
+--- a/tools/s45/_evict-cancel-test.mjs
++++ b/tools/s45/_evict-cancel-test.mjs
+@@ -20,8 +20,9 @@ function between(start, end) {
+ 
+ const subjectFns = [
+   between('  function s41DispDrop(rec, d) {', '  /** Evict the lazy one-shot population'),
+-  between('  function s41DispRimLanded(rec, d, r) {', '  function s41Resample(rec, d) {'),
++  between('  function s41DispCopyLanded(rec, d, v, repaint) {', '  function s41Resample(rec, d) {'),
+   between('  function exportSprite(canvas, label, assign) {', '  /* sRGB <-> CIE Lab'),
++  between('  function s41RimSprite(img, cellW, cellH, label, assign, cancelled) {', '  function buildLitSprites() {'),
+ ].join('\n');
+ 
+ async function exercise(code) {
+@@ -31,10 +32,14 @@ async function exercise(code) {
+     set src(v) { this._src = v; }
+     get src() { return this._src; }
+   }
++  const ink = new Uint8ClampedArray(9 * 9 * 4);
++  for (let i = 3; i < ink.length; i += 4) ink[i] = 255;
+   const drawContext = {
+     imageSmoothingEnabled: false,
+     imageSmoothingQuality: 'low',
+     drawImage() { if (metrics.active && metrics.active.evicted) metrics.lateDraws += 1; },
++    getImageData() { return { data: ink.slice() }; },
++    putImageData() {},
+   };
+   const sandbox = {
+     console,
+@@ -50,16 +55,25 @@ async function exercise(code) {
+     var root = __root;
+     var s41DispShotQueue = [], s41DispBuilding = 0, s41DispCancelledShots = 0;
+     var s41DispBuilt = 0, s41DispEvictedRecords = 0;
+-    var S41_DISP_RIM_HALF_RES = true, LIT_RETRIES = 1, LIT_RETRY_MS = 1;
++    var S41_DISP_RIM_HALF_RES = true, S41_DISP_RIM_FROM_SOURCE = false;
++    var LIT_RETRIES = 1, LIT_RETRY_MS = 1, s41RimFill = false;
++    var LAVA_BOUNCE_RGB = '#ff8800', S41_RIM_HUE_DEG = 20, S41_RIM_FRAC = 0.2;
++    var S41_RIM_FADE = 2, S41_RIM_CHROMA_MIN = 0, S41_RIM_CHROMA_MUL = 1;
++    var S41_RIM_CHROMA_ADD = 0, S41_RIM_DL = 0;
+     var TOUCH_LABEL = /$a/, needsPaint = function () {
+       if (__metrics.active && __metrics.active.evicted) __metrics.lateRepaints += 1;
+     };
+     function touchSheet() {}
+-    function s41DispLabel() { return 's41 rim test'; }
++    function CS41() { return { WARM_CLIPS: ['idle', 'move'] }; }
++    function s41DispLabel() { return 's41 disp test'; }
+     function s41DispProved() { return true; }
++    function s41ToLab() { return [50, 1, 1]; }
++    function s41FromLab(L) { return [L, L, L]; }
++    function s41ResampleRim() { throw new Error('source-rim branch was not expected'); }
+     ${code}
+     globalThis.__api = {
+       drop: s41DispDrop,
++      copy: s41DispCopyLanded,
+       rim: s41DispRimLanded,
+       reset: function (building, built) {
+         s41DispShotQueue.length = 0; s41DispBuilding = building; s41DispBuilt = built;
+@@ -106,22 +120,55 @@ async function exercise(code) {
+   metrics.images[0].onload();
+   const afterExport = { lateDraws: metrics.lateDraws, lateAssign: !!exportD.rim, lateRepaints: metrics.lateRepaints, ...JSON.parse(JSON.stringify(api.stats())) };
+ 
+-  return { decode: afterDecode, export: afterExport };
++  // Race 3: eviction while the full-rim source decode is in flight.
++  metrics.lateDraws = 0; metrics.lateRepaints = 0; metrics.images.length = 0;
++  let releaseFullDecode;
++  const fullDecode = new Promise((resolveDecode) => { releaseFullDecode = resolveDecode; });
++  const fullDecodeD = { evicted: false, building: false, img: {}, rim: null, cellW: 9, cellH: 9, key: '9x9' };
++  const fullDecodeRec = { disp: [fullDecodeD], frames: 1, figure: 'cyan', clip: 'idle', skin: 'side' };
++  metrics.active = fullDecodeD;
++  api.reset(0, 1);
++  api.copy(fullDecodeRec, fullDecodeD, { naturalWidth: 9, naturalHeight: 9, decode: () => fullDecode }, false);
++  api.drop(fullDecodeRec, fullDecodeD);
++  releaseFullDecode();
++  await Promise.resolve();
++  await Promise.resolve();
++  const afterFullDecode = { lateDraws: metrics.lateDraws, lateAssign: !!fullDecodeD.rim, lateRepaints: metrics.lateRepaints, ...JSON.parse(JSON.stringify(api.stats())) };
++
++  // Race 4: eviction after the full-rim export starts but before Image.onload.
++  metrics.lateDraws = 0; metrics.lateRepaints = 0; metrics.images.length = 0;
++  const fullExportD = { evicted: false, building: false, img: {}, rim: null, cellW: 9, cellH: 9, key: '9x9' };
++  const fullExportRec = { disp: [fullExportD], frames: 1, figure: 'cyan', clip: 'idle', skin: 'side' };
++  metrics.active = fullExportD;
++  api.reset(0, 1);
++  api.copy(fullExportRec, fullExportD, { naturalWidth: 9, naturalHeight: 9 }, false);
++  assert.equal(metrics.images.length, 1, 'full-rim export race did not reach Image creation');
++  api.drop(fullExportRec, fullExportD);
++  metrics.images[0].onload();
++  const afterFullExport = { lateDraws: metrics.lateDraws, lateAssign: !!fullExportD.rim, lateRepaints: metrics.lateRepaints, ...JSON.parse(JSON.stringify(api.stats())) };
++
++  return { decode: afterDecode, export: afterExport, fullDecode: afterFullDecode, fullExport: afterFullExport };
+ }
+ 
+ const expected = { lateDraws: 0, lateAssign: false, lateRepaints: 0, building: 0, built: 0, evictedRecords: 1 };
+ const result = await exercise(subjectFns);
+-assert.deepEqual(result.decode, expected, 'evict-during-decode leaked work');
+-assert.deepEqual(result.export, expected, 'evict-during-export leaked completion');
++assert.deepEqual(result.decode, expected, 'evict-during-half-rim-decode leaked work');
++assert.deepEqual(result.export, expected, 'evict-during-half-rim-export leaked completion');
++assert.deepEqual(result.fullDecode, expected, 'evict-during-full-rim-decode leaked work');
++assert.deepEqual(result.fullExport, expected, 'evict-during-full-rim-export leaked completion');
+ 
+-// Must-fail control: remove both cancellation boundaries and prove this instrument turns red.
++// Must-fail control: remove the half/full build guards and shared export cancellation.
+ const mutant = subjectFns
+   .replace("      if (d.evicted) return;             // cancellation covers deferred decode and every retry\n", '')
++  .replace("      if (cancelled && cancelled()) return;  // deferred decode and every retry honour eviction\n", '')
+   .replace("      if (assign(im) === false) return;  // cancelled async owner: no touch and no repaint\n", '      assign(im);\n');
+ const control = await exercise(mutant);
+-assert.ok(control.decode.lateDraws > 0 || control.export.lateRepaints > 0, 'must-fail control escaped the gate');
++assert.ok(control.decode.lateDraws > 0 && control.export.lateRepaints > 0, 'half-rim must-fail control escaped the gate');
++assert.ok(control.fullDecode.lateDraws > 0 && control.fullExport.lateRepaints > 0, 'full-rim must-fail control escaped the gate');
+ 
+ console.log('GREEN _evict-cancel-test');
+-console.log('decode', JSON.stringify(result.decode));
+-console.log('export', JSON.stringify(result.export));
++console.log('half decode', JSON.stringify(result.decode));
++console.log('half export', JSON.stringify(result.export));
++console.log('full decode', JSON.stringify(result.fullDecode));
++console.log('full export', JSON.stringify(result.fullExport));
+ console.log('control caught', JSON.stringify(control));

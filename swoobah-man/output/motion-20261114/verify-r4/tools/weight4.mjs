@@ -1,0 +1,15 @@
+import puppeteer from "puppeteer-core";
+const [, , port, env, vpn] = process.argv, VP = vpn === "phone" ? { width: 390, height: 844, isMobile: true, hasTouch: true } : { width: 1600, height: 900 };
+const b = await puppeteer.launch({ executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe", headless: true, args: ["--no-sandbox"] });
+const p = await b.newPage(); const errs = [], nl = []; await p.setViewport(VP);
+p.on("pageerror", (e) => errs.push(String(e))); p.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") errs.push(m.type() + ": " + m.text().slice(0, 100)); });
+p.on("request", (r) => { if (!r.url().startsWith("http://127.0.0.1:" + port) && !r.url().startsWith("data:") && !r.url().startsWith("blob:")) nl.push(r.url()); });
+await fetch("http://127.0.0.1:" + port + "/__reset");
+await p.goto("http://127.0.0.1:" + port + "/boardxl.html" + (env === "1" ? "?env=new" : ""), { waitUntil: "networkidle0" });
+await p.waitForFunction("window.BOARD_XL_READY===true && window.SwoobahXLPlay.__artReady().all===true", { timeout: 120000 });
+if (env === "1") await p.waitForFunction("window.__envReady && window.__envReady()", { timeout: 120000 });
+await new Promise((r) => setTimeout(r, 6000));
+const st = await (await fetch("http://127.0.0.1:" + port + "/__stats")).json();
+const sfx = await p.evaluate(() => ({ has: !!window.SwoobahXLSfx, btnHidden: document.getElementById("sfxbtn") ? document.getElementById("sfxbtn").hidden : null }));
+console.log(JSON.stringify({ port, env, vpn, bytes: st.bytes, reqs: st.reqs, margin: 10485760 - st.bytes, sfx, nonLocal: nl.length, errs }));
+await b.close();

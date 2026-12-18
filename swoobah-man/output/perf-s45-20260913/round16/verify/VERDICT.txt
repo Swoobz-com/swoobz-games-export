@@ -1,0 +1,376 @@
+S45 ROUND 16 - PRIMARY VERIFIER VERDICT
+Verotty, 2026-09-21. Artifact js/xlplay.js md5 226717e8b87c4f97f30cdfd3f306e36b vs
+output/perf-s45-20260913/round16/BRIEF-R16.md (section 2 LAYER A v3 decides; section 3 items 1-8).
+Adversarial: every number below was produced by my own harness copies under round16/verify/primary/,
+never read from BUILD-LOG-R16.txt. Default verdict FAIL.
+
+VERDICT: FAIL - 4 BLOCKERS, 7 MAJORS, 4 MINORS. The round cannot be called complete.
+  1. ACCEPTANCE  : FAIL - A2 RED in 5 of 5 desktop pairs and its mandated control is still the
+                   round-15 VOID one; every phone clause is vacuous; A3 measured by an instrument
+                   that cannot see what it gates; A4 desktop is an algebraic identity of its own
+                   constant. A1/A5/A6 GREEN once I completed the HEAD interleaving the builder left out.
+  2. REGRESSION  : FAIL - six gate assertions were deleted or downgraded in this round's own diff,
+                   each one exactly the condition the r16 run then met; one of them was the RED of
+                   record in round 15. The pixel law itself holds (0 LSB over 763 late cells, s38 12
+                   keys 0 px on BOTH trees). S44 reachable + main GREEN + lsb2 control RED. Play core 73/73.
+  3. SECURITY    : PASS - s41DispHarnessWarm gone (0 hits), no new __ hook vs the r15 baseline,
+                   exports 0/s, read-back 0.0000 Mpx/s, product diff confined to the display cache.
+  4. PERFORMANCE : NOT MEASURABLE (LAYER B) - ruled, not attempted, no timing line taken.
+
+=== MD5 ASSERTIONS ===
+js/xlplay.js (product, asserted before the first read)  226717e8b87c4f97f30cdfd3f306e36b  = brief
+git HEAD                              7cef96ee9d52f95d53f8db6c3fd45b1403855cd4  = brief
+LF HEAD archive js/xlplay.js (git -c core.autocrlf=false -c core.eol=lf archive HEAD into
+  %TEMP%/vero-r16-head, removed at the end)           18650781923c1e7ad875167239c99625  = brief
+optimization/_xlplay-r15-backup.js                    67e2188306631348285d85cb8438b60b  = brief
+optimization/_xlplay-r13-backup.js                    a3ede3a5d6ca78d48c2cb6d6d68e81be  = brief
+The served /js/xlplay.js was asserted over HTTP at EVERY one of my 38 browser launches (the harness
+throws otherwise). The S44 probe has NO md5 assertion of its own (MAJOR 10); I served it from my own
+server on 5477 and md5-ed the served bytes out of band: 226717e8b87c4f97f30cdfd3f306e36b.
+
+MY HARNESS COPIES (round16/verify/primary/), and whether byte-identical to the builder copy:
+  vero-slice.mjs      6ab141e122f615bb5336a432603b4a3f  IDENTICAL to build/slice-r16.mjs
+  vero-dispagree.mjs  unmodified copy of the shipped tools/s45/_probe-dispagree.mjs
+  vero-s44.mjs        unmodified copy of the shipped tools/s41/_probe-s44.mjs
+  vero-qa.mjs         unmodified copy of the shipped _qa-xl-play.mjs
+  vero-layer-a.mjs / vero-a1..a6.mjs  NOT identical to the builder copy: derived from build/a2-r16.mjs
+    by patch-vero.py, adding (i) stack attribution keyed on s41DispLateFillOne / s41DispLateReserve and
+    (ii) an all-time plus last-10-s demand census. Tree selection remains VGAME only.
+  NOTE on the builder set: build/a4-r16.mjs, a5-r16.mjs, a6-r16.mjs and layer-a-r16.mjs are the SAME
+  FILE (md5 ca2c8cc5d08d4e87f2180e9424e4bc28); a2-r16.mjs differs from layer-a-r16.mjs by one line.
+  "One harness file per criterion" is satisfied by renaming, not by separation.
+
+=== AXIS 1 - ACCEPTANCE, LAYER A v3, CLAUSE BY CLAUSE ===
+All arms: desktop-4x-s41 1600x900 dpr1 / phone-4x-s41 412x915 dpr2.625, CPU throttle 4x, seed 20260910,
+50 s arms (10 s settle; first-10 and last-10 windows), page errors 0 in every arm, HEAD and r16
+alternating which tree goes first inside each pair. Counts only; no timing number appears here.
+
+--- A2  directCells per paint, last 10 s, body vs rim, vs the no-cache comparator - RED and INVALID ---
+DESKTOP-4x, 5 interleaved pairs; comparator = ?dispready=off, cap 0 (js/xlplay.js:2734), SAME session:
+  pair   r16 body/paint  nocache body  % of comparator (line 10%)   r16 rim/paint  nocache rim   %
+  d1        1.0190         2.0532            49.6%                     0.9446        1.9156    49.3%
+  d2        1.0103         2.0571            49.1%                     0.9419        1.9184    49.1%
+  d3        1.0526         2.0579            51.1%                     0.9747        1.9319    50.5%
+  d4        1.0593         2.0513            51.6%                     0.9742        1.9179    50.8%
+  d5        0.9981         2.0465            48.8%                     0.9306        1.9157    48.6%
+  RED in 5 of 5: r16 sits at 4.9x-5.2x the body line and 4.9x-5.3x the rim line. This reproduces the
+  builder value (0.9874 / 2.0588) within run-to-run spread - the disagreement is not about the number.
+PHONE-4x, 3 pairs: r16 body 0 rim 0, comparator body 0 rim 0. NOT a pass - see MAJOR 6.
+CONTROL: the clause requires the PRODUCT counters s41DispDirectCells / s41DispDirectRimCells
+  (js/xlplay.js:3041-3042) to be raised, and names the round-15 failure by file:line. The r16 control is
+  unchanged in substance: build/a2-r16.mjs increments the HARNESS counter W.__V.hDirect / hDirectRim,
+  and the product counter moves only because the same branch appends "&dispready=off" (a2-r16.mjs:108),
+  i.e. it selects the comparator arm instead of perturbing the measured counter. Proof: my plain
+  comparator arm with NO control draws reads body 2.0532/paint; the builder cA2 reads 2.0524/paint.
+  Same number, so nothing was armed. A2 is RED and, separately, INVALID.
+COMPARATOR LABEL: satisfied - js/xlplay.js:2732-2734 now says in the code what the arm is.
+
+--- A1  off-paint off-screen resamples, steady state - GREEN on the letter, see MAJOR 9 ---
+  DESKTOP (5 pairs), first-10 -> last-10 off-paint drawImage/s:
+    d1-head 284.6849 -> 0.0000   |  d1-r16 126.5015 -> 0.0000
+    d2-head 282.2443 -> 0.0000   |  d2-r16 128.5714 -> 0.0000
+    d3-head 280.4718 -> 0.0000   |  d3-r16  96.4784 -> 0.0000   (d3-r16 probed 30 Hz, recorded)
+    d4-head 335.8135 -> 0.0000   |  d4-r16 123.3492 -> 0.0000
+    d5-head 282.0738 -> 0.0000   |  d5-r16 103.4897 -> 0.0000
+  PHONE (3 pairs): both trees 0.8406-0.8464/s first-10 -> 0.0000/s last-10.
+  Every arm decays and every r16 last-10 is exactly 0. NOTE the clause does not discriminate: HEAD also
+  reaches 0.0000/s in the last 10 s in 5 of 5 desktop arms and 3 of 3 phone arms.
+  CONTROL cA1 on BOTH TREES (the leg the builder did not run): K=3 extra off-screen draws outside rAF.
+    HEAD  last-10 off-paint 179.7015/s at 59.86 paints/s = 3.00 x paints/s   FIRES
+    r16   last-10 off-paint 249.9006/s at 59.54 paints/s = 3.00 x paints/s on top of the 71.6/s fill
+          baseline of a 20 s control arm (the pool is still filling at 20 s)  FIRES
+  CLOSURE: each arm reports warmComplete=true, but warmComplete (js/xlplay.js:1939, :1806-1832) EXCLUDES
+  the late fill queue. The field that actually closes A1 is s41DispLateFull (:2289, :2352), true in 5 of
+  5 r16 arms with lateBytes 19.750 MB against a budget of 19.751 MB. That is a cap latch, not the
+  retained set being COMPLETE as A1 (BRIEF:32-36) requires. See MAJOR 9.
+
+--- A3  late-cell kernel draws per paint, absolute, shipped config - substance GREEN, evidence INVALID ---
+  THE BUILDER EVIDENCE IS INVALID. build/a3-r16.mjs:81 attributes an in-paint late kernel draw by
+  matching /s41DispLateCell/ on the stack. In r16 s41DispLateCell (js/xlplay.js:2361-2369) is lookup-only
+  and never calls drawImage; the fill draws from s41DispLateFillOne (:2378-2400). On the LF HEAD tree the
+  string s41DispLateCell does not occur at all (grep count 0 on 18650781). So "HEAD reads exactly 0,
+  which proves the instrument is attached" (BRIEF A3:46-48) is vacuous in both directions, and the
+  forced-miss control raises the counter through a harness flag (V.forceLate=1) and the harness's own
+  canvas draw, not through the product path.
+  MY INSTRUMENT, keyed on the function that actually draws:
+    arm              lateFillInPaint   lateFillOffPaint   real forced misses
+    d1..d5 r16             0              279 - 739               0
+    cA3-r16                0                  721                 3  (3 resident bitmaps evicted mid-paint)
+    HEAD arms              0                    0                 -
+  lateFillOffPaint > 0 is what proves the instrument fires on real product late fills; lateFillInPaint 0
+  under 3 forced misses is the honest must-fail. SUBSTANCE OF ITEM 1 IS CONFIRMED: no late fill work runs
+  inside a paint. Note the brief's A3 control as written (forced miss -> in-paint counter >= 1) is
+  UNSATISFIABLE against a correct build, because item 1's ruling guarantees the counter stays 0.
+
+--- A4  cache ceiling, Tim's 2026-09-21 re-ruling - GREEN on the letter, MEANINGLESS as a gate ---
+  DESKTOP-4x, HEAD measured FIRST in each odd pair: HEAD 63.45 MB in 5 of 5; r16 60.00 MB in 5 of 5.
+  60.00 <= 63.45 (HEAD, same session) and 60.00 <= 100. Control cA4 fires on BOTH trees:
+  HEAD 63.06 -> 135.06 MB, r16 59.61 -> 131.67 MB (+72 MB of forced widths).
+  WHY IT IS MEANINGLESS: the late byte budget is derived FROM this ceiling. js/xlplay.js:2282-2284 and
+  :2332-2336 set budget = 60 MB x activeFigures / 6 - recordBytes; this game reports 2 active s41
+  figures, so budget = 19.751 MB, the pool fills to 19.750 MB, totalMb = 20.000, and the six-figure
+  projection is 20.000 x 3 = exactly 60.00 MB. The gate reads back its own constant to five figures in
+  5 of 5 arms. If Tim sets 100 MB it will read exactly 100.00 and pass again. A4 desktop cannot fail.
+  PHONE: r16 0 MB, HEAD 0 MB - vacuous (MAJOR 6). Table D on either viewport: NOT REACHED.
+
+--- A5  PNG exports - GREEN ---
+  r16 toDataURL last-10: 0.0000/s in 5 of 5 desktop and 3 of 3 phone arms.
+  CONTROL cA5 fires on BOTH trees: HEAD 60.9586/s, r16 59.9225/s.
+  NOTE: in my 50 s arms HEAD also reads 0.0000/s in the last 10 s (the 1.09/s the brief quotes appears
+  only in shorter arms, where the last-10 window still sits inside warm-up). The clause does not separate
+  the trees at 50 s; it is satisfied by r16 on its own terms.
+
+--- A6  synchronous read-back - GREEN ---
+  r16 last-10: in-paint 0.0000 and off-paint 0.0000 Mpx/s, 5 of 5 desktop and 3 of 3 phone; line 0.05.
+  CONTROL cA6 fires on BOTH trees: HEAD 0.6053 Mpx/s, r16 0.5994 Mpx/s.
+  NOTE: HEAD also reads 0.0000 in the 50 s arms (0.0065 in the 20 s control arms) - same caveat as A5.
+
+=== BUILD ITEMS 1-8 RULED AGAINST SECTION 3 ===
+1 LATE-CELL DESIGN RULING   GREEN in code and in measurement. s41DispLateCell js/xlplay.js:2361-2369 is a
+  pure lookup; s41DispWantLateCell :2372-2377 reserves and queues only; the kernel plus createImageBitmap
+  run in s41DispLateFillOne :2378-2400, reached only from s41DispFillSlice :3117 via requestIdleCallback
+  :3107-3110. Call sites :3350-3352, :3410-3412, :3529-3531 fall back to s41DispScratch and are counted
+  by A2. Must-fail satisfied only in my corrected form (A3 above); the brief's form is unsatisfiable.
+2 DELETE THE PRODUCT HARNESS FLAG   GREEN. 0 hits in the product for s41DispHarnessWarm,
+  S41_DISP_PREWARM_KEYS, S41_DISP_WARM_PAINTS, S41_DISP_FILL_PER_SLICE, S41_DISP_FILL_LOOKAHEAD,
+  S41_DISP_LATE_BYTES_MAX, s41DispScanWanted, __failFill, __failedFills. s41DispKeyCap() returns
+  S41_DISP_KEYS = 1 unconditionally (:1772). My agreement run walks 2 records over 2 sheets, i.e. within
+  S41_DISP_RECORDS_MAX = 2 (round 15 walked 120). The second half of the must-fail is met.
+3 GATE THE PATH THAT SHIPS   SPLIT. The late arm exists and is real: my run walks 763 resident bitmaps
+  (391 body, 372 rim) 1:1 against the product kernel, max |delta| 0 LSB, cells >= 2 LSB: 0. That is the
+  coverage round 15 lacked. BUT its must-fail is not met as written (BLOCKER 4) and the phone half is a
+  source-text regex with a hardcoded control (BLOCKER 1).
+4 S44 PURITY GATE REACHABLE   GREEN on reachability, INVALID on launch discipline (MAJOR 10). My run:
+  the named 250 ms poll cleared with no 120 s timeout and printed "GREEN - S44 engine evidence complete,
+  pageerrors 0"; the lsb2 control run printed "RED - 1 failure(s)" on H purity (1 px, max delta 2).
+  Both must-fails fire. Inside the GREEN run, ungated: "H warm-up vs first measured pass: 2 of 24 states
+  differ, px 821328, maxDelta 100" - an 821k-pixel, 100-LSB divergence reported as a note in a gate whose
+  subject is pixel purity. It may be a legitimate state difference; it is not explained anywhere.
+5 SLICE BUDGET BACK   RED on my run / NOT REPRODUCIBLE. S41_DISP_FILL_SLICE_MS = 2 (js/xlplay.js:3030)
+  and S41_DISP_FILL_TIMEOUT_MS = 40 (:3031) are restored, so the gate line is back to 4 ms. Same harness
+  (md5 6ab141e1, byte-identical), same tree, same box, same injection:
+      builder   fillSliceMsMax  3.5 ms over  359 slices -> GREEN
+      verotty   fillSliceMsMax 10.4 ms over 1531 slices -> RED, 2.6x the 4 ms ceiling
+  The must-fail control does fire: the r13 backup under the identical injection reads 52.2 ms (the brief
+  asks for >= 20 ms). RULING: fillSliceMsMax is a MAXIMUM over an unfixed number of slices, so it grows
+  with the sample; the criterion cannot resolve the 4 ms line it gates, and the code comment at :3030
+  itself concedes "one indivisible cell may overrun once". Re-line it as a quantile over a fixed count.
+6 CONSTANTS DERIVE OR DELETE   SPLIT. The 1200-paint warm timer is gone, replaced by
+  s41DispRetainedSetComplete (:1806-1832) - good. FILL_PER_SLICE and the numeric LOOKAHEAD are gone, and
+  the prefetch is now GHOST_JUNCTION_MS x sheet fps (:2386) running off-paint (:2378+) - good. BUT the
+  byte budget is still justified by the pass line, which is exactly what this item forbids: the 19.5 MB
+  literal became a formula whose output is 19.751 MB, anchored on the A4 ceiling (MAJOR 5).
+  Half-paint-rate must-fail: NOT REACHED.
+7 RESTORE THE TOOL SELECTOR   GREEN, reproduced. tools/s45/_probe-dispagree.mjs:116 honours
+  process.env.VGAME. I pointed it at the LF HEAD archive with VMD5=18650781...; the run asserted the
+  served md5 (it throws otherwise) and returned GREEN on s38, 12 keys, 0 px. The selector is live.
+8 SIX LOST PLAY CONTROLS   MIS-RULED (MAJOR 11). The readiness naming is GREEN and reproduced
+  (_qa-xl-play.mjs:837-848): my forced break printed "READINESS BOARD_XL_READY failed after 30000 ms;
+  forced=true; state={...}" and the run ended "0 of 73 assertions ran - A RUN THAT DID NOT EXECUTE EVERY
+  ASSERTION IS NOT A GREEN RUN", exit 1.
+
+=== AXIS 2 - REGRESSION ===
+PIXEL LAW, my own runs, shipped config, no harness-populated cache:
+  full-record all-cells  48 body + 0 rim cells over 2 records / 2 sheets; maxRecVsKer 0, maxRecVsRef 0,
+                         maxRimRecVsKer 0; cells >= 2 LSB: 0 body, 0 rim, 0 vs reference
+  late-cell arm          763 resident bitmaps (391 body, 372 rim), max |delta| 0, cells >= 2 LSB: 0
+  s38 pin, 12 keys       0 px, max 0, on the r16 tree AND on the LF HEAD tree - the pin holds on both
+  phone arm              2 body cells, max |delta| 0 on my run (the builder read 34; round 15 read 34
+                         and it was RED then) - so the disagreement is intermittent, and now ungated
+  nomask control         RED, reproduced exactly: 1 late cell at 2 LSB plus the hardcoded phone rim flag
+S44                      reachable, main GREEN, lsb2 control RED (see item 4 for the ungated 821k-px note)
+PLAY GATE                73 of 73 assertions ran, 73 passed, 0 failed, 629.2 s - ONE run, not three
+SIX CONTROLS             4 of 6 NOT REACHED on both trees; camowarden and tintfake are covered only
+                         inside the main run, where the gate scores them PASS
+SCOPE                    the product diff touches only the display-cache region (hunks 1482-3530) plus
+                         the two hook blocks at 7177 and 7469; no RNG, score, lives, pellet or seed line
+
+=== AXIS 3 - SECURITY ===
+s41DispHarnessWarm: 0 hits in the product. __-prefixed identifiers in js/xlplay.js versus the LF HEAD
+archive: four additions - __s41DispOff, __s41DispScratch, __s41DispRimScratch, __s45TouchLabel - and all
+four are already present in optimization/_xlplay-r15-backup.js, so they predate round 16; r16 only
+rewrote the two scratch accessors. They are read-only accessors for the agreement gate (:7461,
+:7472-7473) plus a diagnostic string (:5241); none alters the shipped caps, which is what made the
+deleted flag a defect. __s41DispWarm (:7474) now runs the scan through the shipped caps. Exports 0/s and
+read-back 0.0000 Mpx/s are measured, not asserted (A5, A6). No eval, no dynamic require, no new
+dependency. PASS, with MINOR 15 on the residual gate-only accessors.
+
+=== AXIS 4 - PERFORMANCE (LAYER B) ===
+NOT MEASURABLE ON THIS BOX - ruled, not attempted; no timing number appears anywhere in this verdict.
+Evidence recorded at every launch:
+  OS display adapters (Win32_VideoController), 3 present:
+    Parsec Virtual Display Adapter   3440x1440 @ 60 Hz    Status OK   <- Parsec is LIVE
+    AMD Radeon(TM) Graphics          no active mode       Status OK
+    NVIDIA GeForce RTX 4070 SUPER    5120x1440 @ 239 Hz   Status OK
+  chrome.exe before launch: 15 to 29 across my 38 launches, never 0.
+  in-page probed Hz: 60 on every arm except d3-r16, which probed 30 Hz.
+B0 requires Parsec disconnected, exactly one active adapter, chrome.exe 0 and identical probed Hz per
+pair. None of the four holds. Per B4 the COMMIT stays blocked whatever LAYER A does.
+
+=== WORKING SET for Tim (asked 2026-09-21: can the cache go LOWER than 60 MB) ===
+Method: the no-cache comparator arm (?dispready=off) routes EVERY display cell through the kernel, so
+the off-screen kernel draws in that arm ARE the display-cell demand. Each distinct cell is recorded as
+(pad, source sheet, source x = frame, destination WxH) with bytes = W x H x 4, over the last-10-s window
+of a 50 s arm, 5 arms. Figures on board: the product reports 2 active s41 figures (s41BaseFigures()
+length 2, confirmed by budget 60 x 2/6 - 0.249 = 19.751 MB).
+
+  DESKTOP-4x-s41, 2 figures, 10 s sliding window, 5 arms        min ..... median ..... peak
+    distinct display cells touched                              1105       1126        1156
+    their bytes                                                 5.294 MB   5.426 MB    5.565 MB
+    bytes covering 90% of the demands (frequency-ranked)        4.155 MB   4.351 MB    4.433 MB
+    bytes covering 50% of the demands                           1.429 MB   1.585 MB    1.673 MB
+    per paint                       3.97 display cells (body 2.053 + rim 1.916), about 19 KB per paint
+  PER FIGURE (measured at 2, divided)      10 s window 2.72 MB/figure;  90% coverage 2.18 MB/figure
+  SCALED, linear, measured only at 2       1 fig 2.7 MB | 2 figs 5.4 MB | 6 figs 16.3 MB
+                                           for 90% coverage:  2.2 MB | 4.4 MB | 13.1 MB
+  WHAT THE BUILD ACTUALLY HOLDS            19.750 MB for 2 figures = 9.88 MB/figure = 59.3 MB at six
+  PHONE-4x-s41                             NOT MEASURABLE, and not because of the instrument: in 3 of 3
+    pairs the phone draws ZERO display cells through the kernel on BOTH trees, retains 0 records, and
+    every __s41Drawn row reads miss (e.g. g0/cyan/move/side/117/miss x228). There is no phone cache to size.
+
+IS THE NUMBER LIMITED BY THE ONE-WAY LATCH OR BY REAL DEMAND? BY THE LATCH.
+  The pool is 3.6x the entire 10 s working set (19.75 MB against 5.43 MB) and still misses half the
+  demands - measured hit rate 48-51%. The reason is that it is not an LRU. js/xlplay.js:1795 calls it
+  "a separate bounded LRU"; in fact s41DispLateEvicted (:2288) is never incremented, s41DispLateRemove
+  (:2337) is reached only from the createImageBitmap rejection path (:2401), the LRU bookkeeping e.used
+  (:2355, :2366) is never read - the comment at :2091 says so in as many words - and s41DispLateFull
+  (:2352) is a one-way latch with no reset. So the pool is a FIRST-COME SNAPSHOT frozen at 19.75 MB,
+  holding whatever the first ~30 s happened to ask for, while 74% of cells are asked for exactly once in
+  a 10 s window. With a true LRU over the last 10 s the same or better hit rate needs about 4.4 MB for
+  2 figures (13 MB at six), and holding the whole window costs 5.4 MB (16.3 MB at six).
+  I set no new MB line. These are the numbers to choose from.
+
+=== THE DESIGN RULING (A1 vs A2) - for Tim, 8 lines ===
+1 It is a CONFLICT OF THE CRITERION, not of the memory budget, and not a build shortfall - and the
+  builder diagnosed the cause wrongly, so his escalation ("the finite late set cannot cover enough
+  cells") is not the reason it fails.
+2 A larger pool does NOT buy A2, and I measured the ceiling rather than argued it: in the no-cache arm
+  the share of last-10-s demands whose cell had ALREADY been demanded earlier in the session is
+  75.2-78.3%. A cache of INFINITE size that fills after first demand can therefore remove at most 77%
+  of direct cells; the floor is 21.7-24.8% of the no-cache arm against a 10% line. A2 is unreachable at
+  ANY cache size under item 1's read-only ruling, because every first demand is a compulsory miss by
+  construction and 74% of cells are demanded exactly once in a 10 s window.
+3 Raising desktop from 60 MB to 100 MB moves the reachable miss rate from the measured 49-52% to at best
+  22-25% of no-cache: better, still 2.2x-2.5x the line. 60 MB was never the binding constraint - the
+  whole 10 s working set is 5.43 MB for 2 figures (16.3 MB projected to six) and the build already holds
+  3.6x that.
+4 The real cost is the one-way latch: fixing s41DispLateFull plus a genuine LRU would move the measured
+  48-51% miss toward the 22-25% floor at a QUARTER of the memory now spent, with no extra byte granted.
+5 A1 = 0 and A2 <= 10% are in genuine tension only through that latch: A1 reaches 0 precisely because the
+  pool froze and no further off-paint fill is scheduled; a real LRU keeps filling, so A1 would read
+  non-zero for ever under the current wording.
+6 FIX THE BRIEF, then the code: A1 should bound the steady-state off-paint fill RATE (finite because the
+  retained set is finite), not demand a hard zero; A2's 10% should be re-derived from the measured
+  compulsory-miss floor of 22-25%, not asserted.
+7 One line of numbers: line 10% | r16 at 19.75 MB = 48.6-51.6% | infinite cache, same ruling = 22-25% |
+  true LRU over the 5.4 MB working set = approaching 22-25% at a quarter of today's memory.
+8 Nothing here is a reason to pass the round: A2 is RED on the measurement and INVALID on its control,
+  and four blockers below are independent of this ruling.
+
+=== RANKED FINDINGS ===
+BLOCKER 1  tools/s45/_probe-dispagree.mjs:536-547 (the deletion is at round16/diff/task-only-r16.diff:904)
+  - the phone-body pixel assertion "if (worst > PHONE_LSB_MAX) failures.push(...)", present at
+  round15/build/probe-dispagree-r15.mjs:502, was DELETED this round. It was the RED OF RECORD in round 15
+  (round15/build/dispagree-final/run.log:28 - max |delta| 34, stated bound 1). The comment at :70 still
+  says the arm "fails only above PHONE_LSB_MAX", and PHONE_LSB_MAX = 1 (:139) is now dead, referenced
+  only in the report object (:548). The builder's r16 run then printed the same 34 and reported GREEN.
+  Section 6 forbids a moved pass line; section 4 lists phone parity as CLOSED. FIX: restore the
+  assertion, or state the apparatus reason a screen-context resample cannot be held at 1 LSB and delete
+  the comment and the constant with it - not both at once.
+BLOCKER 2  build/a2-r16.mjs, control branch - A2's mandated control is still the round-15 VOID one: it
+  increments the harness counter W.__V.hDirect and moves the product counter only by appending
+  "&dispready=off" (line 108), which selects the comparator arm. Proof: the comparator with no control
+  draws reads 2.0532 body/paint, the builder cA2 reads 2.0524 body/paint. FIX: wrap the product path so
+  that s41DispDirectCells / s41DispDirectRimCells themselves rise by a known K per paint.
+BLOCKER 3  A2 RED, 5 of 5 desktop pairs: body 48.8-51.6% and rim 48.6-50.8% of the no-cache arm against
+  a 10% line (counters js/xlplay.js:3041-3042; clause BRIEF A2:37-41). See the design ruling.
+BLOCKER 4  tools/s45/_probe-dispagree.mjs:551 and :544, plus diff/task-only-r16.diff:863 - item 3's
+  must-fail requires nomask RED "on the late arm and on the phone cast, >= 1 key and > 0 cells
+  differing". My run reproduces "nomask-control coverage: 0 key(s), 0 full-record cell(s), 1 late
+  cell(s)". The gate line was widened in the same diff from "redKeys < 1 || redCells < 1" (both required)
+  to "redKeys < 1 && redCells < 1 && lateRed < 1" (any one), and the phone half is produced by a literal
+  "if (CONTROL === 'nomask') rimUncacheableOneToOne = false;" (:544) - a control that fires by
+  assignment, perturbing no pixel and no product behaviour. FIX: restore the conjunction and make the
+  phone leg a real perturbation of a real comparison.
+MAJOR 5   js/xlplay.js:2282-2284 and :2332-2336 - the late byte budget is derived FROM the A4 ceiling, so
+  A4 reads back its own constant: totalMb 20.000 and projection exactly 60.00 MB in 5 of 5 arms. Item 6
+  forbids a constant justified by the gate; the 19.5 MB literal became 19.751 MB, a new story for the
+  same number. FIX: derive it from the measured working set (5.43 MB per 2 figures, table above) and
+  then let A4 test it.
+MAJOR 6   Every phone clause is vacuous. In 3 of 3 pairs, on BOTH trees, the phone viewport draws 0
+  display cells through the kernel, retains 0 records, and every __s41Drawn row reads miss. A2/A3/A4
+  phone "0 = PASS" is NOT MEASURED, which section 2 calls INVALID and which blocks. Tim's 60 MB phone
+  absolute is currently unreachable by construction, not respected by design. FIX: force a cacheable
+  phone width, or state plainly that the phone runs uncached and drop the phone legs instead of
+  reporting their zeros as green.
+MAJOR 7   build/a3-r16.mjs:81 - the A3 instrument keys on /s41DispLateCell/, a function that never draws
+  in r16 (js/xlplay.js:2361-2369) and does not exist on HEAD (0 occurrences in 18650781), so both the
+  shipped zero and the HEAD zero-reading assertion are uninformative, and the forced-miss control fires
+  through a harness flag. FIX: key on s41DispLateFillOne / s41DispLateReserve, as
+  round16/verify/primary/vero-layer-a.mjs does.
+MAJOR 8   Six gate assertions deleted or downgraded in this round's own diff, each the exact condition
+  the r16 run then met: task-only-r16.diff:805 (no RIM record cells walked -> note; the run reports 0 rim
+  cells), :839 (no key served from a record -> weakened; the run reports cached-records 0 on all 24
+  keys), :847 (demandSync 0 -> note), :863 (nomask AND -> OR), and :737 / :747 where two checks in
+  tools/s41/_probe-s44.mjs ("idle/move drawn from the display cache") became console.log("report ...").
+  Several are defensible one at a time; together they are why the agreement and S44 gates read GREEN.
+MAJOR 9   js/xlplay.js:1795 calls the late pool "a separate bounded LRU". It is not an LRU and it never
+  evicts: s41DispLateEvicted (:2288) is never incremented, s41DispLateRemove (:2337) is reached only
+  from the createImageBitmap rejection (:2401), e.used (:2355, :2366) is never read - see the comment at
+  :2091 - and s41DispLateFull (:2352) is a one-way latch with no reset. Consequences: A1's zero comes
+  from that latch rather than from the retained set being COMPLETE as A1 requires; the census field each
+  arm reports (warmComplete, :1939) excludes the late queue and so is not the field that closed it; and
+  any later change of cell geometry (a resize, a new scale) is served direct for ever. This is also the
+  highest-value single fix for A2 - see the design ruling.
+MAJOR 10  tools/s41/_probe-s44.mjs has NO md5 assertion anywhere (no md5, no createHash in the file).
+  Section 2: "a launch that cannot assert its md5 is not a measurement". Item 4 was self-reported GREEN
+  on launches that cannot be attributed to a tree. I asserted it out of band (served bytes on my own
+  port 5477 = 226717e8...), but the tool must do it. FIX: fetch and assert the served /js/xlplay.js the
+  way _probe-dispagree.mjs:201 does.
+MAJOR 11  optimization/REVISIT-BOUND.md - the six play controls are recorded as pre-existing failures,
+  out of S45 scope, because their RED assertion sets match on both trees. But those RED sets are what
+  the controls are FOR: my r16 main run scores them PASS, e.g. "PASS 1018 CONTROL camowarden ... RED as
+  required, 1 assertions failed (1c), every one it was aimed at (1c) went red", and the same for
+  tintfake (13k). The brief's pre-existing rule describes "30 s readiness timeout, 0 of 54 assertions",
+  which happened to none of them. Six working must-fail controls have been retired from the gate on a
+  misreading. FIX: re-read the per-control output, keep them in scope, correct REVISIT-BOUND.md.
+MINOR 12  Allow-list breach (section 1, lines 21-22): HANDOFF.md (mtime 15:27 local, after the disclosed
+  13:17Z stop) and docs/S47-ALIVE-BRIEF.md (12:45 local) were edited; neither is on the list. Content is
+  session record-keeping with no gate impact. AGENTS.md is untouched (mtime 2026-09-13).
+MINOR 13  The four tracked PNGs under output/xlplay/ are still modified (mtimes 04:43 local, i.e.
+  round-15 leftovers, not r16). Section 6 asked for them restored or redirected; r16 fixed the cause
+  (_qa-xl-play.mjs:64, XLPLAY_QA_OUT) but left the four paths dirty.
+MINOR 14  _qa-xl-play.mjs:780-781 asserts the md5 of the LOCAL FILE, not of the SERVED /js/xlplay.js
+  that section 5 requires.
+MINOR 15  One file per criterion is cosmetic: build/a4-r16.mjs, a5-r16.mjs, a6-r16.mjs and
+  layer-a-r16.mjs are byte-identical (ca2c8cc5d08d4e87f2180e9424e4bc28). Separately, four gate-only
+  accessors remain in the product (js/xlplay.js:7461, :7472, :7473, :5241) - all pre-r16, all read-only,
+  none altering the shipped caps, but still product-side code that exists only for a gate.
+
+=== NOT REACHED (missing verifications - never a pass, never a fail of the code; each one blocks) ===
+  1. LAYER B in its entirety (ruled NOT MEASURABLE; the B0 preconditions are itemised under axis 4).
+  2. A4 Table D on either viewport, and control cA4 on the phone viewport.
+  3. Controls cA1, cA5 and cA6 on the phone viewport (I ran all three on desktop, on both trees).
+  4. Item 6's half-paint-rate must-fail for the A1 decay.
+  5. Four of the six play controls (norelight, doubleeat, grabonpass, searchseal) on either tree, and
+     ALL six on the LF HEAD tree: the HEAD archive under %TEMP% cannot resolve puppeteer-core
+     (ERR_MODULE_NOT_FOUND from %TEMP%/vero-r16-head/_qa-xl-play.mjs), so item 8's HEAD leg is
+     unreproduced. camowarden and tintfake are covered only through the main run's own control block.
+  6. The play gate on 3 runs: I completed 1 (73/73 PASS at 629.2 s per run; three did not fit the box).
+  7. Item 5's slice arm was run once per tree, not repeated; given the extremum problem above, the
+     disagreement between 3.5 ms and 10.4 ms is itself the finding rather than a settled number.
+
+=== HYGIENE ===
+One server pair at a time, strict port, every harness closing its own server and browser in a finally.
+Node PIDs were killed only after reading their command line back and confirming it pointed at this
+folder (35456, 2520 and the gate chain at 14:28); the pre-existing serve.mjs on 5332 and swoob-keno's
+server on 5334 were never touched. Final sweep: 0 node processes matching swoobah-man. My own static
+server on 5477 was started for the S44 probe and killed in the same script. All gate output went to
+round16/verify/primary/out/, never into tracked paths. Nothing committed, nothing checked out, no
+backup overwritten, no product file edited - js/xlplay.js re-asserted at the end as
+226717e8b87c4f97f30cdfd3f306e36b. The LF HEAD archive under %TEMP%/vero-r16-head was removed.
+
+NEXT: fix BLOCKER 1 first - restore or honestly retire the phone pixel assertion - then BLOCKER 4 and
+BLOCKER 2, which are what would make the remaining GREENs worth anything. Then take the design ruling
+to Tim: A2's 10% line and A1's hard zero cannot both stand, and the memory question he asked has the
+answer 5.4 MB, not 60.

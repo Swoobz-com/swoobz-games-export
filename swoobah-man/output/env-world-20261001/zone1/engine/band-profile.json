@@ -1,0 +1,90 @@
+{
+ "what": "mean flow weight with flowExclude divided by the weight without it, by distance (plate px) to the nearest cobble body pixel; only pixels where the flow exists without the exclude (mask >= 40)",
+ "rows": [
+  {
+   "dist_px": "0-2",
+   "pixels": 2179,
+   "flowWeight_ratio": 0.0
+  },
+  {
+   "dist_px": "2-4",
+   "pixels": 529,
+   "flowWeight_ratio": 0.001
+  },
+  {
+   "dist_px": "4-6",
+   "pixels": 506,
+   "flowWeight_ratio": 0.021
+  },
+  {
+   "dist_px": "6-8",
+   "pixels": 457,
+   "flowWeight_ratio": 0.089
+  },
+  {
+   "dist_px": "8-10",
+   "pixels": 500,
+   "flowWeight_ratio": 0.239
+  },
+  {
+   "dist_px": "10-12",
+   "pixels": 465,
+   "flowWeight_ratio": 0.455
+  },
+  {
+   "dist_px": "12-14",
+   "pixels": 518,
+   "flowWeight_ratio": 0.687
+  },
+  {
+   "dist_px": "14-16",
+   "pixels": 491,
+   "flowWeight_ratio": 0.867
+  },
+  {
+   "dist_px": "16-18",
+   "pixels": 524,
+   "flowWeight_ratio": 0.961
+  },
+  {
+   "dist_px": "18-20",
+   "pixels": 562,
+   "flowWeight_ratio": 0.994
+  },
+  {
+   "dist_px": "20-22",
+   "pixels": 593,
+   "flowWeight_ratio": 1.0
+  },
+  {
+   "dist_px": "22-24",
+   "pixels": 583,
+   "flowWeight_ratio": 1.0
+  },
+  {
+   "dist_px": "24-26",
+   "pixels": 661,
+   "flowWeight_ratio": 1.0
+  },
+  {
+   "dist_px": "26-28",
+   "pixels": 662,
+   "flowWeight_ratio": 1.0
+  },
+  {
+   "dist_px": "28-30",
+   "pixels": 690,
+   "flowWeight_ratio": 1.0
+  },
+  {
+   "dist_px": "30-32",
+   "pixels": 672,
+   "flowWeight_ratio": 1.0
+  }
+ ],
+ "lavaPixelsInTheWindow": 12568,
+ "pixelsWithLessThanHalfTheFlow": 2609,
+ "pixelsWithLessThan5pctOfTheFlow": 1375,
+ "share_lessThanHalf": 0.208,
+ "share_lessThan5pct": 0.109
+}

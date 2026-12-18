@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SWOOBAH MAN · SOUND AUDITION (r4b)</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #08070b; color: #d8d6e0; font: 14px/1.5 ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 15px; letter-spacing: .16em; margin: 0 0 4px; }
+  p { color: #b9b4c8; margin: 0 0 14px; }
+  .k { font-size: 11px; letter-spacing: .14em; color: #6c6880; margin: 22px 0 8px; }
+  .row { display: flex; align-items: center; gap: 12px; padding: 6px 0; border-bottom: 1px solid #1a1722; }
+  .row span { color: #8f8aa3; font-size: 12.5px; }
+  button { font: inherit; letter-spacing: .1em; color: #d8d6e0; background: #16131d; border: 1px solid #2e2a3a;
+    border-radius: 4px; padding: 0 14px; min-height: 44px; min-width: 150px; cursor: pointer; text-align: left; }
+  button:active { transform: scale(.96); }
+  button:focus-visible { outline: 2px solid #00f0ff; outline-offset: 2px; }
+  #sw[aria-pressed=false] { color: #6c6880; text-decoration: line-through; }
+  #now { color: #ffd166; min-height: 1.5em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>SWOOBAH MAN · SOUND AUDITION</h1>
+  <p>Every sound is synthesised live by <code>xlsfx.js</code> next to this page, a byte copy of the file the game loads. Nobody who built it could hear it: judge it on a phone speaker and on headphones, at the volume you would play at.</p>
+  <div class="row"><button id="sw" type="button" aria-pressed="true">SOUND</button><span>on/off, the same switch as the game (N key there)</span></div>
+  <div id="now" aria-live="polite"></div>
+  <div class="k">ONE CUE</div>
+  <div id="cues"></div>
+  <div class="k">IN CONTEXT</div>
+  <div class="row"><button type="button" id="dots">DOTS 8/S</button><span>the dot tick at 8 per second for 5 s: does it tire the ear?</span></div>
+  <div class="row"><button type="button" id="cash">ROUND · CASH</button><span>a real bot round (15 s): commit, dots, a fake warden, rope, cash-out</span></div>
+  <div class="row"><button type="button" id="catch">ROUND · CATCH</button><span>a real bot round (18 s): strikes, rope, the lunge, the catch, then silence</span></div>
+</main>
+<script src="xlsfx.js"></script>
+<script>
+(function () {
+  var X = window.SwoobahXLSfx, SEQ = {"cash":[[0.017,"playStart"],[0.15,"playDot"],[0.283,"playDot"],[0.417,"playDot"],[0.567,"playDot"],[0.8,"playStep"],[1.05,"playStep"],[1.2,"playWithdraw"],[1.3,"playStep"],[1.55,"playStep"],[1.683,"playDot"],[1.817,"playDot"],[1.967,"playDot"],[2.1,"playDot"],[2.233,"playDot"],[2.383,"playDot"],[2.383,"playRopeDrop"],[2.517,"playDot"],[2.65,"playDot"],[2.8,"playDot"],[2.95,"playDot"],[3.083,"playDot"],[3.217,"playDot"],[3.367,"playDot"],[3.5,"playDot"],[3.633,"playDot"],[3.783,"playDot"],[3.917,"playDot"],[4.05,"playDot"],[4.2,"playDot"],[4.35,"playDot"],[4.483,"playDot"],[4.617,"playDot"],[4.767,"playDot"],[4.9,"playDot"],[5.033,"playDot"],[5.183,"playDot"],[5.317,"playDot"],[5.45,"playDot"],[5.6,"playDot"],[5.733,"playDot"],[5.867,"playDot"],[6.017,"playDot"],[6.15,"playDot"],[6.283,"playDot"],[6.433,"playDot"],[6.567,"playDot"],[6.567,"playRopeLive"],[9.083,"playDot"],[9.217,"playDot"],[9.35,"playDot"],[9.5,"playDot"],[9.633,"playDot"],[9.767,"playDot"],[9.917,"playPower"],[10.05,"playDot"],[10.183,"playDot"],[10.333,"playDot"],[10.467,"playDot"],[10.6,"playDot"],[10.75,"playDot"],[10.883,"playDot"],[11.017,"playDot"],[11.167,"playDot"],[11.3,"playDot"],[11.433,"playDot"],[11.583,"playDot"],[11.817,"playStep"],[12.067,"playStep"],[12.217,"playWithdraw"],[12.317,"playStep"],[12.567,"playStep"],[12.7,"playDot"],[12.833,"playDot"],[12.983,"playDot"],[13.117,"playDot"],[13.25,"playDot"],[13.4,"playDot"],[13.633,"playStep"],[13.883,"playStep"],[14.033,"playWithdraw"],[14.133,"playStep"],[14.383,"playStep"],[14.517,"playDot"],[14.65,"playDot"],[14.8,"playDot"],[14.933,"playDot"],[15.067,"playDot"],[15.217,"playCashout"]],"catch":[[0.017,"playStart"],[0.15,"playDot"],[0.283,"playDot"],[0.417,"playDot"],[0.567,"playDot"],[0.7,"playDot"],[0.833,"playDot"],[0.833,"playStrike"],[0.983,"playDot"],[1.117,"playDot"],[1.25,"playDot"],[1.4,"playDot"],[1.4,"playRopeDrop"],[1.533,"playDot"],[1.667,"playDot"],[1.817,"playDot"],[1.95,"playDot"],[2.083,"playDot"],[2.083,"playStrike"],[2.233,"playDot"],[2.367,"playDot"],[2.5,"playDot"],[2.65,"playDot"],[2.783,"playDot"],[2.933,"playDot"],[3.067,"playDot"],[3.2,"playDot"],[3.35,"playDot"],[3.483,"playDot"],[3.617,"playDot"],[3.767,"playDot"],[3.9,"playDot"],[4.033,"playDot"],[4.183,"playDot"],[4.333,"playDot"],[4.467,"playDot"],[4.6,"playDot"],[4.6,"playStrike"],[4.75,"playDot"],[4.883,"playDot"],[5.017,"playDot"],[5.167,"playDot"],[5.3,"playDot"],[5.433,"playDot"],[5.583,"playDot"],[5.717,"playDot"],[5.85,"playDot"],[6,"playDot"],[6.233,"playStep"],[6.483,"playStep"],[6.633,"playWithdraw"],[6.733,"playStep"],[6.983,"playStep"],[7.233,"playDot"],[7.367,"playDot"],[7.5,"playDot"],[7.65,"playDot"],[7.783,"playDot"],[8.483,"playDot"],[8.617,"playDot"],[8.75,"playDot"],[8.9,"playDot"],[9.033,"playDot"],[9.167,"playDot"],[9.317,"playDot"],[9.317,"playRopeLive"],[9.45,"playDot"],[9.583,"playDot"],[9.733,"playDot"],[9.867,"playDot"],[10,"playDot"],[10.15,"playDot"],[10.283,"playDot"],[10.417,"playDot"],[10.567,"playDot"],[10.7,"playDot"],[10.833,"playDot"],[10.983,"playDot"],[11.117,"playDot"],[11.25,"playDot"],[11.4,"playDot"],[11.533,"playDot"],[11.667,"playDot"],[11.817,"playDot"],[11.95,"playDot"],[12.083,"playDot"],[12.233,"playDot"],[12.367,"playDot"],[12.5,"playDot"],[12.65,"playDot"],[12.783,"playDot"],[12.917,"playPower"],[14.583,"playDot"],[14.733,"playDot"],[14.867,"playDot"],[14.867,"playStrike"],[15,"playDot"],[15.15,"playDot"],[15.283,"playDot"],[15.433,"playDot"],[15.85,"playDot"],[15.983,"playDot"],[16.117,"playDot"],[16.267,"playDot"],[16.4,"playDot"],[16.533,"playDot"],[17.1,"playDot"],[17.233,"playDot"],[17.367,"playDot"],[17.517,"playDot"],[17.75,"playStep"],[18,"playStep"],[18.15,"playLunge"],[18.217,"playCatch"]]}, timers = [];
+  var CUES = [
+    ['playStart', 'ROUND START', 'commit: a lantern hatch and an open fifth, once'],
+    ['playDot', 'DOT', 'one pellet; four near-identical pitches in a fixed cycle'],
+    ['playPower', 'POWER PELLET', 'a lava breath swelling up, no chime'],
+    ['playRopeDrop', 'ROPE DROP', 'hemp sliding down, then a wooden knock'],
+    ['playRopeLive', 'ROPE LIVE', 'one brass lantern bell'],
+    ['playCashout', 'CASH-OUT', 'the only bloom; identical for every amount'],
+    ['playStrike', 'GHOST STRIKE', 'a padded body blow, no sting'],
+    ['playStep', 'WARDEN STEP', 'stone footfall; identical for a fake and a real approach'],
+    ['playSearch', 'WARDEN SEARCH', 'a low held breath while he looks'],
+    ['playLunge', 'WARDEN LUNGE', 'one air rush'],
+    ['playCatch', 'CATCH', 'one impact, a hard stop, then silence'],
+    ['playWithdraw', 'WARDEN WITHDRAW', 'the air settling; no relief motif']];
+  var sw = document.getElementById('sw'), now = document.getElementById('now');
+  function stop() { while (timers.length) clearTimeout(timers.pop()); now.textContent = ''; }
+  function play(name, label) { if (!X.on()) return; X.unlock(); X[name](); now.textContent = label; }
+  function run(list, label) {
+    stop(); if (!X.on()) return; X.unlock(); now.textContent = label;
+    list.forEach(function (e) { timers.push(setTimeout(function () { if (X.on()) X[e[1]](); }, e[0] * 1000)); });
+    timers.push(setTimeout(function () { now.textContent = ''; }, list[list.length - 1][0] * 1000 + 1200));
+  }
+  var box = document.getElementById('cues');
+  CUES.forEach(function (c) {
+    var r = document.createElement('div'), b = document.createElement('button'), s = document.createElement('span');
+    r.className = 'row'; b.type = 'button'; b.textContent = c[1]; s.textContent = c[2];
+    b.addEventListener('click', function () { play(c[0], c[1]); });
+    r.appendChild(b); r.appendChild(s); box.appendChild(r);
+  });
+  var dots = []; for (var i = 0; i < 40; i++) dots.push([i * 0.125, 'playDot']);
+  document.getElementById('dots').addEventListener('click', function () { run(dots, 'DOTS 8/S'); });
+  document.getElementById('cash').addEventListener('click', function () { run(SEQ.cash, 'ROUND · CASH'); });
+  document.getElementById('catch').addEventListener('click', function () { run(SEQ.catch, 'ROUND · CATCH'); });
+  sw.setAttribute('aria-pressed', String(X.on()));
+  sw.addEventListener('click', function () { var on = X.toggle(); sw.setAttribute('aria-pressed', String(on)); if (!on) stop(); });
+})();
+</script>
+</body>
+</html>

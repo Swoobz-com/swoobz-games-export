@@ -1,0 +1,1865 @@
+{
+ "md5": "bec92b17259922372bfab3151071be05",
+ "tag": "v7d",
+ "rows": [
+  {
+   "list": "m",
+   "i": 0,
+   "n": "HUGE rows.ph=1.7976931348623157e308",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (pool P03.rows.ph = 1.7976931348623157e+308)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 1,
+   "n": "HUGE rows.ph=-1.7976931348623157e308",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (pool P03.rows.ph = -1.7976931348623157e+30)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 2,
+   "n": "HUGE rows.phx=1.7976931348623157e308",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (pool P03.rows.phx = 1.7976931348623157e+30)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 3,
+   "n": "HUGE rows.phx=-1.7976931348623157e308",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (pool P03.rows.phx = -1.7976931348623157e+3)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 4,
+   "n": "HUGE cols.ph=1.7976931348623157e308",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (pool P03.cols.ph = 1.7976931348623157e+308)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 5,
+   "n": "HUGE cols.ph=-1.7976931348623157e308",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (pool P03.cols.ph = -1.7976931348623157e+30)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 6,
+   "n": "HUGE cols.phy=1.7976931348623157e308",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (pool P03.cols.phy = 1.7976931348623157e+30)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 7,
+   "n": "HUGE cols.phy=-1.7976931348623157e308",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (pool P03.cols.phy = -1.7976931348623157e+3)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 8,
+   "n": "ph=1e308 (x1.7 still finite)",
+   "e": "accept",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (pool P03.rows.ph = 1e+308 (allowed -100000)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 9,
+   "n": "ph=1.06e308 (x1.7 overflows)",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (pool P03.rows.ph = 1.06e+308 (allowed -100)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 10,
+   "n": "ph=1e9",
+   "e": "accept",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (pool P03.rows.ph = 1000000000 (allowed -10)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 11,
+   "n": "depthRow=1.79e308",
+   "e": "accept",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 12,
+   "n": "STR groups.F-N1.t2Mul",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (groups.F-N1.t2Mul = \"1.35\" (allowed 1..4)))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 13,
+   "n": "STR capGlowScale",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (groups.F-N1.capGlowScale = \"0.34\" (allowed)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 14,
+   "n": "STR capGlowRadius",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (groups.F-N1.capGlowRadius = \"0.7\" (allowed)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 15,
+   "n": "STR periodMul",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (groups.F-N1.periodMul = \"1.55\" (allowed 0.)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 16,
+   "n": "STR S15 amp_px",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (layer S15.motion.amp_px = \"2\" (allowed 0..)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 17,
+   "n": "STR S15 tilt_deg",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (layer S15.motion.tilt_deg = \"6\" (allowed 0)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 18,
+   "n": "STR S15 hz",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (layer S15.motion.hz = \"0.1\" (allowed 0..0.)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 19,
+   "n": "STR stem period_s",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (layer FB-stemA.motion.period_s = \"6\" (allo)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 20,
+   "n": "STR pivot[0]",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (layer S15.pivot))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 21,
+   "n": "STR layer x",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (layer FB-stemB.x = \"100\" (allowed -256..30)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 22,
+   "n": "STR box[0]",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (box))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 23,
+   "n": "STR vent x",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (vent ST2.x = \"880\" (allowed -256..3008)))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 24,
+   "n": "STR vent clampX[1]",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (vent ST2.clampX must be [min, max] around )",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 25,
+   "n": "STR vent glowAlpha",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (vent ST2.glowAlpha = \"0.09\" (allowed 0..1))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 26,
+   "n": "STR vent phaseMs",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (vent ST2.phaseMs = \"0\" (allowed 0..600000))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 27,
+   "n": "STR event x",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (event E1.x = \"589\" (allowed -256..3008)))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 28,
+   "n": "STR firstMs",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (event E1.firstMs = \"2300\" (allowed 0..6000)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 29,
+   "n": "STR periodMs",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (event E1.periodMs = \"9600\" (allowed 2000..)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 30,
+   "n": "STR jitterMs",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (event E1.jitterMs = \"900\" (allowed 0..3000)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 31,
+   "n": "STR sig n",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (event E1.sigs[0].n = \"4\" (allowed 1..12)))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 32,
+   "n": "STR sig swell",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (event E1.sigs[0].swell = \"900\" (allowed 1.)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 33,
+   "n": "STR riseMin",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (event E1.riseMin = \"77\" (allowed 1..400)))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 34,
+   "n": "STR dxMin",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (event E1.dxMin = \"-42\" (allowed -400..400))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 35,
+   "n": "STR spot r",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (event E1.flash.spots[0]))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 36,
+   "n": "STR spot weight",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (event E1.flash.spots[0]))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 37,
+   "n": "STR laneRect[0]",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (event E1.flash {spots, laneRect}))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 38,
+   "n": "STR rows.lam",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (pool P03.rows.lam = \"128\" (allowed 8..4000)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 39,
+   "n": "STR rows.per",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (pool P03.rows.per = \"15500\" (allowed 4000.)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 40,
+   "n": "STR rows.dir",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (pool P03.rows.dir must be 1 or -1))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 41,
+   "n": "STR rows.ax",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (pool P03.rows.ax))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 42,
+   "n": "STR cols.pery",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (pool P03.cols.pery = \"27000\" (allowed 4000)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 43,
+   "n": "STR bubblePeriod",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (pool P03.bubblePeriod = \"13800\" (allowed 1)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 44,
+   "n": "STR bubbleMaxR",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (pool P03.bubbleMaxR = \"9\" (allowed 0.5..40)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 45,
+   "n": "STR bubble x",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (pool P03.bubbles[0].x = \"1950\" (allowed -2)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 46,
+   "n": "STR bubble off",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (pool P03.bubbles[0].off = \"3400\" (allowed )",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 47,
+   "n": "STR pool phaseMs",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (pool P03.phaseMs = \"0\" (allowed 0..600000))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 48,
+   "n": "STR flowExclude dilate",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (mask P10.flowExclude[0].dilate = \"10\" (all)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 49,
+   "n": "t2Mul=1e999",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (groups.F-N1.t2Mul = null (allowed 1..4)))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 50,
+   "n": "vent glowAlpha=1e999",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (vent ST2.glowAlpha = null (allowed 0..1)))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 51,
+   "n": "rows.lam=1e999",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (pool P03.rows.lam = null (allowed 8..4000))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 52,
+   "n": "event x=1e999",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (event E1.x = null (allowed -256..3008)))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 53,
+   "n": "t2Mul=-1e999",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (groups.F-N1.t2Mul = null (allowed 1..4)))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 54,
+   "n": "vent glowAlpha=-1e999",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (vent ST2.glowAlpha = null (allowed 0..1)))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 55,
+   "n": "rows.lam=-1e999",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (pool P03.rows.lam = null (allowed 8..4000))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 56,
+   "n": "event x=-1e999",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (event E1.x = null (allowed -256..3008)))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 57,
+   "n": "t2Mul=null",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (groups.F-N1.t2Mul = null (allowed 1..4)))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 58,
+   "n": "vent glowAlpha=null",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (vent ST2.glowAlpha = null (allowed 0..1)))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 59,
+   "n": "rows.lam=null",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (pool P03.rows.lam = null (allowed 8..4000))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 60,
+   "n": "event x=null",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (event E1.x = null (allowed -256..3008)))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 61,
+   "n": "t2Mul=true",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (groups.F-N1.t2Mul = true (allowed 1..4)))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 62,
+   "n": "vent glowAlpha=true",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (vent ST2.glowAlpha = true (allowed 0..1)))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 63,
+   "n": "rows.lam=true",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (pool P03.rows.lam = true (allowed 8..4000))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 64,
+   "n": "event x=true",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (event E1.x = true (allowed -256..3008)))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 65,
+   "n": "t2Mul=[]",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (groups.F-N1.t2Mul = [] (allowed 1..4)))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 66,
+   "n": "vent glowAlpha=[]",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (vent ST2.glowAlpha = [] (allowed 0..1)))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 67,
+   "n": "rows.lam=[]",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (pool P03.rows.lam = [] (allowed 8..4000)))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 68,
+   "n": "event x=[]",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (event E1.x = [] (allowed -256..3008)))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 69,
+   "n": "t2Mul={}",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (groups.F-N1.t2Mul = {} (allowed 1..4)))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 70,
+   "n": "vent glowAlpha={}",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (vent ST2.glowAlpha = {} (allowed 0..1)))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 71,
+   "n": "rows.lam={}",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (pool P03.rows.lam = {} (allowed 8..4000)))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 72,
+   "n": "event x={}",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (event E1.x = {} (allowed -256..3008)))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 73,
+   "n": "ALL-MIN boundary values (inclusive)",
+   "e": "accept",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 74,
+   "n": "ALL-MAX boundary values (inclusive)",
+   "e": "accept",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 75,
+   "n": "layer x = -256 (min coord)",
+   "e": "accept",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 76,
+   "n": "layer x = 3008 (max coord)",
+   "e": "accept",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 77,
+   "n": "layer y = 1792",
+   "e": "accept",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 78,
+   "n": "layer x = 3008.0001",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (layer FB-stemB.x = 3008.0001 (allowed -256)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 79,
+   "n": "layer x = -256.0001",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (layer FB-stemB.x = -256.0001 (allowed -256)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 80,
+   "n": "layer x = 1e9",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (layer FB-stemB.x = 1000000000 (allowed -25)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 81,
+   "n": "t2Mul = 4.0000001",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (groups.F-N1.t2Mul = 4.0000001 (allowed 1..)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 82,
+   "n": "t2Mul = 0.9999999",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (groups.F-N1.t2Mul = 0.9999999 (allowed 1..)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 83,
+   "n": "capGlowScale = hi+1e-9",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (groups.F-N1.capGlowScale = 2.178649238 (al)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 84,
+   "n": "laneAlpha = 1.0000001",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (vent ST2.laneAlpha = 1.0000001 (allowed 0.)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 85,
+   "n": "laneAlpha = -0.0000001",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (vent ST2.laneAlpha = -1e-7 (allowed 0..1)))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 86,
+   "n": "laneAlpha = 0.5 (valid)",
+   "e": "accept",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 87,
+   "n": "jitterMs = -1",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (event E1.jitterMs = -1 (allowed 0..300000))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 88,
+   "n": "jitterMs = -0 (negative zero)",
+   "e": "accept",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 89,
+   "n": "empty zone (all lists empty, no box)",
+   "e": "accept",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 90,
+   "n": "cleanPatches missing",
+   "e": "accept",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 91,
+   "n": "layers = null",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (layers must be a list))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 92,
+   "n": "pools missing (lava masks remain)",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (lava mask P03 has no pools[] entry))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 93,
+   "n": "masks missing (pools remain)",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (pool P03 has no lava mask of that id))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 94,
+   "n": "wrong zone field: zone1",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (zone \"zone1\" is not the index id ztest))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 95,
+   "n": "wrong zone field: ztest2",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (zone \"ztest2\" is not the index id ztest))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 96,
+   "n": "zone field = 5",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (zone 5 is not the index id ztest))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 97,
+   "n": "zone field = null",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (zone null is not the index id ztest))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 98,
+   "n": "zone field = \"\"",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (zone \"\" is not the index id ztest))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 99,
+   "n": "zone field missing",
+   "e": "accept",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 100,
+   "n": "version 2",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (version 2))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 101,
+   "n": "version \"1\"",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (version \"1\"))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 102,
+   "n": "duplicate layer id",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (layers id FB-stemA repeats))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 103,
+   "n": "duplicate vent id",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (vents id ST2 repeats))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 104,
+   "n": "duplicate event id",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (events id E1 repeats))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 105,
+   "n": "duplicate pool id",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (pools id P03 repeats))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 106,
+   "n": "duplicate mask id",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (masks id P03 repeats))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 107,
+   "n": "duplicate patch id",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (cleanPatches id S15-under repeats))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 108,
+   "n": "layer id \"constructor\"",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (layers id constructor repeats))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 109,
+   "n": "layer id \"__proto__\"",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (layers id __proto__ repeats))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 110,
+   "n": "layer id with colon",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (layers[0].id))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 111,
+   "n": "group named __proto__ (own key)",
+   "e": "drop",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 112,
+   "n": "groups: unknown group",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (groups.NOPE names no layer group of this z)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 113,
+   "n": "groups: unknown key",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (groups.F-N1.t3Mul is not a group field))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 114,
+   "n": "groups = []",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (groups must be an object))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 115,
+   "n": "cap parent missing",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (layer FB-capA.parent undefined is not a st)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 116,
+   "n": "cap parent -> a cap",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (layer FB-capA.parent \"FB-capB\" is not a st)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 117,
+   "n": "ampScale on a cap",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (layer FB-capA.ampScale on a cap (only a st)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 118,
+   "n": "layer kind \"glow\"",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (layer S15.kind \"glow\"))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 119,
+   "n": "layer pass \"top\"",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (layer S15.pass \"top\"))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 120,
+   "n": "vent pass \"top\"",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (vent ST2.pass \"top\"))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 121,
+   "n": "vent clampX reversed",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (vent ST2.clampX must be [min, max] around )",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 122,
+   "n": "vent x outside clampX",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (vent ST2.clampX must be [min, max] around )",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 123,
+   "n": "reactsWith = string",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (event E1.reactsWith))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 124,
+   "n": "reactsWith -> a stem",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (event E1.reactsWith \"FB-stemA\" is not a st)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 125,
+   "n": "sigs = []",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (event E1.sigs))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 126,
+   "n": "event period < run + 2 jitter",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (event E1: period 5000 - 2 x |jitter 900| l)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 127,
+   "n": "event firstMs+offsetMs < 0",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (event E1: firstMs + offsetMs < 0))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 128,
+   "n": "flash laneRect off grid",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (event E1.flash.laneRect [0,0,58,29] is not)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 129,
+   "n": "flowExclude not a list",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (mask P03.flowExclude must be a list))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 130,
+   "n": "pools[0].rows missing",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (pool P03.rows))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 131,
+   "n": "pool without a lava mask",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (pool PXX has no lava mask of that id))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 132,
+   "n": "pool rows+cols amplitude > lane cut",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (pool P03: |rows.ax| + |cols.ax| = 12 excee)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 133,
+   "n": "bubbles = {}",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (pool P03.bubbles))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 134,
+   "n": "bubble period below swell+pop",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (pool P03.bubblePeriod = 1900 (allowed 1961)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 135,
+   "n": "sheet count 241",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (layer SN1.sheet.count = 241 (allowed 1..24)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 136,
+   "n": "sheet count 1.5",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (layer SN1.sheet.count))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 137,
+   "n": "ring.count != sheet.count",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (layer SN1.ring.count != sheet.count))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 138,
+   "n": "sheet pattern without %d",
+   "e": "drop",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (layer SN1.sheet dir / pattern))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 139,
+   "n": "file path traversal ../ (patch)",
+   "e": "drop",
+   "outcome": "accepted",
+   "reason": "",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 140,
+   "n": "bubbles x20000 (array size)",
+   "e": "accept",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (pool P03.bubbles has 20002 entries (max 64)",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 141,
+   "n": "sigs x3000 (array size)",
+   "e": "accept",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (event E1.sigs has 3007 entries (max 32)))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  },
+  {
+   "list": "m",
+   "i": 142,
+   "n": "events x40 in one zone",
+   "e": "accept",
+   "outcome": "dropped",
+   "reason": "ssets/env-world/ztest/manifest.json (events has 40 entries (max 12)))",
+   "z1ok": true,
+   "term": true,
+   "cbs": [
+    true
+   ]
+  }
+ ]
+}

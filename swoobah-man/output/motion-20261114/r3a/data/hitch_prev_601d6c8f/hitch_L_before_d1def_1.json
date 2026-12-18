@@ -1,0 +1,126 @@
+{
+ "label": "L_before_d1def_1",
+ "sigs": [],
+ "firsts": [],
+ "url": "http://127.0.0.1:5872/boardxl.html",
+ "cpu": 1,
+ "rows": {
+  "idle": {
+   "frames": 171,
+   "p50": 17.7,
+   "p99": 18.5,
+   "worst": 18.5,
+   "over50": 0
+  },
+  "ALL": {
+   "frames": 5213,
+   "p50": 17.6,
+   "p99": 18.5,
+   "worst": 124.1,
+   "over50": 4
+  },
+  "run": {
+   "frames": 3159,
+   "p50": 17.6,
+   "p99": 18.5,
+   "worst": 70,
+   "over50": 3
+  },
+  "warden-approach": {
+   "frames": 401,
+   "p50": 17.6,
+   "p99": 18.5,
+   "worst": 19.2,
+   "over50": 0
+  },
+  "warden-withdraw": {
+   "frames": 273,
+   "p50": 17.6,
+   "p99": 18.7,
+   "worst": 124.1,
+   "over50": 1
+  },
+  "celebrate": {
+   "frames": 143,
+   "p50": 17.6,
+   "p99": 18.6,
+   "worst": 18.6,
+   "over50": 0
+  },
+  "settled": {
+   "frames": 230,
+   "p50": 17.6,
+   "p99": 18.5,
+   "worst": 18.7,
+   "over50": 0
+  },
+  "ghost-strike": {
+   "frames": 796,
+   "p50": 17.6,
+   "p99": 18.6,
+   "worst": 20.7,
+   "over50": 0
+  },
+  "warden-search": {
+   "frames": 40,
+   "p50": 17.6,
+   "p99": 18.5,
+   "worst": 18.5,
+   "over50": 0
+  }
+ },
+ "spikes": [
+  {
+   "i": 173,
+   "ts": 5825.5,
+   "t0": 5830.9,
+   "tag": "run",
+   "heap": 7467918,
+   "upd": 0,
+   "bdraw": 1.4,
+   "pdraw": 2.5,
+   "dt": 53.6,
+   "heapPrev": 7467918
+  },
+  {
+   "i": 249,
+   "ts": 7204.5,
+   "t0": 7206.5,
+   "tag": "run",
+   "heap": 5416512,
+   "upd": 0,
+   "bdraw": 1.6,
+   "pdraw": 1.3,
+   "dt": 52.7,
+   "heapPrev": 5416512
+  },
+  {
+   "i": 410,
+   "ts": 10088.5,
+   "t0": 10091.6,
+   "tag": "warden-withdraw",
+   "heap": 4915418,
+   "upd": 0,
+   "bdraw": 2.4,
+   "pdraw": 5.5,
+   "dt": 124.1,
+   "heapPrev": 3942290
+  },
+  {
+   "i": 607,
+   "ts": 13673.7,
+   "t0": 13676.3,
+   "tag": "run",
+   "heap": 5013675,
+   "upd": 0,
+   "bdraw": 0.9,
+   "pdraw": 1.6,
+   "dt": 70,
+   "heapPrev": 3996254
+  }
+ ],
+ "longtasks": [],
+ "errs": [
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ]
+}

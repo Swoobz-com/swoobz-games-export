@@ -1,0 +1,200 @@
+{
+ "label": "L_before_p4def_1",
+ "sigs": [],
+ "firsts": [],
+ "url": "http://127.0.0.1:5883/boardxl.html",
+ "cpu": 4,
+ "rows": {
+  "idle": {
+   "frames": 171,
+   "p50": 17.6,
+   "p99": 18.8,
+   "worst": 35,
+   "over50": 0
+  },
+  "ALL": {
+   "frames": 2337,
+   "p50": 17.6,
+   "p99": 35.5,
+   "worst": 158.8,
+   "over50": 9
+  },
+  "run": {
+   "frames": 1575,
+   "p50": 17.6,
+   "p99": 35.4,
+   "worst": 88.8,
+   "over50": 6
+  },
+  "celebrate": {
+   "frames": 142,
+   "p50": 17.5,
+   "p99": 19,
+   "worst": 88,
+   "over50": 1
+  },
+  "settled": {
+   "frames": 209,
+   "p50": 17.6,
+   "p99": 35.6,
+   "worst": 36.6,
+   "over50": 0
+  },
+  "ghost-strike": {
+   "frames": 128,
+   "p50": 17.6,
+   "p99": 36,
+   "worst": 36,
+   "over50": 0
+  },
+  "warden-approach": {
+   "frames": 66,
+   "p50": 17.6,
+   "p99": 71.4,
+   "worst": 71.4,
+   "over50": 1
+  },
+  "warden-withdraw": {
+   "frames": 46,
+   "p50": 17.6,
+   "p99": 158.8,
+   "worst": 158.8,
+   "over50": 1
+  }
+ },
+ "spikes": [
+  {
+   "i": 173,
+   "ts": 6193.3,
+   "t0": 6215.9,
+   "tag": "run",
+   "heap": 8723337,
+   "upd": 0,
+   "bdraw": 5.2,
+   "pdraw": 3.6,
+   "dt": 87.2,
+   "heapPrev": 8723337
+  },
+  {
+   "i": 459,
+   "ts": 11294.1,
+   "t0": 11303.9,
+   "tag": "run",
+   "heap": 4062156,
+   "upd": 0,
+   "bdraw": 5.2,
+   "pdraw": 3.9,
+   "dt": 69.2,
+   "heapPrev": 4062156
+  },
+  {
+   "i": 1003,
+   "ts": 21017,
+   "t0": 21025.7,
+   "tag": "run",
+   "heap": 6360106,
+   "upd": 0.1,
+   "bdraw": 4.6,
+   "pdraw": 3.6,
+   "dt": 70.2,
+   "heapPrev": 6360106
+  },
+  {
+   "i": 1058,
+   "ts": 22040.7,
+   "t0": 22046.9,
+   "tag": "celebrate",
+   "heap": 5834168,
+   "upd": 0,
+   "bdraw": 5,
+   "pdraw": 1.1,
+   "dt": 88,
+   "heapPrev": 5834168
+  },
+  {
+   "i": 1585,
+   "ts": 31428.1,
+   "t0": 31506.8,
+   "tag": "warden-approach",
+   "heap": 5087137,
+   "upd": 0.6,
+   "bdraw": 4.9,
+   "pdraw": 16.8,
+   "dt": 71.4,
+   "heapPrev": 6745712
+  },
+  {
+   "i": 1601,
+   "ts": 31799.4,
+   "t0": 31810.1,
+   "tag": "warden-withdraw",
+   "heap": 6725678,
+   "upd": 0.3,
+   "bdraw": 5.6,
+   "pdraw": 7,
+   "dt": 158.8,
+   "heapPrev": 6725678
+  },
+  {
+   "i": 1723,
+   "ts": 34144.4,
+   "t0": 34197,
+   "tag": "run",
+   "heap": 7357426,
+   "upd": 0,
+   "bdraw": 14,
+   "pdraw": 6,
+   "dt": 51.7,
+   "heapPrev": 5238846
+  },
+  {
+   "i": 1724,
+   "ts": 34196.1,
+   "t0": 34233.3,
+   "tag": "run",
+   "heap": 7357426,
+   "upd": 0,
+   "bdraw": 18.2,
+   "pdraw": 5.7,
+   "dt": 52.9,
+   "heapPrev": 7357426
+  },
+  {
+   "i": 1725,
+   "ts": 34249,
+   "t0": 34332.9,
+   "tag": "run",
+   "heap": 4641910,
+   "upd": 0.1,
+   "bdraw": 6.3,
+   "pdraw": 6.1,
+   "dt": 88.8,
+   "heapPrev": 7357426
+  }
+ ],
+ "longtasks": [
+  [
+   17598.8,
+   53
+  ],
+  [
+   31428.1,
+   81
+  ],
+  [
+   34155.9,
+   54
+  ],
+  [
+   34264.6,
+   81
+  ],
+  [
+   44496.3,
+   51
+  ]
+ ],
+ "errs": [
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ]
+}

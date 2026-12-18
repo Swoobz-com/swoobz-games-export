@@ -1,0 +1,54 @@
+{
+ "trim": {
+  "a": 1.0,
+  "b": 0.0,
+  "k": 1.45,
+  "method": "quantile transfer to d14 pooled L*, d14 conditional a*b* x k, L* offset dl on mids",
+  "dl": 0.0
+ },
+ "pass1_ruling_ramp_pooled_quantile_dE00": 10.32,
+ "guns": {
+  "bl": {
+   "dE00_vs_carriage_wood": 6.3,
+   "d14_barrel_dE00_vs_carriage_wood": 9.4,
+   "barrel_px": 12410,
+   "edit_wood_removed_px": 1671,
+   "d14_sample_px": 14664,
+   "r2_mean_rgb": [
+    152.39999389648438,
+    93.80000305175781,
+    70.5999984741211
+   ],
+   "dE00_quantile_vs_d14_own_gun": 5.35,
+   "dE00_quantile_vs_d14_pooled": 5.36,
+   "dE00_meancolour_vs_d14_pooled": 3.98,
+   "dE00_vs_stone_746667": 15.75,
+   "dE00_vs_real_stone_ring": 16.07,
+   "r1_iron_dE00_vs_stone": 11.69,
+   "d14_own_barrel_dE00_vs_stone": 14.51,
+   "gate_d14_le8": "PASS",
+   "gate_stone_ge15": "PASS"
+  },
+  "br": {
+   "dE00_vs_carriage_wood": 8.81,
+   "d14_barrel_dE00_vs_carriage_wood": 11.4,
+   "barrel_px": 12293,
+   "edit_wood_removed_px": 307,
+   "d14_sample_px": 11601,
+   "r2_mean_rgb": [
+    153.6999969482422,
+    95.19999694824219,
+    71.30000305175781
+   ],
+   "dE00_quantile_vs_d14_own_gun": 6.46,
+   "dE00_quantile_vs_d14_pooled": 5.07,
+   "dE00_meancolour_vs_d14_pooled": 3.76,
+   "dE00_vs_stone_746667": 15.82,
+   "dE00_vs_real_stone_ring": 15.51,
+   "r1_iron_dE00_vs_stone": 12.18,
+   "d14_own_barrel_dE00_vs_stone": 11.23,
+   "gate_d14_le8": "PASS",
+   "gate_stone_ge15": "PASS"
+  }
+ }
+}

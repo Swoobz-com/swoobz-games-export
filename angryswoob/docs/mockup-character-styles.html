@@ -1,0 +1,502 @@
+<title>SWOOBBIRD — ten style directions</title>
+
+<style>
+  :root {
+    --orange:#f0a02e; --ground:#f4f1ea; --panel:#fff; --ink:#10262f;
+    --ink-soft:#4a6672; --ink-faint:#7e96a0; --rule:#d6e0e4; --rule-soft:#e7eef1;
+    --accent-ink:#a35f04;
+    --shadow:0 1px 2px rgba(16,38,47,.06), 0 8px 24px -12px rgba(16,38,47,.18);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --ground:#0b1e26; --panel:#102831; --ink:#e8f1f4; --ink-soft:#9db3bc;
+      --ink-faint:#6d8892; --rule:#1e3d48; --rule-soft:#17333d; --accent-ink:#f0a02e;
+      --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.6); }
+  }
+  :root[data-theme="dark"] { --ground:#0b1e26; --panel:#102831; --ink:#e8f1f4;
+    --ink-soft:#9db3bc; --ink-faint:#6d8892; --rule:#1e3d48; --rule-soft:#17333d;
+    --accent-ink:#f0a02e; --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.6); }
+  :root[data-theme="light"] { --ground:#f4f1ea; --panel:#fff; --ink:#10262f;
+    --ink-soft:#4a6672; --ink-faint:#7e96a0; --rule:#d6e0e4; --rule-soft:#e7eef1;
+    --accent-ink:#a35f04; --shadow:0 1px 2px rgba(16,38,47,.06), 0 8px 24px -12px rgba(16,38,47,.18); }
+
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--ground); color:var(--ink);
+    font:400 16px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing:antialiased; }
+  .wrap { max-width:1180px; margin:0 auto; padding:32px 20px 80px; }
+
+  .kicker { font-size:11.5px; letter-spacing:.15em; text-transform:uppercase; color:var(--ink-faint); font-weight:700; }
+  h1 { font-family:"Segoe UI Black","Franklin Gothic Heavy",Futura,Impact,sans-serif;
+    font-size:clamp(32px,5.4vw,52px); letter-spacing:-.04em; line-height:.92; margin:6px 0 12px; text-wrap:balance; }
+  h1 .o { color:var(--orange); }
+  .lede { color:var(--ink-soft); font-size:15.5px; max-width:68ch; margin:0 0 10px; }
+
+  .uniform { display:flex; gap:8px; flex-wrap:wrap; margin:22px 0 34px; padding:14px 16px;
+    background:var(--panel); border:1px solid var(--rule); border-radius:10px; box-shadow:var(--shadow); }
+  .uniform .t { font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-faint); font-weight:700; width:100%; }
+  .uniform span.chip { font-size:13px; padding:4px 10px; border-radius:999px; background:var(--rule-soft); color:var(--ink); font-weight:600; }
+
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(288px,1fr)); gap:16px; }
+  .card { background:var(--panel); border:1px solid var(--rule); border-radius:12px;
+    overflow:hidden; box-shadow:var(--shadow); display:flex; flex-direction:column; }
+  .card canvas { display:block; width:100%; height:auto; }
+  .meta { padding:13px 15px 15px; border-top:1px solid var(--rule); }
+  .meta .id { font-family:"Cascadia Mono","SF Mono",Consolas,monospace; font-size:11.5px; color:var(--ink-faint); letter-spacing:.06em; }
+  .meta h3 { font-family:"Segoe UI Black","Franklin Gothic Heavy",Futura,Impact,sans-serif;
+    font-size:16px; letter-spacing:-.01em; margin:3px 0 6px; }
+  .meta p { margin:0; font-size:13.5px; line-height:1.5; color:var(--ink-soft); }
+  .meta .cost { display:block; margin-top:7px; color:var(--accent-ink); font-weight:600; }
+
+  .verdict { margin-top:44px; padding:18px 20px; background:var(--panel);
+    border:1px solid var(--rule); border-radius:12px; box-shadow:var(--shadow); }
+  .verdict h2 { font-family:"Segoe UI Black","Franklin Gothic Heavy",Futura,Impact,sans-serif;
+    font-size:19px; margin:0 0 10px; letter-spacing:-.02em; }
+  .verdict p { margin:0 0 10px; font-size:15px; color:var(--ink-soft); max-width:74ch; }
+  .verdict p:last-child { margin-bottom:0; }
+  .verdict strong { color:var(--ink); }
+
+  footer { margin-top:40px; padding-top:18px; border-top:1px solid var(--rule); font-size:13px; color:var(--ink-faint); }
+</style>
+
+<div class="wrap">
+  <div class="kicker">SWOOBBIRD &middot; character direction &middot; pick one, or mix</div>
+  <h1>Ten ways to draw the <span class="o">swoob</span></h1>
+  <p class="lede">All ten share one head spec, taken off the plush renders: the beanie caps the <em>top third</em> of the head, a band of fur shows between the fold and the shades, and the beak sits below. Get that wrong and the beanie eats the face &mdash; which is exactly what my first pass did.</p>
+  <p class="lede">The strip under each hero is the test that decides it: the same drawing code at <strong>72px, 44px and 28px</strong>, on the real game sky. 28px is where the last game's photoreal cast died &mdash; the beanie collapsed into an orange blob that read as a gold coin. That was raster art being downscaled, and as the verdict below records, it did <em>not</em> repeat here. Judge these small anyway.</p>
+
+  <div class="uniform">
+    <span class="t">The five tokens every version must keep</span>
+    <span class="chip">orange fold-band beanie</span>
+    <span class="chip">white stripe</span>
+    <span class="chip">chunky orange shades</span>
+    <span class="chip">cream SWOOBZ hoodie</span>
+    <span class="chip">orange-and-white sneakers</span>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="verdict">
+    <h2>Where I'd land</h2>
+    <p>I magnified every 28px cell seven times before writing this, and it <strong>overturned two calls I had already written down</strong>. I had 01 and 07 pegged as the ones that would dissolve at size, on the strength of the last game's photoreal cast collapsing into an orange blob. They do not dissolve &mdash; these are vector redraws, not downscaled photographs, and the failure mode simply does not transfer. Both read cleanly at 28px.</p>
+    <p><strong>04 THICK-LINE</strong> is still my pick for the playfield. All five tokens stay separated by black at 28px, and heavy outlines survive being flung across a screen at speed &mdash; which is what this character does for a living.</p>
+    <p><strong>06 DIE-CUT STICKER</strong> is the one I would fight for if you want the game to look like nothing else on the shelf. The white keyline separates it from the sky better than any black outline manages. Its real cost is the one thing the test did expose: the cream hoodie and the white keyline merge, so the bottom half becomes a single pale mass.</p>
+    <p><strong>03 BIRD-IFIED</strong> and <strong>09 INKY</strong> are the two that genuinely fail the size test &mdash; the bird's wing, beak and tail collapse into one shape, and the inky wobble stops reading as a print effect and starts reading as a bug. Neither belongs on the slingshot.</p>
+    <p><strong>10 RUBBER HOSE</strong> is the risk, and the one place I broke the uniform on purpose: the shades are pushed up onto the forehead like goggles so the pie-eyes can carry the acting. It holds at 28px, it is the most distinctive thing here, and it is the only direction with a native reason to squash and stretch &mdash; which a slingshot game mostly is.</p>
+  </div>
+
+  <footer>SWOOBBIRD &middot; style board &middot; all art drawn procedurally, no generation, zero credits spent.</footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var P = {
+    sky1:'#0f4f68', sky2:'#2b90ad',
+    blue:'#3a34d6', blueDk:'#241fa3', blueLt:'#5c56ea',
+    orange:'#f0a02e', orangeDk:'#c67d14', orangeLt:'#ffc061',
+    cream:'#f2ede3', creamDk:'#cfc7b8',
+    ink:'#16232b', lens:'#101820'
+  };
+  var TAU = Math.PI * 2;
+
+  function rand(s) { return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+  function rr(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y);
+    c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r);
+    c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+  function ell(c,x,y,rx,ry){ c.beginPath(); c.ellipse(x,y,rx,ry,0,0,TAU); }
+  function dome(c,x,y,rx,ry){ c.beginPath(); c.ellipse(x,y,rx,ry,0,Math.PI,TAU); c.closePath(); }
+
+  /* ── THE HEAD SPEC ──────────────────────────────────────────────────────
+   * Read off the plush renders. Head spans -47..+7 (54 tall):
+   *   beanie band bottom  -33   → beanie owns the top 26% only
+   *   FUR SHOWS           -33..-27
+   *   shades              -27..-10   (wider than the head — a real signature)
+   *   FUR + BEAK          -10..+7
+   * Violate this and the character loses its face, which is what happened
+   * the first time round.                                                  */
+  var G = {
+    headY:-20, headRx:30, headRy:27,
+    domeY:-44, domeRx:30, domeRy:17,
+    bandX:-30, bandY:-46, bandW:60, bandH:13,
+    shX:-33, shY:-27, shW:66, shH:17,
+    lensY:-24, lensH:11, lensW:26,
+    bodyY:16, bodyRx:31, bodyRy:27,
+    footY:38, footW:19, footH:11
+  };
+
+  function mark(c, S, y) {
+    var u = S / 100;
+    if (S >= 62) {
+      c.fillStyle = P.ink;
+      c.font = '900 ' + (9*u).toFixed(1) + 'px "Segoe UI Black", Impact, sans-serif';
+      c.textAlign='center'; c.textBaseline='middle';
+      c.fillText('SW', -9*u, y); c.fillText('BZ', 10*u, y);
+      c.fillStyle = P.orange; rr(c,-4.5*u,y-4*u,9*u,8*u,3*u); c.fill();
+    } else if (S >= 38) {
+      c.fillStyle = P.orange; rr(c,-5*u,y-3.5*u,10*u,7*u,2.5*u); c.fill();
+    }
+  }
+
+  /* Shared standing mascot. opt: {lw, grad, fur, keyline} */
+  function mascot(c, S, opt) {
+    var u = S/100, o = opt||{}, lw = (o.lw||0)*u;
+    c.save(); c.translate(0, 5*u);
+    function ink(){ if(!lw) return; c.strokeStyle=P.ink; c.lineWidth=lw; c.lineJoin='round'; c.stroke(); }
+    function blueFill(x,y,rx,ry){
+      if (o.grad) {
+        var g=c.createRadialGradient(x-rx*.35,y-ry*.45,rx*.08,x,y,rx*1.15);
+        g.addColorStop(0,P.blueLt); g.addColorStop(1,P.blueDk); c.fillStyle=g;
+      } else c.fillStyle = P.blue;
+    }
+
+    if (o.keyline) {                       /* fat white die-cut pass */
+      var k = 6*u;
+      c.fillStyle = o.keyline;
+      c.save();
+      if (o.shadow){ c.shadowColor='rgba(6,26,34,.45)'; c.shadowBlur=9*u; c.shadowOffsetY=4*u; }
+      ell(c,0,G.bodyY*u,G.bodyRx*u+k,G.bodyRy*u+k); c.fill();
+      ell(c,0,G.headY*u,G.headRx*u+k,G.headRy*u+k); c.fill();
+      dome(c,0,G.domeY*u,G.domeRx*u+k,G.domeRy*u+k); c.fill();
+      rr(c,G.shX*u-k,G.shY*u-k,G.shW*u+2*k,G.shH*u+2*k,8*u); c.fill();
+      [-27,8].forEach(function(x){ rr(c,x*u-k,G.footY*u-k,G.footW*u+2*k,G.footH*u+2*k,6*u); c.fill(); });
+      c.restore();
+    }
+
+    /* feet */
+    [-27,8].forEach(function(x){
+      c.fillStyle='#fff'; rr(c,x*u,G.footY*u,G.footW*u,G.footH*u,5*u); c.fill(); ink();
+      c.fillStyle=P.orange; rr(c,(x+3)*u,(G.footY+3)*u,10*u,3.6*u,1.8*u); c.fill();
+    });
+
+    /* body */
+    blueFill(0,G.bodyY*u,G.bodyRx*u,G.bodyRy*u);
+    ell(c,0,G.bodyY*u,G.bodyRx*u,G.bodyRy*u); c.fill();
+    if (o.fur) {
+      var R=rand(11); c.fillStyle=P.blueDk;
+      for(var a=0;a<TAU;a+=.3){ c.beginPath();
+        c.arc(Math.cos(a)*G.bodyRx*u*.99, G.bodyY*u+Math.sin(a)*G.bodyRy*u*.99, 2.3*u*(1+R()*.15),0,TAU); c.fill(); }
+      blueFill(0,G.bodyY*u,G.bodyRx*u,G.bodyRy*u);
+      ell(c,0,G.bodyY*u,G.bodyRx*u,G.bodyRy*u); c.fill();
+    }
+    ell(c,0,G.bodyY*u,G.bodyRx*u,G.bodyRy*u); ink();
+    /* hoodie */
+    c.save(); ell(c,0,G.bodyY*u,G.bodyRx*u,G.bodyRy*u); c.clip();
+    if (o.grad){ var hg=c.createLinearGradient(0,4*u,0,46*u);
+      hg.addColorStop(0,'#fff'); hg.addColorStop(1,P.creamDk); c.fillStyle=hg; }
+    else c.fillStyle = P.cream;
+    c.fillRect(-34*u,4*u,68*u,46*u);
+    c.restore();
+    if (lw){ c.beginPath(); c.moveTo(-29*u,5*u); c.quadraticCurveTo(0,13*u,29*u,5*u); ink(); }
+    mark(c,S,22*u);
+
+    /* head */
+    blueFill(0,G.headY*u,G.headRx*u,G.headRy*u);
+    ell(c,0,G.headY*u,G.headRx*u,G.headRy*u); c.fill();
+    if (o.fur) {
+      var R2=rand(23); c.fillStyle=P.blueDk;
+      for(var b=0;b<TAU;b+=.3){ c.beginPath();
+        c.arc(Math.cos(b)*G.headRx*u*.99, G.headY*u+Math.sin(b)*G.headRy*u*.99, 2.0*u*(1+R2()*.15),0,TAU); c.fill(); }
+      blueFill(0,G.headY*u,G.headRx*u,G.headRy*u);
+      ell(c,0,G.headY*u,G.headRx*u,G.headRy*u); c.fill();
+    }
+    ell(c,0,G.headY*u,G.headRx*u,G.headRy*u); ink();
+
+    /* beak — sits in the fur BELOW the shades */
+    c.fillStyle=P.orangeDk;
+    c.beginPath(); c.moveTo(-7*u,-7*u); c.lineTo(7*u,-7*u); c.lineTo(0,4*u); c.closePath();
+    c.fill(); if(lw){ c.lineWidth=lw*.8; c.strokeStyle=P.ink; c.stroke(); }
+
+    /* beanie */
+    if (o.grad){ var bg=c.createLinearGradient(0,-61*u,0,-33*u);
+      bg.addColorStop(0,P.orangeLt); bg.addColorStop(1,P.orangeDk); c.fillStyle=bg; }
+    else c.fillStyle=P.orange;
+    dome(c,0,G.domeY*u,G.domeRx*u,G.domeRy*u); c.fill(); ink();
+    c.strokeStyle='#fff'; c.lineWidth=3*u; c.lineCap='round';
+    c.beginPath(); c.moveTo(-18*u,-52*u); c.quadraticCurveTo(0,-58*u,19*u,-51*u); c.stroke();
+    c.fillStyle=P.orangeDk; rr(c,G.bandX*u,G.bandY*u,G.bandW*u,G.bandH*u,4*u); c.fill(); ink();
+
+    /* shades */
+    if (o.grad){ var sg=c.createLinearGradient(0,G.shY*u,0,(G.shY+G.shH)*u);
+      sg.addColorStop(0,P.orangeLt); sg.addColorStop(1,P.orangeDk); c.fillStyle=sg; }
+    else c.fillStyle=P.orange;
+    rr(c,G.shX*u,G.shY*u,G.shW*u,G.shH*u,6*u); c.fill(); ink();
+    c.fillStyle=P.lens;
+    rr(c,-29*u,G.lensY*u,G.lensW*u,G.lensH*u,4*u); c.fill();
+    rr(c,3*u,G.lensY*u,G.lensW*u,G.lensH*u,4*u); c.fill();
+    if (o.grad){ c.fillStyle='rgba(255,255,255,.45)'; rr(c,-27*u,(G.lensY+2)*u,8*u,3*u,1.5*u); c.fill(); }
+    c.restore();
+  }
+
+  var STYLES = [];
+
+  STYLES.push({ id:'01', name:'PLUSH FAITHFUL',
+    note:'The source render redrawn: soft volume, fur fringe, no outline. This IS the mascot.',
+    cost:'Survives 28px better than I predicted. The fringe just stops being visible below 44px — detail you pay for and nobody sees.',
+    draw:function(c,S){ mascot(c,S,{ lw:0, grad:true, fur:true }); } });
+
+  STYLES.push({ id:'02', name:'CANNONBALL TUCK',
+    note:'Balled up for launch — knees hugged, hoodie stretched round. Reads as ammunition.',
+    cost:'Cost: you lose the standing silhouette entirely.',
+    draw:function(c,S){
+      var u=S/100;
+      c.fillStyle=P.blue; ell(c,0,2*u,42*u,42*u); c.fill();
+      c.strokeStyle=P.ink; c.lineWidth=5*u; c.stroke();
+      c.save(); ell(c,0,2*u,42*u,42*u); c.clip();
+      c.fillStyle=P.cream; c.fillRect(-44*u,14*u,88*u,40*u);
+      c.strokeStyle=P.ink; c.lineWidth=4*u;
+      c.beginPath(); c.moveTo(-44*u,15*u); c.quadraticCurveTo(0,23*u,44*u,15*u); c.stroke();
+      c.restore();
+      mark(c,S,24*u);
+      [-18,4].forEach(function(x){
+        c.fillStyle='#fff'; rr(c,x*u,30*u,15*u,8*u,4*u); c.fill();
+        c.strokeStyle=P.ink; c.lineWidth=3.4*u; c.stroke();
+        c.fillStyle=P.orange; rr(c,(x+2)*u,31.5*u,8*u,3*u,1.5*u); c.fill(); });
+      /* beak in the fur below the shades */
+      c.fillStyle=P.orangeDk;
+      c.beginPath(); c.moveTo(-7*u,4*u); c.lineTo(7*u,4*u); c.lineTo(0,15*u); c.closePath();
+      c.fill(); c.lineWidth=3*u; c.strokeStyle=P.ink; c.stroke();
+      /* beanie caps the top third */
+      c.fillStyle=P.orange; dome(c,0,-26*u,32*u,20*u); c.fill();
+      c.strokeStyle=P.ink; c.lineWidth=5*u; c.stroke();
+      c.strokeStyle='#fff'; c.lineWidth=3.2*u; c.lineCap='round';
+      c.beginPath(); c.moveTo(-19*u,-36*u); c.quadraticCurveTo(0,-43*u,20*u,-35*u); c.stroke();
+      c.fillStyle=P.orangeDk; rr(c,-32*u,-28*u,64*u,13*u,4*u); c.fill();
+      c.strokeStyle=P.ink; c.lineWidth=5*u; c.stroke();
+      c.fillStyle=P.orange; rr(c,-35*u,-11*u,70*u,18*u,6*u); c.fill(); c.lineWidth=4*u; c.stroke();
+      c.fillStyle=P.lens;
+      rr(c,-31*u,-8*u,27*u,12*u,4*u); c.fill(); rr(c,4*u,-8*u,27*u,12*u,4*u); c.fill();
+    } });
+
+  STYLES.push({ id:'03', name:'BIRD-IFIED SWOOB',
+    note:'Uniform grafted onto a bird body: long beak, tail feathers, wing. The genre-literal read.',
+    cost:'Weakest at 28px: wing, beak and tail feathers collapse into one shape. Also reads Angry Bird first, swoob second.',
+    draw:function(c,S){
+      var u=S/100;
+      c.save(); c.translate(0,5*u);
+      c.fillStyle=P.blueDk;
+      c.beginPath(); c.moveTo(-26*u,10*u); c.lineTo(-56*u,-6*u); c.lineTo(-52*u,14*u);
+      c.lineTo(-57*u,32*u); c.lineTo(-24*u,22*u); c.closePath(); c.fill();
+      c.strokeStyle=P.ink; c.lineWidth=4*u; c.lineJoin='round'; c.stroke();
+      c.restore();
+      mascot(c,S,{ lw:4.4 });
+      var v=S/100;
+      c.save(); c.translate(0,5*v);
+      c.fillStyle=P.blueLt; ell(c,-17*v,17*v,11*v,14*v); c.fill();
+      c.strokeStyle=P.ink; c.lineWidth=4*v; c.stroke();
+      /* a longer, side-facing beak overrides the stub */
+      c.fillStyle=P.orangeDk;
+      c.beginPath(); c.moveTo(-6*v,-9*v); c.lineTo(30*v,-2*v); c.lineTo(-6*v,5*v); c.closePath();
+      c.fill(); c.lineWidth=4*v; c.stroke();
+      c.restore();
+    } });
+
+  STYLES.push({ id:'04', name:'THICK-LINE VECTOR',
+    note:'Heavy uniform keyline, flat fills, no gradient. Every token stays separated by black.',
+    cost:'Holds all five tokens at 28px. My pick for the playfield.',
+    draw:function(c,S){ mascot(c,S,{ lw:5.2 }); } });
+
+  STYLES.push({ id:'05', name:'PIXEL SPRITE',
+    note:'A 20x24 grid, hard edges, no antialiasing — the Swoobah Man cast lineage.',
+    cost:'Cost: the grid fights the smooth castle art unless everything goes pixel.',
+    draw:function(c,S){
+      var ART = [
+        '     KKKKKKKKKK     ',
+        '   KKOOOOOOOOOOKK   ',
+        '  KOOOWWWWWWWWOOOK  ',
+        '  KOOOOOOOOOOOOOOK  ',
+        '  KKKKKKKKKKKKKKKK  ',
+        '   DBBBBBBBBBBBBD   ',
+        '   DBBBBBBBBBBBBD   ',
+        ' OOOOOOOOOOOOOOOOOO ',
+        ' OLLLLLLLOOLLLLLLLO ',
+        ' OOOOOOOOOOOOOOOOOO ',
+        '   DBBBBBBBBBBBBD   ',
+        '   DBBBBBKKBBBBBD   ',
+        '    DBBBBKKBBBBD    ',
+        '    DBBBBBBBBBBD    ',
+        '   DBBBBBBBBBBBBD   ',
+        '  DBBBBBBBBBBBBBBD  ',
+        '  DBBBBBBBBBBBBBBD  ',
+        '  DCCCCCCCCCCCCCCD  ',
+        '  DCCCCCCOOCCCCCCD  ',
+        '  DCCCCCCOOCCCCCCD  ',
+        '  DCCCCCCCCCCCCCCD  ',
+        '   DCCCCCCCCCCCCD   ',
+        '   WWWWW    WWWWW   ',
+        '   OOWWW    OOWWW   '
+      ];
+      var COL = { K:P.orangeDk, O:P.orange, W:'#ffffff', B:P.blue,
+                  D:P.blueDk, L:P.lens, C:P.cream };
+      var cols = ART[0].length, rows = ART.length;
+      // fit by HEIGHT: 24 rows at S/cols made this 1.2x taller than every other style
+      var cell = S / rows, ox = -(cols*cell)/2, oy = -S/2;
+      for (var r=0;r<rows;r++) for (var q=0;q<cols;q++) {
+        var ch = ART[r][q]; if (ch === ' ') continue;
+        c.fillStyle = COL[ch];
+        c.fillRect(Math.round(ox+q*cell), Math.round(oy+r*cell),
+                   Math.ceil(cell), Math.ceil(cell));
+      }
+    } });
+
+  STYLES.push({ id:'06', name:'DIE-CUT STICKER',
+    note:'Flat art inside a fat white keyline with a soft drop shadow. Reads as merchandise.',
+    cost:'The white keyline holds against BOTH pale sky and dark stone.',
+    draw:function(c,S){ mascot(c,S,{ lw:2.4, keyline:'#ffffff', shadow:true }); } });
+
+  STYLES.push({ id:'07', name:'SOFT PLUSH 3D',
+    note:'Radial volume, rim light, contact shadow, zero outline — chasing the actual render.',
+    cost:'I called this a blue smudge at 28px. It is not — it reads cleanly. The gradients simply stop earning anything.',
+    draw:function(c,S){
+      var u=S/100;
+      c.fillStyle='rgba(6,26,34,.28)'; ell(c,0,52*u,30*u,7*u); c.fill();
+      mascot(c,S,{ lw:0, grad:true });
+    } });
+
+  STYLES.push({ id:'08', name:'GRAPHIC MARK',
+    note:'Stacked bars, no outline. The gaps between them ARE the face — built backwards from the 28px cell.',
+    cost:'Cost: no personality up close. Great token, weak character.',
+    draw:function(c,S){
+      var u=S/100;
+      c.save(); c.translate(0,5*u);
+      c.fillStyle=P.blue; rr(c,-32*u,-48*u,64*u,92*u,26*u); c.fill();
+      c.fillStyle=P.orange; rr(c,-34*u,-50*u,68*u,20*u,10*u); c.fill();
+      c.fillStyle='#fff'; rr(c,-20*u,-44*u,40*u,4*u,2*u); c.fill();
+      c.fillStyle=P.orange; rr(c,-35*u,-24*u,70*u,17*u,8*u); c.fill();
+      c.fillStyle=P.lens;
+      rr(c,-30*u,-21*u,25*u,11*u,5*u); c.fill(); rr(c,5*u,-21*u,25*u,11*u,5*u); c.fill();
+      c.fillStyle=P.orangeDk;
+      c.beginPath(); c.moveTo(-7*u,0); c.lineTo(7*u,0); c.lineTo(0,11*u); c.closePath(); c.fill();
+      c.fillStyle=P.cream; rr(c,-32*u,20*u,64*u,24*u,12*u); c.fill();
+      mark(c,S,32*u);
+      c.restore();
+    } });
+
+  STYLES.push({ id:'09', name:'INKY HAND-DRAWN',
+    note:'Wobbling ink line with the colour plate printed slightly off-register, like a cheap two-colour press.',
+    cost:'Weakest at 28px: the off-register wobble stops reading as a print effect and starts reading as a rendering fault.',
+    draw:function(c,S){
+      var u=S/100, R=rand(31);
+      function jit(x,y,rx,ry){ c.beginPath();
+        for(var a=0;a<=TAU+.01;a+=.34){ var j=1+(R()-.5)*.09;
+          var px=x+Math.cos(a)*rx*j, py=y+Math.sin(a)*ry*j;
+          if(a===0) c.moveTo(px,py); else c.lineTo(px,py); }
+        c.closePath(); }
+      c.save(); c.translate(0,5*u);
+      /* colour plate, off-register */
+      c.save(); c.translate(2.6*u,1.6*u);
+      c.fillStyle=P.blue; jit(0,G.bodyY*u,G.bodyRx*u,G.bodyRy*u); c.fill();
+      jit(0,G.headY*u,G.headRx*u,G.headRy*u); c.fill();
+      c.fillStyle=P.orange; jit(0,-40*u,30*u,14*u); c.fill();
+      rr(c,G.shX*u,G.shY*u,G.shW*u,G.shH*u,6*u); c.fill();
+      c.fillStyle=P.cream; rr(c,-30*u,6*u,60*u,34*u,9*u); c.fill();
+      c.restore();
+      /* ink plate */
+      c.strokeStyle=P.ink; c.lineWidth=3.4*u; c.lineJoin='round'; c.lineCap='round';
+      jit(0,G.bodyY*u,G.bodyRx*u,G.bodyRy*u); c.stroke();
+      jit(0,G.headY*u,G.headRx*u,G.headRy*u); c.stroke();
+      dome(c,0,G.domeY*u,G.domeRx*u,G.domeRy*u); c.stroke();
+      c.beginPath(); c.moveTo(-30*u,-33*u); c.lineTo(30*u,-34*u); c.stroke();
+      rr(c,G.shX*u,G.shY*u,G.shW*u,G.shH*u,6*u); c.stroke();
+      c.fillStyle=P.lens;
+      rr(c,-29*u,G.lensY*u,26*u,11*u,4*u); c.fill();
+      rr(c,3*u,G.lensY*u,26*u,11*u,4*u); c.fill();
+      c.fillStyle=P.orangeDk;
+      c.beginPath(); c.moveTo(-7*u,-7*u); c.lineTo(7*u,-7*u); c.lineTo(0,4*u); c.closePath();
+      c.fill(); c.stroke();
+      c.beginPath(); c.moveTo(-29*u,5*u); c.quadraticCurveTo(0,13*u,29*u,5*u); c.stroke();
+      mark(c,S,22*u);
+      c.lineWidth=1.6*u;
+      for(var i=0;i<5;i++){ c.beginPath();
+        c.moveTo((-28+i*3)*u,(30+i*2)*u); c.lineTo((-20+i*3)*u,(20+i*2)*u); c.stroke(); }
+      [-27,8].forEach(function(x){
+        c.fillStyle='#fff'; rr(c,x*u,G.footY*u,G.footW*u,G.footH*u,5*u); c.fill();
+        c.strokeStyle=P.ink; c.lineWidth=3*u; c.stroke(); });
+      c.restore();
+    } });
+
+  STYLES.push({ id:'10', name:'RUBBER HOSE',
+    note:'1930s cartoon: noodle arms, gloves, pear body — and the shades pushed up as goggles so the pie-eyes can act.',
+    cost:'The only direction with a native reason to deform mid-flight.',
+    draw:function(c,S){
+      var u=S/100, LW=4.6*u;
+      function ink(){ c.strokeStyle=P.ink; c.lineWidth=LW; c.lineJoin='round'; c.lineCap='round'; c.stroke(); }
+      c.save(); c.translate(0,4*u);
+      c.strokeStyle=P.ink; c.lineWidth=7*u; c.lineCap='round';
+      c.beginPath(); c.moveTo(-24*u,14*u); c.quadraticCurveTo(-46*u,24*u,-38*u,36*u); c.stroke();
+      c.beginPath(); c.moveTo(24*u,14*u); c.quadraticCurveTo(46*u,6*u,40*u,-6*u); c.stroke();
+      [[-20,44],[16,44]].forEach(function(p){
+        c.fillStyle=P.ink; ell(c,p[0]*u,p[1]*u,15*u,8*u); c.fill();
+        c.fillStyle='#fff'; ell(c,p[0]*u,(p[1]-2)*u,12*u,5*u); c.fill(); ink(); });
+      c.fillStyle=P.blue;
+      c.beginPath(); c.moveTo(-19*u,-2*u);
+      c.bezierCurveTo(-40*u,22*u,-32*u,42*u,0,42*u);
+      c.bezierCurveTo(32*u,42*u,40*u,22*u,19*u,-2*u); c.closePath(); c.fill(); ink();
+      c.save();
+      c.beginPath(); c.moveTo(-19*u,-2*u);
+      c.bezierCurveTo(-40*u,22*u,-32*u,42*u,0,42*u);
+      c.bezierCurveTo(32*u,42*u,40*u,22*u,19*u,-2*u); c.closePath(); c.clip();
+      c.fillStyle=P.cream; c.fillRect(-40*u,18*u,80*u,30*u); c.restore();
+      mark(c,S,30*u);
+      [[-38,36],[40,-6]].forEach(function(p){
+        c.fillStyle='#fff'; ell(c,p[0]*u,p[1]*u,9*u,9*u); c.fill(); ink(); });
+      c.fillStyle=P.blue; ell(c,0,-20*u,28*u,26*u); c.fill(); ink();
+      /* pie-eyes carry the acting */
+      c.fillStyle='#fff';
+      ell(c,-11*u,-20*u,10*u,10*u); c.fill(); ink();
+      ell(c,11*u,-20*u,10*u,10*u); c.fill(); ink();
+      c.fillStyle=P.ink;
+      ell(c,-8*u,-19*u,3.6*u,4.6*u); c.fill();
+      ell(c,14*u,-19*u,3.6*u,4.6*u); c.fill();
+      c.fillStyle=P.orangeDk;
+      c.beginPath(); c.moveTo(-6*u,-4*u); c.lineTo(6*u,-4*u); c.lineTo(0,6*u); c.closePath();
+      c.fill(); ink();
+      /* shades shoved up onto the forehead */
+      c.fillStyle=P.orange; rr(c,-31*u,-46*u,62*u,15*u,6*u); c.fill(); ink();
+      c.fillStyle=P.lens;
+      rr(c,-27*u,-43*u,23*u,9*u,4*u); c.fill(); rr(c,4*u,-43*u,23*u,9*u,4*u); c.fill();
+      c.fillStyle=P.orange; dome(c,0,-50*u,27*u,16*u); c.fill(); ink();
+      c.strokeStyle='#fff'; c.lineWidth=2.8*u;
+      c.beginPath(); c.moveTo(-16*u,-57*u); c.quadraticCurveTo(0,-63*u,17*u,-56*u); c.stroke();
+      c.restore();
+    } });
+
+  /* ── cards ──────────────────────────────────────────────────────────── */
+  var CW=340, CH=318, HERO=136, SIZES=[72,44,28];
+  var grid=document.getElementById('grid');
+  var dpr=Math.min(window.devicePixelRatio||1,2);
+
+  function sky(c,y,h){ var g=c.createLinearGradient(0,y,0,y+h);
+    g.addColorStop(0,P.sky1); g.addColorStop(1,P.sky2); c.fillStyle=g; c.fillRect(0,y,CW,h); }
+
+  STYLES.forEach(function(st){
+    var card=document.createElement('div'); card.className='card';
+    var cv=document.createElement('canvas');
+    cv.width=CW*dpr; cv.height=CH*dpr; cv.style.aspectRatio=CW+' / '+CH;
+    cv.setAttribute('role','img');
+    cv.setAttribute('aria-label', st.name+': the SWOOBBIRD character shown large, then at 72, 44 and 28 pixels');
+    var c=cv.getContext('2d'); c.scale(dpr,dpr);
+
+    sky(c,0,196);
+    c.save(); c.translate(CW/2,98); st.draw(c,HERO); c.restore();
+    c.fillStyle='rgba(0,0,0,.16)'; c.fillRect(0,196,CW,1);
+    sky(c,197,121);
+    var xs=[62,170,272];
+    SIZES.forEach(function(s,i){
+      c.save(); c.translate(xs[i],246); st.draw(c,s); c.restore();
+      c.fillStyle='rgba(255,255,255,.62)';
+      c.font='700 10.5px "Segoe UI", system-ui, sans-serif';
+      c.textAlign='center'; c.textBaseline='alphabetic';
+      c.fillText(s+' px',xs[i],308); });
+    c.fillStyle='rgba(255,255,255,.5)';
+    c.font='700 9.5px "Segoe UI", system-ui, sans-serif'; c.textAlign='left';
+    c.fillText('SAME CODE, GAME SIZES',12,212);
+
+    card.appendChild(cv);
+    var meta=document.createElement('div'); meta.className='meta';
+    meta.innerHTML='<div class="id">'+st.id+'</div><h3>'+st.name+'</h3>'+
+                   '<p>'+st.note+'<span class="cost">'+st.cost+'</span></p>';
+    card.appendChild(meta); grid.appendChild(card);
+  });
+})();
+</script>

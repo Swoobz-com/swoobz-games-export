@@ -1,0 +1,38 @@
+{
+ "v7c": {
+  "md5": "2779e7d626fb8c09b074161b9c5362b2",
+  "mutations": 15558,
+  "accepted": 7376,
+  "byStage": {
+   "validate": 8164,
+   "ACCEPT": 7376,
+   "parse": 18
+  }
+ },
+ "v7d": {
+  "md5": "bec92b17259922372bfab3151071be05",
+  "mutations": 15558,
+  "accepted": 7356,
+  "byStage": {
+   "validate": 8184,
+   "ACCEPT": 7356,
+   "parse": 18
+  }
+ },
+ "newlyAccepted": 0,
+ "newlyAcceptedList": [],
+ "newlyRejected": 20,
+ "newlyRejectedSample": [
+  "{\"path\":\"events.0.x\",\"mut\":\"neg1\",\"text\":\"-1\",\"orig\":2039}",
+  "{\"path\":\"events.0.x\",\"mut\":\"zero\",\"text\":\"0\",\"orig\":2039}",
+  "{\"path\":\"events.0.x\",\"mut\":\"half\",\"text\":\"0.5\",\"orig\":2039}",
+  "{\"path\":\"events.0.x\",\"mut\":\"one\",\"text\":\"1\",\"orig\":2039}",
+  "{\"path\":\"events.0.x\",\"mut\":\"two\",\"text\":\"2\",\"orig\":2039}",
+  "{\"path\":\"events.0.x\",\"mut\":\"tiny\",\"text\":\"1e-320\",\"orig\":2039}",
+  "{\"path\":\"events.0.x\",\"mut\":\"den\",\"text\":\"5e-324\",\"orig\":2039}",
+  "{\"path\":\"events.0.x\",\"mut\":\"nden\",\"text\":\"-5e-324\",\"orig\":2039}",
+  "{\"path\":\"events.0.x\",\"mut\":\"negz\",\"text\":\"-0\",\"orig\":2039}",
+  "{\"path\":\"events.0.x\",\"mut\":\"frac\",\"text\":\"0.1\",\"orig\":2039}"
+ ],
+ "pass": true
+}

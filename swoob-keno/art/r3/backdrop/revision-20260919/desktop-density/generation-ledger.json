@@ -1,0 +1,38 @@
+{
+  "id": "desktop-density-C",
+  "date": "2026-09-19",
+  "model": "fal-ai/nano-banana-pro/edit",
+  "producer_model": "gpt-6-astra(high)",
+  "request_id": "01a0b9d2-e291-7500-a41f-1031a1a1e8be",
+  "cost_usd": 0.3,
+  "pricing_basis": "fal published $0.15/image, 4K double; prior pricing-evidence.json retained; no web search",
+  "input": {
+    "image_urls": [
+      "https://v3b.fal.media/files/b/0aab0df8/v1TTPPOqFJc1bW-Mijea9_keno-desktop-layout.png",
+      "https://v3b.fal.media/files/b/0aab0df8/XfmTNZBWC-aNx-7MMcC3S_keno-d14-anchor.jpg"
+    ],
+    "prompt": "SUBJECT + ACTION\nRegenerate ONE desktop tropical pirate harbour BACKDROP. Reference image 1 is the EXACT layout to retain, but its empty lower half and four detached gun pallets are defects to replace. Reference image 2 (d14) is the material, chunky 3D richness, harbour density and coherent-world anchor ONLY: do NOT copy its text, numbered tiles, interface, flames or giant ships. Keep the left and right stone-and-timber fort walls of reference 1. Keep its upper-middle empty six-plank timber raft EXACTLY at the same position, shape and size, without changing its six broad horizontal planks. Remove BOTH upper guns completely: ABOVE the raft there is ONLY naturally detailed turquoise water. There are NO cannons anywhere above halfway down the picture. Rebuild the lower half as a continuous inhabited harbour rather than a turquoise vacancy. Stone shore and timber jetties extend from the side fort walls INTO the central lower field. Include two small moored wooden hulls with cream sails, a chunky rock cluster, curved foamy surf along the shore, dock posts, and palm crowns intruding from both bottom-side corners toward the central field. Connect these features into a single physical place. EXACTLY FOUR bronze cannons at rest are mounted on chunky stone bastions that visibly JOIN these land edges or continuous jetties; no isolated square pallets, no floating gun platforms. Guns aim toward the raft and must all appear below it, two at upper-lower harbour shoulders and two nearer the foreground. Keep the guns distinct and readable. The lower half must have strong local shape and light/shadow variety like d14, not a big empty colour field. Native turquoise water everywhere has crisp SMALL caustic loops, ripples and overlapping light/dark wavelets, continuously resolved at 4K, not broad blurry swirls or smooth repaired patches.\nSTYLE-LOCK\nstylised 3D game render, chunky proportions, soft global illumination, one sun from the top right, midday, tropical pirate harbour, turquoise lagoon, sun-bleached timber, bronze fittings, sail cream canvas, no text, no watermark, no outlines, no photoreal, no low-poly facets\nCONSISTENCY-LOCK\nPreserve image 1's nearly orthographic overhead camera, raft geometry and left/right fort architecture. Match image 2's polished rounded game-model volumes, smooth material shading and abundant physically connected harbour detail. Refuse painterly 2D and angular low-poly. Mid-tone saturated body colour; highlights ONLY as thin rim/bevel specular, no washed-out or pastel surfaces. Keep the raft a quiet medium warm tan timber, BT.709 luma approximately 109/255, no pixel brighter than 160; six broad planks with understated grain, no fibre/strand noise, no big black cracks. Outer harbour mean luma near 130/255. Preserve fine water texture throughout; no blur or smooth inpaint zones. Sun from top right, contact shadows and depth between shore, jetty, hulls and water. No neon cyan or violet wash on timber.\nFRAMING + OUTPUT\nOne full-bleed landscape 4K backdrop, same 8:5 composition as reference 1, no frame or key screen. Coordinates below refer to a final 1440 by 900 view and scale proportionally to the image. RAFT LOCK: left 417, top 84, right 1003, bottom 431, equivalent to x28.958%-69.653%, y9.333%-47.889%. ALL FOUR gun-and-carriage bboxes must be wholly in x420-1000 and y440-830. Suggested gun centres (490,505), (925,530), (530,738), (900,752), each about 75x85 view pixels, with stone bastions and continuous jetty connections to shore. The central lower field (420,440)-(1000,835) must contain harbour substance, not just empty water: varied shoreline, connected jetty edges, the four bastions, the small moored hulls, rocks and foam. Require local light/dark variety equivalent to luma std at least 12 within most 32-pixel view tiles, rather than large flat patches. Keep the small PICK-disc footprint (655,700)-(765,805) clear of every solid object: only textured water there, do NOT draw a disc. Keep the bottom money-strip zone y835-900 subdued and low contrast, local luma std below 8, without text, panels or artificial horizontal banding. Bottom palms frame this zone from the sides, not across the middle. Small water ripples must remain finely resolved even where the larger contrast is subdued. No scenery or guns on the raft. No guns at all above y440. All cannon stone foundations physically connect to land or a jetty in the picture.\nNEGATIVE\npainterly brushwork, flat facets, photoreal, lens flare, bloom, confetti, particles, cartoon outline, text, logo, brand, blurry, night, sunset, numbered tiles, game cells, interface, buttons, money strip, disc, skulls, flame, fire, muzzle flash, cannon above raft, cannon beside upper raft, floating cannon pallets, detached platforms, empty turquoise lower half, flat lower lagoon, blurred water, smoothed repair patches, dense timber fibres, strand noise, black void, extra cannons, giant ships, cyan wash on timber, violet wash on timber",
+    "aspect_ratio": "auto",
+    "resolution": "4K",
+    "num_images": 1,
+    "limit_generations": true,
+    "output_format": "png",
+    "enable_web_search": false,
+    "seed": 19091903
+  },
+  "returned_seed": "not returned",
+  "native_url": "https://v3b.fal.media/files/b/0aab0e00/uJga4hjir4ijfDsKgMG5P_CUD88I6e.png",
+  "native_file": "desktop-native.png",
+  "native_size": [
+    5248,
+    3264
+  ],
+  "native_sha256": "02d5b6a1d0c82e86b461921e8bc579e84e890f8362a47d67ca8916c8b7be1332",
+  "status": "REJECT / FAIL",
+  "reason": "gun placement, water fine texture, money strip, PICK clearance and exact raft envelope fail",
+  "spill": "N/A; opaque environment, no key colour; no falsely claimed 0% spill",
+  "numbers": "numbers.json",
+  "transforms": "transforms.json",
+  "no_reroll": true,
+  "generation_count_this_round": 1
+}

@@ -1,0 +1,3221 @@
+{
+ "runtime": "@esotericsoftware/spine-core 4.3.13 (own install)",
+ "files": {
+  "cannon_bl.json": {
+   "durations": {
+    "idle": 1,
+    "fire": 0.3199999928474426,
+    "fire_turbo": 0.14499999582767487,
+    "fire_reduced": 0.10000000149011612,
+    "muzzle_a": 0.29170000553131104,
+    "muzzle_b": 0.29170000553131104
+   },
+   "beats": {
+    "fire": {
+     "clipMs": 319.9999928474426,
+     "shotEventMs": 59.99999865889549,
+     "barrelLengthUnitsPx": 190.52,
+     "atFire": {
+      "xPctL": 2,
+      "barrelDeg": 1.5
+     },
+     "recoilPeak": {
+      "msFromFire": 80,
+      "xPctL": -18,
+      "platePx": -34.29,
+      "barrelDeg": 3
+     },
+     "barrelKickMax": {
+      "msFromFire": 80,
+      "deg": 3,
+      "worldAngleRestToPeak": [
+       33.88,
+       36.88
+      ]
+     },
+     "overshoot": {
+      "msFromFire": 200,
+      "xPctL": 4
+     },
+     "settleMsFromFire": 260,
+     "muzzleAChangesMsFromFire": []
+    },
+    "fire_turbo": {
+     "clipMs": 144.99999582767487,
+     "shotEventMs": 39.99999910593033,
+     "barrelLengthUnitsPx": 190.52,
+     "atFire": {
+      "xPctL": 2,
+      "barrelDeg": 1.5
+     },
+     "recoilPeak": {
+      "msFromFire": 40,
+      "xPctL": -18,
+      "platePx": -34.29,
+      "barrelDeg": 3
+     },
+     "barrelKickMax": {
+      "msFromFire": 40,
+      "deg": 3,
+      "worldAngleRestToPeak": [
+       33.88,
+       36.88
+      ]
+     },
+     "overshoot": {
+      "msFromFire": 75,
+      "xPctL": 4
+     },
+     "settleMsFromFire": 105,
+     "muzzleAChangesMsFromFire": []
+    },
+    "fire_reduced": {
+     "clipMs": 100.00000149011612,
+     "shotEventMs": 0,
+     "barrelLengthUnitsPx": 190.52,
+     "atFire": {
+      "xPctL": 0,
+      "barrelDeg": 0
+     },
+     "recoilPeak": {
+      "msFromFire": 0,
+      "xPctL": 0,
+      "platePx": 0,
+      "barrelDeg": 0
+     },
+     "barrelKickMax": {
+      "msFromFire": 0,
+      "deg": 0,
+      "worldAngleRestToPeak": [
+       33.88,
+       33.88
+      ]
+     },
+     "overshoot": {
+      "msFromFire": 0,
+      "xPctL": 0
+     },
+     "settleMsFromFire": 0,
+     "muzzleAChangesMsFromFire": [
+      [
+       100.1,
+       null
+      ]
+     ]
+    }
+   },
+   "muzzleA_visible_changes_ms": [
+    [
+     0,
+     "muzzle_flash_0"
+    ],
+    [
+     41.8,
+     "muzzle_flash_1"
+    ],
+    [
+     125,
+     "muzzle_flash_2"
+    ],
+    [
+     291.8,
+     null
+    ]
+   ],
+   "muzzleA_alpha_scale_samples": [
+    [
+     0,
+     "muzzle_flash_0",
+     1,
+     1
+    ],
+    [
+     41.7,
+     "muzzle_flash_0",
+     1,
+     1
+    ],
+    [
+     62.5,
+     "muzzle_flash_1",
+     1,
+     1
+    ],
+    [
+     104.2,
+     "muzzle_flash_1",
+     1,
+     1
+    ],
+    [
+     125,
+     "muzzle_flash_2",
+     1,
+     1
+    ],
+    [
+     166.7,
+     "muzzle_flash_2",
+     0.75,
+     1.057
+    ],
+    [
+     187.5,
+     "muzzle_flash_2",
+     0.625,
+     1.081
+    ],
+    [
+     229.2,
+     "muzzle_flash_2",
+     0.375,
+     1.121
+    ],
+    [
+     250,
+     "muzzle_flash_2",
+     0.25,
+     1.136
+    ],
+    [
+     291.7,
+     "muzzle_flash_2",
+     0,
+     1.15
+    ],
+    [
+     312.5,
+     null,
+     0,
+     1.15
+    ]
+   ],
+   "V32": {
+    "idle": {
+     "static": true,
+     "gunOffSetup": 0,
+     "fxVisibleAtEnd": []
+    },
+    "fire": {
+     "static": true,
+     "gunOffSetup": 0,
+     "fxVisibleAtEnd": []
+    },
+    "fire_turbo": {
+     "static": true,
+     "gunOffSetup": 0,
+     "fxVisibleAtEnd": []
+    },
+    "fire_reduced": {
+     "static": true,
+     "gunOffSetup": 0,
+     "fxVisibleAtEnd": []
+    },
+    "muzzle_a": {
+     "static": true,
+     "gunOffSetup": 0,
+     "fxVisibleAtEnd": []
+    },
+    "muzzle_b": {
+     "static": true,
+     "gunOffSetup": 0,
+     "fxVisibleAtEnd": []
+    }
+   },
+   "V30": {
+    "normal_10_same_gun": {
+     "steady60_S1": {
+      "maxDeviationUnits": 5.684e-14,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 243,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady60_S2": {
+      "maxDeviationUnits": 10.26,
+      "attachmentMismatchTicks": 18,
+      "truncatedClips": 0,
+      "ticks": 243,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady60_S3": {
+      "maxDeviationUnits": 10.96,
+      "attachmentMismatchTicks": 30,
+      "truncatedClips": 0,
+      "ticks": 243,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S1": {
+      "maxDeviationUnits": 2.274e-13,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 122,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S2": {
+      "maxDeviationUnits": 17.44,
+      "attachmentMismatchTicks": 12,
+      "truncatedClips": 0,
+      "ticks": 122,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S3": {
+      "maxDeviationUnits": 19.9,
+      "attachmentMismatchTicks": 30,
+      "truncatedClips": 0,
+      "ticks": 122,
+      "shotsWithAnUnseenMuzzleFrame": 8,
+      "shots": 10
+     },
+     "steady144_S1": {
+      "maxDeviationUnits": 4.547e-13,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 580,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady144_S2": {
+      "maxDeviationUnits": 3.836,
+      "attachmentMismatchTicks": 27,
+      "truncatedClips": 0,
+      "ticks": 580,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady144_S3": {
+      "maxDeviationUnits": 4.857,
+      "attachmentMismatchTicks": 30,
+      "truncatedClips": 0,
+      "ticks": 580,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S1": {
+      "maxDeviationUnits": 2.274e-13,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 184,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S2": {
+      "maxDeviationUnits": 24.99,
+      "attachmentMismatchTicks": 15,
+      "truncatedClips": 2,
+      "ticks": 184,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S3": {
+      "maxDeviationUnits": 24.57,
+      "attachmentMismatchTicks": 32,
+      "truncatedClips": 0,
+      "ticks": 184,
+      "shotsWithAnUnseenMuzzleFrame": 3,
+      "shots": 10
+     }
+    },
+    "normal_3rounds": {
+     "steady60_S1": {
+      "maxDeviationUnits": 2.274e-13,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 843,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "steady60_S2": {
+      "maxDeviationUnits": 10.26,
+      "attachmentMismatchTicks": 36,
+      "truncatedClips": 0,
+      "ticks": 843,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "steady60_S3": {
+      "maxDeviationUnits": 10.96,
+      "attachmentMismatchTicks": 60,
+      "truncatedClips": 0,
+      "ticks": 843,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "steady30_S1": {
+      "maxDeviationUnits": 2.274e-13,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 422,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "steady30_S2": {
+      "maxDeviationUnits": 17.44,
+      "attachmentMismatchTicks": 24,
+      "truncatedClips": 0,
+      "ticks": 422,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "steady30_S3": {
+      "maxDeviationUnits": 19.9,
+      "attachmentMismatchTicks": 60,
+      "truncatedClips": 0,
+      "ticks": 422,
+      "shotsWithAnUnseenMuzzleFrame": 16,
+      "shots": 20
+     },
+     "steady144_S1": {
+      "maxDeviationUnits": 4.547e-13,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 2020,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "steady144_S2": {
+      "maxDeviationUnits": 3.836,
+      "attachmentMismatchTicks": 51,
+      "truncatedClips": 0,
+      "ticks": 2020,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "steady144_S3": {
+      "maxDeviationUnits": 4.857,
+      "attachmentMismatchTicks": 60,
+      "truncatedClips": 0,
+      "ticks": 2020,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "jitter_S1": {
+      "maxDeviationUnits": 2.274e-13,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 633,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "jitter_S2": {
+      "maxDeviationUnits": 24.99,
+      "attachmentMismatchTicks": 33,
+      "truncatedClips": 2,
+      "ticks": 633,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "jitter_S3": {
+      "maxDeviationUnits": 26.86,
+      "attachmentMismatchTicks": 62,
+      "truncatedClips": 0,
+      "ticks": 633,
+      "shotsWithAnUnseenMuzzleFrame": 7,
+      "shots": 20
+     }
+    },
+    "turbo_10_same_gun": {
+     "steady60_S1": {
+      "maxDeviationUnits": 2.274e-13,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 139,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady60_S2": {
+      "maxDeviationUnits": 5.365,
+      "attachmentMismatchTicks": 30,
+      "truncatedClips": 0,
+      "ticks": 139,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady60_S3": {
+      "maxDeviationUnits": 26.95,
+      "attachmentMismatchTicks": 30,
+      "truncatedClips": 1,
+      "ticks": 139,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S1": {
+      "maxDeviationUnits": 2.274e-13,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 70,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S2": {
+      "maxDeviationUnits": 16.2,
+      "attachmentMismatchTicks": 20,
+      "truncatedClips": 4,
+      "ticks": 70,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S3": {
+      "maxDeviationUnits": 36.16,
+      "attachmentMismatchTicks": 30,
+      "truncatedClips": 1,
+      "ticks": 70,
+      "shotsWithAnUnseenMuzzleFrame": 10,
+      "shots": 10
+     },
+     "steady144_S1": {
+      "maxDeviationUnits": 2.274e-13,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 331,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady144_S2": {
+      "maxDeviationUnits": 10.66,
+      "attachmentMismatchTicks": 24,
+      "truncatedClips": 0,
+      "ticks": 331,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady144_S3": {
+      "maxDeviationUnits": 13.03,
+      "attachmentMismatchTicks": 30,
+      "truncatedClips": 0,
+      "ticks": 331,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S1": {
+      "maxDeviationUnits": 5.684e-14,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 111,
+      "shotsWithAnUnseenMuzzleFrame": 1,
+      "shots": 10
+     },
+     "jitter_S2": {
+      "maxDeviationUnits": 29.62,
+      "attachmentMismatchTicks": 31,
+      "truncatedClips": 5,
+      "ticks": 111,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S3": {
+      "maxDeviationUnits": 36.83,
+      "attachmentMismatchTicks": 44,
+      "truncatedClips": 3,
+      "ticks": 111,
+      "shotsWithAnUnseenMuzzleFrame": 7,
+      "shots": 10
+     }
+    },
+    "turbo_3rounds": {
+     "steady60_S1": {
+      "maxDeviationUnits": 2.274e-13,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 499,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "steady60_S2": {
+      "maxDeviationUnits": 5.365,
+      "attachmentMismatchTicks": 60,
+      "truncatedClips": 0,
+      "ticks": 499,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "steady60_S3": {
+      "maxDeviationUnits": 26.95,
+      "attachmentMismatchTicks": 60,
+      "truncatedClips": 1,
+      "ticks": 499,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "steady30_S1": {
+      "maxDeviationUnits": 2.274e-13,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 250,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "steady30_S2": {
+      "maxDeviationUnits": 16.2,
+      "attachmentMismatchTicks": 40,
+      "truncatedClips": 7,
+      "ticks": 250,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "steady30_S3": {
+      "maxDeviationUnits": 36.16,
+      "attachmentMismatchTicks": 60,
+      "truncatedClips": 1,
+      "ticks": 250,
+      "shotsWithAnUnseenMuzzleFrame": 20,
+      "shots": 20
+     },
+     "steady144_S1": {
+      "maxDeviationUnits": 2.274e-13,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 1195,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "steady144_S2": {
+      "maxDeviationUnits": 10.66,
+      "attachmentMismatchTicks": 54,
+      "truncatedClips": 0,
+      "ticks": 1195,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "steady144_S3": {
+      "maxDeviationUnits": 13.03,
+      "attachmentMismatchTicks": 60,
+      "truncatedClips": 0,
+      "ticks": 1195,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "jitter_S1": {
+      "maxDeviationUnits": 5.684e-14,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 369,
+      "shotsWithAnUnseenMuzzleFrame": 1,
+      "shots": 20
+     },
+     "jitter_S2": {
+      "maxDeviationUnits": 37.65,
+      "attachmentMismatchTicks": 49,
+      "truncatedClips": 7,
+      "ticks": 369,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "jitter_S3": {
+      "maxDeviationUnits": 38.81,
+      "attachmentMismatchTicks": 72,
+      "truncatedClips": 3,
+      "ticks": 369,
+      "shotsWithAnUnseenMuzzleFrame": 10,
+      "shots": 20
+     }
+    },
+    "turbo_10_late_timer_0_35ms": {
+     "steady60_S1": {
+      "maxDeviationUnits": 2.274e-13,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 139,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady60_S2": {
+      "maxDeviationUnits": 29.02,
+      "attachmentMismatchTicks": 30,
+      "truncatedClips": 1,
+      "ticks": 139,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady60_S3": {
+      "maxDeviationUnits": 26.95,
+      "attachmentMismatchTicks": 30,
+      "truncatedClips": 1,
+      "ticks": 139,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S1": {
+      "maxDeviationUnits": 2.274e-13,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 70,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S2": {
+      "maxDeviationUnits": 30.88,
+      "attachmentMismatchTicks": 20,
+      "truncatedClips": 4,
+      "ticks": 70,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S3": {
+      "maxDeviationUnits": 36.16,
+      "attachmentMismatchTicks": 30,
+      "truncatedClips": 1,
+      "ticks": 70,
+      "shotsWithAnUnseenMuzzleFrame": 10,
+      "shots": 10
+     },
+     "steady144_S1": {
+      "maxDeviationUnits": 2.274e-13,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 331,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady144_S2": {
+      "maxDeviationUnits": 20.3,
+      "attachmentMismatchTicks": 24,
+      "truncatedClips": 1,
+      "ticks": 331,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady144_S3": {
+      "maxDeviationUnits": 13.03,
+      "attachmentMismatchTicks": 30,
+      "truncatedClips": 0,
+      "ticks": 331,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S1": {
+      "maxDeviationUnits": 5.684e-14,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 111,
+      "shotsWithAnUnseenMuzzleFrame": 1,
+      "shots": 10
+     },
+     "jitter_S2": {
+      "maxDeviationUnits": 37.51,
+      "attachmentMismatchTicks": 31,
+      "truncatedClips": 5,
+      "ticks": 111,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S3": {
+      "maxDeviationUnits": 36.83,
+      "attachmentMismatchTicks": 44,
+      "truncatedClips": 3,
+      "ticks": 111,
+      "shotsWithAnUnseenMuzzleFrame": 7,
+      "shots": 10
+     }
+    },
+    "normal_10_late_timer_0_35ms": {
+     "steady60_S1": {
+      "maxDeviationUnits": 2.274e-13,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 241,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady60_S2": {
+      "maxDeviationUnits": 24.52,
+      "attachmentMismatchTicks": 18,
+      "truncatedClips": 0,
+      "ticks": 241,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady60_S3": {
+      "maxDeviationUnits": 10.96,
+      "attachmentMismatchTicks": 30,
+      "truncatedClips": 0,
+      "ticks": 241,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S1": {
+      "maxDeviationUnits": 2.274e-13,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 121,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S2": {
+      "maxDeviationUnits": 30.13,
+      "attachmentMismatchTicks": 12,
+      "truncatedClips": 0,
+      "ticks": 121,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S3": {
+      "maxDeviationUnits": 19.9,
+      "attachmentMismatchTicks": 30,
+      "truncatedClips": 0,
+      "ticks": 121,
+      "shotsWithAnUnseenMuzzleFrame": 8,
+      "shots": 10
+     },
+     "steady144_S1": {
+      "maxDeviationUnits": 4.547e-13,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 576,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady144_S2": {
+      "maxDeviationUnits": 19.89,
+      "attachmentMismatchTicks": 27,
+      "truncatedClips": 0,
+      "ticks": 576,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady144_S3": {
+      "maxDeviationUnits": 4.857,
+      "attachmentMismatchTicks": 30,
+      "truncatedClips": 0,
+      "ticks": 576,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S1": {
+      "maxDeviationUnits": 2.274e-13,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 182,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S2": {
+      "maxDeviationUnits": 29.21,
+      "attachmentMismatchTicks": 15,
+      "truncatedClips": 2,
+      "ticks": 182,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S3": {
+      "maxDeviationUnits": 24.57,
+      "attachmentMismatchTicks": 32,
+      "truncatedClips": 0,
+      "ticks": 182,
+      "shotsWithAnUnseenMuzzleFrame": 3,
+      "shots": 10
+     }
+    },
+    "reduced_normal_spacing": {
+     "steady60_S1": {
+      "maxDeviationUnits": 0,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 239,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady60_S2": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 10,
+      "truncatedClips": 0,
+      "ticks": 239,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady60_S3": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 10,
+      "truncatedClips": 0,
+      "ticks": 239,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S1": {
+      "maxDeviationUnits": 0,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 120,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S2": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 10,
+      "truncatedClips": 0,
+      "ticks": 120,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S3": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 10,
+      "truncatedClips": 0,
+      "ticks": 120,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady144_S1": {
+      "maxDeviationUnits": 0,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 571,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady144_S2": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 5,
+      "truncatedClips": 0,
+      "ticks": 571,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady144_S3": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 10,
+      "truncatedClips": 0,
+      "ticks": 571,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S1": {
+      "maxDeviationUnits": 0,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 180,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S2": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 7,
+      "truncatedClips": 0,
+      "ticks": 180,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S3": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 8,
+      "truncatedClips": 0,
+      "ticks": 180,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     }
+    },
+    "reduced_turbo_spacing": {
+     "steady60_S1": {
+      "maxDeviationUnits": 0,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 136,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady60_S2": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 10,
+      "truncatedClips": 0,
+      "ticks": 136,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady60_S3": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 10,
+      "truncatedClips": 0,
+      "ticks": 136,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S1": {
+      "maxDeviationUnits": 0,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 68,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S2": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 10,
+      "truncatedClips": 0,
+      "ticks": 68,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S3": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 10,
+      "truncatedClips": 0,
+      "ticks": 68,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady144_S1": {
+      "maxDeviationUnits": 0,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 325,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady144_S2": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 6,
+      "truncatedClips": 0,
+      "ticks": 325,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady144_S3": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 10,
+      "truncatedClips": 0,
+      "ticks": 325,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S1": {
+      "maxDeviationUnits": 0,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 108,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S2": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 11,
+      "truncatedClips": 0,
+      "ticks": 108,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S3": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 13,
+      "truncatedClips": 0,
+      "ticks": 108,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     }
+    },
+    "CONTROL_defaultMix_0p1": {
+     "maxDeviationUnits": 10.44,
+     "attachmentMismatchTicks": 0,
+     "truncatedClips": 0,
+     "ticks": 201,
+     "shotsWithAnUnseenMuzzleFrame": 1,
+     "shots": 10
+    },
+    "CONTROL_fire_clip_at_150ms": {
+     "maxDeviationUnits": 1.137e-13,
+     "attachmentMismatchTicks": 0,
+     "truncatedClips": 9,
+     "ticks": 151,
+     "shotsWithAnUnseenMuzzleFrame": 0,
+     "shots": 10
+    }
+   }
+  },
+  "cannon_br.json": {
+   "durations": {
+    "idle": 1,
+    "fire": 0.3199999928474426,
+    "fire_turbo": 0.14499999582767487,
+    "fire_reduced": 0.10000000149011612,
+    "muzzle_a": 0.29170000553131104,
+    "muzzle_b": 0.29170000553131104
+   },
+   "beats": {
+    "fire": {
+     "clipMs": 319.9999928474426,
+     "shotEventMs": 59.99999865889549,
+     "barrelLengthUnitsPx": 191.35,
+     "atFire": {
+      "xPctL": 2,
+      "barrelDeg": 1.5
+     },
+     "recoilPeak": {
+      "msFromFire": 80,
+      "xPctL": -18,
+      "platePx": -34.44,
+      "barrelDeg": 3
+     },
+     "barrelKickMax": {
+      "msFromFire": 80,
+      "deg": 3,
+      "worldAngleRestToPeak": [
+       148.37,
+       145.37
+      ]
+     },
+     "overshoot": {
+      "msFromFire": 200,
+      "xPctL": 4
+     },
+     "settleMsFromFire": 260,
+     "muzzleAChangesMsFromFire": []
+    },
+    "fire_turbo": {
+     "clipMs": 144.99999582767487,
+     "shotEventMs": 39.99999910593033,
+     "barrelLengthUnitsPx": 191.35,
+     "atFire": {
+      "xPctL": 2,
+      "barrelDeg": 1.5
+     },
+     "recoilPeak": {
+      "msFromFire": 40,
+      "xPctL": -18,
+      "platePx": -34.44,
+      "barrelDeg": 3
+     },
+     "barrelKickMax": {
+      "msFromFire": 40,
+      "deg": 3,
+      "worldAngleRestToPeak": [
+       148.37,
+       145.37
+      ]
+     },
+     "overshoot": {
+      "msFromFire": 75,
+      "xPctL": 4
+     },
+     "settleMsFromFire": 105,
+     "muzzleAChangesMsFromFire": []
+    },
+    "fire_reduced": {
+     "clipMs": 100.00000149011612,
+     "shotEventMs": 0,
+     "barrelLengthUnitsPx": 191.35,
+     "atFire": {
+      "xPctL": 0,
+      "barrelDeg": 0
+     },
+     "recoilPeak": {
+      "msFromFire": 0,
+      "xPctL": 0,
+      "platePx": 0,
+      "barrelDeg": 0
+     },
+     "barrelKickMax": {
+      "msFromFire": 0,
+      "deg": 0,
+      "worldAngleRestToPeak": [
+       148.37,
+       148.37
+      ]
+     },
+     "overshoot": {
+      "msFromFire": 0,
+      "xPctL": 0
+     },
+     "settleMsFromFire": 0,
+     "muzzleAChangesMsFromFire": [
+      [
+       100.1,
+       null
+      ]
+     ]
+    }
+   },
+   "muzzleA_visible_changes_ms": [
+    [
+     0,
+     "muzzle_flash_0"
+    ],
+    [
+     41.8,
+     "muzzle_flash_1"
+    ],
+    [
+     125,
+     "muzzle_flash_2"
+    ],
+    [
+     291.8,
+     null
+    ]
+   ],
+   "muzzleA_alpha_scale_samples": [
+    [
+     0,
+     "muzzle_flash_0",
+     1,
+     1
+    ],
+    [
+     41.7,
+     "muzzle_flash_0",
+     1,
+     1
+    ],
+    [
+     62.5,
+     "muzzle_flash_1",
+     1,
+     1
+    ],
+    [
+     104.2,
+     "muzzle_flash_1",
+     1,
+     1
+    ],
+    [
+     125,
+     "muzzle_flash_2",
+     1,
+     1
+    ],
+    [
+     166.7,
+     "muzzle_flash_2",
+     0.75,
+     1.057
+    ],
+    [
+     187.5,
+     "muzzle_flash_2",
+     0.625,
+     1.081
+    ],
+    [
+     229.2,
+     "muzzle_flash_2",
+     0.375,
+     1.121
+    ],
+    [
+     250,
+     "muzzle_flash_2",
+     0.25,
+     1.136
+    ],
+    [
+     291.7,
+     "muzzle_flash_2",
+     0,
+     1.15
+    ],
+    [
+     312.5,
+     null,
+     0,
+     1.15
+    ]
+   ],
+   "V32": {
+    "idle": {
+     "static": true,
+     "gunOffSetup": 0,
+     "fxVisibleAtEnd": []
+    },
+    "fire": {
+     "static": true,
+     "gunOffSetup": 0,
+     "fxVisibleAtEnd": []
+    },
+    "fire_turbo": {
+     "static": true,
+     "gunOffSetup": 0,
+     "fxVisibleAtEnd": []
+    },
+    "fire_reduced": {
+     "static": true,
+     "gunOffSetup": 0,
+     "fxVisibleAtEnd": []
+    },
+    "muzzle_a": {
+     "static": true,
+     "gunOffSetup": 0,
+     "fxVisibleAtEnd": []
+    },
+    "muzzle_b": {
+     "static": true,
+     "gunOffSetup": 0,
+     "fxVisibleAtEnd": []
+    }
+   },
+   "V30": {
+    "normal_10_same_gun": {
+     "steady60_S1": {
+      "maxDeviationUnits": 4.547e-13,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 243,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady60_S2": {
+      "maxDeviationUnits": 10.32,
+      "attachmentMismatchTicks": 18,
+      "truncatedClips": 0,
+      "ticks": 243,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady60_S3": {
+      "maxDeviationUnits": 11.03,
+      "attachmentMismatchTicks": 30,
+      "truncatedClips": 0,
+      "ticks": 243,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S1": {
+      "maxDeviationUnits": 4.547e-13,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 122,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S2": {
+      "maxDeviationUnits": 17.55,
+      "attachmentMismatchTicks": 12,
+      "truncatedClips": 0,
+      "ticks": 122,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S3": {
+      "maxDeviationUnits": 20.02,
+      "attachmentMismatchTicks": 30,
+      "truncatedClips": 0,
+      "ticks": 122,
+      "shotsWithAnUnseenMuzzleFrame": 8,
+      "shots": 10
+     },
+     "steady144_S1": {
+      "maxDeviationUnits": 4.547e-13,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 580,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady144_S2": {
+      "maxDeviationUnits": 3.858,
+      "attachmentMismatchTicks": 27,
+      "truncatedClips": 0,
+      "ticks": 580,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady144_S3": {
+      "maxDeviationUnits": 4.886,
+      "attachmentMismatchTicks": 30,
+      "truncatedClips": 0,
+      "ticks": 580,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S1": {
+      "maxDeviationUnits": 6.661e-16,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 184,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S2": {
+      "maxDeviationUnits": 25.13,
+      "attachmentMismatchTicks": 15,
+      "truncatedClips": 2,
+      "ticks": 184,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S3": {
+      "maxDeviationUnits": 24.71,
+      "attachmentMismatchTicks": 32,
+      "truncatedClips": 0,
+      "ticks": 184,
+      "shotsWithAnUnseenMuzzleFrame": 3,
+      "shots": 10
+     }
+    },
+    "normal_3rounds": {
+     "steady60_S1": {
+      "maxDeviationUnits": 4.547e-13,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 843,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "steady60_S2": {
+      "maxDeviationUnits": 10.32,
+      "attachmentMismatchTicks": 36,
+      "truncatedClips": 0,
+      "ticks": 843,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "steady60_S3": {
+      "maxDeviationUnits": 11.03,
+      "attachmentMismatchTicks": 60,
+      "truncatedClips": 0,
+      "ticks": 843,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "steady30_S1": {
+      "maxDeviationUnits": 4.547e-13,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 422,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "steady30_S2": {
+      "maxDeviationUnits": 17.55,
+      "attachmentMismatchTicks": 24,
+      "truncatedClips": 0,
+      "ticks": 422,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "steady30_S3": {
+      "maxDeviationUnits": 20.02,
+      "attachmentMismatchTicks": 60,
+      "truncatedClips": 0,
+      "ticks": 422,
+      "shotsWithAnUnseenMuzzleFrame": 16,
+      "shots": 20
+     },
+     "steady144_S1": {
+      "maxDeviationUnits": 9.095e-13,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 2020,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "steady144_S2": {
+      "maxDeviationUnits": 3.858,
+      "attachmentMismatchTicks": 51,
+      "truncatedClips": 0,
+      "ticks": 2020,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "steady144_S3": {
+      "maxDeviationUnits": 4.886,
+      "attachmentMismatchTicks": 60,
+      "truncatedClips": 0,
+      "ticks": 2020,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "jitter_S1": {
+      "maxDeviationUnits": 8.882e-16,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 633,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "jitter_S2": {
+      "maxDeviationUnits": 25.13,
+      "attachmentMismatchTicks": 33,
+      "truncatedClips": 2,
+      "ticks": 633,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "jitter_S3": {
+      "maxDeviationUnits": 27.02,
+      "attachmentMismatchTicks": 62,
+      "truncatedClips": 0,
+      "ticks": 633,
+      "shotsWithAnUnseenMuzzleFrame": 7,
+      "shots": 20
+     }
+    },
+    "turbo_10_same_gun": {
+     "steady60_S1": {
+      "maxDeviationUnits": 4.547e-13,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 139,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady60_S2": {
+      "maxDeviationUnits": 5.396,
+      "attachmentMismatchTicks": 30,
+      "truncatedClips": 0,
+      "ticks": 139,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady60_S3": {
+      "maxDeviationUnits": 27.11,
+      "attachmentMismatchTicks": 30,
+      "truncatedClips": 1,
+      "ticks": 139,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S1": {
+      "maxDeviationUnits": 6.661e-16,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 70,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S2": {
+      "maxDeviationUnits": 16.29,
+      "attachmentMismatchTicks": 20,
+      "truncatedClips": 4,
+      "ticks": 70,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S3": {
+      "maxDeviationUnits": 36.37,
+      "attachmentMismatchTicks": 30,
+      "truncatedClips": 1,
+      "ticks": 70,
+      "shotsWithAnUnseenMuzzleFrame": 10,
+      "shots": 10
+     },
+     "steady144_S1": {
+      "maxDeviationUnits": 4.547e-13,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 331,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady144_S2": {
+      "maxDeviationUnits": 10.73,
+      "attachmentMismatchTicks": 24,
+      "truncatedClips": 0,
+      "ticks": 331,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady144_S3": {
+      "maxDeviationUnits": 13.1,
+      "attachmentMismatchTicks": 30,
+      "truncatedClips": 0,
+      "ticks": 331,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S1": {
+      "maxDeviationUnits": 4.441e-16,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 111,
+      "shotsWithAnUnseenMuzzleFrame": 1,
+      "shots": 10
+     },
+     "jitter_S2": {
+      "maxDeviationUnits": 29.79,
+      "attachmentMismatchTicks": 31,
+      "truncatedClips": 5,
+      "ticks": 111,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S3": {
+      "maxDeviationUnits": 37.04,
+      "attachmentMismatchTicks": 44,
+      "truncatedClips": 3,
+      "ticks": 111,
+      "shotsWithAnUnseenMuzzleFrame": 7,
+      "shots": 10
+     }
+    },
+    "turbo_3rounds": {
+     "steady60_S1": {
+      "maxDeviationUnits": 4.547e-13,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 499,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "steady60_S2": {
+      "maxDeviationUnits": 5.396,
+      "attachmentMismatchTicks": 60,
+      "truncatedClips": 0,
+      "ticks": 499,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "steady60_S3": {
+      "maxDeviationUnits": 27.11,
+      "attachmentMismatchTicks": 60,
+      "truncatedClips": 1,
+      "ticks": 499,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "steady30_S1": {
+      "maxDeviationUnits": 4.547e-13,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 250,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "steady30_S2": {
+      "maxDeviationUnits": 16.29,
+      "attachmentMismatchTicks": 40,
+      "truncatedClips": 7,
+      "ticks": 250,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "steady30_S3": {
+      "maxDeviationUnits": 36.37,
+      "attachmentMismatchTicks": 60,
+      "truncatedClips": 1,
+      "ticks": 250,
+      "shotsWithAnUnseenMuzzleFrame": 20,
+      "shots": 20
+     },
+     "steady144_S1": {
+      "maxDeviationUnits": 4.547e-13,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 1195,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "steady144_S2": {
+      "maxDeviationUnits": 10.73,
+      "attachmentMismatchTicks": 54,
+      "truncatedClips": 0,
+      "ticks": 1195,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "steady144_S3": {
+      "maxDeviationUnits": 13.1,
+      "attachmentMismatchTicks": 60,
+      "truncatedClips": 0,
+      "ticks": 1195,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "jitter_S1": {
+      "maxDeviationUnits": 6.661e-16,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 369,
+      "shotsWithAnUnseenMuzzleFrame": 1,
+      "shots": 20
+     },
+     "jitter_S2": {
+      "maxDeviationUnits": 37.87,
+      "attachmentMismatchTicks": 49,
+      "truncatedClips": 7,
+      "ticks": 369,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "jitter_S3": {
+      "maxDeviationUnits": 39.03,
+      "attachmentMismatchTicks": 72,
+      "truncatedClips": 3,
+      "ticks": 369,
+      "shotsWithAnUnseenMuzzleFrame": 10,
+      "shots": 20
+     }
+    },
+    "turbo_10_late_timer_0_35ms": {
+     "steady60_S1": {
+      "maxDeviationUnits": 4.547e-13,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 139,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady60_S2": {
+      "maxDeviationUnits": 29.18,
+      "attachmentMismatchTicks": 30,
+      "truncatedClips": 1,
+      "ticks": 139,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady60_S3": {
+      "maxDeviationUnits": 27.11,
+      "attachmentMismatchTicks": 30,
+      "truncatedClips": 1,
+      "ticks": 139,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S1": {
+      "maxDeviationUnits": 6.661e-16,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 70,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S2": {
+      "maxDeviationUnits": 31.06,
+      "attachmentMismatchTicks": 20,
+      "truncatedClips": 4,
+      "ticks": 70,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S3": {
+      "maxDeviationUnits": 36.37,
+      "attachmentMismatchTicks": 30,
+      "truncatedClips": 1,
+      "ticks": 70,
+      "shotsWithAnUnseenMuzzleFrame": 10,
+      "shots": 10
+     },
+     "steady144_S1": {
+      "maxDeviationUnits": 4.547e-13,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 331,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady144_S2": {
+      "maxDeviationUnits": 20.42,
+      "attachmentMismatchTicks": 24,
+      "truncatedClips": 1,
+      "ticks": 331,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady144_S3": {
+      "maxDeviationUnits": 13.1,
+      "attachmentMismatchTicks": 30,
+      "truncatedClips": 0,
+      "ticks": 331,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S1": {
+      "maxDeviationUnits": 4.441e-16,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 111,
+      "shotsWithAnUnseenMuzzleFrame": 1,
+      "shots": 10
+     },
+     "jitter_S2": {
+      "maxDeviationUnits": 37.72,
+      "attachmentMismatchTicks": 31,
+      "truncatedClips": 5,
+      "ticks": 111,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S3": {
+      "maxDeviationUnits": 37.04,
+      "attachmentMismatchTicks": 44,
+      "truncatedClips": 3,
+      "ticks": 111,
+      "shotsWithAnUnseenMuzzleFrame": 7,
+      "shots": 10
+     }
+    },
+    "normal_10_late_timer_0_35ms": {
+     "steady60_S1": {
+      "maxDeviationUnits": 4.547e-13,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 241,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady60_S2": {
+      "maxDeviationUnits": 24.66,
+      "attachmentMismatchTicks": 18,
+      "truncatedClips": 0,
+      "ticks": 241,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady60_S3": {
+      "maxDeviationUnits": 11.03,
+      "attachmentMismatchTicks": 30,
+      "truncatedClips": 0,
+      "ticks": 241,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S1": {
+      "maxDeviationUnits": 4.547e-13,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 121,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S2": {
+      "maxDeviationUnits": 30.3,
+      "attachmentMismatchTicks": 12,
+      "truncatedClips": 0,
+      "ticks": 121,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S3": {
+      "maxDeviationUnits": 20.02,
+      "attachmentMismatchTicks": 30,
+      "truncatedClips": 0,
+      "ticks": 121,
+      "shotsWithAnUnseenMuzzleFrame": 8,
+      "shots": 10
+     },
+     "steady144_S1": {
+      "maxDeviationUnits": 4.547e-13,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 576,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady144_S2": {
+      "maxDeviationUnits": 20,
+      "attachmentMismatchTicks": 27,
+      "truncatedClips": 0,
+      "ticks": 576,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady144_S3": {
+      "maxDeviationUnits": 4.886,
+      "attachmentMismatchTicks": 30,
+      "truncatedClips": 0,
+      "ticks": 576,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S1": {
+      "maxDeviationUnits": 6.661e-16,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 182,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S2": {
+      "maxDeviationUnits": 29.38,
+      "attachmentMismatchTicks": 15,
+      "truncatedClips": 2,
+      "ticks": 182,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S3": {
+      "maxDeviationUnits": 24.71,
+      "attachmentMismatchTicks": 32,
+      "truncatedClips": 0,
+      "ticks": 182,
+      "shotsWithAnUnseenMuzzleFrame": 3,
+      "shots": 10
+     }
+    },
+    "reduced_normal_spacing": {
+     "steady60_S1": {
+      "maxDeviationUnits": 0,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 239,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady60_S2": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 10,
+      "truncatedClips": 0,
+      "ticks": 239,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady60_S3": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 10,
+      "truncatedClips": 0,
+      "ticks": 239,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S1": {
+      "maxDeviationUnits": 0,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 120,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S2": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 10,
+      "truncatedClips": 0,
+      "ticks": 120,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S3": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 10,
+      "truncatedClips": 0,
+      "ticks": 120,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady144_S1": {
+      "maxDeviationUnits": 0,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 571,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady144_S2": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 5,
+      "truncatedClips": 0,
+      "ticks": 571,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady144_S3": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 10,
+      "truncatedClips": 0,
+      "ticks": 571,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S1": {
+      "maxDeviationUnits": 0,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 180,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S2": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 7,
+      "truncatedClips": 0,
+      "ticks": 180,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S3": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 8,
+      "truncatedClips": 0,
+      "ticks": 180,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     }
+    },
+    "reduced_turbo_spacing": {
+     "steady60_S1": {
+      "maxDeviationUnits": 0,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 136,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady60_S2": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 10,
+      "truncatedClips": 0,
+      "ticks": 136,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady60_S3": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 10,
+      "truncatedClips": 0,
+      "ticks": 136,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S1": {
+      "maxDeviationUnits": 0,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 68,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S2": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 10,
+      "truncatedClips": 0,
+      "ticks": 68,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S3": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 10,
+      "truncatedClips": 0,
+      "ticks": 68,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady144_S1": {
+      "maxDeviationUnits": 0,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 325,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady144_S2": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 6,
+      "truncatedClips": 0,
+      "ticks": 325,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady144_S3": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 10,
+      "truncatedClips": 0,
+      "ticks": 325,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S1": {
+      "maxDeviationUnits": 0,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 108,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S2": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 11,
+      "truncatedClips": 0,
+      "ticks": 108,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S3": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 13,
+      "truncatedClips": 0,
+      "ticks": 108,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     }
+    },
+    "CONTROL_defaultMix_0p1": {
+     "maxDeviationUnits": 10.5,
+     "attachmentMismatchTicks": 0,
+     "truncatedClips": 0,
+     "ticks": 201,
+     "shotsWithAnUnseenMuzzleFrame": 1,
+     "shots": 10
+    },
+    "CONTROL_fire_clip_at_150ms": {
+     "maxDeviationUnits": 4.547e-13,
+     "attachmentMismatchTicks": 0,
+     "truncatedClips": 9,
+     "ticks": 151,
+     "shotsWithAnUnseenMuzzleFrame": 0,
+     "shots": 10
+    }
+   }
+  },
+  "cannon_phone.json": {
+   "durations": {
+    "idle": 1,
+    "fire": 0.3199999928474426,
+    "fire_turbo": 0.14499999582767487,
+    "fire_reduced": 0.10000000149011612,
+    "muzzle_a": 0.29170000553131104,
+    "muzzle_b": 0.29170000553131104
+   },
+   "beats": {
+    "fire": {
+     "clipMs": 319.9999928474426,
+     "shotEventMs": 59.99999865889549,
+     "barrelLengthUnitsPx": 190.52,
+     "atFire": {
+      "xPctL": 2,
+      "barrelDeg": 1.5
+     },
+     "recoilPeak": {
+      "msFromFire": 80,
+      "xPctL": -18,
+      "platePx": -34.29,
+      "barrelDeg": 3
+     },
+     "barrelKickMax": {
+      "msFromFire": 80,
+      "deg": 3,
+      "worldAngleRestToPeak": [
+       48.88,
+       51.88
+      ]
+     },
+     "overshoot": {
+      "msFromFire": 200,
+      "xPctL": 4
+     },
+     "settleMsFromFire": 260,
+     "muzzleAChangesMsFromFire": []
+    },
+    "fire_turbo": {
+     "clipMs": 144.99999582767487,
+     "shotEventMs": 39.99999910593033,
+     "barrelLengthUnitsPx": 190.52,
+     "atFire": {
+      "xPctL": 2,
+      "barrelDeg": 1.5
+     },
+     "recoilPeak": {
+      "msFromFire": 40,
+      "xPctL": -18,
+      "platePx": -34.29,
+      "barrelDeg": 3
+     },
+     "barrelKickMax": {
+      "msFromFire": 40,
+      "deg": 3,
+      "worldAngleRestToPeak": [
+       48.88,
+       51.88
+      ]
+     },
+     "overshoot": {
+      "msFromFire": 75,
+      "xPctL": 4
+     },
+     "settleMsFromFire": 105,
+     "muzzleAChangesMsFromFire": []
+    },
+    "fire_reduced": {
+     "clipMs": 100.00000149011612,
+     "shotEventMs": 0,
+     "barrelLengthUnitsPx": 190.52,
+     "atFire": {
+      "xPctL": 0,
+      "barrelDeg": 0
+     },
+     "recoilPeak": {
+      "msFromFire": 0,
+      "xPctL": 0,
+      "platePx": 0,
+      "barrelDeg": 0
+     },
+     "barrelKickMax": {
+      "msFromFire": 0,
+      "deg": 0,
+      "worldAngleRestToPeak": [
+       48.88,
+       48.88
+      ]
+     },
+     "overshoot": {
+      "msFromFire": 0,
+      "xPctL": 0
+     },
+     "settleMsFromFire": 0,
+     "muzzleAChangesMsFromFire": [
+      [
+       100.1,
+       null
+      ]
+     ]
+    }
+   },
+   "muzzleA_visible_changes_ms": [
+    [
+     0,
+     "muzzle_flash_0"
+    ],
+    [
+     41.8,
+     "muzzle_flash_1"
+    ],
+    [
+     125,
+     "muzzle_flash_2"
+    ],
+    [
+     291.8,
+     null
+    ]
+   ],
+   "muzzleA_alpha_scale_samples": [
+    [
+     0,
+     "muzzle_flash_0",
+     1,
+     1
+    ],
+    [
+     41.7,
+     "muzzle_flash_0",
+     1,
+     1
+    ],
+    [
+     62.5,
+     "muzzle_flash_1",
+     1,
+     1
+    ],
+    [
+     104.2,
+     "muzzle_flash_1",
+     1,
+     1
+    ],
+    [
+     125,
+     "muzzle_flash_2",
+     1,
+     1
+    ],
+    [
+     166.7,
+     "muzzle_flash_2",
+     0.75,
+     1.057
+    ],
+    [
+     187.5,
+     "muzzle_flash_2",
+     0.625,
+     1.081
+    ],
+    [
+     229.2,
+     "muzzle_flash_2",
+     0.375,
+     1.121
+    ],
+    [
+     250,
+     "muzzle_flash_2",
+     0.25,
+     1.136
+    ],
+    [
+     291.7,
+     "muzzle_flash_2",
+     0,
+     1.15
+    ],
+    [
+     312.5,
+     null,
+     0,
+     1.15
+    ]
+   ],
+   "V32": {
+    "idle": {
+     "static": true,
+     "gunOffSetup": 0,
+     "fxVisibleAtEnd": []
+    },
+    "fire": {
+     "static": true,
+     "gunOffSetup": 0,
+     "fxVisibleAtEnd": []
+    },
+    "fire_turbo": {
+     "static": true,
+     "gunOffSetup": 0,
+     "fxVisibleAtEnd": []
+    },
+    "fire_reduced": {
+     "static": true,
+     "gunOffSetup": 0,
+     "fxVisibleAtEnd": []
+    },
+    "muzzle_a": {
+     "static": true,
+     "gunOffSetup": 0,
+     "fxVisibleAtEnd": []
+    },
+    "muzzle_b": {
+     "static": true,
+     "gunOffSetup": 0,
+     "fxVisibleAtEnd": []
+    }
+   },
+   "V30": {
+    "normal_10_same_gun": {
+     "steady60_S1": {
+      "maxDeviationUnits": 5.684e-14,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 243,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady60_S2": {
+      "maxDeviationUnits": 8.673,
+      "attachmentMismatchTicks": 18,
+      "truncatedClips": 0,
+      "ticks": 243,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady60_S3": {
+      "maxDeviationUnits": 9.273,
+      "attachmentMismatchTicks": 30,
+      "truncatedClips": 0,
+      "ticks": 243,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S1": {
+      "maxDeviationUnits": 5.684e-14,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 122,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S2": {
+      "maxDeviationUnits": 14.74,
+      "attachmentMismatchTicks": 12,
+      "truncatedClips": 0,
+      "ticks": 122,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S3": {
+      "maxDeviationUnits": 16.82,
+      "attachmentMismatchTicks": 30,
+      "truncatedClips": 0,
+      "ticks": 122,
+      "shotsWithAnUnseenMuzzleFrame": 8,
+      "shots": 10
+     },
+     "steady144_S1": {
+      "maxDeviationUnits": 1.137e-13,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 580,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady144_S2": {
+      "maxDeviationUnits": 3.242,
+      "attachmentMismatchTicks": 27,
+      "truncatedClips": 0,
+      "ticks": 580,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady144_S3": {
+      "maxDeviationUnits": 4.106,
+      "attachmentMismatchTicks": 30,
+      "truncatedClips": 0,
+      "ticks": 580,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S1": {
+      "maxDeviationUnits": 5.684e-14,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 184,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S2": {
+      "maxDeviationUnits": 21.49,
+      "attachmentMismatchTicks": 15,
+      "truncatedClips": 2,
+      "ticks": 184,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S3": {
+      "maxDeviationUnits": 21.13,
+      "attachmentMismatchTicks": 32,
+      "truncatedClips": 0,
+      "ticks": 184,
+      "shotsWithAnUnseenMuzzleFrame": 3,
+      "shots": 10
+     }
+    },
+    "normal_3rounds": {
+     "steady60_S1": {
+      "maxDeviationUnits": 5.684e-14,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 843,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "steady60_S2": {
+      "maxDeviationUnits": 8.673,
+      "attachmentMismatchTicks": 36,
+      "truncatedClips": 0,
+      "ticks": 843,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "steady60_S3": {
+      "maxDeviationUnits": 9.273,
+      "attachmentMismatchTicks": 60,
+      "truncatedClips": 0,
+      "ticks": 843,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "steady30_S1": {
+      "maxDeviationUnits": 5.684e-14,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 422,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "steady30_S2": {
+      "maxDeviationUnits": 14.74,
+      "attachmentMismatchTicks": 24,
+      "truncatedClips": 0,
+      "ticks": 422,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "steady30_S3": {
+      "maxDeviationUnits": 16.82,
+      "attachmentMismatchTicks": 60,
+      "truncatedClips": 0,
+      "ticks": 422,
+      "shotsWithAnUnseenMuzzleFrame": 16,
+      "shots": 20
+     },
+     "steady144_S1": {
+      "maxDeviationUnits": 1.137e-13,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 2020,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "steady144_S2": {
+      "maxDeviationUnits": 3.242,
+      "attachmentMismatchTicks": 51,
+      "truncatedClips": 0,
+      "ticks": 2020,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "steady144_S3": {
+      "maxDeviationUnits": 4.106,
+      "attachmentMismatchTicks": 60,
+      "truncatedClips": 0,
+      "ticks": 2020,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "jitter_S1": {
+      "maxDeviationUnits": 5.684e-14,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 633,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "jitter_S2": {
+      "maxDeviationUnits": 21.49,
+      "attachmentMismatchTicks": 33,
+      "truncatedClips": 2,
+      "ticks": 633,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "jitter_S3": {
+      "maxDeviationUnits": 22.76,
+      "attachmentMismatchTicks": 62,
+      "truncatedClips": 0,
+      "ticks": 633,
+      "shotsWithAnUnseenMuzzleFrame": 7,
+      "shots": 20
+     }
+    },
+    "turbo_10_same_gun": {
+     "steady60_S1": {
+      "maxDeviationUnits": 5.684e-14,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 139,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady60_S2": {
+      "maxDeviationUnits": 4.614,
+      "attachmentMismatchTicks": 30,
+      "truncatedClips": 0,
+      "ticks": 139,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady60_S3": {
+      "maxDeviationUnits": 23.18,
+      "attachmentMismatchTicks": 30,
+      "truncatedClips": 1,
+      "ticks": 139,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S1": {
+      "maxDeviationUnits": 5.684e-14,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 70,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S2": {
+      "maxDeviationUnits": 13.88,
+      "attachmentMismatchTicks": 20,
+      "truncatedClips": 4,
+      "ticks": 70,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S3": {
+      "maxDeviationUnits": 31.12,
+      "attachmentMismatchTicks": 30,
+      "truncatedClips": 1,
+      "ticks": 70,
+      "shotsWithAnUnseenMuzzleFrame": 10,
+      "shots": 10
+     },
+     "steady144_S1": {
+      "maxDeviationUnits": 5.684e-14,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 331,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady144_S2": {
+      "maxDeviationUnits": 9.172,
+      "attachmentMismatchTicks": 24,
+      "truncatedClips": 0,
+      "ticks": 331,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady144_S3": {
+      "maxDeviationUnits": 11.2,
+      "attachmentMismatchTicks": 30,
+      "truncatedClips": 0,
+      "ticks": 331,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S1": {
+      "maxDeviationUnits": 5.684e-14,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 111,
+      "shotsWithAnUnseenMuzzleFrame": 1,
+      "shots": 10
+     },
+     "jitter_S2": {
+      "maxDeviationUnits": 25.47,
+      "attachmentMismatchTicks": 31,
+      "truncatedClips": 5,
+      "ticks": 111,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S3": {
+      "maxDeviationUnits": 31.74,
+      "attachmentMismatchTicks": 44,
+      "truncatedClips": 3,
+      "ticks": 111,
+      "shotsWithAnUnseenMuzzleFrame": 7,
+      "shots": 10
+     }
+    },
+    "turbo_3rounds": {
+     "steady60_S1": {
+      "maxDeviationUnits": 5.684e-14,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 499,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "steady60_S2": {
+      "maxDeviationUnits": 4.614,
+      "attachmentMismatchTicks": 60,
+      "truncatedClips": 0,
+      "ticks": 499,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "steady60_S3": {
+      "maxDeviationUnits": 23.18,
+      "attachmentMismatchTicks": 60,
+      "truncatedClips": 1,
+      "ticks": 499,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "steady30_S1": {
+      "maxDeviationUnits": 5.684e-14,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 250,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "steady30_S2": {
+      "maxDeviationUnits": 13.88,
+      "attachmentMismatchTicks": 40,
+      "truncatedClips": 7,
+      "ticks": 250,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "steady30_S3": {
+      "maxDeviationUnits": 31.12,
+      "attachmentMismatchTicks": 60,
+      "truncatedClips": 1,
+      "ticks": 250,
+      "shotsWithAnUnseenMuzzleFrame": 20,
+      "shots": 20
+     },
+     "steady144_S1": {
+      "maxDeviationUnits": 1.137e-13,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 1195,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "steady144_S2": {
+      "maxDeviationUnits": 9.172,
+      "attachmentMismatchTicks": 54,
+      "truncatedClips": 0,
+      "ticks": 1195,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "steady144_S3": {
+      "maxDeviationUnits": 11.2,
+      "attachmentMismatchTicks": 60,
+      "truncatedClips": 0,
+      "ticks": 1195,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "jitter_S1": {
+      "maxDeviationUnits": 5.684e-14,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 369,
+      "shotsWithAnUnseenMuzzleFrame": 1,
+      "shots": 20
+     },
+     "jitter_S2": {
+      "maxDeviationUnits": 32.38,
+      "attachmentMismatchTicks": 49,
+      "truncatedClips": 7,
+      "ticks": 369,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 20
+     },
+     "jitter_S3": {
+      "maxDeviationUnits": 33.38,
+      "attachmentMismatchTicks": 72,
+      "truncatedClips": 3,
+      "ticks": 369,
+      "shotsWithAnUnseenMuzzleFrame": 10,
+      "shots": 20
+     }
+    },
+    "turbo_10_late_timer_0_35ms": {
+     "steady60_S1": {
+      "maxDeviationUnits": 5.684e-14,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 139,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady60_S2": {
+      "maxDeviationUnits": 24.95,
+      "attachmentMismatchTicks": 30,
+      "truncatedClips": 1,
+      "ticks": 139,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady60_S3": {
+      "maxDeviationUnits": 23.18,
+      "attachmentMismatchTicks": 30,
+      "truncatedClips": 1,
+      "ticks": 139,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S1": {
+      "maxDeviationUnits": 5.684e-14,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 70,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S2": {
+      "maxDeviationUnits": 26.29,
+      "attachmentMismatchTicks": 20,
+      "truncatedClips": 4,
+      "ticks": 70,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S3": {
+      "maxDeviationUnits": 31.12,
+      "attachmentMismatchTicks": 30,
+      "truncatedClips": 1,
+      "ticks": 70,
+      "shotsWithAnUnseenMuzzleFrame": 10,
+      "shots": 10
+     },
+     "steady144_S1": {
+      "maxDeviationUnits": 5.684e-14,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 331,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady144_S2": {
+      "maxDeviationUnits": 17.46,
+      "attachmentMismatchTicks": 24,
+      "truncatedClips": 1,
+      "ticks": 331,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady144_S3": {
+      "maxDeviationUnits": 11.2,
+      "attachmentMismatchTicks": 30,
+      "truncatedClips": 0,
+      "ticks": 331,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S1": {
+      "maxDeviationUnits": 5.684e-14,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 111,
+      "shotsWithAnUnseenMuzzleFrame": 1,
+      "shots": 10
+     },
+     "jitter_S2": {
+      "maxDeviationUnits": 32.26,
+      "attachmentMismatchTicks": 31,
+      "truncatedClips": 5,
+      "ticks": 111,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S3": {
+      "maxDeviationUnits": 31.74,
+      "attachmentMismatchTicks": 44,
+      "truncatedClips": 3,
+      "ticks": 111,
+      "shotsWithAnUnseenMuzzleFrame": 7,
+      "shots": 10
+     }
+    },
+    "normal_10_late_timer_0_35ms": {
+     "steady60_S1": {
+      "maxDeviationUnits": 5.684e-14,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 241,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady60_S2": {
+      "maxDeviationUnits": 20.72,
+      "attachmentMismatchTicks": 18,
+      "truncatedClips": 0,
+      "ticks": 241,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady60_S3": {
+      "maxDeviationUnits": 9.273,
+      "attachmentMismatchTicks": 30,
+      "truncatedClips": 0,
+      "ticks": 241,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S1": {
+      "maxDeviationUnits": 5.684e-14,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 121,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S2": {
+      "maxDeviationUnits": 25.91,
+      "attachmentMismatchTicks": 12,
+      "truncatedClips": 0,
+      "ticks": 121,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S3": {
+      "maxDeviationUnits": 16.82,
+      "attachmentMismatchTicks": 30,
+      "truncatedClips": 0,
+      "ticks": 121,
+      "shotsWithAnUnseenMuzzleFrame": 8,
+      "shots": 10
+     },
+     "steady144_S1": {
+      "maxDeviationUnits": 1.137e-13,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 576,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady144_S2": {
+      "maxDeviationUnits": 16.81,
+      "attachmentMismatchTicks": 27,
+      "truncatedClips": 0,
+      "ticks": 576,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady144_S3": {
+      "maxDeviationUnits": 4.106,
+      "attachmentMismatchTicks": 30,
+      "truncatedClips": 0,
+      "ticks": 576,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S1": {
+      "maxDeviationUnits": 5.684e-14,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 182,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S2": {
+      "maxDeviationUnits": 24.69,
+      "attachmentMismatchTicks": 15,
+      "truncatedClips": 2,
+      "ticks": 182,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S3": {
+      "maxDeviationUnits": 21.13,
+      "attachmentMismatchTicks": 32,
+      "truncatedClips": 0,
+      "ticks": 182,
+      "shotsWithAnUnseenMuzzleFrame": 3,
+      "shots": 10
+     }
+    },
+    "reduced_normal_spacing": {
+     "steady60_S1": {
+      "maxDeviationUnits": 0,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 239,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady60_S2": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 10,
+      "truncatedClips": 0,
+      "ticks": 239,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady60_S3": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 10,
+      "truncatedClips": 0,
+      "ticks": 239,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S1": {
+      "maxDeviationUnits": 0,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 120,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S2": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 10,
+      "truncatedClips": 0,
+      "ticks": 120,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S3": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 10,
+      "truncatedClips": 0,
+      "ticks": 120,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady144_S1": {
+      "maxDeviationUnits": 0,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 571,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady144_S2": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 5,
+      "truncatedClips": 0,
+      "ticks": 571,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady144_S3": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 10,
+      "truncatedClips": 0,
+      "ticks": 571,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S1": {
+      "maxDeviationUnits": 0,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 180,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S2": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 7,
+      "truncatedClips": 0,
+      "ticks": 180,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S3": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 8,
+      "truncatedClips": 0,
+      "ticks": 180,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     }
+    },
+    "reduced_turbo_spacing": {
+     "steady60_S1": {
+      "maxDeviationUnits": 0,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 136,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady60_S2": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 10,
+      "truncatedClips": 0,
+      "ticks": 136,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady60_S3": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 10,
+      "truncatedClips": 0,
+      "ticks": 136,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S1": {
+      "maxDeviationUnits": 0,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 68,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S2": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 10,
+      "truncatedClips": 0,
+      "ticks": 68,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady30_S3": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 10,
+      "truncatedClips": 0,
+      "ticks": 68,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady144_S1": {
+      "maxDeviationUnits": 0,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 325,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady144_S2": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 6,
+      "truncatedClips": 0,
+      "ticks": 325,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "steady144_S3": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 10,
+      "truncatedClips": 0,
+      "ticks": 325,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S1": {
+      "maxDeviationUnits": 0,
+      "attachmentMismatchTicks": 0,
+      "truncatedClips": 0,
+      "ticks": 108,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S2": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 11,
+      "truncatedClips": 0,
+      "ticks": 108,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     },
+     "jitter_S3": {
+      "maxDeviationUnits": 1,
+      "attachmentMismatchTicks": 13,
+      "truncatedClips": 0,
+      "ticks": 108,
+      "shotsWithAnUnseenMuzzleFrame": 0,
+      "shots": 10
+     }
+    },
+    "CONTROL_defaultMix_0p1": {
+     "maxDeviationUnits": 9.217,
+     "attachmentMismatchTicks": 0,
+     "truncatedClips": 0,
+     "ticks": 201,
+     "shotsWithAnUnseenMuzzleFrame": 1,
+     "shots": 10
+    },
+    "CONTROL_fire_clip_at_150ms": {
+     "maxDeviationUnits": 5.684e-14,
+     "attachmentMismatchTicks": 0,
+     "truncatedClips": 9,
+     "ticks": 151,
+     "shotsWithAnUnseenMuzzleFrame": 0,
+     "shots": 10
+    }
+   }
+  },
+  "impact.json": {
+   "V32": {
+    "hit": {
+     "static": true,
+     "fxVisibleAtEnd": []
+    },
+    "splash": {
+     "static": true,
+     "fxVisibleAtEnd": []
+    }
+   },
+   "layers": {
+    "hit": {
+     "fire:fire_hit_0": [
+      0,
+      41.7
+     ],
+     "core:fire_core_add": [
+      0,
+      41.7
+     ],
+     "fire:fire_hit_1": [
+      41.8,
+      124.9
+     ],
+     "fire:fire_hit_2": [
+      125,
+      249.8
+     ]
+    },
+    "splash": {
+     "splash:splash_0": [
+      0,
+      59.9
+     ],
+     "spray:spray": [
+      0,
+      239.7
+     ],
+     "splash:splash_1": [
+      60,
+      119.9
+     ],
+     "splash:splash_2": [
+      120,
+      180
+     ],
+     "splash:splash_3": [
+      180.1,
+      289.8
+     ]
+    }
+   },
+   "V31": {
+    "hit1_steady60_same_cell_400ms": {
+     "maxDev": 4.440892098500626e-16,
+     "am": 0,
+     "trunc": 0
+    },
+    "hit1_steady30_same_cell_400ms": {
+     "maxDev": 7.771561172376096e-16,
+     "am": 0,
+     "trunc": 0
+    },
+    "hit1_steady144_same_cell_400ms": {
+     "maxDev": 1.887379141862766e-15,
+     "am": 0,
+     "trunc": 0
+    },
+    "hit1_jitter_same_cell_400ms": {
+     "maxDev": 0,
+     "am": 0,
+     "trunc": 0
+    },
+    "hit10_steady60_same_cell_400ms": {
+     "maxDev": 1.1102230246251565e-15,
+     "am": 0,
+     "trunc": 0
+    },
+    "hit10_steady30_same_cell_400ms": {
+     "maxDev": 7.771561172376096e-16,
+     "am": 0,
+     "trunc": 0
+    },
+    "hit10_steady144_same_cell_400ms": {
+     "maxDev": 2.55351295663786e-15,
+     "am": 0,
+     "trunc": 0
+    },
+    "hit10_jitter_same_cell_400ms": {
+     "maxDev": 7.771561172376096e-16,
+     "am": 0,
+     "trunc": 0
+    },
+    "hit_splash_hit_steady60_same_cell_400ms": {
+     "maxDev": 1.1102230246251565e-15,
+     "am": 0,
+     "trunc": 0
+    },
+    "hit_splash_hit_steady30_same_cell_400ms": {
+     "maxDev": 7.771561172376096e-16,
+     "am": 0,
+     "trunc": 0
+    },
+    "hit_splash_hit_steady144_same_cell_400ms": {
+     "maxDev": 1.887379141862766e-15,
+     "am": 0,
+     "trunc": 0
+    },
+    "hit_splash_hit_jitter_same_cell_400ms": {
+     "maxDev": 1.3322676295501878e-15,
+     "am": 0,
+     "trunc": 0
+    },
+    "x50_like_steady60_same_cell_400ms": {
+     "maxDev": 1.1102230246251565e-15,
+     "am": 0,
+     "trunc": 0
+    },
+    "x50_like_steady30_same_cell_400ms": {
+     "maxDev": 7.771561172376096e-16,
+     "am": 0,
+     "trunc": 0
+    },
+    "x50_like_steady144_same_cell_400ms": {
+     "maxDev": 2.55351295663786e-15,
+     "am": 0,
+     "trunc": 0
+    },
+    "x50_like_jitter_same_cell_400ms": {
+     "maxDev": 7.771561172376096e-16,
+     "am": 0,
+     "trunc": 0
+    }
+   },
+   "inputs": {
+    "events": [],
+    "skins": [
+     "default"
+    ],
+    "constraints": 0
+   }
+  }
+ },
+ "animationsIdentical": true
+}

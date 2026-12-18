@@ -1,0 +1,792 @@
+--- tools\s45\histogram.mjs (pre-task bytes)
++++ tools\s45\histogram.mjs (after)
+@@ -29,9 +29,9 @@
+  * NO game file is touched. No per-frame page.evaluate: the collector is one injected script that
+  * writes into preallocated Float64Arrays and is read out once at the end. The clock is not pinned,
+  * the game is not stepped manually — this is the real rAF loop and a real round.
+  */
+-import { writeFileSync, readFileSync, mkdirSync, readdirSync, existsSync } from 'node:fs';
++import { writeFileSync, readFileSync, mkdirSync, readdirSync, existsSync, lstatSync, renameSync } from 'node:fs';
+ import { spawn, execSync } from 'node:child_process';
+ import { fileURLToPath } from 'node:url';
+ import { dirname, resolve } from 'node:path';
+ import puppeteer from 'puppeteer-core';
+@@ -314,8 +314,149 @@
+   if (invalid) return 'INVALID';
+   if (fail) return 'FAIL';
+   return passStar ? 'PASS*' : 'PASS';
+ }
++function attemptTag(cell, rep) { return `${cell}-r${rep}`; }
++function attemptTime(value, fallbackMs) {
++  const ms = Date.parse(String(value || ''));
++  return Number.isFinite(ms) ? ms : fallbackMs;
++}
++function inspectRegularFile(path) {
++  const st = lstatSync(path);
++  if (!st.isFile() || st.isSymbolicLink()) throw new Error(`refusing to replace unexpected attempt evidence ${path}`);
++  readFileSync(path);
++  return st;
++}
++function archiveAttemptFile(path, label) {
++  const st = inspectRegularFile(path);
++  const dir = resolve(OUT, 'attempts'); mkdirSync(dir, { recursive: true });
++  const ext = String(label).endsWith('.FAILED.txt') ? '.FAILED.txt'
++    : (String(label).endsWith('.STARTED.txt') ? '.STARTED.txt' : (String(label).endsWith('.json') ? '.json' : '.txt'));
++  const safe = String(label).slice(0, -ext.length).replace(/[^a-zA-Z0-9_.-]+/g, '-');
++  const stamp = new Date(st.mtimeMs).toISOString().replace(/[:.]/g, '-');
++  let target = resolve(dir, `${safe}.superseded-${stamp}${ext}`);
++  for (let n = 2; existsSync(target); n++) target = resolve(dir, `${safe}.superseded-${stamp}-${n}${ext}`);
++  renameSync(path, target);
++  return target;
++}
++function markerAttempt(path, file, kind) {
++  const st = inspectRegularFile(path), text = readFileSync(path, 'utf8');
++  const field = (name) => { const m = new RegExp(`^${name}=(.*)$`, 'm').exec(text); return m ? m[1].trim() : ''; };
++  const m = /^(desktop|phone)-(1x|4x)-(s38|s41)(-dispoff)?-r(\d+)\.(FAILED|STARTED)\.txt$/.exec(file);
++  return { kind, file, path, cell: m ? file.slice(0, file.lastIndexOf('-r')) : field('cell'), rep: m ? Number(m[5]) : Number(field('rep')),
++    startedAt: field('startedAt'), failedAt: field('failedAt'), text, timeMs: attemptTime(field('startedAt'), st.mtimeMs) };
++}
++function resultShapeErrors(j, expectedCell, expectedRep) {
++  const reasons = [];
++  const finite = (v) => typeof v === 'number' && Number.isFinite(v);
++  const needTimingStats = (v, name) => {
++    if (!v || typeof v !== 'object') { reasons.push(`${name} missing`); return; }
++    if (!Number.isInteger(v.n) || v.n <= 0) reasons.push(`${name}.n must be a positive integer`);
++    const timing = ['min', 'mean', 'median', 'p95', 'p99', 'max'];
++    for (const k of timing) {
++      if (!finite(v[k])) reasons.push(`${name}.${k} missing/non-finite`);
++      else if (v[k] < 0) reasons.push(`${name}.${k} must be >= 0`);
++    }
++    if (timing.every((k) => finite(v[k])) &&
++        (v.min > v.median || v.median > v.p95 || v.p95 > v.p99 || v.p99 > v.max || v.mean < v.min || v.mean > v.max)) {
++      reasons.push(`${name} percentile/order contradiction`);
++    }
++    for (const k of ['over16_7', 'over33_4']) {
++      if (!Number.isInteger(v[k]) || v[k] < 0 || (Number.isInteger(v.n) && v[k] > v.n)) reasons.push(`${name}.${k} must be an integer in [0,n]`);
++    }
++    if (Number.isInteger(v.over16_7) && Number.isInteger(v.over33_4) && v.over33_4 > v.over16_7) {
++      reasons.push(`${name} threshold-count order contradiction`);
++    }
++  };
++  if (!j || typeof j !== 'object' || Array.isArray(j)) return ['root is not an object'];
++  if (!Number.isFinite(Date.parse(String(j.startedAt || '')))) reasons.push('startedAt missing/invalid');
++  if (j.cell !== expectedCell) reasons.push(`cell ${JSON.stringify(j.cell)} does not match filename ${expectedCell}`);
++  if (Number(j.rep) !== expectedRep) reasons.push(`rep ${JSON.stringify(j.rep)} does not match filename r${expectedRep}`);
++  if (!finite(j.cpuThrottleRate)) reasons.push('cpuThrottleRate missing/non-finite');
++  if (!Array.isArray(j.errors)) reasons.push('errors missing/not array');
++  if (!j.displayRefresh || !finite(j.displayRefresh.medianDeltaMs) || j.displayRefresh.medianDeltaMs <= 0) reasons.push('displayRefresh.medianDeltaMs missing/non-finite');
++  if (!j.throttleCheck || !finite(j.throttleCheck.ratio)) reasons.push('throttleCheck.ratio missing/non-finite');
++  if (!j.throttleCheckAfter || !finite(j.throttleCheckAfter.ratioVsRate1Before)) reasons.push('throttleCheckAfter.ratioVsRate1Before missing/non-finite');
++  if (!j.measurement || typeof j.measurement !== 'object') reasons.push('measurement missing');
++  else {
++    const m = j.measurement;
++    if (!Number.isInteger(m.collectorDropped) || m.collectorDropped < 0) reasons.push('measurement.collectorDropped must be a nonnegative integer');
++    needTimingStats(m.rafDeltaMs, 'measurement.rafDeltaMs'); needTimingStats(m.vsyncDeltaMs, 'measurement.vsyncDeltaMs');
++    needTimingStats(m.ourPerVsyncMs, 'measurement.ourPerVsyncMs'); needTimingStats(m.updateMs, 'measurement.updateMs');
++    needTimingStats(m.boardDrawMs, 'measurement.boardDrawMs'); needTimingStats(m.castDrawMs, 'measurement.castDrawMs'); needTimingStats(m.ourMs, 'measurement.ourMs');
++    if (!m.callbacksPerVsync || !finite(m.callbacksPerVsync.mean) || !finite(m.callbacksPerVsync.first2s) || !finite(m.callbacksPerVsync.last2s)) reasons.push('measurement.callbacksPerVsync summary missing/non-finite');
++    if (!m.callbacksPerVsync || !Number.isInteger(m.callbacksPerVsync.n) || m.callbacksPerVsync.n <= 0) reasons.push('measurement.callbacksPerVsync.n must be a positive integer');
++    if (!m.callbacksPerVsync || !Array.isArray(m.callbacksPerVsync.perSecondFromRoundStart)) reasons.push('measurement.callbacksPerVsync.perSecondFromRoundStart missing/not array');
++    if (!m.warmupBurst || !Number.isInteger(m.warmupBurst.frames) || m.warmupBurst.frames <= 0) reasons.push('measurement.warmupBurst.frames must be a positive integer');
++    else {
++      needTimingStats(m.warmupBurst.rafDeltaMs, 'measurement.warmupBurst.rafDeltaMs');
++      if (m.warmupBurst.rafDeltaMs && m.warmupBurst.rafDeltaMs.n !== m.warmupBurst.frames) reasons.push('measurement.warmupBurst frame-count contradiction');
++    }
++    if (m.gate && Object.prototype.hasOwnProperty.call(m.gate, 'frameP95RawMs') &&
++        (!finite(m.gate.frameP95RawMs) || m.gate.frameP95RawMs < 0)) reasons.push('measurement.gate.frameP95RawMs present but non-finite/negative');
++    if (!Array.isArray(m.loopPauses)) reasons.push('measurement.loopPauses missing/not array');
++  }
++  if (!j.play || !finite(j.play.restarts)) reasons.push('play.restarts missing/non-finite');
++  return [...new Set(reasons)];
++}
++const transientAttempts = new Map();
++function keepLatestAttempt(active, tag, attempt) {
++  const prior = active.get(tag), priority = { result: 0, 'invalid-result': 1, started: 2, failed: 3 };
++  if (!prior || attempt.timeMs > prior.timeMs || (attempt.timeMs === prior.timeMs && priority[attempt.kind] > priority[prior.kind])) active.set(tag, attempt);
++}
++function storedAttempts() {
++  const active = new Map();
++  const files = readdirSync(OUT).filter((f) => /^(desktop|phone)-(1x|4x)-(s38|s41)(-dispoff)?-r\d+(\.json|\.(FAILED|STARTED)\.txt)$/.test(f));
++  for (const file of files) {
++    const path = resolve(OUT, file), st = inspectRegularFile(path);
++    const m = /^(desktop|phone)-(1x|4x)-(s38|s41)(-dispoff)?-r(\d+)\.(json|FAILED\.txt|STARTED\.txt)$/.exec(file);
++    const cell = file.slice(0, file.lastIndexOf('-r')), rep = Number(m[5]), tag = attemptTag(cell, rep);
++    let attempt;
++    if (m[6] === 'FAILED.txt') attempt = markerAttempt(path, file, 'failed');
++    else if (m[6] === 'STARTED.txt') attempt = markerAttempt(path, file, 'started');
++    else {
++      try {
++        const result = JSON.parse(readFileSync(path, 'utf8'));
++        const errors = resultShapeErrors(result, cell, rep);
++        attempt = { kind: errors.length ? 'invalid-result' : 'result', file, path, cell, rep, result, errors,
++          timeMs: attemptTime(result && result.startedAt, st.mtimeMs) };
++      } catch (e) {
++        attempt = { kind: 'invalid-result', file, path, cell, rep, result: null,
++          errors: [`malformed JSON: ${e.message}`], timeMs: st.mtimeMs };
++      }
++    }
++    keepLatestAttempt(active, tag, attempt);
++  }
++  for (const [tag, attempt] of transientAttempts) keepLatestAttempt(active, tag, attempt);
++  return active;
++}
++function writeStartedMarker(tag, cell, rep, startedAt) {
++  const path = resolve(OUT, `${tag}.STARTED.txt`);
++  if (existsSync(path)) archiveAttemptFile(path, `${tag}.STARTED.txt`);
++  writeFileSync(path, ['S45 histogram attempt in progress', `cell=${cell}`, `rep=${rep}`, `startedAt=${startedAt}`,
++    'note=If this marker survives, the attempt did not complete; summary must not reuse an older PASS.', ''].join('\n'));
++}
++function writeFailedMarker(tag, cell, rep, startedAt, error) {
++  const path = resolve(OUT, `${tag}.FAILED.txt`);
++  if (existsSync(path)) archiveAttemptFile(path, `${tag}.FAILED.txt`);
++  const failedAt = new Date().toISOString();
++  writeFileSync(path, ['S45 histogram failed attempt', `cell=${cell}`, `rep=${rep}`, `startedAt=${startedAt}`, `failedAt=${failedAt}`,
++    'error=' + String(error && error.message || error).replace(/\r?\n/g, ' '), '', String(error && error.stack || error), ''].join('\n'));
++}
++function retireMarker(tag, suffix, completedStartedAt) {
++  const path = resolve(OUT, `${tag}.${suffix}.txt`);
++  if (!existsSync(path)) return null;
++  const marker = markerAttempt(path, `${tag}.${suffix}.txt`, suffix === 'FAILED' ? 'failed' : 'started');
++  if (marker.timeMs > attemptTime(completedStartedAt, -Infinity)) return null;
++  return archiveAttemptFile(path, `${tag}.${suffix}.txt`);
++}
++function retireFailedMarker(tag, successfulStartedAt) { return retireMarker(tag, 'FAILED', successfulStartedAt); }
++function retireStartedMarker(tag, completedStartedAt) { return retireMarker(tag, 'STARTED', completedStartedAt); }
++function writeResultFile(tag, result) {
++  const path = resolve(OUT, `${tag}.json`);
++  if (existsSync(path)) archiveAttemptFile(path, `${tag}.json`);
++  writeFileSync(path, JSON.stringify(result, null, 1));
++}
+ function selfTest() {
+   const cases = [
+     ['17.4 at 60 Hz', frameVerdict(17.4, { medianDeltaMs: 1000 / 60, hz: 60 }).verdict, 'PASS*'],
+     ['17.4 at 57 Hz', frameVerdict(17.4, { medianDeltaMs: 1000 / 57, hz: 57 }).verdict, 'PASS*'],
+@@ -380,9 +521,9 @@
+     args: [`--window-size=${VW + 16},${VH + 120}`, '--force-color-profile=srgb', '--disable-lcd-text', '--no-first-run', '--disable-background-timer-throttling'],
+     defaultViewport: { width: VW, height: VH, deviceScaleFactor: DPR, isMobile: c.phone, hasTouch: c.phone },
+   });
+   const result = { cell: c.cell, rep, url, viewport: { w: VW, h: VH, dpr: DPR, isMobile: c.phone }, cpuThrottleRate: c.rate,
+-    chromeExeBeforeLaunch: chromeBefore, startedAt: new Date().toISOString(), headed: true, errors: [], variant: opts.suffix || '' };
++    chromeExeBeforeLaunch: chromeBefore, startedAt: opts.attemptStartedAt || new Date().toISOString(), headed: true, errors: [], variant: opts.suffix || '' };
+   try {
+     const page = (await browser.pages())[0];
+     page.on('pageerror', (e) => { result.errors.push(e.message); console.log('PAGEERROR', e.message); });
+     const cdp = await page.createCDPSession();
+@@ -526,9 +667,9 @@
+     const png = await page.evaluate(drawHistogramPng, title.replace('rAF delta (frame time)', 'FRAME time = delta between distinct rAF timestamps'), hv.bins, hv.tail, st, 'frame (vsync) delta ms');
+     const png2 = await page.evaluate(drawHistogramPng, title + ' - every callback', h.bins, h.tail, `CALLBACKS n=${rafStats.n} mean=${rafStats.mean} P95=${rafStats.p95} >16.7=${rafStats.over16_7} | our/callback mean=${ourStats.mean} P95=${ourStats.p95}`, 'rAF callback delta ms');
+     writeFileSync(resolve(OUT, tag + '-callbacks.png'), Buffer.from(png2.split(',')[1], 'base64'));
+     writeFileSync(resolve(OUT, tag + '.png'), Buffer.from(png.split(',')[1], 'base64'));
+-    writeFileSync(resolve(OUT, tag + '.json'), JSON.stringify(result, null, 1));
++    writeResultFile(tag, result);
+     console.log(`callbacks n=${rafStats.n} P95=${rafStats.p95} | ` + st, '| restarts', pol.restarts, '| pauses', pauses.length, '| verdict', result.verdict);
+     return result;
+   } finally {
+     try { await browser.close(); } catch (e) { /* closed */ }
+@@ -536,11 +677,10 @@
+ }
+ 
+ /* ── SUMMARY.md ──────────────────────────────────────────────────────────────────────────── */
+ function summary(requestedCells = CELLS, requestedReps = 2) {
+-  const files = readdirSync(OUT).filter((f) => /^(desktop|phone)-(1x|4x)-s\d\d(-dispoff)?-r\d+\.json$/.test(f));
+-  const byCell = {};
+-  for (const f of files) { const j = JSON.parse(readFileSync(resolve(OUT, f), 'utf8')); (byCell[j.cell] = byCell[j.cell] || []).push(j); }
++  const attempts = storedAttempts(), byCell = {};
++  for (const attempt of attempts.values()) if (attempt.kind === 'result') (byCell[attempt.cell] = byCell[attempt.cell] || []).push(attempt.result);
+   const lines = [];
+   lines.push('# S45 step 1 — frame-time histogram of 10 s of PLAY (boardxl.html), headed Chrome');
+   lines.push('');
+   lines.push(`Generated ${new Date().toISOString()} by tools/s45/histogram.mjs. Frame time = the delta between distinct rAF timestamps, 10 s after a 1 s warm-up, real round, seeded steering policy. PASS: P95 <= ${GATE_MS} ms. PASS*: ${GATE_MS} < P95 <= the measured display period x 1.05. FAIL: above that allowance or any unattributed gap > ${PAUSE_MS} ms. A run is INVALID if either throttle check fails, the page reports an error, or the collector drops a sample.`);
+@@ -551,17 +691,31 @@
+   lines.push("FRAME = delta between DISTINCT rAF timestamps (what the display shows). CALLBACK = delta between consecutive rAF callbacks. GATE reads FRAME P95 and the run's measured display cadence; long gaps remain listed and force FAIL because lifecycle attribution is not collected yet.");
+   lines.push('');
+   lines.push('| cell | rep | valid | display Hz | frames | FRAME mean | FRAME P95 | P99 | max | >16.7 | >33.4 | cb/vsync (first2s->last2s) | callbacks | CB mean | CB P95 | our/frame mean / P95 | warm-up CB P95 (n cb) | pauses | restarts | lights-layer rebuilds in window (ms mean/max) | GATE |');
+   lines.push('|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|');
+-  const missing = missingRequestedRuns(byCell, requestedCells, requestedReps);
++  const missing = [];
++  for (const cell of requestedCells) for (let rep = 1; rep <= requestedReps; rep++) if (!attempts.has(attemptTag(cell, rep))) missing.push(attemptTag(cell, rep));
+   let anyFail = false, anyInvalid = false, anyPassStar = false;
+-  const invalidRuns = [];
++  const invalidRuns = [], failedRuns = [];
+   for (const cell of requestedCells) {
+-    const runs = (byCell[cell] || []).sort((x, y) => x.rep - y.rep);
+     for (let rep = 1; rep <= requestedReps; rep++) {
+-      const j = runs.find((run) => Number(run.rep) === rep);
+-      if (!j) { lines.push(`| ${cell} | r${rep} | MISSING | | | | | | | | | | | | | | | | | | INCOMPLETE |`); continue; }
+-      const m = j.measurement, r = m.rafDeltaMs, v = m.vsyncDeltaMs, cb = m.callbacksPerVsync;
++      const attempt = attempts.get(attemptTag(cell, rep));
++      if (!attempt) { lines.push(`| ${cell} | r${rep} | MISSING | | | | | | | | | | | | | | | | | | INCOMPLETE |`); continue; }
++      if (attempt.kind === 'failed' || attempt.kind === 'started') {
++        anyFail = true;
++        const aborted = attempt.kind === 'started';
++        const detail = aborted ? 'attempt started but never completed (surviving STARTED marker)'
++          : (attempt.text.match(/^error=(.*)$/m) || [])[1] || 'run threw before producing a complete result';
++        failedRuns.push(`${cell}-r${rep}: ${detail}`);
++        lines.push(`| ${cell} | r${rep} | ${aborted ? 'INCOMPLETE ATTEMPT' : 'FAILED ATTEMPT'} | | | | | | | | | | | | | | | | | | FAIL: ${detail.replace(/\|/g, '\\|')} |`);
++        continue;
++      }
++      if (attempt.kind === 'invalid-result') {
++        anyInvalid = true; const detail = attempt.errors.join('; '); invalidRuns.push(`${cell}-r${rep}: ${detail}`);
++        lines.push(`| ${cell} | r${rep} | INVALID RESULT | | | | | | | | | | | | | | | | | | INVALID: ${detail.replace(/\|/g, '\\|')} |`);
++        continue;
++      }
++      const j = attempt.result, m = j.measurement, r = m.rafDeltaMs, v = m.vsyncDeltaMs, cb = m.callbacksPerVsync;
+       const validity = runValidity(j);
+       const rawP95 = m.gate && m.gate.frameP95RawMs;
+       const gate = frameVerdict(typeof rawP95 === 'number' && Number.isFinite(rawP95) ? rawP95 : v.p95, j.displayRefresh, (m.loopPauses || []).length);
+       if (!validity.valid) { anyInvalid = true; invalidRuns.push(`${cell}-r${rep}: ${validity.reasons.join('; ')}`); }
+@@ -575,10 +729,10 @@
+   }
+   lines.push('');
+   const matrix = matrixVerdict({ missing, invalid: anyInvalid, fail: anyFail, passStar: anyPassStar });
+   if (matrix === 'INCOMPLETE') lines.push(`Verdict: INCOMPLETE — missing requested runs: ${missing.join(', ')}. The matrix cannot PASS.`);
+-  else if (matrix === 'INVALID') lines.push(`Verdict: INVALID — ${invalidRuns.join(' | ')}. The matrix cannot PASS${anyFail ? '; valid runs also include a FAIL' : ''}.`);
+-  else if (matrix === 'FAIL') lines.push('Verdict: FAIL — at least one requested valid run exceeded its measured one-vsync allowance or contained an unattributed gap > 250 ms.');
++  else if (matrix === 'INVALID') lines.push(`Verdict: INVALID — ${invalidRuns.join(' | ')}. The matrix cannot PASS${anyFail ? '; another requested attempt also failed' : ''}.`);
++  else if (matrix === 'FAIL') lines.push(`Verdict: FAIL — ${failedRuns.length ? 'latest requested attempts failed: ' + failedRuns.join(' | ') : 'at least one requested valid run exceeded its measured one-vsync allowance or contained an unattributed gap > 250 ms.'}`);
+   else if (matrix === 'PASS*') lines.push('Verdict: PASS* — every requested run stayed within its applied limit; at least one run needed the measured-display one-vsync allowance above 16.7 ms.');
+   else lines.push('Verdict: PASS — every requested run had FRAME P95 <= 16.7 ms, with no invalid data or unattributed long gap.');
+   lines.push('');
+   lines.push('## Per-run component times (ms PER CALLBACK inside the rAF callback; references wrapped at runtime, no game file edited)');
+@@ -600,8 +754,10 @@
+   const notes = existsSync(resolve(OUT, 'NOTES.md')) ? readFileSync(resolve(OUT, 'NOTES.md'), 'utf8') : '';
+   if (notes) { lines.push(''); lines.push(notes); }
+   writeFileSync(resolve(OUT, 'SUMMARY.md'), lines.join('\n') + '\n');
+   console.log(lines.join('\n'));
++  if (matrix !== 'PASS' && matrix !== 'PASS*') process.exitCode = 1;
++  return matrix;
+ }
+ 
+ /* ── step 7: per-layer A/B + CDP sampling profile (read-only, only when the gate fails) ──── */
+ async function profileCell(cellName, rep) {
+@@ -682,8 +838,28 @@
+     return { intervalUs: 1000, seconds, totalMs: r2(total), top, byUrl };
+   } finally { try { await browser.close(); } catch (e) { /* closed */ } }
+ }
+ 
++async function runAttempt(cell, rep) {
++  const startedAt = new Date().toISOString(), timeMs = Date.parse(startedAt), tag = attemptTag(cell, rep);
++  transientAttempts.set(tag, { kind: 'started', cell, rep, timeMs, text: 'attempt started but has not completed' });
++  try {
++    const priorResult = resolve(OUT, `${tag}.json`);
++    if (existsSync(priorResult)) archiveAttemptFile(priorResult, `${tag}.json`);
++    writeStartedMarker(tag, cell, rep, startedAt);
++    const result = await runCell(cell, rep, { attemptStartedAt: startedAt });
++    retireStartedMarker(tag, startedAt);
++    retireFailedMarker(tag, startedAt);
++    transientAttempts.delete(tag);
++    return result;
++  } catch (error) {
++    transientAttempts.set(tag, { kind: 'failed', cell, rep, timeMs, text: 'error=' + String(error && error.message || error) });
++    try { writeFailedMarker(tag, cell, rep, startedAt, error); } catch (markerError) { console.log('FAILED MARKER WRITE FAILED', tag, markerError.message); }
++    try { retireStartedMarker(tag, startedAt); } catch (markerError) { console.log('STARTED MARKER RETIRE FAILED', tag, markerError.message); }
++    throw error;
++  }
++}
++
+ /* ── main ────────────────────────────────────────────────────────────────────────────────── */
+ (async () => {
+   if (flag('--self-test', false)) { selfTest(); return; }
+   const reps = Number(flag('--reps', 2));
+@@ -694,15 +870,15 @@
+   const srv = await startServer();
+   try {
+     if (flag('--matrix', false)) {
+       for (let rep = 1; rep <= reps; rep++) for (const cell of requestedCells) {
+-        try { await runCell(cell, rep); } catch (e) { console.log('RUN FAILED', cell, rep, e.message); writeFileSync(resolve(OUT, `${cell}-r${rep}.FAILED.txt`), String(e.stack || e)); }
++        try { await runAttempt(cell, rep); } catch (e) { console.log('RUN FAILED', cell, rep, e.message); }
+       }
+       summary(requestedCells, reps);
+     } else if (flag('--profile', null)) {
+       await profileCell(flag('--profile'), Number(flag('--rep', 1)));
+     } else if (flag('--cell', null)) {
+-      await runCell(flag('--cell'), Number(flag('--rep', 1)));
++      await runAttempt(flag('--cell'), Number(flag('--rep', 1)));
+     } else {
+       console.log('usage: --cell <cell> [--rep N] | --matrix [--reps 2] [--only substr] | --summary | --profile <cell>');
+     }
+   } finally {
+--- tools\s45\cache-breakdown.mjs (pre-task bytes)
++++ tools\s45\cache-breakdown.mjs (after)
+@@ -17,9 +17,9 @@
+  *       __s41Drawn(i);
+  *   C · costs the four levers of HANDOFF S45 §3 by arithmetic on the measured records (PROJECTED);
+  *   D · compares the drawn ghost rect (__ghostRect / __s41Drawn) with the record's cellW x cellH on
+  *       >= 3 distinct squares — the "cache is at display size" claim.
+- * Writes output/perf-s45/CACHE-BREAKDOWN.{json,md}. Touches no game file. No gate, no money.
++ * Writes output/perf-s45/CACHE-BREAKDOWN.{json,md}. Touches no game file or money. Table D exits nonzero when a cached population exists but its three-square size proof fails.
+  */
+ import { spawn, execSync } from 'node:child_process';
+ import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
+ import { dirname, resolve } from 'node:path';
+@@ -197,9 +197,9 @@
+     const clock0 = res.built.clockMs;
+     await page.evaluate('window.SwoobahXLPlay.startRound()');
+     await page.waitForFunction('window.SwoobahXLPlay.roundRunning()', { timeout: 15000 });
+     await page.evaluate(`(function(){
+-      var P = window.SwoobahXLPlay, dirs = ['right','down','left','up'], i = 0;
++      var P = window.SwoobahXLPlay, B = window.SwoobahBoardXL, dirs = ['right','down','left','up'], i = 0;
+       P.setWant('right');
+       window.__s45Steer = setInterval(function () {
+         var p = P.__play(); var pl = p.player || p.thief || {};
+         i += 1; P.setWant(dirs[(i + (pl.col|0)) % 4]);
+@@ -209,9 +209,11 @@
+         for (var g = 0; g < 4; g++) {
+           var d = P.__s41Drawn(g); if (!d) continue;
+           var gh = P.__play().ghosts && P.__play().ghosts[g];
+           window.__s45Samples.push({ g: g, figure: d.figure, clip: d.clip, skin: d.skin, key: d.disp && d.disp.key,
+-            rect: d.rect, sq: d.sq, disp: d.disp, col: gh && gh.col, row: gh && gh.row, cellBoard: d.cellBoard, scale: d.scale });
++            rect: d.rect, sq: d.sq,
++            drift: B && B.view && B.view.w > 0 && B.view.baseW > 0 ? B.view.baseW / B.view.w : 1,
++            disp: d.disp, col: gh && gh.col, row: gh && gh.row, cellBoard: d.cellBoard, scale: d.scale });
+         }
+       }, 250);
+     })()`);
+     await sleep(PLAY_MS);
+@@ -256,9 +258,9 @@
+     : rimHalf ? Math.ceil(d.cellW / 2) * Math.ceil(d.cellH / 2) * sh.frames * 4 : copy;
+   return { copy, rim, total: copy + rim };
+ }
+ const leversOn = (census) => !!(census && census.levers && (census.levers.rimHalf || census.levers.lazyOneShots || census.levers.bucketRatio > 1));
+-const BUDGET_MB = 60, BUDGET_FIGURES = 6;
++const BUDGET_MB = 60, BUDGET_FIGURES = 6, MIN_DISPLAY_SIZE_SQUARES = 3;
+ function tableA(built) {
+   const figs = {};
+   for (const fig in built.figures) {
+     const F = built.figures[fig]; const rows = []; const perSize = {}; let total = 0, rimTotal = 0, srcBytes = 0;
+@@ -355,32 +357,65 @@
+   }
+   return out;
+ }
+ function displaySizeCheck(res) {
+-  /* D · drawn rect vs record size on distinct squares */
++  /* D · drawn rect vs record size on >= 3 DISTINCT cached-path board squares. Multiple figures or
++   * repeated 4 Hz samples on one coordinate are one square; direct-path samples do not count. */
+   const seen = new Map();
+-  for (const s of res.samples) {
+-    if (!s.disp || !s.rect) continue;
+-    const k = s.figure + '@' + s.col + ',' + s.row; if (seen.has(k)) continue;
+-    const direct = { w: s.cellBoard[0] * s.sq / res.boardKeys.tileBoardPx, h: s.cellBoard[1] * s.sq / res.boardKeys.tileBoardPx };
+-    /* S45 (c): the drawn rect is the REQUESTED size; the record is the bucket's reference size, so
+-     * the blit scale rect/record must sit in (1/1.07, 1] - a shrink of at most 6.54 %, never an
+-     * upscale. With the levers off the two are equal (scale 1). */
+-    const scaleW = s.rect[2] / s.disp.cellW, scaleH = s.rect[3] / s.disp.cellH;
+-    const okScale = scaleW <= 1 + 1e-9 && scaleW > 1 / 1.07 - 1e-9 && scaleH <= 1 + 1e-9 && scaleH > 1 / 1.07 - 0.02;
+-    seen.set(k, { figure: s.figure, square: [s.col, s.row], sq: s.sq, rectW: s.rect[2], rectH: s.rect[3], recW: s.disp.cellW, recH: s.disp.cellH,
+-                  scaleW: Math.round(scaleW * 10000) / 10000, errPct: Math.round((1 - scaleW) * 10000) / 100,
+-                  match: okScale, exact: s.rect[2] === s.disp.cellW && s.rect[3] === s.disp.cellH,
+-                  directW: Math.round(direct.w * 100) / 100, directH: Math.round(direct.h * 100) / 100 });
++  const drift = Number(res.boardKeys && res.boardKeys.view && res.boardKeys.view.drift) || 1;
++  const tile = Number(res.boardKeys && res.boardKeys.tileBoardPx);
++  const census = (res.afterPlay && res.afterPlay.census) || (res.built && res.built.census) || {};
++  const configuredRatio = Number(census.levers && census.levers.bucketRatio);
++  const bucketRatio = Number.isFinite(configuredRatio) && configuredRatio > 1 ? configuredRatio : 1;
++  for (const s of res.samples || []) {
++    if (!s || !s.disp || !s.rect || !Number.isInteger(s.col) || !Number.isInteger(s.row)) continue;
++    const k = s.col + ',' + s.row;
++    const numeric = Array.isArray(s.cellBoard) && s.cellBoard.length >= 2 && Array.isArray(s.rect) && s.rect.length >= 4 &&
++      Number.isFinite(tile) && tile > 0 && Number.isFinite(s.sq) && Number.isFinite(s.cellBoard[0]) && Number.isFinite(s.cellBoard[1]) &&
++      Number.isFinite(s.rect[2]) && Number.isFinite(s.rect[3]) && Number.isFinite(s.disp.cellW) && Number.isFinite(s.disp.cellH);
++    const sampleDrift = Number.isFinite(s.drift) && s.drift > 0 ? s.drift : drift;
++    const expectedW = numeric ? Math.max(1, Math.round(s.cellBoard[0] * (s.sq * sampleDrift / tile))) : NaN;
++    const expectedH = numeric ? Math.max(1, Math.round(s.cellBoard[1] * expectedW / s.cellBoard[0])) : NaN;
++    const expectedRefW = numeric ? (() => {
++      if (!(bucketRatio > 1)) return expectedW;
++      const bucket = Math.floor(Math.log(expectedW) / Math.log(bucketRatio));
++      const ref = Math.ceil(Math.pow(bucketRatio, bucket + 1)) - 1;
++      return ref < expectedW ? expectedW : ref;
++    })() : NaN;
++    const expectedRecH = numeric ? Math.max(1, Math.round(s.cellBoard[1] * expectedRefW / s.cellBoard[0])) : NaN;
++    const expectedKey = numeric ? expectedRefW + 'x' + expectedRecH : '';
++    const scaleW = numeric ? expectedW / s.disp.cellW : NaN;
++    /* Exact twins of s41DispReqW, s41DispRefW, s41DispHeight, and s41DispStart's key. */
++    const sizeEqual = numeric && s.rect[2] === expectedW && s.rect[3] === expectedH &&
++      s.disp.cellW === expectedRefW && s.disp.cellH === expectedRecH && s.disp.key === expectedKey;
++    const okScale = sizeEqual && expectedW <= expectedRefW && (bucketRatio > 1 ? expectedRefW / expectedW < bucketRatio : expectedRefW === expectedW);
++    const row = { figure: s.figure, square: [s.col, s.row], sq: s.sq, rectW: s.rect[2], rectH: s.rect[3], recW: s.disp.cellW, recH: s.disp.cellH,
++      scaleW: Number.isFinite(scaleW) ? Math.round(scaleW * 10000) / 10000 : null,
++      errPct: Number.isFinite(scaleW) ? Math.round((1 - scaleW) * 10000) / 100 : null,
++      match: sizeEqual && okScale, sizeEqual, exact: numeric && expectedW === s.disp.cellW && expectedH === s.disp.cellH,
++      directW: expectedW, directH: expectedH };
++    const prior = seen.get(k);
++    if (!prior) seen.set(k, row);
++    else {
++      prior.match = prior.match && row.match; prior.sizeEqual = prior.sizeEqual && row.sizeEqual;
++      prior.exact = prior.exact && row.exact;
++    }
+   }
+   const rows = [...seen.values()];
+-  const cached = res.samples.filter((s) => s.rect).length, withDisp = res.samples.filter((s) => s.rect && s.disp).length;
+-  const errs = rows.map((r) => r.errPct), coverageOk = withDisp > 0;
+-  return { squares: rows.slice(0, 12), distinctSquares: rows.length, coverageOk,
++  const cached = (res.samples || []).filter((s) => s && s.rect).length;
++  const withDisp = (res.samples || []).filter((s) => s && s.rect && s.disp).length;
++  const errs = rows.map((r) => r.errPct).filter(Number.isFinite);
++  const coverageOk = rows.length >= MIN_DISPLAY_SIZE_SQUARES;
++  return { squares: rows.slice(0, 12), distinctSquares: rows.length, requiredDistinctSquares: MIN_DISPLAY_SIZE_SQUARES, coverageOk,
+            allMatch: coverageOk && rows.every((r) => r.match), exactCount: rows.filter((r) => r.exact).length,
+            maxErrPct: errs.length ? Math.max(...errs) : 0, minErrPct: errs.length ? Math.min(...errs) : 0,
+            samplesWithRect: cached, samplesOnCachedPath: withDisp,
+-           coverageNote: coverageOk ? 'cached-path samples present' : 'FAIL: zero samples on the cached path' };
++           coverageNote: coverageOk ? `${rows.length} distinct cached-path squares (minimum ${MIN_DISPLAY_SIZE_SQUARES})`
++             : `FAIL: ${rows.length} distinct cached-path squares; minimum ${MIN_DISPLAY_SIZE_SQUARES} required` };
++}
++function displaySizeVerdict(A, D) {
++  if (!A || !(A.totalBytes > 0)) return 'NOT_APPLICABLE';
++  return D && D.distinctSquares >= MIN_DISPLAY_SIZE_SQUARES && D.allMatch ? 'PASS' : 'FAIL';
+ }
+ 
+ function selfTest() {
+   const MB_BYTES = 1048576;
+@@ -422,12 +457,13 @@
+     if (REPORT_ONLY) break;
+     if (ONLY !== 'both' && ONLY !== name) continue;
+     console.log('==', name);
+     const res = await runPlatform(name);
+-    const populations = peakPopulation(res), A = populations.peak;
++    const populations = peakPopulation(res), A = populations.peak, D = displaySizeCheck(res);
++    D.verdict = displaySizeVerdict(A, D);
+     const r = { viewport: res.viewport, readyS: res.readyS, errors: res.errors, census: res.built.census, boardKeys: res.boardKeys,
+                 A, ABefore: populations.before, AAfter: populations.after,
+-                B: tableB(res), C: tableC(res, A), D: displaySizeCheck(res), play: res.play,
++                B: tableB(res), C: tableC(res, A), D, play: res.play,
+                 afterPlayCensusMb: res.afterCensus.totalMb, afterCensus: res.afterCensus, samplesN: res.samples.length,
+                 warmS: res.warmS, warmCopiesS: res.warmCopiesS, repaint: res.repaint, boardxlMd5: res.boardxlMd5 };
+     report.platforms[name] = r;
+     console.log(name, 'census before/after', res.built.census.totalMb, '/', res.afterCensus.totalMb, 'MB · budgeted peak', A.population, A.totalMb, 'MB · match', A.censusMatch, '· samples', res.samples.length, '· ready', res.readyS.toFixed(1), 's');
+@@ -436,8 +472,11 @@
+   }
+ } finally {
+   try { if (server) server.kill(); } catch {}
+ }
++const displaySizeFailures = Object.entries(report.platforms).filter(([, r]) => displaySizeVerdict(r.A, r.D) === 'FAIL').map(([name]) => name);
++report.tableDVerdict = displaySizeFailures.length ? 'FAIL' : 'PASS';
++report.tableDFailures = displaySizeFailures;
+ if (!REPORT_ONLY) writeFileSync(resolve(OUT, 'CACHE-BREAKDOWN.json'), JSON.stringify(report, null, 1));
+ 
+ /* ── the markdown ────────────────────────────────────────────────────────────────────────── */
+ const L = [];
+@@ -490,12 +529,13 @@
+   } else {
+     L.push(''); L.push('### Table C — not projected: the levers are APPLIED on this page; Table A is the measurement. The pre-lever projection for the same board is in `CACHE-BREAKDOWN-before-levers.md` Table C.');
+   }
+   L.push('(d) 1.5x source on the phone, per figure: ' + Object.entries(r.C.figures).map(([f, c]) => `${f} 2x source ${c.d_source.src2xMb} MB -> 1.5x ${c.d_source.src15xMb} MB`).join('; ') + '. On this platform the display cache holds ' + r.A.totalMb + ' MB, so (d) moves the SOURCE footprint, not the cache — see the cache rule above.');
+-  L.push(''); L.push('### D — is the cache at display size? drawn rect (w x h) vs the record\'s cellW x cellH' + (leversOn(r.census) && r.census.levers.bucketRatio > 1 ? ' — under lever (c) the record is the bucket\'s reference width and the blit SHRINKS it by < 6.54 %; "ok" = scale in (1/1.07, 1]' : ''));
+-  L.push(''); L.push('| figure | square | sq px | drawn rect w x h | record w x h | scale w | error % | ok | direct (unrounded) w x h |'); L.push('|---|---|---|---|---|---|---|---|---|');
++  L.push(''); L.push('### D — is the cache at display size? At least ' + MIN_DISPLAY_SIZE_SQUARES + ' distinct cached-path board squares; repeated figures/samples on one coordinate count once. The drawn rect must equal the numerically expected requested size, and the record height/key must equal its expected size' + (leversOn(r.census) && r.census.levers.bucketRatio > 1 ? '; under lever (c) the record is the bucket\'s reference width and the blit SHRINKS it by < 6.54 %' : '') + '.');
++  L.push(''); L.push('| figure | square | sq px | drawn rect w x h | record w x h | scale w | error % | ok | expected requested w x h |'); L.push('|---|---|---|---|---|---|---|---|---|');
+   for (const s of r.D.squares) L.push(`| ${s.figure} | ${s.square.join(',')} | ${s.sq.toFixed(2)} | ${s.rectW}x${s.rectH} | ${s.recW}x${s.recH} | ${s.scaleW} | ${s.errPct} | ${s.match ? 'yes' : 'NO'} | ${s.directW}x${s.directH} |`);
+-  L.push(`${r.D.distinctSquares} distinct squares sampled, all within the rule: ${r.D.allMatch}; coverage: ${r.D.coverageNote || (r.D.samplesOnCachedPath ? 'cached-path samples present' : 'FAIL: zero samples on the cached path')}; ${r.D.exactCount} drawn 1:1; scale error ${r.D.minErrPct}–${r.D.maxErrPct} %; ${r.D.samplesOnCachedPath} of ${r.D.samplesWithRect} sampled blits used a cached record.`);
++  const dVerdict = r.D.verdict || displaySizeVerdict(r.A, r.D);
++  L.push(`Table D verdict: **${dVerdict}**. ${r.D.distinctSquares} distinct integer board squares sampled, all within the rule: ${r.D.allMatch}; coverage: ${r.D.coverageNote || (r.D.samplesOnCachedPath ? 'cached-path samples present' : 'FAIL: zero samples on the cached path')}; ${r.D.exactCount} drawn 1:1; scale error ${r.D.minErrPct}–${r.D.maxErrPct} %; ${r.D.samplesOnCachedPath} of ${r.D.samplesWithRect} sampled blits used a cached record.`);
+ }
+ /* findings that follow from the numbers alone */
+ L.push(''); L.push('## Findings (from the measured numbers)');
+ for (const name in report.platforms) {
+@@ -516,6 +556,8 @@
+     L.push(`- ${name} ${fig}: ${F.records} records over ${F.keys} sizes = ${F.totalMb} MB; ${under}/${F.sizes.length} sizes under Tim's 1 MB per-figure-per-size target (largest size ${F.sizes[F.sizes.length - 1].w} px: ${F.sizes[F.sizes.length - 1].mb} MB); rim share ${F.rimShare} %.`);
+   }
+   if (r.A.sixFigureMb !== undefined && r.A.totalBytes) L.push(`- ${name}: peak-population six figures PROJECTED ${r.A.sixFigureMb} MB vs the ${r.A.budgetMb} MB budget → ${r.A.underBudget ? 'UNDER' : 'OVER'}.`);
+ }
++L.push(''); L.push(`Overall Table D verdict: **${report.tableDVerdict}**${displaySizeFailures.length ? ' — failed platforms: ' + displaySizeFailures.join(', ') : ''}.`);
+ writeFileSync(resolve(OUT, 'CACHE-BREAKDOWN.md'), L.join('\n') + '\n');
+-console.log('wrote', resolve(OUT, 'CACHE-BREAKDOWN.md'));
++console.log('wrote', resolve(OUT, 'CACHE-BREAKDOWN.md'), '· Table D', report.tableDVerdict);
++if (report.tableDVerdict === 'FAIL') process.exitCode = 1;
+--- /dev/null
++++ tools/s45/_resume-tools-regression.mjs
+@@ -0,0 +1,294 @@
++/* Targeted, browser-free regressions for the two S45 r2 resumed tool findings.
++ *
++ *   node tools/s45/_resume-tools-regression.mjs
++ *   node tools/s45/_resume-tools-regression.mjs \
++ *     --histogram-source output/verify-s45/r2/resume-tools/histogram.mjs.before \
++ *     --cache-source output/verify-s45/r2/resume-tools/cache-breakdown.mjs.before
++ *
++ * The optional source paths run the checks against captured pre-edit bytes.
++ * A temporary copy stays beside the production tool so its imports and GAME-relative paths resolve
++ * exactly as they do in normal use. Every temporary path is inspected before removal.
++ */
++import {
++  lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmdirSync,
++  unlinkSync, writeFileSync,
++} from 'node:fs';
++import { spawnSync } from 'node:child_process';
++import { createHash } from 'node:crypto';
++import { dirname, isAbsolute, join, resolve } from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++const HERE = dirname(fileURLToPath(import.meta.url));
++const GAME = resolve(HERE, '..', '..');
++const args = process.argv.slice(2);
++const sourceArg = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : null; };
++const sourcePath = (value, fallback) => value ? (isAbsolute(value) ? value : resolve(GAME, value)) : resolve(HERE, fallback);
++const HISTOGRAM = sourcePath(sourceArg('--histogram-source'), 'histogram.mjs');
++const CACHE = sourcePath(sourceArg('--cache-source'), 'cache-breakdown.mjs');
++const WORK_PARENT = resolve(GAME, 'output', 'verify-s45', 'r2', 'resume-tools');
++mkdirSync(WORK_PARENT, { recursive: true });
++const WORK = mkdtempSync(join(WORK_PARENT, '.resume-tools-test-'));
++const tempFiles = [];
++let failed = 0, total = 0;
++
++function assert(condition, message) { if (!condition) throw new Error(message); }
++function check(name, fn) {
++  total += 1;
++  try { fn(); console.log('ok - ' + name); }
++  catch (error) { failed += 1; console.error('not ok - ' + name + '\n  ' + String(error && error.message || error).replace(/\n/g, '\n  ')); }
++}
++function run(file, runArgs, env = {}) {
++  return spawnSync(process.execPath, [file, ...runArgs], { cwd: GAME, encoding: 'utf8', env: { ...process.env, ...env } });
++}
++function patchedCopy(sourcePath, replacements) {
++  let source = readFileSync(sourcePath, 'utf8');
++  for (const [pattern, replacement, label] of replacements) {
++    assert(pattern.test(source), 'source seam missing: ' + label);
++    source = source.replace(pattern, replacement);
++  }
++  const file = resolve(HERE, `._resume-${process.pid}-${tempFiles.length}.mjs`);
++  assert(!readdirSync(HERE).includes(file.split(/[\\/]/).pop()), 'temporary source path already exists');
++  writeFileSync(file, source);
++  tempFiles.push(file);
++  return file;
++}
++function fixtureDir(name) {
++  const dir = resolve(WORK, name);
++  mkdirSync(dir, { recursive: false });
++  return dir;
++}
++function validResult(cell, rep, startedAt) {
++  const stats = { n: 10, mean: 10, median: 10, p95: 10, p99: 10, max: 10, min: 10, over16_7: 0, over33_4: 0 };
++  const warmStats = { ...stats, n: 2 };
++  return {
++    cell, rep, startedAt, cpuThrottleRate: 1, errors: [],
++    displayRefresh: { medianDeltaMs: 16.6667, hz: 60 },
++    throttleCheck: { ratio: 1 }, throttleCheckAfter: { ratioVsRate1Before: 1 },
++    measurement: {
++      collectorDropped: 0, rafDeltaMs: stats, vsyncDeltaMs: stats,
++      callbacksPerVsync: { n: 10, mean: 1, first2s: 1, last2s: 1, perSecondFromRoundStart: Array(12).fill(1) },
++      ourPerVsyncMs: { ...stats }, updateMs: { ...stats }, boardDrawMs: { ...stats }, castDrawMs: { ...stats }, ourMs: { ...stats },
++      warmupBurst: { frames: 2, rafDeltaMs: warmStats }, loopPauses: [],
++      gate: { frameP95RawMs: 10 },
++    },
++    play: { restarts: 0 }, raw: { now: [], ts: [], roundT0: 0 },
++  };
++}
++function failedMarker(cell, rep, startedAt, failedAt = startedAt) {
++  return [
++    'S45 histogram failed attempt', `cell=${cell}`, `rep=${rep}`,
++    `startedAt=${startedAt}`, `failedAt=${failedAt}`, 'error=synthetic regression failure', '',
++  ].join('\n');
++}
++function startedMarker(cell, rep, startedAt) {
++  return ['S45 histogram attempt in progress', `cell=${cell}`, `rep=${rep}`, `startedAt=${startedAt}`, ''].join('\n');
++}
++function histogramCopy(outDir, sourcePath = HISTOGRAM, inject = '') {
++  const outLiteral = JSON.stringify(outDir.replace(/\\/g, '/'));
++  return patchedCopy(sourcePath, [
++    [/const OUT = resolve\(GAME, 'output', 'perf-s45'\);/, `const OUT = ${outLiteral};`, 'histogram OUT'],
++    ...(inject ? [[/\(async \(\) => \{/, `(async () => {\n${inject}`, 'histogram main']] : []),
++  ]);
++}
++function summaryRun(dir, sourcePath = HISTOGRAM, reps = 1) {
++  const copy = histogramCopy(dir, sourcePath);
++  const r = run(copy, ['--summary', '--only', 'desktop-1x-s38', '--reps', String(reps)]);
++  return { ...r, text: (r.stdout || '') + (r.stderr || '') };
++}
++
++check('newer failed attempt supersedes an older passing JSON', () => {
++  const dir = fixtureDir('newer-failure');
++  writeFileSync(resolve(dir, 'desktop-1x-s38-r1.json'), JSON.stringify(validResult('desktop-1x-s38', 1, '2026-09-13T10:00:00.000Z')));
++  writeFileSync(resolve(dir, 'desktop-1x-s38-r1.FAILED.txt'), failedMarker('desktop-1x-s38', 1, '2026-09-13T11:00:00.000Z'));
++  const r = summaryRun(dir);
++  assert(r.status === 1, 'failing summary CLI exited ' + r.status + ', want 1\n' + r.text);
++  assert(r.text.includes('FAILED ATTEMPT'), 'failed attempt is absent from summary\n' + r.text);
++  assert(r.text.includes('Verdict: FAIL'), 'stale passing JSON still wins\n' + r.text);
++});
++
++check('aborted attempt marker supersedes an older passing JSON', () => {
++  const dir = fixtureDir('aborted');
++  writeFileSync(resolve(dir, 'desktop-1x-s38-r1.json'), JSON.stringify(validResult('desktop-1x-s38', 1, '2026-09-13T10:00:00.000Z')));
++  writeFileSync(resolve(dir, 'desktop-1x-s38-r1.STARTED.txt'), startedMarker('desktop-1x-s38', 1, '2026-09-13T11:00:00.000Z'));
++  const r = summaryRun(dir);
++  assert(r.status === 1, 'failing summary CLI exited ' + r.status + ', want 1\n' + r.text);
++  assert(r.text.includes('INCOMPLETE ATTEMPT') && r.text.includes('Verdict: FAIL'), 'aborted attempt left stale PASS active\n' + r.text);
++});
++
++check('failed-only attempt appears and fails the matrix', () => {
++  const dir = fixtureDir('failed-only');
++  writeFileSync(resolve(dir, 'desktop-1x-s38-r1.FAILED.txt'), failedMarker('desktop-1x-s38', 1, '2026-09-13T11:00:00.000Z'));
++  const r = summaryRun(dir);
++  assert(r.status === 1, 'failing summary CLI exited ' + r.status + ', want 1\n' + r.text);
++  assert(r.text.includes('FAILED ATTEMPT') && r.text.includes('Verdict: FAIL'), 'failed-only attempt was hidden\n' + r.text);
++});
++
++check('newer success wins ordering and retires an older active failure marker', () => {
++  const dir = fixtureDir('newer-success');
++  const tag = 'desktop-1x-s38-r1';
++  const marker = resolve(dir, tag + '.FAILED.txt');
++  writeFileSync(marker, failedMarker('desktop-1x-s38', 1, '2026-09-13T10:00:00.000Z'));
++  writeFileSync(resolve(dir, tag + '.json'), JSON.stringify(validResult('desktop-1x-s38', 1, '2026-09-13T09:00:00.000Z')));
++  writeFileSync(resolve(dir, 'candidate.json'), JSON.stringify(validResult('desktop-1x-s38', 1, '2026-09-13T11:00:00.000Z')));
++  const inject = `  if (process.argv.includes('--regression-retire')) {\n    writeResultFile('${tag}', JSON.parse(readFileSync(resolve(OUT, 'candidate.json'), 'utf8')));\n    summary(['desktop-1x-s38'], 1);\n    retireFailedMarker('${tag}', '2026-09-13T11:00:00.000Z');\n    return;\n  }\n  if (process.argv.includes('--regression-keep-newer')) {\n    retireFailedMarker('${tag}', '2026-09-13T11:00:00.000Z');\n    return;\n  }\n`;
++  const copy = histogramCopy(dir, HISTOGRAM, inject);
++  const rr = run(copy, ['--regression-retire']);
++  const text = (rr.stdout || '') + (rr.stderr || '');
++  assert(rr.status === 0, 'retire helper exited ' + rr.status + '\n' + text);
++  assert(text.includes('Verdict: PASS'), 'newer JSON did not beat the still-active older failure marker\n' + text);
++  assert(!readdirSync(dir).includes(tag + '.FAILED.txt'), 'active failed marker survived newer success');
++  const attemptFiles = readdirSync(resolve(dir, 'attempts'));
++  const archived = attemptFiles.filter((name) => name.includes(tag) && name.endsWith('.FAILED.txt'));
++  const archivedJson = attemptFiles.filter((name) => name.includes(tag) && name.endsWith('.json'));
++  assert(archived.length === 1, 'failed evidence was not archived exactly once: ' + JSON.stringify(archived));
++  assert(archivedJson.length === 1, 'prior passing JSON was overwritten instead of archived: ' + JSON.stringify(archivedJson));
++  const r = summaryRun(dir);
++  assert(r.text.includes('Verdict: PASS'), 'newer complete success did not pass\n' + r.text);
++});
++
++check('tie favors failure and an older success cannot retire a newer failure', () => {
++  const tie = fixtureDir('tie-failure');
++  const tag = 'desktop-1x-s38-r1', at = '2026-09-13T11:00:00.000Z';
++  writeFileSync(resolve(tie, tag + '.json'), JSON.stringify(validResult('desktop-1x-s38', 1, at)));
++  writeFileSync(resolve(tie, tag + '.FAILED.txt'), failedMarker('desktop-1x-s38', 1, at));
++  let r = summaryRun(tie);
++  assert(r.text.includes('FAILED ATTEMPT') && r.text.includes('Verdict: FAIL'), 'equal-start failure did not win\n' + r.text);
++
++  const newer = fixtureDir('newer-marker-guard');
++  const marker = resolve(newer, tag + '.FAILED.txt');
++  writeFileSync(marker, failedMarker('desktop-1x-s38', 1, '2026-09-13T12:00:00.000Z'));
++  const inject = `  if (process.argv.includes('--regression-keep-newer')) {\n    retireFailedMarker('${tag}', '2026-09-13T11:00:00.000Z');\n    return;\n  }\n`;
++  const copy = histogramCopy(newer, HISTOGRAM, inject);
++  r = run(copy, ['--regression-keep-newer']);
++  assert(r.status === 0 && readdirSync(newer).includes(tag + '.FAILED.txt'), 'older success retired a newer failed marker');
++});
++
++check('malformed and incomplete result JSON fail closed', () => {
++  const malformed = fixtureDir('malformed');
++  writeFileSync(resolve(malformed, 'desktop-1x-s38-r1.json'), '{not json');
++  let r = summaryRun(malformed);
++  assert(r.status === 1 && r.text.includes('INVALID RESULT') && r.text.includes('Verdict: INVALID'), 'malformed JSON did not fail closed\n' + r.text);
++
++  const incomplete = fixtureDir('incomplete');
++  writeFileSync(resolve(incomplete, 'desktop-1x-s38-r1.json'), JSON.stringify({ cell: 'desktop-1x-s38', rep: 1, startedAt: '2026-09-13T11:00:00.000Z' }));
++  r = summaryRun(incomplete);
++  assert(r.status === 1 && r.text.includes('INVALID RESULT') && r.text.includes('Verdict: INVALID'), 'incomplete JSON did not fail closed\n' + r.text);
++});
++
++check('zero-count timing stats fail closed', () => {
++  const dir = fixtureDir('zero-count-stat');
++  const result = validResult('desktop-1x-s38', 1, '2026-09-13T13:00:00.000Z');
++  result.measurement.vsyncDeltaMs.n = 0;
++  writeFileSync(resolve(dir, 'desktop-1x-s38-r1.json'), JSON.stringify(result));
++  let r = summaryRun(dir);
++  assert(r.status === 1 && r.text.includes('INVALID RESULT') && r.text.includes('vsyncDeltaMs.n'), 'zero frame count did not fail closed\n' + r.text);
++
++  const fractionalDir = fixtureDir('fractional-count-stat');
++  const fractional = validResult('desktop-1x-s38', 1, '2026-09-13T13:00:30.000Z');
++  fractional.measurement.rafDeltaMs.n = 1.5;
++  writeFileSync(resolve(fractionalDir, 'desktop-1x-s38-r1.json'), JSON.stringify(fractional));
++  r = summaryRun(fractionalDir);
++  assert(r.status === 1 && r.text.includes('rafDeltaMs.n'), 'noninteger frame count did not fail closed\n' + r.text);
++});
++
++check('negative timing stats fail closed', () => {
++  const dir = fixtureDir('negative-timing-stat');
++  const result = validResult('desktop-1x-s38', 1, '2026-09-13T13:01:00.000Z');
++  result.measurement.vsyncDeltaMs.p95 = -10;
++  writeFileSync(resolve(dir, 'desktop-1x-s38-r1.json'), JSON.stringify(result));
++  const r = summaryRun(dir);
++  assert(r.status === 1 && r.text.includes('INVALID RESULT') && r.text.includes('vsyncDeltaMs.p95'), 'negative timing value did not fail closed\n' + r.text);
++});
++
++check('impossible percentile order fails while rounded zero durations remain valid', () => {
++  const badDir = fixtureDir('bad-percentile-order');
++  const bad = validResult('desktop-1x-s38', 1, '2026-09-13T13:02:00.000Z');
++  bad.measurement.vsyncDeltaMs.median = 12;
++  bad.measurement.vsyncDeltaMs.p95 = 10;
++  writeFileSync(resolve(badDir, 'desktop-1x-s38-r1.json'), JSON.stringify(bad));
++  let r = summaryRun(badDir);
++  assert(r.status === 1 && r.text.includes('INVALID RESULT') && r.text.includes('percentile/order'), 'contradictory percentile order passed\n' + r.text);
++
++  const zeroDir = fixtureDir('rounded-zero-duration');
++  const zero = validResult('desktop-1x-s38', 1, '2026-09-13T13:03:00.000Z');
++  for (const name of ['ourPerVsyncMs', 'updateMs', 'boardDrawMs', 'castDrawMs', 'ourMs']) {
++    Object.assign(zero.measurement[name], { min: 0, mean: 0, median: 0, p95: 0, p99: 0, max: 0, over16_7: 0, over33_4: 0 });
++  }
++  writeFileSync(resolve(zeroDir, 'desktop-1x-s38-r1.json'), JSON.stringify(zero));
++  r = summaryRun(zeroDir);
++  assert(r.status === 0 && r.text.includes('Verdict: PASS'), 'legitimate rounded zero durations were rejected\n' + r.text);
++});
++
++check('historical result without raw P95 keeps rounded-P95 fallback', () => {
++  const source = resolve(GAME, 'output', 'perf-s45', 'desktop-1x-s38-r2.json');
++  const before = readFileSync(source);
++  const sourceHash = '52a6c5753aef5e3f297c1256f47446f8b906790bf699925cd40d75dba083c82b';
++  const gotHash = createHash('sha256').update(before).digest('hex');
++  assert(gotHash === sourceHash, 'historical fixture changed before test: ' + gotHash);
++  const dir = fixtureDir('historical-no-raw-p95');
++  writeFileSync(resolve(dir, 'desktop-1x-s38-r2.json'), before);
++  const r = summaryRun(dir, HISTOGRAM, 2);
++  assert(r.status === 1 && r.text.includes('| desktop-1x-s38 | r2 | yes |') && r.text.includes('**18.3**') && r.text.includes('PASS* (56.82 Hz'),
++    'historical result lost rounded-P95 fallback\n' + r.text);
++  assert(createHash('sha256').update(readFileSync(source)).digest('hex') === sourceHash, 'historical fixture was modified by regression');
++});
++
++check('present invalid raw P95 values fail closed', () => {
++  for (const [name, value] of [['null', null], ['negative', -1], ['nonnumeric', 'NaN']]) {
++    const dir = fixtureDir('raw-p95-' + name);
++    const result = validResult('desktop-1x-s38', 1, '2026-09-13T13:04:00.000Z');
++    result.measurement.gate.frameP95RawMs = value;
++    writeFileSync(resolve(dir, 'desktop-1x-s38-r1.json'), JSON.stringify(result));
++    const r = summaryRun(dir);
++    assert(r.status === 1 && r.text.includes('frameP95RawMs present but non-finite/negative'), name + ' raw P95 did not fail closed\n' + r.text);
++  }
++  const infiniteDir = fixtureDir('raw-p95-infinite');
++  const infinite = validResult('desktop-1x-s38', 1, '2026-09-13T13:04:30.000Z');
++  const json = JSON.stringify(infinite).replace('"frameP95RawMs":10', '"frameP95RawMs":1e400');
++  assert(json.includes('1e400'), 'nonfinite JSON control injection missed');
++  writeFileSync(resolve(infiniteDir, 'desktop-1x-s38-r1.json'), json);
++  const r = summaryRun(infiniteDir);
++  assert(r.status === 1 && r.text.includes('frameP95RawMs present but non-finite/negative'), 'infinite raw P95 did not fail closed\n' + r.text);
++});
++
++check('cache coverage needs 3 distinct cached-path squares and validates sizes', () => {
++  const boardSource = readFileSync(resolve(GAME, 'js', 'boardxl.js'), 'utf8');
++  assert(boardSource.includes('root.SwoobahBoardXL = {'), 'sampler global is not exported by boardxl.js');
++  const injection = `if (SELF_TEST) {\n  const make = (col, row, patch) => Object.assign({ figure: 'cyan', col, row, sq: 10, cellBoard: [20, 10], rect: [0, 0, 20, 10], disp: { key: '20x10', cellW: 20, cellH: 10 } }, patch || {});\n  const base = { boardKeys: { tileBoardPx: 10, view: { drift: 1 } }, built: { census: { levers: { bucketRatio: 1 } } } };\n  const D = (samples, bucketRatio) => displaySizeCheck(Object.assign({ samples }, base, bucketRatio ? { built: { census: { levers: { bucketRatio } } } } : {}));\n  const expect = (ok, message) => { if (!ok) throw new Error(message); };\n  expect(!D([]).coverageOk, '0 distinct cached squares passed');\n  expect(!D([make(1,1)]).coverageOk, '1 distinct cached square passed');\n  expect(!D([make(1,1), make(2,1)]).coverageOk, '2 distinct cached squares passed');\n  expect(D([make(1,1), make(2,1), make(3,1)]).coverageOk && D([make(1,1), make(2,1), make(3,1)]).allMatch, '3 valid distinct cached squares failed');\n  expect(!D([make(1,1), make(1,1), make(1,1)]).coverageOk, 'duplicate squares counted toward coverage');\n  expect(!D([make(1.1,1), make(2.2,1), make(3.3,1)]).coverageOk, 'fractional positions counted as board squares');\n  expect(!D([make(1,1), make(2,1), make(3,1,{disp:null})]).coverageOk, 'uncached sample counted toward coverage');\n  expect(D([make(1,1), make(2,1), make(3,1,{rect:[0,0,19,10]})]).coverageOk && !D([make(1,1), make(2,1), make(3,1,{rect:[0,0,19,10]})]).allMatch, 'wrong drawn size passed');\n  expect(D([make(1,1), make(2,1), make(3,1,{disp:{key:'19x10',cellW:19,cellH:10}})]).coverageOk && !D([make(1,1), make(2,1), make(3,1,{disp:{key:'19x10',cellW:19,cellH:10}})]).allMatch, 'wrong record size passed');\n  expect(!D([make(1,1), make(2,1), make(3,1,{disp:{key:'WRONG',cellW:20,cellH:10}})]).allMatch, 'wrong key passed');\n  const bucket = [1,2,3].map((col) => make(col,1,{cellBoard:[20,20],rect:[0,0,20,20],disp:{key:'21x21',cellW:21,cellH:21}}));\n  expect(D(bucket, 1.07).allMatch, 'documented bucket-reference shrink failed');\n  const bucketNotApplied = [1,2,3].map((col) => make(col,1,{cellBoard:[20,20],rect:[0,0,20,20],disp:{key:'20x20',cellW:20,cellH:20}}));\n  expect(!D(bucketNotApplied, 1.07).allMatch, 'identity record passed when bucket formula requires 21');\n  const upscale = [1,2,3].map((col) => make(col,1,{cellBoard:[20,20],rect:[0,0,20,20],disp:{key:'19x19',cellW:19,cellH:19}}));\n  const overShrink = [1,2,3].map((col) => make(col,1,{cellBoard:[20,20],rect:[0,0,20,20],disp:{key:'23x23',cellW:23,cellH:23}}));\n  expect(!D(upscale, 1.07).allMatch, 'bucket upscale passed');\n  expect(!D(overShrink, 1.07).allMatch, 'bucket over-shrink passed');\n  const drifted = [1,2,3].map((col) => make(col,1,{sq:10.4,drift:0.98,cellBoard:[20,20],rect:[0,0,20,20],disp:{key:'20x20',cellW:20,cellH:20}}));\n  expect(D(drifted).allMatch, 'per-sample drift-compensated requested size failed');\n  expect(displaySizeVerdict({totalBytes:1}, D([make(1,1)])) === 'FAIL', 'coverage failure did not reach Table D verdict');\n  expect(displaySizeVerdict({totalBytes:1}, D([make(1,1),make(2,1),make(3,1)])) === 'PASS', 'valid coverage did not pass Table D verdict');\n  console.log('cache coverage: 0/1/2 fail; 3 distinct integer cached squares pass');\n  console.log('cache controls: duplicate/fractional/uncached/wrong key or sizes/bucket identity/upscale/over-shrink fail; exact bucket and drift pass');\n  process.exit(0);\n}`;
++  const copy = patchedCopy(CACHE, [[/if \(SELF_TEST\) \{ selfTest\(\); process\.exit\(0\); \}/, injection, 'cache self-test']]);
++  const r = run(copy, ['--self-test']);
++  const text = (r.stdout || '') + (r.stderr || '');
++  assert(r.status === 0, 'cache helper regression exited ' + r.status + '\n' + text);
++  assert(text.includes('0/1/2 fail; 3 distinct integer cached squares pass') && text.includes('wrong key or sizes/bucket identity/upscale/over-shrink fail; exact bucket and drift pass'), 'cache proof lines missing\n' + text);
++});
++
++function removeOwnedTree(root) {
++  const base = root.split(/[\\/]/).pop();
++  assert(base.startsWith('.resume-tools-test-'), 'refusing to remove unowned test directory ' + root);
++  function visit(path) {
++    const st = lstatSync(path);
++    assert(!st.isSymbolicLink(), 'refusing to remove symlink ' + path);
++    if (st.isDirectory()) {
++      for (const name of readdirSync(path)) visit(resolve(path, name));
++      assert(readdirSync(path).length === 0, 'directory changed during cleanup ' + path);
++      rmdirSync(path);
++    } else {
++      readFileSync(path);
++      unlinkSync(path);
++    }
++  }
++  visit(root);
++}
++for (const file of tempFiles) {
++  const st = lstatSync(file);
++  assert(st.isFile() && !st.isSymbolicLink(), 'refusing to remove unexpected temporary source ' + file);
++  readFileSync(file);
++  unlinkSync(file);
++}
++removeOwnedTree(WORK);
++
++if (failed) {
++  console.error(`FAIL ${failed}/${total} targeted regressions`);
++  process.exit(1);
++}
++console.log(`PASS ${total}/${total} targeted regressions`);

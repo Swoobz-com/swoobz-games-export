@@ -1,0 +1,56 @@
+{
+  "model": "jev-latest",
+  "state": {
+    "task": "Bounded 15-minute read-only triage of cave prototype r2 after incomplete 90-minute repair. Do NOT run a full review/encode/render cycle. Technical reviewer must trace conflicting hotspot results to exact saved frames/reference/exclusions/order and identify smallest root-anchor fix; visual reviewer must triage saved decoded crops for fixed rock rim/orb shape/steam and decide what is actually still broken at game size.",
+    "evidence": "Same Opus codotty improved eruption, but root anchoring regressed; reports hotspot still+0.9 clamp while saved emitted-PNG JSON says +5.633,36 new px >.5 vs r3; phone red-flash not checked. Steam trend inconclusive. Prior reviewers have source/evidence context and correctly distinguished bad spark/lag trackers from real defects. No comparative benchmark or price evidence. Do not dispatch makers during triage.",
+    "policy": "User allows Astra/Jev. Use only supported selector routes in questions. Existing reviewer context reusable. Confidence is not evidence of actual output quality. No historical mandatory pins."
+  },
+  "questions": {
+    "technical_model": {
+      "type": "choice",
+      "instructions": "Choose suitable model route for the technical independent prototype review from evidence, not role pins.",
+      "criteria": {
+        "opus": "Agent tool opus override, intended claude-opus-5-5. Known suitable default: prior maker and visual/technical reviewers completed this exact offline lava pipeline. Several iteration defects were found and fixed. No comparative cost or latency benchmarks.",
+        "sonnet": "Agent tool sonnet override. Supported selector, no measured results on this layered cave animation task.",
+        "fable": "Agent tool fable override. Supported selector, no measured results on this task.",
+        "session_fork": "Agent fork inherits the current session model (session environment reports gpt-6-astra(high)); no independent Astra model override exists in the Agent schema. Untested on this pipeline. Must verify actual runtime identity before treating as Astra evidence."
+      }
+    },
+    "visual_model": {
+      "type": "choice",
+      "instructions": "Choose suitable model route for the visual independent prototype review from evidence, not role pins.",
+      "criteria": {
+        "opus": "Agent tool opus override, intended claude-opus-5-5. Known suitable default: prior maker and visual/technical reviewers completed this exact offline lava pipeline. Several iteration defects were found and fixed. No comparative cost or latency benchmarks.",
+        "sonnet": "Agent tool sonnet override. Supported selector, no measured results on this layered cave animation task.",
+        "fable": "Agent tool fable override. Supported selector, no measured results on this task.",
+        "session_fork": "Agent fork inherits the current session model (session environment reports gpt-6-astra(high)); no independent Astra model override exists in the Agent schema. Untested on this pipeline. Must verify actual runtime identity before treating as Astra evidence."
+      }
+    },
+    "technical_agent": {
+      "type": "choice",
+      "instructions": "Choose technical independent reviewer for emitted/decoded pixel measurements, fail controls and preservation.",
+      "criteria": {
+        "verotty": "Independent adversarial multi-axis verification; prior environment pixel/video gate experience.",
+        "gateotty": "Independent Spine rig verifier, no Spine rigs changed here.",
+        "autisk": "Pixel detail visual reviewer."
+      }
+    },
+    "visual_agent": {
+      "type": "choice",
+      "instructions": "Choose independent visual reviewer for positive game-size aliveness, movement quality and source/character followability.",
+      "criteria": {
+        "aliveness-director": "Positive visible aliveness review, prior cave preview experience; no implementation.",
+        "motion-director": "Authored source plan; not as independent of intended direction.",
+        "game-art-director": "Scene art consistency and look."
+      }
+    },
+    "judgement_needed": {
+      "type": "noul",
+      "instructions": "Is human-like visual judgment needed beyond deterministic numbers for this prototype?",
+      "criteria": {
+        "true": "Background restoration and motion readability cannot be established by masks alone.",
+        "false": "Numerical invariants suffice."
+      }
+    }
+  }
+}

@@ -41,6 +41,8 @@ The project has no vestibular rule yet (inventory 2026-09-14). This is it, and t
 
 ## 2 · TRACK A — cast motion to Mario Party rigging quality ("net zo smooth als mario party")
 
+> **THIEF WALK (user, 2026-09-23): read `docs/S47-A-THIEF-WALK-BRIEF.md` before touching the thief's motion.** Verbatim brief: left-right step rhythm, counter-swinging arms, delayed hood, trailing cloak, no legs, calm idle, seamless loop, before/after GIF front/side/back. Contains a CONFLICT with Tim's earlier one-pulse glide direction: ask which wins before building.
+
 What "Mario Party smooth" measures as, from the reference (docs/REF-MOTION-AND-ART.md) and the S46 cyan idle
 (HANDOFF "S46 cyan idle", output/spine-s46/cyan/): slow, big, one body, follow-through outward, matte.
 Period 1.7 s; hips lead 2.6–2.7 % of figure height; head 1.5 % and 100–150 ms later; hem/cape as a chain of
@@ -51,6 +53,21 @@ S36 glide (2.5–3.5 px vertical, one pulse per cycle) — copying the stride re
 
 Build order (each item = maker on `opus` alias for rig/geometry (rigotty) → gateotty verify → engine wiring on
 `sonnet` (codotty) → verotty; one figure at a time; Tim sees a preview per figure):
+A0. TIM'S TWO STANDING LAWS FOR THE WHOLE CAST (2026-09-21, verbatim: "zorg ook dat de verhouding van alle
+    characters kloppen dat elke character zelf motions hebben natuurlijk"):
+    (i) PROPORTION LAW: the relative sizes of all figures (violet, pink, white, cyan, thief, warden) must be RIGHT
+        on the board and against each other: one shared figure-height scale per role class, measured (bbox at
+        rest, in board tiles) and pinned in a table before any rig is accepted; a figure that reads bigger or
+        smaller than its role (the warden looms, the four ghosts are peers, the thief is the player's size class)
+        is a FAIL regardless of how good its motion is. Gate: a rest-pose line-up render of all six at board scale,
+        heights in a table, verified by gateotty/verotty, shown to Tim as one preview.
+    (ii) OWN-MOTION LAW: every character gets its OWN motions, not a copy of the cyan clip with a recolour. The
+        cyan recipe is the QUALITY spec (bands, period, follow-through), not the animation: each figure's idle,
+        idle-break, move, hit, celebrate and specials are authored per character from that character's own
+        silhouette, weight and role (the warden slower and heavier, the thief lighter, each ghost with a
+        distinguishing tic). Gate: no two figures may share a clip md5 or a keyframe table; the per-figure
+        measure-idle bands may match ±10 % in QUALITY, the motion itself must differ (gateotty checks phase,
+        amplitude signature and at least one unique beat per figure).
 A1. CYAN IDLE APPROVED by Tim 2026-09-15 ("de nieuwe cyan idle is goed"). MATTE APPROVED 2026-09-15 ("mate is goed"): every
     figure gets the images-matte-v2 treatment (tools/s46/matte-grade.py); the S43 gloss is retired. The cyan
     recipe (cyan.json md5 57e08ebb21b6fb83c622c5e2b8c37ee1) is the spec for every next figure.

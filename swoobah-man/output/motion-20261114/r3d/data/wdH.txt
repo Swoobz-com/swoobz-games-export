@@ -1,0 +1,8 @@
+run 1 n 0 max 0 [] lean None
+run 2 n 20 max 175.2 [[316, 175.2]] lean 0.122
+run 3 n 23 max 158.4 [[316, 158.4]] lean 0
+run 4 n 25 max 18.4 [] lean 0.122
+run 5 n 25 max 18.5 [] lean -0.122
+run 6 n 25 max 18.1 [] lean -0.122
+run 7 n 21 max 212.5 [[0, 70.2], [50, 212.5]] lean -0.122
+run 8 n 0 max 0 [] lean None

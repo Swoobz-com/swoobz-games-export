@@ -1,0 +1,25 @@
+ok   a Enter: 7.3 -> 5.00, rounded down {"ed":true,"noteWhileOpen":"0.10 to 100.00","wager":"5000000","note":"Rounded down to 5.00","ev":["bigint:5000000"]}
+ok   b blur: 0.01 -> 0.10, lowest bet {"wager":"100000","note":"Lowest bet is 0.10"}
+ok   b2 Tab blur: 2,50 -> 2.00 {"wager":"2000000","note":"Rounded down to 2.00"}
+ok   c stepper +: typed 55 commits to 50.00 first, then one step to 100.00 {"ev":["bigint:50000000"],"wager":"100000000","note":"Rounded down to 50.00"}
+ok   c2 stepper -: typed 55 commits to 50.00 first, then one step to 25.00 {"ev":["bigint:50000000"],"wager":"25000000"}
+ok   d Escape: nothing asked, last bet stays {"wager":"25000000","note":""}
+ok   e invalid "abc": refused, bet unchanged {"wager":"25000000","note":"Type an amount like 2.50","value":"abc"}
+ok   e invalid "1e2": refused, bet unchanged {"wager":"25000000","note":"Type an amount like 2.50","value":"1e2"}
+ok   e invalid "-5": refused, bet unchanged {"wager":"25000000","note":"Type an amount like 2.50","value":"-5"}
+ok   e invalid "1.2.3": refused, bet unchanged {"wager":"25000000","note":"Type an amount like 2.50","value":"1.2.3"}
+ok   e invalid "": refused, bet unchanged {"wager":"25000000","note":"Type an amount like 2.50","value":""}
+ok   e invalid "0x10": refused, bet unchanged {"wager":"25000000","note":"Type an amount like 2.50","value":"0x10"}
+ok   e invalid "٥": refused, bet unchanged {"wager":"25000000","note":"Type an amount like 2.50","value":"٥"}
+ok   e2 long typed number: field cuts at 12 chars, parse refuses more than 7 whole digits {"typedValue":"123456789012","wager":"25000000","note":"Type an amount like 2.50"}
+ok   f host cap 5.00: bet lowered by host fit, typed 100 -> 5.00, 'Highest here' {"fitted":"5000000","rangeNote":"0.10 to 5.00","wager":"5000000","note":"Highest here is 5.00"}
+ok   f2 direct set-wager events under cap 5.00: closed, off-ladder and non-bigint all refused ["bigint:100000000=>5000000","bigint:25000000=>5000000","bigint:3000000=>5000000","bigint:1500000=>5000000","bigint:0=>5000000","bigint:-1000000=>5000000","number:2000000=>5000000","string:2000000=>5000000","object:null=>5000000","number:1.5=>5000000"]
+ok   lead iii (forced host-limit refusal): bet stays 5.00 {"note":"Change it between rounds","bet":"5.00"}
+ok   sweep picks3 no table, Enter: 11646 inputs {"n":11646,"set":1813,"kept":7487,"invalid":2346,"refusedNote":0,"mismatch":[],"offLadder":[],"eventTypes":{"bigint":1813}}
+ok   sweep picks3 cap 25.00, blur: 11646 inputs {"n":11646,"set":1631,"kept":7684,"invalid":2331,"refusedNote":0,"mismatch":[],"offLadder":[],"eventTypes":{"bigint":1631}}
+ok   sweep picks3 cap 0.30, stepper pointerdown: 11646 inputs {"n":11646,"set":342,"kept":9021,"invalid":2283,"refusedNote":0,"mismatch":[],"offLadder":[],"eventTypes":{"bigint":342}}
+ok   sweep no picks, cap 1.00 (cap not applied without picks), Enter: 11646 inputs {"n":11646,"set":1836,"kept":7505,"invalid":2305,"refusedNote":0,"mismatch":[],"offLadder":[],"eventTypes":{"bigint":1836}}
+ok   lead ii: during a 25-round Instant run the bet cannot be opened or changed (gap included) {"samples":3120,"gapSamples":733,"phases":{"pick":733,"draw":964,"settled":1423},"opens":0,"decEnabledWhileAuto":0,"wagerChanges":[],"stakes":["1000000"],"status":"AUTO COMPLETE · 25 rounds · wagered 25.00 · returned 31.88 · net +6.88"}
+ok   lead ii b: during a manual round the field does not open and the wager does not change {"opens":0,"tries":99,"w0":"1000000","w1":"1000000"}
+ok   field open when FIRE is pressed: the round runs at the old bet, the typed 50 is dropped {"editingAfter":false,"stake":"1000000","note":""}
+FAILS [] sweepTotal 46584

@@ -1,0 +1,130 @@
+{
+ "acMade": 1,
+ "sfx": "on",
+ "wd": [],
+ "label": "after_d1def_1",
+ "sigs": [],
+ "firsts": [],
+ "url": "http://127.0.0.1:5491/boardxl.html",
+ "cpu": 1,
+ "rows": {
+  "idle": {
+   "frames": 154,
+   "p50": 17.6,
+   "p99": 88.2,
+   "worst": 124.8,
+   "over50": 4
+  },
+  "ALL": {
+   "frames": 1308,
+   "p50": 17.6,
+   "p99": 18.6,
+   "worst": 124.8,
+   "over50": 4
+  },
+  "run": {
+   "frames": 665,
+   "p50": 17.6,
+   "p99": 18.6,
+   "worst": 35.1,
+   "over50": 0
+  },
+  "ghost-strike": {
+   "frames": 128,
+   "p50": 17.6,
+   "p99": 18.7,
+   "worst": 36,
+   "over50": 0
+  },
+  "celebrate": {
+   "frames": 54,
+   "p50": 17.5,
+   "p99": 18.5,
+   "worst": 18.5,
+   "over50": 0
+  },
+  "settled": {
+   "frames": 124,
+   "p50": 17.6,
+   "p99": 18.6,
+   "worst": 18.6,
+   "over50": 0
+  },
+  "warden-approach": {
+   "frames": 36,
+   "p50": 17.7,
+   "p99": 18.2,
+   "worst": 18.2,
+   "over50": 0
+  },
+  "warden-lunge": {
+   "frames": 4,
+   "p50": 17.4,
+   "p99": 17.9,
+   "worst": 17.9,
+   "over50": 0
+  },
+  "warden-caught": {
+   "frames": 143,
+   "p50": 17.5,
+   "p99": 18.5,
+   "worst": 18.6,
+   "over50": 0
+  }
+ },
+ "spikes": [
+  {
+   "i": 39,
+   "ts": 3798.8,
+   "t0": 3799.8,
+   "tag": "idle",
+   "heap": 4954016,
+   "upd": 0,
+   "bdraw": 1.3,
+   "pdraw": 0.1,
+   "dt": 88.2,
+   "heapPrev": 3714621
+  },
+  {
+   "i": 45,
+   "ts": 3975.2,
+   "t0": 3976.8,
+   "tag": "idle",
+   "heap": 5342466,
+   "upd": 0.1,
+   "bdraw": 1.3,
+   "pdraw": 0.1,
+   "dt": 87,
+   "heapPrev": 5342466
+  },
+  {
+   "i": 52,
+   "ts": 4166.2,
+   "t0": 4167.4,
+   "tag": "idle",
+   "heap": 4118821,
+   "upd": 0,
+   "bdraw": 1,
+   "pdraw": 1.4,
+   "dt": 124.8,
+   "heapPrev": 4118821
+  },
+  {
+   "i": 57,
+   "ts": 4362.3,
+   "t0": 4363.3,
+   "tag": "idle",
+   "heap": 4974207,
+   "upd": 0,
+   "bdraw": 0.9,
+   "pdraw": 0,
+   "dt": 71.1,
+   "heapPrev": 5357070
+  }
+ ],
+ "longtasks": [],
+ "errs": [
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ]
+}

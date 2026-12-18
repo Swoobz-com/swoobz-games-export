@@ -1,0 +1,96 @@
+{
+ "params": {
+  "sigma": 5.0,
+  "margin": 5,
+  "ramp": 6.0
+ },
+ "plates": {
+  "bl": {
+   "plate": "patch/basepatch_r2_bl.png",
+   "from": "patch/pre-l-fix/basepatch_r2_bl.png",
+   "size": [
+    282,
+    257
+   ],
+   "placement_window_px": [
+    35,
+    243
+   ],
+   "edited_px": 27741,
+   "dL_in_edit_mean_min_max": [
+    -4.59,
+    -5.0,
+    -0.37
+   ],
+   "mode": "bias",
+   "ramp": 6.0,
+   "bias": -5.0,
+   "db_in_edit_mean_min_max": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "known_px": 13541,
+   "solved_px": 32789,
+   "md5": "f3116b8476c5f7806cd6b18799a5599a"
+  },
+  "br": {
+   "plate": "patch/basepatch_r2_br.png",
+   "from": "patch/pre-l-fix/basepatch_r2_br.png",
+   "size": [
+    281,
+    255
+   ],
+   "placement_window_px": [
+    287,
+    235
+   ],
+   "edited_px": 27749,
+   "dL_in_edit_mean_min_max": [
+    -4.6,
+    -5.0,
+    -0.37
+   ],
+   "mode": "bias",
+   "ramp": 6.0,
+   "bias": -5.0,
+   "db_in_edit_mean_min_max": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "known_px": 13413,
+   "solved_px": 32855,
+   "md5": "8a9b870142b88c5304f571fb0019a1fd"
+  },
+  "phone": {
+   "plate": "phone/bastion_bl_r2.png",
+   "from": "pre-v2fix/bastion_bl_r2.png",
+   "size": [
+    540,
+    506
+   ],
+   "placement_window_px": [
+    4,
+    225
+   ],
+   "edited_px": 29019,
+   "dL_in_edit_mean_min_max": [
+    -4.59,
+    -5.0,
+    -0.37
+   ],
+   "mode": "bias",
+   "ramp": 6.0,
+   "bias": -5.0,
+   "db_in_edit_mean_min_max": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "known_px": 179589,
+   "solved_px": 36278,
+   "md5": "3f46bd8077c9ed3f23dedf50e19cf653"
+  }
+ }
+}

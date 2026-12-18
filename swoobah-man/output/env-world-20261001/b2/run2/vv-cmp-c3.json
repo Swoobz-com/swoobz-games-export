@@ -1,0 +1,33 @@
+{
+ "same": 26,
+ "changed": [],
+ "nameMismatch": 0,
+ "newBad": [
+  "0 nf=0 z1px=45063/45346/45253 pe=0 z1ok=true | hz = 5e-324 (denormal)",
+  "1 nf=0 z1px=45063/45346/45253 pe=0 z1ok=true | hz = 1e-300",
+  "2 nf=0 z1px=45063/45346/45253 pe=0 z1ok=true | amp_px = 5e-324",
+  "3 nf=0 z1px=45063/45346/45253 pe=0 z1ok=true | tilt_deg = 20",
+  "4 nf=0 z1px=45063/45346/45253 pe=0 z1ok=true | hz = 0.5000001",
+  "5 nf=0 z1px=45063/45346/45253 pe=0 z1ok=true | amp_px = 12.0001",
+  "6 nf=0 z1px=45063/45346/45253 pe=0 z1ok=true | ph = 1.0574e308 (x1.7 just under max)",
+  "7 nf=0 z1px=45063/45346/45253 pe=0 z1ok=true | ph = -1.0574e308",
+  "8 nf=0 z1px=45063/1964/1964 pe=0 z1ok=true | phx = 1e300 (accepted by validator)",
+  "9 nf=0 z1px=45063/45346/45253 pe=0 z1ok=true | ph = 5e-324",
+  "10 nf=0 z1px=45063/45346/45253 pe=0 z1ok=true | capGlowRadius = 2 with scale hi",
+  "11 nf=0 z1px=45063/45346/45253 pe=0 z1ok=true | stem ampScale = 2 and amp_px = 12",
+  "12 nf=0 z1px=45063/45346/45253 pe=0 z1ok=true | rows+cols ax sum = 8.6 exactly",
+  "13 nf=0 z1px=45063/45346/45253 pe=0 z1ok=true | rows+cols ax sum = 8.6000001",
+  "14 nf=0 z1px=45063/45346/45253 pe=0 z1ok=true | rows.ax = -4.3 cols.ax = 4.3 (abs sum 8.6)",
+  "15 nf=0 z1px=45063/45346/45253 pe=0 z1ok=true | rows.ax = 1e308, cols.ax = -1e308 (sum cancels?)",
+  "16 nf=0 z1px=45063/45346/45253 pe=0 z1ok=true | flash weight = 1, r = 400",
+  "17 nf=0 z1px=45063/45346/45253 pe=0 z1ok=true | vent clampX degenerate [x,x]",
+  "18 nf=0 z1px=45063/45346/45253 pe=0 z1ok=true | sheet period_ms = 2000",
+  "19 nf=0 z1px=45063/45346/45253 pe=0 z1ok=true | sheet period_ms = 1999",
+  "20 nf=0 z1px=45063/45346/45253 pe=0 z1ok=true | two vents, second with laneAlpha 0.3",
+  "21 nf=0 z1px=45504/45785/45694 pe=0 z1ok=true | CONTROL zone1 vent glowAlpha 0.6 (z1 ROI MUST differ)",
+  "22 nf=null z1px= pe=0 z1ok=false | INDEX duplicate zone ids (whole page must stay old)",
+  "23 nf=null z1px= pe=0 z1ok=false | INDEX id with colon",
+  "24 nf=null z1px= pe=0 z1ok=false | INDEX entry without manifest",
+  "25 nf=null z1px= pe=0 z1ok=false | INDEX zones: [] "
+ ]
+}

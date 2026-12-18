@@ -1,0 +1,53 @@
+{
+ "name": "new3",
+ "design": {
+  "MODE": "two",
+  "FB_ORDER": "above",
+  "FB_PEAK": 0.9,
+  "FB_SX": 1.2,
+  "FB_SY": 0.95,
+  "FB_DX": 0.0,
+  "FB_HOLD": 0.016,
+  "FB_IN_FIRE": true,
+  "TURBO_PEAK": 0.85,
+  "FB_ON_TOP": false,
+  "FB_END": 0.032,
+  "FB_A_END": 0.5,
+  "SMOKE_ON": 0.0,
+  "RAMP_END": 0.05,
+  "PEAK": 0.6,
+  "RAMP_EASE": [
+   0.33,
+   0.33,
+   0.67,
+   0.67
+  ],
+  "A_ON": 0.0,
+  "END": 0.34,
+  "SMOKE_EASE": [
+   0.55,
+   0.0,
+   0.85,
+   0.6
+  ],
+  "PER_RIG": {
+   "cannon_phone": {
+    "FB_A_END": 1.0,
+    "RAMP_EASE": [
+     0.3,
+     0.6,
+     0.6,
+     1.0
+    ],
+    "FB_ORDER": "above",
+    "RAMP_END": 0.032,
+    "FB_PEAK": 0.9
+   }
+  }
+ },
+ "files": {
+  "new3/cannon_bl.json": "89a7345b7713029b06447204eba76950",
+  "new3/cannon_br.json": "63041dfc3850e98e944e05ac24599832",
+  "new3/cannon_phone.json": "c6aa5ed0d6f6a35d5df31007c6e7dfa8"
+ }
+}

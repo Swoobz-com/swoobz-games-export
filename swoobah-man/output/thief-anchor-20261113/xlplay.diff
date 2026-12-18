@@ -1,0 +1,138 @@
+--- xlplay.pre.js	2026-11-13 13:31:31.924911000 +0100
++++ C:/Users/Erstr/swoobz-work/swoobah-env-world/swoobah-man/js/xlplay.js	2026-11-13 13:53:14.985789600 +0100
+@@ -250,8 +250,9 @@
+    *     drawn radius at PLAYER_WALK_HZ while walking. Parked = lift only.
+    *   - a contact shadow in the board's own pellet grammar (rx 0.62 / ry 0.26
+    *     of a square), tightening as the ball rises, centred
+-   *     PLAYER_SHADOW_DROP_CELLS BELOW the square it stands on — see the
+-   *     constant for why it is not ON the square.
++   *     PLAYER_SHADOW_DROP_CELLS (0 since S46: ON the square, the point where
++   *     dots are eaten) below the square it stands on; the body stands above
++   *     it with its hem just over the shadow — see the two constants.
+    *   - every sheet is LIT once at load — a screen of PLAYER_ART_LIGHT — and the
+    *     lit copy is what is drawn; see PLAYER_ART_LIGHT for why.
+    *   - the sheet frame is Math.floor(walkCells / WALK_CELLS_PER_CYCLE * frames) % frames while
+@@ -334,10 +335,20 @@
+                                         // documented arithmetic — hold scale * 2R / BOX constant:
+                                         //   old (111/428) * (2 * 1.6326 / 128) = 0.00661580
+                                         //   new (111/432) * (2 * 1.6479 / 128) = 0.00661580
+-  var PLAYER_ART_LIFT_CELLS = 0.320;    // the hover: box centre this many squares above the cell. S35: 0.34 -> 0.320,
+-                                        // MEASURED, not assumed — the thief's f0 top/bottom/mid rows in the new 128 tile
+-                                        // against the same rows in the old 256 tile agree on a 0.020-square correction,
+-                                        // so the character does not move on screen (see the SHARED-BBOX note).
++  var PLAYER_ART_LIFT_CELLS = 1.500;    // the hover: box centre this many squares above the cell.
++                                        // S46 (2026-11-13, Tim: variant C) 0.320 -> 1.500, together with
++                                        // PLAYER_SHADOW_DROP_CELLS 1.18 -> 0: the shadow moves ONTO the square (where the
++                                        // dots are eaten) and the body moves up by the same 1.18, so the approved hover
++                                        // between hem and shadow is unchanged. Derived off the sprite's own numbers:
++                                        //   base line (fit bottom) below box centre = FIT * R = 111/128 * 1.6479 = 1.4290
++                                        //   S35 gap base -> shadow centre = 1.18 - (1.4290 - 0.320)              = 0.0710
++                                        //   lift = 1.4290 + 0.0710 - drop(0)                                    = 1.5000
++                                        // so the base line sits at -0.071 (0.071 above the square) and the ellipse spans
++                                        // -0.26..+0.26 around the square; the walk sheets' hem (alpha > 0.75) lands 0.16-0.52
++                                        // above the shadow centre by facing and frame, the same numbers as before the move.
++                                        // S35: 0.34 -> 0.320, MEASURED, not assumed — the thief's f0 top/bottom/mid rows in
++                                        // the new 128 tile against the same rows in the old 256 tile agree on a 0.020-square
++                                        // correction (see the SHARED-BBOX note).
+   var PLAYER_WALK_HZ = 2.6;             // engine bob cadence while walking (castdraw WALK_HZ)
+   var PLAYER_BOB_FRAC = 0.0;            // bob amplitude as a fraction of the drawn radius (0.09 -> 0 S32: the Blender sheets carry the hover; two stacked oscillations read as jitter)
+   var PLAYER_SHADOW_RX_CELLS = 0.62;    // contact shadow half-width, in squares (pellet grammar)
+@@ -381,7 +392,20 @@
+    * proxy, which over-reads the real gate by ~0.2 on D (builder's 0.58: proxy 2.46,
+    * gate 2.25). The raw sheets are kept in assets/player-raw/. */
+ 
+-  /* WHERE THE SHADOW SITS (2026-09-04, SESSION 31 round 2). Drawn ON the
++  /* WHERE THE SHADOW SITS — S46 (2026-11-13): ON THE SQUARE. Tim, on the vertical lanes: the thief
++   * did not pass over the dots. The drop was 1.18, so the ellipse — the picture's "where he
++   * stands" — was 1.18 squares below the square where a dot is eaten, and walking up or down a
++   * lane the dot vanished more than a square away from it (measured 1.27-1.43 squares at the eat
++   * frame, output/thief-anchor-20261113/before). Tim chose variant C: the shadow's centre is the
++   * logical square itself, and the body was lifted by the same 1.18 (PLAYER_ART_LIFT_CELLS
++   * 0.320 -> 1.500), so hem, shadow and the foot-line relation below move together and nothing
++   * about how he hovers changes. Why 0 and not the 0.10 of the mock: the dot hovers 0.18 +- 0.055
++   * above its square, and at 0.10 the shadow-to-dot distance at the eat frame reaches 0.35
++   * squares walking down; at 0 it stays at or under 0.25 both ways (measured at 8 ms steps).
++   * The cost: the body now covers the dot of the square ABOVE him while he stands still, where
++   * before it partly covered the one below.
++   *
++   * THE HISTORY BELOW (S31-S35) is why the drop used to be 1.18. Drawn ON the
+    * square, as round 1 did, the ellipse was dead paint: the ball is 0.786
+    * squares in radius (the 221 fit in the 256 box, at 0.91) and hovers only
+    * 0.22, so its silhouette reaches 0.57 squares BELOW the square's centre and
+@@ -395,7 +419,7 @@
+    * inside the ball's own 0.57 reach, and clear of the square below's dot,
+    * whose top edge is at 0.625 at full drift (lift 0.18 + 0.055, radius 0.14).
+    * 0.36 would touch it. */
+-  var PLAYER_SHADOW_DROP_CELLS = 1.18;  // sprite base = lift - 0.863 * 1.64 = -1.08 (the shared-bbox box)
++  var PLAYER_SHADOW_DROP_CELLS = 0;     // S46 variant C: shadow centre ON the square (was 1.18); base line = -lift + FIT * R = -0.071
+   /* ALIVENESS (S32, docs/ALIVENESS-MARIO-PARTY.md). Draw-time deformations of the sprite, never of the
+    * walker: anticipation squash when a walk starts, an overshoot that settles when it stops, a lean into
+    * the direction of travel, a slow breath when parked, a recoil when a tik lands. Every value is a
+@@ -524,7 +548,7 @@
+   var PLAYER_CLIP_SRC = function (clip, k) { return 'assets/player-clips/' + clip + '/walk_' + k + '.png'; };
+   var IDLE_FIRST_MS = 2600;             // standing still this long before the first look-around
+   var IDLE_BREAK_EVERY_MS = 4800;       // and then one every this often
+-  var CLIP_MS = 1250;                   // 30 frames at 24 fps  // shadow centre this many squares BELOW the square (castdraw 0.30; S32: sprite bottom = lift - 0.863*r = 0.34 - 0.95 = -0.61 at r 1.10, the shadow sits just under it)
++  var CLIP_MS = 1250;                   // 30 frames at 24 fps
+ 
+   /* THE ROPE — gold when it can take you, dead steel when it cannot.
+    * The two states are drawn with DIFFERENT INK AT THE SAME PIXELS: the annulus
+@@ -1168,7 +1192,8 @@
+    * to a 214 px tile, the measured S35 walk union [29,30,483,479] ends 98.7 px below the box
+    * centre). At 0.90 the ellipse's lower edge lands at 0.90 + PLAYER_SHADOW_RY_CELLS = 1.16, so
+    * 0.15 squares of it show as a crescent under the body. The thief's crescent is 0.33 squares
+-   * (base 1.109, edge 1.44); matching him exactly would be 1.08 here, which reaches 1.34 squares
++   * (S37: base 1.109, edge 1.44; since S46 both sit 1.18 higher, at -0.071 and +0.26, the crescent
++   * itself unchanged); matching him exactly would be 1.08 here, which reaches 1.34 squares
+    * down — into the next square's levitating pellet. 0.90 is the reviewer's number and it is the
+    * most the pellet budget allows for an actor that is already lifted. */
+   var GHOST_SHADOW_ALPHA = 0.42;        // S37: 0.22 -> 0.42, the thief's
+@@ -1179,9 +1204,9 @@
+   /* ── S38 · THE ONE SHADOW RULE, DERIVED FROM THE SHEETS ──────────────────────────────────────
+    *
+    * THE RULE, stated once for every actor: the contact ellipse's TOP EDGE sits on the sprite's
+-   * own FOOT LINE. That is what the thief has always had — his drawn body ends 0.890 squares
+-   * below his square and his ellipse's top edge is at 1.18 - 0.26 = 0.920, +0.030 — and it is
+-   * why he stands on the board.
++   * own FOOT LINE. That is what the thief has always had — his drawn body (L/R) ends 0.290 squares
++   * ABOVE his square and his ellipse's top edge is at 0 - 0.26 = -0.260, +0.030 (until S46 the
++   * same pair sat 1.18 lower: 0.890 and 0.920) — and it is why he stands on the board.
+    *
+    * WHAT WENT WRONG (S38 diagnosis, output/shadow-s38/diagnosis.md). The drop was a HAND
+    * CONSTANT per actor, derived once and then left behind by every re-render:
+@@ -1213,8 +1238,10 @@
+    * fake Buster and a real one walk the same path, so they face the same way and draw the same
+    * ellipse, byte for byte.
+    *
+-   * ⚠ THE THIEF IS DELIBERATELY NOT WIRED TO THIS YET. PLAYER_SHADOW_DROP_CELLS 1.18 is already
+-   * the rule to within 0.03 squares (his four facings derive 0.944 / 1.099 / 1.150 / 1.150), and
++   * ⚠ THE THIEF IS DELIBERATELY NOT WIRED TO THIS YET. PLAYER_SHADOW_DROP_CELLS 0 (S46: on the
++   * square) is the rule to within 0.03 squares in L/R (his four facings U / D / L / R derive
++   * -0.236 / -0.081 / -0.030 / -0.030 at lift 1.500; at the old 0.320 / 1.18 the same rule gave
++   * 0.944 / 1.099 / 1.150 / 1.150, the identical offsets, because S46 moved both by 1.18), and
+    * the camera gate's 4a/4b read the exported SCALAR `PLAYER_SHADOW_DROP_CELLS` and rebuild the
+    * ellipse from it for all four facings — a per-facing thief needs `_qa-player-art.mjs`'s
+    * pyBody() changed in the same commit, and that gate could not be run from this seat. The
+@@ -5910,8 +5937,9 @@
+    *  — and the disc is drawn exactly as it always was.
+    *
+    *  `x, y` is the square's screen position (interpolated between squares while
+-   *  walking). The shadow sits PLAYER_SHADOW_DROP_CELLS below it, where the
+-   *  ball's silhouette ends; the ball is drawn lifted above it. The
++   *  walking). The shadow is centred PLAYER_SHADOW_DROP_CELLS below it (0: on
++   *  the square, where the dots are eaten); the body is drawn lifted above it,
++   *  its base line just over the shadow. The
+    *  frame and the bob are both functions of play.clockMs alone, so two runs of
+    *  one seed at one dt paint the same pixels (13k's property). */
+   function easeOutBack(t) { var c = 1.70158; t = t - 1; return t * t * ((c + 1) * t + c) + 1; }
+@@ -5975,8 +6003,8 @@
+     spot.addColorStop(1, 'rgba(' + SPOT_RGB + ',0)');
+     ctx.fillStyle = spot;
+     ctx.beginPath(); ctx.ellipse(x, y, SPOT_R_CELLS * s, SPOT_R_CELLS * s * 0.55, 0, 0, TAU); ctx.fill();
+-    /* the contact shadow, dropped below the square so it shows under the ball
+-     * (see PLAYER_SHADOW_DROP_CELLS), under everything */
++    /* the contact shadow, centred on the square (PLAYER_SHADOW_DROP_CELLS, 0 since S46) with the
++     * body lifted above it, under everything */
+     ctx.fillStyle = PLAYER_SHADOW_FILL;
+     ctx.beginPath();
+     ctx.ellipse(x, y + PLAYER_SHADOW_DROP_CELLS * s,

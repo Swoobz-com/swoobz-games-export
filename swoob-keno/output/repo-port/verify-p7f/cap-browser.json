@@ -1,0 +1,137 @@
+{
+ "presets": {
+  "options": [
+   "0",
+   "10",
+   "25",
+   "50",
+   "100"
+  ],
+  "chips": [
+   "0",
+   "10",
+   "25",
+   "50",
+   "100"
+  ]
+ },
+ "typed": [
+  {
+   "typed": "5000",
+   "field": "100",
+   "select": "100",
+   "note": "100 rounds is the most.",
+   "start": "Start 100 Rounds",
+   "maxlen": 6
+  },
+  {
+   "typed": "500",
+   "field": "100",
+   "select": "100",
+   "note": "100 rounds is the most.",
+   "start": "Start 100 Rounds",
+   "maxlen": 6
+  },
+  {
+   "typed": "101",
+   "field": "100",
+   "select": "100",
+   "note": "100 rounds is the most.",
+   "start": "Start 100 Rounds",
+   "maxlen": 6
+  },
+  {
+   "typed": "100",
+   "field": "100",
+   "select": "100",
+   "note": "",
+   "start": "Start 100 Rounds",
+   "maxlen": 6
+  },
+  {
+   "typed": "0100",
+   "field": "100",
+   "select": "100",
+   "note": "",
+   "start": "Start 100 Rounds",
+   "maxlen": 6
+  },
+  {
+   "typed": "99",
+   "field": "99",
+   "select": "99",
+   "note": "",
+   "start": "Start 99 Rounds",
+   "maxlen": 6
+  },
+  {
+   "typed": "1",
+   "field": "1",
+   "select": "1",
+   "note": "",
+   "start": "Start 1 Round",
+   "maxlen": 6
+  },
+  {
+   "typed": "0",
+   "field": "",
+   "select": "0",
+   "note": "",
+   "start": "Choose rounds",
+   "maxlen": 6
+  },
+  {
+   "typed": "000",
+   "field": "",
+   "select": "0",
+   "note": "",
+   "start": "Choose rounds",
+   "maxlen": 6
+  },
+  {
+   "typed": "1e3",
+   "field": "13",
+   "select": "13",
+   "note": "Whole rounds only.",
+   "start": "Start 13 Rounds",
+   "maxlen": 6
+  },
+  {
+   "typed": "-5",
+   "field": "5",
+   "select": "5",
+   "note": "Whole rounds only.",
+   "start": "Start 5 Rounds",
+   "maxlen": 6
+  },
+  {
+   "typed": "99999999",
+   "field": "",
+   "select": "0",
+   "note": "",
+   "start": "Choose rounds",
+   "maxlen": 6
+  }
+ ],
+ "typed500": {
+  "planned": 100,
+  "auto": true,
+  "autoLabel": "AUTO",
+  "playLabel": "STOP2/100"
+ },
+ "injectLabel": {
+  "auto": "AUTO 100",
+  "go": "Start 5000 Rounds",
+  "sel": "5000"
+ },
+ "injectRun": {
+  "plannedSeen": 100,
+  "roundsAtHost": 100,
+  "seconds": 99,
+  "status": "AUTO COMPLETE · 100 rounds · wagered 100.00 · returned 113.59 · net +13.59"
+ },
+ "errs": [
+  "console.error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ],
+ "diag": []
+}

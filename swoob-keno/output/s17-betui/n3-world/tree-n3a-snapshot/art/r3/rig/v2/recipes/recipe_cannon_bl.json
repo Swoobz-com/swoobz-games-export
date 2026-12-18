@@ -1,0 +1,762 @@
+{
+ "file": "C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoob-keno/art/r3/rig/v2/cannon_bl.json",
+ "verbose": false,
+ "steps": [
+  {
+   "tool": "spine_new",
+   "fps": 30,
+   "imagesPath": "./images",
+   "spineVersion": "4.3.0"
+  },
+  {
+   "tool": "spine_add_bone",
+   "name": "frame",
+   "parent": "root",
+   "x": 276.0,
+   "y": -1170.0,
+   "rotation": 28.394449,
+   "scaleX": 1.905207,
+   "scaleY": 1.905207
+  },
+  {
+   "tool": "spine_add_bone",
+   "name": "carriage",
+   "parent": "frame",
+   "x": 0.0,
+   "y": 0.0
+  },
+  {
+   "tool": "spine_add_bone",
+   "name": "barrel",
+   "parent": "carriage",
+   "x": 0.0,
+   "y": 0.0,
+   "rotation": 5.48549
+  },
+  {
+   "tool": "spine_add_bone",
+   "name": "mouth",
+   "parent": "barrel",
+   "x": 46.087673,
+   "y": -0.472997
+  },
+  {
+   "tool": "spine_add_bone",
+   "name": "muzzle_a",
+   "parent": "barrel",
+   "x": 46.087673,
+   "y": -0.472997
+  },
+  {
+   "tool": "spine_add_bone",
+   "name": "muzzle_b",
+   "parent": "barrel",
+   "x": 46.087673,
+   "y": -0.472997
+  },
+  {
+   "tool": "spine_add_slot",
+   "name": "bounds_anchor",
+   "bone": "root",
+   "blend": "normal",
+   "color": "ffffff00"
+  },
+  {
+   "tool": "spine_add_slot",
+   "name": "basepatch",
+   "bone": "root",
+   "blend": "normal"
+  },
+  {
+   "tool": "spine_add_slot",
+   "name": "shadow",
+   "bone": "carriage",
+   "blend": "normal"
+  },
+  {
+   "tool": "spine_add_slot",
+   "name": "carriage",
+   "bone": "carriage",
+   "blend": "normal"
+  },
+  {
+   "tool": "spine_add_slot",
+   "name": "barrel",
+   "bone": "barrel",
+   "blend": "normal"
+  },
+  {
+   "tool": "spine_add_slot",
+   "name": "occluder",
+   "bone": "root",
+   "blend": "normal"
+  },
+  {
+   "tool": "spine_add_slot",
+   "name": "muzzle_a",
+   "bone": "muzzle_a",
+   "blend": "normal"
+  },
+  {
+   "tool": "spine_add_slot",
+   "name": "muzzle_b",
+   "bone": "muzzle_b",
+   "blend": "normal"
+  },
+  {
+   "tool": "spine_add_region",
+   "slot": "bounds_anchor",
+   "name": "anchor",
+   "path": "anchor",
+   "width": 4,
+   "height": 4,
+   "x": 276.0,
+   "y": -1170.0,
+   "scaleX": 200.0,
+   "scaleY": 200.0
+  },
+  {
+   "tool": "spine_add_region",
+   "slot": "basepatch",
+   "name": "basepatch",
+   "path": "basepatch_bl",
+   "width": 282,
+   "height": 257,
+   "x": 243.0,
+   "y": -1228.5,
+   "rotation": 0.0,
+   "scaleX": 1.0,
+   "scaleY": 1.0
+  },
+  {
+   "tool": "spine_add_region",
+   "slot": "shadow",
+   "name": "shadow",
+   "path": "shadow_bl",
+   "width": 278,
+   "height": 233,
+   "x": -29.7638,
+   "y": -16.428399,
+   "rotation": -28.394449,
+   "scaleX": 0.524877,
+   "scaleY": 0.524877
+  },
+  {
+   "tool": "spine_add_region",
+   "slot": "carriage",
+   "name": "carriage",
+   "path": "carriage_bl",
+   "width": 233,
+   "height": 209,
+   "x": -29.857469,
+   "y": -19.361058,
+   "rotation": -28.394449,
+   "scaleX": 0.524877,
+   "scaleY": 0.524877
+  },
+  {
+   "tool": "spine_add_region",
+   "slot": "barrel",
+   "name": "barrel",
+   "path": "barrel_bl",
+   "width": 220,
+   "height": 185,
+   "x": -16.462648,
+   "y": -3.803198,
+   "rotation": -33.87994,
+   "scaleX": 0.524877,
+   "scaleY": 0.524877
+  },
+  {
+   "tool": "spine_add_region",
+   "slot": "occluder",
+   "name": "occluder",
+   "path": "occluder_bl",
+   "width": 248,
+   "height": 130,
+   "x": 254.0,
+   "y": -1297.0,
+   "rotation": 0.0,
+   "scaleX": 1.0,
+   "scaleY": 1.0
+  },
+  {
+   "tool": "spine_add_region",
+   "slot": "muzzle_a",
+   "name": "muzzle_flash_0",
+   "path": "muzzle_flash_0",
+   "width": 288,
+   "height": 192,
+   "x": 63.510174,
+   "y": -0.0,
+   "scaleX": 0.524877,
+   "scaleY": 0.524877,
+   "setAsDefault": false
+  },
+  {
+   "tool": "spine_add_region",
+   "slot": "muzzle_a",
+   "name": "muzzle_flash_1",
+   "path": "muzzle_flash_1",
+   "width": 288,
+   "height": 192,
+   "x": 65.084807,
+   "y": -0.0,
+   "scaleX": 0.524877,
+   "scaleY": 0.524877,
+   "setAsDefault": false
+  },
+  {
+   "tool": "spine_add_region",
+   "slot": "muzzle_a",
+   "name": "muzzle_flash_2",
+   "path": "muzzle_flash_2",
+   "width": 288,
+   "height": 192,
+   "x": 55.112135,
+   "y": -0.0,
+   "scaleX": 0.524877,
+   "scaleY": 0.524877,
+   "setAsDefault": false
+  },
+  {
+   "tool": "spine_add_region",
+   "slot": "muzzle_b",
+   "name": "muzzle_flash_0",
+   "path": "muzzle_flash_0",
+   "width": 288,
+   "height": 192,
+   "x": 63.510174,
+   "y": -0.0,
+   "scaleX": 0.524877,
+   "scaleY": 0.524877,
+   "setAsDefault": false
+  },
+  {
+   "tool": "spine_add_region",
+   "slot": "muzzle_b",
+   "name": "muzzle_flash_1",
+   "path": "muzzle_flash_1",
+   "width": 288,
+   "height": 192,
+   "x": 65.084807,
+   "y": -0.0,
+   "scaleX": 0.524877,
+   "scaleY": 0.524877,
+   "setAsDefault": false
+  },
+  {
+   "tool": "spine_add_region",
+   "slot": "muzzle_b",
+   "name": "muzzle_flash_2",
+   "path": "muzzle_flash_2",
+   "width": 288,
+   "height": 192,
+   "x": 55.112135,
+   "y": -0.0,
+   "scaleX": 0.524877,
+   "scaleY": 0.524877,
+   "setAsDefault": false
+  },
+  {
+   "tool": "spine_set_event",
+   "name": "shot"
+  },
+  {
+   "tool": "spine_create_animation",
+   "name": "idle",
+   "overwrite": true
+  },
+  {
+   "tool": "spine_set_keys",
+   "animation": "idle",
+   "target": "carriage",
+   "targetKind": "bone",
+   "timeline": "translate",
+   "keys": [
+    {
+     "time": 0.0,
+     "x": 0.0,
+     "y": 0.0
+    },
+    {
+     "time": 1.0,
+     "x": 0.0,
+     "y": 0.0
+    }
+   ]
+  },
+  {
+   "tool": "spine_set_keys",
+   "animation": "idle",
+   "target": "barrel",
+   "targetKind": "bone",
+   "timeline": "rotate",
+   "keys": [
+    {
+     "time": 0.0,
+     "value": 0.0
+    },
+    {
+     "time": 1.0,
+     "value": 0.0
+    }
+   ]
+  },
+  {
+   "tool": "spine_create_animation",
+   "name": "fire",
+   "overwrite": true
+  },
+  {
+   "tool": "spine_set_keys",
+   "animation": "fire",
+   "target": "carriage",
+   "targetKind": "bone",
+   "timeline": "translate",
+   "keys": [
+    {
+     "time": 0.0,
+     "x": 0.0,
+     "y": 0.0,
+     "ease": "easeIn"
+    },
+    {
+     "time": 0.06,
+     "x": 2.0,
+     "y": 0.0,
+     "ease": "easeOut"
+    },
+    {
+     "time": 0.14,
+     "x": -18.0,
+     "y": 0.0,
+     "ease": "easeInOut"
+    },
+    {
+     "time": 0.26,
+     "x": 4.0,
+     "y": 0.0,
+     "ease": "easeInOut"
+    },
+    {
+     "time": 0.32,
+     "x": 0.0,
+     "y": 0.0
+    }
+   ]
+  },
+  {
+   "tool": "spine_set_keys",
+   "animation": "fire",
+   "target": "barrel",
+   "targetKind": "bone",
+   "timeline": "rotate",
+   "keys": [
+    {
+     "time": 0.0,
+     "value": 0.0,
+     "ease": "easeIn"
+    },
+    {
+     "time": 0.06,
+     "value": 1.5,
+     "ease": "easeOut"
+    },
+    {
+     "time": 0.14,
+     "value": 3.0,
+     "ease": "easeInOut"
+    },
+    {
+     "time": 0.26,
+     "value": 0.0,
+     "ease": "linear"
+    },
+    {
+     "time": 0.32,
+     "value": 0.0
+    }
+   ]
+  },
+  {
+   "tool": "spine_add_event_keys",
+   "animation": "fire",
+   "events": [
+    {
+     "time": 0.06,
+     "name": "shot"
+    }
+   ]
+  },
+  {
+   "tool": "spine_create_animation",
+   "name": "fire_turbo",
+   "overwrite": true
+  },
+  {
+   "tool": "spine_set_keys",
+   "animation": "fire_turbo",
+   "target": "carriage",
+   "targetKind": "bone",
+   "timeline": "translate",
+   "keys": [
+    {
+     "time": 0.0,
+     "x": 0.0,
+     "y": 0.0,
+     "ease": "easeIn"
+    },
+    {
+     "time": 0.04,
+     "x": 2.0,
+     "y": 0.0,
+     "ease": "easeOut"
+    },
+    {
+     "time": 0.08,
+     "x": -18.0,
+     "y": 0.0,
+     "ease": "easeInOut"
+    },
+    {
+     "time": 0.115,
+     "x": 4.0,
+     "y": 0.0,
+     "ease": "easeInOut"
+    },
+    {
+     "time": 0.145,
+     "x": 0.0,
+     "y": 0.0
+    }
+   ]
+  },
+  {
+   "tool": "spine_set_keys",
+   "animation": "fire_turbo",
+   "target": "barrel",
+   "targetKind": "bone",
+   "timeline": "rotate",
+   "keys": [
+    {
+     "time": 0.0,
+     "value": 0.0,
+     "ease": "easeIn"
+    },
+    {
+     "time": 0.04,
+     "value": 1.5,
+     "ease": "easeOut"
+    },
+    {
+     "time": 0.08,
+     "value": 3.0,
+     "ease": "easeInOut"
+    },
+    {
+     "time": 0.115,
+     "value": 0.0,
+     "ease": "linear"
+    },
+    {
+     "time": 0.145,
+     "value": 0.0
+    }
+   ]
+  },
+  {
+   "tool": "spine_add_event_keys",
+   "animation": "fire_turbo",
+   "events": [
+    {
+     "time": 0.04,
+     "name": "shot"
+    }
+   ]
+  },
+  {
+   "tool": "spine_create_animation",
+   "name": "fire_reduced",
+   "overwrite": true
+  },
+  {
+   "tool": "spine_set_keys",
+   "animation": "fire_reduced",
+   "target": "carriage",
+   "targetKind": "bone",
+   "timeline": "translate",
+   "keys": [
+    {
+     "time": 0.0,
+     "x": 0.0,
+     "y": 0.0,
+     "ease": "linear"
+    },
+    {
+     "time": 0.1,
+     "x": 0.0,
+     "y": 0.0
+    }
+   ]
+  },
+  {
+   "tool": "spine_set_keys",
+   "animation": "fire_reduced",
+   "target": "barrel",
+   "targetKind": "bone",
+   "timeline": "rotate",
+   "keys": [
+    {
+     "time": 0.0,
+     "value": 0.0,
+     "ease": "linear"
+    },
+    {
+     "time": 0.1,
+     "value": 0.0
+    }
+   ]
+  },
+  {
+   "tool": "spine_set_keys",
+   "animation": "fire_reduced",
+   "target": "muzzle_a",
+   "targetKind": "slot",
+   "timeline": "attachment",
+   "keys": [
+    {
+     "time": 0.0,
+     "name": "muzzle_flash_0",
+     "ease": "stepped"
+    },
+    {
+     "time": 0.1,
+     "name": null,
+     "ease": "stepped"
+    }
+   ]
+  },
+  {
+   "tool": "spine_set_keys",
+   "animation": "fire_reduced",
+   "target": "muzzle_a",
+   "targetKind": "slot",
+   "timeline": "alpha",
+   "keys": [
+    {
+     "time": 0.0,
+     "value": 1.0,
+     "ease": "stepped"
+    },
+    {
+     "time": 0.1,
+     "value": 1.0
+    }
+   ]
+  },
+  {
+   "tool": "spine_set_keys",
+   "animation": "fire_reduced",
+   "target": "muzzle_a",
+   "targetKind": "bone",
+   "timeline": "scale",
+   "keys": [
+    {
+     "time": 0.0,
+     "x": 1.0,
+     "y": 1.0,
+     "ease": "stepped"
+    },
+    {
+     "time": 0.1,
+     "x": 1.0,
+     "y": 1.0
+    }
+   ]
+  },
+  {
+   "tool": "spine_add_event_keys",
+   "animation": "fire_reduced",
+   "events": [
+    {
+     "time": 0.0,
+     "name": "shot"
+    }
+   ]
+  },
+  {
+   "tool": "spine_create_animation",
+   "name": "muzzle_a",
+   "overwrite": true
+  },
+  {
+   "tool": "spine_set_keys",
+   "animation": "muzzle_a",
+   "target": "muzzle_a",
+   "targetKind": "slot",
+   "timeline": "attachment",
+   "keys": [
+    {
+     "time": 0.0,
+     "name": "muzzle_flash_0",
+     "ease": "stepped"
+    },
+    {
+     "time": 0.041667,
+     "name": "muzzle_flash_1",
+     "ease": "stepped"
+    },
+    {
+     "time": 0.125,
+     "name": "muzzle_flash_2",
+     "ease": "stepped"
+    },
+    {
+     "time": 0.291667,
+     "name": null,
+     "ease": "stepped"
+    }
+   ]
+  },
+  {
+   "tool": "spine_set_keys",
+   "animation": "muzzle_a",
+   "target": "muzzle_a",
+   "targetKind": "slot",
+   "timeline": "alpha",
+   "keys": [
+    {
+     "time": 0.0,
+     "value": 1.0,
+     "ease": "stepped"
+    },
+    {
+     "time": 0.125,
+     "value": 1.0,
+     "ease": "linear"
+    },
+    {
+     "time": 0.291667,
+     "value": 0.0
+    }
+   ]
+  },
+  {
+   "tool": "spine_set_keys",
+   "animation": "muzzle_a",
+   "target": "muzzle_a",
+   "targetKind": "bone",
+   "timeline": "scale",
+   "keys": [
+    {
+     "time": 0.0,
+     "x": 1.0,
+     "y": 1.0,
+     "ease": "stepped"
+    },
+    {
+     "time": 0.125,
+     "x": 1.0,
+     "y": 1.0,
+     "ease": "easeOut"
+    },
+    {
+     "time": 0.291667,
+     "x": 1.15,
+     "y": 1.15
+    }
+   ]
+  },
+  {
+   "tool": "spine_create_animation",
+   "name": "muzzle_b",
+   "overwrite": true
+  },
+  {
+   "tool": "spine_set_keys",
+   "animation": "muzzle_b",
+   "target": "muzzle_b",
+   "targetKind": "slot",
+   "timeline": "attachment",
+   "keys": [
+    {
+     "time": 0.0,
+     "name": "muzzle_flash_0",
+     "ease": "stepped"
+    },
+    {
+     "time": 0.041667,
+     "name": "muzzle_flash_1",
+     "ease": "stepped"
+    },
+    {
+     "time": 0.125,
+     "name": "muzzle_flash_2",
+     "ease": "stepped"
+    },
+    {
+     "time": 0.291667,
+     "name": null,
+     "ease": "stepped"
+    }
+   ]
+  },
+  {
+   "tool": "spine_set_keys",
+   "animation": "muzzle_b",
+   "target": "muzzle_b",
+   "targetKind": "slot",
+   "timeline": "alpha",
+   "keys": [
+    {
+     "time": 0.0,
+     "value": 1.0,
+     "ease": "stepped"
+    },
+    {
+     "time": 0.125,
+     "value": 1.0,
+     "ease": "linear"
+    },
+    {
+     "time": 0.291667,
+     "value": 0.0
+    }
+   ]
+  },
+  {
+   "tool": "spine_set_keys",
+   "animation": "muzzle_b",
+   "target": "muzzle_b",
+   "targetKind": "bone",
+   "timeline": "scale",
+   "keys": [
+    {
+     "time": 0.0,
+     "x": 1.0,
+     "y": 1.0,
+     "ease": "stepped"
+    },
+    {
+     "time": 0.125,
+     "x": 1.0,
+     "y": 1.0,
+     "ease": "easeOut"
+    },
+    {
+     "time": 0.291667,
+     "x": 1.15,
+     "y": 1.15
+    }
+   ]
+  },
+  {
+   "tool": "spine_save",
+   "pretty": true
+  },
+  {
+   "tool": "spine_validate"
+  }
+ ]
+}

@@ -1,0 +1,179 @@
+{
+ "md5": "2779e7d626fb8c09b074161b9c5362b2",
+ "caps": [
+  {
+   "name": "MAX_PATCHES 16 (cleanPatches)",
+   "k": 15,
+   "accepted": true,
+   "expected": true,
+   "PASS": true
+  },
+  {
+   "name": "MAX_PATCHES 16 (cleanPatches)",
+   "k": 16,
+   "accepted": true,
+   "expected": true,
+   "PASS": true
+  },
+  {
+   "name": "MAX_PATCHES 16 (cleanPatches)",
+   "k": 17,
+   "accepted": true,
+   "expected": false,
+   "PASS": false
+  },
+  {
+   "name": "MAX_PATCHES 16 (cleanPatches)",
+   "k": 320,
+   "accepted": true,
+   "expected": false,
+   "PASS": false
+  },
+  {
+   "name": "MAX_FLOW_EXCLUDE 24 (one mask)",
+   "k": 23,
+   "accepted": true,
+   "expected": true,
+   "PASS": true
+  },
+  {
+   "name": "MAX_FLOW_EXCLUDE 24 (one mask)",
+   "k": 24,
+   "accepted": true,
+   "expected": true,
+   "PASS": true
+  },
+  {
+   "name": "MAX_FLOW_EXCLUDE 24 (one mask)",
+   "k": 25,
+   "accepted": true,
+   "expected": false,
+   "PASS": false
+  },
+  {
+   "name": "MAX_FLOW_EXCLUDE 24 (one mask)",
+   "k": 480,
+   "accepted": true,
+   "expected": false,
+   "PASS": false
+  },
+  {
+   "name": "MAX_FLASH_SPOTS 16",
+   "k": 15,
+   "accepted": true,
+   "expected": true,
+   "PASS": true
+  },
+  {
+   "name": "MAX_FLASH_SPOTS 16",
+   "k": 16,
+   "accepted": true,
+   "expected": true,
+   "PASS": true
+  },
+  {
+   "name": "MAX_FLASH_SPOTS 16",
+   "k": 17,
+   "accepted": true,
+   "expected": false,
+   "PASS": false
+  },
+  {
+   "name": "MAX_FLASH_SPOTS 16",
+   "k": 320,
+   "accepted": true,
+   "expected": false,
+   "PASS": false
+  },
+  {
+   "name": "MAX_SIGS 32",
+   "k": 31,
+   "accepted": true,
+   "expected": true,
+   "PASS": true
+  },
+  {
+   "name": "MAX_SIGS 32",
+   "k": 32,
+   "accepted": true,
+   "expected": true,
+   "PASS": true
+  },
+  {
+   "name": "MAX_SIGS 32",
+   "k": 33,
+   "accepted": true,
+   "expected": false,
+   "PASS": false
+  },
+  {
+   "name": "MAX_SIGS 32",
+   "k": 640,
+   "accepted": true,
+   "expected": false,
+   "PASS": false
+  },
+  {
+   "name": "MAX_REACTS 16",
+   "k": 15,
+   "accepted": true,
+   "expected": true,
+   "PASS": true
+  },
+  {
+   "name": "MAX_REACTS 16",
+   "k": 16,
+   "accepted": true,
+   "expected": true,
+   "PASS": true
+  },
+  {
+   "name": "MAX_REACTS 16",
+   "k": 17,
+   "accepted": true,
+   "expected": false,
+   "PASS": false
+  },
+  {
+   "name": "MAX_REACTS 16",
+   "k": 320,
+   "accepted": true,
+   "expected": false,
+   "PASS": false
+  }
+ ],
+ "extra": [
+  {
+   "name": "flowExclude 24 on EACH of two masks (per-mask cap, 48 total)",
+   "accepted": true
+  },
+  {
+   "name": "masks 8 / pools 8",
+   "accepted": true
+  },
+  {
+   "name": "masks 9 / pools 9",
+   "accepted": false,
+   "msg": "pools has 9 entries (max 8)"
+  },
+  {
+   "name": "masks 9 / pools 8",
+   "accepted": false,
+   "msg": "lava mask MK8 has no pools[] entry"
+  },
+  {
+   "name": "masks 200 / pools 8",
+   "accepted": false,
+   "msg": "lava mask MK8 has no pools[] entry"
+  },
+  {
+   "name": "masks 2000 / pools 8",
+   "accepted": false,
+   "msg": "lava mask MK8 has no pools[] entry"
+  },
+  {
+   "name": "zone-2 plan (3 masks/pools, 2 patches, 1 stone, 1 vent, E3)",
+   "accepted": true
+  }
+ ]
+}

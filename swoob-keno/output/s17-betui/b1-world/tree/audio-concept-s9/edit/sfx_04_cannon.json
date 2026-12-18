@@ -1,0 +1,20 @@
+{
+ "raw": "cannon/raw/cannon_c_take1.wav",
+ "chosen": "candidate C, chosen by Tim BY EAR on 2026-09-25 (\"C klinkt het beste\"); overrides the measured phone-speaker concern (C: -5.45 dB on the 300 Hz high-pass proxy, 150-600 Hz share 6.8 %)",
+ "chain": "cannon/edit/cannon_c.wav (HP 40 Hz, onset 0, 200 ms, cos2 tail) -> +2.0 dB -> look-ahead peak limiter (1.5 ms look-ahead, 40 ms release) at -0.3 dBFS",
+ "mode": "onset",
+ "onset_raw_ms": 0.0,
+ "onset_in_file_ms": 0.0,
+ "length_ms": 200.0,
+ "limiter_max_gr_dB": 1.3,
+ "limiter_gr_over_1dB_ms": 12.1,
+ "lufs_m_file": -21.93,
+ "peak_dBFS_file": -0.3,
+ "cue_gain": 0.8,
+ "bus_lufs_m_at_cue_gain": -23.87,
+ "bus_peak_dBFS_at_max_slider": -2.24,
+ "previous_bus_lufs_m_at_cue_gain": -16.88,
+ "loudness_vs_previous_dB": -6.99,
+ "why_not_matched": "matching -14.94 LUFS-M would need about +8 dB; the limiter then reaches only -19.3 at 7.5 dB GR (-18.8 at 9.3 dB GR): C is sub-heavy, so K-weighted loudness barely rises under limiting. Chosen: a transparent limit and a lower loudness.",
+ "previous_file": "edit/_archive/sfx_04_cannon_prev.wav"
+}

@@ -1,0 +1,225 @@
+{
+  "desktop": {
+    "layer": "shipped opaque backdrop, no UI",
+    "luma_definition": "BT.709 encoded RGB, 0..255; contrast uses WCAG sRGB linearisation",
+    "source": "spec section7 amended + user 2026-09-19",
+    "raft_window_shipped": [
+      834,
+      168,
+      2006,
+      862
+    ],
+    "raft_window_view": [
+      417,
+      84,
+      1003,
+      431
+    ],
+    "raft_pixels": 813368,
+    "raft": {
+      "mean": 108.9647,
+      "max": 157.8962,
+      "std": 15.7293
+    },
+    "outer": {
+      "mean": 130.0028,
+      "max": 236.0,
+      "std": 38.3082
+    },
+    "whole": {
+      "mean": 126.7019,
+      "max": 236.0,
+      "std": 36.5326
+    },
+    "pixels_over160_in_raft": 0,
+    "cell_face_rgb": [
+      27,
+      32,
+      40
+    ],
+    "cell_vs_raft_wcag": {
+      "min": 1.0002,
+      "mean": 3.298,
+      "max": 6.3106,
+      "percent_pixels_at_least4_5": 0.9403
+    },
+    "gates": {
+      "raft_mean_80_115": "PASS",
+      "raft_max_le160": "PASS",
+      "raft_std_le28": "PASS",
+      "raft_no_pixels_gt160": "PASS",
+      "outer_mean100_150": "PASS",
+      "cell_timber_contrast_ge4_5": "FAIL",
+      "cannon_column": "PASS",
+      "cannons_visible_in_live_composite": "FAIL"
+    },
+    "chrome_capture": {
+      "method": "Fresh live DOM, page ground removed only; not threshold-derived screenshot alpha",
+      "size": [
+        1440,
+        900
+      ],
+      "transparent_fraction": 0.46678780864197533
+    },
+    "guns": {
+      "tl": {
+        "bbox_in_view": [
+          468,
+          8,
+          538,
+          78
+        ],
+        "visible_fraction_bbox_under_live_chrome": 0.1399,
+        "inside_required_column_or_bottom": true
+      },
+      "tr": {
+        "bbox_in_view": [
+          882,
+          8,
+          952,
+          78
+        ],
+        "visible_fraction_bbox_under_live_chrome": 0.1399,
+        "inside_required_column_or_bottom": true
+      },
+      "bl": {
+        "bbox_in_view": [
+          466,
+          545,
+          562,
+          643
+        ],
+        "visible_fraction_bbox_under_live_chrome": 1.0,
+        "inside_required_column_or_bottom": true
+      },
+      "br": {
+        "bbox_in_view": [
+          870,
+          545,
+          966,
+          643
+        ],
+        "visible_fraction_bbox_under_live_chrome": 1.0,
+        "inside_required_column_or_bottom": true
+      }
+    },
+    "plank_frequency": {
+      "window_view": [
+        422,
+        89,
+        998,
+        426
+      ],
+      "highpass_rms_L_at_view_pixels": 4.9775,
+      "threshold": "No numeric threshold specified; visual check mandatory; not an invented pass gate"
+    },
+    "live_number_to_cell_contrast": {
+      "layer": "Live unpicked glyph against own face, NOT backdrop contrast",
+      "worst_cell_p90_glyph_vs_median_face": 8.9982,
+      "cells_measured": 40,
+      "gate_ge4_5": "PASS"
+    }
+  },
+  "phone": {
+    "layer": "shipped opaque backdrop, no UI",
+    "luma_definition": "BT.709 encoded RGB, 0..255; contrast uses WCAG sRGB linearisation",
+    "source": "spec section7 amended + user 2026-09-19",
+    "raft_window_shipped": [
+      60,
+      206,
+      1563,
+      2572
+    ],
+    "raft_window_view": [
+      40,
+      137,
+      1042,
+      1715
+    ],
+    "raft_pixels": 3556098,
+    "raft": {
+      "mean": 109.2004,
+      "max": 158.0,
+      "std": 20.1876
+    },
+    "outer": {
+      "mean": 129.9749,
+      "max": 254.9278,
+      "std": 50.9217
+    },
+    "whole": {
+      "mean": 117.3415,
+      "max": 254.9278,
+      "std": 36.9707
+    },
+    "pixels_over160_in_raft": 0,
+    "cell_face_rgb": [
+      27,
+      32,
+      40
+    ],
+    "cell_vs_raft_wcag": {
+      "min": 1.0,
+      "mean": 3.3713,
+      "max": 6.7918,
+      "percent_pixels_at_least4_5": 1.4208
+    },
+    "gates": {
+      "raft_mean_80_115": "PASS",
+      "raft_max_le160": "PASS",
+      "raft_std_le28": "PASS",
+      "raft_no_pixels_gt160": "PASS",
+      "outer_mean100_150": "PASS",
+      "cell_timber_contrast_ge4_5": "FAIL",
+      "whole_std_ge20": "PASS",
+      "cannons_bottom28_6": "PASS",
+      "cannons_visible_in_live_composite": "PASS"
+    },
+    "chrome_capture": {
+      "method": "Fresh live DOM, page ground removed only; not threshold-derived screenshot alpha",
+      "size": [
+        1082,
+        2402
+      ],
+      "transparent_fraction": 0.08976538343740044
+    },
+    "guns": {
+      "left": {
+        "bbox_in_view": [
+          189.25363372093017,
+          1798.0087209302326,
+          424.9149709302325,
+          2168.9571220930234
+        ],
+        "visible_fraction_bbox_under_live_chrome": 0.9146,
+        "inside_required_column_or_bottom": true
+      },
+      "right": {
+        "bbox_in_view": [
+          669.3045058139535,
+          1798.0087209302326,
+          913.6940406976745,
+          2168.9571220930234
+        ],
+        "visible_fraction_bbox_under_live_chrome": 0.9138,
+        "inside_required_column_or_bottom": true
+      }
+    },
+    "plank_frequency": {
+      "window_view": [
+        45,
+        142,
+        1037,
+        1710
+      ],
+      "highpass_rms_L_at_view_pixels": 3.2862,
+      "threshold": "No numeric threshold specified; visual check mandatory; not an invented pass gate"
+    },
+    "live_number_to_cell_contrast": {
+      "layer": "Live unpicked glyph against own face, NOT backdrop contrast",
+      "worst_cell_p90_glyph_vs_median_face": 8.9982,
+      "cells_measured": 40,
+      "gate_ge4_5": "PASS"
+    }
+  }
+}

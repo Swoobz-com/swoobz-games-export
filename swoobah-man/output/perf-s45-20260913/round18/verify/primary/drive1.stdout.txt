@@ -1,0 +1,225 @@
+2026-09-23T00:32:30Z  HEAD LF tree in-repo C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man\output\perf-s45-20260913\round18\verify\primary\head-tree-vero md5 18650781923c1e7ad875167239c99625 asserted (48 s); r18 local md5 1f21c299cc69fc0069374903de22be67
+2026-09-23T00:32:49Z  RUN dispagree-head-main script=probe-dispagree-vero.mjs args=[--port 5861 --out C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man\output\perf-s45-20260913\round18\verify\primary\out\dispagree-head-main] ctl= tree=HEAD vmd5=18650781923c1e7ad875167239c99625 exit=0 secs=17 box-before=[cpu=80% chrome.exe=29]
+2026-09-23T00:32:49Z     | SYMBOL s41 s41-census window.SwoobahXLPlay.__castS41 typeof=function grep=1
+2026-09-23T00:32:49Z     | SYMBOL s41 record-and-late-warm window.SwoobahXLPlay.__s41DispWarm typeof=function grep=2
+2026-09-23T00:32:49Z     | SYMBOL s41 cached-vs-direct-pair window.SwoobahXLPlay.__s41DispOff typeof=undefined grep=0
+2026-09-23T00:32:49Z     | SYMBOL s41 record-and-late-enumeration window.SwoobahCastS41.__sheets typeof=function grep=3
+2026-09-23T00:32:49Z     | N-A {"cast":"s41","clause":"cached-vs-direct-pair","symbol":"window.SwoobahXLPlay.__s41DispOff","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T00:32:49Z     | SYMBOL s38 s41-census window.SwoobahXLPlay.__castS41 typeof=function grep=1
+2026-09-23T00:32:49Z     | SYMBOL s38 record-and-late-warm window.SwoobahXLPlay.__s41DispWarm typeof=function grep=2
+2026-09-23T00:32:49Z     | SYMBOL s38 cached-vs-direct-pair window.SwoobahXLPlay.__s41DispOff typeof=undefined grep=0
+2026-09-23T00:32:49Z     | SYMBOL s38 record-and-late-enumeration window.SwoobahCastS41.__sheets typeof=undefined grep=3
+2026-09-23T00:32:49Z     | s38 cam0-f0 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:32:49Z     | s38 cam0-f1 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:32:49Z     | s38 cam0-f30 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:32:49Z     | s38 cam0-f59 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:32:49Z     | s38 cam0-f88 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:32:49Z     | s38 cam0-f89 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:32:49Z     | s38 cam3750-f0 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:32:49Z     | s38 cam3750-f1 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:32:49Z     | s38 cam3750-f30 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:32:49Z     | s38 cam3750-f59 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:32:49Z     | s38 cam3750-f88 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:32:49Z     | s38 cam3750-f89 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:32:49Z     | --- _probe-dispagree N-A  ---
+2026-09-23T00:32:49Z  SERVED s44-head-main port 5862 md5 18650781923c1e7ad875167239c99625 asserted
+2026-09-23T00:32:57Z  RUN s44-head-main script=probe-s44-vero.mjs args=[] ctl= tree=HEAD vmd5=18650781923c1e7ad875167239c99625 exit=0 secs=6 box-before=[cpu=80% chrome.exe=20]
+2026-09-23T00:32:57Z     | S44 served xlplay md5 18650781923c1e7ad875167239c99625 (asserted) chrome.exe before launch 20
+2026-09-23T00:32:57Z     | SYMBOL census window.SwoobahXLPlay.__castS41 typeof=function grep=1
+2026-09-23T00:32:57Z     | SYMBOL warm-drain window.SwoobahXLPlay.__s41DispWarm typeof=function grep=2
+2026-09-23T00:32:57Z     | SYMBOL per-paint-source window.SwoobahXLPlay.__s41Drawn typeof=function grep=2
+2026-09-23T00:32:57Z     | SYMBOL late-pending-drain window.SwoobahXLPlay.__castS41().dispCache.latePending typeof=undefined grep=0
+2026-09-23T00:32:57Z     | SYMBOL record-fill-drain window.SwoobahXLPlay.__castS41().dispCache.fillQueued typeof=undefined grep=0
+2026-09-23T00:32:57Z     | SYMBOL late-fill-drain window.SwoobahXLPlay.__castS41().dispCache.lateQueued typeof=undefined grep=0
+2026-09-23T00:32:57Z     | N-A asserted absence [{"path":"window.SwoobahXLPlay.__castS41().dispCache.latePending","clause":"late-pending-drain","absent":"na","type":"undefined","present":false,"grepCount":0},{"path":"window.SwoobahXLPlay.__castS41().dispCache.fillQueued","clause":"record-fill-drain","absent":"na","type":"undefined","present":false,"grepCount":0},{"path":"window.SwoobahXLPlay.__castS41().dispCache.lateQueued","clause":"late-fill-drain","absent":"na","type":"undefined","present":false,"grepCount":0}]
+2026-09-23T00:33:41Z  RUN dispagree-r18-main script=probe-dispagree-vero.mjs args=[--port 5863 --out C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man\output\perf-s45-20260913\round18\verify\primary\out\dispagree-r18-main] ctl= tree=r18 vmd5=1f21c299cc69fc0069374903de22be67 exit=1 secs=42 box-before=[cpu=96% chrome.exe=20]
+2026-09-23T00:33:41Z     | SYMBOL s41 s41-census window.SwoobahXLPlay.__castS41 typeof=function grep=1
+2026-09-23T00:33:41Z     | SYMBOL s41 record-and-late-warm window.SwoobahXLPlay.__s41DispWarm typeof=function grep=4
+2026-09-23T00:33:41Z     | SYMBOL s41 cached-vs-direct-pair window.SwoobahXLPlay.__s41DispOff typeof=function grep=1
+2026-09-23T00:33:41Z     | SYMBOL s41 record-and-late-enumeration window.SwoobahCastS41.__sheets typeof=function grep=6
+2026-09-23T00:33:41Z     | s41 cam0-f0 px 0 max 0 display-cache-served 2 direct-cache-served 0
+2026-09-23T00:33:41Z     | s41 cam0-f1 px 0 max 0 display-cache-served 2 direct-cache-served 0
+2026-09-23T00:33:41Z     | s41 cam0-f30 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:33:41Z     | s41 cam0-f59 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:33:41Z     | s41 cam0-f88 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:33:41Z     | s41 cam0-f89 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:33:41Z     | s41 cam3750-f0 px 0 max 0 display-cache-served 2 direct-cache-served 0
+2026-09-23T00:33:41Z     | s41 cam3750-f1 px 0 max 0 display-cache-served 2 direct-cache-served 0
+2026-09-23T00:33:41Z     | s41 cam3750-f30 px 0 max 0 display-cache-served 2 direct-cache-served 0
+2026-09-23T00:33:41Z     | s41 cam3750-f59 px 0 max 0 display-cache-served 2 direct-cache-served 0
+2026-09-23T00:33:41Z     | s41 cam3750-f88 px 0 max 0 display-cache-served 2 direct-cache-served 0
+2026-09-23T00:33:41Z     | s41 cam3750-f89 px 0 max 0 display-cache-served 2 direct-cache-served 0
+2026-09-23T00:33:41Z     | all-cells: 48 body cells + 0 rim cells over 2 records / 2 sheets | maxRecVsKer 0 maxRecVsRef 0 maxRimRecVsKer 0 | cells >= 2 LSB: 0 body, 0 rim, 0 vs reference | unfilled cells skipped: 0 body, 0 rim (round 12: never drawn from)
+2026-09-23T00:33:41Z     | late-cells: 222 resident bitmaps (body 99 rim 123 ) max 0 cells >=2 0
+2026-09-23T00:33:41Z     | SYMBOL s38 s41-census window.SwoobahXLPlay.__castS41 typeof=function grep=1
+2026-09-23T00:33:41Z     | SYMBOL s38 record-and-late-warm window.SwoobahXLPlay.__s41DispWarm typeof=function grep=4
+2026-09-23T00:33:41Z     | SYMBOL s38 cached-vs-direct-pair window.SwoobahXLPlay.__s41DispOff typeof=function grep=1
+2026-09-23T00:33:41Z     | SYMBOL s38 record-and-late-enumeration window.SwoobahCastS41.__sheets typeof=undefined grep=6
+2026-09-23T00:33:41Z     | s38 cam0-f0 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:33:41Z     | s38 cam0-f1 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:33:41Z     | s38 cam0-f30 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:33:41Z     | s38 cam0-f59 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:33:41Z     | s38 cam0-f88 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:33:41Z     | s38 cam0-f89 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:33:41Z     | s38 cam3750-f0 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:33:41Z     | s38 cam3750-f1 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:33:41Z     | s38 cam3750-f30 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:33:41Z     | s38 cam3750-f59 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:33:41Z     | s38 cam3750-f88 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:33:41Z     | s38 cam3750-f89 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:33:41Z     | phone arm: 2 body cells, dpr 2.625 | max |delta| vs the kernel 0 | records retained on the phone 0
+2026-09-23T00:33:41Z     | phone resident rim arm: 24 key(s), 24 filled cells, 0 differing, max 0
+2026-09-23T00:33:41Z     | --- _probe-dispagree RED  ---
+2026-09-23T00:33:41Z     |   FAIL s41 all-cells: no RIM record cells were walked - the rim half of the law is vacuous
+2026-09-23T00:33:41Z     |   FAIL s41 census: demandSync 0 — no demanded build ran, so its bounds were not exercised
+2026-09-23T00:33:41Z  SERVED s44-r18-main port 5864 md5 1f21c299cc69fc0069374903de22be67 asserted
+2026-09-23T00:34:02Z  RUN s44-r18-main script=probe-s44-vero.mjs args=[] ctl= tree=r18 vmd5=1f21c299cc69fc0069374903de22be67 exit=0 secs=19 box-before=[cpu=82% chrome.exe=20]
+2026-09-23T00:34:02Z     | S44 served xlplay md5 1f21c299cc69fc0069374903de22be67 (asserted) chrome.exe before launch 20
+2026-09-23T00:34:02Z     | SYMBOL census window.SwoobahXLPlay.__castS41 typeof=function grep=1
+2026-09-23T00:34:02Z     | SYMBOL warm-drain window.SwoobahXLPlay.__s41DispWarm typeof=function grep=4
+2026-09-23T00:34:02Z     | SYMBOL per-paint-source window.SwoobahXLPlay.__s41Drawn typeof=function grep=2
+2026-09-23T00:34:02Z     | SYMBOL late-pending-drain window.SwoobahXLPlay.__castS41().dispCache.latePending typeof=number grep=1
+2026-09-23T00:34:02Z     | SYMBOL record-fill-drain window.SwoobahXLPlay.__castS41().dispCache.fillQueued typeof=number grep=3
+2026-09-23T00:34:02Z     | SYMBOL late-fill-drain window.SwoobahXLPlay.__castS41().dispCache.lateQueued typeof=number grep=1
+2026-09-23T00:34:02Z     | S44 display refresh {"medianDeltaMs":4.2,"hz":238}
+2026-09-23T00:34:02Z     | GREEN - S44 engine evidence complete · pageerrors 0
+2026-09-23T00:34:47Z  RUN dispagree-r18-nomask script=probe-dispagree-vero.mjs args=[--port 5865 --out C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man\output\perf-s45-20260913\round18\verify\primary\out\dispagree-r18-nomask --control=nomask] ctl= tree=r18 vmd5=1f21c299cc69fc0069374903de22be67 exit=1 secs=43 box-before=[cpu=88% chrome.exe=30]
+2026-09-23T00:34:47Z     | SYMBOL s41 s41-census window.SwoobahXLPlay.__castS41 typeof=function grep=1
+2026-09-23T00:34:47Z     | SYMBOL s41 record-and-late-warm window.SwoobahXLPlay.__s41DispWarm typeof=function grep=4
+2026-09-23T00:34:47Z     | SYMBOL s41 cached-vs-direct-pair window.SwoobahXLPlay.__s41DispOff typeof=function grep=1
+2026-09-23T00:34:47Z     | SYMBOL s41 record-and-late-enumeration window.SwoobahCastS41.__sheets typeof=function grep=6
+2026-09-23T00:34:47Z     | s41 cam0-f0 px 1229 max 85 display-cache-served 2 direct-cache-served 0
+2026-09-23T00:34:47Z     | s41 cam0-f1 px 1224 max 86 display-cache-served 2 direct-cache-served 0
+2026-09-23T00:34:47Z     | s41 cam0-f30 px 1171 max 73 display-cache-served 2 direct-cache-served 0
+2026-09-23T00:34:47Z     | s41 cam0-f59 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:34:47Z     | s41 cam0-f88 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:34:47Z     | s41 cam0-f89 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:34:47Z     | s41 cam3750-f0 px 1227 max 85 display-cache-served 2 direct-cache-served 0
+2026-09-23T00:34:47Z     | s41 cam3750-f1 px 1223 max 86 display-cache-served 2 direct-cache-served 0
+2026-09-23T00:34:47Z     | s41 cam3750-f30 px 1171 max 73 display-cache-served 2 direct-cache-served 0
+2026-09-23T00:34:47Z     | s41 cam3750-f59 px 1162 max 81 display-cache-served 2 direct-cache-served 0
+2026-09-23T00:34:47Z     | s41 cam3750-f88 px 1155 max 82 display-cache-served 2 direct-cache-served 0
+2026-09-23T00:34:47Z     | s41 cam3750-f89 px 1167 max 98 display-cache-served 2 direct-cache-served 0
+2026-09-23T00:34:47Z     | all-cells: 48 body cells + 24 rim cells over 2 records / 2 sheets | maxRecVsKer 255 maxRecVsRef 255 maxRimRecVsKer 0 | cells >= 2 LSB: 1 body, 0 rim, 1 vs reference | unfilled cells skipped: 0 body, 0 rim (round 12: never drawn from)
+2026-09-23T00:34:47Z     | late-cells: 242 resident bitmaps (body 120 rim 122 ) max 255 cells >=2 242
+2026-09-23T00:34:47Z     | nomask-control coverage: 9 key(s), 2 full-record cell(s), 242 late cell(s) >= floor; PRODUCT mask reads 750 held cells 2 PRODUCT blits of an UNFILLED cell 34
+2026-09-23T00:34:47Z     | SYMBOL s38 s41-census window.SwoobahXLPlay.__castS41 typeof=function grep=1
+2026-09-23T00:34:47Z     | SYMBOL s38 record-and-late-warm window.SwoobahXLPlay.__s41DispWarm typeof=function grep=4
+2026-09-23T00:34:47Z     | SYMBOL s38 cached-vs-direct-pair window.SwoobahXLPlay.__s41DispOff typeof=function grep=1
+2026-09-23T00:34:47Z     | SYMBOL s38 record-and-late-enumeration window.SwoobahCastS41.__sheets typeof=undefined grep=6
+2026-09-23T00:34:47Z     | s38 cam0-f0 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:34:47Z     | s38 cam0-f1 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:34:47Z     | s38 cam0-f30 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:34:47Z     | s38 cam0-f59 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:34:47Z     | s38 cam0-f88 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:34:47Z     | s38 cam0-f89 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:34:47Z     | s38 cam3750-f0 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:34:47Z     | s38 cam3750-f1 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:34:47Z     | s38 cam3750-f30 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:34:47Z     | s38 cam3750-f59 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:34:47Z     | s38 cam3750-f88 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:34:47Z     | s38 cam3750-f89 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:34:47Z     | phone arm: 2 body cells, dpr 2.625 | max |delta| vs the kernel 0 | records retained on the phone 0
+2026-09-23T00:34:47Z     | phone resident rim arm: 24 key(s), 24 filled cells, 24 differing, max 255
+2026-09-23T00:34:47Z     | --- _probe-dispagree RED (control=nomask) ---
+2026-09-23T00:34:47Z     |   FAIL s41 cam0-f0: max |delta| 85 over 1229 px (floor 2), bbox [642,225,687,411]
+2026-09-23T00:34:47Z     |   FAIL s41 cam0-f1: max |delta| 86 over 1224 px (floor 2), bbox [640,225,685,411]
+2026-09-23T00:34:47Z     |   FAIL s41 cam0-f30: max |delta| 73 over 1171 px (floor 2), bbox [644,277,675,338]
+2026-09-23T00:34:47Z     |   FAIL s41 cam3750-f0: max |delta| 85 over 1227 px (floor 2), bbox [641,224,686,411]
+2026-09-23T00:34:47Z     |   FAIL s41 cam3750-f1: max |delta| 86 over 1223 px (floor 2), bbox [639,224,684,411]
+2026-09-23T00:34:47Z     |   FAIL s41 cam3750-f30: max |delta| 73 over 1171 px (floor 2), bbox [643,277,674,338]
+2026-09-23T00:34:47Z     |   FAIL s41 cam3750-f59: max |delta| 81 over 1162 px (floor 2), bbox [584,245,680,304]
+2026-09-23T00:34:47Z     |   FAIL s41 cam3750-f88: max |delta| 82 over 1155 px (floor 2), bbox [531,222,719,310]
+2026-09-23T00:34:47Z     |   FAIL s41 cam3750-f89: max |delta| 98 over 1167 px (floor 2), bbox [529,222,721,312]
+2026-09-23T00:34:47Z     |   FAIL s41 all-cells: record vs kernel max |delta| 255 on 1 of 48 cells (must be <= 1)
+2026-09-23T00:34:47Z     |   FAIL s41 all-cells: record vs ONE clean reference resample max |delta| 255 on 1 of 48 cells (must be <= 1)
+2026-09-23T00:34:47Z     |   FAIL s41 late-cell arm: bitmap vs kernel max |delta| 255 on 242 of 242 cells
+2026-09-23T00:34:47Z     |   FAIL phone rim arm: resident rim bitmap vs harness reference max |delta| 255 (must be <= 1)
+2026-09-23T00:35:31Z  RUN dispagree-r18-maskonly script=probe-dispagree-maskonly.mjs args=[--port 5866 --out C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man\output\perf-s45-20260913\round18\verify\primary\out\dispagree-r18-maskonly --control=nomask] ctl= tree=r18 vmd5=1f21c299cc69fc0069374903de22be67 exit=1 secs=41 box-before=[cpu=70% chrome.exe=30]
+2026-09-23T00:35:31Z     | SYMBOL s41 s41-census window.SwoobahXLPlay.__castS41 typeof=function grep=1
+2026-09-23T00:35:31Z     | SYMBOL s41 record-and-late-warm window.SwoobahXLPlay.__s41DispWarm typeof=function grep=4
+2026-09-23T00:35:31Z     | SYMBOL s41 cached-vs-direct-pair window.SwoobahXLPlay.__s41DispOff typeof=function grep=1
+2026-09-23T00:35:31Z     | SYMBOL s41 record-and-late-enumeration window.SwoobahCastS41.__sheets typeof=function grep=6
+2026-09-23T00:35:31Z     | s41 cam0-f0 px 0 max 0 display-cache-served 2 direct-cache-served 0
+2026-09-23T00:35:31Z     | s41 cam0-f1 px 0 max 0 display-cache-served 2 direct-cache-served 0
+2026-09-23T00:35:31Z     | s41 cam0-f30 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:35:31Z     | s41 cam0-f59 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:35:31Z     | s41 cam0-f88 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:35:31Z     | s41 cam0-f89 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:35:31Z     | s41 cam3750-f0 px 0 max 0 display-cache-served 2 direct-cache-served 0
+2026-09-23T00:35:31Z     | s41 cam3750-f1 px 0 max 0 display-cache-served 2 direct-cache-served 0
+2026-09-23T00:35:31Z     | s41 cam3750-f30 px 0 max 0 display-cache-served 2 direct-cache-served 0
+2026-09-23T00:35:31Z     | s41 cam3750-f59 px 0 max 0 display-cache-served 2 direct-cache-served 0
+2026-09-23T00:35:31Z     | s41 cam3750-f88 px 0 max 0 display-cache-served 2 direct-cache-served 0
+2026-09-23T00:35:31Z     | s41 cam3750-f89 px 0 max 0 display-cache-served 2 direct-cache-served 0
+2026-09-23T00:35:31Z     | all-cells: 48 body cells + 0 rim cells over 2 records / 2 sheets | maxRecVsKer 255 maxRecVsRef 255 maxRimRecVsKer 0 | cells >= 2 LSB: 1 body, 0 rim, 1 vs reference | unfilled cells skipped: 0 body, 0 rim (round 12: never drawn from)
+2026-09-23T00:35:31Z     | late-cells: 217 resident bitmaps (body 94 rim 123 ) max 0 cells >=2 0
+2026-09-23T00:35:31Z     | nomask-control coverage: 0 key(s), 2 full-record cell(s), 0 late cell(s) >= floor; PRODUCT mask reads 588 held cells 2 PRODUCT blits of an UNFILLED cell 16
+2026-09-23T00:35:31Z     | SYMBOL s38 s41-census window.SwoobahXLPlay.__castS41 typeof=function grep=1
+2026-09-23T00:35:31Z     | SYMBOL s38 record-and-late-warm window.SwoobahXLPlay.__s41DispWarm typeof=function grep=4
+2026-09-23T00:35:31Z     | SYMBOL s38 cached-vs-direct-pair window.SwoobahXLPlay.__s41DispOff typeof=function grep=1
+2026-09-23T00:35:31Z     | SYMBOL s38 record-and-late-enumeration window.SwoobahCastS41.__sheets typeof=undefined grep=6
+2026-09-23T00:35:31Z     | s38 cam0-f0 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:35:31Z     | s38 cam0-f1 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:35:31Z     | s38 cam0-f30 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:35:31Z     | s38 cam0-f59 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:35:31Z     | s38 cam0-f88 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:35:31Z     | s38 cam0-f89 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:35:31Z     | s38 cam3750-f0 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:35:31Z     | s38 cam3750-f1 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:35:31Z     | s38 cam3750-f30 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:35:31Z     | s38 cam3750-f59 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:35:31Z     | s38 cam3750-f88 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:35:31Z     | s38 cam3750-f89 px 0 max 0 display-cache-served 0 direct-cache-served 0
+2026-09-23T00:35:31Z     | phone arm: 2 body cells, dpr 2.625 | max |delta| vs the kernel 0 | records retained on the phone 0
+2026-09-23T00:35:31Z     | phone resident rim arm: 24 key(s), 24 filled cells, 24 differing, max 255
+2026-09-23T00:35:31Z     | --- _probe-dispagree RED (control=nomask) ---
+2026-09-23T00:35:31Z     |   FAIL s41 all-cells: record vs kernel max |delta| 255 on 1 of 48 cells (must be <= 1)
+2026-09-23T00:35:31Z     |   FAIL s41 all-cells: record vs ONE clean reference resample max |delta| 255 on 1 of 48 cells (must be <= 1)
+2026-09-23T00:35:31Z     |   FAIL s41 all-cells: no RIM record cells were walked - the rim half of the law is vacuous
+2026-09-23T00:35:31Z     |   FAIL nomask control must reach >= 1 key AND > 0 full-record cells AND > 0 late cells
+2026-09-23T00:35:31Z     |   FAIL phone rim arm: resident rim bitmap vs harness reference max |delta| 255 (must be <= 1)
+2026-09-23T00:35:31Z     |   FAIL nomask control did not make the late-cell arm RED
+2026-09-23T00:35:48Z  RUN R1-r18-R1r1 script=r1-vero-x.mjs args=[] ctl= tree=r18 vmd5=1f21c299cc69fc0069374903de22be67 exit=0 secs=15 box-before=[cpu=93% chrome.exe=19]
+2026-09-23T00:35:48Z     | {"criterion":"R1","tag":"R1-r18-R1r1","treeMd5":"1f21c299cc69fc0069374903de22be67","servedMd5":"1f21c299cc69fc0069374903de22be67","control":null,"K":3,"throttle":4,"viewport":"phone 412x915 dpr2.625","chromeExeBeforeLaunch":19,"displayRefresh":{"medianDeltaMs":8.4,"hz":119},"pageErrors":0,"pageErrorMessages":[],"grepKernel":1,"fixedWidths":[111,124,116],"candidateKeys":12,"keys":[{"key":"body|cyan/move/front|w111xh104|f9","slot":0,"form":"product screen-context body draw (exact captured args) vs harness kernel","px":0,"max":0,"settledResidentBitmap":false,"destFractional":false,"transform":[1,1],"args":[1080,0,120,112,66,-84,111,104],"cell":[120,112],"sheetWH":[2880,112],"smoothing":true,"quality":"high"},{"key":"rim|cyan/move/front|w111xh104|f9","slot":1,"form":"N-A: no rim CELL exists on this path - bands resampled straight from the S43 bake on the screen context (s41LavaRim oneToOne=f
+2026-09-23T00:36:10Z  RUN R1-headforced-R1h1 script=r1-vero-x.mjs args=[] ctl= tree=HEAD vmd5=18650781923c1e7ad875167239c99625 exit=0 secs=20 box-before=[cpu=90% chrome.exe=29]
+2026-09-23T00:36:10Z     | {"criterion":"R1","tag":"R1-headforced-R1h1","treeMd5":"18650781923c1e7ad875167239c99625","servedMd5":"18650781923c1e7ad875167239c99625","control":null,"K":3,"throttle":4,"viewport":"phone 412x915 dpr2.625","chromeExeBeforeLaunch":30,"displayRefresh":{"medianDeltaMs":24.9,"hz":40},"pageErrors":0,"pageErrorMessages":[],"grepKernel":0,"fixedWidths":[112,125,116],"candidateKeys":12,"keys":[{"key":"body|cyan/move/front|w112xh104|f9","slot":0,"form":"product screen-context body draw (exact captured args) vs harness kernel","px":4422,"max":100,"settledResidentBitmap":false,"destFractional":true,"transform":[1,1],"args":[1080,0,120,112,44.10100687697292,-92.5375253636744,111.894996167366,104.43532975620828],"cell":[120,112],"sheetWH":[2880,112],"smoothing":true,"quality":"high"},{"key":"rim|cyan/move/front|w112xh104|f9","slot":1,"form":"N-A: no rim CELL exists on this path - bands resampled str
+2026-09-23T00:36:32Z  RUN R1-r18-R1r2 script=r1-vero-x.mjs args=[] ctl= tree=r18 vmd5=1f21c299cc69fc0069374903de22be67 exit=0 secs=20 box-before=[cpu=97% chrome.exe=29]
+2026-09-23T00:36:32Z     | {"criterion":"R1","tag":"R1-r18-R1r2","treeMd5":"1f21c299cc69fc0069374903de22be67","servedMd5":"1f21c299cc69fc0069374903de22be67","control":null,"K":3,"throttle":4,"viewport":"phone 412x915 dpr2.625","chromeExeBeforeLaunch":29,"displayRefresh":{"medianDeltaMs":16.6,"hz":60},"pageErrors":0,"pageErrorMessages":[],"grepKernel":1,"fixedWidths":[112,125,116],"candidateKeys":12,"keys":[{"key":"body|cyan/move/front|w112xh105|f9","slot":0,"form":"product screen-context body draw (exact captured args) vs harness kernel","px":433,"max":51,"settledResidentBitmap":false,"destFractional":false,"transform":[1,1],"args":[1080,0,120,112,62,-93,112,105],"cell":[120,112],"sheetWH":[2880,112],"smoothing":true,"quality":"high"},{"key":"rim|cyan/move/front|w112xh105|f9","slot":1,"form":"N-A: no rim CELL exists on this path - bands resampled straight from the S43 bake on the screen context (s41LavaRim oneToOn
+2026-09-23T00:36:54Z  RUN R1-headforced-R1h2 script=r1-vero-x.mjs args=[] ctl= tree=HEAD vmd5=18650781923c1e7ad875167239c99625 exit=0 secs=20 box-before=[cpu=76% chrome.exe=29]
+2026-09-23T00:36:54Z     | {"criterion":"R1","tag":"R1-headforced-R1h2","treeMd5":"18650781923c1e7ad875167239c99625","servedMd5":"18650781923c1e7ad875167239c99625","control":null,"K":3,"throttle":4,"viewport":"phone 412x915 dpr2.625","chromeExeBeforeLaunch":29,"displayRefresh":{"medianDeltaMs":16.6,"hz":60},"pageErrors":0,"pageErrorMessages":[],"grepKernel":0,"fixedWidths":[112,125,116],"candidateKeys":12,"keys":[{"key":"body|cyan/move/front|w112xh104|f9","slot":0,"form":"product screen-context body draw (exact captured args) vs harness kernel","px":4422,"max":100,"settledResidentBitmap":false,"destFractional":true,"transform":[1,1],"args":[1080,0,120,112,49.10100687697292,-92.5375253636744,111.894996167366,104.43532975620828],"cell":[120,112],"sheetWH":[2880,112],"smoothing":true,"quality":"high"},{"key":"rim|cyan/move/front|w112xh104|f9","slot":1,"form":"N-A: no rim CELL exists on this path - bands resampled str
+2026-09-23T00:37:18Z  RUN R1-r18-R1r3 script=r1-vero-x.mjs args=[] ctl= tree=r18 vmd5=1f21c299cc69fc0069374903de22be67 exit=0 secs=22 box-before=[cpu=85% chrome.exe=30]
+2026-09-23T00:37:18Z     | {"criterion":"R1","tag":"R1-r18-R1r3","treeMd5":"1f21c299cc69fc0069374903de22be67","servedMd5":"1f21c299cc69fc0069374903de22be67","control":null,"K":3,"throttle":4,"viewport":"phone 412x915 dpr2.625","chromeExeBeforeLaunch":30,"displayRefresh":{"medianDeltaMs":25,"hz":40},"pageErrors":0,"pageErrorMessages":[],"grepKernel":1,"fixedWidths":[112,125,117],"candidateKeys":12,"keys":[{"key":"body|cyan/move/front|w112xh105|f9","slot":0,"form":"product screen-context body draw (exact captured args) vs harness kernel","px":433,"max":51,"settledResidentBitmap":false,"destFractional":false,"transform":[1,1],"args":[1080,0,120,112,49,-96,112,105],"cell":[120,112],"sheetWH":[2880,112],"smoothing":true,"quality":"high"},{"key":"rim|cyan/move/front|w112xh105|f9","slot":1,"form":"N-A: no rim CELL exists on this path - bands resampled straight from the S43 bake on the screen context (s41LavaRim oneToOne=
+2026-09-23T00:37:44Z  RUN R1-r18-cR1 script=r1-vero-x.mjs args=[] ctl=cR1 tree=r18 vmd5=1f21c299cc69fc0069374903de22be67 exit=0 secs=24 box-before=[cpu=91% chrome.exe=27]
+2026-09-23T00:37:44Z     | {"criterion":"R1","tag":"R1-r18-cR1","treeMd5":"1f21c299cc69fc0069374903de22be67","servedMd5":"cea7d2589052f9ae4a2072a4dc1c9317","control":"cR1","K":3,"throttle":4,"viewport":"phone 412x915 dpr2.625","chromeExeBeforeLaunch":27,"displayRefresh":{"medianDeltaMs":16.7,"hz":60},"pageErrors":0,"pageErrorMessages":[],"grepKernel":1,"fixedWidths":[112,125,116],"candidateKeys":12,"keys":[{"key":"body|cyan/move/front|w112xh105|f9","slot":0,"form":"product screen-context body draw (exact captured args) vs harness kernel","px":433,"max":51,"settledResidentBitmap":false,"destFractional":false,"transform":[1,1],"args":[1080,0,120,112,12,-93,112,105],"cell":[120,112],"sheetWH":[2880,112],"smoothing":true,"quality":"high"},{"key":"rim|cyan/move/front|w112xh105|f9","slot":1,"form":"N-A: no rim CELL exists on this path - bands resampled straight from the S43 bake on the screen context (s41LavaRim oneToOn
+2026-09-23T00:39:06Z  RUN A2-r18-split script=a2c-vero.mjs args=[] ctl=split tree=r18 vmd5=1f21c299cc69fc0069374903de22be67 exit=0 secs=79 box-before=[cpu=87% chrome.exe=29]
+2026-09-23T00:39:06Z     | {
+2026-09-23T00:40:25Z  RUN A2-r18-splitnocache script=a2c-vero.mjs args=[] ctl=splitnocache tree=r18 vmd5=1f21c299cc69fc0069374903de22be67 exit=0 secs=77 box-before=[cpu=87% chrome.exe=27]
+2026-09-23T00:40:25Z     | {
+2026-09-23T00:42:18Z  RUN A2-head-absence script=a2c-vero.mjs args=[] ctl= tree=HEAD vmd5=18650781923c1e7ad875167239c99625 exit=0 secs=111 box-before=[cpu=90% chrome.exe=25]
+2026-09-23T00:42:18Z     | {
+2026-09-23T00:46:09Z  RUN A2-r18-cA2 script=a2c-vero.mjs args=[] ctl=cA2 tree=r18 vmd5=1f21c299cc69fc0069374903de22be67 exit=0 secs=227 box-before=[cpu=100% chrome.exe=25]
+2026-09-23T00:46:09Z     | {
+2026-09-23T00:47:29Z  RUN A2-r18-cA2rim script=a2c-vero.mjs args=[] ctl=cA2rim tree=r18 vmd5=1f21c299cc69fc0069374903de22be67 exit=0 secs=78 box-before=[cpu=96% chrome.exe=25]
+2026-09-23T00:47:29Z     | {
+2026-09-23T00:47:37Z  RUN dispagree-head-misdecl script=probe-dispagree-vero.mjs args=[--port 5878 --out C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man\output\perf-s45-20260913\round18\verify\primary\out\dispagree-head-misdecl --require-symbol=window.__vero18Misdeclared --casts s41] ctl= tree=HEAD vmd5=18650781923c1e7ad875167239c99625 exit=1 secs=6 box-before=[cpu=77% chrome.exe=26]
+2026-09-23T00:47:37Z     | SYMBOL s41 s41-census window.SwoobahXLPlay.__castS41 typeof=function grep=1
+2026-09-23T00:47:37Z     | SYMBOL s41 record-and-late-warm window.SwoobahXLPlay.__s41DispWarm typeof=function grep=2
+2026-09-23T00:47:37Z     | SYMBOL s41 cached-vs-direct-pair window.SwoobahXLPlay.__s41DispOff typeof=undefined grep=0
+2026-09-23T00:47:37Z     | SYMBOL s41 record-and-late-enumeration window.SwoobahCastS41.__sheets typeof=function grep=3
+2026-09-23T00:47:37Z     | SYMBOL s41 declared-symbol-control window.__vero18Misdeclared typeof=undefined grep=0
+2026-09-23T00:47:37Z     | N-A {"cast":"s41","clause":"cached-vs-direct-pair","symbol":"window.SwoobahXLPlay.__s41DispOff","grepCount":0,"status":"N-A asserted absence"}
+2026-09-23T00:47:37Z     | --- _probe-dispagree RED  ---
+2026-09-23T00:47:37Z     |   FAIL declared required symbol absent: window.__vero18Misdeclared clause=declared-symbol-control grep=0
+2026-09-23T00:47:37Z  SERVED s44-head-misdecl port 5879 md5 18650781923c1e7ad875167239c99625 asserted
+2026-09-23T00:47:44Z  RUN s44-head-misdecl script=probe-s44-vero.mjs args=[--require-symbol=window.__vero18Misdeclared] ctl= tree=HEAD vmd5=18650781923c1e7ad875167239c99625 exit=1 secs=5 box-before=[cpu=72% chrome.exe=27]
+2026-09-23T00:47:44Z     | S44 served xlplay md5 18650781923c1e7ad875167239c99625 (asserted) chrome.exe before launch 27
+2026-09-23T00:47:44Z     | SYMBOL census window.SwoobahXLPlay.__castS41 typeof=function grep=1
+2026-09-23T00:47:44Z     | SYMBOL warm-drain window.SwoobahXLPlay.__s41DispWarm typeof=function grep=2
+2026-09-23T00:47:44Z     | SYMBOL per-paint-source window.SwoobahXLPlay.__s41Drawn typeof=function grep=2
+2026-09-23T00:47:44Z     | SYMBOL late-pending-drain window.SwoobahXLPlay.__castS41().dispCache.latePending typeof=undefined grep=0
+2026-09-23T00:47:44Z     | SYMBOL record-fill-drain window.SwoobahXLPlay.__castS41().dispCache.fillQueued typeof=undefined grep=0
+2026-09-23T00:47:44Z     | SYMBOL late-fill-drain window.SwoobahXLPlay.__castS41().dispCache.lateQueued typeof=undefined grep=0
+2026-09-23T00:47:44Z     | SYMBOL declared-symbol-control window.__vero18Misdeclared typeof=undefined grep=0
+2026-09-23T00:47:44Z     | FAIL declared required symbol absent [{"path":"window.__vero18Misdeclared","clause":"declared-symbol-control","absent":"required","type":"undefined","present":false,"grepCount":0}]
+2026-09-23T00:47:51Z  HEAD tree removed in finally (exists after: false)

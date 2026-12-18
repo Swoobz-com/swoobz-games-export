@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AUDIO CONCEPT · SWOOB KENO S9 · luisterpagina</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --wood: #2b1a0e; --trim: #c9a36a; --cream: #fff4dc; --gold: #ffd27a; --water: #0f5b6b; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, Segoe UI, sans-serif; color: var(--cream); background: linear-gradient(#0d4452, #062a33); min-height: 100vh; }
+  header { padding: 16px 20px; background: rgba(20, 12, 5, .85); border-bottom: 2px solid var(--trim); }
+  h1 { margin: 0 0 6px; font-size: 26px; line-height: 1.15; } h1 b { color: var(--gold); }
+  .tag { display: inline-block; background: #7a1f12; color: #fff; font-weight: 700; padding: 2px 8px; border-radius: 4px; margin-right: 8px; }
+  .warn { color: var(--gold); }
+  main { padding: 16px 20px 60px; display: grid; gap: 16px; max-width: 1180px; }
+  section { background: rgba(30, 18, 8, .88); border: 1px solid var(--trim); border-radius: 10px; padding: 14px 16px; }
+  h2 { margin: 0 0 10px; font-size: 16px; color: var(--gold); }
+  input[type=range] { accent-color: var(--gold); }
+  button { background: var(--wood); color: var(--cream); border: 1px solid var(--trim); border-radius: 6px; padding: 6px 10px; cursor: pointer; font: inherit; }
+  button[aria-pressed="true"] { background: #8a5a1c; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  #start { font-size: 16px; padding: 10px 16px; background: #8a5a1c; }
+  .buses { display: grid; grid-template-columns: 110px 1fr 70px; gap: 8px 12px; align-items: center; max-width: 560px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid rgba(201, 163, 106, .25); vertical-align: top; }
+  th { color: var(--gold); font-weight: 600; }
+  td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pad { width: 26px; height: 26px; border-radius: 50%; background: #3a2615; border: 1px solid var(--trim); display: inline-block; vertical-align: middle; }
+  .pad.on { background: var(--gold); border: 3px solid var(--cream); }
+  audio { height: 30px; width: 220px; vertical-align: middle; }
+  .muted { opacity: .75; } small { opacity: .8; }
+  a { color: var(--gold); }
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="tag">AUDIO CONCEPT</span>SWOOB KENO <b>S9</b> · luisterpagina</h1>
+  <div class="warn"><b>Beluisterd: alleen de kanonkandidaten (C gekozen, 25-09-2026).</b> Muziek, sfeer en de overige effecten zijn gemeten, nog niet beoordeeld op het gehoor. Tim beslist op het oor.</div>
+  <div class="muted">Geluid start pas na je eerste klik. Instellingen (volume, mute, A/B) worden onthouden, dezelfde als in de <a href="preview-audio/index.html">preview met geluid</a>.</div>
+</header>
+<main>
+  <section>
+    <h2>1 · Start en volumes</h2>
+    <p><button id="start" type="button">▶ Geluid aanzetten</button> <span id="ctxst" class="muted">nog uit</span></p>
+    <div class="buses" id="buses"></div>
+  </section>
+
+  <section>
+    <h2>2 · Muziek A of B (loopt vrij, los van het spel)</h2>
+    <p><button type="button" data-tr="A">A · Gezellige haven</button> <button type="button" data-tr="B">B · Speels avontuur</button>
+      <small>Wisselen = 400 ms crossfade op dezelfde maatpositie.</small></p>
+    <table id="loops"><thead><tr><th>loop</th><th>lengte</th><th>tempo</th><th>naad (sample-sprong L/R · klikratio)</th><th>naad vs eigen aanloop</th><th>LUFS · LRA</th><th>naad beluisteren</th></tr></thead><tbody></tbody></table>
+    <p class="muted"><small>"Naad beluisteren" speelt 4 s vóór het lusmoment tot 4 s erna, drie keer achter elkaar; muziek en sfeer die al lopen gaan zolang stil.
+      Klikratio = grootste samplesprong rond de naad gedeeld door het 99,9-percentiel in de hele loop (&lt; 2 = geen klik gemeten).</small></p>
+  </section>
+
+  <section>
+    <h2>3 · Sfeer (haven)</h2>
+    <p class="muted">Loopt vanzelf mee na het aanzetten, ook met muziek uit. Zet "Muziek" op uit om hem alleen te horen.</p>
+  </section>
+
+  <section>
+    <h2>4 · Effecten (bewerkt) met sync-lampje</h2>
+    <p class="muted"><small>Het lampje gaat aan op het moment dat de klank begint (onset), zoals de browser dat inplant. Zo hoor en zie je of de onset strak zit.</small></p>
+    <table id="sfx"><thead><tr><th>cue</th><th>speel</th><th>lamp</th><th>onset in ruwe take</th><th>lengte</th><th>speelt in de preview op</th><th>ruwe take (onbewerkt)</th></tr></thead><tbody></tbody></table>
+  </section>
+
+  <section id="kanon">
+    <h2>4b · Kanon: C is gekozen (Tim, op het oor, 25-09-2026), naast de vorige en A/B</h2>
+    <p class="warn"><small><b>Beluisterd; C gekozen.</b> Alle vier op gelijke luidheid (BS.1770 K-gewogen, 400 ms vanaf de onset), zodat harder niet vanzelf wint.
+      Deze demo's staan allemaal op de luidheid van het vorige kanon; het geïnstalleerde C klinkt in het concept ~7 dB zachter (piekruimte, zie CUES.md). Demo 4 = de in-game mix: muziek A (met draw-duck), kanon, inslag op +320 bij een gekozen tegel, zachte plons bij een niet-gekozen. Demo's lopen via de Effecten-schuif; muziek en sfeer gaan zolang stil.</small></p>
+    <table id="cgrid"><thead><tr><th>variant</th><th>1 · los schot</th><th>2 · 10× om 340 ms</th><th>3 · 10× om 150 ms</th><th>4 · trekking met inslag + muziek</th></tr></thead><tbody></tbody></table>
+    <table id="cmeas" style="margin-top:10px"><thead><tr><th>variant</th><th>onset</th><th>lengte</th><th>energie eerste 120 ms</th><th>150-600 Hz</th><th>&lt;150 Hz</th><th>telefoon-verlies (HP 300 Hz)</th><th>LUFS-M voor → na</th><th>staart na 150 ms</th><th>opbouw 10×150</th><th>inslag vs volgend schot (1-6 kHz / breed)</th></tr></thead><tbody></tbody></table>
+    <p class="muted"><small>"Inslag vs volgend schot": in het venster +320…+420 ms klinkt de inslag én (vanaf +340) het volgende schot; geen van de vier kanonnen klinkt nog bij +320.</small></p>
+  </section>
+
+  <section>
+    <h2>5 · Wat er is en wat niet</h2>
+    <ul>
+      <li>Geen winstfanfare in dit concept: de preview kent geen door het spel bevestigde winst (<code>SETTLE_WIN</code> is tijdelijk, draw.js:45). De fanfare komt bij de integratie.</li>
+      <li>Muntgerinkel één keer per ronde, nooit per kist (RG-C5).</li>
+      <li>RUSTIG (reduced motion): minder beweging, niet minder geluid. Alleen het tikje bij kiezen, het kanon blijft, inslag en kist op de lichtmomenten, scharnier en één muntgerinkel op de dekselovergang.</li>
+      <li>Kanon: C gekozen door Tim op het oor (ondanks de gemeten zwakte op telefoon-speakers); de vorige staat in <code>edit/_archive/</code>. Open punt: de inslag wordt in elke variant gemaskeerd door het volgende schot op +340; RG-C5-veilige optie = een vaste inslag-boost (nog niet gedaan).</li>
+      <li>Getest: alleen headless Chrome, geen speakers, geen echt toestel.</li>
+    </ul>
+    <p><a href="preview-audio/index.html">Open de preview met geluid</a> · druk daar op ▶ PLAY FLOW of VOORBEELDTREKKING, en kies A of B in het GELUID-paneel.</p>
+  </section>
+</main>
+<script src="web/audio-data.js"></script>
+<script src="web/metrics.js"></script>
+<script src="web/cannon-data.js"></script>
+<script src="web/s9audio.js"></script>
+<script>
+(function () {
+  'use strict';
+  var A = window.S9A, M = window.S9_METRICS || {}, $ = function (s) { return document.querySelector(s); };
+  var BUS = [['music', 'Muziek'], ['amb', 'Sfeer'], ['sfx', 'Effecten'], ['master', 'Alles']];
+  $('#buses').innerHTML = BUS.map(function (b) {
+    return '<label for="v_' + b[0] + '">' + b[1] + '</label>' + (b[0] === 'master' ? '<span></span>' : '<input id="v_' + b[0] + '" type="range" min="0" max="1" step="0.01" data-bus="' + b[0] + '">') +
+      '<button type="button" data-mute="' + b[0] + '">aan</button>';
+  }).join('');
+  document.querySelectorAll('input[data-bus]').forEach(function (i) { i.addEventListener('input', function () { A.setVol(i.dataset.bus, i.value); }); });
+  document.querySelectorAll('button[data-mute]').forEach(function (b) { b.addEventListener('click', function () { A.setMute(b.dataset.mute, !A.state().set[b.dataset.mute].muted); }); });
+  document.querySelectorAll('button[data-tr]').forEach(function (b) { b.addEventListener('click', function () { A.setTrack(b.dataset.tr); }); });
+  $('#start').addEventListener('click', function () { A.unlock(); });
+  A.onChange(function (st) {
+    document.querySelectorAll('input[data-bus]').forEach(function (i) { i.value = st.set[i.dataset.bus].vol; });
+    document.querySelectorAll('button[data-mute]').forEach(function (b) { var m = st.set[b.dataset.mute].muted; b.textContent = m ? 'uit' : 'aan'; b.setAttribute('aria-pressed', String(m)); });
+    document.querySelectorAll('button[data-tr]').forEach(function (b) { b.setAttribute('aria-pressed', String(st.set.music.track === b.dataset.tr)); });
+    $('#ctxst').textContent = st.ctx === 'none' ? 'nog uit' : (st.ready ? 'aan (' + st.ctx + ', ' + st.sampleRate + ' Hz)' : 'laden…');
+  });
+
+  // ---- loops + seam player ----
+  var LOOPS = [['mus_a_cozy_harbour_loop', 'A · haven'], ['mus_b_playful_adventure_loop', 'B · avontuur'], ['amb_harbour_loop', 'sfeer']];
+  $('#loops tbody').innerHTML = LOOPS.map(function (l) {
+    var j = M[l[0]] || {}, a = j.after_bake || {}, lu = j.lufs || {};
+    var nat = a.level_end_vs_natural_leadin_dB != null ? (a.level_end_vs_natural_leadin_dB > 0 ? '+' : '') + a.level_end_vs_natural_leadin_dB + ' dB' : (j.note ? 'zie noot' : '-');
+    return '<tr><td>' + l[1] + '</td><td class="num">' + (j.loop_len_s || '-') + ' s</td><td class="num">' + (j.bpm_measured ? j.bpm_measured + ' BPM' : '-') + '</td>' +
+      '<td class="num">' + (a.seam_step_L_R || []).join(' / ') + ' · ' + (a.click_ratio != null ? a.click_ratio : '-') + '</td><td class="num">' + nat + '</td>' +
+      '<td class="num">' + (lu.I_LUFS != null ? lu.I_LUFS + ' · ' + lu.LRA_LU : '-') + '</td><td><button type="button" data-seam="' + l[0] + '">naad ×3</button></td></tr>';
+  }).join('');
+  var seamBusy = false;
+  document.querySelectorAll('button[data-seam]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      A.unlock(); var ctx = A.ctx(), buf = A.buffer(b.dataset.seam); if (!ctx || !buf || seamBusy) return;
+      seamBusy = true; A.bedsAudible(false);
+      var dest = A.bus(/^amb/.test(b.dataset.seam) ? 'amb' : 'music'), t = ctx.currentTime + 0.1, D = buf.duration, P = 4;
+      for (var k = 0; k < 3; k++) {                              // pass k: [D-4 .. D] then [0 .. 4], then a 1 s gap
+        var s1 = ctx.createBufferSource(); s1.buffer = buf; s1.connect(dest); s1.start(t, D - P, P);
+        var s2 = ctx.createBufferSource(); s2.buffer = buf; s2.connect(dest); s2.start(t + P, 0, P);
+        t += 2 * P + 1;
+      }
+      setTimeout(function () { seamBusy = false; A.bedsAudible(true); }, (t - ctx.currentTime) * 1000);
+    });
+  });
+
+  // ---- cannon round 2: 4 variants x 4 demos (pre-rendered, loudness-matched) ----
+  var CV = [['current', 'vorige (was in het concept)'], ['A', 'A · rond en warm'], ['B', 'B · droger, houten terugslag'], ['C', 'C · gekozen (in het concept)']];
+  var CD = [['1_single', '▶ los'], ['2_ten_at_340ms', '▶ 10×340'], ['3_ten_at_150ms', '▶ 10×150'], ['4_draw_with_impact_and_music', '▶ trekking']];
+  $('#cgrid tbody').innerHTML = CV.map(function (v) { return '<tr><td>' + v[1] + '</td>' + CD.map(function (d) { return '<td><button type="button" data-cdemo="cannon_demo_' + v[0] + '_' + d[0] + '">' + d[1] + '</button></td>'; }).join('') + '</tr>'; }).join('');
+  var CM = (window.S9_CANNON || {}).measurements || {}, CMa = (window.S9_CANNON || {}).match || {};
+  var mk = { current: 'current', A: 'cannon_a', B: 'cannon_b', C: 'cannon_c' };
+  $('#cmeas tbody').innerHTML = CV.map(function (v) { var m = CM[v[0]] || {}, a = CMa[mk[v[0]]] || {}, b = m.bands_pct || {};
+    return '<tr><td>' + v[1] + '</td><td class="num">' + m.onset_in_file_ms + ' ms</td><td class="num">' + m.length_ms + ' ms</td><td class="num">' + m.energy_first_120ms_pct + ' %</td>' +
+      '<td class="num">' + b['150-600'] + ' %</td><td class="num">' + b['<150'] + ' %</td><td class="num">-' + m.phone_loss_dB + ' dB</td>' +
+      '<td class="num">' + a.lufs_m_before + ' → ' + a.lufs_m_after + '</td><td class="num">' + m.overlap_150_dB + ' dB</td><td class="num">' + (m.buildup_10x150_dB >= 0 ? '+' : '') + m.buildup_10x150_dB + ' dB</td>' +
+      '<td class="num">' + m.impact_vs_next_boom_1k6k_320_420_dB + ' / ' + m.impact_vs_next_boom_320_420_dB + ' dB</td></tr>'; }).join('');
+  var cBusy = null;
+  document.querySelectorAll('button[data-cdemo]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      A.unlock(); var ctx = A.ctx(), buf = A.buffer(b.dataset.cdemo); if (!ctx || !buf) return;
+      if (cBusy) { try { cBusy.stop(); } catch (e) {} }
+      A.bedsAudible(false); var s = ctx.createBufferSource(); s.buffer = buf; s.connect(A.bus('sfx')); s.start(ctx.currentTime + 0.05); cBusy = s;
+      s.onended = function () { if (cBusy === s) { cBusy = null; A.bedsAudible(true); } };
+    });
+  });
+
+  // ---- SFX with a sync lamp at the scheduled onset ----
+  var SFX = [['sfx_01_raft_press', 'C01 tikje op het vlot', 'tik (pointerdown) +0'], ['sfx_02_raft_break', 'C02 vlot breekt', 'kiezen +90 ms (vlotframe 3)'],
+    ['sfx_03_boat_land', 'C03 boot landt', 'kiezen +140 ms (contact)'], ['sfx_04_cannon', 'C04 kanon (C, gekozen)', 'mondingsflits = start (onset 0)'],
+    ['sfx_05_boat_hit', 'C05 boot geraakt', 'landing L +10 ms'], ['sfx_06_boat_sink', 'C06 boot zinkt', 'L +150 ms (wrak frame 3)'],
+    ['sfx_07_chest_surface', 'C07 kist komt boven', 'L +110 ms (RUSTIG: L +60)'], ['sfx_08a_lid_hinge', 'C08a scharnier', 'deksel +30 ms (RUSTIG: +0)'],
+    ['sfx_08b_coin_jingle', 'C08b muntjes (1× per ronde)', 'deksel +180 ms (RUSTIG: +0)']];
+  var RAW = { sfx_04_cannon: ['../cannon/raw/cannon_c_take1.wav'], sfx_08a_lid_hinge: ['sfx_08_lid_open_take1.wav'], sfx_08b_coin_jingle: ['sfx_08_lid_open_take1.wav'] };
+  $('#sfx tbody').innerHTML = SFX.map(function (s) {
+    var j = M[s[0]] || {}, raws = RAW[s[0]] || [s[0] + '_take1.wav'];
+    return '<tr><td>' + s[1] + '</td><td><button type="button" data-sfx="' + s[0] + '">▶</button></td><td><span class="pad" id="pad_' + s[0] + '"></span></td>' +
+      '<td class="num">' + (j.onset_raw_ms != null ? j.onset_raw_ms + ' ms · ' + j.mode : '-') + '</td><td class="num">' + (j.length_ms || '-') + ' ms</td><td>' + s[2] + '</td>' +
+      '<td>' + raws.map(function (r) { return '<audio controls preload="none" src="raw/' + r + '"></audio> <small>' + r + '</small>'; }).join('<br>') + '</td></tr>';
+  }).join('') + '<tr><td colspan="7"><small>Hergebruik zonder extra generatie: uitzetten = C06 zacht (-8 dB), getrokken maar niet gekozen = C03 zacht. De ruwe takes spelen via de browser-speler en volgen de schuifjes niet.</small></td></tr>';
+  var CUEOF = {}; Object.keys(A.CUE).forEach(function (k) { if (!CUEOF[A.CUE[k].file]) CUEOF[A.CUE[k].file] = A.CUE[k]; });
+  document.querySelectorAll('button[data-sfx]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      A.unlock(); var ctx = A.ctx(), buf = A.buffer(b.dataset.sfx); if (!ctx || !buf) return;
+      var c = CUEOF[b.dataset.sfx] || { GAIN: 0.6 }, g = ctx.createGain(), s = ctx.createBufferSource(); g.gain.value = c.GAIN; s.buffer = buf; s.connect(g); g.connect(A.bus('sfx'));
+      var when = ctx.currentTime + 0.25; s.start(when);
+      var on = ((window.S9_AUDIO_META || {})[b.dataset.sfx] || {}).onset_in_file_ms || 0;
+      var ts = ctx.getOutputTimestamp ? ctx.getOutputTimestamp() : null, ok = ts && ts.contextTime > 0 && ts.performanceTime > 0;
+      var heard = ok ? ts.performanceTime + (when - ts.contextTime) * 1000 + on : performance.now() + (when - ctx.currentTime) * 1000 + on;
+      var pad = document.getElementById('pad_' + b.dataset.sfx);
+      (function tick() { var n = performance.now(); if (n >= heard) { pad.classList.add('on'); setTimeout(function () { pad.classList.remove('on'); }, 120); } else requestAnimationFrame(tick); })();
+    });
+  });
+})();
+</script>
+</body>
+</html>

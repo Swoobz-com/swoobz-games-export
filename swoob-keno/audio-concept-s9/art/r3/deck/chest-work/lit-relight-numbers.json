@@ -1,0 +1,179 @@
+{
+  "timestamp_utc": "2026-09-21T00:06:03.731505+00:00",
+  "status": "FAIL_STOPPED_AT_TWO_GENERATIONS",
+  "spend_usd": 0.3,
+  "generation_count": 2,
+  "hard_cap_usd": 0.3,
+  "production_asset_replaced": false,
+  "production_sha256": "358f2cdbd9f9c3571fcbbdd8699677ae1f538e44433718f28e5ec71d7e807f03",
+  "definitions": {
+    "L": "BT709 gamma-encoded RGB luma, 0..255, matching existing chest-work instrument",
+    "face": "Existing raft-face-mask.png, includes central seam; not selected by output brightness",
+    "hot_centre": "Fixed face intersection x96..256 y91..209, chosen before second generation",
+    "edge": "Fixed face intersection x<80 or x>272",
+    "highpass": "Mean squared (L - Gaussian sigma2(L)) in face eroded2px, same mask and instrument idle/lit",
+    "hue": "Mean HSV hue degrees over existing face mask",
+    "logs": "Existing raft-logs-mask.png",
+    "spill": "Max positive G-max(R,B) on alpha>0 within3px of alpha<=250",
+    "IoU": "Binary alpha>127 intersection/union; exact original alpha separately checked"
+  },
+  "generations": [
+    {
+      "gates": {
+        "hot_centre_L": {
+          "value": 168.980785020095,
+          "target": "200..220",
+          "status": "FAIL",
+          "source": "User relight dispatch 2026-09-21"
+        },
+        "mean_face_L": {
+          "value": 144.00327261370666,
+          "target": "185..215",
+          "status": "FAIL",
+          "source": "User relight dispatch 2026-09-21"
+        },
+        "face_hue_degrees": {
+          "value": 32.221920013427734,
+          "target": "44..50",
+          "status": "FAIL",
+          "source": "User relight dispatch 2026-09-21"
+        },
+        "centre_to_edge_deltaL": {
+          "value": 67.19624519611261,
+          "target": ">=25",
+          "status": "PASS",
+          "source": "User relight dispatch 2026-09-21"
+        },
+        "highpass_energy_ratio": {
+          "value": 5.46640585539696,
+          "target": ">=0.6",
+          "status": "PASS",
+          "source": "User relight dispatch 2026-09-21"
+        },
+        "log_deltaL_abs": {
+          "value": 73.42705436554131,
+          "target": "<=20",
+          "status": "FAIL",
+          "source": "User relight dispatch 2026-09-21"
+        },
+        "alpha_edge_green_excess_max_255": {
+          "value": 0.0,
+          "target": "<2",
+          "status": "PASS",
+          "source": "User relight dispatch 2026-09-21"
+        },
+        "alpha_IoU": {
+          "value": 1.0,
+          "target": ">=0.98",
+          "status": "PASS",
+          "source": "User relight dispatch 2026-09-21"
+        }
+      },
+      "face_area": 51712,
+      "core_area": 19159,
+      "edge_area": 12726,
+      "log_L": 65.93621964816971,
+      "edge_L": 101.78453982398239,
+      "highpass_energy": 17.17785183255843,
+      "idle_highpass_energy": 3.1424398932250535,
+      "alpha_identical": true,
+      "overall": "FAIL",
+      "candidate": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoob-keno\\art\\r3\\deck\\chest-work\\lit-relight-01-candidate.png",
+      "sha256": "845c2a1a7e57632d966dc5de61d87f1dc357721bccf2b29da947fd962b86d540",
+      "generation": 1,
+      "spend_usd": 0.15,
+      "processing": "key green / foreground RGB bleed / full-canvas resize / edge despill / idle alpha; NO colour grading",
+      "production_promoted": false
+    },
+    {
+      "gates": {
+        "hot_centre_L": {
+          "value": 227.0649310089253,
+          "target": "200..220",
+          "status": "FAIL",
+          "source": "User relight dispatch 2026-09-21"
+        },
+        "mean_face_L": {
+          "value": 212.40619587716583,
+          "target": "185..215",
+          "status": "PASS",
+          "source": "User relight dispatch 2026-09-21"
+        },
+        "face_hue_degrees": {
+          "value": 43.426239013671875,
+          "target": "44..50",
+          "status": "FAIL",
+          "source": "User relight dispatch 2026-09-21"
+        },
+        "centre_to_edge_deltaL": {
+          "value": 41.89450543922547,
+          "target": ">=25",
+          "status": "PASS",
+          "source": "User relight dispatch 2026-09-21"
+        },
+        "highpass_energy_ratio": {
+          "value": 1.3586207380453768,
+          "target": ">=0.6",
+          "status": "PASS",
+          "source": "User relight dispatch 2026-09-21"
+        },
+        "log_deltaL_abs": {
+          "value": 14.555884516880099,
+          "target": "<=20",
+          "status": "PASS",
+          "source": "User relight dispatch 2026-09-21"
+        },
+        "alpha_edge_green_excess_max_255": {
+          "value": 0.0,
+          "target": "<2",
+          "status": "PASS",
+          "source": "User relight dispatch 2026-09-21"
+        },
+        "alpha_IoU": {
+          "value": 1.0,
+          "target": ">=0.98",
+          "status": "PASS",
+          "source": "User relight dispatch 2026-09-21"
+        }
+      },
+      "face_area": 51712,
+      "core_area": 19159,
+      "edge_area": 12726,
+      "log_L": 153.91915853059112,
+      "edge_L": 185.17042556969983,
+      "highpass_energy": 4.269384006996657,
+      "idle_highpass_energy": 3.1424398932250535,
+      "alpha_identical": true,
+      "overall": "FAIL",
+      "candidate": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoob-keno\\art\\r3\\deck\\chest-work\\lit-relight-02-candidate.png",
+      "sha256": "c2f40c98b12e0330893877477bb28a36aab6605dec89809cdd5f5caaee1ec324",
+      "generation": 2,
+      "spend_usd": 0.15,
+      "processing": "key green / foreground RGB bleed / full-canvas resize / edge despill / idle alpha; NO colour grading",
+      "production_promoted": false
+    }
+  ],
+  "review": "Producer evidence only. No independent art approval. Final candidate has smooth light pools, but centre too bright and hue too orange; central seam has narrowed versus idle.",
+  "delivery_jev": {
+    "model": "jev-1.13.0",
+    "answers": {
+      "delivery_class": {
+        "type": "choice",
+        "choice": "failed_replacement_with_evidence",
+        "confidence": 1.0,
+        "probabilities": {
+          "pending_generation": 0.0,
+          "approved_replacement": 0.0,
+          "failed_replacement_with_evidence": 1.0
+        }
+      }
+    },
+    "usage": {
+      "input_tokens": 496,
+      "output_tokens": 57
+    }
+  },
+  "proof_viewed": true,
+  "montage_viewed": true,
+  "independent_art_review": "NOT_RUN"
+}

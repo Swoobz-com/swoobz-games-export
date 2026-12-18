@@ -1,0 +1,254 @@
+[
+ {
+  "id": "F-ctl",
+  "desc": "control: harmless re-spacing in commit()",
+  "verdict": "SURVIVED",
+  "note": "",
+  "code": 0,
+  "failedCount": 0,
+  "passed": 69,
+  "failedNames": []
+ },
+ {
+  "id": "C1",
+  "desc": "commit(): unary plus on the rung stake sent to the game",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 1,
+  "passed": 68,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > the stake and loss-limit functions make no number of an"
+  ]
+ },
+ {
+  "id": "C2",
+  "desc": "commit(): Math.round on the parsed micro amount",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 3,
+  "passed": 66,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > the stake and loss-limit functions make no number of an",
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > uses no Number(, parseFloat, .toFixed, Math.round, Math",
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > the gate itself catches each one (control: it is not va"
+  ]
+ },
+ {
+  "id": "C3",
+  "desc": "commit(): parseFloat on the typed text",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 3,
+  "passed": 66,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > the stake and loss-limit functions make no number of an",
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > uses no Number(, parseFloat, .toFixed, Math.round, Math",
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > the gate itself catches each one (control: it is not va"
+  ]
+ },
+ {
+  "id": "C4",
+  "desc": "commit(): / 1 on the micro amount",
+  "verdict": "SURVIVED",
+  "note": "",
+  "code": 0,
+  "failedCount": 0,
+  "passed": 69,
+  "failedNames": []
+ },
+ {
+  "id": "C5",
+  "desc": "commit(): typed * 1 (string to float, no flagged token)",
+  "verdict": "SURVIVED",
+  "note": "",
+  "code": 0,
+  "failedCount": 0,
+  "passed": 69,
+  "failedNames": []
+ },
+ {
+  "id": "C6",
+  "desc": "commit(): micro * 1 (no flagged token)",
+  "verdict": "SURVIVED",
+  "note": "",
+  "code": 0,
+  "failedCount": 0,
+  "passed": 69,
+  "failedNames": []
+ },
+ {
+  "id": "C7",
+  "desc": "commit(): micro - 0 (no flagged token)",
+  "verdict": "SURVIVED",
+  "note": "",
+  "code": 0,
+  "failedCount": 0,
+  "passed": 69,
+  "failedNames": []
+ },
+ {
+  "id": "C8",
+  "desc": "commit(): Number.parseFloat spelled out on the micro",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 3,
+  "passed": 66,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > the stake and loss-limit functions make no number of an",
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > uses no Number(, parseFloat, .toFixed, Math.round, Math",
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > the gate itself catches each one (control: it is not va"
+  ]
+ },
+ {
+  "id": "C9",
+  "desc": "commit(): float compare, micro < 1e6 style rung land (Number-free: micro * 1.0)",
+  "verdict": "SURVIVED",
+  "note": "",
+  "code": 0,
+  "failedCount": 0,
+  "passed": 69,
+  "failedNames": []
+ },
+ {
+  "id": "C10",
+  "desc": "commit(): typed text rounded to cents as float via toFixed",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 3,
+  "passed": 66,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > the stake and loss-limit functions make no number of an",
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > uses no Number(, parseFloat, .toFixed, Math.round, Math",
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > the gate itself catches each one (control: it is not va"
+  ]
+ },
+ {
+  "id": "R1",
+  "desc": "range(): unary plus on lo.stake",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 1,
+  "passed": 68,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > the stake and loss-limit functions make no number of an"
+  ]
+ },
+ {
+  "id": "R2",
+  "desc": "range(): Math.round on lo.stake",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 3,
+  "passed": 66,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > the stake and loss-limit functions make no number of an",
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > uses no Number(, parseFloat, .toFixed, Math.round, Math",
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > the gate itself catches each one (control: it is not va"
+  ]
+ },
+ {
+  "id": "R3",
+  "desc": "range(): parseFloat on hi.stake",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 3,
+  "passed": 66,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > the stake and loss-limit functions make no number of an",
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > uses no Number(, parseFloat, .toFixed, Math.round, Math",
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > the gate itself catches each one (control: it is not va"
+  ]
+ },
+ {
+  "id": "R4",
+  "desc": "range(): / 1 on hi.stake",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 1,
+  "passed": 68,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > the stake and loss-limit functions make no number of an"
+  ]
+ },
+ {
+  "id": "R5",
+  "desc": "range(): lo.stake * 1 (no flagged token)",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 1,
+  "passed": 68,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > the stake and loss-limit functions make no number of an"
+  ]
+ },
+ {
+  "id": "R6",
+  "desc": "range(): hi.stake - 0 (no flagged token)",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 1,
+  "passed": 68,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > the stake and loss-limit functions make no number of an"
+  ]
+ },
+ {
+  "id": "R7",
+  "desc": "range(): the probe amount a float 1e18 instead of 1n << 62n",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 1,
+  "passed": 68,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > the stake and loss-limit functions make no number of an"
+  ]
+ },
+ {
+  "id": "R8",
+  "desc": "range(): the low probe a float 0 instead of 0n",
+  "verdict": "SURVIVED",
+  "note": "",
+  "code": 0,
+  "failedCount": 0,
+  "passed": 69,
+  "failedNames": []
+ },
+ {
+  "id": "R9",
+  "desc": "range(): toFixed on a number made of the stake",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 3,
+  "passed": 66,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > the stake and loss-limit functions make no number of an",
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > uses no Number(, parseFloat, .toFixed, Math.round, Math",
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > the gate itself catches each one (control: it is not va"
+  ]
+ },
+ {
+  "id": "R10",
+  "desc": "range(): hi.stake | 0 (no flagged token)",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 1,
+  "passed": 68,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > keno-console.js source: no float on the way > the stake and loss-limit functions make no number of an"
+  ]
+ }
+]

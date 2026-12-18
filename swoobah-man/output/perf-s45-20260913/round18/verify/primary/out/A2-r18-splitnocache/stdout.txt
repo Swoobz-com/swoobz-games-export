@@ -1,0 +1,219 @@
+{
+ "criterion": "A2SPLIT",
+ "tag": "A2-r18-splitnocache",
+ "treeMd5": "1f21c299cc69fc0069374903de22be67",
+ "servedMd5": "76bfaca0e2c2e045c9ad48ddb0a40367",
+ "phone": false,
+ "control": "splitnocache",
+ "K": 3,
+ "seed": 20260910,
+ "throttle": 4,
+ "settleMs": 10000,
+ "secs": 50.2,
+ "chromeExeBeforeLaunch": 28,
+ "displayRefresh": {
+  "medianDeltaMs": 20.9,
+  "hz": 48,
+  "screen": {
+   "width": 5120,
+   "height": 1440,
+   "availWidth": 5120,
+   "availHeight": 1440,
+   "dpr": 1
+  }
+ },
+ "osDisplays": "[{\"Name\":\"Parsec Virtual Display Adapter\",\"CurrentHorizontalResolution\":2880,\"CurrentVerticalResolution\":1800,\"CurrentRefreshRate\":60,\"Status\":\"OK\"},{\"Name\":\"AMD Radeon(TM) Graphics\",\"CurrentHorizontalResolution\":null,\"CurrentVerticalResolution\":null,\"CurrentRefreshRate\":null,\"Status\":\"OK\"},{\"Name\":\"NVIDIA GeForce RTX 4070 SUPER\",\"CurrentHorizontalResolution\":5120,\"CurrentVerticalResolution\":1440,\"CurrentRefreshRate\":239,\"Status\":\"OK\"}]",
+ "pageErrors": 0,
+ "pageErrorMessages": [],
+ "paintsPerSec": 43.2165,
+ "first10": {
+  "offPaintPerSec": 0,
+  "offPaintPerPaint": 0,
+  "inPaintPerPaint": 42.4386
+ },
+ "last10": {
+  "offPaintPerSec": 0,
+  "lateFillPerSec": 0,
+  "nonFillOffPaintPerSec": 0,
+  "firstDemandPerSec": 41.0714,
+  "offPaintPerPaint": 0,
+  "inPaintPerPaint": 27.7014,
+  "toDataURLPerSec": 0,
+  "readbackMpxInPerSec": 0,
+  "readbackMpxOffPerSec": 0,
+  "productDirectBodyPerPaint": 2.0679,
+  "productDirectRimPerPaint": 1.9412,
+  "harnessDirectPerPaint": 0,
+  "harnessDirectRimPerPaint": 0,
+  "lateHitsPerPaint": 0,
+  "paints": 442
+ },
+ "product": {
+  "totalMb": 0,
+  "observedMb": 0,
+  "observedBytes": 0,
+  "residentCells": {
+   "body": 0,
+   "rim": 0,
+   "total": 0
+  },
+  "sixFigureProjectionMb": 0,
+  "forcedWidthMb": 0,
+  "building": 0,
+  "queued": 0,
+  "fillQueued": 0,
+  "warmOpen": true,
+  "warmPaints": null,
+  "paintSeq": 2724,
+  "fillSliceMsMax": 0,
+  "fillSliceBudgetMs": 2,
+  "cellsFilled": 0,
+  "cellsTotal": 0,
+  "directBodyTotal": 5566,
+  "directRimTotal": 5063,
+  "lateFull": null,
+  "latePending": 0,
+  "lateQueued": 0,
+  "lateReady": 0,
+  "lateBytesMb": 0,
+  "lateMaxMb": 24,
+  "lateHits": 0,
+  "lateEvicted": 0,
+  "lateEvictedDelta": 0,
+  "lateFillsOffPaint": 0,
+  "fillsInPaint": 0,
+  "buildFillsInPaint": 0,
+  "warmComplete": false,
+  "recordsStarted": 0,
+  "recordsMax": 2,
+  "lastOffPaintOrdinal": 0,
+  "lastOffPaintAgeMs": 63404.4,
+  "lateEvictedLast10": 0
+ },
+ "lateAttrib": {
+  "lateFillInPaint": 0,
+  "lateFillOffPaint": 0,
+  "lateReserveInPaint": 0,
+  "lateAnyInPaint": 0,
+  "lateFillInPaintTotal": 0,
+  "lateFillOffPaintTotal": 0,
+  "forcedLateMisses": 0
+ },
+ "workingSet": {
+  "allTimeDistinct": 3631,
+  "allTimeMb": 19.044,
+  "winWarm": 1355,
+  "winCold": 414,
+  "idealHitPct": 76.6,
+  "compulsoryMissPct": 23.4,
+  "distinctCells": 856,
+  "demands": 1769,
+  "totalMb": 4.023,
+  "mbFor90pctFreqRanked": 3.152,
+  "mbFor90pctFirstDemand": 3.338,
+  "mbFor50pctFreqRanked": 0.812,
+  "curveFreq": [
+   [
+    0.005,
+    0.0057
+   ],
+   [
+    0.334,
+    0.2821
+   ],
+   [
+    0.677,
+    0.4494
+   ],
+   [
+    1.018,
+    0.5557
+   ],
+   [
+    1.345,
+    0.6371
+   ],
+   [
+    1.685,
+    0.7185
+   ],
+   [
+    2.008,
+    0.7609
+   ],
+   [
+    2.329,
+    0.8016
+   ],
+   [
+    2.665,
+    0.8423
+   ],
+   [
+    3.01,
+    0.883
+   ],
+   [
+    3.344,
+    0.9237
+   ],
+   [
+    3.701,
+    0.9644
+   ]
+  ]
+ },
+ "total": {
+  "offPaintPerSec": 0,
+  "inPaintPerPaint": 29.7242
+ },
+ "split": {
+  "budgetMib": 12,
+  "cls": {
+   "compulsory": 3631,
+   "refused": 6998
+  },
+  "win": {
+   "refused": 1355,
+   "compulsory": 414
+  },
+  "distinctSeen": 3631,
+  "admitted": 0,
+  "refused": 10629,
+  "streamLen": 1769
+ },
+ "symbols": [
+  {
+   "clause": "A2 late-cell demand path",
+   "leaf": "s41DispLateCell",
+   "path": "",
+   "type": "n/a",
+   "grep": 4,
+   "present": true,
+   "status": "present"
+  },
+  {
+   "clause": "A2 product direct-cell counter",
+   "leaf": "s41DispDirectCells",
+   "path": "window.SwoobahXLPlay.__castS41().dispCache.directBodyCells",
+   "type": "number",
+   "grep": 5,
+   "present": true,
+   "status": "present"
+  },
+  {
+   "clause": "A2 product direct-rim counter",
+   "leaf": "s41DispDirectRimCells",
+   "path": "window.SwoobahXLPlay.__castS41().dispCache.directRimCells",
+   "type": "number",
+   "grep": 3,
+   "present": true,
+   "status": "present"
+  }
+ ],
+ "absent": []
+}
+
+--- stderr ---
+
+EXIT=0 SIGNAL=null

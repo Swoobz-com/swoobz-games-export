@@ -1,0 +1,5809 @@
+{
+ "when": "2026-09-20T21:36:17.585Z",
+ "head": "7cef96ee swoobah-man: RESUME 2026-09-17 — S45 round 12+13 verdicts (both FAIL, product uncommitted at a3ede3a5), Tim's decisions (cyan idle, matte, pellets, s41 delta approved), B0 comparison for Tim, team overview, zero-context resume brief for the next session",
+ "playMs": 10000,
+ "platforms": {
+  "desktop": {
+   "viewport": {
+    "VW": 1600,
+    "VH": 900,
+    "DPR": 1
+   },
+   "readyS": 3.896,
+   "errors": [],
+   "census": {
+    "figures": {
+     "cyan": {
+      "sheets": 20,
+      "cached": 10,
+      "scale": 2,
+      "sizes": {
+       "35x33": 10,
+       "34x32": 9,
+       "36x34": 9,
+       "31x29": 2,
+       "32x30": 2,
+       "33x31": 2,
+       "37x35": 2,
+       "38x35": 2,
+       "39x36": 2,
+       "40x37": 2,
+       "41x38": 2,
+       "42x39": 2,
+       "43x40": 2,
+       "44x41": 2
+      },
+      "records": 50,
+      "oneShotRecords": 1,
+      "bytes": 7416324,
+      "rimBytes": 2865048,
+      "srcBytes": 21127680,
+      "cellsFilled": 771,
+      "cellsTotal": 1803,
+      "rimCellsFilled": 517,
+      "mb": 7.07,
+      "srcMb": 20.15
+     },
+     "violet": {
+      "sheets": 20,
+      "cached": 11,
+      "scale": 2,
+      "sizes": {
+       "39x40": 11,
+       "38x39": 9,
+       "40x41": 9,
+       "31x32": 2,
+       "32x33": 2,
+       "33x34": 2,
+       "34x35": 2,
+       "35x36": 2,
+       "36x37": 2,
+       "37x38": 2,
+       "41x42": 2,
+       "42x43": 2,
+       "43x44": 2,
+       "44x45": 2
+      },
+      "records": 51,
+      "oneShotRecords": 2,
+      "bytes": 9533760,
+      "rimBytes": 4635840,
+      "srcBytes": 23391360,
+      "cellsFilled": 685,
+      "cellsTotal": 2142,
+      "rimCellsFilled": 676,
+      "mb": 9.09,
+      "srcMb": 22.31
+     }
+    },
+    "totalBytes": 16950084,
+    "building": 0,
+    "built": 101,
+    "queued": 0,
+    "paintDepth": 0,
+    "draining": false,
+    "off": false,
+    "keysCap": 14,
+    "shotKeysCap": 2,
+    "builtEver": 101,
+    "maxRatio": 0.5,
+    "retainMs": 250,
+    "demandRetainMs": 1000,
+    "paintSeq": 212,
+    "sweepPaints": 15,
+    "retainPaints": 15,
+    "demandRetainPaints": 60,
+    "evictedRecords": 0,
+    "cancelledShots": 0,
+    "cancelledQueued": 0,
+    "evictBy": {
+     "lru": 0,
+     "stale": 0,
+     "decode": 0,
+     "other": 0
+    },
+    "levers": {
+     "arg": null,
+     "rimHalf": false,
+     "lazyOneShots": true,
+     "bucketRatio": 1
+    },
+    "oneShotSync": 3,
+    "oneShotAsync": 0,
+    "syncBuilds": 0,
+    "oneShotQueued": 0,
+    "demandSync": 2,
+    "demandFailed": 0,
+    "demandMsMax": 0.3,
+    "demandPerPaint": 1,
+    "demandCapped": 2,
+    "decodeRejected": 0,
+    "prewarmKeys": 3,
+    "decodeRetried": 0,
+    "decodeDead": 0,
+    "decodeOptional": 0,
+    "decodeTries": 3,
+    "copyCells": 21,
+    "rimRecords": 66,
+    "rimUnproved": 0,
+    "rimDeferred": 26,
+    "rimDecodeRejected": 0,
+    "rimScratchBlits": 231,
+    "rimCopyCells": 11,
+    "rimDecodeDead": 0,
+    "cellFills": 1456,
+    "rimCellFills": 1193,
+    "cellProofs": 32,
+    "cellUnproved": 0,
+    "rebuilt": 0,
+    "fillMsMax": 3.8,
+    "fillsInPaint": 0,
+    "buildFillsInPaint": 3,
+    "fillsOffPaint": 1675,
+    "fillSlices": 149,
+    "fillQueued": 58,
+    "fillWants": 3924,
+    "fillDropped": 0,
+    "directCells": 74,
+    "directBodyCells": 74,
+    "directRimCells": 81,
+    "fillSliceMsMax": 1,
+    "fillSliceBudgetMs": 2,
+    "fillPerSlice": 12,
+    "fillLookahead": 2,
+    "warmPaints": 780,
+    "warmOpen": true,
+    "noMask": false,
+    "readyPrewarmOff": false,
+    "forceWant": false,
+    "scratchBlits": 82,
+    "demandStick": false,
+    "stripControl": false,
+    "inBlit": false,
+    "inDemandBuild": false,
+    "shotBudgetMs": 3,
+    "shotBuildMsMax": 0,
+    "shotSliceMsMax": 0,
+    "totalMb": 16.16,
+    "cellsFilled": 2649,
+    "cellsTotal": 3945
+   },
+   "boardKeys": {
+    "reachable": true,
+    "keys": {
+     "cyan": {
+      "31": 49,
+      "32": 28,
+      "33": 52,
+      "34": 35,
+      "35": 41,
+      "36": 37,
+      "37": 29,
+      "38": 19,
+      "39": 29,
+      "40": 16,
+      "41": 32,
+      "42": 38,
+      "43": 10,
+      "44": 29,
+      "45": 28,
+      "46": 4
+     },
+     "violet": {
+      "31": 49,
+      "32": 28,
+      "33": 52,
+      "34": 35,
+      "35": 41,
+      "36": 37,
+      "37": 29,
+      "38": 19,
+      "39": 29,
+      "40": 16,
+      "41": 32,
+      "42": 38,
+      "43": 10,
+      "44": 29,
+      "45": 28,
+      "46": 4
+     }
+    },
+    "view": {
+     "w": 1343.253116946182,
+     "h": 749.7226699234504,
+     "baseW": 1336.5833333333333,
+     "drift": 0.9950346040305403
+    },
+    "tileBoardPx": 27.5,
+    "cellPxMin": 14.139763854256781,
+    "cellPxMax": 21.024728155953632,
+    "walkable": 476
+   },
+   "A": {
+    "figures": {
+     "cyan": {
+      "records": 50,
+      "keys": 14,
+      "rows": [
+       {
+        "sheet": "idle/back",
+        "frames": 30,
+        "key": "35x33",
+        "w": 35,
+        "h": 33,
+        "copyBytes": 138600,
+        "rimBytes": 138600,
+        "bytes": 277200,
+        "rim": true
+       },
+       {
+        "sheet": "idle/back",
+        "frames": 30,
+        "key": "34x32",
+        "w": 34,
+        "h": 32,
+        "copyBytes": 130560,
+        "rimBytes": 130560,
+        "bytes": 261120,
+        "rim": true
+       },
+       {
+        "sheet": "idle/back",
+        "frames": 30,
+        "key": "36x34",
+        "w": 36,
+        "h": 34,
+        "copyBytes": 146880,
+        "rimBytes": 146880,
+        "bytes": 293760,
+        "rim": true
+       },
+       {
+        "sheet": "idle/front",
+        "frames": 30,
+        "key": "35x33",
+        "w": 35,
+        "h": 33,
+        "copyBytes": 138600,
+        "rimBytes": 138600,
+        "bytes": 277200,
+        "rim": true
+       },
+       {
+        "sheet": "idle/front",
+        "frames": 30,
+        "key": "34x32",
+        "w": 34,
+        "h": 32,
+        "copyBytes": 130560,
+        "rimBytes": 130560,
+        "bytes": 261120,
+        "rim": true
+       },
+       {
+        "sheet": "idle/front",
+        "frames": 30,
+        "key": "36x34",
+        "w": 36,
+        "h": 34,
+        "copyBytes": 146880,
+        "rimBytes": 146880,
+        "bytes": 293760,
+        "rim": true
+       },
+       {
+        "sheet": "idle/side",
+        "frames": 30,
+        "key": "35x33",
+        "w": 35,
+        "h": 33,
+        "copyBytes": 138600,
+        "rimBytes": 138600,
+        "bytes": 277200,
+        "rim": true
+       },
+       {
+        "sheet": "idle/side",
+        "frames": 30,
+        "key": "34x32",
+        "w": 34,
+        "h": 32,
+        "copyBytes": 130560,
+        "rimBytes": 130560,
+        "bytes": 261120,
+        "rim": true
+       },
+       {
+        "sheet": "idle/side",
+        "frames": 30,
+        "key": "36x34",
+        "w": 36,
+        "h": 34,
+        "copyBytes": 146880,
+        "rimBytes": 146880,
+        "bytes": 293760,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "35x33",
+        "w": 35,
+        "h": 33,
+        "copyBytes": 110880,
+        "rimBytes": 110880,
+        "bytes": 221760,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "34x32",
+        "w": 34,
+        "h": 32,
+        "copyBytes": 104448,
+        "rimBytes": 104448,
+        "bytes": 208896,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "36x34",
+        "w": 36,
+        "h": 34,
+        "copyBytes": 117504,
+        "rimBytes": 117504,
+        "bytes": 235008,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "35x33",
+        "w": 35,
+        "h": 33,
+        "copyBytes": 110880,
+        "rimBytes": 110880,
+        "bytes": 221760,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "31x29",
+        "w": 31,
+        "h": 29,
+        "copyBytes": 86304,
+        "rimBytes": 86304,
+        "bytes": 172608,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "32x30",
+        "w": 32,
+        "h": 30,
+        "copyBytes": 92160,
+        "rimBytes": 92160,
+        "bytes": 184320,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "33x31",
+        "w": 33,
+        "h": 31,
+        "copyBytes": 98208,
+        "rimBytes": 98208,
+        "bytes": 196416,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "34x32",
+        "w": 34,
+        "h": 32,
+        "copyBytes": 104448,
+        "rimBytes": 104448,
+        "bytes": 208896,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "36x34",
+        "w": 36,
+        "h": 34,
+        "copyBytes": 117504,
+        "rimBytes": 117504,
+        "bytes": 235008,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "37x35",
+        "w": 37,
+        "h": 35,
+        "copyBytes": 124320,
+        "rimBytes": 124320,
+        "bytes": 248640,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "38x35",
+        "w": 38,
+        "h": 35,
+        "copyBytes": 127680,
+        "rimBytes": 127680,
+        "bytes": 255360,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "39x36",
+        "w": 39,
+        "h": 36,
+        "copyBytes": 134784,
+        "rimBytes": 134784,
+        "bytes": 269568,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "40x37",
+        "w": 40,
+        "h": 37,
+        "copyBytes": 142080,
+        "rimBytes": 142080,
+        "bytes": 284160,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "41x38",
+        "w": 41,
+        "h": 38,
+        "copyBytes": 149568,
+        "rimBytes": 149568,
+        "bytes": 299136,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "42x39",
+        "w": 42,
+        "h": 39,
+        "copyBytes": 157248,
+        "rimBytes": 157248,
+        "bytes": 314496,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "43x40",
+        "w": 43,
+        "h": 40,
+        "copyBytes": 165120,
+        "rimBytes": 165120,
+        "bytes": 330240,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "44x41",
+        "w": 44,
+        "h": 41,
+        "copyBytes": 173184,
+        "rimBytes": 173184,
+        "bytes": 346368,
+        "rim": true
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "35x33",
+        "w": 35,
+        "h": 33,
+        "copyBytes": 110880,
+        "rimBytes": 0,
+        "bytes": 110880,
+        "rim": false
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "31x29",
+        "w": 31,
+        "h": 29,
+        "copyBytes": 86304,
+        "rimBytes": 0,
+        "bytes": 86304,
+        "rim": false
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "32x30",
+        "w": 32,
+        "h": 30,
+        "copyBytes": 92160,
+        "rimBytes": 0,
+        "bytes": 92160,
+        "rim": false
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "33x31",
+        "w": 33,
+        "h": 31,
+        "copyBytes": 98208,
+        "rimBytes": 0,
+        "bytes": 98208,
+        "rim": false
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "34x32",
+        "w": 34,
+        "h": 32,
+        "copyBytes": 104448,
+        "rimBytes": 0,
+        "bytes": 104448,
+        "rim": false
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "36x34",
+        "w": 36,
+        "h": 34,
+        "copyBytes": 117504,
+        "rimBytes": 0,
+        "bytes": 117504,
+        "rim": false
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "37x35",
+        "w": 37,
+        "h": 35,
+        "copyBytes": 124320,
+        "rimBytes": 0,
+        "bytes": 124320,
+        "rim": false
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "38x35",
+        "w": 38,
+        "h": 35,
+        "copyBytes": 127680,
+        "rimBytes": 0,
+        "bytes": 127680,
+        "rim": false
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "39x36",
+        "w": 39,
+        "h": 36,
+        "copyBytes": 134784,
+        "rimBytes": 0,
+        "bytes": 134784,
+        "rim": false
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "40x37",
+        "w": 40,
+        "h": 37,
+        "copyBytes": 142080,
+        "rimBytes": 0,
+        "bytes": 142080,
+        "rim": false
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "41x38",
+        "w": 41,
+        "h": 38,
+        "copyBytes": 149568,
+        "rimBytes": 0,
+        "bytes": 149568,
+        "rim": false
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "42x39",
+        "w": 42,
+        "h": 39,
+        "copyBytes": 157248,
+        "rimBytes": 0,
+        "bytes": 157248,
+        "rim": false
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "43x40",
+        "w": 43,
+        "h": 40,
+        "copyBytes": 165120,
+        "rimBytes": 0,
+        "bytes": 165120,
+        "rim": false
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "44x41",
+        "w": 44,
+        "h": 41,
+        "copyBytes": 173184,
+        "rimBytes": 0,
+        "bytes": 173184,
+        "rim": false
+       },
+       {
+        "sheet": "power/back",
+        "frames": 12,
+        "key": "35x33",
+        "w": 35,
+        "h": 33,
+        "copyBytes": 55440,
+        "rimBytes": 0,
+        "bytes": 55440,
+        "rim": false
+       },
+       {
+        "sheet": "power/back",
+        "frames": 12,
+        "key": "34x32",
+        "w": 34,
+        "h": 32,
+        "copyBytes": 52224,
+        "rimBytes": 0,
+        "bytes": 52224,
+        "rim": false
+       },
+       {
+        "sheet": "power/back",
+        "frames": 12,
+        "key": "36x34",
+        "w": 36,
+        "h": 34,
+        "copyBytes": 58752,
+        "rimBytes": 0,
+        "bytes": 58752,
+        "rim": false
+       },
+       {
+        "sheet": "power/front",
+        "frames": 12,
+        "key": "35x33",
+        "w": 35,
+        "h": 33,
+        "copyBytes": 55440,
+        "rimBytes": 0,
+        "bytes": 55440,
+        "rim": false
+       },
+       {
+        "sheet": "power/front",
+        "frames": 12,
+        "key": "34x32",
+        "w": 34,
+        "h": 32,
+        "copyBytes": 52224,
+        "rimBytes": 0,
+        "bytes": 52224,
+        "rim": false
+       },
+       {
+        "sheet": "power/front",
+        "frames": 12,
+        "key": "36x34",
+        "w": 36,
+        "h": 34,
+        "copyBytes": 58752,
+        "rimBytes": 0,
+        "bytes": 58752,
+        "rim": false
+       },
+       {
+        "sheet": "power/side",
+        "frames": 12,
+        "key": "35x33",
+        "w": 35,
+        "h": 33,
+        "copyBytes": 55440,
+        "rimBytes": 0,
+        "bytes": 55440,
+        "rim": false
+       },
+       {
+        "sheet": "power/side",
+        "frames": 12,
+        "key": "34x32",
+        "w": 34,
+        "h": 32,
+        "copyBytes": 52224,
+        "rimBytes": 0,
+        "bytes": 52224,
+        "rim": false
+       },
+       {
+        "sheet": "power/side",
+        "frames": 12,
+        "key": "36x34",
+        "w": 36,
+        "h": 34,
+        "copyBytes": 58752,
+        "rimBytes": 0,
+        "bytes": 58752,
+        "rim": false
+       },
+       {
+        "sheet": "turn/front",
+        "frames": 3,
+        "key": "35x33",
+        "w": 35,
+        "h": 33,
+        "copyBytes": 13860,
+        "rimBytes": 0,
+        "bytes": 13860,
+        "rim": false
+       }
+      ],
+      "sizes": [
+       {
+        "w": 31,
+        "h": 29,
+        "sheets": 2,
+        "bytes": 258912,
+        "rimBytes": 86304,
+        "mb": 0.247,
+        "underTarget": true
+       },
+       {
+        "w": 32,
+        "h": 30,
+        "sheets": 2,
+        "bytes": 276480,
+        "rimBytes": 92160,
+        "mb": 0.264,
+        "underTarget": true
+       },
+       {
+        "w": 33,
+        "h": 31,
+        "sheets": 2,
+        "bytes": 294624,
+        "rimBytes": 98208,
+        "mb": 0.281,
+        "underTarget": true
+       },
+       {
+        "w": 34,
+        "h": 32,
+        "sheets": 9,
+        "bytes": 1462272,
+        "rimBytes": 600576,
+        "mb": 1.395,
+        "underTarget": false
+       },
+       {
+        "w": 35,
+        "h": 33,
+        "sheets": 10,
+        "bytes": 1566180,
+        "rimBytes": 637560,
+        "mb": 1.494,
+        "underTarget": false
+       },
+       {
+        "w": 36,
+        "h": 34,
+        "sheets": 9,
+        "bytes": 1645056,
+        "rimBytes": 675648,
+        "mb": 1.569,
+        "underTarget": false
+       },
+       {
+        "w": 37,
+        "h": 35,
+        "sheets": 2,
+        "bytes": 372960,
+        "rimBytes": 124320,
+        "mb": 0.356,
+        "underTarget": true
+       },
+       {
+        "w": 38,
+        "h": 35,
+        "sheets": 2,
+        "bytes": 383040,
+        "rimBytes": 127680,
+        "mb": 0.365,
+        "underTarget": true
+       },
+       {
+        "w": 39,
+        "h": 36,
+        "sheets": 2,
+        "bytes": 404352,
+        "rimBytes": 134784,
+        "mb": 0.386,
+        "underTarget": true
+       },
+       {
+        "w": 40,
+        "h": 37,
+        "sheets": 2,
+        "bytes": 426240,
+        "rimBytes": 142080,
+        "mb": 0.406,
+        "underTarget": true
+       },
+       {
+        "w": 41,
+        "h": 38,
+        "sheets": 2,
+        "bytes": 448704,
+        "rimBytes": 149568,
+        "mb": 0.428,
+        "underTarget": true
+       },
+       {
+        "w": 42,
+        "h": 39,
+        "sheets": 2,
+        "bytes": 471744,
+        "rimBytes": 157248,
+        "mb": 0.45,
+        "underTarget": true
+       },
+       {
+        "w": 43,
+        "h": 40,
+        "sheets": 2,
+        "bytes": 495360,
+        "rimBytes": 165120,
+        "mb": 0.472,
+        "underTarget": true
+       },
+       {
+        "w": 44,
+        "h": 41,
+        "sheets": 2,
+        "bytes": 519552,
+        "rimBytes": 173184,
+        "mb": 0.495,
+        "underTarget": true
+       }
+      ],
+      "totalBytes": 9025476,
+      "totalMb": 8.607,
+      "rimShare": 37.3,
+      "srcMb": 20.149,
+      "perSizeMb": {
+       "min": 0.247,
+       "median": 0.428,
+       "max": 1.569
+      }
+     },
+     "violet": {
+      "records": 51,
+      "keys": 14,
+      "rows": [
+       {
+        "sheet": "blink/side",
+        "frames": 3,
+        "key": "39x40",
+        "w": 39,
+        "h": 40,
+        "copyBytes": 18720,
+        "rimBytes": 0,
+        "bytes": 18720,
+        "rim": false
+       },
+       {
+        "sheet": "idle/back",
+        "frames": 30,
+        "key": "39x40",
+        "w": 39,
+        "h": 40,
+        "copyBytes": 187200,
+        "rimBytes": 187200,
+        "bytes": 374400,
+        "rim": true
+       },
+       {
+        "sheet": "idle/back",
+        "frames": 30,
+        "key": "38x39",
+        "w": 38,
+        "h": 39,
+        "copyBytes": 177840,
+        "rimBytes": 177840,
+        "bytes": 355680,
+        "rim": true
+       },
+       {
+        "sheet": "idle/back",
+        "frames": 30,
+        "key": "40x41",
+        "w": 40,
+        "h": 41,
+        "copyBytes": 196800,
+        "rimBytes": 196800,
+        "bytes": 393600,
+        "rim": true
+       },
+       {
+        "sheet": "idle/front",
+        "frames": 30,
+        "key": "39x40",
+        "w": 39,
+        "h": 40,
+        "copyBytes": 187200,
+        "rimBytes": 187200,
+        "bytes": 374400,
+        "rim": true
+       },
+       {
+        "sheet": "idle/front",
+        "frames": 30,
+        "key": "38x39",
+        "w": 38,
+        "h": 39,
+        "copyBytes": 177840,
+        "rimBytes": 177840,
+        "bytes": 355680,
+        "rim": true
+       },
+       {
+        "sheet": "idle/front",
+        "frames": 30,
+        "key": "40x41",
+        "w": 40,
+        "h": 41,
+        "copyBytes": 196800,
+        "rimBytes": 196800,
+        "bytes": 393600,
+        "rim": true
+       },
+       {
+        "sheet": "idle/side",
+        "frames": 30,
+        "key": "39x40",
+        "w": 39,
+        "h": 40,
+        "copyBytes": 187200,
+        "rimBytes": 187200,
+        "bytes": 374400,
+        "rim": true
+       },
+       {
+        "sheet": "idle/side",
+        "frames": 30,
+        "key": "38x39",
+        "w": 38,
+        "h": 39,
+        "copyBytes": 177840,
+        "rimBytes": 177840,
+        "bytes": 355680,
+        "rim": true
+       },
+       {
+        "sheet": "idle/side",
+        "frames": 30,
+        "key": "40x41",
+        "w": 40,
+        "h": 41,
+        "copyBytes": 196800,
+        "rimBytes": 196800,
+        "bytes": 393600,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "39x40",
+        "w": 39,
+        "h": 40,
+        "copyBytes": 149760,
+        "rimBytes": 149760,
+        "bytes": 299520,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "31x32",
+        "w": 31,
+        "h": 32,
+        "copyBytes": 95232,
+        "rimBytes": 95232,
+        "bytes": 190464,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "32x33",
+        "w": 32,
+        "h": 33,
+        "copyBytes": 101376,
+        "rimBytes": 101376,
+        "bytes": 202752,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "33x34",
+        "w": 33,
+        "h": 34,
+        "copyBytes": 107712,
+        "rimBytes": 107712,
+        "bytes": 215424,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "34x35",
+        "w": 34,
+        "h": 35,
+        "copyBytes": 114240,
+        "rimBytes": 114240,
+        "bytes": 228480,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "35x36",
+        "w": 35,
+        "h": 36,
+        "copyBytes": 120960,
+        "rimBytes": 120960,
+        "bytes": 241920,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "36x37",
+        "w": 36,
+        "h": 37,
+        "copyBytes": 127872,
+        "rimBytes": 127872,
+        "bytes": 255744,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "37x38",
+        "w": 37,
+        "h": 38,
+        "copyBytes": 134976,
+        "rimBytes": 134976,
+        "bytes": 269952,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "38x39",
+        "w": 38,
+        "h": 39,
+        "copyBytes": 142272,
+        "rimBytes": 142272,
+        "bytes": 284544,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "40x41",
+        "w": 40,
+        "h": 41,
+        "copyBytes": 157440,
+        "rimBytes": 157440,
+        "bytes": 314880,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "41x42",
+        "w": 41,
+        "h": 42,
+        "copyBytes": 165312,
+        "rimBytes": 165312,
+        "bytes": 330624,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "42x43",
+        "w": 42,
+        "h": 43,
+        "copyBytes": 173376,
+        "rimBytes": 173376,
+        "bytes": 346752,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "43x44",
+        "w": 43,
+        "h": 44,
+        "copyBytes": 181632,
+        "rimBytes": 181632,
+        "bytes": 363264,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "44x45",
+        "w": 44,
+        "h": 45,
+        "copyBytes": 190080,
+        "rimBytes": 190080,
+        "bytes": 380160,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "39x40",
+        "w": 39,
+        "h": 40,
+        "copyBytes": 149760,
+        "rimBytes": 149760,
+        "bytes": 299520,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "38x39",
+        "w": 38,
+        "h": 39,
+        "copyBytes": 142272,
+        "rimBytes": 142272,
+        "bytes": 284544,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "40x41",
+        "w": 40,
+        "h": 41,
+        "copyBytes": 157440,
+        "rimBytes": 157440,
+        "bytes": 314880,
+        "rim": true
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "39x40",
+        "w": 39,
+        "h": 40,
+        "copyBytes": 149760,
+        "rimBytes": 149760,
+        "bytes": 299520,
+        "rim": true
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "31x32",
+        "w": 31,
+        "h": 32,
+        "copyBytes": 95232,
+        "rimBytes": 95232,
+        "bytes": 190464,
+        "rim": true
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "32x33",
+        "w": 32,
+        "h": 33,
+        "copyBytes": 101376,
+        "rimBytes": 101376,
+        "bytes": 202752,
+        "rim": true
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "33x34",
+        "w": 33,
+        "h": 34,
+        "copyBytes": 107712,
+        "rimBytes": 107712,
+        "bytes": 215424,
+        "rim": true
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "34x35",
+        "w": 34,
+        "h": 35,
+        "copyBytes": 114240,
+        "rimBytes": 114240,
+        "bytes": 228480,
+        "rim": true
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "35x36",
+        "w": 35,
+        "h": 36,
+        "copyBytes": 120960,
+        "rimBytes": 120960,
+        "bytes": 241920,
+        "rim": true
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "36x37",
+        "w": 36,
+        "h": 37,
+        "copyBytes": 127872,
+        "rimBytes": 127872,
+        "bytes": 255744,
+        "rim": true
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "37x38",
+        "w": 37,
+        "h": 38,
+        "copyBytes": 134976,
+        "rimBytes": 134976,
+        "bytes": 269952,
+        "rim": true
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "38x39",
+        "w": 38,
+        "h": 39,
+        "copyBytes": 142272,
+        "rimBytes": 142272,
+        "bytes": 284544,
+        "rim": true
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "40x41",
+        "w": 40,
+        "h": 41,
+        "copyBytes": 157440,
+        "rimBytes": 157440,
+        "bytes": 314880,
+        "rim": true
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "41x42",
+        "w": 41,
+        "h": 42,
+        "copyBytes": 165312,
+        "rimBytes": 165312,
+        "bytes": 330624,
+        "rim": true
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "42x43",
+        "w": 42,
+        "h": 43,
+        "copyBytes": 173376,
+        "rimBytes": 173376,
+        "bytes": 346752,
+        "rim": true
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "43x44",
+        "w": 43,
+        "h": 44,
+        "copyBytes": 181632,
+        "rimBytes": 181632,
+        "bytes": 363264,
+        "rim": true
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "44x45",
+        "w": 44,
+        "h": 45,
+        "copyBytes": 190080,
+        "rimBytes": 190080,
+        "bytes": 380160,
+        "rim": true
+       },
+       {
+        "sheet": "power/back",
+        "frames": 12,
+        "key": "39x40",
+        "w": 39,
+        "h": 40,
+        "copyBytes": 74880,
+        "rimBytes": 0,
+        "bytes": 74880,
+        "rim": false
+       },
+       {
+        "sheet": "power/back",
+        "frames": 12,
+        "key": "38x39",
+        "w": 38,
+        "h": 39,
+        "copyBytes": 71136,
+        "rimBytes": 0,
+        "bytes": 71136,
+        "rim": false
+       },
+       {
+        "sheet": "power/back",
+        "frames": 12,
+        "key": "40x41",
+        "w": 40,
+        "h": 41,
+        "copyBytes": 78720,
+        "rimBytes": 0,
+        "bytes": 78720,
+        "rim": false
+       },
+       {
+        "sheet": "power/front",
+        "frames": 12,
+        "key": "39x40",
+        "w": 39,
+        "h": 40,
+        "copyBytes": 74880,
+        "rimBytes": 0,
+        "bytes": 74880,
+        "rim": false
+       },
+       {
+        "sheet": "power/front",
+        "frames": 12,
+        "key": "38x39",
+        "w": 38,
+        "h": 39,
+        "copyBytes": 71136,
+        "rimBytes": 0,
+        "bytes": 71136,
+        "rim": false
+       },
+       {
+        "sheet": "power/front",
+        "frames": 12,
+        "key": "40x41",
+        "w": 40,
+        "h": 41,
+        "copyBytes": 78720,
+        "rimBytes": 0,
+        "bytes": 78720,
+        "rim": false
+       },
+       {
+        "sheet": "power/side",
+        "frames": 12,
+        "key": "39x40",
+        "w": 39,
+        "h": 40,
+        "copyBytes": 74880,
+        "rimBytes": 0,
+        "bytes": 74880,
+        "rim": false
+       },
+       {
+        "sheet": "power/side",
+        "frames": 12,
+        "key": "38x39",
+        "w": 38,
+        "h": 39,
+        "copyBytes": 71136,
+        "rimBytes": 0,
+        "bytes": 71136,
+        "rim": false
+       },
+       {
+        "sheet": "power/side",
+        "frames": 12,
+        "key": "40x41",
+        "w": 40,
+        "h": 41,
+        "copyBytes": 78720,
+        "rimBytes": 0,
+        "bytes": 78720,
+        "rim": false
+       },
+       {
+        "sheet": "turn/back",
+        "frames": 3,
+        "key": "39x40",
+        "w": 39,
+        "h": 40,
+        "copyBytes": 18720,
+        "rimBytes": 0,
+        "bytes": 18720,
+        "rim": false
+       }
+      ],
+      "sizes": [
+       {
+        "w": 31,
+        "h": 32,
+        "sheets": 2,
+        "bytes": 380928,
+        "rimBytes": 190464,
+        "mb": 0.363,
+        "underTarget": true
+       },
+       {
+        "w": 32,
+        "h": 33,
+        "sheets": 2,
+        "bytes": 405504,
+        "rimBytes": 202752,
+        "mb": 0.387,
+        "underTarget": true
+       },
+       {
+        "w": 33,
+        "h": 34,
+        "sheets": 2,
+        "bytes": 430848,
+        "rimBytes": 215424,
+        "mb": 0.411,
+        "underTarget": true
+       },
+       {
+        "w": 34,
+        "h": 35,
+        "sheets": 2,
+        "bytes": 456960,
+        "rimBytes": 228480,
+        "mb": 0.436,
+        "underTarget": true
+       },
+       {
+        "w": 35,
+        "h": 36,
+        "sheets": 2,
+        "bytes": 483840,
+        "rimBytes": 241920,
+        "mb": 0.461,
+        "underTarget": true
+       },
+       {
+        "w": 36,
+        "h": 37,
+        "sheets": 2,
+        "bytes": 511488,
+        "rimBytes": 255744,
+        "mb": 0.488,
+        "underTarget": true
+       },
+       {
+        "w": 37,
+        "h": 38,
+        "sheets": 2,
+        "bytes": 539904,
+        "rimBytes": 269952,
+        "mb": 0.515,
+        "underTarget": true
+       },
+       {
+        "w": 38,
+        "h": 39,
+        "sheets": 9,
+        "bytes": 2134080,
+        "rimBytes": 960336,
+        "mb": 2.035,
+        "underTarget": false
+       },
+       {
+        "w": 39,
+        "h": 40,
+        "sheets": 11,
+        "bytes": 2283840,
+        "rimBytes": 1010880,
+        "mb": 2.178,
+        "underTarget": false
+       },
+       {
+        "w": 40,
+        "h": 41,
+        "sheets": 9,
+        "bytes": 2361600,
+        "rimBytes": 1062720,
+        "mb": 2.252,
+        "underTarget": false
+       },
+       {
+        "w": 41,
+        "h": 42,
+        "sheets": 2,
+        "bytes": 661248,
+        "rimBytes": 330624,
+        "mb": 0.631,
+        "underTarget": true
+       },
+       {
+        "w": 42,
+        "h": 43,
+        "sheets": 2,
+        "bytes": 693504,
+        "rimBytes": 346752,
+        "mb": 0.661,
+        "underTarget": true
+       },
+       {
+        "w": 43,
+        "h": 44,
+        "sheets": 2,
+        "bytes": 726528,
+        "rimBytes": 363264,
+        "mb": 0.693,
+        "underTarget": true
+       },
+       {
+        "w": 44,
+        "h": 45,
+        "sheets": 2,
+        "bytes": 760320,
+        "rimBytes": 380160,
+        "mb": 0.725,
+        "underTarget": true
+       }
+      ],
+      "totalBytes": 12830592,
+      "totalMb": 12.236,
+      "rimShare": 47.2,
+      "srcMb": 22.308,
+      "perSizeMb": {
+       "min": 0.363,
+       "median": 0.631,
+       "max": 2.252
+      }
+     }
+    },
+    "totalBytes": 21856068,
+    "totalMb": 20.844,
+    "censusMb": 16.16,
+    "censusMatch": false,
+    "meanPerFigureMb": 10.422,
+    "sixFigureMb": 62.531,
+    "budgetMb": 60,
+    "perFigureBudgetMb": 10,
+    "underBudget": false,
+    "population": "beforePlay"
+   },
+   "ABefore": {
+    "figures": {
+     "cyan": {
+      "records": 50,
+      "keys": 14,
+      "rows": [
+       {
+        "sheet": "idle/back",
+        "frames": 30,
+        "key": "35x33",
+        "w": 35,
+        "h": 33,
+        "copyBytes": 138600,
+        "rimBytes": 138600,
+        "bytes": 277200,
+        "rim": true
+       },
+       {
+        "sheet": "idle/back",
+        "frames": 30,
+        "key": "34x32",
+        "w": 34,
+        "h": 32,
+        "copyBytes": 130560,
+        "rimBytes": 130560,
+        "bytes": 261120,
+        "rim": true
+       },
+       {
+        "sheet": "idle/back",
+        "frames": 30,
+        "key": "36x34",
+        "w": 36,
+        "h": 34,
+        "copyBytes": 146880,
+        "rimBytes": 146880,
+        "bytes": 293760,
+        "rim": true
+       },
+       {
+        "sheet": "idle/front",
+        "frames": 30,
+        "key": "35x33",
+        "w": 35,
+        "h": 33,
+        "copyBytes": 138600,
+        "rimBytes": 138600,
+        "bytes": 277200,
+        "rim": true
+       },
+       {
+        "sheet": "idle/front",
+        "frames": 30,
+        "key": "34x32",
+        "w": 34,
+        "h": 32,
+        "copyBytes": 130560,
+        "rimBytes": 130560,
+        "bytes": 261120,
+        "rim": true
+       },
+       {
+        "sheet": "idle/front",
+        "frames": 30,
+        "key": "36x34",
+        "w": 36,
+        "h": 34,
+        "copyBytes": 146880,
+        "rimBytes": 146880,
+        "bytes": 293760,
+        "rim": true
+       },
+       {
+        "sheet": "idle/side",
+        "frames": 30,
+        "key": "35x33",
+        "w": 35,
+        "h": 33,
+        "copyBytes": 138600,
+        "rimBytes": 138600,
+        "bytes": 277200,
+        "rim": true
+       },
+       {
+        "sheet": "idle/side",
+        "frames": 30,
+        "key": "34x32",
+        "w": 34,
+        "h": 32,
+        "copyBytes": 130560,
+        "rimBytes": 130560,
+        "bytes": 261120,
+        "rim": true
+       },
+       {
+        "sheet": "idle/side",
+        "frames": 30,
+        "key": "36x34",
+        "w": 36,
+        "h": 34,
+        "copyBytes": 146880,
+        "rimBytes": 146880,
+        "bytes": 293760,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "35x33",
+        "w": 35,
+        "h": 33,
+        "copyBytes": 110880,
+        "rimBytes": 110880,
+        "bytes": 221760,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "34x32",
+        "w": 34,
+        "h": 32,
+        "copyBytes": 104448,
+        "rimBytes": 104448,
+        "bytes": 208896,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "36x34",
+        "w": 36,
+        "h": 34,
+        "copyBytes": 117504,
+        "rimBytes": 117504,
+        "bytes": 235008,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "35x33",
+        "w": 35,
+        "h": 33,
+        "copyBytes": 110880,
+        "rimBytes": 110880,
+        "bytes": 221760,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "31x29",
+        "w": 31,
+        "h": 29,
+        "copyBytes": 86304,
+        "rimBytes": 86304,
+        "bytes": 172608,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "32x30",
+        "w": 32,
+        "h": 30,
+        "copyBytes": 92160,
+        "rimBytes": 92160,
+        "bytes": 184320,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "33x31",
+        "w": 33,
+        "h": 31,
+        "copyBytes": 98208,
+        "rimBytes": 98208,
+        "bytes": 196416,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "34x32",
+        "w": 34,
+        "h": 32,
+        "copyBytes": 104448,
+        "rimBytes": 104448,
+        "bytes": 208896,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "36x34",
+        "w": 36,
+        "h": 34,
+        "copyBytes": 117504,
+        "rimBytes": 117504,
+        "bytes": 235008,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "37x35",
+        "w": 37,
+        "h": 35,
+        "copyBytes": 124320,
+        "rimBytes": 124320,
+        "bytes": 248640,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "38x35",
+        "w": 38,
+        "h": 35,
+        "copyBytes": 127680,
+        "rimBytes": 127680,
+        "bytes": 255360,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "39x36",
+        "w": 39,
+        "h": 36,
+        "copyBytes": 134784,
+        "rimBytes": 134784,
+        "bytes": 269568,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "40x37",
+        "w": 40,
+        "h": 37,
+        "copyBytes": 142080,
+        "rimBytes": 142080,
+        "bytes": 284160,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "41x38",
+        "w": 41,
+        "h": 38,
+        "copyBytes": 149568,
+        "rimBytes": 149568,
+        "bytes": 299136,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "42x39",
+        "w": 42,
+        "h": 39,
+        "copyBytes": 157248,
+        "rimBytes": 157248,
+        "bytes": 314496,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "43x40",
+        "w": 43,
+        "h": 40,
+        "copyBytes": 165120,
+        "rimBytes": 165120,
+        "bytes": 330240,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "44x41",
+        "w": 44,
+        "h": 41,
+        "copyBytes": 173184,
+        "rimBytes": 173184,
+        "bytes": 346368,
+        "rim": true
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "35x33",
+        "w": 35,
+        "h": 33,
+        "copyBytes": 110880,
+        "rimBytes": 0,
+        "bytes": 110880,
+        "rim": false
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "31x29",
+        "w": 31,
+        "h": 29,
+        "copyBytes": 86304,
+        "rimBytes": 0,
+        "bytes": 86304,
+        "rim": false
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "32x30",
+        "w": 32,
+        "h": 30,
+        "copyBytes": 92160,
+        "rimBytes": 0,
+        "bytes": 92160,
+        "rim": false
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "33x31",
+        "w": 33,
+        "h": 31,
+        "copyBytes": 98208,
+        "rimBytes": 0,
+        "bytes": 98208,
+        "rim": false
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "34x32",
+        "w": 34,
+        "h": 32,
+        "copyBytes": 104448,
+        "rimBytes": 0,
+        "bytes": 104448,
+        "rim": false
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "36x34",
+        "w": 36,
+        "h": 34,
+        "copyBytes": 117504,
+        "rimBytes": 0,
+        "bytes": 117504,
+        "rim": false
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "37x35",
+        "w": 37,
+        "h": 35,
+        "copyBytes": 124320,
+        "rimBytes": 0,
+        "bytes": 124320,
+        "rim": false
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "38x35",
+        "w": 38,
+        "h": 35,
+        "copyBytes": 127680,
+        "rimBytes": 0,
+        "bytes": 127680,
+        "rim": false
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "39x36",
+        "w": 39,
+        "h": 36,
+        "copyBytes": 134784,
+        "rimBytes": 0,
+        "bytes": 134784,
+        "rim": false
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "40x37",
+        "w": 40,
+        "h": 37,
+        "copyBytes": 142080,
+        "rimBytes": 0,
+        "bytes": 142080,
+        "rim": false
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "41x38",
+        "w": 41,
+        "h": 38,
+        "copyBytes": 149568,
+        "rimBytes": 0,
+        "bytes": 149568,
+        "rim": false
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "42x39",
+        "w": 42,
+        "h": 39,
+        "copyBytes": 157248,
+        "rimBytes": 0,
+        "bytes": 157248,
+        "rim": false
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "43x40",
+        "w": 43,
+        "h": 40,
+        "copyBytes": 165120,
+        "rimBytes": 0,
+        "bytes": 165120,
+        "rim": false
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "44x41",
+        "w": 44,
+        "h": 41,
+        "copyBytes": 173184,
+        "rimBytes": 0,
+        "bytes": 173184,
+        "rim": false
+       },
+       {
+        "sheet": "power/back",
+        "frames": 12,
+        "key": "35x33",
+        "w": 35,
+        "h": 33,
+        "copyBytes": 55440,
+        "rimBytes": 0,
+        "bytes": 55440,
+        "rim": false
+       },
+       {
+        "sheet": "power/back",
+        "frames": 12,
+        "key": "34x32",
+        "w": 34,
+        "h": 32,
+        "copyBytes": 52224,
+        "rimBytes": 0,
+        "bytes": 52224,
+        "rim": false
+       },
+       {
+        "sheet": "power/back",
+        "frames": 12,
+        "key": "36x34",
+        "w": 36,
+        "h": 34,
+        "copyBytes": 58752,
+        "rimBytes": 0,
+        "bytes": 58752,
+        "rim": false
+       },
+       {
+        "sheet": "power/front",
+        "frames": 12,
+        "key": "35x33",
+        "w": 35,
+        "h": 33,
+        "copyBytes": 55440,
+        "rimBytes": 0,
+        "bytes": 55440,
+        "rim": false
+       },
+       {
+        "sheet": "power/front",
+        "frames": 12,
+        "key": "34x32",
+        "w": 34,
+        "h": 32,
+        "copyBytes": 52224,
+        "rimBytes": 0,
+        "bytes": 52224,
+        "rim": false
+       },
+       {
+        "sheet": "power/front",
+        "frames": 12,
+        "key": "36x34",
+        "w": 36,
+        "h": 34,
+        "copyBytes": 58752,
+        "rimBytes": 0,
+        "bytes": 58752,
+        "rim": false
+       },
+       {
+        "sheet": "power/side",
+        "frames": 12,
+        "key": "35x33",
+        "w": 35,
+        "h": 33,
+        "copyBytes": 55440,
+        "rimBytes": 0,
+        "bytes": 55440,
+        "rim": false
+       },
+       {
+        "sheet": "power/side",
+        "frames": 12,
+        "key": "34x32",
+        "w": 34,
+        "h": 32,
+        "copyBytes": 52224,
+        "rimBytes": 0,
+        "bytes": 52224,
+        "rim": false
+       },
+       {
+        "sheet": "power/side",
+        "frames": 12,
+        "key": "36x34",
+        "w": 36,
+        "h": 34,
+        "copyBytes": 58752,
+        "rimBytes": 0,
+        "bytes": 58752,
+        "rim": false
+       },
+       {
+        "sheet": "turn/front",
+        "frames": 3,
+        "key": "35x33",
+        "w": 35,
+        "h": 33,
+        "copyBytes": 13860,
+        "rimBytes": 0,
+        "bytes": 13860,
+        "rim": false
+       }
+      ],
+      "sizes": [
+       {
+        "w": 31,
+        "h": 29,
+        "sheets": 2,
+        "bytes": 258912,
+        "rimBytes": 86304,
+        "mb": 0.247,
+        "underTarget": true
+       },
+       {
+        "w": 32,
+        "h": 30,
+        "sheets": 2,
+        "bytes": 276480,
+        "rimBytes": 92160,
+        "mb": 0.264,
+        "underTarget": true
+       },
+       {
+        "w": 33,
+        "h": 31,
+        "sheets": 2,
+        "bytes": 294624,
+        "rimBytes": 98208,
+        "mb": 0.281,
+        "underTarget": true
+       },
+       {
+        "w": 34,
+        "h": 32,
+        "sheets": 9,
+        "bytes": 1462272,
+        "rimBytes": 600576,
+        "mb": 1.395,
+        "underTarget": false
+       },
+       {
+        "w": 35,
+        "h": 33,
+        "sheets": 10,
+        "bytes": 1566180,
+        "rimBytes": 637560,
+        "mb": 1.494,
+        "underTarget": false
+       },
+       {
+        "w": 36,
+        "h": 34,
+        "sheets": 9,
+        "bytes": 1645056,
+        "rimBytes": 675648,
+        "mb": 1.569,
+        "underTarget": false
+       },
+       {
+        "w": 37,
+        "h": 35,
+        "sheets": 2,
+        "bytes": 372960,
+        "rimBytes": 124320,
+        "mb": 0.356,
+        "underTarget": true
+       },
+       {
+        "w": 38,
+        "h": 35,
+        "sheets": 2,
+        "bytes": 383040,
+        "rimBytes": 127680,
+        "mb": 0.365,
+        "underTarget": true
+       },
+       {
+        "w": 39,
+        "h": 36,
+        "sheets": 2,
+        "bytes": 404352,
+        "rimBytes": 134784,
+        "mb": 0.386,
+        "underTarget": true
+       },
+       {
+        "w": 40,
+        "h": 37,
+        "sheets": 2,
+        "bytes": 426240,
+        "rimBytes": 142080,
+        "mb": 0.406,
+        "underTarget": true
+       },
+       {
+        "w": 41,
+        "h": 38,
+        "sheets": 2,
+        "bytes": 448704,
+        "rimBytes": 149568,
+        "mb": 0.428,
+        "underTarget": true
+       },
+       {
+        "w": 42,
+        "h": 39,
+        "sheets": 2,
+        "bytes": 471744,
+        "rimBytes": 157248,
+        "mb": 0.45,
+        "underTarget": true
+       },
+       {
+        "w": 43,
+        "h": 40,
+        "sheets": 2,
+        "bytes": 495360,
+        "rimBytes": 165120,
+        "mb": 0.472,
+        "underTarget": true
+       },
+       {
+        "w": 44,
+        "h": 41,
+        "sheets": 2,
+        "bytes": 519552,
+        "rimBytes": 173184,
+        "mb": 0.495,
+        "underTarget": true
+       }
+      ],
+      "totalBytes": 9025476,
+      "totalMb": 8.607,
+      "rimShare": 37.3,
+      "srcMb": 20.149,
+      "perSizeMb": {
+       "min": 0.247,
+       "median": 0.428,
+       "max": 1.569
+      }
+     },
+     "violet": {
+      "records": 51,
+      "keys": 14,
+      "rows": [
+       {
+        "sheet": "blink/side",
+        "frames": 3,
+        "key": "39x40",
+        "w": 39,
+        "h": 40,
+        "copyBytes": 18720,
+        "rimBytes": 0,
+        "bytes": 18720,
+        "rim": false
+       },
+       {
+        "sheet": "idle/back",
+        "frames": 30,
+        "key": "39x40",
+        "w": 39,
+        "h": 40,
+        "copyBytes": 187200,
+        "rimBytes": 187200,
+        "bytes": 374400,
+        "rim": true
+       },
+       {
+        "sheet": "idle/back",
+        "frames": 30,
+        "key": "38x39",
+        "w": 38,
+        "h": 39,
+        "copyBytes": 177840,
+        "rimBytes": 177840,
+        "bytes": 355680,
+        "rim": true
+       },
+       {
+        "sheet": "idle/back",
+        "frames": 30,
+        "key": "40x41",
+        "w": 40,
+        "h": 41,
+        "copyBytes": 196800,
+        "rimBytes": 196800,
+        "bytes": 393600,
+        "rim": true
+       },
+       {
+        "sheet": "idle/front",
+        "frames": 30,
+        "key": "39x40",
+        "w": 39,
+        "h": 40,
+        "copyBytes": 187200,
+        "rimBytes": 187200,
+        "bytes": 374400,
+        "rim": true
+       },
+       {
+        "sheet": "idle/front",
+        "frames": 30,
+        "key": "38x39",
+        "w": 38,
+        "h": 39,
+        "copyBytes": 177840,
+        "rimBytes": 177840,
+        "bytes": 355680,
+        "rim": true
+       },
+       {
+        "sheet": "idle/front",
+        "frames": 30,
+        "key": "40x41",
+        "w": 40,
+        "h": 41,
+        "copyBytes": 196800,
+        "rimBytes": 196800,
+        "bytes": 393600,
+        "rim": true
+       },
+       {
+        "sheet": "idle/side",
+        "frames": 30,
+        "key": "39x40",
+        "w": 39,
+        "h": 40,
+        "copyBytes": 187200,
+        "rimBytes": 187200,
+        "bytes": 374400,
+        "rim": true
+       },
+       {
+        "sheet": "idle/side",
+        "frames": 30,
+        "key": "38x39",
+        "w": 38,
+        "h": 39,
+        "copyBytes": 177840,
+        "rimBytes": 177840,
+        "bytes": 355680,
+        "rim": true
+       },
+       {
+        "sheet": "idle/side",
+        "frames": 30,
+        "key": "40x41",
+        "w": 40,
+        "h": 41,
+        "copyBytes": 196800,
+        "rimBytes": 196800,
+        "bytes": 393600,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "39x40",
+        "w": 39,
+        "h": 40,
+        "copyBytes": 149760,
+        "rimBytes": 149760,
+        "bytes": 299520,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "31x32",
+        "w": 31,
+        "h": 32,
+        "copyBytes": 95232,
+        "rimBytes": 95232,
+        "bytes": 190464,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "32x33",
+        "w": 32,
+        "h": 33,
+        "copyBytes": 101376,
+        "rimBytes": 101376,
+        "bytes": 202752,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "33x34",
+        "w": 33,
+        "h": 34,
+        "copyBytes": 107712,
+        "rimBytes": 107712,
+        "bytes": 215424,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "34x35",
+        "w": 34,
+        "h": 35,
+        "copyBytes": 114240,
+        "rimBytes": 114240,
+        "bytes": 228480,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "35x36",
+        "w": 35,
+        "h": 36,
+        "copyBytes": 120960,
+        "rimBytes": 120960,
+        "bytes": 241920,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "36x37",
+        "w": 36,
+        "h": 37,
+        "copyBytes": 127872,
+        "rimBytes": 127872,
+        "bytes": 255744,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "37x38",
+        "w": 37,
+        "h": 38,
+        "copyBytes": 134976,
+        "rimBytes": 134976,
+        "bytes": 269952,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "38x39",
+        "w": 38,
+        "h": 39,
+        "copyBytes": 142272,
+        "rimBytes": 142272,
+        "bytes": 284544,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "40x41",
+        "w": 40,
+        "h": 41,
+        "copyBytes": 157440,
+        "rimBytes": 157440,
+        "bytes": 314880,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "41x42",
+        "w": 41,
+        "h": 42,
+        "copyBytes": 165312,
+        "rimBytes": 165312,
+        "bytes": 330624,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "42x43",
+        "w": 42,
+        "h": 43,
+        "copyBytes": 173376,
+        "rimBytes": 173376,
+        "bytes": 346752,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "43x44",
+        "w": 43,
+        "h": 44,
+        "copyBytes": 181632,
+        "rimBytes": 181632,
+        "bytes": 363264,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "44x45",
+        "w": 44,
+        "h": 45,
+        "copyBytes": 190080,
+        "rimBytes": 190080,
+        "bytes": 380160,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "39x40",
+        "w": 39,
+        "h": 40,
+        "copyBytes": 149760,
+        "rimBytes": 149760,
+        "bytes": 299520,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "38x39",
+        "w": 38,
+        "h": 39,
+        "copyBytes": 142272,
+        "rimBytes": 142272,
+        "bytes": 284544,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "40x41",
+        "w": 40,
+        "h": 41,
+        "copyBytes": 157440,
+        "rimBytes": 157440,
+        "bytes": 314880,
+        "rim": true
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "39x40",
+        "w": 39,
+        "h": 40,
+        "copyBytes": 149760,
+        "rimBytes": 149760,
+        "bytes": 299520,
+        "rim": true
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "31x32",
+        "w": 31,
+        "h": 32,
+        "copyBytes": 95232,
+        "rimBytes": 95232,
+        "bytes": 190464,
+        "rim": true
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "32x33",
+        "w": 32,
+        "h": 33,
+        "copyBytes": 101376,
+        "rimBytes": 101376,
+        "bytes": 202752,
+        "rim": true
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "33x34",
+        "w": 33,
+        "h": 34,
+        "copyBytes": 107712,
+        "rimBytes": 107712,
+        "bytes": 215424,
+        "rim": true
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "34x35",
+        "w": 34,
+        "h": 35,
+        "copyBytes": 114240,
+        "rimBytes": 114240,
+        "bytes": 228480,
+        "rim": true
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "35x36",
+        "w": 35,
+        "h": 36,
+        "copyBytes": 120960,
+        "rimBytes": 120960,
+        "bytes": 241920,
+        "rim": true
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "36x37",
+        "w": 36,
+        "h": 37,
+        "copyBytes": 127872,
+        "rimBytes": 127872,
+        "bytes": 255744,
+        "rim": true
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "37x38",
+        "w": 37,
+        "h": 38,
+        "copyBytes": 134976,
+        "rimBytes": 134976,
+        "bytes": 269952,
+        "rim": true
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "38x39",
+        "w": 38,
+        "h": 39,
+        "copyBytes": 142272,
+        "rimBytes": 142272,
+        "bytes": 284544,
+        "rim": true
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "40x41",
+        "w": 40,
+        "h": 41,
+        "copyBytes": 157440,
+        "rimBytes": 157440,
+        "bytes": 314880,
+        "rim": true
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "41x42",
+        "w": 41,
+        "h": 42,
+        "copyBytes": 165312,
+        "rimBytes": 165312,
+        "bytes": 330624,
+        "rim": true
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "42x43",
+        "w": 42,
+        "h": 43,
+        "copyBytes": 173376,
+        "rimBytes": 173376,
+        "bytes": 346752,
+        "rim": true
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "43x44",
+        "w": 43,
+        "h": 44,
+        "copyBytes": 181632,
+        "rimBytes": 181632,
+        "bytes": 363264,
+        "rim": true
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "44x45",
+        "w": 44,
+        "h": 45,
+        "copyBytes": 190080,
+        "rimBytes": 190080,
+        "bytes": 380160,
+        "rim": true
+       },
+       {
+        "sheet": "power/back",
+        "frames": 12,
+        "key": "39x40",
+        "w": 39,
+        "h": 40,
+        "copyBytes": 74880,
+        "rimBytes": 0,
+        "bytes": 74880,
+        "rim": false
+       },
+       {
+        "sheet": "power/back",
+        "frames": 12,
+        "key": "38x39",
+        "w": 38,
+        "h": 39,
+        "copyBytes": 71136,
+        "rimBytes": 0,
+        "bytes": 71136,
+        "rim": false
+       },
+       {
+        "sheet": "power/back",
+        "frames": 12,
+        "key": "40x41",
+        "w": 40,
+        "h": 41,
+        "copyBytes": 78720,
+        "rimBytes": 0,
+        "bytes": 78720,
+        "rim": false
+       },
+       {
+        "sheet": "power/front",
+        "frames": 12,
+        "key": "39x40",
+        "w": 39,
+        "h": 40,
+        "copyBytes": 74880,
+        "rimBytes": 0,
+        "bytes": 74880,
+        "rim": false
+       },
+       {
+        "sheet": "power/front",
+        "frames": 12,
+        "key": "38x39",
+        "w": 38,
+        "h": 39,
+        "copyBytes": 71136,
+        "rimBytes": 0,
+        "bytes": 71136,
+        "rim": false
+       },
+       {
+        "sheet": "power/front",
+        "frames": 12,
+        "key": "40x41",
+        "w": 40,
+        "h": 41,
+        "copyBytes": 78720,
+        "rimBytes": 0,
+        "bytes": 78720,
+        "rim": false
+       },
+       {
+        "sheet": "power/side",
+        "frames": 12,
+        "key": "39x40",
+        "w": 39,
+        "h": 40,
+        "copyBytes": 74880,
+        "rimBytes": 0,
+        "bytes": 74880,
+        "rim": false
+       },
+       {
+        "sheet": "power/side",
+        "frames": 12,
+        "key": "38x39",
+        "w": 38,
+        "h": 39,
+        "copyBytes": 71136,
+        "rimBytes": 0,
+        "bytes": 71136,
+        "rim": false
+       },
+       {
+        "sheet": "power/side",
+        "frames": 12,
+        "key": "40x41",
+        "w": 40,
+        "h": 41,
+        "copyBytes": 78720,
+        "rimBytes": 0,
+        "bytes": 78720,
+        "rim": false
+       },
+       {
+        "sheet": "turn/back",
+        "frames": 3,
+        "key": "39x40",
+        "w": 39,
+        "h": 40,
+        "copyBytes": 18720,
+        "rimBytes": 0,
+        "bytes": 18720,
+        "rim": false
+       }
+      ],
+      "sizes": [
+       {
+        "w": 31,
+        "h": 32,
+        "sheets": 2,
+        "bytes": 380928,
+        "rimBytes": 190464,
+        "mb": 0.363,
+        "underTarget": true
+       },
+       {
+        "w": 32,
+        "h": 33,
+        "sheets": 2,
+        "bytes": 405504,
+        "rimBytes": 202752,
+        "mb": 0.387,
+        "underTarget": true
+       },
+       {
+        "w": 33,
+        "h": 34,
+        "sheets": 2,
+        "bytes": 430848,
+        "rimBytes": 215424,
+        "mb": 0.411,
+        "underTarget": true
+       },
+       {
+        "w": 34,
+        "h": 35,
+        "sheets": 2,
+        "bytes": 456960,
+        "rimBytes": 228480,
+        "mb": 0.436,
+        "underTarget": true
+       },
+       {
+        "w": 35,
+        "h": 36,
+        "sheets": 2,
+        "bytes": 483840,
+        "rimBytes": 241920,
+        "mb": 0.461,
+        "underTarget": true
+       },
+       {
+        "w": 36,
+        "h": 37,
+        "sheets": 2,
+        "bytes": 511488,
+        "rimBytes": 255744,
+        "mb": 0.488,
+        "underTarget": true
+       },
+       {
+        "w": 37,
+        "h": 38,
+        "sheets": 2,
+        "bytes": 539904,
+        "rimBytes": 269952,
+        "mb": 0.515,
+        "underTarget": true
+       },
+       {
+        "w": 38,
+        "h": 39,
+        "sheets": 9,
+        "bytes": 2134080,
+        "rimBytes": 960336,
+        "mb": 2.035,
+        "underTarget": false
+       },
+       {
+        "w": 39,
+        "h": 40,
+        "sheets": 11,
+        "bytes": 2283840,
+        "rimBytes": 1010880,
+        "mb": 2.178,
+        "underTarget": false
+       },
+       {
+        "w": 40,
+        "h": 41,
+        "sheets": 9,
+        "bytes": 2361600,
+        "rimBytes": 1062720,
+        "mb": 2.252,
+        "underTarget": false
+       },
+       {
+        "w": 41,
+        "h": 42,
+        "sheets": 2,
+        "bytes": 661248,
+        "rimBytes": 330624,
+        "mb": 0.631,
+        "underTarget": true
+       },
+       {
+        "w": 42,
+        "h": 43,
+        "sheets": 2,
+        "bytes": 693504,
+        "rimBytes": 346752,
+        "mb": 0.661,
+        "underTarget": true
+       },
+       {
+        "w": 43,
+        "h": 44,
+        "sheets": 2,
+        "bytes": 726528,
+        "rimBytes": 363264,
+        "mb": 0.693,
+        "underTarget": true
+       },
+       {
+        "w": 44,
+        "h": 45,
+        "sheets": 2,
+        "bytes": 760320,
+        "rimBytes": 380160,
+        "mb": 0.725,
+        "underTarget": true
+       }
+      ],
+      "totalBytes": 12830592,
+      "totalMb": 12.236,
+      "rimShare": 47.2,
+      "srcMb": 22.308,
+      "perSizeMb": {
+       "min": 0.363,
+       "median": 0.631,
+       "max": 2.252
+      }
+     }
+    },
+    "totalBytes": 21856068,
+    "totalMb": 20.844,
+    "censusMb": 16.16,
+    "censusMatch": false,
+    "meanPerFigureMb": 10.422,
+    "sixFigureMb": 62.531,
+    "budgetMb": 60,
+    "perFigureBudgetMb": 10,
+    "underBudget": false
+   },
+   "AAfter": {
+    "figures": {
+     "cyan": {
+      "records": 52,
+      "keys": 14,
+      "rows": [
+       {
+        "sheet": "blink/front",
+        "frames": 3,
+        "key": "36x34",
+        "w": 36,
+        "h": 34,
+        "copyBytes": 14688,
+        "rimBytes": 0,
+        "bytes": 14688,
+        "rim": false
+       },
+       {
+        "sheet": "blink/side",
+        "frames": 3,
+        "key": "36x34",
+        "w": 36,
+        "h": 34,
+        "copyBytes": 14688,
+        "rimBytes": 0,
+        "bytes": 14688,
+        "rim": false
+       },
+       {
+        "sheet": "idle/back",
+        "frames": 30,
+        "key": "35x33",
+        "w": 35,
+        "h": 33,
+        "copyBytes": 138600,
+        "rimBytes": 138600,
+        "bytes": 277200,
+        "rim": true
+       },
+       {
+        "sheet": "idle/back",
+        "frames": 30,
+        "key": "34x32",
+        "w": 34,
+        "h": 32,
+        "copyBytes": 130560,
+        "rimBytes": 130560,
+        "bytes": 261120,
+        "rim": true
+       },
+       {
+        "sheet": "idle/back",
+        "frames": 30,
+        "key": "36x34",
+        "w": 36,
+        "h": 34,
+        "copyBytes": 146880,
+        "rimBytes": 146880,
+        "bytes": 293760,
+        "rim": true
+       },
+       {
+        "sheet": "idle/front",
+        "frames": 30,
+        "key": "35x33",
+        "w": 35,
+        "h": 33,
+        "copyBytes": 138600,
+        "rimBytes": 138600,
+        "bytes": 277200,
+        "rim": true
+       },
+       {
+        "sheet": "idle/front",
+        "frames": 30,
+        "key": "34x32",
+        "w": 34,
+        "h": 32,
+        "copyBytes": 130560,
+        "rimBytes": 130560,
+        "bytes": 261120,
+        "rim": true
+       },
+       {
+        "sheet": "idle/front",
+        "frames": 30,
+        "key": "36x34",
+        "w": 36,
+        "h": 34,
+        "copyBytes": 146880,
+        "rimBytes": 146880,
+        "bytes": 293760,
+        "rim": true
+       },
+       {
+        "sheet": "idle/side",
+        "frames": 30,
+        "key": "35x33",
+        "w": 35,
+        "h": 33,
+        "copyBytes": 138600,
+        "rimBytes": 138600,
+        "bytes": 277200,
+        "rim": true
+       },
+       {
+        "sheet": "idle/side",
+        "frames": 30,
+        "key": "34x32",
+        "w": 34,
+        "h": 32,
+        "copyBytes": 130560,
+        "rimBytes": 130560,
+        "bytes": 261120,
+        "rim": true
+       },
+       {
+        "sheet": "idle/side",
+        "frames": 30,
+        "key": "36x34",
+        "w": 36,
+        "h": 34,
+        "copyBytes": 146880,
+        "rimBytes": 146880,
+        "bytes": 293760,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "35x33",
+        "w": 35,
+        "h": 33,
+        "copyBytes": 110880,
+        "rimBytes": 110880,
+        "bytes": 221760,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "34x32",
+        "w": 34,
+        "h": 32,
+        "copyBytes": 104448,
+        "rimBytes": 104448,
+        "bytes": 208896,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "36x34",
+        "w": 36,
+        "h": 34,
+        "copyBytes": 117504,
+        "rimBytes": 117504,
+        "bytes": 235008,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "35x33",
+        "w": 35,
+        "h": 33,
+        "copyBytes": 110880,
+        "rimBytes": 110880,
+        "bytes": 221760,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "31x29",
+        "w": 31,
+        "h": 29,
+        "copyBytes": 86304,
+        "rimBytes": 86304,
+        "bytes": 172608,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "32x30",
+        "w": 32,
+        "h": 30,
+        "copyBytes": 92160,
+        "rimBytes": 92160,
+        "bytes": 184320,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "33x31",
+        "w": 33,
+        "h": 31,
+        "copyBytes": 98208,
+        "rimBytes": 98208,
+        "bytes": 196416,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "34x32",
+        "w": 34,
+        "h": 32,
+        "copyBytes": 104448,
+        "rimBytes": 104448,
+        "bytes": 208896,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "36x34",
+        "w": 36,
+        "h": 34,
+        "copyBytes": 117504,
+        "rimBytes": 117504,
+        "bytes": 235008,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "37x35",
+        "w": 37,
+        "h": 35,
+        "copyBytes": 124320,
+        "rimBytes": 124320,
+        "bytes": 248640,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "38x35",
+        "w": 38,
+        "h": 35,
+        "copyBytes": 127680,
+        "rimBytes": 127680,
+        "bytes": 255360,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "39x36",
+        "w": 39,
+        "h": 36,
+        "copyBytes": 134784,
+        "rimBytes": 134784,
+        "bytes": 269568,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "40x37",
+        "w": 40,
+        "h": 37,
+        "copyBytes": 142080,
+        "rimBytes": 142080,
+        "bytes": 284160,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "41x38",
+        "w": 41,
+        "h": 38,
+        "copyBytes": 149568,
+        "rimBytes": 149568,
+        "bytes": 299136,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "42x39",
+        "w": 42,
+        "h": 39,
+        "copyBytes": 157248,
+        "rimBytes": 157248,
+        "bytes": 314496,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "43x40",
+        "w": 43,
+        "h": 40,
+        "copyBytes": 165120,
+        "rimBytes": 165120,
+        "bytes": 330240,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "44x41",
+        "w": 44,
+        "h": 41,
+        "copyBytes": 173184,
+        "rimBytes": 173184,
+        "bytes": 346368,
+        "rim": true
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "35x33",
+        "w": 35,
+        "h": 33,
+        "copyBytes": 110880,
+        "rimBytes": 0,
+        "bytes": 110880,
+        "rim": false
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "31x29",
+        "w": 31,
+        "h": 29,
+        "copyBytes": 86304,
+        "rimBytes": 0,
+        "bytes": 86304,
+        "rim": false
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "32x30",
+        "w": 32,
+        "h": 30,
+        "copyBytes": 92160,
+        "rimBytes": 0,
+        "bytes": 92160,
+        "rim": false
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "33x31",
+        "w": 33,
+        "h": 31,
+        "copyBytes": 98208,
+        "rimBytes": 0,
+        "bytes": 98208,
+        "rim": false
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "34x32",
+        "w": 34,
+        "h": 32,
+        "copyBytes": 104448,
+        "rimBytes": 0,
+        "bytes": 104448,
+        "rim": false
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "36x34",
+        "w": 36,
+        "h": 34,
+        "copyBytes": 117504,
+        "rimBytes": 0,
+        "bytes": 117504,
+        "rim": false
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "37x35",
+        "w": 37,
+        "h": 35,
+        "copyBytes": 124320,
+        "rimBytes": 0,
+        "bytes": 124320,
+        "rim": false
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "38x35",
+        "w": 38,
+        "h": 35,
+        "copyBytes": 127680,
+        "rimBytes": 0,
+        "bytes": 127680,
+        "rim": false
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "39x36",
+        "w": 39,
+        "h": 36,
+        "copyBytes": 134784,
+        "rimBytes": 0,
+        "bytes": 134784,
+        "rim": false
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "40x37",
+        "w": 40,
+        "h": 37,
+        "copyBytes": 142080,
+        "rimBytes": 0,
+        "bytes": 142080,
+        "rim": false
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "41x38",
+        "w": 41,
+        "h": 38,
+        "copyBytes": 149568,
+        "rimBytes": 0,
+        "bytes": 149568,
+        "rim": false
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "42x39",
+        "w": 42,
+        "h": 39,
+        "copyBytes": 157248,
+        "rimBytes": 0,
+        "bytes": 157248,
+        "rim": false
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "43x40",
+        "w": 43,
+        "h": 40,
+        "copyBytes": 165120,
+        "rimBytes": 0,
+        "bytes": 165120,
+        "rim": false
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "44x41",
+        "w": 44,
+        "h": 41,
+        "copyBytes": 173184,
+        "rimBytes": 0,
+        "bytes": 173184,
+        "rim": false
+       },
+       {
+        "sheet": "power/back",
+        "frames": 12,
+        "key": "35x33",
+        "w": 35,
+        "h": 33,
+        "copyBytes": 55440,
+        "rimBytes": 0,
+        "bytes": 55440,
+        "rim": false
+       },
+       {
+        "sheet": "power/back",
+        "frames": 12,
+        "key": "34x32",
+        "w": 34,
+        "h": 32,
+        "copyBytes": 52224,
+        "rimBytes": 0,
+        "bytes": 52224,
+        "rim": false
+       },
+       {
+        "sheet": "power/back",
+        "frames": 12,
+        "key": "36x34",
+        "w": 36,
+        "h": 34,
+        "copyBytes": 58752,
+        "rimBytes": 0,
+        "bytes": 58752,
+        "rim": false
+       },
+       {
+        "sheet": "power/front",
+        "frames": 12,
+        "key": "35x33",
+        "w": 35,
+        "h": 33,
+        "copyBytes": 55440,
+        "rimBytes": 0,
+        "bytes": 55440,
+        "rim": false
+       },
+       {
+        "sheet": "power/front",
+        "frames": 12,
+        "key": "34x32",
+        "w": 34,
+        "h": 32,
+        "copyBytes": 52224,
+        "rimBytes": 0,
+        "bytes": 52224,
+        "rim": false
+       },
+       {
+        "sheet": "power/front",
+        "frames": 12,
+        "key": "36x34",
+        "w": 36,
+        "h": 34,
+        "copyBytes": 58752,
+        "rimBytes": 0,
+        "bytes": 58752,
+        "rim": false
+       },
+       {
+        "sheet": "power/side",
+        "frames": 12,
+        "key": "35x33",
+        "w": 35,
+        "h": 33,
+        "copyBytes": 55440,
+        "rimBytes": 0,
+        "bytes": 55440,
+        "rim": false
+       },
+       {
+        "sheet": "power/side",
+        "frames": 12,
+        "key": "34x32",
+        "w": 34,
+        "h": 32,
+        "copyBytes": 52224,
+        "rimBytes": 0,
+        "bytes": 52224,
+        "rim": false
+       },
+       {
+        "sheet": "power/side",
+        "frames": 12,
+        "key": "36x34",
+        "w": 36,
+        "h": 34,
+        "copyBytes": 58752,
+        "rimBytes": 0,
+        "bytes": 58752,
+        "rim": false
+       },
+       {
+        "sheet": "turn/side",
+        "frames": 3,
+        "key": "36x34",
+        "w": 36,
+        "h": 34,
+        "copyBytes": 14688,
+        "rimBytes": 0,
+        "bytes": 14688,
+        "rim": false
+       }
+      ],
+      "sizes": [
+       {
+        "w": 31,
+        "h": 29,
+        "sheets": 2,
+        "bytes": 258912,
+        "rimBytes": 86304,
+        "mb": 0.247,
+        "underTarget": true
+       },
+       {
+        "w": 32,
+        "h": 30,
+        "sheets": 2,
+        "bytes": 276480,
+        "rimBytes": 92160,
+        "mb": 0.264,
+        "underTarget": true
+       },
+       {
+        "w": 33,
+        "h": 31,
+        "sheets": 2,
+        "bytes": 294624,
+        "rimBytes": 98208,
+        "mb": 0.281,
+        "underTarget": true
+       },
+       {
+        "w": 34,
+        "h": 32,
+        "sheets": 9,
+        "bytes": 1462272,
+        "rimBytes": 600576,
+        "mb": 1.395,
+        "underTarget": false
+       },
+       {
+        "w": 35,
+        "h": 33,
+        "sheets": 9,
+        "bytes": 1552320,
+        "rimBytes": 637560,
+        "mb": 1.48,
+        "underTarget": false
+       },
+       {
+        "w": 36,
+        "h": 34,
+        "sheets": 12,
+        "bytes": 1689120,
+        "rimBytes": 675648,
+        "mb": 1.611,
+        "underTarget": false
+       },
+       {
+        "w": 37,
+        "h": 35,
+        "sheets": 2,
+        "bytes": 372960,
+        "rimBytes": 124320,
+        "mb": 0.356,
+        "underTarget": true
+       },
+       {
+        "w": 38,
+        "h": 35,
+        "sheets": 2,
+        "bytes": 383040,
+        "rimBytes": 127680,
+        "mb": 0.365,
+        "underTarget": true
+       },
+       {
+        "w": 39,
+        "h": 36,
+        "sheets": 2,
+        "bytes": 404352,
+        "rimBytes": 134784,
+        "mb": 0.386,
+        "underTarget": true
+       },
+       {
+        "w": 40,
+        "h": 37,
+        "sheets": 2,
+        "bytes": 426240,
+        "rimBytes": 142080,
+        "mb": 0.406,
+        "underTarget": true
+       },
+       {
+        "w": 41,
+        "h": 38,
+        "sheets": 2,
+        "bytes": 448704,
+        "rimBytes": 149568,
+        "mb": 0.428,
+        "underTarget": true
+       },
+       {
+        "w": 42,
+        "h": 39,
+        "sheets": 2,
+        "bytes": 471744,
+        "rimBytes": 157248,
+        "mb": 0.45,
+        "underTarget": true
+       },
+       {
+        "w": 43,
+        "h": 40,
+        "sheets": 2,
+        "bytes": 495360,
+        "rimBytes": 165120,
+        "mb": 0.472,
+        "underTarget": true
+       },
+       {
+        "w": 44,
+        "h": 41,
+        "sheets": 2,
+        "bytes": 519552,
+        "rimBytes": 173184,
+        "mb": 0.495,
+        "underTarget": true
+       }
+      ],
+      "totalBytes": 9055680,
+      "totalMb": 8.636,
+      "rimShare": 37.2,
+      "srcMb": 20.149,
+      "perSizeMb": {
+       "min": 0.247,
+       "median": 0.428,
+       "max": 1.611
+      }
+     },
+     "violet": {
+      "records": 49,
+      "keys": 14,
+      "rows": [
+       {
+        "sheet": "idle/back",
+        "frames": 30,
+        "key": "39x40",
+        "w": 39,
+        "h": 40,
+        "copyBytes": 187200,
+        "rimBytes": 187200,
+        "bytes": 374400,
+        "rim": true
+       },
+       {
+        "sheet": "idle/back",
+        "frames": 30,
+        "key": "38x39",
+        "w": 38,
+        "h": 39,
+        "copyBytes": 177840,
+        "rimBytes": 177840,
+        "bytes": 355680,
+        "rim": true
+       },
+       {
+        "sheet": "idle/back",
+        "frames": 30,
+        "key": "40x41",
+        "w": 40,
+        "h": 41,
+        "copyBytes": 196800,
+        "rimBytes": 196800,
+        "bytes": 393600,
+        "rim": true
+       },
+       {
+        "sheet": "idle/front",
+        "frames": 30,
+        "key": "39x40",
+        "w": 39,
+        "h": 40,
+        "copyBytes": 187200,
+        "rimBytes": 187200,
+        "bytes": 374400,
+        "rim": true
+       },
+       {
+        "sheet": "idle/front",
+        "frames": 30,
+        "key": "38x39",
+        "w": 38,
+        "h": 39,
+        "copyBytes": 177840,
+        "rimBytes": 177840,
+        "bytes": 355680,
+        "rim": true
+       },
+       {
+        "sheet": "idle/front",
+        "frames": 30,
+        "key": "40x41",
+        "w": 40,
+        "h": 41,
+        "copyBytes": 196800,
+        "rimBytes": 196800,
+        "bytes": 393600,
+        "rim": true
+       },
+       {
+        "sheet": "idle/side",
+        "frames": 30,
+        "key": "39x40",
+        "w": 39,
+        "h": 40,
+        "copyBytes": 187200,
+        "rimBytes": 187200,
+        "bytes": 374400,
+        "rim": true
+       },
+       {
+        "sheet": "idle/side",
+        "frames": 30,
+        "key": "38x39",
+        "w": 38,
+        "h": 39,
+        "copyBytes": 177840,
+        "rimBytes": 177840,
+        "bytes": 355680,
+        "rim": true
+       },
+       {
+        "sheet": "idle/side",
+        "frames": 30,
+        "key": "40x41",
+        "w": 40,
+        "h": 41,
+        "copyBytes": 196800,
+        "rimBytes": 196800,
+        "bytes": 393600,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "39x40",
+        "w": 39,
+        "h": 40,
+        "copyBytes": 149760,
+        "rimBytes": 149760,
+        "bytes": 299520,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "31x32",
+        "w": 31,
+        "h": 32,
+        "copyBytes": 95232,
+        "rimBytes": 95232,
+        "bytes": 190464,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "32x33",
+        "w": 32,
+        "h": 33,
+        "copyBytes": 101376,
+        "rimBytes": 101376,
+        "bytes": 202752,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "33x34",
+        "w": 33,
+        "h": 34,
+        "copyBytes": 107712,
+        "rimBytes": 107712,
+        "bytes": 215424,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "34x35",
+        "w": 34,
+        "h": 35,
+        "copyBytes": 114240,
+        "rimBytes": 114240,
+        "bytes": 228480,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "35x36",
+        "w": 35,
+        "h": 36,
+        "copyBytes": 120960,
+        "rimBytes": 120960,
+        "bytes": 241920,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "36x37",
+        "w": 36,
+        "h": 37,
+        "copyBytes": 127872,
+        "rimBytes": 127872,
+        "bytes": 255744,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "37x38",
+        "w": 37,
+        "h": 38,
+        "copyBytes": 134976,
+        "rimBytes": 134976,
+        "bytes": 269952,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "38x39",
+        "w": 38,
+        "h": 39,
+        "copyBytes": 142272,
+        "rimBytes": 142272,
+        "bytes": 284544,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "40x41",
+        "w": 40,
+        "h": 41,
+        "copyBytes": 157440,
+        "rimBytes": 157440,
+        "bytes": 314880,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "41x42",
+        "w": 41,
+        "h": 42,
+        "copyBytes": 165312,
+        "rimBytes": 165312,
+        "bytes": 330624,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "42x43",
+        "w": 42,
+        "h": 43,
+        "copyBytes": 173376,
+        "rimBytes": 173376,
+        "bytes": 346752,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "43x44",
+        "w": 43,
+        "h": 44,
+        "copyBytes": 181632,
+        "rimBytes": 181632,
+        "bytes": 363264,
+        "rim": true
+       },
+       {
+        "sheet": "move/back",
+        "frames": 24,
+        "key": "44x45",
+        "w": 44,
+        "h": 45,
+        "copyBytes": 190080,
+        "rimBytes": 190080,
+        "bytes": 380160,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "39x40",
+        "w": 39,
+        "h": 40,
+        "copyBytes": 149760,
+        "rimBytes": 149760,
+        "bytes": 299520,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "38x39",
+        "w": 38,
+        "h": 39,
+        "copyBytes": 142272,
+        "rimBytes": 142272,
+        "bytes": 284544,
+        "rim": true
+       },
+       {
+        "sheet": "move/front",
+        "frames": 24,
+        "key": "40x41",
+        "w": 40,
+        "h": 41,
+        "copyBytes": 157440,
+        "rimBytes": 157440,
+        "bytes": 314880,
+        "rim": true
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "39x40",
+        "w": 39,
+        "h": 40,
+        "copyBytes": 149760,
+        "rimBytes": 149760,
+        "bytes": 299520,
+        "rim": true
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "31x32",
+        "w": 31,
+        "h": 32,
+        "copyBytes": 95232,
+        "rimBytes": 95232,
+        "bytes": 190464,
+        "rim": true
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "32x33",
+        "w": 32,
+        "h": 33,
+        "copyBytes": 101376,
+        "rimBytes": 101376,
+        "bytes": 202752,
+        "rim": true
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "33x34",
+        "w": 33,
+        "h": 34,
+        "copyBytes": 107712,
+        "rimBytes": 107712,
+        "bytes": 215424,
+        "rim": true
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "34x35",
+        "w": 34,
+        "h": 35,
+        "copyBytes": 114240,
+        "rimBytes": 114240,
+        "bytes": 228480,
+        "rim": true
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "35x36",
+        "w": 35,
+        "h": 36,
+        "copyBytes": 120960,
+        "rimBytes": 120960,
+        "bytes": 241920,
+        "rim": true
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "36x37",
+        "w": 36,
+        "h": 37,
+        "copyBytes": 127872,
+        "rimBytes": 127872,
+        "bytes": 255744,
+        "rim": true
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "37x38",
+        "w": 37,
+        "h": 38,
+        "copyBytes": 134976,
+        "rimBytes": 134976,
+        "bytes": 269952,
+        "rim": true
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "38x39",
+        "w": 38,
+        "h": 39,
+        "copyBytes": 142272,
+        "rimBytes": 142272,
+        "bytes": 284544,
+        "rim": true
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "40x41",
+        "w": 40,
+        "h": 41,
+        "copyBytes": 157440,
+        "rimBytes": 157440,
+        "bytes": 314880,
+        "rim": true
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "41x42",
+        "w": 41,
+        "h": 42,
+        "copyBytes": 165312,
+        "rimBytes": 165312,
+        "bytes": 330624,
+        "rim": true
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "42x43",
+        "w": 42,
+        "h": 43,
+        "copyBytes": 173376,
+        "rimBytes": 173376,
+        "bytes": 346752,
+        "rim": true
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "43x44",
+        "w": 43,
+        "h": 44,
+        "copyBytes": 181632,
+        "rimBytes": 181632,
+        "bytes": 363264,
+        "rim": true
+       },
+       {
+        "sheet": "move/side",
+        "frames": 24,
+        "key": "44x45",
+        "w": 44,
+        "h": 45,
+        "copyBytes": 190080,
+        "rimBytes": 190080,
+        "bytes": 380160,
+        "rim": true
+       },
+       {
+        "sheet": "power/back",
+        "frames": 12,
+        "key": "39x40",
+        "w": 39,
+        "h": 40,
+        "copyBytes": 74880,
+        "rimBytes": 0,
+        "bytes": 74880,
+        "rim": false
+       },
+       {
+        "sheet": "power/back",
+        "frames": 12,
+        "key": "38x39",
+        "w": 38,
+        "h": 39,
+        "copyBytes": 71136,
+        "rimBytes": 0,
+        "bytes": 71136,
+        "rim": false
+       },
+       {
+        "sheet": "power/back",
+        "frames": 12,
+        "key": "40x41",
+        "w": 40,
+        "h": 41,
+        "copyBytes": 78720,
+        "rimBytes": 0,
+        "bytes": 78720,
+        "rim": false
+       },
+       {
+        "sheet": "power/front",
+        "frames": 12,
+        "key": "39x40",
+        "w": 39,
+        "h": 40,
+        "copyBytes": 74880,
+        "rimBytes": 0,
+        "bytes": 74880,
+        "rim": false
+       },
+       {
+        "sheet": "power/front",
+        "frames": 12,
+        "key": "38x39",
+        "w": 38,
+        "h": 39,
+        "copyBytes": 71136,
+        "rimBytes": 0,
+        "bytes": 71136,
+        "rim": false
+       },
+       {
+        "sheet": "power/front",
+        "frames": 12,
+        "key": "40x41",
+        "w": 40,
+        "h": 41,
+        "copyBytes": 78720,
+        "rimBytes": 0,
+        "bytes": 78720,
+        "rim": false
+       },
+       {
+        "sheet": "power/side",
+        "frames": 12,
+        "key": "39x40",
+        "w": 39,
+        "h": 40,
+        "copyBytes": 74880,
+        "rimBytes": 0,
+        "bytes": 74880,
+        "rim": false
+       },
+       {
+        "sheet": "power/side",
+        "frames": 12,
+        "key": "38x39",
+        "w": 38,
+        "h": 39,
+        "copyBytes": 71136,
+        "rimBytes": 0,
+        "bytes": 71136,
+        "rim": false
+       },
+       {
+        "sheet": "power/side",
+        "frames": 12,
+        "key": "40x41",
+        "w": 40,
+        "h": 41,
+        "copyBytes": 78720,
+        "rimBytes": 0,
+        "bytes": 78720,
+        "rim": false
+       }
+      ],
+      "sizes": [
+       {
+        "w": 31,
+        "h": 32,
+        "sheets": 2,
+        "bytes": 380928,
+        "rimBytes": 190464,
+        "mb": 0.363,
+        "underTarget": true
+       },
+       {
+        "w": 32,
+        "h": 33,
+        "sheets": 2,
+        "bytes": 405504,
+        "rimBytes": 202752,
+        "mb": 0.387,
+        "underTarget": true
+       },
+       {
+        "w": 33,
+        "h": 34,
+        "sheets": 2,
+        "bytes": 430848,
+        "rimBytes": 215424,
+        "mb": 0.411,
+        "underTarget": true
+       },
+       {
+        "w": 34,
+        "h": 35,
+        "sheets": 2,
+        "bytes": 456960,
+        "rimBytes": 228480,
+        "mb": 0.436,
+        "underTarget": true
+       },
+       {
+        "w": 35,
+        "h": 36,
+        "sheets": 2,
+        "bytes": 483840,
+        "rimBytes": 241920,
+        "mb": 0.461,
+        "underTarget": true
+       },
+       {
+        "w": 36,
+        "h": 37,
+        "sheets": 2,
+        "bytes": 511488,
+        "rimBytes": 255744,
+        "mb": 0.488,
+        "underTarget": true
+       },
+       {
+        "w": 37,
+        "h": 38,
+        "sheets": 2,
+        "bytes": 539904,
+        "rimBytes": 269952,
+        "mb": 0.515,
+        "underTarget": true
+       },
+       {
+        "w": 38,
+        "h": 39,
+        "sheets": 9,
+        "bytes": 2134080,
+        "rimBytes": 960336,
+        "mb": 2.035,
+        "underTarget": false
+       },
+       {
+        "w": 39,
+        "h": 40,
+        "sheets": 9,
+        "bytes": 2246400,
+        "rimBytes": 1010880,
+        "mb": 2.142,
+        "underTarget": false
+       },
+       {
+        "w": 40,
+        "h": 41,
+        "sheets": 9,
+        "bytes": 2361600,
+        "rimBytes": 1062720,
+        "mb": 2.252,
+        "underTarget": false
+       },
+       {
+        "w": 41,
+        "h": 42,
+        "sheets": 2,
+        "bytes": 661248,
+        "rimBytes": 330624,
+        "mb": 0.631,
+        "underTarget": true
+       },
+       {
+        "w": 42,
+        "h": 43,
+        "sheets": 2,
+        "bytes": 693504,
+        "rimBytes": 346752,
+        "mb": 0.661,
+        "underTarget": true
+       },
+       {
+        "w": 43,
+        "h": 44,
+        "sheets": 2,
+        "bytes": 726528,
+        "rimBytes": 363264,
+        "mb": 0.693,
+        "underTarget": true
+       },
+       {
+        "w": 44,
+        "h": 45,
+        "sheets": 2,
+        "bytes": 760320,
+        "rimBytes": 380160,
+        "mb": 0.725,
+        "underTarget": true
+       }
+      ],
+      "totalBytes": 12793152,
+      "totalMb": 12.201,
+      "rimShare": 47.4,
+      "srcMb": 22.308,
+      "perSizeMb": {
+       "min": 0.363,
+       "median": 0.631,
+       "max": 2.252
+      }
+     }
+    },
+    "totalBytes": 21848832,
+    "totalMb": 20.837,
+    "censusMb": 20.84,
+    "censusMatch": true,
+    "meanPerFigureMb": 10.418,
+    "sixFigureMb": 62.51,
+    "budgetMb": 60,
+    "perFigureBudgetMb": 10,
+    "underBudget": false
+   },
+   "B": {
+    "cyan": {
+     "recordsBuilt": 52,
+     "recordsTouched": 16,
+     "bytesBuilt": 9055680,
+     "bytesTouched": 3201504,
+     "mbBuilt": 8.636,
+     "mbTouched": 3.053,
+     "keysBuilt": 14,
+     "keysTouched": 10,
+     "keysTouchedList": [
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44
+     ],
+     "sheetsTouched": [
+      "blink/front",
+      "blink/side",
+      "move/front",
+      "move/side",
+      "turn/side"
+     ],
+     "recordsSeenBySampler": 13,
+     "touchRule": "record counted only when its used stamp advanced beyond the baseline captured at creation (or at play start for an existing record)"
+    },
+    "violet": {
+     "recordsBuilt": 49,
+     "recordsTouched": 11,
+     "bytesBuilt": 12793152,
+     "bytesTouched": 2755200,
+     "mbBuilt": 12.201,
+     "mbTouched": 2.628,
+     "keysBuilt": 14,
+     "keysTouched": 8,
+     "keysTouchedList": [
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39
+     ],
+     "sheetsTouched": [
+      "move/back",
+      "move/side"
+     ],
+     "recordsSeenBySampler": 9,
+     "touchRule": "record counted only when its used stamp advanced beyond the baseline captured at creation (or at play start for an existing record)"
+    }
+   },
+   "C": {
+    "figures": {
+     "cyan": {
+      "asBuilt": {
+       "keys": 14,
+       "totalMb": 8.607,
+       "perSize": [
+        {
+         "w": 31,
+         "mb": 0.247,
+         "under": true
+        },
+        {
+         "w": 32,
+         "mb": 0.264,
+         "under": true
+        },
+        {
+         "w": 33,
+         "mb": 0.281,
+         "under": true
+        },
+        {
+         "w": 34,
+         "mb": 1.395,
+         "under": false
+        },
+        {
+         "w": 35,
+         "mb": 1.494,
+         "under": false
+        },
+        {
+         "w": 36,
+         "mb": 1.569,
+         "under": false
+        },
+        {
+         "w": 37,
+         "mb": 0.356,
+         "under": true
+        },
+        {
+         "w": 38,
+         "mb": 0.365,
+         "under": true
+        },
+        {
+         "w": 39,
+         "mb": 0.386,
+         "under": true
+        },
+        {
+         "w": 40,
+         "mb": 0.406,
+         "under": true
+        },
+        {
+         "w": 41,
+         "mb": 0.428,
+         "under": true
+        },
+        {
+         "w": 42,
+         "mb": 0.45,
+         "under": true
+        },
+        {
+         "w": 43,
+         "mb": 0.472,
+         "under": true
+        },
+        {
+         "w": 44,
+         "mb": 0.495,
+         "under": true
+        }
+       ],
+       "perSizeMb": {
+        "min": 0.247,
+        "max": 1.569
+       },
+       "allUnder1MB": false
+      },
+      "a_rimHalf": {
+       "keys": 14,
+       "totalMb": 8.607,
+       "perSize": [
+        {
+         "w": 31,
+         "mb": 0.247,
+         "under": true
+        },
+        {
+         "w": 32,
+         "mb": 0.264,
+         "under": true
+        },
+        {
+         "w": 33,
+         "mb": 0.281,
+         "under": true
+        },
+        {
+         "w": 34,
+         "mb": 1.395,
+         "under": false
+        },
+        {
+         "w": 35,
+         "mb": 1.494,
+         "under": false
+        },
+        {
+         "w": 36,
+         "mb": 1.569,
+         "under": false
+        },
+        {
+         "w": 37,
+         "mb": 0.356,
+         "under": true
+        },
+        {
+         "w": 38,
+         "mb": 0.365,
+         "under": true
+        },
+        {
+         "w": 39,
+         "mb": 0.386,
+         "under": true
+        },
+        {
+         "w": 40,
+         "mb": 0.406,
+         "under": true
+        },
+        {
+         "w": 41,
+         "mb": 0.428,
+         "under": true
+        },
+        {
+         "w": 42,
+         "mb": 0.45,
+         "under": true
+        },
+        {
+         "w": 43,
+         "mb": 0.472,
+         "under": true
+        },
+        {
+         "w": 44,
+         "mb": 0.495,
+         "under": true
+        }
+       ],
+       "perSizeMb": {
+        "min": 0.247,
+        "max": 1.569
+       },
+       "allUnder1MB": false
+      },
+      "b_lazyOneShots": {
+       "keys": 14,
+       "totalMb": 8.594,
+       "perSize": [
+        {
+         "w": 31,
+         "mb": 0.247,
+         "under": true
+        },
+        {
+         "w": 32,
+         "mb": 0.264,
+         "under": true
+        },
+        {
+         "w": 33,
+         "mb": 0.281,
+         "under": true
+        },
+        {
+         "w": 34,
+         "mb": 1.395,
+         "under": false
+        },
+        {
+         "w": 35,
+         "mb": 1.48,
+         "under": false
+        },
+        {
+         "w": 36,
+         "mb": 1.569,
+         "under": false
+        },
+        {
+         "w": 37,
+         "mb": 0.356,
+         "under": true
+        },
+        {
+         "w": 38,
+         "mb": 0.365,
+         "under": true
+        },
+        {
+         "w": 39,
+         "mb": 0.386,
+         "under": true
+        },
+        {
+         "w": 40,
+         "mb": 0.406,
+         "under": true
+        },
+        {
+         "w": 41,
+         "mb": 0.428,
+         "under": true
+        },
+        {
+         "w": 42,
+         "mb": 0.45,
+         "under": true
+        },
+        {
+         "w": 43,
+         "mb": 0.472,
+         "under": true
+        },
+        {
+         "w": 44,
+         "mb": 0.495,
+         "under": true
+        }
+       ],
+       "perSizeMb": {
+        "min": 0.247,
+        "max": 1.569
+       },
+       "allUnder1MB": false
+      },
+      "b_oneShotsIfUsedAtOneSizeMb": 0.013,
+      "c_collapse7pct": {
+       "keys": 5,
+       "totalMb": 3.046,
+       "perSize": [
+        {
+         "w": 32,
+         "mb": 0.264,
+         "under": true
+        },
+        {
+         "w": 35,
+         "mb": 1.494,
+         "under": false
+        },
+        {
+         "w": 38,
+         "mb": 0.365,
+         "under": true
+        },
+        {
+         "w": 41,
+         "mb": 0.428,
+         "under": true
+        },
+        {
+         "w": 44,
+         "mb": 0.495,
+         "under": true
+        }
+       ],
+       "perSizeMb": {
+        "min": 0.264,
+        "max": 1.494
+       },
+       "allUnder1MB": false
+      },
+      "cumulative_ab": {
+       "keys": 14,
+       "totalMb": 8.594,
+       "perSize": [
+        {
+         "w": 31,
+         "mb": 0.247,
+         "under": true
+        },
+        {
+         "w": 32,
+         "mb": 0.264,
+         "under": true
+        },
+        {
+         "w": 33,
+         "mb": 0.281,
+         "under": true
+        },
+        {
+         "w": 34,
+         "mb": 1.395,
+         "under": false
+        },
+        {
+         "w": 35,
+         "mb": 1.48,
+         "under": false
+        },
+        {
+         "w": 36,
+         "mb": 1.569,
+         "under": false
+        },
+        {
+         "w": 37,
+         "mb": 0.356,
+         "under": true
+        },
+        {
+         "w": 38,
+         "mb": 0.365,
+         "under": true
+        },
+        {
+         "w": 39,
+         "mb": 0.386,
+         "under": true
+        },
+        {
+         "w": 40,
+         "mb": 0.406,
+         "under": true
+        },
+        {
+         "w": 41,
+         "mb": 0.428,
+         "under": true
+        },
+        {
+         "w": 42,
+         "mb": 0.45,
+         "under": true
+        },
+        {
+         "w": 43,
+         "mb": 0.472,
+         "under": true
+        },
+        {
+         "w": 44,
+         "mb": 0.495,
+         "under": true
+        }
+       ],
+       "perSizeMb": {
+        "min": 0.247,
+        "max": 1.569
+       },
+       "allUnder1MB": false
+      },
+      "cumulative_abc": {
+       "keys": 5,
+       "totalMb": 3.033,
+       "perSize": [
+        {
+         "w": 32,
+         "mb": 0.264,
+         "under": true
+        },
+        {
+         "w": 35,
+         "mb": 1.48,
+         "under": false
+        },
+        {
+         "w": 38,
+         "mb": 0.365,
+         "under": true
+        },
+        {
+         "w": 41,
+         "mb": 0.428,
+         "under": true
+        },
+        {
+         "w": 44,
+         "mb": 0.495,
+         "under": true
+        }
+       ],
+       "perSizeMb": {
+        "min": 0.264,
+        "max": 1.48
+       },
+       "allUnder1MB": false
+      },
+      "d_source": {
+       "src2xMb": 20.149,
+       "src15xMb": 11.334,
+       "srcNoteRim": "source rim (idle/move) counted at source size"
+      }
+     },
+     "violet": {
+      "asBuilt": {
+       "keys": 14,
+       "totalMb": 12.236,
+       "perSize": [
+        {
+         "w": 31,
+         "mb": 0.363,
+         "under": true
+        },
+        {
+         "w": 32,
+         "mb": 0.387,
+         "under": true
+        },
+        {
+         "w": 33,
+         "mb": 0.411,
+         "under": true
+        },
+        {
+         "w": 34,
+         "mb": 0.436,
+         "under": true
+        },
+        {
+         "w": 35,
+         "mb": 0.461,
+         "under": true
+        },
+        {
+         "w": 36,
+         "mb": 0.488,
+         "under": true
+        },
+        {
+         "w": 37,
+         "mb": 0.515,
+         "under": true
+        },
+        {
+         "w": 38,
+         "mb": 2.035,
+         "under": false
+        },
+        {
+         "w": 39,
+         "mb": 2.178,
+         "under": false
+        },
+        {
+         "w": 40,
+         "mb": 2.252,
+         "under": false
+        },
+        {
+         "w": 41,
+         "mb": 0.631,
+         "under": true
+        },
+        {
+         "w": 42,
+         "mb": 0.661,
+         "under": true
+        },
+        {
+         "w": 43,
+         "mb": 0.693,
+         "under": true
+        },
+        {
+         "w": 44,
+         "mb": 0.725,
+         "under": true
+        }
+       ],
+       "perSizeMb": {
+        "min": 0.363,
+        "max": 2.252
+       },
+       "allUnder1MB": false
+      },
+      "a_rimHalf": {
+       "keys": 14,
+       "totalMb": 12.236,
+       "perSize": [
+        {
+         "w": 31,
+         "mb": 0.363,
+         "under": true
+        },
+        {
+         "w": 32,
+         "mb": 0.387,
+         "under": true
+        },
+        {
+         "w": 33,
+         "mb": 0.411,
+         "under": true
+        },
+        {
+         "w": 34,
+         "mb": 0.436,
+         "under": true
+        },
+        {
+         "w": 35,
+         "mb": 0.461,
+         "under": true
+        },
+        {
+         "w": 36,
+         "mb": 0.488,
+         "under": true
+        },
+        {
+         "w": 37,
+         "mb": 0.515,
+         "under": true
+        },
+        {
+         "w": 38,
+         "mb": 2.035,
+         "under": false
+        },
+        {
+         "w": 39,
+         "mb": 2.178,
+         "under": false
+        },
+        {
+         "w": 40,
+         "mb": 2.252,
+         "under": false
+        },
+        {
+         "w": 41,
+         "mb": 0.631,
+         "under": true
+        },
+        {
+         "w": 42,
+         "mb": 0.661,
+         "under": true
+        },
+        {
+         "w": 43,
+         "mb": 0.693,
+         "under": true
+        },
+        {
+         "w": 44,
+         "mb": 0.725,
+         "under": true
+        }
+       ],
+       "perSizeMb": {
+        "min": 0.363,
+        "max": 2.252
+       },
+       "allUnder1MB": false
+      },
+      "b_lazyOneShots": {
+       "keys": 14,
+       "totalMb": 12.201,
+       "perSize": [
+        {
+         "w": 31,
+         "mb": 0.363,
+         "under": true
+        },
+        {
+         "w": 32,
+         "mb": 0.387,
+         "under": true
+        },
+        {
+         "w": 33,
+         "mb": 0.411,
+         "under": true
+        },
+        {
+         "w": 34,
+         "mb": 0.436,
+         "under": true
+        },
+        {
+         "w": 35,
+         "mb": 0.461,
+         "under": true
+        },
+        {
+         "w": 36,
+         "mb": 0.488,
+         "under": true
+        },
+        {
+         "w": 37,
+         "mb": 0.515,
+         "under": true
+        },
+        {
+         "w": 38,
+         "mb": 2.035,
+         "under": false
+        },
+        {
+         "w": 39,
+         "mb": 2.142,
+         "under": false
+        },
+        {
+         "w": 40,
+         "mb": 2.252,
+         "under": false
+        },
+        {
+         "w": 41,
+         "mb": 0.631,
+         "under": true
+        },
+        {
+         "w": 42,
+         "mb": 0.661,
+         "under": true
+        },
+        {
+         "w": 43,
+         "mb": 0.693,
+         "under": true
+        },
+        {
+         "w": 44,
+         "mb": 0.725,
+         "under": true
+        }
+       ],
+       "perSizeMb": {
+        "min": 0.363,
+        "max": 2.252
+       },
+       "allUnder1MB": false
+      },
+      "b_oneShotsIfUsedAtOneSizeMb": 0.036,
+      "c_collapse7pct": {
+       "keys": 5,
+       "totalMb": 4.239,
+       "perSize": [
+        {
+         "w": 32,
+         "mb": 0.387,
+         "under": true
+        },
+        {
+         "w": 35,
+         "mb": 0.461,
+         "under": true
+        },
+        {
+         "w": 38,
+         "mb": 2.035,
+         "under": false
+        },
+        {
+         "w": 41,
+         "mb": 0.631,
+         "under": true
+        },
+        {
+         "w": 44,
+         "mb": 0.725,
+         "under": true
+        }
+       ],
+       "perSizeMb": {
+        "min": 0.387,
+        "max": 2.035
+       },
+       "allUnder1MB": false
+      },
+      "cumulative_ab": {
+       "keys": 14,
+       "totalMb": 12.201,
+       "perSize": [
+        {
+         "w": 31,
+         "mb": 0.363,
+         "under": true
+        },
+        {
+         "w": 32,
+         "mb": 0.387,
+         "under": true
+        },
+        {
+         "w": 33,
+         "mb": 0.411,
+         "under": true
+        },
+        {
+         "w": 34,
+         "mb": 0.436,
+         "under": true
+        },
+        {
+         "w": 35,
+         "mb": 0.461,
+         "under": true
+        },
+        {
+         "w": 36,
+         "mb": 0.488,
+         "under": true
+        },
+        {
+         "w": 37,
+         "mb": 0.515,
+         "under": true
+        },
+        {
+         "w": 38,
+         "mb": 2.035,
+         "under": false
+        },
+        {
+         "w": 39,
+         "mb": 2.142,
+         "under": false
+        },
+        {
+         "w": 40,
+         "mb": 2.252,
+         "under": false
+        },
+        {
+         "w": 41,
+         "mb": 0.631,
+         "under": true
+        },
+        {
+         "w": 42,
+         "mb": 0.661,
+         "under": true
+        },
+        {
+         "w": 43,
+         "mb": 0.693,
+         "under": true
+        },
+        {
+         "w": 44,
+         "mb": 0.725,
+         "under": true
+        }
+       ],
+       "perSizeMb": {
+        "min": 0.363,
+        "max": 2.252
+       },
+       "allUnder1MB": false
+      },
+      "cumulative_abc": {
+       "keys": 5,
+       "totalMb": 4.239,
+       "perSize": [
+        {
+         "w": 32,
+         "mb": 0.387,
+         "under": true
+        },
+        {
+         "w": 35,
+         "mb": 0.461,
+         "under": true
+        },
+        {
+         "w": 38,
+         "mb": 2.035,
+         "under": false
+        },
+        {
+         "w": 41,
+         "mb": 0.631,
+         "under": true
+        },
+        {
+         "w": 44,
+         "mb": 0.725,
+         "under": true
+        }
+       ],
+       "perSizeMb": {
+        "min": 0.387,
+        "max": 2.035
+       },
+       "allUnder1MB": false
+      },
+      "d_source": {
+       "src2xMb": 22.308,
+       "src15xMb": 12.548,
+       "srcNoteRim": "source rim (idle/move) counted at source size"
+      }
+     }
+    },
+    "note": "projected — arithmetic on the measured records, nothing applied"
+   },
+   "D": {
+    "squares": [
+     {
+      "figure": "cyan",
+      "square": [
+       24,
+       10
+      ],
+      "sq": 16.08443037554675,
+      "rectW": 35,
+      "rectH": 33,
+      "recW": 35,
+      "recH": 33,
+      "scaleW": 1,
+      "errPct": 0,
+      "match": true,
+      "sizeEqual": true,
+      "exact": true,
+      "directW": 35,
+      "directH": 33
+     },
+     {
+      "figure": "violet",
+      "square": [
+       24,
+       18
+      ],
+      "sq": 17.951065389450555,
+      "rectW": 39,
+      "rectH": 40,
+      "recW": 39,
+      "recH": 40,
+      "scaleW": 1,
+      "errPct": 0,
+      "match": true,
+      "sizeEqual": true,
+      "exact": true,
+      "directW": 39,
+      "directH": 40
+     },
+     {
+      "figure": "cyan",
+      "square": [
+       23,
+       10
+      ],
+      "sq": 16.09378236391905,
+      "rectW": 35,
+      "rectH": 33,
+      "recW": 35,
+      "recH": 33,
+      "scaleW": 1,
+      "errPct": 0,
+      "match": true,
+      "sizeEqual": true,
+      "exact": true,
+      "directW": 35,
+      "directH": 33
+     },
+     {
+      "figure": "violet",
+      "square": [
+       23,
+       18
+      ],
+      "sq": 17.96283363057691,
+      "rectW": 39,
+      "rectH": 40,
+      "recW": 39,
+      "recH": 40,
+      "scaleW": 1,
+      "errPct": 0,
+      "match": true,
+      "sizeEqual": true,
+      "exact": true,
+      "directW": 39,
+      "directH": 40
+     },
+     {
+      "figure": "cyan",
+      "square": [
+       22,
+       10
+      ],
+      "sq": 16.10236643507206,
+      "rectW": 35,
+      "rectH": 33,
+      "recW": 35,
+      "recH": 33,
+      "scaleW": 1,
+      "errPct": 0,
+      "match": true,
+      "sizeEqual": true,
+      "exact": true,
+      "directW": 35,
+      "directH": 33
+     },
+     {
+      "figure": "violet",
+      "square": [
+       22,
+       18
+      ],
+      "sq": 17.973747255804962,
+      "rectW": 39,
+      "rectH": 40,
+      "recW": 39,
+      "recH": 40,
+      "scaleW": 1,
+      "errPct": 0,
+      "match": true,
+      "sizeEqual": true,
+      "exact": true,
+      "directW": 39,
+      "directH": 40
+     },
+     {
+      "figure": "cyan",
+      "square": [
+       21,
+       10
+      ],
+      "sq": 16.110063774519393,
+      "rectW": 35,
+      "rectH": 33,
+      "recW": 35,
+      "recH": 33,
+      "scaleW": 1,
+      "errPct": 0,
+      "match": true,
+      "sizeEqual": true,
+      "exact": true,
+      "directW": 35,
+      "directH": 33
+     },
+     {
+      "figure": "violet",
+      "square": [
+       21,
+       18
+      ],
+      "sq": 17.983673444518853,
+      "rectW": 39,
+      "rectH": 40,
+      "recW": 39,
+      "recH": 40,
+      "scaleW": 1,
+      "errPct": 0,
+      "match": true,
+      "sizeEqual": true,
+      "exact": true,
+      "directW": 39,
+      "directH": 40
+     },
+     {
+      "figure": "cyan",
+      "square": [
+       20,
+       10
+      ],
+      "sq": 16.319021059957528,
+      "rectW": 35,
+      "rectH": 33,
+      "recW": 35,
+      "recH": 33,
+      "scaleW": 1,
+      "errPct": 0,
+      "match": true,
+      "sizeEqual": true,
+      "exact": true,
+      "directW": 35,
+      "directH": 33
+     },
+     {
+      "figure": "violet",
+      "square": [
+       20,
+       18
+      ],
+      "sq": 17.72205632916382,
+      "rectW": 38,
+      "rectH": 39,
+      "recW": 38,
+      "recH": 39,
+      "scaleW": 1,
+      "errPct": 0,
+      "match": true,
+      "sizeEqual": true,
+      "exact": true,
+      "directW": 38,
+      "directH": 39
+     },
+     {
+      "figure": "cyan",
+      "square": [
+       20,
+       11
+      ],
+      "sq": 16.31488636374446,
+      "rectW": 35,
+      "rectH": 33,
+      "recW": 35,
+      "recH": 33,
+      "scaleW": 1,
+      "errPct": 0,
+      "match": true,
+      "sizeEqual": true,
+      "exact": true,
+      "directW": 35,
+      "directH": 33
+     },
+     {
+      "figure": "violet",
+      "square": [
+       20,
+       17
+      ],
+      "sq": 17.71756615056036,
+      "rectW": 38,
+      "rectH": 39,
+      "recW": 38,
+      "recH": 39,
+      "scaleW": 1,
+      "errPct": 0,
+      "match": true,
+      "sizeEqual": true,
+      "exact": true,
+      "directW": 38,
+      "directH": 39
+     }
+    ],
+    "distinctSquares": 42,
+    "requiredDistinctSquares": 3,
+    "coverageOk": true,
+    "allMatch": true,
+    "exactCount": 42,
+    "maxErrPct": 0,
+    "minErrPct": 0,
+    "samplesWithRect": 78,
+    "samplesOnCachedPath": 56,
+    "coverageNote": "42 distinct cached-path squares (minimum 3)",
+    "verdict": "PASS"
+   },
+   "play": {
+    "ms": 10000,
+    "clock0": 1350.1999999999998,
+    "clock1": 11392.499999999998,
+    "running": true,
+    "ghostRects": [
+     [
+      631,
+      606,
+      45,
+      42
+     ],
+     [
+      719,
+      187,
+      34,
+      35
+     ],
+     [
+      1041.059006424558,
+      592.1392833680881,
+      73.39518447879757,
+      80.43833372958116
+     ],
+     [
+      1028.6503592577005,
+      490.0485818458384,
+      67.21397888595331,
+      78.64451538530125
+     ]
+    ],
+    "drawnAtEnd": [
+     {
+      "figure": "cyan",
+      "clip": "move",
+      "rect": [
+       631,
+       606,
+       45,
+       42
+      ],
+      "sq": 20.52267070173624,
+      "disp": null,
+      "cellBoard": [
+       60,
+       56
+      ]
+     },
+     {
+      "figure": "violet",
+      "clip": "move",
+      "rect": [
+       719,
+       187,
+       34,
+       35
+      ],
+      "sq": 15.547231613318479,
+      "disp": null,
+      "cellBoard": [
+       60,
+       62
+      ]
+     },
+     null,
+     null
+    ]
+   },
+   "afterPlayCensusMb": 20.84,
+   "afterCensus": {
+    "figures": {
+     "cyan": {
+      "sheets": 20,
+      "cached": 14,
+      "scale": 2,
+      "sizes": {
+       "36x34": 12,
+       "35x33": 9,
+       "34x32": 9,
+       "31x29": 2,
+       "32x30": 2,
+       "33x31": 2,
+       "37x35": 2,
+       "38x35": 2,
+       "39x36": 2,
+       "40x37": 2,
+       "41x38": 2,
+       "42x39": 2,
+       "43x40": 2,
+       "44x41": 2
+      },
+      "records": 52,
+      "oneShotRecords": 3,
+      "bytes": 9055680,
+      "rimBytes": 3364440,
+      "srcBytes": 21127680,
+      "cellsFilled": 1131,
+      "cellsTotal": 1809,
+      "rimCellsFilled": 678,
+      "mb": 8.64,
+      "srcMb": 20.15
+     },
+     "violet": {
+      "sheets": 20,
+      "cached": 12,
+      "scale": 2,
+      "sizes": {
+       "39x40": 9,
+       "38x39": 9,
+       "40x41": 9,
+       "31x32": 2,
+       "32x33": 2,
+       "33x34": 2,
+       "34x35": 2,
+       "35x36": 2,
+       "36x37": 2,
+       "37x38": 2,
+       "41x42": 2,
+       "42x43": 2,
+       "43x44": 2,
+       "44x45": 2
+      },
+      "records": 49,
+      "oneShotRecords": 0,
+      "bytes": 12793152,
+      "rimBytes": 6059472,
+      "srcBytes": 23391360,
+      "cellsFilled": 1122,
+      "cellsTotal": 2136,
+      "rimCellsFilled": 1014,
+      "mb": 12.2,
+      "srcMb": 22.31
+     }
+    },
+    "totalBytes": 21848832,
+    "building": 0,
+    "built": 101,
+    "queued": 0,
+    "paintDepth": 0,
+    "draining": false,
+    "off": false,
+    "keysCap": 14,
+    "shotKeysCap": 2,
+    "builtEver": 106,
+    "maxRatio": 0.5,
+    "retainMs": 250,
+    "demandRetainMs": 1000,
+    "paintSeq": 2204,
+    "sweepPaints": 15,
+    "retainPaints": 15,
+    "demandRetainPaints": 60,
+    "evictedRecords": 5,
+    "cancelledShots": 0,
+    "cancelledQueued": 0,
+    "evictBy": {
+     "lru": 0,
+     "stale": 5,
+     "decode": 0,
+     "other": 0
+    },
+    "levers": {
+     "arg": null,
+     "rimHalf": false,
+     "lazyOneShots": true,
+     "bucketRatio": 1
+    },
+    "oneShotSync": 8,
+    "oneShotAsync": 0,
+    "syncBuilds": 0,
+    "oneShotQueued": 0,
+    "demandSync": 6,
+    "demandFailed": 0,
+    "demandMsMax": 0.3,
+    "demandPerPaint": 1,
+    "demandCapped": 4,
+    "decodeRejected": 0,
+    "prewarmKeys": 3,
+    "decodeRetried": 0,
+    "decodeDead": 0,
+    "decodeOptional": 0,
+    "decodeTries": 3,
+    "copyCells": 26,
+    "rimRecords": 66,
+    "rimUnproved": 0,
+    "rimDeferred": 26,
+    "rimDecodeRejected": 0,
+    "rimScratchBlits": 1791,
+    "rimCopyCells": 11,
+    "rimDecodeDead": 0,
+    "cellFills": 2268,
+    "rimCellFills": 1692,
+    "cellProofs": 37,
+    "cellUnproved": 0,
+    "rebuilt": 0,
+    "fillMsMax": 3.8,
+    "fillsInPaint": 0,
+    "buildFillsInPaint": 8,
+    "fillsOffPaint": 2981,
+    "fillSlices": 266,
+    "fillQueued": 0,
+    "fillWants": 3934,
+    "fillDropped": 0,
+    "directCells": 100,
+    "directBodyCells": 100,
+    "directRimCells": 81,
+    "fillSliceMsMax": 1,
+    "fillSliceBudgetMs": 2,
+    "fillPerSlice": 12,
+    "fillLookahead": 2,
+    "warmPaints": 780,
+    "warmOpen": false,
+    "noMask": false,
+    "readyPrewarmOff": false,
+    "forceWant": false,
+    "scratchBlits": 1348,
+    "demandStick": false,
+    "stripControl": false,
+    "inBlit": false,
+    "inDemandBuild": false,
+    "shotBudgetMs": 3,
+    "shotBuildMsMax": 0.2,
+    "shotSliceMsMax": 0.2,
+    "totalMb": 20.84,
+    "cellsFilled": 3945,
+    "cellsTotal": 3945
+   },
+   "samplesN": 78,
+   "warmS": 0.107,
+   "warmCopiesS": 0.107,
+   "repaint": {
+    "n": 60,
+    "mean": 3.003,
+    "p50": 2.8,
+    "p95": 4.9,
+    "max": 10.9
+   },
+   "boardxlMd5": "a22e946b82a50fdab16510217fd0b4f9 *js/boardxl.js\n1436f50b4b7b49f5fc61e29429c2f5c2 *js/xlplay.js"
+  }
+ },
+ "tableDVerdict": "PASS",
+ "tableDFailures": []
+}

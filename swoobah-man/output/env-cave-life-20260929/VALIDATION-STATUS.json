@@ -1,0 +1,13 @@
+{
+  "authorization": "User yes to five-second composed validation and independent assessment ONLY; no repair or full24s production.",
+  "candidate_hash": "d2c944478216a6aa6f1c5911837c557e",
+  "render_status": "delivered, acceptance pending",
+  "deliverables": "validation-5s/video: desktop, phone, fixed-crop full/reduced, and two detail clips; six300-frame lossless sequences saved",
+  "maker_caveats": ["decoded max RGB error107–130, mean1.6–2.4 not yet attributed", "hotspot guard resets up to27 rock-adjacent and8other pixels/frame", "phone framing not real-device capture", "fixed crop resampled from desktop"],
+  "orchestrator_source_check": "all three protected game md5s unchanged after render",
+  "reviews": {
+    "technical": {"id": "a52789d442d756272", "path": "validation-5s/verify/", "requested_model": "opus", "jev_probability": 0.96, "confidence": 0.94, "status": "completed: NOT A PASS", "confirmed": ["135 dependency hashes and all8 MP4 hashes match", "protected game hashes unchanged", "no confirmed new-layer hotspot cap defect on emitted frames", "roots stable, clearance and reduced motion verified", "codec maxima also occur in baseline"], "open": ["absolute source-still+1 hotspot requirement already violated in approved baseline", "fA piece3 potential distortion not verified", "fB piece0 steam overlap confounds measurement", "flash results conditional on stated viewing assumptions, additional failing pixels not attributed", "no live visual playback or real-device test"]},
+    "visual": {"id": "a2a3d0f5f761489b0", "path": "validation-5s/judge/", "requested_model": "opus", "jev_probability": 0.96, "confidence": 0.93, "status": "completed: SHOW AS REVIEW CANDIDATE, not final acceptance; steam visibly reduced vs baseline and not delivered", "accepted_visually": ["anchored/differentiated plants", "rigid large fE orbs", "rocks without new rings", "phone-scale eruption", "character followability"], "limitations": ["decoded ROI/frame inspection only; no live playback", "full phone pass and detail clips not covered", "technical hotspot/lane/flash review still pending", "no real-phone test"]}
+  },
+  "next": "STOPPED after approved validation-only step. Review candidate available, not accepted final result. Ask user before any more repair, criteria change or full24s production. Recommend showing this exact five-second candidate with steam failure and technical uncertainties clearly labelled; do not silently restore plume or weaken hotspot cap."
+}

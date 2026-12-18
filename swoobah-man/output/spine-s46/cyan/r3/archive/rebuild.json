@@ -1,0 +1,29 @@
+{
+  "round": 3,
+  "output_only": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\output\\spine-s46\\cyan",
+  "commands": [
+    "python <output>/prepare_renderer_r3.py",
+    "python <output>/build_cyan.py",
+    "python <output>/prepare_checks_r3.py",
+    "node <output>/test_renderer_r3.mjs",
+    "node <output>/render_r3.mjs",
+    "python <output>/measure_cyan.py",
+    "node <output>/r3/check/render.mjs",
+    "python <output>/r3/check/cyan_r2_measure.py",
+    "SPINE_MCP_PATH=<output>/renderer-r3-server.mjs node <canonical-drive_spine.mjs> <output>/recipe_cyan.json",
+    "python <output>/finish_r3.py"
+  ],
+  "do_not_run": [
+    "round1 orround2 build/render/finish entrypoints without their archived context"
+  ],
+  "frozen_inputs": [
+    "cyan-r2.json",
+    "images/",
+    "images-matte-v2/",
+    "source/cyan.json",
+    "renderer-library.mjs",
+    "r1/old-hi/",
+    "r2/archive/frames/"
+  ],
+  "measurement_policy": "Run unchanged current orchestrator; report explicit on-disk anchor/contour mismatch if present."
+}

@@ -1,0 +1,73 @@
+{
+ "hang": "assets/env-world/zone2/.*_img/ship/.*[.]webp",
+ "fast": true,
+ "samples": [
+  [
+   0.7,
+   "[]"
+  ],
+  [
+   4.4,
+   "[{\"id\":\"zone1\",\"ready\":true,\"failed\":null,\"finished\":true,\"inflight\":0},{\"id\":\"zone2\",\"ready\":false,\"failed\":null,\"finished\":false,\"inflight\":7}]"
+  ],
+  [
+   7.5,
+   "[{\"id\":\"zone1\",\"ready\":true,\"failed\":null,\"finished\":true,\"inflight\":0},{\"id\":\"zone2\",\"ready\":false,\"failed\":null,\"finished\":false,\"inflight\":7}]"
+  ],
+  [
+   10.6,
+   "[{\"id\":\"zone1\",\"ready\":true,\"failed\":null,\"finished\":true,\"inflight\":0},{\"id\":\"zone2\",\"ready\":false,\"failed\":null,\"finished\":false,\"inflight\":7}]"
+  ],
+  [
+   13.7,
+   "[{\"id\":\"zone1\",\"ready\":true,\"failed\":null,\"finished\":true,\"inflight\":0},{\"id\":\"zone2\",\"ready\":false,\"failed\":null,\"finished\":false,\"inflight\":7}]"
+  ],
+  [
+   16.8,
+   "[{\"id\":\"zone1\",\"ready\":true,\"failed\":null,\"finished\":true,\"inflight\":0},{\"id\":\"zone2\",\"ready\":false,\"failed\":null,\"finished\":false,\"inflight\":7}]"
+  ],
+  [
+   19.8,
+   "[{\"id\":\"zone1\",\"ready\":true,\"failed\":null,\"finished\":true,\"inflight\":0},{\"id\":\"zone2\",\"ready\":false,\"failed\":null,\"finished\":false,\"inflight\":7}]"
+  ],
+  [
+   22.9,
+   "[{\"id\":\"zone1\",\"ready\":true,\"failed\":null,\"finished\":true,\"inflight\":0},{\"id\":\"zone2\",\"ready\":false,\"failed\":null,\"finished\":false,\"inflight\":7}]"
+  ],
+  [
+   26,
+   "[{\"id\":\"zone1\",\"ready\":true,\"failed\":null,\"finished\":true,\"inflight\":0},{\"id\":\"zone2\",\"ready\":false,\"failed\":null,\"finished\":false,\"inflight\":7}]"
+  ],
+  [
+   29,
+   "[{\"id\":\"zone1\",\"ready\":true,\"failed\":null,\"finished\":true,\"inflight\":0},{\"id\":\"zone2\",\"ready\":false,\"failed\":\"load timed out (no progress for 410000 ms, 25180 ms measured; stage: zone zone2)\",\"finished\":true,\"inflight\":0}]"
+  ],
+  [
+   30.6,
+   "[{\"id\":\"zone1\",\"ready\":true,\"failed\":null,\"finished\":true,\"inflight\":0},{\"id\":\"zone2\",\"ready\":false,\"failed\":\"load timed out (no progress for 410000 ms, 25180 ms measured; stage: zone zone2)\",\"finished\":true,\"inflight\":0}]"
+  ]
+ ],
+ "cons": [
+  "EnvWorld: zone zone2: could not load load timed out (no progress for 410000 ms, 25180 ms measured; stage: zone zone2); this zone stays on the old board (the other zones are not affected)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ],
+ "errs": [],
+ "z2": {
+  "id": "zone2",
+  "ready": false,
+  "failed": "load timed out (no progress for 410000 ms, 25180 ms measured; stage: zone zone2)",
+  "finished": true,
+  "inflight": 0
+ },
+ "zone1ReadyS": 1.8,
+ "zone2DoneS": 26.5,
+ "fallbacks": 0,
+ "server": {
+  "zone2Webp": 6,
+  "zone2Hung": 6,
+  "hungClosedByClient": 6,
+  "zone2Png": 0,
+  "total": 238
+ },
+ "zone2PngPaths": []
+}

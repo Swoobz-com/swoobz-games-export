@@ -1,0 +1,337 @@
+{
+ "plate": [
+  2752,
+  1536
+ ],
+ "rule": "ownership by id; envelope boxes may overlap by up to ~120 px; shared (no zone): B01, CR, 3D1, 3D2",
+ "zones": {
+  "1": {
+   "name": "Zone 1 klaar",
+   "box": [
+    1790,
+    56,
+    2440,
+    950
+   ],
+   "order": 0,
+   "ids": [
+    "P03",
+    "P10",
+    "E1",
+    "S15",
+    "S10",
+    "S14",
+    "S08",
+    "S09",
+    "S11",
+    "S12",
+    "S13",
+    "S03",
+    "F-B",
+    "F-N1",
+    "ST2",
+    "ST3",
+    "B03",
+    "A03"
+   ],
+   "by_class": {
+    "PROC": 3,
+    "CUT": 8,
+    "REUSE": 5,
+    "REDRAW": 2
+   },
+   "pools": [
+    "P03",
+    "P10"
+   ],
+   "loose_stones": [
+    "S15",
+    "S10",
+    "S14",
+    "S08",
+    "S11",
+    "S12"
+   ]
+  },
+  "2": {
+   "name": "Boven-midden",
+   "box": [
+    860,
+    40,
+    1790,
+    395
+   ],
+   "order": 1,
+   "ids": [
+    "P02",
+    "P04",
+    "P05",
+    "S01",
+    "S02",
+    "E3",
+    "ST1",
+    "B07",
+    "X01",
+    "B02"
+   ],
+   "by_class": {
+    "PROC": 4,
+    "CUT": 2,
+    "REUSE": 4
+   },
+   "pools": [
+    "P02",
+    "P04",
+    "P05"
+   ],
+   "loose_stones": [
+    "S01"
+   ]
+  },
+  "3": {
+   "name": "Midden-oost",
+   "box": [
+    1300,
+    395,
+    1910,
+    730
+   ],
+   "order": 2,
+   "ids": [
+    "P07",
+    "P08",
+    "S07",
+    "S36",
+    "V01",
+    "X02"
+   ],
+   "by_class": {
+    "PROC": 3,
+    "CUT": 2,
+    "REUSE": 1
+   },
+   "pools": [
+    "P07",
+    "P08"
+   ],
+   "loose_stones": [
+    "S07",
+    "S36"
+   ]
+  },
+  "6": {
+   "name": "Hart-zuid",
+   "box": [
+    870,
+    640,
+    1910,
+    1075
+   ],
+   "order": 3,
+   "ids": [
+    "P11",
+    "P12",
+    "S16",
+    "S17",
+    "S18",
+    "S19",
+    "S20",
+    "S21",
+    "S22",
+    "S23",
+    "V05",
+    "B06"
+   ],
+   "by_class": {
+    "PROC": 3,
+    "REUSE": 4,
+    "CUT": 5
+   },
+   "pools": [
+    "P11",
+    "P12"
+   ],
+   "loose_stones": [
+    "S17",
+    "S18",
+    "S19",
+    "S22",
+    "S23"
+   ]
+  },
+  "8": {
+   "name": "Zuid-oost",
+   "box": [
+    1440,
+    905,
+    2620,
+    1340
+   ],
+   "order": 4,
+   "ids": [
+    "P14",
+    "P16",
+    "S24",
+    "S25",
+    "S26",
+    "S28",
+    "S30",
+    "S32",
+    "S33",
+    "S35",
+    "V03",
+    "V06",
+    "V07",
+    "B04"
+   ],
+   "by_class": {
+    "PROC": 5,
+    "CUT": 4,
+    "REUSE": 5
+   },
+   "pools": [
+    "P14",
+    "P16"
+   ],
+   "loose_stones": [
+    "S24",
+    "S25",
+    "S30",
+    "S32"
+   ]
+  },
+  "7": {
+   "name": "Zuid-west",
+   "box": [
+    0,
+    940,
+    1610,
+    1340
+   ],
+   "order": 5,
+   "ids": [
+    "P13",
+    "P15",
+    "S27",
+    "S29",
+    "S31",
+    "S34",
+    "E2",
+    "E4",
+    "V02",
+    "V04",
+    "F-E",
+    "A05",
+    "B05",
+    "X03"
+   ],
+   "by_class": {
+    "PROC": 7,
+    "CUT": 4,
+    "REUSE": 3
+   },
+   "pools": [
+    "P13",
+    "P15"
+   ],
+   "loose_stones": [
+    "S27",
+    "S29",
+    "S31"
+   ]
+  },
+  "4": {
+   "name": "Boven-west",
+   "box": [
+    140,
+    40,
+    940,
+    500
+   ],
+   "order": 6,
+   "ids": [
+    "P01",
+    "S04",
+    "F-A",
+    "B08"
+   ],
+   "by_class": {
+    "PROC": 1,
+    "CUT": 2,
+    "REUSE": 1
+   },
+   "pools": [
+    "P01"
+   ],
+   "loose_stones": [
+    "S04"
+   ]
+  },
+  "5": {
+   "name": "Midden-west",
+   "box": [
+    140,
+    400,
+    1260,
+    930
+   ],
+   "order": 7,
+   "ids": [
+    "P06",
+    "P09",
+    "S05",
+    "S06",
+    "B09"
+   ],
+   "by_class": {
+    "PROC": 2,
+    "REUSE": 3
+   },
+   "pools": [
+    "P06",
+    "P09"
+   ],
+   "loose_stones": []
+  },
+  "9": {
+   "name": "Muren + bogen",
+   "box": null,
+   "order": 8,
+   "ids": [
+    "W01",
+    "W02",
+    "W03",
+    "W04",
+    "W05",
+    "W06a",
+    "W06b",
+    "W06c",
+    "W06d",
+    "W06e",
+    "W07a",
+    "W07b",
+    "W07c",
+    "W07d",
+    "W07e",
+    "W07f",
+    "W08a",
+    "W08b",
+    "W08c",
+    "W08d",
+    "W08e",
+    "F-C",
+    "F-D",
+    "A01",
+    "A02",
+    "A04"
+   ],
+   "by_class": {
+    "REUSE": 6,
+    "CUT": 4,
+    "PROC": 16
+   },
+   "pools": [],
+   "loose_stones": []
+  }
+ }
+}

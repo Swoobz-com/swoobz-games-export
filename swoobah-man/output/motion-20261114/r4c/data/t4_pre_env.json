@@ -1,0 +1,161 @@
+{
+ "env": true,
+ "post": 3600,
+ "runs": {
+  "4242:cash": {
+   "frames": [
+    912,
+    3600,
+    60
+   ],
+   "banner": "",
+   "end": [
+    913,
+    "cashout"
+   ],
+   "nextCommit": [
+    4514,
+    "commit"
+   ],
+   "risesBetween": [],
+   "playedBetween": [],
+   "playedOnEndFrame": [
+    [
+     913,
+     "playCashout"
+    ]
+   ],
+   "errs": [],
+   "afterCommit": [
+    [
+     4514,
+     "playStart"
+    ]
+   ]
+  },
+  "5:bust": {
+   "frames": [
+    7954,
+    3600,
+    60
+   ],
+   "banner": "",
+   "end": [
+    7997,
+    "caught"
+   ],
+   "nextCommit": [
+    11556,
+    "commit"
+   ],
+   "risesBetween": [],
+   "playedBetween": [],
+   "playedOnEndFrame": [
+    [
+     7997,
+     "playCatch"
+    ]
+   ],
+   "errs": [],
+   "afterCommit": [
+    [
+     11556,
+     "playStart"
+    ]
+   ]
+  },
+  "6:bust": {
+   "frames": [
+    1050,
+    3600,
+    60
+   ],
+   "banner": "",
+   "end": [
+    1093,
+    "caught"
+   ],
+   "nextCommit": [
+    4652,
+    "commit"
+   ],
+   "risesBetween": [],
+   "playedBetween": [],
+   "playedOnEndFrame": [
+    [
+     1093,
+     "playCatch"
+    ]
+   ],
+   "errs": [],
+   "afterCommit": [
+    [
+     4652,
+     "playStart"
+    ]
+   ]
+  },
+  "11:cash": {
+   "frames": [
+    533,
+    3600,
+    60
+   ],
+   "banner": "",
+   "end": [
+    534,
+    "cashout"
+   ],
+   "nextCommit": [
+    4135,
+    "commit"
+   ],
+   "risesBetween": [],
+   "playedBetween": [],
+   "playedOnEndFrame": [
+    [
+     534,
+     "playCashout"
+    ]
+   ],
+   "errs": [],
+   "afterCommit": [
+    [
+     4135,
+     "playStart"
+    ]
+   ]
+  },
+  "23:bust": {
+   "frames": [
+    2261,
+    3600,
+    60
+   ],
+   "banner": "",
+   "end": [
+    2304,
+    "caught"
+   ],
+   "nextCommit": [
+    5863,
+    "commit"
+   ],
+   "risesBetween": [],
+   "playedBetween": [],
+   "playedOnEndFrame": [
+    [
+     2304,
+     "playCatch"
+    ]
+   ],
+   "errs": [],
+   "afterCommit": [
+    [
+     5863,
+     "playStart"
+    ]
+   ]
+  }
+ }
+}

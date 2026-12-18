@@ -1,0 +1,213 @@
+/* SWOOB KENO · S17 draft look C (C2): the bet console as ONE compact docked object, in the Hacksaw / Valkyrie console grammar, with Rubik. Presentation only.
+ * Tim: "moeten we sws niet de fire of spin buttons rechts onderin zetten zoals de andere", "ik vind het font en alle texten ... lelijk", and on C1:
+ * "this look swrose it s over the whole screen". So C2 gathers every control into one dark dock: on a phone docked at the bottom (chart row, RISK row, bar row),
+ * on desktop one block about the game's width, centred under the board, FIRE at its right end. The dock is the .v2-bar-bg node (one panel, z-index -1 under the
+ * controls); every control is placed in px from the viewport bottom / the dock's left edge, never from a text width, so nothing moves between idle, draw and settle.
+ * Every rule is keyed on html[data-look="c"] (ui-s17/looks.js); without it this file is inert (the @font-face below is only fetched when a rule uses Rubik).
+ * Rules are prefixed with the #v2 id, so they win over ui-v2/v2.css and ui-s17/looks.css without !important. The few !important ones: font-family and text-shadow.
+ * Colours are fixed per state (rest / draw / auto on / turbo on), never read from a bet, a win or a streak (RG-C5). No idle animation, nothing blinks.
+ * Brass = the material ring (and the chosen RISK). Cyan = running (the draw, AUTO on, TURBO on). The two never sit on the same element: a control that turns
+ * cyan drops its brass in the same rule (FIRE's wheel goes dark teal in the draw). Phone: looks.js lifts the board (board-fx's own swoob:board-lift) to sit
+ * 10 px above the dock. */
+
+@font-face { font-family: 'Rubik'; src: url('../fonts/Rubik-wght.ttf') format('truetype'); font-weight: 300 900; font-style: normal; font-display: swap; }
+
+html[data-look="c"] #v2 {
+  --c-panel: rgba(17, 17, 17, .88); --c-panel-hi: rgba(26, 26, 26, .93); --c-line: #404040; --c-gold: #c1911b; --c-gold-soft: rgba(193, 145, 27, .78);
+  --c-fill: #c9a04a; --c-txt: #eeeeee; --c-dim: #ababab; --c-off: #8c8c8c; --c-cyan: #38e8f4; --c-plus: #e2b84e;
+  --c-dock-bg: rgba(12, 12, 12, .94); --c-well: rgba(255, 255, 255, .05);
+  --c-m: 10px; --c-g: 8px; --c-fire: 92px; --c-di: 8px; --c-ut: 48px; --c-bet: 136px;
+  font-family: 'Rubik', system-ui, sans-serif;
+}
+/* one family for the whole console (Lilita One stays on the game title); no shadows or strokes on console text */
+html[data-look="c"] #v2 *:not(.v2-title, .v2-title *), html[data-look="c"] .auto-config, html[data-look="c"] .auto-config * { font-family: 'Rubik', system-ui, sans-serif !important; font-synthesis: none; }
+html[data-look="c"] #v2 *:not(.v2-title, .v2-title *) { text-shadow: none !important; -webkit-text-stroke: 0 !important; }
+
+/* ---------- top plate, menu, ? : dark panel, hairline, brass-ringed discs ---------- */
+html[data-look="c"] #v2 .v2-plate { border-image-source: none; background: var(--c-panel); box-shadow: inset 0 0 0 1px var(--c-line), 0 2px 8px rgba(0, 0, 0, .35); }
+html[data-look="c"] #v2 .v2-plate::before { background: none; }
+html[data-look="c"] #v2 .v2-plate::after { box-shadow: none; }
+html[data-look="c"] #v2 .v2-line { font-size: 12px; line-height: 1.2; font-weight: 500; color: var(--c-txt); }
+html[data-look="c"] #v2 :is(#v2Menu, #v2Help) { background: var(--c-panel); box-shadow: inset 0 0 0 1.5px var(--c-gold-soft), 0 0 0 1px rgba(0, 0, 0, .55); }
+html[data-look="c"] #v2 :is(#v2Menu, #v2Help)::before { background: none; }
+html[data-look="c"] #v2 :is(#v2Menu, #v2Help)::after { box-shadow: none; }
+html[data-look="c"] #v2 #v2Help { font-size: 19px; font-weight: 600; color: var(--c-txt); }
+html[data-look="c"] #v2 #v2Menu svg { filter: none; }
+
+/* ---------- THE DOCK: one flat dark panel that holds every console control (the old bar background, re-homed) ---------- */
+html[data-look="c"] #v2 .v2-bar-bg { display: block; position: absolute; border-image-source: none; background: var(--c-dock-bg); box-shadow: inset 0 1px 0 var(--c-line);
+  margin: 0; pointer-events: auto; z-index: -1; }   /* -1 inside the #v2 stacking context: under every control, whatever the DOM order */
+html[data-look="c"] #v2 .v2-bar-bg::before { background: none; }
+html[data-look="c"] #v2 .v2-bar-bg::after { box-shadow: none; }
+html[data-look="c"] #v2 #v2Strip { display: none; }
+
+/* ---------- Captain's Chart: a caption line, then one well with hits over pay values ---------- */
+html[data-look="c"] #v2 #v2Chart { border-image-source: none; filter: none; color: var(--c-txt); background: none; box-shadow: none; border-radius: 0; padding: 0; display: block; }
+html[data-look="c"] #v2 #v2Chart .v2-chart-head { position: static; display: flex; flex-direction: row; justify-content: flex-start; align-items: center; gap: 10px; height: 12px; margin: 0 0 5px 2px;
+  padding: 0; background: none; font-size: 11px; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; color: var(--c-dim); white-space: nowrap; }
+html[data-look="c"] #v2 #v2Chart .v2-chart-head :is(b, span) { background: none; box-shadow: none; opacity: 1; font-size: 11px; line-height: 1; }
+html[data-look="c"] #v2 #v2Chart .v2-chart-head b { font-weight: 600; color: var(--c-txt); letter-spacing: .05em; }
+html[data-look="c"] #v2 #v2Chart .v2-chart-head span:empty { display: none; }
+html[data-look="c"] #v2 #v2Chart .v2-cells { display: flex; flex-direction: row; justify-content: stretch; margin: 0; height: 46px; padding: 0; overflow: hidden; align-items: stretch; gap: 0;
+  background: var(--c-well); border-radius: 10px; }
+html[data-look="c"] #v2 #v2Chart .v2-cell { --h: auto; flex: 1 1 0; min-width: 0; gap: 4px; border-image-source: none; border-radius: 9px; }
+html[data-look="c"] #v2 #v2Chart .v2-cell em { font-size: 11px; font-weight: 500; color: var(--c-dim); }
+html[data-look="c"] #v2 #v2Chart .v2-cell b { font-size: 15px; font-weight: 600; color: #ffffff; font-variant-numeric: tabular-nums; }
+html[data-look="c"] #v2 #v2Chart .v2-cell + .v2-cell::before { left: 0; right: auto; top: 22%; bottom: 22%; width: 1px; height: auto; background: rgba(255, 255, 255, .10); }
+html[data-look="c"] #v2 #v2Chart .v2-cell.now { background: rgba(193, 145, 27, .12); box-shadow: inset 0 0 0 1.5px var(--c-gold); }
+html[data-look="c"] #v2 #v2Chart .v2-cell.got { background: rgba(193, 145, 27, .30); }
+html[data-look="c"] #v2 #v2Chart .v2-chart-empty { margin: 0; height: 46px; display: grid; place-items: center; padding: 0 8px; font-size: 12px; font-weight: 500; color: #d6d6d6;
+  background: var(--c-well); border-radius: 10px; }
+
+/* ---------- RISK: a quiet segmented control in a well; the chosen table is filled brass with dark ink. Its caption sits on the line above, like the chart's ---------- */
+html[data-look="c"] #v2 #v2Risk { background: var(--c-well); box-shadow: none; border-radius: 12px; padding: 0; gap: 0; flex-direction: row;
+  display: grid; grid-template-columns: 1.25fr 1fr 1.3fr 1fr; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-look="c"] #v2 #v2Risk::before { background: none; }
+html[data-look="c"] #v2 #v2Risk::after { box-shadow: none; }
+html[data-look="c"] #v2 #v2Risk .v2-risk-lab { position: absolute; left: 2px; top: -17px; height: 12px; padding: 0; border-radius: 0; background: none; display: flex; align-items: center;
+  font-size: 11px; line-height: 1; font-weight: 600; letter-spacing: .06em; color: var(--c-dim); }
+html[data-look="c"] #v2 #v2Risk button { flex: none; min-width: 0; min-height: 44px; height: 44px; border: 3px solid transparent; border-radius: 11px; background: none; background-clip: padding-box;
+  box-shadow: none; font-size: 13px; font-weight: 500; color: #cdcdcd; letter-spacing: 0; }
+html[data-look="c"] #v2 #v2Risk button[aria-checked="true"], html[data-look="c"] #v2 #v2Risk[aria-disabled="true"] button[aria-checked="true"] {
+  background: var(--c-fill) padding-box; color: #111111; font-weight: 600; box-shadow: none; }
+html[data-look="c"] #v2 #v2Risk[aria-disabled="true"] button { color: #cdcdcd; }
+
+/* ---------- Random / Clear: compact dark buttons, a quieter brass ring than the bar's ---------- */
+html[data-look="c"] #v2 :is(#v2Random, #v2Clear) { border-image-source: none; background: var(--c-panel-hi); border-radius: 12px; box-shadow: inset 0 0 0 1.5px var(--c-gold-soft);
+  color: var(--c-txt); font-size: 13.5px; font-weight: 600; letter-spacing: 0; height: 44px; --h: 44px; max-width: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-look="c"] #v2 :is(#v2Random, #v2Clear)::before { background: none; }
+html[data-look="c"] #v2 :is(#v2Random, #v2Clear)::after { box-shadow: none; }
+html[data-look="c"] #v2 :is(#v2Random, #v2Clear).pressed { box-shadow: inset 0 0 0 1.5px var(--c-gold-soft), inset 0 2px 6px rgba(0, 0, 0, .5); }
+html[data-look="c"] #v2 :is(#v2Random, #v2Clear)[aria-disabled="true"] { color: var(--c-off); filter: none; box-shadow: inset 0 0 0 1.5px #4a4a4a; }
+
+/* ---------- money: small label over a big number; the number is a mirror with a thousands separator (looks.js), the V2 node stays the source ---------- */
+html[data-look="c"] #v2 .v2-bar-txt { display: grid; position: absolute; }
+html[data-look="c"] #v2 .v2-bar-txt > span { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+html[data-look="c"] #v2 .v2-bar-txt em { font-style: normal; font-size: 11px; line-height: 1; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; color: var(--c-dim); white-space: nowrap; }
+html[data-look="c"] #v2 .v2-bar-txt b:not(.lkc-m) { display: none; }
+html[data-look="c"] #v2 .v2-bar-txt .lkc-m { display: block; font-size: 15px; line-height: 1; font-weight: 600; color: #ffffff; font-variant-numeric: tabular-nums; white-space: nowrap; }
+html[data-look="c"] #v2 .v2-bar-txt .lkc-m.plus { color: var(--c-plus); }
+.lkc-m { display: none; }
+/* BET - value + : one dark field, two brass-ringed discs */
+html[data-look="c"] #v2 #v2Bet { border-image-source: none; background: var(--c-panel-hi); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--c-line); height: 44px; --h: 44px; margin: 0;
+  grid-template-columns: 44px 1fr 44px; }
+html[data-look="c"] #v2 #v2Bet::before { background: none; }
+html[data-look="c"] #v2 #v2Bet::after { box-shadow: none; }
+html[data-look="c"] #v2 :is(#v2Dec, #v2Inc)::before { inset: 4px; border-radius: 50%; background: #1b1b1b; filter: none; box-shadow: inset 0 0 0 1.5px var(--c-gold); }
+html[data-look="c"] #v2 :is(#v2Dec, #v2Inc) span { background: none; box-shadow: none; color: var(--c-txt); font-size: 21px; font-weight: 500; }
+html[data-look="c"] #v2 :is(#v2Dec, #v2Inc)[aria-disabled="true"]::before { filter: none; box-shadow: inset 0 0 0 1.5px #4f4f4f; }
+html[data-look="c"] #v2 :is(#v2Dec, #v2Inc)[aria-disabled="true"] span { color: var(--c-off); background: none; box-shadow: none; }
+html[data-look="c"] #v2 #v2Bet .v2-bet-val small { font-size: 11px; font-weight: 500; letter-spacing: .05em; color: var(--c-dim); }
+html[data-look="c"] #v2 #v2Bet .v2-bet-val b { font-size: 16px; font-weight: 600; color: #ffffff; }
+/* AUTO / TURBO: small labelled icon buttons; on = a cyan ring that REPLACES the brass one */
+html[data-look="c"] #v2 :is(#v2Auto, #v2Turbo) { background: var(--c-panel-hi); border-image-source: none; border-radius: 12px; box-shadow: inset 0 0 0 1.5px var(--c-gold);
+  color: var(--c-txt); font-size: 10.5px; font-weight: 600; letter-spacing: .04em; }
+html[data-look="c"] #v2 :is(#v2Auto, #v2Turbo).pressed { box-shadow: inset 0 0 0 1.5px var(--c-gold), inset 0 2px 5px rgba(0, 0, 0, .5); }
+html[data-look="c"] #v2 :is(#v2Auto, #v2Turbo)::before { background: var(--c-txt); }
+html[data-look="c"] #v2 :is(#v2Auto.armed, #v2Turbo[aria-pressed="true"]) { box-shadow: inset 0 0 0 2px var(--c-cyan), 0 0 10px rgba(56, 232, 244, .4); }
+html[data-look="c"] #v2 #v2Turbo[aria-pressed="true"]::before { background: #4ff0fb; }
+html[data-look="c"] #v2 #v2Auto[data-sub]::after { color: #6ff3fb; font-weight: 600; font-size: 10px; }
+html[data-look="c"] #v2 :is(#v2Auto, #v2Turbo)[aria-disabled="true"] { color: #b9b9b9; }
+
+/* ---------- FIRE: a dark disc with a brass ring and a bright word, set on a ship's wheel: brass spokes and a thin rim stand out past the disc
+ * (looks.js adds the .lkc-wheel layer, behind the disc). The draw = the same disc in cyan with a dark ring, "x / 10 drawn", and the wheel turns dark teal
+ * (no brass next to the cyan) and steps 36 deg per landed ball (one step per landing, a short ease; none under reduced motion). No glow, no sparks. ---------- */
+html[data-look="c"] #v2 .v2-fire { left: auto; margin: 0; }
+html[data-look="c"] #v2 .v2-fire .fv { --hc: 100%; left: 0; top: 0; width: 100%; height: 100%; margin: 0; box-shadow: none; }
+html[data-look="c"] #v2 .v2-fire.pressed { scale: .95; }
+html[data-look="c"] #v2 .v2-fire :is(.hm-glow, .hm-wheel, .hm-wave, .hm-sparks, .fd-glass, .fd-face, .hm-shine, .hm-flash, .hm-collar) { display: none; }
+html[data-look="c"] #v2 .v2-fire .hm-hub { scale: 1; }
+html[data-look="c"] #v2 #v2Fire .lk-core { inset: 0; }
+html[data-look="c"] #v2 #v2Fire .lk-core :is(.lk-rest, .lk-off, .lk-draw) { inset: var(--c-di); }
+html[data-look="c"] #v2 #v2Fire .lk-core .lk-rest { background: radial-gradient(circle at 50% 36%, #2a2a2a 0%, #161616 56%, #0c0c0c 100%); box-shadow: inset 0 0 0 3px var(--c-gold), inset 0 0 0 4.5px rgba(0, 0, 0, .6), 0 0 0 1.5px rgba(0, 0, 0, .7); }
+html[data-look="c"] #v2 #v2Fire .lk-core .lk-off { background: radial-gradient(circle at 50% 36%, #242424 0%, #141414 60%, #0c0c0c 100%); box-shadow: inset 0 0 0 3px #5a5a5a; }
+html[data-look="c"] #v2 #v2Fire .lk-core .lk-draw { background: radial-gradient(circle at 50% 38%, #b4fbff 0%, #7ef4fc 46%, #3ddbe9 80%, #22c3d2 100%); box-shadow: inset 0 0 0 3px #0b4a52; }
+/* the wheel: 8 tapered spokes (repeating conic) + a 1.5 px rim, masked to the ring outside the disc */
+html[data-look="c"] #v2 #v2Fire .lk-core .lkc-wheel { --wc: rgba(193, 145, 27, .92); inset: 0; transition: none;
+  background: radial-gradient(closest-side, transparent calc(89% - .75px), var(--wc) calc(89% - .5px), var(--wc) calc(89% + 1px), transparent calc(89% + 1.25px)),
+    repeating-conic-gradient(from -4deg, var(--wc) 0deg 8deg, transparent 8deg 45deg);
+  -webkit-mask-image: radial-gradient(closest-side, transparent 70%, #000 71%, #000 99%, transparent 100%); mask-image: radial-gradient(closest-side, transparent 70%, #000 71%, #000 99%, transparent 100%); }
+html[data-look="c"] #v2 #v2Fire[data-arm="off"] .lk-core .lkc-wheel { --wc: rgba(110, 110, 110, .8); }
+html[data-look="c"] #v2 #v2Fire[data-face="count"] .lk-core .lkc-wheel { --wc: #0b4a52; }
+html[data-look="c"] #v2[data-lk-mode="draw"] #v2Fire .lk-core .lkc-wheel { rotate: calc(var(--lkc-n, 0) * 36deg); transition: rotate 300ms cubic-bezier(.2, .8, .2, 1); }
+html[data-look="c"][data-rm="1"] #v2 #v2Fire .lk-core .lkc-wheel { transition: none; }
+@media (prefers-reduced-motion: reduce) { html[data-look="c"] #v2 #v2Fire .lk-core .lkc-wheel { transition: none; } }
+/* the ten small ticks inside the disc (fill dark per landed ball) */
+html[data-look="c"] #v2 #v2Fire .lk-core .lkc-prog { inset: calc(var(--c-di) + 7px); background: rgba(193, 145, 27, .7);
+  -webkit-mask-image: radial-gradient(closest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px)), repeating-conic-gradient(from -5deg, #000 0deg 10deg, transparent 10deg 36deg);
+  -webkit-mask-composite: source-in; mask-image: radial-gradient(closest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px)), repeating-conic-gradient(from -5deg, #000 0deg 10deg, transparent 10deg 36deg);
+  mask-composite: intersect; }
+html[data-look="c"] #v2 #v2Fire[data-arm="off"] .lk-core .lkc-prog { background: rgba(140, 140, 140, .45); }
+html[data-look="c"] #v2 #v2Fire[data-face="count"] .lk-core .lkc-prog { background: conic-gradient(from -18deg, #0a4a52 0deg calc(var(--lkc-n, 0) * 36deg), rgba(10, 74, 82, .22) 0deg); }
+html[data-look="c"] #v2 #v2Fire .txt { width: 62%; gap: 3px; }
+html[data-look="c"] #v2 #v2Fire .txt::before { opacity: 0; }
+html[data-look="c"] #v2 #v2Fire .t-fire b { font-size: 20px; line-height: 1; font-weight: 700; letter-spacing: .03em; color: #ffffff; }
+html[data-look="c"] #v2 #v2Fire[data-arm="off"] .t-fire b { color: #c4c4c4; }
+html[data-look="c"] #v2 #v2Fire .t-fire i { font-size: 10px; line-height: 1.12; font-weight: 500; color: #d9d9d9; }
+html[data-look="c"] #v2 #v2Fire .t-count .lk-read { font-size: 16px; line-height: 1; font-weight: 700; letter-spacing: 0; color: #05252b; }
+html[data-look="c"] #v2 #v2Fire .t-count .lk-read-sub { font-size: 10.5px; font-weight: 500; color: #05252b; }
+
+/* ---------- PHONE (portrait): one dock at the bottom, 256 px + the safe area, 10 px rhythm. From the top: chart caption + chart, RISK caption + RISK / Random 7 /
+ * Clear, then the bar row: money, BET - +, AUTO over TURBO, FIRE in the corner. Column edges line up: RISK ends where BET ends, Random starts where AUTO starts,
+ * Clear ends where FIRE ends. Offsets (right edge): FIRE m | AUTO/TURBO m+fire+g | BET + ut + g | money + bet + g. ---------- */
+@media (max-width: 1023px) and (orientation: portrait) {
+  html[data-look="c"] #v2 { --c-dock: 256px; --c-rb: calc(var(--c-m) + var(--c-fire) + var(--c-g)); --c-rbet: calc(var(--c-rb) + var(--c-ut) + var(--c-g)); --c-rmon: calc(var(--c-rbet) + var(--c-bet) + var(--c-g)); }
+  html[data-look="c"] #v2 .v2-bar-bg { left: 0; right: 0; width: auto; bottom: 0; height: calc(var(--sb) + var(--c-dock)); border-radius: 16px 16px 0 0; }
+  /* bar row: bottom 10, 92 tall */
+  html[data-look="c"] #v2 .v2-fire { right: var(--c-m); width: var(--c-fire); height: var(--c-fire); bottom: calc(var(--sb) + 10px + (92px - var(--c-fire)) / 2); }
+  html[data-look="c"] #v2 :is(#v2Auto, #v2Turbo) { left: auto; right: var(--c-rb); width: var(--c-ut); height: 44px; --h: 44px; padding-top: 15px; }
+  html[data-look="c"] #v2 #v2Auto { bottom: calc(var(--sb) + 58px); } html[data-look="c"] #v2 #v2Turbo { bottom: calc(var(--sb) + 10px); }
+  html[data-look="c"] #v2 #v2Auto[data-sub] { padding-top: 0; padding-bottom: 13px; }
+  html[data-look="c"] #v2 :is(#v2Auto, #v2Turbo)::before { top: 6px; }
+  html[data-look="c"] #v2 #v2Auto[data-sub]::after { bottom: 7px; }
+  html[data-look="c"] #v2 #v2Bet { left: auto; right: var(--c-rbet); width: var(--c-bet); bottom: calc(var(--sb) + 34px); }
+  html[data-look="c"] #v2 .v2-bar-txt { left: var(--c-m); right: var(--c-rmon); width: auto; bottom: calc(var(--sb) + 22px); grid-template-rows: auto auto; gap: 9px; font-size: 11px; line-height: 1; }
+  /* RISK row: bottom 112, 44 tall; its caption 5 px above */
+  html[data-look="c"] #v2 #v2Risk { left: var(--c-m); right: auto; top: auto; bottom: calc(var(--sb) + 112px); width: calc(100% - var(--c-m) - var(--c-rbet)); height: 44px; }
+  html[data-look="c"] #v2 :is(#v2Random, #v2Clear) { top: auto; bottom: calc(var(--sb) + 112px); }
+  html[data-look="c"] #v2 #v2Random { left: auto; right: calc(var(--c-m) + 62px + 6px); width: calc(var(--c-rb) + var(--c-ut) - var(--c-m) - 62px - 6px); }
+  html[data-look="c"] #v2 #v2Clear { right: var(--c-m); width: 62px; }
+  /* chart: caption 12 + 5 + cells 46 = 63 tall, bottom 183 (10 above the RISK caption), top 10 under the dock's top edge */
+  html[data-look="c"] #v2 #v2Chart { --h: 63px; left: var(--c-m); right: var(--c-m); top: auto; bottom: calc(var(--sb) + 183px); height: 63px; }
+  html.v2on[data-look="c"] .auto-config { bottom: calc(var(--safe-b, 0px) + 110px); right: 8px; background: rgba(17, 17, 17, .95); border-color: var(--c-gold, #c1911b); }
+}
+/* 390-class phones: a slightly smaller FIRE and tighter gaps, so the money column keeps room for THIS ROUND */
+@media (max-width: 400px) and (orientation: portrait) {
+  html[data-look="c"] #v2 { --c-fire: 88px; --c-g: 6px; }
+}
+
+/* ---------- DESKTOP: one compact dock (1040 x 146) centred under the board, 12 px off the bottom. Row 1: RISK beside the chart it changes. Row 2: money,
+ * Random 7, Clear, BET - +, AUTO, TURBO. FIRE (132) spans both rows at the right end. Offsets are from the dock's left edge (--c-dl). ---------- */
+@media not ((max-width: 1023px) and (orientation: portrait)) {
+  html[data-look="c"] #v2 { --c-dw: 1040px; --c-dl: calc(50% - var(--c-dw) / 2); --c-fire: 132px; --c-di: 10px; }
+  html[data-look="c"] #v2 .v2-bar-bg { left: var(--c-dl); right: auto; width: var(--c-dw); bottom: 12px; height: 146px; border-radius: 18px; box-shadow: inset 0 0 0 1px var(--c-line), 0 6px 18px rgba(0, 0, 0, .28); }
+  /* row 2: bottom 26, 44 tall */
+  html[data-look="c"] #v2 .v2-bar-txt { left: calc(var(--c-dl) + 18px); right: auto; bottom: 32px; width: 214px; grid-template-columns: 1fr 1fr; gap: 16px; }
+  html[data-look="c"] #v2 .v2-bar-txt em { font-size: 11px; }
+  html[data-look="c"] #v2 .v2-bar-txt .lkc-m { font-size: 18px; }
+  html[data-look="c"] #v2 :is(#v2Random, #v2Clear) { top: auto; bottom: 26px; font-size: 14px; }
+  html[data-look="c"] #v2 #v2Random { left: calc(var(--c-dl) + 248px); right: auto; width: 112px; }
+  html[data-look="c"] #v2 #v2Clear { left: calc(var(--c-dl) + 368px); right: auto; width: 88px; }
+  html[data-look="c"] #v2 #v2Bet { left: calc(var(--c-dl) + 472px); right: auto; width: 192px; bottom: 26px; }
+  html[data-look="c"] #v2 #v2Bet .v2-bet-val b { font-size: 17px; }
+  html[data-look="c"] #v2 :is(#v2Auto, #v2Turbo) { right: auto; width: 88px; height: 44px; --h: 44px; top: auto; bottom: 26px; border-radius: 12px; padding: 0 0 0 22px; font-size: 12px; }
+  html[data-look="c"] #v2 #v2Auto { left: calc(var(--c-dl) + 680px); }
+  html[data-look="c"] #v2 #v2Turbo { left: calc(var(--c-dl) + 776px); }
+  html[data-look="c"] #v2 :is(#v2Auto, #v2Turbo)::before { left: 13px; top: 50%; margin: -7.5px 0 0; width: 15px; height: 15px; }
+  html[data-look="c"] #v2 #v2Auto[data-sub] { padding: 0 0 13px 22px; }
+  html[data-look="c"] #v2 #v2Auto[data-sub]::after { bottom: 6px; font-size: 10.5px; }
+  /* row 1: cells bottom 82, 44 tall; captions 5 px above */
+  html[data-look="c"] #v2 #v2Risk { left: calc(var(--c-dl) + 16px); right: auto; top: auto; bottom: 82px; width: 320px; height: 44px; }
+  html[data-look="c"] #v2 #v2Risk button { font-size: 14px; }
+  html[data-look="c"] #v2 #v2Chart { --w: auto; --h: 61px; left: calc(var(--c-dl) + 352px); right: auto; width: 512px; top: auto; bottom: 82px; height: 61px; max-height: none; }
+  html[data-look="c"] #v2 #v2Chart .v2-cells, html[data-look="c"] #v2 #v2Chart .v2-chart-empty { height: 44px; }
+  html[data-look="c"] #v2 #v2Chart .v2-cell { flex: 1 1 0; }
+  html[data-look="c"] #v2 #v2Chart .v2-cell b { font-size: 15px; }
+  /* FIRE: right end, centred on the dock's height (12 + (146 - 132) / 2) */
+  html[data-look="c"] #v2 .v2-fire { right: auto; left: calc(var(--c-dl) + var(--c-dw) - 16px - var(--c-fire)); width: var(--c-fire); height: var(--c-fire); bottom: 19px; }
+  html[data-look="c"] #v2 #v2Fire .t-fire b { font-size: 26px; }
+  html[data-look="c"] #v2 #v2Fire .t-fire i { font-size: 11.5px; }
+  html[data-look="c"] #v2 #v2Fire .t-count .lk-read { font-size: 21px; }
+  html[data-look="c"] #v2 #v2Fire .t-count .lk-read-sub { font-size: 11.5px; }
+  html.v2on[data-look="c"] .auto-config { left: auto; right: calc(50% - 352px); bottom: 166px; background: rgba(17, 17, 17, .95); border-color: #c1911b; }
+}

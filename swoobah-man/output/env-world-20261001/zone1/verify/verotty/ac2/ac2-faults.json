@@ -1,0 +1,173 @@
+[
+ {
+  "case": "control-none",
+  "pageErrors": [],
+  "consoleErrors": [],
+  "mode": "new",
+  "ready": true,
+  "failed": null,
+  "temporary": false,
+  "layers": 30,
+  "surfaces": 112,
+  "notes": [
+   "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+   "lane cut: 45 lane cells subtracted from the flow of 1910,542"
+  ]
+ },
+ {
+  "case": "layer-404-S15",
+  "pageErrors": [],
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "EnvWorld: could not load assets/env-world/zone1/layers/S15.png; staying on the old board"
+  ],
+  "mode": "old",
+  "ready": false,
+  "failed": "assets/env-world/zone1/layers/S15.png",
+  "temporary": false,
+  "layers": 0,
+  "surfaces": 0,
+  "notes": []
+ },
+ {
+  "case": "layer-garbage-FBcapC",
+  "pageErrors": [],
+  "consoleErrors": [
+   "EnvWorld: could not load assets/env-world/zone1/layers/FB-capC.png; staying on the old board"
+  ],
+  "mode": "old",
+  "ready": false,
+  "failed": "assets/env-world/zone1/layers/FB-capC.png",
+  "temporary": false,
+  "layers": 0,
+  "surfaces": 0,
+  "notes": []
+ },
+ {
+  "case": "sheet-frame-404-SN1-17",
+  "pageErrors": [],
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "EnvWorld: could not load assets/env-world/zone1/layers/SN1-frames/frame_17.png; staying on the old board"
+  ],
+  "mode": "old",
+  "ready": false,
+  "failed": "assets/env-world/zone1/layers/SN1-frames/frame_17.png",
+  "temporary": false,
+  "layers": 0,
+  "surfaces": 0,
+  "notes": []
+ },
+ {
+  "case": "ring-frame-404-SN1-05",
+  "pageErrors": [],
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "EnvWorld: could not load assets/env-world/zone1/layers/SN1-ring-frames/ring_05.png; staying on the old board"
+  ],
+  "mode": "old",
+  "ready": false,
+  "failed": "assets/env-world/zone1/layers/SN1-ring-frames/ring_05.png",
+  "temporary": false,
+  "layers": 0,
+  "surfaces": 0,
+  "notes": []
+ },
+ {
+  "case": "mask-404-P10",
+  "pageErrors": [],
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "EnvWorld: could not load assets/env-world/zone1/masks/P10.png; staying on the old board"
+  ],
+  "mode": "old",
+  "ready": false,
+  "failed": "assets/env-world/zone1/masks/P10.png",
+  "temporary": false,
+  "layers": 0,
+  "surfaces": 0,
+  "notes": []
+ },
+ {
+  "case": "patch-404-ST3",
+  "pageErrors": [],
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "EnvWorld: could not load assets/env-world/zone1/clean/ST3-repair.png; staying on the old board"
+  ],
+  "mode": "old",
+  "ready": false,
+  "failed": "assets/env-world/zone1/clean/ST3-repair.png",
+  "temporary": false,
+  "layers": 0,
+  "surfaces": 0,
+  "notes": []
+ },
+ {
+  "case": "manifest-malformed",
+  "pageErrors": [],
+  "consoleErrors": [
+   "EnvWorld: could not load manifest.json (Unexpected end of JSON input); staying on the old board"
+  ],
+  "mode": "old",
+  "ready": false,
+  "failed": "manifest.json (Unexpected end of JSON input)",
+  "temporary": false,
+  "layers": 0,
+  "surfaces": 0,
+  "notes": []
+ },
+ {
+  "case": "manifest-404",
+  "pageErrors": [],
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "mode": "new",
+  "ready": true,
+  "failed": null,
+  "temporary": true,
+  "layers": 0,
+  "surfaces": 23,
+  "notes": [
+   "TEMPORARY: no manifest; lava masks from the colour stencil, no stones/stems/patches, baked steam plume still in the plate",
+   "TEMPORARY mask for P03",
+   "lane cut: 27 lane cells subtracted from the flow of 1860,179",
+   "TEMPORARY mask for P10"
+  ]
+ },
+ {
+  "case": "manifest-abort",
+  "pageErrors": [],
+  "consoleErrors": [
+   "Failed to load resource: net::ERR_FAILED"
+  ],
+  "mode": "new",
+  "ready": true,
+  "failed": null,
+  "temporary": true,
+  "layers": 0,
+  "surfaces": 23,
+  "notes": [
+   "TEMPORARY: no manifest; lava masks from the colour stencil, no stones/stems/patches, baked steam plume still in the plate",
+   "TEMPORARY mask for P03",
+   "lane cut: 27 lane cells subtracted from the flow of 1860,179",
+   "TEMPORARY mask for P10"
+  ]
+ },
+ {
+  "case": "envworld-js-404",
+  "pageErrors": [],
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "boardxl: could not load js/envworld.js; staying on the old board"
+  ],
+  "mode": "old",
+  "ready": false,
+  "failed": null,
+  "temporary": null,
+  "layers": null,
+  "surfaces": null,
+  "notes": null
+ }
+]

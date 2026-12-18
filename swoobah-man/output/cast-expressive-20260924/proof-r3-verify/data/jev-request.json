@@ -1,0 +1,12 @@
+{"model":"jev-latest",
+ "state":{"task":"Independent verification of proof round 3 of two Spine cut-out character rigs (thief 45 game px, cyan ghost 45 px) against a spec where every listed row is HARD (a HARD row that fails on the verifier's own measurement fails the round; the spec says metrics are diagnostics for taste, but HARD rows are gates).",
+  "observations":[
+   "Confirmed on the verifier's own raw renders of the exported json: ground (max 0.333 px vs <= 0.40, must-fail control 3.08 px), holes 0.306, cell clip 0, tip bounds B1-B5, arm bounds A4-A6, A8-A10, eye E2/E4, equal steps (0 difference), look-ahead lead 8 frames from pixels in every lane (9-frame control caught), LA-off body identity (max diff 0), 36 of 36 input events change on the expected frame, cyan rest 45.00 px, heights vary 41.3-50.4, pupil/eye/mouth containment 0, mouth rules pass.",
+   "HARD L1 fails: 121 of 1358 thief frames have a detached speck at alpha >= 64 (0 at alpha >= 128). Each speck is 1-3 hi-res pixels (<= 0.021 game px2); after averaging to game size its peak alpha is 1.4/255 (invisible). Previous round had 453 / 399 such frames with visible hairlines.",
+   "HARD L2 fails: a new 2.2-2.5 px straight cut edge on the near cloak's hidden top-rear corner in 41 walk frames (wf8/wf9); 0.3 px wide; invisible at 1x, a small ragged notch at 12x.",
+   "HARD A7 fails: in one pose shown in 5 frames the near arm grazes 0.17 px past the front edge (0.16 px2 exposed, split in 3 slivers), so the 'neck >= 3 px contiguous' rule is not met; sub-pixel, invisible at 1x.",
+   "Not scored by the maker: on the full game-size frame the profile eye blob reads up to 21 px (spec bound 18 on the eye-only layer, where it reads 15); a reachable-but-unproofed cyan side taunt pose puts 0.80 px2 of eye outside the dome (hard rule is 0); some export poses not shown in the proof carry 2-3 px straight cut chips."]},
+ "questions":{
+  "verdict_class":{"type":"choice","instructions":"Which verdict class fits this round's HARD verification?","criteria":{"PASS":"every HARD row holds on the verifier's measurement","PASS_WITH_RESIDUALS":"every HARD row holds; only targets, diagnostics or sub-threshold residuals remain","FAIL":"at least one HARD row is violated on the verifier's own measurement, even if the violation is sub-visible"}},
+  "subvisible":{"type":"noul","instructions":"Are all three failing HARD rows (L1, L2, A7) invisible to a player at 1x game size?"}
+ }}

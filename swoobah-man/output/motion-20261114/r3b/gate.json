@@ -1,0 +1,32 @@
+{
+ "start": {
+  "phase": "bet-entry",
+  "go": "PLAY",
+  "dis": false,
+  "up": false
+ },
+ "breathOn": {
+  "phase": "bet-entry",
+  "go": "PLAY",
+  "dis": true,
+  "up": true
+ },
+ "afterSpaceWhileBusy": {
+  "phase": "bet-entry",
+  "go": "PLAY",
+  "dis": true,
+  "up": true
+ },
+ "breathOff": {
+  "phase": "bet-entry",
+  "go": "PLAY",
+  "dis": false,
+  "up": false
+ },
+ "focused": [
+  "bet-up",
+  "solid",
+  "rgb(0, 240, 255)"
+ ],
+ "errs": []
+}

@@ -1,0 +1,101 @@
+{
+ "what": "every proof-r3c pose unchanged in the completed export (JSON, render, sheet cell)",
+ "I1_json": {
+  "thief": {
+   "source_md5": "06d90288ce0cf7aad10ff69a35c83571",
+   "completed_md5": "e717e87e0c2b1d7299579f2c31c6d02a",
+   "non_animation_keys_identical": {
+    "skeleton": true,
+    "bones": true,
+    "slots": true,
+    "skins": true
+   },
+   "source_animations": 283,
+   "source_entries_text_identical": 283,
+   "source_order_kept": true,
+   "added_animations": 86,
+   "completed_minus_added_reserialises_to_source_bytes": true,
+   "images_identical": true,
+   "PASS": true
+  },
+  "cyan": {
+   "source_md5": "59a8409b4edd5381ed200c85be523181",
+   "completed_md5": "1c47967f6c21d63ee5b2ecae9e4ee253",
+   "non_animation_keys_identical": {
+    "skeleton": true,
+    "bones": true,
+    "slots": true,
+    "skins": true,
+    "physics": true
+   },
+   "source_animations": 198,
+   "source_entries_text_identical": 198,
+   "source_order_kept": true,
+   "added_animations": 126,
+   "completed_minus_added_reserialises_to_source_bytes": true,
+   "images_identical": true,
+   "PASS": true
+  }
+ },
+ "I2_render": {
+  "thief": {
+   "sheet_res": {
+    "poses": 282,
+    "poses_with_any_pixel_diff": 0,
+    "pixels_differing": 0,
+    "png_bytes_identical": 282
+   },
+   "proof_res": {
+    "poses": 282,
+    "poses_with_any_pixel_diff": 0,
+    "pixels_differing": 0,
+    "png_bytes_identical": 282
+   },
+   "PASS": true
+  },
+  "cyan": {
+   "sheet_res": {
+    "poses": 197,
+    "poses_with_any_pixel_diff": 0,
+    "pixels_differing": 0,
+    "png_bytes_identical": 197
+   },
+   "proof_res": {
+    "poses": 197,
+    "poses_with_any_pixel_diff": 0,
+    "pixels_differing": 0,
+    "png_bytes_identical": 197
+   },
+   "PASS": true
+  }
+ },
+ "I3_r1_sheet_cells": {
+  "r1_cells": 588,
+  "compared": 588,
+  "r1_cell_pose_missing_in_r2": [],
+  "max_abs_rgba_diff": 0,
+  "worst": null,
+  "r1_cell_geometry": {
+   "thief": [
+    128,
+    124
+   ],
+   "cyan": [
+    128,
+    140
+   ]
+  },
+  "r2_cell_geometry": {
+   "thief": [
+    128,
+    124
+   ],
+   "cyan": [
+    128,
+    140
+   ]
+  },
+  "PASS": true
+ },
+ "PASS": true
+}

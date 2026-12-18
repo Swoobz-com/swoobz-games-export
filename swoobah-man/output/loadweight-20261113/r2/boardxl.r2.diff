@@ -1,0 +1,58 @@
+--- C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/output/loadweight-20261113/r2/boardxl.pre-r2.js	2026-11-14 01:16:15.710887700 +0100
++++ js/boardxl.js	2026-11-14 01:16:37.829517900 +0100
+@@ -481,7 +481,7 @@
+       var a = PELLET_ART[k]; a.img = new Image();
+       a.img.onload = function () { a.ready = true; warmedFor = null; warmSprites(); };
+       a.img.onerror = function () { console.error('BoardXL: could not load ' + a.src + ' — pellets stay discs'); };
+-      var IT = typeof window !== 'undefined' ? window.SwoobahImgTier : null;   /* load weight r1: opt-in ?img= tier, PNG when off */
++      var IT = typeof window !== 'undefined' ? window.SwoobahImgTier : null;   /* load weight r1/r2: ?img= tier (default ship), PNG with ?img=png */
+       if (IT && IT.active) IT.setSrc(a.img, a.src); else a.img.src = a.src;
+     });
+   }
+@@ -501,7 +501,7 @@
+       if (cb) cb();
+     };
+     plate.onerror = function () { console.error('BoardXL: could not load ' + PLATE_SRC); };
+-    var IT = typeof window !== 'undefined' ? window.SwoobahImgTier : null;     /* load weight r1: opt-in ?img= tier, PNG when off */
++    var IT = typeof window !== 'undefined' ? window.SwoobahImgTier : null;     /* load weight r1/r2: ?img= tier (default ship), PNG with ?img=png */
+     if (IT && IT.active) IT.setSrc(plate, PLATE_SRC); else plate.src = PLATE_SRC;
+     loadPellets();
+   }
+@@ -1263,9 +1263,13 @@
+     },
+   };
+ })(typeof window !== 'undefined' ? window : globalThis);
+-/* LOAD WEIGHT r1 (2026-11-13) . THE IMAGE TIER SWITCH. Opt-in only: `?img=webp90|webp80|webp70|sd90|sd80`.
+- * Without the parameter, or with any value that is not a key of TIERS, `active` is false and every loader keeps its
+- * own `img.src = <png>` line: the default page makes the same requests and draws the same pixels as before.
++/* LOAD WEIGHT r1 (2026-11-13) . THE IMAGE TIER SWITCH.  r2 (2026-11-14, owner ruling "10 MB"): `ship` IS THE DEFAULT.
++ * `ship` is one full-resolution tier with its quality allocated per asset (output/loadweight-20261113/r2/ship-alloc.tsv,
++ * encoder r2/tools/lw2encode.py): the page downloads <= 10 MiB on boardxl.html and on boardxl.html?env=new.
++ *   no `img` parameter, or a value that is not a key of TIERS  -> DEFAULT_TIER (ship)
++ *   `?img=png`                                                 -> `active` is false and every loader keeps its own
++ *        `img.src = <png>` line: the same requests and the same pixels as before r1 (the original PNGs)
++ *   `?img=webp90|webp80|webp70|sd90|sd80`                      -> the r1 tiers, unchanged
+  * With a tier on, a loader hands its PNG path to setSrc(): the request goes to `<dir>/_img/<tier>/<name>.webp`, in the
+  * PNG's OWN folder (so the env loader's assets/env-world/ rule still holds), and a WebP that is missing or does not
+  * decode falls back to that file's PNG, never to a blank. Nothing from the URL reaches a path: the parameter is only
+@@ -1276,14 +1280,19 @@
+ (function (root) {
+   'use strict';
+   var TIERS = {
++    ship: { dir: 'ship', sd: false },
+     webp90: { dir: 'webp90', sd: false }, webp80: { dir: 'webp80', sd: false }, webp70: { dir: 'webp70', sd: false },
+     sd90: { dir: 'sd90', sd: true }, sd80: { dir: 'sd80', sd: true }
+   };
++  var DEFAULT_TIER = 'ship';
++  var PNG_VALUE = 'png';                                /* the one value that turns the switch off */
+   var DIMS_URL = 'assets/_img/sd-dims.json';
+   var SEG = /^[A-Za-z0-9_\-][A-Za-z0-9_.\-]*$/;
+   var search = (root.location && typeof root.location.search === 'string') ? root.location.search : '';
+   var m = /[?&]img=([^&#]*)/.exec(search);
+-  var name = m && Object.prototype.hasOwnProperty.call(TIERS, m[1]) ? m[1] : null;
++  var asked = m ? m[1] : null;
++  var name = asked === PNG_VALUE ? null
++    : (asked !== null && Object.prototype.hasOwnProperty.call(TIERS, asked) ? asked : DEFAULT_TIER);
+   var tier = name ? TIERS[name] : null;
+   var stats = { tier: name, mapped: 0, webp: 0, sdScaled: 0, fallback: [] };
+ 

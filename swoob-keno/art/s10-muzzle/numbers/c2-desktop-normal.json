@@ -1,0 +1,136 @@
+{
+ "variant": "c2",
+ "jsonDir": "art/s10-muzzle/c2",
+ "sources": {
+  "cannon_bl.json": "75e6f6f9c7d4f6e5b815fc9f3e18df1c3803d4a002b268d49d034c57239bc048",
+  "cannon_br.json": "21184fb258596a74044e570d1c6c6e695aa03c2d805389c81e8c0a490950837a",
+  "cannon_phone.json": "d73f52f0fc7b26c74239385e7b45338788be0b7f046c869aaaebce4802a34c34",
+  "impact.json": "4c2aa9b1bdd3eb58871c5629ae43c4436ca0f091c02e41774b5968d2a26ff1ce"
+ },
+ "dtMs": 16.666666666666668,
+ "cases": [
+  {
+   "id": "desktop-normal",
+   "gun": "bl",
+   "viewport": {
+    "width": 1440,
+    "height": 900,
+    "deviceScaleFactor": 1
+   },
+   "canvas": {
+    "W": 1456,
+    "H": 282,
+    "ox": -8,
+    "oy": 519,
+    "dpr": 1
+   },
+   "step": 340,
+   "shots": 10,
+   "turbo": false,
+   "flip": null,
+   "frames": 239,
+   "keptFrames": 60,
+   "stats": {
+    "px": 410592,
+    "frames": 239,
+    "maxTrans": 32,
+    "maxFlashes": 16,
+    "capped": false,
+    "argPx": 227179,
+    "maxRedTrans": 7,
+    "maxRedFlashes": 3,
+    "redCapped": false,
+    "argRedPx": 141394,
+    "pxFail": 16305,
+    "pxRedFail": 461,
+    "pxWithGeneral": 18832,
+    "pxWithAnyTransition": 18832,
+    "pxWithRed": 904,
+    "pxSatRedGamma": 0,
+    "pxSatRedLinear": 2192,
+    "pxSaturatedRedSeen": 2192,
+    "nanSamples": 0,
+    "badTimes": 0,
+    "pass": false
+   },
+   "sc232_perPixel": "FAIL",
+   "area": {
+    "field": {
+     "css": [
+      341,
+      256
+     ],
+     "dev": [
+      341,
+      256
+     ],
+     "which": "341x256 CSS"
+    },
+    "generalWorst": 12.739,
+    "redWorst": 0.481,
+    "generalAt": {
+     "x": 0,
+     "y": 527
+    },
+    "redAt": {
+     "x": 0,
+     "y": 392
+    }
+   },
+   "sc231": "PASS (area escape: flashing area < 25 % of the field)",
+   "hist": {
+    "2": 276,
+    "3": 122,
+    "4": 455,
+    "5": 316,
+    "6": 1358,
+    "7": 9238,
+    "8": 326,
+    "9": 809,
+    "10": 227,
+    "11": 1143,
+    "12": 241,
+    "13": 2602,
+    "14": 119,
+    "15": 343,
+    "16": 85,
+    "17": 333,
+    "18": 48,
+    "19": 438,
+    "20": 28,
+    "21": 80,
+    "22": 30,
+    "23": 84,
+    "24": 20,
+    "25": 65,
+    "26": 10,
+    "27": 12,
+    "28": 6,
+    "29": 8,
+    "30": 3,
+    "31": 5,
+    "32": 2
+   },
+   "rhist": {
+    "2": 72,
+    "3": 29,
+    "4": 157,
+    "5": 69,
+    "6": 116,
+    "7": 461
+   },
+   "worst": {
+    "x": 43,
+    "y": 156
+   },
+   "clipStarts": 20,
+   "clips": [
+    "fire",
+    "muzzle_a",
+    "muzzle_b"
+   ],
+   "maxDeviation": 2.220446049250313e-16,
+   "pageErrs": []
+  }
+ ]
+}

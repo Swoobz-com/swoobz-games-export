@@ -1,0 +1,354 @@
+{
+ "source_md5": {
+  "thief": "bbf6cf1daa91a734d5e212f2cceecf69",
+  "cyan": "46dfe6e08627ff5e0a7655f995938e9e"
+ },
+ "new_poses": {
+  "thief": 76,
+  "cyan": 0
+ },
+ "removed_r3_poses": {
+  "thief": [
+   "146ebeb0180c",
+   "1b81accd5a38",
+   "1bea90b219a7",
+   "1e3235f39b0e",
+   "20554a2b90d4",
+   "20897802ebbb",
+   "212dd21760bb",
+   "21a684b48f14",
+   "295b892eea0c",
+   "29743d735de0",
+   "297c0766a994",
+   "29df5e059388",
+   "39165e28a233",
+   "3c126285f948",
+   "42ffaa5db778",
+   "481546ee2a28",
+   "486a7dc7bd72",
+   "4ef8abe122ab",
+   "510a475af17e",
+   "574b3bf5daaf",
+   "584178940bd5",
+   "59e3af5059bf",
+   "5e55bdc7ce55",
+   "6181282e5f17",
+   "689a474b1504",
+   "68d8ca0aff49",
+   "6b16e795db77",
+   "6bbed0fab230",
+   "76a835ce5037",
+   "76c4c9a5d78c",
+   "7aab1615ea7f",
+   "7f0f71eabd9e",
+   "7fa20c3dd29f",
+   "8397069c0f96",
+   "91bf4d266af5",
+   "979d57eb20c2",
+   "9b144d6a8f18",
+   "9d25117aa35a",
+   "a1888d3b3d65",
+   "a454957a2fb3",
+   "a6c1adf8dcc7",
+   "a75782ac20f5",
+   "a761e4f046be",
+   "a94e814e655f",
+   "ad51da8e9438",
+   "ae33de92104c",
+   "ae77a32d7cde",
+   "b035853d28c7",
+   "b24f043eeec0",
+   "b3a259cd1ba5",
+   "b465b670b83f",
+   "b90a75c7ab3b",
+   "bdf3b06e3bf3",
+   "c0b3058458d5",
+   "c2139c867632",
+   "c453eab436e4",
+   "c516c4055801",
+   "c8a22cd52173",
+   "ca2ae9ec2918",
+   "cb7a9d5d3847",
+   "d0218c6fe1f3",
+   "d9c39584102d",
+   "e1a6b046e4ca",
+   "e3f19ea6942b",
+   "e60f1e1efec0",
+   "e72b9ae33cad",
+   "ec0024886700",
+   "ef4f7bafb494",
+   "ef9bd6893843",
+   "f427ce6ca1cb",
+   "f5e9587c3875",
+   "f727104fe27d",
+   "f8ff867416ba",
+   "f9dfd2b3a9d5",
+   "fcaed9d75593",
+   "fe6fc077c7b0"
+  ],
+  "cyan": []
+ },
+ "r3_poses_used_by_no_cell_kept": [],
+ "control_regenerate_r3_entries": {
+  "thief": {
+   "r3_poses_kept": 515,
+   "regenerated_equal_json": 515,
+   "not_regenerated": [],
+   "differ": []
+  },
+  "cyan": {
+   "r3_poses_kept": 442,
+   "regenerated_equal_json": 442,
+   "not_regenerated": [],
+   "differ": []
+  }
+ },
+ "ground_new": {
+  "rule": "the r3 / r2 solver on the r4-new poses; move_hit twins wf <-> wf+8 share the larger",
+  "raw_rows": {
+   "0442086102fd": -2,
+   "0a0769bc334e": 5,
+   "0a2e5a0586d9": 11,
+   "0ea9e71b0985": 4,
+   "105d8979ea17": 11,
+   "1ad3811574ad": 11,
+   "20dbd7cb254b": 7,
+   "2234c4311235": -4,
+   "249915fb8b77": -3,
+   "25853e738072": 1,
+   "36f5104f27f0": -8,
+   "3b6938012c78": 0,
+   "3b9c4fefb36a": -3,
+   "3bbf7a2de093": 1,
+   "43191cea18f3": 1,
+   "4673e6de0f29": 6,
+   "4812abd58187": 0,
+   "4b3bd1afd507": 4,
+   "4c20f894174f": 5,
+   "4df3f63a11cb": -4,
+   "4faebd904f78": 2,
+   "554e4735b3f2": -4,
+   "56536b6e50a0": 1,
+   "595f6377c02a": 9,
+   "5cb3a8f70a8d": 11,
+   "68ece3f9eccd": 0,
+   "69d7e76bb5c2": 0,
+   "6cc4ce2be324": 9,
+   "6d4b944c30a8": -1,
+   "72f23e1f4715": 0,
+   "74bd10d34b1e": 6,
+   "7a3d0246011a": -3,
+   "7a824446ffc3": 0,
+   "7c025ab078e0": 11,
+   "7d5651c31836": 4,
+   "813eb1b27a82": 7,
+   "87802717e4d9": 8,
+   "8966a6084529": 11,
+   "8a7f00c6d184": 0,
+   "8fcf3025c080": -2,
+   "9273f63e72c2": 6,
+   "974520012ca7": 11,
+   "98817c57a68d": 1,
+   "993d06ce11be": 6,
+   "9ed1415d73b6": 0,
+   "9f6253c1a06d": 7,
+   "a25cd7ec5e70": 1,
+   "a80e9a712f5a": 0,
+   "b254f536ff53": 1,
+   "b77cdbeb019d": -3,
+   "b7ace6c10a6f": 11,
+   "bb5c3d3794c5": 0,
+   "c0395b1e3aec": 9,
+   "c375fb36effa": 2,
+   "c39ec97d3fa0": 0,
+   "c4ccf7ec57a6": 10,
+   "c6ba2b076e4a": 0,
+   "c822671c3e76": 6,
+   "ce1dc29557ad": -1,
+   "ce9f74dd1db4": 11,
+   "d0f1a900801d": 7,
+   "d5a597799490": -8,
+   "d6b5a0b85988": 1,
+   "d7fdf73406cb": -3,
+   "dad961e4040b": -2,
+   "db474513e776": 11,
+   "de4f12ee66ab": -4,
+   "e1d59a70244d": 1,
+   "e5fdfb8b4894": 0,
+   "e90e74307eee": 0,
+   "ed1893b5c076": -2,
+   "f343b1edf263": 0,
+   "fbe7e0a5a9fd": -3,
+   "fd6cd56d7b7b": 0,
+   "fe4085bbdd39": 11,
+   "ff3a620ca850": 0
+  },
+  "solved": {
+   "0a0769bc334e": {
+    "lift_rows": 1,
+    "m": 0
+   },
+   "0a2e5a0586d9": {
+    "lift_rows": 7,
+    "m": 0
+   },
+   "105d8979ea17": {
+    "lift_rows": 7,
+    "m": 0
+   },
+   "1ad3811574ad": {
+    "lift_rows": 7,
+    "m": 0
+   },
+   "20dbd7cb254b": {
+    "lift_rows": 3,
+    "m": 0
+   },
+   "4673e6de0f29": {
+    "lift_rows": 2,
+    "m": 0
+   },
+   "4c20f894174f": {
+    "lift_rows": 1,
+    "m": 0
+   },
+   "595f6377c02a": {
+    "lift_rows": 5,
+    "m": 0
+   },
+   "5cb3a8f70a8d": {
+    "lift_rows": 7,
+    "m": 0
+   },
+   "6cc4ce2be324": {
+    "lift_rows": 5,
+    "m": 0
+   },
+   "74bd10d34b1e": {
+    "lift_rows": 2,
+    "m": 0
+   },
+   "7c025ab078e0": {
+    "lift_rows": 7,
+    "m": 0
+   },
+   "813eb1b27a82": {
+    "lift_rows": 3,
+    "m": 0
+   },
+   "87802717e4d9": {
+    "lift_rows": 4,
+    "m": 0
+   },
+   "8966a6084529": {
+    "lift_rows": 7,
+    "m": 0
+   },
+   "9273f63e72c2": {
+    "lift_rows": 2,
+    "m": 0
+   },
+   "974520012ca7": {
+    "lift_rows": 7,
+    "m": 0
+   },
+   "993d06ce11be": {
+    "lift_rows": 2,
+    "m": 0
+   },
+   "9f6253c1a06d": {
+    "lift_rows": 3,
+    "m": 0
+   },
+   "b7ace6c10a6f": {
+    "lift_rows": 7,
+    "m": 0
+   },
+   "c0395b1e3aec": {
+    "lift_rows": 5,
+    "m": 0
+   },
+   "c4ccf7ec57a6": {
+    "lift_rows": 6,
+    "m": 0
+   },
+   "c822671c3e76": {
+    "lift_rows": 2,
+    "m": 0
+   },
+   "ce9f74dd1db4": {
+    "lift_rows": 7,
+    "m": 0
+   },
+   "d0f1a900801d": {
+    "lift_rows": 3,
+    "m": 0
+   },
+   "db474513e776": {
+    "lift_rows": 7,
+    "m": 0
+   },
+   "fe4085bbdd39": {
+    "lift_rows": 7,
+    "m": 0
+   }
+  },
+  "twins": {
+   "e1d59a70244d": "4faebd904f78",
+   "3bbf7a2de093": "b254f536ff53",
+   "ce1dc29557ad": "e5fdfb8b4894",
+   "2234c4311235": "7a3d0246011a",
+   "36f5104f27f0": "d5a597799490",
+   "b77cdbeb019d": "de4f12ee66ab",
+   "3b6938012c78": "6d4b944c30a8",
+   "25853e738072": "98817c57a68d",
+   "4faebd904f78": "e1d59a70244d",
+   "b254f536ff53": "3bbf7a2de093",
+   "e5fdfb8b4894": "ce1dc29557ad",
+   "7a3d0246011a": "2234c4311235",
+   "d5a597799490": "36f5104f27f0",
+   "de4f12ee66ab": "b77cdbeb019d",
+   "6d4b944c30a8": "3b6938012c78",
+   "98817c57a68d": "25853e738072",
+   "7d5651c31836": "4b3bd1afd507",
+   "fd6cd56d7b7b": "56536b6e50a0",
+   "8fcf3025c080": "dad961e4040b",
+   "249915fb8b77": "d7fdf73406cb",
+   "554e4735b3f2": "4df3f63a11cb",
+   "fbe7e0a5a9fd": "3b9c4fefb36a",
+   "ed1893b5c076": "0442086102fd",
+   "43191cea18f3": "e90e74307eee",
+   "4b3bd1afd507": "7d5651c31836",
+   "56536b6e50a0": "fd6cd56d7b7b",
+   "dad961e4040b": "8fcf3025c080",
+   "d7fdf73406cb": "249915fb8b77",
+   "4df3f63a11cb": "554e4735b3f2",
+   "3b9c4fefb36a": "fbe7e0a5a9fd",
+   "0442086102fd": "ed1893b5c076",
+   "e90e74307eee": "43191cea18f3"
+  },
+  "lifted": 27,
+  "cloak_reduced": 0
+ },
+ "assert_new_thief": {
+  "poses": 76,
+  "exit": 0,
+  "failed": null,
+  "max_below_a64_game_px": 0.3333
+ },
+ "new_cells_by_record": {
+  "move_hit/front": 16,
+  "move_hit/side": 16,
+  "idle_break_b/front": 25,
+  "move_in_from_b/front": 5,
+  "hit/front": 15
+ },
+ "export_md5": {
+  "thief": "9ef0e69ea79579a497f72e610e82cb20",
+  "cyan": "46dfe6e08627ff5e0a7655f995938e9e"
+ },
+ "poses_total": {
+  "thief": 591,
+  "cyan": 442
+ }
+}

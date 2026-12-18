@@ -1,0 +1,12 @@
+{
+  "note": "The owner-approved lobby tile per game (2026-10-12). `source` = <out_dir>/<slug> of a generate-tiles.mjs run; `public_dir` = the folder under app/platform/public/originals/ that original-card-art.ts points at (null = not a platform game yet).",
+  "games": [
+    { "id": "bonanza", "title": "SWOOBZ BONANZA", "config": "prompts-platform.json", "source": "platform/bonanza", "public_dir": "bonanza" },
+    { "id": "pulse-crash", "title": "PULSE CRASH", "config": "prompts-platform.json", "source": "platform/pulse-crash", "public_dir": "pulse" },
+    { "id": "vault", "title": "VAULT", "config": "prompts-picks.json", "source": "picks/vault-c2r", "public_dir": "vault" },
+    { "id": "strikeline", "title": "STRIKELINE", "config": "prompts-concepts.json", "source": "concepts/strikeline-c2", "public_dir": "strikeline" },
+    { "id": "assay", "title": "ABYSS LINE", "config": "prompts-picks.json", "source": "picks/assay-c1r", "public_dir": "assay" },
+    { "id": "standoff", "title": "STANDOFF", "config": "prompts-picks.json", "source": "picks/standoff-c2r", "public_dir": null },
+    { "id": "automat", "title": "AUTOMAT", "config": "prompts-concepts.json", "source": "concepts/automat-c2", "public_dir": null }
+  ]
+}

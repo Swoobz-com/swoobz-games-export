@@ -1,0 +1,1 @@
+f-n3c B1 results (all 5 viewports) are in ../probe-f-n3c.log (stdout of the run on port 5450). f-n3c-n3-port5451-iphone-baseline.json is a same-day n3 iphone re-run, used to show the only diff (hidden lkd-chartu/lkd-rtp text from look-d.js) also exists vs today's n3.

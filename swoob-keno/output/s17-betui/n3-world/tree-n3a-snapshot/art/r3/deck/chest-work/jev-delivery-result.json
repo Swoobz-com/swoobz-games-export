@@ -1,0 +1,16 @@
+{
+  "readable_from_observation": {
+    "type": "noul",
+    "noul": 0.57
+  },
+  "delivery_label": {
+    "type": "choice",
+    "choice": "partial_producer_evidence",
+    "confidence": 1,
+    "probabilities": {
+      "fully_approved": 0,
+      "partial_producer_evidence": 1,
+      "no_art_delivered": 0
+    }
+  }
+}

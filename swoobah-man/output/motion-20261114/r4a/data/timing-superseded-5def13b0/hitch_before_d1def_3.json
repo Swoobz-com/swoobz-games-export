@@ -1,0 +1,94 @@
+{
+ "wd": [],
+ "label": "before_d1def_3",
+ "sigs": [],
+ "firsts": [],
+ "url": "http://127.0.0.1:5482/boardxl.html",
+ "cpu": 1,
+ "rows": {
+  "idle": {
+   "frames": 149,
+   "p50": 17.7,
+   "p99": 124.5,
+   "worst": 209.9,
+   "over50": 3
+  },
+  "ALL": {
+   "frames": 1965,
+   "p50": 17.6,
+   "p99": 18.5,
+   "worst": 209.9,
+   "over50": 3
+  },
+  "run": {
+   "frames": 962,
+   "p50": 17.6,
+   "p99": 18.5,
+   "worst": 18.8,
+   "over50": 0
+  },
+  "ghost-strike": {
+   "frames": 542,
+   "p50": 17.6,
+   "p99": 18.5,
+   "worst": 18.8,
+   "over50": 0
+  },
+  "celebrate": {
+   "frames": 73,
+   "p50": 17.6,
+   "p99": 18.5,
+   "worst": 18.5,
+   "over50": 0
+  },
+  "settled": {
+   "frames": 239,
+   "p50": 17.5,
+   "p99": 18.4,
+   "worst": 18.5,
+   "over50": 0
+  }
+ },
+ "spikes": [
+  {
+   "i": 47,
+   "ts": 3452.5,
+   "t0": 3453.8,
+   "tag": "idle",
+   "heap": 9418276,
+   "upd": 0,
+   "bdraw": 1.6,
+   "pdraw": 0.1,
+   "dt": 124.5,
+   "heapPrev": 9418276
+  },
+  {
+   "i": 52,
+   "ts": 3647.2,
+   "t0": 3649.1,
+   "tag": "idle",
+   "heap": 9997084,
+   "upd": 0,
+   "bdraw": 4.4,
+   "pdraw": 0.1,
+   "dt": 105.8,
+   "heapPrev": 9997084
+  },
+  {
+   "i": 59,
+   "ts": 3859.5,
+   "t0": 3861.3,
+   "tag": "idle",
+   "heap": 9637627,
+   "upd": 0,
+   "bdraw": 1.6,
+   "pdraw": 3.8,
+   "dt": 209.9,
+   "heapPrev": 9637627
+  }
+ ],
+ "longtasks": [],
+ "errs": [
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ]
+}

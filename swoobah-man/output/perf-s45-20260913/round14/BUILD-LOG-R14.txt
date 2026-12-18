@@ -1,0 +1,75 @@
+S45 PERF ROUND 14 BUILD LOG
+Date: 2026-09-19
+HEAD: 7cef96ee
+Pre-edit js/xlplay.js md5: a3ede3a5d6ca78d48c2cb6d6d68e81be
+Backup: optimization/_xlplay-r13-backup.js md5 a3ede3a5d6ca78d48c2cb6d6d68e81be
+Post-edit js/xlplay.js md5: e912df5f69dd40dd612004bec6798c90
+
+STATUS: BLOCKED
+Blocking results: measurement criterion A/A control RED; main criterion RED as UNPROVEN; desktop churn criterion RED. Conditional absolute P95 NOT DEMONSTRATED because chrome.exe was never 0.
+
+1. MEASUREMENT HARNESS — GREEN implementation, RED acceptance
+- output/perf-s45-20260913/round14/hist14-{head,r14}.mjs:49-51,387,554-571,623-648,666,886: added castDrawPerVsyncMs, draw-cost injection, CPU-hog arm, result-shape check, external server-pair mode.
+- output/perf-s45-20260913/round14/criterion14.mjs:10-16,35-81,92-112: fixed launch order, null rejection, same-Hz check, clauses a-d, A/A, +3 ms and CPU-hog controls.
+- A/A HEAD-both-arms, castDrawPerVsyncMs P95 per display frame, 238 Hz, chrome.exe 23-34: 8 pairs launched, 6 accepted; median D +0.60 ms; max|N| 0.60 ms; 3 accepted pairs > +0.50 ms, allowed 2. RED on b and c. Evidence: build/criterion-aa-final-aggregate.json.
+- Main HEAD vs r14, castDrawPerVsyncMs P95 per display frame, 238 Hz, chrome.exe 23-41: 8 pairs launched, 1 accepted; accepted D -2.10 ms, max|N| 0.60 ms. RED as UNPROVEN on a-d. Evidence: build/criterion-main-aggregate.json.
+- +3 ms inside the r14 s41 draw wrapper, 238 Hz, chrome.exe 25-46: 8 pairs launched, 4 accepted; median D +8.50 ms; 4/4 accepted pairs > +0.50 ms. RED on b and c. Control GREEN. Evidence: build/criterion-inject3-aggregate.json.
+- CPU-hog pair, 12 busy workers on r14-s38, 238 Hz, chrome.exe 26-27: N +9.30 ms. Pair REJECTED by |N| > 1.0 ms. Control GREEN. Evidence: build/criterion-hog/criterion14-hog.json.
+- Conditional absolute <=16.7 ms: NOT DEMONSTRATED. Every launch recorded chrome.exe > 0.
+
+2. PHONE SKIPS WANT/SCRATCH — GREEN
+- js/xlplay.js:3192-3260,3381-3392: cacheability is resolved before the want/scratch branch; uncacheable phone body, rim and blink use one source-to-screen resample and do not mark records.
+- phone-4x-s41, 50.0 s, 238 Hz, chrome.exe 37: off-screen drawImage/paint 0.00; directCells/paint 0.00; read-back 0.0000 Mpx/s; PNG exports/s 0. GREEN.
+- phone force-want control, 50.0 s, 238 Hz, chrome.exe 36: off-screen drawImage/paint 0.17; last-10-s directCells/paint 0.08. RED. Evidence: build/churn-final2/.
+
+3. DESKTOP READY MASK — RED
+- js/xlplay.js:2574,2944-2966,3186,3372: each record freezes the requested frame; async loop builds prewarm 24 ready-mask cells off-paint; ?dispready=off is the control.
+- desktop-4x-s41, 50.0 s, 238 Hz, chrome.exe 36: last-10-s directCells/paint 0.12, required <=0.05; pooled off-screen drawImage/paint 19.20, required <=6.19. RED.
+- prewarm-off control, 50.0 s, 238 Hz, chrome.exe 36: last-10-s directCells/paint 1.50; pooled off-screen drawImage/paint 27.78. RED. Evidence: build/churn-final2/.
+
+4. SLICE ELAPSED-TIME GUARD — GREEN
+- js/xlplay.js:2982-3025: elapsed time is checked at the top of each turn; failed fills consume turns; a rim land consumes one turn and its cell fill waits for the next turn.
+- current-tree post-kernel failing-fill injection, 4x, 238 Hz, chrome.exe 27: fillSliceMsMax 0.10 ms, ceiling 4.00 ms. GREEN. Evidence: build/slice-current-shipped.log.
+- round-13 backup with the same injection, 4x, 238 Hz, chrome.exe 27: fillSliceMsMax 181.0 ms. RED; required control >=20 ms reproduced. Evidence: build/slice-r13-labelled.log.
+
+5. PURITY FLOOR — GREEN
+- tools/s41/_probe-s44.mjs:30-31,97-123,293-324: measured passes update the pixel baseline; max|delta| >=2 fails; lower deltas are printed as lsbNote; --control=lsb2 is present.
+- Current tree: H 24/24 below floor; fillsInPaint 0; 858 cells filled, 851 off-paint; fillSliceMsMax 0.30 ms. GREEN.
+- --control=lsb2: one pixel at max|delta| 2; H RED.
+- Round-11 backup: H cost 936 kernel cells against ceiling 400 and fillsInPaint not counted. RED. Evidence: build/probe-s44-*.log.
+
+6a. NOMASK CONTROL ORDER / RIM VACUITY — GREEN
+- tools/s45/_probe-dispagree.mjs:230-266,346-410,443-444: nomask capture occurs before FillAll; the all-cells arm walks unfilled cells under nomask; rim-vacuity runs under controls.
+- Main gate: 1566 body + 726 rim cells, max deltas 0, no skipped cells. GREEN.
+- Controls: rounding RED; shotsync RED; demandstick RED; strip RED; nomask RED with 1 key and 226 cells >=2 LSB. GREEN control set.
+
+6b. DELETED SYMBOL — GREEN
+- tools/s45/_probe-dispagree.mjs:40 names s41DispCellFill. grep for the deleted `s41DispCell` reference: 0.
+
+6c. REVISIT-BOUND — GREEN
+- output/perf-s45-20260913/optimization/REVISIT-BOUND.md:31-39,171-172,212,221: stale :4744...:4825 references removed; :5016/:5078/:5085/:5094/:7486 retained.
+
+6d. Hz-RELATIVE RAF BOUND — GREEN
+- _qa-xl-play.mjs:72-76,815-831,3274-3321: same-page 90-frame display probe; bound max(25,0.55*Hz) to 1.35*Hz+10; Hz and rafPlay/Hz printed; drop-2-of-3 control present.
+- Core: 54/54; 191 callbacks/s at 238 Hz; ratio 0.803; bound [130.9,331.3]. GREEN.
+- drop-2-of-3: 81 callbacks/s at 238 Hz; ratio 0.340; 9c RED. Control GREEN.
+- Full legacy control sweep was started and exceeded the 600 s command cap after control 16; required core and drop-2-of-3 runs completed.
+
+INVARIANTS
+- s38 pin 3162599807729f39773c3412faac84f4: 10/10 reps on HEAD and r14; all 12 s38 keys 0 differing pixels. GREEN.
+- s41 delta: 12/24 frames in each of 10 reps; every per-frame differing count, max delta and bbox matched verify-r13 canon. GREEN.
+- Agreement: main GREEN; five controls RED. GREEN.
+- PNG exports: desktop and phone steady-state prototype toDataURL/s 0 after 10 s settle. GREEN.
+- Synchronous read-back: desktop 0.0000 Mpx/s; phone 0.0000 Mpx/s, required <=0.05. GREEN.
+- In-paint lazy fills: fillsInPaint 0. GREEN.
+- Diff check: no whitespace errors in tracked task files. GREEN.
+
+OUTPUTS
+- diff/task-only-r14.diff
+- diff/full-vs-head-r14.diff
+- build/ contains gate copies and quoted run artifacts.
+
+VERDICT: BLOCKED
+- Code/invariant gates: GREEN except desktop churn.
+- Measurement acceptance: RED because A/A control is RED and main has 1 accepted pair after 8.
+- Commit gate: BLOCKED; conditional absolute P95 not demonstrated on a chrome.exe==0 run.

@@ -1,0 +1,1749 @@
+{
+ "skeleton": {
+  "hash": "",
+  "spine": "4.3.0",
+  "x": 0,
+  "y": 0,
+  "width": 0,
+  "height": 0,
+  "images": "./images",
+  "audio": "./audio/",
+  "fps": 30
+ },
+ "bones": [
+  {
+   "name": "root",
+   "rotation": 135,
+   "scaleX": 1.442498,
+   "scaleY": -1.442498
+  },
+  {
+   "name": "carriage",
+   "parent": "root",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "name": "barrel",
+   "parent": "carriage",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "name": "muzzle",
+   "parent": "root",
+   "x": 66.706,
+   "y": 0
+  },
+  {
+   "name": "puff_a",
+   "parent": "root",
+   "x": 66.706,
+   "y": 0
+  },
+  {
+   "name": "puff_b",
+   "parent": "root",
+   "x": 66.706,
+   "y": 0
+  },
+  {
+   "name": "puff_c",
+   "parent": "root",
+   "x": 66.706,
+   "y": 0
+  }
+ ],
+ "slots": [
+  {
+   "name": "bounds_anchor",
+   "bone": "root",
+   "color": "ffffff00",
+   "blend": "normal",
+   "attachment": "anchor"
+  },
+  {
+   "name": "gun",
+   "bone": "barrel",
+   "blend": "normal",
+   "attachment": "gun"
+  },
+  {
+   "name": "puff_a",
+   "bone": "puff_a",
+   "blend": "normal"
+  },
+  {
+   "name": "puff_b",
+   "bone": "puff_b",
+   "blend": "normal"
+  },
+  {
+   "name": "puff_c",
+   "bone": "puff_c",
+   "blend": "normal"
+  },
+  {
+   "name": "muzzle",
+   "bone": "muzzle",
+   "blend": "additive"
+  }
+ ],
+ "skins": [
+  {
+   "name": "default",
+   "attachments": {
+    "bounds_anchor": {
+     "anchor": {
+      "x": 0,
+      "y": 0,
+      "scaleX": 100,
+      "scaleY": 100,
+      "width": 4,
+      "height": 4
+     }
+    },
+    "gun": {
+     "gun": {
+      "path": "gun_tl",
+      "x": -0.7353,
+      "y": -8.5784,
+      "rotation": 135,
+      "scaleX": 0.693242,
+      "scaleY": -0.693242,
+      "width": 164,
+      "height": 163
+     }
+    },
+    "muzzle": {
+     "muzzle_0": {
+      "x": 34.490798,
+      "y": 0,
+      "rotation": -90,
+      "scaleX": 0.460123,
+      "scaleY": 0.460123,
+      "width": 192,
+      "height": 192
+     },
+     "muzzle_1": {
+      "x": 34.490798,
+      "y": 0,
+      "rotation": -90,
+      "scaleX": 0.460123,
+      "scaleY": 0.460123,
+      "width": 192,
+      "height": 192
+     },
+     "muzzle_2": {
+      "x": 34.490798,
+      "y": 0,
+      "rotation": -90,
+      "scaleX": 0.460123,
+      "scaleY": 0.460123,
+      "width": 192,
+      "height": 192
+     }
+    },
+    "puff_a": {
+     "puff": {
+      "x": 12,
+      "y": 0,
+      "scaleX": 0.5,
+      "scaleY": 0.5,
+      "width": 128,
+      "height": 64
+     }
+    },
+    "puff_b": {
+     "puff": {
+      "x": 12,
+      "y": 0,
+      "scaleX": 0.5,
+      "scaleY": 0.5,
+      "width": 128,
+      "height": 64
+     }
+    },
+    "puff_c": {
+     "puff": {
+      "x": 12,
+      "y": 0,
+      "scaleX": 0.5,
+      "scaleY": 0.5,
+      "width": 128,
+      "height": 64
+     }
+    }
+   }
+  }
+ ],
+ "animations": {
+  "fire_pad": {
+   "bones": {
+    "carriage": {
+     "translate": [
+      {
+       "time": 0.0,
+       "curve": [
+        0.0252,
+        0,
+        0.06,
+        2,
+        0.0252,
+        0,
+        0.06,
+        0
+       ]
+      },
+      {
+       "time": 0.06,
+       "x": 2,
+       "curve": [
+        0.06,
+        2,
+        0.1064,
+        -18,
+        0.06,
+        0,
+        0.1064,
+        0
+       ]
+      },
+      {
+       "time": 0.14,
+       "x": -18,
+       "curve": [
+        0.1904,
+        -18,
+        0.2096,
+        4,
+        0.1904,
+        0,
+        0.2096,
+        0
+       ]
+      },
+      {
+       "time": 0.26,
+       "x": 4,
+       "curve": [
+        0.2852,
+        4,
+        0.2948,
+        0,
+        0.2852,
+        0,
+        0.2948,
+        0
+       ]
+      },
+      {
+       "time": 0.32
+      }
+     ]
+    },
+    "barrel": {
+     "rotate": [
+      {
+       "time": 0.0,
+       "value": 0,
+       "curve": [
+        0.0252,
+        0,
+        0.06,
+        1.5
+       ]
+      },
+      {
+       "time": 0.06,
+       "value": 1.5,
+       "curve": [
+        0.06,
+        1.5,
+        0.1064,
+        4
+       ]
+      },
+      {
+       "time": 0.14,
+       "value": 4,
+       "curve": [
+        0.1904,
+        4,
+        0.2096,
+        0
+       ]
+      },
+      {
+       "time": 0.26,
+       "value": 0
+      },
+      {
+       "time": 0.32,
+       "value": 0
+      }
+     ]
+    }
+   },
+   "slots": {
+    "muzzle": {
+     "attachment": [
+      {
+       "time": 0.0,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.06,
+       "name": "muzzle_0",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.0933,
+       "name": "muzzle_1",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.1267,
+       "name": "muzzle_2",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.16,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.32,
+       "name": null,
+       "curve": "stepped"
+      }
+     ]
+    },
+    "bounds_anchor": {
+     "alpha": [
+      {
+       "time": 0,
+       "value": 0
+      },
+      {
+       "time": 2.0,
+       "value": 0
+      }
+     ]
+    }
+   },
+   "events": [
+    {
+     "time": 0.06,
+     "name": "shot"
+    }
+   ]
+  },
+  "round_normal": {
+   "bones": {
+    "carriage": {
+     "translate": [
+      {
+       "time": 0.0,
+       "curve": [
+        0.0252,
+        0,
+        0.06,
+        2,
+        0.0252,
+        0,
+        0.06,
+        0
+       ]
+      },
+      {
+       "time": 0.06,
+       "x": 2,
+       "curve": [
+        0.06,
+        2,
+        0.1064,
+        -18,
+        0.06,
+        0,
+        0.1064,
+        0
+       ]
+      },
+      {
+       "time": 0.14,
+       "x": -18,
+       "curve": [
+        0.1904,
+        -18,
+        0.2096,
+        4,
+        0.1904,
+        0,
+        0.2096,
+        0
+       ]
+      },
+      {
+       "time": 0.26,
+       "x": 4,
+       "curve": [
+        0.2852,
+        4,
+        0.2948,
+        0,
+        0.2852,
+        0,
+        0.2948,
+        0
+       ]
+      },
+      {
+       "time": 0.32
+      },
+      {
+       "time": 0.34,
+       "curve": [
+        0.3652,
+        0,
+        0.4,
+        2,
+        0.3652,
+        0,
+        0.4,
+        0
+       ]
+      },
+      {
+       "time": 0.4,
+       "x": 2,
+       "curve": [
+        0.4,
+        2,
+        0.4464,
+        -18,
+        0.4,
+        0,
+        0.4464,
+        0
+       ]
+      },
+      {
+       "time": 0.48,
+       "x": -18,
+       "curve": [
+        0.5304,
+        -18,
+        0.5496,
+        4,
+        0.5304,
+        0,
+        0.5496,
+        0
+       ]
+      },
+      {
+       "time": 0.6,
+       "x": 4,
+       "curve": [
+        0.6252,
+        4,
+        0.6348,
+        0,
+        0.6252,
+        0,
+        0.6348,
+        0
+       ]
+      },
+      {
+       "time": 0.66
+      }
+     ]
+    },
+    "barrel": {
+     "rotate": [
+      {
+       "time": 0.0,
+       "value": 0,
+       "curve": [
+        0.0252,
+        0,
+        0.06,
+        1.5
+       ]
+      },
+      {
+       "time": 0.06,
+       "value": 1.5,
+       "curve": [
+        0.06,
+        1.5,
+        0.1064,
+        4
+       ]
+      },
+      {
+       "time": 0.14,
+       "value": 4,
+       "curve": [
+        0.1904,
+        4,
+        0.2096,
+        0
+       ]
+      },
+      {
+       "time": 0.26,
+       "value": 0
+      },
+      {
+       "time": 0.32,
+       "value": 0
+      },
+      {
+       "time": 0.34,
+       "value": 0,
+       "curve": [
+        0.3652,
+        0,
+        0.4,
+        1.5
+       ]
+      },
+      {
+       "time": 0.4,
+       "value": 1.5,
+       "curve": [
+        0.4,
+        1.5,
+        0.4464,
+        4
+       ]
+      },
+      {
+       "time": 0.48,
+       "value": 4,
+       "curve": [
+        0.5304,
+        4,
+        0.5496,
+        0
+       ]
+      },
+      {
+       "time": 0.6,
+       "value": 0
+      },
+      {
+       "time": 0.66,
+       "value": 0
+      }
+     ]
+    },
+    "puff_a": {
+     "translate": [
+      {
+       "time": 0.06,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.076,
+       "curve": [
+        0.076,
+        0,
+        0.3196,
+        45,
+        0.076,
+        0,
+        0.3196,
+        0
+       ]
+      },
+      {
+       "time": 0.496,
+       "x": 45
+      }
+     ],
+     "scale": [
+      {
+       "time": 0.06,
+       "x": 0.45,
+       "y": 0.45,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.076,
+       "x": 0.45,
+       "y": 0.45,
+       "curve": [
+        0.076,
+        0.45,
+        0.3196,
+        1,
+        0.076,
+        0.45,
+        0.3196,
+        1
+       ]
+      },
+      {
+       "time": 0.496
+      }
+     ]
+    },
+    "puff_b": {
+     "translate": [
+      {
+       "time": 0.4,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.416,
+       "curve": [
+        0.416,
+        0,
+        0.6596,
+        45,
+        0.416,
+        0,
+        0.6596,
+        0
+       ]
+      },
+      {
+       "time": 0.836,
+       "x": 45
+      }
+     ],
+     "scale": [
+      {
+       "time": 0.4,
+       "x": 0.45,
+       "y": 0.45,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.416,
+       "x": 0.45,
+       "y": 0.45,
+       "curve": [
+        0.416,
+        0.45,
+        0.6596,
+        1,
+        0.416,
+        0.45,
+        0.6596,
+        1
+       ]
+      },
+      {
+       "time": 0.836
+      }
+     ]
+    }
+   },
+   "slots": {
+    "muzzle": {
+     "attachment": [
+      {
+       "time": 0.0,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.06,
+       "name": "muzzle_0",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.0933,
+       "name": "muzzle_1",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.1267,
+       "name": "muzzle_2",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.16,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.32,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.34,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.4,
+       "name": "muzzle_0",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.4333,
+       "name": "muzzle_1",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.4667,
+       "name": "muzzle_2",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.5,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.66,
+       "name": null,
+       "curve": "stepped"
+      }
+     ]
+    },
+    "puff_a": {
+     "attachment": [
+      {
+       "time": 0.06,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.076,
+       "name": "puff",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.496,
+       "name": null,
+       "curve": "stepped"
+      }
+     ],
+     "alpha": [
+      {
+       "time": 0.06,
+       "value": 0,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.076,
+       "value": 0.85
+      },
+      {
+       "time": 0.18,
+       "value": 0.7,
+       "curve": [
+        0.3127,
+        0.7,
+        0.496,
+        0
+       ]
+      },
+      {
+       "time": 0.496,
+       "value": 0
+      }
+     ]
+    },
+    "puff_b": {
+     "attachment": [
+      {
+       "time": 0.4,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.416,
+       "name": "puff",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.836,
+       "name": null,
+       "curve": "stepped"
+      }
+     ],
+     "alpha": [
+      {
+       "time": 0.4,
+       "value": 0,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.416,
+       "value": 0.85
+      },
+      {
+       "time": 0.52,
+       "value": 0.7,
+       "curve": [
+        0.6527,
+        0.7,
+        0.836,
+        0
+       ]
+      },
+      {
+       "time": 0.836,
+       "value": 0
+      }
+     ]
+    },
+    "bounds_anchor": {
+     "alpha": [
+      {
+       "time": 0,
+       "value": 0
+      },
+      {
+       "time": 2.0,
+       "value": 0
+      }
+     ]
+    }
+   },
+   "events": [
+    {
+     "time": 0.06,
+     "name": "shot"
+    },
+    {
+     "time": 0.4,
+     "name": "shot"
+    }
+   ]
+  },
+  "round_turbo": {
+   "bones": {
+    "carriage": {
+     "translate": [
+      {
+       "time": 0.0,
+       "curve": [
+        0.0168,
+        0,
+        0.04,
+        2,
+        0.0168,
+        0,
+        0.04,
+        0
+       ]
+      },
+      {
+       "time": 0.04,
+       "x": 2,
+       "curve": [
+        0.04,
+        2,
+        0.0632,
+        -18,
+        0.04,
+        0,
+        0.0632,
+        0
+       ]
+      },
+      {
+       "time": 0.08,
+       "x": -18,
+       "curve": [
+        0.0947,
+        -18,
+        0.1003,
+        4,
+        0.0947,
+        0,
+        0.1003,
+        0
+       ]
+      },
+      {
+       "time": 0.115,
+       "x": 4,
+       "curve": [
+        0.1276,
+        4,
+        0.1324,
+        0,
+        0.1276,
+        0,
+        0.1324,
+        0
+       ]
+      },
+      {
+       "time": 0.145
+      },
+      {
+       "time": 0.15,
+       "curve": [
+        0.1668,
+        0,
+        0.19,
+        2,
+        0.1668,
+        0,
+        0.19,
+        0
+       ]
+      },
+      {
+       "time": 0.19,
+       "x": 2,
+       "curve": [
+        0.19,
+        2,
+        0.2132,
+        -18,
+        0.19,
+        0,
+        0.2132,
+        0
+       ]
+      },
+      {
+       "time": 0.23,
+       "x": -18,
+       "curve": [
+        0.2447,
+        -18,
+        0.2503,
+        4,
+        0.2447,
+        0,
+        0.2503,
+        0
+       ]
+      },
+      {
+       "time": 0.265,
+       "x": 4,
+       "curve": [
+        0.2776,
+        4,
+        0.2824,
+        0,
+        0.2776,
+        0,
+        0.2824,
+        0
+       ]
+      },
+      {
+       "time": 0.295
+      },
+      {
+       "time": 0.3,
+       "curve": [
+        0.3168,
+        0,
+        0.34,
+        2,
+        0.3168,
+        0,
+        0.34,
+        0
+       ]
+      },
+      {
+       "time": 0.34,
+       "x": 2,
+       "curve": [
+        0.34,
+        2,
+        0.3632,
+        -18,
+        0.34,
+        0,
+        0.3632,
+        0
+       ]
+      },
+      {
+       "time": 0.38,
+       "x": -18,
+       "curve": [
+        0.3947,
+        -18,
+        0.4003,
+        4,
+        0.3947,
+        0,
+        0.4003,
+        0
+       ]
+      },
+      {
+       "time": 0.415,
+       "x": 4,
+       "curve": [
+        0.4276,
+        4,
+        0.4324,
+        0,
+        0.4276,
+        0,
+        0.4324,
+        0
+       ]
+      },
+      {
+       "time": 0.445
+      },
+      {
+       "time": 0.45,
+       "curve": [
+        0.4668,
+        0,
+        0.49,
+        2,
+        0.4668,
+        0,
+        0.49,
+        0
+       ]
+      },
+      {
+       "time": 0.49,
+       "x": 2,
+       "curve": [
+        0.49,
+        2,
+        0.5132,
+        -18,
+        0.49,
+        0,
+        0.5132,
+        0
+       ]
+      },
+      {
+       "time": 0.53,
+       "x": -18,
+       "curve": [
+        0.5447,
+        -18,
+        0.5503,
+        4,
+        0.5447,
+        0,
+        0.5503,
+        0
+       ]
+      },
+      {
+       "time": 0.565,
+       "x": 4,
+       "curve": [
+        0.5776,
+        4,
+        0.5824,
+        0,
+        0.5776,
+        0,
+        0.5824,
+        0
+       ]
+      },
+      {
+       "time": 0.595
+      }
+     ]
+    },
+    "barrel": {
+     "rotate": [
+      {
+       "time": 0.0,
+       "value": 0,
+       "curve": [
+        0.0168,
+        0,
+        0.04,
+        1.5
+       ]
+      },
+      {
+       "time": 0.04,
+       "value": 1.5,
+       "curve": [
+        0.04,
+        1.5,
+        0.0632,
+        4
+       ]
+      },
+      {
+       "time": 0.08,
+       "value": 4,
+       "curve": [
+        0.0947,
+        4,
+        0.1003,
+        0
+       ]
+      },
+      {
+       "time": 0.115,
+       "value": 0
+      },
+      {
+       "time": 0.145,
+       "value": 0
+      },
+      {
+       "time": 0.15,
+       "value": 0,
+       "curve": [
+        0.1668,
+        0,
+        0.19,
+        1.5
+       ]
+      },
+      {
+       "time": 0.19,
+       "value": 1.5,
+       "curve": [
+        0.19,
+        1.5,
+        0.2132,
+        4
+       ]
+      },
+      {
+       "time": 0.23,
+       "value": 4,
+       "curve": [
+        0.2447,
+        4,
+        0.2503,
+        0
+       ]
+      },
+      {
+       "time": 0.265,
+       "value": 0
+      },
+      {
+       "time": 0.295,
+       "value": 0
+      },
+      {
+       "time": 0.3,
+       "value": 0,
+       "curve": [
+        0.3168,
+        0,
+        0.34,
+        1.5
+       ]
+      },
+      {
+       "time": 0.34,
+       "value": 1.5,
+       "curve": [
+        0.34,
+        1.5,
+        0.3632,
+        4
+       ]
+      },
+      {
+       "time": 0.38,
+       "value": 4,
+       "curve": [
+        0.3947,
+        4,
+        0.4003,
+        0
+       ]
+      },
+      {
+       "time": 0.415,
+       "value": 0
+      },
+      {
+       "time": 0.445,
+       "value": 0
+      },
+      {
+       "time": 0.45,
+       "value": 0,
+       "curve": [
+        0.4668,
+        0,
+        0.49,
+        1.5
+       ]
+      },
+      {
+       "time": 0.49,
+       "value": 1.5,
+       "curve": [
+        0.49,
+        1.5,
+        0.5132,
+        4
+       ]
+      },
+      {
+       "time": 0.53,
+       "value": 4,
+       "curve": [
+        0.5447,
+        4,
+        0.5503,
+        0
+       ]
+      },
+      {
+       "time": 0.565,
+       "value": 0
+      },
+      {
+       "time": 0.595,
+       "value": 0
+      }
+     ]
+    },
+    "puff_a": {
+     "translate": [
+      {
+       "time": 0.04,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.056,
+       "curve": [
+        0.056,
+        0,
+        0.2996,
+        45,
+        0.056,
+        0,
+        0.2996,
+        0
+       ]
+      },
+      {
+       "time": 0.476,
+       "x": 45
+      },
+      {
+       "time": 0.49,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.506,
+       "curve": [
+        0.506,
+        0,
+        0.7496,
+        45,
+        0.506,
+        0,
+        0.7496,
+        0
+       ]
+      },
+      {
+       "time": 0.926,
+       "x": 45
+      }
+     ],
+     "scale": [
+      {
+       "time": 0.04,
+       "x": 0.45,
+       "y": 0.45,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.056,
+       "x": 0.45,
+       "y": 0.45,
+       "curve": [
+        0.056,
+        0.45,
+        0.2996,
+        1,
+        0.056,
+        0.45,
+        0.2996,
+        1
+       ]
+      },
+      {
+       "time": 0.476
+      },
+      {
+       "time": 0.49,
+       "x": 0.45,
+       "y": 0.45,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.506,
+       "x": 0.45,
+       "y": 0.45,
+       "curve": [
+        0.506,
+        0.45,
+        0.7496,
+        1,
+        0.506,
+        0.45,
+        0.7496,
+        1
+       ]
+      },
+      {
+       "time": 0.926
+      }
+     ]
+    },
+    "puff_b": {
+     "translate": [
+      {
+       "time": 0.19,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.206,
+       "curve": [
+        0.206,
+        0,
+        0.4496,
+        45,
+        0.206,
+        0,
+        0.4496,
+        0
+       ]
+      },
+      {
+       "time": 0.626,
+       "x": 45
+      }
+     ],
+     "scale": [
+      {
+       "time": 0.19,
+       "x": 0.45,
+       "y": 0.45,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.206,
+       "x": 0.45,
+       "y": 0.45,
+       "curve": [
+        0.206,
+        0.45,
+        0.4496,
+        1,
+        0.206,
+        0.45,
+        0.4496,
+        1
+       ]
+      },
+      {
+       "time": 0.626
+      }
+     ]
+    },
+    "puff_c": {
+     "translate": [
+      {
+       "time": 0.34,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.356,
+       "curve": [
+        0.356,
+        0,
+        0.5996,
+        45,
+        0.356,
+        0,
+        0.5996,
+        0
+       ]
+      },
+      {
+       "time": 0.776,
+       "x": 45
+      }
+     ],
+     "scale": [
+      {
+       "time": 0.34,
+       "x": 0.45,
+       "y": 0.45,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.356,
+       "x": 0.45,
+       "y": 0.45,
+       "curve": [
+        0.356,
+        0.45,
+        0.5996,
+        1,
+        0.356,
+        0.45,
+        0.5996,
+        1
+       ]
+      },
+      {
+       "time": 0.776
+      }
+     ]
+    }
+   },
+   "slots": {
+    "muzzle": {
+     "attachment": [
+      {
+       "time": 0.0,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.04,
+       "name": "muzzle_0",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.0733,
+       "name": "muzzle_1",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.1067,
+       "name": "muzzle_2",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.14,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.145,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.15,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.19,
+       "name": "muzzle_0",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.2233,
+       "name": "muzzle_1",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.2567,
+       "name": "muzzle_2",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.29,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.295,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.3,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.34,
+       "name": "muzzle_0",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.3733,
+       "name": "muzzle_1",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.4067,
+       "name": "muzzle_2",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.44,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.445,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.45,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.49,
+       "name": "muzzle_0",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.5233,
+       "name": "muzzle_1",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.5567,
+       "name": "muzzle_2",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.59,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.595,
+       "name": null,
+       "curve": "stepped"
+      }
+     ]
+    },
+    "puff_a": {
+     "attachment": [
+      {
+       "time": 0.04,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.056,
+       "name": "puff",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.476,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.49,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.506,
+       "name": "puff",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.926,
+       "name": null,
+       "curve": "stepped"
+      }
+     ],
+     "alpha": [
+      {
+       "time": 0.04,
+       "value": 0,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.056,
+       "value": 0.85
+      },
+      {
+       "time": 0.16,
+       "value": 0.7,
+       "curve": [
+        0.2927,
+        0.7,
+        0.476,
+        0
+       ]
+      },
+      {
+       "time": 0.476,
+       "value": 0
+      },
+      {
+       "time": 0.49,
+       "value": 0,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.506,
+       "value": 0.85
+      },
+      {
+       "time": 0.61,
+       "value": 0.7,
+       "curve": [
+        0.7427,
+        0.7,
+        0.926,
+        0
+       ]
+      },
+      {
+       "time": 0.926,
+       "value": 0
+      }
+     ]
+    },
+    "puff_b": {
+     "attachment": [
+      {
+       "time": 0.19,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.206,
+       "name": "puff",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.626,
+       "name": null,
+       "curve": "stepped"
+      }
+     ],
+     "alpha": [
+      {
+       "time": 0.19,
+       "value": 0,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.206,
+       "value": 0.85
+      },
+      {
+       "time": 0.31,
+       "value": 0.7,
+       "curve": [
+        0.4427,
+        0.7,
+        0.626,
+        0
+       ]
+      },
+      {
+       "time": 0.626,
+       "value": 0
+      }
+     ]
+    },
+    "puff_c": {
+     "attachment": [
+      {
+       "time": 0.34,
+       "name": null,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.356,
+       "name": "puff",
+       "curve": "stepped"
+      },
+      {
+       "time": 0.776,
+       "name": null,
+       "curve": "stepped"
+      }
+     ],
+     "alpha": [
+      {
+       "time": 0.34,
+       "value": 0,
+       "curve": "stepped"
+      },
+      {
+       "time": 0.356,
+       "value": 0.85
+      },
+      {
+       "time": 0.46,
+       "value": 0.7,
+       "curve": [
+        0.5927,
+        0.7,
+        0.776,
+        0
+       ]
+      },
+      {
+       "time": 0.776,
+       "value": 0
+      }
+     ]
+    },
+    "bounds_anchor": {
+     "alpha": [
+      {
+       "time": 0,
+       "value": 0
+      },
+      {
+       "time": 2.0,
+       "value": 0
+      }
+     ]
+    }
+   },
+   "events": [
+    {
+     "time": 0.04,
+     "name": "shot"
+    },
+    {
+     "time": 0.19,
+     "name": "shot"
+    },
+    {
+     "time": 0.34,
+     "name": "shot"
+    },
+    {
+     "time": 0.49,
+     "name": "shot"
+    }
+   ]
+  }
+ },
+ "events": {
+  "shot": {}
+ }
+}

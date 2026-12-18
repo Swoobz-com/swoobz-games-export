@@ -1,0 +1,359 @@
+{
+  "file": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoob-keno\\art\\r3\\backdrop\\phone-d14.png",
+  "size": [
+    1239,
+    2752
+  ],
+  "luminance_definition": "BT.709 gamma-encoded RGB luma, 0..255",
+  "pixel_frame": "CSS viewport pixels after center cover-fit; whole plate native pixels",
+  "proxy_definition": "(R>G+8 and G>B+8) OR L<65 OR HSV S<0.12; proxy is not object segmentation",
+  "aspect": 0.45021802325581395,
+  "aspect_relative_error_pct": 0.012259398284031331,
+  "near_black_pct": 1.0269734125419976,
+  "phones": {
+    "pixel7-412x915": {
+      "board": {
+        "x": 25.6,
+        "y": 65,
+        "width": 360.8,
+        "height": 568,
+        "right": 386.4,
+        "bottom": 633
+      },
+      "board_area_css": 204480,
+      "wood_ui_proxy_pixels": 5186,
+      "board_nonwater_proxy_pixels": 6503,
+      "board_water_luma_mean": 178.84267367077464,
+      "water_classified_fraction": 0.9681973787167449,
+      "top_band_luma_std": 33.99034531717115,
+      "top_band_scenery_proxy_pct": 100.0,
+      "highpass_inside": 0.9740615759303266,
+      "highpass_surrounding_water": 0.8234334714952573,
+      "highpass_ratio": 1.1829268661638768,
+      "surrounding_water_samples": 35473,
+      "gates": {
+        "wood_ui_proxy": false,
+        "board_water_luma": true,
+        "top_band_structure_proxy": true,
+        "seam_patch": true,
+        "board_water_coverage_proxy": false
+      },
+      "actual_top_pill": {
+        "x": 63,
+        "y": 5,
+        "width": 286,
+        "height": 50,
+        "right": 349,
+        "bottom": 55
+      },
+      "actual_top_pill_underlay_luma_std": 52.14009786526133,
+      "actual_top_pill_underlay_scenery_proxy_pct": 100.0,
+      "live_board_secondary": {
+        "rect": {
+          "x": 25.6015625,
+          "y": 65,
+          "width": 360.796875,
+          "height": 529.5,
+          "right": 386.3984375,
+          "bottom": 594.5
+        },
+        "wood_ui_proxy_pixels": 5186,
+        "mean_L": 178.08420336378913,
+        "water_fraction": 0.9658527620247848,
+        "source": "live Chromium DOM, frozen source differs"
+      },
+      "native_file_board": {
+        "bbox": [
+          77,
+          196,
+          1162,
+          1904
+        ],
+        "proxy_pixels": 47266,
+        "mean_L": 178.8270725264681,
+        "area": 1853180
+      }
+    },
+    "iphone14pro-390x844": {
+      "board": {
+        "x": 24.5,
+        "y": 65,
+        "width": 341,
+        "height": 463,
+        "right": 365.5,
+        "bottom": 528
+      },
+      "board_area_css": 158346,
+      "wood_ui_proxy_pixels": 1303,
+      "board_nonwater_proxy_pixels": 1699,
+      "board_water_luma_mean": 179.51045673777674,
+      "water_classified_fraction": 0.9892703320576459,
+      "top_band_luma_std": 55.33543978051466,
+      "top_band_scenery_proxy_pct": 100.0,
+      "highpass_inside": 0.8027622298596516,
+      "highpass_surrounding_water": 0.9637426117789861,
+      "highpass_ratio": 0.8329633037371061,
+      "surrounding_water_samples": 31867,
+      "gates": {
+        "wood_ui_proxy": false,
+        "board_water_luma": true,
+        "top_band_structure_proxy": true,
+        "seam_patch": true,
+        "board_water_coverage_proxy": false
+      },
+      "actual_top_pill": {
+        "x": 58,
+        "y": 5,
+        "width": 274,
+        "height": 50,
+        "right": 332,
+        "bottom": 55
+      },
+      "actual_top_pill_underlay_luma_std": 69.5941315289296,
+      "actual_top_pill_underlay_scenery_proxy_pct": 98.62043795620437,
+      "live_board_secondary": {
+        "rect": {
+          "x": 24.5,
+          "y": 65,
+          "width": 341,
+          "height": 500.625,
+          "right": 365.5,
+          "bottom": 565.625
+        },
+        "wood_ui_proxy_pixels": 1303,
+        "mean_L": 180.31300902405715,
+        "water_fraction": 0.9900841591670461,
+        "source": "live Chromium DOM, frozen source differs"
+      },
+      "native_file_board": {
+        "bbox": [
+          78,
+          242,
+          1161,
+          1713
+        ],
+        "proxy_pixels": 13071,
+        "mean_L": 179.57226380318036,
+        "area": 1593093
+      }
+    }
+  },
+  "gates": {
+    "aspect": true,
+    "near_black": true
+  },
+  "all_numeric_gates_pass": false,
+  "status": "PARTIAL / FAIL: rejected native-resolution candidate; NOT approved, NOT wired",
+  "generations": 2,
+  "spent_usd": 0.3,
+  "budget_usd": 0.6,
+  "final_4k_generated": false,
+  "reason_not_4k": "Neither 2K proof passed. Two-attempt limit reached.",
+  "grade": {
+    "global_RGB_power_gamma": 1.65,
+    "masks_used": false,
+    "purpose": "Bring luminance into150..190 without rectangular local repairs"
+  },
+  "geometry_source": "Primary gates use art/r3/live-rects.json; actual live DOM checked separately and supplied as live-geometry.json.",
+  "independent_art_approval": "MISSING",
+  "visual_observations": [
+    "Proof1 preserves chunky d14 harbour materials and camera better; its two ships intrude into first raft row.",
+    "Proof2 changes fort identity, smooths upper water, and places a dock inside the board.",
+    "Both phone live composites viewed: water removes coal backdrop; ship silhouettes crowd row1 behind pill.",
+    "Existing grey ladder hint and caption lose contrast over bright water; no UI changes authorized.",
+    "Frozen phone board heights differ from actual live DOM; both proof sets supplied."
+  ],
+  "server": {
+    "port": 5337,
+    "pid": 34296,
+    "exit": 1,
+    "owned_server_stopped": true,
+    "temporary_script_deleted": true,
+    "port5332": "untouched"
+  },
+  "jev": {
+    "candidate_for_failed_preview": {
+      "type": "choice",
+      "choice": "proof1_graded",
+      "confidence": 0.99,
+      "probabilities": {
+        "proof1_graded": 0.99,
+        "proof2": 0.01
+      }
+    },
+    "delivery_status": {
+      "type": "choice",
+      "choice": "partial_failed_candidate",
+      "confidence": 0.98,
+      "probabilities": {
+        "partial_failed_candidate": 0.99,
+        "no_work": 0.01,
+        "pass": 0
+      }
+    }
+  },
+  "rejected_attempts": [
+    {
+      "file": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoob-keno\\art\\r3\\backdrop\\revision-20260921-phone\\proof1-cropped.png",
+      "size": [
+        1239,
+        2752
+      ],
+      "luminance_definition": "BT.709 gamma-encoded RGB luma, 0..255",
+      "pixel_frame": "CSS viewport pixels after center cover-fit; whole plate native pixels",
+      "proxy_definition": "(R>G+8 and G>B+8) OR L<65 OR HSV S<0.12; proxy is not object segmentation",
+      "aspect": 0.45021802325581395,
+      "aspect_relative_error_pct": 0.012259398284031331,
+      "near_black_pct": 0.005279013457964975,
+      "phones": {
+        "pixel7-412x915": {
+          "board": {
+            "x": 25.6,
+            "y": 65,
+            "width": 360.8,
+            "height": 568,
+            "right": 386.4,
+            "bottom": 633
+          },
+          "board_area_css": 204480,
+          "wood_ui_proxy_pixels": 3976,
+          "board_nonwater_proxy_pixels": 5911,
+          "board_water_luma_mean": 200.95230238654153,
+          "water_classified_fraction": 0.9710925273865415,
+          "top_band_luma_std": 33.04944216012718,
+          "top_band_scenery_proxy_pct": 100.0,
+          "highpass_inside": 0.7806635427818931,
+          "highpass_surrounding_water": 0.6593610717584573,
+          "highpass_ratio": 1.1839697188976184,
+          "surrounding_water_samples": 35645,
+          "gates": {
+            "wood_ui_proxy": false,
+            "board_water_luma": false,
+            "top_band_structure_proxy": true,
+            "seam_patch": true,
+            "board_water_coverage_proxy": false
+          }
+        },
+        "iphone14pro-390x844": {
+          "board": {
+            "x": 24.5,
+            "y": 65,
+            "width": 341,
+            "height": 463,
+            "right": 365.5,
+            "bottom": 528
+          },
+          "board_area_css": 158346,
+          "wood_ui_proxy_pixels": 591,
+          "board_nonwater_proxy_pixels": 1317,
+          "board_water_luma_mean": 201.6283964432319,
+          "water_classified_fraction": 0.9916827706415066,
+          "top_band_luma_std": 50.515428853011365,
+          "top_band_scenery_proxy_pct": 100.0,
+          "highpass_inside": 0.6229254816283089,
+          "highpass_surrounding_water": 0.7946291133407646,
+          "highpass_ratio": 0.78391978241197,
+          "surrounding_water_samples": 32155,
+          "gates": {
+            "wood_ui_proxy": false,
+            "board_water_luma": false,
+            "top_band_structure_proxy": true,
+            "seam_patch": true,
+            "board_water_coverage_proxy": true
+          }
+        }
+      },
+      "gates": {
+        "aspect": true,
+        "near_black": true
+      },
+      "all_numeric_gates_pass": false
+    },
+    {
+      "file": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoob-keno\\art\\r3\\backdrop\\revision-20260921-phone\\proof2-graded.png",
+      "size": [
+        1239,
+        2752
+      ],
+      "luminance_definition": "BT.709 gamma-encoded RGB luma, 0..255",
+      "pixel_frame": "CSS viewport pixels after center cover-fit; whole plate native pixels",
+      "proxy_definition": "(R>G+8 and G>B+8) OR L<65 OR HSV S<0.12; proxy is not object segmentation",
+      "aspect": 0.45021802325581395,
+      "aspect_relative_error_pct": 0.012259398284031331,
+      "near_black_pct": 0.2742154212887362,
+      "phones": {
+        "pixel7-412x915": {
+          "board": {
+            "x": 25.6,
+            "y": 65,
+            "width": 360.8,
+            "height": 568,
+            "right": 386.4,
+            "bottom": 633
+          },
+          "board_area_css": 204480,
+          "wood_ui_proxy_pixels": 7581,
+          "board_nonwater_proxy_pixels": 7874,
+          "board_water_luma_mean": 167.5923641089593,
+          "water_classified_fraction": 0.9614925665101721,
+          "top_band_luma_std": 37.95774310162791,
+          "top_band_scenery_proxy_pct": 90.20979020979021,
+          "highpass_inside": 0.7609966571857308,
+          "highpass_surrounding_water": 0.5723279462608853,
+          "highpass_ratio": 1.3296514038104374,
+          "surrounding_water_samples": 31266,
+          "gates": {
+            "wood_ui_proxy": false,
+            "board_water_luma": true,
+            "top_band_structure_proxy": true,
+            "seam_patch": true,
+            "board_water_coverage_proxy": false
+          }
+        },
+        "iphone14pro-390x844": {
+          "board": {
+            "x": 24.5,
+            "y": 65,
+            "width": 341,
+            "height": 463,
+            "right": 365.5,
+            "bottom": 528
+          },
+          "board_area_css": 158346,
+          "wood_ui_proxy_pixels": 1463,
+          "board_nonwater_proxy_pixels": 1643,
+          "board_water_luma_mean": 166.55237708435953,
+          "water_classified_fraction": 0.9896239879756988,
+          "top_band_luma_std": 39.2927282943109,
+          "top_band_scenery_proxy_pct": 98.1853203568532,
+          "highpass_inside": 0.4218322623176335,
+          "highpass_surrounding_water": 0.679891066946355,
+          "highpass_ratio": 0.6204409541843812,
+          "surrounding_water_samples": 33512,
+          "gates": {
+            "wood_ui_proxy": false,
+            "board_water_luma": true,
+            "top_band_structure_proxy": true,
+            "seam_patch": false,
+            "board_water_coverage_proxy": false
+          }
+        }
+      },
+      "gates": {
+        "aspect": true,
+        "near_black": true
+      },
+      "all_numeric_gates_pass": false
+    }
+  ],
+  "source_files_unchanged": {
+    "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoob-keno\\art\\r3\\backdrop\\phone.png": true,
+    "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoob-keno\\art\\r3\\backdrop\\desktop-d14.png": true,
+    "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoob-keno\\framework\\arcade.css": true,
+    "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoob-keno\\js\\game.js": true,
+    "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoob-keno\\art\\r3\\deck\\raft_cell.png": true
+  },
+  "montage_viewed": true,
+  "montage_observation": "Six panels show first proof closer to d14, second with flatter water and dock intrusion. Actual and frozen-cell composites both retain ship overlap in row1. Existing grey ladder text has weak contrast on water.",
+  "headroom_gate": "N/A for opaque backdrop: explicit user board-water L150..190 supersedes symbol-body headroom"
+}

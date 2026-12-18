@@ -1,0 +1,66 @@
+
+LAYER A v4 — FINAL SELF-CHECK (all timestamps before the 2026-09-21T21:19:44Z stop)
+
+A1 OFF-PAINT FILL RATE — RED (desktop); phone NOT RUN / N-A not established with the A1 harness
+- Five alternating shipped/no-cache pairs, 50 s, last-10 window, page errors 0 throughout. Columns: pair | chrome main/no-cache | Hz main/no-cache | first→last fills/s | no-cache first-demand/s | bound=1.25× | evictions | non-fill off-screen/s | verdict.
+- p1 | 15/16 | 60/60 | 88.4335→68.5720 | 50.1586 | 62.6983 | 2218 | 0.0000 | RED.
+- p2 | 16/17 | 48/79 | 70.0263→67.4402 | 50.5902 | 63.2378 | 2161 | 0.0000 | RED (also no meaningful decay).
+- p3 | 16/16 | 60/79 | 88.7812→68.0872 | 49.5344 | 61.9180 | 2214 | 0.0000 | RED.
+- p4 | 19/17 | 34/48 | 66.2593→66.4287 | 47.7275 | 59.6594 | 2143 | 0.0000 | RED (last above first).
+- p5 | 19/18 | 60/60 | 87.7681→68.7841 | 50.6304 | 63.2880 | 2208 | 0.0000 | RED.
+- cA1 r17: chrome 19, 60 Hz, paints 61.3625/s; total off-paint 253.5714/s minus product fill 69.9405/s = 183.6309/s, versus K×paints = 184.0875/s. FIRES to rounding. HEAD cA1 NOT RUN, so the controls-law second-tree leg is missing in addition to the measured RED.
+
+A2 DIRECT CELLS PER PAINT — RED (desktop); phone NOT RUN with the A2 harness
+- Five a2-r17 shipped/no-cache pairs. Columns: pair | body % | rim % | no-cache compulsory floor | floor+3 | verdict.
+- p1 | 47.9% | 47.5% | 21.48% | 24.48% | RED.
+- p2 | 47.4% | 47.3% | 26.20% | 29.20% | RED.
+- p3 | 0.0% | 0.0% | 25.09% | 28.09% | GREEN arm (settled 2326 resident cells; not vacuous).
+- p4 | 48.3% | 48.8% | 25.50% | 28.50% | RED.
+- p5 | 0.0% | 0.0% | 31.74% | 34.74% | GREEN arm (settled 2139 resident cells; not vacuous).
+- Clause RED because p1/p2/p4 exceed both the 25% absolute and floor+3 lines.
+- cA2 r17 product-counter control: chrome 20, 34 Hz, body 4.1031/paint; baseline class ~1.1, exact +K=3 per top-level product paint. cA2rim: chrome 20, 48 Hz, rim 4.3840/paint; exact +K product mutation. Both FIRE; HEAD controls NOT RUN.
+
+A3 NO KERNEL/PREFETCH INSIDE PAINT — INVALID overall; r17 substance GREEN and attachment proved
+- Width-change control, r17 md5 8c0aa2ec, chrome 17, 60 Hz, page errors 0: lateEvicted delta 2102; last-10 off-paint late fills 518; lateFillInPaint=0, lateReserveInPaint=0, lateAnyInPaint=0. Same product counters carry the clause and control.
+- HEAD fill-path absence was not re-run/quoted from the worktree; five shipped a3-r17 arms and phone leg were not completed. Therefore INVALID, not PASS.
+
+A4 OBSERVED CACHE BYTES — INVALID overall; r17 absolute line GREEN; real control FIRES
+- r17 main: md5 8c0aa2ec, chrome 20, 40 Hz, page errors 0, observed allocations 11.968 MB at two figures = 35.904 MB six-figure projection, 2450 resident cells. GREEN against 40 MB absolute.
+- HEAD same-session arm timed out waiting for old-tree __castS41().ready; no HEAD observed projection this round. Desktop relative line therefore INVALID.
+- cA4 product-backed control: served mutant a0735e7d, chrome 27, 48 Hz, six real viewport widths; observed 20.688 MB / 4124 cells = 62.064 MB projection, above line. FIRES.
+- Budget-only instrument: same raised constant without forced widths read live 20.012 MB / 3806 cells = 60.036 MB projection, not the 180 MB six-figure budget constant. A4 reads live W×H×4 allocations; movement equals allocations.
+- Phone A4 not run with its criterion harness; N-A not established. Clause INVALID.
+
+A5 PNG EXPORTS — INVALID overall; r17 desktop substance GREEN; phone N-A
+- Every desktop main row in the five pair sets read last-10 toDataURL 0.0000/s. Mandatory note: HEAD is also expected to read zero at 50 s, so this does not separate trees.
+- cA5 r17 desktop: chrome 19, 238 Hz, 201.1374 toDataURL/s, page errors 0; FIRES. HEAD control NOT RUN.
+- Phone main: chrome 0, 120 Hz, resident display cells 0, toDataURL 0.0000/s. Under the phone-vacuity law this is N-A, never GREEN. Phone control run timed out and is NOT REACHED.
+
+A6 SYNCHRONOUS READ-BACK — INVALID overall; r17 desktop substance GREEN; phone N-A
+- Every desktop main row read last-10 getImageData 0.0000 Mpx/s in-paint and off-paint, under 0.05. Mandatory note: HEAD also reads zero in prior 50 s evidence; no separation is claimed.
+- cA6 r17 desktop: chrome 15, 238 Hz, 2.0717 Mpx/s in-paint, 0 off-paint, page errors 0; FIRES. HEAD control NOT RUN.
+- Phone main: chrome 0, 120 Hz, resident cells 0, read-back 0/0. N-A by the phone-vacuity law; phone control NOT REACHED.
+
+A7 FIXED-COUNT SLICE P99 — NOT RUN
+- No fixed 500-slice, three-sample-per-tree harness completed before the stop. One smoke exposed fillSliceMsMax 49.4 ms, but v4 explicitly forbids ruling from the unfixed maximum, so that number is not an A7 verdict.
+
+LAYER B — NOT ATTEMPTED
+- Tim has not supplied the quiet box. Parsec plus RTX remained active and probed Hz varied 34..238 during count runs. B0/B1/B2/B3/B4 timing remains NOT MEASURABLE / NOT ATTEMPTED; commit stays blocked.
+
+RESTORATION / BUILD ITEM FINAL STATUS
+- R1 RED: assertion restored at tools/s45/_probe-dispagree.mjs:586; round-16/r17 apparatus reproduced phone max 34 LSB against bound 1. Assertion stands.
+- R2 GREEN control/main mechanism: source regex and boolean gone; forced-cacheable phone rim main 48/48 cells max 0, isolated product mutant 24/24 differing max 255 (tools/s45/_probe-dispagree.mjs:646+).
+- R3 GREEN control: nomask required 9 key + 96 full-record + 665 late-cell RED legs; conjunction at :526.
+- R4 RED: restored guards at :464/:497/:504 fire (0 full-record rim cells; 0 record-served keys; demandSync 0).
+- R5 RED: restored S44 checks at tools/s41/_probe-s44.mjs:191/:207; main RED on cyan idle, violet idle, violet move. lsb2 additionally RED on H purity as required.
+- R6 GREEN control: no harness-buffer +2 remains; product fill-line mutant moved 665/665 late bitmaps, max 255.
+- R7 PARTIAL: optimization/REVISIT-BOUND.md puts all six controls IN scope; per-tree six-control execution NOT RUN.
+- B1 IMPLEMENTED but acceptance RED: real LRU at js/xlplay.js:2335-2355, hits refresh used, evictions increment at :2348, no full latch; 6 MiB/figure from measured working set, observed projection ~36 MB. A1/A2 remain RED.
+- B2 GREEN in source / A3 evidence: read-only in paint, real width-change miss/eviction fills off-paint only.
+- B3 IMPLEMENTED, verification incomplete: S44 served-md5 assertion at tools/s41/_probe-s44.mjs:41; play gate served assertion at _qa-xl-play.mjs:798. Wrong-tree refusal not separately run.
+- B4 PARTIAL: two named warm states gated at tools/s41/_probe-s44.mjs:358; main accepts exactly those. Deliberate third-state mutant NOT RUN.
+- H1 GREEN: all five gate-only URL switches and backing identifiers grep 0 in product; controls are harness-served source mutations.
+- H2 PARTIAL: runnable LF HEAD worktree created and hash 18650781 asserted; HEAD A4 old readiness timed out and six play controls were not completed.
+- H3 GREEN: six criterion harnesses have distinct md5s and reject cross-criterion controls.
+
+FINAL STATIC / HYGIENE

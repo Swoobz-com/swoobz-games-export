@@ -1,0 +1,51 @@
+[
+ {
+  "id": "N1",
+  "desc": "BET_NOTE_MS 2400 -> 2401 (built)",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 1,
+  "passed": 68,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > typed bet: the BET value turns into a field in the bar > between rungs it sets the rung below and say"
+  ]
+ },
+ {
+  "id": "N2",
+  "desc": "BET_NOTE_MS 2400 -> 1000 (built)",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 1,
+  "passed": 68,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > typed bet: the BET value turns into a field in the bar > between rungs it sets the rung below and say"
+  ]
+ },
+ {
+  "id": "N4",
+  "desc": "note never clears (timer removed) (built)",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 2,
+  "passed": 67,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > typed bet: the BET value turns into a field in the bar > between rungs it sets the rung below and say",
+   "lib/casino/keno/keno-console.test.ts > typed bet: the BET value turns into a field in the bar > FIRE with the field open plays at the bet in"
+  ]
+ },
+ {
+  "id": "N5",
+  "desc": "WHEEL_RUN_TURN_MS 900 -> 901 (built)",
+  "verdict": "KILLED",
+  "note": "",
+  "code": 1,
+  "failedCount": 1,
+  "passed": 68,
+  "failedNames": [
+   "lib/casino/keno/keno-console.test.ts > the wheel keeps turning through an autoplay run (owner ruling, 2026-11-10) > the run's pace and the c"
+  ]
+ }
+]

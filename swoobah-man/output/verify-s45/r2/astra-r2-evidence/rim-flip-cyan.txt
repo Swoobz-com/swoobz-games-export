@@ -1,0 +1,12 @@
+figure cyan dispCache {"built":148,"off":false,"mb":19.42}
+squares {"n":467,"vxPos":{"c":4,"r":24,"s":1,"vx":21.15,"vy":-6.24,"horiz":true},"vxNeg":{"c":6,"r":23,"s":1,"vx":-20.61,"vy":6,"horiz":true}}
+vxPos (4,24 vx 21.15) down  move/front  L: dL 0.17 db 0.06 (199px)  M: dL 1.01 db 0.17 (567px)  R: dL 4.76 db -2.90 (191px)  -> warm right
+vxPos (4,24 vx 21.15) right move/side  L: dL 0.27 db 0.12 (202px)  M: dL 0.88 db 0.09 (569px)  R: dL 4.84 db -2.86 (192px)  -> warm right
+vxPos (4,24 vx 21.15) left  move/side FLIP  L: dL 0.23 db 0.07 (192px)  M: dL 0.89 db 0.12 (568px)  R: dL 4.38 db -1.71 (196px)  -> warm right
+ok   vxPos: warm side right in all three facings=true · far third <= 0.75 L*=true · near third >= 1.5 L*=true
+vxNeg (6,23 vx -20.61) down  move/front  L: dL 4.47 db -1.05 (228px)  M: dL 0.91 db 0.11 (569px)  R: dL 0.00 db 0.00 (150px)  -> warm left
+vxNeg (6,23 vx -20.61) right move/side  L: dL 4.41 db -1.10 (229px)  M: dL 0.86 db 0.05 (573px)  R: dL 0.00 db 0.00 (148px)  -> warm left
+vxNeg (6,23 vx -20.61) left  move/side FLIP  L: dL 4.96 db -1.87 (224px)  M: dL 0.87 db 0.07 (572px)  R: dL 0.00 db 0.00 (155px)  -> warm left
+ok   vxNeg: warm side left in all three facings=true · far third <= 0.75 L*=true · near third >= 1.5 L*=true
+ok   the two squares warm opposite sides: vxPos right · vxNeg left
+GREEN - the rim lands on the lava-facing screen side in every facing · pageerrors 0

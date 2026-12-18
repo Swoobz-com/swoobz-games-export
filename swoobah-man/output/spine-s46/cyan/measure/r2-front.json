@@ -1,0 +1,283 @@
+{
+  "schema": "s46-idle-measurement-v2",
+  "input": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\output\\spine-s46\\cyan\\idle-front.png",
+  "manifest": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\output\\spine-s46\\cyan\\measure\\rec-front.json",
+  "record": null,
+  "figure": "unknown",
+  "skin": "front",
+  "frames": 51,
+  "fps": 30.0,
+  "alpha_threshold": 0.5,
+  "figure_height_px": 113,
+  "figure_height_board_px": 45.2,
+  "source_scale": 2.5,
+  "frame_silhouette_heights_px": [
+    113,
+    112,
+    112,
+    112,
+    112,
+    112,
+    112,
+    112,
+    112,
+    112,
+    112,
+    112,
+    112,
+    112,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    112,
+    112,
+    112,
+    112,
+    112,
+    112,
+    112,
+    112,
+    112,
+    112,
+    112,
+    112,
+    112,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113
+  ],
+  "figure_height_method": "maximum frame height after Tukey upper-outlier rejection, alpha>0.5",
+  "declared_period_s": 1.7,
+  "measured_period_s": 1.7,
+  "period_error_ms": 0.0,
+  "period_autocorrelation_peak": 1.0,
+  "period_method": "mean-removed body-hip horizontal-centroid circular autocorrelation",
+  "hip_band_percent_from_ground": [
+    38.0,
+    58.0
+  ],
+  "hip_method": "float centroid of alpha weights in a silhouette-ground-anchored horizontal band",
+  "landmark_ground_row_px": 123.0,
+  "landmark_ground_method": "maximum alpha>0.5 silhouette bottom across frames plus one pixel row",
+  "head_band_percent_from_ground": [
+    70.0,
+    100.0
+  ],
+  "hip_amplitude_source_px": 2.548679,
+  "hip_amplitude_board_px": 1.019472,
+  "hip_amplitude_percent": 2.255468,
+  "head_amplitude_source_px": 1.633931,
+  "head_amplitude_board_px": 0.653572,
+  "head_amplitude_percent": 1.445956,
+  "head_lag_ms": 95.350769,
+  "head_lag_sign_convention": "positive = head follows hip",
+  "head_lag_correlation_quality": 0.996735,
+  "head_lag_fit_error": 0.003265,
+  "hem_band_1_lag_vs_body_hip_ms": -29.440731,
+  "hem_band_1_lag_target": "informational; expected approximately 50-110 ms",
+  "chain_method": "6 horizontal bands over bottom 0-35% H from ground",
+  "chain_segment_count": 5,
+  "chain_tracks_supplied": 6,
+  "chain_segments": [
+    {
+      "segment_index": 1,
+      "label": "band-1",
+      "amplitude_source_px": 3.03808,
+      "amplitude_board_px": 1.215232,
+      "amplitude_percent_H": 2.688566,
+      "phase_delay_from_above_ms": -29.440731,
+      "amplitude_ratio_to_above": 1.190219,
+      "fit_error": 0.003419,
+      "correlation_quality": 0.996229,
+      "independently_moving": true
+    },
+    {
+      "segment_index": 2,
+      "label": "band-2",
+      "amplitude_source_px": 3.014171,
+      "amplitude_board_px": 1.205668,
+      "amplitude_percent_H": 2.667408,
+      "phase_delay_from_above_ms": 6.769052,
+      "amplitude_ratio_to_above": 0.99213,
+      "fit_error": 0.004236,
+      "correlation_quality": 0.996172,
+      "independently_moving": false
+    },
+    {
+      "segment_index": 3,
+      "label": "band-3",
+      "amplitude_source_px": 2.925899,
+      "amplitude_board_px": 1.170359,
+      "amplitude_percent_H": 2.589291,
+      "phase_delay_from_above_ms": 70.030733,
+      "amplitude_ratio_to_above": 0.970714,
+      "fit_error": 0.007031,
+      "correlation_quality": 0.994367,
+      "independently_moving": true
+    },
+    {
+      "segment_index": 4,
+      "label": "band-4",
+      "amplitude_source_px": 2.862542,
+      "amplitude_board_px": 1.145017,
+      "amplitude_percent_H": 2.533223,
+      "phase_delay_from_above_ms": 84.924558,
+      "amplitude_ratio_to_above": 0.978346,
+      "fit_error": 0.00704,
+      "correlation_quality": 0.992964,
+      "independently_moving": true
+    },
+    {
+      "segment_index": 5,
+      "label": "band-5",
+      "amplitude_source_px": 2.794232,
+      "amplitude_board_px": 1.117693,
+      "amplitude_percent_H": 2.472772,
+      "phase_delay_from_above_ms": 85.116327,
+      "amplitude_ratio_to_above": 0.976137,
+      "fit_error": 0.0068,
+      "correlation_quality": 0.99308,
+      "independently_moving": true
+    },
+    {
+      "segment_index": 6,
+      "label": "band-6",
+      "amplitude_source_px": 2.732314,
+      "amplitude_board_px": 1.092926,
+      "amplitude_percent_H": 2.417977,
+      "phase_delay_from_above_ms": 73.126772,
+      "amplitude_ratio_to_above": 0.977841,
+      "fit_error": 0.011309,
+      "correlation_quality": 0.990946,
+      "independently_moving": true
+    }
+  ],
+  "chain_phase_delays_ms": [
+    -29.440731,
+    6.769052,
+    70.030733,
+    84.924558,
+    85.116327,
+    73.126772
+  ],
+  "chain_amplitude_ratios": [
+    1.190219,
+    0.99213,
+    0.970714,
+    0.978346,
+    0.976137,
+    0.977841
+  ],
+  "max_landmark_step_source_px": 0.389686,
+  "max_landmark_step_board_px": 0.155874,
+  "max_landmark_step_percent": 0.344855,
+  "max_landmark_step_frame": 28,
+  "max_landmark_step_track": "band-1",
+  "max_landmark_step_method": "largest adjacent-frame displacement of float alpha-weighted landmark centroids; verdict-bearing",
+  "max_silhouette_step_source_px": 1.0,
+  "max_silhouette_step_board_px": 0.4,
+  "max_silhouette_step_percent": 0.884956,
+  "max_silhouette_step_frame": 1,
+  "max_silhouette_step_edge": "binary-pixel symmetric Hausdorff",
+  "silhouette_step_method": "symmetric Hausdorff distance between binary alpha>0.5 boundary pixels; pixel-quantized diagnostic",
+  "silhouette_step_quantum_source_px": 1.0,
+  "silhouette_step_quantum_board_px": 0.4,
+  "silhouette_step_quantum_percent_H": 0.884956,
+  "matte_Lstar_max": 99.901931,
+  "matte_Lstar_p99_9": 99.45935,
+  "full_opaque_Lstar_max": 99.901931,
+  "full_opaque_Lstar_p99_9": 99.45935,
+  "matte_Lstar_max_frame_x_y": [
+    0,
+    52,
+    40
+  ],
+  "full_opaque_Lstar_max_frame_x_y": [
+    0,
+    52,
+    40
+  ],
+  "emissive_exclusion_method": "heuristic: exclude opaque pixels only when L*>90 and sRGB saturation>0.20",
+  "ground_row_px": 130,
+  "pixels_on_ground_row": 0,
+  "pixels_below_ground_row": 0,
+  "loop_seam_centroid_delta_source_px": 0.263539,
+  "loop_seam_centroid_delta_board_px": 0.105416,
+  "loop_seam_error_percent": 0.233221,
+  "checks": {
+    "period_target": {
+      "verdict": "PASS",
+      "actual": 1.7,
+      "target": "1.70 s +/- 0.15 s"
+    },
+    "declared_vs_measured_period": {
+      "verdict": "PASS",
+      "actual": 0.0,
+      "target": "absolute error <= 150 ms"
+    },
+    "hip_amplitude": {
+      "verdict": "PASS",
+      "actual": 2.255468,
+      "target": "2.7% +/- 0.5% H"
+    },
+    "head_amplitude": {
+      "verdict": "PASS",
+      "actual": 1.445956,
+      "target": "1.5% +/- 0.4% H"
+    },
+    "head_follows_hip": {
+      "verdict": "FAIL",
+      "actual": 95.350769,
+      "target": "positive 100-150 ms"
+    },
+    "independent_chain_segments": {
+      "verdict": "FAIL",
+      "actual": 5,
+      "target": ">= 6"
+    },
+    "landmark_step": {
+      "verdict": "PASS",
+      "actual": 0.344855,
+      "target": "< 0.5% H"
+    },
+    "silhouette_boundary_step": {
+      "verdict": "INFO",
+      "actual": 0.884956,
+      "target": "pixel-quantized diagnostic; not used for verdict"
+    },
+    "matte_lstar": {
+      "verdict": "FAIL",
+      "actual": 99.901931,
+      "target": "< 85"
+    },
+    "pixels_below_ground": {
+      "verdict": "PASS",
+      "actual": 0,
+      "target": "0"
+    },
+    "loop_seam": {
+      "verdict": "PASS",
+      "actual": 0.233221,
+      "target": "frame 0 vs last silhouette-centroid delta < 0.5% H"
+    }
+  },
+  "verdict": "FAIL"
+}

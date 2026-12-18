@@ -1,0 +1,23 @@
+# S45 step 1 — frame-time histogram of 10 s of PLAY (boardxl.html), headed Chrome
+
+Generated 2026-09-14T17:56:33.769Z by tools/s45/histogram.mjs. Frame time = the delta between distinct rAF timestamps, 10 s after a 1 s warm-up, real round, seeded steering policy. PASS: P95 <= 16.7 ms. PASS*: 16.7 < P95 <= the measured display period x 1.05. FAIL: above that allowance or any unattributed gap > 250 ms. A run is INVALID if either throttle check fails, the page reports an error, or the collector drops a sample.
+
+Display refresh measured on about:blank at rate 1 (median rAF delta): 238 Hz. PASS* uses each run's own measured period x 1.05 and prints that run's measured Hz.
+
+FRAME = delta between DISTINCT rAF timestamps (what the display shows). CALLBACK = delta between consecutive rAF callbacks. GATE reads FRAME P95 and the run's measured display cadence; long gaps remain listed and force FAIL because lifecycle attribution is not collected yet.
+
+| cell | rep | valid | display Hz | frames | FRAME mean | FRAME P95 | P99 | max | >16.7 | >33.4 | cb/vsync (first2s->last2s) | callbacks | CB mean | CB P95 | our/frame mean / P95 | warm-up CB P95 (n cb) | pauses | restarts | lights-layer rebuilds in window (ms mean/max) | GATE |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| desktop-4x-s38 | r1 | yes | 238.1 | 890 | 11.22 | **16.6** | 21 | 29.1 | 41 | 0 | 1 (1->1) | 891 | 11.23 | 15.6 | 9.52 / 13 | 18.5 (83) | 0 | 0 | 33 (1.88/3.2) · start-frame board excess 3.72/7.1, slice-frame 3.33/5.2/7.1 (64 slices), arrival-frame 0.19/2.2, direct-while-drift 7, uploadInFrame 0 · layer, 44 builds / 19 direct frames total | PASS (238.1 Hz; limit applied 16.7 ms) |
+
+Verdict: PASS — every requested run had FRAME P95 <= 16.7 ms, with no invalid data or unattributed long gap.
+
+## Per-run component times (ms PER CALLBACK inside the rAF callback; references wrapped at runtime, no game file edited)
+| cell | rep | update mean/P95 | board draw mean/P95 | cast draw mean/P95 | our total mean/P95 | loop pauses (>250 ms gaps; at ms:gap) | cache MB before->after (s41) |
+|---|---|---|---|---|---|---|---|
+| desktop-4x-s38 | r1 | 0.02/0.2 | 3.79/5.4 | 5.56/7.4 | 9.52/13 | - | - |
+
+## Ticks (rAF callbacks) per display frame, per second from round start (second 0 = warm-up). 1.0 = one paint per frame.
+| cell | rep | s0 | s1 | s2 | s3 | s4 | s5 | s6 | s7 | s8 | s9 | s10 | s11 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| desktop-4x-s38 | r1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |

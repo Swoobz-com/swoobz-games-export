@@ -1,0 +1,370 @@
+VERIFY round 14 (S45 perf patch) vs round14/BRIEF-R14.md - verotty (claude-opus-5), 2026-09-19
+Product js/xlplay.js e912df5f69dd40dd612004bec6798c90, UNTOUCHED by this run (re-checked at the end).
+HEAD 7cef96ee; HEAD product blob 1ae7dced = 54c74e25; HEAD-tree xlplay 18650781923c1e7ad875167239c99625.
+Harness copies I ran from: round14/verify/primary/ (md5 identical to the shipped round14/*.mjs).
+Artifacts: round14/verify/primary/ (criterion-aa-verotty/, churn-*/, slice-*/, dispagree-*/, play-core*.log).
+
+VERDICT: FAIL - 2 blockers, 3 majors. Round 14 does NOT pass and, as specified, CANNOT pass on this box.
+  1. Acceptance  : FAIL - main criterion UNPROVABLE (my own A/A control: 1 of 8 pairs accepted); items
+                   2 / 6a / 6d genuinely closed; item 3 RED on a ceiling that is also RED on HEAD;
+                   item 4 both must-fail controls void; items 5 / 6c not re-run.
+  2. Regression  : FAIL - agreement gate GREEN + nomask control RED (reproduced), PNG exports 0,
+                   read-back 0, phone parity 0.00 all reproduced; but the play-gate core is NOT
+                   reproducibly green on the shipped tree (1a RED 1 run in 3) and the s38 pin, the s41
+                   12-frame delta, four agreement controls and the purity gate were NOT re-run by me.
+  3. Security    : PASS - scope, no new capability, money path byte-identical to HEAD.
+  4. Performance : FAIL as UNDEMONSTRATED - relative criterion unprovable here; absolute P95 NOT
+                   DEMONSTRATED (chrome.exe 26-41 at every launch, two displays at 60 and 239 Hz).
+
+=====================================================================================================
+AXIS 1 - ACCEPTANCE
+=====================================================================================================
+
+--- THE MEASUREMENT CRITERION, and the (a)-vs-(b) RULING -------------------------------------------
+
+RULING: (a). The +0.50 ms line is far below this box noise floor, so the criterion cannot discriminate
+here. Round 14 is UNPROVABLE on this box on the differential criterion - not FAILED by it.
+It is NOT (b): the harness is not mis-attributing.
+
+THE NUMBER THAT DECIDES IT - my own A/A run (HEAD served in BOTH arms, so the true difference is ZERO
+by construction), 8 pairs = 32 launches, all four launches of every pair at a probed 238 Hz,
+chrome.exe 26-27 before every launch, seed 20260910, 4x throttle, strictly interleaved:
+
+  pair  N (s38 null)   D (s41)   accepted
+   1      +3.2          +3.0     REJ |N| > 1.0
+   2      -2.7          +1.8     REJ |N| > 1.0
+   3      -3.5          +0.2     REJ INVALID (r14 desktop-4x-s38: after-run throttle ratio 1.67 < 2.5)
+   4      +2.4          -3.6     REJ |N| > 1.0
+   5      +1.5          -3.5     REJ |N| > 1.0
+   6      -2.3          +4.6     REJ |N| > 1.0
+   7      -5.2          +0.5     REJ |N| > 1.0
+   8      +0.6          -0.1     ACCEPTED
+  ACCEPTED PAIRS: 1 of 8. Clause (a) (>= 6 accepted) FAILS ON THE A/A CONTROL ITSELF.
+  D over all 8: mean +0.36, sd 2.87, range -3.6 .. +4.6
+  N over all 8: mean -0.75, sd 3.07, range -5.2 .. +3.2
+  Command: VCRITERION_MODE=aa VHEAD_GAME=<head tree> VR14_GAME=<working tree> VPAIRS=8 VHEAD_PORT=5480
+    VR14_PORT=5481 VOUT=round14/verify/primary/criterion-aa-verotty
+    node round14/verify/primary/criterion14.mjs
+  Raw: round14/verify/primary/criterion-aa-verotty/criterion14-aa.json
+
+POOLED A/A (my 8 pairs + the builder 8 from build/criterion-aa-final-aggregate.json = 16 pairs whose
+true D is zero):
+  D: n=16 median +0.60, mean +0.52, sd 2.58, range -4.3 .. +4.6
+  N: n=16 median -0.10, mean -0.62, sd 2.20, range -5.2 .. +3.2
+  The +0.50 ms acceptance line is 0.19 sd of the null distribution.
+  The standard error of a 6-pair median is about 1.253*sd/sqrt(6) = 1.32 ms - 2.6x the line it must
+  resolve. Accepted pairs across both A/A runs: 7 of 16, so the run plan (8 launched for 6 accepted) is
+  short by a factor of about 4; reaching 6 accepted needs about 14 pairs = 56 launches, and even then
+  the median cannot be resolved to +/- 0.50 ms.
+
+WHY (a) AND NOT (b) - the evidence that the instrument attributes correctly:
+  - Hz is NOT the confound any more: all 32 of my launches probed 238 Hz and every pair passed the
+    same-Hz check. The r13 60/182/238 problem is gone from the measurement.
+  - There is no sign bias. If the fixed launch order (head-s38, r14-s38, head-s41, r14-s41) were
+    mis-attributing a positional cost to the second arm, D would be systematically positive; instead my
+    D mean is +0.36 and my N mean is -0.75, both within 1 sd of zero and of opposite sign, and the
+    builder A/A median (+0.60) and mine (-0.10) straddle zero. The median moves because it is 6 draws
+    from an sd-2.6 ms variable, not because time lands in the wrong arm.
+  - The instrument can see real signal: the builder +3 ms injection control moved median D to +8.50 with
+    4/4 accepted pairs over the line (build/criterion-inject3-aggregate.json). I did not re-run C-b, so
+    that is the builder number, not mine - but it is consistent with an unbiased, noisy ruler.
+
+A SECOND, SEPARATE DEFECT IN THE CRITERION (the brief is the round-14 verifier own work, so this is
+mine to own): the rejection rule "|N_k| > 1.0 ms rejects the pair" assumes the s38 null carries the same
+noise as the s41 measurement. It does not reduce the spread of D: filtering on N filters on a nearly
+independent draw. Proof from the builder own A/A: after the filter, the six ACCEPTED pairs still had
+D = -4.3, -0.4, +0.5, +0.6, +3.3, +3.5 - a 7.8 ms spread on a true zero. Clause (d) (median D <= max|N|)
+therefore compares two independent noise draws and can pass or fail by luck.
+
+--- ITEM 2 - PHONE SKIPS THE WANT/SCRATCH MACHINERY ------------------------------ PASS (reproduced)
+  My run, phone-4x-s41, 50.0 s, 238 Hz, chrome.exe 40:
+    off-screen drawImage per paint 0.00 | directCells/s 0 | read-back 0.0000 Mpx/s | toDataURL/s 0 | GREEN
+  MUST-FAIL with dispforcewant=on, 50.0 s, 238 Hz, chrome.exe 41: off-screen/paint 0.24, last-10-s
+    directCells/paint 0.16, resident 137.21 MB -> RED. The control FIRES on the shipped harness.
+  Agreement gate phone arm, my run: records retained on the phone 0.
+  This is the one half of the r13 blocker that is genuinely closed: the 1.90 off-screen resamples per
+  paint (455/s) the phone paid and HEAD did not are gone, at HEAD parity 0.00.
+  Command: PORT_XL=5352 VPHONE=1 VSECS=50 node round14/verify/primary/churn14.mjs
+  Raw: round14/verify/primary/churn-r14-phone/, churn-r14-phonewant/
+
+--- ITEM 3 - DESKTOP READY MASK ------------------------------------ RED on the letter, ceiling INVALID
+  My run, desktop-4x-s41, 50.0 s, 238 Hz, chrome.exe 41:
+    last-10-s directCells/paint 0.12   gate <= 0.05   -> RED. The builder 0.12 REPRODUCES EXACTLY.
+    off-screen drawImage per paint 32.59  gate <= 6.19 -> RED. The builder 19.20 does not reproduce;
+      I measure worse. But see the HEAD control below: the ceiling is not HEAD value.
+  MUST-FAIL, query dispready=off: last-10-s directCells/paint 1.67, off-screen/paint 33.41 -> RED. FIRES.
+    The prewarm therefore does real work: 0.12 with it vs 1.67 without = a 14x reduction in in-paint
+    kernel-direct cells. The MECHANISM of item 3 is sound; it misses its number.
+  THE 6.19 CEILING IS STALE - measured by me on HEAD with the SAME harness on THIS box, interleaved:
+    tree        paints/s   kIn/s      off-screen/paint   last-10-s off-screen/paint   chrome
+    HEAD          60.50    1453.93       24.03                 29.64                    40
+    r14           46.33    1509.80       32.59                 28.88                    41
+    HEAD          47.31    1485.40       31.40                 33.93                    40
+    r14           43.16    1523.28       35.29                 32.32                    41
+    HEAD          47.04    1494.02       31.76                 34.00                    40
+    r14           52.82    1495.23       28.31                 27.48                    40
+    HEAD own off-screen draws per paint on this box are 24.03-31.76, last-10-s 29.64-34.00. The gate
+    "<= 6.19" is RED ON HEAD by a factor of about 5, so that half of item 3 measures the box, not the
+    patch. Judged against HEAD measured here, r14 is LOWER than HEAD on last-10-s off-screen/paint in
+    3 of 3 pairs, and +2.1% on the rate-independent kIn/s, mean 1509.4 vs 1477.8. Not a demonstrated
+    regression. I also checked the paint-rate gap, HEAD 60.5 vs r14 46.3 in pair 1: it did NOT
+    replicate, HEAD 47.31/47.04 vs r14 43.16/52.82, so I do not report it as a finding.
+  The 0.05 directCells/paint ceiling has NO HEAD baseline at all: HEAD has no directCells counter,
+    churn14 reports product_directCells_per_s = null on HEAD, so 0.05 is an invented absolute.
+  Commands: PORT_XL=5350 VSECS=50 node round14/verify/primary/churn14.mjs
+            VCONTROL=prewarmoff for the control arm
+  Raw: round14/verify/primary/churn-r14-desktop, -desktop2, -desktop3, churn-head-desktop, -desktop2,
+       -desktop3, churn-r14-prewarmoff
+
+--- ITEM 4 - SLICE GUARD ON ELAPSED TIME -------------------- code CORRECT, BOTH must-fails VOID
+  The code change is right on inspection: js/xlplay.js:2990-2994 checks the turn cap and the elapsed
+  clock unconditionally at the TOP of every turn, :2994 counts the turn before any work, and the rim
+  land at :3004-3011 consumes a whole turn. The r13 defect, both bounds reading the cells counter,
+  is gone.
+  UNINJECTED control arm, my run, 4x, 238 Hz, chrome.exe 31: 60 slices ran, fillSliceMsMax 1.8 ms
+  against a 4.0 ms ceiling -> GREEN. That is real evidence the normal path is bounded.
+  BUT NEITHER MUST-FAIL PROVES ANYTHING:
+    i.  r14 injected arm, my run, chrome.exe 33: fillSlices before 0 -> after 1, fillSliceMsMax 0.0 ms,
+        failedFills 6850. ONE slice of zero duration. The 6850 injected failures all happened OUTSIDE
+        the slice - the harness holds every requestIdleCallback and fires exactly one - so the guarded
+        loop was never exercised under the pathology it exists for. GREEN by vacuity.
+    ii. r13 backup arm, my run, served md5 a3ede3a5 confirmed over HTTP, chrome.exe 32:
+        failedFills 0, fillSliceMsMax 1.5 ms, verdict GREEN. THE INJECTION DID NOT FIRE AT ALL.
+        Cause: window.__failFill is a hook that exists only in the r14 product -
+        round14/diff/task-only-r14.diff:1343, in s41DispCellFill, commented "DEV/instrument only:
+        slice14 forces a post-kernel lazy-fill failure". The r13 backup has no such hook, so the
+        harness assignment is inert there. The builder 181.0 ms RED, "control >= 20 ms reproduced",
+        cannot be produced from the shipped artifacts; it implies a backup tree that had been patched
+        with the hook, i.e. not the r13 backup.
+  Commands: PORT_XL=5330 VARM=inject VSECS=25 VTHR=4 node round14/verify/primary/slice14.mjs
+            the same with VARM=control, and with the server started from a tree whose js/xlplay.js is
+            optimization/_xlplay-r13-backup.js
+  Raw: round14/verify/primary/slice-r14-inject.log, slice-r13-inject.log, slice-r14-control.log
+
+--- ITEM 5 - PURITY FLOOR ------------------------------------------------------- NOT RE-RUN
+  Code inspected only: tools/s41/_probe-s44.mjs:292-324 takes the max|delta| >= 2 floor with an lsbNote,
+  and the lsb2 control arm at :100-107 pokes one pixel by 2 LSB on the third paint of key H0. The
+  rolling pixel store at :122 is correct for the warm / fwd / rev / fwd2 sequence. I did not execute it,
+  so "H 24/24 below floor" and the lsb2 RED remain BUILDER-REPORTED. Note the brief requires the lsbNote
+  to be PRINTED and non-empty - Ruling A 71-81 px states - and the build log does not quote its count.
+
+--- ITEM 6a - NOMASK CONTROL ORDER ------------------------------------------------ PASS (reproduced)
+  Main gate, my run: GREEN. "all-cells: 1566 body cells + 726 rim cells over 146 records / 40 sheets |
+  maxRecVsKer 0 maxRecVsRef 0 maxRimRecVsKer 0 | cells >= 2 LSB: 0 body, 0 rim, 0 vs reference |
+  unfilled cells skipped: 0 body, 0 rim". Phone arm: max |delta| 0, records retained 0.
+  Control nomask, my run: RED, "nomask-control coverage: 1 key(s), 224 cell(s) >= floor", with
+  "record vs kernel max |delta| 255 on 112 of 1329 cells". The r13 defused control, 1 key and 0 cells,
+  is closed; the FillAll warm is correctly skipped under the control at
+  tools/s45/_probe-dispagree.mjs:259.
+  Commands: node tools/s45/_probe-dispagree.mjs --port 5207 --out <dir>
+            node tools/s45/_probe-dispagree.mjs --port 5208 --control=nomask --out <dir>
+
+--- ITEM 6b -------------------------------------------------------------------------------- PASS
+  tools/s45/_probe-dispagree.mjs:40 now names s41DispCellFill; the only s41DispCell identifiers in the
+  probe are s41DispCellFill and s41DispCellReady, both live in the product.
+
+--- ITEM 6c - REVISIT-BOUND.md ------------------------------------------------------- NOT RE-RUN
+
+--- ITEM 6d - Hz-RELATIVE rafPlay BOUND ---------------------------------- PASS (proved on both trees)
+  r14, my run: "PASS 9c ... 184 delivered callbacks/s - display 238 Hz, 4.20 ms - ratio 0.773 -
+    bound [130.9, 331.3]". _qa-xl-play.mjs:3315-3321 implements exactly the specified bound.
+  HEAD, my run, same box, same minute: "FAIL 9c ... 208 calls/s while playing" against the hard-coded
+    <= 140. So r13 finding 10 is real and the fix closes it. The drop-2-of-3 must-fail I did NOT run;
+    the control hook exists at _qa-xl-play.mjs:3301 and :828/:831. Builder reports ratio 0.340 RED.
+
+=====================================================================================================
+AXIS 2 - REGRESSION
+=====================================================================================================
+REPRODUCED GREEN BY ME:
+  - Agreement gate, body + rim, both casts: GREEN, 0 cells >= 2 LSB, 0 unfilled cells skipped.
+  - nomask control RED with 1 key AND 224 cells. The other four controls - rounding, shotsync,
+    demandstick, strip - I did NOT run; builder-reported only.
+  - PNG exports: r14 toDataURL/s = 0 on desktop AND phone. HEAD on this box: 0.439/s. Better than HEAD.
+  - Synchronous read-back: r14 in-paint 0.0000 Mpx/s, HEAD 0.002; off-paint 0.0001. Well under 0.05.
+  - In-paint lazy fills: product fillsInPaint/s = 0 on every desktop and phone run I made.
+  - Phone parity 0.00 and the HEAD parity of the phone path.
+PLAY GATE - NOT REPRODUCIBLY GREEN ON THE SHIPPED TREE:
+  r14, node _qa-xl-play.mjs --core, three runs: 53/54, 54/54, 54/54.
+  The failure, run 1: "FAIL 1a THE PLAYER is visible on the board - ink rgb(144,121,103) vs board
+  rgb(120,62,82) - contrast 1.95:1 - covers 85.9% of its own 568px footprint - 48.5 from its declared
+  colour". Runs 2 and 3 passed at 2.45:1 / 93.8% and 2.14:1 / 90.3%.
+  HEAD, three runs on the same box: 1a PASSED every time - 2.90:1 / 88.7%, 2.45:1 / 93.8%, and run 1 -
+  with HEAD only failure being the stale 9c bound. The r14 observed 1a range reaches below the gate
+  threshold; the HEAD range did not in 3 samples. This is not proof of a player-visible defect, the
+  deltas are small, but "core 54/54" is NOT demonstrated on the shipped tree, and a render assertion
+  that is timing-dependent is exactly the class this project has shipped before.
+  Commands: node _qa-xl-play.mjs --core, three times, in the working tree and in a HEAD archive tree.
+  Raw: round14/verify/primary/play-core.log, play-core-r14-2.log, play-core-r14-3.log,
+       play-core-head.log, play-core-head-2.log, play-core-head-3.log
+LEGACY CONTROL SWEEP - the builder left it NOT COMPLETED past control 16, and I did NOT run it either.
+  The 600 s per-invocation budget is spent by the core run alone at 36.0 s plus roughly 30 s per
+  control, since _qa-xl-play.mjs:3468 re-spawns itself once per control; the full sweep cannot fit one
+  invocation and has to be driven control-by-control. NOT RUN = NOT VERIFIED, and I report no control
+  as RED or GREEN on my own authority.
+NOT RE-RUN BY ME, therefore UNVERIFIED - each is a named INVARIANT of the brief section 4:
+  - s38 pin 3162599807729f39773c3412faac84f4, cell 111, 10/10 reps on BOTH trees, 0 differing px over
+    all 12 keys.
+  - s41 delta = the SAME 12 ghost-only frames as the r10-r13 canon.
+  - _probe-s44 H purity and its lsb2 and r11-backup controls.
+  Under default-FAIL these are missing verifications, not passes.
+
+=====================================================================================================
+AXIS 3 - SECURITY -------------------------------------------------------------------------- PASS
+=====================================================================================================
+  - Scope: round14/diff/full-vs-head-r14.diff touches only js/xlplay.js, _qa-xl-play.mjs,
+    tools/s41/_probe-s44.mjs, tools/s45/_probe-dispagree.mjs,
+    output/perf-s45-20260913/optimization/REVISIT-BOUND.md and NEW files under round14/. All inside the
+    brief allow-list. AGENTS.md and HANDOFF.md are also modified in the tree, but AGENTS.md mtime
+    2026-09-13 predates the round and HANDOFF.md at 2026-09-19 15:14 is the orchestrator filing the
+    quiet-run verdict of 15:13. Neither is a builder product edit.
+  - No new capability in the product: zero hits for eval, new Function, fetch, XMLHttpRequest,
+    WebSocket, dynamic import, require, child_process, localStorage, sessionStorage or postMessage in
+    the ADDED lines of task-only-r14.diff. The child_process and fetch hits in the full diff are all in
+    the round14 harnesses and target 127.0.0.1 only.
+  - No exports of engine state added; seal, WeakMap and Object.freeze are untouched - a grep for those
+    over the changed lines of the product diff returns nothing.
+  - Money path byte-identical to HEAD: js/xlmath.js bfa9be3d861916cc041d9abcff9be20f and
+    js/xlround.js 974f4c02758503890e76685858b3f199 in BOTH the working tree and the
+    git -c core.autocrlf=false -c core.eol=lf archive HEAD tree; git status lists neither as modified.
+  - ONE NOTE, not a finding: a DEV injection hook now ships in the product, task-only-r14.diff:1343,
+    if not prove and root.__failFill then count and return false. It is page-reachable new state that
+    makes cell fills fail. It cannot touch the money path and it is guarded to lazy fills, but it is
+    product code that exists only for a harness - and per item 4 that harness does not actually
+    exercise the guarded loop with it.
+
+=====================================================================================================
+AXIS 4 - PERFORMANCE ------------------------------------------------- FAIL as UNDEMONSTRATED
+=====================================================================================================
+  - Relative criterion: see axis 1. UNPROVABLE on this box. Not a proven regression, not a proven win.
+  - ABSOLUTE P95 <= 16.7 ms: NOT DEMONSTRATED, by the machine rule and not by measurement. chrome.exe
+    was 26-27 at all 32 of my criterion launches and 40-41 at all my churn launches; it was never 0.
+    The box has TWO live displays - Parsec Virtual Display Adapter 2880x1800 at 60 Hz and NVIDIA RTX
+    4070 SUPER 5120x1440 at 239 Hz - so one stable display is not satisfiable by closing Chrome. Every
+    hist14 launch probed 238 Hz and the harness applied a 4.41 ms one-vsync limit, for example
+    "VSYNC n=882 mean=11.32 P95=16.7 ... FAIL, 238.1 Hz; limit applied 4.41 ms; P95 16.7 ms" - so the
+    16.7 ms number was never the gate that ran. I do not rule on the absolute on a busy box.
+  - What I CAN say about cost, measured: r14 performs 525.3, 523.3 and 536.9 OFF-PAINT off-screen
+    drawImage calls per second on desktop-4x-s41 across three pairs, where HEAD performs exactly 0.00.
+    That is the work the round deliberately moved out of the paint. Nothing in the pass line bounds it,
+    and the castDrawPerVsyncMs criterion cannot see it by construction - it times only
+    SwoobahXLPlay.draw. The instrument of the round is blind to the term the design of the round creates.
+
+=====================================================================================================
+FINDINGS, RANKED
+=====================================================================================================
+[BLOCKER 1] round14/BRIEF-R14.md section 1, MEASUREMENT CRITERION - the criterion cannot decide this
+  round on this box. My A/A control accepted 1 of 8 pairs; pooled over both A/A runs the true-zero D
+  has sd 2.58 ms while the acceptance line is 0.50 ms = 0.19 sd, and a 6-pair median carries se 1.32 ms.
+  Number: A/A accepted 1/8 mine, 6/8 the builder, with accepted D spanning -4.3 .. +3.5 on a true zero.
+  Repro: VCRITERION_MODE=aa VHEAD_GAME=HEADTREE VR14_GAME=WORKTREE VPAIRS=8
+         node round14/verify/primary/criterion14.mjs
+  Fix for round 15: stop trying to resolve 0.50 ms from between-launch pairs. Either i, move to a
+  WITHIN-LAUNCH A/B where both arms share one Chrome, one thermal state and one display and the code
+  path alternates per frame; or ii, raise the line to what the box can resolve, about 3 sd or 2.0 ms,
+  and say plainly that anything smaller is not measurable here; or iii, drop wall time as the
+  acceptance ruler and accept on DETERMINISTIC counters - kernel cells, off-screen drawImage, bytes -
+  measured per paint against a HEAD arm in the same session, which is the one thing that did reproduce
+  cleanly for me today. Also drop clause d and the 1.0 ms null filter as specified: filtering on the
+  null does not reduce the spread of the measurement, and the evidence is in axis 1.
+
+[BLOCKER 2] round14/BRIEF-R14.md item 4 must-fails, js/xlplay.js s41DispCellFill at
+  task-only-r14.diff:1343, and round14/slice14.mjs:19-21,34 - BOTH must-fail controls for the slice
+  guard are void, so the fix for r13 MAJOR 3 is unproven.
+  Numbers: r13 backup arm failedFills 0, fillSliceMsMax 1.5 ms, GREEN - the injection is inert because
+  the __failFill hook exists only in the r14 product. r14 arm fillSlices 0 to 1, fillSliceMsMax 0.0 ms,
+  failedFills 6850, all outside the single slice that ran.
+  Repro: PORT_XL=5330 VARM=inject VSECS=25 VTHR=4 node round14/verify/primary/slice14.mjs, once with
+  the server started from the working tree and once from a tree whose js/xlplay.js is
+  optimization/_xlplay-r13-backup.js.
+  Fix: inject from the HARNESS, not from a product hook - wrap the product fill through
+  page.evaluateOnNewDocument so the same injection applies to ANY tree - and let the slice run
+  repeatedly, releasing held idle callbacks on a timer, so the guarded loop is entered many times with
+  a full queue. Then delete the __failFill hook from the product.
+
+[MAJOR 1] round14/BRIEF-R14.md item 3 gate and round14/churn14.mjs:84 - the ceiling of 6.19 off-screen
+  drawImage per paint is stale and is RED ON HEAD on this box.
+  Numbers: HEAD 24.03 / 31.40 / 31.76 per paint, last-10-s 29.64 / 33.93 / 34.00, versus r14
+  32.59 / 35.29 / 28.31, last-10-s 28.88 / 32.32 / 27.48; three interleaved pairs, 50 s each, 238 Hz,
+  chrome 40-41.
+  Repro: PORT_XL=5350 VSECS=50 VTAG=t node round14/verify/primary/churn14.mjs with the server started
+  alternately from the HEAD archive tree and the working tree.
+  Fix: re-derive the ceiling from HEAD IN THE SAME SESSION as the measurement, never from a number
+  quoted in a previous round verdict. Keep the directCells/paint half but state it as "at most HEAD" -
+  and note HEAD has no directCells counter at all, so that half needs a harness-side counter to have a
+  baseline.
+
+[MAJOR 2] _qa-xl-play.mjs assertion 1a on the shipped tree - the play gate is not reproducibly green.
+  Number: 1a RED 1 run in 3 on r14, contrast 1.95:1 and coverage 85.9% of a 568 px footprint; GREEN
+  3 of 3 on HEAD at 2.90:1 and 2.45:1.
+  Repro: node _qa-xl-play.mjs --core, three times, in each tree.
+  Fix: find why the sampled player raster varies on r14 - most likely the paint lands while the record
+  cells are still being filled off-paint, so the sample comes through the kernel-direct fallback - then
+  either make the gate sample after a settle the product can guarantee, or make the first paint of a
+  record deterministic. Do NOT widen the 1a threshold to make it green.
+
+[MAJOR 3] round14/BRIEF-R14.md section 3, PASS LINE - no criterion bounds the off-paint term the round
+  creates, and the accepted criterion cannot see it.
+  Number: off-paint off-screen drawImage 525.3 / 523.3 / 536.9 per second on r14 desktop-4x-s41 versus
+  exactly 0.00 on HEAD, 3 of 3 pairs; castDrawPerVsyncMs times only SwoobahXLPlay.draw.
+  Repro: the churn command above, column OFFSCREEN_drawImage_OFF_PAINT_per_s.
+  Fix: add an off-paint budget to the pass line - calls/s and ms/s outside rAF - or measure whole-thread
+  time, long tasks or total blocking time, instead of castDraw only. Otherwise round 15 can win the
+  criterion by moving more work off the paint at a net loss to the player.
+
+[MINOR 1] round14/hist14-head.mjs and hist14-r14.mjs - the harness still does not assert the md5 of
+  VGAME/js/xlplay.js per launch, which round14/quiet-run/VERDICT-quiet.txt:60-65 asked round 14 to keep.
+  The two files are byte-identical, both 13b1bf2a86c0063765d7bba8f98a8d2f, and the tree is selected only
+  by VGAME, so a mislabelled arm is still a live risk. I closed it externally by fetching /js/xlplay.js
+  from each server before every run group: head 18650781, r14 e912df5f, r13 backup a3ede3a5, all
+  confirmed.
+
+[MINOR 2] round14/churn14.mjs:84 - the criterion string says "pooled offscreen/paint" but line 78
+  computes kIn divided by paints, i.e. IN-PAINT only. The arithmetic is the right one, it matches the
+  r13 Ruling B ruler; only the label is wrong. Fix the word, not the maths.
+
+[MINOR 3] round14/build/probe-dispagree-r14.mjs versus tools/s45/_probe-dispagree.mjs - the build copy
+  the builder measured from differs from the shipped tool, build copy md5 c93985d0 against shipped
+  a4a7a67c. The only difference is a VGAME environment override on the GAME constant, a harness
+  convenience, so gate semantics are unaffected - but the build copy is not the artifact of record.
+
+[MINOR 4] Not re-run by me and therefore unverified: the s38 pin 10/10 on both trees, the s41 12-frame
+  delta canon, _probe-s44 H purity with its lsb2 and r11-backup controls, four of the five agreement
+  controls, the +3 ms and CPU-hog criterion controls, the drop-2-of-3 rafPlay control, item 6c, and the
+  legacy play control sweep. All remain builder-reported.
+
+=====================================================================================================
+NEXT - ROUND 15
+=====================================================================================================
+Do NOT ask the builder for another perf patch first. The round-14 result is that the ROUND IS
+UNMEASURABLE AS SPECIFIED, and two more code rounds against an instrument that cannot resolve its own
+null is how rounds 7 to 13 were spent. Order:
+
+1. ORCHESTRATOR AND VERIFIER FIRST, no builder: replace the acceptance instrument, BLOCKER 1. My
+   recommendation is the deterministic-counter route - HEAD and the patch measured in the SAME session
+   with the churn harness, accepted on per-paint counters, in-paint off-screen drawImage, directCells,
+   read-back Mpx, toDataURL, plus off-paint calls per second, with every ceiling re-derived from a HEAD
+   arm in that same session. Those numbers reproduced to two significant figures across my six desktop
+   runs today, where the wall-time criterion could not clear its own A/A. If Tim wants a wall-time
+   number it has to be a within-launch A/B, or a line no finer than about 2.0 ms, stated as such.
+2. Fix the slice must-fails, BLOCKER 2 - harness-side injection that applies to any tree, repeated
+   slices, then delete the __failFill product hook. Re-run r13-backup against r14 and obtain a real RED
+   on the backup.
+3. Chase MAJOR 2, the 1a flake, before any further optimisation: it is the only signal today that the
+   patch may change what the player SEES, and this project has shipped exactly this class before.
+4. Re-run the invariants I could not reach, MINOR 4, especially the s38 pin and the s41 12-frame canon,
+   on whatever tree round 15 ships.
+5. KEEP, do not re-litigate: item 2, the phone, is closed and is a genuine win - HEAD parity 0.00 with
+   a firing control. Item 6a, nomask, is closed - 1 key AND 224 cells. Item 6d, the Hz-relative rafPlay
+   bound, is closed and proven on both trees. The item 3 prewarm MECHANISM works, 0.12 against 1.67
+   with the control; only its ceilings are bad. The item 4 CODE reads correct and the uninjected slice
+   is bounded at 1.8 ms over 60 slices; it is the PROOF that is missing, not obviously the fix.
+6. THE COMMIT STAYS BLOCKED regardless: the absolute P95 cannot be demonstrated on this box, two
+   displays and chrome.exe never 0. If Tim wants that number it needs a machine with one display and
+   no Chrome, or the absolute has to be retired from the pass line by his decision, not by a verifier.
+
+HYGIENE - what this run did to the tree: nothing. js/xlplay.js is still e912df5f69dd40dd612004bec6798c90.
+The four tracked gate outputs my play-gate runs touched - output/xlplay/XLPLAY-hunter-walking-board.png,
+XLPLAY-hunter-walking.png, XLPLAY-rope-live.png and XLPLAY-three-circles.png - were restored with
+git checkout. Both temp trees under TEMP were deleted. No server of mine is listening; the one
+remaining node serve.mjs on port 5332, pid 18388, is NOT mine - my ports were 5207, 5208, 5330,
+5350-5353 and 5478-5481 - so per the dev-server law I left it alone.

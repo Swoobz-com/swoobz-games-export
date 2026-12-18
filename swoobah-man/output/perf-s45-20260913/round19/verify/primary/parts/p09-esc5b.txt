@@ -1,0 +1,30 @@
+  OPTIONS FOR THE USER (I do not pick; every number below is mine, same session, 150 s, desktop-4x, s41):
+  (a) KEEP 12 MiB/figure, MOVE THE LINE. r19 saturates at its budget ceiling 6 x 12 = 72.0 MiB (observed
+      71.96-71.99), so any line below 72.0 is RED by construction. It is NOT <= HEAD: HEAD saturated is
+      65.032, so (a) also needs the "<= same-session HEAD, no slack" leg dropped or relaxed; the price on
+      record is +6.96 MiB (+10.7 %) over HEAD at six figures on desktop. Warning: a line placed at 72.0 is
+      read off the constant (the circularity my own r17 law forbids); if chosen, state it as two measured
+      legs, e.g. observed <= 6 x budget AND r19 - HEAD <= +7.0 MiB.
+  (b) KEEP 65 MiB AND <= HEAD, CHANGE THE BUDGET. Because HEAD itself sits at 65.032, the 65 line binds:
+      per-figure budget <= 65 / 6 = 10.83 MiB (fill ratio observed/cap 0.996-1.01). Measured with the served
+      mutation budgetdown: 10.8 MiB/fig -> 21.570 MiB, projection 64.709 (0.29 under 65); 10.5 MiB/fig ->
+      20.987 MiB, projection 62.961 and 62.960 (two arms; 2.04 under 65, 2.07 under HEAD). The derivation at
+      js/xlplay.js:2249-2264 would then have to say: "sized by the A4 ceiling (65 MiB over six figures), not by
+      a reuse horizon; the 150 s session demand is 32.5-35.0 MiB at two figures, so every budget under
+      ~16-17.5 MiB/figure is binding and is paid in evictions and direct blits". That overrides BRIEF-R19
+      ("the 12 is never re-tuned against a gate"), so it is a user ruling.
+      COST, measured but NOT resolved beyond box noise (single arms, CPU 97-100 %):
+        budget      arms  evictions/paint  hit rate last10  direct cells/paint  late fills/s last10
+        12 MiB       3    0.35-0.40        75.9-83.8 %      0.62-0.90           17.5-37.0
+        10.8 MiB     1    0.55             65.1 %           1.31                46.2
+        10.5 MiB     2    0.37-0.57        77.1-77.7 %      0.83-0.86           10.6-33.3
+      Direction: more evictions and more direct blits per paint under a smaller budget, magnitude inside
+      the 12 MiB spread. Every fill rate stays under the builder A1 bounds (52.4-63.9 /s). A2 NOT measured.
+  (c) OTHER. c1: line = the same-session HEAD saturated projection only (65.032 today), drop the absolute
+      65: same as (b) with 10.84 MiB/fig. c2: one global late cap instead of per figure (projection becomes
+      records x 3 + cap; six figures then share it, cost moves from bytes to churn; product + criterion
+      change, no six-figure cast exists to measure it). c3: waive A4 this round with +6.96 MiB on record
+      (a documented decision, never a PASS).
+  In EVERY option: (i) correct the false derivation comment js/xlplay.js:2255-2258; (ii) repair U3 for
+  HEAD (e.g. HEAD strips == the full-warm walk count, 364 today, or a 150 s minimum arm), because the
+  last-10 s growth test passes HEAD at 50 s while it is 1.6 MiB (6-fig) short of saturation.

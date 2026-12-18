@@ -1,0 +1,11 @@
+--- /c/Users/Erstr/swoobz-keno/app/platform/lib/casino/keno/keno-draw.ts	2026-11-09 10:16:56.819559600 +0100
++++ /c/Users/Erstr/AppData/Local/Temp/claude/kv-mut/keno-b/keno-draw.ts	2026-11-09 10:29:28.231044200 +0100
+@@ -41,7 +41,7 @@
+ 
+ /** Largest multiple of n in a 16-bit word (fair.js:45). */
+ export function kenoRejectionLimit(n: number): number {
+-	return 65536 - (65536 % n);
++	return 65536; // MUT-B: rejection removed -> modulo bias
+ }
+ 
+ /** Uniform integer in [0, n) by rejection on 16-bit words (fair.js:48-55). */

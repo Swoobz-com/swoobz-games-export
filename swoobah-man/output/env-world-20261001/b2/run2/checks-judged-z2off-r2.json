@@ -1,0 +1,32 @@
+{
+ "source": "checks-raw-z2off-r2.json",
+ "checks": 22,
+ "passed": 22,
+ "missingFromSource": [],
+ "extraInSource": [],
+ "results": {
+  "httpNon200": true,
+  "jsErrorsAndRealConsoleErrors": true,
+  "onlyNon200IsFavicon": true,
+  "census": true,
+  "censusSeparateFromS41": true,
+  "zeroRafWhenPinnedIdle": true,
+  "envClockRunsWhenUnpinned": true,
+  "pinnedRevisit": true,
+  "eKeyToggle": true,
+  "envSetApi": true,
+  "flowMotionVisibleAndControl": true,
+  "stonesMoveAndControl": true,
+  "evictOnLayoutChange": true,
+  "eruptionVariety": true,
+  "stoneRuling": true,
+  "noStaleFrameAfterResize": true,
+  "setOptSeenAtSamePin": true,
+  "unReduceDoesNotPop": true,
+  "malformedSheetFailsClosed": true,
+  "twoLoadsSamePixels": true,
+  "reducedMotion": true,
+  "defaultUrl": true
+ },
+ "PASS": true
+}

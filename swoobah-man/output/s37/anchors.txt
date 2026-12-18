@@ -1,0 +1,263 @@
+THIEF
+  player-clips/idle_break D  f0 == walk f0             max |diff|   0/255  OK
+  player-clips/idle_break D  f0 == f29                 max |diff|   0/255  OK
+  player-clips/hit D  f0 == walk f0                    max |diff|   0/255  OK
+  player-clips/hit D  f0 == f71                        max |diff|   0/255  OK
+  player-clips/celebrate D  f0 == walk f0              max |diff|   0/255  OK
+  player-clips/celebrate D  f0 == f29                  max |diff|   0/255  OK
+  player-clips/idle_break U  f0 == walk f0             max |diff|   0/255  OK
+  player-clips/idle_break U  f0 == f29                 max |diff|   0/255  OK
+  player-clips/hit U  f0 == walk f0                    max |diff|   0/255  OK
+  player-clips/hit U  f0 == f71                        max |diff|   0/255  OK
+  player-clips/celebrate U  f0 == walk f0              max |diff|   0/255  OK
+  player-clips/celebrate U  f0 == f29                  max |diff|   0/255  OK
+  player-clips/idle_break L  f0 == walk f0             max |diff|   0/255  OK
+  player-clips/idle_break L  f0 == f29                 max |diff|   0/255  OK
+  player-clips/hit L  f0 == walk f0                    max |diff|   0/255  OK
+  player-clips/hit L  f0 == f71                        max |diff|   0/255  OK
+  player-clips/celebrate L  f0 == walk f0              max |diff|   0/255  OK
+  player-clips/celebrate L  f0 == f29                  max |diff|   0/255  OK
+  player-clips/idle_break R  f0 == walk f0             max |diff|   0/255  OK
+  player-clips/idle_break R  f0 == f29                 max |diff|   0/255  OK
+  player-clips/hit R  f0 == walk f0                    max |diff|   0/255  OK
+  player-clips/hit R  f0 == f71                        max |diff|   0/255  OK
+  player-clips/celebrate R  f0 == walk f0              max |diff|   0/255  OK
+  player-clips/celebrate R  f0 == f29                  max |diff|   0/255  OK
+WARDEN
+  hunter-clips/search D  f0 == walk f0                 max |diff|   0/255  OK
+  hunter-clips/search D  f0 == f29                     max |diff|   0/255  OK
+  hunter-clips/withdraw D  f0 == walk f0               max |diff|   0/255  OK
+  hunter-clips/withdraw D  f0 == f29                   max |diff|   0/255  OK
+  hunter-clips/search U  f0 == walk f0                 max |diff|   0/255  OK
+  hunter-clips/search U  f0 == f29                     max |diff|   0/255  OK
+  hunter-clips/withdraw U  f0 == walk f0               max |diff|   0/255  OK
+  hunter-clips/withdraw U  f0 == f29                   max |diff|   0/255  OK
+  hunter-clips/search L  f0 == walk f0                 max |diff|   0/255  OK
+  hunter-clips/search L  f0 == f29                     max |diff|   0/255  OK
+  hunter-clips/withdraw L  f0 == walk f0               max |diff|   0/255  OK
+  hunter-clips/withdraw L  f0 == f29                   max |diff|   0/255  OK
+  hunter-clips/search R  f0 == walk f0                 max |diff|   0/255  OK
+  hunter-clips/search R  f0 == f29                     max |diff|   0/255  OK
+  hunter-clips/withdraw R  f0 == walk f0               max |diff|   0/255  OK
+  hunter-clips/withdraw R  f0 == f29                   max |diff|   0/255  OK
+  hunter-clips/lunge D f0 == walk f0                   max |diff|   0/255  OK
+  hunter lunge f59 == caught f0  D                     max |diff|   0/255  OK
+  hunter caught D f0 == f29                            max |diff|   0/255  OK
+  hunter-clips/lunge U f0 == walk f0                   max |diff|   0/255  OK
+  hunter lunge f59 == caught f0  U                     max |diff|   0/255  OK
+  hunter caught U f0 == f29                            max |diff|   0/255  OK
+  hunter-clips/lunge L f0 == walk f0                   max |diff|   0/255  OK
+  hunter lunge f59 == caught f0  L                     max |diff|   0/255  OK
+  hunter caught L f0 == f29                            max |diff|   0/255  OK
+  hunter-clips/lunge R f0 == walk f0                   max |diff|   0/255  OK
+  hunter lunge f59 == caught f0  R                     max |diff|   0/255  OK
+  hunter caught R f0 == f29                            max |diff|   0/255  OK
+GHOSTS
+  cyan cyan/taunt D  f0 == walk f0                     max |diff|   0/255  OK
+  cyan cyan/taunt D  f0 == f29                         max |diff|   0/255  OK
+  cyan cyan/strike D  f0 == walk f0                    max |diff|   0/255  OK
+  cyan cyan/strike D  f0 == f23                        max |diff|   0/255  OK
+  cyan cyan/spook D  f0 == walk f0                     max |diff|   0/255  OK
+  cyan cyan/spook D  f0 == f47                         max |diff|   0/255  OK
+  cyan cyan/taunt U  f0 == walk f0                     max |diff|   0/255  OK
+  cyan cyan/taunt U  f0 == f29                         max |diff|   0/255  OK
+  cyan cyan/strike U  f0 == walk f0                    max |diff|   0/255  OK
+  cyan cyan/strike U  f0 == f23                        max |diff|   0/255  OK
+  cyan cyan/spook U  f0 == walk f0                     max |diff|   0/255  OK
+  cyan cyan/spook U  f0 == f47                         max |diff|   0/255  OK
+  cyan cyan/taunt L  f0 == walk f0                     max |diff|   0/255  OK
+  cyan cyan/taunt L  f0 == f29                         max |diff|   0/255  OK
+  cyan cyan/strike L  f0 == walk f0                    max |diff|   0/255  OK
+  cyan cyan/strike L  f0 == f23                        max |diff|   0/255  OK
+  cyan cyan/spook L  f0 == walk f0                     max |diff|   0/255  OK
+  cyan cyan/spook L  f0 == f47                         max |diff|   0/255  OK
+  cyan cyan/taunt R  f0 == walk f0                     max |diff|   0/255  OK
+  cyan cyan/taunt R  f0 == f29                         max |diff|   0/255  OK
+  cyan cyan/strike R  f0 == walk f0                    max |diff|   0/255  OK
+  cyan cyan/strike R  f0 == f23                        max |diff|   0/255  OK
+  cyan cyan/spook R  f0 == walk f0                     max |diff|   0/255  OK
+  cyan cyan/spook R  f0 == f47                         max |diff|   0/255  OK
+  cyan cyan/taunt D  f0 == walk f0                     max |diff|   0/255  OK
+  cyan cyan/taunt D  f0 == f29                         max |diff|   0/255  OK
+  cyan cyan/strike D  f0 == walk f0                    max |diff|   0/255  OK
+  cyan cyan/strike D  f0 == f23                        max |diff|   0/255  OK
+  cyan cyan/spook D  f0 == walk f0                     max |diff|   0/255  OK
+  cyan cyan/spook D  f0 == f47                         max |diff|   0/255  OK
+  cyan cyan/taunt U  f0 == walk f0                     max |diff|   0/255  OK
+  cyan cyan/taunt U  f0 == f29                         max |diff|   0/255  OK
+  cyan cyan/strike U  f0 == walk f0                    max |diff|   0/255  OK
+  cyan cyan/strike U  f0 == f23                        max |diff|   0/255  OK
+  cyan cyan/spook U  f0 == walk f0                     max |diff|   0/255  OK
+  cyan cyan/spook U  f0 == f47                         max |diff|   0/255  OK
+  cyan cyan/taunt L  f0 == walk f0                     max |diff|   0/255  OK
+  cyan cyan/taunt L  f0 == f29                         max |diff|   0/255  OK
+  cyan cyan/strike L  f0 == walk f0                    max |diff|   0/255  OK
+  cyan cyan/strike L  f0 == f23                        max |diff|   0/255  OK
+  cyan cyan/spook L  f0 == walk f0                     max |diff|   0/255  OK
+  cyan cyan/spook L  f0 == f47                         max |diff|   0/255  OK
+  cyan cyan/taunt R  f0 == walk f0                     max |diff|   0/255  OK
+  cyan cyan/taunt R  f0 == f29                         max |diff|   0/255  OK
+  cyan cyan/strike R  f0 == walk f0                    max |diff|   0/255  OK
+  cyan cyan/strike R  f0 == f23                        max |diff|   0/255  OK
+  cyan cyan/spook R  f0 == walk f0                     max |diff|   0/255  OK
+  cyan cyan/spook R  f0 == f47                         max |diff|   0/255  OK
+  violet violet/taunt D  f0 == walk f0                 max |diff|   0/255  OK
+  violet violet/taunt D  f0 == f29                     max |diff|   0/255  OK
+  violet violet/strike D  f0 == walk f0                max |diff|   0/255  OK
+  violet violet/strike D  f0 == f23                    max |diff|   0/255  OK
+  violet violet/spook D  f0 == walk f0                 max |diff|   0/255  OK
+  violet violet/spook D  f0 == f47                     max |diff|   0/255  OK
+  violet violet/taunt U  f0 == walk f0                 max |diff|   0/255  OK
+  violet violet/taunt U  f0 == f29                     max |diff|   0/255  OK
+  violet violet/strike U  f0 == walk f0                max |diff|   0/255  OK
+  violet violet/strike U  f0 == f23                    max |diff|   0/255  OK
+  violet violet/spook U  f0 == walk f0                 max |diff|   0/255  OK
+  violet violet/spook U  f0 == f47                     max |diff|   0/255  OK
+  violet violet/taunt L  f0 == walk f0                 max |diff|   0/255  OK
+  violet violet/taunt L  f0 == f29                     max |diff|   0/255  OK
+  violet violet/strike L  f0 == walk f0                max |diff|   0/255  OK
+  violet violet/strike L  f0 == f23                    max |diff|   0/255  OK
+  violet violet/spook L  f0 == walk f0                 max |diff|   0/255  OK
+  violet violet/spook L  f0 == f47                     max |diff|   0/255  OK
+  violet violet/taunt R  f0 == walk f0                 max |diff|   0/255  OK
+  violet violet/taunt R  f0 == f29                     max |diff|   0/255  OK
+  violet violet/strike R  f0 == walk f0                max |diff|   0/255  OK
+  violet violet/strike R  f0 == f23                    max |diff|   0/255  OK
+  violet violet/spook R  f0 == walk f0                 max |diff|   0/255  OK
+  violet violet/spook R  f0 == f47                     max |diff|   0/255  OK
+  violet violet/taunt D  f0 == walk f0                 max |diff|   0/255  OK
+  violet violet/taunt D  f0 == f29                     max |diff|   0/255  OK
+  violet violet/strike D  f0 == walk f0                max |diff|   0/255  OK
+  violet violet/strike D  f0 == f23                    max |diff|   0/255  OK
+  violet violet/spook D  f0 == walk f0                 max |diff|   0/255  OK
+  violet violet/spook D  f0 == f47                     max |diff|   0/255  OK
+  violet violet/taunt U  f0 == walk f0                 max |diff|   0/255  OK
+  violet violet/taunt U  f0 == f29                     max |diff|   0/255  OK
+  violet violet/strike U  f0 == walk f0                max |diff|   0/255  OK
+  violet violet/strike U  f0 == f23                    max |diff|   0/255  OK
+  violet violet/spook U  f0 == walk f0                 max |diff|   0/255  OK
+  violet violet/spook U  f0 == f47                     max |diff|   0/255  OK
+  violet violet/taunt L  f0 == walk f0                 max |diff|   0/255  OK
+  violet violet/taunt L  f0 == f29                     max |diff|   0/255  OK
+  violet violet/strike L  f0 == walk f0                max |diff|   0/255  OK
+  violet violet/strike L  f0 == f23                    max |diff|   0/255  OK
+  violet violet/spook L  f0 == walk f0                 max |diff|   0/255  OK
+  violet violet/spook L  f0 == f47                     max |diff|   0/255  OK
+  violet violet/taunt R  f0 == walk f0                 max |diff|   0/255  OK
+  violet violet/taunt R  f0 == f29                     max |diff|   0/255  OK
+  violet violet/strike R  f0 == walk f0                max |diff|   0/255  OK
+  violet violet/strike R  f0 == f23                    max |diff|   0/255  OK
+  violet violet/spook R  f0 == walk f0                 max |diff|   0/255  OK
+  violet violet/spook R  f0 == f47                     max |diff|   0/255  OK
+  pink pink/taunt D  f0 == walk f0                     max |diff|   0/255  OK
+  pink pink/taunt D  f0 == f29                         max |diff|   0/255  OK
+  pink pink/strike D  f0 == walk f0                    max |diff|   0/255  OK
+  pink pink/strike D  f0 == f23                        max |diff|   0/255  OK
+  pink pink/spook D  f0 == walk f0                     max |diff|   0/255  OK
+  pink pink/spook D  f0 == f47                         max |diff|   0/255  OK
+  pink pink/taunt U  f0 == walk f0                     max |diff|   0/255  OK
+  pink pink/taunt U  f0 == f29                         max |diff|   0/255  OK
+  pink pink/strike U  f0 == walk f0                    max |diff|   0/255  OK
+  pink pink/strike U  f0 == f23                        max |diff|   0/255  OK
+  pink pink/spook U  f0 == walk f0                     max |diff|   0/255  OK
+  pink pink/spook U  f0 == f47                         max |diff|   0/255  OK
+  pink pink/taunt L  f0 == walk f0                     max |diff|   0/255  OK
+  pink pink/taunt L  f0 == f29                         max |diff|   0/255  OK
+  pink pink/strike L  f0 == walk f0                    max |diff|   0/255  OK
+  pink pink/strike L  f0 == f23                        max |diff|   0/255  OK
+  pink pink/spook L  f0 == walk f0                     max |diff|   0/255  OK
+  pink pink/spook L  f0 == f47                         max |diff|   0/255  OK
+  pink pink/taunt R  f0 == walk f0                     max |diff|   0/255  OK
+  pink pink/taunt R  f0 == f29                         max |diff|   0/255  OK
+  pink pink/strike R  f0 == walk f0                    max |diff|   0/255  OK
+  pink pink/strike R  f0 == f23                        max |diff|   0/255  OK
+  pink pink/spook R  f0 == walk f0                     max |diff|   0/255  OK
+  pink pink/spook R  f0 == f47                         max |diff|   0/255  OK
+  pink pink/taunt D  f0 == walk f0                     max |diff|   0/255  OK
+  pink pink/taunt D  f0 == f29                         max |diff|   0/255  OK
+  pink pink/strike D  f0 == walk f0                    max |diff|   0/255  OK
+  pink pink/strike D  f0 == f23                        max |diff|   0/255  OK
+  pink pink/spook D  f0 == walk f0                     max |diff|   0/255  OK
+  pink pink/spook D  f0 == f47                         max |diff|   0/255  OK
+  pink pink/taunt U  f0 == walk f0                     max |diff|   0/255  OK
+  pink pink/taunt U  f0 == f29                         max |diff|   0/255  OK
+  pink pink/strike U  f0 == walk f0                    max |diff|   0/255  OK
+  pink pink/strike U  f0 == f23                        max |diff|   0/255  OK
+  pink pink/spook U  f0 == walk f0                     max |diff|   0/255  OK
+  pink pink/spook U  f0 == f47                         max |diff|   0/255  OK
+  pink pink/taunt L  f0 == walk f0                     max |diff|   0/255  OK
+  pink pink/taunt L  f0 == f29                         max |diff|   0/255  OK
+  pink pink/strike L  f0 == walk f0                    max |diff|   0/255  OK
+  pink pink/strike L  f0 == f23                        max |diff|   0/255  OK
+  pink pink/spook L  f0 == walk f0                     max |diff|   0/255  OK
+  pink pink/spook L  f0 == f47                         max |diff|   0/255  OK
+  pink pink/taunt R  f0 == walk f0                     max |diff|   0/255  OK
+  pink pink/taunt R  f0 == f29                         max |diff|   0/255  OK
+  pink pink/strike R  f0 == walk f0                    max |diff|   0/255  OK
+  pink pink/strike R  f0 == f23                        max |diff|   0/255  OK
+  pink pink/spook R  f0 == walk f0                     max |diff|   0/255  OK
+  pink pink/spook R  f0 == f47                         max |diff|   0/255  OK
+  white white/taunt D  f0 == walk f0                   max |diff|   0/255  OK
+  white white/taunt D  f0 == f29                       max |diff|   0/255  OK
+  white white/strike D  f0 == walk f0                  max |diff|   0/255  OK
+  white white/strike D  f0 == f23                      max |diff|   0/255  OK
+  white white/spook D  f0 == walk f0                   max |diff|   0/255  OK
+  white white/spook D  f0 == f47                       max |diff|   0/255  OK
+  white white/taunt U  f0 == walk f0                   max |diff|   0/255  OK
+  white white/taunt U  f0 == f29                       max |diff|   0/255  OK
+  white white/strike U  f0 == walk f0                  max |diff|   0/255  OK
+  white white/strike U  f0 == f23                      max |diff|   0/255  OK
+  white white/spook U  f0 == walk f0                   max |diff|   0/255  OK
+  white white/spook U  f0 == f47                       max |diff|   0/255  OK
+  white white/taunt L  f0 == walk f0                   max |diff|   0/255  OK
+  white white/taunt L  f0 == f29                       max |diff|   0/255  OK
+  white white/strike L  f0 == walk f0                  max |diff|   0/255  OK
+  white white/strike L  f0 == f23                      max |diff|   0/255  OK
+  white white/spook L  f0 == walk f0                   max |diff|   0/255  OK
+  white white/spook L  f0 == f47                       max |diff|   0/255  OK
+  white white/taunt R  f0 == walk f0                   max |diff|   0/255  OK
+  white white/taunt R  f0 == f29                       max |diff|   0/255  OK
+  white white/strike R  f0 == walk f0                  max |diff|   0/255  OK
+  white white/strike R  f0 == f23                      max |diff|   0/255  OK
+  white white/spook R  f0 == walk f0                   max |diff|   0/255  OK
+  white white/spook R  f0 == f47                       max |diff|   0/255  OK
+  white white/taunt D  f0 == walk f0                   max |diff|   0/255  OK
+  white white/taunt D  f0 == f29                       max |diff|   0/255  OK
+  white white/strike D  f0 == walk f0                  max |diff|   0/255  OK
+  white white/strike D  f0 == f23                      max |diff|   0/255  OK
+  white white/spook D  f0 == walk f0                   max |diff|   0/255  OK
+  white white/spook D  f0 == f47                       max |diff|   0/255  OK
+  white white/taunt U  f0 == walk f0                   max |diff|   0/255  OK
+  white white/taunt U  f0 == f29                       max |diff|   0/255  OK
+  white white/strike U  f0 == walk f0                  max |diff|   0/255  OK
+  white white/strike U  f0 == f23                      max |diff|   0/255  OK
+  white white/spook U  f0 == walk f0                   max |diff|   0/255  OK
+  white white/spook U  f0 == f47                       max |diff|   0/255  OK
+  white white/taunt L  f0 == walk f0                   max |diff|   0/255  OK
+  white white/taunt L  f0 == f29                       max |diff|   0/255  OK
+  white white/strike L  f0 == walk f0                  max |diff|   0/255  OK
+  white white/strike L  f0 == f23                      max |diff|   0/255  OK
+  white white/spook L  f0 == walk f0                   max |diff|   0/255  OK
+  white white/spook L  f0 == f47                       max |diff|   0/255  OK
+  white white/taunt R  f0 == walk f0                   max |diff|   0/255  OK
+  white white/taunt R  f0 == f29                       max |diff|   0/255  OK
+  white white/strike R  f0 == walk f0                  max |diff|   0/255  OK
+  white white/strike R  f0 == f23                      max |diff|   0/255  OK
+  white white/spook R  f0 == walk f0                   max |diff|   0/255  OK
+  white white/spook R  f0 == f47                       max |diff|   0/255  OK
+
+GHOST SEPARABILITY at 40 px (assets/ghosts-small)
+  cyan    #5c947c
+  violet  #7861b2
+  pink    #9b5464
+  white   #af9787
+    cyan    vs violet   dE00  37.48  OK
+    cyan    vs pink     dE00  48.75  OK
+    cyan    vs white    dE00  29.82  OK
+    violet  vs pink     dE00  22.88  OK
+    violet  vs white    dE00  34.77  OK
+    pink    vs white    dE00  26.33  OK
+
+worst pair dE00 22.88
+
+0 FAILURES

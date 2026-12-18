@@ -1,0 +1,35 @@
+{
+  "purpose": "Reference log for the local review viewer 'Vulkaangrot vergelijking'. Viewer only; no media was rendered, re-encoded, copied or modified.",
+  "created": "2026-09-29",
+  "model": "claude-opus-5-5[1m]",
+  "clock": { "start_s": 0, "end_s": 5, "frames_compared": "0-299 at 60 fps" },
+  "requested_playback_rate": 1,
+  "dimension_source": "ffprobe stream metadata (-show_entries stream/format), no frames decoded",
+  "candidate": {
+    "label": "A - kandidaat (frozen validation-5s)",
+    "file": "desktop-full.mp4",
+    "path_from_viewer": "../validation-5s/video/desktop-full.mp4",
+    "path_from_game_root": "output/env-cave-life-20260929/validation-5s/video/desktop-full.mp4",
+    "sha256": "20ba2b7a25d87331d6388876ddabb203b0021e63f38c0c47030358d9b7cec520",
+    "md5": "0f6d29401028f314d545b50fb70359a2",
+    "bytes": 6468266,
+    "codec": "h264", "pix_fmt": "yuv420p", "color_range": "tv", "color_space": "bt709",
+    "width": 1568, "height": 846, "fps": "60/1", "nb_frames": 300, "duration_s": 5.0,
+    "used_range_s": [0, 5]
+  },
+  "baseline": {
+    "label": "B - goedgekeurde basis (r3)",
+    "file": "desktop-full.mp4",
+    "path_from_viewer": "../../env-motion-20260929/video-r3/desktop-full.mp4",
+    "path_from_game_root": "output/env-motion-20260929/video-r3/desktop-full.mp4",
+    "sha256": "c8e2cf5f362a5b244336a084d4f2dc94244f7751c1216b3df6c370fba57f99dc",
+    "md5": "43038f734722e06a8d9ff84267a5e0e6",
+    "bytes": 13377646,
+    "codec": "h264", "pix_fmt": "yuv420p", "color_range": "tv", "color_space": "bt709",
+    "width": 1568, "height": 846, "fps": "60/1", "nb_frames": 720, "duration_s": 12.0,
+    "used_range_s": [0, 5],
+    "range_method": "playback control in the viewer (pause at 5 s); the file itself is not trimmed or edited"
+  },
+  "technical_verdict_source": "../validation-5s/verify/VERDICT.md",
+  "technical_verdict": "NOT A PASS"
+}

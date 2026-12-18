@@ -1,0 +1,204 @@
+{
+ "cases": [
+  {
+   "name": "ctl-all-ok",
+   "expect": {
+    "z1": "ready",
+    "z2": "ready"
+   },
+   "note": null,
+   "st": {
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "lane cut: 18 lane cells subtracted from the flow of 989,241",
+     "lane cut: 5 lane cells subtracted from the flow of 1331,234",
+     "flow exclude: 1 footprints subtracted from the flow of 1331,234",
+     "lane cut: 21 lane cells subtracted from the flow of 1512,239",
+     "flow exclude: 1 footprints subtracted from the flow of 1512,239"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null
+     },
+     {
+      "id": "zone2",
+      "ready": true,
+      "failed": null
+     }
+    ],
+    "mode": "new",
+    "protoKeys": [
+     "polluted"
+    ],
+    "polluted": 1,
+    "evCount": 1
+   },
+   "errs": [],
+   "nErrConsole": 0,
+   "pix": [
+    {
+     "pin": 4200,
+     "ref": "ctl-all-ok",
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "pin": 24382,
+     "ref": "ctl-all-ok",
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "pixRef": "B",
+   "bad": [
+    "zone2 ready but should be dropped"
+   ],
+   "ok": false,
+   "sec": 4
+  },
+  {
+   "name": "ctl-z2-404",
+   "expect": {
+    "z1": "ready",
+    "z2": "dropped"
+   },
+   "note": null,
+   "st": {
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "assets/env-world/zone2/manifest.json (HTTP 404)"
+     }
+    ],
+    "mode": "new",
+    "protoKeys": [
+     "polluted"
+    ],
+    "polluted": 1,
+    "evCount": 1
+   },
+   "errs": [
+    "console: EnvWorld: zone zone2: could not load assets/env-world/zone2/manifest.json (HTTP 404); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "nErrConsole": 2,
+   "pix": [
+    {
+     "pin": 4200,
+     "ref": "ctl-z2-404",
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "pin": 24382,
+     "ref": "ctl-z2-404",
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "pixRef": "N",
+   "bad": [
+    "zone2 not ready"
+   ],
+   "ok": false,
+   "sec": 4
+  },
+  {
+   "name": "idx-404",
+   "expect": {
+    "env": "failclosed"
+   },
+   "note": null,
+   "st": {
+    "ready": false,
+    "failed": "zones.json (HTTP 404)",
+    "notes": [],
+    "zones": [],
+    "mode": "old",
+    "protoKeys": [
+     "polluted"
+    ],
+    "polluted": 1,
+    "evCount": 0
+   },
+   "errs": [
+    "console: EnvWorld: could not load zones.json (HTTP 404); staying on the old board"
+   ],
+   "nErrConsole": 2,
+   "bad": [
+    "zone1 not ready",
+    "zone2 not ready"
+   ],
+   "ok": false,
+   "sec": 2
+  },
+  {
+   "name": "man-root-proto-key",
+   "expect": {
+    "z1": "ready",
+    "z2": "any"
+   },
+   "note": null,
+   "st": {
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 18 lane cells subtracted from the flow of 989,241",
+     "lane cut: 5 lane cells subtracted from the flow of 1331,234",
+     "flow exclude: 1 footprints subtracted from the flow of 1331,234",
+     "lane cut: 21 lane cells subtracted from the flow of 1512,239",
+     "flow exclude: 1 footprints subtracted from the flow of 1512,239",
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null
+     },
+     {
+      "id": "zone2",
+      "ready": true,
+      "failed": null
+     }
+    ],
+    "mode": "new",
+    "protoKeys": [
+     "polluted"
+    ],
+    "polluted": 1,
+    "evCount": 1
+   },
+   "errs": [],
+   "nErrConsole": 0,
+   "bad": [
+    "zone2 ready but should be dropped",
+    "PROTOTYPE POLLUTED [\"polluted\"] 1"
+   ],
+   "ok": false,
+   "sec": 2
+  }
+ ],
+ "refs": {}
+}

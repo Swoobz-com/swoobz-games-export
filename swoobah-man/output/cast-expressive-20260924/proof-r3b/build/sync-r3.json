@@ -1,0 +1,185 @@
+{
+ "note": "R3b vs proof-r3 (read-only): every event (type, detail) on the same frame, same frame count, same root position per frame, same look-ahead rows",
+ "lanes": {
+  "thief-main | R3b": {
+   "frames": 394,
+   "events": 5,
+   "identical_to_r3": true
+  },
+  "cyan-main | R3b": {
+   "frames": 416,
+   "events": 4,
+   "identical_to_r3": true
+  },
+  "I-4 | R3b (a)": {
+   "frames": 104,
+   "events": 4,
+   "identical_to_r3": true
+  },
+  "I-5 | R3b (a)": {
+   "frames": 104,
+   "events": 6,
+   "identical_to_r3": true
+  },
+  "I-6 | R3b (a)": {
+   "frames": 88,
+   "events": 4,
+   "identical_to_r3": true
+  },
+  "I-7 | R3b (a)": {
+   "frames": 60,
+   "events": 2,
+   "identical_to_r3": true
+  },
+  "I-8 | R3b (c)": {
+   "frames": 88,
+   "events": 2,
+   "identical_to_r3": true
+  },
+  "I-9 | R3b cash-out": {
+   "frames": 110,
+   "events": 2,
+   "identical_to_r3": true
+  },
+  "I-15 | R3b want L -> R": {
+   "frames": 100,
+   "events": 5,
+   "identical_to_r3": true
+  },
+  "I-15 | R3b want L -> cancelled": {
+   "frames": 100,
+   "events": 4,
+   "identical_to_r3": true
+  },
+  "I-15 | R3b LA OFF": {
+   "frames": 100,
+   "events": 5,
+   "identical_to_r3": true
+  },
+  "I-16 | R3b cash-out U": {
+   "frames": 110,
+   "events": 2,
+   "identical_to_r3": true
+  },
+  "I-12 | R3b": {
+   "frames": 80,
+   "events": 3,
+   "identical_to_r3": true
+  },
+  "I-13 | R3b": {
+   "frames": 100,
+   "events": 2,
+   "identical_to_r3": true
+  },
+  "I-14 | R3b": {
+   "frames": 110,
+   "events": 4,
+   "identical_to_r3": true
+  }
+ },
+ "look_ahead": {
+  "thief-main": {
+   "rows": [
+    [
+     142,
+     151,
+     142,
+     143,
+     8,
+     true
+    ]
+   ],
+   "identical_to_r3": true
+  },
+  "I-4 (a)": {
+   "rows": [
+    [
+     47,
+     55,
+     47,
+     47,
+     8,
+     true
+    ]
+   ],
+   "identical_to_r3": true
+  },
+  "I-5 (a)": {
+   "rows": [
+    [
+     39,
+     47,
+     39,
+     39,
+     8,
+     true
+    ],
+    [
+     48,
+     55,
+     70,
+     null,
+     0,
+     false
+    ]
+   ],
+   "identical_to_r3": true
+  },
+  "I-6 (a)": {
+   "rows": [
+    [
+     30,
+     39,
+     30,
+     31,
+     8,
+     true
+    ]
+   ],
+   "identical_to_r3": true
+  },
+  "I-7 (a)": {
+   "rows": [],
+   "identical_to_r3": true
+  },
+  "I-8 (c)": {
+   "rows": [],
+   "identical_to_r3": true
+  },
+  "I-9 cash-out": {
+   "rows": [],
+   "identical_to_r3": true
+  },
+  "I-15 want L -> R": {
+   "rows": [
+    [
+     39,
+     46,
+     39,
+     39,
+     7,
+     true
+    ]
+   ],
+   "identical_to_r3": true
+  },
+  "I-15 want L -> cancelled": {
+   "rows": [
+    [
+     39,
+     46,
+     39,
+     39,
+     7,
+     true
+    ]
+   ],
+   "identical_to_r3": true
+  },
+  "I-16 cash-out U": {
+   "rows": [],
+   "identical_to_r3": true
+  }
+ },
+ "mismatches": []
+}

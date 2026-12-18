@@ -1,0 +1,392 @@
+{
+ "generated": "2026-09-29 15:52:22",
+ "model_runtime_reported": "claude-opus-5-5[1m] (session environment string)",
+ "hotspot_emitted_png": {
+  "r2": {
+   "cast_only": {
+    "max_vs_r3": 6.157,
+    "px_gt_0.5_vs_r3_max_per_frame": 36,
+    "max_vs_still": 5.633,
+    "px_gt_1_vs_still_max_per_frame": 93
+   },
+   "cast_and_opaque_rock": {
+    "max_vs_r3": 6.157,
+    "px_gt_0.5_vs_r3_max_per_frame": 36,
+    "max_vs_still": 5.633,
+    "px_gt_1_vs_still_max_per_frame": 93
+   },
+   "frames": "r2 frames-proof-r2"
+  },
+  "CONTROL_r1_prototype_must_fail": {
+   "cast_only": {
+    "max_vs_r3": 25.203,
+    "px_gt_0.5_vs_r3_max_per_frame": 71,
+    "max_vs_still": 23.288,
+    "px_gt_1_vs_still_max_per_frame": 120
+   },
+   "cast_and_opaque_rock": {
+    "max_vs_r3": 25.203,
+    "px_gt_0.5_vs_r3_max_per_frame": 71,
+    "max_vs_still": 23.288,
+    "px_gt_1_vs_still_max_per_frame": 120
+   },
+   "frames": "r1 frames-proof (old E1 + old lip)"
+  },
+  "guard_clamp": {
+   "frames_with_clamp": 300,
+   "max_px_clamped": 24,
+   "max_excess_before_clamp_L": 15.621
+  },
+  "hotspot_mask": "env-motion-20260929/build-r3/hot-desktop.npy (11855 px, from approved C)",
+  "rule": "vs r3: the same frame of the approved preview (cast, lava, r3 sparks identical); vs still: the C still; cap still+1"
+ },
+ "identity_and_reduced_motion": {
+  "max_abs_diff_vs_r3_outside_new_layers_every_3rd_frame": 0,
+  "reduced_vs_r3_reduced_max_diff_every_10th": 0,
+  "reduced_board_px_changed_clock_1000_vs_4000": {
+   "total": 9125,
+   "cast": 5181,
+   "pellets_not_cast": 3944,
+   "other_ambient": 0
+  }
+ },
+ "rocks_exposed_band": {
+  "R-a": {
+   "max_exposed_px_per_frame (source rim/ring px not under the moved rock)": 28,
+   "frames_with_>=3_exposed_px": 149,
+   "median_abs_dL_vs_underplate_r2": 1.62,
+   "CONTROL_r1_frames_same_px": 2.9,
+   "old_ring_contrast_source_vs_plate": 2.86,
+   "rule": "PASS if r2 residual < 0.35 x the old ring contrast and the r1 control > 0.5 x it"
+  },
+  "R-b": {
+   "max_exposed_px_per_frame (source rim/ring px not under the moved rock)": 24,
+   "frames_with_>=3_exposed_px": 150,
+   "median_abs_dL_vs_underplate_r2": 3.94,
+   "CONTROL_r1_frames_same_px": 6.35,
+   "old_ring_contrast_source_vs_plate": 1.92,
+   "rule": "PASS if r2 residual < 0.35 x the old ring contrast and the r1 control > 0.5 x it"
+  },
+  "R-c": {
+   "max_exposed_px_per_frame (source rim/ring px not under the moved rock)": 74,
+   "frames_with_>=3_exposed_px": 141,
+   "median_abs_dL_vs_underplate_r2": 4.13,
+   "CONTROL_r1_frames_same_px": 7.09,
+   "old_ring_contrast_source_vs_plate": 4.34,
+   "rule": "PASS if r2 residual < 0.35 x the old ring contrast and the r1 control > 0.5 x it"
+  }
+ },
+ "plants": {
+  "fA": {
+   "root_px": 23,
+   "root_max_abs_dL_emitted": 18.158,
+   "stems": {
+    "1": {
+     "emitted_amp_px": 2.17,
+     "emitted_apex_ms": 1314.0,
+     "model_apex_ms": 1320.0,
+     "model_amp_px": 2.31
+    },
+    "2": {
+     "emitted_amp_px": 1.19,
+     "emitted_apex_ms": 1848.0,
+     "model_apex_ms": 1800.0,
+     "model_amp_px": 2.37
+    },
+    "3": {
+     "emitted_amp_px": 1.76,
+     "emitted_apex_ms": 1002.0,
+     "model_apex_ms": 1040.0,
+     "model_amp_px": 2.31
+    },
+    "4": {
+     "emitted_amp_px": 1.34,
+     "emitted_apex_ms": 1460.0,
+     "model_apex_ms": 1520.0,
+     "model_amp_px": 2.4
+    },
+    "5": {
+     "emitted_amp_px": 1.82,
+     "emitted_apex_ms": 1830.0,
+     "model_apex_ms": 1800.0,
+     "model_amp_px": 2.11
+    },
+    "6": {
+     "emitted_amp_px": 0.31,
+     "emitted_apex_ms": 1148.0,
+     "model_apex_ms": 1200.0,
+     "model_amp_px": 2.32
+    }
+   },
+   "note": "centroid of (emitted - plate) around each stem top, neighbours masked; sine fit at the known period over 5 s"
+  },
+  "fE": {
+   "root_px": 89,
+   "root_max_abs_dL_emitted": 0.0,
+   "stems": {
+    "7": {
+     "emitted_amp_px": 1.0,
+     "emitted_apex_ms": 5687.0,
+     "model_apex_ms": 5666.7,
+     "model_amp_px": 2.37
+    },
+    "9": {
+     "emitted_amp_px": 1.49,
+     "emitted_apex_ms": 5153.0,
+     "model_apex_ms": 5200.0,
+     "model_amp_px": 2.29
+    },
+    "12": {
+     "emitted_amp_px": 2.09,
+     "emitted_apex_ms": 5502.0,
+     "model_apex_ms": 5466.7,
+     "model_amp_px": 2.31
+    },
+    "13": {
+     "emitted_amp_px": 0.49,
+     "emitted_apex_ms": 6112.0,
+     "model_apex_ms": 6066.7,
+     "model_amp_px": 0.93
+    },
+    "14": {
+     "emitted_amp_px": 0.84,
+     "emitted_apex_ms": 4873.0,
+     "model_apex_ms": 4866.7,
+     "model_amp_px": 1.33
+    }
+   },
+   "note": "centroid of (emitted - plate) around each stem top, neighbours masked; sine fit at the known period over 5 s"
+  },
+  "fB": {
+   "root_px": 9,
+   "root_max_abs_dL_emitted": 2.929,
+   "stems": {
+    "1": {
+     "emitted_amp_px": 0.52,
+     "emitted_apex_ms": 5269.0,
+     "model_apex_ms": 5150.0,
+     "model_amp_px": 2.59
+    },
+    "2": {
+     "emitted_amp_px": 0.91,
+     "emitted_apex_ms": 5159.0,
+     "model_apex_ms": 5050.0,
+     "model_amp_px": 2.76
+    },
+    "3": {
+     "emitted_amp_px": 1.48,
+     "emitted_apex_ms": 5050.0,
+     "model_apex_ms": 5050.0,
+     "model_amp_px": 2.8
+    },
+    "4": {
+     "emitted_amp_px": 0.7,
+     "emitted_apex_ms": 5580.0,
+     "model_apex_ms": 5650.0,
+     "model_amp_px": 2.7
+    }
+   },
+   "note": "centroid of (emitted - plate) around each stem top, neighbours masked; sine fit at the known period over 5 s"
+  },
+  "fE_top_orb_rigidity": {
+   "orb_px": 44,
+   "worst_best_shift_rms_L_r2": 0.0,
+   "CONTROL_r1_sheared": 0.0,
+   "rule": "rigid piece: after the best translation the orb interior matches the source (RMS L*), r1 shear leaves a larger residual"
+  }
+ },
+ "eruption_E1": {
+  "site": [
+   1149.0,
+   411.0
+  ],
+  "site_search": {
+   "site": [
+    1149,
+    411
+   ],
+   "moved_px": 53.23,
+   "from": [
+    1126.0,
+    363.0
+   ],
+   "margins_px": {
+    "hot": 1.71,
+    "walk": 23.12,
+    "nonpool_incl_boulders": 3.47,
+    "actor_all_720": 13.27,
+    "ring_hot": 2.21,
+    "ring_nonpool": 1.67
+   },
+   "phone_visible": true,
+   "footprint_radius_px": 5.59,
+   "ring_radius_px": 9.1,
+   "candidates_ok": 1364,
+   "hotspot_margin_requested_px": 2.0,
+   "hotspot_margin_met": false,
+   "search": "every pool px inside the phone camera AND the fixed crop; walk>=3, non-pool incl. boulders>=3, actors>=6; max hotspot margin",
+   "actor_union": "every actor pixel (sprites, shadows, separation rings) over all 720 frames of the 12 s cast loop"
+  },
+  "sparks": 4,
+  "desktop_rise_per_spark_emitted": {
+   "0": {
+    "rise_px_at_last_frame_dL>6": 24.9,
+    "tau_ms": 950.0,
+    "dL": 6.4
+   },
+   "1": {
+    "rise_px_at_last_frame_dL>6": 31.5,
+    "tau_ms": 1107.0,
+    "dL": 6.1
+   },
+   "2": {
+    "rise_px_at_last_frame_dL>6": 24.2,
+    "tau_ms": 1013.0,
+    "dL": 6.6
+   },
+   "3": {
+    "rise_px_at_last_frame_dL>6": 26.6,
+    "tau_ms": 920.0,
+    "dL": 6.7
+   }
+  },
+  "phone_css_decoded_distinct_cores": {
+   "r2_max": 4,
+   "r2_frames_>=3": 54,
+   "r2_frames_>=4": 32,
+   "CONTROL_r1_max": 4,
+   "r1_frames_>=3": 44,
+   "method": "decoded phone MP4 -> board window -> area /3 = CSS px; minus the pre-layer board; local maxima > 5 L* (5 px window) above the ring"
+  }
+ },
+ "steam_P1": {
+  "r2_emitted": {
+   "iou_1s_median": 0.81,
+   "top_edge_mean_abs_shift_1s_px": 2.32,
+   "feature_vy_px_per_s_median (neg = up)": -1.6,
+   "mean_alpha": 0.101
+  },
+  "CONTROL_r1_static_outline_emitted": {
+   "iou_1s_median": 0.863,
+   "top_edge_mean_abs_shift_1s_px": 2.24,
+   "feature_vy_px_per_s_median (neg = up)": -3.41,
+   "mean_alpha": 0.152
+  },
+  "CONTROL_motion_off": {
+   "iou_1s_median": 1.0,
+   "top_edge_mean_abs_shift_1s_px": 0.0,
+   "feature_vy_px_per_s_median (neg = up)": 0.0,
+   "mean_alpha": 0.05
+  },
+  "source_bake_alpha_mean": 0.113,
+  "rule": "PASS: silhouette changes within 1 s (IoU < 0.8, top edge moves) and features rise; controls do neither"
+ },
+ "decoded": {
+  "desktop_hotspot_cast_only_exclusion": {
+   "r2_max_dL_over_still": 5.082,
+   "r2_px_over_+1_max_per_frame": 45,
+   "r3_same_frames_max": 5.082,
+   "r3_px_over_+1_max_per_frame": 41
+  },
+  "desktop_lane_full_vs_reduced_max_dL": 1.7,
+  "phone_hotspot_decoded": {
+   "r2_cast_only": {
+    "max_dL_over_still": 4.802,
+    "px_over_+1_max_per_frame": 193
+   },
+   "r2_cast_and_opaque_body": {
+    "max_dL_over_still": 4.802,
+    "px_over_+1_max_per_frame": 193
+   },
+   "r3_cast_only": {
+    "max_dL_over_still": 4.802,
+    "px_over_+1_max_per_frame": 186
+   },
+   "r3_cast_and_opaque_body": {
+    "max_dL_over_still": 4.802,
+    "px_over_+1_max_per_frame": 186
+   }
+  },
+  "flash_desktop": {
+   "frames": 300,
+   "pixels_with_any_10pct_swing": 43404,
+   "general_max_transitions_per_s_any_px": 15,
+   "general_max_simultaneous_failing_px": 791,
+   "red_candidates_px": 103487,
+   "red_max_transitions_per_s_any_px": 12,
+   "red_max_simultaneous_failing_px": 133,
+   "area_allowance_px": 21824,
+   "pass": true,
+   "allowance": "21 824 px (desktop capture dpr 1: CSS px = video px)"
+  },
+  "flash_phone_css": {
+   "css_px": 329160,
+   "candidates": 27087,
+   "max_simultaneous_failing_css_px": 709,
+   "allowance_css_px": 19200,
+   "pass": true,
+   "red_flash": "NOT verified on phone/crop in this pass"
+  },
+  "flash_fixed_crop_css": {
+   "css_px": 166920,
+   "candidates": 34031,
+   "max_simultaneous_failing_css_px": 930,
+   "allowance_css_px": 19200,
+   "pass": true,
+   "red_flash": "NOT verified on phone/crop in this pass"
+  },
+  "flash_css_note": "phone/crop flash allowance in CSS px: a 10-degree field at ~30 cm is ~5.25 cm across; at the phone viewport 390 CSS px / ~6.4 cm (~61 CSS px/cm) that is ~320 x 240 CSS px (4:3 like WCAG 341 x 256), 1/4 = 19 200 CSS px. Viewing distance is an assumption.",
+  "stream_tags": {
+   "desktop-5s.mp4": {
+    "width": 1568,
+    "height": 846,
+    "pix_fmt": "yuv420p",
+    "color_range": "tv",
+    "color_space": "bt709",
+    "color_transfer": "bt709",
+    "color_primaries": "bt709",
+    "r_frame_rate": "60/1",
+    "nb_frames": "300"
+   },
+   "phone-5s.mp4": {
+    "width": 1170,
+    "height": 2532,
+    "pix_fmt": "yuv420p",
+    "color_range": "tv",
+    "color_space": "bt709",
+    "color_transfer": "bt709",
+    "color_primaries": "bt709",
+    "r_frame_rate": "60/1",
+    "nb_frames": "300"
+   },
+   "fixed-crop-5s.mp4": {
+    "width": 390,
+    "height": 446,
+    "pix_fmt": "yuv420p",
+    "color_range": "tv",
+    "color_space": "bt709",
+    "color_transfer": "bt709",
+    "color_primaries": "bt709",
+    "r_frame_rate": "60/1",
+    "nb_frames": "300"
+   },
+   "reduced-5s.mp4": {
+    "width": 1568,
+    "height": 846,
+    "pix_fmt": "yuv420p",
+    "color_range": "tv",
+    "color_space": "bt709",
+    "color_transfer": "bt709",
+    "color_primaries": "bt709",
+    "r_frame_rate": "60/1",
+    "nb_frames": "300"
+   }
+  }
+ },
+ "game_md5_end": {
+  "js/xlplay.js": "546b89d6c02bd12c95f62058bf3257a5",
+  "js/boardxl.js": "a22e946b82a50fdab16510217fd0b4f9",
+  "js/boardxl-map.js": "b1d51d8b7d3be695056cda058806c7c5"
+ },
+ "seconds": 384.8
+}

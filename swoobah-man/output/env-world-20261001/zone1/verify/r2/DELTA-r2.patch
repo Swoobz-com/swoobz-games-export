@@ -1,0 +1,598 @@
+=== envworld.js cd7d62d2 -> 9309b9df ===
+diff --git a/C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/output/env-world-20261001/zone1/engine/source-snapshot/envworld.cd7d62d2.js b/C:/Users/Erstr/swoobz-work/swoobah-env-world/swoobah-man/js/envworld.js
+index ca8fe0b..437222a 100644
+--- a/C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/output/env-world-20261001/zone1/engine/source-snapshot/envworld.cd7d62d2.js
++++ b/C:/Users/Erstr/swoobz-work/swoobah-env-world/swoobah-man/js/envworld.js
+@@ -26,9 +26,10 @@
+  * evicted and rebuilt when the layout changes. They are counted in their own census (__envCensus), kept apart
+  * from the s41 character cache by construction: nothing here touches s41DispLateBytes or observedBytes.
+  *
+- * WHAT IS TEMPORARY. Until plateotty's manifest (assets/env-world/zone1/manifest.json) exists the lava masks come
++ * WHAT IS TEMPORARY (debug flag only). With no manifest (assets/env-world/zone1/manifest.json) the lava masks come
+  * from the colour-stencil rule of tools/map-grade.py lava_stencil (H<=45 or >=345, S>=.45, L>=.20), there are no
+- * stones, stems, clean patches, and the baked steam plume stays in the plate. census().temporary says so.
++ * stones, stems, clean patches, and the baked steam plume stays in the plate. That mode now exists ONLY behind the debug flag ?envtemp=1
++ * (a missing manifest otherwise fails closed to the old board); census().temporary says so.
+  */
+ (function (root) {
+   'use strict';
+@@ -70,10 +71,10 @@
+    * visited in order and adjacent ones differ in count, height and lean, so no event repeats the one before it;
+    * the per-spark details come from a hash of the event index, so a signature seen twice is still not the same event. */
+   var E1_X = 2039, E1_Y = 746;
+-  var EV_FIRST_MS = 2300, EV_PERIOD_MS = 8800, EV_JITTER_MS = 900;      /* start gaps are 7000..10600 ms; an event lasts <= 3.7 s, so rest >= 3.3 s */
++  var EV_FIRST_MS = 2300, EV_PERIOD_MS = 9600, EV_JITTER_MS = 900;      /* start gaps are 7800..11400 ms; an event lasts <= 4.0 s (longest signature), so rest >= 3.8 s */
+   var EV_TENSION_MS = 150, EV_BURST_MS = 130, EV_SETTLE_MS = 420;
+   var EV_DOME_R0 = 2.0, EV_DOME_R1 = 17.0;                              /* plate px (r 17 plate = 9.4 desktop px) */
+-  var SPARK_LIFE_MIN = 1500, SPARK_LIFE_VAR = 420, SPARK_DRAG_K = 2.3;  /* life 1.5-1.9 s, ease-out so the end of the rise is nearly still */
++  var SPARK_LIFE_MIN = 1500, SPARK_LIFE_VAR = 420, SPARK_DRAG_MIN = 1.6, SPARK_DRAG_MAX = 3.8, SPARK_STAG_MUL = 2.8;  /* life 1.5-1.9 s, ease-out so the end of the rise is nearly still */
+   var SPARK_RISE_MIN = 77, SPARK_RISE_MAX = 93;                       /* plate px: the band every spark's rise lies in (37-45 desktop px at x0.4857, 42-51 at x0.5508) */
+   var SPARK_R = 5.6;                                                    /* core radius, plate px */
+   /* The rise of every spark lies in 77..93 plate px (SPARK_RISE_MIN/MAX) = 37-45 desktop px at the 1600x900 view (x0.4857) and 42-51 at the 1568x846 capture (x0.5508): ZONE-1.md's "37-51 px" holds
+@@ -96,20 +97,22 @@
+   var HALO_RGB = '255,107,26', HALO_ALPHA = 0.25, HALO_PAD = 54;       /* plate px of reach beyond the pool */
+   var HALO_SIGMA_NEAR = 9, HALO_SIGMA_FAR = 34, HALO_MIX_NEAR = 0.55;
+   var FLASH_ALPHA = 0.26;
+-  var CAP_GLOW_GROUP_SCALE = { 'F-N1': 0.5 };        /* nine overlapping caps add up: scaled so the SUM stays under the +12 L* cap (BUILD-LOG, measured) */
++  var CAP_GLOW_GROUP_SCALE = { 'F-N1': 0.34 };
++  var CAP_GLOW_RADIUS = { 'F-N1': 0.7 };               /* x the cap's width: F-N1's nine overlapping caps add up (scale keeps the SUM under the +12 L* cap, measured in BUILD-LOG) and at the old size and radius read as an orange fringe on the phone */
+   var CAP_GLOW_ALPHA = 0.27, CAP_GLOW_BREATHE = 0.70, CAP_GLOW_HZ = 0.05;   /* ZONE-1: cap glow breathes +-4 L*; measured in BUILD-LOG (the glow adds ~7 L* on the wall at its peak, so +-55 % of it) */
+ 
+-  /* STONES (S08-S15): heavy, slow, own phase each. */
++  /* STONES (S15 bobs; SN1 plays baked frames): heavy, slow, own phase. */
+   var STONE_AMP_GAIN = 1.6;           /* manifest amp_px is the design number; this makes it read at x0.55 */
+-  /* ORCHESTRATOR RULING 2026-10-01 (zone 1): S08, S10, S11, S12, S14 are bank COBBLES, not loose bodies. At any bob or tilt their joints shear (1-2 px orange
+-   * slivers, plates/MAX_MOTION_key_rows3.png). They are FIXED: motion amplitude 0 and tilt 0 whatever the manifest says. The lava around them still flows and a static
+-   * contact glow is allowed. ONLY S15 (R-a) bobs, tilts and nudges on an E1 eruption. A manifest layer may also say "fixed": true. */
+-  var FIXED_STONE_IDS = ['S08', 'S10', 'S11', 'S12', 'S14'];
++  /* ORCHESTRATOR RULING 2026-10-01 (zone 1): S08, S10, S11, S12, S14 are bank COBBLES, not loose bodies, and never move. Since 2026-10-02 their layers and under-patches are gone from the manifest (the plate
++   * shows them) and the flow is kept off them by masks[P10].flowExclude. ONLY S15 (R-a) bobs, tilts and nudges on an E1 eruption. */
+   var STONE_LAG_MS = 220;
++  var FLOW_FADE_AMP = 0.12;            /* the flow layer's own alpha reaches 1 at this share of the amplitude ramp */
++  var SN1_RING_ALPHA = 0.62;          /* the baked ring's dark core and hot rim are drawn at this weight: at full weight the rim reads like an outline (verotty, art note) */
+   var RING_RIM = 'rgba(254,114,4,0.55)', RING_RX = 0.58, RING_RY = 1.0;
+ 
+   /* PLANTS: stems bend from a fixed root, caps are rigid and follow with lag + follow-through. */
+-  var PLANT_SLICES = 9, PLANT_AMP_GAIN = 2.4;
++  var PLANT_SLICES = 14, PLANT_AMP_GAIN = 2.4;
++  var PLANT_AMP_SCALE = { 'FN1-stem1': 0.3, 'FN1-cap1': 0.3 };      /* FN1-stem1's root sits at the lane edge (cells (56,13)/(56,14)): its sway is kept off the lane pixels (lane check: 0 px > 2 L*) */
+   var CAP_WN = TAU / 1.5, CAP_ZETA = 0.28;    /* the cap is a 2nd-order system driven by the stem tip: lag ~150-240 ms and an overshoot */
+ 
+   /* STEAM ST2 */
+@@ -180,7 +183,7 @@
+   var S = {
+     ready: false, failed: null, temporary: false, manifest: null, loadStartMs: 0, loadMs: 0, buildMs: [], evictions: 0, cacheBuilds: 0,
+     cacheKey: '', plateImg: null, patches: [], layers: [], layerById: {}, pools: {}, vents: [], events: [], notes: [],
+-    sprites: {}, spritesReady: false, staticUnder: null, staticOver: null
++    sprites: {}, spritesReady: false, staticUnder: null, flowExclude: {}
+   };
+   var cache = null;           /* the scale-dependent surfaces, keyed on the drift-free view size */
+   /* diagnostic switches (default all on): the must-fail controls and the "amount of steam vs the baked plume" measurement turn one effect off at a time */
+@@ -211,13 +214,20 @@
+       S.failed = what; console.error('EnvWorld: could not load ' + what + '; staying on the old board'); if (cb) cb(false);
+     };
+     loadJSON(BASE + 'manifest.json', function (err, man) {
++      /* A missing manifest (404) or a dead network (0) is a FAULT like any other: all in or all out, the old board stays. The colour-stencil mode (no stones/stems/patches, the baked plume still in the plate)
++       * is a half state and exists only as an explicit debug switch: ?envtemp=1 */
++      if (err && (err.status === 404 || err.status === 0) && !/[?&]envtemp=1(?![A-Za-z0-9_])/.test(root.location ? root.location.search : '')) { fail('manifest.json (' + (err.status === 0 ? 'network error' : 'HTTP 404') + ')'); return; }
+       if (err && err.status !== 404 && err.status !== 0) { fail('manifest.json (' + (err.status || err.message) + ')'); return; }
+       S.temporary = !man; S.manifest = man;
+-      if (!man) S.notes.push('TEMPORARY: no manifest; lava masks from the colour stencil, no stones/stems/patches, baked steam plume still in the plate');
++      if (!man) S.notes.push('TEMPORARY (?envtemp=1): no manifest; lava masks from the colour stencil, no stones/stems/patches, baked steam plume still in the plate');
+       var jobs = [{ key: 'plate', url: B.PLATE_SRC }];
+       var pa = man && man.cleanPatches || [], ma = man && man.masks || [], la = man && man.layers || [];
+       pa.forEach(function (p) { jobs.push({ key: 'patch:' + p.id, url: BASE + p.file, meta: p, kind: 'patch' }); });
+-      ma.forEach(function (m) { jobs.push({ key: 'mask:' + m.id, url: BASE + m.file, meta: m, kind: 'mask' }); });
++      ma.forEach(function (m) {
++        jobs.push({ key: 'mask:' + m.id, url: BASE + m.file, meta: m, kind: 'mask' });
++        /* flowExclude: footprints (alpha PNGs, plate x/y, dilate in plate px) that the lava flow must never move: the bank cobbles that were cut out of the plate */
++        (m.flowExclude || []).forEach(function (ex, xi) { jobs.push({ key: 'flowex:' + m.id + ':' + xi, url: BASE + ex.file, meta: m, ex: ex, kind: 'flowexclude' }); });
++      });
+       la.forEach(function (l) {
+         if (l.sheet) {
+           /* a BAKED FRAME SEQUENCE (SN1, rendered in Blender): the frames ARE the layer, so the manifest's own "file" (frame 0) is not loaded a second time,
+@@ -265,11 +275,9 @@
+       } else if (j.kind === 'layer') {
+         var m = j.meta;
+         var L = { id: m.id, kind: m.kind || 'stone', group: m.group || m.id, parent: m.parent || null, pass: m.pass || 'back', depthRow: m.depthRow || 0,
+-          fixed: m.fixed === true || FIXED_STONE_IDS.indexOf(m.id) >= 0,
+           x: m.x | 0, y: m.y | 0, w: j.img.naturalWidth, h: j.img.naturalHeight, pivot: m.pivot || [m.x + j.img.naturalWidth / 2, m.y + j.img.naturalHeight], motion: m.motion || {}, bm: j.bm };
+         L.ob = opaqueBox(j.img);
+-        /* a FIXED cobble was under the pellets in the plate and must stay under them: it is drawn in the back pass, before B.drawBoardMarks, whatever pass the manifest names */
+-        L.passEff = (L.fixed && L.kind === 'stone') ? 'back' : L.pass;
++        L.passEff = L.pass;
+         S.layers.push(L); S.layerById[L.id] = L; addSurface('layer:' + L.id, 'layer-' + L.kind, L.w, L.h);
+       }
+     });
+@@ -287,7 +295,7 @@
+       if (!bad && !(num(mo0.period_ms, 8400) > 0)) bad = 'period_ms <= 0';
+       if (bad) { S.failed = S.failed || ('sheet ' + m.id + ': ' + bad); return; }
+       var w0 = first.img.naturalWidth, h0 = first.img.naturalHeight, mo = m.motion || {};
+-      var L = { id: m.id, kind: m.kind || 'stone', group: m.group || m.id, parent: null, pass: m.pass || 'mid', depthRow: m.depthRow || 0, fixed: false, baked: true,
++      var L = { id: m.id, kind: m.kind || 'stone', group: m.group || m.id, parent: null, pass: m.pass || 'mid', depthRow: m.depthRow || 0, baked: true,
+         x: m.x | 0, y: m.y | 0, w: w0, h: h0, pivot: m.pivot || [m.x + w0 / 2, m.y + h0], motion: mo, bm: fr[0],
+         sheet: { frames: fr, count: fr.length, periodMs: mo.period_ms || 8400, ring: m.ring ? { frames: rf, x: m.ring.x | 0, y: m.ring.y | 0, w: m.ring.w || w0, h: m.ring.h || h0 } : null } };
+       L.ob = opaqueBox(first.img); L.passEff = L.pass;
+@@ -303,6 +311,7 @@
+     S.layers.sort(function (a, b) { return a.depthRow - b.depthRow; });
+     S.vents = (man && man.vents) || [{ id: 'ST2', x: VENT_X, y: VENT_Y }];
+     S.events = (man && man.events) || [{ id: 'E1', x: E1_X, y: E1_Y, reactsWith: ['S15'] }];
++    jobs.forEach(function (j) { if (j.kind === 'flowexclude') (S.flowExclude[j.meta.id] = S.flowExclude[j.meta.id] || []).push({ img: j.img, x: j.ex.x, y: j.ex.y, dilate: j.ex.dilate }); });
+     buildPools(jobs);
+     buildStatic();
+     buildSprites(function () {
+@@ -323,10 +332,9 @@
+     return x1 < 0 ? [0, 0, w, h] : [x0, y0, x1 + 1, y1 + 1];
+   }
+ 
+-  /* STATIC LAYERS. The clean patches never change and a fixed cobble never moves, so each set is composited ONCE into a plate-resolution bitmap (async, then blitted: 1 draw per frame instead of
+-   * 8 patches, then 5 cobbles + 5 rim strokes). Until the bitmap lands the individual items are drawn as before, so there is no frame without them. The patches go UNDER the flow, the cobbles OVER it. */
++  /* STATIC LAYER. The clean patches never change, so they are composited ONCE into a plate-resolution bitmap (async, then blitted: 1 draw per frame instead of one per patch). Until the bitmap lands the patches are drawn singly, so there is never a frame without them. It goes UNDER the flow. */
+   function buildStatic() {
+-    var u = null, o = null, i, L, p;
++    var u = null;
+     if (S.patches.length) {
+       u = [1e9, 1e9, -1e9, -1e9];
+       S.patches.forEach(function (q) { u[0] = Math.min(u[0], q.x); u[1] = Math.min(u[1], q.y); u[2] = Math.max(u[2], q.x + q.w); u[3] = Math.max(u[3], q.y + q.h); });
+@@ -335,21 +343,6 @@
+       addSurface('static-under', 'static-layer', uc.width, uc.height);
+       bmpOf(uc, function (bm) { S.staticUnder = { bm: bm, x: u[0], y: u[1], w: uc.width, h: uc.height }; });
+     }
+-    var fixed = S.layers.filter(function (l) { return l.fixed && l.kind === 'stone' && !l.baked; });
+-    if (fixed.length) {
+-      o = [1e9, 1e9, -1e9, -1e9];
+-      fixed.forEach(function (l) { o[0] = Math.min(o[0], l.x); o[1] = Math.min(o[1], l.y); o[2] = Math.max(o[2], l.x + l.w); o[3] = Math.max(o[3], l.y + l.h); });
+-      var oc = mkCanvas(o[2] - o[0], o[3] - o[1]), og = oc.getContext('2d');
+-      fixed.forEach(function (l) {
+-        og.drawImage(l.bm, l.x - o[0], l.y - o[1]);
+-        /* the static warm contact rim on the cobble's lava side (the same stroke drawStoneRing draws for a fixed stone, here in plate px) */
+-        var ob = l.ob, bw = ob[2] - ob[0], bh = ob[3] - ob[1];
+-        og.save(); og.globalAlpha = 0.28; og.strokeStyle = 'rgb(254,114,4)'; og.lineWidth = 1.5;
+-        og.beginPath(); og.ellipse(l.x + (ob[0] + ob[2]) * 0.5 - o[0], l.y + ob[3] - bh * 0.12 - o[1], bw * 0.5, bh * 0.2, 0, 0.1 * Math.PI, 0.9 * Math.PI); og.stroke(); og.restore();
+-      });
+-      addSurface('static-over', 'static-layer', oc.width, oc.height);
+-      bmpOf(oc, function (bm) { S.staticOver = { bm: bm, x: o[0], y: o[1], w: oc.width, h: oc.height }; });
+-    }
+   }
+ 
+   /* ── pool masks. The manifest gives 8-bit alpha = lava membership; without it, the plate's own colour rule. ── */
+@@ -450,6 +443,35 @@
+   }
+ 
+   var LANE_DILATE_PX = 8.6, LANE_FEATHER_PX = 3.0;   /* plate px: the flow field displaces its own mask by up to ~8 px (rows + cols passes), so the lane cut must reach that far or displaced alpha lands on a lane */
++  /* multiply the flow mask by (1 - cut), the cut canvas feathered by `feather` plate px */
++  function multiplyCut(inner, mk, cutCanvas, feather) {
++    var out = cutCanvas, g = cutCanvas.getContext('2d', { willReadFrequently: true });
++    if ('filter' in g) { out = mkCanvas(mk.w, mk.h); var og = out.getContext('2d', { willReadFrequently: true }); og.filter = 'blur(' + feather + 'px)'; og.drawImage(cutCanvas, 0, 0); og.filter = 'none'; g = og; }
++    var d2 = g.getImageData(0, 0, mk.w, mk.h).data;
++    for (var i = 0; i < mk.w * mk.h; i++) inner[i * 4 + 3] = Math.round(inner[i * 4 + 3] * (1 - d2[i * 4 + 3] / 255));
++  }
++
++  /* FLOW EXCLUDE: each footprint's opaque pixels (alpha >= 40), dilated by `dilate` plate px (default 10; the field displaces its own mask by up to ~8 px, so the cut must reach past that) and feathered
++   * 3 px, are subtracted from the flow mask: whatever stood there (a bank cobble) is plate, and the plate does not move. Dilation = the silhouette drawn at 3 rings of 16 offsets. */
++  var EXCLUDE_FEATHER_PX = 3.0, EXCLUDE_ALPHA_MIN = 40;
++  function applyExcludeCut(inner, mk, list) {
++    if (!list || !list.length) return;
++    var c = mkCanvas(mk.w, mk.h), g = c.getContext('2d'), n = 0;
++    list.forEach(function (e) {
++      var w = e.img.naturalWidth, h = e.img.naturalHeight, t = mkCanvas(w, h), tg = t.getContext('2d', { willReadFrequently: true });
++      tg.drawImage(e.img, 0, 0);
++      var id = tg.getImageData(0, 0, w, h), d = id.data;
++      for (var i = 0; i < w * h; i++) { var on = d[i * 4 + 3] >= EXCLUDE_ALPHA_MIN; d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = 255; d[i * 4 + 3] = on ? 255 : 0; }
++      tg.putImageData(id, 0, 0);
++      var ox = (e.x | 0) - mk.ox, oy = (e.y | 0) - mk.oy, R = e.dilate != null ? +e.dilate : 10;
++      g.drawImage(t, ox, oy);
++      for (var ring = 1; ring <= 3; ring++) for (var a = 0; a < 16; a++) { var rr = R * ring / 3, an = a / 16 * TAU; g.drawImage(t, ox + Math.cos(an) * rr, oy + Math.sin(an) * rr); }
++      n++;
++    });
++    multiplyCut(inner, mk, c, EXCLUDE_FEATHER_PX);
++    S.notes.push('flow exclude: ' + n + ' footprints subtracted from the flow of ' + mk.ox + ',' + mk.oy);
++  }
++
+   function applyLaneCut(inner, mk) {
+     var c = mkCanvas(mk.w, mk.h), g = c.getContext('2d', { willReadFrequently: true }), n = 0;
+     g.fillStyle = '#fff'; g.strokeStyle = '#fff'; g.lineWidth = LANE_DILATE_PX * 2; g.lineJoin = 'round';
+@@ -461,10 +483,7 @@
+       if (x1 < -6 || y1 < -6 || x0 > mk.w + 6 || y0 > mk.h + 6) continue;
+       g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(d[0], d[1]); g.lineTo(e[0], e[1]); g.closePath(); g.fill(); g.stroke(); n++;
+     }
+-    var out = c;
+-    if ('filter' in g) { out = mkCanvas(mk.w, mk.h); var og = out.getContext('2d', { willReadFrequently: true }); og.filter = 'blur(' + LANE_FEATHER_PX + 'px)'; og.drawImage(c, 0, 0); og.filter = 'none'; g = og; }
+-    var d2 = g.getImageData(0, 0, mk.w, mk.h).data;
+-    for (var i = 0; i < mk.w * mk.h; i++) inner[i * 4 + 3] = Math.round(inner[i * 4 + 3] * (1 - d2[i * 4 + 3] / 255));
++    multiplyCut(inner, mk, c, LANE_FEATHER_PX);
+     S.notes.push('lane cut: ' + n + ' lane cells subtracted from the flow of ' + mk.ox + ',' + mk.oy);
+   }
+ 
+@@ -491,6 +510,7 @@
+        * feathered, so the time-varying part is zero on lanes, route and dots (ZONE-1.md, STYLE-REFERENCE 5). */
+       var inner = innerRamp(mk), ic = mkCanvas(mk.w, mk.h), ig = ic.getContext('2d');
+       applyLaneCut(inner, mk);
++      applyExcludeCut(inner, mk, S.flowExclude[id]);
+       ig.putImageData(new ImageData(inner, mk.w, mk.h), 0, 0);
+       addSurface('inner:' + id, 'pool-inner', mk.w, mk.h);
+       S.pools[id] = { id: id, cfg: cfg, mk: mk, rx: rx0, ry: ry0, nw: nw, nh: nh, native: nat, innerCanvas: ic, full: null };
+@@ -625,7 +645,7 @@
+       if (i < 0) continue;
+       var sig = E1_SIGS[i % E1_SIGS.length], start = EV_FIRST_MS + i * EV_PERIOD_MS + (hash01(i, 7) - 0.5) * 2 * EV_JITTER_MS;
+       var tb = start + sig.swell + EV_TENSION_MS;
+-      var life = SPARK_LIFE_MIN + SPARK_LIFE_VAR, total = sig.swell + EV_TENSION_MS + sig.n * sig.stag + life;
++      var life = SPARK_LIFE_MIN + SPARK_LIFE_VAR, total = sig.swell + EV_TENSION_MS + sig.n * sig.stag * SPARK_STAG_MUL + 150 + life;
+       var u = t - start;
+       if (u >= 0 && u <= total) return { i: i, sig: sig, start: start, u: u, tb: tb, ub: t - tb };
+     }
+@@ -646,14 +666,14 @@
+     var hs = [];
+     for (q = 0; q < n; q++) hs.push(q);
+     for (q = n - 1; q > 0; q--) { k = Math.floor(hash01(i * 37 + q, 43) * (q + 1)); var tmp2 = hs[q]; hs[q] = hs[k]; hs[k] = tmp2; }
+-    var slot = slots[j], u = (hs[j] + 0.5 + (hash01(i * 13 + j, 5) - 0.5) * 0.6) / n, H = SPARK_RISE_MIN + (SPARK_RISE_MAX - SPARK_RISE_MIN) * (0.04 + 0.92 * u);
++    var slot = slots[j], u = n > 1 ? hs[j] / (n - 1) : 0.5, H = SPARK_RISE_MIN + (SPARK_RISE_MAX - SPARK_RISE_MIN) * (0.01 + 0.98 * u);   /* evenly spaced apex heights (>= 3.2 plate px apart for 6 sparks), shuffled */
+     var dx = c + (n > 1 ? (slot / (n - 1) - 0.5) * W : 0) + (hash01(i * 17 + j, 3) - 0.5) * 4;
+     dx = Math.max(SPARK_DX_MIN, Math.min(SPARK_DX_MAX, dx));
+-    return { sz: 0.78 + 0.42 * hash01(i * 23 + j, 47), a: Math.atan2(dx, H) * 180 / Math.PI, H: H, dx: dx, life: SPARK_LIFE_MIN + SPARK_LIFE_VAR * hash01(i * 7 + j, 11), launch: j * sig.stag, wob: hash01(i * 3 + j, 19) * TAU };
++    return { sz: 0.78 + 0.42 * hash01(i * 23 + j, 47), a: Math.atan2(dx, H) * 180 / Math.PI, H: H, dx: dx, life: SPARK_LIFE_MIN + SPARK_LIFE_VAR * hash01(i * 7 + j, 11), k: SPARK_DRAG_MIN + (SPARK_DRAG_MAX - SPARK_DRAG_MIN) * hash01(i * 5 + j, 53), hold: 0.1 + 0.3 * hash01(i * 3 + j, 59), launch: j * sig.stag * SPARK_STAG_MUL + 150 * hash01(i * 19 + j, 61), wob: hash01(i * 3 + j, 19) * TAU };
+   }
+   function sparkPos(sp, tau) {          /* tau ms after launch -> plate offset from the dome top, envelope 0..1 */
+-    var k = SPARK_DRAG_K, q = (1 - Math.exp(-k * Math.min(tau, sp.life) / 1000)) / (1 - Math.exp(-k * sp.life / 1000));
+-    var v = tau / sp.life, env = v < 0 || v >= 1 ? 0 : (v < 0.5 ? 1 : Math.pow(1 - (v - 0.5) / 0.5, 2));
++    var k = sp.k, q = (1 - Math.exp(-k * Math.min(tau, sp.life) / 1000)) / (1 - Math.exp(-k * sp.life / 1000));
++    var v = tau / sp.life, env = v < 0 || v >= 1 ? 0 : (v < sp.hold ? 1 : Math.pow(1 - (v - sp.hold) / (1 - sp.hold), 2));
+     return { x: sp.dx * q + 1.4 * Math.sin(tau / 190 + sp.wob) * q, y: -sp.H * q, env: env, v: v };
+   }
+ 
+@@ -716,7 +736,12 @@
+     if (X0 > cw || Y0 > ch || X0 + W * k < 0 || Y0 + H * k < 0) return;
+     var tq = qclock(t, FLOW_STEP_MS, P.cfg.phaseMs || 0);
+     if (pc.tq !== tq || pc.og !== optGen || !pc.bmOut) { renderPoolFlow(id, tq, rampAt(tq)); pc.og = optGen; }
+-    if (pc.bmOut) { ctx.drawImage(pc.bmOut, X0, Y0, W * k, H * k); passLog.back.draws++; }
++    if (pc.bmOut) {
++      /* the pool bitmap is the plate's own pixels resampled; at amp 0 it differs from the plate by a faint resampling shift. It fades in with the first 12 % of the ramp so the first live frame
++       * after load / after reduced motion never steps (verotty AC6) */
++      var fa = sat(amp / FLOW_FADE_AMP); if (fa < 1) ctx.globalAlpha = fa;
++      ctx.drawImage(pc.bmOut, X0, Y0, W * k, H * k); ctx.globalAlpha = 1; passLog.back.draws++;
++    }
+   }
+ 
+   function drawHalo(ctx, id) {
+@@ -753,6 +778,7 @@
+     for (var b = 0; b < cfg.bubbles.length; b++) {
+       var bb = cfg.bubbles[b], rel = t - bb.off; if (rel < 0) continue;
+       var n = Math.floor(rel / cfg.bubblePeriod), u = rel - n * cfg.bubblePeriod;
++      if (bb.off + n * cfg.bubblePeriod < rampFrom) continue;                 /* a bubble that began before motion (re)started is skipped, not shown half-way */
+       var jx = (hash01(n, b * 5 + 1) - 0.5) * 16, jy = (hash01(n, b * 5 + 2) - 0.5) * 12;
+       var R = cfg.bubbleMaxR * (0.8 + 0.2 * hash01(n, b * 5 + 3));
+       if (u < BUBBLE_SWELL_MS) { var e = smooth(u / BUBBLE_SWELL_MS); drawDome(ctx, bb.x + jx, bb.y + jy, lerp(1.2, R, e), 0.35 + 0.65 * e); }
+@@ -830,7 +856,7 @@
+ 
+   /* ── layers ── */
+   function stonePose(L, t, ev) {
+-    if (reduced || L.fixed) return { dy: 0, rot: 0, ring: 0 };
++    if (reduced) return { dy: 0, rot: 0, ring: 0 };
+     var h = hashId(L.id), per = num(L.motion.hz, 0) > 0 ? 1000 / L.motion.hz : 6700 + (((h >>> 3) % 1000) / 1000) * 5800, ph = (((h >>> 9) % 1000) / 1000) * TAU;
+     var amp = num(L.motion.amp_px, 2) * STONE_AMP_GAIN, tilt = num(L.motion.tilt_deg, 4) * Math.PI / 180;
+     var th = TAU * t / per + ph, thT = TAU * (t - STONE_LAG_MS) / (per * 1.31) + ph * 0.7;
+@@ -848,11 +874,6 @@
+     /* the ring hangs off the VISIBLE body (opaque bbox): a flat ellipse at the stone's foot, a little wider than it; the stone covers its upper half,
+      * so what shows is a dark contact shadow and a thin hot rim on the lava around the foot, and it rides the bob and the tilt */
+     var s = view.scale, ob = L.ob, bw = ob[2] - ob[0], bh = ob[3] - ob[1];
+-    if (L.fixed) {            /* a bank cobble: no ring that could read as floating, only a static warm contact rim on its lava side */
+-      ctx.save(); ctx.globalAlpha = 0.28; ctx.strokeStyle = 'rgb(254,114,4)'; ctx.lineWidth = Math.max(0.8, s * 1.1);
+-      ctx.beginPath(); ctx.ellipse(X(L.x + (ob[0] + ob[2]) * 0.5), Y(L.y + ob[3] - bh * 0.12), bw * 0.5 * s, bh * 0.2 * s, 0, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke(); ctx.restore();
+-      return;
+-    }
+     var fx = L.x + (ob[0] + ob[2]) * 0.5 + pose.rot * bh * 0.3, fy = L.y + ob[3] - bh * 0.2 + pose.dy * 0.35;
+     var rx = bw * RING_RX * s, ry = Math.max(bh * 0.26, bw * 0.2) * RING_RY * s, cx = X(fx), cy = Y(fy);
+     ctx.save();
+@@ -863,7 +884,7 @@
+     ctx.strokeStyle = RING_RIM; ctx.lineWidth = Math.max(0.9, s * 1.3);
+     ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, TAU); ctx.stroke();
+     if (!reduced) {          /* lava response: a thin hot ripple leaves the ring on each bob */
+-      var p = pose.ring; ctx.globalAlpha = 0.34 * Math.pow(1 - p, 1.6); ctx.strokeStyle = 'rgb(254,114,4)'; ctx.lineWidth = Math.max(0.8, s * 1.0);
++      var p = pose.ring; ctx.globalAlpha = rampAt(t) * 0.34 * Math.pow(1 - p, 1.6);          /* x ramp: the ripple fades in with the motion, it does not start at a random phase */ ctx.strokeStyle = 'rgb(254,114,4)'; ctx.lineWidth = Math.max(0.8, s * 1.0);
+       ctx.beginPath(); ctx.ellipse(cx, cy, rx * (1.05 + 0.55 * p), ry * (1.05 + 0.55 * p), 0, 0, TAU); ctx.stroke();
+     }
+     ctx.restore();
+@@ -874,13 +895,16 @@
+    * Reduced motion: frame 0, no crossfade. The ring is static lava colour: P03's flow under it may move the lava a few L* against the rim (checked, BUILD-LOG). */
+   function drawSheetStone(ctx, L, t) {
+     var sh = L.sheet, n = sh.count, s = view.scale, f = reduced ? 0 : (((t % sh.periodMs) + sh.periodMs) % sh.periodMs) / sh.periodMs * n, i0 = Math.floor(f) % n, i1 = (i0 + 1) % n, fr = reduced ? 0 : f - Math.floor(f);
+-    var lay = function (frames, x, y, w, h) {
+-      ctx.drawImage(frames[i0], X(x), Y(y), w * s, h * s);
+-      if (fr > 0.02) { ctx.globalAlpha = fr; ctx.drawImage(frames[i1], X(x), Y(y), w * s, h * s); ctx.globalAlpha = 1; }
++    var rp = reduced ? 0 : rampAt(t);        /* < 1 only while motion fades in (after load, or after reduced motion was switched off): frame 0 under, the clock frames over it at weight rp */
++    var lay = function (frames, x, y, w, h, a) {
++      if (rp < 1) { ctx.globalAlpha = a; ctx.drawImage(frames[0], X(x), Y(y), w * s, h * s); }
++      ctx.globalAlpha = a * (rp < 1 ? rp : 1); ctx.drawImage(frames[i0], X(x), Y(y), w * s, h * s);
++      if (fr > 0.02) { ctx.globalAlpha = a * (rp < 1 ? rp : 1) * fr; ctx.drawImage(frames[i1], X(x), Y(y), w * s, h * s); }
++      ctx.globalAlpha = 1;
+     };
+-    if (sh.ring) lay(sh.ring.frames, sh.ring.x, sh.ring.y, sh.ring.w, sh.ring.h);
+-    lay(sh.frames, L.x, L.y, L.w, L.h);
+-    passLog.back.draws += fr > 0.02 ? 4 : 2;
++    if (sh.ring) lay(sh.ring.frames, sh.ring.x, sh.ring.y, sh.ring.w, sh.ring.h, SN1_RING_ALPHA);
++    lay(sh.frames, L.x, L.y, L.w, L.h, 1);
++    passLog.back.draws += (fr > 0.02 ? 4 : 2) + (rp < 1 ? 2 : 0);
+   }
+ 
+   function drawStone(ctx, L, t, ev) {
+@@ -899,7 +923,7 @@
+     /* the manifest's period_s is the design number (F-B 5 s, F-N1 7 s: "slower"); each stem sits +-20 % around it so the group does not sway as one */
+     var T1 = L.motion.period_s ? L.motion.period_s * 1000 * (0.82 + (((h >>> 4) % 1000) / 1000) * 0.4) : (3600 + (((h >>> 4) % 1000) / 1000) * 1200) * (L.group === 'F-N1' ? 1.55 : 1);
+     var T2 = 2000 * (0.9 + (((h >>> 14) % 1000) / 1000) * 0.3) * slowSecond;
+-    return { T1: T1, T2: T2, p1: (((h >>> 2) % 1000) / 1000) * TAU, p2: (((h >>> 12) % 1000) / 1000) * TAU, A: num(L.motion.amp_px, 3.5) * PLANT_AMP_GAIN };
++    return { T1: T1, T2: T2, p1: (((h >>> 2) % 1000) / 1000) * TAU, p2: (((h >>> 12) % 1000) / 1000) * TAU, A: num(L.motion.amp_px, 3.5) * PLANT_AMP_GAIN * (PLANT_AMP_SCALE[L.id] || 1) };
+   }
+   function tipOffset(pp, t) { return rampAt(t) * pp.A * (0.72 * Math.sin(TAU * t / pp.T1 + pp.p1) + 0.28 * Math.sin(TAU * t / pp.T2 + pp.p2)); }
+   function capResponse(pp, t) {            /* closed-form 2nd-order response to the two harmonics of the tip */
+@@ -919,10 +943,14 @@
+     ctx.beginPath(); ctx.ellipse(X(L.pivot[0]), Y(L.pivot[1] + 1.5), rw * s, rw * 0.34 * s, 0, 0, TAU); ctx.fill(); ctx.restore();
+     var tip = reduced ? 0 : tipOffset(pp, t), rootY = L.pivot[1], topY = L.y, span = Math.max(1, rootY - topY);
+     var N = PLANT_SLICES, sh = L.h / N;
+-    for (var i = 0; i < N; i++) {                    /* slice i from the top; its centre height above the root decides its share of the bend */
+-      var y0 = i * sh, u = sat((rootY - (L.y + y0 + sh * 0.5)) / span), dx = tip * Math.pow(u, 1.7);
+-      var sy = y0, hgt = (i === N - 1) ? L.h - y0 : sh + 0.6;
+-      ctx.drawImage(L.bm, 0, sy, L.w, Math.min(hgt, L.h - sy), X(L.x + dx), Y(L.y + sy), L.w * s, Math.min(hgt, L.h - sy) * s);
++    /* the bend is a continuous curve: the displacement is evaluated at the slice EDGES and each slice is drawn sheared between its top and bottom edge, so neighbouring slices share their edge
++     * exactly (the piecewise-constant version kinked) */
++    var dxAt = function (yy) { return tip * Math.pow(sat((rootY - yy) / span), 1.7); };
++    for (var i = 0; i < N; i++) {
++      var sy = i * sh, hh = Math.min((i === N - 1) ? L.h - sy : sh + 0.5, L.h - sy);
++      var dxt = dxAt(L.y + sy), dxb = dxAt(L.y + sy + sh), kx = (dxb - dxt) / sh;
++      ctx.save(); ctx.transform(s, 0, s * kx, s, X(L.x + dxt), Y(L.y + sy));
++      ctx.drawImage(L.bm, 0, sy, L.w, hh, 0, 0, L.w, hh); ctx.restore();
+     }
+     passLog.back.draws += N;
+   }
+@@ -941,7 +969,7 @@
+   }
+   function drawCapGlow(ctx, L, t) {          /* warm underside: constant, with a +-5 % breath at 0.05 Hz (cap glow breathe), local to the cap */
+     var g = S.sprites.glow; if (!g) return;
+-    var s = mS, r = (L.ob[2] - L.ob[0]) * 0.95 * s, br = reduced ? 0 : rampAt(t) * CAP_GLOW_BREATHE * Math.sin(TAU * CAP_GLOW_HZ * t / 1000 + (hashId(L.id) & 255) * 0.0245);
++    var s = mS, r = (L.ob[2] - L.ob[0]) * (CAP_GLOW_RADIUS[L.group] || 0.95) * s, br = reduced ? 0 : rampAt(t) * CAP_GLOW_BREATHE * Math.sin(TAU * CAP_GLOW_HZ * t / 1000 + (hashId(L.id) & 255) * 0.0245);
+     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = CAP_GLOW_ALPHA * (CAP_GLOW_GROUP_SCALE[L.group] || 1) * (1 + br);
+     ctx.drawImage(g, X(L.x + (L.ob[0] + L.ob[2]) * 0.5) - r, Y(L.y + L.ob[3] - (L.ob[3] - L.ob[1]) * 0.3) - r * 0.8, 2 * r, 1.6 * r); ctx.restore();
+   }
+@@ -951,7 +979,6 @@
+       var L = S.layers[i]; if (L.passEff !== pass) continue;
+       if (L.kind === 'stone' ? !opt.stones : !opt.plants) continue;
+       if (L.kind === 'stem' || L.kind === 'cap') continue;                         /* plants are drawn as one group canvas per group (drawPlantGroups) */
+-      if (L.kind === 'stone' && L.fixed && S.staticOver && S.staticOver.bm) continue;   /* a fixed cobble is baked into the static overlay once it is ready */
+       if (L.kind === 'stone') drawStone(ctx, L, t, ev);
+       else { var s = view.scale; ctx.drawImage(L.bm, X(L.x), Y(L.y), L.w * s, L.h * s); passLog.back.draws++; }
+     }
+@@ -973,6 +1000,7 @@
+     ['group:', 'group-out:', 'group-glow:', 'group-glow-out:'].forEach(function (pre) { dropSurface(pre + g.id); });
+     if (g.bm && g.bm.close) g.bm.close();
+     if (g.gbm && g.gbm.close) g.gbm.close();
++    if (g.restBm && g.restBm.close) g.restBm.close();
+   }
+   function renderPlantGroup(g, tq) {
+     var cs = cache.cs;
+@@ -1030,19 +1058,24 @@
+   /* the steam is rastered into its own small canvas at 20 Hz (one bitmap) and blitted every frame, in FRONT, unmasked; the vent's underlight is one additive blit */
+   function drawSteam(ctx, t) {
+     if (!S.spritesReady || !cache || !cache.steam) return;
+-    var g = cache.steam, tt = reduced ? REST_CLOCK_MS : qclock(t, STEAM_STEP_MS, 11), vent = S.vents[0] || { x: VENT_X, y: VENT_Y };
++    var g = cache.steam, vent = S.vents[0] || { x: VENT_X, y: VENT_Y };
+     var k = view.scale / cache.cs, x = view.x + g.x0 * view.scale, y = view.y + g.y0 * view.scale;
+     if (x > ctx.canvas.width || y > ctx.canvas.height || x + g.w * k < 0 || y + g.h * k < 0) return;
+-    if (g.tq !== tt || g.og !== optGen || !g.bm) {
+-      g.og = optGen;
++    var rp = reduced ? 0 : rampAt(t), tt = qclock(t, STEAM_STEP_MS, 11);      /* rp = the weight of the LIVE plume; 1 - rp is the frozen arrangement (reduced motion, and the fade-in after it) */
++    var raster = function (tq, which) {
+       mOx = -g.x0 * cache.cs; mOy = -g.y0 * cache.cs; mS = cache.cs;
+       g.cx.imageSmoothingEnabled = true; g.cx.imageSmoothingQuality = 'high'; g.cx.clearRect(0, 0, g.w, g.h);
+-      renderSteam(g.cx, tt);
++      renderSteam(g.cx, tq);
+       mapView();
+-      if (g.bm) g.bm.close();
+-      g.bm = g.cv.transferToImageBitmap(); g.tq = tt; passLog.front.draws += STEAM_N;
+-    }
+-    ctx.drawImage(g.bm, x, y, g.w * k, g.h * k); passLog.front.draws++;
++      if (g[which]) g[which].close();
++      g[which] = g.cv.transferToImageBitmap(); passLog.front.draws += STEAM_N;
++    };
++    if (rp < 1 && (!g.restBm || g.og !== optGen)) raster(REST_CLOCK_MS, 'restBm');
++    if (rp > 0 && (g.tq !== tt || g.og !== optGen || !g.bm)) { raster(tt, 'bm'); g.tq = tt; }
++    g.og = optGen;
++    if (rp < 1 && g.restBm) { ctx.globalAlpha = 1 - rp; ctx.drawImage(g.restBm, x, y, g.w * k, g.h * k); passLog.front.draws++; }
++    if (rp > 0 && g.bm) { ctx.globalAlpha = rp; ctx.drawImage(g.bm, x, y, g.w * k, g.h * k); passLog.front.draws++; }
++    ctx.globalAlpha = 1;
+     var gl = S.sprites.glow;
+     if (gl) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.09; var rr = 26 * view.scale; ctx.drawImage(gl, X(vent.x) - rr, Y(vent.y) - rr, 2 * rr, 2 * rr); ctx.restore(); passLog.front.draws++; }
+   }
+@@ -1122,7 +1155,7 @@
+     /* The order keeps the blend modes in as few runs as it can (every switch between 'lighter' and 'source-over' is a state change on the GPU, and the frame-interval A/B said they add up):
+      *   source-over: clean patches, the lava flow
+      *   lighter:     the board's own lava breath (outside zone 1), the base warmth, the event warmth, the plants' underglow
+-     *   source-over: bubbles + the E1 dome, plants, the fixed cobbles, S15 / SN1 with their rings
++     *   source-over: bubbles + the E1 dome, plants, S15 / SN1 with their rings
+      *   lighter:     the board's own lanterns (over the plants, as HEAD's lanterns were over the baked mushrooms)
+      * then B.drawBoardMarks. */
+     /* 1. clean patches: the plate with the cut-out holes, the baked plume and the lane smudge repaired */
+@@ -1145,10 +1178,8 @@
+     /* 4. bubbles, the E1 dome */
+     for (id in S.pools) if (opt.bubbles) drawBubbles(ctx, id, fr.t);
+     drawE1Back(ctx, fr.ev);
+-    /* 5. plants (group canvases), the fixed cobbles (one static overlay), then the moving stones with their rings and anything else flagged "back" */
++    /* 5. plants (group canvases), then the moving stones (S15, SN1) with their rings and anything else flagged "back" */
+     drawPlantGroups(ctx, 'back', fr.t, passLog.back, 'body');
+-    var so = S.staticOver;
+-    if (opt.stones && so && so.bm) { ctx.drawImage(so.bm, X(so.x), Y(so.y), so.w * view.scale, so.h * view.scale); passLog.back.draws++; }
+     drawLayers(ctx, 'back', fr.t, fr.ev);
+     /* 6. the board's own lanterns */
+     if (opt.oldAmbience) oldLanterns(ctx, fr.t % 2600);
+@@ -1230,7 +1261,7 @@
+       if (L.kind === 'stem') o.stems[L.id] = reduced ? 0 : tipOffset(plantParams(L), t);
+       else if (L.kind === 'cap') { var par = L.parent && S.layerById[L.parent]; if (par) { var pp = plantParams(par); o.caps[L.id] = reduced ? 0 : (capResponse(pp, t) - tipOffset(pp, t)); }
+         o.glow = o.glow || {}; o.glow[L.id] = reduced ? 1 : 1 + rampAt(t) * CAP_GLOW_BREATHE * Math.sin(TAU * CAP_GLOW_HZ * t / 1000 + (hashId(L.id) & 255) * 0.0245); }
+-      else if (L.kind === 'stone') { var ps = stonePose(L, t, eventAt(t)); o.stones[L.id] = { dy: ps.dy, rotDeg: ps.rot * 180 / Math.PI, fixed: L.fixed }; }
++      else if (L.kind === 'stone') { var ps = stonePose(L, t, eventAt(t)); o.stones[L.id] = { dy: ps.dy, rotDeg: ps.rot * 180 / Math.PI }; }
+     });
+     return o;
+   }
+
+=== boardxl.html HEAD -> d561bc29 (full hook; r1 hook was 0a79e94a) ===
+diff --git a/swoobah-man/boardxl.html b/swoobah-man/boardxl.html
+index a147c0ce..cd98d30d 100644
+--- a/swoobah-man/boardxl.html
++++ b/swoobah-man/boardxl.html
+@@ -238,6 +238,13 @@
+   var stage = document.getElementById('stage');
+   var showGrid = false, showLava = true, showMarks = true;
+ 
++  /* ENV (zone-1 living environment). OFF unless the URL says ?env=new: with the param absent nothing below this line
++   * is loaded, allocated, or called, so the default page keeps its resource graph and its single B.draw call (a static
++   * extra <script> or image on the default URL once moved rope-coil pixels: js/xlplay.js:1808). `E` is the module
++   * (injected on demand), `envNew` is which draw path paint() takes: false = HEAD's path, true = the env path. */
++  var ENV_ON = /[?&]env=new(?![A-Za-z0-9_])/.test(location.search);
++  var E = null, envNew = false, envWant = ENV_ON;
++
+   document.getElementById('count').textContent =
+     B.counts.lanes + ' LANES · ' + B.counts.dots + ' DOTS · ' + B.counts.power + ' POWER';
+ 
+@@ -258,10 +265,34 @@
+      * away. On the desktop it always answers false, so a still page still issues
+      * zero requestAnimationFrame calls. */
+     if (M.animating()) return true;
++    /* env: its clock moves only while the page is not frozen (D) or pinned; reduced motion or an env pin stop it (E.animating) */
++    if (envNew && !frozen && !pinned && E.animating()) return true;
+     return driftLive();
+   }
+ 
++  /* THE ENV DRAW PATH (TECH-RECON 8.1). B.draw does layout + camera + bezel + plate and nothing else; the env's back layers go
++   * on the plate; the pellets and path lights are then HEAD's own B.drawBoardMarks, with the state B.draw would have given them;
++   * mid layers; the cast untouched; front layers (sparks, steam). */
++  function paintEnv() {
++    M.beforeDraw();
++    var cw = canvas.width, ch = canvas.height;
++    B.draw(ctx, cw, ch, { grid: false, gridLava: showLava, marks: false, breath: false, lanterns: false, t: tNow, eaten: P.eatenMask() });
++    ctx.save();
++    ctx.setTransform(1, 0, 0, 1, 0, 0);
++    ctx.imageSmoothingEnabled = true;
++    ctx.imageSmoothingQuality = 'high';
++    E.drawBack(ctx, cw, ch, tNow);
++    if (showMarks) B.drawBoardMarks(ctx, tNow, P.eatenMask());
++    if (showGrid) B.drawGrid(ctx, showLava);
++    ctx.restore();
++    E.drawMid(ctx);
++    if (showMarks) P.draw(ctx);
++    E.drawFront(ctx);
++    renderHud();
++  }
++
+   function paint() {
++    if (envNew) { paintEnv(); return; }
+     M.beforeDraw();
+     B.draw(ctx, canvas.width, canvas.height,
+       { grid: showGrid, gridLava: showLava, marks: showMarks, t: tNow, eaten: P.eatenMask() });
+@@ -290,6 +321,8 @@
+         B.camClock(ts - t0);
+       }
+       P.update(dt);
++      /* the env clock runs whichever draw path is shown (E key), so old/new always sit on the same clock and nothing drifts against the play clock */
++      if (E && E.ready() && !frozen && !pinned) E.update(dt);
+       /* S45 round 4: the path-light layer is a DRIFT optimisation -- it may draw only while the
+        * camera actually breathes. A pinned / frozen / hidden page paints HEAD's direct lights. */
+       if (B.driftLive) B.driftLive(driftLive());
+@@ -311,6 +344,18 @@
+   /* QA pins the drift so two screenshots differ by the thing under test */
+   window.pinDrift = function (ms) { pinned = true; tNow = ms || 0; B.camClock(0); sync(); };
+   window.unpinDrift = function () { pinned = false; sync(); };
++  /* ENV seams (inert unless ?env=new): pin the env clock to a fixed ms for a reproducible still (null unpins); switch the draw path
++   * on the same clock; readiness for a harness. */
++  window.__envPin = function (ms) { if (E) { E.pin(ms); sync(); } return E ? E.now() : null; };
++  window.__envSet = function (which) {
++    if (!ENV_ON) return 'old';
++    envWant = which === 'new';
++    envNew = !!(envWant && E && E.ready());
++    sync();
++    return envNew ? 'new' : 'old';
++  };
++  window.__envReady = function () { return !!(E && E.ready()); };
++  window.__envMode = function () { return envNew ? 'new' : 'old'; };
+   document.addEventListener('visibilitychange', sync);
+ 
+   /* ── THE READOUT ────────────────────────────────────────────────────────
+@@ -432,11 +477,29 @@
+     if (k === 'l') { showLava = !showLava; paint(); }
+     if (k === 'm') { showMarks = !showMarks; paint(); }
+     if (k === 'd') { frozen = !frozen; sync(); }
++    /* E: old board <-> env board, same clock, same frame (only when loaded with ?env=new) */
++    if (k === 'e' && ENV_ON && E && E.ready()) { envWant = !envNew; envNew = envWant; sync(); }
+   });
+   window.addEventListener('resize', resize);
+ 
+   M.init({ canvas: canvas, walk: walkIntent, resize: resize, sync: sync });
+   P.init({ paint: function () { sync(); } });
++  /* ENV: injected from script, only under ?env=new, kicked off beside B.load; the page keeps painting HEAD's path until the module is
++   * all in (manifest + every image + masks + sprites), then the first paint after that is the env path. */
++  if (ENV_ON) {
++    var envScript = document.createElement('script');
++    envScript.src = 'js/envworld.js';
++    envScript.onload = function () {
++      E = window.SwoobahEnvWorld;
++      if (!E) return;
++      E.onReducedChange(function () { sync(); });
++      /* an ImageBitmap (halo, lantern, sprite) that lands while the page is idle needs one repaint, or the still shows the frame without it */
++      E.onNeedsPaint(function () { sync(); });
++      E.load(function (ok) { if (ok) { envNew = envWant; sync(); } });
++    };
++    envScript.onerror = function () { console.error('boardxl: could not load js/envworld.js; staying on the old board'); };
++    document.head.appendChild(envScript);
++  }
+   B.load(function () { resize(); sync(); window.BOARD_XL_READY = true; });
+   resize();
+ })();
+
+=== manifest e73188f4 -> 3c79f074 ===
+diff --git a/C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/output/env-world-20261001/zone1/engine/source-snapshot/manifest.pre-flowexclude.e73188f4.json b/C:/Users/Erstr/swoobz-work/swoobah-env-world/swoobah-man/assets/env-world/zone1/manifest.json
+index 5414bda..f0183fc 100644
+--- a/C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/output/env-world-20261001/zone1/engine/source-snapshot/manifest.pre-flowexclude.e73188f4.json
++++ b/C:/Users/Erstr/swoobz-work/swoobah-env-world/swoobah-man/assets/env-world/zone1/manifest.json
+@@ -72,7 +72,44 @@
+    "y": 542,
+    "w": 412,
+    "h": 383,
+-   "kind": "lava"
++   "kind": "lava",
++   "flowExclude": [
++    {
++     "id": "S08",
++     "file": "layers/S08.png",
++     "x": 2044,
++     "y": 619,
++     "dilate": 10
++    },
++    {
++     "id": "S10",
++     "file": "layers/S10.png",
++     "x": 1912,
++     "y": 618,
++     "dilate": 10
++    },
++    {
++     "id": "S11",
++     "file": "layers/S11.png",
++     "x": 2112,
++     "y": 637,
++     "dilate": 10
++    },
++    {
++     "id": "S12",
++     "file": "layers/S12.png",
++     "x": 2049,
++     "y": 646,
++     "dilate": 10
++    },
++    {
++     "id": "S14",
++     "file": "layers/S14.png",
++     "x": 1914,
++     "y": 662,
++     "dilate": 10
++    }
++   ]
+   }
+  ],
+  "layers": [

@@ -1,0 +1,1503 @@
+{
+ "tag": "v7d",
+ "rows": [
+  {
+   "n": 2,
+   "tid": "zone1",
+   "name": "buildStatic throws",
+   "exp": "drop",
+   "refKind": "manifest of zone1 404",
+   "pxDiff": {
+    "zone1": [
+     0,
+     0
+    ],
+    "ztest": [
+     0,
+     0
+    ],
+    "ztest3": [
+     0,
+     0
+    ]
+   },
+   "badRois": [],
+   "bbox": {},
+   "reshot": false,
+   "zones": [
+    "zone1:DROP(static layer: vv fault in buildStatic)",
+    "ztest:ready"
+   ],
+   "cbs": [
+    true
+   ],
+   "mode": "new"
+  },
+  {
+   "n": 2,
+   "tid": "zone1",
+   "name": "buildStatic: getContext null",
+   "exp": "drop",
+   "refKind": "manifest of zone1 404",
+   "pxDiff": {
+    "zone1": [
+     0,
+     0
+    ],
+    "ztest": [
+     0,
+     0
+    ],
+    "ztest3": [
+     0,
+     0
+    ]
+   },
+   "badRois": [],
+   "bbox": {},
+   "reshot": false,
+   "zones": [
+    "zone1:DROP(static layer: Cannot read properties of null (read)",
+    "ztest:ready"
+   ],
+   "cbs": [
+    true
+   ],
+   "mode": "new"
+  },
+  {
+   "n": 2,
+   "tid": "zone1",
+   "name": "buildStatic: createImageBitmap throws",
+   "exp": "drop",
+   "refKind": "manifest of zone1 404",
+   "pxDiff": {
+    "zone1": [
+     0,
+     0
+    ],
+    "ztest": [
+     0,
+     0
+    ],
+    "ztest3": [
+     0,
+     0
+    ]
+   },
+   "badRois": [],
+   "bbox": {},
+   "reshot": false,
+   "zones": [
+    "zone1:DROP(static layer: vv cib throw)",
+    "ztest:ready"
+   ],
+   "cbs": [
+    true
+   ],
+   "mode": "new"
+  },
+  {
+   "n": 2,
+   "tid": "zone1",
+   "name": "plate waiter throws (plate held 2.5 s)",
+   "exp": "drop",
+   "refKind": "manifest of zone1 404",
+   "pxDiff": {
+    "zone1": [
+     0,
+     0
+    ],
+    "ztest": [
+     0,
+     0
+    ],
+    "ztest3": [
+     0,
+     0
+    ]
+   },
+   "badRois": [],
+   "bbox": {},
+   "reshot": false,
+   "zones": [
+    "zone1:DROP(assembly: vv fault in the waiter go)",
+    "ztest:ready"
+   ],
+   "cbs": [
+    true
+   ],
+   "mode": "new"
+  },
+  {
+   "n": 2,
+   "tid": "zone1",
+   "name": "assembleZone throws inside a held-plate waiter",
+   "exp": "drop",
+   "refKind": "manifest of zone1 404",
+   "pxDiff": {
+    "zone1": [
+     0,
+     0
+    ],
+    "ztest": [
+     0,
+     0
+    ],
+    "ztest3": [
+     0,
+     0
+    ]
+   },
+   "badRois": [],
+   "bbox": {},
+   "reshot": false,
+   "zones": [
+    "zone1:DROP(vv fault in assembleZone)",
+    "ztest:ready"
+   ],
+   "cbs": [
+    true
+   ],
+   "mode": "new"
+  },
+  {
+   "n": 2,
+   "tid": "zone1",
+   "name": "buildStatic throws inside a held-plate waiter",
+   "exp": "drop",
+   "refKind": "manifest of zone1 404",
+   "pxDiff": {
+    "zone1": [
+     0,
+     0
+    ],
+    "ztest": [
+     0,
+     0
+    ],
+    "ztest3": [
+     0,
+     0
+    ]
+   },
+   "badRois": [],
+   "bbox": {},
+   "reshot": false,
+   "zones": [
+    "zone1:DROP(static layer: vv fault in buildStatic)",
+    "ztest:ready"
+   ],
+   "cbs": [
+    true
+   ],
+   "mode": "new"
+  },
+  {
+   "n": 2,
+   "tid": "ztest",
+   "name": "buildStatic throws",
+   "exp": "drop",
+   "refKind": "manifest of ztest 404",
+   "pxDiff": {
+    "zone1": [
+     0,
+     0
+    ],
+    "ztest": [
+     0,
+     0
+    ],
+    "ztest3": [
+     0,
+     0
+    ]
+   },
+   "badRois": [],
+   "bbox": {},
+   "reshot": false,
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(static layer: vv fault in buildStatic)"
+   ],
+   "cbs": [
+    true
+   ],
+   "mode": "new"
+  },
+  {
+   "n": 2,
+   "tid": "ztest",
+   "name": "buildStatic: getContext null",
+   "exp": "drop",
+   "refKind": "manifest of ztest 404",
+   "pxDiff": {
+    "zone1": [
+     0,
+     0
+    ],
+    "ztest": [
+     0,
+     0
+    ],
+    "ztest3": [
+     0,
+     0
+    ]
+   },
+   "badRois": [],
+   "bbox": {},
+   "reshot": false,
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(static layer: Cannot read properties of null (read)"
+   ],
+   "cbs": [
+    true
+   ],
+   "mode": "new"
+  },
+  {
+   "n": 2,
+   "tid": "ztest",
+   "name": "buildStatic: createImageBitmap throws",
+   "exp": "drop",
+   "refKind": "manifest of ztest 404",
+   "pxDiff": {
+    "zone1": [
+     0,
+     0
+    ],
+    "ztest": [
+     0,
+     0
+    ],
+    "ztest3": [
+     0,
+     0
+    ]
+   },
+   "badRois": [],
+   "bbox": {},
+   "reshot": false,
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(static layer: vv cib throw)"
+   ],
+   "cbs": [
+    true
+   ],
+   "mode": "new"
+  },
+  {
+   "n": 2,
+   "tid": "ztest",
+   "name": "plate waiter throws (plate held 2.5 s)",
+   "exp": "drop",
+   "refKind": "manifest of ztest 404",
+   "pxDiff": {
+    "zone1": [
+     0,
+     0
+    ],
+    "ztest": [
+     0,
+     0
+    ],
+    "ztest3": [
+     0,
+     0
+    ]
+   },
+   "badRois": [],
+   "bbox": {},
+   "reshot": false,
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(assembly: vv fault in the waiter go)"
+   ],
+   "cbs": [
+    true
+   ],
+   "mode": "new"
+  },
+  {
+   "n": 2,
+   "tid": "ztest",
+   "name": "assembleZone throws inside a held-plate waiter",
+   "exp": "drop",
+   "refKind": "manifest of ztest 404",
+   "pxDiff": {
+    "zone1": [
+     0,
+     0
+    ],
+    "ztest": [
+     0,
+     0
+    ],
+    "ztest3": [
+     0,
+     0
+    ]
+   },
+   "badRois": [],
+   "bbox": {},
+   "reshot": false,
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(vv fault in assembleZone)"
+   ],
+   "cbs": [
+    true
+   ],
+   "mode": "new"
+  },
+  {
+   "n": 2,
+   "tid": "ztest",
+   "name": "buildStatic throws inside a held-plate waiter",
+   "exp": "drop",
+   "refKind": "manifest of ztest 404",
+   "pxDiff": {
+    "zone1": [
+     0,
+     0
+    ],
+    "ztest": [
+     0,
+     0
+    ],
+    "ztest3": [
+     0,
+     0
+    ]
+   },
+   "badRois": [],
+   "bbox": {},
+   "reshot": false,
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(static layer: vv fault in buildStatic)"
+   ],
+   "cbs": [
+    true
+   ],
+   "mode": "new"
+  },
+  {
+   "n": 2,
+   "tid": "zone1",
+   "name": "buildSprites throws",
+   "exp": "closed",
+   "refKind": "zones.json 404 (early fail-closed)",
+   "pxDiff": {
+    "zone1": [
+     108990,
+     0
+    ],
+    "ztest": [
+     108467,
+     0
+    ],
+    "ztest3": [
+     111810,
+     0
+    ]
+   },
+   "badRois": [
+    "zone1",
+    "ztest"
+   ],
+   "bbox": {
+    "zone1": [
+     [
+      0,
+      0,
+      315,
+      433
+     ],
+     null
+    ],
+    "ztest": [
+     [
+      0,
+      0,
+      315,
+      433
+     ],
+     null
+    ]
+   },
+   "reshot": false,
+   "zones": [
+    "zone1:ready",
+    "ztest:ready"
+   ],
+   "cbs": [
+    false
+   ],
+   "mode": "old"
+  },
+  {
+   "n": 2,
+   "tid": "zone1",
+   "name": "sprites: createImageBitmap rejects",
+   "exp": "closed",
+   "refKind": "zones.json 404 (early fail-closed)",
+   "pxDiff": {
+    "zone1": [
+     108990,
+     0
+    ],
+    "ztest": [
+     108467,
+     0
+    ],
+    "ztest3": [
+     111810,
+     0
+    ]
+   },
+   "badRois": [
+    "zone1",
+    "ztest"
+   ],
+   "bbox": {
+    "zone1": [
+     [
+      0,
+      0,
+      315,
+      433
+     ],
+     null
+    ],
+    "ztest": [
+     [
+      0,
+      0,
+      315,
+      433
+     ],
+     null
+    ]
+   },
+   "reshot": false,
+   "zones": [
+    "zone1:ready",
+    "ztest:ready"
+   ],
+   "cbs": [
+    false
+   ],
+   "mode": "old"
+  },
+  {
+   "n": 2,
+   "tid": "zone1",
+   "name": "sprites: createImageBitmap throws",
+   "exp": "closed",
+   "refKind": "zones.json 404 (early fail-closed)",
+   "pxDiff": {
+    "zone1": [
+     108990,
+     0
+    ],
+    "ztest": [
+     108467,
+     0
+    ],
+    "ztest3": [
+     111810,
+     0
+    ]
+   },
+   "badRois": [
+    "zone1",
+    "ztest"
+   ],
+   "bbox": {
+    "zone1": [
+     [
+      0,
+      0,
+      315,
+      433
+     ],
+     null
+    ],
+    "ztest": [
+     [
+      0,
+      0,
+      315,
+      433
+     ],
+     null
+    ]
+   },
+   "reshot": false,
+   "zones": [
+    "zone1:ready",
+    "ztest:ready"
+   ],
+   "cbs": [
+    false
+   ],
+   "mode": "old"
+  },
+  {
+   "n": 2,
+   "tid": "zone1",
+   "name": "sprites: getContext null",
+   "exp": "closed",
+   "refKind": "zones.json 404 (early fail-closed)",
+   "pxDiff": {
+    "zone1": [
+     108990,
+     0
+    ],
+    "ztest": [
+     108467,
+     0
+    ],
+    "ztest3": [
+     111810,
+     0
+    ]
+   },
+   "badRois": [
+    "zone1",
+    "ztest"
+   ],
+   "bbox": {
+    "zone1": [
+     [
+      0,
+      0,
+      315,
+      433
+     ],
+     null
+    ],
+    "ztest": [
+     [
+      0,
+      0,
+      315,
+      433
+     ],
+     null
+    ]
+   },
+   "reshot": false,
+   "zones": [
+    "zone1:ready",
+    "ztest:ready"
+   ],
+   "cbs": [
+    false
+   ],
+   "mode": "old"
+  },
+  {
+   "n": 2,
+   "tid": "zone1",
+   "name": "planAudit always throws",
+   "exp": "closed",
+   "refKind": "zones.json 404 (early fail-closed)",
+   "pxDiff": {
+    "zone1": [
+     108990,
+     0
+    ],
+    "ztest": [
+     108467,
+     0
+    ],
+    "ztest3": [
+     111810,
+     0
+    ]
+   },
+   "badRois": [
+    "zone1",
+    "ztest"
+   ],
+   "bbox": {
+    "zone1": [
+     [
+      0,
+      0,
+      315,
+      433
+     ],
+     null
+    ],
+    "ztest": [
+     [
+      0,
+      0,
+      315,
+      433
+     ],
+     null
+    ]
+   },
+   "reshot": false,
+   "zones": [
+    "zone1:DROP(planner audit: vv fault in planAudit)",
+    "ztest:DROP(planner audit: vv fault in planAudit)"
+   ],
+   "cbs": [
+    false
+   ],
+   "mode": "old"
+  },
+  {
+   "n": 2,
+   "tid": "zone1",
+   "name": "lanternGuard: lanternAlpha throws",
+   "exp": "closed",
+   "refKind": "zones.json 404 (early fail-closed)",
+   "pxDiff": {
+    "zone1": [
+     0,
+     0
+    ],
+    "ztest": [
+     0,
+     0
+    ],
+    "ztest3": [
+     0,
+     0
+    ]
+   },
+   "badRois": [],
+   "bbox": {},
+   "reshot": false,
+   "zones": [],
+   "cbs": [
+    false
+   ],
+   "mode": "old"
+  },
+  {
+   "n": 2,
+   "tid": "zone1",
+   "name": "createImageBitmap missing for the page",
+   "exp": "closed",
+   "refKind": "zones.json 404 (early fail-closed)",
+   "pxDiff": {
+    "zone1": [
+     0,
+     0
+    ],
+    "ztest": [
+     0,
+     0
+    ],
+    "ztest3": [
+     0,
+     0
+    ]
+   },
+   "badRois": [],
+   "bbox": {},
+   "reshot": false,
+   "zones": [
+    "zone1:DROP(bitmaps: root.createImageBitmap is not a function)",
+    "ztest:DROP(bitmaps: root.createImageBitmap is not a function)"
+   ],
+   "cbs": [
+    false
+   ],
+   "mode": "old"
+  },
+  {
+   "n": 3,
+   "tid": "zone1",
+   "name": "buildStatic throws",
+   "exp": "drop",
+   "refKind": "manifest of zone1 404",
+   "pxDiff": {
+    "zone1": [
+     0,
+     0
+    ],
+    "ztest": [
+     0,
+     0
+    ],
+    "ztest3": [
+     0,
+     0
+    ]
+   },
+   "badRois": [],
+   "bbox": {},
+   "reshot": false,
+   "zones": [
+    "zone1:DROP(static layer: vv fault in buildStatic)",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "cbs": [
+    true
+   ],
+   "mode": "new"
+  },
+  {
+   "n": 3,
+   "tid": "zone1",
+   "name": "buildStatic: getContext null",
+   "exp": "drop",
+   "refKind": "manifest of zone1 404",
+   "pxDiff": {
+    "zone1": [
+     0,
+     0
+    ],
+    "ztest": [
+     0,
+     0
+    ],
+    "ztest3": [
+     0,
+     0
+    ]
+   },
+   "badRois": [],
+   "bbox": {},
+   "reshot": false,
+   "zones": [
+    "zone1:DROP(static layer: Cannot read properties of null (read)",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "cbs": [
+    true
+   ],
+   "mode": "new"
+  },
+  {
+   "n": 3,
+   "tid": "zone1",
+   "name": "buildStatic: createImageBitmap throws",
+   "exp": "drop",
+   "refKind": "manifest of zone1 404",
+   "pxDiff": {
+    "zone1": [
+     0,
+     0
+    ],
+    "ztest": [
+     0,
+     0
+    ],
+    "ztest3": [
+     0,
+     0
+    ]
+   },
+   "badRois": [],
+   "bbox": {},
+   "reshot": false,
+   "zones": [
+    "zone1:DROP(static layer: vv cib throw)",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "cbs": [
+    true
+   ],
+   "mode": "new"
+  },
+  {
+   "n": 3,
+   "tid": "zone1",
+   "name": "plate waiter throws (plate held 2.5 s)",
+   "exp": "drop",
+   "refKind": "manifest of zone1 404",
+   "pxDiff": {
+    "zone1": [
+     0,
+     0
+    ],
+    "ztest": [
+     0,
+     0
+    ],
+    "ztest3": [
+     0,
+     0
+    ]
+   },
+   "badRois": [],
+   "bbox": {},
+   "reshot": false,
+   "zones": [
+    "zone1:DROP(assembly: vv fault in the waiter go)",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "cbs": [
+    true
+   ],
+   "mode": "new"
+  },
+  {
+   "n": 3,
+   "tid": "zone1",
+   "name": "assembleZone throws inside a held-plate waiter",
+   "exp": "drop",
+   "refKind": "manifest of zone1 404",
+   "pxDiff": {
+    "zone1": [
+     0,
+     0
+    ],
+    "ztest": [
+     0,
+     0
+    ],
+    "ztest3": [
+     0,
+     0
+    ]
+   },
+   "badRois": [],
+   "bbox": {},
+   "reshot": false,
+   "zones": [
+    "zone1:DROP(vv fault in assembleZone)",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "cbs": [
+    true
+   ],
+   "mode": "new"
+  },
+  {
+   "n": 3,
+   "tid": "zone1",
+   "name": "buildStatic throws inside a held-plate waiter",
+   "exp": "drop",
+   "refKind": "manifest of zone1 404",
+   "pxDiff": {
+    "zone1": [
+     0,
+     0
+    ],
+    "ztest": [
+     0,
+     0
+    ],
+    "ztest3": [
+     0,
+     0
+    ]
+   },
+   "badRois": [],
+   "bbox": {},
+   "reshot": false,
+   "zones": [
+    "zone1:DROP(static layer: vv fault in buildStatic)",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "cbs": [
+    true
+   ],
+   "mode": "new"
+  },
+  {
+   "n": 3,
+   "tid": "ztest3",
+   "name": "buildStatic throws",
+   "exp": "drop",
+   "refKind": "manifest of ztest3 404",
+   "pxDiff": {
+    "zone1": [
+     0,
+     0
+    ],
+    "ztest": [
+     0,
+     0
+    ],
+    "ztest3": [
+     0,
+     0
+    ]
+   },
+   "badRois": [],
+   "bbox": {},
+   "reshot": false,
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:DROP(static layer: vv fault in buildStatic)"
+   ],
+   "cbs": [
+    true
+   ],
+   "mode": "new"
+  },
+  {
+   "n": 3,
+   "tid": "ztest3",
+   "name": "buildStatic: getContext null",
+   "exp": "drop",
+   "refKind": "manifest of ztest3 404",
+   "pxDiff": {
+    "zone1": [
+     0,
+     0
+    ],
+    "ztest": [
+     0,
+     0
+    ],
+    "ztest3": [
+     0,
+     0
+    ]
+   },
+   "badRois": [],
+   "bbox": {},
+   "reshot": false,
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:DROP(static layer: Cannot read properties of null (read)"
+   ],
+   "cbs": [
+    true
+   ],
+   "mode": "new"
+  },
+  {
+   "n": 3,
+   "tid": "ztest3",
+   "name": "buildStatic: createImageBitmap throws",
+   "exp": "drop",
+   "refKind": "manifest of ztest3 404",
+   "pxDiff": {
+    "zone1": [
+     0,
+     0
+    ],
+    "ztest": [
+     0,
+     0
+    ],
+    "ztest3": [
+     0,
+     0
+    ]
+   },
+   "badRois": [],
+   "bbox": {},
+   "reshot": false,
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:DROP(static layer: vv cib throw)"
+   ],
+   "cbs": [
+    true
+   ],
+   "mode": "new"
+  },
+  {
+   "n": 3,
+   "tid": "ztest3",
+   "name": "plate waiter throws (plate held 2.5 s)",
+   "exp": "drop",
+   "refKind": "manifest of ztest3 404",
+   "pxDiff": {
+    "zone1": [
+     0,
+     0
+    ],
+    "ztest": [
+     0,
+     0
+    ],
+    "ztest3": [
+     0,
+     0
+    ]
+   },
+   "badRois": [],
+   "bbox": {},
+   "reshot": false,
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:DROP(assembly: vv fault in the waiter go)"
+   ],
+   "cbs": [
+    true
+   ],
+   "mode": "new"
+  },
+  {
+   "n": 3,
+   "tid": "ztest3",
+   "name": "assembleZone throws inside a held-plate waiter",
+   "exp": "drop",
+   "refKind": "manifest of ztest3 404",
+   "pxDiff": {
+    "zone1": [
+     0,
+     0
+    ],
+    "ztest": [
+     0,
+     0
+    ],
+    "ztest3": [
+     0,
+     0
+    ]
+   },
+   "badRois": [],
+   "bbox": {},
+   "reshot": false,
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:DROP(vv fault in assembleZone)"
+   ],
+   "cbs": [
+    true
+   ],
+   "mode": "new"
+  },
+  {
+   "n": 3,
+   "tid": "ztest3",
+   "name": "buildStatic throws inside a held-plate waiter",
+   "exp": "drop",
+   "refKind": "manifest of ztest3 404",
+   "pxDiff": {
+    "zone1": [
+     0,
+     0
+    ],
+    "ztest": [
+     0,
+     0
+    ],
+    "ztest3": [
+     0,
+     0
+    ]
+   },
+   "badRois": [],
+   "bbox": {},
+   "reshot": false,
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:DROP(static layer: vv fault in buildStatic)"
+   ],
+   "cbs": [
+    true
+   ],
+   "mode": "new"
+  },
+  {
+   "n": 3,
+   "tid": "zone1",
+   "name": "buildSprites throws",
+   "exp": "closed",
+   "refKind": "zones.json 404 (early fail-closed)",
+   "pxDiff": {
+    "zone1": [
+     108990,
+     0
+    ],
+    "ztest": [
+     108467,
+     0
+    ],
+    "ztest3": [
+     111810,
+     0
+    ]
+   },
+   "badRois": [
+    "zone1",
+    "ztest",
+    "ztest3"
+   ],
+   "bbox": {
+    "zone1": [
+     [
+      0,
+      0,
+      315,
+      433
+     ],
+     null
+    ],
+    "ztest": [
+     [
+      0,
+      0,
+      315,
+      433
+     ],
+     null
+    ],
+    "ztest3": [
+     [
+      0,
+      0,
+      315,
+      433
+     ],
+     null
+    ]
+   },
+   "reshot": false,
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "cbs": [
+    false
+   ],
+   "mode": "old"
+  },
+  {
+   "n": 3,
+   "tid": "zone1",
+   "name": "sprites: createImageBitmap rejects",
+   "exp": "closed",
+   "refKind": "zones.json 404 (early fail-closed)",
+   "pxDiff": {
+    "zone1": [
+     108990,
+     0
+    ],
+    "ztest": [
+     108467,
+     0
+    ],
+    "ztest3": [
+     111810,
+     0
+    ]
+   },
+   "badRois": [
+    "zone1",
+    "ztest",
+    "ztest3"
+   ],
+   "bbox": {
+    "zone1": [
+     [
+      0,
+      0,
+      315,
+      433
+     ],
+     null
+    ],
+    "ztest": [
+     [
+      0,
+      0,
+      315,
+      433
+     ],
+     null
+    ],
+    "ztest3": [
+     [
+      0,
+      0,
+      315,
+      433
+     ],
+     null
+    ]
+   },
+   "reshot": false,
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "cbs": [
+    false
+   ],
+   "mode": "old"
+  },
+  {
+   "n": 3,
+   "tid": "zone1",
+   "name": "sprites: createImageBitmap throws",
+   "exp": "closed",
+   "refKind": "zones.json 404 (early fail-closed)",
+   "pxDiff": {
+    "zone1": [
+     108990,
+     0
+    ],
+    "ztest": [
+     108467,
+     0
+    ],
+    "ztest3": [
+     111810,
+     0
+    ]
+   },
+   "badRois": [
+    "zone1",
+    "ztest",
+    "ztest3"
+   ],
+   "bbox": {
+    "zone1": [
+     [
+      0,
+      0,
+      315,
+      433
+     ],
+     null
+    ],
+    "ztest": [
+     [
+      0,
+      0,
+      315,
+      433
+     ],
+     null
+    ],
+    "ztest3": [
+     [
+      0,
+      0,
+      315,
+      433
+     ],
+     null
+    ]
+   },
+   "reshot": false,
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "cbs": [
+    false
+   ],
+   "mode": "old"
+  },
+  {
+   "n": 3,
+   "tid": "zone1",
+   "name": "sprites: getContext null",
+   "exp": "closed",
+   "refKind": "zones.json 404 (early fail-closed)",
+   "pxDiff": {
+    "zone1": [
+     108990,
+     0
+    ],
+    "ztest": [
+     108467,
+     0
+    ],
+    "ztest3": [
+     111810,
+     0
+    ]
+   },
+   "badRois": [
+    "zone1",
+    "ztest",
+    "ztest3"
+   ],
+   "bbox": {
+    "zone1": [
+     [
+      0,
+      0,
+      315,
+      433
+     ],
+     null
+    ],
+    "ztest": [
+     [
+      0,
+      0,
+      315,
+      433
+     ],
+     null
+    ],
+    "ztest3": [
+     [
+      0,
+      0,
+      315,
+      433
+     ],
+     null
+    ]
+   },
+   "reshot": false,
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "cbs": [
+    false
+   ],
+   "mode": "old"
+  },
+  {
+   "n": 3,
+   "tid": "zone1",
+   "name": "planAudit always throws",
+   "exp": "closed",
+   "refKind": "zones.json 404 (early fail-closed)",
+   "pxDiff": {
+    "zone1": [
+     108990,
+     0
+    ],
+    "ztest": [
+     108467,
+     0
+    ],
+    "ztest3": [
+     111810,
+     0
+    ]
+   },
+   "badRois": [
+    "zone1",
+    "ztest",
+    "ztest3"
+   ],
+   "bbox": {
+    "zone1": [
+     [
+      0,
+      0,
+      315,
+      433
+     ],
+     null
+    ],
+    "ztest": [
+     [
+      0,
+      0,
+      315,
+      433
+     ],
+     null
+    ],
+    "ztest3": [
+     [
+      0,
+      0,
+      315,
+      433
+     ],
+     null
+    ]
+   },
+   "reshot": false,
+   "zones": [
+    "zone1:DROP(planner audit: vv fault in planAudit)",
+    "ztest:DROP(planner audit: vv fault in planAudit)",
+    "ztest3:DROP(planner audit: vv fault in planAudit)"
+   ],
+   "cbs": [
+    false
+   ],
+   "mode": "old"
+  },
+  {
+   "n": 3,
+   "tid": "zone1",
+   "name": "lanternGuard: lanternAlpha throws",
+   "exp": "closed",
+   "refKind": "zones.json 404 (early fail-closed)",
+   "pxDiff": {
+    "zone1": [
+     0,
+     0
+    ],
+    "ztest": [
+     0,
+     0
+    ],
+    "ztest3": [
+     0,
+     0
+    ]
+   },
+   "badRois": [],
+   "bbox": {},
+   "reshot": false,
+   "zones": [],
+   "cbs": [
+    false
+   ],
+   "mode": "old"
+  },
+  {
+   "n": 3,
+   "tid": "zone1",
+   "name": "createImageBitmap missing for the page",
+   "exp": "closed",
+   "refKind": "zones.json 404 (early fail-closed)",
+   "pxDiff": {
+    "zone1": [
+     0,
+     0
+    ],
+    "ztest": [
+     0,
+     0
+    ],
+    "ztest3": [
+     0,
+     0
+    ]
+   },
+   "badRois": [],
+   "bbox": {},
+   "reshot": false,
+   "zones": [
+    "zone1:DROP(bitmaps: root.createImageBitmap is not a function)",
+    "ztest:DROP(bitmaps: root.createImageBitmap is not a function)",
+    "ztest3:DROP(bitmaps: root.createImageBitmap is not a function)"
+   ],
+   "cbs": [
+    false
+   ],
+   "mode": "old"
+  }
+ ]
+}

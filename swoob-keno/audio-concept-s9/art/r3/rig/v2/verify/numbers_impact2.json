@@ -1,0 +1,1323 @@
+{
+ "desk88_dpr1_boat13": {
+  "host": "desktop-picked.png",
+  "kind": "boat",
+  "match_err": 827.4,
+  "cell_capture_px": [
+   724,
+   322,
+   90,
+   82
+  ],
+  "cell_render_px": [
+   88.0,
+   80.2
+  ],
+  "render_dpr": 1.0,
+  "ink_px": {
+   "left": 1201,
+   "right": 1163,
+   "up": 788,
+   "down": 1180
+  },
+  "ink_inset_cells": {
+   "left": 0.297,
+   "right": 0.286,
+   "up": 0.275,
+   "down": 0.251
+  },
+  "gfire_rows": [
+   {
+    "a_roi": 50.4,
+    "a_box": 50.4,
+    "b_roi": 59.3,
+    "b_box": 59.3,
+    "c": 32.0,
+    "c_up": 28.5,
+    "c_prime": 7.6,
+    "d": 0.0,
+    "e": 65.5,
+    "t": 20.8
+   },
+   {
+    "a_roi": 89.2,
+    "a_box": 72.0,
+    "b_roi": 52.6,
+    "b_box": 60.8,
+    "c": 39.9,
+    "c_up": 34.8,
+    "c_prime": 8.3,
+    "d": 0.0,
+    "e": 34.5,
+    "t": 62.5
+   },
+   {
+    "a_roi": 89.2,
+    "a_box": 72.0,
+    "b_roi": 52.6,
+    "b_box": 60.8,
+    "c": 39.9,
+    "c_up": 34.8,
+    "c_prime": 8.3,
+    "d": 0.0,
+    "e": 34.5,
+    "t": 104.2
+   },
+   {
+    "a_roi": 91.7,
+    "a_box": 76.9,
+    "b_roi": 1.1,
+    "b_box": 0.9,
+    "c": 58.6,
+    "c_up": 58.6,
+    "c_prime": 1.1,
+    "d": 0.0,
+    "e": 43.6,
+    "t": 145.8
+   },
+   {
+    "a_roi": 90.0,
+    "a_box": 75.8,
+    "b_roi": 0.9,
+    "b_box": 0.8,
+    "c": 46.8,
+    "c_up": 46.8,
+    "c_prime": 0.5,
+    "d": 0.0,
+    "e": 43.7,
+    "t": 187.5
+   },
+   {
+    "a_roi": 8.5,
+    "a_box": 8.4,
+    "b_roi": 0.0,
+    "b_box": 0.0,
+    "c": 0.0,
+    "c_up": 0.0,
+    "c_prime": 0.0,
+    "d": 0.0,
+    "e": 45.5,
+    "t": 229.2
+   },
+   {
+    "a_roi": 0.0,
+    "a_box": 0.0,
+    "b_roi": 0.0,
+    "b_box": 0.0,
+    "c": 0.0,
+    "c_up": 0.0,
+    "c_prime": 0.0,
+    "d": 0.0,
+    "e": 100.0,
+    "t": 270.8
+   },
+   {
+    "a_roi": 0.0,
+    "a_box": 0.0,
+    "b_roi": 0.0,
+    "b_box": 0.0,
+    "c": 0.0,
+    "c_up": 0.0,
+    "c_prime": 0.0,
+    "d": 0.0,
+    "e": 100.0,
+    "t": 292.5
+   }
+  ],
+  "verdict_maker_reading(a,b in ROI; c on either)": {
+   "pairs": [
+    0,
+    1
+   ],
+   "d": true,
+   "e": true,
+   "PASS": true
+  },
+  "verdict_strict(a,b in box; c on both)": {
+   "pairs": [
+    0,
+    1
+   ],
+   "d": true,
+   "e": true,
+   "PASS": true
+  },
+  "verdict_with_c_prime": false,
+  "controls": {
+   "disc_0.6": {
+    "a_roi": 28.1,
+    "a_box": 28.1,
+    "b_roi": 100.0,
+    "b_box": 100.0,
+    "c": 15.3,
+    "c_up": 15.3,
+    "c_prime": 0.0,
+    "d": 0.0,
+    "e": 82.4,
+    "gate_maker": false,
+    "gate_strict": false,
+    "gate_c_prime": false
+   },
+   "disc_0.8": {
+    "a_roi": 50.9,
+    "a_box": 50.9,
+    "b_roi": 100.0,
+    "b_box": 100.0,
+    "c": 23.3,
+    "c_up": 23.3,
+    "c_prime": 0.0,
+    "d": 0.0,
+    "e": 68.1,
+    "gate_maker": true,
+    "gate_strict": true,
+    "gate_c_prime": false
+   },
+   "disc_1.0": {
+    "a_roi": 82.3,
+    "a_box": 79.6,
+    "b_roi": 100.0,
+    "b_box": 100.0,
+    "c": 26.0,
+    "c_up": 26.0,
+    "c_prime": 0.0,
+    "d": 0.0,
+    "e": 49.7,
+    "gate_maker": true,
+    "gate_strict": true,
+    "gate_c_prime": false
+   },
+   "disc_1.2": {
+    "a_roi": 121.1,
+    "a_box": 93.3,
+    "b_roi": 100.0,
+    "b_box": 100.0,
+    "c": 26.9,
+    "c_up": 26.9,
+    "c_prime": 0.0,
+    "d": 0.0,
+    "e": 27.1,
+    "gate_maker": true,
+    "gate_strict": true,
+    "gate_c_prime": false
+   },
+   "disc_1.4": {
+    "a_roi": 151.7,
+    "a_box": 96.0,
+    "b_roi": 100.0,
+    "b_box": 100.0,
+    "c": 26.9,
+    "c_up": 26.9,
+    "c_prime": 0.0,
+    "d": 0.0,
+    "e": 9.3,
+    "gate_maker": true,
+    "gate_strict": true,
+    "gate_c_prime": false
+   },
+   "twotone_1.0": {
+    "a_roi": 82.8,
+    "a_box": 80.1,
+    "b_roi": 82.7,
+    "b_box": 82.1,
+    "c": 30.9,
+    "c_up": 30.9,
+    "c_prime": 14.3,
+    "d": 0.0,
+    "e": 49.7,
+    "gate_maker": true,
+    "gate_strict": true,
+    "gate_c_prime": true
+   }
+  },
+  "hit120": {
+   "ink_overlap_px_max": {
+    "left": 0,
+    "right": 0,
+    "up": 0,
+    "down": 0
+   },
+   "spill_cells_max": {
+    "left": 0.17,
+    "right": 0.17,
+    "up": 0.124,
+    "down": 0.086
+   },
+   "empty_from_ms": 250
+  },
+  "splash120": {
+   "ink_overlap_px_max": {
+    "left": 0,
+    "right": 0,
+    "up": 0,
+    "down": 0
+   },
+   "spill_cells_max": {
+    "left": 0.068,
+    "right": 0.068,
+    "up": 0.0,
+    "down": 0.0
+   },
+   "empty_from_ms": 291.6667
+  },
+  "a_roi_ge45_ms_on_120fps_grid": [
+   0,
+   208.3333
+  ]
+ },
+ "desk88_dpr2_boat13": {
+  "host": "desktop-picked.png",
+  "kind": "boat",
+  "match_err": 827.4,
+  "cell_capture_px": [
+   724,
+   322,
+   90,
+   82
+  ],
+  "cell_render_px": [
+   176.0,
+   160.4
+  ],
+  "render_dpr": 2.0,
+  "ink_px": {
+   "left": 4267,
+   "right": 4243,
+   "up": 2824,
+   "down": 4278
+  },
+  "ink_inset_cells": {
+   "left": 0.297,
+   "right": 0.292,
+   "up": 0.282,
+   "down": 0.251
+  },
+  "gfire_rows": [
+   {
+    "a_roi": 50.2,
+    "a_box": 50.2,
+    "b_roi": 59.3,
+    "b_box": 59.3,
+    "c": 31.9,
+    "c_up": 28.3,
+    "c_prime": 7.7,
+    "d": 0.0,
+    "e": 65.4,
+    "t": 20.8
+   },
+   {
+    "a_roi": 89.4,
+    "a_box": 72.2,
+    "b_roi": 52.7,
+    "b_box": 60.9,
+    "c": 40.3,
+    "c_up": 35.0,
+    "c_prime": 8.1,
+    "d": 0.0,
+    "e": 34.4,
+    "t": 62.5
+   },
+   {
+    "a_roi": 89.4,
+    "a_box": 72.2,
+    "b_roi": 52.7,
+    "b_box": 60.9,
+    "c": 40.3,
+    "c_up": 35.0,
+    "c_prime": 8.1,
+    "d": 0.0,
+    "e": 34.4,
+    "t": 104.2
+   },
+   {
+    "a_roi": 91.6,
+    "a_box": 76.8,
+    "b_roi": 1.1,
+    "b_box": 1.0,
+    "c": 57.9,
+    "c_up": 57.9,
+    "c_prime": 1.0,
+    "d": 0.0,
+    "e": 43.6,
+    "t": 145.8
+   },
+   {
+    "a_roi": 89.9,
+    "a_box": 75.7,
+    "b_roi": 0.8,
+    "b_box": 0.7,
+    "c": 46.4,
+    "c_up": 46.4,
+    "c_prime": 0.5,
+    "d": 0.0,
+    "e": 43.7,
+    "t": 187.5
+   },
+   {
+    "a_roi": 9.1,
+    "a_box": 9.0,
+    "b_roi": 0.0,
+    "b_box": 0.0,
+    "c": 0.0,
+    "c_up": 0.0,
+    "c_prime": 0.0,
+    "d": 0.0,
+    "e": 45.6,
+    "t": 229.2
+   },
+   {
+    "a_roi": 0.0,
+    "a_box": 0.0,
+    "b_roi": 0.0,
+    "b_box": 0.0,
+    "c": 0.0,
+    "c_up": 0.0,
+    "c_prime": 0.0,
+    "d": 0.0,
+    "e": 100.0,
+    "t": 270.8
+   },
+   {
+    "a_roi": 0.0,
+    "a_box": 0.0,
+    "b_roi": 0.0,
+    "b_box": 0.0,
+    "c": 0.0,
+    "c_up": 0.0,
+    "c_prime": 0.0,
+    "d": 0.0,
+    "e": 100.0,
+    "t": 292.5
+   }
+  ],
+  "verdict_maker_reading(a,b in ROI; c on either)": {
+   "pairs": [
+    0,
+    1
+   ],
+   "d": true,
+   "e": true,
+   "PASS": true
+  },
+  "verdict_strict(a,b in box; c on both)": {
+   "pairs": [
+    0,
+    1
+   ],
+   "d": true,
+   "e": true,
+   "PASS": true
+  },
+  "verdict_with_c_prime": false,
+  "controls": {
+   "disc_0.6": {
+    "a_roi": 28.8,
+    "a_box": 28.8,
+    "b_roi": 100.0,
+    "b_box": 100.0,
+    "c": 15.9,
+    "c_up": 15.9,
+    "c_prime": 0.0,
+    "d": 0.0,
+    "e": 81.8,
+    "gate_maker": false,
+    "gate_strict": false,
+    "gate_c_prime": false
+   },
+   "disc_0.8": {
+    "a_roi": 50.4,
+    "a_box": 50.4,
+    "b_roi": 100.0,
+    "b_box": 100.0,
+    "c": 23.7,
+    "c_up": 23.7,
+    "c_prime": 0.0,
+    "d": 0.0,
+    "e": 68.2,
+    "gate_maker": true,
+    "gate_strict": true,
+    "gate_c_prime": false
+   },
+   "disc_1.0": {
+    "a_roi": 81.8,
+    "a_box": 79.0,
+    "b_roi": 100.0,
+    "b_box": 100.0,
+    "c": 26.6,
+    "c_up": 26.6,
+    "c_prime": 0.0,
+    "d": 0.0,
+    "e": 49.7,
+    "gate_maker": true,
+    "gate_strict": true,
+    "gate_c_prime": false
+   },
+   "disc_1.2": {
+    "a_roi": 120.7,
+    "a_box": 92.9,
+    "b_roi": 100.0,
+    "b_box": 100.0,
+    "c": 27.6,
+    "c_up": 27.5,
+    "c_prime": 0.0,
+    "d": 0.0,
+    "e": 27.0,
+    "gate_maker": true,
+    "gate_strict": true,
+    "gate_c_prime": false
+   },
+   "disc_1.4": {
+    "a_roi": 149.9,
+    "a_box": 95.4,
+    "b_roi": 100.0,
+    "b_box": 100.0,
+    "c": 27.6,
+    "c_up": 27.5,
+    "c_prime": 0.0,
+    "d": 0.0,
+    "e": 10.0,
+    "gate_maker": true,
+    "gate_strict": true,
+    "gate_c_prime": false
+   },
+   "twotone_1.0": {
+    "a_roi": 82.4,
+    "a_box": 79.6,
+    "b_roi": 83.4,
+    "b_box": 82.8,
+    "c": 31.0,
+    "c_up": 31.0,
+    "c_prime": 13.7,
+    "d": 0.0,
+    "e": 49.7,
+    "gate_maker": true,
+    "gate_strict": true,
+    "gate_c_prime": true
+   }
+  },
+  "hit120": {
+   "ink_overlap_px_max": {
+    "left": 0,
+    "right": 0,
+    "up": 0,
+    "down": 0
+   },
+   "spill_cells_max": {
+    "left": 0.165,
+    "right": 0.17,
+    "up": 0.124,
+    "down": 0.092
+   },
+   "empty_from_ms": 250
+  },
+  "splash120": {
+   "ink_overlap_px_max": {
+    "left": 0,
+    "right": 0,
+    "up": 0,
+    "down": 0
+   },
+   "spill_cells_max": {
+    "left": 0.068,
+    "right": 0.068,
+    "up": 0.0,
+    "down": 0.0
+   },
+   "empty_from_ms": 291.6667
+  },
+  "a_roi_ge45_ms_on_120fps_grid": [
+   0,
+   208.3333
+  ]
+ },
+ "desk88_dpr2_raft21": {
+  "host": "desktop-picked.png",
+  "kind": "raft",
+  "match_err": 10.5,
+  "cell_capture_px": [
+   724,
+   413,
+   90,
+   81
+  ],
+  "cell_render_px": [
+   176.0,
+   158.4
+  ],
+  "render_dpr": 2.0,
+  "ink_px": {
+   "left": 5571,
+   "right": 5214,
+   "up": 911,
+   "down": 5389
+  },
+  "ink_inset_cells": {
+   "left": 0.258,
+   "right": 0.263,
+   "up": 0.254,
+   "down": 0.254
+  },
+  "gfire_rows": [
+   {
+    "a_roi": 40.8,
+    "a_box": 40.8,
+    "b_roi": 73.3,
+    "b_box": 73.3,
+    "c": 16.5,
+    "c_up": 10.1,
+    "c_prime": 13.1,
+    "d": 0.0,
+    "e": 65.0,
+    "t": 20.8
+   },
+   {
+    "a_roi": 79.4,
+    "a_box": 61.2,
+    "b_roi": 52.7,
+    "b_box": 62.8,
+    "c": 24.6,
+    "c_up": 16.6,
+    "c_prime": 8.5,
+    "d": 0.0,
+    "e": 33.8,
+    "t": 62.5
+   },
+   {
+    "a_roi": 79.4,
+    "a_box": 61.2,
+    "b_roi": 52.7,
+    "b_box": 62.8,
+    "c": 24.6,
+    "c_up": 16.6,
+    "c_prime": 8.5,
+    "d": 0.0,
+    "e": 33.8,
+    "t": 104.2
+   },
+   {
+    "a_roi": 91.4,
+    "a_box": 75.6,
+    "b_roi": 1.0,
+    "b_box": 0.9,
+    "c": 51.7,
+    "c_up": 51.7,
+    "c_prime": 0.6,
+    "d": 0.0,
+    "e": 43.3,
+    "t": 145.8
+   },
+   {
+    "a_roi": 89.7,
+    "a_box": 74.4,
+    "b_roi": 0.6,
+    "b_box": 0.5,
+    "c": 35.6,
+    "c_up": 35.6,
+    "c_prime": 0.2,
+    "d": 0.0,
+    "e": 43.5,
+    "t": 187.5
+   },
+   {
+    "a_roi": 1.7,
+    "a_box": 1.7,
+    "b_roi": 0.0,
+    "b_box": 0.0,
+    "c": 0.0,
+    "c_up": 0.0,
+    "c_prime": 0.0,
+    "d": 0.0,
+    "e": 46.1,
+    "t": 229.2
+   },
+   {
+    "a_roi": 0.0,
+    "a_box": 0.0,
+    "b_roi": 0.0,
+    "b_box": 0.0,
+    "c": 0.0,
+    "c_up": 0.0,
+    "c_prime": 0.0,
+    "d": 0.0,
+    "e": 100.0,
+    "t": 270.8
+   },
+   {
+    "a_roi": 0.0,
+    "a_box": 0.0,
+    "b_roi": 0.0,
+    "b_box": 0.0,
+    "c": 0.0,
+    "c_up": 0.0,
+    "c_prime": 0.0,
+    "d": 0.0,
+    "e": 100.0,
+    "t": 292.5
+   }
+  ],
+  "verdict_maker_reading(a,b in ROI; c on either)": {
+   "pairs": [
+    1
+   ],
+   "d": true,
+   "e": true,
+   "PASS": true
+  },
+  "verdict_strict(a,b in box; c on both)": {
+   "pairs": [
+    1
+   ],
+   "d": true,
+   "e": true,
+   "PASS": true
+  },
+  "verdict_with_c_prime": false,
+  "controls": {
+   "disc_0.6": {
+    "a_roi": 31.7,
+    "a_box": 31.7,
+    "b_roi": 100.0,
+    "b_box": 100.0,
+    "c": 13.3,
+    "c_up": 3.2,
+    "c_prime": 0.0,
+    "d": 0.0,
+    "e": 81.6,
+    "gate_maker": false,
+    "gate_strict": false,
+    "gate_c_prime": false
+   },
+   "disc_0.8": {
+    "a_roi": 55.3,
+    "a_box": 55.3,
+    "b_roi": 100.0,
+    "b_box": 100.0,
+    "c": 13.4,
+    "c_up": 3.3,
+    "c_prime": 0.0,
+    "d": 0.0,
+    "e": 67.9,
+    "gate_maker": true,
+    "gate_strict": true,
+    "gate_c_prime": false
+   },
+   "disc_1.0": {
+    "a_roi": 87.2,
+    "a_box": 83.8,
+    "b_roi": 100.0,
+    "b_box": 100.0,
+    "c": 13.4,
+    "c_up": 3.3,
+    "c_prime": 0.0,
+    "d": 0.0,
+    "e": 49.2,
+    "gate_maker": true,
+    "gate_strict": true,
+    "gate_c_prime": false
+   },
+   "disc_1.2": {
+    "a_roi": 126.4,
+    "a_box": 97.4,
+    "b_roi": 100.0,
+    "b_box": 100.0,
+    "c": 13.6,
+    "c_up": 3.5,
+    "c_prime": 0.0,
+    "d": 0.0,
+    "e": 26.4,
+    "gate_maker": true,
+    "gate_strict": true,
+    "gate_c_prime": false
+   },
+   "disc_1.4": {
+    "a_roi": 155.0,
+    "a_box": 99.7,
+    "b_roi": 100.0,
+    "b_box": 100.0,
+    "c": 13.6,
+    "c_up": 3.6,
+    "c_prime": 0.0,
+    "d": 0.0,
+    "e": 9.6,
+    "gate_maker": true,
+    "gate_strict": true,
+    "gate_c_prime": false
+   },
+   "twotone_1.0": {
+    "a_roi": 78.6,
+    "a_box": 75.3,
+    "b_roi": 93.3,
+    "b_box": 93.0,
+    "c": 9.0,
+    "c_up": 6.4,
+    "c_prime": 5.3,
+    "d": 0.0,
+    "e": 49.2,
+    "gate_maker": false,
+    "gate_strict": false,
+    "gate_c_prime": false
+   }
+  },
+  "hit120": {
+   "ink_overlap_px_max": {
+    "left": 0,
+    "right": 0,
+    "up": 0,
+    "down": 0
+   },
+   "spill_cells_max": {
+    "left": 0.165,
+    "right": 0.17,
+    "up": 0.131,
+    "down": 0.1
+   },
+   "empty_from_ms": 250
+  },
+  "splash120": {
+   "ink_overlap_px_max": {
+    "left": 0,
+    "right": 0,
+    "up": 0,
+    "down": 0
+   },
+   "spill_cells_max": {
+    "left": 0.068,
+    "right": 0.068,
+    "up": 0.0,
+    "down": 0.0
+   },
+   "empty_from_ms": 291.6667
+  },
+  "a_roi_ge45_ms_on_120fps_grid": [
+   50,
+   208.3333
+  ]
+ },
+ "phone60_dpr3_boat13": {
+  "host": "iphone14pro-picked.png",
+  "kind": "boat",
+  "match_err": 975.4,
+  "cell_capture_px": [
+   486,
+   565,
+   196,
+   178
+  ],
+  "cell_render_px": [
+   180.0,
+   163.5
+  ],
+  "render_dpr": 3.0,
+  "ink_px": {
+   "left": 4758,
+   "right": 4641,
+   "up": 3341,
+   "down": 5198
+  },
+  "ink_inset_cells": {
+   "left": 0.283,
+   "right": 0.278,
+   "up": 0.24,
+   "down": 0.222
+  },
+  "gfire_rows": [
+   {
+    "a_roi": 49.9,
+    "a_box": 49.9,
+    "b_roi": 58.8,
+    "b_box": 58.8,
+    "c": 32.8,
+    "c_up": 28.9,
+    "c_prime": 7.6,
+    "d": 0.0,
+    "e": 65.8,
+    "t": 20.8
+   },
+   {
+    "a_roi": 89.8,
+    "a_box": 73.1,
+    "b_roi": 53.4,
+    "b_box": 61.4,
+    "c": 44.2,
+    "c_up": 37.6,
+    "c_prime": 7.8,
+    "d": 0.0,
+    "e": 35.0,
+    "t": 62.5
+   },
+   {
+    "a_roi": 89.8,
+    "a_box": 73.1,
+    "b_roi": 53.4,
+    "b_box": 61.4,
+    "c": 44.2,
+    "c_up": 37.6,
+    "c_prime": 7.8,
+    "d": 0.0,
+    "e": 35.0,
+    "t": 104.2
+   },
+   {
+    "a_roi": 88.6,
+    "a_box": 75.9,
+    "b_roi": 1.2,
+    "b_box": 1.0,
+    "c": 57.2,
+    "c_up": 57.2,
+    "c_prime": 0.9,
+    "d": 0.0,
+    "e": 44.0,
+    "t": 145.8
+   },
+   {
+    "a_roi": 85.0,
+    "a_box": 74.3,
+    "b_roi": 0.8,
+    "b_box": 0.7,
+    "c": 46.3,
+    "c_up": 46.3,
+    "c_prime": 0.5,
+    "d": 0.0,
+    "e": 44.2,
+    "t": 187.5
+   },
+   {
+    "a_roi": 10.2,
+    "a_box": 10.2,
+    "b_roi": 0.0,
+    "b_box": 0.0,
+    "c": 0.0,
+    "c_up": 0.0,
+    "c_prime": 0.0,
+    "d": 0.0,
+    "e": 46.9,
+    "t": 229.2
+   },
+   {
+    "a_roi": 0.0,
+    "a_box": 0.0,
+    "b_roi": 0.0,
+    "b_box": 0.0,
+    "c": 0.0,
+    "c_up": 0.0,
+    "c_prime": 0.0,
+    "d": 0.0,
+    "e": 100.0,
+    "t": 270.8
+   },
+   {
+    "a_roi": 0.0,
+    "a_box": 0.0,
+    "b_roi": 0.0,
+    "b_box": 0.0,
+    "c": 0.0,
+    "c_up": 0.0,
+    "c_prime": 0.0,
+    "d": 0.0,
+    "e": 100.0,
+    "t": 292.5
+   }
+  ],
+  "verdict_maker_reading(a,b in ROI; c on either)": {
+   "pairs": [
+    0,
+    1
+   ],
+   "d": true,
+   "e": true,
+   "PASS": true
+  },
+  "verdict_strict(a,b in box; c on both)": {
+   "pairs": [
+    0,
+    1
+   ],
+   "d": true,
+   "e": true,
+   "PASS": true
+  },
+  "verdict_with_c_prime": false,
+  "controls": {
+   "disc_0.6": {
+    "a_roi": 28.2,
+    "a_box": 28.2,
+    "b_roi": 100.0,
+    "b_box": 100.0,
+    "c": 17.3,
+    "c_up": 17.3,
+    "c_prime": 0.0,
+    "d": 0.0,
+    "e": 82.1,
+    "gate_maker": false,
+    "gate_strict": false,
+    "gate_c_prime": false
+   },
+   "disc_0.8": {
+    "a_roi": 50.3,
+    "a_box": 50.3,
+    "b_roi": 100.0,
+    "b_box": 100.0,
+    "c": 26.4,
+    "c_up": 26.4,
+    "c_prime": 0.0,
+    "d": 0.0,
+    "e": 68.2,
+    "gate_maker": true,
+    "gate_strict": true,
+    "gate_c_prime": false
+   },
+   "disc_1.0": {
+    "a_roi": 81.3,
+    "a_box": 78.6,
+    "b_roi": 100.0,
+    "b_box": 100.0,
+    "c": 29.6,
+    "c_up": 29.4,
+    "c_prime": 0.0,
+    "d": 0.0,
+    "e": 50.1,
+    "gate_maker": true,
+    "gate_strict": true,
+    "gate_c_prime": false
+   },
+   "disc_1.2": {
+    "a_roi": 119.1,
+    "a_box": 92.3,
+    "b_roi": 100.0,
+    "b_box": 100.0,
+    "c": 32.4,
+    "c_up": 30.0,
+    "c_prime": 0.0,
+    "d": 0.0,
+    "e": 28.2,
+    "gate_maker": true,
+    "gate_strict": true,
+    "gate_c_prime": false
+   },
+   "disc_1.4": {
+    "a_roi": 150.3,
+    "a_box": 95.1,
+    "b_roi": 100.0,
+    "b_box": 100.0,
+    "c": 32.5,
+    "c_up": 30.0,
+    "c_prime": 0.0,
+    "d": 0.0,
+    "e": 10.1,
+    "gate_maker": true,
+    "gate_strict": true,
+    "gate_c_prime": false
+   },
+   "twotone_1.0": {
+    "a_roi": 81.7,
+    "a_box": 79.1,
+    "b_roi": 83.2,
+    "b_box": 82.6,
+    "c": 32.7,
+    "c_up": 32.4,
+    "c_prime": 13.7,
+    "d": 0.0,
+    "e": 50.1,
+    "gate_maker": true,
+    "gate_strict": true,
+    "gate_c_prime": true
+   }
+  },
+  "hit120": {
+   "ink_overlap_px_max": {
+    "left": 0,
+    "right": 0,
+    "up": 0,
+    "down": 0
+   },
+   "spill_cells_max": {
+    "left": 0.167,
+    "right": 0.167,
+    "up": 0.13,
+    "down": 0.093
+   },
+   "empty_from_ms": 250
+  },
+  "splash120": {
+   "ink_overlap_px_max": {
+    "left": 0,
+    "right": 0,
+    "up": 0,
+    "down": 0
+   },
+   "spill_cells_max": {
+    "left": 0.072,
+    "right": 0.072,
+    "up": 0.0,
+    "down": 0.0
+   },
+   "empty_from_ms": 291.6667
+  },
+  "a_roi_ge45_ms_on_120fps_grid": [
+   0,
+   208.3333
+  ]
+ },
+ "phone60_dpr3_raft18": {
+  "host": "iphone14pro-picked.png",
+  "kind": "raft",
+  "match_err": 13.1,
+  "cell_capture_px": [
+   487,
+   755,
+   195,
+   177
+  ],
+  "cell_render_px": [
+   180.0,
+   163.4
+  ],
+  "render_dpr": 3.0,
+  "ink_px": {
+   "left": 4091,
+   "right": 5107,
+   "up": 1260,
+   "down": 5891
+  },
+  "ink_inset_cells": {
+   "left": 0.3,
+   "right": 0.283,
+   "up": 0.246,
+   "down": 0.228
+  },
+  "gfire_rows": [
+   {
+    "a_roi": 38.6,
+    "a_box": 38.6,
+    "b_roi": 76.2,
+    "b_box": 76.2,
+    "c": 15.5,
+    "c_up": 9.3,
+    "c_prime": 11.6,
+    "d": 0.0,
+    "e": 65.7,
+    "t": 20.8
+   },
+   {
+    "a_roi": 76.4,
+    "a_box": 59.4,
+    "b_roi": 53.8,
+    "b_box": 64.1,
+    "c": 23.3,
+    "c_up": 16.1,
+    "c_prime": 7.4,
+    "d": 0.0,
+    "e": 35.0,
+    "t": 62.5
+   },
+   {
+    "a_roi": 76.4,
+    "a_box": 59.4,
+    "b_roi": 53.8,
+    "b_box": 64.1,
+    "c": 23.3,
+    "c_up": 16.1,
+    "c_prime": 7.4,
+    "d": 0.0,
+    "e": 35.0,
+    "t": 104.2
+   },
+   {
+    "a_roi": 90.0,
+    "a_box": 75.4,
+    "b_roi": 1.1,
+    "b_box": 0.9,
+    "c": 51.4,
+    "c_up": 51.3,
+    "c_prime": 0.6,
+    "d": 0.0,
+    "e": 44.3,
+    "t": 145.8
+   },
+   {
+    "a_roi": 88.3,
+    "a_box": 74.2,
+    "b_roi": 0.7,
+    "b_box": 0.5,
+    "c": 36.1,
+    "c_up": 36.1,
+    "c_prime": 0.2,
+    "d": 0.0,
+    "e": 44.5,
+    "t": 187.5
+   },
+   {
+    "a_roi": 2.6,
+    "a_box": 2.6,
+    "b_roi": 0.0,
+    "b_box": 0.0,
+    "c": 0.0,
+    "c_up": 0.0,
+    "c_prime": 0.0,
+    "d": 0.0,
+    "e": 47.0,
+    "t": 229.2
+   },
+   {
+    "a_roi": 0.0,
+    "a_box": 0.0,
+    "b_roi": 0.0,
+    "b_box": 0.0,
+    "c": 0.0,
+    "c_up": 0.0,
+    "c_prime": 0.0,
+    "d": 0.0,
+    "e": 100.0,
+    "t": 270.8
+   },
+   {
+    "a_roi": 0.0,
+    "a_box": 0.0,
+    "b_roi": 0.0,
+    "b_box": 0.0,
+    "c": 0.0,
+    "c_up": 0.0,
+    "c_prime": 0.0,
+    "d": 0.0,
+    "e": 100.0,
+    "t": 292.5
+   }
+  ],
+  "verdict_maker_reading(a,b in ROI; c on either)": {
+   "pairs": [
+    1
+   ],
+   "d": true,
+   "e": true,
+   "PASS": true
+  },
+  "verdict_strict(a,b in box; c on both)": {
+   "pairs": [
+    1
+   ],
+   "d": true,
+   "e": true,
+   "PASS": true
+  },
+  "verdict_with_c_prime": false,
+  "controls": {
+   "disc_0.6": {
+    "a_roi": 31.0,
+    "a_box": 31.0,
+    "b_roi": 100.0,
+    "b_box": 100.0,
+    "c": 17.6,
+    "c_up": 4.0,
+    "c_prime": 0.0,
+    "d": 0.0,
+    "e": 82.1,
+    "gate_maker": false,
+    "gate_strict": false,
+    "gate_c_prime": false
+   },
+   "disc_0.8": {
+    "a_roi": 55.0,
+    "a_box": 55.0,
+    "b_roi": 100.0,
+    "b_box": 100.0,
+    "c": 18.0,
+    "c_up": 4.4,
+    "c_prime": 0.0,
+    "d": 0.0,
+    "e": 68.2,
+    "gate_maker": true,
+    "gate_strict": true,
+    "gate_c_prime": false
+   },
+   "disc_1.0": {
+    "a_roi": 86.2,
+    "a_box": 83.5,
+    "b_roi": 100.0,
+    "b_box": 100.0,
+    "c": 18.0,
+    "c_up": 4.4,
+    "c_prime": 0.0,
+    "d": 0.0,
+    "e": 50.1,
+    "gate_maker": true,
+    "gate_strict": true,
+    "gate_c_prime": false
+   },
+   "disc_1.2": {
+    "a_roi": 124.1,
+    "a_box": 97.3,
+    "b_roi": 100.0,
+    "b_box": 100.0,
+    "c": 19.1,
+    "c_up": 5.5,
+    "c_prime": 0.0,
+    "d": 0.0,
+    "e": 28.2,
+    "gate_maker": true,
+    "gate_strict": true,
+    "gate_c_prime": false
+   },
+   "disc_1.4": {
+    "a_roi": 155.2,
+    "a_box": 100.0,
+    "b_roi": 100.0,
+    "b_box": 100.0,
+    "c": 19.8,
+    "c_up": 6.2,
+    "c_prime": 0.0,
+    "d": 0.0,
+    "e": 10.1,
+    "gate_maker": true,
+    "gate_strict": true,
+    "gate_c_prime": false
+   },
+   "twotone_1.0": {
+    "a_roi": 75.8,
+    "a_box": 73.1,
+    "b_roi": 95.7,
+    "b_box": 95.5,
+    "c": 9.9,
+    "c_up": 5.8,
+    "c_prime": 3.3,
+    "d": 0.0,
+    "e": 50.1,
+    "gate_maker": false,
+    "gate_strict": false,
+    "gate_c_prime": false
+   }
+  },
+  "hit120": {
+   "ink_overlap_px_max": {
+    "left": 0,
+    "right": 0,
+    "up": 0,
+    "down": 0
+   },
+   "spill_cells_max": {
+    "left": 0.167,
+    "right": 0.167,
+    "up": 0.13,
+    "down": 0.094
+   },
+   "empty_from_ms": 250
+  },
+  "splash120": {
+   "ink_overlap_px_max": {
+    "left": 0,
+    "right": 0,
+    "up": 0,
+    "down": 0
+   },
+   "spill_cells_max": {
+    "left": 0.072,
+    "right": 0.072,
+    "up": 0.0,
+    "down": 0.0
+   },
+   "empty_from_ms": 291.6667
+  },
+  "a_roi_ge45_ms_on_120fps_grid": [
+   50,
+   208.3333
+  ]
+ }
+}

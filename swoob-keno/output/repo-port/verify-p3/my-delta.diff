@@ -1,0 +1,2741 @@
+diff --git a/app/platform/components/casino/keno/KenoGame.recovery.test.tsx b/app/platform/components/casino/keno/KenoGame.recovery.test.tsx
+new file mode 100644
+index 000000000..9b7297e88
+--- /dev/null
++++ b/app/platform/components/casino/keno/KenoGame.recovery.test.tsx
+@@ -0,0 +1,154 @@
++// @vitest-environment jsdom
++import { act, type ReactNode, StrictMode } from "react";
++import { createRoot, type Root } from "react-dom/client";
++import { afterEach, beforeEach, expect, it, vi } from "vitest";
++import { originalsV3TestClient } from "@/lib/casino/originals-v3-test-client";
++import type { OriginalsV3SessionClient } from "@/lib/originals/session/session-v3-client.client";
++import type { VerifiedV3Spin } from "@/lib/originals/session/session-v3-client-verify.client";
++import {
++	honestSpin,
++	referenceRound,
++	testLane,
++	withPayout,
++} from "./keno-spin.test-support";
++import { KENO_REVIEW_COPY } from "./keno-usdc-transport";
++
++Object.defineProperty(globalThis, "IS_REACT_ACT_ENVIRONMENT", {
++	value: true,
++	configurable: true,
++});
++let sessionClient: OriginalsV3SessionClient;
++vi.mock("@/components/casino/OriginalsSessionEntry", () => ({
++	OriginalsSessionEntry: ({
++		children,
++	}: {
++		children: (client: OriginalsV3SessionClient) => ReactNode;
++	}) => children(sessionClient),
++}));
++
++let root: Root;
++let host: HTMLDivElement;
++beforeEach(() => {
++	host = document.createElement("div");
++	document.body.appendChild(host);
++	root = createRoot(host);
++});
++afterEach(() => {
++	act(() => root.unmount());
++	host.remove();
++});
++
++const { s } = testLane();
++const PARAMS = { risk: "low" as const, picks: [2, 5, 8, 13, 21] };
++const STAKE = 1_000_000n;
++
++/** A seed whose reference round pays, so the recovered payout line names a real amount. */
++function payingClientSeed(): Uint8Array {
++	for (let i = 0; i < 5_000; i++) {
++		const c = new Uint8Array(32).fill(0x44);
++		new DataView(c.buffer).setUint32(0, i);
++		if (referenceRound(s, c, 1n, PARAMS, STAKE).payoutMicro > 0n) return c;
++	}
++	throw new Error("no paying seed");
++}
++const CLIENT_SEED = payingClientSeed();
++const SPIN = honestSpin({
++	s,
++	params: PARAMS,
++	stakeMicro: STAKE,
++	nonce: 1n,
++	clientSeed: CLIENT_SEED,
++});
++const pendingIntent = (gameCode = "keno") => ({ ...SPIN.intent, gameCode });
++
++/** retryPendingSpin as the session client runs it: the game's check runs before acknowledgement. */
++function retryAnswering(spin: typeof SPIN) {
++	return vi.fn(
++		async (verify: (result: VerifiedV3Spin) => void | Promise<void>) => {
++			// SAFETY: the keno check reads only the fields KenoVerifiedSpin declares.
++			const full = spin as unknown as VerifiedV3Spin;
++			await verify(full);
++			return full;
++		},
++	);
++}
++
++const usd = (micro: bigint) => `$${(Number(micro) / 1_000_000).toFixed(2)}`;
++
++it("recovers a pending keno intent after reload, replays it and settles, once under StrictMode", async () => {
++	const pendingSpinIntent = vi.fn(async () => pendingIntent());
++	const retryPendingSpin = retryAnswering(SPIN);
++	sessionClient = originalsV3TestClient({
++		pendingSpinIntent,
++		retryPendingSpin,
++		getBalanceMicro: () => 1_000_000n,
++	});
++	const { KenoGame } = await import("./KenoGame");
++	await act(async () => {
++		root.render(
++			<StrictMode>
++				<KenoGame />
++			</StrictMode>,
++		);
++	});
++	expect(pendingSpinIntent).toHaveBeenCalledTimes(1);
++	expect(retryPendingSpin).toHaveBeenCalledTimes(1);
++	const payout = referenceRound(s, CLIENT_SEED, 1n, PARAMS, STAKE).payoutMicro;
++	expect(host.textContent).toContain(
++		`Previous round recovered. Payout: ${usd(payout)}.`,
++	);
++	expect(host.querySelector("[data-keno-stage]")).not.toBeNull();
++});
++
++it("refuses a pending intent that belongs to another game and never retries it", async () => {
++	const retryPendingSpin = retryAnswering(SPIN);
++	sessionClient = originalsV3TestClient({
++		pendingSpinIntent: vi.fn(async () => pendingIntent("yureii")),
++		retryPendingSpin,
++		getBalanceMicro: () => 1_000_000n,
++	});
++	const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
++	const { KenoGame } = await import("./KenoGame");
++	await act(async () => {
++		root.render(<KenoGame />);
++	});
++	expect(retryPendingSpin).not.toHaveBeenCalled();
++	expect(host.textContent).toContain(
++		"Return to the game with your pending round, or close this session.",
++	);
++	expect(host.querySelector("[data-keno-stage]")).toBeNull();
++	warn.mockRestore();
++});
++
++it("halts recovery when the recovered receipt differs from the replay", async () => {
++	sessionClient = originalsV3TestClient({
++		pendingSpinIntent: vi.fn(async () => pendingIntent()),
++		retryPendingSpin: retryAnswering(
++			withPayout(SPIN, SPIN.receipt.fields.payoutMicro + 1n),
++		),
++		getBalanceMicro: () => 1_000_000n,
++	});
++	const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
++	const { KenoGame } = await import("./KenoGame");
++	await act(async () => {
++		root.render(<KenoGame />);
++	});
++	expect(host.textContent).toContain(KENO_REVIEW_COPY);
++	expect(host.textContent).not.toContain("Previous round recovered");
++	expect(host.querySelector("[data-keno-stage]")).toBeNull();
++	warn.mockRestore();
++});
++
++it("goes straight to the stage with no notice when no round is pending", async () => {
++	sessionClient = originalsV3TestClient({
++		pendingSpinIntent: vi.fn(async () => null),
++		getBalanceMicro: () => 1_000_000n,
++	});
++	const { KenoGame } = await import("./KenoGame");
++	await act(async () => {
++		root.render(<KenoGame />);
++	});
++	expect(host.querySelector("[data-keno-stage]")).not.toBeNull();
++	expect(host.textContent).not.toContain("Checking your last round");
++	expect(host.textContent).not.toContain("Previous round recovered");
++});
+diff --git a/app/platform/components/casino/keno/KenoGame.tsx b/app/platform/components/casino/keno/KenoGame.tsx
+new file mode 100644
+index 000000000..f0be3aaae
+--- /dev/null
++++ b/app/platform/components/casino/keno/KenoGame.tsx
+@@ -0,0 +1,187 @@
++"use client";
++
++import { useEffect, useMemo, useState } from "react";
++import {
++	STAGE_LOADER_LINE,
++	StageLoaderFace,
++} from "@/components/casino/detail/StageLoader";
++import { OriginalsSessionEntry } from "@/components/casino/OriginalsSessionEntry";
++import { Button } from "@/ds/primitives/Button";
++import type { KenoRisk } from "@/lib/casino/keno/keno-math";
++import {
++	playerErrorCopy,
++	reportPlayerErrorDiagnostic,
++} from "@/lib/casino/player-error-copy";
++import { reportGameBoardFirstPaint } from "@/lib/originals/first-paint";
++import { formatUsdMicro } from "@/lib/originals/session/session-usdc-format";
++import type { OriginalsV3SessionClient } from "@/lib/originals/session/session-v3-client.client";
++import {
++	createKenoFairCheck,
++	type KenoFairCheck,
++	kenoFairCheckLane,
++} from "./keno-fair-check";
++import {
++	createKenoPracticeSeeds,
++	createKenoPracticeTransport,
++} from "./keno-practice-seeds";
++import { resumeKenoRound } from "./keno-recovery";
++import type { KenoRoundTransport } from "./keno-round-transport";
++import type { KenoStakeLimits } from "./keno-stake-limits";
++import { createKenoUsdcTransport } from "./keno-usdc-transport";
++import { useKenoStakeLimits } from "./use-keno-stake-limits";
++
++/** The row the table opens on until the stage (phase 4) lets the player choose. */
++const OPENING_ROW: { readonly risk: KenoRisk; readonly picks: number } = {
++	risk: "classic",
++	picks: 1,
++};
++
++/**
++ * Where phase 4 mounts the keno scene. It receives everything the scene needs and draws
++ * nothing of its own yet: no art, no iframe.
++ */
++function KenoStageSlot(props: {
++	readonly transport: KenoRoundTransport;
++	readonly stakeLimits?: KenoStakeLimits;
++	readonly fairCheck?: KenoFairCheck | null;
++	readonly hostMarksPractice?: boolean;
++}) {
++	return (
++		<section
++			aria-label="Keno board"
++			className="h-full min-h-0"
++			data-keno-stage=""
++			data-currency={props.transport.currency}
++			data-max-live-stake={
++				props.stakeLimits?.maxLiveStakeMicro?.toString() ?? undefined
++			}
++			data-commit={props.fairCheck?.commitHex ?? undefined}
++			data-host-marks-practice={props.hostMarksPractice ? "" : undefined}
++		/>
++	);
++}
++
++export function KenoGame() {
++	return (
++		<OriginalsSessionEntry
++			gameCode="keno"
++			onFirstPaint={reportGameBoardFirstPaint}
++			practice={<KenoPracticeGame />}
++			demo={<KenoPracticeGame hostMarksPractice />}
++		>
++			{(client) => <KenoUsdcGame client={client} />}
++		</OriginalsSessionEntry>
++	);
++}
++
++function KenoUsdcGame({ client }: { client: OriginalsV3SessionClient }) {
++	const [ready, setReady] = useState(false);
++	const [error, setError] = useState<string | null>(null);
++	const [recovered, setRecovered] = useState<string | null>(null);
++	const [retry, setRetry] = useState(0);
++	// Null while nothing is known to be owed: the loader says only its own line.
++	const [checkingText, setCheckingText] = useState<string | null>(null);
++	// The commit is captured from the open terms as soon as the lane is bound (F1).
++	const fairCheck = useMemo(() => {
++		const lane = client.boundLane();
++		return lane === null ? null : createKenoFairCheck(kenoFairCheckLane(lane));
++	}, [client]);
++	const transport = useMemo(
++		() =>
++			createKenoUsdcTransport(
++				client,
++				fairCheck === null ? {} : { onVerifiedRound: fairCheck.record },
++			),
++		[client, fairCheck],
++	);
++	const stakeLimits = useKenoStakeLimits(OPENING_ROW.risk, OPENING_ROW.picks);
++	useEffect(() => {
++		let alive = true;
++		setReady(false);
++		setError(null);
++		setCheckingText(retry === 0 ? null : "Retrying your pending round…");
++		const flight = resumeKenoRound(client, fairCheck?.record);
++		void flight.pending.then((owed) => {
++			if (owed && alive && retry === 0)
++				setCheckingText("Checking your last round…");
++		});
++		void flight.done
++			.then((result) => {
++				if (result !== null && alive)
++					setRecovered(
++						`Previous round recovered. Payout: ${formatUsdMicro(result.spin.receipt.fields.payoutMicro)}.`,
++					);
++				if (alive) setReady(true);
++			})
++			.catch((cause: unknown) => {
++				reportPlayerErrorDiagnostic("keno round recovery", cause);
++				if (alive)
++					setError(
++						playerErrorCopy(cause, "We could not restore your last round."),
++					);
++			});
++		return () => {
++			alive = false;
++		};
++	}, [client, fairCheck, retry]);
++	if (!ready && error === null)
++		return (
++			<div className="relative h-full min-h-0" data-keno-recovery="">
++				<StageLoaderFace message={checkingText ?? STAGE_LOADER_LINE} />
++			</div>
++		);
++	if (!ready)
++		return (
++			<div className="flex h-full flex-col items-center justify-center gap-4 bg-[#061d25] p-6 text-white">
++				<p role="status">{error}</p>
++				<Button
++					presentation="bare"
++					type="button"
++					className="rounded-lg border border-white/30 px-4 py-2"
++					onClick={() => setRetry((value) => value + 1)}
++				>
++					Retry recovery
++				</Button>
++			</div>
++		);
++	return (
++		<div className="flex h-full min-h-0 flex-col">
++			{recovered !== null && (
++				<p
++					role="status"
++					className="bg-[#061d25] px-3 py-2 text-sm text-amber-100"
++				>
++					{recovered}
++				</p>
++			)}
++			<div className="min-h-0 flex-1">
++				<KenoStageSlot
++					transport={transport}
++					stakeLimits={stakeLimits}
++					fairCheck={fairCheck}
++				/>
++			</div>
++		</div>
++	);
++}
++
++/**
++ * Practice is a separate transport and never reads or writes the money ledger. It is also
++ * the keno demo: credits held in memory, no network call, no OP and no engagement event.
++ */
++export function KenoPracticeGame({
++	hostMarksPractice = false,
++}: {
++	readonly hostMarksPractice?: boolean;
++}) {
++	const transport = useMemo(
++		() => createKenoPracticeTransport(() => createKenoPracticeSeeds(window)),
++		[],
++	);
++	return (
++		<KenoStageSlot
++			transport={transport}
++			hostMarksPractice={hostMarksPractice}
++		/>
++	);
++}
+diff --git a/app/platform/components/casino/keno/keno-fair-check.test.ts b/app/platform/components/casino/keno/keno-fair-check.test.ts
+new file mode 100644
+index 000000000..2dd40bef1
+--- /dev/null
++++ b/app/platform/components/casino/keno/keno-fair-check.test.ts
+@@ -0,0 +1,189 @@
++/**
++ * Fair Check over a closed keno lane (PLAN H F1): the commit is known at open, and after close
++ * the revealed r re-derives every round. The must-fail is a server that played one round from a
++ * DIFFERENT seed, consistently enough that the live replay accepted it.
++ */
++import { describe, expect, it } from "vitest";
++import type { KenoParams } from "@/lib/originals/keno-game-contract";
++import { bytesToHex } from "@/lib/originals/session/session-bytes";
++import {
++	createKenoFairCheck,
++	kenoFairCheckLane,
++	kenoRevealedR,
++} from "./keno-fair-check";
++import { clientSeedOf, honestSpin, testLane } from "./keno-spin.test-support";
++import {
++	createKenoUsdcTransport,
++	type KenoSessionPort,
++	type KenoVerifiedSpin,
++} from "./keno-usdc-transport";
++
++const lane = testLane(21);
++const ROUNDS: readonly { params: KenoParams; stake: bigint }[] = [
++	{ params: { risk: "classic", picks: [5] }, stake: 100_000n },
++	{
++		params: { risk: "low", picks: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
++		stake: 1_000_000n,
++	},
++	{ params: { risk: "medium", picks: [11, 22, 33] }, stake: 500_000n },
++	{ params: { risk: "high", picks: [0, 39] }, stake: 2_000_000n },
++];
++
++const paramsFrom = (bytes: Uint8Array): KenoParams => {
++	const risks = ["classic", "low", "medium", "high"] as const;
++	const risk = risks[bytes[1] ?? -1];
++	if (risk === undefined) throw new Error("bad risk byte");
++	return { risk, picks: Array.from(bytes.subarray(3)) };
++};
++
++/** Plays ROUNDS through the real transport; `seedOf(nonce)` is the s the server uses. */
++async function playLane(seedOf: (nonce: bigint) => Uint8Array) {
++	const fair = createKenoFairCheck(
++		kenoFairCheckLane({
++			sessionId: lane.sessionId,
++			walletAddress: lane.walletAddress,
++			commit: lane.commit,
++		}),
++	);
++	let nonce = 0n;
++	const port: KenoSessionPort = {
++		getBalanceMicro: () => 1n,
++		async spin(input) {
++			nonce += 1n;
++			const verified: KenoVerifiedSpin = honestSpin({
++				s: seedOf(nonce),
++				params: paramsFrom(input.params),
++				stakeMicro: input.stakeMicro,
++				nonce,
++				clientSeed: clientSeedOf(Number(nonce)),
++				sessionId: lane.sessionId,
++			});
++			await input.verifyOutcome(verified);
++			return verified;
++		},
++	};
++	const transport = createKenoUsdcTransport(port, {
++		onVerifiedRound: fair.record,
++	});
++	for (const round of ROUNDS)
++		await transport.play({
++			risk: round.params.risk,
++			picks: round.params.picks,
++			stakeMicro: round.stake,
++		});
++	return fair;
++}
++
++describe("keno Fair Check", () => {
++	it("exposes the session commit before any round", async () => {
++		const fair = createKenoFairCheck(
++			kenoFairCheckLane({
++				sessionId: lane.sessionId,
++				walletAddress: lane.walletAddress,
++				commit: lane.commit,
++			}),
++		);
++		expect(fair.commitHex).toBe(bytesToHex(lane.commit));
++		expect(fair.records()).toEqual([]);
++	});
++
++	it("verifies every round of a closed lane from the revealed r", async () => {
++		const fair = await playLane(() => lane.s);
++		expect(fair.records()).toHaveLength(4);
++		const result = fair.verify(lane.r, 4n);
++		expect(result.commitMatches).toBe(true);
++		expect(result.rounds).toEqual([
++			{ nonce: 1n, verdict: "ok" },
++			{ nonce: 2n, verdict: "ok" },
++			{ nonce: 3n, verdict: "ok" },
++			{ nonce: 4n, verdict: "ok" },
++		]);
++		expect(result.unrecordedNonces).toEqual([]);
++		expect(result.allRecordedRoundsOk).toBe(true);
++	});
++
++	it("MUST-FAIL: one round forged from another seed is caught after close", async () => {
++		const other = testLane(77).s;
++		const fair = await playLane((nonce) => (nonce === 3n ? other : lane.s));
++		const result = fair.verify(lane.r, 4n);
++		expect(result.commitMatches).toBe(true);
++		expect(result.rounds.map((r) => r.verdict)).toEqual([
++			"ok",
++			"ok",
++			"seed_mismatch",
++			"ok",
++		]);
++		expect(result.allRecordedRoundsOk).toBe(false);
++	});
++
++	it("MUST-FAIL: an r that does not open the commit fails the whole lane", async () => {
++		const fair = await playLane(() => lane.s);
++		const result = fair.verify(new Uint8Array(32).fill(99), 4n);
++		expect(result.commitMatches).toBe(false);
++		expect(result.allRecordedRoundsOk).toBe(false);
++	});
++
++	it("MUST-FAIL: a recorded payout that the revealed seed does not produce", async () => {
++		const fair = await playLane(() => lane.s);
++		const [first] = fair.records();
++		if (first === undefined) throw new Error("no record");
++		const forged = {
++			...first,
++			receiptPayoutMicro: first.receiptPayoutMicro + 1n,
++		};
++		const { verifyKenoClosedLane } = await import("./keno-fair-check");
++		const result = verifyKenoClosedLane({
++			lane: kenoFairCheckLane({
++				sessionId: lane.sessionId,
++				walletAddress: lane.walletAddress,
++				commit: lane.commit,
++			}),
++			r: lane.r,
++			records: [forged, ...fair.records().slice(1)],
++		});
++		expect(result.rounds[0]?.verdict).toBe("payout_mismatch");
++		expect(result.allRecordedRoundsOk).toBe(false);
++	});
++
++	it("lists spin nonces this device never recorded instead of passing them", async () => {
++		const fair = await playLane(() => lane.s);
++		expect(fair.verify(lane.r, 6n).unrecordedNonces).toEqual([5n, 6n]);
++	});
++
++	it("refuses a second record of one nonce with different evidence", async () => {
++		const fair = await playLane(() => lane.s);
++		const spin = honestSpin({
++			s: testLane(5).s,
++			params: { risk: "classic", picks: [5] },
++			stakeMicro: 100_000n,
++			nonce: 1n,
++			clientSeed: clientSeedOf(1),
++		});
++		expect(() =>
++			fair.record(spin, {
++				risk: "classic",
++				picks: [5],
++				stakeMicro: "100000",
++				drawn: [],
++				hitNumbers: [],
++				hits: 0,
++				multiplierBps: "0",
++				payoutMicro: "0",
++				openingBalanceMicro: "0",
++				balanceMicro: "0",
++				nonce: "1",
++			}),
++		).toThrow(/different evidence/);
++	});
++
++	it("reads r from a lane status only once the lane is closed", () => {
++		const r64 = Buffer.from(lane.r).toString("base64");
++		expect(kenoRevealedR({ state: "open", revealedRBase64: r64 })).toBeNull();
++		expect(
++			kenoRevealedR({ state: "closed", revealedRBase64: null }),
++		).toBeNull();
++		expect(kenoRevealedR({ state: "closed", revealedRBase64: r64 })).toEqual(
++			lane.r,
++		);
++	});
++});
+diff --git a/app/platform/components/casino/keno/keno-fair-check.ts b/app/platform/components/casino/keno/keno-fair-check.ts
+new file mode 100644
+index 000000000..485091934
+--- /dev/null
++++ b/app/platform/components/casino/keno/keno-fair-check.ts
+@@ -0,0 +1,250 @@
++/**
++ * Fair Check data for SWOOB KENO (Domain A, pure; PLAN H F1). No UI: phase 4 mounts it.
++ *
++ * F1: the session commit is shown the moment the lane opens, and every round is verified
++ * once the lane closes. Nothing here says "hash ok" for a round on its own word.
++ *
++ * REVEAL PATH (traced, not invented):
++ *   - the server puts r in the lane status only when the lane state is "closed"
++ *     (lib/originals/session/net-session-v3-lifecycle.server.ts:599-605, wire field
++ *     `revealedRBase64`, session-v3-http-contract.ts:91);
++ *   - the client parses it (session-v3-client-json.client.ts:179) and verifyV3LaneStatus
++ *     refuses a status whose r does not hash to the lane's commit
++ *     (session-v3-client-verify.client.ts:157-166);
++ *   - client.status() / client.ownedStatus(laneId) return that status.
++ *   s = deriveSessionSeed(r, sessionId, player) (session-seed.ts) and commit = sha256(s).
++ *
++ * This module re-derives all of it itself: it checks sha256(s) against the commit it
++ * captured at open, recomputes every recorded round's seed_n = spinOutcomeSeed(s, clientSeed,
++ * nonce), then the draw and the payout through kenoGameContract.resolvePayout and
++ * kenoResolveRound, and compares them with what the round showed and what its signed receipt
++ * paid. A round is recorded on this device as it is verified (keno-usdc-transport.ts,
++ * recovery); rounds the lane holds that this device never saw are listed, not guessed.
++ */
++import { PublicKey } from "@solana/web3.js";
++import {
++	KENO_GAME_CODE,
++	kenoGameContract,
++	kenoResolveRound,
++} from "@/lib/originals/keno-game-contract";
++import { bytesEqual, bytesToHex } from "@/lib/originals/session/session-bytes";
++import type { BetIntent } from "@/lib/originals/session/session-intent";
++import {
++	deriveSessionSeed,
++	sessionCommit,
++	spinOutcomeSeed,
++} from "@/lib/originals/session/session-seed";
++import { decodeSessionBase64 } from "@/lib/originals/session/session-v3-open.client";
++import type { KenoPlaybackRound } from "./keno-round-transport";
++import type { KenoVerifiedSpin } from "./keno-usdc-transport";
++
++export interface KenoFairCheckLane {
++	readonly sessionId: bigint;
++	/** The player's wallet public key, 32 bytes. */
++	readonly player: Uint8Array;
++	/** sha256(s), signed into the open terms before any wager. */
++	readonly commit: Uint8Array;
++}
++
++/** What one round claimed while the lane was open. */
++export interface KenoFairRecord {
++	readonly intent: BetIntent;
++	readonly outcomeSeed: Uint8Array;
++	readonly receiptPayoutMicro: bigint;
++	/** The draw the stage was given, in order. */
++	readonly drawn: readonly number[];
++}
++
++export type KenoRoundVerdict =
++	| { readonly nonce: bigint; readonly verdict: "ok" }
++	| {
++			readonly nonce: bigint;
++			readonly verdict:
++				| "seed_mismatch"
++				| "draw_mismatch"
++				| "payout_mismatch"
++				| "invalid_round";
++			readonly detail: string;
++	  };
++
++export interface KenoFairCheckResult {
++	/** sha256(deriveSessionSeed(r)) equals the commit captured at open. */
++	readonly commitMatches: boolean;
++	readonly rounds: readonly KenoRoundVerdict[];
++	/** Spin nonces the lane signed that this device holds no keno record for. */
++	readonly unrecordedNonces: readonly bigint[];
++	/** True only when the commit matches and every recorded round is "ok". */
++	readonly allRecordedRoundsOk: boolean;
++}
++
++const playerKey = (walletAddress: string): Uint8Array => {
++	const parsed = new PublicKey(walletAddress);
++	if (parsed.toBase58() !== walletAddress)
++		throw new Error("noncanonical wallet address");
++	return parsed.toBytes();
++};
++
++/** The Fair Check identity of a bound lane (client.boundLane()). */
++export function kenoFairCheckLane(lane: {
++	readonly sessionId: bigint;
++	readonly walletAddress: string;
++	readonly commit: Uint8Array;
++}): KenoFairCheckLane {
++	if (lane.commit.length !== 32)
++		throw new Error("lane commit must be 32 bytes");
++	return {
++		sessionId: lane.sessionId,
++		player: playerKey(lane.walletAddress),
++		commit: Uint8Array.from(lane.commit),
++	};
++}
++
++/** r from a lane status, only once the lane is closed; null before that. */
++export function kenoRevealedR(status: {
++	readonly state: string;
++	readonly revealedRBase64: string | null;
++}): Uint8Array | null {
++	if (status.state !== "closed" || status.revealedRBase64 === null) return null;
++	return decodeSessionBase64(status.revealedRBase64, 32);
++}
++
++function verifyRound(
++	s: Uint8Array,
++	lane: KenoFairCheckLane,
++	record: KenoFairRecord,
++): KenoRoundVerdict {
++	const { intent } = record;
++	const nonce = intent.nonce;
++	let expectedPayout: bigint;
++	let expectedDrawn: readonly number[];
++	try {
++		if (
++			intent.gameCode !== KENO_GAME_CODE ||
++			!bytesEqual(intent.rulesHash, kenoGameContract.rulesHash) ||
++			intent.sessionId !== lane.sessionId
++		)
++			throw new Error("round is not a keno round of this lane");
++		const params = kenoGameContract.decodeParams(intent.params);
++		const seed = spinOutcomeSeed(s, intent.clientSeed, nonce);
++		if (!bytesEqual(seed, record.outcomeSeed))
++			return {
++				nonce,
++				verdict: "seed_mismatch",
++				detail: `seed_n ${bytesToHex(seed)} differs from the shown ${bytesToHex(record.outcomeSeed)}`,
++			};
++		expectedDrawn = kenoResolveRound({
++			s,
++			clientSeed: intent.clientSeed,
++			nonce,
++			params,
++		}).drawn;
++		expectedPayout = kenoGameContract.resolvePayout({
++			s,
++			clientSeed: intent.clientSeed,
++			nonce,
++			params,
++			stakeMicro: intent.stakeMicro,
++		});
++	} catch (error) {
++		return {
++			nonce,
++			verdict: "invalid_round",
++			detail: error instanceof Error ? error.message : "unreadable round",
++		};
++	}
++	if (
++		expectedDrawn.length !== record.drawn.length ||
++		expectedDrawn.some((n, i) => record.drawn[i] !== n)
++	)
++		return {
++			nonce,
++			verdict: "draw_mismatch",
++			detail: `draw ${expectedDrawn.join(",")} differs from the shown ${record.drawn.join(",")}`,
++		};
++	if (expectedPayout !== record.receiptPayoutMicro)
++		return {
++			nonce,
++			verdict: "payout_mismatch",
++			detail: `payout ${expectedPayout} differs from the receipt ${record.receiptPayoutMicro}`,
++		};
++	return { nonce, verdict: "ok" };
++}
++
++/**
++ * Verify a closed lane from its revealed r. `lastSpinNonce`, when given (the close receipt's
++ * nonce minus one), lists every spin nonce 1..lastSpinNonce this device has no record for.
++ */
++export function verifyKenoClosedLane(args: {
++	readonly lane: KenoFairCheckLane;
++	readonly r: Uint8Array;
++	readonly records: readonly KenoFairRecord[];
++	readonly lastSpinNonce?: bigint;
++}): KenoFairCheckResult {
++	const s = deriveSessionSeed({
++		r: args.r,
++		sessionId: args.lane.sessionId,
++		player: args.lane.player,
++	});
++	const commitMatches = bytesEqual(sessionCommit(s), args.lane.commit);
++	const ordered = [...args.records].sort((a, b) =>
++		a.intent.nonce < b.intent.nonce
++			? -1
++			: a.intent.nonce > b.intent.nonce
++				? 1
++				: 0,
++	);
++	const rounds = ordered.map((record) => verifyRound(s, args.lane, record));
++	const seen = new Set(ordered.map((record) => record.intent.nonce));
++	const unrecordedNonces: bigint[] = [];
++	if (args.lastSpinNonce !== undefined)
++		for (let n = 1n; n <= args.lastSpinNonce; n++)
++			if (!seen.has(n)) unrecordedNonces.push(n);
++	return {
++		commitMatches,
++		rounds,
++		unrecordedNonces,
++		allRecordedRoundsOk:
++			commitMatches && rounds.every((round) => round.verdict === "ok"),
++	};
++}
++
++export interface KenoFairCheck {
++	/** Lowercase hex of the session commit, available from the moment the lane opens. */
++	readonly commitHex: string;
++	/** Record a verified round; a second record for one nonce must say the same thing. */
++	record(spin: KenoVerifiedSpin, playback: KenoPlaybackRound): void;
++	records(): readonly KenoFairRecord[];
++	verify(r: Uint8Array, lastSpinNonce?: bigint): KenoFairCheckResult;
++}
++
++export function createKenoFairCheck(lane: KenoFairCheckLane): KenoFairCheck {
++	const byNonce = new Map<bigint, KenoFairRecord>();
++	return {
++		commitHex: bytesToHex(lane.commit),
++		record(spin, playback) {
++			const next: KenoFairRecord = {
++				intent: spin.intent,
++				outcomeSeed: Uint8Array.from(spin.outcomeSeed),
++				receiptPayoutMicro: spin.receipt.fields.payoutMicro,
++				drawn: [...playback.drawn],
++			};
++			const prior = byNonce.get(spin.intent.nonce);
++			if (
++				prior !== undefined &&
++				(!bytesEqual(prior.outcomeSeed, next.outcomeSeed) ||
++					prior.receiptPayoutMicro !== next.receiptPayoutMicro ||
++					!bytesEqual(prior.intent.clientSeed, next.intent.clientSeed))
++			)
++				throw new Error("keno round recorded twice with different evidence");
++			byNonce.set(spin.intent.nonce, next);
++		},
++		records: () => [...byNonce.values()],
++		verify: (r, lastSpinNonce) =>
++			verifyKenoClosedLane({
++				lane,
++				r,
++				records: [...byNonce.values()],
++				...(lastSpinNonce === undefined ? {} : { lastSpinNonce }),
++			}),
++	};
++}
+diff --git a/app/platform/components/casino/keno/keno-practice-seeds.test.ts b/app/platform/components/casino/keno/keno-practice-seeds.test.ts
+new file mode 100644
+index 000000000..33306969c
+--- /dev/null
++++ b/app/platform/components/casino/keno/keno-practice-seeds.test.ts
+@@ -0,0 +1,105 @@
++import { describe, expect, it } from "vitest";
++import { refCell, refDraw } from "@/lib/originals/keno-reference.test-support";
++import { bytesToHex } from "@/lib/originals/session/session-bytes";
++import {
++	createKenoPracticeSeeds,
++	createKenoPracticeTransport,
++	KENO_PRACTICE_SHORT_COPY,
++	KENO_PRACTICE_UNAVAILABLE_COPY,
++	kenoPracticeSeedAt,
++} from "./keno-practice-seeds";
++
++/** A secure context whose random source always fills the same bytes. */
++const fixedContext = (fill: number) => ({
++	isSecureContext: true,
++	crypto: {
++		getRandomValues<T extends ArrayBufferView | null>(array: T): T {
++			if (array !== null)
++				new Uint8Array(array.buffer, array.byteOffset, array.byteLength).fill(
++					fill,
++				);
++			return array;
++		},
++	} as Pick<Crypto, "getRandomValues">,
++});
++
++const WAGER = {
++	risk: "medium" as const,
++	picks: [7, 3, 22, 31],
++	stakeMicro: 1_000_000n,
++};
++
++describe("keno practice seeds", () => {
++	it("are deterministic under one prefix and differ by sequence and prefix", () => {
++		const a = createKenoPracticeSeeds(fixedContext(9));
++		const b = createKenoPracticeSeeds(fixedContext(9));
++		const c = createKenoPracticeSeeds(fixedContext(10));
++		const seqA = [a(), a(), a()];
++		const seqB = [b(), b(), b()];
++		expect(seqA).toEqual(seqB);
++		expect(seqA[0]).toEqual(kenoPracticeSeedAt("09".repeat(16), 1n));
++		expect(bytesToHex(seqA[0]?.outcomeSeed ?? new Uint8Array())).not.toBe(
++			bytesToHex(seqA[1]?.outcomeSeed ?? new Uint8Array()),
++		);
++		expect(c()).not.toEqual(seqA[0]);
++	});
++
++	it("refuse an insecure context or a missing random source", () => {
++		expect(() =>
++			createKenoPracticeSeeds({ ...fixedContext(1), isSecureContext: false }),
++		).toThrow(KENO_PRACTICE_UNAVAILABLE_COPY);
++		expect(() => createKenoPracticeSeeds({ isSecureContext: true })).toThrow(
++			KENO_PRACTICE_UNAVAILABLE_COPY,
++		);
++	});
++});
++
++describe("keno practice transport", () => {
++	it("plays the contract draw and pay table on its local seeds, identically on replay", async () => {
++		const one = createKenoPracticeTransport(() =>
++			createKenoPracticeSeeds(fixedContext(4)),
++		);
++		const two = createKenoPracticeTransport(() =>
++			createKenoPracticeSeeds(fixedContext(4)),
++		);
++		const roundsOne = [];
++		const roundsTwo = [];
++		for (let i = 0; i < 25; i++) {
++			roundsOne.push(await one.play(WAGER));
++			roundsTwo.push(await two.play(WAGER));
++		}
++		expect(roundsOne).toEqual(roundsTwo);
++		// every round equals the independent reference draw and frozen-source cell
++		let credits = 1_000_000_000n;
++		for (const [i, round] of roundsOne.entries()) {
++			const seed = kenoPracticeSeedAt("04".repeat(16), BigInt(i + 1));
++			const drawn = refDraw(
++				bytesToHex(seed.outcomeSeed),
++				bytesToHex(seed.clientSeed),
++				[3, 7, 22, 31],
++			);
++			expect(round.drawn).toEqual(drawn);
++			const hits = drawn.filter((n) => [3, 7, 22, 31].includes(n)).length;
++			const payout = (1_000_000n * refCell("medium", 4, hits)) / 10_000n;
++			expect(round.payoutMicro).toBe(payout.toString());
++			credits = credits - 1_000_000n + payout;
++			expect(round.balanceMicro).toBe(credits.toString());
++			expect(round.nonce).toBeNull();
++		}
++		expect(one.currency).toBe("practice");
++		expect(one.balanceMicro()).toBe(credits.toString());
++	});
++
++	it("refuses a stake above the practice credits and touches no seed for it", async () => {
++		let made = 0;
++		const transport = createKenoPracticeTransport(() => {
++			made += 1;
++			return createKenoPracticeSeeds(fixedContext(2));
++		}, 50_000n);
++		await expect(
++			transport.play({ ...WAGER, stakeMicro: 100_000n }),
++		).rejects.toThrow(KENO_PRACTICE_SHORT_COPY);
++		expect(made).toBe(0);
++		expect(transport.balanceMicro()).toBe("50000");
++	});
++});
+diff --git a/app/platform/components/casino/keno/keno-practice-seeds.ts b/app/platform/components/casino/keno/keno-practice-seeds.ts
+new file mode 100644
+index 000000000..a14cde71a
+--- /dev/null
++++ b/app/platform/components/casino/keno/keno-practice-seeds.ts
+@@ -0,0 +1,111 @@
++/**
++ * Practice and demo play for SWOOB KENO (Domain C; never reads or writes the money ledger).
++ *
++ * A practice round runs the SAME draw and pay table as a USDC round:
++ * kenoPayoutFromOutcomeSeed from keno-game-contract.ts, fed with local seeds instead of a
++ * session's seed_n. The seeds are a deterministic sequence under one random 16-byte prefix
++ * drawn from the browser's secure random source, as the Yureii practice seeds are, so a
++ * practice run is reproducible from its prefix and no practice round ever touches a
++ * real-money seed.
++ */
++import { sha256 } from "@noble/hashes/sha2";
++import { kenoPayoutFromOutcomeSeed } from "@/lib/originals/keno-game-contract";
++import { asciiBytes, bytesToHex } from "@/lib/originals/session/session-bytes";
++import {
++	type KenoRoundTransport,
++	kenoPlayback,
++	kenoWagerParams,
++} from "./keno-round-transport";
++
++interface PracticeEntropyContext {
++	readonly isSecureContext: boolean;
++	readonly crypto?: Pick<Crypto, "getRandomValues">;
++}
++
++export interface KenoPracticeSeed {
++	/** Stands in for seed_n. */
++	readonly outcomeSeed: Uint8Array;
++	readonly clientSeed: Uint8Array;
++}
++
++export const KENO_PRACTICE_UNAVAILABLE_COPY =
++	"Secure randomness is unavailable. Reload in a secure browser to play.";
++export const KENO_PRACTICE_SHORT_COPY = "Not enough practice credits.";
++
++/** Practice credits a fresh practice or demo table starts with (1,000.00). */
++export const KENO_PRACTICE_START_MICRO = 1_000_000_000n;
++
++/** The n-th practice seed pair under a prefix; pure, so a run replays from its prefix. */
++export function kenoPracticeSeedAt(
++	prefixHex: string,
++	sequence: bigint,
++): KenoPracticeSeed {
++	if (!/^[0-9a-f]{32}$/u.test(prefixHex) || sequence < 1n)
++		throw new Error("keno practice seed inputs are malformed");
++	const label = `${prefixHex}:${sequence.toString(10)}`;
++	return {
++		outcomeSeed: sha256(asciiBytes(`keno-practice-outcome:${label}`)),
++		clientSeed: sha256(asciiBytes(`keno-practice-client:${label}`)),
++	};
++}
++
++/** Practice-only entropy. Real-money rounds keep their canonical session seed. */
++export function createKenoPracticeSeeds(
++	context: PracticeEntropyContext,
++): () => KenoPracticeSeed {
++	if (
++		!context.isSecureContext ||
++		typeof context.crypto?.getRandomValues !== "function"
++	)
++		throw new Error(KENO_PRACTICE_UNAVAILABLE_COPY);
++	const bytes = new Uint8Array(16);
++	try {
++		context.crypto.getRandomValues(bytes);
++	} catch {
++		throw new Error(KENO_PRACTICE_UNAVAILABLE_COPY);
++	}
++	const prefixHex = bytesToHex(bytes);
++	let sequence = 0n;
++	return () => kenoPracticeSeedAt(prefixHex, ++sequence);
++}
++
++/**
++ * The practice and demo transport: credits held in memory, no network call, no OP and no
++ * engagement event. The seed source is created on the first round, so a server render
++ * never touches window.crypto.
++ */
++export function createKenoPracticeTransport(
++	seedSource: () => () => KenoPracticeSeed,
++	startingCreditsMicro: bigint = KENO_PRACTICE_START_MICRO,
++): KenoRoundTransport {
++	let credits = startingCreditsMicro;
++	let next: (() => KenoPracticeSeed) | null = null;
++	return {
++		currency: "practice",
++		balanceMicro: () => credits.toString(),
++		async play(wager) {
++			const params = kenoWagerParams(wager);
++			const stakeMicro = wager.stakeMicro;
++			if (credits < stakeMicro) throw new Error(KENO_PRACTICE_SHORT_COPY);
++			next ??= seedSource();
++			const seed = next();
++			const { round, payoutMicro } = kenoPayoutFromOutcomeSeed({
++				outcomeSeed: seed.outcomeSeed,
++				clientSeed: seed.clientSeed,
++				params,
++				stakeMicro,
++			});
++			const opening = credits - stakeMicro;
++			credits = opening + payoutMicro;
++			return kenoPlayback({
++				params,
++				round,
++				stakeMicro,
++				payoutMicro,
++				openingBalanceMicro: opening,
++				balanceMicro: credits,
++				nonce: null,
++			});
++		},
++	};
++}
+diff --git a/app/platform/components/casino/keno/keno-recovery.ts b/app/platform/components/casino/keno/keno-recovery.ts
+new file mode 100644
+index 000000000..52031189f
+--- /dev/null
++++ b/app/platform/components/casino/keno/keno-recovery.ts
+@@ -0,0 +1,81 @@
++/**
++ * Recovery of a signed keno round that is still owed after a reload (Domain A).
++ *
++ * The session client keeps the exact signed request in this device's key store until the
++ * server's receipt is verified. On mount the game asks `pendingSpinIntent` (no network)
++ * whether one is owed; if it is a keno intent it calls `retryPendingSpin`, which re-sends the
++ * SAME signed bytes (the server answers a committed round as a replay, never a second
++ * stake) and runs the keno replay check before it acknowledges. A pending intent of another
++ * game is refused here: only that game can show and verify its own round.
++ */
++import { PlayerFacingError } from "@/lib/casino/player-error-copy";
++import { KENO_GAME_CODE } from "@/lib/originals/keno-game-contract";
++import type { OriginalsV3SessionClient } from "@/lib/originals/session/session-v3-client.client";
++import type { VerifiedV3Spin } from "@/lib/originals/session/session-v3-client-verify.client";
++import type { KenoPlaybackRound } from "./keno-round-transport";
++import {
++	type KenoVerifiedRoundSink,
++	kenoPlaybackFromVerifiedSpin,
++} from "./keno-usdc-transport";
++
++export const KENO_FOREIGN_PENDING_COPY =
++	"Return to the game with your pending round, or close this session.";
++
++export type KenoRecoveryClient = Pick<
++	OriginalsV3SessionClient,
++	"pendingSpinIntent" | "retryPendingSpin"
++>;
++
++export interface KenoRecovered {
++	readonly spin: VerifiedV3Spin;
++	readonly playback: KenoPlaybackRound;
++}
++
++/**
++ * One recovery per session client. `pending` answers from the local key store whether a
++ * signed round is still owed; `done` settles once that round is replayed and verified, or
++ * at once with null when there is none.
++ */
++export interface KenoRecoveryFlight {
++	readonly pending: Promise<boolean>;
++	readonly done: Promise<KenoRecovered | null>;
++}
++
++/** React can replay mount effects while the first signed recovery is still in flight. */
++const recoveryFlights = new WeakMap<KenoRecoveryClient, KenoRecoveryFlight>();
++
++export function resumeKenoRound(
++	client: KenoRecoveryClient,
++	onVerifiedRound?: KenoVerifiedRoundSink,
++): KenoRecoveryFlight {
++	const existing = recoveryFlights.get(client);
++	if (existing !== undefined) return existing;
++	const intent = client.pendingSpinIntent();
++	const pending = intent.then(
++		(value) => value !== null,
++		() => false,
++	);
++	const done = (async (): Promise<KenoRecovered | null> => {
++		const pendingIntent = await intent;
++		if (pendingIntent === null) return null;
++		if (pendingIntent.gameCode !== KENO_GAME_CODE)
++			throw new PlayerFacingError(KENO_FOREIGN_PENDING_COPY);
++		let playback: KenoPlaybackRound | null = null;
++		const spin = await client.retryPendingSpin((verified) => {
++			const replayed = kenoPlaybackFromVerifiedSpin(verified);
++			playback = replayed;
++			onVerifiedRound?.(verified, replayed);
++		});
++		if (spin === null) return null;
++		if (playback === null)
++			throw new Error("keno recovery acknowledged an unverified round");
++		return { spin, playback };
++	})();
++	const flight: KenoRecoveryFlight = { pending, done };
++	recoveryFlights.set(client, flight);
++	const clear = () => {
++		if (recoveryFlights.get(client) === flight) recoveryFlights.delete(client);
++	};
++	void done.then(clear, clear);
++	return flight;
++}
+diff --git a/app/platform/components/casino/keno/keno-round-transport.ts b/app/platform/components/casino/keno/keno-round-transport.ts
+new file mode 100644
+index 000000000..17bb718ad
+--- /dev/null
++++ b/app/platform/components/casino/keno/keno-round-transport.ts
+@@ -0,0 +1,80 @@
++/**
++ * The one round seam between the keno host and its stage (Domain C over Domain A input).
++ *
++ * Practice, demo and USDC play all answer `play(wager)` with a KenoPlaybackRound rebuilt
++ * from the round's seed through keno-game-contract.ts; the stage (phase 4) only animates it
++ * and never computes an outcome. Board numbers are 0-based, as in the contract params.
++ */
++import type { KenoRisk } from "@/lib/casino/keno/keno-math";
++import {
++	type KenoParams,
++	type KenoRound,
++	kenoValidParams,
++} from "@/lib/originals/keno-game-contract";
++
++export interface KenoWager {
++	readonly risk: KenoRisk;
++	/** 1..10 distinct 0-based board numbers, in any order; the params carry them sorted. */
++	readonly picks: readonly number[];
++	/** One rung of WAGER_LADDER (KENO_WAGER_LADDER_MICRO). */
++	readonly stakeMicro: bigint;
++}
++
++export interface KenoPlaybackRound {
++	readonly risk: KenoRisk;
++	/** Sorted ascending, as signed. */
++	readonly picks: readonly number[];
++	readonly stakeMicro: string;
++	/** The 10 drawn numbers in draw order. */
++	readonly drawn: readonly number[];
++	/** The picks that were drawn, in draw order. */
++	readonly hitNumbers: readonly number[];
++	readonly hits: number;
++	readonly multiplierBps: string;
++	readonly payoutMicro: string;
++	/** Balance after the stake debit, before the payout. */
++	readonly openingBalanceMicro: string;
++	readonly balanceMicro: string;
++	/** The session nonce of a USDC round; null in practice and demo. */
++	readonly nonce: string | null;
++}
++
++export interface KenoRoundTransport {
++	readonly currency: "USDC" | "practice";
++	balanceMicro(): string | null;
++	play(wager: KenoWager): Promise<KenoPlaybackRound>;
++}
++
++/** Canonical contract params for a wager: picks sorted, then the contract's own checks. */
++export function kenoWagerParams(wager: KenoWager): KenoParams {
++	return kenoValidParams({
++		risk: wager.risk,
++		picks: Array.from(wager.picks).sort((a, b) => a - b),
++	});
++}
++
++/** The stage's view of a resolved round; money fields come from the caller. */
++export function kenoPlayback(args: {
++	readonly params: KenoParams;
++	readonly round: KenoRound;
++	readonly stakeMicro: bigint;
++	readonly payoutMicro: bigint;
++	readonly openingBalanceMicro: bigint;
++	readonly balanceMicro: bigint;
++	readonly nonce: bigint | null;
++}): KenoPlaybackRound {
++	const picked = new Set(args.params.picks);
++	return {
++		risk: args.params.risk,
++		picks: [...args.params.picks],
++		stakeMicro: args.stakeMicro.toString(),
++		drawn: [...args.round.drawn],
++		hitNumbers: args.round.drawn.filter((n) => picked.has(n)),
++		hits: args.round.hits,
++		multiplierBps: args.round.multiplierBps.toString(),
++		payoutMicro: args.payoutMicro.toString(),
++		openingBalanceMicro: args.openingBalanceMicro.toString(),
++		balanceMicro: args.balanceMicro.toString(),
++		nonce: args.nonce === null ? null : args.nonce.toString(),
++	};
++}
+diff --git a/app/platform/components/casino/keno/keno-spin.test-support.ts b/app/platform/components/casino/keno/keno-spin.test-support.ts
+new file mode 100644
+index 000000000..974048dd5
+--- /dev/null
++++ b/app/platform/components/casino/keno/keno-spin.test-support.ts
+@@ -0,0 +1,147 @@
++/**
++ * Test-only: verified keno spins as the shared session client hands them over, built by an
++ * honest server from a session seed s. Every expected payout comes from the independent
++ * node:crypto reference (keno-reference.test-support.ts), never from the production resolver.
++ */
++import { PublicKey } from "@solana/web3.js";
++import type { KenoParams } from "@/lib/originals/keno-game-contract";
++import { kenoGameContract } from "@/lib/originals/keno-game-contract";
++import {
++	refDraw,
++	refPayout,
++	refSeedHex,
++} from "@/lib/originals/keno-reference.test-support";
++import { hexToBytes } from "@/lib/originals/session/session-bytes";
++import {
++	deriveSessionSeed,
++	sessionCommit,
++} from "@/lib/originals/session/session-seed";
++import type { KenoVerifiedSpin } from "./keno-usdc-transport";
++
++export const TEST_SESSION_ID = 9n;
++
++/** A lane identity: r, the wallet, s and the commit, as the open terms would carry them. */
++export function testLane(fill = 11) {
++	const r = new Uint8Array(32).fill(fill);
++	const playerBytes = new Uint8Array(32).fill(fill + 1);
++	const walletAddress = new PublicKey(playerBytes).toBase58();
++	const s = deriveSessionSeed({
++		r,
++		sessionId: TEST_SESSION_ID,
++		player: playerBytes,
++	});
++	return {
++		r,
++		walletAddress,
++		s,
++		commit: sessionCommit(s),
++		sessionId: TEST_SESSION_ID,
++	};
++}
++
++export function clientSeedOf(i: number): Uint8Array {
++	const c = new Uint8Array(32).fill(0x5a);
++	new DataView(c.buffer).setUint32(0, i);
++	return c;
++}
++
++/** The reference round for (s, clientSeed, nonce, params): draw and payout. */
++export function referenceRound(
++	s: Uint8Array,
++	clientSeed: Uint8Array,
++	nonce: bigint,
++	params: KenoParams,
++	stakeMicro: bigint,
++) {
++	const seedHex = refSeedHex(s, clientSeed, nonce);
++	return {
++		seedHex,
++		drawn: refDraw(
++			seedHex,
++			Buffer.from(clientSeed).toString("hex"),
++			params.picks,
++		),
++		payoutMicro: refPayout(s, clientSeed, nonce, params, stakeMicro),
++	};
++}
++
++/** What an honest server answers for this intent; `balanceBefore` is the pre-spin balance. */
++export function honestSpin(args: {
++	readonly s: Uint8Array;
++	readonly params: KenoParams;
++	readonly stakeMicro: bigint;
++	readonly nonce: bigint;
++	readonly clientSeed: Uint8Array;
++	readonly balanceBefore?: bigint;
++	readonly sessionId?: bigint;
++}): KenoVerifiedSpin {
++	const ref = referenceRound(
++		args.s,
++		args.clientSeed,
++		args.nonce,
++		args.params,
++		args.stakeMicro,
++	);
++	const opening = (args.balanceBefore ?? 100_000_000n) - args.stakeMicro;
++	const closing = opening + ref.payoutMicro;
++	return {
++		intent: {
++			sessionId: args.sessionId ?? TEST_SESSION_ID,
++			nonce: args.nonce,
++			gameCode: "keno",
++			rulesHash: kenoGameContract.rulesHash,
++			params: kenoGameContract.encodeParams(args.params),
++			stakeMicro: args.stakeMicro,
++			clientSeed: args.clientSeed,
++		},
++		// The shared client verifies the real signatures; these fixtures test the keno boundary.
++		receipt: {
++			body: new Uint8Array(193),
++			signature: new Uint8Array(64),
++			fields: {
++				kind: 1,
++				sessionId: args.sessionId ?? TEST_SESSION_ID,
++				nonce: args.nonce,
++				balanceMicro: closing,
++				stakeMicro: args.stakeMicro,
++				payoutMicro: ref.payoutMicro,
++				prevHash: new Uint8Array(32),
++				intentHash: new Uint8Array(32),
++				commit: new Uint8Array(32),
++				aux: new Uint8Array(32),
++			},
++		},
++		outcomeSeed: hexToBytes(ref.seedHex, 32, "outcome seed"),
++		openingBalanceMicro: opening,
++		closingBalanceMicro: closing,
++	};
++}
++
++/** The same spin with some signed spin-receipt fields replaced. */
++export function withReceiptFields(
++	spin: KenoVerifiedSpin,
++	patch: {
++		readonly payoutMicro?: bigint;
++		readonly balanceMicro?: bigint;
++		readonly stakeMicro?: bigint;
++	},
++): KenoVerifiedSpin {
++	const fields = spin.receipt.fields;
++	if (fields.kind !== 1) throw new Error("fixture is not a spin receipt");
++	return {
++		...spin,
++		receipt: { ...spin.receipt, fields: { ...fields, ...patch } },
++	};
++}
++
++/** The same spin with its signed payout changed (and the balances kept self-consistent). */
++export function withPayout(
++	spin: KenoVerifiedSpin,
++	payoutMicro: bigint,
++): KenoVerifiedSpin {
++	const closing = spin.openingBalanceMicro + payoutMicro;
++	return {
++		...withReceiptFields(spin, { payoutMicro, balanceMicro: closing }),
++		closingBalanceMicro: closing,
++	};
++}
+diff --git a/app/platform/components/casino/keno/keno-stake-limits.test.ts b/app/platform/components/casino/keno/keno-stake-limits.test.ts
+new file mode 100644
+index 000000000..79bd714c2
+--- /dev/null
++++ b/app/platform/components/casino/keno/keno-stake-limits.test.ts
+@@ -0,0 +1,146 @@
++/**
++ * Keno ladder greying, cross-checked against the server's own catalog quote: a rung is live
++ * exactly when the server would admit it on a ledger lane under the same cap (refuse policy:
++ * the whole gross must fit; shared 10 USDC stake ceiling).
++ */
++import { afterEach, beforeEach, describe, expect, it } from "vitest";
++import {
++	KENO_RISKS,
++	KENO_WAGER_LADDER_MICRO,
++	type KenoRisk,
++} from "@/lib/casino/keno/keno-math";
++import {
++	KENO_GAME_CODE,
++	kenoGameContract,
++} from "@/lib/originals/keno-game-contract";
++import { ORIGINALS_MAX_STAKE_MICRO } from "@/lib/originals/round-cap/round-cap-terms";
++import { v3SingleShotGame } from "@/lib/originals/session/session-v3-game-catalog.server";
++import { kenoStakeLimits, kenoWagerAllowed } from "./keno-stake-limits";
++
++const USD = 1_000_000n;
++const live = (limits: ReturnType<typeof kenoStakeLimits>) =>
++	limits.rungs.filter((r) => r.state === "live").map((r) => r.stakeMicro);
++const picksOf = (n: number) => Array.from({ length: n }, (_, i) => i);
++
++let saved: string | undefined;
++beforeEach(() => {
++	saved = process.env.REAL_OP_ORIGINALS_KENO;
++	process.env.REAL_OP_ORIGINALS_KENO = "1";
++});
++afterEach(() => {
++	if (saved === undefined) delete process.env.REAL_OP_ORIGINALS_KENO;
++	else process.env.REAL_OP_ORIGINALS_KENO = saved;
++});
++
++/** The server's quote gross for a rung, through the registered v3 catalog entry. */
++function quoteGross(risk: KenoRisk, n: number, stakeMicro: bigint): bigint {
++	const game = v3SingleShotGame(KENO_GAME_CODE);
++	if (game === null) throw new Error("keno is not registered");
++	return game.quote({
++		sessionId: 1n,
++		nonce: 1n,
++		gameCode: KENO_GAME_CODE,
++		rulesHash: kenoGameContract.rulesHash,
++		params: kenoGameContract.encodeParams({ risk, picks: picksOf(n) }),
++		stakeMicro,
++		clientSeed: new Uint8Array(32),
++	}).maxPayoutMicro;
++}
++
++describe("keno stake limits", () => {
++	it("greys every 1000x rung the cover cannot back (5,000 USDC cap: 0.10 to 5.00 live)", () => {
++		for (const risk of ["low", "medium", "high"] as const)
++			for (const n of [9, 10]) {
++				const limits = kenoStakeLimits(5_000n * USD, { risk, picks: n });
++				expect(live(limits)).toEqual([
++					100_000n,
++					250_000n,
++					500_000n,
++					1_000_000n,
++					2_000_000n,
++					5_000_000n,
++				]);
++				expect(limits.maxLiveStakeMicro).toBe(5_000_000n);
++				const byStake = new Map(
++					limits.rungs.map((r) => [r.stakeMicro, r.state]),
++				);
++				expect(byStake.get(10_000_000n)).toBe("cover");
++				expect(byStake.get(25_000_000n)).toBe("stake_max");
++				expect(byStake.get(100_000_000n)).toBe("stake_max");
++			}
++	});
++
++	it("a 1000x row under a 4,999.99 USDC cap offers only up to 2.00", () => {
++		const limits = kenoStakeLimits(4_999_990_000n, {
++			risk: "high",
++			picks: 10,
++		});
++		expect(limits.maxLiveStakeMicro).toBe(2_000_000n);
++	});
++
++	it("no rung above the shared 10 USDC ceiling is ever live, whatever the cap", () => {
++		for (const risk of KENO_RISKS)
++			for (let n = 1; n <= 10; n++) {
++				const limits = kenoStakeLimits(10n ** 15n, { risk, picks: n });
++				expect(live(limits).every((s) => s <= ORIGINALS_MAX_STAKE_MICRO)).toBe(
++					true,
++				);
++				expect(limits.maxLiveStakeMicro).toBe(10_000_000n);
++			}
++	});
++
++	it("live exactly when the server quote fits the cap, on every row, rung and four caps", () => {
++		let compared = 0;
++		for (const cap of [1n * USD, 386n * USD, 5_000n * USD, 10_000n * USD])
++			for (const risk of KENO_RISKS)
++				for (let n = 1; n <= 10; n++) {
++					const limits = kenoStakeLimits(cap, { risk, picks: n });
++					for (const rung of limits.rungs) {
++						const serverAdmits =
++							rung.stakeMicro <= ORIGINALS_MAX_STAKE_MICRO &&
++							quoteGross(risk, n, rung.stakeMicro) <= cap;
++						expect(rung.state === "live").toBe(serverAdmits);
++						compared += 1;
++					}
++				}
++		expect(compared).toBe(4 * 4 * 10 * KENO_WAGER_LADDER_MICRO.length);
++	});
++
++	it("fails closed with no cap, and stays quiet while the first read is loading", () => {
++		expect(
++			kenoStakeLimits(null, { risk: "classic", picks: 1 }).rungs.every(
++				(r) => r.state === "unavailable",
++			),
++		).toBe(true);
++		const loading = kenoStakeLimits(null, { risk: "classic", picks: 1 }, true);
++		expect(loading.rungs.every((r) => r.state === "loading")).toBe(true);
++		expect(loading.maxLiveStakeMicro).toBeNull();
++		expect(
++			kenoStakeLimits(0n, { risk: "classic", picks: 1 }).maxLiveStakeMicro,
++		).toBeNull();
++	});
++
++	it("kenoWagerAllowed accepts only a live rung of the same row", () => {
++		const limits = kenoStakeLimits(5_000n * USD, { risk: "low", picks: 10 });
++		const picks = picksOf(10);
++		expect(
++			kenoWagerAllowed(limits, { risk: "low", picks, stakeMicro: 5_000_000n }),
++		).toBe(true);
++		expect(
++			kenoWagerAllowed(limits, { risk: "low", picks, stakeMicro: 10_000_000n }),
++		).toBe(false);
++		expect(
++			kenoWagerAllowed(limits, { risk: "high", picks, stakeMicro: 100_000n }),
++		).toBe(false);
++		expect(
++			kenoWagerAllowed(limits, {
++				risk: "low",
++				picks: picksOf(9),
++				stakeMicro: 100_000n,
++			}),
++		).toBe(false);
++		expect(
++			kenoWagerAllowed(limits, { risk: "low", picks, stakeMicro: 150_000n }),
++		).toBe(false);
++	});
++});
+diff --git a/app/platform/components/casino/keno/keno-stake-limits.ts b/app/platform/components/casino/keno/keno-stake-limits.ts
+new file mode 100644
+index 000000000..e4a9a333d
+--- /dev/null
++++ b/app/platform/components/casino/keno/keno-stake-limits.ts
+@@ -0,0 +1,111 @@
++/**
++ * Pre-click stake limits for SWOOB KENO (Domain C over Domain A input).
++ *
++ * Keno is registered with payoutPolicy "refuse" (PLAN H F3: no max-win cap): the server
++ * refuses a wager whose WHOLE gross maximum, stake x top cell of the (risk, picks) row,
++ * does not fit the payout cap, and refuses any stake above the shared 10 USDC ceiling. So
++ * the ladder offers a rung only when
++ *   rung <= ORIGINALS_MAX_STAKE_MICRO   and   rung x maxMultiplierBps / 10_000 <= cap,
++ * which is the "fixed" sizing of deriveStakeClamp (cap x 10_000 / maxMultiplierBps). On the
++ * ladder this is exact: every rung is a multiple of 100_000 micro, so rung x bps / 10_000
++ * has no remainder and the floor in the server's quote cannot admit a rung this refuses.
++ *
++ * The maximum multiplier is the contract's own (stakeClampMultiplierBps -> keno
++ * kenoRowMaxMultiplierBps), never a copy. The chain-anchored lane's Kelly cap
++ * (E x edge / 4, net-session-admission-math.ts:181) needs the pool's effective balance, which
++ * the browser does not receive; there the server refusal ("spin_cap") stays the binding
++ * control, as it is for every game. The ledger lane, which the cap read serves, has no
++ * Kelly term.
++ */
++import type { KenoRisk } from "@/lib/casino/keno/keno-math";
++import { KENO_WAGER_LADDER_MICRO } from "@/lib/casino/keno/keno-math";
++import { ORIGINALS_MAX_STAKE_MICRO } from "@/lib/originals/round-cap/round-cap-terms";
++import {
++	deriveStakeClamp,
++	STAKE_CLAMP_LOADING,
++	type StakeClamp,
++	stakeAllowed,
++} from "@/lib/originals/stake-clamp/stake-clamp";
++import { stakeClampMultiplierBps } from "@/lib/originals/stake-clamp/stake-clamp-multiplier";
++
++/** WAGER_LADDER, 0.10 to 100.00 USDC. */
++export const KENO_LADDER: readonly bigint[] = KENO_WAGER_LADDER_MICRO;
++
++export type KenoRungState =
++	/** The cover backs the whole gross and the stake is under the shared ceiling. */
++	| "live"
++	/** The payout cap cannot back stake x top cell. */
++	| "cover"
++	/** Above the shared 10 USDC stake ceiling (server: stake_above_max). */
++	| "stake_max"
++	/** No valid cap, or an unknown row: nothing is offered. */
++	| "unavailable"
++	/** Before the first cap read answers: nothing is offered, nothing is announced. */
++	| "loading";
++
++export interface KenoRungLimit {
++	readonly stakeMicro: bigint;
++	readonly state: KenoRungState;
++}
++
++export interface KenoStakeLimits {
++	readonly risk: KenoRisk;
++	readonly picks: number;
++	readonly clamp: StakeClamp;
++	readonly rungs: readonly KenoRungLimit[];
++	/** The largest live rung, or null when no rung is live. */
++	readonly maxLiveStakeMicro: bigint | null;
++}
++
++export function kenoStakeLimits(
++	payoutCapMicro: bigint | null,
++	row: { readonly risk: KenoRisk; readonly picks: number },
++	loading = false,
++): KenoStakeLimits {
++	const maxBps = stakeClampMultiplierBps({
++		game: "keno",
++		risk: row.risk,
++		picks: row.picks,
++	});
++	const clamp =
++		loading && payoutCapMicro === null
++			? STAKE_CLAMP_LOADING
++			: deriveStakeClamp(payoutCapMicro, maxBps, "fixed");
++	const rungs = KENO_LADDER.map((stakeMicro): KenoRungLimit => {
++		if (clamp.kind !== "capped")
++			return {
++				stakeMicro,
++				state: clamp.loading === true ? "loading" : "unavailable",
++			};
++		if (stakeMicro > ORIGINALS_MAX_STAKE_MICRO)
++			return { stakeMicro, state: "stake_max" };
++		if (!stakeAllowed(clamp, stakeMicro)) return { stakeMicro, state: "cover" };
++		return { stakeMicro, state: "live" };
++	});
++	let maxLiveStakeMicro: bigint | null = null;
++	for (const rung of rungs)
++		if (rung.state === "live") maxLiveStakeMicro = rung.stakeMicro;
++	return {
++		risk: row.risk,
++		picks: row.picks,
++		clamp,
++		rungs,
++		maxLiveStakeMicro,
++	};
++}
++
++/** True only for a live rung of the limits' own row; the host re-checks every wager with it. */
++export function kenoWagerAllowed(
++	limits: KenoStakeLimits,
++	wager: {
++		readonly risk: KenoRisk;
++		readonly picks: readonly number[];
++		readonly stakeMicro: bigint;
++	},
++): boolean {
++	if (wager.risk !== limits.risk || wager.picks.length !== limits.picks)
++		return false;
++	return limits.rungs.some(
++		(rung) => rung.stakeMicro === wager.stakeMicro && rung.state === "live",
++	);
++}
+diff --git a/app/platform/components/casino/keno/keno-usdc-transport.test.ts b/app/platform/components/casino/keno/keno-usdc-transport.test.ts
+new file mode 100644
+index 000000000..ef5c0c963
+--- /dev/null
++++ b/app/platform/components/casino/keno/keno-usdc-transport.test.ts
+@@ -0,0 +1,308 @@
++import { readFileSync } from "node:fs";
++import { fileURLToPath } from "node:url";
++import { describe, expect, it, vi } from "vitest";
++import {
++	KENO_RISKS,
++	KENO_WAGER_LADDER_MICRO,
++} from "@/lib/casino/keno/keno-math";
++import type { KenoParams } from "@/lib/originals/keno-game-contract";
++import { kenoWagerParams } from "./keno-round-transport";
++import {
++	honestSpin,
++	referenceRound,
++	testLane,
++	withPayout,
++	withReceiptFields,
++} from "./keno-spin.test-support";
++import {
++	createKenoUsdcTransport,
++	KENO_HALTED_COPY,
++	KENO_RETRY_SAME_COPY,
++	KENO_REVIEW_COPY,
++	type KenoSessionPort,
++	type KenoVerifiedSpin,
++	kenoPlaybackFromVerifiedSpin,
++} from "./keno-usdc-transport";
++
++const { s } = testLane();
++
++/** A session port whose server answers with `answer(input, nonce)`; counts every spin call. */
++function port(
++	answer: (
++		params: Uint8Array,
++		stakeMicro: bigint,
++		nonce: bigint,
++	) => KenoVerifiedSpin,
++) {
++	let nonce = 0n;
++	const spin = vi.fn(async (input: Parameters<KenoSessionPort["spin"]>[0]) => {
++		nonce += 1n;
++		const verified = answer(input.params, input.stakeMicro, nonce);
++		await input.verifyOutcome(verified);
++		return verified;
++	});
++	return { spin, getBalanceMicro: () => 100_000_000n };
++}
++
++function paramsFrom(bytes: Uint8Array): KenoParams {
++	const risk = KENO_RISKS[bytes[1] ?? -1];
++	if (risk === undefined) throw new Error("bad risk byte");
++	return { risk, picks: Array.from(bytes.subarray(3)) };
++}
++
++const seedFor = (nonce: bigint) => {
++	const c = new Uint8Array(32).fill(0x33);
++	new DataView(c.buffer).setUint32(0, Number(nonce));
++	return c;
++};
++
++const honestPort = () =>
++	port((params, stakeMicro, nonce) =>
++		honestSpin({
++			s,
++			params: paramsFrom(params),
++			stakeMicro,
++			nonce,
++			clientSeed: seedFor(nonce),
++		}),
++	);
++
++describe("keno USDC transport replay", () => {
++	it("rebuilds draw, hits, multiplier and payout equal to the receipt on 240 rounds", async () => {
++		let checked = 0;
++		for (const risk of KENO_RISKS)
++			for (let n = 1; n <= 10; n++)
++				for (const [i, stakeMicro] of KENO_WAGER_LADDER_MICRO.slice(
++					0,
++					6,
++				).entries()) {
++					const picks = Array.from({ length: n }, (_, k) => (k * 7 + i) % 40);
++					const params = kenoWagerParams({ risk, picks, stakeMicro });
++					const nonce = BigInt(checked + 1);
++					const clientSeed = seedFor(nonce);
++					const spin = honestSpin({
++						s,
++						params,
++						stakeMicro,
++						nonce,
++						clientSeed,
++					});
++					const playback = kenoPlaybackFromVerifiedSpin(spin);
++					const ref = referenceRound(s, clientSeed, nonce, params, stakeMicro);
++					expect(playback.drawn).toEqual(ref.drawn);
++					expect(playback.payoutMicro).toBe(ref.payoutMicro.toString());
++					expect(playback.payoutMicro).toBe(
++						spin.receipt.fields.payoutMicro.toString(),
++					);
++					expect(playback.hits).toBe(
++						ref.drawn.filter((d) => params.picks.includes(d)).length,
++					);
++					expect(playback.hitNumbers).toEqual(
++						ref.drawn.filter((d) => params.picks.includes(d)),
++					);
++					expect(playback.nonce).toBe(nonce.toString());
++					checked += 1;
++				}
++		expect(checked).toBe(240);
++	});
++
++	it("plays one round through the port and returns the replayed playback", async () => {
++		const p = honestPort();
++		const transport = createKenoUsdcTransport(p);
++		const round = await transport.play({
++			risk: "medium",
++			picks: [30, 2, 17],
++			stakeMicro: 1_000_000n,
++		});
++		expect(p.spin).toHaveBeenCalledTimes(1);
++		expect(round.picks).toEqual([2, 17, 30]);
++		const ref = referenceRound(
++			s,
++			seedFor(1n),
++			1n,
++			{ risk: "medium", picks: [2, 17, 30] },
++			1_000_000n,
++		);
++		expect(round.drawn).toEqual(ref.drawn);
++		expect(round.payoutMicro).toBe(ref.payoutMicro.toString());
++	});
++
++	it("uses the shared contract mapping only: no draw or pay table of its own", () => {
++		const source = readFileSync(
++			fileURLToPath(new URL("./keno-usdc-transport.ts", import.meta.url)),
++			"utf8",
++		);
++		expect(source).toContain("kenoPayoutFromOutcomeSeed");
++		expect(source).not.toMatch(/keno-draw|keno-math|kenoDrawRound/u);
++		expect(source).not.toMatch(/kenoMultiplierBps|kenoSettlePayoutMicro/u);
++	});
++});
++
++describe("keno USDC transport halts on a receipt that differs from the replay", () => {
++	const wager = { risk: "low" as const, picks: [4, 9], stakeMicro: 500_000n };
++
++	it("a tampered payout halts this round and every later wager", async () => {
++		const p = port((params, stakeMicro, nonce) => {
++			const spin = honestSpin({
++				s,
++				params: paramsFrom(params),
++				stakeMicro,
++				nonce,
++				clientSeed: seedFor(nonce),
++			});
++			return withPayout(spin, spin.receipt.fields.payoutMicro + 1n);
++		});
++		const transport = createKenoUsdcTransport(p);
++		await expect(transport.play(wager)).rejects.toThrow(KENO_REVIEW_COPY);
++		await expect(transport.play(wager)).rejects.toThrow(KENO_HALTED_COPY);
++		expect(p.spin).toHaveBeenCalledTimes(1);
++	});
++
++	it("a forged seed, a capped receipt, a foreign game, an off-ladder stake, a payout field or a balance each halt", () => {
++		const base = honestSpin({
++			s,
++			params: { risk: "high", picks: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
++			stakeMicro: 100_000n,
++			nonce: 1n,
++			clientSeed: seedFor(1n),
++		});
++		const forgedSeed = { ...base, outcomeSeed: new Uint8Array(32).fill(1) };
++		const capped = { ...base, payoutCap: { capMicro: 1n, rawPayoutMicro: 2n } };
++		const foreign = { ...base, intent: { ...base.intent, gameCode: "yureii" } };
++		const offLadder = withReceiptFields(
++			{ ...base, intent: { ...base.intent, stakeMicro: 100_001n } },
++			{ stakeMicro: 100_001n },
++		);
++		// only the signed payout field changes; the balances still match the honest replay
++		const payoutFieldOnly = withReceiptFields(base, {
++			payoutMicro: base.receipt.fields.payoutMicro + 1n,
++		});
++		// the balances agree with a larger payout; the payout field is honest
++		const balancesOnly = withReceiptFields(
++			{ ...base, closingBalanceMicro: base.closingBalanceMicro + 1n },
++			{ balanceMicro: base.closingBalanceMicro + 1n },
++		);
++		expect(() => kenoPlaybackFromVerifiedSpin(base)).not.toThrow();
++		for (const bad of [
++			forgedSeed,
++			capped,
++			foreign,
++			offLadder,
++			payoutFieldOnly,
++			balancesOnly,
++		])
++			expect(() => kenoPlaybackFromVerifiedSpin(bad)).toThrow(KENO_REVIEW_COPY);
++	});
++
++	it("a receipt for a different wager than the one asked halts", async () => {
++		const p = port((_params, _stake, nonce) =>
++			honestSpin({
++				s,
++				params: { risk: "low", picks: [4, 9, 12] },
++				stakeMicro: 500_000n,
++				nonce,
++				clientSeed: seedFor(nonce),
++			}),
++		);
++		const transport = createKenoUsdcTransport(p);
++		await expect(transport.play(wager)).rejects.toThrow(KENO_REVIEW_COPY);
++		await expect(transport.play(wager)).rejects.toThrow(KENO_HALTED_COPY);
++	});
++});
++
++describe("keno USDC transport: one flight per wager", () => {
++	it("a retry of the same wager joins the open flight (picks in any order)", async () => {
++		let release: (() => void) | undefined;
++		const gate = new Promise<void>((resolve) => {
++			release = resolve;
++		});
++		const spin = vi.fn(
++			async (input: Parameters<KenoSessionPort["spin"]>[0]) => {
++				await gate;
++				const verified = honestSpin({
++					s,
++					params: paramsFrom(input.params),
++					stakeMicro: input.stakeMicro,
++					nonce: 1n,
++					clientSeed: seedFor(1n),
++				});
++				await input.verifyOutcome(verified);
++				return verified;
++			},
++		);
++		const transport = createKenoUsdcTransport({
++			spin,
++			getBalanceMicro: () => 1n,
++		});
++		const first = transport.play({
++			risk: "classic",
++			picks: [5, 1],
++			stakeMicro: 250_000n,
++		});
++		const again = transport.play({
++			risk: "classic",
++			picks: [1, 5],
++			stakeMicro: 250_000n,
++		});
++		expect(again).toBe(first);
++		await expect(
++			transport.play({ risk: "classic", picks: [1, 5], stakeMicro: 500_000n }),
++		).rejects.toThrow(KENO_RETRY_SAME_COPY);
++		release?.();
++		const [a, b] = await Promise.all([first, again]);
++		expect(a).toBe(b);
++		expect(spin).toHaveBeenCalledTimes(1);
++	});
++
++	it("after a lost response the same wager is retried under the same request id", async () => {
++		const spin = vi
++			.fn()
++			.mockRejectedValueOnce(new Error("Connection lost"))
++			.mockImplementation(
++				async (input: Parameters<KenoSessionPort["spin"]>[0]) => {
++					const verified = honestSpin({
++						s,
++						params: paramsFrom(input.params),
++						stakeMicro: input.stakeMicro,
++						nonce: 1n,
++						clientSeed: seedFor(1n),
++					});
++					await input.verifyOutcome(verified);
++					return verified;
++				},
++			);
++		const transport = createKenoUsdcTransport({
++			spin,
++			getBalanceMicro: () => 1n,
++		});
++		const wager = {
++			risk: "medium" as const,
++			picks: [8],
++			stakeMicro: 1_000_000n,
++		};
++		await expect(transport.play(wager)).rejects.toThrow("Connection lost");
++		await expect(
++			transport.play({ ...wager, stakeMicro: 2_000_000n }),
++		).rejects.toThrow(KENO_RETRY_SAME_COPY);
++		await transport.play(wager);
++		expect(spin).toHaveBeenCalledTimes(2);
++		expect(spin.mock.calls[0]?.[0].requestId).toBe(
++			spin.mock.calls[1]?.[0].requestId,
++		);
++	});
++
++	it("signs nothing for an off-ladder stake or a bad pick set", async () => {
++		const p = honestPort();
++		const transport = createKenoUsdcTransport(p);
++		await expect(
++			transport.play({ risk: "low", picks: [3], stakeMicro: 150_000n }),
++		).rejects.toThrow(/ladder/);
++		await expect(
++			transport.play({ risk: "low", picks: [3, 3], stakeMicro: 100_000n }),
++		).rejects.toThrow();
++		await expect(
++			transport.play({ risk: "low", picks: [40], stakeMicro: 100_000n }),
++		).rejects.toThrow();
++		expect(p.spin).not.toHaveBeenCalled();
++	});
++});
+diff --git a/app/platform/components/casino/keno/keno-usdc-transport.ts b/app/platform/components/casino/keno/keno-usdc-transport.ts
+new file mode 100644
+index 000000000..565b59ee0
+--- /dev/null
++++ b/app/platform/components/casino/keno/keno-usdc-transport.ts
+@@ -0,0 +1,223 @@
++/**
++ * SWOOB KENO USDC transport (Domain A verification, Domain C playback).
++ *
++ * The shared v3 session client signs the intent, verifies the response with
++ * verifyV3SpinResponse (intent signature, signed receipt, receipt chain, nonce and balance
++ * conservation) and hands the verified spin to `verifyOutcome` before it acknowledges.
++ * This module then rebuilds the round from the verified outcomeSeed through
++ * kenoPayoutFromOutcomeSeed, the same function the server's resolvePayout settles with,
++ * and halts play when the receipt says anything else. There is no second implementation of
++ * the draw or the pay table here.
++ *
++ * Keno is registered with payoutPolicy "refuse": the server never clamps a keno payout, so
++ * a receipt that carries cap evidence is a mismatch too.
++ */
++import { PlayerFacingError } from "@/lib/casino/player-error-copy";
++import {
++	assertKenoLadderStake,
++	KENO_GAME_CODE,
++	kenoGameContract,
++	kenoPayoutFromOutcomeSeed,
++} from "@/lib/originals/keno-game-contract";
++import type { PayoutCapEvidence } from "@/lib/originals/round-cap/round-cap-terms";
++import { bytesEqual } from "@/lib/originals/session/session-bytes";
++import type { BetIntent } from "@/lib/originals/session/session-intent";
++import {
++	type DecodedReceipt,
++	RECEIPT_KIND_SPIN,
++} from "@/lib/originals/session/session-receipt";
++import {
++	type KenoPlaybackRound,
++	type KenoRoundTransport,
++	type KenoWager,
++	kenoPlayback,
++	kenoWagerParams,
++} from "./keno-round-transport";
++
++/** Player copy when a receipt and its replay disagree. */
++export const KENO_REVIEW_COPY =
++	"This round does not match its receipt, so we stopped play. Close your session and contact support.";
++/** Player copy for every wager after a mismatch. */
++export const KENO_HALTED_COPY =
++	"We stopped play after a round that did not match its receipt. Close your session and contact support.";
++/** Player copy for a changed wager while the last one is still unanswered. */
++export const KENO_RETRY_SAME_COPY =
++	"Retry your last wager or close your session before you change it.";
++
++/** The verified spin as the shared session client hands it over. */
++export interface KenoVerifiedSpin {
++	readonly intent: BetIntent;
++	readonly receipt: DecodedReceipt;
++	readonly outcomeSeed: Uint8Array;
++	readonly openingBalanceMicro: bigint;
++	readonly closingBalanceMicro: bigint;
++	readonly payoutCap?: PayoutCapEvidence | null;
++}
++
++export interface KenoSessionPort {
++	getBalanceMicro(): bigint | null;
++	spin(input: {
++		readonly requestId: string;
++		readonly gameCode: string;
++		readonly rulesHash: Uint8Array;
++		readonly params: Uint8Array;
++		readonly stakeMicro: bigint;
++		readonly verifyOutcome: (spin: KenoVerifiedSpin) => void | Promise<void>;
++	}): Promise<KenoVerifiedSpin>;
++}
++
++/** Called once per verified keno round, after its replay matched (Fair Check records it). */
++export type KenoVerifiedRoundSink = (
++	spin: KenoVerifiedSpin,
++	playback: KenoPlaybackRound,
++) => void;
++
++function replayOrThrow(spin: KenoVerifiedSpin): KenoPlaybackRound {
++	const { intent, receipt } = spin;
++	const fields = receipt.fields;
++	if (
++		intent.gameCode !== KENO_GAME_CODE ||
++		!bytesEqual(intent.rulesHash, kenoGameContract.rulesHash) ||
++		fields.kind !== RECEIPT_KIND_SPIN ||
++		fields.nonce !== intent.nonce ||
++		fields.stakeMicro !== intent.stakeMicro
++	)
++		throw new Error("keno receipt is not a spin of the reviewed rules");
++	const params = kenoGameContract.decodeParams(intent.params);
++	if (!bytesEqual(kenoGameContract.encodeParams(params), intent.params))
++		throw new Error("keno intent params are not canonical");
++	const { round, payoutMicro } = kenoPayoutFromOutcomeSeed({
++		outcomeSeed: spin.outcomeSeed,
++		clientSeed: intent.clientSeed,
++		params,
++		stakeMicro: intent.stakeMicro,
++	});
++	if (
++		(spin.payoutCap !== undefined && spin.payoutCap !== null) ||
++		fields.payoutMicro !== payoutMicro ||
++		fields.balanceMicro !== spin.closingBalanceMicro ||
++		spin.openingBalanceMicro < 0n ||
++		spin.openingBalanceMicro + payoutMicro !== spin.closingBalanceMicro
++	)
++		throw new Error("keno receipt payout differs from the replay");
++	return kenoPlayback({
++		params,
++		round,
++		stakeMicro: intent.stakeMicro,
++		payoutMicro,
++		openingBalanceMicro: spin.openingBalanceMicro,
++		balanceMicro: spin.closingBalanceMicro,
++		nonce: intent.nonce,
++	});
++}
++
++/**
++ * Rebuild the playback from the verified outcomeSeed, never from server animation data.
++ * Any disagreement throws a PlayerFacingError with KENO_REVIEW_COPY; the cause is kept.
++ */
++export function kenoPlaybackFromVerifiedSpin(
++	spin: KenoVerifiedSpin,
++): KenoPlaybackRound {
++	try {
++		return replayOrThrow(spin);
++	} catch (cause) {
++		const error = new PlayerFacingError(KENO_REVIEW_COPY);
++		(error as { cause?: unknown }).cause = cause;
++		throw error;
++	}
++}
++
++export function createKenoUsdcTransport(
++	client: KenoSessionPort,
++	options: { readonly onVerifiedRound?: KenoVerifiedRoundSink } = {},
++): KenoRoundTransport {
++	let halted = false;
++	let pending: {
++		readonly requestId: string;
++		readonly params: Uint8Array;
++		readonly stakeMicro: bigint;
++	} | null = null;
++	// One flight per wager. A retry of the same wager while the first call is still answering
++	// joins that flight: a second call would queue behind the session lock, find the first
++	// call's pending request already cleared, and sign a NEW spin under the same request id.
++	let flight: {
++		readonly params: Uint8Array;
++		readonly stakeMicro: bigint;
++		readonly promise: Promise<KenoPlaybackRound>;
++	} | null = null;
++	const sameWager = (
++		a: { readonly params: Uint8Array; readonly stakeMicro: bigint },
++		params: Uint8Array,
++		stakeMicro: bigint,
++	) => bytesEqual(a.params, params) && a.stakeMicro === stakeMicro;
++
++	async function playOnce(
++		params: Uint8Array,
++		stakeMicro: bigint,
++	): Promise<KenoPlaybackRound> {
++		if (halted) throw new PlayerFacingError(KENO_HALTED_COPY);
++		if (pending !== null && !sameWager(pending, params, stakeMicro))
++			throw new PlayerFacingError(KENO_RETRY_SAME_COPY);
++		pending ??= { requestId: crypto.randomUUID(), params, stakeMicro };
++		let playback: KenoPlaybackRound | null = null;
++		await client.spin({
++			requestId: pending.requestId,
++			gameCode: kenoGameContract.gameCode,
++			rulesHash: kenoGameContract.rulesHash,
++			params,
++			stakeMicro,
++			verifyOutcome(spin) {
++				try {
++					if (
++						!bytesEqual(spin.intent.params, params) ||
++						spin.intent.stakeMicro !== stakeMicro
++					)
++						throw new PlayerFacingError(KENO_REVIEW_COPY);
++					const verified = kenoPlaybackFromVerifiedSpin(spin);
++					playback = verified;
++					options.onVerifiedRound?.(spin, verified);
++				} catch (error) {
++					halted = true;
++					throw error;
++				}
++			},
++		});
++		if (playback === null) {
++			halted = true;
++			throw new PlayerFacingError(KENO_REVIEW_COPY);
++		}
++		pending = null;
++		return playback;
++	}
++
++	return {
++		currency: "USDC",
++		balanceMicro: () => client.getBalanceMicro()?.toString() ?? null,
++		play(wager: KenoWager) {
++			let params: Uint8Array;
++			const stakeMicro = wager.stakeMicro;
++			try {
++				// Nothing is signed for params or a stake the contract would refuse.
++				params = kenoGameContract.encodeParams(kenoWagerParams(wager));
++				assertKenoLadderStake(stakeMicro);
++			} catch (error) {
++				return Promise.reject(error);
++			}
++			if (flight !== null) {
++				if (sameWager(flight, params, stakeMicro)) return flight.promise;
++				return Promise.reject(new PlayerFacingError(KENO_RETRY_SAME_COPY));
++			}
++			const current = {
++				params,
++				stakeMicro,
++				promise: playOnce(params, stakeMicro),
++			};
++			flight = current;
++			const release = () => {
++				if (flight === current) flight = null;
++			};
++			current.promise.then(release, release);
++			return current.promise;
++		},
++	};
++}
+diff --git a/app/platform/components/casino/keno/use-keno-stake-limits.ts b/app/platform/components/casino/keno/use-keno-stake-limits.ts
+new file mode 100644
+index 000000000..4ef2f9883
+--- /dev/null
++++ b/app/platform/components/casino/keno/use-keno-stake-limits.ts
+@@ -0,0 +1,22 @@
++"use client";
++
++import { useMemo } from "react";
++import type { KenoRisk } from "@/lib/casino/keno/keno-math";
++import {
++	usePayoutCapLoading,
++	usePayoutCapMicro,
++} from "@/lib/originals/stake-clamp/stake-clamp-cap.client";
++import { type KenoStakeLimits, kenoStakeLimits } from "./keno-stake-limits";
++
++/** The session's payout cap as live and greyed ladder rungs for one (risk, picks) row. */
++export function useKenoStakeLimits(
++	risk: KenoRisk,
++	picks: number,
++): KenoStakeLimits {
++	const cap = usePayoutCapMicro();
++	const loading = usePayoutCapLoading();
++	return useMemo(
++		() => kenoStakeLimits(cap, { risk, picks }, loading),
++		[cap, loading, risk, picks],
++	);
++}
+diff --git a/app/platform/lib/originals/keno-game-contract.params-read.test.ts b/app/platform/lib/originals/keno-game-contract.params-read.test.ts
+new file mode 100644
+index 000000000..6c54e7cac
+--- /dev/null
++++ b/app/platform/lib/originals/keno-game-contract.params-read.test.ts
+@@ -0,0 +1,106 @@
++/** kenoValidParams reads each field once and returns a fresh frozen copy (phase-2 MINOR-3).
++ *
++ * The adversary is a params object whose `risk` getter answers one value on the first read
++ * and another on every later read. If any hook validated one read and resolved another, a
++ * caller could pass a validated "low" row and be paid from the "high" row. The expected
++ * payouts come from keno-reference.test-support.ts, not the production resolver.
++ */
++import { describe, expect, it } from "vitest";
++import {
++	type KenoParams,
++	kenoGameContract,
++	kenoRowEdgeBps,
++	kenoRowMaxMultiplierBps,
++	kenoValidParams,
++} from "./keno-game-contract";
++import { refPayout } from "./keno-reference.test-support";
++
++const S = new Uint8Array(32).fill(3);
++const NONCE = 5n;
++const STAKE = 1_000_000n;
++const PICKS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
++
++/** `risk` is "low" on the first read and "high" afterwards; `reads` counts every read. */
++function twoFaced(): { params: KenoParams; reads: () => number } {
++	let count = 0;
++	const params = {
++		picks: PICKS,
++		get risk() {
++			count += 1;
++			return count === 1 ? "low" : "high";
++		},
++	} as KenoParams;
++	return { params, reads: () => count };
++}
++
++/** A client seed whose low and high rows pay differently for PICKS, so a second read shows. */
++function seedWhereRowsDiffer(): Uint8Array {
++	for (let i = 0; i < 5_000; i++) {
++		const c = new Uint8Array(32);
++		new DataView(c.buffer).setUint32(0, i);
++		const low = refPayout(S, c, NONCE, { risk: "low", picks: PICKS }, STAKE);
++		const high = refPayout(S, c, NONCE, { risk: "high", picks: PICKS }, STAKE);
++		if (low !== high) return c;
++	}
++	throw new Error("no seed where the low and high rows differ");
++}
++
++describe("kenoValidParams reads once and copies", () => {
++	it("returns a fresh object with frozen picks, never the input", () => {
++		const input: KenoParams = { risk: "classic", picks: [3, 9, 20] };
++		const out = kenoValidParams(input);
++		expect(out).not.toBe(input);
++		expect(out.picks).not.toBe(input.picks);
++		expect(Object.isFrozen(out.picks)).toBe(true);
++		expect(Object.isFrozen(out)).toBe(true);
++		expect(out).toEqual({ risk: "classic", picks: [3, 9, 20] });
++		// a later mutation of the caller's array does not reach the validated copy
++		(input.picks as number[])[0] = 39;
++		expect(out.picks).toEqual([3, 9, 20]);
++	});
++
++	it("resolvePayout reads risk exactly once and pays the row that was validated", () => {
++		const c = seedWhereRowsDiffer();
++		const { params, reads } = twoFaced();
++		const paid = kenoGameContract.resolvePayout({
++			s: S,
++			clientSeed: c,
++			nonce: NONCE,
++			params,
++			stakeMicro: STAKE,
++		});
++		expect(reads()).toBe(1);
++		expect(paid).toBe(
++			refPayout(S, c, NONCE, { risk: "low", picks: PICKS }, STAKE),
++		);
++		expect(paid).not.toBe(
++			refPayout(S, c, NONCE, { risk: "high", picks: PICKS }, STAKE),
++		);
++	});
++
++	it("maxMultiplierBps, edgeBps and encodeParams each read risk once", () => {
++		const max = twoFaced();
++		expect(kenoGameContract.maxMultiplierBps(max.params)).toBe(
++			kenoRowMaxMultiplierBps("low", 10),
++		);
++		expect(max.reads()).toBe(1);
++		const edge = twoFaced();
++		expect(kenoGameContract.edgeBps(edge.params)).toBe(
++			kenoRowEdgeBps("low", 10),
++		);
++		expect(edge.reads()).toBe(1);
++		const enc = twoFaced();
++		// risk byte 1 is "low" (KENO_RISKS order: classic, low, medium, high)
++		expect(kenoGameContract.encodeParams(enc.params)[1]).toBe(1);
++		expect(enc.reads()).toBe(1);
++	});
++
++	it("still refuses a non-array picks field and an unsorted set", () => {
++		expect(() =>
++			kenoValidParams({ risk: "low", picks: "0,1" } as unknown as KenoParams),
++		).toThrow(/array/);
++		expect(() => kenoValidParams({ risk: "low", picks: [4, 2] })).toThrow(
++			/ascending/,
++		);
++	});
++});
+diff --git a/app/platform/lib/originals/keno-game-contract.ts b/app/platform/lib/originals/keno-game-contract.ts
+index 44113a60a..a189616a2 100644
+--- a/app/platform/lib/originals/keno-game-contract.ts
++++ b/app/platform/lib/originals/keno-game-contract.ts
+@@ -109,7 +109,13 @@ function strictlyAscending(picks: readonly number[]): boolean {
+ 	return true;
+ }
+ 
+-/** Fail closed on anything that is not canonical keno params. Returns the input. */
++/**
++ * Fail closed on anything that is not canonical keno params. Returns a FRESH frozen copy.
++ *
++ * Each input field is read exactly once. Every check and the returned object use those
++ * copies, so a getter that answers differently on a second read, or a caller that mutates
++ * the input afterwards, cannot change what was validated from what is resolved.
++ */
+ export function kenoValidParams(raw: KenoParams): KenoParams {
+ 	if (raw === null || typeof raw !== "object" || Array.isArray(raw))
+ 		throw new Error("keno params must be an object");
+@@ -120,11 +126,15 @@ export function kenoValidParams(raw: KenoParams): KenoParams {
+ 		!Object.hasOwn(raw, "picks")
+ 	)
+ 		throw new Error("keno params require risk and picks only");
+-	assertKenoRisk(raw.risk);
+-	assertKenoPickSet(raw.picks);
+-	if (!strictlyAscending(raw.picks))
++	const risk: unknown = raw.risk;
++	const rawPicks: unknown = raw.picks;
++	assertKenoRisk(risk);
++	if (!Array.isArray(rawPicks)) throw new TypeError("picks must be an array");
++	const picks: readonly unknown[] = Object.freeze(Array.from(rawPicks));
++	assertKenoPickSet(picks);
++	if (!strictlyAscending(picks))
+ 		throw new Error("keno picks must be sorted ascending");
+-	return raw;
++	return Object.freeze({ risk, picks });
+ }
+ 
+ function encode(raw: KenoParams): Uint8Array {
+@@ -201,17 +211,28 @@ export interface KenoRound {
+ 	readonly multiplierBps: bigint;
+ }
+ 
+-/** The whole round from the v3 inputs, per SEED MAPPING in the header. */
+-export function kenoResolveRound(args: {
+-	readonly s: Uint8Array;
++function requireBytes32(value: Uint8Array, label: string): void {
++	if (!(value instanceof Uint8Array) || value.length !== 32)
++		throw new Error(`keno ${label} must be 32 bytes`);
++}
++
++/**
++ * The round from seed_n itself, per SEED MAPPING in the header (from serverSeedHex down).
++ *
++ * This is the ONE mapping from a spin seed to a draw. The server reaches it through
++ * resolvePayout (seed_n derived from the session seed s); the browser reaches it with the
++ * outcomeSeed a verified v3 spin response carries, before s is revealed. Neither side has a
++ * second implementation.
++ */
++export function kenoRoundFromOutcomeSeed(args: {
++	readonly outcomeSeed: Uint8Array;
+ 	readonly clientSeed: Uint8Array;
+-	readonly nonce: bigint;
+ 	readonly params: KenoParams;
+ }): KenoRound {
+ 	const params = kenoValidParams(args.params);
+-	const serverSeedHex = bytesToHex(
+-		spinOutcomeSeed(args.s, args.clientSeed, args.nonce),
+-	);
++	requireBytes32(args.outcomeSeed, "outcome seed");
++	requireBytes32(args.clientSeed, "client seed");
++	const serverSeedHex = bytesToHex(args.outcomeSeed);
+ 	const clientSeedHex = bytesToHex(args.clientSeed);
+ 	const picks = params.picks.slice();
+ 	// The pick set is re-checked right before it is keyed into the draw.
+@@ -233,6 +254,45 @@ export function kenoResolveRound(args: {
+ 	};
+ }
+ 
++/** The gross payout of a round from seed_n: floor(ladder stake x cell / 10_000), once. */
++export function kenoPayoutFromOutcomeSeed(args: {
++	readonly outcomeSeed: Uint8Array;
++	readonly clientSeed: Uint8Array;
++	readonly params: KenoParams;
++	readonly stakeMicro: bigint;
++}): { readonly round: KenoRound; readonly payoutMicro: bigint } {
++	const params = kenoValidParams(args.params);
++	assertKenoLadderStake(args.stakeMicro);
++	const round = kenoRoundFromOutcomeSeed({
++		outcomeSeed: args.outcomeSeed,
++		clientSeed: args.clientSeed,
++		params,
++	});
++	const payoutMicro = kenoSettlePayoutMicro(
++		args.stakeMicro,
++		params.picks.length,
++		round.hits,
++		params.risk,
++	);
++	if (payoutMicro < 0n || payoutMicro > U64_MAX)
++		throw new Error("keno gross payout is outside u64");
++	return { round, payoutMicro };
++}
++
++/** The whole round from the v3 inputs, per SEED MAPPING in the header. */
++export function kenoResolveRound(args: {
++	readonly s: Uint8Array;
++	readonly clientSeed: Uint8Array;
++	readonly nonce: bigint;
++	readonly params: KenoParams;
++}): KenoRound {
++	return kenoRoundFromOutcomeSeed({
++		outcomeSeed: spinOutcomeSeed(args.s, args.clientSeed, args.nonce),
++		clientSeed: args.clientSeed,
++		params: args.params,
++	});
++}
++
+ export const kenoGameContract: GameContract<KenoParams> = {
+ 	gameCode: KENO_GAME_CODE,
+ 	get rulesHash() {
+@@ -248,19 +308,18 @@ export const kenoGameContract: GameContract<KenoParams> = {
+ 		const params = kenoValidParams(raw);
+ 		return kenoRowEdgeBps(params.risk, params.picks.length);
+ 	},
+-	resolvePayout({ s, clientSeed, nonce, params: raw, stakeMicro }) {
+-		const params = kenoValidParams(raw);
++	resolvePayout({ s, clientSeed, nonce, params, stakeMicro }) {
++		// Params and stake are refused before any seed is derived (the phase-2 order). seed_n is
++		// derived here from the revealed session seed; the draw and the settle floor are
++		// kenoPayoutFromOutcomeSeed, the same function the browser replays with.
++		const valid = kenoValidParams(params);
+ 		assertKenoLadderStake(stakeMicro);
+-		const round = kenoResolveRound({ s, clientSeed, nonce, params });
+-		const payout = kenoSettlePayoutMicro(
++		return kenoPayoutFromOutcomeSeed({
++			outcomeSeed: spinOutcomeSeed(s, clientSeed, nonce),
++			clientSeed,
++			params: valid,
+ 			stakeMicro,
+-			params.picks.length,
+-			round.hits,
+-			params.risk,
+-		);
+-		if (payout < 0n || payout > U64_MAX)
+-			throw new Error("keno gross payout is outside u64");
+-		return payout;
++		}).payoutMicro;
+ 	},
+ };
+ 
+diff --git a/app/platform/lib/originals/keno-net-session-sql-commit.e2e.test.ts b/app/platform/lib/originals/keno-net-session-sql-commit.e2e.test.ts
+new file mode 100644
+index 000000000..1f31f0b1c
+--- /dev/null
++++ b/app/platform/lib/originals/keno-net-session-sql-commit.e2e.test.ts
+@@ -0,0 +1,191 @@
++/**
++ * SWOOB KENO on the one-call spin commit (migration 1126, ORIGINALS_V3_SQL_COMMIT=1), real PG.
++ *
++ * Phase 2 proved keno on the TS path; this file runs the same money claims with the flag on and
++ * `commitViaFunction: true`, and proves the function path really answered (the statement log
++ * holds exactly one `originals_v3_spin_commit(` call for the settled round):
++ *   - an armed normal round settles with payout == kenoGameContract.resolvePayout, which also
++ *     equals the independent node:crypto reference, and the ledger rows match;
++ *   - 10 USDC on a 1000x row over a 5,000 USDC cap is refused (payout_cap_exceeded) with no
++ *     ledger row and no receipt row: keno's "refuse" policy, never a clamp.
++ * Gated behind ORIGINALS_E2E=1 (Docker, testcontainers; teardown removes the container).
++ */
++import { randomBytes } from "node:crypto";
++import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
++import {
++	KENO_GAME_CODE,
++	type KenoParams,
++	kenoGameContract,
++} from "./keno-game-contract";
++import { refHits, refPayout } from "./keno-reference.test-support";
++import {
++	type LedgerLane,
++	ledgerLane,
++	USD,
++} from "./session/net-session-ledger-cap.e2e-support";
++import { resetSpinCommitAvailabilityForTest } from "./session/net-session-sql-commit-spin-availability.server";
++import {
++	type Db,
++	ORIGINALS_E2E,
++} from "./session/net-session-store.e2e-support";
++import { bootLedgerDb } from "./session/net-session-v3-ledger.e2e-support";
++import { ledgerSpinDeps } from "./session/net-session-v3-ledger-play.e2e-support";
++import { spinV3, type V3SpinDeps } from "./session/net-session-v3-spin.server";
++import {
++	type WireClient,
++	wireClient,
++} from "./session/net-session-wire-round-trips.e2e-support";
++import {
++	publishPoolSnapshot,
++	snapshotCapPort,
++} from "./session/pool-capital-snapshot.e2e-support";
++import { type BetIntent, intentDigest } from "./session/session-intent";
++import { v3SingleShotGame } from "./session/session-v3-game-catalog.server";
++import type { SignedIntent } from "./session/session-verify";
++
++const FUNCTION_CALL = "originals_v3_spin_commit(";
++const TOP: KenoParams = { risk: "low", picks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] };
++
++describe.skipIf(!ORIGINALS_E2E)(
++	"Keno on the one-call SQL spin commit (ORIGINALS_V3_SQL_COMMIT=1, real PG)",
++	() => {
++		let db: Db;
++		let wire: WireClient;
++		let next = 7300;
++		const statements: string[] = [];
++		beforeAll(async () => {
++			db = await bootLedgerDb("keno_sql_commit_e2e");
++			wire = await wireClient(db, {
++				onQuery: (query) => {
++					statements.push(query.replace(/\s+/gu, " ").trim());
++				},
++			});
++		}, 600_000);
++		afterAll(async () => {
++			vi.unstubAllEnvs();
++			await wire?.stop();
++			await db?.teardown();
++		});
++
++		const deps = (): V3SpinDeps => ({
++			...ledgerSpinDeps(db, snapshotCapPort(db)),
++			sql: wire.sql,
++			commitViaFunction: true,
++			gameForCode: (code: string) =>
++				code === KENO_GAME_CODE ? v3SingleShotGame(KENO_GAME_CODE) : null,
++		});
++
++		function kenoSigned(
++			lane: LedgerLane,
++			params: KenoParams,
++			stakeMicro: bigint,
++			nonce: bigint,
++			clientSeed: Uint8Array,
++		): SignedIntent {
++			const intent: BetIntent = {
++				sessionId: lane.auth.sessionId,
++				nonce,
++				gameCode: KENO_GAME_CODE,
++				rulesHash: kenoGameContract.rulesHash,
++				stakeMicro,
++				params: kenoGameContract.encodeParams(params),
++				clientSeed,
++			};
++			return { intent, signature: lane.intent.sign(intentDigest(intent)) };
++		}
++
++		function armedSqlSpin(lane: LedgerLane, signedIntent: SignedIntent) {
++			vi.stubEnv("ORIGINALS_V3_SQL_COMMIT", "1");
++			vi.stubEnv("REAL_OP_ORIGINALS_KENO", "1");
++			return spinV3(deps(), {
++				scope: lane.player.scope,
++				laneId: lane.laneId,
++				signedIntent,
++			}).finally(() => vi.unstubAllEnvs());
++		}
++
++		async function moneyRows(lane: LedgerLane) {
++			const ledger = await db.sql<
++				{ entry: string; debit: string; credit: string }[]
++			>`SELECT entry_type::text AS entry, debit::text, credit::text FROM balance_ledger
++				WHERE player_id = ${lane.playerId}::uuid AND reference_type = 'originals_net_receipt'
++				ORDER BY player_sequence`;
++			const receipts = await db.sql<{ stake: string; payout: string }[]>`
++				SELECT stake_micro::text AS stake, payout_micro::text AS payout
++				FROM originals_net_session_receipt
++				WHERE lane_id = ${lane.laneId}::uuid AND kind = 1 ORDER BY nonce`;
++			return { ledger, receipts };
++		}
++
++		it("settles a normal round through the function with payout == resolvePayout", async () => {
++			await publishPoolSnapshot(db, 50_000n * USD);
++			// Warm the once-per-process availability read so the counted round shows only its own calls.
++			const warm = await ledgerLane(db, next++);
++			resetSpinCommitAvailabilityForTest();
++			await armedSqlSpin(
++				warm,
++				kenoSigned(
++					warm,
++					{ risk: "classic", picks: [9] },
++					USD,
++					1n,
++					new Uint8Array(randomBytes(32)),
++				),
++			);
++			const lane = await ledgerLane(db, next++);
++			const params: KenoParams = { risk: "medium", picks: [4, 11, 19, 27] };
++			const stake = 2_000_000n;
++			// a client seed with at least two hits, so the payout row is a real credit
++			let c = new Uint8Array(randomBytes(32));
++			for (
++				let i = 0;
++				i < 5_000 && refHits(lane.seed, c, 1n, params.picks) < 2;
++				i++
++			)
++				c = new Uint8Array(randomBytes(32));
++			const expected = kenoGameContract.resolvePayout({
++				s: lane.seed,
++				clientSeed: c,
++				nonce: 1n,
++				params,
++				stakeMicro: stake,
++			});
++			expect(expected).toBe(refPayout(lane.seed, c, 1n, params, stake));
++			expect(expected).toBeGreaterThan(0n);
++			statements.length = 0;
++			const result = await armedSqlSpin(
++				lane,
++				kenoSigned(lane, params, stake, 1n, c),
++			);
++			expect(result.kind).toBe("appended");
++			if (result.kind !== "appended") return;
++			expect(statements.filter((q) => q.includes(FUNCTION_CALL))).toHaveLength(
++				1,
++			);
++			expect(result.stakeMicro).toBe(stake.toString());
++			expect(result.payoutMicro).toBe(expected.toString());
++			expect(result.payoutCap).toBeNull();
++			expect(await moneyRows(lane)).toEqual({
++				ledger: [
++					{ entry: "bet", debit: stake.toString(), credit: "0" },
++					{ entry: "bet_payout", debit: "0", credit: expected.toString() },
++				],
++				receipts: [{ stake: stake.toString(), payout: expected.toString() }],
++			});
++		}, 180_000);
++
++		it("refuses 10 USDC on a 1000x row over a 5,000 USDC cap with no ledger or receipt row", async () => {
++			await publishPoolSnapshot(db, 5_000n * USD);
++			const lane = await ledgerLane(db, next++);
++			const result = await armedSqlSpin(
++				lane,
++				kenoSigned(lane, TOP, 10n * USD, 1n, new Uint8Array(randomBytes(32))),
++			);
++			expect(result).toMatchObject({
++				kind: "refused",
++				reason: "payout_cap_exceeded",
++			});
++			expect(await moneyRows(lane)).toEqual({ ledger: [], receipts: [] });
++		}, 180_000);
++	},
++);
+diff --git a/app/platform/lib/originals/session/session-v3-game-catalog.payout-policy.test.ts b/app/platform/lib/originals/session/session-v3-game-catalog.payout-policy.test.ts
+new file mode 100644
+index 000000000..8e3718a43
+--- /dev/null
++++ b/app/platform/lib/originals/session/session-v3-game-catalog.payout-policy.test.ts
+@@ -0,0 +1,64 @@
++/**
++ * The payout policy of every v3 single-shot game, pinned (Domain A).
++ *
++ * "refuse" means a gross above the payout cap is refused before the wager; absent keeps the
++ * single-shot clamp (owner ruling #3332). Only keno opts out of the clamp (PLAN H F3: no
++ * max-win cap). A game that silently gains or loses "refuse" changes who carries a capped
++ * win, so the whole table is pinned here, the way lane-max-multiplier.registry.test.ts pins
++ * the multipliers.
++ */
++
++import { describe, expect, it } from "vitest";
++import {
++	listV3SingleShotGames,
++	v3SingleShotGame,
++} from "./session-v3-game-catalog.server";
++
++/** Every registered game code and its policy; "clamp" stands for the absent field. */
++const PINNED: Readonly<Record<string, "clamp" | "refuse">> = {
++	bonanza: "clamp",
++	"quickplay-pulse": "clamp",
++	"quickplay-strikeline": "clamp",
++	"quickplay-vault": "clamp",
++	"quickplay-assay": "clamp",
++	assay: "clamp",
++	"pulse-auto": "clamp",
++	yureii: "clamp",
++	keno: "refuse",
++};
++
++function policyOf(gameCode: string): "clamp" | "refuse" | "unknown" {
++	const game = v3SingleShotGame(gameCode);
++	if (game === null) throw new Error(`${gameCode} is not registered`);
++	if (!Object.hasOwn(game, "payoutPolicy")) return "clamp";
++	return game.payoutPolicy === "refuse" ? "refuse" : "unknown";
++}
++
++describe("v3 single-shot payout policy registry", () => {
++	it("pins the policy of every registered game code", () => {
++		const actual = Object.fromEntries(
++			listV3SingleShotGames().map(({ gameCode }) => [
++				gameCode,
++				policyOf(gameCode),
++			]),
++		);
++		expect(actual).toEqual(PINNED);
++	});
++
++	it("keno is the only game that refuses", () => {
++		const refusing = listV3SingleShotGames()
++			.map(({ gameCode }) => gameCode)
++			.filter((gameCode) => policyOf(gameCode) === "refuse");
++		expect(refusing).toEqual(["keno"]);
++	});
++
++	it.each(
++		Object.keys(PINNED).filter((code) => PINNED[code] === "clamp"),
++	)("%s carries no payoutPolicy field at all", (gameCode) => {
++		const game = v3SingleShotGame(gameCode);
++		expect(game).not.toBeNull();
++		expect(game === null ? true : Object.hasOwn(game, "payoutPolicy")).toBe(
++			false,
++		);
++	});
++});
+diff --git a/app/platform/lib/originals/session/session-v3-game-catalog.server.ts b/app/platform/lib/originals/session/session-v3-game-catalog.server.ts
+index e58461298..f5a5dd13f 100644
+--- a/app/platform/lib/originals/session/session-v3-game-catalog.server.ts
++++ b/app/platform/lib/originals/session/session-v3-game-catalog.server.ts
+@@ -199,6 +199,8 @@ const GAMES: AdmittedSpinGame[] = [
+ 		},
+ 		exactMaximum: (params, stakeMicro) => {
+ 			assertKenoLadderStake(stakeMicro);
++			// floor: the quoted maximum is never rounded up; matches the settle floor
++			// (kenoSettlePayoutMicro). Exact on the ladder: every rung is a multiple of 100_000 micro.
+ 			return (stakeMicro * kenoGameContract.maxMultiplierBps(params)) / 10_000n;
+ 		},
+ 		// No max-win cap and no clamp (PLAN H F3): a stake the cover cannot back is refused.

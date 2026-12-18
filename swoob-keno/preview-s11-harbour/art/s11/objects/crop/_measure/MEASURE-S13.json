@@ -1,0 +1,1683 @@
+{
+ "0_inventory": {
+  "files": 26,
+  "loadedByGame": 21,
+  "allSizesEqualLive": true
+ },
+ "1_raft_top_sprite": {
+  "rafts": {
+   "a": {
+    "S13 (this set)": {
+     "n": 47430,
+     "medRGB": [
+      203,
+      123,
+      66
+     ],
+     "luma": 141.2,
+     "p10": 76.3,
+     "p90": 155.2,
+     "hue": 25.0,
+     "sat": 0.6700000166893005,
+     "G/R": 0.606
+    },
+    "S8 live": {
+     "n": 47150,
+     "medRGB": [
+      187,
+      109,
+      59
+     ],
+     "luma": 126.7,
+     "p10": 75.2,
+     "p90": 147.0,
+     "hue": 23.399999618530273,
+     "sat": 0.6800000071525574,
+     "G/R": 0.583
+    }
+   },
+   "b": {
+    "S13 (this set)": {
+     "n": 48126,
+     "medRGB": [
+      205,
+      123,
+      66
+     ],
+     "luma": 141.2,
+     "p10": 75.8,
+     "p90": 155.5,
+     "hue": 24.600000381469727,
+     "sat": 0.6800000071525574,
+     "G/R": 0.6
+    },
+    "S8 live": {
+     "n": 47857,
+     "medRGB": [
+      187,
+      111,
+      60
+     ],
+     "luma": 127.8,
+     "p10": 74.9,
+     "p90": 147.3,
+     "hue": 24.100000381469727,
+     "sat": 0.6800000071525574,
+     "G/R": 0.594
+    },
+    "R2 example (approved direction, 2026-09-30)": {
+     "n": 48126,
+     "medRGB": [
+      160,
+      77,
+      47
+     ],
+     "luma": 98.3,
+     "p10": 62.1,
+     "p90": 108.2,
+     "hue": 15.899999618530273,
+     "sat": 0.7099999785423279,
+     "G/R": 0.481
+    }
+   },
+   "c": {
+    "S13 (this set)": {
+     "n": 47966,
+     "medRGB": [
+      203,
+      123,
+      66
+     ],
+     "luma": 140.3,
+     "p10": 74.7,
+     "p90": 155.7,
+     "hue": 25.0,
+     "sat": 0.6700000166893005,
+     "G/R": 0.606
+    },
+    "S8 live": {
+     "n": 47809,
+     "medRGB": [
+      186,
+      109,
+      60
+     ],
+     "luma": 126.3,
+     "p10": 74.6,
+     "p90": 146.8,
+     "hue": 23.299999237060547,
+     "sat": 0.6800000071525574,
+     "G/R": 0.586
+    }
+   }
+  },
+  "plate": {
+   "warm wood, all": {
+    "n": 507821,
+    "medRGB": [
+     225,
+     121,
+     70
+    ],
+    "luma": 146.2,
+    "p10": 82.9,
+    "p90": 197.0,
+    "hue": 19.700000762939453,
+    "sat": 0.6899999976158142,
+    "G/R": 0.538
+   },
+   "warm wood, lit top 30 %": {
+    "n": 152316,
+    "medRGB": [
+     255,
+     173,
+     110
+    ],
+    "luma": 189.3,
+    "p10": 170.7,
+    "p90": 210.4,
+    "hue": 26.100000381469727,
+    "sat": 0.5699999928474426,
+    "G/R": 0.678
+   },
+   "board water": {
+    "n": 665000,
+    "medRGB": [
+     120,
+     228,
+     244
+    ],
+    "luma": 197.8,
+    "p10": 188.4,
+    "p90": 208.4,
+    "hue": 187.6999969482422,
+    "sat": 0.5099999904632568,
+    "G/R": 1.9
+   }
+  },
+  "spread_abc_luma": 0.9,
+  "spread_abc_hue": 0.4000000059604645
+ },
+ "2_registration": {
+  "raft_a": {
+   "break f0 vs idle, WHOLE 432x488 canvas": {
+    "maxAlphaDiff": 0.0,
+    "maxPremultRGBDiff": 0.0,
+    "px_diff>2": 0
+   },
+   "live control (same instrument)": {
+    "maxAlphaDiff": 0.0,
+    "maxPremultRGBDiff": 0.0,
+    "px_diff>2": 0
+   },
+   "r1 set (before this fix)": {
+    "maxAlphaDiff": 57.0,
+    "maxPremultRGBDiff": 37.75,
+    "px_diff>2": 3709
+   },
+   "centroid step f(k-1)->f(k), NEW minus LIVE, px (alpha >= 26, alpha-weighted), f1..f6": [
+    [
+     -0.6,
+     -0.14
+    ],
+    [
+     -0.52,
+     -0.35
+    ],
+    [
+     -0.31,
+     0.38
+    ],
+    [
+     -0.21,
+     -0.72
+    ],
+    [
+     0.2,
+     -0.6
+    ],
+    [
+     -6.12,
+     -1.75
+    ]
+   ],
+   "f1 step |d| max px": 0.6,
+   "f2-f5 step |d| max px": 0.72,
+   "note f6": "f6 is the last faint ghost frame; its alpha >= 26 mask is a threshold effect (same value before and after this round)",
+   "f0 centroid NEW minus LIVE px": [
+    1.45,
+    -0.27
+   ],
+   "return strip frames vs break (6,4,2,1,0), inner box (file not loaded by the game)": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "raft_b": {
+   "break f0 vs idle, WHOLE 432x488 canvas": {
+    "maxAlphaDiff": 0.0,
+    "maxPremultRGBDiff": 0.0,
+    "px_diff>2": 0
+   },
+   "live control (same instrument)": {
+    "maxAlphaDiff": 0.0,
+    "maxPremultRGBDiff": 0.0,
+    "px_diff>2": 0
+   },
+   "r1 set (before this fix)": {
+    "maxAlphaDiff": 29.0,
+    "maxPremultRGBDiff": 19.9,
+    "px_diff>2": 1339
+   },
+   "centroid step f(k-1)->f(k), NEW minus LIVE, px (alpha >= 26, alpha-weighted), f1..f6": [
+    [
+     -0.42,
+     -0.3
+    ],
+    [
+     -0.54,
+     -0.36
+    ],
+    [
+     -0.01,
+     0.45
+    ],
+    [
+     -0.14,
+     -0.68
+    ],
+    [
+     0.28,
+     -0.57
+    ],
+    [
+     -5.15,
+     -2.06
+    ]
+   ],
+   "f1 step |d| max px": 0.42,
+   "f2-f5 step |d| max px": 0.68,
+   "note f6": "f6 is the last faint ghost frame; its alpha >= 26 mask is a threshold effect (same value before and after this round)",
+   "f0 centroid NEW minus LIVE px": [
+    0.96,
+    -0.16
+   ],
+   "return strip frames vs break (6,4,2,1,0), inner box (file not loaded by the game)": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "raft_c": {
+   "break f0 vs idle, WHOLE 432x488 canvas": {
+    "maxAlphaDiff": 0.0,
+    "maxPremultRGBDiff": 0.0,
+    "px_diff>2": 0
+   },
+   "live control (same instrument)": {
+    "maxAlphaDiff": 0.0,
+    "maxPremultRGBDiff": 0.0,
+    "px_diff>2": 0
+   },
+   "r1 set (before this fix)": {
+    "maxAlphaDiff": 61.0,
+    "maxPremultRGBDiff": 42.82,
+    "px_diff>2": 2063
+   },
+   "centroid step f(k-1)->f(k), NEW minus LIVE, px (alpha >= 26, alpha-weighted), f1..f6": [
+    [
+     -0.41,
+     -0.15
+    ],
+    [
+     -0.54,
+     -0.48
+    ],
+    [
+     -0.11,
+     0.3
+    ],
+    [
+     -0.28,
+     -0.68
+    ],
+    [
+     0.2,
+     -0.53
+    ],
+    [
+     -2.17,
+     -1.04
+    ]
+   ],
+   "f1 step |d| max px": 0.41,
+   "f2-f5 step |d| max px": 0.68,
+   "note f6": "f6 is the last faint ghost frame; its alpha >= 26 mask is a threshold effect (same value before and after this round)",
+   "f0 centroid NEW minus LIVE px": [
+    1.2,
+    -0.06
+   ],
+   "return strip frames vs break (6,4,2,1,0), inner box (file not loaded by the game)": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "boat_wreck": {
+   "f0_vs_hull+rig_stack_maxDiff_8bit": 0.0,
+   "f0_vs_stack_px>1": 0,
+   "frames": [
+    {
+     "f": 0,
+     "aboveWater(a>=.9)": {
+      "centroid": [
+       230.19,
+       239.7
+      ],
+      "bbox": [
+       119,
+       18,
+       353,
+       428
+      ],
+      "px": 64773
+     },
+     "live": {
+      "centroid": [
+       233.11,
+       240.53
+      ],
+      "bbox": [
+       109,
+       19,
+       355,
+       427
+      ],
+      "px": 66060
+     }
+    },
+    {
+     "f": 1,
+     "aboveWater(a>=.9)": {
+      "centroid": [
+       232.27,
+       245.43
+      ],
+      "bbox": [
+       118,
+       29,
+       350,
+       430
+      ],
+      "px": 62890
+     },
+     "live": {
+      "centroid": [
+       234.7,
+       239.51
+      ],
+      "bbox": [
+       104,
+       19,
+       359,
+       435
+      ],
+      "px": 65972
+     }
+    },
+    {
+     "f": 2,
+     "aboveWater(a>=.9)": {
+      "centroid": [
+       238.13,
+       256.98
+      ],
+      "bbox": [
+       117,
+       63,
+       350,
+       435
+      ],
+      "px": 50490
+     },
+     "live": {
+      "centroid": [
+       232.78,
+       241.5
+      ],
+      "bbox": [
+       106,
+       51,
+       358,
+       437
+      ],
+      "px": 54339
+     }
+    },
+    {
+     "f": 3,
+     "aboveWater(a>=.9)": {
+      "centroid": [
+       246.78,
+       284.43
+      ],
+      "bbox": [
+       125,
+       138,
+       345,
+       433
+      ],
+      "px": 28795
+     },
+     "live": {
+      "centroid": [
+       230.43,
+       267.15
+      ],
+      "bbox": [
+       102,
+       132,
+       353,
+       451
+      ],
+      "px": 38629
+     }
+    },
+    {
+     "f": 4,
+     "aboveWater(a>=.9)": null,
+     "live": {
+      "centroid": [
+       215.43,
+       369.93
+      ],
+      "bbox": [
+       191,
+       354,
+       266,
+       385
+      ],
+      "px": 513
+     }
+    }
+   ],
+   "alpha at the box left/right/top edge per frame (0 = nothing cut)": [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "shareVisible vs f0": [
+    1.0,
+    0.971,
+    0.779,
+    0.445,
+    0
+   ],
+   "live shareVisible vs f0": [
+    1.0,
+    0.999,
+    0.823,
+    0.585,
+    0.008
+   ]
+  },
+  "boat_layers": {
+   "hull bbox canvas": [
+    119,
+    200,
+    354,
+    429
+   ],
+   "rig bbox canvas": [
+    126,
+    17,
+    338,
+    314
+   ],
+   "live hull bbox": [
+    108,
+    197,
+    356,
+    428
+   ],
+   "live rig bbox": [
+    128,
+    19,
+    352,
+    316
+   ],
+   "hull == R4 bytes": true,
+   "rig px changed vs R4 (the pennant skull)": 849
+  },
+  "chest_lid": {
+   "body shift f(k-1)->f(k) px": [
+    [
+     -0.023,
+     -0.083
+    ],
+    [
+     -0.004,
+     -0.029
+    ],
+    [
+     0.02,
+     -0.004
+    ],
+    [
+     -0.007,
+     0.001
+    ],
+    [
+     0.0,
+     -0.0
+    ]
+   ],
+   "maxAbs": 0.083,
+   "bottom row of opaque px per frame": [
+    377,
+    377,
+    377,
+    377,
+    377,
+    377
+   ],
+   "file == R4 bytes": true
+  },
+  "pick_splash_strip.png": {
+   "intendedChange": "r2: f1-f4 masked out of the hull silhouette -> the centroid of those frames moves on purpose; f0 and f5 = live alpha",
+   "frames": [
+    {
+     "f": 0,
+     "d centroid new-live px": [
+      0.01,
+      0.0
+     ],
+     "bbox": [
+      76,
+      73,
+      277,
+      153
+     ],
+     "liveBbox": [
+      77,
+      75,
+      276,
+      151
+     ]
+    },
+    {
+     "f": 1,
+     "d centroid new-live px": [
+      37.5,
+      38.54
+     ],
+     "bbox": [
+      58,
+      89,
+      294,
+      156
+     ],
+     "liveBbox": [
+      60,
+      24,
+      293,
+      158
+     ]
+    },
+    {
+     "f": 2,
+     "d centroid new-live px": [
+      5.51,
+      29.16
+     ],
+     "bbox": [
+      41,
+      9,
+      311,
+      164
+     ],
+     "liveBbox": [
+      43,
+      8,
+      310,
+      164
+     ]
+    },
+    {
+     "f": 3,
+     "d centroid new-live px": [
+      6.66,
+      22.43
+     ],
+     "bbox": [
+      25,
+      56,
+      328,
+      171
+     ],
+     "liveBbox": [
+      26,
+      53,
+      327,
+      170
+     ]
+    },
+    {
+     "f": 4,
+     "d centroid new-live px": [
+      4.73,
+      3.83
+     ],
+     "bbox": [
+      10,
+      62,
+      342,
+      176
+     ],
+     "liveBbox": [
+      12,
+      50,
+      341,
+      176
+     ]
+    },
+    {
+     "f": 5,
+     "d centroid new-live px": null,
+     "bbox": null,
+     "liveBbox": null
+    }
+   ],
+   "maxAbs d centroid px": 38.54,
+   "luma over board water 120,228,244 (luma 197.5), region = live foam px + 4 px": {
+    "live": {
+     "rmsContrast(std luma)": 11.56,
+     "p1": 197.5,
+     "p99": 243.7
+    },
+    "S13": {
+     "rmsContrast(std luma)": 11.28,
+     "p1": 191.1,
+     "p99": 249.8
+    }
+   }
+  },
+  "chest_surface_foam_strip.png": {
+   "intendedChange": "r2: re-authored at the chest waterline (no pixel inside the chest silhouette) -> not comparable to the live ring",
+   "frames": [
+    {
+     "f": 0,
+     "d centroid new-live px": [
+      3.36,
+      24.01
+     ],
+     "bbox": [
+      21,
+      54,
+      283,
+      99
+     ],
+     "liveBbox": [
+      57,
+      22,
+      249,
+      88
+     ]
+    },
+    {
+     "f": 1,
+     "d centroid new-live px": [
+      0.56,
+      26.36
+     ],
+     "bbox": [
+      18,
+      54,
+      286,
+      102
+     ],
+     "liveBbox": [
+      45,
+      17,
+      261,
+      93
+     ]
+    },
+    {
+     "f": 2,
+     "d centroid new-live px": [
+      -0.37,
+      30.01
+     ],
+     "bbox": [
+      14,
+      54,
+      290,
+      105
+     ],
+     "liveBbox": [
+      34,
+      13,
+      272,
+      97
+     ]
+    },
+    {
+     "f": 3,
+     "d centroid new-live px": [
+      -1.17,
+      33.49
+     ],
+     "bbox": [
+      10,
+      54,
+      293,
+      108
+     ],
+     "liveBbox": [
+      23,
+      9,
+      284,
+      101
+     ]
+    },
+    {
+     "f": 4,
+     "d centroid new-live px": [
+      -11.91,
+      35.55
+     ],
+     "bbox": [
+      7,
+      55,
+      295,
+      108
+     ],
+     "liveBbox": [
+      13,
+      6,
+      293,
+      104
+     ]
+    },
+    {
+     "f": 5,
+     "d centroid new-live px": null,
+     "bbox": null,
+     "liveBbox": null
+    }
+   ],
+   "maxAbs d centroid px": 35.55,
+   "luma over board water 120,228,244 (luma 197.5), region = live foam px + 4 px": {
+    "live": {
+     "rmsContrast(std luma)": 9.73,
+     "p1": 197.5,
+     "p99": 241.0
+    },
+    "S13": {
+     "rmsContrast(std luma)": 6.24,
+     "p1": 191.8,
+     "p99": 234.1
+    }
+   }
+  },
+  "boat_ripple.png": {
+   "intendedChange": "alpha = live",
+   "frames": [
+    {
+     "f": 0,
+     "d centroid new-live px": [
+      0.19,
+      0.07
+     ],
+     "bbox": [
+      4,
+      3,
+      261,
+      93
+     ],
+     "liveBbox": [
+      5,
+      3,
+      260,
+      93
+     ]
+    }
+   ],
+   "maxAbs d centroid px": 0.19,
+   "luma over board water 120,228,244 (luma 197.5), region = live foam px + 4 px": {
+    "live": {
+     "rmsContrast(std luma)": 8.26,
+     "p1": 197.5,
+     "p99": 225.6
+    },
+    "S13": {
+     "rmsContrast(std luma)": 9.0,
+     "p1": 193.1,
+     "p99": 225.3
+    }
+   }
+  },
+  "chest_coins": {
+   "alpha maxDiff vs live": 0.0
+  }
+ },
+ "3_hull_rig_join": {
+  "angles = board-fx RIG_DEG (0,-4,2,-0.8,0) + idle sway +-0.8, CSS rotation about the rig pivot (225.1,283.0)": [
+   {
+    "rigDeg": -4,
+    "seamCoverMarginPx": 29.6,
+    "seamExposed": false,
+    "rigPxInMastFootWindow": 1468,
+    "enclosedHoles": 1,
+    "rigBBox": [
+     120,
+     17,
+     325,
+     308
+    ]
+   },
+   {
+    "rigDeg": -2,
+    "seamCoverMarginPx": 29.2,
+    "seamExposed": false,
+    "rigPxInMastFootWindow": 1467,
+    "enclosedHoles": 1,
+    "rigBBox": [
+     123,
+     17,
+     332,
+     311
+    ]
+   },
+   {
+    "rigDeg": -0.8,
+    "seamCoverMarginPx": 28.6,
+    "seamExposed": false,
+    "rigPxInMastFootWindow": 1468,
+    "enclosedHoles": 1,
+    "rigBBox": [
+     125,
+     17,
+     335,
+     313
+    ]
+   },
+   {
+    "rigDeg": 0,
+    "seamCoverMarginPx": 28.6,
+    "seamExposed": false,
+    "rigPxInMastFootWindow": 1468,
+    "enclosedHoles": 1,
+    "rigBBox": [
+     126,
+     17,
+     338,
+     314
+    ]
+   },
+   {
+    "rigDeg": 0.8,
+    "seamCoverMarginPx": 28.4,
+    "seamExposed": false,
+    "rigPxInMastFootWindow": 1470,
+    "enclosedHoles": 1,
+    "rigBBox": [
+     127,
+     17,
+     340,
+     315
+    ]
+   },
+   {
+    "rigDeg": 2,
+    "seamCoverMarginPx": 28.4,
+    "seamExposed": false,
+    "rigPxInMastFootWindow": 1471,
+    "enclosedHoles": 1,
+    "rigBBox": [
+     129,
+     18,
+     344,
+     317
+    ]
+   }
+  ],
+  "seamCoveredAtEveryAngle": true,
+  "minCoverMarginPx": 28.4,
+  "windowVariesWithAngle": true,
+  "holesConstant": true,
+  "mustFailControl (rig moved up 38 px)": {
+   "seamCoverMarginPx": 0.0,
+   "seamExposed": true,
+   "rigPxInMastFootWindow": 72
+  },
+  "controlFailsAsItShould": true
+ },
+ "4_gold": {
+  "ramp stops": "160,90,25 / 235,170,55 / 255,235,170",
+  "chest heap (lid strip f2, R4, unchanged)": {
+   "n": 19713,
+   "mean": [
+    186,
+    129,
+    59
+   ],
+   "G/R": 0.697,
+   "blue": 59.3,
+   "median": 120.0,
+   "p5": 73.7,
+   "p95": 242.9,
+   "lumaStd": 52.3
+  },
+  "coin spray S13": {
+   "n": 9006,
+   "mean": [
+    205,
+    148,
+    64
+   ],
+   "G/R": 0.726,
+   "blue": 64.7,
+   "median": 152.4,
+   "p5": 79.4,
+   "p95": 230.9,
+   "lumaStd": 46.6
+  },
+  "coin spray live (TEMPORARY art)": {
+   "n": 9006,
+   "mean": [
+    236,
+    176,
+    62
+   ],
+   "G/R": 0.747,
+   "blue": 62.6,
+   "median": 190.3,
+   "p5": 123.2,
+   "p95": 221.0,
+   "lumaStd": 30.4
+  },
+  "plate beach treasure gold (x1200-1340, y190-320)": {
+   "n": 2270,
+   "mean": [
+    251,
+    163,
+    16
+   ],
+   "G/R": 0.652,
+   "blue": 16.5,
+   "median": 174.9,
+   "p5": 136.9,
+   "p95": 206.5,
+   "lumaStd": 21.2
+  }
+ },
+ "5_raft_top_game_size": {
+  "d1440": {
+   "S13": {
+    "a": {
+     "n": 7513,
+     "medRGB": [
+      174,
+      102,
+      59
+     ],
+     "luma": 119.0,
+     "p10": 52.8,
+     "p90": 150.7,
+     "hue": 22.399999618530273,
+     "sat": 0.6600000262260437,
+     "G/R": 0.586
+    },
+    "b": {
+     "n": 6240,
+     "medRGB": [
+      175,
+      103,
+      58
+     ],
+     "luma": 119.5,
+     "p10": 52.9,
+     "p90": 152.6,
+     "hue": 23.100000381469727,
+     "sat": 0.6700000166893005,
+     "G/R": 0.589
+    },
+    "c": {
+     "n": 7908,
+     "medRGB": [
+      174,
+      101,
+      58
+     ],
+     "luma": 118.3,
+     "p10": 53.5,
+     "p90": 153.4,
+     "hue": 22.200000762939453,
+     "sat": 0.6700000166893005,
+     "G/R": 0.58
+    }
+   },
+   "today": {
+    "a": {
+     "n": 7377,
+     "medRGB": [
+      162,
+      96,
+      54
+     ],
+     "luma": 110.9,
+     "p10": 51.0,
+     "p90": 143.7,
+     "hue": 23.299999237060547,
+     "sat": 0.6700000166893005,
+     "G/R": 0.593
+    },
+    "b": {
+     "n": 6205,
+     "medRGB": [
+      157,
+      93,
+      53
+     ],
+     "luma": 107.5,
+     "p10": 52.2,
+     "p90": 142.0,
+     "hue": 23.100000381469727,
+     "sat": 0.6600000262260437,
+     "G/R": 0.592
+    },
+    "c": {
+     "n": 7757,
+     "medRGB": [
+      157,
+      94,
+      53
+     ],
+     "luma": 107.8,
+     "p10": 51.6,
+     "p90": 144.0,
+     "hue": 23.700000762939453,
+     "sat": 0.6600000262260437,
+     "G/R": 0.599
+    }
+   },
+   "water between cells 1-2": {
+    "n": 354,
+    "medRGB": [
+     140,
+     224,
+     225
+    ],
+    "luma": 197.8,
+    "p10": 188.5,
+    "p90": 204.1,
+    "hue": 180.39999389648438,
+    "sat": 0.3799999952316284,
+    "G/R": 1.604
+   }
+  },
+  "phone360": {
+   "S13": {
+    "a": {
+     "n": 28504,
+     "medRGB": [
+      146,
+      85,
+      48
+     ],
+     "luma": 98.6,
+     "p10": 47.8,
+     "p90": 149.7,
+     "hue": 22.700000762939453,
+     "sat": 0.6700000166893005,
+     "G/R": 0.582
+    },
+    "b": {
+     "n": 25332,
+     "medRGB": [
+      148,
+      85,
+      49
+     ],
+     "luma": 99.5,
+     "p10": 47.8,
+     "p90": 149.8,
+     "hue": 21.799999237060547,
+     "sat": 0.6700000166893005,
+     "G/R": 0.574
+    },
+    "c": {
+     "n": 31330,
+     "medRGB": [
+      151,
+      87,
+      50
+     ],
+     "luma": 101.7,
+     "p10": 48.1,
+     "p90": 151.9,
+     "hue": 22.0,
+     "sat": 0.6700000166893005,
+     "G/R": 0.576
+    }
+   },
+   "today": {
+    "a": {
+     "n": 27728,
+     "medRGB": [
+      142,
+      83,
+      47
+     ],
+     "luma": 96.7,
+     "p10": 47.8,
+     "p90": 140.4,
+     "hue": 22.700000762939453,
+     "sat": 0.6700000166893005,
+     "G/R": 0.585
+    },
+    "b": {
+     "n": 24709,
+     "medRGB": [
+      137,
+      81,
+      47
+     ],
+     "luma": 93.7,
+     "p10": 47.7,
+     "p90": 139.3,
+     "hue": 22.700000762939453,
+     "sat": 0.6600000262260437,
+     "G/R": 0.591
+    },
+    "c": {
+     "n": 30478,
+     "medRGB": [
+      143,
+      84,
+      48
+     ],
+     "luma": 96.9,
+     "p10": 47.2,
+     "p90": 142.4,
+     "hue": 22.700000762939453,
+     "sat": 0.6600000262260437,
+     "G/R": 0.587
+    }
+   },
+   "water between cells 1-2": {
+    "n": 732,
+    "medRGB": [
+     129,
+     223,
+     244
+    ],
+    "luma": 196.9,
+    "p10": 181.2,
+    "p90": 207.7,
+    "hue": 191.0,
+    "sat": 0.4699999988079071,
+    "G/R": 1.729
+   }
+  },
+  "iphone14pro": {
+   "S13": {
+    "a": {
+     "n": 37987,
+     "medRGB": [
+      166,
+      97,
+      55
+     ],
+     "luma": 112.4,
+     "p10": 51.0,
+     "p90": 151.0,
+     "hue": 22.700000762939453,
+     "sat": 0.6700000166893005,
+     "G/R": 0.584
+    },
+    "b": {
+     "n": 34169,
+     "medRGB": [
+      161,
+      94,
+      54
+     ],
+     "luma": 108.8,
+     "p10": 50.4,
+     "p90": 151.3,
+     "hue": 22.399999618530273,
+     "sat": 0.6600000262260437,
+     "G/R": 0.584
+    },
+    "c": {
+     "n": 36408,
+     "medRGB": [
+      158,
+      92,
+      53
+     ],
+     "luma": 107.3,
+     "p10": 50.0,
+     "p90": 152.0,
+     "hue": 22.299999237060547,
+     "sat": 0.6600000262260437,
+     "G/R": 0.582
+    }
+   },
+   "today": {
+    "a": {
+     "n": 37526,
+     "medRGB": [
+      153,
+      91,
+      52
+     ],
+     "luma": 104.7,
+     "p10": 49.3,
+     "p90": 142.3,
+     "hue": 23.200000762939453,
+     "sat": 0.6600000262260437,
+     "G/R": 0.595
+    },
+    "b": {
+     "n": 33792,
+     "medRGB": [
+      151,
+      89,
+      51
+     ],
+     "luma": 103.2,
+     "p10": 49.5,
+     "p90": 142.9,
+     "hue": 22.799999237060547,
+     "sat": 0.6600000262260437,
+     "G/R": 0.589
+    },
+    "c": {
+     "n": 35672,
+     "medRGB": [
+      153,
+      89,
+      51
+     ],
+     "luma": 103.7,
+     "p10": 48.5,
+     "p90": 144.8,
+     "hue": 22.399999618530273,
+     "sat": 0.6700000166893005,
+     "G/R": 0.582
+    }
+   },
+   "water between cells 1-2": {
+    "n": 810,
+    "medRGB": [
+     126,
+     222,
+     244
+    ],
+    "luma": 195.8,
+    "p10": 184.8,
+    "p90": 199.2,
+    "hue": 191.1999969482422,
+    "sat": 0.47999998927116394,
+    "G/R": 1.762
+   }
+  },
+  "pixel7": {
+   "S13": {
+    "a": {
+     "n": 35410,
+     "medRGB": [
+      164,
+      97,
+      55
+     ],
+     "luma": 111.8,
+     "p10": 50.0,
+     "p90": 151.0,
+     "hue": 23.100000381469727,
+     "sat": 0.6600000262260437,
+     "G/R": 0.591
+    },
+    "b": {
+     "n": 31217,
+     "medRGB": [
+      163,
+      96,
+      54
+     ],
+     "luma": 111.1,
+     "p10": 49.8,
+     "p90": 151.9,
+     "hue": 23.100000381469727,
+     "sat": 0.6700000166893005,
+     "G/R": 0.589
+    },
+    "c": {
+     "n": 38148,
+     "medRGB": [
+      165,
+      97,
+      55
+     ],
+     "luma": 112.4,
+     "p10": 50.9,
+     "p90": 153.0,
+     "hue": 22.899999618530273,
+     "sat": 0.6700000166893005,
+     "G/R": 0.588
+    }
+   },
+   "today": {
+    "a": {
+     "n": 34550,
+     "medRGB": [
+      159,
+      94,
+      52
+     ],
+     "luma": 108.5,
+     "p10": 48.8,
+     "p90": 143.8,
+     "hue": 23.600000381469727,
+     "sat": 0.6700000166893005,
+     "G/R": 0.591
+    },
+    "b": {
+     "n": 30704,
+     "medRGB": [
+      153,
+      91,
+      51
+     ],
+     "luma": 104.9,
+     "p10": 49.0,
+     "p90": 142.6,
+     "hue": 23.5,
+     "sat": 0.6700000166893005,
+     "G/R": 0.595
+    },
+    "c": {
+     "n": 37432,
+     "medRGB": [
+      157,
+      92,
+      52
+     ],
+     "luma": 106.7,
+     "p10": 49.3,
+     "p90": 145.2,
+     "hue": 22.899999618530273,
+     "sat": 0.6700000166893005,
+     "G/R": 0.586
+    }
+   },
+   "water between cells 1-2": {
+    "n": 660,
+    "medRGB": [
+     125,
+     222,
+     244
+    ],
+    "luma": 195.5,
+    "p10": 183.6,
+    "p90": 198.6,
+    "hue": 191.10000610351562,
+    "sat": 0.49000000953674316,
+    "G/R": 1.776
+   }
+  }
+ },
+ "6_raft_AB": {
+  "midpoint sprite top (full quad)": {
+   "a": {
+    "n": 47430,
+    "medRGB": [
+     189,
+     103,
+     59
+    ],
+    "luma": 124.2,
+    "p10": 76.4,
+    "p90": 136.3,
+    "hue": 20.299999237060547,
+    "sat": 0.6899999976158142,
+    "G/R": 0.545
+   },
+   "b": {
+    "n": 48126,
+    "medRGB": [
+     190,
+     103,
+     59
+    ],
+    "luma": 124.1,
+    "p10": 75.7,
+    "p90": 136.6,
+    "hue": 20.200000762939453,
+    "sat": 0.6899999976158142,
+    "G/R": 0.542
+   },
+   "c": {
+    "n": 47966,
+    "medRGB": [
+     189,
+     103,
+     59
+    ],
+    "luma": 123.3,
+    "p10": 74.7,
+    "p90": 136.8,
+    "hue": 20.299999237060547,
+    "sat": 0.6899999976158142,
+    "G/R": 0.545
+   }
+  },
+  "game size (wood px in the cell)": {
+   "phone360": {
+    "midpoint, all 40 rafts": {
+     "n": 83613,
+     "medRGB": [
+      144,
+      77,
+      47
+     ],
+     "luma": 93.4,
+     "p10": 47.4,
+     "p90": 132.7,
+     "hue": 18.600000381469727,
+     "sat": 0.6700000166893005,
+     "G/R": 0.535
+    },
+    "S13": {
+     "a": {
+      "n": 28504,
+      "medRGB": [
+       146,
+       85,
+       48
+      ],
+      "luma": 98.6,
+      "p10": 47.8,
+      "p90": 149.7,
+      "hue": 22.700000762939453,
+      "sat": 0.6700000166893005,
+      "G/R": 0.582
+     },
+     "b": {
+      "n": 25332,
+      "medRGB": [
+       148,
+       85,
+       49
+      ],
+      "luma": 99.5,
+      "p10": 47.8,
+      "p90": 149.8,
+      "hue": 21.799999237060547,
+      "sat": 0.6700000166893005,
+      "G/R": 0.574
+     },
+     "c": {
+      "n": 31330,
+      "medRGB": [
+       151,
+       87,
+       50
+      ],
+      "luma": 101.7,
+      "p10": 48.1,
+      "p90": 151.9,
+      "hue": 22.0,
+      "sat": 0.6700000166893005,
+      "G/R": 0.576
+     }
+    },
+    "today": {
+     "a": {
+      "n": 27728,
+      "medRGB": [
+       142,
+       83,
+       47
+      ],
+      "luma": 96.7,
+      "p10": 47.8,
+      "p90": 140.4,
+      "hue": 22.700000762939453,
+      "sat": 0.6700000166893005,
+      "G/R": 0.585
+     },
+     "b": {
+      "n": 24709,
+      "medRGB": [
+       137,
+       81,
+       47
+      ],
+      "luma": 93.7,
+      "p10": 47.7,
+      "p90": 139.3,
+      "hue": 22.700000762939453,
+      "sat": 0.6600000262260437,
+      "G/R": 0.591
+     },
+     "c": {
+      "n": 30478,
+      "medRGB": [
+       143,
+       84,
+       48
+      ],
+      "luma": 96.9,
+      "p10": 47.2,
+      "p90": 142.4,
+      "hue": 22.700000762939453,
+      "sat": 0.6600000262260437,
+      "G/R": 0.587
+     }
+    }
+   },
+   "d1440": {
+    "midpoint, all 40 rafts": {
+     "n": 21394,
+     "medRGB": [
+      166,
+      90,
+      54
+     ],
+     "luma": 108.5,
+     "p10": 52.7,
+     "p90": 134.1,
+     "hue": 19.299999237060547,
+     "sat": 0.6700000166893005,
+     "G/R": 0.542
+    },
+    "S13": {
+     "a": {
+      "n": 7513,
+      "medRGB": [
+       174,
+       102,
+       59
+      ],
+      "luma": 119.0,
+      "p10": 52.8,
+      "p90": 150.7,
+      "hue": 22.399999618530273,
+      "sat": 0.6600000262260437,
+      "G/R": 0.586
+     },
+     "b": {
+      "n": 6240,
+      "medRGB": [
+       175,
+       103,
+       58
+      ],
+      "luma": 119.5,
+      "p10": 52.9,
+      "p90": 152.6,
+      "hue": 23.100000381469727,
+      "sat": 0.6700000166893005,
+      "G/R": 0.589
+     },
+     "c": {
+      "n": 7908,
+      "medRGB": [
+       174,
+       101,
+       58
+      ],
+      "luma": 118.3,
+      "p10": 53.5,
+      "p90": 153.4,
+      "hue": 22.200000762939453,
+      "sat": 0.6700000166893005,
+      "G/R": 0.58
+     }
+    },
+    "today": {
+     "a": {
+      "n": 7377,
+      "medRGB": [
+       162,
+       96,
+       54
+      ],
+      "luma": 110.9,
+      "p10": 51.0,
+      "p90": 143.7,
+      "hue": 23.299999237060547,
+      "sat": 0.6700000166893005,
+      "G/R": 0.593
+     },
+     "b": {
+      "n": 6205,
+      "medRGB": [
+       157,
+       93,
+       53
+      ],
+      "luma": 107.5,
+      "p10": 52.2,
+      "p90": 142.0,
+      "hue": 23.100000381469727,
+      "sat": 0.6600000262260437,
+      "G/R": 0.592
+     },
+     "c": {
+      "n": 7757,
+      "medRGB": [
+       157,
+       94,
+       53
+      ],
+      "luma": 107.8,
+      "p10": 51.6,
+      "p90": 144.0,
+      "hue": 23.700000762939453,
+      "sat": 0.6600000262260437,
+      "G/R": 0.599
+     }
+    }
+   }
+  },
+  "images": [
+   "renders/s13/raft-ab-phone360.png",
+   "renders/s13/raft-ab-d1440.png"
+  ]
+ }
+}

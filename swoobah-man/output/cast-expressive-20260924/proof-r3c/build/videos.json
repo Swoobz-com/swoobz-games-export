@@ -1,0 +1,439 @@
+{
+ "I-4": {
+  "frames": 104,
+  "k0": 0,
+  "k1": 104,
+  "seconds": 1.733,
+  "rig": "thief",
+  "layout": [
+   [
+    "R2 (a)",
+    "R3c (a)"
+   ]
+  ],
+  "titles": {
+   "R2 (a)": "R2 (a)",
+   "R3c (a)": "R3c (a)"
+  },
+  "note": "thief turn L->D with the walk at W3 on the turn cell: look-ahead LA-S-cam (lead printed), then the turn",
+  "view_scale_game_px_per_plate_px": 0.7007,
+  "tile_px_1x": 22.5,
+  "lane_cellpx_1x_range": [
+   22.44,
+   23.41
+  ],
+  "leads": {
+   "R2 (a)": [
+    "LA 8 f = 133 ms"
+   ],
+   "R3c (a)": [
+    "LA 8 f = 133 ms"
+   ]
+  },
+  "contact": "I-4-contact.png"
+ },
+ "I-5": {
+  "frames": 104,
+  "k0": 0,
+  "k1": 104,
+  "seconds": 1.733,
+  "rig": "thief",
+  "layout": [
+   [
+    "R2 (a)",
+    "R3c (a)"
+   ]
+  ],
+  "titles": {
+   "R2 (a)": "R2 (a)",
+   "R3c (a)": "R3c (a)"
+  },
+  "note": "thief zig-zag: the second want lands inside the first turn clip; k_free is after k_turn - 2, so NO look-ahead plays for it",
+  "view_scale_game_px_per_plate_px": 0.7139,
+  "tile_px_1x": 22.5,
+  "lane_cellpx_1x_range": [
+   22.43,
+   22.84
+  ],
+  "leads": {
+   "R2 (a)": [
+    "LA 8 f = 133 ms"
+   ],
+   "R3c (a)": [
+    "LA 8 f = 133 ms"
+   ]
+  },
+  "contact": "I-5-contact.png"
+ },
+ "I-6": {
+  "frames": 88,
+  "k0": 0,
+  "k1": 88,
+  "seconds": 1.467,
+  "rig": "thief",
+  "layout": [
+   [
+    "R2 (a)",
+    "R3c (a)"
+   ]
+  ],
+  "titles": {
+   "R2 (a)": "R2 (a)",
+   "R3c (a)": "R3c (a)"
+  },
+  "note": "thief stop during the turn (first cell after the corner = turn f3): the 9 f skid-settle; LA lead 8 f (R2: 9 f)",
+  "view_scale_game_px_per_plate_px": 0.7007,
+  "tile_px_1x": 22.5,
+  "lane_cellpx_1x_range": [
+   22.46,
+   22.81
+  ],
+  "leads": {
+   "R2 (a)": [
+    "LA 9 f = 150 ms"
+   ],
+   "R3c (a)": [
+    "LA 8 f = 133 ms"
+   ]
+  },
+  "contact": "I-6-contact.png"
+ },
+ "I-7": {
+  "frames": 60,
+  "k0": 0,
+  "k1": 60,
+  "seconds": 1.0,
+  "rig": "thief",
+  "layout": [
+   [
+    "R2 (a)",
+    "R3c (a)"
+   ]
+  ],
+  "titles": {
+   "R2 (a)": "R2 (a)",
+   "R3c (a)": "R3c (a)"
+  },
+  "note": "thief release inside the start (first cell = start f3): the 9 f skid-settle",
+  "view_scale_game_px_per_plate_px": 0.7042,
+  "tile_px_1x": 22.5,
+  "lane_cellpx_1x_range": [
+   22.49,
+   22.51
+  ],
+  "leads": {
+   "R2 (a)": [],
+   "R3c (a)": []
+  },
+  "contact": "I-7-contact.png"
+ },
+ "I-8": {
+  "frames": 88,
+  "k0": 0,
+  "k1": 88,
+  "seconds": 1.467,
+  "rig": "thief",
+  "layout": [
+   [
+    "R2 (c)",
+    "R3c (c)"
+   ]
+  ],
+  "titles": {
+   "R2 (c)": "R2 (c)",
+   "R3c (c)": "R3c (c)"
+  },
+  "note": "thief walk W2 -> stop, (c) soft-bone mix (bucket W2): the drape and both arms settle into rest",
+  "view_scale_game_px_per_plate_px": 0.7033,
+  "tile_px_1x": 22.5,
+  "lane_cellpx_1x_range": [
+   22.46,
+   22.54
+  ],
+  "leads": {
+   "R2 (c)": [],
+   "R3c (c)": []
+  },
+  "contact": "I-8-contact.png"
+ },
+ "I-9": {
+  "frames": 110,
+  "k0": 0,
+  "k1": 110,
+  "seconds": 1.833,
+  "rig": "thief",
+  "layout": [
+   [
+    "R2 cash-out",
+    "R3c cash-out"
+   ]
+  ],
+  "titles": {
+   "R2 cash-out": "R2 cash-out",
+   "R3c cash-out": "R3c cash-out"
+  },
+  "note": "thief cash-out while walking L at W2: the front K0 take on the event frame (one clip for every facing)",
+  "view_scale_game_px_per_plate_px": 0.7033,
+  "tile_px_1x": 22.5,
+  "lane_cellpx_1x_range": [
+   22.46,
+   22.54
+  ],
+  "leads": {
+   "R2 cash-out": [],
+   "R3c cash-out": []
+  },
+  "contact": "I-9-contact.png"
+ },
+ "I-15": {
+  "frames": 100,
+  "k0": 0,
+  "k1": 100,
+  "seconds": 1.667,
+  "rig": "thief",
+  "layout": [
+   [
+    "R2 want L -> R",
+    "R3c want L -> R"
+   ],
+   [
+    "R2 want L -> cancelled",
+    "R3c want L -> cancelled"
+   ],
+   [
+    "R2 LA OFF",
+    "R3c LA OFF"
+   ]
+  ],
+  "titles": {
+   "R2 want L -> R": "R2 want L -> R",
+   "R3c want L -> R": "R3c want L -> R",
+   "R2 want L -> cancelled": "R2 want L -> cancelled",
+   "R3c want L -> cancelled": "R3c want L -> cancelled",
+   "R2 LA OFF": "R2 LA OFF",
+   "R3c LA OFF": "R3c LA OFF"
+  },
+  "note": "want L at k39 (lead 7 f), changed to R at k43 (row 1) or cancelled at k43 (row 2); row 3 = the row-1 run with the look-ahead OFF: body identical",
+  "view_scale_game_px_per_plate_px": 0.7198,
+  "tile_px_1x": 22.5,
+  "lane_cellpx_1x_range": [
+   21.22,
+   23.4
+  ],
+  "leads": {
+   "R2 want L -> R": [
+    "LA 7 f = 117 ms"
+   ],
+   "R3c want L -> R": [
+    "LA 7 f = 117 ms"
+   ],
+   "R2 want L -> cancelled": [
+    "LA (no turn)"
+   ],
+   "R3c want L -> cancelled": [
+    "LA 7 f = 117 ms"
+   ],
+   "R2 LA OFF": [],
+   "R3c LA OFF": []
+  },
+  "contact": "I-15-contact.png"
+ },
+ "I-16": {
+  "frames": 110,
+  "k0": 0,
+  "k1": 110,
+  "seconds": 1.833,
+  "rig": "thief",
+  "layout": [
+   [
+    "R2 cash-out U",
+    "R3c cash-out U"
+   ]
+  ],
+  "titles": {
+   "R2 cash-out U": "R2 cash-out U",
+   "R3c cash-out U": "R3c cash-out U"
+  },
+  "note": "thief cash-out while walking U (W2): the back view snaps to the front K0 take on the event frame",
+  "view_scale_game_px_per_plate_px": 0.7054,
+  "tile_px_1x": 22.5,
+  "lane_cellpx_1x_range": [
+   21.81,
+   23.23
+  ],
+  "leads": {
+   "R2 cash-out U": [],
+   "R3c cash-out U": []
+  },
+  "contact": "I-16-contact.png"
+ },
+ "I-12": {
+  "reused_from_R2": true,
+  "note": "cyan stop at the corner cell (turn f2): alert stop face",
+  "frames": 80
+ },
+ "I-13": {
+  "reused_from_R2": true,
+  "note": "cyan float -> stop at F3 (peak): alert stop face",
+  "frames": 100
+ },
+ "I-14": {
+  "frames": 110,
+  "k0": 0,
+  "k1": 110,
+  "seconds": 1.833,
+  "rig": "cyan",
+  "layout": [
+   [
+    "R2",
+    "R3c"
+   ]
+  ],
+  "titles": {
+   "R2": "R2",
+   "R3c": "R3c"
+  },
+  "note": "cyan junction during a taunt: grin taunt",
+  "view_scale_game_px_per_plate_px": 0.6543,
+  "tile_px_1x": 22.5,
+  "lane_cellpx_1x_range": [
+   22.45,
+   23.41
+  ],
+  "leads": {
+   "R2": [],
+   "R3c": []
+  },
+  "contact": "I-14-contact.png"
+ },
+ "focus-stop-main": {
+  "frames": 47,
+  "k0": 190,
+  "k1": 237,
+  "seconds": 0.783,
+  "rig": "thief",
+  "layout": [
+   [
+    "R2",
+    "R3c"
+   ]
+  ],
+  "titles": {
+   "R2": "ROUND 2 (proof-r2 files + its post-pass)",
+   "R3c": "ROUND 3c (export json, raw)"
+  },
+  "note": "",
+  "view_scale_game_px_per_plate_px": 0.6511,
+  "tile_px_1x": 22.5,
+  "lane_cellpx_1x_range": [
+   22.35,
+   22.65
+  ],
+  "leads": {
+   "R2": [
+    "LA 9 f = 150 ms"
+   ],
+   "R3c": [
+    "LA 8 f = 133 ms"
+   ]
+  }
+ },
+ "focus-turn-main": {
+  "frames": 36,
+  "k0": 130,
+  "k1": 166,
+  "seconds": 0.6,
+  "rig": "thief",
+  "layout": [
+   [
+    "R2",
+    "R3c"
+   ]
+  ],
+  "titles": {
+   "R2": "ROUND 2 (proof-r2 files + its post-pass)",
+   "R3c": "ROUND 3c (export json, raw)"
+  },
+  "note": "",
+  "view_scale_game_px_per_plate_px": 0.7,
+  "tile_px_1x": 22.5,
+  "lane_cellpx_1x_range": [
+   22.47,
+   23.09
+  ],
+  "leads": {
+   "R2": [
+    "LA 9 f = 150 ms"
+   ],
+   "R3c": [
+    "LA 8 f = 133 ms"
+   ]
+  }
+ },
+ "focus-cloak-3x": {
+  "frames": null,
+  "note": "3x chest crop loop of the side walk, R2 | R3c"
+ },
+ "thief-main": {
+  "frames": 394,
+  "k0": 0,
+  "k1": 394,
+  "seconds": 6.567,
+  "rig": "thief",
+  "layout": [
+   [
+    "R2",
+    "R3c"
+   ]
+  ],
+  "titles": {
+   "R2": "ROUND 2 (proof-r2 files + its post-pass)",
+   "R3c": "ROUND 3c (export json, raw)"
+  },
+  "note": "",
+  "view_scale_game_px_per_plate_px": 0.7009,
+  "tile_px_1x": 22.5,
+  "lane_cellpx_1x_range": [
+   22.39,
+   24.38
+  ],
+  "leads": {
+   "R2": [
+    "LA 9 f = 150 ms"
+   ],
+   "R3c": [
+    "LA 8 f = 133 ms"
+   ]
+  },
+  "contact": null
+ },
+ "cyan-main": {
+  "frames": 416,
+  "k0": 0,
+  "k1": 416,
+  "seconds": 6.933,
+  "rig": "cyan",
+  "layout": [
+   [
+    "R2",
+    "R3c"
+   ]
+  ],
+  "titles": {
+   "R2": "ROUND 2 cyan",
+   "R3c": "ROUND 3c cyan \u00b7 perk grin 1.10, teeth plate"
+  },
+  "note": "",
+  "view_scale_game_px_per_plate_px": 0.6423,
+  "tile_px_1x": 22.5,
+  "lane_cellpx_1x_range": [
+   22.04,
+   25.1
+  ],
+  "leads": {
+   "R2": [],
+   "R3c": []
+  },
+  "contact": null
+ }
+}

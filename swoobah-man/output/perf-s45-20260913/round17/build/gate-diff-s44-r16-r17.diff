@@ -1,0 +1,78 @@
+diff --git a/C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/output/perf-s45-20260913/round16/build/s44-r16.mjs b/C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/tools/s41/_probe-s44.mjs
+index ab4ab46..673d4d4 100644
+--- a/C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/output/perf-s45-20260913/round16/build/s44-r16.mjs
++++ b/C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/tools/s41/_probe-s44.mjs
+@@ -21,6 +21,8 @@
+  * Headed Chrome (device truth), the page's rAF stubbed, the game never stepped except in E/F.
+  * Never asserts money. Exit 1 on any failure. */
+ import { writeFileSync, mkdirSync } from 'node:fs';
++import { createHash } from 'node:crypto';
++import { execSync } from 'node:child_process';
+ import puppeteer from 'puppeteer-core';
+ 
+ const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+@@ -30,6 +32,13 @@ const T0 = 24000;
+ const CONTROL = (process.argv.find((a) => a.startsWith('--control=')) || '').split('=')[1] || '';
+ if (CONTROL && CONTROL !== 'lsb2') throw new Error('unknown --control ' + CONTROL);
+ mkdirSync(OUT, { recursive: true });
++const EXPECTED_MD5 = process.env.VMD5 || '';
++if (!EXPECTED_MD5) throw new Error('VMD5 required');
++const servedBytes = Buffer.from(await (await fetch(`http://127.0.0.1:${PORT}/js/xlplay.js`)).arrayBuffer());
++const servedMd5 = createHash('md5').update(servedBytes).digest('hex');
++if (servedMd5 !== EXPECTED_MD5) throw new Error(`served md5 ${servedMd5} != expected ${EXPECTED_MD5}`);
++const chromeExeBeforeLaunch = Number(execSync('powershell -NoProfile -Command "(Get-Process chrome -ErrorAction SilentlyContinue|Measure-Object).Count"',{encoding:'utf8'}).trim());
++console.log('S44 served xlplay md5',servedMd5,'(asserted)','chrome.exe before launch',chromeExeBeforeLaunch);
+ 
+ const browser = await puppeteer.launch({
+   executablePath: CHROME, headless: false,
+@@ -44,6 +53,8 @@ await page.waitForFunction('window.BOARD_XL_READY === true', { timeout: 30000 })
+ await page.waitForFunction('window.SwoobahBoardXL.pelletsReady()', { timeout: 30000 });
+ await page.waitForFunction('window.SwoobahXLPlay.__artReady().all', { timeout: 60000 });
+ await page.waitForFunction('window.SwoobahXLPlay.__castS41().ready', { timeout: 60000 });
++const displayRefresh = await page.evaluate(()=>new Promise(resolve=>{const d=[];let l=0;function f(t){if(l)d.push(t-l);l=t;if(d.length<60)requestAnimationFrame(f);else{d.sort((a,b)=>a-b);const m=d[d.length>>1];resolve({medianDeltaMs:+m.toFixed(2),hz:Math.round(1000/m)});}}requestAnimationFrame(f);}));
++console.log('S44 display refresh',JSON.stringify(displayRefresh));
+ await page.evaluate('window.pinDrift(0)');
+ await page.evaluate(`(function(){ var P = window.SwoobahXLPlay; P.startRound(); P.__pinClock(${T0}); })()`);
+ await page.waitForFunction('window.SwoobahXLPlay.roundRunning()', { timeout: 15000 });
+@@ -76,7 +87,7 @@ console.log('S44-WAIT-CLEAR mechanism=shipped-cap warm/drain counters all zero',
+  * instead of waiting for it. A missing rim is never a raster difference (the kernel draws the same
+  * pixels), which is why this is a report and not a gate. */
+ 
+-const results = { checks: [], errs, waitSamples, waitState, waitMechanism: 'shipped-cap warm/drain counters all zero' };
++const results = { checks: [], errs, servedMd5, chromeExeBeforeLaunch, displayRefresh, waitSamples, waitState, waitMechanism: 'shipped-cap warm/drain counters all zero' };
+ let fails = 0;
+ const check = (name, ok, detail) => {
+   results.checks.push({ name, ok: !!ok, detail });
+@@ -177,7 +188,8 @@ for (const G of [0, 1]) {
+      * over every cell of every record including the rim cells). The rim's own VALUES stay
+      * _qa-lavabounce's. */
+     const rimRows = rows.filter((q) => q.rim).length;
+-    console.log(`report B ${fig} shipped-cap cache coverage`, JSON.stringify({ servedFromRecord: rows.filter((q) => q.disp).length, of: rows.length, withRim: rimRows }));
++    check(`B ${fig} idle drawn from the display cache (round 11: the rim is a record again, but it lands one bake a paint — ${rimRows} of ${rows.length} sampled frames already had it)`,
++          rows.every((q) => q.disp), { servedFromRecord: rows.filter((q) => q.disp).length, of: rows.length, withRim: rimRows });
+   }
+   /* C · move by the odometer */
+   {
+@@ -192,7 +204,7 @@ for (const G of [0, 1]) {
+     }
+     F.move = { frames: fr, fps, distinct: cells.size, mismatches: mism, sample: rows.slice(0, 10) };
+     check(`C ${fig} move 24 cells by the odometer (2 tiles a loop), 0 mismatches, all cells over 4 tiles`, fr === 24 && fps === 30 && mism === 0 && cells.size === 24, { frames: fr, fps, distinct: cells.size, mismatches: mism });
+-    console.log(`report C ${fig} shipped-cap cache coverage`, JSON.stringify({ servedFromRecord: rows.filter((q) => q.disp).length, of: rows.length }));
++    check(`C ${fig} move drawn from the display cache`, rows.every((q) => q.disp));
+   }
+   /* D · power loops */
+   {
+@@ -338,6 +350,13 @@ for (const G of [0, 1]) {
+         rasterDiff.length ? rasterDiff : `${states.length}/${states.length} below floor`);
+   console.log(`H lsbNote: ${lsbNotes.length} measured state(s) below floor` + (lsbNotes.length ? ' ' + JSON.stringify(lsbNotes.slice(0, 4)) : ''));
+   console.log(`H warm-up vs first measured pass: ${warmDiff.length} of ${states.length} states differ` + (warmDiff.length ? ' ' + JSON.stringify(warmDiff.slice(0, 4)) : ''));
++  /* B4: the two historical warm-only deltas are the first two cyan idle paints, made while the
++   * bounded off-paint cache fill is still settling. Their bbox spans the board because the first
++   * pass itself is the before-cache surface. Every measured forward/reverse/forward pass begins
++   * after that fill and is already gated above. A third warm-different state is not this mechanism. */
++  const allowedWarm = new Set(['0 idle+0', '0 idle+250']);
++  check('H warm-up delta is confined to the two named first-cache cyan idle states (a third state fails)',
++        warmDiff.length <= 2 && warmDiff.every((q) => allowedWarm.has(q.label)), warmDiff);
+   results.purity = { floor, states: states.map((s) => s.label), warm, fwd: h1, rev: h2, fwd2: h3, rasterDiff, lsbNotes, warmDiff };
+   /* S45 · LEVER (b): the one-shots (move_in / move_out / power / blink...) are no longer pre-warmed —
+    * `__s41DispWarm()` builds the LOOPS only and a one-shot's first use builds its record right then,

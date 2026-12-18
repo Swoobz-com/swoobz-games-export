@@ -1,0 +1,1855 @@
+{
+ "md5": "911f7ebefd7b63cda3cc7d25c8380ce9",
+ "files": [
+  "masks/P04.png",
+  "masks/P02.png",
+  "masks/P05.png",
+  "layers/S01.png",
+  "clean/S01-under.png",
+  "clean/ST1-wall.png"
+ ],
+ "pins": [
+  1500,
+  7000,
+  12500,
+  30000
+ ],
+ "cases": [
+  {
+   "n": "404 masks/P04.png",
+   "st": {
+    "mode": "new",
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "assets/env-world/zone2/masks/P04.png",
+      "cacheBuilt": false
+     }
+    ],
+    "pools": [
+     "P03",
+     "P10"
+    ],
+    "layers": [
+     "zone1:FB-stemD",
+     "zone1:FB-capD",
+     "zone1:FB-stemA",
+     "zone1:FB-capA",
+     "zone1:FB-stemC",
+     "zone1:FB-capC",
+     "zone1:FB-stemB",
+     "zone1:FB-capB",
+     "zone1:FB-stemE",
+     "zone1:FB-capE",
+     "zone1:SN1",
+     "zone1:FN1-stem4",
+     "zone1:FN1-cap4",
+     "zone1:FN1-stem5",
+     "zone1:FN1-cap5",
+     "zone1:FN1-stem7",
+     "zone1:FN1-cap7",
+     "zone1:FN1-stem2",
+     "zone1:FN1-cap2",
+     "zone1:FN1-stem1",
+     "zone1:FN1-cap1",
+     "zone1:FN1-stem6",
+     "zone1:FN1-cap6",
+     "zone1:FN1-stem8",
+     "zone1:FN1-cap8",
+     "zone1:FN1-stem3",
+     "zone1:FN1-cap3",
+     "zone1:FN1-stem9",
+     "zone1:FN1-cap9",
+     "zone1:S15"
+    ]
+   },
+   "px": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "errs": [
+    "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "console: EnvWorld: zone zone2: could not load assets/env-world/zone2/masks/P04.png; this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrors": [],
+   "pass": true
+  },
+  {
+   "n": "abort masks/P04.png",
+   "st": {
+    "mode": "new",
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "assets/env-world/zone2/masks/P04.png",
+      "cacheBuilt": false
+     }
+    ],
+    "pools": [
+     "P03",
+     "P10"
+    ],
+    "layers": [
+     "zone1:FB-stemD",
+     "zone1:FB-capD",
+     "zone1:FB-stemA",
+     "zone1:FB-capA",
+     "zone1:FB-stemC",
+     "zone1:FB-capC",
+     "zone1:FB-stemB",
+     "zone1:FB-capB",
+     "zone1:FB-stemE",
+     "zone1:FB-capE",
+     "zone1:SN1",
+     "zone1:FN1-stem4",
+     "zone1:FN1-cap4",
+     "zone1:FN1-stem5",
+     "zone1:FN1-cap5",
+     "zone1:FN1-stem7",
+     "zone1:FN1-cap7",
+     "zone1:FN1-stem2",
+     "zone1:FN1-cap2",
+     "zone1:FN1-stem1",
+     "zone1:FN1-cap1",
+     "zone1:FN1-stem6",
+     "zone1:FN1-cap6",
+     "zone1:FN1-stem8",
+     "zone1:FN1-cap8",
+     "zone1:FN1-stem3",
+     "zone1:FN1-cap3",
+     "zone1:FN1-stem9",
+     "zone1:FN1-cap9",
+     "zone1:S15"
+    ]
+   },
+   "px": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "errs": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: EnvWorld: zone zone2: could not load assets/env-world/zone2/masks/P04.png; this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrors": [],
+   "pass": true
+  },
+  {
+   "n": "404 masks/P02.png",
+   "st": {
+    "mode": "new",
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "assets/env-world/zone2/masks/P02.png",
+      "cacheBuilt": false
+     }
+    ],
+    "pools": [
+     "P03",
+     "P10"
+    ],
+    "layers": [
+     "zone1:FB-stemD",
+     "zone1:FB-capD",
+     "zone1:FB-stemA",
+     "zone1:FB-capA",
+     "zone1:FB-stemC",
+     "zone1:FB-capC",
+     "zone1:FB-stemB",
+     "zone1:FB-capB",
+     "zone1:FB-stemE",
+     "zone1:FB-capE",
+     "zone1:SN1",
+     "zone1:FN1-stem4",
+     "zone1:FN1-cap4",
+     "zone1:FN1-stem5",
+     "zone1:FN1-cap5",
+     "zone1:FN1-stem7",
+     "zone1:FN1-cap7",
+     "zone1:FN1-stem2",
+     "zone1:FN1-cap2",
+     "zone1:FN1-stem1",
+     "zone1:FN1-cap1",
+     "zone1:FN1-stem6",
+     "zone1:FN1-cap6",
+     "zone1:FN1-stem8",
+     "zone1:FN1-cap8",
+     "zone1:FN1-stem3",
+     "zone1:FN1-cap3",
+     "zone1:FN1-stem9",
+     "zone1:FN1-cap9",
+     "zone1:S15"
+    ]
+   },
+   "px": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "errs": [
+    "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "console: EnvWorld: zone zone2: could not load assets/env-world/zone2/masks/P02.png; this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrors": [],
+   "pass": true
+  },
+  {
+   "n": "abort masks/P02.png",
+   "st": {
+    "mode": "new",
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "assets/env-world/zone2/masks/P02.png",
+      "cacheBuilt": false
+     }
+    ],
+    "pools": [
+     "P03",
+     "P10"
+    ],
+    "layers": [
+     "zone1:FB-stemD",
+     "zone1:FB-capD",
+     "zone1:FB-stemA",
+     "zone1:FB-capA",
+     "zone1:FB-stemC",
+     "zone1:FB-capC",
+     "zone1:FB-stemB",
+     "zone1:FB-capB",
+     "zone1:FB-stemE",
+     "zone1:FB-capE",
+     "zone1:SN1",
+     "zone1:FN1-stem4",
+     "zone1:FN1-cap4",
+     "zone1:FN1-stem5",
+     "zone1:FN1-cap5",
+     "zone1:FN1-stem7",
+     "zone1:FN1-cap7",
+     "zone1:FN1-stem2",
+     "zone1:FN1-cap2",
+     "zone1:FN1-stem1",
+     "zone1:FN1-cap1",
+     "zone1:FN1-stem6",
+     "zone1:FN1-cap6",
+     "zone1:FN1-stem8",
+     "zone1:FN1-cap8",
+     "zone1:FN1-stem3",
+     "zone1:FN1-cap3",
+     "zone1:FN1-stem9",
+     "zone1:FN1-cap9",
+     "zone1:S15"
+    ]
+   },
+   "px": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "errs": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: EnvWorld: zone zone2: could not load assets/env-world/zone2/masks/P02.png; this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrors": [],
+   "pass": true
+  },
+  {
+   "n": "404 masks/P05.png",
+   "st": {
+    "mode": "new",
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "assets/env-world/zone2/masks/P05.png",
+      "cacheBuilt": false
+     }
+    ],
+    "pools": [
+     "P03",
+     "P10"
+    ],
+    "layers": [
+     "zone1:FB-stemD",
+     "zone1:FB-capD",
+     "zone1:FB-stemA",
+     "zone1:FB-capA",
+     "zone1:FB-stemC",
+     "zone1:FB-capC",
+     "zone1:FB-stemB",
+     "zone1:FB-capB",
+     "zone1:FB-stemE",
+     "zone1:FB-capE",
+     "zone1:SN1",
+     "zone1:FN1-stem4",
+     "zone1:FN1-cap4",
+     "zone1:FN1-stem5",
+     "zone1:FN1-cap5",
+     "zone1:FN1-stem7",
+     "zone1:FN1-cap7",
+     "zone1:FN1-stem2",
+     "zone1:FN1-cap2",
+     "zone1:FN1-stem1",
+     "zone1:FN1-cap1",
+     "zone1:FN1-stem6",
+     "zone1:FN1-cap6",
+     "zone1:FN1-stem8",
+     "zone1:FN1-cap8",
+     "zone1:FN1-stem3",
+     "zone1:FN1-cap3",
+     "zone1:FN1-stem9",
+     "zone1:FN1-cap9",
+     "zone1:S15"
+    ]
+   },
+   "px": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "errs": [
+    "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "console: EnvWorld: zone zone2: could not load assets/env-world/zone2/masks/P05.png; this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrors": [],
+   "pass": true
+  },
+  {
+   "n": "abort masks/P05.png",
+   "st": {
+    "mode": "new",
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "assets/env-world/zone2/masks/P05.png",
+      "cacheBuilt": false
+     }
+    ],
+    "pools": [
+     "P03",
+     "P10"
+    ],
+    "layers": [
+     "zone1:FB-stemD",
+     "zone1:FB-capD",
+     "zone1:FB-stemA",
+     "zone1:FB-capA",
+     "zone1:FB-stemC",
+     "zone1:FB-capC",
+     "zone1:FB-stemB",
+     "zone1:FB-capB",
+     "zone1:FB-stemE",
+     "zone1:FB-capE",
+     "zone1:SN1",
+     "zone1:FN1-stem4",
+     "zone1:FN1-cap4",
+     "zone1:FN1-stem5",
+     "zone1:FN1-cap5",
+     "zone1:FN1-stem7",
+     "zone1:FN1-cap7",
+     "zone1:FN1-stem2",
+     "zone1:FN1-cap2",
+     "zone1:FN1-stem1",
+     "zone1:FN1-cap1",
+     "zone1:FN1-stem6",
+     "zone1:FN1-cap6",
+     "zone1:FN1-stem8",
+     "zone1:FN1-cap8",
+     "zone1:FN1-stem3",
+     "zone1:FN1-cap3",
+     "zone1:FN1-stem9",
+     "zone1:FN1-cap9",
+     "zone1:S15"
+    ]
+   },
+   "px": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "errs": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: EnvWorld: zone zone2: could not load assets/env-world/zone2/masks/P05.png; this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrors": [],
+   "pass": true
+  },
+  {
+   "n": "404 layers/S01.png",
+   "st": {
+    "mode": "new",
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "assets/env-world/zone2/layers/S01.png",
+      "cacheBuilt": false
+     }
+    ],
+    "pools": [
+     "P03",
+     "P10"
+    ],
+    "layers": [
+     "zone1:FB-stemD",
+     "zone1:FB-capD",
+     "zone1:FB-stemA",
+     "zone1:FB-capA",
+     "zone1:FB-stemC",
+     "zone1:FB-capC",
+     "zone1:FB-stemB",
+     "zone1:FB-capB",
+     "zone1:FB-stemE",
+     "zone1:FB-capE",
+     "zone1:SN1",
+     "zone1:FN1-stem4",
+     "zone1:FN1-cap4",
+     "zone1:FN1-stem5",
+     "zone1:FN1-cap5",
+     "zone1:FN1-stem7",
+     "zone1:FN1-cap7",
+     "zone1:FN1-stem2",
+     "zone1:FN1-cap2",
+     "zone1:FN1-stem1",
+     "zone1:FN1-cap1",
+     "zone1:FN1-stem6",
+     "zone1:FN1-cap6",
+     "zone1:FN1-stem8",
+     "zone1:FN1-cap8",
+     "zone1:FN1-stem3",
+     "zone1:FN1-cap3",
+     "zone1:FN1-stem9",
+     "zone1:FN1-cap9",
+     "zone1:S15"
+    ]
+   },
+   "px": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "errs": [
+    "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "console: EnvWorld: zone zone2: could not load assets/env-world/zone2/layers/S01.png; this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrors": [],
+   "pass": true
+  },
+  {
+   "n": "abort layers/S01.png",
+   "st": {
+    "mode": "new",
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "assets/env-world/zone2/layers/S01.png",
+      "cacheBuilt": false
+     }
+    ],
+    "pools": [
+     "P03",
+     "P10"
+    ],
+    "layers": [
+     "zone1:FB-stemD",
+     "zone1:FB-capD",
+     "zone1:FB-stemA",
+     "zone1:FB-capA",
+     "zone1:FB-stemC",
+     "zone1:FB-capC",
+     "zone1:FB-stemB",
+     "zone1:FB-capB",
+     "zone1:FB-stemE",
+     "zone1:FB-capE",
+     "zone1:SN1",
+     "zone1:FN1-stem4",
+     "zone1:FN1-cap4",
+     "zone1:FN1-stem5",
+     "zone1:FN1-cap5",
+     "zone1:FN1-stem7",
+     "zone1:FN1-cap7",
+     "zone1:FN1-stem2",
+     "zone1:FN1-cap2",
+     "zone1:FN1-stem1",
+     "zone1:FN1-cap1",
+     "zone1:FN1-stem6",
+     "zone1:FN1-cap6",
+     "zone1:FN1-stem8",
+     "zone1:FN1-cap8",
+     "zone1:FN1-stem3",
+     "zone1:FN1-cap3",
+     "zone1:FN1-stem9",
+     "zone1:FN1-cap9",
+     "zone1:S15"
+    ]
+   },
+   "px": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "errs": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: EnvWorld: zone zone2: could not load assets/env-world/zone2/layers/S01.png; this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrors": [],
+   "pass": true
+  },
+  {
+   "n": "404 clean/S01-under.png",
+   "st": {
+    "mode": "new",
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "assets/env-world/zone2/clean/S01-under.png",
+      "cacheBuilt": false
+     }
+    ],
+    "pools": [
+     "P03",
+     "P10"
+    ],
+    "layers": [
+     "zone1:FB-stemD",
+     "zone1:FB-capD",
+     "zone1:FB-stemA",
+     "zone1:FB-capA",
+     "zone1:FB-stemC",
+     "zone1:FB-capC",
+     "zone1:FB-stemB",
+     "zone1:FB-capB",
+     "zone1:FB-stemE",
+     "zone1:FB-capE",
+     "zone1:SN1",
+     "zone1:FN1-stem4",
+     "zone1:FN1-cap4",
+     "zone1:FN1-stem5",
+     "zone1:FN1-cap5",
+     "zone1:FN1-stem7",
+     "zone1:FN1-cap7",
+     "zone1:FN1-stem2",
+     "zone1:FN1-cap2",
+     "zone1:FN1-stem1",
+     "zone1:FN1-cap1",
+     "zone1:FN1-stem6",
+     "zone1:FN1-cap6",
+     "zone1:FN1-stem8",
+     "zone1:FN1-cap8",
+     "zone1:FN1-stem3",
+     "zone1:FN1-cap3",
+     "zone1:FN1-stem9",
+     "zone1:FN1-cap9",
+     "zone1:S15"
+    ]
+   },
+   "px": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "errs": [
+    "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "console: EnvWorld: zone zone2: could not load assets/env-world/zone2/clean/S01-under.png; this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrors": [],
+   "pass": true
+  },
+  {
+   "n": "abort clean/S01-under.png",
+   "st": {
+    "mode": "new",
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "assets/env-world/zone2/clean/S01-under.png",
+      "cacheBuilt": false
+     }
+    ],
+    "pools": [
+     "P03",
+     "P10"
+    ],
+    "layers": [
+     "zone1:FB-stemD",
+     "zone1:FB-capD",
+     "zone1:FB-stemA",
+     "zone1:FB-capA",
+     "zone1:FB-stemC",
+     "zone1:FB-capC",
+     "zone1:FB-stemB",
+     "zone1:FB-capB",
+     "zone1:FB-stemE",
+     "zone1:FB-capE",
+     "zone1:SN1",
+     "zone1:FN1-stem4",
+     "zone1:FN1-cap4",
+     "zone1:FN1-stem5",
+     "zone1:FN1-cap5",
+     "zone1:FN1-stem7",
+     "zone1:FN1-cap7",
+     "zone1:FN1-stem2",
+     "zone1:FN1-cap2",
+     "zone1:FN1-stem1",
+     "zone1:FN1-cap1",
+     "zone1:FN1-stem6",
+     "zone1:FN1-cap6",
+     "zone1:FN1-stem8",
+     "zone1:FN1-cap8",
+     "zone1:FN1-stem3",
+     "zone1:FN1-cap3",
+     "zone1:FN1-stem9",
+     "zone1:FN1-cap9",
+     "zone1:S15"
+    ]
+   },
+   "px": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "errs": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: EnvWorld: zone zone2: could not load assets/env-world/zone2/clean/S01-under.png; this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrors": [],
+   "pass": true
+  },
+  {
+   "n": "404 clean/ST1-wall.png",
+   "st": {
+    "mode": "new",
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "assets/env-world/zone2/clean/ST1-wall.png",
+      "cacheBuilt": false
+     }
+    ],
+    "pools": [
+     "P03",
+     "P10"
+    ],
+    "layers": [
+     "zone1:FB-stemD",
+     "zone1:FB-capD",
+     "zone1:FB-stemA",
+     "zone1:FB-capA",
+     "zone1:FB-stemC",
+     "zone1:FB-capC",
+     "zone1:FB-stemB",
+     "zone1:FB-capB",
+     "zone1:FB-stemE",
+     "zone1:FB-capE",
+     "zone1:SN1",
+     "zone1:FN1-stem4",
+     "zone1:FN1-cap4",
+     "zone1:FN1-stem5",
+     "zone1:FN1-cap5",
+     "zone1:FN1-stem7",
+     "zone1:FN1-cap7",
+     "zone1:FN1-stem2",
+     "zone1:FN1-cap2",
+     "zone1:FN1-stem1",
+     "zone1:FN1-cap1",
+     "zone1:FN1-stem6",
+     "zone1:FN1-cap6",
+     "zone1:FN1-stem8",
+     "zone1:FN1-cap8",
+     "zone1:FN1-stem3",
+     "zone1:FN1-cap3",
+     "zone1:FN1-stem9",
+     "zone1:FN1-cap9",
+     "zone1:S15"
+    ]
+   },
+   "px": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "errs": [
+    "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "console: EnvWorld: zone zone2: could not load assets/env-world/zone2/clean/ST1-wall.png; this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrors": [],
+   "pass": true
+  },
+  {
+   "n": "abort clean/ST1-wall.png",
+   "st": {
+    "mode": "new",
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "assets/env-world/zone2/clean/ST1-wall.png",
+      "cacheBuilt": false
+     }
+    ],
+    "pools": [
+     "P03",
+     "P10"
+    ],
+    "layers": [
+     "zone1:FB-stemD",
+     "zone1:FB-capD",
+     "zone1:FB-stemA",
+     "zone1:FB-capA",
+     "zone1:FB-stemC",
+     "zone1:FB-capC",
+     "zone1:FB-stemB",
+     "zone1:FB-capB",
+     "zone1:FB-stemE",
+     "zone1:FB-capE",
+     "zone1:SN1",
+     "zone1:FN1-stem4",
+     "zone1:FN1-cap4",
+     "zone1:FN1-stem5",
+     "zone1:FN1-cap5",
+     "zone1:FN1-stem7",
+     "zone1:FN1-cap7",
+     "zone1:FN1-stem2",
+     "zone1:FN1-cap2",
+     "zone1:FN1-stem1",
+     "zone1:FN1-cap1",
+     "zone1:FN1-stem6",
+     "zone1:FN1-cap6",
+     "zone1:FN1-stem8",
+     "zone1:FN1-cap8",
+     "zone1:FN1-stem3",
+     "zone1:FN1-cap3",
+     "zone1:FN1-stem9",
+     "zone1:FN1-cap9",
+     "zone1:S15"
+    ]
+   },
+   "px": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "errs": [
+    "console: Failed to load resource: net::ERR_FAILED",
+    "console: EnvWorld: zone zone2: could not load assets/env-world/zone2/clean/ST1-wall.png; this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrors": [],
+   "pass": true
+  },
+  {
+   "n": "manifest truncated JSON",
+   "st": {
+    "mode": "new",
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "assets/env-world/zone2/manifest.json (Expected double-quoted property name in JSON at position 700 (line 7 column 85))",
+      "cacheBuilt": false
+     }
+    ],
+    "pools": [
+     "P03",
+     "P10"
+    ],
+    "layers": [
+     "zone1:FB-stemD",
+     "zone1:FB-capD",
+     "zone1:FB-stemA",
+     "zone1:FB-capA",
+     "zone1:FB-stemC",
+     "zone1:FB-capC",
+     "zone1:FB-stemB",
+     "zone1:FB-capB",
+     "zone1:FB-stemE",
+     "zone1:FB-capE",
+     "zone1:SN1",
+     "zone1:FN1-stem4",
+     "zone1:FN1-cap4",
+     "zone1:FN1-stem5",
+     "zone1:FN1-cap5",
+     "zone1:FN1-stem7",
+     "zone1:FN1-cap7",
+     "zone1:FN1-stem2",
+     "zone1:FN1-cap2",
+     "zone1:FN1-stem1",
+     "zone1:FN1-cap1",
+     "zone1:FN1-stem6",
+     "zone1:FN1-cap6",
+     "zone1:FN1-stem8",
+     "zone1:FN1-cap8",
+     "zone1:FN1-stem3",
+     "zone1:FN1-cap3",
+     "zone1:FN1-stem9",
+     "zone1:FN1-cap9",
+     "zone1:S15"
+    ]
+   },
+   "px": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "errs": [
+    "console: EnvWorld: zone zone2: could not load assets/env-world/zone2/manifest.json (Expected double-quoted property name in JSON at position 700 (line 7 column 85)); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrors": [],
+   "pass": true
+  },
+  {
+   "n": "manifest not an object (array)",
+   "st": {
+    "mode": "new",
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "assets/env-world/zone2/manifest.json (not an object)",
+      "cacheBuilt": false
+     }
+    ],
+    "pools": [
+     "P03",
+     "P10"
+    ],
+    "layers": [
+     "zone1:FB-stemD",
+     "zone1:FB-capD",
+     "zone1:FB-stemA",
+     "zone1:FB-capA",
+     "zone1:FB-stemC",
+     "zone1:FB-capC",
+     "zone1:FB-stemB",
+     "zone1:FB-capB",
+     "zone1:FB-stemE",
+     "zone1:FB-capE",
+     "zone1:SN1",
+     "zone1:FN1-stem4",
+     "zone1:FN1-cap4",
+     "zone1:FN1-stem5",
+     "zone1:FN1-cap5",
+     "zone1:FN1-stem7",
+     "zone1:FN1-cap7",
+     "zone1:FN1-stem2",
+     "zone1:FN1-cap2",
+     "zone1:FN1-stem1",
+     "zone1:FN1-cap1",
+     "zone1:FN1-stem6",
+     "zone1:FN1-cap6",
+     "zone1:FN1-stem8",
+     "zone1:FN1-cap8",
+     "zone1:FN1-stem3",
+     "zone1:FN1-cap3",
+     "zone1:FN1-stem9",
+     "zone1:FN1-cap9",
+     "zone1:S15"
+    ]
+   },
+   "px": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "errs": [
+    "console: EnvWorld: zone zone2: could not load assets/env-world/zone2/manifest.json (not an object); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrors": [],
+   "pass": true
+  },
+  {
+   "n": "manifest without box",
+   "st": {
+    "mode": "new",
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "assets/env-world/zone2/manifest.json (box is required (B2, M1d m-3: [x0, y0, x1, y1] in plate px; every event and bubble must lie in it))",
+      "cacheBuilt": false
+     }
+    ],
+    "pools": [
+     "P03",
+     "P10"
+    ],
+    "layers": [
+     "zone1:FB-stemD",
+     "zone1:FB-capD",
+     "zone1:FB-stemA",
+     "zone1:FB-capA",
+     "zone1:FB-stemC",
+     "zone1:FB-capC",
+     "zone1:FB-stemB",
+     "zone1:FB-capB",
+     "zone1:FB-stemE",
+     "zone1:FB-capE",
+     "zone1:SN1",
+     "zone1:FN1-stem4",
+     "zone1:FN1-cap4",
+     "zone1:FN1-stem5",
+     "zone1:FN1-cap5",
+     "zone1:FN1-stem7",
+     "zone1:FN1-cap7",
+     "zone1:FN1-stem2",
+     "zone1:FN1-cap2",
+     "zone1:FN1-stem1",
+     "zone1:FN1-cap1",
+     "zone1:FN1-stem6",
+     "zone1:FN1-cap6",
+     "zone1:FN1-stem8",
+     "zone1:FN1-cap8",
+     "zone1:FN1-stem3",
+     "zone1:FN1-cap3",
+     "zone1:FN1-stem9",
+     "zone1:FN1-cap9",
+     "zone1:S15"
+    ]
+   },
+   "px": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "errs": [
+    "console: EnvWorld: zone zone2: could not load assets/env-world/zone2/manifest.json (box is required (B2, M1d m-3: [x0, y0, x1, y1] in plate px; every event and bubble must lie in it)); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrors": [],
+   "pass": true
+  },
+  {
+   "n": "manifest zone id = zone1 (mismatch)",
+   "st": {
+    "mode": "new",
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "assets/env-world/zone2/manifest.json (zone \"zone1\" is not the index id zone2)",
+      "cacheBuilt": false
+     }
+    ],
+    "pools": [
+     "P03",
+     "P10"
+    ],
+    "layers": [
+     "zone1:FB-stemD",
+     "zone1:FB-capD",
+     "zone1:FB-stemA",
+     "zone1:FB-capA",
+     "zone1:FB-stemC",
+     "zone1:FB-capC",
+     "zone1:FB-stemB",
+     "zone1:FB-capB",
+     "zone1:FB-stemE",
+     "zone1:FB-capE",
+     "zone1:SN1",
+     "zone1:FN1-stem4",
+     "zone1:FN1-cap4",
+     "zone1:FN1-stem5",
+     "zone1:FN1-cap5",
+     "zone1:FN1-stem7",
+     "zone1:FN1-cap7",
+     "zone1:FN1-stem2",
+     "zone1:FN1-cap2",
+     "zone1:FN1-stem1",
+     "zone1:FN1-cap1",
+     "zone1:FN1-stem6",
+     "zone1:FN1-cap6",
+     "zone1:FN1-stem8",
+     "zone1:FN1-cap8",
+     "zone1:FN1-stem3",
+     "zone1:FN1-cap3",
+     "zone1:FN1-stem9",
+     "zone1:FN1-cap9",
+     "zone1:S15"
+    ]
+   },
+   "px": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "errs": [
+    "console: EnvWorld: zone zone2: could not load assets/env-world/zone2/manifest.json (zone \"zone1\" is not the index id zone2); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrors": [],
+   "pass": true
+  },
+  {
+   "n": "vent laneAlpha 1.5",
+   "st": {
+    "mode": "new",
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "assets/env-world/zone2/manifest.json (vent ST1.laneAlpha = 1.5 (allowed 0..1))",
+      "cacheBuilt": false
+     }
+    ],
+    "pools": [
+     "P03",
+     "P10"
+    ],
+    "layers": [
+     "zone1:FB-stemD",
+     "zone1:FB-capD",
+     "zone1:FB-stemA",
+     "zone1:FB-capA",
+     "zone1:FB-stemC",
+     "zone1:FB-capC",
+     "zone1:FB-stemB",
+     "zone1:FB-capB",
+     "zone1:FB-stemE",
+     "zone1:FB-capE",
+     "zone1:SN1",
+     "zone1:FN1-stem4",
+     "zone1:FN1-cap4",
+     "zone1:FN1-stem5",
+     "zone1:FN1-cap5",
+     "zone1:FN1-stem7",
+     "zone1:FN1-cap7",
+     "zone1:FN1-stem2",
+     "zone1:FN1-cap2",
+     "zone1:FN1-stem1",
+     "zone1:FN1-cap1",
+     "zone1:FN1-stem6",
+     "zone1:FN1-cap6",
+     "zone1:FN1-stem8",
+     "zone1:FN1-cap8",
+     "zone1:FN1-stem3",
+     "zone1:FN1-cap3",
+     "zone1:FN1-stem9",
+     "zone1:FN1-cap9",
+     "zone1:S15"
+    ]
+   },
+   "px": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "errs": [
+    "console: EnvWorld: zone zone2: could not load assets/env-world/zone2/manifest.json (vent ST1.laneAlpha = 1.5 (allowed 0..1)); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrors": [],
+   "pass": true
+  },
+  {
+   "n": "B07 poly with 2 points",
+   "st": {
+    "mode": "new",
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "assets/env-world/zone2/manifest.json (mask P02.flowExclude[0].poly must be a list of >= 3 [x, y])",
+      "cacheBuilt": false
+     }
+    ],
+    "pools": [
+     "P03",
+     "P10"
+    ],
+    "layers": [
+     "zone1:FB-stemD",
+     "zone1:FB-capD",
+     "zone1:FB-stemA",
+     "zone1:FB-capA",
+     "zone1:FB-stemC",
+     "zone1:FB-capC",
+     "zone1:FB-stemB",
+     "zone1:FB-capB",
+     "zone1:FB-stemE",
+     "zone1:FB-capE",
+     "zone1:SN1",
+     "zone1:FN1-stem4",
+     "zone1:FN1-cap4",
+     "zone1:FN1-stem5",
+     "zone1:FN1-cap5",
+     "zone1:FN1-stem7",
+     "zone1:FN1-cap7",
+     "zone1:FN1-stem2",
+     "zone1:FN1-cap2",
+     "zone1:FN1-stem1",
+     "zone1:FN1-cap1",
+     "zone1:FN1-stem6",
+     "zone1:FN1-cap6",
+     "zone1:FN1-stem8",
+     "zone1:FN1-cap8",
+     "zone1:FN1-stem3",
+     "zone1:FN1-cap3",
+     "zone1:FN1-stem9",
+     "zone1:FN1-cap9",
+     "zone1:S15"
+    ]
+   },
+   "px": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "errs": [
+    "console: EnvWorld: zone zone2: could not load assets/env-world/zone2/manifest.json (mask P02.flowExclude[0].poly must be a list of >= 3 [x, y]); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrors": [],
+   "pass": true
+  },
+  {
+   "n": "B07 poly x 1e300",
+   "st": {
+    "mode": "new",
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "assets/env-world/zone2/manifest.json (mask P02.flowExclude[0].poly[1].x = 1e+300 (allowed -256..3008))",
+      "cacheBuilt": false
+     }
+    ],
+    "pools": [
+     "P03",
+     "P10"
+    ],
+    "layers": [
+     "zone1:FB-stemD",
+     "zone1:FB-capD",
+     "zone1:FB-stemA",
+     "zone1:FB-capA",
+     "zone1:FB-stemC",
+     "zone1:FB-capC",
+     "zone1:FB-stemB",
+     "zone1:FB-capB",
+     "zone1:FB-stemE",
+     "zone1:FB-capE",
+     "zone1:SN1",
+     "zone1:FN1-stem4",
+     "zone1:FN1-cap4",
+     "zone1:FN1-stem5",
+     "zone1:FN1-cap5",
+     "zone1:FN1-stem7",
+     "zone1:FN1-cap7",
+     "zone1:FN1-stem2",
+     "zone1:FN1-cap2",
+     "zone1:FN1-stem1",
+     "zone1:FN1-cap1",
+     "zone1:FN1-stem6",
+     "zone1:FN1-cap6",
+     "zone1:FN1-stem8",
+     "zone1:FN1-cap8",
+     "zone1:FN1-stem3",
+     "zone1:FN1-cap3",
+     "zone1:FN1-stem9",
+     "zone1:FN1-cap9",
+     "zone1:S15"
+    ]
+   },
+   "px": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "errs": [
+    "console: EnvWorld: zone zone2: could not load assets/env-world/zone2/manifest.json (mask P02.flowExclude[0].poly[1].x = 1e+300 (allowed -256..3008)); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrors": [],
+   "pass": true
+  },
+  {
+   "n": "S01 ringBox outside sprite",
+   "st": {
+    "mode": "new",
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "layer S01.ringBox [3,5,300,20] does not fit its 32 x 25 sprite",
+      "cacheBuilt": false
+     }
+    ],
+    "pools": [
+     "P03",
+     "P10"
+    ],
+    "layers": [
+     "zone1:FB-stemD",
+     "zone1:FB-capD",
+     "zone1:FB-stemA",
+     "zone1:FB-capA",
+     "zone1:FB-stemC",
+     "zone1:FB-capC",
+     "zone1:FB-stemB",
+     "zone1:FB-capB",
+     "zone1:FB-stemE",
+     "zone1:FB-capE",
+     "zone1:SN1",
+     "zone1:FN1-stem4",
+     "zone1:FN1-cap4",
+     "zone1:FN1-stem5",
+     "zone1:FN1-cap5",
+     "zone1:FN1-stem7",
+     "zone1:FN1-cap7",
+     "zone1:FN1-stem2",
+     "zone1:FN1-cap2",
+     "zone1:FN1-stem1",
+     "zone1:FN1-cap1",
+     "zone1:FN1-stem6",
+     "zone1:FN1-cap6",
+     "zone1:FN1-stem8",
+     "zone1:FN1-cap8",
+     "zone1:FN1-stem3",
+     "zone1:FN1-cap3",
+     "zone1:FN1-stem9",
+     "zone1:FN1-cap9",
+     "zone1:S15"
+    ]
+   },
+   "px": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "errs": [
+    "console: EnvWorld: zone zone2: could not load layer S01.ringBox [3,5,300,20] does not fit its 32 x 25 sprite; this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrors": [],
+   "pass": true
+  },
+  {
+   "n": "pool P04 twice in zone 2",
+   "st": {
+    "mode": "new",
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "assets/env-world/zone2/manifest.json (pools id P04 repeats)",
+      "cacheBuilt": false
+     }
+    ],
+    "pools": [
+     "P03",
+     "P10"
+    ],
+    "layers": [
+     "zone1:FB-stemD",
+     "zone1:FB-capD",
+     "zone1:FB-stemA",
+     "zone1:FB-capA",
+     "zone1:FB-stemC",
+     "zone1:FB-capC",
+     "zone1:FB-stemB",
+     "zone1:FB-capB",
+     "zone1:FB-stemE",
+     "zone1:FB-capE",
+     "zone1:SN1",
+     "zone1:FN1-stem4",
+     "zone1:FN1-cap4",
+     "zone1:FN1-stem5",
+     "zone1:FN1-cap5",
+     "zone1:FN1-stem7",
+     "zone1:FN1-cap7",
+     "zone1:FN1-stem2",
+     "zone1:FN1-cap2",
+     "zone1:FN1-stem1",
+     "zone1:FN1-cap1",
+     "zone1:FN1-stem6",
+     "zone1:FN1-cap6",
+     "zone1:FN1-stem8",
+     "zone1:FN1-cap8",
+     "zone1:FN1-stem3",
+     "zone1:FN1-cap3",
+     "zone1:FN1-stem9",
+     "zone1:FN1-cap9",
+     "zone1:S15"
+    ]
+   },
+   "px": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "errs": [
+    "console: EnvWorld: zone zone2: could not load assets/env-world/zone2/manifest.json (pools id P04 repeats); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrors": [],
+   "pass": true
+  },
+  {
+   "n": "zone 2 claims pool P03 (owned by zone 1)",
+   "st": {
+    "mode": "new",
+    "ready": true,
+    "failed": null,
+    "notes": [
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zone zone2 dropped: pool P03 already belongs to zone1",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "pool P03 already belongs to zone1",
+      "cacheBuilt": false
+     }
+    ],
+    "pools": [
+     "P03",
+     "P10"
+    ],
+    "layers": [
+     "zone1:FB-stemD",
+     "zone1:FB-capD",
+     "zone1:FB-stemA",
+     "zone1:FB-capA",
+     "zone1:FB-stemC",
+     "zone1:FB-capC",
+     "zone1:FB-stemB",
+     "zone1:FB-capB",
+     "zone1:FB-stemE",
+     "zone1:FB-capE",
+     "zone1:SN1",
+     "zone1:FN1-stem4",
+     "zone1:FN1-cap4",
+     "zone1:FN1-stem5",
+     "zone1:FN1-cap5",
+     "zone1:FN1-stem7",
+     "zone1:FN1-cap7",
+     "zone1:FN1-stem2",
+     "zone1:FN1-cap2",
+     "zone1:FN1-stem1",
+     "zone1:FN1-cap1",
+     "zone1:FN1-stem6",
+     "zone1:FN1-cap6",
+     "zone1:FN1-stem8",
+     "zone1:FN1-cap8",
+     "zone1:FN1-stem3",
+     "zone1:FN1-cap3",
+     "zone1:FN1-stem9",
+     "zone1:FN1-cap9",
+     "zone1:S15"
+    ]
+   },
+   "px": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "errs": [
+    "console: EnvWorld: zone zone2: pool P03 already belongs to zone1; this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrors": [],
+   "pass": true
+  },
+  {
+   "n": "zones.json lists zone2 twice",
+   "st": {
+    "mode": "old",
+    "ready": false,
+    "failed": "zones.json (entry 2 is not {id, manifest} or repeats an id)",
+    "notes": [],
+    "zones": [],
+    "pools": [],
+    "layers": []
+   },
+   "pxVsRef": null,
+   "pxVsControl": [],
+   "errs": [
+    "console: EnvWorld: could not load zones.json (entry 2 is not {id, manifest} or repeats an id); staying on the old board"
+   ],
+   "pageErrors": [],
+   "outcome": "whole env failed closed (old board)",
+   "pass": true
+  }
+ ],
+ "ref": {
+  "st": {
+   "mode": "new",
+   "ready": true,
+   "failed": null,
+   "notes": [
+    "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+    "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+    "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+    "zones not loaded: zone2"
+   ],
+   "zones": [
+    {
+     "id": "zone1",
+     "ready": true,
+     "failed": null,
+     "cacheBuilt": true
+    },
+    {
+     "id": "zone2",
+     "ready": false,
+     "failed": "assets/env-world/zone2/manifest.json (HTTP 404)",
+     "cacheBuilt": false
+    }
+   ],
+   "pools": [
+    "P03",
+    "P10"
+   ],
+   "layers": [
+    "zone1:FB-stemD",
+    "zone1:FB-capD",
+    "zone1:FB-stemA",
+    "zone1:FB-capA",
+    "zone1:FB-stemC",
+    "zone1:FB-capC",
+    "zone1:FB-stemB",
+    "zone1:FB-capB",
+    "zone1:FB-stemE",
+    "zone1:FB-capE",
+    "zone1:SN1",
+    "zone1:FN1-stem4",
+    "zone1:FN1-cap4",
+    "zone1:FN1-stem5",
+    "zone1:FN1-cap5",
+    "zone1:FN1-stem7",
+    "zone1:FN1-cap7",
+    "zone1:FN1-stem2",
+    "zone1:FN1-cap2",
+    "zone1:FN1-stem1",
+    "zone1:FN1-cap1",
+    "zone1:FN1-stem6",
+    "zone1:FN1-cap6",
+    "zone1:FN1-stem8",
+    "zone1:FN1-cap8",
+    "zone1:FN1-stem3",
+    "zone1:FN1-cap3",
+    "zone1:FN1-stem9",
+    "zone1:FN1-cap9",
+    "zone1:S15"
+   ]
+  },
+  "errs": [
+   "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "console: EnvWorld: zone zone2: could not load assets/env-world/zone2/manifest.json (HTTP 404); this zone stays on the old board (the other zones are not affected)",
+   "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+ },
+ "noiseRef2": [
+  0,
+  0,
+  0,
+  0
+ ],
+ "control": {
+  "st": {
+   "mode": "new",
+   "ready": true,
+   "failed": null,
+   "notes": [
+    "lane cut: 5 lane cells subtracted from the flow of 1331,234",
+    "flow exclude: 1 footprints subtracted from the flow of 1331,234",
+    "lane cut: 21 lane cells subtracted from the flow of 1512,239",
+    "flow exclude: 1 footprints subtracted from the flow of 1512,239"
+   ],
+   "zones": [
+    {
+     "id": "zone1",
+     "ready": true,
+     "failed": null,
+     "cacheBuilt": true
+    },
+    {
+     "id": "zone2",
+     "ready": true,
+     "failed": null,
+     "cacheBuilt": true
+    }
+   ],
+   "pools": [
+    "P03",
+    "P10",
+    "P04",
+    "P02",
+    "P05"
+   ],
+   "layers": [
+    "zone1:FB-stemD",
+    "zone1:FB-capD",
+    "zone1:FB-stemA",
+    "zone1:FB-capA",
+    "zone1:FB-stemC",
+    "zone1:FB-capC",
+    "zone1:FB-stemB",
+    "zone1:FB-capB",
+    "zone1:FB-stemE",
+    "zone1:FB-capE",
+    "zone1:SN1",
+    "zone1:FN1-stem4",
+    "zone1:FN1-cap4",
+    "zone1:FN1-stem5",
+    "zone1:FN1-cap5",
+    "zone1:FN1-stem7",
+    "zone1:FN1-cap7",
+    "zone1:FN1-stem2",
+    "zone1:FN1-cap2",
+    "zone1:FN1-stem1",
+    "zone1:FN1-cap1",
+    "zone1:FN1-stem6",
+    "zone1:FN1-cap6",
+    "zone1:FN1-stem8",
+    "zone1:FN1-cap8",
+    "zone1:FN1-stem3",
+    "zone1:FN1-cap3",
+    "zone1:FN1-stem9",
+    "zone1:FN1-cap9",
+    "zone1:S15",
+    "zone2:S01"
+   ]
+  },
+  "vsRef": [
+   43877,
+   43910,
+   43785,
+   43969
+  ],
+  "mustDiffer": true
+ },
+ "summary": {
+  "cases": 23,
+  "pass": 23,
+  "controlDiffers": true,
+  "noiseZero": true
+ }
+}

@@ -1,0 +1,20 @@
+// KURL=<harness url> node payload.mjs out : cold 390x844 DPR3 touch load, every keno response before the first gesture, wire bytes via CDP
+import { writeFileSync } from "node:fs";
+import { launch, sleep, URL0 } from "./lib.mjs";
+const out = process.argv[2];
+const b = await launch();
+const p = await b.newPage();
+await p.setViewport({ width: 390, height: 844, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+const c = await p.createCDPSession();
+await c.send("Network.enable"); await c.send("Network.setCacheDisabled", { cacheDisabled: true });
+const urls = {}, wire = {};
+c.on("Network.responseReceived", (e) => { urls[e.requestId] = [e.response.url, e.response.status, e.response.mimeType]; });
+c.on("Network.loadingFinished", (e) => { wire[e.requestId] = e.encodedDataLength; });
+await p.goto(URL0, { waitUntil: "load", timeout: 180000 });
+await p.waitForFunction(() => document.querySelector("iframe")?.contentDocument?.documentElement?.dataset.roundState === "idle", { timeout: 180000 });
+await sleep(3000);
+const rows = Object.keys(urls).map((id) => ({ url: urls[id][0].replace(/^https?:\/\/[^/]+/, ""), status: urls[id][1], wire: wire[id] ?? 0 })).filter((r) => r.url.startsWith("/originals/keno/"));
+const total = rows.reduce((a, r) => a + r.wire, 0);
+writeFileSync(out, JSON.stringify({ url: URL0, total, n: rows.length, rows }, null, 1));
+console.log("keno responses", rows.length, "wire total", total, "non-200:", rows.filter((r) => r.status !== 200).map((r) => r.status + " " + r.url).join(" ") || "none");
+await b.close();

@@ -1,0 +1,103 @@
+[
+ {
+  "case": "webp90 env: 3 missing + 2 corrupt",
+  "ok": true,
+  "why": "",
+  "stats": {
+   "mapped": 223,
+   "webp": 217,
+   "sdScaled": 0,
+   "fallbacks": 6,
+   "sample": [
+    "assets/rope/hang.png (did not load)",
+    "assets/player/walk_D.png (did not load)",
+    "characterpacman/board-plate-XL.png (did not load)",
+    "assets/pellets/dot.png (did not load)",
+    "characterpacman/board-plate-XL.png (did not load)"
+   ]
+  },
+  "zones": [
+   "zone1:true",
+   "zone2:true"
+  ],
+  "pngAsked": [
+   [
+    "/assets/rope/hang.png",
+    true
+   ],
+   [
+    "/characterpacman/board-plate-XL.png",
+    true
+   ],
+   [
+    "/assets/env-world/zone1/layers/S15.png",
+    true
+   ],
+   [
+    "/assets/player/walk_D.png",
+    true
+   ],
+   [
+    "/assets/pellets/dot.png",
+    true
+   ]
+  ],
+  "loaderErrs": []
+ },
+ {
+  "case": "sd90 env: sd-dims.json missing (every sd image falls back)",
+  "ok": true,
+  "why": "",
+  "stats": {
+   "mapped": 223,
+   "webp": 0,
+   "sdScaled": 0,
+   "fallbacks": 223,
+   "sample": [
+    "assets/rope/drop.png (has no size in assets/_img/sd-dims.json)",
+    "assets/rope/hang.png (has no size in assets/_img/sd-dims.json)",
+    "assets/rope/drop-live.png (has no size in assets/_img/sd-dims.json)",
+    "assets/rope/hang-live.png (has no size in assets/_img/sd-dims.json)",
+    "assets/hunter-loom/walk_U.png (has no size in assets/_img/sd-dims.json)"
+   ]
+  },
+  "zones": [
+   "zone1:true",
+   "zone2:true"
+  ],
+  "pngAsked": [],
+  "loaderErrs": []
+ },
+ {
+  "case": "sd90 default: 2 missing + 1 corrupt half-res",
+  "ok": true,
+  "why": "",
+  "stats": {
+   "mapped": 128,
+   "webp": 125,
+   "sdScaled": 125,
+   "fallbacks": 3,
+   "sample": [
+    "assets/hunter/walk_D.png (did not load)",
+    "assets/player-clips/hit/walk_L.png (did not load)",
+    "assets/ghosts-small/cyan_D.png (did not load)"
+   ]
+  },
+  "zones": null,
+  "pngAsked": [
+   [
+    "/assets/hunter/walk_D.png",
+    true
+   ],
+   [
+    "/assets/ghosts-small/cyan_D.png",
+    true
+   ],
+   [
+    "/assets/player-clips/hit/walk_L.png",
+    true
+   ]
+  ],
+  "loaderErrs": []
+ }
+]

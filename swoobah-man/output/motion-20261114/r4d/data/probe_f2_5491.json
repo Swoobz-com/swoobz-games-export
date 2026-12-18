@@ -1,0 +1,274 @@
+{
+ "port": "5491",
+ "mode": "f2",
+ "cases": {
+  "A_click_def": {
+   "s0": {
+    "made": 0,
+    "states": [],
+    "on": true,
+    "pressed": "true",
+    "hidden": false
+   },
+   "afterOff": {
+    "made": 0,
+    "states": [],
+    "on": false,
+    "pressed": "false",
+    "hidden": false
+   },
+   "afterOn": {
+    "made": 1,
+    "states": [
+     "running"
+    ],
+    "on": true,
+    "pressed": "true",
+    "hidden": false
+   },
+   "plays": [
+    "playStart"
+   ],
+   "after": {
+    "made": 1,
+    "states": [
+     "running"
+    ],
+    "on": true,
+    "pressed": "true",
+    "hidden": false
+   },
+   "errs": [
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5491/favicon.ico",
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5491/favicon.ico"
+   ]
+  },
+  "B_keyN_def": {
+   "afterOff": {
+    "made": 0,
+    "states": [],
+    "on": false,
+    "pressed": "false",
+    "hidden": false
+   },
+   "afterOn": {
+    "made": 1,
+    "states": [
+     "running"
+    ],
+    "on": true,
+    "pressed": "true",
+    "hidden": false
+   },
+   "plays": [
+    "playStart"
+   ],
+   "after": {
+    "made": 1,
+    "states": [
+     "running"
+    ],
+    "on": true,
+    "pressed": "true",
+    "hidden": false
+   },
+   "errs": [
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5491/favicon.ico"
+   ]
+  },
+  "C_elsewhere_def": {
+   "s0": {
+    "made": 0,
+    "states": [],
+    "on": true,
+    "pressed": "true",
+    "hidden": false
+   },
+   "afterGesture": {
+    "made": 1,
+    "states": [
+     "running"
+    ],
+    "on": true,
+    "pressed": "true",
+    "hidden": false
+   },
+   "plays": [
+    "playStart"
+   ],
+   "errs": [
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5491/favicon.ico"
+   ]
+  },
+  "D_storedOff_def": {
+   "afterElsewhere": {
+    "made": 0,
+    "states": [],
+    "on": false,
+    "pressed": "false",
+    "hidden": false
+   },
+   "afterOn": {
+    "made": 1,
+    "states": [
+     "running"
+    ],
+    "on": true,
+    "pressed": "true",
+    "hidden": false
+   },
+   "afterOffAgain": {
+    "made": 1,
+    "states": [
+     "closed"
+    ],
+    "on": false,
+    "pressed": "false",
+    "hidden": false
+   },
+   "errs": []
+  },
+  "A_click_env": {
+   "s0": {
+    "made": 0,
+    "states": [],
+    "on": true,
+    "pressed": "true",
+    "hidden": false
+   },
+   "afterOff": {
+    "made": 0,
+    "states": [],
+    "on": false,
+    "pressed": "false",
+    "hidden": false
+   },
+   "afterOn": {
+    "made": 1,
+    "states": [
+     "running"
+    ],
+    "on": true,
+    "pressed": "true",
+    "hidden": false
+   },
+   "plays": [
+    "playStart"
+   ],
+   "after": {
+    "made": 1,
+    "states": [
+     "running"
+    ],
+    "on": true,
+    "pressed": "true",
+    "hidden": false
+   },
+   "errs": [
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5491/favicon.ico"
+   ]
+  },
+  "B_keyN_env": {
+   "afterOff": {
+    "made": 0,
+    "states": [],
+    "on": false,
+    "pressed": "false",
+    "hidden": false
+   },
+   "afterOn": {
+    "made": 1,
+    "states": [
+     "running"
+    ],
+    "on": true,
+    "pressed": "true",
+    "hidden": false
+   },
+   "plays": [
+    "playStart"
+   ],
+   "after": {
+    "made": 1,
+    "states": [
+     "running"
+    ],
+    "on": true,
+    "pressed": "true",
+    "hidden": false
+   },
+   "errs": [
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5491/favicon.ico"
+   ]
+  },
+  "C_elsewhere_env": {
+   "s0": {
+    "made": 0,
+    "states": [],
+    "on": true,
+    "pressed": "true",
+    "hidden": false
+   },
+   "afterGesture": {
+    "made": 1,
+    "states": [
+     "running"
+    ],
+    "on": true,
+    "pressed": "true",
+    "hidden": false
+   },
+   "plays": [
+    "playStart"
+   ],
+   "errs": []
+  },
+  "D_storedOff_env": {
+   "afterElsewhere": {
+    "made": 0,
+    "states": [],
+    "on": false,
+    "pressed": "false",
+    "hidden": false
+   },
+   "afterOn": {
+    "made": 1,
+    "states": [
+     "running"
+    ],
+    "on": true,
+    "pressed": "true",
+    "hidden": false
+   },
+   "afterOffAgain": {
+    "made": 1,
+    "states": [
+     "closed"
+    ],
+    "on": false,
+    "pressed": "false",
+    "hidden": false
+   },
+   "errs": []
+  },
+  "E_phoneTap_env": {
+   "afterOff": {
+    "made": 0,
+    "states": [],
+    "on": false,
+    "pressed": "false",
+    "hidden": false
+   },
+   "afterOn": {
+    "made": 1,
+    "states": [
+     "running"
+    ],
+    "on": true,
+    "pressed": "true",
+    "hidden": false
+   },
+   "errs": []
+  }
+ }
+}

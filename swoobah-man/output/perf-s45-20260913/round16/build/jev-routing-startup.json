@@ -1,0 +1,33 @@
+{
+  "state": {
+    "task": "Run the mandatory startup wiring probes before a coding build: one claude-opus-5 verifier identity probe and one gpt-5.6-sol(high) coding-agent identity probe. Each must return only its own model name; no repository work.",
+    "policy": {
+      "claude-opus-5": "all QA gates, verification, judgement and money work",
+      "gpt-5.6-sol(high)": "coding and code modification against a fixed spec or harness",
+      "gpt-5.6-luna(medium)": "research, lookups and documentation",
+      "gpt-6-astra(high)": "rigging, 3D, geometry, asset generation and motion production",
+      "claude-fable-5-1": "diff-only second opinion"
+    }
+  },
+  "questions": {
+    "route": {
+      "type": "choice",
+      "instructions": "Which concrete model id is the policy default for the substantive S45 round-16 builder task that follows these probes?",
+      "criteria": {
+        "claude-opus-5": "Choose for QA, verification, judgement, taste, narrative, money, RTP, RNG or payout work.",
+        "gpt-5.6-sol(high)": "Choose for coding or modifying code against a fixed implementation and measurement spec.",
+        "gpt-5.6-luna(medium)": "Choose for research, lookup or documentation work.",
+        "gpt-6-astra(high)": "Choose for producing rigging, 3D, geometry, assets or motion.",
+        "claude-fable-5-1": "Choose only for a diff-only second opinion after a full verification pass."
+      }
+    },
+    "judgement": {
+      "type": "noul",
+      "instructions": "Does this builder task need open-ended judgement beyond the fixed BRIEF-R16 implementation and executable measurement norms?",
+      "criteria": {
+        "true": "The task requires substantive taste, arbitration, or unconstrained judgement.",
+        "false": "The task is bounded coding and mechanical verification against an explicit brief."
+      }
+    }
+  }
+}

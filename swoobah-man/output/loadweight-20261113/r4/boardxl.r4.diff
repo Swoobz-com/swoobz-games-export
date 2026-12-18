@@ -1,0 +1,107 @@
+--- js/boardxl.pre-r4.js
++++ js/boardxl.js
+@@ -1359,13 +1359,24 @@
+    * overwritten. The wrapper lets go of the element (release) on its own result, or the moment it sees that the
+    * loader put its OWN src on the element (`src = ''` to cancel, or another file): from then on it does nothing -
+    * no PNG, no counting, no call of its own; the event of the loader's own request goes to the loader's current
+-   * handler, exactly as on a plain element, and an sd decode still in flight is aborted. Every handler gets its Event. */
++   * handler, exactly as on a plain element, and an sd decode still in flight is aborted. Every handler gets its Event.
++   * r4: a second setSrc on the same element first tears down the wrapper still busy on it (helper aborted, blob URL
++   * revoked, the loader's handlers back on the element), as a new src aborts a plain element's request; a torn-down
++   * wrapper never writes src or calls a handler again. `removeAttribute('src')` is the loader's cancel on every path
++   * (seen through an own `removeAttribute` while held: removing an absent src makes no event and no mutation). In the
++   * sd wait before the wrapper's own src, a change of `src` (a MutationObserver, and the value at setSrc) is the
++   * loader's own src; an event then without one is a request from before this setSrc: dropped, as a plain element
++   * aborts it - unless setSrc was called inside that very event's dispatch, whose handler still runs on a plain one. */
++  var OWNER = typeof root.WeakMap === 'function' ? new root.WeakMap() : null;   /* element -> release() of its live wrapper */
+   function setSrc(im, src) {
++    var prev = OWNER && OWNER.get(im);
++    if (prev) prev();                                   /* r4: the earlier wrapper on this element lets go first */
+     var t = tierUrl(src);
+-    if (!t || !NATIVE) { im.src = src; return; }
++    if (!t || !NATIVE || !OWNER) { im.src = src; return; }
+     stats.mapped += 1;
+     var user = { load: im.onload, error: im.onerror };   /* the loader's handlers, kept current while the wrapper holds */
+-    var held = true, expect = null, half = null, blob = null;  /* expect: the src the wrapper itself put on `im` (none yet: null) */
++    var held = true, expect = null, half = null, blob = null, mo = null;  /* expect: the src the wrapper itself put on `im` (none yet: null) */
++    var pre = im.getAttribute('src'), evAtStart = root.event;   /* r4: the element's src, and the event in dispatch, at setSrc */
+     var mine = { load: function (ev) { onEvent('load', ev); }, error: function (ev) { onEvent('error', ev); } };
+     var hand = function (k) {
+       return { configurable: true, enumerable: true, get: function () { return user[k]; },
+@@ -1374,20 +1385,29 @@
+     function release() {                                /* the element is the loader's again; true if it was ours to hand back */
+       if (!held) return false;
+       held = false;
++      if (OWNER.get(im) === release) OWNER.delete(im);
++      if (mo) { mo.disconnect(); mo = null; }
+       if (blob) { root.URL.revokeObjectURL(blob); blob = null; }
+       if (half) { var h = half; half = null; h.onload = null; h.onerror = null; h.src = ''; }   /* an sd decode in flight: cancelled */
+-      if (NATIVE.load.get.call(im) !== mine.load || NATIVE.error.get.call(im) !== mine.error) return false;   /* a later setSrc holds it */
++      delete im.removeAttribute;
++      if (NATIVE.load.get.call(im) !== mine.load || NATIVE.error.get.call(im) !== mine.error) return false;   /* not ours any more */
+       delete im.onload; delete im.onerror;
+       NATIVE.load.set.call(im, user.load); NATIVE.error.set.call(im, user.error);
+       return true;
+     }
++    function lost() { return im.getAttribute('src') !== pre || !!(mo && mo.takeRecords().length); }   /* sd wait: loader set a src */
+     function fallback(why) {
++      if (!release()) return;                           /* r4: logged only when it happens */
+       stats.fallback.push(src + ' (' + why + ')');
+       console.warn('SwoobahImgTier: ' + t + ' ' + why + '; loading ' + src);
+-      if (release()) im.src = src;
++      im.src = src;
+     }
+     function onEvent(k, ev) {
+       if (!held) return;
++      if (expect === null && !lost()) {                 /* sd wait, no src of the loader's: a request from before this setSrc */
++        if (ev === evAtStart && user[k]) user[k].call(im, ev);
++        return;
++      }
+       if (expect === null || im.getAttribute('src') !== expect) {
+         if (release() && user[k]) user[k].call(im, ev);   /* the loader's own request (it cancelled or re-pointed): a plain element */
+         return;
+@@ -1397,17 +1417,26 @@
+     }
+     NATIVE.load.set.call(im, mine.load); NATIVE.error.set.call(im, mine.error);
+     Object.defineProperty(im, 'onload', hand('load')); Object.defineProperty(im, 'onerror', hand('error'));
++    Object.defineProperty(im, 'removeAttribute', { configurable: true, writable: true, value: function (n) {
++      if (String(n).toLowerCase() === 'src') release();  /* r4: the loader's cancel; the element's own removal follows */
++      return root.Element.prototype.removeAttribute.apply(this, arguments);
++    } });
++    OWNER.set(im, release);
+     if (!tier.sd) { expect = t; im.src = t; return; }
+     /* sd: the half-size file is decoded in a SEPARATE Image and the game's own element gets exactly one src, the
+      * full-size copy. The game never sees a half-size or half-loaded state in its element (r1 4g run: buildLitSprites
+      * reads a sibling sheet's naturalWidth outside that sheet's onload, and caught one mid-swap). */
+     var hf = new root.Image();
+     half = hf;
++    if (root.MutationObserver) {
++      mo = new root.MutationObserver(function () { if (held && expect === null) release(); });
++      mo.observe(im, { attributes: true, attributeFilter: ['src'] });
++    }
+     hf.onload = function () {
+       half = null;
+       withDims(function (d) {
+-        if (!held) return;
+-        if (im.getAttribute('src') !== null) { release(); return; }   /* the loader set its own src meanwhile */
++        if (!held || OWNER.get(im) !== release) return;  /* r4: only the wrapper that still owns the element writes */
++        if (lost()) { release(); return; }              /* the loader set its own src meanwhile */
+         var wh = d && Object.prototype.hasOwnProperty.call(d, src) ? d[src] : null;
+         if (!wh || !(wh[0] > 0) || !(wh[1] > 0)) { fallback('has no size in ' + DIMS_URL); return; }
+         var u;
+@@ -1421,13 +1450,14 @@
+            * bytes apart on the plate) for a third of the cost, and synchronous, so it never waits for an idle slot */
+           u = root.URL.createObjectURL(toBmp(g.getImageData(0, 0, wh[0], wh[1])));
+         } catch (e) { fallback('could not be scaled up (' + (e && e.message) + ')'); return; }
++        if (mo) { mo.disconnect(); mo = null; }         /* from here the wrapper's own src is `expect` */
+         blob = u; expect = u; im.src = u;
+       });
+     };
+     hf.onerror = function () {
+       half = null;
+       if (!held) return;
+-      if (im.getAttribute('src') !== null) { release(); return; }
++      if (lost()) { release(); return; }
+       fallback('did not load');
+     };
+     hf.src = t;

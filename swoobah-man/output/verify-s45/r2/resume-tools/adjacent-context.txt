@@ -1,0 +1,625 @@
+===== histogram attempt evidence helpers — tools\s45\histogram.mjs lines 318-437 =====
+  318  function attemptTag(cell, rep) { return `${cell}-r${rep}`; }
+  319  function attemptTime(value, fallbackMs) {
+  320    const ms = Date.parse(String(value || ''));
+  321    return Number.isFinite(ms) ? ms : fallbackMs;
+  322  }
+  323  function inspectRegularFile(path) {
+  324    const st = lstatSync(path);
+  325    if (!st.isFile() || st.isSymbolicLink()) throw new Error(`refusing to replace unexpected attempt evidence ${path}`);
+  326    readFileSync(path);
+  327    return st;
+  328  }
+  329  function archiveAttemptFile(path, label) {
+  330    const st = inspectRegularFile(path);
+  331    const dir = resolve(OUT, 'attempts'); mkdirSync(dir, { recursive: true });
+  332    const ext = String(label).endsWith('.FAILED.txt') ? '.FAILED.txt'
+  333      : (String(label).endsWith('.STARTED.txt') ? '.STARTED.txt' : (String(label).endsWith('.json') ? '.json' : '.txt'));
+  334    const safe = String(label).slice(0, -ext.length).replace(/[^a-zA-Z0-9_.-]+/g, '-');
+  335    const stamp = new Date(st.mtimeMs).toISOString().replace(/[:.]/g, '-');
+  336    let target = resolve(dir, `${safe}.superseded-${stamp}${ext}`);
+  337    for (let n = 2; existsSync(target); n++) target = resolve(dir, `${safe}.superseded-${stamp}-${n}${ext}`);
+  338    renameSync(path, target);
+  339    return target;
+  340  }
+  341  function markerAttempt(path, file, kind) {
+  342    const st = inspectRegularFile(path), text = readFileSync(path, 'utf8');
+  343    const field = (name) => { const m = new RegExp(`^${name}=(.*)$`, 'm').exec(text); return m ? m[1].trim() : ''; };
+  344    const m = /^(desktop|phone)-(1x|4x)-(s38|s41)(-dispoff)?-r(\d+)\.(FAILED|STARTED)\.txt$/.exec(file);
+  345    return { kind, file, path, cell: m ? file.slice(0, file.lastIndexOf('-r')) : field('cell'), rep: m ? Number(m[5]) : Number(field('rep')),
+  346      startedAt: field('startedAt'), failedAt: field('failedAt'), text, timeMs: attemptTime(field('startedAt'), st.mtimeMs) };
+  347  }
+  348  function resultShapeErrors(j, expectedCell, expectedRep) {
+  349    const reasons = [];
+  350    const finite = (v) => typeof v === 'number' && Number.isFinite(v);
+  351    const needStats = (v, name, fields = ['n', 'mean', 'p95']) => {
+  352      if (!v || typeof v !== 'object') { reasons.push(`${name} missing`); return; }
+  353      for (const k of fields) if (!finite(v[k])) reasons.push(`${name}.${k} missing/non-finite`);
+  354    };
+  355    if (!j || typeof j !== 'object' || Array.isArray(j)) return ['root is not an object'];
+  356    if (!Number.isFinite(Date.parse(String(j.startedAt || '')))) reasons.push('startedAt missing/invalid');
+  357    if (j.cell !== expectedCell) reasons.push(`cell ${JSON.stringify(j.cell)} does not match filename ${expectedCell}`);
+  358    if (Number(j.rep) !== expectedRep) reasons.push(`rep ${JSON.stringify(j.rep)} does not match filename r${expectedRep}`);
+  359    if (!finite(j.cpuThrottleRate)) reasons.push('cpuThrottleRate missing/non-finite');
+  360    if (!Array.isArray(j.errors)) reasons.push('errors missing/not array');
+  361    if (!j.displayRefresh || !finite(j.displayRefresh.medianDeltaMs) || j.displayRefresh.medianDeltaMs <= 0) reasons.push('displayRefresh.medianDeltaMs missing/non-finite');
+  362    if (!j.throttleCheck || !finite(j.throttleCheck.ratio)) reasons.push('throttleCheck.ratio missing/non-finite');
+  363    if (!j.throttleCheckAfter || !finite(j.throttleCheckAfter.ratioVsRate1Before)) reasons.push('throttleCheckAfter.ratioVsRate1Before missing/non-finite');
+  364    if (!j.measurement || typeof j.measurement !== 'object') reasons.push('measurement missing');
+  365    else {
+  366      const m = j.measurement, frameFields = ['n', 'mean', 'p95', 'p99', 'max', 'over16_7', 'over33_4'];
+  367      if (!finite(m.collectorDropped)) reasons.push('measurement.collectorDropped missing/non-finite');
+  368      needStats(m.rafDeltaMs, 'measurement.rafDeltaMs', frameFields); needStats(m.vsyncDeltaMs, 'measurement.vsyncDeltaMs', frameFields);
+  369      needStats(m.ourPerVsyncMs, 'measurement.ourPerVsyncMs'); needStats(m.updateMs, 'measurement.updateMs');
+  370      needStats(m.boardDrawMs, 'measurement.boardDrawMs'); needStats(m.castDrawMs, 'measurement.castDrawMs'); needStats(m.ourMs, 'measurement.ourMs');
+  371      if (!m.callbacksPerVsync || !finite(m.callbacksPerVsync.mean) || !finite(m.callbacksPerVsync.first2s) || !finite(m.callbacksPerVsync.last2s)) reasons.push('measurement.callbacksPerVsync summary missing/non-finite');
+  372      if (!m.callbacksPerVsync || !Array.isArray(m.callbacksPerVsync.perSecondFromRoundStart)) reasons.push('measurement.callbacksPerVsync.perSecondFromRoundStart missing/not array');
+  373      if (!m.warmupBurst || !finite(m.warmupBurst.frames)) reasons.push('measurement.warmupBurst.frames missing/non-finite');
+  374      else needStats(m.warmupBurst.rafDeltaMs, 'measurement.warmupBurst.rafDeltaMs');
+  375      if (!Array.isArray(m.loopPauses)) reasons.push('measurement.loopPauses missing/not array');
+  376    }
+  377    if (!j.play || !finite(j.play.restarts)) reasons.push('play.restarts missing/non-finite');
+  378    return [...new Set(reasons)];
+  379  }
+  380  const transientAttempts = new Map();
+  381  function keepLatestAttempt(active, tag, attempt) {
+  382    const prior = active.get(tag), priority = { result: 0, 'invalid-result': 1, started: 2, failed: 3 };
+  383    if (!prior || attempt.timeMs > prior.timeMs || (attempt.timeMs === prior.timeMs && priority[attempt.kind] > priority[prior.kind])) active.set(tag, attempt);
+  384  }
+  385  function storedAttempts() {
+  386    const active = new Map();
+  387    const files = readdirSync(OUT).filter((f) => /^(desktop|phone)-(1x|4x)-(s38|s41)(-dispoff)?-r\d+(\.json|\.(FAILED|STARTED)\.txt)$/.test(f));
+  388    for (const file of files) {
+  389      const path = resolve(OUT, file), st = inspectRegularFile(path);
+  390      const m = /^(desktop|phone)-(1x|4x)-(s38|s41)(-dispoff)?-r(\d+)\.(json|FAILED\.txt|STARTED\.txt)$/.exec(file);
+  391      const cell = file.slice(0, file.lastIndexOf('-r')), rep = Number(m[5]), tag = attemptTag(cell, rep);
+  392      let attempt;
+  393      if (m[6] === 'FAILED.txt') attempt = markerAttempt(path, file, 'failed');
+  394      else if (m[6] === 'STARTED.txt') attempt = markerAttempt(path, file, 'started');
+  395      else {
+  396        try {
+  397          const result = JSON.parse(readFileSync(path, 'utf8'));
+  398          const errors = resultShapeErrors(result, cell, rep);
+  399          attempt = { kind: errors.length ? 'invalid-result' : 'result', file, path, cell, rep, result, errors,
+  400            timeMs: attemptTime(result && result.startedAt, st.mtimeMs) };
+  401        } catch (e) {
+  402          attempt = { kind: 'invalid-result', file, path, cell, rep, result: null,
+  403            errors: [`malformed JSON: ${e.message}`], timeMs: st.mtimeMs };
+  404        }
+  405      }
+  406      keepLatestAttempt(active, tag, attempt);
+  407    }
+  408    for (const [tag, attempt] of transientAttempts) keepLatestAttempt(active, tag, attempt);
+  409    return active;
+  410  }
+  411  function writeStartedMarker(tag, cell, rep, startedAt) {
+  412    const path = resolve(OUT, `${tag}.STARTED.txt`);
+  413    if (existsSync(path)) archiveAttemptFile(path, `${tag}.STARTED.txt`);
+  414    writeFileSync(path, ['S45 histogram attempt in progress', `cell=${cell}`, `rep=${rep}`, `startedAt=${startedAt}`,
+  415      'note=If this marker survives, the attempt did not complete; summary must not reuse an older PASS.', ''].join('\n'));
+  416  }
+  417  function writeFailedMarker(tag, cell, rep, startedAt, error) {
+  418    const path = resolve(OUT, `${tag}.FAILED.txt`);
+  419    if (existsSync(path)) archiveAttemptFile(path, `${tag}.FAILED.txt`);
+  420    const failedAt = new Date().toISOString();
+  421    writeFileSync(path, ['S45 histogram failed attempt', `cell=${cell}`, `rep=${rep}`, `startedAt=${startedAt}`, `failedAt=${failedAt}`,
+  422      'error=' + String(error && error.message || error).replace(/\r?\n/g, ' '), '', String(error && error.stack || error), ''].join('\n'));
+  423  }
+  424  function retireMarker(tag, suffix, completedStartedAt) {
+  425    const path = resolve(OUT, `${tag}.${suffix}.txt`);
+  426    if (!existsSync(path)) return null;
+  427    const marker = markerAttempt(path, `${tag}.${suffix}.txt`, suffix === 'FAILED' ? 'failed' : 'started');
+  428    if (marker.timeMs > attemptTime(completedStartedAt, -Infinity)) return null;
+  429    return archiveAttemptFile(path, `${tag}.${suffix}.txt`);
+  430  }
+  431  function retireFailedMarker(tag, successfulStartedAt) { return retireMarker(tag, 'FAILED', successfulStartedAt); }
+  432  function retireStartedMarker(tag, completedStartedAt) { return retireMarker(tag, 'STARTED', completedStartedAt); }
+  433  function writeResultFile(tag, result) {
+  434    const path = resolve(OUT, `${tag}.json`);
+  435    if (existsSync(path)) archiveAttemptFile(path, `${tag}.json`);
+  436    writeFileSync(path, JSON.stringify(result, null, 1));
+  437  }
+===== histogram summary selection and exit — tools\s45\histogram.mjs lines 659-740 =====
+  659  function summary(requestedCells = CELLS, requestedReps = 2) {
+  660    const attempts = storedAttempts(), byCell = {};
+  661    for (const attempt of attempts.values()) if (attempt.kind === 'result') (byCell[attempt.cell] = byCell[attempt.cell] || []).push(attempt.result);
+  662    const lines = [];
+  663    lines.push('# S45 step 1 — frame-time histogram of 10 s of PLAY (boardxl.html), headed Chrome');
+  664    lines.push('');
+  665    lines.push(`Generated ${new Date().toISOString()} by tools/s45/histogram.mjs. Frame time = the delta between distinct rAF timestamps, 10 s after a 1 s warm-up, real round, seeded steering policy. PASS: P95 <= ${GATE_MS} ms. PASS*: ${GATE_MS} < P95 <= the measured display period x 1.05. FAIL: above that allowance or any unattributed gap > ${PAUSE_MS} ms. A run is INVALID if either throttle check fails, the page reports an error, or the collector drops a sample.`);
+  666    lines.push('');
+  667    const hz = [...new Set(Object.values(byCell).flat().map((j) => j.displayRefresh && j.displayRefresh.hz))].filter(Boolean);
+  668    lines.push(`Display refresh measured on about:blank at rate 1 (median rAF delta): ${hz.join(' / ')} Hz. PASS* uses each run's own measured period x 1.05 and prints that run's measured Hz.`);
+  669    lines.push('');
+  670    lines.push("FRAME = delta between DISTINCT rAF timestamps (what the display shows). CALLBACK = delta between consecutive rAF callbacks. GATE reads FRAME P95 and the run's measured display cadence; long gaps remain listed and force FAIL because lifecycle attribution is not collected yet.");
+  671    lines.push('');
+  672    lines.push('| cell | rep | valid | display Hz | frames | FRAME mean | FRAME P95 | P99 | max | >16.7 | >33.4 | cb/vsync (first2s->last2s) | callbacks | CB mean | CB P95 | our/frame mean / P95 | warm-up CB P95 (n cb) | pauses | restarts | lights-layer rebuilds in window (ms mean/max) | GATE |');
+  673    lines.push('|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|');
+  674    const missing = [];
+  675    for (const cell of requestedCells) for (let rep = 1; rep <= requestedReps; rep++) if (!attempts.has(attemptTag(cell, rep))) missing.push(attemptTag(cell, rep));
+  676    let anyFail = false, anyInvalid = false, anyPassStar = false;
+  677    const invalidRuns = [], failedRuns = [];
+  678    for (const cell of requestedCells) {
+  679      for (let rep = 1; rep <= requestedReps; rep++) {
+  680        const attempt = attempts.get(attemptTag(cell, rep));
+  681        if (!attempt) { lines.push(`| ${cell} | r${rep} | MISSING | | | | | | | | | | | | | | | | | | INCOMPLETE |`); continue; }
+  682        if (attempt.kind === 'failed' || attempt.kind === 'started') {
+  683          anyFail = true;
+  684          const aborted = attempt.kind === 'started';
+  685          const detail = aborted ? 'attempt started but never completed (surviving STARTED marker)'
+  686            : (attempt.text.match(/^error=(.*)$/m) || [])[1] || 'run threw before producing a complete result';
+  687          failedRuns.push(`${cell}-r${rep}: ${detail}`);
+  688          lines.push(`| ${cell} | r${rep} | ${aborted ? 'INCOMPLETE ATTEMPT' : 'FAILED ATTEMPT'} | | | | | | | | | | | | | | | | | | FAIL: ${detail.replace(/\|/g, '\\|')} |`);
+  689          continue;
+  690        }
+  691        if (attempt.kind === 'invalid-result') {
+  692          anyInvalid = true; const detail = attempt.errors.join('; '); invalidRuns.push(`${cell}-r${rep}: ${detail}`);
+  693          lines.push(`| ${cell} | r${rep} | INVALID RESULT | | | | | | | | | | | | | | | | | | INVALID: ${detail.replace(/\|/g, '\\|')} |`);
+  694          continue;
+  695        }
+  696        const j = attempt.result, m = j.measurement, r = m.rafDeltaMs, v = m.vsyncDeltaMs, cb = m.callbacksPerVsync;
+  697        const validity = runValidity(j);
+  698        const rawP95 = m.gate && m.gate.frameP95RawMs;
+  699        const gate = frameVerdict(typeof rawP95 === 'number' && Number.isFinite(rawP95) ? rawP95 : v.p95, j.displayRefresh, (m.loopPauses || []).length);
+  700        if (!validity.valid) { anyInvalid = true; invalidRuns.push(`${cell}-r${rep}: ${validity.reasons.join('; ')}`); }
+  701        else if (gate.verdict === 'FAIL') anyFail = true;
+  702        else if (gate.verdict === 'PASS*') anyPassStar = true;
+  703        const LL = j.lightsLayer;
+  704        const llCol = LL ? `${LL.rebuildsInWindow}${LL.rebuildMsInWindow ? ` (${LL.rebuildMsInWindow.mean}/${LL.rebuildMsInWindow.max})` : ''}${LL.rebuildFrameBoardExcessMs ? ` · start-frame board excess ${LL.rebuildFrameBoardExcessMs.mean}/${LL.rebuildFrameBoardExcessMs.max}${LL.sliceFrameBoardExcessMs ? `, slice-frame ${LL.sliceFrameBoardExcessMs.mean}/${LL.sliceFrameBoardExcessMs.p95}/${LL.sliceFrameBoardExcessMs.max} (${LL.slicesTotal} slices)` : ''}, arrival-frame ${LL.arrivalFrameBoardExcessMs ? LL.arrivalFrameBoardExcessMs.mean + '/' + LL.arrivalFrameBoardExcessMs.max : '-'}, direct-while-drift ${LL.directFramesWhileDriftInWindow}, uploadInFrame ${LL.uploadInFrame}` : ''} · ${LL.mode}, ${LL.buildsTotal} builds / ${LL.directFrames} direct frames total` : 'no layer (pre-S45r3 run)';
+  705        const validText = validity.valid ? 'yes' : 'NO: ' + validity.reasons.join('; ');
+  706        lines.push(`| ${cell} | r${j.rep} | ${validText} | ${gate.hz || '?'} | ${v.n} | ${v.mean} | **${v.p95}** | ${v.p99} | ${v.max} | ${v.over16_7} | ${v.over33_4} | ${cb.mean} (${cb.first2s}->${cb.last2s}) | ${r.n} | ${r.mean} | ${r.p95} | ${m.ourPerVsyncMs.mean} / ${m.ourPerVsyncMs.p95} | ${m.warmupBurst.rafDeltaMs.p95} (${m.warmupBurst.frames}) | ${(m.loopPauses || []).length} | ${j.play.restarts} | ${llCol} | ${validity.valid ? gate.label : 'INVALID'} |`);
+  707      }
+  708    }
+  709    lines.push('');
+  710    const matrix = matrixVerdict({ missing, invalid: anyInvalid, fail: anyFail, passStar: anyPassStar });
+  711    if (matrix === 'INCOMPLETE') lines.push(`Verdict: INCOMPLETE — missing requested runs: ${missing.join(', ')}. The matrix cannot PASS.`);
+  712    else if (matrix === 'INVALID') lines.push(`Verdict: INVALID — ${invalidRuns.join(' | ')}. The matrix cannot PASS${anyFail ? '; another requested attempt also failed' : ''}.`);
+  713    else if (matrix === 'FAIL') lines.push(`Verdict: FAIL — ${failedRuns.length ? 'latest requested attempts failed: ' + failedRuns.join(' | ') : 'at least one requested valid run exceeded its measured one-vsync allowance or contained an unattributed gap > 250 ms.'}`);
+  714    else if (matrix === 'PASS*') lines.push('Verdict: PASS* — every requested run stayed within its applied limit; at least one run needed the measured-display one-vsync allowance above 16.7 ms.');
+  715    else lines.push('Verdict: PASS — every requested run had FRAME P95 <= 16.7 ms, with no invalid data or unattributed long gap.');
+  716    lines.push('');
+  717    lines.push('## Per-run component times (ms PER CALLBACK inside the rAF callback; references wrapped at runtime, no game file edited)');
+  718    lines.push('| cell | rep | update mean/P95 | board draw mean/P95 | cast draw mean/P95 | our total mean/P95 | loop pauses (>250 ms gaps; at ms:gap) | cache MB before->after (s41) |');
+  719    lines.push('|---|---|---|---|---|---|---|---|');
+  720    for (const cell of CELLS) for (const j of (byCell[cell] || []).sort((a, b) => a.rep - b.rep)) {
+  721      const m = j.measurement;
+  722      lines.push(`| ${cell} | r${j.rep} | ${m.updateMs.mean}/${m.updateMs.p95} | ${m.boardDrawMs.mean}/${m.boardDrawMs.p95} | ${m.castDrawMs.mean}/${m.castDrawMs.p95} | ${m.ourMs.mean}/${m.ourMs.p95} | ${m.loopPauses.map((p) => p.atMs + ':' + p.gapMs).join(' ') || '-'} | ${j.dispCacheAfter ? j.dispCacheBeforeRound.totalMb + '->' + j.dispCacheAfter.totalMb : '-'} |`);
+  723    }
+  724    lines.push('');
+  725    lines.push('## Ticks (rAF callbacks) per display frame, per second from round start (second 0 = warm-up). 1.0 = one paint per frame.');
+  726    lines.push('| cell | rep | s0 | s1 | s2 | s3 | s4 | s5 | s6 | s7 | s8 | s9 | s10 | s11 |');
+  727    lines.push('|---|---|---|---|---|---|---|---|---|---|---|---|---|---|');
+  728    for (const cell of CELLS) for (const j of (byCell[cell] || []).sort((a, b) => a.rep - b.rep)) {
+  729      const cb = j.measurement.callbacksPerVsync || {};
+  730      const per = cb.perSecondFromRoundStart || (j.raw ? ticksPerSecond(j.raw.now, j.raw.ts, j.raw.roundT0, 12) : []);
+  731      lines.push(`| ${cell} | r${j.rep} | ${per.map((v) => v === null ? '-' : v).join(' | ')} |`);
+  732    }
+  733    const notes = existsSync(resolve(OUT, 'NOTES.md')) ? readFileSync(resolve(OUT, 'NOTES.md'), 'utf8') : '';
+  734    if (notes) { lines.push(''); lines.push(notes); }
+  735    writeFileSync(resolve(OUT, 'SUMMARY.md'), lines.join('\n') + '\n');
+  736    console.log(lines.join('\n'));
+  737    if (matrix !== 'PASS' && matrix !== 'PASS*') process.exitCode = 1;
+  738    return matrix;
+  739  }
+  740  
+===== histogram attempt wrapper and CLI callers — tools\s45\histogram.mjs lines 821-866 =====
+  821  async function runAttempt(cell, rep) {
+  822    const startedAt = new Date().toISOString(), timeMs = Date.parse(startedAt), tag = attemptTag(cell, rep);
+  823    transientAttempts.set(tag, { kind: 'started', cell, rep, timeMs, text: 'attempt started but has not completed' });
+  824    try {
+  825      const priorResult = resolve(OUT, `${tag}.json`);
+  826      if (existsSync(priorResult)) archiveAttemptFile(priorResult, `${tag}.json`);
+  827      writeStartedMarker(tag, cell, rep, startedAt);
+  828      const result = await runCell(cell, rep, { attemptStartedAt: startedAt });
+  829      retireStartedMarker(tag, startedAt);
+  830      retireFailedMarker(tag, startedAt);
+  831      transientAttempts.delete(tag);
+  832      return result;
+  833    } catch (error) {
+  834      transientAttempts.set(tag, { kind: 'failed', cell, rep, timeMs, text: 'error=' + String(error && error.message || error) });
+  835      try { writeFailedMarker(tag, cell, rep, startedAt, error); } catch (markerError) { console.log('FAILED MARKER WRITE FAILED', tag, markerError.message); }
+  836      try { retireStartedMarker(tag, startedAt); } catch (markerError) { console.log('STARTED MARKER RETIRE FAILED', tag, markerError.message); }
+  837      throw error;
+  838    }
+  839  }
+  840  
+  841  /* ── main ────────────────────────────────────────────────────────────────────────────────── */
+  842  (async () => {
+  843    if (flag('--self-test', false)) { selfTest(); return; }
+  844    const reps = Number(flag('--reps', 2));
+  845    const only = flag('--only', null);
+  846    const requestedCells = only ? CELLS.filter((cell) => cell.includes(only)) : CELLS;
+  847    if (!requestedCells.length) throw new Error(`--only ${only} matched no matrix cells`);
+  848    if (flag('--summary', false)) { summary(requestedCells, reps); return; }
+  849    const srv = await startServer();
+  850    try {
+  851      if (flag('--matrix', false)) {
+  852        for (let rep = 1; rep <= reps; rep++) for (const cell of requestedCells) {
+  853          try { await runAttempt(cell, rep); } catch (e) { console.log('RUN FAILED', cell, rep, e.message); }
+  854        }
+  855        summary(requestedCells, reps);
+  856      } else if (flag('--profile', null)) {
+  857        await profileCell(flag('--profile'), Number(flag('--rep', 1)));
+  858      } else if (flag('--cell', null)) {
+  859        await runAttempt(flag('--cell'), Number(flag('--rep', 1)));
+  860      } else {
+  861        console.log('usage: --cell <cell> [--rep N] | --matrix [--reps 2] [--only substr] | --summary | --profile <cell>');
+  862      }
+  863    } finally {
+  864      try { srv.kill(); } catch (e) { /* gone */ }
+  865      console.log('server pid', srv.pid, 'killed');
+  866    }
+===== cache documented contract — tools\s45\cache-breakdown.mjs lines 19-22 =====
+   19   *   D · compares the drawn ghost rect (__ghostRect / __s41Drawn) with the record's cellW x cellH on
+   20   *       >= 3 distinct squares — the "cache is at display size" claim.
+   21   * Writes output/perf-s45/CACHE-BREAKDOWN.{json,md}. Touches no game file or money. Table D exits nonzero when a cached population exists but its three-square size proof fails.
+   22   */
+===== cache board reader and sampler globals — tools\s45\cache-breakdown.mjs lines 90-218 =====
+   90  function readBoardKeys() {
+   91    /* the drift-free key widths the board's walkable squares ask for, the way s41DispScan derives them */
+   92    const B = window.SwoobahBoardXL, P = window.SwoobahXLPlay;
+   93    const info = { reachable: !!(B && B.MOVE && B.isWalkable && B.view && P.__cellPx), keys: {}, cellPx: [] };
+   94    if (!info.reachable) return info;
+   95    const tile = P.__castS41().tileBoardPx;
+   96    const v = B.view, m = (v.w > 0 && v.baseW > 0) ? v.baseW / v.w : 1;
+   97    info.view = { w: v.w, h: v.h, baseW: v.baseW, drift: m }; info.tileBoardPx = tile;
+   98    const S = window.SwoobahCastS41.__sheets();
+   99    const cbs = {}; for (const fig in S) { const any = Object.values(Object.values(S[fig])[0])[0]; cbs[fig] = any.cellBoard[0]; }
+  100    for (let row = 0; row < B.MOVE.rows; row++) for (let col = 0; col < B.MOVE.cols; col++) {
+  101      if (!B.isWalkable(col, row)) continue;
+  102      const s = P.__cellPx(col, row); info.cellPx.push(s);
+  103      const k = s * m / tile;
+  104      for (const fig in cbs) { const cw = Math.max(1, Math.round(cbs[fig] * k)); (info.keys[fig] = info.keys[fig] || {})[cw] = (info.keys[fig][cw] || 0) + 1; }
+  105    }
+  106    info.cellPxMin = Math.min(...info.cellPx); info.cellPxMax = Math.max(...info.cellPx); info.walkable = info.cellPx.length;
+  107    delete info.cellPx;
+  108    return info;
+  109  }
+  110  
+  111  /* Track the LRU stamp from the instant each record is created. Creation itself sets `used`, so
+  112   * a post-play stamp alone cannot distinguish creation from a later request. Wrapping each record
+  113   * list's push captures that baseline before any later paint can advance it. */
+  114  function installUseTracker() {
+  115    const C = window.SwoobahCastS41;
+  116    const T = window.__s45UseTracker = { baseline: Object.create(null), advanced: Object.create(null), timer: 0 };
+  117    const nativePush = Array.prototype.push;
+  118    const idOf = (prefix, d) => prefix + '|' + d.key;
+  119    function watchList(list, prefix) {
+  120      if (!list || list.__s45UseTracked) return;
+  121      Object.defineProperty(list, '__s45UseTracked', { value: true });
+  122      for (const d of list) T.baseline[idOf(prefix, d)] = d.used;
+  123      list.push = function () {
+  124        for (const d of arguments) {
+  125          const id = idOf(prefix, d);
+  126          T.baseline[id] = d.used;
+  127          delete T.advanced[id];
+  128        }
+  129        return nativePush.apply(this, arguments);
+  130      };
+  131    }
+  132    function watchRecord(rec, prefix) {
+  133      if (rec.__s45UseTracked) return;
+  134      Object.defineProperty(rec, '__s45UseTracked', { value: true });
+  135      if (rec.disp) { watchList(rec.disp, prefix); return; }
+  136      let list;
+  137      Object.defineProperty(rec, 'disp', { configurable: true, enumerable: true,
+  138        get: () => list, set: (v) => { list = v; watchList(list, prefix); } });
+  139    }
+  140    T.scan = function () {
+  141      const S = C.__sheets();
+  142      for (const fig in S) for (const clip in S[fig]) for (const skin in S[fig][clip]) {
+  143        const rec = S[fig][clip][skin], prefix = fig + '|' + clip + '/' + skin;
+  144        watchRecord(rec, prefix);
+  145        for (const d of rec.disp || []) {
+  146          const id = idOf(prefix, d);
+  147          if (!(id in T.baseline)) T.baseline[id] = d.used;
+  148          else if (d.used > T.baseline[id]) T.advanced[id] = true;
+  149        }
+  150      }
+  151    };
+  152    T.scan();
+  153    T.timer = setInterval(T.scan, 16);
+  154    return true;
+  155  }
+  156  
+  157  /* ── one platform ────────────────────────────────────────────────────────────────────────── */
+  158  async function runPlatform(name) {
+  159    const { VW, VH, DPR, mobile } = PLATFORMS[name];
+  160    const browser = await puppeteer.launch({
+  161      executablePath: CHROME, headless: false,
+  162      args: [`--window-size=${VW + 16},${VH + 120}`, '--force-color-profile=srgb', '--disable-lcd-text'],
+  163      defaultViewport: { width: VW, height: VH, deviceScaleFactor: DPR, isMobile: mobile, hasTouch: mobile },
+  164    });
+  165    const res = { platform: name, viewport: { VW, VH, DPR }, errors: [] };
+  166    try {
+  167      const page = (await browser.pages())[0];
+  168      page.on('pageerror', (e) => res.errors.push(e.message));
+  169      const t0 = Date.now();
+  170      await page.goto(`http://127.0.0.1:${PORT}/boardxl.html?cast=s41&drawn=on`, { waitUntil: 'load' });
+  171      await page.waitForFunction('window.BOARD_XL_READY === true', { timeout: 30000 });
+  172      await page.waitForFunction('window.SwoobahBoardXL.pelletsReady()', { timeout: 30000 });
+  173      await page.waitForFunction('window.SwoobahXLPlay.__artReady().all', { timeout: 60000 });
+  174      await page.waitForFunction('window.SwoobahXLPlay.__warmReady().ghosts > 0', { timeout: 30000 });
+  175      await page.waitForFunction('window.SwoobahXLPlay.__castS41().ready', { timeout: 60000 });
+  176      await sleep(800);
+  177      /* warm exactly as the S44 harness does (the GAME's scan: under lever b that is loops only),
+  178       * then wait for every warm-clip rim as well; the wall time of the whole build is reported */
+  179      const tw = Date.now();
+  180      await page.evaluate('window.SwoobahXLPlay.__s41DispWarm()');
+  181      await page.waitForFunction(
+  182        '(function(){var c=window.SwoobahXLPlay.__castS41().dispCache;return c.building===0&&c.queued===0;})()',
+  183        { polling: 50, timeout: 120000 });
+  184      res.warmCopiesS = (Date.now() - tw) / 1000;
+  185      await page.waitForFunction(`(function(){ var S = window.SwoobahCastS41.__sheets(), W = window.SwoobahCastS41.WARM_CLIPS;
+  186        for (var f in S) for (var c in S[f]) for (var s in S[f][c]) { var L = S[f][c][s].disp || [];
+  187          for (var q = 0; q < L.length; q++) if (L[q].img && W.indexOf(c) >= 0 && !L[q].rim) return false; } return true; })()`,
+  188        { polling: 50, timeout: 60000 });
+  189      res.warmS = (Date.now() - tw) / 1000;
+  190      res.readyS = (Date.now() - t0) / 1000;
+  191      res.boardxlMd5 = (() => { try { return execSync('md5sum js/boardxl.js js/xlplay.js', { cwd: GAME, encoding: 'utf8' }).trim(); } catch { return '?'; } })();
+  192      res.built = await page.evaluate(readRecords);
+  193      res.boardKeys = await page.evaluate(readBoardKeys);
+  194      await page.evaluate(installUseTracker);
+  195  
+  196      /* B · a real round on the page's own rAF loop, steered from inside the page */
+  197      const clock0 = res.built.clockMs;
+  198      await page.evaluate('window.SwoobahXLPlay.startRound()');
+  199      await page.waitForFunction('window.SwoobahXLPlay.roundRunning()', { timeout: 15000 });
+  200      await page.evaluate(`(function(){
+  201        var P = window.SwoobahXLPlay, B = window.SwoobahBoardXL, dirs = ['right','down','left','up'], i = 0;
+  202        P.setWant('right');
+  203        window.__s45Steer = setInterval(function () {
+  204          var p = P.__play(); var pl = p.player || p.thief || {};
+  205          i += 1; P.setWant(dirs[(i + (pl.col|0)) % 4]);
+  206        }, 650);
+  207        window.__s45Samples = []; window.__s45Sq = [];
+  208        window.__s45Sampler = setInterval(function () {
+  209          for (var g = 0; g < 4; g++) {
+  210            var d = P.__s41Drawn(g); if (!d) continue;
+  211            var gh = P.__play().ghosts && P.__play().ghosts[g];
+  212            window.__s45Samples.push({ g: g, figure: d.figure, clip: d.clip, skin: d.skin, key: d.disp && d.disp.key,
+  213              rect: d.rect, sq: d.sq,
+  214              drift: B && B.view && B.view.w > 0 && B.view.baseW > 0 ? B.view.baseW / B.view.w : 1,
+  215              disp: d.disp, col: gh && gh.col, row: gh && gh.row, cellBoard: d.cellBoard, scale: d.scale });
+  216          }
+  217        }, 250);
+  218      })()`);
+===== cache display-size helper and verdict — tools\s45\cache-breakdown.mjs lines 360-419 =====
+  360  function displaySizeCheck(res) {
+  361    /* D · drawn rect vs record size on >= 3 DISTINCT cached-path board squares. Multiple figures or
+  362     * repeated 4 Hz samples on one coordinate are one square; direct-path samples do not count. */
+  363    const seen = new Map();
+  364    const drift = Number(res.boardKeys && res.boardKeys.view && res.boardKeys.view.drift) || 1;
+  365    const tile = Number(res.boardKeys && res.boardKeys.tileBoardPx);
+  366    const census = (res.afterPlay && res.afterPlay.census) || (res.built && res.built.census) || {};
+  367    const configuredRatio = Number(census.levers && census.levers.bucketRatio);
+  368    const bucketRatio = Number.isFinite(configuredRatio) && configuredRatio > 1 ? configuredRatio : 1;
+  369    for (const s of res.samples || []) {
+  370      if (!s || !s.disp || !s.rect || !Number.isInteger(s.col) || !Number.isInteger(s.row)) continue;
+  371      const k = s.col + ',' + s.row;
+  372      const numeric = Array.isArray(s.cellBoard) && s.cellBoard.length >= 2 && Array.isArray(s.rect) && s.rect.length >= 4 &&
+  373        Number.isFinite(tile) && tile > 0 && Number.isFinite(s.sq) && Number.isFinite(s.cellBoard[0]) && Number.isFinite(s.cellBoard[1]) &&
+  374        Number.isFinite(s.rect[2]) && Number.isFinite(s.rect[3]) && Number.isFinite(s.disp.cellW) && Number.isFinite(s.disp.cellH);
+  375      const sampleDrift = Number.isFinite(s.drift) && s.drift > 0 ? s.drift : drift;
+  376      const expectedW = numeric ? Math.max(1, Math.round(s.cellBoard[0] * (s.sq * sampleDrift / tile))) : NaN;
+  377      const expectedH = numeric ? Math.max(1, Math.round(s.cellBoard[1] * expectedW / s.cellBoard[0])) : NaN;
+  378      const expectedRefW = numeric ? (() => {
+  379        if (!(bucketRatio > 1)) return expectedW;
+  380        const bucket = Math.floor(Math.log(expectedW) / Math.log(bucketRatio));
+  381        const ref = Math.ceil(Math.pow(bucketRatio, bucket + 1)) - 1;
+  382        return ref < expectedW ? expectedW : ref;
+  383      })() : NaN;
+  384      const expectedRecH = numeric ? Math.max(1, Math.round(s.cellBoard[1] * expectedRefW / s.cellBoard[0])) : NaN;
+  385      const expectedKey = numeric ? expectedRefW + 'x' + expectedRecH : '';
+  386      const scaleW = numeric ? expectedW / s.disp.cellW : NaN;
+  387      /* Exact twins of s41DispReqW, s41DispRefW, s41DispHeight, and s41DispStart's key. */
+  388      const sizeEqual = numeric && s.rect[2] === expectedW && s.rect[3] === expectedH &&
+  389        s.disp.cellW === expectedRefW && s.disp.cellH === expectedRecH && s.disp.key === expectedKey;
+  390      const okScale = sizeEqual && expectedW <= expectedRefW && (bucketRatio > 1 ? expectedRefW / expectedW < bucketRatio : expectedRefW === expectedW);
+  391      const row = { figure: s.figure, square: [s.col, s.row], sq: s.sq, rectW: s.rect[2], rectH: s.rect[3], recW: s.disp.cellW, recH: s.disp.cellH,
+  392        scaleW: Number.isFinite(scaleW) ? Math.round(scaleW * 10000) / 10000 : null,
+  393        errPct: Number.isFinite(scaleW) ? Math.round((1 - scaleW) * 10000) / 100 : null,
+  394        match: sizeEqual && okScale, sizeEqual, exact: numeric && expectedW === s.disp.cellW && expectedH === s.disp.cellH,
+  395        directW: expectedW, directH: expectedH };
+  396      const prior = seen.get(k);
+  397      if (!prior) seen.set(k, row);
+  398      else {
+  399        prior.match = prior.match && row.match; prior.sizeEqual = prior.sizeEqual && row.sizeEqual;
+  400        prior.exact = prior.exact && row.exact;
+  401      }
+  402    }
+  403    const rows = [...seen.values()];
+  404    const cached = (res.samples || []).filter((s) => s && s.rect).length;
+  405    const withDisp = (res.samples || []).filter((s) => s && s.rect && s.disp).length;
+  406    const errs = rows.map((r) => r.errPct).filter(Number.isFinite);
+  407    const coverageOk = rows.length >= MIN_DISPLAY_SIZE_SQUARES;
+  408    return { squares: rows.slice(0, 12), distinctSquares: rows.length, requiredDistinctSquares: MIN_DISPLAY_SIZE_SQUARES, coverageOk,
+  409             allMatch: coverageOk && rows.every((r) => r.match), exactCount: rows.filter((r) => r.exact).length,
+  410             maxErrPct: errs.length ? Math.max(...errs) : 0, minErrPct: errs.length ? Math.min(...errs) : 0,
+  411             samplesWithRect: cached, samplesOnCachedPath: withDisp,
+  412             coverageNote: coverageOk ? `${rows.length} distinct cached-path squares (minimum ${MIN_DISPLAY_SIZE_SQUARES})`
+  413               : `FAIL: ${rows.length} distinct cached-path squares; minimum ${MIN_DISPLAY_SIZE_SQUARES} required` };
+  414  }
+  415  function displaySizeVerdict(A, D) {
+  416    if (!A || !(A.totalBytes > 0)) return 'NOT_APPLICABLE';
+  417    return D && D.distinctSquares >= MIN_DISPLAY_SIZE_SQUARES && D.allMatch ? 'PASS' : 'FAIL';
+  418  }
+  419  
+===== cache verdict consumer — tools\s45\cache-breakdown.mjs lines 476-480 =====
+  476  const displaySizeFailures = Object.entries(report.platforms).filter(([, r]) => displaySizeVerdict(r.A, r.D) === 'FAIL').map(([name]) => name);
+  477  report.tableDVerdict = displaySizeFailures.length ? 'FAIL' : 'PASS';
+  478  report.tableDFailures = displaySizeFailures;
+  479  if (!REPORT_ONLY) writeFileSync(resolve(OUT, 'CACHE-BREAKDOWN.json'), JSON.stringify(report, null, 1));
+  480  
+===== board global export — js\boardxl.js lines 1206-1255 =====
+ 1206    root.SwoobahBoardXL = {
+ 1207      PLATE_SRC: PLATE_SRC, PLATE_W: PLATE_W, PLATE_H: PLATE_H,
+ 1208      CORNERS: CORNERS, MAP: MAP, MOVE: MOVE, LAVA: LAVA,
+ 1209      counts: MAP.counts, hash: MAP.hash,
+ 1210      load: load, draw: draw, drawGrid: drawGrid, drawBoardMarks: drawBoardMarks,
+ 1211      layout: layout, view: view, camera: camera,
+ 1212      /* S38c item 5 . the camera's own unwrapped clock and its schedule. camClock(0) is what
+ 1213       * window.pinDrift(0) calls, and it is what makes every gate see the un-drifted board. */
+ 1214      camClock: camClock,
+ 1215      camDriftZoom: camDriftZoom,
+ 1216      CAM_DRIFT_DEPTH: CAM_DRIFT_DEPTH, CAM_DRIFT_PERIOD_MS: CAM_DRIFT_PERIOD_MS,
+ 1217      /* S45 round 3 — the path-light layer's instrument seam (read-only counters + the A/B switch).
+ 1218       * __lightsLayer() = {mode, builds, blits, direct, refused, scaleB, pmax, w, h, n, lagPx,
+ 1219       * buildMs[], buildAt[]}; __lightsMode('layer'|'direct') switches the path at runtime for
+ 1220       * the drift instrument (tools/s45/_visual-diff.mjs); `?lights=direct` sets it at load. */
+ 1221      LIGHTS_LAG_PX: LIGHTS_LAG_PX,
+ 1222      __lightsLayer: function () {
+ 1223        var L = lightLayer, c = L.blitted || L.cur;
+ 1224        return { mode: lightsMode, src: lightsSrc, driftLive: driftIsLive, camOn: CAM.on, valid: !!c, building: !!L.build, pending: !!(L.build && L.build.pending),
+ 1225          builds: L.builds, completes: L.completes, bitmaps: L.adopted, blits: L.blits, direct: L.direct, directWhileDrift: L.directWhileDrift,
+ 1226          uploadInFrame: L.uploadInFrame, refused: L.refused, slicesTotal: L.slices, slicesLast: L.slicesLast,
+ 1227          paintsLast: { bitmap: L.paintsLast.bitmap, offbitmap: L.paintsLast.offbitmap, canvas: L.paintsLast.canvas, offscreen: L.paintsLast.offscreen },
+ 1228          surfaceMs: L.surfaceMs.slice(), fallbackBlits: L.fallbackBlits,
+ 1229          startedByScale: L.startedByScale, startedByMove: L.startedByMove, startedFirst: L.startedFirst,
+ 1230          rebuiltByScale: L.startedByScale, rebuiltByMove: L.startedByMove, dir: L.ds > 0 ? 1 : L.ds < 0 ? -1 : 0, dsPerFrame: L.ds,
+ 1231          scaleB: c ? c.scaleB : 0, scale: view.scale, pmax: lanePmax, w: c ? c.cw : 0, h: c ? c.ch : 0, n: c ? c.n : 0,
+ 1232          lagPx: lightsLagPx(), errPx: lightsErrPx(),
+ 1233          buildMs: L.buildMs.slice(), buildAt: L.buildAt.slice(), sliceMs: L.sliceMs.slice(), sliceAt: L.sliceAt.slice(),
+ 1234          slicesPerBuild: L.slicesPerBuild.slice(), bmpAt: L.bmpAt.slice(), directAt: L.directAt.slice(), errAtSwap: L.errAtSwap.slice() };
+ 1235      },
+ 1236      /* S45 round 4: the page's seam -- boardxl.html tick()/sync() say whether the drift is live; default false
+ 1237       * = direct path (HEAD's lights) for every harness that never says so. */
+ 1238      driftLive: driftLive,
+ 1239      __lightsMode: function (m) { if (m === 'layer' || m === 'direct') lightsMode = m; return lightsMode; },
+ 1240      unitToCanvas: unitToCanvas, moveToCanvas: moveToCanvas,
+ 1241      cellToScreen: cellToScreen, screenToCell: screenToCell, cellSize: cellSize,
+ 1242      isWalkable: isWalkable, laneAt: laneAt, pelletAt: pelletAt,
+ 1243      ready: function () { return plateReady; },
+ 1244      /* S38c item 1 — the lantern layer, for the QC harness. `LANTERNS` is data (the frozen
+ 1245       * stencil) and `lanternAlpha` is the pure clock function; neither can be handed state. */
+ 1246      LANTERNS: LANTERNS, lanternAlpha: lanternAlpha, lanternsReady: lanternsReady,
+ 1247      LANTERN_BREATH_PERIOD_MS: LANTERN_BREATH_PERIOD_MS,
+ 1248      LANTERN_BREATH_MIN: LANTERN_BREATH_MIN, LANTERN_BREATH_MAX: LANTERN_BREATH_MAX,
+ 1249      /* S32: the gate waits for the sprites, or a dot flips disc->sprite mid-count -- and since the
+ 1250       * S32 perf pass that also means every cached marks sprite is built AND back in as an Image. */
+ 1251      pelletsReady: function () {
+ 1252        return PELLET_ART.dot.ready && PELLET_ART.power.ready &&
+ 1253          (!spritesPossible() || (warmedFor !== null && spritePending === 0));
+ 1254      },
+ 1255    };
+===== renderer requested-size and bucket derivation — js\xlplay.js lines 1699-1752 =====
+ 1699    function s41DispKeyScale(s) {
+ 1700      var v = B.view;
+ 1701      var m = (v && v.w > 0 && v.baseW > 0) ? v.baseW / v.w : 1;
+ 1702      return s * m / s41TileBoardPx();
+ 1703    }
+ 1704    /** Is (cw x ch) already a record on `rec`? A linear scan of at most S41_DISP_KEYS entries - no
+ 1705     *  key string, no allocation, which is what the hot path needs. */
+ 1706    function s41DispFind(rec, cw, ch) {
+ 1707      var list = rec.disp;
+ 1708      if (!list) return null;
+ 1709      for (var q = 0; q < list.length; q++) {
+ 1710        if (list[q].cellW === cw && list[q].cellH === ch) return list[q];
+ 1711      }
+ 1712      return null;
+ 1713    }
+ 1714    /** The display-size record for `rec` at square size `s` (canvas px per tile, as ghostScreen
+ 1715     *  reports it), or null: while it is still being built, for a 1x sheet (scale 1 takes the HEAD
+ 1716     *  blit, by design), and under `?disp=off`. `rec.cellBoard` / `rec.rootBoard` are the 1x BOARD
+ 1717     *  numbers the manifest carries beside the source cell. A miss starts the build AND asks for the
+ 1718     *  board scan (the board has sizes this cache has not seen). */
+ 1719    /** Does this sheet cache at display width `cw`? Scale > 1 and a real shrink only (the note). */
+ 1720    function s41DispWants(rec, cw) {
+ 1721      return rec.scale > 1 && cw <= rec.cell[0] * S41_DISP_MAX_RATIO;
+ 1722    }
+ 1723    /** THE KEY IS THE WIDTH ALONE; the height follows the cell's own aspect from it. Rounding the two
+ 1724     *  independently doubled the key count for nothing (37x34 AND 37x35 for one square), and the
+ 1725     *  aspect error either way is under half a pixel. */
+ 1726    function s41DispHeight(rec, cw) {
+ 1727      return Math.max(1, Math.round(rec.cellBoard[1] * cw / rec.cellBoard[0]));
+ 1728    }
+ 1729    /** The width a square of size `s` asks this sheet for - the drift-free integer key. */
+ 1730    function s41DispReqW(rec, s) {
+ 1731      return Math.max(1, Math.round(rec.cellBoard[0] * s41DispKeyScale(s)));
+ 1732    }
+ 1733    /** (c) THE BUCKET RULE: the reference width whose record serves requested width `cw` - the largest
+ 1734     *  integer below RATIO^(b+1) for b = floor(log cw / log RATIO). refW >= cw always, refW / cw <
+ 1735     *  RATIO; ratio 1 (lever off) is the identity. */
+ 1736    function s41DispRefW(cw) {
+ 1737      var R = S41_DISP_BUCKET_RATIO;
+ 1738      if (!(R > 1)) return cw;
+ 1739      var b = Math.floor(Math.log(cw) / Math.log(R));
+ 1740      var ref = Math.ceil(Math.pow(R, b + 1)) - 1;
+ 1741      return ref < cw ? cw : ref;
+ 1742    }
+ 1743    /** The per-blit geometry of record `d` drawn at requested width `cw`: [w, h, rootX, rootY, rx, ry]
+ 1744     *  in the reused scratch. At cw == d.cellW this is the S44 1:1 blit in every number (same
+ 1745     *  expressions, same order); below it the record is shrunk by cw / d.cellW (< 6.54 %). */
+ 1746    function s41DispGeom(rec, d, cw) {
+ 1747      var g = s41DispGeomScratch;
+ 1748      var w = cw, h = s41DispHeight(rec, cw);
+ 1749      var rx = w / rec.cellBoard[0], ry = h / rec.cellBoard[1];
+ 1750      g[0] = w; g[1] = h; g[2] = rec.rootBoard[0] * rx; g[3] = rec.rootBoard[1] * ry; g[4] = rx; g[5] = ry;
+ 1751      return g;
+ 1752    }
+===== renderer record key construction — js\xlplay.js lines 1871-1892 =====
+ 1871    function s41DispStart(rec, cw, ch, queued) {
+ 1872      var list = rec.disp || (rec.disp = []);
+ 1873      var rx = cw / rec.cellBoard[0], ry = ch / rec.cellBoard[1];
+ 1874      var d = { cellW: cw, cellH: ch, img: null, rim: null, rimW: 0, rimH: 0,
+ 1875                rootX: rec.rootBoard[0] * rx, rootY: rec.rootBoard[1] * ry,
+ 1876                ratioX: rx, ratioY: ry, key: cw + 'x' + ch, used: play.clockMs };
+ 1877      if (list.length >= S41_DISP_KEYS) {
+ 1878        var oldest = 0;
+ 1879        for (var q = 1; q < list.length; q++) if (list[q].used < list[oldest].used) oldest = q;
+ 1880        list.splice(oldest, 1);
+ 1881      }
+ 1882      list.push(d);
+ 1883      s41DispBuilding += 1;
+ 1884      if (queued) return d;
+ 1885      if (S41_DISP_LAZY_ONESHOTS && !rec.loop) s41DispOneShotAsync += 1;   // a one-shot on the async loop path: harness warm(true) only
+ 1886      s41Resample(rec, d);
+ 1887      return d;
+ 1888    }
+ 1889    /** THE SCAN. Every walkable square's drift-free tile size, once (one cellPx call a square), then
+ 1890     *  for every cached sheet of every ready figure the integer (cw, ch) that size gives - deduped
+ 1891     *  per sheet in a tiny local list - and every size not yet a record goes on the queue. Runs
+ 1892     *  once per lazy miss, from drawGhosts; allocates the queue entries and nothing else. */
+===== renderer cached destination geometry — js\xlplay.js lines 2063-2104 =====
+ 2063    function s41Blit(ctx, rec, n, x, y, s, flip, cell, bounceMul) {
+ 2064      if (!rec || !rec.img) return null;
+ 2065      var i = ((n % rec.frames) + rec.frames) % rec.frames;
+ 2066      s41DispInBlit = true;                 // (b) instrument: no record may be built under this
+ 2067      var d = s41Display(rec, s);
+ 2068      s41DispInBlit = false;
+ 2069      var src, sx, sw, sh, w, h, dx, dy, rim, rimSx, rimCell, pivot = x, left;
+ 2070      if (d) {
+ 2071        /* THE CACHED PATH: 1:1, integer, already resampled with smoothing. `left` is where the
+ 2072         * blit LANDS on screen; for a mirrored blit the pivot is chosen so that lands on a whole
+ 2073         * pixel too: a scale(-1) about p maps [dx, dx+w] onto [2p-dx-w, 2p-dx], so
+ 2074         * p = (dx + w + left) / 2 puts it exactly at the rounded mirrored position. */
+ 2075        /* S45 (c): the record is the bucket's reference size; the blit is at the REQUESTED width
+ 2076         * (s41DispLastReq, set by s41Display just above) - 1:1 on the reference width, a shrink of
+ 2077         * < 6.54 % below it. (a): the rim is blitted through ITS OWN cell size (half the copy's). */
+ 2078        var gm = s41DispGeom(rec, d, s41DispLastReq);
+ 2079        src = d.img; sw = d.cellW; sh = d.cellH; w = gm[0]; h = gm[1]; sx = i * sw;
+ 2080        dx = Math.round(x - gm[2]); dy = Math.round(y - gm[3]);
+ 2081        if (flip) { left = Math.round(x - w + gm[2]); pivot = (dx + w + left) / 2; } else { left = dx; }
+ 2082        if (d.rim) { rim = d.rim; rimSx = i * d.rimW; rimCell = s41DispCellScratch; rimCell[0] = d.rimW; rimCell[1] = d.rimH; }
+ 2083        else if (rec.rim) { rim = rec.rim; rimSx = i * rec.cell[0]; rimCell = rec.cell; }   // display rim still baking
+ 2084      } else {
+ 2085        /* THE DIRECT PATH - HEAD's blit, unchanged in every number for a 1x sheet (cellBoard ==
+ 2086         * cell, rootBoard == root), and the one-frame fallback for a 2x size not built yet. */
+ 2087        var k = s / s41TileBoardPx();
+ 2088        var cb = rec.cellBoard || rec.cell, rb = rec.rootBoard || rec.root;
+ 2089        src = rec.img; sw = rec.cell[0]; sh = rec.cell[1]; sx = i * sw;
+ 2090        w = cb[0] * k; h = cb[1] * k;
+ 2091        dx = x - rb[0] * k; dy = y - rb[1] * k; left = dx;
+ 2092        rim = rec.rim; rimSx = sx; rimCell = rec.cell;
+ 2093      }
+ 2094      ctx.save();
+ 2095      if (flip) { ctx.translate(pivot, 0); ctx.scale(-1, 1); ctx.translate(-pivot, 0); }
+ 2096      ctx.drawImage(src, sx, 0, sw, sh, dx, dy, w, h);
+ 2097      if (rim && !layersOff) {
+ 2098        s41LavaRim(ctx, rim, rimSx, 0, rimCell, dx, dy, w, h, cell, bounceMul, flip);
+ 2099      }
+ 2100      ctx.restore();
+ 2101      s41RectScratch[0] = left; s41RectScratch[1] = dy; s41RectScratch[2] = w; s41RectScratch[3] = h;
+ 2102      return s41RectScratch;
+ 2103    }
+ 2104  

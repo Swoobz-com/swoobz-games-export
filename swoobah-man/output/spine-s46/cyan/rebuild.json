@@ -1,0 +1,30 @@
+{
+  "round": 4,
+  "output_only": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\output\\spine-s46\\cyan",
+  "commands": [
+    "python <output>/build_cyan.py",
+    "python <output>/prepare_renderer_r4.py",
+    "python <output>/prepare_checks_r4.py",
+    "node <output>/test_coverage_r4.mjs",
+    "node <output>/render_r4.mjs",
+    "python <output>/measure_reused_r4.py",
+    "node <output>/r4/check/render.mjs",
+    "node <output>/r4/check/geometry.mjs",
+    "python <output>/r4/check/cyan_measure.py",
+    "python <output>/measure_coverage_r4.py",
+    "SPINE_MCP_PATH=<output>/renderer-r4-server.mjs node <canonical-drive_spine.mjs> <output>/recipe_cyan.json",
+    "python <output>/finish_r4.py"
+  ],
+  "frozen_inputs": [
+    "cyan-r3.json",
+    "r3/archive/renderer-r3-library.mjs",
+    "r3/archive/render_r3.mjs",
+    "r3/archive/measure_r3.py",
+    "r3/full/",
+    "r3/body/",
+    "images-matte-v2/",
+    "images/",
+    "source/cyan.json"
+  ],
+  "do_not_run": "Older build recipes regenerate deformation; round4 copies the exact approved round3 JSON."
+}

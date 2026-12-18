@@ -1,0 +1,13 @@
+{"model":"jev-latest",
+ "state":{"task":"Hard-defect verification of a Spine cut-out character proof (thief, 45 game px tall). Spec hard tear clause: 'Tears: holes <= 0.5 game px2; no hidden or cut edge on the outline; 0 px of eye outside the head; 0 px2 of pupil off the eye white.' Metrics are diagnostics; hard defects fail the round.",
+  "observations":[
+   "Holes: max 0.306 game px2 (alpha>=128), 0.347 (>=64), 0.375 (>=192): within 0.5.",
+   "Detached islands: in the side walk and stop, a thin filament of the FAR cloak's front edge (hidden behind the near cloak at rest) separates from the silhouette in front of the chest; also a 0.08 px2 speck of the near cloak edge in stop f4.",
+   "Island size up to 0.93 game px2 (alpha>=64); peak alpha after averaging to game size 1x: 32/255; at native 3x: 94-97/255.",
+   "Frames affected in the main thief lane: 71 of 394 (alpha>=128), 109 of 394 (alpha>=64). The previous proof round shows the same artefact in 73 / 103 frames, so it is not a regression.",
+   "The maker's tear check measured holes only, so it could not see detached islands.",
+   "Visible by eye as a faint vertical hairline beside the chest when the frame is viewed at 3x or magnified; at 1x it is a faint tint."]},
+ "questions":{
+  "violates_clause":{"type":"noul","instructions":"Do these detached islands of a hidden cloak edge violate the hard clause 'no hidden or cut edge on the outline'?"},
+  "verdict_class":{"type":"choice","instructions":"Given that every other hard defect holds, which verdict class fits this proof's hard-defect verification?","criteria":{"PASS":"every hard defect holds","PASS_WITH_RESIDUALS":"hard defects hold; only diagnostics or sub-threshold residuals remain","FAIL":"at least one hard clause is violated on the verifier's own measurement"}}
+ }}

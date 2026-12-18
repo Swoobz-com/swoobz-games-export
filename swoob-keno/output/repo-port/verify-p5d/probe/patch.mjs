@@ -1,0 +1,11 @@
+import { readFileSync, writeFileSync } from "node:fs";
+const R = "C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoob-keno/output/repo-port";
+let s = readFileSync(R + "/verify-p5/probe.mjs", "utf8");
+const rep = (a, b) => { if (!s.includes(a)) throw new Error("missing: " + a.slice(0, 60)); s = s.replace(a, b); };
+rep('const BASE = "http://127.0.0.1:5480";', 'const BASE = "http://127.0.0.1:5482";');
+rep('overlaps.push({ a: A.s, b: B.s, px2: Math.round(ox * oy) });', 'overlaps.push({ a: A.s, b: B.s, px2: Math.round(ox * oy), byDesign: (A.g === "tags" && B.g === "plate") || (A.g === "plate" && B.g === "tags") });');
+rep('flagNumPx:', 'flagScale: flagB.length ? +(flagB[0].getBoundingClientRect().height / (flagB[0].offsetHeight || 1)).toFixed(3) : null, flagNumPx:');
+rep('await (await frame.$("#v2Fire")).click();', 'await tapFire(page, frame);');
+rep('try {\n  if (mode === "others")', 'async function tapFire(page, frame) {\n  const h = await frame.$("#v2Fire");\n  for (let i = 0; i < 8; i++) {\n    const hit = await page.evaluate(() => { const f = document.querySelector("iframe"); const ir = f.getBoundingClientRect(); const e = f.contentDocument.querySelector("#v2Fire"); const r = e.getBoundingClientRect(); const x = ir.left + r.left + r.width / 2, y = ir.top + r.top + r.height / 2; return { x, y, ok: document.elementFromPoint(x, y) === f && y < innerHeight - 90 }; });\n    if (hit.ok) { await page.touchscreen.tap(hit.x, hit.y); return; }\n    await page.evaluate(() => scrollBy(0, 70)); await sleep(250);\n  }\n  await h.click();\n}\ntry {\n  if (mode === "others")');
+writeFileSync(R + "/verify-p5d/probe/probe.mjs", s);
+console.log("patched", s.length);

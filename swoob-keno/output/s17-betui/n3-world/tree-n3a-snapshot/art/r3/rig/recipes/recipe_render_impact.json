@@ -1,0 +1,35 @@
+{
+ "file": "C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoob-keno/art/r3/rig/render/_json/impact_preview.json",
+ "verbose": false,
+ "steps": [
+  {
+   "tool": "spine_load"
+  },
+  {
+   "tool": "spine_render_sequence",
+   "animation": "hit_pad",
+   "outDir": "C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoob-keno/art/r3/rig/render/_2x/hit_pad",
+   "prefix": "f",
+   "fps": 30,
+   "width": 960,
+   "height": 960,
+   "scale": 3.2,
+   "fitSetupPose": true,
+   "background": "transparent",
+   "imagesDir": "C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoob-keno/art/r3/rig/images"
+  },
+  {
+   "tool": "spine_render_sequence",
+   "animation": "splash_pad",
+   "outDir": "C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoob-keno/art/r3/rig/render/_2x/splash_pad",
+   "prefix": "f",
+   "fps": 30,
+   "width": 960,
+   "height": 960,
+   "scale": 3.2,
+   "fitSetupPose": true,
+   "background": "transparent",
+   "imagesDir": "C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoob-keno/art/r3/rig/images"
+  }
+ ]
+}

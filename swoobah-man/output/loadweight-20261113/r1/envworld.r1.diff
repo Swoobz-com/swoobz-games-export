@@ -1,0 +1,13 @@
+--- C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/output/loadweight-20261113/r1/envworld.pre-r1.js	2026-11-13 23:26:10.203651400 +0100
++++ js/envworld.js	2026-11-13 23:36:07.831052300 +0100
+@@ -349,7 +349,9 @@
+     im.onload = function () { fin(null); };
+     im.onerror = function () { fin(new Error(url)); };
+     if (list) list.push(h);
+-    im.src = url;
++    /* load weight r1: opt-in ?img= tier (js/boardxl.js). An env path keeps the tier copy only if that copy passes safeEnvUrl too; else the PNG */
++    var IT = root.SwoobahImgTier;
++    if (IT && IT.active && (!safeEnvUrl(url) || safeEnvUrl(IT.tierUrl(url)))) IT.setSrc(im, url); else im.src = url;
+     return h;
+   }
+   function loadJSON(url, cb, list, onBytes) {

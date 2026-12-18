@@ -1,0 +1,53 @@
+[
+ {
+  "id": "BASE",
+  "desc": "unmutated scratch copy",
+  "verdict": "PASS",
+  "code": 0,
+  "failedCount": 0,
+  "passed": 85,
+  "failed": []
+ },
+ {
+  "id": "M1",
+  "desc": "balance target > changed to >=",
+  "verdict": "KILLED",
+  "code": 1,
+  "failedCount": 1,
+  "passed": 84,
+  "failed": [
+   "the BUILT autoplay loop and its loss limit > the balance target stops only above the start balance (>): a round that returns exactly the bet goes on, one micro more stops"
+  ]
+ },
+ {
+  "id": "M2",
+  "desc": "the STOP request ignored by the loop",
+  "verdict": "KILLED",
+  "code": 1,
+  "failedCount": 1,
+  "passed": 84,
+  "failed": [
+   "the BUILT autoplay loop and its loss limit > a STOP tapped while a round shows lets that round finish and starts no further round"
+  ]
+ },
+ {
+  "id": "M3",
+  "desc": "post-round loss-limit check removed",
+  "verdict": "KILLED",
+  "code": 1,
+  "failedCount": 1,
+  "passed": 84,
+  "failed": [
+   "the BUILT autoplay loop and its loss limit > a loss limit crossed by the round that just settled stops the run right after it: no gap, no further round, also on the last planned round"
+  ]
+ },
+ {
+  "id": "C0",
+  "desc": "control: spacing only in the loop header",
+  "verdict": "SURVIVED",
+  "code": 0,
+  "failedCount": 0,
+  "passed": 85,
+  "failed": []
+ }
+]

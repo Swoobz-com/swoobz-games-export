@@ -1,0 +1,860 @@
+diff --git a/swoobah-man/boardxl.html b/swoobah-man/boardxl.html
+index e4e97255..a147c0ce 100644
+--- a/swoobah-man/boardxl.html
++++ b/swoobah-man/boardxl.html
+@@ -276,25 +276,29 @@
+    * drop, a warm-cache build) start a SECOND chain, and every such event added
+    * a permanent extra update+paint per vsync (S45 measured 1 -> 2 -> 3 -> 6 ticks
+    * per display frame over one round). The end of tick is the only place that
+-   * decides: reschedule, or hand `raf` back to zero so a later sync() may start. */
++   * decides: reschedule, or hand `raf` back to zero so a later sync() may start.
++   * The finally keeps that one decision true even when update or paint throws. */
+   function tick(ts) {
+-    if (t0 === null) { t0 = ts; tLast = ts; }
+-    var dt = ts - tLast;
+-    tLast = ts;
+-    if (driftLive()) {
+-      tNow = (ts - t0) % B.MAP.pellet_render.drift_period_ms;
+-      /* S38c item 5: the camera's own clock is the SAME elapsed time, UNWRAPPED -- a 15 s
+-       * idle drift cannot live on a 2600 ms wrap. Fed here, pinned by pinDrift below. */
+-      B.camClock(ts - t0);
++    try {
++      if (t0 === null) { t0 = ts; tLast = ts; }
++      var dt = ts - tLast;
++      tLast = ts;
++      if (driftLive()) {
++        tNow = (ts - t0) % B.MAP.pellet_render.drift_period_ms;
++        /* S38c item 5: the camera's own clock is the SAME elapsed time, UNWRAPPED -- a 15 s
++         * idle drift cannot live on a 2600 ms wrap. Fed here, pinned by pinDrift below. */
++        B.camClock(ts - t0);
++      }
++      P.update(dt);
++      /* S45 round 4: the path-light layer is a DRIFT optimisation -- it may draw only while the
++       * camera actually breathes. A pinned / frozen / hidden page paints HEAD's direct lights. */
++      if (B.driftLive) B.driftLive(driftLive());
++      /* Paint FIRST and decide afterwards, so the frame on which the round
++       * settles is the frame that is left on the screen. */
++      paint();
++    } finally {
++      raf = live() ? requestAnimationFrame(tick) : 0;
+     }
+-    P.update(dt);
+-    /* S45 round 4: the path-light layer is a DRIFT optimisation -- it may draw only while the
+-     * camera actually breathes. A pinned / frozen / hidden page paints HEAD's direct lights. */
+-    if (B.driftLive) B.driftLive(driftLive());
+-    /* Paint FIRST and decide afterwards, so the frame on which the round
+-     * settles is the frame that is left on the screen. */
+-    paint();
+-    raf = live() ? requestAnimationFrame(tick) : 0;
+   }
+   function sync() {
+     if (live()) { if (!raf) { tLast = performance.now(); raf = requestAnimationFrame(tick); } return; }
+diff --git a/swoobah-man/js/boardxl.js b/swoobah-man/js/boardxl.js
+index 7213593e..0873876a 100644
+--- a/swoobah-man/js/boardxl.js
++++ b/swoobah-man/js/boardxl.js
+@@ -420,10 +420,11 @@
+ 
+   /** One levitation shadow, per (half-pixel radius, eighth-of-a-lift) class. */
+   function pelletShadowSprite(rad, k) {
+-    var rq = Math.round(rad * 2) / 2, kq = Math.round(k * SHADOW_K_STEPS) / SHADOW_K_STEPS;
+-    var id = rq + ':' + kq, hit = shadowCache[id];
++    var ri = Math.round(rad * 2), ki = Math.round(k * SHADOW_K_STEPS);
++    var row = shadowCache[ri] || (shadowCache[ri] = []), hit = row[ki];
+     if (hit) return hit;
+     if (!spritesPossible()) return null;
++    var rq = ri / 2, kq = ki / SHADOW_K_STEPS;
+     var rx = rq * (1.15 + 0.55 * kq), ry = rq * (0.42 + 0.18 * kq);
+     var hw = Math.ceil(rx) + 1, hh = Math.ceil(ry) + 1;
+     var cv = document.createElement('canvas'); cv.width = 2 * hw; cv.height = 2 * hh;
+@@ -431,24 +432,25 @@
+     g.globalAlpha = R.contact_shadow_alpha * (1 - 0.42 * kq);
+     g.fillStyle = '#000';
+     g.beginPath(); g.ellipse(hw, hh, rx, ry, 0, 0, 6.2832); g.fill();
+-    hit = { img: null, hw: hw, hh: hh }; shadowCache[id] = hit;
++    hit = { img: null, hw: hw, hh: hh }; row[ki] = hit;
+     spritePending += 1; exportSprite(cv, hit);
+     return hit;
+   }
+ 
+   /** One pellet, downscaled from the file ONCE per half-pixel ball-radius class. */
+   function pelletSprite(a, rad) {
+-    var q = Math.round(rad * 2) / 2;
+-    var id = (a === PELLET_ART.power ? 'p' : 'd') + q, hit = pelletCache[id];
++    var kind = a === PELLET_ART.power ? 1 : 0, ri = Math.round(rad * 2);
++    var row = pelletCache[kind] || (pelletCache[kind] = []), hit = row[ri];
+     if (hit) return hit;
+     if (!spritesPossible() || !a.ready) return null;
++    var q = ri / 2;
+     var k = q / a.ballR;
+     var w = Math.max(1, Math.ceil(a.img.naturalWidth * k)), h = Math.max(1, Math.ceil(a.img.naturalHeight * k));
+     var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+     var g = cv.getContext('2d');
+     g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+     g.drawImage(a.img, 0, 0, w, h);
+-    hit = { img: null, w: w, h: h }; pelletCache[id] = hit;
++    hit = { img: null, w: w, h: h }; row[ri] = hit;
+     spritePending += 1; exportSprite(cv, hit);
+     return hit;
+   }
+@@ -545,7 +547,10 @@
+     var rise = pelletRise(i, j, size, t);
+     if (rise > 0) {
+       var k = Math.min(1, rise / (0.5 * size));
+-      var sh = pelletShadowSprite(rad, k);
++      /* S45: numeric hot-cache lookup. The old path rebuilt `radius + ':' + lift` strings for
++       * every pellet every frame; warmSprites has already populated these exact quantised slots. */
++      var ri = Math.round(rad * 2), ki = Math.round(k * SHADOW_K_STEPS), sr = shadowCache[ri];
++      var sh = sr && sr[ki] ? sr[ki] : pelletShadowSprite(rad, k);
+       if (sh && sh.img) { ctx.drawImage(sh.img, x - sh.hw, y - sh.hh); }
+       else {                              /* no sprite yet (or no document at all) -- the original path */
+         ctx.save();
+@@ -561,7 +566,8 @@
+     var a = power ? PELLET_ART.power : PELLET_ART.dot;
+     if (a.ready) {
+       /* the sprite, scaled so its ball is exactly `rad`, its ball centre on (x, cy) */
+-      var sp2 = pelletSprite(a, rad);
++      var pri = Math.round(rad * 2), pk = a === PELLET_ART.power ? 1 : 0, pr = pelletCache[pk];
++      var sp2 = pr && pr[pri] ? pr[pri] : pelletSprite(a, rad);
+       if (sp2 && sp2.img) { ctx.drawImage(sp2.img, x - a.cx * sp2.w, cy - a.cy * sp2.h); return; }
+       var k = rad / a.ballR;
+       var w = a.img.naturalWidth * k, h = a.img.naturalHeight * k;
+@@ -1135,8 +1141,9 @@
+     if (!view.w || lanternWarmedFor === sig) return;
+     lanternWarmedFor = sig;
+     lanternClasses = [];
++    var scale = view.baseW / PLATE_W;       /* same drift-free geometry that owns `sig` above */
+     for (var i = 0; i < LANTERNS.length; i++) {
+-      var R = LANTERNS[i].g * view.scale;
++      var R = LANTERNS[i].g * scale;
+       lanternClasses.push(R < 1 ? null : lanternSprite(R));
+     }
+   }
+diff --git a/swoobah-man/js/xlplay.js b/swoobah-man/js/xlplay.js
+index 1ae7dced..81464f1a 100644
+--- a/swoobah-man/js/xlplay.js
++++ b/swoobah-man/js/xlplay.js
+@@ -1528,12 +1528,30 @@
+   var s41DispShotSliceMsMax = 0;        // (b) the longest per-paint slice, ms (instrument)
+   var s41DispLastReq = 0;               // the width the LAST s41Display call was asked for (scratch)
+   var s41DispGeomScratch = [0, 0, 0, 0, 0, 0];
+-  var S41_DISP_KEYS = 24;               // display records kept per sheet before the LRU one is dropped
++  var S41_DISP_KEYS = 24;               // hard per-sheet LRU cap, unchanged; stale size buckets below reduce the retained population before this ceiling
++  var S41_DISP_RETAIN_MS = 250;         // unused prewarm tail (read as paints below, never as ms)
++  var S41_DISP_DEMAND_RETAIN_MS = 1000;  // a requested reaction stays stable across the forward/reverse replay window
++  var S41_DISP_EVICT_SWEEP_MS = 250;    // prune superseded one-shot families within a quarter-second OF PAINTS; never per blit
++  /* S45 round 8 · THE EVICTION CLOCK IS THE PAINT ORDINAL, NOT THE WALL CLOCK (verify-r7 blocker 1).
++   * The three windows above are the design intent in milliseconds; the sweep counts PAINTS, at the
++   * nominal 60 Hz, because a rendered frame may not be a function of real elapsed time. Keyed on
++   * performance.now() the same game state painted two different rasters on two loads of the same
++   * trace: the cyan ghost's `turn` display copy at width 38 was swept on 3 of 36 loads right before
++   * it was painted, the paint fell from the cached blit to the direct one, 657 px at max |d| 93. A
++   * paint ordinal is part of the deterministic replay, so the retained population is the same on
++   * every load - and unlike a longer retain window it changes the PROPERTY, not the rate. */
++  var S41_DISP_NOMINAL_HZ = 60;
++  var S41_DISP_RETAIN_PAINTS = Math.round(S41_DISP_RETAIN_MS * S41_DISP_NOMINAL_HZ / 1000);                // 15 paints
++  var S41_DISP_DEMAND_RETAIN_PAINTS = Math.round(S41_DISP_DEMAND_RETAIN_MS * S41_DISP_NOMINAL_HZ / 1000);  // 60 paints
++  var S41_DISP_EVICT_SWEEP_PAINTS = Math.round(S41_DISP_EVICT_SWEEP_MS * S41_DISP_NOMINAL_HZ / 1000);      // 15 paints
+   var S41_DISP_PER_PAINT = 6;           // queued pre-warm builds started per paint (spreads the work)
+   var s41DispBuilding = 0;              // resamples in flight, for the probe and the harnesses
+-  var s41DispBuilt = 0;                 // ...and finished, ever
++  var s41DispBuilt = 0;                 // ...and finished records still retained
++  var s41DispBuiltEver = 0;              // monotone diagnostic: every finished build, including later eviction
+   var s41DispQueue = [];                // the pre-warm work: [rec, cw, ch, rec, cw, ch, ...]
+   var s41DispScanWanted = false;        // a lazy miss happened: scan the board's sizes next paint
++  var s41DispPaintSeq = 0;              // THE EVICTION CLOCK: top-level paints since load (draw(), depth 1)
++  var s41DispEvictNextPaint = 0, s41DispEvictedBuckets = {}, s41DispEvictedRecords = 0, s41DispCancelledShots = 0, s41DispCancelledQueued = 0;
+   var s41RectScratch = [0, 0, 0, 0];
+ 
+   function CS41() { return root.SwoobahCastS41 || null; }
+@@ -1587,8 +1605,13 @@
+     var C = CS41();
+     var out = { figures: {}, totalBytes: 0, building: s41DispBuilding, built: s41DispBuilt,
+                 queued: s41DispQueue.length / 3, paintDepth: s41DispPaintDepth, draining: s41DispDraining,
+-                off: s41DispOff, keysCap: S41_DISP_KEYS,
+-                maxRatio: S41_DISP_MAX_RATIO,
++                off: s41DispOff, keysCap: S41_DISP_KEYS, builtEver: s41DispBuiltEver,
++                maxRatio: S41_DISP_MAX_RATIO, retainMs: S41_DISP_RETAIN_MS, demandRetainMs: S41_DISP_DEMAND_RETAIN_MS,
++                /* S45 round 8: the eviction clock, in paints, and the same three windows in the
++                 * unit the sweep actually compares (nominal 60 Hz) */
++                paintSeq: s41DispPaintSeq, sweepPaints: S41_DISP_EVICT_SWEEP_PAINTS,
++                retainPaints: S41_DISP_RETAIN_PAINTS, demandRetainPaints: S41_DISP_DEMAND_RETAIN_PAINTS,
++                evictedRecords: s41DispEvictedRecords, cancelledShots: s41DispCancelledShots, cancelledQueued: s41DispCancelledQueued,
+                 /* S45: which levers this page runs, and how the one-shots' first uses were built */
+                 levers: { arg: s41LeversArg, rimHalf: S41_DISP_RIM_HALF_RES, lazyOneShots: S41_DISP_LAZY_ONESHOTS,
+                           bucketRatio: S41_DISP_BUCKET_RATIO },
+@@ -1711,6 +1734,98 @@
+     }
+     return null;
+   }
++  function s41DispBucketKey(fig, rw) { return fig + '/' + rw; }
++  /** Wall time for the record's `used` stamp ONLY - the INSTRUMENT field that
++   *  tools/s45/cache-breakdown.mjs reads to separate a record that was BUILT from one that was
++   *  TOUCHED. Nothing in this file reads `used`: every eviction and every LRU decision runs on
++   *  `usedPaint` (the paint ordinal), so no drop can depend on real elapsed time. */
++  function s41DispNow() { return root.performance ? root.performance.now() : play.clockMs; }
++  /** Drop one retained record. A queued one-shot owns one `building` count even though no build
++   * has started, so removing its queue pair releases that ownership now. An async loop build is
++   * marked evicted: its already-running callback releases the count and discards its result. */
++  function s41DispDrop(rec, d) {
++    if (d.evicted) return false;
++    var list = rec.disp || [], at = list.indexOf(d);
++    if (at >= 0) list.splice(at, 1);
++    d.evicted = true;
++    for (var q = s41DispShotQueue.length - 2; q >= 0; q -= 2) {
++      if (s41DispShotQueue[q + 1] !== d) continue;
++      s41DispShotQueue.splice(q, 2);
++      if (d.building) { d.building = false; s41DispBuilding -= 1; }
++      s41DispCancelledShots += 1;
++    }
++    if (d.img && s41DispBuilt > 0) s41DispBuilt -= 1;
++    s41DispEvictedRecords += 1;
++    return true;
++  }
++  /** Evict the lazy one-shot population for stale figure/width buckets while retaining every
++   * loop at all seven 1.07 buckets. A recently used loop keeps its matching one-shots resident.
++   * Tombstones stop a stale one-shot family from being requeued until a real blit requests it;
++   * S41_DISP_KEYS remains the unchanged per-sheet hard cap.
++   *
++   * S45 round 8 - TWO changes, both about WHICH record the next paint can find, neither about how
++   * long a record lives (verify-r7 blocker 1; a longer S41_DISP_RETAIN_MS would have moved the rate
++   * and left the property broken):
++   *   1. THE PROTECTION SET IS KEYED BY THE RECORD'S OWN cellW, ONE-SHOTS INCLUDED. Before, only a
++   *      LOOP record could make a width active, so a one-shot served at a width its figure's loop is
++   *      not being drawn at was unprotected - the cyan ghost's `turn` copy at width 38 while its
++   *      `move` loop painted 36, which is ordinary play: the ghosts walk squares of different
++   *      cellPx, so loop and reaction sit in different 1.07 buckets from one frame to the next.
++   *   2. THE FAMILY IS THE UNIT AND THE CLOCK IS THE PAINT ORDINAL. A bucket survives whole or goes
++   *      whole - no half-resident family, no per-record race - and the three tests below read
++   *      s41DispPaintSeq, never performance.now(). Three ways a bucket is not eligible at all: it is
++   *      the family the geometry is queueing one-shots into right now; it SERVED a blit inside the
++   *      demand window; any record of it was looked up or created inside the retain window. What is
++   *      left is a bucket no paint can ask for. */
++  function s41DispEvictStale() {
++    var seq = s41DispPaintSeq;
++    if (seq < s41DispEvictNextPaint) return 0;
++    s41DispEvictNextPaint = seq + S41_DISP_EVICT_SWEEP_PAINTS;
++    var C = CS41();
++    if (!C || s41DispOff) return 0;
++    var sh = C.__sheets(), buckets = {}, served = {}, touched = {}, fig, clip, skin, q, d, key;
++    for (fig in sh) for (clip in sh[fig]) for (skin in sh[fig][clip]) {
++      var rec = sh[fig][clip][skin], list = rec.disp || [];
++      for (q = 0; q < list.length; q++) {
++        d = list[q]; key = s41DispBucketKey(fig, d.cellW);
++        /* `served` = the last paint a real blit was HANDED a record of this (figure, width), loop or
++         * one-shot. `d.img` is required, so a record marked demanded while still unbuilt can neither
++         * protect nor condemn a family (verify-r7 major 2 - the class dies here, at the reader, not
++         * only at the three writers). `touched` = the last paint ANY record of the bucket was looked
++         * up or created, which is what keeps a fresh copy alive before its first blit. */
++        if (d.demanded && d.img && (served[key] === undefined || d.usedPaint > served[key])) served[key] = d.usedPaint;
++        if (touched[key] === undefined || d.usedPaint > touched[key]) touched[key] = d.usedPaint;
++        if (!rec.loop && buckets[key] === undefined) buckets[key] = 1;   /* a SET of the one-shot buckets in play. Nothing reads the value - only the `for (key in buckets)` below - and the three bucket tests are what protect a fresh family, so the old max-`used` aggregate was dead arithmetic (verify-r6 finding 6). */
++      }
++    }
++    var dropped = 0, cutoff = seq - S41_DISP_RETAIN_PAINTS, demandCutoff = seq - S41_DISP_DEMAND_RETAIN_PAINTS;
++    for (key in buckets) {
++      var slash = key.lastIndexOf('/'), oldFig = key.slice(0, slash), rw = +key.slice(slash + 1);
++      if (s41DispShotBucket[oldFig] === rw) continue;                            // the live one-shot family
++      if (served[key] !== undefined && served[key] > demandCutoff) continue;     // it served a blit, recently
++      if (touched[key] !== undefined && touched[key] > cutoff) continue;         // or was asked for / built
++      s41DispEvictedBuckets[key] = seq;
++      for (q = s41DispQueue.length - 3; q >= 0; q -= 3) {
++        if (!s41DispQueue[q].loop && s41DispQueue[q].figure === oldFig && s41DispQueue[q + 1] === rw) {
++          s41DispQueue.splice(q, 3); s41DispCancelledQueued += 1;
++        }
++      }
++      var oldSheets = sh[oldFig];
++      if (!oldSheets) continue;
++      for (clip in oldSheets) for (skin in oldSheets[clip]) {
++        var oldRec = oldSheets[clip][skin], oldList = oldRec.disp || [];
++        if (oldRec.loop) continue;
++        for (q = oldList.length - 1; q >= 0; q--) {
++          d = oldList[q];
++          if (d.cellW !== rw || d.building) continue;
++          /* no per-record cutoff: the bucket's three tests above already ruled, and a family that
++           * goes half-resident is the same defect one record at a time */
++          if (s41DispDrop(oldRec, d)) dropped += 1;
++        }
++      }
++    }
++    return dropped;
++  }
+   /** The display-size record for `rec` at square size `s` (canvas px per tile, as ghostScreen
+    *  reports it), or null: while it is still being built, for a 1x sheet (scale 1 takes the HEAD
+    *  blit, by design), and under `?disp=off`. `rec.cellBoard` / `rec.rootBoard` are the 1x BOARD
+@@ -1756,15 +1871,25 @@
+     if (!s41DispWants(rec, cw)) return null;
+     s41DispLastReq = cw;
+     var rw = s41DispRefW(cw), rh = s41DispHeight(rec, rw);
++    delete s41DispEvictedBuckets[s41DispBucketKey(rec.figure, rw)];
+     /* (b) a LOOP painted at a bucket this figure has not been seen at: queue its one-shots now,
+      * so they are built in the budgeted slice before their first use, not at it */
+     if (S41_DISP_LAZY_ONESHOTS && rec.loop && s41DispShotBucket[rec.figure] !== rw) s41DispQueueShots(rec.figure, rw);
+     var d = s41DispFind(rec, rw, rh);
+-    if (d) { d.used = play.clockMs; return d.img ? d : null; }
++    /* (c) DEMAND IS A SERVED BLIT, NOT A LOOKUP (verify-r6 item 13). Marking a record that is
++     * still building made an UNPAINTABLE loop record this figure's active bucket in
++     * s41DispEvictStale, which then evicted - and tombstoned - the one-shot family of the bucket
++     * the paint is really drawing from. Reachable in ordinary play: a bucket change misses,
++     * s41DispStart creates the record demanded:false, and the next paint finds it unbuilt and
++     * marks it. Only a record handed back WITH an image has actually been demanded. `usedPaint` is
++     * still refreshed on every lookup, which is what keeps a building record off the LRU chop (and
++     * `used`, the instrument's wall stamp, with it). */
++    if (d) { d.used = s41DispNow(); d.usedPaint = s41DispPaintSeq; if (d.img) d.demanded = true; return d.img ? d : null; }
+     if (S41_DISP_LAZY_ONESHOTS && !rec.loop) {
+       /* (b) a one-shot asked for before its figure's loop was (a paint order the game does not
+        * produce, a harness might): queued, never built here; this frame takes the direct path */
+-      s41DispQueueShot(rec, rw, rh);
++      var demanded = s41DispQueueShot(rec, rw, rh);
++      if (demanded) demanded.demanded = true;
+       return null;
+     }
+     s41DispScanWanted = true;
+@@ -1798,6 +1923,7 @@
+       s41DispShotQueue.splice(s41DispShotQueue.length - 2, 2);
+       if (!s41DispBuildShot(rec, d)) s41DispShotQueue.push(rec, d);
+     }
++    return d;
+   }
+   /** (b) THE BUDGETED SLICE, from the paint's housekeeping. The first ghost pass starts ONE
+    *  deadline for the whole paint; the second pass continues that deadline instead of receiving
+@@ -1856,12 +1982,17 @@
+       console.error('swoobah-xlplay: the ' + s41DispLabel(rec, d) + ' copy never decoded - drawing it unproved');
+     }
+     d.img = c;
+-    exportSprite(c, s41DispLabel(rec, d), function (v) { if (d.img === c) d.img = v; });
++    exportSprite(c, s41DispLabel(rec, d), function (v) {
++      if (d.evicted) return false;
++      if (d.img === c) d.img = v;
++      return true;
++    });
+     /* Do not repaint synchronously here: exportSprite's onload repaints after the Image lands. */
+     s41DispCopyLanded(rec, d, c, false);
+     /* Account only after every synchronous completion step: any throw above leaves this claimed
+      * record building, so the drain can restore it without double-decrementing on its clean retry. */
+-    s41DispBuilding -= 1; s41DispBuilt += 1; s41DispOneShotSync += 1;
++    if (d.building) { d.building = false; s41DispBuilding -= 1; }
++    s41DispBuilt += 1; s41DispBuiltEver += 1; s41DispOneShotSync += 1;
+     return true;
+   }
+   /** Create the record for (rec, cw x ch) and start its resample. Callers have checked it is not
+@@ -1873,11 +2004,14 @@
+     var rx = cw / rec.cellBoard[0], ry = ch / rec.cellBoard[1];
+     var d = { cellW: cw, cellH: ch, img: null, rim: null, rimW: 0, rimH: 0,
+               rootX: rec.rootBoard[0] * rx, rootY: rec.rootBoard[1] * ry,
+-              ratioX: rx, ratioY: ry, key: cw + 'x' + ch, used: play.clockMs };
++              ratioX: rx, ratioY: ry, key: cw + 'x' + ch, used: s41DispNow(), usedPaint: s41DispPaintSeq,
++              demanded: false, building: true, evicted: false };
+     if (list.length >= S41_DISP_KEYS) {
++      /* the hard cap's victim is the least recently PAINTED record, by paint ordinal - the one
++       * remaining drop decision in this file, and it reads no wall clock either */
+       var oldest = 0;
+-      for (var q = 1; q < list.length; q++) if (list[q].used < list[oldest].used) oldest = q;
+-      list.splice(oldest, 1);
++      for (var q = 1; q < list.length; q++) if (list[q].usedPaint < list[oldest].usedPaint) oldest = q;
++      s41DispDrop(rec, list[oldest]);
+     }
+     list.push(d);
+     s41DispBuilding += 1;
+@@ -1910,6 +2044,7 @@
+           var cw = Math.max(1, Math.round(rec.cellBoard[0] * ks[q]));
+           if (!s41DispWants(rec, cw)) continue;
+           var rw = s41DispRefW(cw);                          // (c) one record per bucket
++          if (!rec.loop && s41DispEvictedBuckets[s41DispBucketKey(fig, rw)] !== undefined) continue;
+           if (seen.indexOf(rw) >= 0) continue;
+           seen.push(rw);
+           var rh = s41DispHeight(rec, rw);
+@@ -1964,11 +2099,16 @@
+   /** The copy `v` is in: bake its rim (warm clips), then optionally repaint. One-shot completion
+    *  passes false because exportSprite's Image onload owns that asynchronous repaint. */
+   function s41DispCopyLanded(rec, d, v, repaint) {
++    if (d.evicted) return;
+     var C = CS41();
+     if (C && C.WARM_CLIPS.indexOf(rec.clip) >= 0) {
+       if (S41_DISP_RIM_FROM_SOURCE && rec.rim) s41ResampleRim(rec, d);
+       else s41RimSprite(v, d.cellW, d.cellH, s41DispLabel(rec, d).replace('disp', 'rim'),
+-                        function (r) { s41DispRimLanded(rec, d, r); });
++                        function (r) {
++                          if (d.evicted) return false;
++                          s41DispRimLanded(rec, d, r);
++                          return true;
++                        }, function () { return d.evicted; });
+     }
+     if (repaint && needsPaint) needsPaint();
+   }
+@@ -1977,6 +2117,7 @@
+    *  ceil(cellW/2) x ceil(cellH/2) through the same decode -> draw -> prove -> exportSprite pipe,
+    *  and s41LavaRim blits it back up through the rim's own cell size (d.rimW x d.rimH). */
+   function s41DispRimLanded(rec, d, r) {
++    if (d.evicted) return;              // detached bucket: do not retain a late rim callback
+     if (!S41_DISP_RIM_HALF_RES) {
+       d.rimW = d.cellW; d.rimH = d.cellH; d.rim = r;
+       if (needsPaint) needsPaint();
+@@ -1985,6 +2126,7 @@
+     var rw = Math.ceil(d.cellW / 2), rh = Math.ceil(d.cellH / 2), attempt = 0;
+     var label = s41DispLabel(rec, d).replace('disp', 'rim/2');
+     var build = function () {
++      if (d.evicted) return;             // cancellation covers deferred decode and every retry
+       var c = root.document.createElement('canvas');
+       c.width = rw * rec.frames; c.height = rh;
+       var g2 = c.getContext('2d', { willReadFrequently: true });
+@@ -1998,7 +2140,11 @@
+         if (attempt <= LIT_RETRIES) { root.setTimeout(build, LIT_RETRY_MS); return; }
+         console.error('swoobah-xlplay: the ' + label + ' copy never decoded - drawing it unproved');
+       }
+-      exportSprite(c, label, function (v) { d.rimW = rw; d.rimH = rh; d.rim = v; if (needsPaint) needsPaint(); });
++      exportSprite(c, label, function (v) {
++        if (d.evicted) return false;
++        d.rimW = rw; d.rimH = rh; d.rim = v;
++        return true;
++      });
+     };
+     if (typeof r.decode === 'function') { r.decode().then(build, build); } else { build(); }
+   }
+@@ -2006,6 +2152,7 @@
+     var attempt = 0;
+     var label = s41DispLabel(rec, d);
+     var build = function () {
++      if (d.evicted) { if (d.building) { d.building = false; s41DispBuilding -= 1; } return; }
+       var c = s41DispDrawCopy(rec, d);
+       if (!s41DispProved(c)) {
+         attempt += 1;
+@@ -2013,8 +2160,10 @@
+         console.error('swoobah-xlplay: the ' + label + ' copy never decoded - drawing it unproved');
+       }
+       exportSprite(c, label, function (v) {
++        if (d.building) { d.building = false; s41DispBuilding -= 1; }
++        if (d.evicted) return false;
+         d.img = v;
+-        s41DispBuilding -= 1; s41DispBuilt += 1;
++        s41DispBuilt += 1; s41DispBuiltEver += 1;
+         s41DispCopyLanded(rec, d, v, true);
+       });
+     };
+@@ -2028,6 +2177,7 @@
+     var attempt = 0, src = rec.rim;
+     var label = 's41 rim ' + rec.figure + ' ' + rec.clip + ' ' + rec.skin + ' ' + d.key;
+     var build = function () {
++      if (d.evicted) return;
+       var c = root.document.createElement('canvas');
+       c.width = d.cellW * rec.frames; c.height = d.cellH;
+       var g2 = c.getContext('2d', { willReadFrequently: true });
+@@ -2048,7 +2198,11 @@
+         if (attempt <= LIT_RETRIES) { root.setTimeout(build, LIT_RETRY_MS); return; }
+         console.error('swoobah-xlplay: the ' + label + ' copy never decoded - drawing it unproved');
+       }
+-      exportSprite(c, label, function (v) { s41DispRimLanded(rec, d, v); });
++      exportSprite(c, label, function (v) {
++        if (d.evicted) return false;
++        s41DispRimLanded(rec, d, v);
++        return true;
++      });
+     };
+     if (typeof src.decode === 'function') { src.decode().then(build, build); } else { build(); }
+   }
+@@ -3825,38 +3979,112 @@
+    * wider sets (hunter/loom embers, ghost strike, s41 sheets) were
+    * measured at 0.3 ms a draw at 4x and dropped. The plate is boardxl.js's, not reachable here. */
+   var TOUCH_LABEL = /^(dead|live) rope |^player (hot )?hit /;   // 4 rope sheets + the 8 lit/hot `hit` sheets
+-  var TOUCH_PER_PAINT = 3;                                      // round-robin: 3 sheets a paint, so each of the 12 is touched every 4th paint — LRU only needs "recent", and no paint carries all 12 (measured 0.4-0.7 ms a draw at 4x)
++  var TOUCH_PER_CADENCE = 4, TOUCH_MAX_PER_PAINT = 12;          // 12 sheets at 4 a due slot = THREE windows, so a sheet returns after 3 paints. Was 3 a slot: 4 windows x 16.6 ms = 66.4 ms, over the bound at 60 Hz BEFORE any stall (verify-r6 item 3)
++  /** TOUCH_REVISIT_MS IS A BATCH-SIZING TARGET, NOT A MEASURED EVICTION BOUND (verify-r7 item 15).
++   *  It is the coverage period the batch arithmetic below is sized from - `ceil(sheets/batch)`
++   *  windows of touched paints - and nothing more. The decode-LRU horizon it is nominally protecting
++   *  against was MEASURED for the first time in round 7 and could not be reached at all inside 15 s
++   *  at 4x, on a touched sheet or a never-touched control (verify-r7/primary/lru-new.json: every
++   *  draw 0-0.2 ms at t = 2/5/8/10/12/15 s), so this constant is >200x conservative and no wall-clock
++   *  cliff at 64 ms exists. The structural bound is the checkable one; there is no hard wall-clock
++   *  bound, because the touch only runs when the page paints. See optimization/REVISIT-BOUND.md. */
++  var TOUCH_CADENCE_MS = 16, TOUCH_REVISIT_MS = 64;             // GAME-clock schedule: deterministic when a harness pins/replays the clock
+   var TOUCH_SRC = 256, TOUCH_DST = 64;                          // one frame box at the paint's own scale (~1/4), so it is the same cache entry the paint uses
+-  var touchSet = [], touchByLabel = {}, touchLastMs = 0, touchMaxMs = 0, touchDraws = 0, touchPaints = 0, touchLastDraws = 0, touchCursor = 0;
+-  /* dev only: `?touch=off` measures the board without the touch (the spike hunt's A/B); nothing in the game sets it */
+-  var touchOff = !!(root.location && /[?&]touch=off(&|$)/.test(root.location.search || ''));
++  var touchSet = [], touchLabels = [], touchByLabel = {}, touchLastMs = 0, touchMaxMs = 0, touchDraws = 0, touchPaints = 0, touchLastDraws = 0, touchLastBatch = 0, touchCursor = 0, touchLastSlot = null, touchActive = false, touchWarmRemaining = 0, touchLastLabels = [], touchLastClockMs = 0;
++  var TOUCH_WARM_PER_PAINT = 3;                                 // warm-up draws at most 3 a paint: these are the FIRST decodes (55-85 ms each at 4x), and spreading the 12 over 4 paints instead of 3 keeps the worst load-time paint where round 6 had it (measured 215 ms, not 261)
++  var TOUCH_WARM_MAX_SWEEPS = 2;                                // a sheet that never becomes drawable must not hold the warm drain open for the whole session: after two passes the rest pays at first use, exactly as it did before this patch
++  var touchWarmCovered = {}, touchWarmCount = 0, touchWarmNext = 0, touchWarmSweeps = 0, touchLastWindows = 0, touchWindow = 0;
++  /** WARM-UP IS DISTINCT-SHEET COVERAGE, NOT A DRAW COUNT (verify-r6 item 12). A set keyed by the
++   *  stable label plus a cursor that advances over the label-sorted roster ACROSS paints, so
++   *  several paints inside one 16 ms slot can no longer redraw one window three times and declare
++   *  warm-up finished with 3 of 12 sheets resident. No wall time, no arrival ORDER; membership at a
++   *  pinned clock still follows image arrival - touchSheet's touchWarmReset (:4017) clears the
++   *  covered set and sends the cursor back to index 0 on every image replacement, so WHICH sheets
++   *  are in the covered set, and where the sweep starts, are arrival-driven. Harmless (warm-up
++   *  writes no pixel) but it is membership, not order (verify-r7 finding 6). */
++  function touchWarmReset() { touchWarmCovered = {}; touchWarmCount = 0; touchWarmNext = 0; touchWarmSweeps = 0; touchWarmRemaining = touchSet.length; }
++  /* dev only: `?touch=off` is the no-residency control; `?touchms=N` isolates cadence without another source edit. */
++  var touchQuery = root.location ? root.location.search || '' : '';
++  var touchOff = /[?&]touch=off(&|$)/.test(touchQuery);
++  var touchCadenceMatch = /[?&]touchms=(\d+)(?:&|$)/.exec(touchQuery);
++  if (touchCadenceMatch) TOUCH_CADENCE_MS = Math.max(16, Number(touchCadenceMatch[1]));
+   /** keyed by LABEL: buildLitSprites rebuilds all four rope copies on each file's arrival, so a label's
+    *  earlier Image is garbage the moment its successor lands — touching it would keep dead sheets resident */
+   function touchSheet(img, label) {
+     if (!img || typeof img !== 'object') return;
+     var prev = touchByLabel[label];
+-    if (prev) { var at = touchSet.indexOf(prev); if (at >= 0) touchSet.splice(at, 1); }
+-    touchByLabel[label] = img;
+-    touchSet.push(img);
++    if (prev) { var at = touchSet.indexOf(prev); if (at >= 0) { touchSet.splice(at, 1); touchLabels.splice(at, 1); } }
++    touchByLabel[label] = img; img.__s45TouchLabel = label; // diagnostic identity; no draw path reads it
++    var put = 0; while (put < touchLabels.length && touchLabels[put] < label) put += 1;
++    touchSet.splice(put, 0, img); touchLabels.splice(put, 0, label); // image arrival order is not paint order
++    touchWarmReset();                       // a replacement image has never been resident on this canvas: the whole roster is re-covered
++    touchLastSlot = null;
+   }
+   function touchResident(ctx) {
+     if (touchOff || !touchSet.length || !ctx || typeof ctx.drawImage !== 'function') return;
+-    touchPaints += 1;
+-    var t0 = root.performance ? root.performance.now() : 0, i, n = touchDraws;
+-    ctx.save();
+-    ctx.globalCompositeOperation = 'destination-over';   // under the opaque plate: dst + src * (1 - 1) = dst
+-    ctx.globalAlpha = 1;
+-    ctx.imageSmoothingEnabled = true;
+-    ctx.imageSmoothingQuality = 'high';
+-    for (i = 0; i < TOUCH_PER_PAINT && i < touchSet.length; i++) {
+-      touchCursor = (touchCursor + 1) % touchSet.length;
+-      var im = touchSet[touchCursor], w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
+-      if (!(w > 0 && h > 0)) continue;
+-      try { ctx.drawImage(im, 0, 0, Math.min(TOUCH_SRC, w), Math.min(TOUCH_SRC, h), 0, 0, TOUCH_DST, TOUCH_DST); touchDraws += 1; } catch (e) { /* not drawable yet — it pays at first use, as before */ }
++    var clock = play.clockMs, slot = Math.floor(clock / TOUCH_CADENCE_MS), active = roundRunning();
++    if (active && !touchActive) {
++      touchWarmReset(); touchLastSlot = null; touchLastClockMs = clock; touchCursor = 0;
++    }
++    touchActive = active;
++    if (!active && touchWarmRemaining <= 0) { touchLastDraws = 0; touchLastLabels = []; return; }
++    if (touchLastSlot === slot && touchWarmRemaining <= 0) { touchLastDraws = 0; touchLastLabels = []; return; }
++    var gap = touchLastSlot === null ? TOUCH_CADENCE_MS : Math.max(TOUCH_CADENCE_MS, Math.abs(clock - touchLastClockMs));
++    var opportunities = Math.max(1, Math.floor(TOUCH_REVISIT_MS / gap));
++    var batch = Math.min(TOUCH_MAX_PER_PAINT, Math.max(TOUCH_PER_CADENCE, Math.ceil(touchSet.length / opportunities)));
++    /* (item 3) THE WINDOW COUNT DERIVES FROM THE BATCH ACTUALLY DRAWN. 12 sheets at 4 a slot is
++     * three DISJOINT windows and a revisit of 3 paints - 49.8 ms at the measured 60.24 Hz, inside
++     * the 64 ms bound in wall time as well as in the game clock (the two run at 1.001 here). The
++     * old stride of 3 under a batch of 4 overlapped: indices 0/3/6/9 twice a cycle, the other 8
++     * once every 4 paints = 66.6 ms. A frame slower than 21.3 ms lifts the batch instead (the
++     * 50 ms dtMs cap makes one paint touch all 12), so the schedule degrades toward touch-all. */
++    var windows = Math.max(1, Math.ceil(touchSet.length / batch));
++    /* BOTH CURSORS ADVANCE PER TOUCHED PAINT, NOT PER SLOT (item 3, measured). The window used to
++     * be `slot % windows`: a frame longer than TOUCH_CADENCE_MS skips a slot index, so the window
++     * sequence skipped with it and one window could starve for several cycles - 68 of the 136
++     * over-64 ms wall gaps at 4x were that, one of them 83.7 ms with FOURTEEN paints inside it at
++     * a 14.4 ms cadence. A cursor visits all `windows` windows in `windows` touched paints by
++     * construction. It is game-clock-driven state (the slot gate above decides which paints count)
++     * and reads no wall time, so a pinned/replayed clock still produces the identical sequence -
++     * and under a pinned clock the steady state never touches at all (the slot guard returns). */
++    var warming = touchWarmRemaining > 0;
++    var start;
++    if (warming) { batch = Math.min(batch, TOUCH_WARM_PER_PAINT); start = touchWarmNext % touchSet.length; }
++    else { touchWindow = (touchWindow + 1) % windows; start = touchWindow * batch; }
++    touchLastSlot = slot; touchLastClockMs = clock; touchLastBatch = batch; touchLastWindows = windows; touchPaints += 1;
++    var t0 = root.performance ? root.performance.now() : 0, i = 0, n = touchDraws, saved = false, labels = [];
++    try {
++      ctx.save(); saved = true;
++      ctx.globalCompositeOperation = 'destination-over';   // under the opaque plate: dst + src * (1 - 1) = dst
++      ctx.globalAlpha = 1;
++      ctx.imageSmoothingEnabled = true;
++      ctx.imageSmoothingQuality = 'high';
++      for (i = 0; i < batch && i < touchSet.length; i++) {
++        touchCursor = (start + i) % touchSet.length;
++        var im = touchSet[touchCursor], w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
++        if (!(w > 0 && h > 0)) continue;
++        try {
++          ctx.drawImage(im, 0, 0, Math.min(TOUCH_SRC, w), Math.min(TOUCH_SRC, h), 0, 0, TOUCH_DST, TOUCH_DST);
++          touchDraws += 1; labels.push(touchLabels[touchCursor]);
++          if (warming && touchWarmCovered[touchLabels[touchCursor]] === undefined) { touchWarmCovered[touchLabels[touchCursor]] = 1; touchWarmCount += 1; }
++        } catch (e) { /* not drawable yet — it pays at first use, as before */ }
++      }
++    } catch (e) { /* residency is opportunistic: never escape into paint ownership */ }
++    finally {
++      /* A swallowed restore used to leave the context in `destination-over` for the rest of the
++       * session (verify-r6 finding 5: 201486 px, never recovered). Re-assert the two properties
++       * this function sets that can write pixels, so a broken restore cannot repaint the game. */
++      if (saved) { try { ctx.restore(); } catch (e) { try { ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; } catch (e2) { /* a broken probe context cannot strand the game */ } } }
++      if (warming) {
++        var visited = Math.min(Math.max(i, 1), touchSet.length);   // always forward, even if the loop threw, so the sweep bound terminates
++        touchWarmSweeps += Math.floor((start + visited) / touchSet.length);
++        touchWarmNext = (start + visited) % touchSet.length;
++        touchWarmRemaining = Math.max(0, touchSet.length - touchWarmCount);
++        if (touchWarmRemaining > 0 && touchWarmSweeps >= TOUCH_WARM_MAX_SWEEPS) touchWarmRemaining = 0;
++      }
++      if (root.performance) { touchLastMs = root.performance.now() - t0; if (touchLastMs > touchMaxMs) touchMaxMs = touchLastMs; }
++      touchLastDraws = touchDraws - n; touchLastLabels = labels;
+     }
+-    ctx.restore();
+-    if (root.performance) { touchLastMs = root.performance.now() - t0; if (touchLastMs > touchMaxMs) touchMaxMs = touchLastMs; }
+-    touchLastDraws = touchDraws - n;
+   }
+ 
+   function exportSprite(canvas, label, assign) {
+@@ -3868,7 +4096,11 @@
+       return;
+     }
+     var im = new root.Image();
+-    im.onload = function () { if (TOUCH_LABEL.test(label)) touchSheet(im, label); assign(im); if (needsPaint) needsPaint(); };
++    im.onload = function () {
++      if (assign(im) === false) return;  // cancelled async owner: no touch and no repaint
++      if (TOUCH_LABEL.test(label)) touchSheet(im, label);
++      if (needsPaint) needsPaint();
++    };
+     im.onerror = function () {
+       console.error('swoobah-xlplay: could not re-import the ' + label + ' sprite');
+       assign(canvas);
+@@ -3911,10 +4143,15 @@
+    *  `cellW/cellH` are the sheet's cell size, so the centroid and radius are the SPRITE's, not the
+    *  strip's. A tainted canvas (file://, no server) cannot be read back: the rim is skipped and
+    *  the figure simply draws with no bounce, which is the honest degradation. */
+-  function s41RimSprite(img, cellW, cellH, label, assign) {
++  function s41RimSprite(img, cellW, cellH, label, assign, cancelled) {
++    var land = function (v) {
++      if (cancelled && cancelled()) return false;
++      return assign(v);
++    };
+     /* the must-fail control: the S38 bake, verbatim — a whole-body warm fill through litSprite */
+     if (s41RimFill) {
+-      litSprite(img, LAVA_BOUNCE_RGB, 1, 'source-atop', label + ' [CONTROL fill]', assign);
++      if (cancelled && cancelled()) return;
++      litSprite(img, LAVA_BOUNCE_RGB, 1, 'source-atop', label + ' [CONTROL fill]', land);
+       return;
+     }
+     var attempt = 0;
+@@ -3924,6 +4161,7 @@
+     var hE = Math.atan2(ember[2], ember[1]);
+     var MAXH = S41_RIM_HUE_DEG * Math.PI / 180;
+     function build() {
++      if (cancelled && cancelled()) return;  // deferred decode and every retry honour eviction
+       var c = root.document.createElement('canvas');
+       c.width = img.naturalWidth || img.width; c.height = img.naturalHeight || img.height;
+       var g2 = c.getContext('2d', { willReadFrequently: true });
+@@ -4019,7 +4257,8 @@
+         }
+       }
+       g2.putImageData(dat, 0, 0);
+-      exportSprite(c, label, assign);
++      if (cancelled && cancelled()) return;
++      exportSprite(c, label, land);
+     }
+     if (typeof img.decode === 'function') { img.decode().then(build, build); } else { build(); }
+   }
+@@ -5729,6 +5968,7 @@
+      * scan; it runs here, once, and its queue is started a few builds per paint. Nothing on the
+      * s38 path reaches this branch. */
+     if (s41()) {
++      s41DispEvictStale();
+       if (s41DispScanWanted) { s41DispScanWanted = false; s41DispScan(); }
+       if (s41DispQueue.length) s41DispDrain(S41_DISP_PER_PAINT);
+       if (s41DispShotQueue.length) s41DispDrainShots();   // (b) both ghost passes share this paint's deadline
+@@ -5742,9 +5982,9 @@
+     s41DispPaintDepth += 1;
+     if (s41DispPaintDepth === 1) {
+       s41DispShotDeadline = 0; s41DispShotAttempted = false; s41DispShotPaintMs = 0;
++      s41DispPaintSeq += 1;              // the display cache's whole clock: one tick per top-level paint
+     }
+     try {
+-      touchResident(ctx);   // S45: the big sheets stay most-recently-used in the canvas's decode cache (THE RESIDENT TOUCH)
+       /* DEV ONLY (`?layers=off` / __layersOff): the ghost layer alone, with its contact shadow and
+        * its lava bounce suppressed — the bare-plate half of the S41 live capture, so the sprite's own
+        * pixels can be read against the board with none of the S38 layers over them. It is off by
+@@ -5789,6 +6029,8 @@
+       if (s41DispPaintDepth === 0) {
+         s41DispShotDeadline = 0; s41DispShotAttempted = false;
+       }
++      /* Residency runs only after ownership/deadline bookkeeping is restored. It is non-throwing. */
++      touchResident(ctx);
+     }
+   }
+ 
+@@ -6140,7 +6382,12 @@
+                 hunterClipLoaded: art.hclipLoaded,
+                 ghostClips: ghostClipsReady(), ghostClipLoaded: art.ghostClipLoaded,
+                 /* S45: the resident touch — sheets in the fixed set, draws in the last paint, its cost, the worst paint */
+-                touch: { off: touchOff, perPaint: TOUCH_PER_PAINT, set: touchSet.length, draws: touchLastDraws, lastMs: Math.round(touchLastMs * 1000) / 1000, maxMs: Math.round(touchMaxMs * 1000) / 1000, paints: touchPaints } };
++                touch: { off: touchOff, perCadence: TOUCH_PER_CADENCE, maxPerPaint: TOUCH_MAX_PER_PAINT, batch: touchLastBatch,
++                         cadenceMs: TOUCH_CADENCE_MS, revisitMs: TOUCH_REVISIT_MS, clock: 'play', set: touchSet.length,
++                         draws: touchLastDraws, labels: touchLastLabels.slice(), clockMs: touchLastClockMs,
++                         totalDraws: touchDraws, warmRemaining: touchWarmRemaining, windows: touchLastWindows,
++                         warmCovered: touchWarmCount, warmSweeps: touchWarmSweeps, warmLabels: Object.keys(touchWarmCovered).sort(),
++                         lastMs: Math.round(touchLastMs * 1000) / 1000, maxMs: Math.round(touchMaxMs * 1000) / 1000, paints: touchPaints } };
+       r.all = r.player && r.hunter && r.loom && r.ghosts && r.rope && r.pellets && r.clips && r.hunterClips && r.ghostClips;
+       return r;
+     },
+diff --git a/tools/s45/_evict-cancel-test.mjs b/tools/s45/_evict-cancel-test.mjs
+new file mode 100644
+index 0000000..dc6d487
+--- /dev/null
++++ b/tools/s45/_evict-cancel-test.mjs
+@@ -0,0 +1,174 @@
++/* S45 durable regression: an evicted display-cache record owns no late draw,
++ * assignment, repaint, or second counter release when deferred rim callbacks land.
++ * The harness evaluates the exact functions extracted from js/xlplay.js in a VM. */
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { dirname, resolve } from 'node:path';
++import { fileURLToPath } from 'node:url';
++import vm from 'node:vm';
++
++const GAME = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
++const XLPLAY = resolve(GAME, 'js', 'xlplay.js');
++const source = readFileSync(XLPLAY, 'utf8');
++
++function between(start, end) {
++  const a = source.indexOf(start);
++  const b = source.indexOf(end, a + start.length);
++  assert.ok(a >= 0 && b > a, `source anchors missing: ${start} .. ${end}`);
++  return source.slice(a, b);
++}
++
++const subjectFns = [
++  between('  function s41DispDrop(rec, d) {', '  /** Evict the lazy one-shot population'),
++  between('  function s41DispCopyLanded(rec, d, v, repaint) {', '  function s41Resample(rec, d) {'),
++  between('  function exportSprite(canvas, label, assign) {', '  /* sRGB <-> CIE Lab'),
++  between('  function s41RimSprite(img, cellW, cellH, label, assign, cancelled) {', '  function buildLitSprites() {'),
++].join('\n');
++
++async function exercise(code) {
++  const metrics = { active: null, lateDraws: 0, lateRepaints: 0, images: [] };
++  class FakeImage {
++    constructor() { metrics.images.push(this); }
++    set src(v) { this._src = v; }
++    get src() { return this._src; }
++  }
++  const ink = new Uint8ClampedArray(9 * 9 * 4);
++  for (let i = 3; i < ink.length; i += 4) ink[i] = 255;
++  const drawContext = {
++    imageSmoothingEnabled: false,
++    imageSmoothingQuality: 'low',
++    drawImage() { if (metrics.active && metrics.active.evicted) metrics.lateDraws += 1; },
++    getImageData() { return { data: ink.slice() }; },
++    putImageData() {},
++  };
++  const sandbox = {
++    console,
++    __metrics: metrics,
++    __root: {
++      Image: FakeImage,
++      document: { createElement: () => ({ width: 0, height: 0, getContext: () => drawContext, toDataURL: () => 'data:image/png;base64,AA==' }) },
++      setTimeout: (fn) => fn(),
++    },
++  };
++  vm.createContext(sandbox);
++  vm.runInContext(`
++    var root = __root;
++    var s41DispShotQueue = [], s41DispBuilding = 0, s41DispCancelledShots = 0;
++    var s41DispBuilt = 0, s41DispEvictedRecords = 0;
++    var S41_DISP_RIM_HALF_RES = true, S41_DISP_RIM_FROM_SOURCE = false;
++    var LIT_RETRIES = 1, LIT_RETRY_MS = 1, s41RimFill = false;
++    var LAVA_BOUNCE_RGB = '#ff8800', S41_RIM_HUE_DEG = 20, S41_RIM_FRAC = 0.2;
++    var S41_RIM_FADE = 2, S41_RIM_CHROMA_MIN = 0, S41_RIM_CHROMA_MUL = 1;
++    var S41_RIM_CHROMA_ADD = 0, S41_RIM_DL = 0;
++    var TOUCH_LABEL = /$a/, needsPaint = function () {
++      if (__metrics.active && __metrics.active.evicted) __metrics.lateRepaints += 1;
++    };
++    function touchSheet() {}
++    function CS41() { return { WARM_CLIPS: ['idle', 'move'] }; }
++    function s41DispLabel() { return 's41 disp test'; }
++    function s41DispProved() { return true; }
++    function s41ToLab() { return [50, 1, 1]; }
++    function s41FromLab(L) { return [L, L, L]; }
++    function s41ResampleRim() { throw new Error('source-rim branch was not expected'); }
++    ${code}
++    globalThis.__api = {
++      drop: s41DispDrop,
++      copy: s41DispCopyLanded,
++      rim: s41DispRimLanded,
++      reset: function (building, built) {
++        s41DispShotQueue.length = 0; s41DispBuilding = building; s41DispBuilt = built;
++        s41DispCancelledShots = 0; s41DispEvictedRecords = 0;
++      },
++      queueShot: function (rec, d) { s41DispShotQueue.push(rec, d); },
++      stats: function () { return { building: s41DispBuilding, built: s41DispBuilt, evictedRecords: s41DispEvictedRecords }; }
++    };
++  `, sandbox, { filename: XLPLAY });
++  const api = sandbox.__api;
++
++  // Ownership is released once even if two eviction paths name the same record.
++  const owned = { evicted: false, building: true, img: null };
++  const ownedRec = { disp: [owned] };
++  api.reset(1, 0);
++  api.queueShot(ownedRec, owned);
++  assert.equal(api.drop(ownedRec, owned), true);
++  assert.equal(api.drop(ownedRec, owned), false);
++  assert.deepEqual(JSON.parse(JSON.stringify(api.stats())), { building: 0, built: 0, evictedRecords: 1 });
++
++  // Race 1: eviction while the half-rim source decode is in flight.
++  let releaseDecode;
++  const decode = new Promise((resolveDecode) => { releaseDecode = resolveDecode; });
++  const decodeD = { evicted: false, building: false, img: {}, rim: null, cellW: 20, cellH: 20, key: '20x20' };
++  const decodeRec = { disp: [decodeD], frames: 1, figure: 'cyan', clip: 'idle', skin: 'side' };
++  metrics.active = decodeD;
++  api.reset(0, 1);
++  api.rim(decodeRec, decodeD, { decode: () => decode });
++  api.drop(decodeRec, decodeD);
++  releaseDecode();
++  await Promise.resolve();
++  await Promise.resolve();
++  const afterDecode = { lateDraws: metrics.lateDraws, lateAssign: !!decodeD.rim, lateRepaints: metrics.lateRepaints, ...JSON.parse(JSON.stringify(api.stats())) };
++
++  // Race 2: eviction after export starts but before Image.onload assigns/repaints.
++  metrics.lateDraws = 0; metrics.lateRepaints = 0; metrics.images.length = 0;
++  const exportD = { evicted: false, building: false, img: {}, rim: null, cellW: 20, cellH: 20, key: '20x20' };
++  const exportRec = { disp: [exportD], frames: 1, figure: 'cyan', clip: 'idle', skin: 'side' };
++  metrics.active = exportD;
++  api.reset(0, 1);
++  api.rim(exportRec, exportD, {});
++  assert.equal(metrics.images.length, 1, 'export race did not reach Image creation');
++  api.drop(exportRec, exportD);
++  metrics.images[0].onload();
++  const afterExport = { lateDraws: metrics.lateDraws, lateAssign: !!exportD.rim, lateRepaints: metrics.lateRepaints, ...JSON.parse(JSON.stringify(api.stats())) };
++
++  // Race 3: eviction while the full-rim source decode is in flight.
++  metrics.lateDraws = 0; metrics.lateRepaints = 0; metrics.images.length = 0;
++  let releaseFullDecode;
++  const fullDecode = new Promise((resolveDecode) => { releaseFullDecode = resolveDecode; });
++  const fullDecodeD = { evicted: false, building: false, img: {}, rim: null, cellW: 9, cellH: 9, key: '9x9' };
++  const fullDecodeRec = { disp: [fullDecodeD], frames: 1, figure: 'cyan', clip: 'idle', skin: 'side' };
++  metrics.active = fullDecodeD;
++  api.reset(0, 1);
++  api.copy(fullDecodeRec, fullDecodeD, { naturalWidth: 9, naturalHeight: 9, decode: () => fullDecode }, false);
++  api.drop(fullDecodeRec, fullDecodeD);
++  releaseFullDecode();
++  await Promise.resolve();
++  await Promise.resolve();
++  const afterFullDecode = { lateDraws: metrics.lateDraws, lateAssign: !!fullDecodeD.rim, lateRepaints: metrics.lateRepaints, ...JSON.parse(JSON.stringify(api.stats())) };
++
++  // Race 4: eviction after the full-rim export starts but before Image.onload.
++  metrics.lateDraws = 0; metrics.lateRepaints = 0; metrics.images.length = 0;
++  const fullExportD = { evicted: false, building: false, img: {}, rim: null, cellW: 9, cellH: 9, key: '9x9' };
++  const fullExportRec = { disp: [fullExportD], frames: 1, figure: 'cyan', clip: 'idle', skin: 'side' };
++  metrics.active = fullExportD;
++  api.reset(0, 1);
++  api.copy(fullExportRec, fullExportD, { naturalWidth: 9, naturalHeight: 9 }, false);
++  assert.equal(metrics.images.length, 1, 'full-rim export race did not reach Image creation');
++  api.drop(fullExportRec, fullExportD);
++  metrics.images[0].onload();
++  const afterFullExport = { lateDraws: metrics.lateDraws, lateAssign: !!fullExportD.rim, lateRepaints: metrics.lateRepaints, ...JSON.parse(JSON.stringify(api.stats())) };
++
++  return { decode: afterDecode, export: afterExport, fullDecode: afterFullDecode, fullExport: afterFullExport };
++}
++
++const expected = { lateDraws: 0, lateAssign: false, lateRepaints: 0, building: 0, built: 0, evictedRecords: 1 };
++const result = await exercise(subjectFns);
++assert.deepEqual(result.decode, expected, 'evict-during-half-rim-decode leaked work');
++assert.deepEqual(result.export, expected, 'evict-during-half-rim-export leaked completion');
++assert.deepEqual(result.fullDecode, expected, 'evict-during-full-rim-decode leaked work');
++assert.deepEqual(result.fullExport, expected, 'evict-during-full-rim-export leaked completion');
++
++// Must-fail control: remove the half/full build guards and shared export cancellation.
++const mutant = subjectFns
++  .replace("      if (d.evicted) return;             // cancellation covers deferred decode and every retry\n", '')
++  .replace("      if (cancelled && cancelled()) return;  // deferred decode and every retry honour eviction\n", '')
++  .replace("      if (assign(im) === false) return;  // cancelled async owner: no touch and no repaint\n", '      assign(im);\n');
++const control = await exercise(mutant);
++assert.ok(control.decode.lateDraws > 0 && control.export.lateRepaints > 0, 'half-rim must-fail control escaped the gate');
++assert.ok(control.fullDecode.lateDraws > 0 && control.fullExport.lateRepaints > 0, 'full-rim must-fail control escaped the gate');
++
++console.log('GREEN _evict-cancel-test');
++console.log('half decode', JSON.stringify(result.decode));
++console.log('half export', JSON.stringify(result.export));
++console.log('full decode', JSON.stringify(result.fullDecode));
++console.log('full export', JSON.stringify(result.fullExport));
++console.log('control caught', JSON.stringify(control));

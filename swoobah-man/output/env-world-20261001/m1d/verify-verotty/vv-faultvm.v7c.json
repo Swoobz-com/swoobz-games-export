@@ -1,0 +1,4975 @@
+{
+ "md5": "2779e7d626fb8c09b074161b9c5362b2",
+ "tag": "v7c",
+ "rows": [
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "buildStatic throws",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNHANDLED:vv fault in buildStatic)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(null)"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "assembleZone throws",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(vv fault in assembleZone)"
+   ],
+   "failed": "no zone (zone1: vv fault in assembleZone)",
+   "errN": 2,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "waiter go throws (plate late)",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNCAUGHT(1):img onload: vv fault in the waiter go)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(null)"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 1
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "waiter go throws (plate early)",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNHANDLED:vv fault in the waiter go)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(null)"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "assembleZone throws inside a LATE waiter",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(vv fault in assembleZone)"
+   ],
+   "failed": "no zone (zone1: vv fault in assembleZone)",
+   "errN": 2,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "buildStatic throws inside a LATE waiter",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNCAUGHT(1):img onload: vv fault in buildStatic)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(null)"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 1
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "buildStatic: getContext null",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNHANDLED:Cannot read properties of null (reading 'drawImage'))",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(null)"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "buildStatic: createImageBitmap throws",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNHANDLED:vv cib throw 81)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(null)"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "buildStatic: createImageBitmap rejects (zone stays ready)",
+   "exp": "ready",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "buildStatic: createImageBitmap never settles (INFO)",
+   "exp": "any",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(null)"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0,
+   "info": true
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "zone bitmaps: cib throws on the 1st image",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNCAUGHT(1):img onload: vv cib throw 1)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(null)"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 1
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "zone bitmaps: cib throws on the 5th image",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNCAUGHT(1):img onload: vv cib throw 5)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(null)"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 1
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "zone bitmaps: cib throws on the last image",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNCAUGHT(1):img onload: vv cib throw 41)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(null)"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 1
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "zone bitmaps: cib rejects on one image",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(bitmap assets/env-world/zone1/layers/FB-stemB.png"
+   ],
+   "failed": "no zone (zone1: bitmap assets/env-world/zone1/layers/FB-stemB.png)",
+   "errN": 2,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "zone bitmaps: cib rejects on every image of the zone",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(bitmap assets/env-world/zone1/clean/S15-under.png"
+   ],
+   "failed": "no zone (zone1: bitmap assets/env-world/zone1/clean/S15-under.png)",
+   "errN": 2,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "zone image 404",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(assets/env-world/zone1/layers/S08.png)"
+   ],
+   "failed": "no zone (zone1: assets/env-world/zone1/layers/S08.png)",
+   "errN": 2,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "manifest 404",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(assets/env-world/zone1/manifest.json (HTTP 404))"
+   ],
+   "failed": "no zone (zone1: assets/env-world/zone1/manifest.json (HTTP 404))",
+   "errN": 2,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "manifest 500",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(assets/env-world/zone1/manifest.json (HTTP 500))"
+   ],
+   "failed": "no zone (zone1: assets/env-world/zone1/manifest.json (HTTP 500))",
+   "errN": 2,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "manifest network error",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(assets/env-world/zone1/manifest.json (network err"
+   ],
+   "failed": "no zone (zone1: assets/env-world/zone1/manifest.json (network error))",
+   "errN": 2,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "manifest garbage JSON",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(assets/env-world/zone1/manifest.json (Expected pr"
+   ],
+   "failed": "no zone (zone1: assets/env-world/zone1/manifest.json (Expected property name or '}' in JSON at posit",
+   "errN": 2,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "manifest is JSON null",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(assets/env-world/zone1/manifest.json (not an obje"
+   ],
+   "failed": "no zone (zone1: assets/env-world/zone1/manifest.json (not an object))",
+   "errN": 2,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "manifest callback throws (frameUrl)",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(assets/env-world/zone1/manifest.json (vv fault in"
+   ],
+   "failed": "no zone (zone1: assets/env-world/zone1/manifest.json (vv fault in frameUrl))",
+   "errN": 2,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "validateManifest throws",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(assets/env-world/zone1/manifest.json (vv fault in"
+   ],
+   "failed": "no zone (zone1: assets/env-world/zone1/manifest.json (vv fault in validateManifest))",
+   "errN": 2,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "buildSprites throws",
+   "exp": "closed",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNHANDLED:vv fault in buildSprites)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "sprites: getContext null",
+   "exp": "closed",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNHANDLED:Cannot read properties of null (reading 'createRadialGradient'))",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "sprites: createImageBitmap missing",
+   "exp": "closed",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "sprites: cib throws on put 1",
+   "exp": "closed",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNHANDLED:vv cib throw 82)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "sprites: cib rejects on put 1",
+   "exp": "closed",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "sprites: cib throws on put 3",
+   "exp": "closed",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNHANDLED:vv cib throw 84)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "sprites: cib rejects on put 3",
+   "exp": "closed",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "sprites: cib throws on put 5",
+   "exp": "closed",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNHANDLED:vv cib throw 86)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "sprites: cib rejects on put 5",
+   "exp": "closed",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "sprites: cib rejects on every put",
+   "exp": "closed",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready"
+   ],
+   "failed": null,
+   "errN": 5,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "sprites: cib never settles (INFO)",
+   "exp": "any",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0,
+   "info": true
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "planAudit always throws",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(planner audit: vv fault in planAudit)"
+   ],
+   "failed": "no zone after the global checks (zone1: planner audit: vv fault in planAudit)",
+   "errN": 2,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "planAudit throws when the target is present",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(planner audit: vv fault in planAudit)"
+   ],
+   "failed": "no zone after the global checks (zone1: planner audit: vv fault in planAudit)",
+   "errN": 2,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "planZones throws",
+   "exp": "closed",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNHANDLED:vv fault in planZones)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "deriveTransientWindow throws",
+   "exp": "closed",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNHANDLED:vv fault in deriveTransientWindow)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "zoneTransientCheck throws for the target",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(transient window: vv fault in zoneTransientCheck)"
+   ],
+   "failed": "no zone after the global checks (zone1: transient window: vv fault in zoneTransientCheck)",
+   "errN": 2,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "zoneTransientCheck throws for every zone",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(transient window: vv fault in zoneTransientCheck)"
+   ],
+   "failed": "no zone after the global checks (zone1: transient window: vv fault in zoneTransientCheck)",
+   "errN": 2,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "lanternAlpha removed (DRIFT, env keeps its copy)",
+   "exp": "ready",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null THREW:B.lanternAlpha is not a function)",
+   "cbs": [],
+   "ready": false,
+   "guard": "not run",
+   "zones": [],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "lanternAlpha returns NaN",
+   "exp": "ready",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "DRIFT",
+   "zones": [
+    "zone1:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "lanternAlpha throws",
+   "exp": "closed",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null THREW:vv lantern)",
+   "cbs": [],
+   "ready": false,
+   "guard": "not run",
+   "zones": [],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "LANTERN_BREATH_MIN/MAX removed (DRIFT)",
+   "exp": "ready",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "DRIFT",
+   "zones": [
+    "zone1:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "lanternAlpha + MIN/MAX all removed (FATAL)",
+   "exp": "closed",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null THREW:B.lanternAlpha is not a function)",
+   "cbs": [],
+   "ready": false,
+   "guard": "not run",
+   "zones": [],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "lanternAlpha is not a function (string)",
+   "exp": "ready",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null THREW:B.lanternAlpha is not a function)",
+   "cbs": [],
+   "ready": false,
+   "guard": "not run",
+   "zones": [],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "plate 404",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(plate plate.png)"
+   ],
+   "failed": "no zone (zone1: plate plate.png)",
+   "errN": 2,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "plate 404 (late)",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(plate plate.png)"
+   ],
+   "failed": "no zone (zone1: plate plate.png)",
+   "errN": 2,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "createImageBitmap missing for the whole page",
+   "exp": "closed",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNCAUGHT(1):img onload: root.createImageBitmap is not a function)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(null)"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 1
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "zones.json 404",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [],
+   "failed": "zones.json (HTTP 404)",
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "zones.json 500",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [],
+   "failed": "zones.json (HTTP 500)",
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "zones.json network error",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [],
+   "failed": "zones.json (network error)",
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "zones.json garbage",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [],
+   "failed": "zones.json (Expected property name or '}' in JSON at position 1 (line 1 column 2))",
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "zones.json null",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [],
+   "failed": "zones.json (no zones)",
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "zones.json {}",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [],
+   "failed": "zones.json (no zones)",
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "zones.json zones:[]",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [],
+   "failed": "zones.json (no zones)",
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "zones.json zones:\"x\"",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [],
+   "failed": "zones.json (no zones)",
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "zones.json duplicate id",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [],
+   "failed": "zones.json (entry 1 is not {id, manifest} or repeats an id)",
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "zones.json entry without manifest",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [],
+   "failed": "zones.json (entry 0 is not {id, manifest} or repeats an id)",
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "zones.json id with colon",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [],
+   "failed": "zones.json (entry 0 is not {id, manifest} or repeats an id)",
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "zones.json callback throws (dirOf)",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [],
+   "failed": "zones.json (vv fault in dirOf)",
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 1,
+   "t": "zone1",
+   "name": "XHR open throws for the target manifest",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(null)"
+   ],
+   "failed": "zones.json (vv open boom)",
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "buildStatic throws",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNHANDLED:vv fault in buildStatic)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(null)",
+    "ztest:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "ztest",
+   "name": "buildStatic throws",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNHANDLED:vv fault in buildStatic)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(null)"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "assembleZone throws",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(vv fault in assembleZone)",
+    "ztest:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "ztest",
+   "name": "assembleZone throws",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(vv fault in assembleZone)"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "waiter go throws (plate late)",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNCAUGHT(1):img onload: vv fault in the waiter go)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(null)",
+    "ztest:DROP(null)"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 1
+  },
+  {
+   "n": 2,
+   "t": "ztest",
+   "name": "waiter go throws (plate late)",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNCAUGHT(1):img onload: vv fault in the waiter go)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(null)"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 1
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "waiter go throws (plate early)",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNHANDLED:vv fault in the waiter go)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(null)",
+    "ztest:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "ztest",
+   "name": "waiter go throws (plate early)",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNHANDLED:vv fault in the waiter go)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(null)"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "assembleZone throws inside a LATE waiter",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(vv fault in assembleZone)",
+    "ztest:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "ztest",
+   "name": "assembleZone throws inside a LATE waiter",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(vv fault in assembleZone)"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "buildStatic throws inside a LATE waiter",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNCAUGHT(1):img onload: vv fault in buildStatic)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(null)",
+    "ztest:DROP(null)"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 1
+  },
+  {
+   "n": 2,
+   "t": "ztest",
+   "name": "buildStatic throws inside a LATE waiter",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNCAUGHT(1):img onload: vv fault in buildStatic)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(null)"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 1
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "buildStatic: getContext null",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNHANDLED:Cannot read properties of null (reading 'drawImage'))",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(null)",
+    "ztest:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "ztest",
+   "name": "buildStatic: getContext null",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNHANDLED:Cannot read properties of null (reading 'drawImage'))",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(null)"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "buildStatic: createImageBitmap throws",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNHANDLED:vv cib throw 161)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(null)",
+    "ztest:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "ztest",
+   "name": "buildStatic: createImageBitmap throws",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNHANDLED:vv cib throw 162)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(null)"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "buildStatic: createImageBitmap rejects (zone stays ready)",
+   "exp": "ready",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "ztest",
+   "name": "buildStatic: createImageBitmap rejects (zone stays ready)",
+   "exp": "ready",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "buildStatic: createImageBitmap never settles (INFO)",
+   "exp": "any",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(null)",
+    "ztest:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0,
+   "info": true
+  },
+  {
+   "n": 2,
+   "t": "ztest",
+   "name": "buildStatic: createImageBitmap never settles (INFO)",
+   "exp": "any",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(null)"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0,
+   "info": true
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "zone bitmaps: cib throws on the 1st image",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNCAUGHT(1):img onload: vv cib throw 1)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(null)",
+    "ztest:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 1
+  },
+  {
+   "n": 2,
+   "t": "ztest",
+   "name": "zone bitmaps: cib throws on the 1st image",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNCAUGHT(1):img onload: vv cib throw 81)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(null)"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 1
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "zone bitmaps: cib throws on the 5th image",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNCAUGHT(1):img onload: vv cib throw 5)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(null)",
+    "ztest:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 1
+  },
+  {
+   "n": 2,
+   "t": "ztest",
+   "name": "zone bitmaps: cib throws on the 5th image",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNCAUGHT(1):img onload: vv cib throw 85)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(null)"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 1
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "zone bitmaps: cib throws on the last image",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNCAUGHT(1):img onload: vv cib throw 41)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(null)",
+    "ztest:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 1
+  },
+  {
+   "n": 2,
+   "t": "ztest",
+   "name": "zone bitmaps: cib throws on the last image",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNCAUGHT(1):img onload: vv cib throw 121)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(null)"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 1
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "zone bitmaps: cib rejects on one image",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(bitmap assets/env-world/zone1/layers/FB-stemB.png",
+    "ztest:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "ztest",
+   "name": "zone bitmaps: cib rejects on one image",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(bitmap assets/env-world/ztest/layers/FB-stemB.png"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "zone bitmaps: cib rejects on every image of the zone",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(bitmap assets/env-world/zone1/clean/S15-under.png",
+    "ztest:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "ztest",
+   "name": "zone bitmaps: cib rejects on every image of the zone",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(bitmap assets/env-world/ztest/clean/S15-under.png"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "zone image 404",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(assets/env-world/zone1/layers/S08.png)",
+    "ztest:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "ztest",
+   "name": "zone image 404",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(assets/env-world/ztest/layers/S08.png)"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "manifest 404",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(assets/env-world/zone1/manifest.json (HTTP 404))",
+    "ztest:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "ztest",
+   "name": "manifest 404",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(assets/env-world/ztest/manifest.json (HTTP 404))"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "manifest 500",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(assets/env-world/zone1/manifest.json (HTTP 500))",
+    "ztest:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "ztest",
+   "name": "manifest 500",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(assets/env-world/ztest/manifest.json (HTTP 500))"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "manifest network error",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(assets/env-world/zone1/manifest.json (network err",
+    "ztest:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "ztest",
+   "name": "manifest network error",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(assets/env-world/ztest/manifest.json (network err"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "manifest garbage JSON",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(assets/env-world/zone1/manifest.json (Expected pr",
+    "ztest:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "ztest",
+   "name": "manifest garbage JSON",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(assets/env-world/ztest/manifest.json (Expected pr"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "manifest is JSON null",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(assets/env-world/zone1/manifest.json (not an obje",
+    "ztest:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "ztest",
+   "name": "manifest is JSON null",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(assets/env-world/ztest/manifest.json (not an obje"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "manifest callback throws (frameUrl)",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(assets/env-world/zone1/manifest.json (vv fault in",
+    "ztest:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "ztest",
+   "name": "manifest callback throws (frameUrl)",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(assets/env-world/ztest/manifest.json (vv fault in"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "validateManifest throws",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(assets/env-world/zone1/manifest.json (vv fault in",
+    "ztest:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "ztest",
+   "name": "validateManifest throws",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(assets/env-world/ztest/manifest.json (vv fault in"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "buildSprites throws",
+   "exp": "closed",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNHANDLED:vv fault in buildSprites)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "sprites: getContext null",
+   "exp": "closed",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNHANDLED:Cannot read properties of null (reading 'createRadialGradient'))",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "sprites: createImageBitmap missing",
+   "exp": "closed",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "sprites: cib throws on put 1",
+   "exp": "closed",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNHANDLED:vv cib throw 163)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "sprites: cib rejects on put 1",
+   "exp": "closed",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "sprites: cib throws on put 3",
+   "exp": "closed",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNHANDLED:vv cib throw 165)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "sprites: cib rejects on put 3",
+   "exp": "closed",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "sprites: cib throws on put 5",
+   "exp": "closed",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNHANDLED:vv cib throw 167)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "sprites: cib rejects on put 5",
+   "exp": "closed",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "sprites: cib rejects on every put",
+   "exp": "closed",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready"
+   ],
+   "failed": null,
+   "errN": 5,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "sprites: cib never settles (INFO)",
+   "exp": "any",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0,
+   "info": true
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "planAudit always throws",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(planner audit: vv fault in planAudit)",
+    "ztest:DROP(planner audit: vv fault in planAudit)"
+   ],
+   "failed": "no zone after the global checks (zone1: planner audit: vv fault in planAudit; ztest: planner audit: ",
+   "errN": 3,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "planAudit throws when the target is present",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(planner audit: vv fault in planAudit)",
+    "ztest:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "ztest",
+   "name": "planAudit throws when the target is present",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(planner audit: vv fault in planAudit)"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "planZones throws",
+   "exp": "closed",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNHANDLED:vv fault in planZones)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "deriveTransientWindow throws",
+   "exp": "closed",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNHANDLED:vv fault in deriveTransientWindow)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "zoneTransientCheck throws for the target",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(transient window: vv fault in zoneTransientCheck)",
+    "ztest:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "ztest",
+   "name": "zoneTransientCheck throws for the target",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(transient window: vv fault in zoneTransientCheck)"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "zoneTransientCheck throws for every zone",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(transient window: vv fault in zoneTransientCheck)",
+    "ztest:DROP(transient window: vv fault in zoneTransientCheck)"
+   ],
+   "failed": "no zone after the global checks (zone1: transient window: vv fault in zoneTransientCheck; ztest: tra",
+   "errN": 3,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "lanternAlpha removed (DRIFT, env keeps its copy)",
+   "exp": "ready",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null THREW:B.lanternAlpha is not a function)",
+   "cbs": [],
+   "ready": false,
+   "guard": "not run",
+   "zones": [],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "lanternAlpha returns NaN",
+   "exp": "ready",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "DRIFT",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "lanternAlpha throws",
+   "exp": "closed",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null THREW:vv lantern)",
+   "cbs": [],
+   "ready": false,
+   "guard": "not run",
+   "zones": [],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "LANTERN_BREATH_MIN/MAX removed (DRIFT)",
+   "exp": "ready",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "DRIFT",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "lanternAlpha + MIN/MAX all removed (FATAL)",
+   "exp": "closed",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null THREW:B.lanternAlpha is not a function)",
+   "cbs": [],
+   "ready": false,
+   "guard": "not run",
+   "zones": [],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "lanternAlpha is not a function (string)",
+   "exp": "ready",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null THREW:B.lanternAlpha is not a function)",
+   "cbs": [],
+   "ready": false,
+   "guard": "not run",
+   "zones": [],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "plate 404",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(plate plate.png)",
+    "ztest:DROP(plate plate.png)"
+   ],
+   "failed": "no zone (zone1: plate plate.png; ztest: plate plate.png)",
+   "errN": 3,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "plate 404 (late)",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(plate plate.png)",
+    "ztest:DROP(plate plate.png)"
+   ],
+   "failed": "no zone (zone1: plate plate.png; ztest: plate plate.png)",
+   "errN": 3,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "createImageBitmap missing for the whole page",
+   "exp": "closed",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNCAUGHT(2):img onload: root.createImageBitmap is not a function)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(null)",
+    "ztest:DROP(null)"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 2
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "zones.json 404",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [],
+   "failed": "zones.json (HTTP 404)",
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "zones.json 500",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [],
+   "failed": "zones.json (HTTP 500)",
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "zones.json network error",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [],
+   "failed": "zones.json (network error)",
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "zones.json garbage",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [],
+   "failed": "zones.json (Expected property name or '}' in JSON at position 1 (line 1 column 2))",
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "zones.json null",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [],
+   "failed": "zones.json (no zones)",
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "zones.json {}",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [],
+   "failed": "zones.json (no zones)",
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "zones.json zones:[]",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [],
+   "failed": "zones.json (no zones)",
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "zones.json zones:\"x\"",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [],
+   "failed": "zones.json (no zones)",
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "zones.json duplicate id",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [],
+   "failed": "zones.json (entry 1 is not {id, manifest} or repeats an id)",
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "zones.json entry without manifest",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [],
+   "failed": "zones.json (entry 0 is not {id, manifest} or repeats an id)",
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "zones.json id with colon",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [],
+   "failed": "zones.json (entry 0 is not {id, manifest} or repeats an id)",
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "zones.json callback throws (dirOf)",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [],
+   "failed": "zones.json (vv fault in dirOf)",
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "zone1",
+   "name": "XHR open throws for the target manifest",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(null)",
+    "ztest:DROP(null)"
+   ],
+   "failed": "zones.json (vv open boom)",
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 2,
+   "t": "ztest",
+   "name": "XHR open throws for the target manifest",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(null)",
+    "ztest:DROP(null)"
+   ],
+   "failed": "zones.json (vv open boom)",
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "buildStatic throws",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNHANDLED:vv fault in buildStatic)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(null)",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "ztest",
+   "name": "buildStatic throws",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNHANDLED:vv fault in buildStatic)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(null)",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "ztest3",
+   "name": "buildStatic throws",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNHANDLED:vv fault in buildStatic)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:DROP(null)"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "assembleZone throws",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(vv fault in assembleZone)",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "ztest",
+   "name": "assembleZone throws",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(vv fault in assembleZone)",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "ztest3",
+   "name": "assembleZone throws",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:DROP(vv fault in assembleZone)"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "waiter go throws (plate late)",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNCAUGHT(1):img onload: vv fault in the waiter go)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(null)",
+    "ztest:DROP(null)",
+    "ztest3:DROP(null)"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 1
+  },
+  {
+   "n": 3,
+   "t": "ztest",
+   "name": "waiter go throws (plate late)",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNCAUGHT(1):img onload: vv fault in the waiter go)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(null)",
+    "ztest3:DROP(null)"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 1
+  },
+  {
+   "n": 3,
+   "t": "ztest3",
+   "name": "waiter go throws (plate late)",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNCAUGHT(1):img onload: vv fault in the waiter go)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:DROP(null)"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 1
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "waiter go throws (plate early)",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNHANDLED:vv fault in the waiter go)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(null)",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "ztest",
+   "name": "waiter go throws (plate early)",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNHANDLED:vv fault in the waiter go)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(null)",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "ztest3",
+   "name": "waiter go throws (plate early)",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNHANDLED:vv fault in the waiter go)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:DROP(null)"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "assembleZone throws inside a LATE waiter",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(vv fault in assembleZone)",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "ztest",
+   "name": "assembleZone throws inside a LATE waiter",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(vv fault in assembleZone)",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "ztest3",
+   "name": "assembleZone throws inside a LATE waiter",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:DROP(vv fault in assembleZone)"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "buildStatic throws inside a LATE waiter",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNCAUGHT(1):img onload: vv fault in buildStatic)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(null)",
+    "ztest:DROP(null)",
+    "ztest3:DROP(null)"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 1
+  },
+  {
+   "n": 3,
+   "t": "ztest",
+   "name": "buildStatic throws inside a LATE waiter",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNCAUGHT(1):img onload: vv fault in buildStatic)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(null)",
+    "ztest3:DROP(null)"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 1
+  },
+  {
+   "n": 3,
+   "t": "ztest3",
+   "name": "buildStatic throws inside a LATE waiter",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNCAUGHT(1):img onload: vv fault in buildStatic)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:DROP(null)"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 1
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "buildStatic: getContext null",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNHANDLED:Cannot read properties of null (reading 'drawImage'))",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(null)",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "ztest",
+   "name": "buildStatic: getContext null",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNHANDLED:Cannot read properties of null (reading 'drawImage'))",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(null)",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "ztest3",
+   "name": "buildStatic: getContext null",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNHANDLED:Cannot read properties of null (reading 'drawImage'))",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:DROP(null)"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "buildStatic: createImageBitmap throws",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNHANDLED:vv cib throw 241)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(null)",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "ztest",
+   "name": "buildStatic: createImageBitmap throws",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNHANDLED:vv cib throw 242)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(null)",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "ztest3",
+   "name": "buildStatic: createImageBitmap throws",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNHANDLED:vv cib throw 243)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:DROP(null)"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "buildStatic: createImageBitmap rejects (zone stays ready)",
+   "exp": "ready",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "ztest",
+   "name": "buildStatic: createImageBitmap rejects (zone stays ready)",
+   "exp": "ready",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "ztest3",
+   "name": "buildStatic: createImageBitmap rejects (zone stays ready)",
+   "exp": "ready",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "buildStatic: createImageBitmap never settles (INFO)",
+   "exp": "any",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(null)",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0,
+   "info": true
+  },
+  {
+   "n": 3,
+   "t": "ztest",
+   "name": "buildStatic: createImageBitmap never settles (INFO)",
+   "exp": "any",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(null)",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0,
+   "info": true
+  },
+  {
+   "n": 3,
+   "t": "ztest3",
+   "name": "buildStatic: createImageBitmap never settles (INFO)",
+   "exp": "any",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:DROP(null)"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0,
+   "info": true
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "zone bitmaps: cib throws on the 1st image",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNCAUGHT(1):img onload: vv cib throw 1)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(null)",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 1
+  },
+  {
+   "n": 3,
+   "t": "ztest",
+   "name": "zone bitmaps: cib throws on the 1st image",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNCAUGHT(1):img onload: vv cib throw 81)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(null)",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 1
+  },
+  {
+   "n": 3,
+   "t": "ztest3",
+   "name": "zone bitmaps: cib throws on the 1st image",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNCAUGHT(1):img onload: vv cib throw 161)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:DROP(null)"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 1
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "zone bitmaps: cib throws on the 5th image",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNCAUGHT(1):img onload: vv cib throw 5)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(null)",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 1
+  },
+  {
+   "n": 3,
+   "t": "ztest",
+   "name": "zone bitmaps: cib throws on the 5th image",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNCAUGHT(1):img onload: vv cib throw 85)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(null)",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 1
+  },
+  {
+   "n": 3,
+   "t": "ztest3",
+   "name": "zone bitmaps: cib throws on the 5th image",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNCAUGHT(1):img onload: vv cib throw 165)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:DROP(null)"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 1
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "zone bitmaps: cib throws on the last image",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNCAUGHT(1):img onload: vv cib throw 41)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(null)",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 1
+  },
+  {
+   "n": 3,
+   "t": "ztest",
+   "name": "zone bitmaps: cib throws on the last image",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNCAUGHT(1):img onload: vv cib throw 121)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(null)",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 1
+  },
+  {
+   "n": 3,
+   "t": "ztest3",
+   "name": "zone bitmaps: cib throws on the last image",
+   "exp": "drop",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNCAUGHT(1):img onload: vv cib throw 201)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:DROP(null)"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 1
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "zone bitmaps: cib rejects on one image",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(bitmap assets/env-world/zone1/layers/FB-stemB.png",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "ztest",
+   "name": "zone bitmaps: cib rejects on one image",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(bitmap assets/env-world/ztest/layers/FB-stemB.png",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "ztest3",
+   "name": "zone bitmaps: cib rejects on one image",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:DROP(bitmap assets/env-world/ztest3/layers/FB-stemB.p"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "zone bitmaps: cib rejects on every image of the zone",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(bitmap assets/env-world/zone1/clean/S15-under.png",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "ztest",
+   "name": "zone bitmaps: cib rejects on every image of the zone",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(bitmap assets/env-world/ztest/clean/S15-under.png",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "ztest3",
+   "name": "zone bitmaps: cib rejects on every image of the zone",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:DROP(bitmap assets/env-world/ztest3/clean/S15-under.p"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "zone image 404",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(assets/env-world/zone1/layers/S08.png)",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "ztest",
+   "name": "zone image 404",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(assets/env-world/ztest/layers/S08.png)",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "ztest3",
+   "name": "zone image 404",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:DROP(assets/env-world/ztest3/layers/S08.png)"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "manifest 404",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(assets/env-world/zone1/manifest.json (HTTP 404))",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "ztest",
+   "name": "manifest 404",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(assets/env-world/ztest/manifest.json (HTTP 404))",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "ztest3",
+   "name": "manifest 404",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:DROP(assets/env-world/ztest3/manifest.json (HTTP 404)"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "manifest 500",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(assets/env-world/zone1/manifest.json (HTTP 500))",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "ztest",
+   "name": "manifest 500",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(assets/env-world/ztest/manifest.json (HTTP 500))",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "ztest3",
+   "name": "manifest 500",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:DROP(assets/env-world/ztest3/manifest.json (HTTP 500)"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "manifest network error",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(assets/env-world/zone1/manifest.json (network err",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "ztest",
+   "name": "manifest network error",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(assets/env-world/ztest/manifest.json (network err",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "ztest3",
+   "name": "manifest network error",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:DROP(assets/env-world/ztest3/manifest.json (network e"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "manifest garbage JSON",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(assets/env-world/zone1/manifest.json (Expected pr",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "ztest",
+   "name": "manifest garbage JSON",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(assets/env-world/ztest/manifest.json (Expected pr",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "ztest3",
+   "name": "manifest garbage JSON",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:DROP(assets/env-world/ztest3/manifest.json (Expected "
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "manifest is JSON null",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(assets/env-world/zone1/manifest.json (not an obje",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "ztest",
+   "name": "manifest is JSON null",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(assets/env-world/ztest/manifest.json (not an obje",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "ztest3",
+   "name": "manifest is JSON null",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:DROP(assets/env-world/ztest3/manifest.json (not an ob"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "manifest callback throws (frameUrl)",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(assets/env-world/zone1/manifest.json (vv fault in",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "ztest",
+   "name": "manifest callback throws (frameUrl)",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(assets/env-world/ztest/manifest.json (vv fault in",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "ztest3",
+   "name": "manifest callback throws (frameUrl)",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:DROP(assets/env-world/ztest3/manifest.json (vv fault "
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "validateManifest throws",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(assets/env-world/zone1/manifest.json (vv fault in",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "ztest",
+   "name": "validateManifest throws",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(assets/env-world/ztest/manifest.json (vv fault in",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "ztest3",
+   "name": "validateManifest throws",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:DROP(assets/env-world/ztest3/manifest.json (vv fault "
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "buildSprites throws",
+   "exp": "closed",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNHANDLED:vv fault in buildSprites)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "sprites: getContext null",
+   "exp": "closed",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNHANDLED:Cannot read properties of null (reading 'createRadialGradient'))",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "sprites: createImageBitmap missing",
+   "exp": "closed",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "sprites: cib throws on put 1",
+   "exp": "closed",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNHANDLED:vv cib throw 244)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "sprites: cib rejects on put 1",
+   "exp": "closed",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "sprites: cib throws on put 3",
+   "exp": "closed",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNHANDLED:vv cib throw 246)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "sprites: cib rejects on put 3",
+   "exp": "closed",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "sprites: cib throws on put 5",
+   "exp": "closed",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNHANDLED:vv cib throw 248)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "sprites: cib rejects on put 5",
+   "exp": "closed",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "sprites: cib rejects on every put",
+   "exp": "closed",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 5,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "sprites: cib never settles (INFO)",
+   "exp": "any",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0,
+   "info": true
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "planAudit always throws",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(planner audit: vv fault in planAudit)",
+    "ztest:DROP(planner audit: vv fault in planAudit)",
+    "ztest3:DROP(planner audit: vv fault in planAudit)"
+   ],
+   "failed": "no zone after the global checks (zone1: planner audit: vv fault in planAudit; ztest: planner audit: ",
+   "errN": 4,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "planAudit throws when the target is present",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(planner audit: vv fault in planAudit)",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "ztest",
+   "name": "planAudit throws when the target is present",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(planner audit: vv fault in planAudit)",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "ztest3",
+   "name": "planAudit throws when the target is present",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:DROP(planner audit: vv fault in planAudit)"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "planZones throws",
+   "exp": "closed",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNHANDLED:vv fault in planZones)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "deriveTransientWindow throws",
+   "exp": "closed",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNHANDLED:vv fault in deriveTransientWindow)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "zoneTransientCheck throws for the target",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(transient window: vv fault in zoneTransientCheck)",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "ztest",
+   "name": "zoneTransientCheck throws for the target",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(transient window: vv fault in zoneTransientCheck)",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "ztest3",
+   "name": "zoneTransientCheck throws for the target",
+   "exp": "drop",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "ok",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:DROP(transient window: vv fault in zoneTransientCheck"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "zoneTransientCheck throws for every zone",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(transient window: vv fault in zoneTransientCheck)",
+    "ztest:DROP(transient window: vv fault in zoneTransientCheck)",
+    "ztest3:DROP(transient window: vv fault in zoneTransientCheck"
+   ],
+   "failed": "no zone after the global checks (zone1: transient window: vv fault in zoneTransientCheck; ztest: tra",
+   "errN": 4,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "lanternAlpha removed (DRIFT, env keeps its copy)",
+   "exp": "ready",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null THREW:B.lanternAlpha is not a function)",
+   "cbs": [],
+   "ready": false,
+   "guard": "not run",
+   "zones": [],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "lanternAlpha returns NaN",
+   "exp": "ready",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "DRIFT",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "lanternAlpha throws",
+   "exp": "closed",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null THREW:vv lantern)",
+   "cbs": [],
+   "ready": false,
+   "guard": "not run",
+   "zones": [],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "LANTERN_BREATH_MIN/MAX removed (DRIFT)",
+   "exp": "ready",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "guard": "DRIFT",
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "lanternAlpha + MIN/MAX all removed (FATAL)",
+   "exp": "closed",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null THREW:B.lanternAlpha is not a function)",
+   "cbs": [],
+   "ready": false,
+   "guard": "not run",
+   "zones": [],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "lanternAlpha is not a function (string)",
+   "exp": "ready",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null THREW:B.lanternAlpha is not a function)",
+   "cbs": [],
+   "ready": false,
+   "guard": "not run",
+   "zones": [],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "plate 404",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(plate plate.png)",
+    "ztest:DROP(plate plate.png)",
+    "ztest3:DROP(plate plate.png)"
+   ],
+   "failed": "no zone (zone1: plate plate.png; ztest: plate plate.png; ztest3: plate plate.png)",
+   "errN": 4,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "plate 404 (late)",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(plate plate.png)",
+    "ztest:DROP(plate plate.png)",
+    "ztest3:DROP(plate plate.png)"
+   ],
+   "failed": "no zone (zone1: plate plate.png; ztest: plate plate.png; ztest3: plate plate.png)",
+   "errN": 4,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "createImageBitmap missing for the whole page",
+   "exp": "closed",
+   "ok": false,
+   "why": "NOT TERMINAL (cbs=[] ready=false failed=null UNCAUGHT(3):img onload: root.createImageBitmap is not a function)",
+   "cbs": [],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(null)",
+    "ztest:DROP(null)",
+    "ztest3:DROP(null)"
+   ],
+   "failed": null,
+   "errN": 0,
+   "uncaught": 3
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "zones.json 404",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [],
+   "failed": "zones.json (HTTP 404)",
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "zones.json 500",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [],
+   "failed": "zones.json (HTTP 500)",
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "zones.json network error",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [],
+   "failed": "zones.json (network error)",
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "zones.json garbage",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [],
+   "failed": "zones.json (Expected property name or '}' in JSON at position 1 (line 1 column 2))",
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "zones.json null",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [],
+   "failed": "zones.json (no zones)",
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "zones.json {}",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [],
+   "failed": "zones.json (no zones)",
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "zones.json zones:[]",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [],
+   "failed": "zones.json (no zones)",
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "zones.json zones:\"x\"",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [],
+   "failed": "zones.json (no zones)",
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "zones.json duplicate id",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [],
+   "failed": "zones.json (entry 1 is not {id, manifest} or repeats an id)",
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "zones.json entry without manifest",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [],
+   "failed": "zones.json (entry 0 is not {id, manifest} or repeats an id)",
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "zones.json id with colon",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [],
+   "failed": "zones.json (entry 0 is not {id, manifest} or repeats an id)",
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "zones.json callback throws (dirOf)",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [],
+   "failed": "zones.json (vv fault in dirOf)",
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "zone1",
+   "name": "XHR open throws for the target manifest",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(null)",
+    "ztest:DROP(null)",
+    "ztest3:DROP(null)"
+   ],
+   "failed": "zones.json (vv open boom)",
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "ztest",
+   "name": "XHR open throws for the target manifest",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(null)",
+    "ztest:DROP(null)",
+    "ztest3:DROP(null)"
+   ],
+   "failed": "zones.json (vv open boom)",
+   "errN": 1,
+   "uncaught": 0
+  },
+  {
+   "n": 3,
+   "t": "ztest3",
+   "name": "XHR open throws for the target manifest",
+   "exp": "closed",
+   "ok": true,
+   "why": "",
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "guard": "ok",
+   "zones": [
+    "zone1:DROP(null)",
+    "ztest:DROP(null)",
+    "ztest3:DROP(null)"
+   ],
+   "failed": "zones.json (vv open boom)",
+   "errN": 1,
+   "uncaught": 0
+  }
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "raw": "amb_take1.wav",
+ "kind": "amb",
+ "crossfade_ms": 400.0,
+ "loop_start_grid_s": 0.0,
+ "loop_start_s": 0.00229,
+ "loop_end_s": 19.99852,
+ "loop_len_samples": 959819,
+ "loop_len_s": 19.99623,
+ "zero_cross_found": [
+  true,
+  true
+ ],
+ "zc_shift_ms": [
+  2.29,
+  -1.48
+ ],
+ "before_bake": {
+  "seam_step_L_R": [
+   0.00217,
+   0.00391
+  ],
+  "seam_maxdx_5ms_L_R": [
+   0.02084,
+   0.01016
+  ],
+  "p99_9_dx_L_R": [
+   0.09614,
+   0.05137
+  ],
+  "click_ratio": 0.217,
+  "rms_before_minus_after_dB": 1.98,
+  "centroid_before_after_Hz": [
+   1265,
+   1260
+  ],
+  "centroid_diff_pct": 0.4,
+  "st3s_range_dB": 8.7,
+  "st3s_max_over_mean_dB": 2.8
+ },
+ "baked": false,
+ "after_bake": {
+  "seam_step_L_R": [
+   0.00217,
+   0.00391
+  ],
+  "seam_maxdx_5ms_L_R": [
+   0.02084,
+   0.01016
+  ],
+  "p99_9_dx_L_R": [
+   0.09614,
+   0.05137
+  ],
+  "click_ratio": 0.217,
+  "rms_before_minus_after_dB": 1.98,
+  "centroid_before_after_Hz": [
+   1265,
+   1260
+  ],
+  "centroid_diff_pct": 0.4,
+  "st3s_range_dB": 8.7,
+  "st3s_max_over_mean_dB": 2.8,
+  "level_after_end_vs_after_start_dB": null
+ },
+ "lufs": {
+  "I_LUFS": -27.0,
+  "LRA_LU": 7.9,
+  "truepeak_dBFS": -0.4
+ },
+ "note": "model loop (loop:true) kept as generated, zero-crossing trimmed, no bake. Seam RMS step 1.98 dB vs this ambience's own adjacent-200ms variability median 2.71 / p90 7.24 dB; a 400 ms baked crossfade at 19.5 / 19.55 s gave 3.51 / 2.24 dB (worse).",
+ "natural_variability_200ms_dB": {
+  "median": 2.71,
+  "p90": 7.24,
+  "p99": 15.27
+ }
+}

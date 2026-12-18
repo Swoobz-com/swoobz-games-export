@@ -1,0 +1,30 @@
+SYMBOL s41 s41-census window.SwoobahXLPlay.__castS41 typeof=function grep=1
+SYMBOL s41 record-and-late-warm window.SwoobahXLPlay.__s41DispWarm typeof=function grep=2
+SYMBOL s41 cached-vs-direct-pair window.SwoobahXLPlay.__s41DispOff typeof=undefined grep=0
+SYMBOL s41 record-and-late-enumeration window.SwoobahCastS41.__sheets typeof=function grep=3
+SYMBOL s41 declared-symbol-control window.__r18DeliberatelyMisdeclared typeof=undefined grep=0
+N-A {"cast":"s41","clause":"cached-vs-direct-pair","symbol":"window.SwoobahXLPlay.__s41DispOff","grepCount":0,"status":"N-A asserted absence"}
+SYMBOL s38 s41-census window.SwoobahXLPlay.__castS41 typeof=function grep=1
+SYMBOL s38 record-and-late-warm window.SwoobahXLPlay.__s41DispWarm typeof=function grep=2
+SYMBOL s38 cached-vs-direct-pair window.SwoobahXLPlay.__s41DispOff typeof=undefined grep=0
+SYMBOL s38 record-and-late-enumeration window.SwoobahCastS41.__sheets typeof=undefined grep=3
+SYMBOL s38 declared-symbol-control window.__r18DeliberatelyMisdeclared typeof=undefined grep=0
+s38 cam0-f0 px 0 max 0 display-cache-served 0 direct-cache-served 0
+s38 cam0-f1 px 0 max 0 display-cache-served 0 direct-cache-served 0
+s38 cam0-f30 px 0 max 0 display-cache-served 0 direct-cache-served 0
+s38 cam0-f59 px 0 max 0 display-cache-served 0 direct-cache-served 0
+s38 cam0-f88 px 0 max 0 display-cache-served 0 direct-cache-served 0
+s38 cam0-f89 px 0 max 0 display-cache-served 0 direct-cache-served 0
+s38 cam3750-f0 px 0 max 0 display-cache-served 0 direct-cache-served 0
+s38 cam3750-f1 px 0 max 0 display-cache-served 0 direct-cache-served 0
+s38 cam3750-f30 px 0 max 0 display-cache-served 0 direct-cache-served 0
+s38 cam3750-f59 px 0 max 0 display-cache-served 0 direct-cache-served 0
+s38 cam3750-f88 px 0 max 0 display-cache-served 0 direct-cache-served 0
+s38 cam3750-f89 px 0 max 0 display-cache-served 0 direct-cache-served 0
+--- _probe-dispagree RED  ---
+  FAIL declared required symbol absent: window.__r18DeliberatelyMisdeclared clause=declared-symbol-control grep=0
+  FAIL declared required symbol absent: window.__r18DeliberatelyMisdeclared clause=declared-symbol-control grep=0
+
+--- stderr ---
+
+EXIT=1 SIGNAL=null

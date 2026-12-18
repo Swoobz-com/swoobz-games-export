@@ -1,0 +1,12 @@
+#!/bin/sh
+P="C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/output/perf-s45-20260913/optimization/proof-r8"
+T="$P/trees"
+echo "=== LOOP A: identical pair, r7 tree on BOTH ports, touch ON, 17 reps ==="
+sh "$P/run-loop.sh" idNEW "$T/new/swoobah-man" "$T/new/swoobah-man" 17 "" ""
+echo "=== LOOP B: identical pair, HEAD tree on BOTH ports, touch ON, 17 reps ==="
+sh "$P/run-loop.sh" idHEAD "$T/head/swoobah-man" "$T/head/swoobah-man" 17 "" ""
+echo "=== LOOP D: identical pair, r7 tree on BOTH ports, ?touch=off on BOTH, 17 reps ==="
+sh "$P/run-loop.sh" idNEWoff "$T/new/swoobah-man" "$T/new/swoobah-man" 17 "&touch=off" "&touch=off"
+echo "=== LOOP C: cell 111, HEAD vs r7 (NEW), touch ON, 17 reps ==="
+sh "$P/run-loop.sh" nvh "$T/head/swoobah-man" "$T/new/swoobah-man" 17 "" ""
+echo "=== CHAIN DONE ==="

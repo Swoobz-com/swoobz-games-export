@@ -1,0 +1,264 @@
+--- a/js/xlplay.js
++++ b/js/xlplay.js
+@@ -1528,12 +1528,16 @@
+   var s41DispShotSliceMsMax = 0;        // (b) the longest per-paint slice, ms (instrument)
+   var s41DispLastReq = 0;               // the width the LAST s41Display call was asked for (scratch)
+   var s41DispGeomScratch = [0, 0, 0, 0, 0, 0];
+-  var S41_DISP_KEYS = 24;               // display records kept per sheet before the LRU one is dropped
++  var S41_DISP_KEYS = 24;               // hard per-sheet LRU cap, unchanged; stale size buckets below reduce the retained population before this ceiling
++  var S41_DISP_RETAIN_MS = 3000;        // retain one-shots for a size bucket used in the last 3 s; loops stay at every 1.07 bucket
++  var S41_DISP_EVICT_SWEEP_MS = 1000;   // bucket eviction is housekeeping, not per-blit work
+   var S41_DISP_PER_PAINT = 6;           // queued pre-warm builds started per paint (spreads the work)
+   var s41DispBuilding = 0;              // resamples in flight, for the probe and the harnesses
+-  var s41DispBuilt = 0;                 // ...and finished, ever
++  var s41DispBuilt = 0;                 // ...and finished records still retained
++  var s41DispBuiltEver = 0;              // monotone diagnostic: every finished build, including later eviction
+   var s41DispQueue = [];                // the pre-warm work: [rec, cw, ch, rec, cw, ch, ...]
+   var s41DispScanWanted = false;        // a lazy miss happened: scan the board's sizes next paint
++  var s41DispEvictNextMs = 0, s41DispEvictedBuckets = {}, s41DispEvictedRecords = 0, s41DispCancelledShots = 0, s41DispCancelledQueued = 0;
+   var s41RectScratch = [0, 0, 0, 0];
+ 
+   function CS41() { return root.SwoobahCastS41 || null; }
+@@ -1587,8 +1591,9 @@
+     var C = CS41();
+     var out = { figures: {}, totalBytes: 0, building: s41DispBuilding, built: s41DispBuilt,
+                 queued: s41DispQueue.length / 3, paintDepth: s41DispPaintDepth, draining: s41DispDraining,
+-                off: s41DispOff, keysCap: S41_DISP_KEYS,
+-                maxRatio: S41_DISP_MAX_RATIO,
++                off: s41DispOff, keysCap: S41_DISP_KEYS, builtEver: s41DispBuiltEver,
++                maxRatio: S41_DISP_MAX_RATIO, retainMs: S41_DISP_RETAIN_MS,
++                evictedRecords: s41DispEvictedRecords, cancelledShots: s41DispCancelledShots, cancelledQueued: s41DispCancelledQueued,
+                 /* S45: which levers this page runs, and how the one-shots' first uses were built */
+                 levers: { arg: s41LeversArg, rimHalf: S41_DISP_RIM_HALF_RES, lazyOneShots: S41_DISP_LAZY_ONESHOTS,
+                           bucketRatio: S41_DISP_BUCKET_RATIO },
+@@ -1711,6 +1716,63 @@
+     }
+     return null;
+   }
++  function s41DispBucketKey(fig, rw) { return fig + '/' + rw; }
++  function s41DispNow() { return root.performance ? root.performance.now() : play.clockMs; }
++  /** Drop one retained record. A queued one-shot owns one `building` count even though no build
++   * has started, so removing its queue pair releases that ownership now. An async loop build is
++   * marked evicted: its already-running callback releases the count and discards its result. */
++  function s41DispDrop(rec, d) {
++    var list = rec.disp || [], at = list.indexOf(d);
++    if (at >= 0) list.splice(at, 1);
++    d.evicted = true;
++    for (var q = s41DispShotQueue.length - 2; q >= 0; q -= 2) {
++      if (s41DispShotQueue[q + 1] !== d) continue;
++      s41DispShotQueue.splice(q, 2);
++      if (d.building) { d.building = false; s41DispBuilding -= 1; }
++      s41DispCancelledShots += 1;
++    }
++    if (d.img && s41DispBuilt > 0) s41DispBuilt -= 1;
++    s41DispEvictedRecords += 1;
++  }
++  /** Evict the lazy one-shot population for stale figure/width buckets while retaining every
++   * loop at all seven 1.07 buckets. A recently used loop keeps its matching one-shots resident.
++   * Tombstones stop a stale one-shot family from being requeued until a real blit requests it;
++   * S41_DISP_KEYS remains the unchanged per-sheet hard cap. */
++  function s41DispEvictStale() {
++    var now = s41DispNow();
++    if (now < s41DispEvictNextMs) return 0;
++    s41DispEvictNextMs = now + S41_DISP_EVICT_SWEEP_MS;
++    var C = CS41();
++    if (!C || s41DispOff) return 0;
++    var sh = C.__sheets(), buckets = {}, fig, clip, skin, q, d, key;
++    for (fig in sh) for (clip in sh[fig]) for (skin in sh[fig][clip]) {
++      var rec = sh[fig][clip][skin], list = rec.disp || [];
++      for (q = 0; q < list.length; q++) {
++        d = list[q]; key = s41DispBucketKey(fig, d.cellW);
++        if (buckets[key] === undefined || d.used > buckets[key]) buckets[key] = d.used;
++      }
++    }
++    var dropped = 0, cutoff = now - S41_DISP_RETAIN_MS;
++    for (key in buckets) {
++      if (buckets[key] >= cutoff) continue;
++      var slash = key.lastIndexOf('/'), oldFig = key.slice(0, slash), rw = +key.slice(slash + 1);
++      s41DispEvictedBuckets[key] = now;
++      if (s41DispShotBucket[oldFig] === rw) delete s41DispShotBucket[oldFig];
++      for (q = s41DispQueue.length - 3; q >= 0; q -= 3) {
++        if (s41DispQueue[q].figure === oldFig && s41DispQueue[q + 1] === rw) {
++          s41DispQueue.splice(q, 3); s41DispCancelledQueued += 1;
++        }
++      }
++      var oldSheets = sh[oldFig];
++      if (!oldSheets) continue;
++      for (clip in oldSheets) for (skin in oldSheets[clip]) {
++        var oldRec = oldSheets[clip][skin], oldList = oldRec.disp || [];
++        if (oldRec.loop) continue;
++        for (q = oldList.length - 1; q >= 0; q--) if (oldList[q].cellW === rw) { s41DispDrop(oldRec, oldList[q]); dropped += 1; }
++      }
++    }
++    return dropped;
++  }
+   /** The display-size record for `rec` at square size `s` (canvas px per tile, as ghostScreen
+    *  reports it), or null: while it is still being built, for a 1x sheet (scale 1 takes the HEAD
+    *  blit, by design), and under `?disp=off`. `rec.cellBoard` / `rec.rootBoard` are the 1x BOARD
+@@ -1756,11 +1818,12 @@
+     if (!s41DispWants(rec, cw)) return null;
+     s41DispLastReq = cw;
+     var rw = s41DispRefW(cw), rh = s41DispHeight(rec, rw);
++    delete s41DispEvictedBuckets[s41DispBucketKey(rec.figure, rw)];
+     /* (b) a LOOP painted at a bucket this figure has not been seen at: queue its one-shots now,
+      * so they are built in the budgeted slice before their first use, not at it */
+     if (S41_DISP_LAZY_ONESHOTS && rec.loop && s41DispShotBucket[rec.figure] !== rw) s41DispQueueShots(rec.figure, rw);
+     var d = s41DispFind(rec, rw, rh);
+-    if (d) { d.used = play.clockMs; return d.img ? d : null; }
++    if (d) { d.used = s41DispNow(); return d.img ? d : null; }
+     if (S41_DISP_LAZY_ONESHOTS && !rec.loop) {
+       /* (b) a one-shot asked for before its figure's loop was (a paint order the game does not
+        * produce, a harness might): queued, never built here; this frame takes the direct path */
+@@ -1856,12 +1919,13 @@
+       console.error('swoobah-xlplay: the ' + s41DispLabel(rec, d) + ' copy never decoded - drawing it unproved');
+     }
+     d.img = c;
+-    exportSprite(c, s41DispLabel(rec, d), function (v) { if (d.img === c) d.img = v; });
++    exportSprite(c, s41DispLabel(rec, d), function (v) { if (!d.evicted && d.img === c) d.img = v; });
+     /* Do not repaint synchronously here: exportSprite's onload repaints after the Image lands. */
+     s41DispCopyLanded(rec, d, c, false);
+     /* Account only after every synchronous completion step: any throw above leaves this claimed
+      * record building, so the drain can restore it without double-decrementing on its clean retry. */
+-    s41DispBuilding -= 1; s41DispBuilt += 1; s41DispOneShotSync += 1;
++    if (d.building) { d.building = false; s41DispBuilding -= 1; }
++    s41DispBuilt += 1; s41DispBuiltEver += 1; s41DispOneShotSync += 1;
+     return true;
+   }
+   /** Create the record for (rec, cw x ch) and start its resample. Callers have checked it is not
+@@ -1873,11 +1937,11 @@
+     var rx = cw / rec.cellBoard[0], ry = ch / rec.cellBoard[1];
+     var d = { cellW: cw, cellH: ch, img: null, rim: null, rimW: 0, rimH: 0,
+               rootX: rec.rootBoard[0] * rx, rootY: rec.rootBoard[1] * ry,
+-              ratioX: rx, ratioY: ry, key: cw + 'x' + ch, used: play.clockMs };
++              ratioX: rx, ratioY: ry, key: cw + 'x' + ch, used: s41DispNow(), building: true, evicted: false };
+     if (list.length >= S41_DISP_KEYS) {
+       var oldest = 0;
+       for (var q = 1; q < list.length; q++) if (list[q].used < list[oldest].used) oldest = q;
+-      list.splice(oldest, 1);
++      s41DispDrop(rec, list[oldest]);
+     }
+     list.push(d);
+     s41DispBuilding += 1;
+@@ -1910,6 +1974,7 @@
+           var cw = Math.max(1, Math.round(rec.cellBoard[0] * ks[q]));
+           if (!s41DispWants(rec, cw)) continue;
+           var rw = s41DispRefW(cw);                          // (c) one record per bucket
++          if (s41DispEvictedBuckets[s41DispBucketKey(fig, rw)] !== undefined) continue;
+           if (seen.indexOf(rw) >= 0) continue;
+           seen.push(rw);
+           var rh = s41DispHeight(rec, rw);
+@@ -1977,6 +2042,7 @@
+    *  ceil(cellW/2) x ceil(cellH/2) through the same decode -> draw -> prove -> exportSprite pipe,
+    *  and s41LavaRim blits it back up through the rim's own cell size (d.rimW x d.rimH). */
+   function s41DispRimLanded(rec, d, r) {
++    if (d.evicted) return;              // detached bucket: do not retain a late rim callback
+     if (!S41_DISP_RIM_HALF_RES) {
+       d.rimW = d.cellW; d.rimH = d.cellH; d.rim = r;
+       if (needsPaint) needsPaint();
+@@ -2006,6 +2072,7 @@
+     var attempt = 0;
+     var label = s41DispLabel(rec, d);
+     var build = function () {
++      if (d.evicted) { if (d.building) { d.building = false; s41DispBuilding -= 1; } return; }
+       var c = s41DispDrawCopy(rec, d);
+       if (!s41DispProved(c)) {
+         attempt += 1;
+@@ -2013,8 +2080,10 @@
+         console.error('swoobah-xlplay: the ' + label + ' copy never decoded - drawing it unproved');
+       }
+       exportSprite(c, label, function (v) {
++        if (d.building) { d.building = false; s41DispBuilding -= 1; }
++        if (d.evicted) return;
+         d.img = v;
+-        s41DispBuilding -= 1; s41DispBuilt += 1;
++        s41DispBuilt += 1; s41DispBuiltEver += 1;
+         s41DispCopyLanded(rec, d, v, true);
+       });
+     };
+@@ -3825,8 +3894,8 @@
+    * wider sets (hunter/loom embers, ghost strike, s41 sheets) were
+    * measured at 0.3 ms a draw at 4x and dropped. The plate is boardxl.js's, not reachable here. */
+   var TOUCH_LABEL = /^(dead|live) rope |^player (hot )?hit /;   // 4 rope sheets + the 8 lit/hot `hit` sheets
+-  var TOUCH_PER_CADENCE = 3;                                    // one quarter of the 12-sheet set per due touch; the whole set stays recent once per 2 s at the shipped cadence
+-  var TOUCH_CADENCE_MS = 500;                                   // time-based, not paint-based: a 238 Hz display must not issue 714 resident draws/s
++  var TOUCH_PER_CADENCE = 3;                                    // one quarter of the 12-sheet set per due touch; at 16 ms all 12 stay recent inside 64 ms
++  var TOUCH_CADENCE_MS = 16;                                    // measured winner: zero first-draw spikes at the lowest P95; still time-based, never 3 draws every 238 Hz paint
+   var TOUCH_SRC = 256, TOUCH_DST = 64;                          // one frame box at the paint's own scale (~1/4), so it is the same cache entry the paint uses
+   var touchSet = [], touchByLabel = {}, touchLastMs = 0, touchMaxMs = 0, touchDraws = 0, touchPaints = 0, touchLastDraws = 0, touchCursor = 0, touchNextMs = 0, touchActive = false, touchWarmRemaining = 0;
+   /* dev only: `?touch=off` is the no-residency control; `?touchms=N` isolates cadence without another source edit. */
+@@ -5746,6 +5815,7 @@
+      * scan; it runs here, once, and its queue is started a few builds per paint. Nothing on the
+      * s38 path reaches this branch. */
+     if (s41()) {
++      s41DispEvictStale();
+       if (s41DispScanWanted) { s41DispScanWanted = false; s41DispScan(); }
+       if (s41DispQueue.length) s41DispDrain(S41_DISP_PER_PAINT);
+       if (s41DispShotQueue.length) s41DispDrainShots();   // (b) both ghost passes share this paint's deadline
+--- a/js/boardxl.js
++++ b/js/boardxl.js
+@@ -420,10 +420,11 @@
+ 
+   /** One levitation shadow, per (half-pixel radius, eighth-of-a-lift) class. */
+   function pelletShadowSprite(rad, k) {
+-    var rq = Math.round(rad * 2) / 2, kq = Math.round(k * SHADOW_K_STEPS) / SHADOW_K_STEPS;
+-    var id = rq + ':' + kq, hit = shadowCache[id];
++    var ri = Math.round(rad * 2), ki = Math.round(k * SHADOW_K_STEPS);
++    var row = shadowCache[ri] || (shadowCache[ri] = []), hit = row[ki];
+     if (hit) return hit;
+     if (!spritesPossible()) return null;
++    var rq = ri / 2, kq = ki / SHADOW_K_STEPS;
+     var rx = rq * (1.15 + 0.55 * kq), ry = rq * (0.42 + 0.18 * kq);
+     var hw = Math.ceil(rx) + 1, hh = Math.ceil(ry) + 1;
+     var cv = document.createElement('canvas'); cv.width = 2 * hw; cv.height = 2 * hh;
+@@ -431,24 +432,25 @@
+     g.globalAlpha = R.contact_shadow_alpha * (1 - 0.42 * kq);
+     g.fillStyle = '#000';
+     g.beginPath(); g.ellipse(hw, hh, rx, ry, 0, 0, 6.2832); g.fill();
+-    hit = { img: null, hw: hw, hh: hh }; shadowCache[id] = hit;
++    hit = { img: null, hw: hw, hh: hh }; row[ki] = hit;
+     spritePending += 1; exportSprite(cv, hit);
+     return hit;
+   }
+ 
+   /** One pellet, downscaled from the file ONCE per half-pixel ball-radius class. */
+   function pelletSprite(a, rad) {
+-    var q = Math.round(rad * 2) / 2;
+-    var id = (a === PELLET_ART.power ? 'p' : 'd') + q, hit = pelletCache[id];
++    var kind = a === PELLET_ART.power ? 1 : 0, ri = Math.round(rad * 2);
++    var row = pelletCache[kind] || (pelletCache[kind] = []), hit = row[ri];
+     if (hit) return hit;
+     if (!spritesPossible() || !a.ready) return null;
++    var q = ri / 2;
+     var k = q / a.ballR;
+     var w = Math.max(1, Math.ceil(a.img.naturalWidth * k)), h = Math.max(1, Math.ceil(a.img.naturalHeight * k));
+     var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+     var g = cv.getContext('2d');
+     g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+     g.drawImage(a.img, 0, 0, w, h);
+-    hit = { img: null, w: w, h: h }; pelletCache[id] = hit;
++    hit = { img: null, w: w, h: h }; row[ri] = hit;
+     spritePending += 1; exportSprite(cv, hit);
+     return hit;
+   }
+@@ -545,7 +547,10 @@
+     var rise = pelletRise(i, j, size, t);
+     if (rise > 0) {
+       var k = Math.min(1, rise / (0.5 * size));
+-      var sh = pelletShadowSprite(rad, k);
++      /* S45: numeric hot-cache lookup. The old path rebuilt `radius + ':' + lift` strings for
++       * every pellet every frame; warmSprites has already populated these exact quantised slots. */
++      var ri = Math.round(rad * 2), ki = Math.round(k * SHADOW_K_STEPS), sr = shadowCache[ri];
++      var sh = sr && sr[ki] ? sr[ki] : pelletShadowSprite(rad, k);
+       if (sh && sh.img) { ctx.drawImage(sh.img, x - sh.hw, y - sh.hh); }
+       else {                              /* no sprite yet (or no document at all) -- the original path */
+         ctx.save();
+@@ -561,7 +566,8 @@
+     var a = power ? PELLET_ART.power : PELLET_ART.dot;
+     if (a.ready) {
+       /* the sprite, scaled so its ball is exactly `rad`, its ball centre on (x, cy) */
+-      var sp2 = pelletSprite(a, rad);
++      var pri = Math.round(rad * 2), pk = a === PELLET_ART.power ? 1 : 0, pr = pelletCache[pk];
++      var sp2 = pr && pr[pri] ? pr[pri] : pelletSprite(a, rad);
+       if (sp2 && sp2.img) { ctx.drawImage(sp2.img, x - a.cx * sp2.w, cy - a.cy * sp2.h); return; }
+       var k = rad / a.ballR;
+       var w = a.img.naturalWidth * k, h = a.img.naturalHeight * k;

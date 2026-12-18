@@ -1,0 +1,140 @@
+{
+ "case": "desk-bl-normal",
+ "variant": "orig",
+ "field_dev": [
+  341,
+  256
+ ],
+ "final_ge7": 17636,
+ "final_ge7_and_body_ge7": 8176,
+ "final_ge7_body_lt7": 9460,
+ "final_ge7_body_lt7_muzzle_ge7": 9413,
+ "final_ge7_neither_layer_ge7": 47,
+ "body_ge7": 8177,
+ "muzzle_ge7": 10095,
+ "share_of_field_pct": {
+  "final_ge7": 20.2,
+  "body_ge7": 9.37,
+  "muzzle_ge7": 11.56
+ },
+ "areaEscape_pct (concurrent, per layer)": {
+  "final": 16.004,
+  "body": 7.546,
+  "muzzle": 9.546
+ },
+ "max": {
+  "final": 32,
+  "body": 32,
+  "muzzle": 25
+ },
+ "pool": {
+  "final@4": {
+   "Bdev": 4,
+   "maxGen": 23,
+   "maxRed": 9,
+   "blocksGe7": 1079,
+   "blocks": 5402,
+   "areaGe7Pct": 19.776
+  },
+  "body@4": {
+   "Bdev": 4,
+   "maxGen": 23,
+   "maxRed": 0,
+   "blocksGe7": 486,
+   "blocks": 5402,
+   "areaGe7Pct": 8.908
+  },
+  "muzzle@4": {
+   "Bdev": 4,
+   "maxGen": 19,
+   "maxRed": 9,
+   "blocksGe7": 631,
+   "blocks": 5402,
+   "areaGe7Pct": 11.565
+  },
+  "final@8": {
+   "Bdev": 8,
+   "maxGen": 19,
+   "maxRed": 7,
+   "blocksGe7": 256,
+   "blocks": 1332,
+   "areaGe7Pct": 18.768
+  },
+  "body@8": {
+   "Bdev": 8,
+   "maxGen": 13,
+   "maxRed": 0,
+   "blocksGe7": 103,
+   "blocks": 1332,
+   "areaGe7Pct": 7.551
+  },
+  "muzzle@8": {
+   "Bdev": 8,
+   "maxGen": 19,
+   "maxRed": 7,
+   "blocksGe7": 160,
+   "blocks": 1332,
+   "areaGe7Pct": 11.73
+  },
+  "final@16": {
+   "Bdev": 16,
+   "maxGen": 13,
+   "maxRed": 0,
+   "blocksGe7": 46,
+   "blocks": 324,
+   "areaGe7Pct": 13.49
+  },
+  "body@16": {
+   "Bdev": 16,
+   "maxGen": 7,
+   "maxRed": 0,
+   "blocksGe7": 10,
+   "blocks": 324,
+   "areaGe7Pct": 2.933
+  },
+  "muzzle@16": {
+   "Bdev": 16,
+   "maxGen": 13,
+   "maxRed": 0,
+   "blocksGe7": 36,
+   "blocks": 324,
+   "areaGe7Pct": 10.557
+  },
+  "final@32": {
+   "Bdev": 32,
+   "maxGen": 11,
+   "maxRed": 0,
+   "blocksGe7": 11,
+   "blocks": 81,
+   "areaGe7Pct": 12.903
+  },
+  "body@32": {
+   "Bdev": 32,
+   "maxGen": 4,
+   "maxRed": 0,
+   "blocksGe7": 0,
+   "blocks": 81,
+   "areaGe7Pct": 0
+  },
+  "muzzle@32": {
+   "Bdev": 32,
+   "maxGen": 11,
+   "maxRed": 0,
+   "blocksGe7": 10,
+   "blocks": 81,
+   "areaGe7Pct": 11.73
+  }
+ },
+ "moving_edge": {
+  "recoil_excursion_px": 20.93,
+  "body_ge7_within_exc_of_rest_edge_pct": 100.0,
+  "body_ge7_inside_rest_coverage_pct": 71.76,
+  "body_ge7_median_dist_to_rest_edge_px": 2.8,
+  "body_ge7_with_rest_gradient_ge_0.05_within_excursion_pct": 100.0,
+  "static_px_ge7 (outside coverage dilated by excursion)": 0
+ },
+ "coherence_median_corr_with_2px_neighbours": {
+  "body_ge7": 0.606,
+  "muzzle_ge7": 0.911
+ }
+}

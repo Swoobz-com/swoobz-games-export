@@ -1,0 +1,127 @@
+{
+ "wd": [],
+ "label": "before_d1env_2",
+ "sigs": [],
+ "firsts": [],
+ "url": "http://127.0.0.1:5482/boardxl.html?env=new",
+ "cpu": 1,
+ "rows": {
+  "idle": {
+   "frames": 163,
+   "p50": 17.6,
+   "p99": 70.3,
+   "worst": 105.8,
+   "over50": 2
+  },
+  "ALL": {
+   "frames": 1454,
+   "p50": 17.6,
+   "p99": 18.6,
+   "worst": 105.8,
+   "over50": 2
+  },
+  "run": {
+   "frames": 793,
+   "p50": 17.6,
+   "p99": 18.6,
+   "worst": 18.8,
+   "over50": 0
+  },
+  "ghost-strike": {
+   "frames": 124,
+   "p50": 17.6,
+   "p99": 18.5,
+   "worst": 18.7,
+   "over50": 0
+  },
+  "celebrate": {
+   "frames": 71,
+   "p50": 17.7,
+   "p99": 18.7,
+   "worst": 18.7,
+   "over50": 0
+  },
+  "settled": {
+   "frames": 125,
+   "p50": 17.6,
+   "p99": 18.4,
+   "worst": 18.5,
+   "over50": 0
+  },
+  "warden-approach": {
+   "frames": 39,
+   "p50": 17.8,
+   "p99": 18.5,
+   "worst": 18.5,
+   "over50": 0
+  },
+  "warden-search": {
+   "frames": 20,
+   "p50": 17.5,
+   "p99": 18.1,
+   "worst": 18.1,
+   "over50": 0
+  },
+  "warden-approach2": {
+   "frames": 39,
+   "p50": 17.6,
+   "p99": 18.4,
+   "worst": 18.4,
+   "over50": 0
+  },
+  "warden-lunge": {
+   "frames": 4,
+   "p50": 17.5,
+   "p99": 17.7,
+   "worst": 17.7,
+   "over50": 0
+  },
+  "warden-caught": {
+   "frames": 76,
+   "p50": 17.6,
+   "p99": 18.1,
+   "worst": 18.1,
+   "over50": 0
+  }
+ },
+ "spikes": [
+  {
+   "i": 54,
+   "ts": 4070.4,
+   "t0": 4072.3,
+   "tag": "idle",
+   "heap": 5308248,
+   "upd": 0.1,
+   "eupd": 0,
+   "bdraw": 0.3,
+   "eback": 1.6,
+   "marks": 0.4,
+   "emid": 0.1,
+   "pdraw": 0.1,
+   "efront": 0,
+   "dt": 70.3,
+   "heapPrev": 5739040
+  },
+  {
+   "i": 61,
+   "ts": 4246.6,
+   "t0": 4248.4,
+   "tag": "idle",
+   "heap": 5825561,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0.3,
+   "eback": 2.1,
+   "marks": 1,
+   "emid": 0,
+   "pdraw": 2.1,
+   "efront": 0.1,
+   "dt": 105.8,
+   "heapPrev": 5825561
+  }
+ ],
+ "longtasks": [],
+ "errs": [
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ]
+}

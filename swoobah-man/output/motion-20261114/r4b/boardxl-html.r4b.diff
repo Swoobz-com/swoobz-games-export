@@ -1,0 +1,71 @@
+--- C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/output/motion-20261114/r4b/boardxl.pre-r4b.html	2026-11-20 01:42:22.721019100 +0100
++++ boardxl.html	2026-11-20 01:55:49.163667000 +0100
+@@ -68,6 +68,9 @@
+   .bet button:disabled { opacity: .35; cursor: default; }
+   .bet button.go { border-color: #00f0ff; color: #00f0ff; }
+   .bet .amt { min-width: 84px; text-align: center; color: #ffd166; }
++  /* R4B: sound on/off. Off reads dim and struck through; on the phone it sits in the pad's free corner */
++  #sfxbtn[aria-pressed=false] { color: #6c6880; text-decoration: line-through; }
++  body.is-portrait #sfxbtn { position: fixed; left: 12px; bottom: 10px; z-index: 8; padding: 0 6px; }
+ 
+   /* R3B · FEEL. Press answers on pointer-down (.prs, set by a capture listener) and springs
+      back with a small overshoot. Transitions retarget from the live value, so a second
+@@ -225,11 +228,12 @@
+       <button id="bet-up" type="button" aria-label="raise bet">+</button>
+       <button id="go" class="go" type="button">PLAY</button>
+       <button id="helpbtn" type="button" aria-label="how to play">?</button>
++      <button id="sfxbtn" type="button" aria-pressed="true">SOUND</button>
+       <span class="legend" style="margin-left:14px">
+         <kbd>&larr;&uarr;&rarr;&darr;</kbd>/<kbd>WASD</kbd> walk &nbsp;·&nbsp;
+         <kbd>SPACE</kbd> bet &nbsp;·&nbsp;
+         <kbd>G</kbd> grid &nbsp;·&nbsp; <kbd>L</kbd> lava &nbsp;·&nbsp;
+-        <kbd>M</kbd> marks &nbsp;·&nbsp; <kbd>D</kbd> freeze drift &nbsp;·&nbsp;
++        <kbd>M</kbd> marks &nbsp;·&nbsp; <kbd>D</kbd> freeze drift &nbsp;·&nbsp; <kbd>N</kbd> sound &nbsp;·&nbsp;
+         walk onto the rope to cash out
+       </span>
+     </div>
+@@ -259,12 +263,14 @@
+ <script src="js/boardxl.js"></script>
+ <script src="js/xlplay.js"></script>
+ <script src="js/xlmobile.js"></script>
++<script src="js/xlsfx.js"></script>
+ <script>
+ (function () {
+   'use strict';
+   var B = window.SwoobahBoardXL;
+   var P = window.SwoobahXLPlay;
+   var M = window.SwoobahXLMobile;
++  var S = window.SwoobahXLSfx;   /* R4B sound (js/xlsfx.js); the page runs the same without it */
+   var canvas = document.getElementById('screen');
+   var ctx = canvas.getContext('2d');
+   var stage = document.getElementById('stage');
+@@ -361,6 +367,8 @@
+       /* Paint FIRST and decide afterwards, so the frame on which the round
+        * settles is the frame that is left on the screen. */
+       paint();
++      /* R4B: sound reads only P.cues(), after the paint, so a cue never leads its picture */
++      if (S) S.poll(dt);
+     } finally {
+       raf = live() ? requestAnimationFrame(tick) : 0;
+     }
+@@ -562,6 +570,12 @@
+   window.addEventListener('blur', release);
+ 
+   elGo.addEventListener('click', go);
++  /* R4B: one sound switch, button and N key; the choice is kept by js/xlsfx.js */
++  var elSfx = document.getElementById('sfxbtn');
++  function sfxFlip() { if (S) S.toggle(); elSfx.setAttribute('aria-pressed', String(!!S && S.on())); }
++  elSfx.hidden = !S;
++  elSfx.setAttribute('aria-pressed', String(!!S && S.on()));
++  elSfx.addEventListener('click', sfxFlip);
+   elUp.addEventListener('click', function () { stepWager(1); });
+   elDown.addEventListener('click', function () { stepWager(-1); });
+ 
+@@ -616,6 +630,7 @@
+     if (k === 'l') { showLava = !showLava; paint(); }
+     if (k === 'm') { showMarks = !showMarks; paint(); }
+     if (k === 'd') { frozen = !frozen; sync(); }
++    if (k === 'n') sfxFlip();
+     /* E: old board <-> env board, same clock, same frame (only when loaded with ?env=new) */
+     if (k === 'e' && ENV_ON && E && E.ready()) { envWant = !envNew; envNew = envWant; sync(); }
+   });

@@ -1,0 +1,6 @@
+#!/bin/bash
+export PATH="/c/Users/Erstr/tools/node-v24.22.1-win-x64:$PATH"
+cd "/c/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoob-keno/output/repo-port/p7b-evidence" || exit 1
+while [ ! -f logs/runall2.done ]; do sleep 2; done
+BEFORE=1 node running.mjs before-emulated > logs/contrast-before-emulated.log 2>&1
+echo ALLDONE > logs/runall3.done

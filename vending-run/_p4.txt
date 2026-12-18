@@ -1,0 +1,11 @@
+ let settled=false
+ for(let i=0;i<90;i++){await sleep(200)
+  if(await p.evaluate(()=>!!document.querySelector('.vend-collect'))){settled=true;break}
+  if(i>6){const s=await p.evaluate(()=>{const st=document.querySelector('.vend-stage')||document.body;const r=st.getBoundingClientRect();return{x:r.x+r.width*0.5,y:r.y+r.height*0.42}});await p.mouse.click(s.x,s.y)}}
+ await sleep(1500)
+ console.log('\n=== '+tag+'  settled='+settled)
+ for(const ph of ['ready','vending','settled']){const s=S[ph]
+  console.log('  '+ph.padEnd(8)+' cab='+s.cab+' flush='+s.flush+' ov='+s.ov)
+  if(s.under44.length)console.log('     UNDER44('+s.under44.length+'): '+s.under44.join(' | '))}
+}
+}finally{await b.close()}

@@ -1,0 +1,292 @@
+{
+ "mode": "software",
+ "at": "2026-11-07T00:40:28.596Z",
+ "gpuEvidence": {
+  "headless": true,
+  "featureStatus": {
+   "2d_canvas": "unavailable_software",
+   "direct_rendering_display_compositor": "disabled_off_ok",
+   "gpu_compositing": "disabled_software",
+   "multiple_raster_threads": "enabled_on",
+   "opengl": "disabled_off",
+   "rasterization": "disabled_software",
+   "skia_graphite": "disabled_off",
+   "trees_in_viz": "disabled_off",
+   "video_decode": "disabled_software",
+   "video_encode": "disabled_software",
+   "webgl": "unavailable_software",
+   "webgpu": "unavailable_software",
+   "webnn": "unavailable_software"
+  },
+  "device": {
+   "vendorString": "Google Inc. (Microsoft)",
+   "deviceString": "ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.26100.9818)",
+   "driverVendor": "SwANGLE"
+  },
+  "webgl": {
+   "renderer": "ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "vendor": "Google Inc. (Microsoft)"
+  },
+  "userAgentBrowser": "Chrome/158.0.8127.18",
+  "canvasIsHardware": false
+ },
+ "v7": {
+  "label": "v7 (AFFINE_EPS 1e-6)",
+  "md5": "worktree",
+  "step_0_to_1of64": {
+   "size": [
+    1568,
+    746,
+    1568,
+    746
+   ],
+   "full": {
+    "px": 1169728,
+    "anyDiff": 4848,
+    "over2": 71,
+    "max": 10,
+    "mean": 0.00483
+   },
+   "FN1": {
+    "px": 4284,
+    "anyDiff": 552,
+    "over2": 8,
+    "max": 10,
+    "mean": 0.14309
+   },
+   "FB": {
+    "px": 4624,
+    "anyDiff": 518,
+    "over2": 1,
+    "max": 3,
+    "mean": 0.11613
+   },
+   "S15": {
+    "px": 1804,
+    "anyDiff": 636,
+    "over2": 18,
+    "max": 4,
+    "mean": 0.41463
+   }
+  },
+  "step_1of64_to_2of64": {
+   "size": [
+    1568,
+    746,
+    1568,
+    746
+   ],
+   "full": {
+    "px": 1169728,
+    "anyDiff": 6595,
+    "over2": 96,
+    "max": 5,
+    "mean": 0.00641
+   },
+   "FN1": {
+    "px": 4284,
+    "anyDiff": 396,
+    "over2": 2,
+    "max": 3,
+    "mean": 0.09664
+   },
+   "FB": {
+    "px": 4624,
+    "anyDiff": 512,
+    "over2": 0,
+    "max": 2,
+    "mean": 0.11419
+   },
+   "S15": {
+    "px": 1804,
+    "anyDiff": 838,
+    "over2": 14,
+    "max": 4,
+    "mean": 0.5316
+   }
+  },
+  "repeat_0_vs_0": {
+   "size": [
+    1568,
+    746,
+    1568,
+    746
+   ],
+   "full": {
+    "px": 1169728,
+    "anyDiff": 0,
+    "over2": 0,
+    "max": 0,
+    "mean": 0
+   },
+   "FN1": {
+    "px": 4284,
+    "anyDiff": 0,
+    "over2": 0,
+    "max": 0,
+    "mean": 0
+   },
+   "FB": {
+    "px": 4624,
+    "anyDiff": 0,
+    "over2": 0,
+    "max": 0,
+    "mean": 0
+   },
+   "S15": {
+    "px": 1804,
+    "anyDiff": 0,
+    "over2": 0,
+    "max": 0,
+    "mean": 0
+   }
+  },
+  "errs": []
+ },
+ "controlEps0": {
+  "label": "control: v7 with AFFINE_EPS = 0",
+  "md5": "5b5c406e18b484079ad5854359378f33",
+  "step_0_to_1of64": {
+   "size": [
+    1568,
+    746,
+    1568,
+    746
+   ],
+   "full": {
+    "px": 1169728,
+    "anyDiff": 5648,
+    "over2": 529,
+    "max": 18,
+    "mean": 0.00779
+   },
+   "FN1": {
+    "px": 4284,
+    "anyDiff": 1062,
+    "over2": 352,
+    "max": 16,
+    "mean": 0.75467
+   },
+   "FB": {
+    "px": 4624,
+    "anyDiff": 807,
+    "over2": 115,
+    "max": 18,
+    "mean": 0.30017
+   },
+   "S15": {
+    "px": 1804,
+    "anyDiff": 637,
+    "over2": 18,
+    "max": 4,
+    "mean": 0.41519
+   }
+  },
+  "step_1of64_to_2of64": {
+   "size": [
+    1568,
+    746,
+    1568,
+    746
+   ],
+   "full": {
+    "px": 1169728,
+    "anyDiff": 6591,
+    "over2": 96,
+    "max": 5,
+    "mean": 0.00641
+   },
+   "FN1": {
+    "px": 4284,
+    "anyDiff": 394,
+    "over2": 2,
+    "max": 3,
+    "mean": 0.09617
+   },
+   "FB": {
+    "px": 4624,
+    "anyDiff": 510,
+    "over2": 0,
+    "max": 2,
+    "mean": 0.11375
+   },
+   "S15": {
+    "px": 1804,
+    "anyDiff": 838,
+    "over2": 14,
+    "max": 4,
+    "mean": 0.5316
+   }
+  },
+  "repeat_0_vs_0": {
+   "size": [
+    1568,
+    746,
+    1568,
+    746
+   ],
+   "full": {
+    "px": 1169728,
+    "anyDiff": 0,
+    "over2": 0,
+    "max": 0,
+    "mean": 0
+   },
+   "FN1": {
+    "px": 4284,
+    "anyDiff": 0,
+    "over2": 0,
+    "max": 0,
+    "mean": 0
+   },
+   "FB": {
+    "px": 4624,
+    "anyDiff": 0,
+    "over2": 0,
+    "max": 0,
+    "mean": 0
+   },
+   "S15": {
+    "px": 1804,
+    "anyDiff": 0,
+    "over2": 0,
+    "max": 0,
+    "mean": 0
+   }
+  },
+  "errs": []
+ },
+ "note": "step = 0 -> 1/64 of the load amplitude at the same motion phase; n = pixels over 2 levels in the ROI, max = largest channel step",
+ "summary": {
+  "v7_FN1": {
+   "n": 8,
+   "max": 10
+  },
+  "v7_FB": {
+   "n": 1,
+   "max": 3
+  },
+  "eps0_FN1": {
+   "n": 352,
+   "max": 16
+  },
+  "eps0_FB": {
+   "n": 115,
+   "max": 18
+  },
+  "v7_S15": {
+   "n": 18,
+   "max": 4
+  },
+  "eps0_S15": {
+   "n": 18,
+   "max": 4
+  },
+  "repeatability_0_vs_0": [
+   0,
+   0
+  ],
+  "v7StepAtMost2Levels": false,
+  "controlShowsTheStep": true
+ }
+}

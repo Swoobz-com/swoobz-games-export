@@ -1,0 +1,35 @@
+{
+ "port": "5482",
+ "viewport": "phone",
+ "mode": "practice",
+ "viewportSpec": {
+  "width": 390,
+  "height": 844,
+  "deviceScaleFactor": 3,
+  "isMobile": true,
+  "hasTouch": true
+ },
+ "boots": 1,
+ "badBoots": 1,
+ "pass": false,
+ "perBoot": [
+  {
+   "boot": 0,
+   "wire": 1157531,
+   "responses": 80,
+   "non200": [],
+   "failed": [],
+   "cerr": [
+    "Failed to find a valid digest in the 'integrity' attribute for resource 'http://127.0.0.1:5482/originals/keno/runtime/spine-canvas-4.3.13/spine-canvas.min.js' with computed SHA-384 integrity 'Q9p1qdgUgIPjFCq1ZcQR/aWfmFEJiZ15WNo8cZgrDYZhGycj5yOFCN9y12R9ia06'. The resource has been blocked."
+   ],
+   "perr": [],
+   "audio": 0,
+   "rig": "procedural",
+   "cur": "practice",
+   "loc": "about:srcdoc",
+   "chip": "Fair Check",
+   "lead": "Practice play has no server lock to check.",
+   "foot": "In USDC play the server locks the session before your first bet, and this sheet checks it after you close the session."
+  }
+ ]
+}

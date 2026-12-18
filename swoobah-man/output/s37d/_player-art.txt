@@ -1,0 +1,27 @@
+  _qa-player-art  ·  port 6008  ·  art {"player":true,"hunter":true,"loom":true,"ghosts":true,"rope":true,"pellets":true,"clips":true,"hunterClips":true,"loaded":4,"hunterLoaded":4,"loomLoaded":4,"ghostLoaded":16,"hunterClipLoaded":16,"ghostClips":true,"ghostClipLoaded":64,"all":true}
+  draw contract: radius 1.6479 cells · lift 0.32 · 24fps x 12 frames · bob 0 @ 2.6Hz · light #8e9ab4 @ 0 · shadow drop 1.18 (rx 0.62 ry 0.26) · canvas 1568x746 @ DPR 1.000
+  run U: from [1,27] · 27 squares · 20.92px squares
+  run D: from [1,18] · 10 squares · 18.15px squares
+  run L: from [10,27] · 10 squares · 20.77px squares
+  run R: from [1,27] · 40 squares · 20.92px squares
+  seed 11 · walked U D L R for 75 ticks each · 25/25/25/25 crops · parked 6
+  wrote 114 files · desktop.png 1568KB · board 85.0% inked
+  PASS  1a   not a flat disc: 3 luminance clusters on the body, every frame, every direction (separation >= 20.0 lit = 20 raw, the light compresses by 1.000)   U sep>=48.6 (48.6 raw-equivalent) mass>=0.124 · D sep>=53.1 (53.1 raw-equivalent) mass>=0.264 · L sep>=41.4 (41.4 raw-equivalent) mass>=0.161 · R sep>=41.3 (41.3 raw-equivalent) mass>=0.160
+  PASS  1b   the cyan visor-smile, STRICT (r<120,g>160,b>160), is in the D/L/R frames   U 0/25 frames, min 0 px, median 0 · D 25/25 frames, min 61 px, median 76 · L 25/25 frames, min 16 px, median 18 · R 25/25 frames, min 16 px, median 19
+  PASS  1c   the visor, LOOSE (r<150,g>140,b>140), is in the D/L/R frames   U 22/25 frames, min 0 px, median 6 · D 25/25 frames, min 75 px, median 91 · L 25/25 frames, min 24 px, median 31 · R 25/25 frames, min 26 px, median 31 · SHEET frame 0 strict/loose px: U 0/0 None D 320/345 [53, 255, 255] L 76/81 [55, 255, 255] R 76/81 [55, 255, 255]
+  PASS  2a   while walking, every consecutive pair of crops differs inside the box (mean |diff| > 0.5)   U min 10.79 mean 14.51 (sheet frames [0, 1, 2, 3, 4, 5]..) · D min 10.66 mean 15.00 (sheet frames [2, 3, 4, 5, 6, 7]..) · L min 13.24 mean 16.99 (sheet frames [4, 5, 6, 7, 8, 9]..) · R min 14.06 mean 17.05 (sheet frames [6, 7, 8, 9, 10, 11]..)
+  PASS  2b   parked, no input: the walk cycle does not run (sheet frame 0, not moving); only the breath moves the crops (mean |diff| < 5.0)   max 2.870 over 5 pairs · frame [0] · moving [False]
+  FAIL  3a   the L still and the MIRRORED R still are near-identical on the body (mean |diff| < 8)   mean |diff| 8.34 over 861 body px (box x 29..98) · facings L/R frame 0/0
+  PASS  3b   and the U still differs from the D still (mean |diff| > 8)   mean |diff| 57.03 over 1019 px
+  PASS  4a   the contact shadow SHOWS under the ball: >= 8% of the dropped ellipse (drop 1.18) is outside the body in every facing, and 2px clear of the body it takes >= 25% of the stone's luminance (nominal 42%) against the same pixels with the player two squares away   U 217 of 217 ellipse px outside the body (100%), 217 clear px read 18.6 vs 32.2 away = 42% darker · D 215 of 217 ellipse px outside the body (99%), 173 clear px read 18.1 vs 31.5 away = 43% darker · L 201 of 217 ellipse px outside the body (93%), 161 clear px read 17.8 vs 30.9 away = 42% darker · R 201 of 217 ellipse px outside the body (93%), 161 clear px read 18.2 vs 31.6 away = 42% darker
+  PASS  4b   and the same against the bare plate (player far off), every facing   U 18.6 vs 32.2 plate = 42% darker · D 18.1 vs 31.5 plate = 43% darker · L 17.8 vs 30.9 plate = 42% darker · R 18.2 vs 31.6 plate = 42% darker
+  PASS  6a   the ball can be SEEN: the gate's 1a metric off the files, WCAG contrast of the annulus ink vs the bare plate >= 2.0 in every facing, and >= 60%% of the hit disc changed   U ink rgb(178,113,74) vs plate rgb(78,47,63) 2.97:1, covers 92% of 673px · D ink rgb(121,133,115) vs plate rgb(78,47,63) 3.00:1, covers 86% of 673px · L ink rgb(158,99,68) vs plate rgb(78,47,63) 2.40:1, covers 88% of 673px · R ink rgb(157,103,71) vs plate rgb(78,47,63) 2.48:1, covers 89% of 673px
+  PASS  5a   every shot is > 20% lit on the game canvas   min 84.9% over 113 shots
+  PASS  5b   every PNG on disk is above its size floor (crops >= 12KB, desktop >= 700KB)   smallest crop 47KB · desktop 1568KB
+  PASS  5c   no page errors   clean
+
+  VERDICT  12 of 13 passed · RED: 3a
+
+  FILES
+    output/player-art/{U,D,L,R}-f01..f25.png · parked-f01..f06.png · still-{U,D,L,R,away,plate}.png · stills-quad.png
+    output/player-art/desktop.png · walk.gif · meta.json · REPORT.json · _analyse.py

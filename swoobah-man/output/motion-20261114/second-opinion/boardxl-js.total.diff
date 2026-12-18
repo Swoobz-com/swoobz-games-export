@@ -1,0 +1,119 @@
+--- C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/output/motion-20261114/r1/boardxl.pre.js	2026-11-14 23:42:00.095641600 +0100
++++ C:/Users/Erstr/swoobz-work/swoobah-env-world/swoobah-man/js/boardxl.js	2026-11-19 17:57:47.338171100 +0100
+@@ -284,10 +284,12 @@
+     /* the focus point at the middle of the window, then clamped so the plate can never leave a
+      * gap: an edge of the world is a hard stop, not a black band. An axis the plate is smaller
+      * than falls back to the centred contain-fit for that axis. */
++    /* S47: the FOLLOWED axis is carried at sub-pixel precision. Rounded, a camera that moves 0.4-1.6 px
++     * a frame steps 0,1,2,1,0 px and the world stutters under a smoothly walking thief (xlmobile.js). */
+     view.x = view.w <= cw ? Math.round((cw - view.w) / 2)
+-      : Math.round(Math.min(0, Math.max(cw - view.w, cw / 2 - CAM.fx * s)));
++      : Math.min(0, Math.max(cw - view.w, cw / 2 - CAM.fx * s));
+     view.y = view.h <= ch ? Math.round((ch - view.h) / 2)
+-      : Math.round(Math.min(0, Math.max(ch - view.h, ch / 2 - CAM.fy * s)));
++      : Math.min(0, Math.max(ch - view.h, ch / 2 - CAM.fy * s));
+     return view;
+   }
+ 
+@@ -944,18 +946,83 @@
+     }
+   }
+ 
++  /* r3a · PICKUP / RE-LIGHT / FLARE. `marksFx` is the play layer's paint-only stamp set (xlplay `fx`):
++   * pick[idx] eaten-at, lightAt board-refilled-at, flare [col,row,at] power pellet; all on its clock.
++   * An eaten pellet swells 1 -> FX_PICK_GROW and fades over FX_PICK_MS; a refilled board lights its
++   * pellets in cell order (row-major, no randomness); a power pellet sends one ring of light through the
++   * path lights around it. Reduced motion: plain fades, no swell, no ring. Value-blind (RG-C5). */
++  var marksFx = null;
++  var FX_PICK_MS = 110, FX_PICK_GROW = 0.4, FX_LIGHT_MS = 220, FX_LIGHT_FADE = 50, FX_LIGHT_START = 70;
++  var FX_FLARE_MS = 360, FX_FLARE_R = 6, FX_FLARE_W = 1.2;
++  function setMarksFx(o) { marksFx = o; }
++  function easeOut(u) { return 1 - (1 - u) * (1 - u) * (1 - u); }
++  function pelletFx(ctx, x, y, size, power, i, j, t, k, a, hole) {
++    if (a <= 0.004) return;
++    var cy = y - pelletRise(i, j, size, t);
++    ctx.save();
++    ctx.globalAlpha *= a;
++    // hole > 0: the eaten dot leaves as a RING; its centre is board from the eat on (the dot is gone)
++    if (hole > 0) { ctx.beginPath(); ctx.rect(x - size, cy - size, 2 * size, 2 * size); ctx.arc(x, cy, hole, 0, 6.2832, true); ctx.clip('evenodd'); }
++    if (k !== 1) { ctx.translate(x, cy); ctx.scale(k, k); ctx.translate(-x, -cy); }
++    pellet(ctx, x, y, size, power, i, j, t);
++    ctx.restore();
++  }
++  function drawFlare(ctx, now, rm) {
++    var f = marksFx && marksFx.flare, age = f ? now - f[2] : -1;
++    if (!(age >= 0 && age < FX_FLARE_MS)) return;
++    var u = age / FX_FLARE_MS, front = FX_FLARE_R * easeOut(Math.min(1, age / (FX_FLARE_MS * 0.8)));
++    ctx.save();
++    ctx.globalCompositeOperation = 'lighter';
++    for (var j = Math.max(0, f[1] - FX_FLARE_R); j <= Math.min(MOVE.rows - 1, f[1] + FX_FLARE_R); j++) {
++      for (var i = Math.max(0, f[0] - FX_FLARE_R); i <= Math.min(MOVE.cols - 1, f[0] + FX_FLARE_R); i++) {
++        if (!laneAt(i, j)) continue;
++        var d = Math.sqrt((i - f[0]) * (i - f[0]) + (j - f[1]) * (j - f[1]));
++        if (d > FX_FLARE_R) continue;
++        var e = rm ? (d <= 3 ? 1 : 0) : Math.exp(-(d - front) * (d - front) / FX_FLARE_W);
++        var a = 0.9 * (1 - u) * (1 - u) * e;
++        if (a < 0.02) continue;
++        var xy = cellToScreen(i, j), s = cellSize(i, j);
++        ctx.globalAlpha = a;
++        pathLight(ctx, xy[0], xy[1], Math.min(s[0], s[1]));
++      }
++    }
++    ctx.restore();
++  }
++
+   /** Lights first, then every pellet on top of them. */
+   function drawBoardMarks(ctx, t, eaten) {
+     var i, j, xy, s;
+     warmSprites();
+     drawPathLights(ctx);
++    var F = marksFx, now = F ? F.clock() : 0, rm = F ? !!F.rm : false;
++    var lt = F ? now - F.lightAt : -1, lighting = lt >= 0 && lt < FX_LIGHT_MS, N = MOVE.cols * MOVE.rows;
++    if (F) drawFlare(ctx, now, rm);
+     for (j = 0; j < MOVE.rows; j++) for (i = 0; i < MOVE.cols; i++) {
+       var d = pelletAt(i, j);
+       if (d !== 'o' && d !== 'O') continue;
+-      if (eaten && eaten[j * MOVE.cols + i]) continue;
++      var idx = j * MOVE.cols + i;
++      if (eaten && eaten[idx]) {
++        var pa = F ? now - F.pick[idx] : -1;
++        if (!(pa >= 0 && pa < FX_PICK_MS)) continue;
++        var pu = pa / FX_PICK_MS;
++        xy = cellToScreen(i, j); s = cellSize(i, j);
++        var pk = rm ? 1 : 1 + FX_PICK_GROW * easeOut(pu), ps = Math.min(s[0], s[1]);
++        pelletFx(ctx, xy[0], xy[1], ps, d === 'O', i, j, t, pk, 1 - pu * pu * (3 - 2 * pu), Math.max(2.6, (d === 'O' ? 0.30 : 0.14) * ps * pk * (0.55 + 0.35 * pu)));
++        continue;
++      }
+       xy = cellToScreen(i, j);
+       s = cellSize(i, j);
+       pellet(ctx, xy[0], xy[1], Math.min(s[0], s[1]), d === 'O', i, j, t);
++      // re-light = an additive glint sweeping in cell order ON TOP of the full pellet: never hides one
++      if (lighting && !rm) {
++        var w = (lt - FX_LIGHT_START - (FX_LIGHT_MS - FX_LIGHT_START - FX_LIGHT_FADE) * idx / N) / FX_LIGHT_FADE;
++        if (w > 0 && w < 1) {
++          var bw = Math.sin(Math.PI * w);
++          ctx.save(); ctx.globalCompositeOperation = 'lighter';
++          pelletFx(ctx, xy[0], xy[1], Math.min(s[0], s[1]), d === 'O', i, j, t, 1 + 0.25 * bw, 0.55 * bw, 0);
++          ctx.restore();
++        }
++      }
+     }
+   }
+ 
+@@ -968,6 +1035,7 @@
+     ctx.fillStyle = BEZEL;
+     ctx.fillRect(0, 0, cw, ch);
+     if (plateReady) {
++      if (marksFx && marksFx.warm) marksFx.warm(ctx);   // r3a: under the opaque plate (xlplay WARM)
+       ctx.imageSmoothingEnabled = true;
+       ctx.imageSmoothingQuality = 'high';
+       ctx.drawImage(plate, 0, 0, PLATE_W, PLATE_H, view.x, view.y, view.w, view.h);
+@@ -1216,7 +1284,7 @@
+     PLATE_SRC: PLATE_SRC, PLATE_W: PLATE_W, PLATE_H: PLATE_H,
+     CORNERS: CORNERS, MAP: MAP, MOVE: MOVE, LAVA: LAVA,
+     counts: MAP.counts, hash: MAP.hash,
+-    load: load, draw: draw, drawGrid: drawGrid, drawBoardMarks: drawBoardMarks,
++    load: load, draw: draw, drawGrid: drawGrid, drawBoardMarks: drawBoardMarks, setMarksFx: setMarksFx,
+     layout: layout, view: view, camera: camera,
+     /* S38c item 5 . the camera's own unwrapped clock and its schedule. camClock(0) is what
+      * window.pinDrift(0) calls, and it is what makes every gate see the un-drifted board. */

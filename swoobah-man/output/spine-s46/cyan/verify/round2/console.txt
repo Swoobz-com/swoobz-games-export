@@ -1,0 +1,192 @@
+front {
+  "bands": {
+    "hip_ground": {
+      "halfstroke_pctH": 2.578051340607323,
+      "fundamental_amp_pctH": 2.5801272289781036,
+      "lag_ms": 0.0,
+      "fit_rmse_pctH": 0.004858744602186469,
+      "max_step_pctH": 0.3301098531299608
+    },
+    "hip_silhouette_bottom": {
+      "halfstroke_pctH": 2.253427907542415,
+      "fundamental_amp_pctH": 2.256812934400286,
+      "lag_ms": 21.356770490869287,
+      "fit_rmse_pctH": 0.006775991692048681,
+      "max_step_pctH": 0.28680606801937203
+    },
+    "head_top30": {
+      "halfstroke_pctH": 1.454192098161646,
+      "fundamental_amp_pctH": 1.4518533676715186,
+      "lag_ms": 115.5769386596774,
+      "fit_rmse_pctH": 0.002846110820493128,
+      "max_step_pctH": 0.1822619963592792
+    },
+    "torso_between": {
+      "halfstroke_pctH": 1.5197045019957613,
+      "fundamental_amp_pctH": 1.5272223971721646,
+      "lag_ms": 103.69590845323518,
+      "fit_rmse_pctH": 0.0071440394525960705,
+      "max_step_pctH": 0.20072592162768566
+    },
+    "maker_hip": {
+      "halfstroke_pctH": 2.696865710696329,
+      "fundamental_amp_pctH": 2.699841415770322,
+      "lag_ms": -9.019501130519537,
+      "fit_rmse_pctH": 0.005151356338112967,
+      "max_step_pctH": 0.34122055006079993
+    },
+    "maker_torso": {
+      "halfstroke_pctH": 2.134943832895254,
+      "fundamental_amp_pctH": 2.1402853684926693,
+      "lag_ms": 32.04072356034223,
+      "fit_rmse_pctH": 0.008568574734312238,
+      "max_step_pctH": 0.27295524326157444
+    },
+    "maker_crown": {
+      "halfstroke_pctH": 1.483157131450159,
+      "fundamental_amp_pctH": 1.4758241854219132,
+      "lag_ms": 113.53278312328531,
+      "fit_rmse_pctH": 0.00391537998014772,
+      "max_step_pctH": 0.18703375045778456
+    }
+  },
+  "head_lag_silhouette_anchor_ms": 94.22016816880823,
+  "head_lag_maker_hip_ms": 124.59643979019694,
+  "period_fit_s": 1.7004053120970817,
+  "contour_max_step_pctH": 0.45194982119543664,
+  "binary_source_contour_max_step_pctH": 0.8888888888888888,
+  "maker_render_delta_max": 0,
+  "iou": {
+    "1": 1.0,
+    "128": 0.9996786896004812,
+    "250": 0.9479779891043322
+  }
+}
+side {
+  "bands": {
+    "hip_ground": {
+      "halfstroke_pctH": 2.578051340607323,
+      "fundamental_amp_pctH": 2.5801272289781036,
+      "lag_ms": 0.0,
+      "fit_rmse_pctH": 0.004858744602186469,
+      "max_step_pctH": 0.3301098531299608
+    },
+    "hip_silhouette_bottom": {
+      "halfstroke_pctH": 2.253427907542415,
+      "fundamental_amp_pctH": 2.256812934400286,
+      "lag_ms": 21.356770490869287,
+      "fit_rmse_pctH": 0.006775991692048681,
+      "max_step_pctH": 0.28680606801937203
+    },
+    "head_top30": {
+      "halfstroke_pctH": 1.454192098161646,
+      "fundamental_amp_pctH": 1.4518533676715186,
+      "lag_ms": 115.5769386596774,
+      "fit_rmse_pctH": 0.002846110820493128,
+      "max_step_pctH": 0.1822619963592792
+    },
+    "torso_between": {
+      "halfstroke_pctH": 1.5197045019957613,
+      "fundamental_amp_pctH": 1.5272223971721646,
+      "lag_ms": 103.69590845323518,
+      "fit_rmse_pctH": 0.0071440394525960705,
+      "max_step_pctH": 0.20072592162768566
+    },
+    "maker_hip": {
+      "halfstroke_pctH": 2.696865710696329,
+      "fundamental_amp_pctH": 2.699841415770322,
+      "lag_ms": -9.019501130519537,
+      "fit_rmse_pctH": 0.005151356338112967,
+      "max_step_pctH": 0.34122055006079993
+    },
+    "maker_torso": {
+      "halfstroke_pctH": 2.134943832895254,
+      "fundamental_amp_pctH": 2.1402853684926693,
+      "lag_ms": 32.04072356034223,
+      "fit_rmse_pctH": 0.008568574734312238,
+      "max_step_pctH": 0.27295524326157444
+    },
+    "maker_crown": {
+      "halfstroke_pctH": 1.483157131450159,
+      "fundamental_amp_pctH": 1.4758241854219132,
+      "lag_ms": 113.53278312328531,
+      "fit_rmse_pctH": 0.00391537998014772,
+      "max_step_pctH": 0.18703375045778456
+    }
+  },
+  "head_lag_silhouette_anchor_ms": 94.22016816880823,
+  "head_lag_maker_hip_ms": 124.59643979019694,
+  "period_fit_s": 1.7004053120970817,
+  "contour_max_step_pctH": 0.45194982119543664,
+  "binary_source_contour_max_step_pctH": 0.8888888888888888,
+  "maker_render_delta_max": 0,
+  "iou": {
+    "1": 1.0,
+    "128": 0.9996786896004812,
+    "250": 0.9478682090760638
+  }
+}
+back {
+  "bands": {
+    "hip_ground": {
+      "halfstroke_pctH": 2.578051340607323,
+      "fundamental_amp_pctH": 2.5801272289781036,
+      "lag_ms": 0.0,
+      "fit_rmse_pctH": 0.004858744602186469,
+      "max_step_pctH": 0.3301098531299608
+    },
+    "hip_silhouette_bottom": {
+      "halfstroke_pctH": 2.253427907542415,
+      "fundamental_amp_pctH": 2.256812934400286,
+      "lag_ms": 21.356770490869287,
+      "fit_rmse_pctH": 0.006775991692048681,
+      "max_step_pctH": 0.28680606801937203
+    },
+    "head_top30": {
+      "halfstroke_pctH": 1.454192098161646,
+      "fundamental_amp_pctH": 1.4518533676715186,
+      "lag_ms": 115.5769386596774,
+      "fit_rmse_pctH": 0.002846110820493128,
+      "max_step_pctH": 0.1822619963592792
+    },
+    "torso_between": {
+      "halfstroke_pctH": 1.5197045019957613,
+      "fundamental_amp_pctH": 1.5272223971721646,
+      "lag_ms": 103.69590845323518,
+      "fit_rmse_pctH": 0.0071440394525960705,
+      "max_step_pctH": 0.20072592162768566
+    },
+    "maker_hip": {
+      "halfstroke_pctH": 2.696865710696329,
+      "fundamental_amp_pctH": 2.699841415770322,
+      "lag_ms": -9.019501130519537,
+      "fit_rmse_pctH": 0.005151356338112967,
+      "max_step_pctH": 0.34122055006079993
+    },
+    "maker_torso": {
+      "halfstroke_pctH": 2.134943832895254,
+      "fundamental_amp_pctH": 2.1402853684926693,
+      "lag_ms": 32.04072356034223,
+      "fit_rmse_pctH": 0.008568574734312238,
+      "max_step_pctH": 0.27295524326157444
+    },
+    "maker_crown": {
+      "halfstroke_pctH": 1.483157131450159,
+      "fundamental_amp_pctH": 1.4758241854219132,
+      "lag_ms": 113.53278312328531,
+      "fit_rmse_pctH": 0.00391537998014772,
+      "max_step_pctH": 0.18703375045778456
+    }
+  },
+  "head_lag_silhouette_anchor_ms": 94.22016816880823,
+  "head_lag_maker_hip_ms": 124.59643979019694,
+  "period_fit_s": 1.7004053120970817,
+  "contour_max_step_pctH": 0.45194982119543664,
+  "binary_source_contour_max_step_pctH": 0.8888888888888888,
+  "maker_render_delta_max": 0,
+  "iou": {
+    "1": 1.0,
+    "128": 0.9996786896004812,
+    "250": 0.9442729131502752
+  }
+}

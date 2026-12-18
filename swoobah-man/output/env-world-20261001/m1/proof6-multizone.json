@@ -1,0 +1,583 @@
+{
+ "at": "2026-11-07T00:38:23.716Z",
+ "note": "fake zone = zone-1 art moved by (-1700,500) plate px, served by interception; never shipped",
+ "cases": {
+  "A_single": {
+   "census": {
+    "ready": true,
+    "failed": null,
+    "zones": [
+     {
+      "id": "zone1",
+      "idx": 0,
+      "ready": true,
+      "failed": null,
+      "box": [
+       1790,
+       56,
+       2440,
+       950
+      ],
+      "cacheBuilt": true,
+      "cacheKey": "5346x2984",
+      "layers": 30,
+      "pools": [
+       "P03",
+       "P10"
+      ],
+      "events": [
+       {
+        "id": "E1",
+        "firstMs": 2300,
+        "periodMs": 9600,
+        "maxTotal": 4024
+       }
+      ],
+      "vents": [
+       "ST2"
+      ],
+      "transientMax": 13800,
+      "loadMs": 1224.6
+     }
+    ],
+    "layers": 30,
+    "surfaces": 112,
+    "totalMiB": 6.899,
+    "cacheKey": "5346x2984",
+    "builds": 1,
+    "evictions": 0,
+    "clock": {
+     "now": 470.7999999999997,
+     "mt": 8.45726167475507,
+     "tw": 1,
+     "amp": 0,
+     "lt": 1404.1999999999998,
+     "lw": 1,
+     "blocks": 0,
+     "pinned": null,
+     "reduced": false,
+     "transientMaxMs": 14000
+    },
+    "planner": {
+     "events": 1,
+     "scan": 96,
+     "minGapMs": 7881,
+     "pair": [
+      "zone1/E1",
+      "zone1/E1",
+      31992
+     ],
+     "minAllowedMs": 1000
+    },
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542"
+    ]
+   }
+  },
+  "B_two": {
+   "census": {
+    "ready": true,
+    "failed": null,
+    "zones": [
+     {
+      "id": "zone1",
+      "idx": 0,
+      "ready": true,
+      "failed": null,
+      "box": [
+       1790,
+       56,
+       2440,
+       950
+      ],
+      "cacheBuilt": true,
+      "cacheKey": "5346x2984",
+      "layers": 30,
+      "pools": [
+       "P03",
+       "P10"
+      ],
+      "events": [
+       {
+        "id": "E1",
+        "firstMs": 2300,
+        "periodMs": 9600,
+        "maxTotal": 4024
+       }
+      ],
+      "vents": [
+       "ST2"
+      ],
+      "transientMax": 13800,
+      "loadMs": 1916.6
+     },
+     {
+      "id": "fake2",
+      "idx": 1,
+      "ready": true,
+      "failed": null,
+      "box": [
+       90,
+       556,
+       740,
+       1450
+      ],
+      "cacheBuilt": true,
+      "cacheKey": "5346x2984",
+      "layers": 30,
+      "pools": [
+       "P03",
+       "P10"
+      ],
+      "events": [
+       {
+        "id": "E1",
+        "firstMs": 4000,
+        "periodMs": 9600,
+        "maxTotal": 4024
+       }
+      ],
+      "vents": [
+       "ST2"
+      ],
+      "transientMax": 13800,
+      "loadMs": 1793.6
+     }
+    ],
+    "layers": 60,
+    "surfaces": 219,
+    "totalMiB": 13.538,
+    "cacheKey": "5346x2984",
+    "builds": 2,
+    "evictions": 0,
+    "clock": {
+     "now": 887.5,
+     "mt": 50.43655709057729,
+     "tw": 1,
+     "amp": 0,
+     "lt": 333.39999999999964,
+     "lw": 1,
+     "blocks": 0,
+     "pinned": null,
+     "reduced": false,
+     "transientMaxMs": 14000
+    },
+    "planner": {
+     "events": 2,
+     "scan": 96,
+     "minGapMs": 1700,
+     "pair": [
+      "zone1/E1",
+      "fake2/E1",
+      2872
+     ],
+     "minAllowedMs": 1000
+    },
+    "notes": [
+     "lane cut: 11 lane cells subtracted from the flow of 163,733",
+     "lane cut: 18 lane cells subtracted from the flow of 210,1042",
+     "flow exclude: 5 footprints subtracted from the flow of 210,1042",
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542"
+    ]
+   },
+   "errs": [],
+   "rows": [
+    {
+     "T": 0,
+     "zone1Roi_singleVsTwo": {
+      "px": 137144,
+      "anyDiff": 0,
+      "over2": 0,
+      "max": 0,
+      "mean": 0
+     },
+     "fakeRoi_singleVsTwo": {
+      "px": 137144,
+      "anyDiff": 53636,
+      "over2": 37282,
+      "max": 212,
+      "mean": 5.6371
+     },
+     "full": {
+      "px": 1169728,
+      "anyDiff": 55744,
+      "over2": 37693,
+      "max": 212,
+      "mean": 0.6703
+     }
+    },
+    {
+     "T": 2300,
+     "zone1Roi_singleVsTwo": {
+      "px": 137144,
+      "anyDiff": 0,
+      "over2": 0,
+      "max": 0,
+      "mean": 0
+     },
+     "fakeRoi_singleVsTwo": {
+      "px": 137144,
+      "anyDiff": 61469,
+      "over2": 40849,
+      "max": 212,
+      "mean": 5.94569
+     },
+     "full": {
+      "px": 1169728,
+      "anyDiff": 63624,
+      "over2": 41266,
+      "max": 212,
+      "mean": 0.70672
+     }
+    },
+    {
+     "T": 3300,
+     "zone1Roi_singleVsTwo": {
+      "px": 137144,
+      "anyDiff": 0,
+      "over2": 0,
+      "max": 0,
+      "mean": 0
+     },
+     "fakeRoi_singleVsTwo": {
+      "px": 137144,
+      "anyDiff": 61277,
+      "over2": 41103,
+      "max": 209,
+      "mean": 5.96326
+     },
+     "full": {
+      "px": 1169728,
+      "anyDiff": 63439,
+      "over2": 41533,
+      "max": 209,
+      "mean": 0.70927
+     }
+    },
+    {
+     "T": 5200,
+     "zone1Roi_singleVsTwo": {
+      "px": 137144,
+      "anyDiff": 0,
+      "over2": 0,
+      "max": 0,
+      "mean": 0
+     },
+     "fakeRoi_singleVsTwo": {
+      "px": 137144,
+      "anyDiff": 61653,
+      "over2": 41404,
+      "max": 211,
+      "mean": 6.12834
+     },
+     "full": {
+      "px": 1169728,
+      "anyDiff": 63818,
+      "over2": 41812,
+      "max": 211,
+      "mean": 0.72779
+     }
+    },
+    {
+     "T": 9000,
+     "zone1Roi_singleVsTwo": {
+      "px": 137144,
+      "anyDiff": 0,
+      "over2": 0,
+      "max": 0,
+      "mean": 0
+     },
+     "fakeRoi_singleVsTwo": {
+      "px": 137144,
+      "anyDiff": 61986,
+      "over2": 41320,
+      "max": 217,
+      "mean": 5.99322
+     },
+     "full": {
+      "px": 1169728,
+      "anyDiff": 64122,
+      "over2": 41747,
+      "max": 217,
+      "mean": 0.71265
+     }
+    },
+    {
+     "T": 12500,
+     "zone1Roi_singleVsTwo": {
+      "px": 137144,
+      "anyDiff": 0,
+      "over2": 0,
+      "max": 0,
+      "mean": 0
+     },
+     "fakeRoi_singleVsTwo": {
+      "px": 137144,
+      "anyDiff": 61503,
+      "over2": 41171,
+      "max": 219,
+      "mean": 5.98045
+     },
+     "full": {
+      "px": 1169728,
+      "anyDiff": 63623,
+      "over2": 41565,
+      "max": 219,
+      "mean": 0.70988
+     }
+    },
+    {
+     "T": 19000,
+     "zone1Roi_singleVsTwo": {
+      "px": 137144,
+      "anyDiff": 0,
+      "over2": 0,
+      "max": 0,
+      "mean": 0
+     },
+     "fakeRoi_singleVsTwo": {
+      "px": 137144,
+      "anyDiff": 60836,
+      "over2": 40965,
+      "max": 210,
+      "mean": 5.93134
+     },
+     "full": {
+      "px": 1169728,
+      "anyDiff": 62961,
+      "over2": 41368,
+      "max": 210,
+      "mean": 0.70441
+     }
+    }
+   ],
+   "zone1MaxAnyDiff": 0,
+   "fakeRoiMinAnyDiff": 53636,
+   "PASS": true,
+   "eventStaggerMs": [
+    2300,
+    4000
+   ],
+   "surfacesPerZone": null
+  },
+  "C_failClosed": {
+   "missingImage": {
+    "pageReady": true,
+    "zone1Ready": true,
+    "fake2Ready": false,
+    "fake2Failed": "assets/env-world/_m1fake/fake2/../../zone1/layers/NO-SUCH-IMAGE.png",
+    "nothingOfFake2Registered": true,
+    "layersTotal": 30,
+    "zone1RoiVsSingle_anyDiff": 0,
+    "consoleErrorForZone": [
+     "error: EnvWorld: zone fake2: could not load assets/env-world/_m1fake/fake2/../../zone1/layers/NO-SUCH-IMAGE.png; this zone stays on the old board (the other zones are not affected)"
+    ],
+    "fake2Surfaces": 0,
+    "PASS": true
+   },
+   "badPoolConfig": {
+    "pageReady": true,
+    "zone1Ready": true,
+    "fake2Ready": false,
+    "fake2Failed": "pool P03: rows.per must be a positive number",
+    "nothingOfFake2Registered": true,
+    "layersTotal": 30,
+    "zone1RoiVsSingle_anyDiff": 0,
+    "consoleErrorForZone": [
+     "error: EnvWorld: zone fake2: could not load pool P03: rows.per must be a positive number; this zone stays on the old board (the other zones are not affected)"
+    ],
+    "fake2Surfaces": 0,
+    "PASS": true
+   },
+   "noPoolConfig": {
+    "pageReady": true,
+    "zone1Ready": true,
+    "fake2Ready": false,
+    "fake2Failed": "no pools[] entry (flow config) for the lava mask P03",
+    "nothingOfFake2Registered": true,
+    "layersTotal": 30,
+    "zone1RoiVsSingle_anyDiff": 0,
+    "consoleErrorForZone": [
+     "error: EnvWorld: zone fake2: could not load no pools[] entry (flow config) for the lava mask P03; this zone stays on the old board (the other zones are not affected)"
+    ],
+    "fake2Surfaces": 0,
+    "PASS": true
+   },
+   "eventTooDense": {
+    "pageReady": true,
+    "zone1Ready": true,
+    "fake2Ready": false,
+    "fake2Failed": "event E1: its period leaves less rest than its longest run (4024 ms)",
+    "nothingOfFake2Registered": true,
+    "layersTotal": 30,
+    "zone1RoiVsSingle_anyDiff": 0,
+    "consoleErrorForZone": [
+     "error: EnvWorld: zone fake2: could not load event E1: its period leaves less rest than its longest run (4024 ms); this zone stays on the old board (the other zones are not affected)"
+    ],
+    "fake2Surfaces": 0,
+    "PASS": true
+   },
+   "badVent": {
+    "pageReady": true,
+    "zone1Ready": true,
+    "fake2Ready": false,
+    "fake2Failed": "vent ST2: clampX",
+    "nothingOfFake2Registered": true,
+    "layersTotal": 30,
+    "zone1RoiVsSingle_anyDiff": 0,
+    "consoleErrorForZone": [
+     "error: EnvWorld: zone fake2: could not load vent ST2: clampX; this zone stays on the old board (the other zones are not affected)"
+    ],
+    "fake2Surfaces": 0,
+    "PASS": true
+   },
+   "malformedSequence": {
+    "pageReady": true,
+    "zone1Ready": true,
+    "fake2Ready": false,
+    "fake2Failed": "bad baked sequence (sheet SN1: ring.count 20 != sheet.count 24)",
+    "nothingOfFake2Registered": true,
+    "layersTotal": 30,
+    "zone1RoiVsSingle_anyDiff": 0,
+    "consoleErrorForZone": [
+     "error: EnvWorld: zone fake2: could not load bad baked sequence (sheet SN1: ring.count 20 != sheet.count 24); this zone stays on the old board (the other zones are not affected)"
+    ],
+    "fake2Surfaces": 0,
+    "PASS": true
+   },
+   "manifest404": {
+    "pageReady": true,
+    "zone1Ready": true,
+    "fake2Ready": false,
+    "fake2Failed": "assets/env-world/_m1fake/fake2/manifest.json (HTTP 404)",
+    "layersTotal": 30,
+    "PASS": true
+   },
+   "manifestMalformedJson": {
+    "pageReady": true,
+    "zone1Ready": true,
+    "fake2Ready": false,
+    "fake2Failed": "assets/env-world/_m1fake/fake2/manifest.json (Expected property name or '}' in JSON at position 2 (line 1 column 3))",
+    "layersTotal": 30,
+    "PASS": true
+   }
+  },
+  "D_allFail": {
+   "onlyBrokenZone": {
+    "ready": false,
+    "failed": "no zone (fake2: assets/env-world/_m1fake/fake2/../../zone1/layers/NO-SUCH-IMAGE.png)",
+    "mode": "old",
+    "envReadyFn": false,
+    "PASS": true
+   },
+   "indexMissing": {
+    "ready": false,
+    "failed": "zones.json (HTTP 404)",
+    "mode": "old",
+    "envReadyFn": false,
+    "PASS": true
+   }
+  },
+  "E_emptyZone": {
+   "pageReady": true,
+   "empty4": {
+    "ready": true,
+    "failed": null,
+    "layers": 0,
+    "pools": [],
+    "cacheBuilt": true
+   },
+   "layersTotal": 30,
+   "PASS": true
+  },
+  "G_note": "F7 evidence in f7-transient-window.json",
+  "F_lazyPhone": {
+   "cellUsed": {
+    "cc": 1,
+    "rr": 21,
+    "d": 62.04469505107897
+   },
+   "near_zone1": [
+    {
+     "id": "zone1",
+     "cacheBuilt": true
+    },
+    {
+     "id": "fake2",
+     "cacheBuilt": false
+    }
+   ],
+   "atFakeZone": [
+    {
+     "id": "zone1",
+     "cacheBuilt": false
+    },
+    {
+     "id": "fake2",
+     "cacheBuilt": true
+    }
+   ],
+   "backAtZone1": [
+    {
+     "id": "zone1",
+     "cacheBuilt": true
+    },
+    {
+     "id": "fake2",
+     "cacheBuilt": false
+    }
+   ],
+   "MiB": [
+    26.947,
+    26.947,
+    26.947
+   ],
+   "evictions": [
+    1,
+    2,
+    3
+   ],
+   "builds": [
+    2,
+    3,
+    4
+   ],
+   "PASS": true
+  }
+ },
+ "F7": {
+  "zone1Only": {
+   "transientMaxMs": 14000,
+   "perZone": [
+    13800
+   ],
+   "expectedByHand": "max(longest event run 4024, bubble periods 12600 / 13800) + 200 = 14000",
+   "blocksKeptAfter16500msGap": 1
+  },
+  "withFakeZoneLongBubble": {
+   "transientMaxMs": 20200,
+   "perZone": [
+    13800,
+    20000
+   ],
+   "expectedByHand": "max(..., 20000) + 200 = 20200",
+   "blocksKeptAfter16500msGap": 2
+  },
+  "assertionCase": {
+   "forcedWindowMs": 1000,
+   "failed": "transient window 1000 ms is shorter than an event of zone zone1",
+   "ready": false,
+   "fired": true
+  },
+  "PASS": true
+ },
+ "summary": {
+  "checks": 14,
+  "failed": [],
+  "PASS": true
+ }
+}

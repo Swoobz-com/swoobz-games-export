@@ -1,0 +1,18 @@
+{"request":
+{"model":"jev-latest","state":{"task":"Offline motion preview of a lava board game environment: animate the painted lava inside pools (slow flow, different rhythm per pool, hotspots never brighten or blink), rare local spark/bubble one-shots, calm static lanes, plus a reduced-motion version; composite the approved thief+cyan sprite-sheet clips walking through dark lane / bright lava / crossing and an obsidian warden with thin-rim lava bounce; render deterministic clock-driven frames to MP4 for desktop and phone framing; measure motion-sickness and flash gates. Reuses an existing Python compositing pipeline built by the maker last session. Model fixed to claude-opus-5-5."},
+"questions":{"maker":{"type":"choice","instructions":"Which agent should BUILD the preview?","criteria":{
+"codotty":"builder/tool coder; built the existing offline compositing + grading pipeline for this board last session",
+"animotty":"animation/motion-flow director; reviews and tunes motion in running builds",
+"game-feel-engineer":"juice and micro-interactions implementation",
+"motion-director":"animation philosophy; what moves and why; bans particle slop"}},
+"judge":{"type":"choice","instructions":"Which agent should JUDGE whether the environment feels alive while the player and ghosts stay easy to follow (read-only)?","criteria":{
+"aliveness-director":"scores aliveness against the standard incl. motion-sickness safe elevation",
+"motion-director":"animation philosophy; bans particle slop and drifting fairy dust",
+"game-art-director":"lead art taste-keeper, judged the light comparison",
+"animotty":"in-game motion-flow director"}},
+"verifier":{"type":"choice","instructions":"Which agent should independently measure the motion gates (per-pool rhythm independence, no full-board pulse, hotspot never brighter than the still, flash/vestibular band, lane stillness, reduced-motion static, cast pixels = approved frames)?","criteria":{
+"verotty":"independent adversarial verifier; re-measures with its own instrument",
+"swoobz-accessibility-qa":"WCAG flash and reduced-motion QA",
+"gateotty":"Spine rig verifier"}}}}
+,"response":
+{"model":"jev-1.13.0","answers":{"maker":{"type":"choice","choice":"codotty","confidence":0.96,"probabilities":{"animotty":0.02,"motion-director":0.01,"codotty":0.96,"game-feel-engineer":0.01}},"judge":{"type":"choice","choice":"aliveness-director","confidence":0.92,"probabilities":{"animotty":0.04,"aliveness-director":0.94,"motion-director":0.02,"game-art-director":0.0}},"verifier":{"type":"choice","choice":"verotty","confidence":0.72,"probabilities":{"swoobz-accessibility-qa":0.17,"verotty":0.81,"gateotty":0.01}}},"usage":{"input_tokens":810,"output_tokens":166}},"note":"maker codotty 0.96, judge aliveness-director 0.94, verifier verotty 0.81; model fixed claude-opus-5-5 (user 2026-09-28/29)"}

@@ -1,0 +1,520 @@
+{
+ "made_by": "plateotty plates-v3 2026-09-24 (tools/cut34.py, cut_hoodtip.py, finalize_thief.py)",
+ "grade": "C-sunlit-form",
+ "plate_px_per_rig_unit": 9.018181818181818,
+ "mapping": "board = ((px - root_x) / K, (504 - py) / K); region x,y = image centre - bone world setup",
+ "skins": {
+  "front": {
+   "F_hood": {
+    "hood-34": {
+     "path": "front/hood-34",
+     "x": -0.1663,
+     "y": 12.256,
+     "scaleX": 0.110887,
+     "scaleY": 0.110887,
+     "width": 326,
+     "height": 308,
+     "bbox_plate_px": [
+      49,
+      5,
+      326,
+      308
+     ]
+    },
+    "hood-34-left": {
+     "path": "front/hood-34-left",
+     "x": -0.3327,
+     "y": 12.256,
+     "scaleX": 0.110887,
+     "scaleY": 0.110887,
+     "width": 325,
+     "height": 308,
+     "bbox_plate_px": [
+      48,
+      5,
+      325,
+      308
+     ]
+    }
+   },
+   "F_visor": {
+    "visor-34": {
+     "path": "front/visor-34",
+     "x": 6.5671,
+     "y": 0.1829,
+     "scaleX": 0.110887,
+     "scaleY": 0.110887,
+     "width": 174,
+     "height": 153,
+     "bbox_plate_px": [
+      174,
+      103,
+      174,
+      153
+     ]
+    },
+    "visor-34-left": {
+     "path": "front/visor-34-left",
+     "x": -4.3552,
+     "y": 0.1829,
+     "scaleX": 0.110887,
+     "scaleY": 0.110887,
+     "width": 173,
+     "height": 153,
+     "bbox_plate_px": [
+      76,
+      103,
+      173,
+      153
+     ]
+    }
+   },
+   "F_visor-clip": {
+    "visor-clip-34": {
+     "type": "clipping",
+     "end": "F_visor",
+     "vertexCount": 50,
+     "vertices": [
+      4.7681,
+      23.0675,
+      2.2177,
+      21.8478,
+      -1.4415,
+      19.5192,
+      -2.5504,
+      18.4103,
+      -3.5484,
+      16.9688,
+      -4.6573,
+      14.5292,
+      -5.1008,
+      13.1986,
+      -5.1008,
+      12.5333,
+      -5.3226,
+      12.3115,
+      -5.3226,
+      11.4244,
+      -5.9879,
+      9.9829,
+      -6.0988,
+      7.9869,
+      -6.3206,
+      7.7651,
+      -6.0988,
+      7.5433,
+      -6.3206,
+      7.3216,
+      -5.9879,
+      5.9909,
+      -6.0988,
+      5.4365,
+      -5.6552,
+      4.7712,
+      -5.4335,
+      4.8821,
+      -4.2137,
+      3.4405,
+      -2.7722,
+      2.4425,
+      -1.3306,
+      1.6663,
+      -0.7762,
+      1.6663,
+      -0.4435,
+      1.3337,
+      0.998,
+      1.1119,
+      1.3306,
+      0.7792,
+      9.2036,
+      0.7792,
+      10.2016,
+      1.2228,
+      12.5302,
+      3.3296,
+      11.9758,
+      3.7732,
+      12.1976,
+      3.995,
+      12.0867,
+      4.2167,
+      12.4194,
+      4.8821,
+      13.0847,
+      5.3256,
+      13.0847,
+      5.7692,
+      13.9718,
+      6.7671,
+      14.6371,
+      8.9849,
+      14.6371,
+      12.5333,
+      12.8629,
+      16.9688,
+      12.4194,
+      17.6341,
+      12.4194,
+      18.1885,
+      11.5323,
+      19.5192,
+      10.2016,
+      20.7389,
+      9.9798,
+      20.628,
+      9.0927,
+      21.5151,
+      8.871,
+      21.4042,
+      8.4274,
+      21.626,
+      7.6512,
+      22.4022,
+      7.2077,
+      22.4022,
+      5.6552,
+      23.0675
+     ],
+     "color": "ce3a3aff"
+    },
+    "visor-clip-34-left": {
+     "type": "clipping",
+     "end": "F_visor",
+     "vertexCount": 45,
+     "vertices": [
+      -5.9879,
+      23.0675,
+      -7.5403,
+      22.4022,
+      -7.7621,
+      22.5131,
+      -8.7601,
+      21.626,
+      -9.4254,
+      21.2933,
+      -9.6472,
+      21.4042,
+      -11.4214,
+      20.0736,
+      -12.6411,
+      18.5212,
+      -13.4173,
+      16.1925,
+      -13.9718,
+      15.3054,
+      -14.9698,
+      12.755,
+      -14.9698,
+      8.5413,
+      -14.0827,
+      6.1018,
+      -13.4173,
+      5.6583,
+      -12.5302,
+      4.2167,
+      -12.6411,
+      4.1058,
+      -12.4194,
+      3.7732,
+      -12.9738,
+      3.3296,
+      -10.8669,
+      1.3337,
+      -9.5363,
+      0.7792,
+      -1.7742,
+      0.7792,
+      -1.4415,
+      1.1119,
+      0.0,
+      1.3337,
+      0.3327,
+      1.6663,
+      0.8871,
+      1.6663,
+      2.3286,
+      2.4425,
+      3.7702,
+      3.4405,
+      4.9899,
+      4.8821,
+      5.2117,
+      4.7712,
+      5.6552,
+      5.4365,
+      5.6552,
+      6.7671,
+      5.877,
+      7.0998,
+      5.6552,
+      7.5433,
+      5.877,
+      7.7651,
+      5.6552,
+      7.9869,
+      5.6552,
+      9.3175,
+      4.879,
+      11.4244,
+      4.879,
+      12.2006,
+      4.2137,
+      14.5292,
+      3.3266,
+      16.5252,
+      1.996,
+      18.5212,
+      -0.1109,
+      20.2954,
+      -0.998,
+      20.628,
+      -2.5504,
+      21.7369,
+      -4.9899,
+      22.9567
+     ],
+     "color": "ce3a3aff"
+    }
+   }
+  },
+  "side": {
+   "S_hood": {
+    "hood-34": {
+     "path": "side/hood-34",
+     "x": -1.1109,
+     "y": 13.4183,
+     "scaleX": 0.110887,
+     "scaleY": 0.110887,
+     "width": 297,
+     "height": 263,
+     "bbox_plate_px": [
+      25,
+      8,
+      297,
+      263
+     ]
+    },
+    "hood": {
+     "path": "side/hood-notip",
+     "bbox_plate_px": [
+      32,
+      3,
+      289,
+      266
+     ],
+     "note": "re-point the EXISTING S_hood mesh (same bbox, same UV grid) to side/hood-notip.png when S_hood-tip is used; set its hood-tip weights to 0 (spec v3)"
+    }
+   },
+   "S_visor": {
+    "visor-34": {
+     "path": "side/visor-34",
+     "x": 2.6875,
+     "y": -1.0716,
+     "scaleX": 0.110887,
+     "scaleY": 0.110887,
+     "width": 83,
+     "height": 139,
+     "bbox_plate_px": [
+      40,
+      115,
+      83,
+      139
+     ]
+    }
+   },
+   "S_visor-clip": {
+    "visor-clip-34": {
+     "type": "clipping",
+     "end": "S_visor",
+     "vertexCount": 41,
+     "vertices": [
+      -11.6452,
+      20.4042,
+      -12.1996,
+      20.0716,
+      -12.4214,
+      19.5171,
+      -11.8669,
+      18.7409,
+      -13.752,
+      16.8558,
+      -14.1956,
+      15.9688,
+      -13.752,
+      15.5252,
+      -14.1956,
+      14.0837,
+      -14.5282,
+      13.751,
+      -14.9718,
+      13.751,
+      -15.3044,
+      12.753,
+      -15.5262,
+      10.6462,
+      -15.748,
+      10.3135,
+      -15.748,
+      7.874,
+      -15.3044,
+      7.2087,
+      -15.748,
+      6.6542,
+      -15.748,
+      5.1018,
+      -15.5262,
+      4.7692,
+      -15.5262,
+      4.1038,
+      -14.75,
+      2.7732,
+      -14.75,
+      2.4405,
+      -14.1956,
+      1.8861,
+      -14.0847,
+      0.999,
+      -13.3085,
+      0.4446,
+      -12.3105,
+      0.4446,
+      -11.4234,
+      0.001,
+      -10.869,
+      0.5554,
+      -8.9839,
+      1.4425,
+      -8.4294,
+      2.1079,
+      -6.877,
+      3.2167,
+      -6.9879,
+      3.4385,
+      -6.1008,
+      4.88,
+      -6.6552,
+      9.6482,
+      -6.5444,
+      10.6462,
+      -7.0988,
+      13.3075,
+      -7.5423,
+      13.9728,
+      -7.875,
+      15.3034,
+      -8.3185,
+      15.747,
+      -8.9839,
+      17.1885,
+      -10.869,
+      19.1845,
+      -11.2016,
+      19.9607
+     ],
+     "color": "ce3a3aff"
+    }
+   },
+   "S_hood-tip": {
+    "hood-tip": {
+     "path": "side/hood-tip",
+     "x": 2.7788,
+     "y": -2.3685,
+     "scaleX": 0.110887,
+     "scaleY": 0.110887,
+     "width": 73,
+     "height": 66,
+     "bbox_plate_px": [
+      240,
+      3,
+      73,
+      66
+     ]
+    }
+   }
+  }
+ },
+ "bones": {
+  "S_hood-tip": {
+   "parent": "S_hood",
+   "x": 7.5317,
+   "y": 27.2637,
+   "world_setup": [
+    8.5317,
+    54.2637
+   ],
+   "pivot_plate_px": [
+    251.44,
+    14.64
+   ],
+   "was": {
+    "x": 5,
+    "y": 18
+   }
+  }
+ },
+ "slots": {
+  "S_hood-tip": {
+   "bone": "S_hood-tip",
+   "attachment": "hood-tip",
+   "draw": "directly ABOVE S_hood (below S_visor-clip)"
+  }
+ },
+ "notes": [
+  "front hood-34 = head turned toward screen-RIGHT (want R); hood-34-left = toward screen-LEFT (want L), cut from the mirrored edit over the unmirrored collar, so no rig flip is needed",
+  "side hood-34 faces screen-left like the side skin; side R = the usual skin flip",
+  "hood-34 carries its own painted tip: hide S_hood-tip (stepped null) while hood-34 is shown (spec v3 LA-S-cam)",
+  "swap S_visor-clip / F_visor-clip to visor-clip-34[-left] on the same key as hood-34 and visor-34",
+  "moving the S_hood-tip bone to the new pivot WITHOUT zeroing the old S_hood mesh weights stretches the hood (seen in a test render): re-weight first",
+  "side cloak-L.png replaces proof-v1 side/cloak-L.png (same 343x317 canvas): the teardrop ghost under the near stub is painted out; rest changes only through the stub soft rim",
+  "the collar/lapel rows of every hood-34 are the current hood's own px (crossfade band in cut34 stats), so a stepped swap does not move the neck"
+ ],
+ "tip_cut": {
+  "P0": [
+   247.0,
+   9.0
+  ],
+  "P1": [
+   284.0,
+   56.0
+  ],
+  "ctrl": [
+   277.0,
+   12.0
+  ],
+  "pivot_plate_px": [
+   251.44,
+   14.64
+  ],
+  "feather_px": 10.0,
+  "tip_px_a255": 933,
+  "shoulder_fill_px": 351,
+  "lip_px": 1515
+ },
+ "name_map_spec_v3": {
+  "LA-S-cam": {
+   "S_hood": "hood-34",
+   "S_visor": "visor-34",
+   "S_visor-clip": "visor-clip-34",
+   "S_hood-tip": null
+  },
+  "LA-F-R": {
+   "F_hood": "hood-34",
+   "F_visor": "visor-34",
+   "F_visor-clip": "visor-clip-34"
+  },
+  "LA-F-L": {
+   "F_hood": "hood-34-left",
+   "F_visor": "visor-34-left",
+   "F_visor-clip": "visor-clip-34-left"
+  },
+  "LA-F-U": "same as LA-F-R (spec)",
+  "side walk with trailing tip": {
+   "S_hood": "hood (path side/hood-notip, weights to S_hood-tip = 0)",
+   "S_hood-tip": "hood-tip"
+  },
+  "side cloak (near stub ghost removed)": {
+   "S_cloak-L": "cloak-L (path side/cloak-L = plates-v3/thief/side/cloak-L.png, same size/UVs as proof-v1)"
+  }
+ }
+}

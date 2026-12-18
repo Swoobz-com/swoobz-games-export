@@ -1,0 +1,206 @@
+--- C:/Users/Erstr/swoobz-work/swoobah-env-world/swoobah-man/js/xlplay.js	2026-11-19 22:23:14.699390500 +0100
++++ C:/Users/Erstr/swoobz-work/scratch-r4a/swoobah-man/js/xlplay.js	2026-11-20 02:56:31.000943000 +0100
+@@ -4185,6 +4185,7 @@
+     switch (evt.type) {
+       case 'commit':
+         fxBreath();                     // r3a: paint only, snapshots the old round's last frame
++        cn.commit++;                    // r4a cue
+         resetWalker();
+         play.eaten = new Uint8Array(COLS * ROWS);
+         play.boardGen += 1;
+@@ -4213,6 +4214,7 @@
+         play.ropeCell = [evt.cell[0], evt.cell[1]];
+         play.ropeNeighbourCell = ropeNeighbourCellFor(play.ropeCell);
+         play.ropeDropAtMs = play.clockMs;   // the drop clip starts here (presentation clock, not wall time)
++        cn.rope++;                          // r4a cue
+         break;
+ 
+       case 'whole':
+@@ -4750,7 +4752,7 @@
+        * not consume a dot (SPEC-XL-ROUND section 0c). It cannot stall, because
+        * it draws nothing from the tape. */
+       RD.eatPowerPellet(round);
+-      play.eaten[idx] = 1;
++      play.eaten[idx] = 1; cn.power++;   // r4a cue
+       fx.pick[idx] = play.clockMs; fx.flare = [play.col, play.row, play.clockMs];   // r3a, paint only
+       play.stalled = false;
+       return true;
+@@ -4785,6 +4787,7 @@
+     }
+     play.stalled = false;
+     if (verb === 'ignored') return true; // the round is not running; nothing to eat
++    cn.dot++;                            // r4a: fake and real Buster dot alike
+     if (play.boardGen === gen) { play.eaten[idx] = 1; fx.pick[idx] = play.clockMs; }   // r3a: pickup stamp, paint only
+     return true;
+   }
+@@ -4886,6 +4889,7 @@
+     updateGhosts(dtMs);
+     var movingNow = !!play.dir && roundRunning();
+     if (movingNow !== play.wasMoving) { play.wasMoving = movingNow; play.moveEdgeMs = play.clockMs; }
++    impAfterUpdate();                     // r4a: paint/camera/cues only, after every logic write of this frame
+   }
+ 
+   /** True while something on this layer is moving. The page's frame loop asks
+@@ -5677,7 +5681,9 @@
+      * millisecond still wins, and the celebrate outranks the idle break so the thief never looks
+      * around while it is cashing out. */
+     var cheer = t - play.celebrateAtMs;
+-    if (cheer >= 0 && cheer < CLIP_MS) return { clip: 'celebrate', frame: clipFrame(PLAYER_CLIP_FRAMES.celebrate, cheer, CLIP_MS) };
++    // r4a: hold the first pose, then catch up
++    var ch = prefersReducedMotionXL() ? cheer : Math.max(0, cheer - CASH_HOLD_MS) * CLIP_MS / (CLIP_MS - CASH_HOLD_MS);
++    if (cheer >= 0 && cheer < CLIP_MS) return { clip: 'celebrate', frame: clipFrame(PLAYER_CLIP_FRAMES.celebrate, ch, CLIP_MS) };
+     var moving = !!play.dir && roundRunning();
+     if (!moving) {
+       var parked = t - play.moveEdgeMs;
+@@ -6335,6 +6341,8 @@
+       ctx.fillStyle = SIGN_TEXT_HOT;
+       ctx.fillText(SIGN_TEXT, 0, ty);
+     }
++    var fl = cashFlare();                 // r4a cash-out flare
++    if (fl > 0.004) { ctx.globalAlpha = fl; ctx.fillStyle = SIGN_TEXT_HOT; ctx.fillText(SIGN_TEXT, 0, ty); }
+     ctx.restore();
+   }
+ 
+@@ -6885,8 +6893,8 @@
+    *            body's centre, so the pose never moves the body.
+    *   RETURN   strike end -> +TIK_RETURN_MS: from the point it struck back to its own walking pose,
+    *            smoothstep; it stays drawn over the thief until their boxes part (ghostOnTop).
+-   * The contact SHADOW stays on the logical square through the chase; it travels with the body only
+-   * during the strike and the return, and lands back on the square with the return blend.
++   * The contact SHADOW stays on its square; in the strike it leans at most TIK_SH_REACH squares
++   * toward the body and is home when the strike ends. It never rides the body.
+    * prefers-reduced-motion: no coil or lunge pose; every position stays continuous. RG-C5: nothing
+    * here reads the stake, the meter or a win. */
+   var TIK_LAUNCH_T_MS = 70;
+@@ -7099,7 +7107,6 @@
+     if (rt0 >= 0 && rt0 < TIK_RETURN_MS && !striking && tr.retKey !== sk && tr.last) {
+       tr.retKey = sk; tr.retT0 = tr.lastT;
+       tr.ret = [tr.last[0], tr.last[1]];
+-      tr.retS = tr.lastS ? [tr.lastS[0], tr.lastS[1]] : [tr.last[0], tr.last[1]];
+       var vdt = tr.lastT - tr.prevT;
+       tr.retV = tr.prev && vdt > 0 && !rm ? [(tr.last[0] - tr.prev[0]) / vdt, (tr.last[1] - tr.prev[1]) / vdt] : [0, 0];
+       var rd = Math.sqrt((tr.ret[0] - oc[0]) * (tr.ret[0] - oc[0]) + (tr.ret[1] - oc[1]) * (tr.ret[1] - oc[1]));
+@@ -7736,6 +7743,61 @@
+     if (v > 0.004) { ctx.globalAlpha = v; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); }
+     ctx.restore();
+   }
++
++  /* r4a IMPACT + CUES: paint/camera only, value-blind; warden light is f(stage, h.t) (fake = real to the
++   * reveal); a cue rises on the frame the picture shows it. Reduced motion: no punch, no hold. */
++  var PUNCH_STRIKE = 0.012, PUNCH_CATCH = 0.02, PUNCH_CASH = 0.015, PUNCH_MS = 180, PUNCH_RISE_MS = 34, PUNCH_K = 7;
++  var CASH_HOLD_MS = 80, CASH_FLARE_MS = 300;
++  var WD_IN_MS = 240, WD_OUT_MS = 360, WD_CAUGHT_HOLD_MS = 500, WD_PATH = 0.5, WD_LANTERN = 0.6, WD_VIGNETTE = 0.32;
++  var cn = { commit: 0, dot: 0, power: 0, rope: 0, ropeLive: 0, cashout: 0, strike: 0, step: 0, search: 0, lunge: 0, caught: 0, withdraw: 0 }, cueN = {};
++  Object.keys(cn).forEach(function (k) { Object.defineProperty(cueN, k, { get: function () { return cn[k]; }, enumerable: true }); });
++  Object.freeze(cueN);   // read-only view
++  var imp = { at: -1e9, amp: 0, rise: 0, px: 0, py: 0, hit: -1e9, cheer: -1e9, h: null, st: '', foot: 0, live: false, d: 0, vg: null, vw: 0 };
++  function impKick(amp, rise) {
++    var v = B.view, p = screenPos();
++    if (v.scale) { imp.at = play.clockMs; imp.amp = amp; imp.rise = rise; imp.px = (p[0] - v.x) / v.scale; imp.py = (p[1] - v.y) / v.scale; }
++  }
++  function impPunch() {
++    var a = play.clockMs - imp.at, k = PUNCH_K * (a - imp.rise) / (PUNCH_MS - imp.rise);
++    if (!(a >= 0 && a < PUNCH_MS) || prefersReducedMotionXL()) return 1;
++    return 1 + imp.amp * (a < imp.rise ? Math.sin(a / imp.rise * Math.PI / 2) : (1 + k) * Math.exp(-k));
++  }
++  function wardenDim(h) {
++    var s = h && h.stage, W = h && h.withdrawSteps * HUNTER_STEP_MS;
++    return !h ? 0 : s === 'approach' ? smooth01(h.t / WD_IN_MS) : s === 'caught' ? 1 - smooth01((h.t - WD_CAUGHT_HOLD_MS) / WD_OUT_MS)
++      : s === 'withdraw' ? (W > 0 ? 1 - smooth01(h.t / Math.min(WD_OUT_MS, W)) : 0) : 1;
++  }
++  function impAfterUpdate() {
++    var h = play.hunter, st = h ? h.stage : '', ff;
++    if (play.hitAtMs !== imp.hit && (imp.hit = play.hitAtMs) > -1e8) { cn.strike++; impKick(PUNCH_STRIKE, PUNCH_RISE_MS); }
++    if (play.celebrateAtMs !== imp.cheer && (imp.cheer = play.celebrateAtMs) > -1e8) { cn.cashout++; impKick(PUNCH_CASH, PUNCH_RISE_MS); }
++    if (h !== imp.h || st !== imp.st) {
++      imp.h = h; imp.st = st; imp.foot = 0;
++      if (st === 'caught') impKick(PUNCH_CATCH, 0);
++      if (cn[st] !== undefined) cn[st]++;   // search, lunge, caught, withdraw
++    }
++    if (st === 'approach' || st === 'approach2' || st === 'withdraw') {   // footfall per walk cycle, from 0
++      ff = Math.floor(h.t / HUNTER_STEP_MS / HUNTER_WALK_CELLS_PER_CYCLE) + 1;
++      if (ff > imp.foot) { cn.step += ff - imp.foot; imp.foot = ff; }
++    }
++    ff = !!((play.hudHold || { ropeLive: RD.ropeIsLive(round) }).ropeLive && play.ropeCell);   // = hud(), as drawn
++    if (ff && !imp.live) cn.ropeLive++;
++    imp.live = ff; imp.d = wardenDim(h); fx.dimPath = imp.d * WD_PATH; fx.dimLantern = imp.d * WD_LANTERN;
++    if (B.camPunch) B.camPunch(impPunch(), imp.px, imp.py);
++  }
++  function drawVignette(ctx, a) {
++    var c = ctx.canvas, w = c.width, ht = c.height, r = Math.hypot(w, ht) / 2;
++    if (a <= 0.004) return;
++    if (imp.vw !== w + 'x' + ht) {
++      imp.vg = ctx.createRadialGradient(w / 2, ht / 2, r * 0.42, w / 2, ht / 2, r); imp.vw = w + 'x' + ht;
++      imp.vg.addColorStop(0, 'rgba(0,0,0,0)'); imp.vg.addColorStop(1, '#000');
++    }
++    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a; ctx.fillStyle = imp.vg; ctx.fillRect(0, 0, w, ht); ctx.restore();
++  }
++  function cashFlare() {
++    var a = play.clockMs - play.celebrateAtMs, u = Math.max(0, a - CASH_HOLD_MS) / (CASH_FLARE_MS - CASH_HOLD_MS);
++    return a >= 0 && a < CASH_FLARE_MS ? (1 - u) * (1 - u) : 0;
++  }
+   /* WARM (r3a hitch hunt): the first draw in a new paint state compiles a GPU pipeline, 70-160 ms in
+    * one frame (trace: r3a/BUILD-LOG). A hidden canvas does not warm the screen's pipelines, so the board
+    * calls fx.warm(ctx) on the SCREEN, between its bezel fill and the opaque plate that then covers it:
+@@ -7747,10 +7809,11 @@
+     if (warmStep > 6 || !playerArtReady()) return;
+     var cell = [SPAWN[0], SPAWN[1]], c = B.cellToScreen(cell[0], cell[1]), s = cellPx(cell[0], cell[1]), x = c[0], y = c[1], n = warmN, f;
+     var im = art.player[playerFacing()];
+-    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = n & 1 ? 0.5 : 1;
+-    if (warmStep < 6 && n >> 1 === 1) { g.translate(x, y); g.scale(1.1, 0.9); g.translate(-x, -y); }
+-    if (warmStep < 6 && n >> 1 === 2) { g.translate(x, y); g.rotate(0.1); g.translate(-x, -y); }
++    g.save();
+     try {
++      g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = n & 1 ? 0.5 : 1;
++      if (warmStep < 6 && n >> 1 === 1) { g.translate(x, y); g.scale(1.1, 0.9); g.translate(-x, -y); }
++      if (warmStep < 6 && n >> 1 === 2) { g.translate(x, y); g.rotate(0.1); g.translate(-x, -y); }
+       if (warmStep === 0) {
+         // the hunter's sheets first, at the 'high' quality he is drawn with
+         if (n === 0) { g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+@@ -7761,7 +7824,11 @@
+       }
+       else if (warmStep === 1) { drawSign(g, x, y, s, [0, -1], false, cell); drawSign(g, x, y, s, [0, -1], true, cell); }
+       else if (warmStep === 2) { drawAppendixGlow(g, x, y, s); drawRope(g, x, y, s, n > 2, [0, -1], cell); }
+-      else if (warmStep === 3) { for (f in HUNTER_LOOM_VISOR) drawVisorGlow(g, f, x, y - s, s, 1, 0); }
++      else if (warmStep === 3) {
++        // r4a: the vignette as drawn, under a whole-pixel (scissor) clip at the canvas centre (always on screen, under the plate)
++        if (!n) { g.save(); g.beginPath(); g.rect(g.canvas.width >> 1, g.canvas.height >> 1, 4, 4); g.clip(); drawVignette(g, 0.3); g.restore(); }
++        for (f in HUNTER_LOOM_VISOR) drawVisorGlow(g, f, x, y - s, s, 1, 0);
++      }
+       else if (warmStep === 4) {
+         g.lineWidth = 3; g.strokeStyle = 'rgba(255,160,60,.6)'; g.beginPath(); g.arc(x, y, s * 0.6, 0, TAU); g.stroke();
+         g.beginPath(); g.rect(x - s, y - s, s * 1.5, s * 2); g.clip(); g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(x - s, y - s, s, s);
+@@ -7777,8 +7844,7 @@
+         g.translate(x, y); g.scale(0.86, 0.86); if (n & 1) g.rotate(0.1); g.translate(-x, -y);
+         for (f in HUNTER_LOOM_VISOR) drawVisorGlow(g, f, x, y - s, s, [0.9, 0.3, 0][n >> 1], 0);
+       }
+-    } catch (e) { /* a warm draw is never worth an error */ }
+-    g.restore();
++    } catch (e) { /* a warm draw is never worth an error */ } finally { g.restore(); }
+     if (++warmN > 5) { warmN = 0; warmStep++; }
+   }
+   /* r3c: start WARM_AFTER_MS (wall time) after all art is in, not during load: slow warm frames there
+@@ -7812,6 +7878,7 @@
+         return;
+       }
+       var view = hud();
++      drawVignette(ctx, wardenDim(play.hunter) * WD_VIGNETTE);   // r4a
+       drawGhosts(ctx, 'idle');
+ 
+       if (play.ropeCell) {
+@@ -7973,10 +8040,13 @@
+     /* the wiring */
+     init: init, update: update, draw: draw, animating: animating,
+     eatenMask: function () { return play.eaten; },
+-    /* r3a, read-only: a warden is on screen (approach, lunge, caught, withdraw; fake and real alike) /
+-     * the 220 ms round-start breath is running. No side effects. */
++    /* r3a, read-only: a warden is walking or lunging (fake and real alike); false at 'caught' on purpose,
++     * the hunter stays drawn until the next round. / the 220 ms round-start breath is running. */
+     hunterBusy: function () { return !!play.hunter && play.hunter.stage !== 'caught'; },
+     breathBusy: function () { return breathAge() >= 0; },
++    /* r4a: sound cue counters, one frozen object */
++    cues: function () { return cueN; },
++    __imp: function () { return [impPunch(), imp.d, cashFlare()]; },
+     hud: hud, banner: function () { return play.banner; },
+     formatUnits: formatUnits,
+     setWant: setWant, startRound: startRound, setWager: setWager,

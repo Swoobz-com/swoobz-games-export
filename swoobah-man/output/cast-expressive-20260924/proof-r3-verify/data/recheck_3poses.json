@@ -1,0 +1,42 @@
+{
+ "how": "render p_<pid> of export/thief/thief-proof.json with stock pose() at t=0, 12 hi-res px per game px (unit 12*45/55 px per rig unit), no bone write; ground = (lowest row with composite alpha>=64) + 1 - root row, /12; islands = 8-connected components of alpha>=64 / >=128 other than the largest",
+ "poses": {
+  "ac02596daf30": {
+   "label": "celebrate f7 (side R)",
+   "skin": "side",
+   "below_a64_rows": 3,
+   "below_a64_px": 0.25,
+   "below_a128_rows": 3,
+   "islands_a64": [],
+   "islands_a128": 0,
+   "lift_zeroed_control_a64_px": 3.0833
+  },
+  "ffdc77359790": {
+   "label": "idle (worst ground, 4 rows)",
+   "skin": "front",
+   "below_a64_rows": 4,
+   "below_a64_px": 0.3333,
+   "below_a128_rows": 4,
+   "islands_a64": [],
+   "islands_a128": 0,
+   "lift_zeroed_control_a64_px": 0.5833
+  },
+  "317f6af6336d": {
+   "label": "walk L wf0 (S_stub-L halo speck)",
+   "skin": "side",
+   "below_a64_rows": 4,
+   "below_a64_px": 0.3333,
+   "below_a128_rows": 3,
+   "islands_a64": [
+    [
+     3,
+     0.0208,
+     1.4,
+     "S_stub-L"
+    ]
+   ],
+   "islands_a128": 0,
+   "lift_zeroed_control_a64_px": 0.3333
+  }
+ }
+}

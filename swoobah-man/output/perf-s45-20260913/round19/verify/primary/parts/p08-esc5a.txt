@@ -1,0 +1,31 @@
+ESC-5 A4 at saturation -> CRITERION DEFECT (mine: the 65 MiB line and the "0.64 MiB headroom" were read on
+  UNSATURATED arms of BOTH trees). Needs the user. Independent measurement, same session, 150 s arms,
+  harness a4c-vero.mjs (byte-identical to the builder copy), instrument = harness walk of real allocations
+  (strip canvases W x frames x H x 4 + settled late bitmaps W x H x 4), unit MiB (/1048576):
+    tree  arm      control  paints/s  growth last10  evicted/arm  2-figure MiB  6-fig proj MiB  valid
+    HEAD  p1 14:31Z  none     28.11     0.000 %        -            21.677       65.032          yes
+    r19   p1 14:35Z  none     33.57    -0.004 %        2008         23.997       71.992          yes (pair 1, parity 19 %)
+    r19   p2 14:41Z  none      2.29     0.000 %        0            12.814       38.443          INVALID (rAF stalled)
+    HEAD  p2 14:45Z  none     36.08     0.000 %        -            21.677       65.032          yes
+    r19   p3 15:16Z  none     42.12    -0.017 %        2206         23.993       71.980          yes (pair 2, parity 17 %)
+    r19   p4 15:23Z  none     49.05    -0.048 %        2667         23.987       71.960          yes (unpaired, 36 % vs HEAD p2)
+    r19   300 s      none     24.31     0.000 %        3727         23.995       71.986          INVALID (0 paints last 10 s)
+    HEAD  cA4        forcewant  -         -             -            -            -               INVALID (420 s launch timeout)
+  HEAD cross-check: the dispagree full-warm walk on LF HEAD (14:58Z) = 22730460 B in 364 strips, byte-equal
+  to both 150 s HEAD arms. r19 main arms: records 32580-260640 B in 2 strips; late 24891144-25130364 B in 4249-4312 bitmaps.
+  VERDICT A4 desktop-4x: RED on both legs (r19 71.96-71.99 > 65, and > same-session HEAD 65.032). And the
+  line is RED on the REFERENCE: HEAD saturated = 65.032 MiB > 65 by 0.032 MiB.
+  Builder 71.719 / 71.937 REPRODUCED (mine 71.960-71.992, +0.24-0.27 MiB, late-byte variance).
+  WHY r18 READ 55.4-55.6: my r18 arms were 50 s; r18 held 18.46-19.36 MiB with lateEvicted 0 (cache still
+  filling toward its 23.75 MiB cap), and the HEAD arms at 50 s held 331 of the 364 strips (63.437, still
+  warming). Both sides were unsaturated, so the "0.64 MiB below HEAD" headroom (62.8 vs 63.437) compared
+  two 50 s snapshots. The same window produced the derivation comment js/xlplay.js:2255-2258 ("0 evictions
+  in 2/2 arms, saturated at 20.932 MiB"), which is FALSE at 150 s. U3 does not catch HEAD: HEAD grows in
+  strip-sized steps and reads 0.000 % over its last 10 s at 50 s while 33 strips short.
+  SATURATION IS REACHED BY THE SHIPPED CONFIG: 3/3 valid r19 arms, control none, served ade7362d, 150 s,
+  2008-2667 evictions per arm; distinct demand at two figures 32.47-34.96 MiB in 150 s (35.46 at 300 s),
+  i.e. 35-48 % above the cap. No forcewant is needed (the builder cA4 71.937 adds nothing: the cap binds).
+  PROJECTION METHOD: a4c-vero.mjs:192, six-figure = two-figure observed x 3. Exact for r19 at saturation
+  because the late cap is linear in figures (js/xlplay.js:2338, 12 MiB x activeFigureCount - records): six
+  figures cap at 72.0 MiB - records. For HEAD it ASSUMES each added figure brings the same record set; no
+  six-figure cast exists (S41_GHOST_FIGURES = 2 figures, js/xlplay.js:1347), so that half is unmeasured.

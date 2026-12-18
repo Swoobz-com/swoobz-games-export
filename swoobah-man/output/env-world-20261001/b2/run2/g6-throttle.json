@@ -1,0 +1,97 @@
+{
+ "cond": {
+  "cpu": 4,
+  "latencyMs": 562.5,
+  "down": 180000,
+  "up": 84375
+ },
+ "loads": [
+  {
+   "ready": false,
+   "failed": "no zone (zone1: load timed out (nothing settled for 30000 ms, stage: zones); zone2: load timed out (nothing settled for 30000 ms, stage: zones))",
+   "loadMs": 0,
+   "zones": [
+    "zone1:false",
+    "zone2:false"
+   ],
+   "nProgress": 100,
+   "spanMs": 232191,
+   "maxGapMs": 133823,
+   "maxGapIndex": 5,
+   "top5": [
+    133823,
+    54266,
+    25283,
+    4856,
+    1436
+   ],
+   "notes": [],
+   "pageLoadMs": 237987,
+   "wallToReadyMs": 238026,
+   "nReq": 463,
+   "errs": [
+    "console: EnvWorld: zone zone1: could not load load timed out (nothing settled for 30000 ms, stage: zones); this zone stays on the old board (the other zones are not affected)",
+    "console: EnvWorld: zone zone2: could not load load timed out (nothing settled for 30000 ms, stage: zones); this zone stays on the old board (the other zones are not affected)",
+    "console: EnvWorld: could not load no zone (zone1: load timed out (nothing settled for 30000 ms, stage: zones); zone2: load timed out (nothing settled for 30000 ms, stage: zones)); staying on the old board"
+   ]
+  },
+  {
+   "ready": false,
+   "failed": "no zone (zone1: load timed out (nothing settled for 30000 ms, stage: zones); zone2: load timed out (nothing settled for 30000 ms, stage: zones))",
+   "loadMs": 0,
+   "zones": [
+    "zone1:false",
+    "zone2:false"
+   ],
+   "nProgress": 100,
+   "spanMs": 231858,
+   "maxGapMs": 133762,
+   "maxGapIndex": 5,
+   "top5": [
+    133762,
+    54063,
+    24855,
+    4893,
+    1481
+   ],
+   "notes": [],
+   "pageLoadMs": 237872,
+   "wallToReadyMs": 237957,
+   "nReq": 463,
+   "errs": [
+    "console: EnvWorld: zone zone1: could not load load timed out (nothing settled for 30000 ms, stage: zones); this zone stays on the old board (the other zones are not affected)",
+    "console: EnvWorld: zone zone2: could not load load timed out (nothing settled for 30000 ms, stage: zones); this zone stays on the old board (the other zones are not affected)",
+    "console: EnvWorld: could not load no zone (zone1: load timed out (nothing settled for 30000 ms, stage: zones); zone2: load timed out (nothing settled for 30000 ms, stage: zones)); staying on the old board"
+   ]
+  },
+  {
+   "ready": false,
+   "failed": "no zone (zone1: load timed out (nothing settled for 30000 ms, stage: zones); zone2: load timed out (nothing settled for 30000 ms, stage: zones))",
+   "loadMs": 0,
+   "zones": [
+    "zone1:false",
+    "zone2:false"
+   ],
+   "nProgress": 100,
+   "spanMs": 231944,
+   "maxGapMs": 133514,
+   "maxGapIndex": 5,
+   "top5": [
+    133514,
+    54094,
+    24932,
+    4856,
+    1752
+   ],
+   "notes": [],
+   "pageLoadMs": 238034,
+   "wallToReadyMs": 238136,
+   "nReq": 463,
+   "errs": [
+    "console: EnvWorld: zone zone1: could not load load timed out (nothing settled for 30000 ms, stage: zones); this zone stays on the old board (the other zones are not affected)",
+    "console: EnvWorld: zone zone2: could not load load timed out (nothing settled for 30000 ms, stage: zones); this zone stays on the old board (the other zones are not affected)",
+    "console: EnvWorld: could not load no zone (zone1: load timed out (nothing settled for 30000 ms, stage: zones); zone2: load timed out (nothing settled for 30000 ms, stage: zones)); staying on the old board"
+   ]
+  }
+ ]
+}

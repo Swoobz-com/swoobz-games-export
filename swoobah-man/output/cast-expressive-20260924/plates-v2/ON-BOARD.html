@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Swoobah Man cast - plates v2 on the real board</title>
+<style>
+ body{background:#17141c;color:#e8e3ea;font:15px/1.45 system-ui,Segoe UI,sans-serif;margin:24px;max-width:1400px}
+ h1{font-size:30px;margin:0 0 6px;line-height:1.15} h2{font-size:22px;margin:34px 0 6px;border-top:1px solid #3a3342;padding-top:18px} h3{font-size:16px;margin:18px 0 4px;color:#ffc9a0;font-weight:600}
+ p,li{color:#cfc7d4} .note{color:#9d93a6;font-size:13px}
+ img{image-rendering:pixelated;display:block;margin:6px 0 2px;border:1px solid #2c2633}
+ img.smooth{image-rendering:auto}
+ table{border-collapse:collapse;margin:8px 0;font-size:13px} td,th{border:1px solid #3a3342;padding:4px 8px;text-align:left} th{background:#241f2b}
+ .lab{display:flex;gap:0;font-size:12px;color:#b9aec2} .lab span{display:inline-block;text-align:center}
+ .pick{background:#2a2231;border:1px solid #5a4636;border-radius:6px;padding:8px 12px;margin:10px 0}
+</style></head><body>
+<h1>Plates v2: the thief's look and cyan's new eyes, on the real board</h1>
+<p class="note">plateotty, 2026-09-24. Every picture here is the actual board plate (<code>characterpacman/board-plate-XL.png</code>) at the in-game camera scale,
+using the engine's own numbers (js/boardxl.js cell geometry, js/xlplay.js PLAYER_ART_RADIUS_CELLS 1.6479 / GHOST_ART_RADIUS_CELLS 1.8889 / S41_TILE_BOARD_PX 27.5,
+assets/cast-s41/manifest.json board_px_tall 45). The camera is set so the thief is 45 px tall at the median lane cell, which is your board.
+Each row stands every option on the SAME cell, so the size and the light are identical. "1x" is what the screen shows; "3x" is the same picture enlarged (no resampling).
+Not drawn: the spotlight ring, the contact shadow, the lava bounce light and the breathing, because those come from the engine and are the same for every option.
+Spend for this task: $0.00. Nothing here was generated; see COSTS.md.</p>
+
+<h2>1. The thief: which orange?</h2>
+<p>Left to right: <b>live sheet (what the game shows today)</b> | <b>clay A (the approved plates)</b> | <b>A-warm</b> | <b>B-vivid</b> | <b>C-sunlit-form</b>.
+All three candidates keep the clay plates' shapes, pivots and alpha. They change only the colour, and every one has bright cyan eyes.</p>
+<h3>On a lane cell (col 13, row 7; the thief is 41.8 px tall here, the cell is 20.5 screen px)</h3>
+<img src="board/thief-lane-1x.png" alt="thief lane 1x"><img src="board/thief-lane-3x.png" alt="thief lane 3x">
+<h3>Next to lava (col 16, row 13; 45.1 px tall, 40 % lava around the cell)</h3>
+<img src="board/thief-lava-1x.png" alt="thief lava 1x"><img src="board/thief-lava-3x.png" alt="thief lava 3x">
+<h3>All views, large and at game size (lane stone behind)</h3>
+<img class="smooth" src="thief/contact-grades.png" alt="grade contact" width="1000">
+<table>
+<tr><th>front view, measured at 45 px</th><th>shadow L* (p10)</th><th>mid L* (p50)</th><th>light L* (p90)</th><th>ladder spread</th><th>orange chroma</th><th>blown (L*&gt;85)</th><th>eye core: L* / chroma / hue</th></tr>
+<tr><td>live sheet today</td><td>39.3</td><td>74.8</td><td>88.4</td><td>49.1</td><td>38.4</td><td><b>35.8 %</b></td><td>91 / 45 / (blown)</td></tr>
+<tr><td>clay A (approved)</td><td>39.1</td><td>49.2</td><td>58.7</td><td>19.6</td><td>50.1</td><td>2.3 %</td><td>87 / 27 / 179 (mint)</td></tr>
+<tr><td>A-warm</td><td>39.2</td><td>54.1</td><td>67.6</td><td>28.4</td><td>65.1</td><td>2.4 %</td><td>86 / 47 / 193</td></tr>
+<tr><td>B-vivid</td><td>39.5</td><td>55.1</td><td>69.9</td><td>30.4</td><td>74.0</td><td>2.3 %</td><td>84 / 47 / 198 (cyan)</td></tr>
+<tr><td>C-sunlit-form</td><td>38.6</td><td>52.1</td><td>73.0</td><td>34.4</td><td>72.2</td><td>2.5 %</td><td>84 / 47 / 198 (cyan)</td></tr>
+</table>
+<p class="note">No candidate pixel reaches a channel of 250 on the plate (the graded colours are gamut-held at 245). The remaining "blown" 2.3-2.5 % is the eye glow itself,
+the same share as the approved clay plates. At game size the live sheet has 36 % blown pixels. A-warm keeps the most of the clay feel. B-vivid is the most orange.
+C adds a top-down key light and deeper folds, so it has the clearest light-to-shadow ladder (34 L* instead of 20).</p>
+
+<h2>2. Cyan: old eyes vs new eyes (same board, same size)</h2>
+<p>Left to right: <b>OLD S46 eyes at rest</b> | <b>NEW eyes at rest (lid half closed, the same key as S46's idle)</b> | <b>NEW eyes open (lid 0)</b> |
+<b>NEW eyes eager (perk P2)</b> | <b>the live default cyan today (Blender ghost)</b>. The first four are at the current s41 size (45 board px).</p>
+<h3>On a lane cell</h3>
+<img src="board/cyan-eyes-lane-1x.png" alt="cyan eyes lane 1x"><img src="board/cyan-eyes-lane-3x.png" alt="cyan eyes lane 3x">
+<h3>Next to lava</h3>
+<img src="board/cyan-eyes-lava-1x.png" alt="cyan eyes lava 1x"><img src="board/cyan-eyes-lava-3x.png" alt="cyan eyes lava 3x">
+<h3>Close up: old | S46 idle | new open | new idle | new eager | new scan; then the lid from 0 to 1; then the side view and more poses</h3>
+<img class="smooth" src="cyan/contact-eyes.png" alt="cyan eyes contact" width="1296">
+<p class="note">The new eye is the S46 eye's width (10.9 game px) and taller (9.7 instead of 7.4). Its lower edge sits 0.7 px lower. The eye bones are where they were.
+The same lid keys still mean the same thing: the S46 idle (lid 0.5) still looks half-lidded, and lid 0 now opens the eye fully (openness 0.96 front, 0.89 side; S46 max 0.29).</p>
+
+<h2>3. Cyan: how big should he be? (you choose; nothing here picks it)</h2>
+<div class="pick">Heights are for the same cell as the thief. At the median lane cell (your board, thief = 45.0 px):
+<b>O1 current s41 size 36.2 px</b> (board_px_tall 45) &middot; <b>O2 the live Blender ghost's size 45.1 px</b> (front; the live ghost is 48.3 px from the side and 49.6 px from behind) &middot;
+<b>O3 peer of the thief 45.0 px</b> (board_px_tall 55.9). O2 and O3 differ by 0.05 px in the front view, so they look the same. They only differ in the side and back views, where the live ghost is 3-5 px taller.
+Each option is one number, <code>board_px_tall</code>, and each picture is drawn at exactly that number. Whoever wires the choice should keep it in that one field and check the drawn height against this table, so no export setting can change his size without anyone noticing.</div>
+<p>Left to right: <b>O1 s41 size</b> | <b>O2 live-ghost size</b> | <b>O3 peer-of-thief size</b> | <b>the thief (B-vivid) on the same cell</b>.</p>
+<h3>On a lane cell</h3>
+<img src="board/cyan-sizes-lane-1x.png" alt="cyan sizes lane 1x"><img src="board/cyan-sizes-lane-3x.png" alt="cyan sizes lane 3x">
+<h3>Next to lava</h3>
+<img src="board/cyan-sizes-lava-1x.png" alt="cyan sizes lava 1x"><img src="board/cyan-sizes-lava-3x.png" alt="cyan sizes lava 3x">
+<table>
+<tr><th>cell</th><th>screen cell px</th><th>thief</th><th>O1 s41</th><th>O2 live ghost (front)</th><th>O3 peer</th></tr>
+<tr><td>median lane cell (your board)</td><td>22.1</td><td>45.0</td><td>36.2</td><td>45.1</td><td>45.0</td></tr>
+<tr><td>lane cell col 13 row 7</td><td>20.5</td><td>41.8</td><td>33.6</td><td>41.8</td><td>41.8</td></tr>
+<tr><td>lava cell col 16 row 13</td><td>22.2</td><td>45.1</td><td>36.3</td><td>45.1</td><td>45.1</td></tr>
+</table>
+
+<h2>4. Repairs you will only see in motion</h2>
+<h3>Cyan: the hem no longer leaves a flat bottom (old | new; hem lift 3, 5, 7 px, then the T2 and B2 poses)</h3>
+<img class="smooth" src="cyan/contact-hem-skirt.png" alt="hem skirt" width="552">
+<p class="note">A new layer sits under the body and the hem. At rest it is completely hidden (0 pixels change). When the hem rises past 3 px, it shows the hem's own rim 3 px up, instead of a flat edge 29-31 px long.</p>
+<h3>Thief: stubs raised to 90, 140 and 180 degrees (rows: old, new; front L, front R, back L, back R)</h3>
+<img class="smooth" src="thief/contact-stubs-old-vs-new.png" alt="stubs" width="733">
+<h3>Thief: back hood tilted +10, -10 and +5 degrees (top: old; bottom: new)</h3>
+<img class="smooth" src="thief/contact-collar-old-vs-new.png" alt="collar" width="1130">
+<p class="note">Numbers for every gate are in GATES.md.</p>
+</body></html>

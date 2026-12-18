@@ -1,0 +1,253 @@
+{
+ "at": "2026-11-06T19:57:17.625Z",
+ "checks": {
+  "httpNon200": [
+   "HTTP 404 /favicon.ico"
+  ],
+  "jsErrorsAndRealConsoleErrors": [],
+  "onlyNon200IsFavicon": true,
+  "census": {
+   "ready": true,
+   "temporary": false,
+   "notes": [
+    "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+    "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+    "flow exclude: 5 footprints subtracted from the flow of 1910,542"
+   ],
+   "totalMiB": 6.899,
+   "byKindMiB": {
+    "clean-patch": 0.195,
+    "layer-stone": 0.019,
+    "layer-stem": 0.125,
+    "layer-cap": 0.098,
+    "layer-sheet": 0.422,
+    "layer-ring": 0.422,
+    "mask-alpha": 0.208,
+    "pool-native": 1.063,
+    "pool-inner": 0.831,
+    "pool-full": 0.831,
+    "static-layer": 1.223,
+    "sprite": 0.259,
+    "pool-surface": 0.252,
+    "pool-scratch": 0.252,
+    "pool-output": 0.252,
+    "halo": 0.087,
+    "group-canvas": 0.18,
+    "group-output": 0.18
+   },
+   "loadMs": 3315.3,
+   "buildMs": [
+    {
+     "what": "assemble (pools, masks, native crops)",
+     "ms": 83.8
+    },
+    {
+     "what": "cache 5346x2984",
+     "ms": 1.4
+    }
+   ],
+   "surfaces": 112
+  },
+  "censusSeparateFromS41": {
+   "envSurfaceIdsHaveNoS41Entries": true,
+   "envCensusIsItsOwnObject": true,
+   "s41Present": true
+  },
+  "zeroRafWhenPinnedIdle": {
+   "rafCalls": 0,
+   "pass": true
+  },
+  "envClockRunsWhenUnpinned": {
+   "rafCallsIn900ms": 190,
+   "envClockAdvancedMs": 921,
+   "pass": true
+  },
+  "pinnedRevisit": {
+   "t9000_first": "9ff5f1c921f83d98",
+   "t14000": "771aaa20f93f162f",
+   "t9000_again": "9ff5f1c921f83d98",
+   "sameTimeSamePixels": true,
+   "differentTimesDifferentPixels": true
+  },
+  "eKeyToggle": {
+   "modeBefore": "new",
+   "modeAfterE": "old",
+   "modeAfterEE": "new",
+   "oldPixelsDifferFromNew": true,
+   "newPixelsRestored": true
+  },
+  "envSetApi": {
+   "old": "old",
+   "new": "new"
+  },
+  "flowMotionVisibleAndControl": {
+   "flowOn_t7000_vs_t9500_differ": true,
+   "flowOff_t7000_vs_t9500_differ": false,
+   "controlFailsAsExpected": true
+  },
+  "stonesMoveAndControl": {
+   "stonesOn_t1000_vs_t5200_differ": true,
+   "stonesOff_identical_control": true
+  },
+  "evictOnLayoutChange": {
+   "keyBefore": "5346x2984",
+   "keyAfter": "4056x2264",
+   "evictionsBefore": 0,
+   "evictionsAfter": 1,
+   "buildsBefore": 1,
+   "buildsAfter": 2,
+   "surfacesBefore": 112,
+   "surfacesAfter": 112,
+   "MiBBefore": 6.899,
+   "MiBAfter": 6.388,
+   "afterRestoreKey": "5346x2984",
+   "afterRestoreEvictions": 2,
+   "afterRestoreSurfaces": 112
+  },
+  "eruptionVariety": {
+   "spread": {
+    "sparks": 320,
+    "sparksOnTheLateralLimit": 33,
+    "minNeighbourDxGapPlatePx": 7
+   },
+   "signatures": 7,
+   "adjacentEqualPairs": [],
+   "risePlatePx": [
+    77,
+    92.8
+   ],
+   "riseDesktopPx_at_0_4857": [
+    37.4,
+    45.1
+   ],
+   "riseDesktopPx_at_0_5508": [
+    42.4,
+    51.1
+   ],
+   "minStartGapMs": 7881,
+   "consecutiveEventsWithSameCount": 0,
+   "events": 60
+  },
+  "stoneRuling": {
+   "cobbleIdsPresentAsPoses": [],
+   "s15MaxAbsDy": 3.71818008694987,
+   "s15MaxAbsRotDeg": 10.796433482806707,
+   "sn1": {
+    "dy": 0,
+    "rotDeg": 0,
+    "baked": true
+   },
+   "layers": [
+    "SN1",
+    "S15"
+   ],
+   "flowExcludeNote": [
+    "flow exclude: 5 footprints subtracted from the flow of 1910,542"
+   ]
+  },
+  "noStaleFrameAfterResize": {
+   "staleBeforeResize": false,
+   "staleAfterResizeAndIdle": false,
+   "pass": true,
+   "cacheBuilds": 2,
+   "control_hookCut_staleAfterResize": true,
+   "controlFailsAsExpected": true
+  },
+  "setOptSeenAtSamePin": {
+   "glowOn": "2f2ed43871ff2314",
+   "glowOffSamePin": "3171e5825cb56af5",
+   "glowOnAgain": "2f2ed43871ff2314",
+   "pass": true
+  },
+  "unReduceDoesNotPop": {
+   "heldPicture": "76ad1b1db4d5abf9",
+   "rightAfterToggle": "76ad1b1db4d5abf9",
+   "after50ms": "76ad1b1db4d5abf9",
+   "after3s": "cd3351cf2d5058b1",
+   "motionPhaseAfter3s": 20331,
+   "noPop": true,
+   "motionBack": true
+  },
+  "malformedSheetFailsClosed": {
+   "cases": [
+    {
+     "variant": "ringShort",
+     "ready": false,
+     "mode": "old",
+     "nothingHalfRegistered": true,
+     "consoleErrors": [
+      "EnvWorld: bad baked sequence (sheet SN1: ring.count 20 != sheet.count 24); staying on the old board"
+     ]
+    },
+    {
+     "variant": "frameMissing",
+     "ready": false,
+     "mode": "old",
+     "nothingHalfRegistered": true,
+     "consoleErrors": [
+      "EnvWorld: could not load assets/env-world/zone1/layers/SN1-frames/frame_07.png; staying on the old board"
+     ]
+    },
+    {
+     "variant": "periodZero",
+     "ready": false,
+     "mode": "old",
+     "nothingHalfRegistered": true,
+     "consoleErrors": [
+      "EnvWorld: bad baked sequence (sheet SN1: period_ms <= 0); staying on the old board"
+     ]
+    },
+    {
+     "variant": "manifest404",
+     "ready": false,
+     "mode": "old",
+     "nothingHalfRegistered": true,
+     "consoleErrors": [
+      "EnvWorld: could not load manifest.json (HTTP 404); staying on the old board"
+     ]
+    },
+    {
+     "variant": "manifestAbort",
+     "ready": false,
+     "mode": "old",
+     "nothingHalfRegistered": true,
+     "consoleErrors": [
+      "EnvWorld: could not load manifest.json (network error); staying on the old board"
+     ]
+    }
+   ],
+   "pass": true
+  },
+  "twoLoadsSamePixels": {
+   "h1": "9845acea046b86e2",
+   "h2": "9845acea046b86e2",
+   "same": true
+  },
+  "reducedMotion": {
+   "reducedFlag": true,
+   "eventDrawnAtBurstTimeInRM": null,
+   "frozenAcrossTimes": true,
+   "hashes": [
+    "b9c16d1686248ab7",
+    "b9c16d1686248ab7",
+    "b9c16d1686248ab7"
+   ],
+   "baseWarmthKept_haloOnDiffersFromHaloOff": true,
+   "rafKeepsRunningForEnv": false,
+   "envClockAdvancedMsAfterUnpinUnderRM": 0,
+   "msgs": [],
+   "normalPageEventDrawnAtSameTime": {
+    "i": 0,
+    "n": 4,
+    "u": 1200,
+    "ub": 150
+   },
+   "normalPageDiffersFromRM": true
+  },
+  "defaultUrl": {
+   "envGlobals": "undefined/function/undefined",
+   "msgs": [],
+   "eKeyInert": "old"
+  }
+ }
+}

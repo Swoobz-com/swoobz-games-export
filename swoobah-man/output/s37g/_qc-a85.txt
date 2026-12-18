@@ -1,0 +1,121 @@
+
+=== PLATE REFERENCE (bare, no cast, same magnification) ===
+region   Lp50  Lmean     S    hue     a*     b* outlineL  grad90  b_top  b_bot  L_top  L_bot
+lane     0.28   0.32  0.63  353.8   39.0   19.2    0.173   0.077   12.2   26.2   29.2   34.7
+ruin     0.20   0.21  0.46  328.7   23.9   -3.0    0.122   0.062   -3.8   -2.1   17.1   21.4
+lava     0.32   0.35  0.66    0.3   42.1   26.7    0.180   0.077   26.4   26.9   35.0   37.0
+
+=== 1 · LIGHT DIRECTION  (Lab; sprite halves vs its own ring) ===
+subject          spr dL(T-B) ring dL(T-B) spr db(T-B) ring db(T-B) spr dL(L-R) ring dL(L-R)
+thief                 -17.23        -5.94       -6.73        18.10        1.89        -3.71
+warden-approach       -13.69        -6.68       -8.57       -13.55       -0.11         1.13
+warden-search           0.53        -2.48        2.51         8.99       -5.48         1.28
+warden-caught         -12.66        13.13        0.95        34.90       -6.66         5.29
+ghost-cyan              1.89         4.77       -2.51        21.06      -11.36        -7.59
+ghost-violet           12.90        -0.84       -0.44        -4.20       19.95         0.56
+ghost-pink              8.88        11.05       11.76        10.04       -4.71         5.81
+ghost-white            10.00        12.86       24.56         8.17        3.87        -0.90
+ghost-taunt-violet       15.67         0.36       -1.24        -4.83       25.76        -1.76
+rope-dead             -13.44        -2.08        5.39         0.64        2.68        -2.99
+rope-live              -0.36       -10.57       -0.36       -11.47        1.58        -1.81
+
+=== 2 · COLOUR CONTAMINATION  (sprite darkest quartile vs its ring) ===
+subject           dark a*  dark b*  ring a*  ring b*     da*     db*   darkhex   ringhex
+thief                30.1     36.9     29.6      5.7     0.5    31.2   #ab5a32   #783746
+warden-approach      10.5      7.3     27.0      2.5   -16.5     4.8   #311b17   #551e2e
+warden-search         2.1     -2.8     30.9      8.1   -28.8   -10.9   #110e14   #6f2b37
+warden-caught         2.2     -3.2     37.4     18.5   -35.2   -21.7   #100e14   #8f3433
+ghost-cyan            1.2     20.2     34.7      9.7   -33.5    10.6   #756646   #7d2d3a
+ghost-violet         31.2    -44.2     28.5      2.7     2.6   -46.9   #413185   #672c3c
+ghost-pink           37.5     24.8     39.4     21.3    -1.9     3.5   #9f4339   #7d1f20
+ghost-white          11.4      6.2     20.8     -2.5    -9.3     8.8   #896d69   #5c3444
+ghost-taunt-violet     31.9    -48.9     27.5      3.1     4.4   -52.0   #423591   #69303f
+rope-dead            25.8     36.6     18.8      0.4     7.0    36.2   #bf7347   #5b3640
+rope-live            21.0     10.8     24.7      2.0    -3.7     8.8   #693936   #572632
+
+=== 3 · EDGE  (sprite outline vs the plate's own outlines) ===
+subject           edgeL  bodyL plateOutlnL  deficit  rampPx  sprGrad plateGrad
+thief             0.605  0.648       0.193    0.413     6.0    0.180     0.132
+warden-approach   0.285  0.253       0.141    0.144     2.0    0.186     0.034
+warden-search     0.148  0.147       0.215   -0.066     4.0    0.191     0.079
+warden-caught     0.305  0.195       0.094    0.211     6.0    0.223     0.064
+ghost-cyan        0.489  0.483       0.135    0.353     4.0    0.165     0.085
+ghost-violet      0.487  0.550       0.193    0.295     4.0    0.198     0.080
+ghost-pink        0.496  0.523       0.204    0.292     4.0    0.157     0.113
+ghost-white       0.539  0.615       0.237    0.303     4.5    0.212     0.114
+ghost-taunt-violet  0.550  0.589       0.213    0.337     5.0    0.212     0.087
+rope-dead         0.651  0.672       0.196    0.455     5.0    0.177     0.098
+rope-live         0.492  0.493       0.114    0.379     4.0    0.213     0.120
+
+=== 4 · VALUE + SATURATION  (sprite vs its ring) ===
+subject           L p10  L p50  L p90     S | ring p50  ring S |   dL50     dS    hue
+thief              0.40   0.68   0.79  0.84 |     0.33    0.45 |   0.35   0.39   26.8
+warden-approach    0.14   0.22   0.39  0.42 |     0.23    0.48 |  -0.02  -0.06   14.6
+warden-search      0.06   0.09   0.26  0.16 |     0.29    0.48 |  -0.20  -0.31  300.0
+warden-caught      0.07   0.14   0.41  0.24 |     0.36    0.52 |  -0.23  -0.28  332.8
+ghost-cyan         0.36   0.46   0.67  0.30 |     0.33    0.50 |   0.13  -0.20   40.3
+ghost-violet       0.36   0.50   0.91  0.50 |     0.28    0.43 |   0.21   0.07  251.7
+ghost-pink         0.42   0.52   0.62  0.61 |     0.25    0.72 |   0.27  -0.11    9.8
+ghost-white        0.46   0.59   0.80  0.45 |     0.21    0.41 |   0.38   0.03   21.4
+ghost-taunt-violet   0.38   0.55   0.93  0.51 |     0.29    0.42 |   0.26   0.09  252.4
+rope-dead          0.50   0.67   0.85  0.80 |     0.26    0.31 |   0.41   0.49   31.2
+rope-live          0.28   0.54   0.63  0.53 |     0.20    0.46 |   0.34   0.07   19.4
+
+=== 5 · GROUNDING  (8-px band under the base vs the ring) ===
+subject           underL   ringL    drop  lift px
+thief              0.278   0.341   0.063        4
+warden-approach    0.241   0.224  -0.016        4
+warden-search      0.299   0.298  -0.001       12
+warden-caught      0.241   0.358   0.117        8
+ghost-cyan         0.221   0.326   0.105        7
+ghost-violet       0.250   0.287   0.036        2
+ghost-pink         0.148   0.285   0.138        3
+ghost-white        0.176   0.272   0.096        7
+ghost-taunt-violet   0.263   0.298   0.035        7
+rope-dead          0.777   0.279  -0.498        2
+rope-live          0.238   0.237  -0.001       13
+
+=== 6 · SCALE  (drawn size vs the local lane pitch from pellet spacing) ===
+subject           w px  h px  pitch  pellets  w/lane  h/lane
+thief               25    33   19.1       26    1.31    1.72
+warden-approach     21    31   15.0       43    1.40    2.06
+warden-search       28    31   15.0       51    1.86    2.06
+warden-caught       40    29   20.2       43    1.98    1.43
+ghost-cyan          26    35   20.0       34    1.30    1.75
+ghost-violet        25    34   16.1       39    1.55    2.11
+ghost-pink          27    30   17.9       41    1.51    1.68
+ghost-white         24    26   20.0       12    1.20    1.30
+ghost-taunt-violet    27    34   16.4       38    1.65    2.07
+rope-dead           20    11   16.2       33    1.23    0.68
+rope-live           29     5   16.2       34    1.79    0.31
+
+=== 1c · THE LAVA-BOUNCE LAW — the number that decides Tim's complaint ===
+  (stone/sprite pixels NEAR a lava field minus the same surface FAR from it)
+  surface                     dL     da*     db*  n near   n far
+  PLATE ref-lane-2x        +7.68  +18.41  +29.33    4948   25670
+  PLATE ref-lava-2x        +5.49  +19.43  +30.92    6501   19042
+  PLATE detail-plate-lane-4x  +11.97  +23.23  +35.56     793    8825
+  PLATE detail-plate-lava-4x   +4.88  +22.38  +34.32    1784    4815
+  CAST  warden-approach   +14.39   +6.24  +12.23     116     102
+  CAST  ghost-cyan         +6.57   -4.50   +0.52     254     143
+  PLATE MEAN               +7.50  +20.86  +32.53
+  CAST MEAN               +10.48   +0.87   +6.37
+  NB the cast's dL is inflated by alpha-edge pixels compositing over the lava behind
+     them, so its +db* is an UPPER bound on the bounce it actually carries.
+
+=== 1b · POOLED PLATE LIGHT LAW (all 11 rings averaged; local lava cancels) ===
+  ring   dL(top-bottom) +1.24   db*(top-bottom) +6.17   -> the plate is mixed low
+  cast   dL(top-bottom) -0.68   db*(top-bottom) +2.30
+
+=== 7 · THE CASHOUT PLAQUE vs THE WHOLE BOARD ===
+  word   hue 26.9 deg  spread 4.9  S 0.94  L 0.70  #faaa69   (348 px)
+  plate  hue 20.5 deg  S 0.50  L 0.49  #a86e53
+  board saturated pixels by hue family:
+    plaque-yellow 30-60deg         0.70%
+    lava-orange 0-30deg           18.39%
+    basalt-red 330-360deg         44.05%
+    everything else               36.87%
+    pure_yellow_frac               0.10%
+  board pixels as PURE as the word (30-60deg, S>0.75, L>0.55): 885 px = 0.099% of saturated board
+
+masks + json -> C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man\output\cohesion-s37h-a85\qc

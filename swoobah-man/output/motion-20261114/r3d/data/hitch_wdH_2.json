@@ -1,0 +1,545 @@
+{
+ "wd": [
+  [
+   0,
+   17.2
+  ],
+  [
+   17,
+   17.7
+  ],
+  [
+   35,
+   17.4
+  ],
+  [
+   52,
+   17.2
+  ],
+  [
+   70,
+   35
+  ],
+  [
+   105,
+   34.8
+  ],
+  [
+   139,
+   35.1
+  ],
+  [
+   174,
+   17.7
+  ],
+  [
+   192,
+   17.7
+  ],
+  [
+   210,
+   17.4
+  ],
+  [
+   227,
+   17.2
+  ],
+  [
+   244,
+   17.2
+  ],
+  [
+   262,
+   18.1
+  ],
+  [
+   280,
+   18.3
+  ],
+  [
+   298,
+   17.5
+  ],
+  [
+   316,
+   175.2
+  ],
+  [
+   366,
+   17.7
+  ],
+  [
+   383,
+   17.6
+  ],
+  [
+   401,
+   17.4
+  ],
+  [
+   418,
+   18.1
+  ]
+ ],
+ "label": "wdH_2",
+ "sigs": [],
+ "firsts": [],
+ "url": "http://127.0.0.1:5478/boardxl.html?env=new",
+ "cpu": 4,
+ "rows": {
+  "idle": {
+   "frames": 172,
+   "p50": 17.6,
+   "p99": 18.7,
+   "worst": 18.8,
+   "over50": 0
+  },
+  "ALL": {
+   "frames": 608,
+   "p50": 17.6,
+   "p99": 71.4,
+   "worst": 175.2,
+   "over50": 21
+  },
+  "run": {
+   "frames": 215,
+   "p50": 17.6,
+   "p99": 71.4,
+   "worst": 124,
+   "over50": 7
+  },
+  "ghost-strike": {
+   "frames": 174,
+   "p50": 17.6,
+   "p99": 87.9,
+   "worst": 88,
+   "over50": 10
+  },
+  "warden-approach": {
+   "frames": 27,
+   "p50": 17.6,
+   "p99": 53.2,
+   "worst": 53.2,
+   "over50": 3
+  },
+  "warden-withdraw": {
+   "frames": 20,
+   "p50": 17.7,
+   "p99": 175.2,
+   "worst": 175.2,
+   "over50": 1
+  }
+ },
+ "spikes": [
+  {
+   "i": 174,
+   "ts": 6456.4,
+   "t0": 6476.8,
+   "tag": "run",
+   "heap": 5797988,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0.2,
+   "eback": 1.5,
+   "marks": 4.7,
+   "emid": 0.1,
+   "pdraw": 3.7,
+   "efront": 0.1,
+   "dt": 89.6,
+   "heapPrev": 5797988
+  },
+  {
+   "i": 177,
+   "ts": 6581.4,
+   "t0": 6593.2,
+   "tag": "run",
+   "heap": 5395148,
+   "upd": 0.4,
+   "eupd": 0,
+   "bdraw": 0.3,
+   "eback": 1.8,
+   "marks": 7.3,
+   "emid": 0.2,
+   "pdraw": 4.3,
+   "efront": 0.1,
+   "dt": 70.9,
+   "heapPrev": 5395148
+  },
+  {
+   "i": 241,
+   "ts": 7819.5,
+   "t0": 7867.2,
+   "tag": "run",
+   "heap": 6960837,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0,
+   "eback": 0.5,
+   "marks": 1.1,
+   "emid": 0.4,
+   "pdraw": 4.6,
+   "efront": 0.1,
+   "dt": 53.2,
+   "heapPrev": 5681101
+  },
+  {
+   "i": 243,
+   "ts": 7890.8,
+   "t0": 7937.4,
+   "tag": "run",
+   "heap": 6285629,
+   "upd": 0.4,
+   "eupd": 0,
+   "bdraw": 3.6,
+   "eback": 3.4,
+   "marks": 27.6,
+   "emid": 1.1,
+   "pdraw": 19,
+   "efront": 0,
+   "dt": 70.9,
+   "heapPrev": 6960837
+  },
+  {
+   "i": 244,
+   "ts": 7961.7,
+   "t0": 8063,
+   "tag": "run",
+   "heap": 6940559,
+   "upd": 0,
+   "eupd": 0.1,
+   "bdraw": 0,
+   "eback": 1.7,
+   "marks": 4.9,
+   "emid": 0.2,
+   "pdraw": 6.9,
+   "efront": 0.2,
+   "dt": 124,
+   "heapPrev": 6285629
+  },
+  {
+   "i": 407,
+   "ts": 10958.6,
+   "t0": 11048.4,
+   "tag": "ghost-strike",
+   "heap": 9169713,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0,
+   "eback": 0.3,
+   "marks": 5.4,
+   "emid": 0.3,
+   "pdraw": 7.7,
+   "efront": 0,
+   "dt": 88,
+   "heapPrev": 8497751
+  },
+  {
+   "i": 457,
+   "ts": 11931.7,
+   "t0": 11946.1,
+   "tag": "ghost-strike",
+   "heap": 7578310,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0.1,
+   "eback": 5.4,
+   "marks": 23.7,
+   "emid": 0.7,
+   "pdraw": 8.1,
+   "efront": 0,
+   "dt": 71.6,
+   "heapPrev": 5981522
+  },
+  {
+   "i": 458,
+   "ts": 12003.3,
+   "t0": 12060.6,
+   "tag": "ghost-strike",
+   "heap": 8122128,
+   "upd": 0.1,
+   "eupd": 0,
+   "bdraw": 0,
+   "eback": 1,
+   "marks": 4.9,
+   "emid": 0,
+   "pdraw": 5.7,
+   "efront": 0,
+   "dt": 52.7,
+   "heapPrev": 7578310
+  },
+  {
+   "i": 461,
+   "ts": 12091.6,
+   "t0": 12144.3,
+   "tag": "ghost-strike",
+   "heap": 5544298,
+   "upd": 0.1,
+   "eupd": 0,
+   "bdraw": 0,
+   "eback": 0.1,
+   "marks": 0.9,
+   "emid": 0,
+   "pdraw": 0.8,
+   "efront": 0,
+   "dt": 52.4,
+   "heapPrev": 8122128
+  },
+  {
+   "i": 483,
+   "ts": 12515.2,
+   "t0": 12557.6,
+   "tag": "ghost-strike",
+   "heap": 7851440,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0.2,
+   "eback": 1,
+   "marks": 5.1,
+   "emid": 0.3,
+   "pdraw": 4.8,
+   "efront": 0,
+   "dt": 53.3,
+   "heapPrev": 6170488
+  },
+  {
+   "i": 504,
+   "ts": 12936.2,
+   "t0": 12999.7,
+   "tag": "ghost-strike",
+   "heap": 7775843,
+   "upd": 0.1,
+   "eupd": 0,
+   "bdraw": 0,
+   "eback": 1.7,
+   "marks": 1.8,
+   "emid": 0.1,
+   "pdraw": 6.8,
+   "efront": 0,
+   "dt": 87.9,
+   "heapPrev": 6176418
+  },
+  {
+   "i": 509,
+   "ts": 13110.3,
+   "t0": 13149.8,
+   "tag": "ghost-strike",
+   "heap": 5778703,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0,
+   "eback": 3.2,
+   "marks": 12.1,
+   "emid": 0.3,
+   "pdraw": 14.2,
+   "efront": 0,
+   "dt": 53.2,
+   "heapPrev": 5778703
+  },
+  {
+   "i": 510,
+   "ts": 13163.5,
+   "t0": 13201,
+   "tag": "ghost-strike",
+   "heap": 6859111,
+   "upd": 0.6,
+   "eupd": 0,
+   "bdraw": 0.2,
+   "eback": 3,
+   "marks": 10.3,
+   "emid": 0.1,
+   "pdraw": 9,
+   "efront": 0,
+   "dt": 53.1,
+   "heapPrev": 5778703
+  },
+  {
+   "i": 526,
+   "ts": 13550,
+   "t0": 13628.6,
+   "tag": "ghost-strike",
+   "heap": 7103456,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0.1,
+   "eback": 3.6,
+   "marks": 8.1,
+   "emid": 0,
+   "pdraw": 11,
+   "efront": 0,
+   "dt": 69.9,
+   "heapPrev": 6571896
+  },
+  {
+   "i": 538,
+   "ts": 13832.3,
+   "t0": 13883.1,
+   "tag": "ghost-strike",
+   "heap": 5849587,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0.2,
+   "eback": 2.1,
+   "marks": 5.1,
+   "emid": 0.2,
+   "pdraw": 11.9,
+   "efront": 0,
+   "dt": 52.8,
+   "heapPrev": 8355699
+  },
+  {
+   "i": 540,
+   "ts": 13902.3,
+   "t0": 13985.8,
+   "tag": "run",
+   "heap": 6898879,
+   "upd": 0.2,
+   "eupd": 0,
+   "bdraw": 0,
+   "eback": 5.5,
+   "marks": 4.3,
+   "emid": 0.2,
+   "pdraw": 5.8,
+   "efront": 0.5,
+   "dt": 71.4,
+   "heapPrev": 5849587
+  },
+  {
+   "i": 542,
+   "ts": 14008.3,
+   "t0": 14070.2,
+   "tag": "warden-approach",
+   "heap": 8222061,
+   "ht": 0,
+   "ws": 7,
+   "face": "",
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0,
+   "eback": 6.8,
+   "marks": 4.9,
+   "emid": 0.6,
+   "pdraw": 16.7,
+   "efront": 0,
+   "dt": 53.2,
+   "heapPrev": 6898879
+  },
+  {
+   "i": 543,
+   "ts": 14061.5,
+   "t0": 14113.1,
+   "tag": "warden-approach",
+   "heap": 8222061,
+   "ht": 50,
+   "ws": 7,
+   "face": "",
+   "upd": 0.1,
+   "eupd": 0,
+   "bdraw": 0.6,
+   "eback": 3.4,
+   "marks": 3.9,
+   "emid": 0.1,
+   "pdraw": 8.9,
+   "efront": 0,
+   "dt": 52.5,
+   "heapPrev": 8222061
+  },
+  {
+   "i": 564,
+   "ts": 14498.8,
+   "t0": 14553.1,
+   "tag": "warden-approach",
+   "heap": 9411933,
+   "ht": 485,
+   "ws": 7,
+   "face": "",
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0.1,
+   "eback": 15.2,
+   "marks": 6,
+   "emid": 0.2,
+   "pdraw": 8.6,
+   "efront": 0,
+   "dt": 53,
+   "heapPrev": 8299057
+  },
+  {
+   "i": 584,
+   "ts": 14955.9,
+   "t0": 14969.5,
+   "tag": "warden-withdraw",
+   "heap": 8361170,
+   "ht": 316,
+   "ws": 7,
+   "face": "",
+   "upd": 0.1,
+   "eupd": 0,
+   "bdraw": 0.4,
+   "eback": 4,
+   "marks": 4.3,
+   "emid": 0.2,
+   "pdraw": 6.4,
+   "efront": 0.2,
+   "dt": 175.2,
+   "heapPrev": 8361170
+  },
+  {
+   "i": 606,
+   "ts": 15536.9,
+   "t0": 15579.7,
+   "tag": "run",
+   "heap": 5823527,
+   "upd": 0.1,
+   "eupd": 0,
+   "bdraw": 0.2,
+   "eback": 3.6,
+   "marks": 5.1,
+   "emid": 0,
+   "pdraw": 17.1,
+   "efront": 0,
+   "dt": 52.6,
+   "heapPrev": 8410395
+  }
+ ],
+ "longtasks": [
+  [
+   7895.7,
+   77
+  ],
+  [
+   8002.2,
+   63
+  ],
+  [
+   10963.2,
+   86
+  ],
+  [
+   11931.8,
+   72
+  ],
+  [
+   12523.7,
+   57
+  ],
+  [
+   12951.7,
+   78
+  ],
+  [
+   13560.2,
+   74
+  ],
+  [
+   13914.5,
+   75
+  ],
+  [
+   14012.1,
+   68
+  ]
+ ],
+ "errs": [
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ]
+}

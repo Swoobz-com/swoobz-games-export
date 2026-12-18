@@ -1,0 +1,188 @@
+{
+ "criterion": "A6",
+ "tag": "A6-head-cA6",
+ "treeMd5": "18650781923c1e7ad875167239c99625",
+ "servedMd5": "794e105b5534ddd46b6532e107f815bc",
+ "phone": false,
+ "control": "cA6",
+ "K": 3,
+ "seed": 20260910,
+ "throttle": 4,
+ "settleMs": 10000,
+ "secs": 50.3,
+ "chromeExeBeforeLaunch": 16,
+ "displayRefresh": {
+  "medianDeltaMs": 73.5,
+  "hz": 14,
+  "screen": {
+   "width": 5120,
+   "height": 1440,
+   "availWidth": 5120,
+   "availHeight": 1440,
+   "dpr": 1
+  }
+ },
+ "osDisplays": "[{\"Name\":\"Parsec Virtual Display Adapter\",\"CurrentHorizontalResolution\":2880,\"CurrentVerticalResolution\":1800,\"CurrentRefreshRate\":60,\"Status\":\"OK\"},{\"Name\":\"AMD Radeon(TM) Graphics\",\"CurrentHorizontalResolution\":null,\"CurrentVerticalResolution\":null,\"CurrentRefreshRate\":null,\"Status\":\"OK\"},{\"Name\":\"NVIDIA GeForce RTX 4070 SUPER\",\"CurrentHorizontalResolution\":5120,\"CurrentVerticalResolution\":1440,\"CurrentRefreshRate\":239,\"Status\":\"OK\"}]",
+ "pageErrors": 0,
+ "pageErrorMessages": [],
+ "paintsPerSec": 13.6766,
+ "symbols": [
+  {
+   "clause": "A6 paint entry (control anchor)",
+   "leaf": "  function draw(ctx) {",
+   "path": "window.SwoobahXLPlay.draw",
+   "type": "function",
+   "grep": 1,
+   "present": true,
+   "status": "present"
+  }
+ ],
+ "absent": [],
+ "maxRafGapMsLast10": 287.4,
+ "phoneCensus": null,
+ "first10": {
+  "lateFillPerSec": 0,
+  "offPaintPerSec": 192.4244,
+  "offPaintPerPaint": 36.169,
+  "inPaintPerPaint": 49.2676
+ },
+ "last10": {
+  "offPaintPerSec": 0,
+  "lateFillPerSec": 0,
+  "nonFillOffPaintPerSec": 0,
+  "firstDemandPerSec": 3.2176,
+  "offPaintPerPaint": 0,
+  "inPaintPerPaint": 33.9083,
+  "toDataURLPerSec": 1.0725,
+  "readbackMpxInPerSec": 0.1202,
+  "readbackMpxOffPerSec": 0,
+  "productDirectBodyPerPaint": 0,
+  "productDirectRimPerPaint": 0,
+  "harnessDirectPerPaint": 0,
+  "harnessDirectRimPerPaint": 0
+ },
+ "product": {
+  "instrument": {
+   "recordBytes": 22172760,
+   "lateBytes": 0,
+   "totalBytes": 22172760,
+   "recordAllocations": 331,
+   "lateAllocations": 0
+  },
+  "productCensusObservedMb": null,
+  "totalMb": 21.15,
+  "observedMb": 21.146,
+  "observedBytes": 22172760,
+  "residentCells": null,
+  "sixFigureProjectionMb": 63.437,
+  "forcedWidthMb": 0,
+  "building": 0,
+  "queued": 0,
+  "fillQueued": null,
+  "warmOpen": null,
+  "warmPaints": null,
+  "paintSeq": null,
+  "fillSliceMsMax": null,
+  "fillSliceBudgetMs": null,
+  "cellsFilled": null,
+  "cellsTotal": null,
+  "directBodyTotal": null,
+  "directRimTotal": null,
+  "lateFull": null,
+  "latePending": null,
+  "lateQueued": null,
+  "lateReady": null,
+  "lateBytesMb": null,
+  "lateMaxMb": null,
+  "lateHits": null,
+  "lateEvicted": null,
+  "lateEvictedDelta": 0,
+  "lateEvictedLast10": 0,
+  "lateHitsLast10": 0,
+  "lateFillsOffPaint": null,
+  "fillsInPaint": null,
+  "buildFillsInPaint": null,
+  "warmComplete": null,
+  "recordsStarted": null,
+  "recordsMax": null,
+  "lastOffPaintOrdinal": 0,
+  "lastOffPaintAgeMs": 67721.8
+ },
+ "lateAttrib": {
+  "lateFillInPaint": 0,
+  "lateFillOffPaint": 0,
+  "lateReserveInPaint": 0,
+  "lateAnyInPaint": 0,
+  "lateFillInPaintTotal": 0,
+  "lateFillOffPaintTotal": 0,
+  "forcedLateMisses": 0
+ },
+ "workingSet": {
+  "allTimeDistinct": 5403,
+  "allTimeMb": 21.146,
+  "winWarm": 0,
+  "winCold": 33,
+  "idealHitPct": 0,
+  "compulsoryMissPct": 100,
+  "distinctCells": 33,
+  "demands": 33,
+  "totalMb": 0.125,
+  "mbFor90pctFreqRanked": 0.114,
+  "mbFor90pctFirstDemand": 0.114,
+  "mbFor50pctFreqRanked": 0.064,
+  "curveFreq": [
+   [
+    0.004,
+    0.0303
+   ],
+   [
+    0.015,
+    0.1212
+   ],
+   [
+    0.026,
+    0.2121
+   ],
+   [
+    0.038,
+    0.303
+   ],
+   [
+    0.049,
+    0.3939
+   ],
+   [
+    0.061,
+    0.4848
+   ],
+   [
+    0.072,
+    0.5758
+   ],
+   [
+    0.083,
+    0.6667
+   ],
+   [
+    0.095,
+    0.7576
+   ],
+   [
+    0.106,
+    0.8485
+   ],
+   [
+    0.117,
+    0.9394
+   ]
+  ]
+ },
+ "total": {
+  "offPaintPerSec": 0,
+  "inPaintPerPaint": 30.2078
+ }
+}
+
+--- stderr ---
+
+EXIT=0 SIGNAL=null

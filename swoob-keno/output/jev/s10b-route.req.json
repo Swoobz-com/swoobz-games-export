@@ -1,0 +1,9 @@
+{"model":"jev-latest","state":{
+"task_spec":"Record Tim's confirmed decisions in the keno spec: INT-C2 wording (stop running muzzle flash immediately and cancel already-scheduled flash effects on switch into reduced motion, keep draw/shot order/landing times/result handling, audio settings unchanged); new INT-C3 softer normal muzzle flash (one compact light pulse per shot, smooth decay, recoil/smoke/sound keep the power; verify final frames at normal, turbo and RM switch; report WCAG 2.3.1 and 2.3.2 separately); V61h house margin becomes diagnostic, not blocking, with a clear statement of what it measures; phone test model/browser fields open, real-device test marked not performed.",
+"task_gate":"Change the flash gate so the 333 ms house margin lines are reported as diagnostic info and no longer affect RESULT/exit code, keep WCAG V61 as the formal gate, update labels/header; rerun replays to show exit code behaviour.",
+"task_overview":"Update the Dutch integration overview doc with Tim's confirmed decisions, keep REFERENCE-r15 as baseline, gates converted before probe hooks are removed, music/final mix/Spine licence open, no GO.",
+"policy":"AGENTS.md s1: game-designer owns spec + phone test; game-feel-engineer built the gate; codotty wrote the overview; verotty verifies; fable diff-only."},
+"questions":{
+"route_spec":{"type":"choice","instructions":"Who executes `task_spec`?","criteria":{"game_designer":"game-designer","codotty":"codotty"}},
+"route_gate":{"type":"choice","instructions":"Who executes `task_gate`?","criteria":{"game_feel_engineer":"game-feel-engineer","verotty":"verotty","codotty":"codotty"}},
+"route_overview":{"type":"choice","instructions":"Who executes `task_overview`?","criteria":{"codotty":"codotty","game_designer":"game-designer"}}}}

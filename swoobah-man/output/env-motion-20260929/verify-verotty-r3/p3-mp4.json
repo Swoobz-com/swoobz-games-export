@@ -1,0 +1,30 @@
+{
+ "frames_decoded": 720,
+ "lane_ambient_decfull_minus_decred_max_zone3": 1.75,
+ "lane_ambient_decfull_minus_decred_max_zone16": 1.41,
+ "lane_ambient_zone3_p999_max": 0.73,
+ "lane_ambient_zone3_frames_gt3": 0,
+ "psnr_full_vs_png_db": [
+  35.9,
+  35.94
+ ],
+ "lane_abs_dL_decoded_vs_png_max": 9.12,
+ "lane_abs_dL_decoded_vs_png_p999_max": 4.96,
+ "ambient_field_corr_decoded_vs_png": 0.943,
+ "ambient_field_std_ratio_decoded_over_png": 0.971,
+ "loop_harmonic_amp_ratio_decoded_over_png_median": 1.004,
+ "decoded_full_band_0.5_3Hz_share_pct_gt_0.5L": 1.355,
+ "decoded_reduced_band_0.5_3Hz_share_pct_gt_0.5L_outside_cast": 0.0,
+ "decoded_reduced_ambient_temporal_std_L_p99_outside_cast": 0.0,
+ "decoded_reduced_ambient_temporal_std_L_max_outside_cast": 0.225,
+ "decoded_reduced_share_pct_std_gt_0.5L_outside_cast": 0.0,
+ "decoded_reduced_frame_to_frame_mean_abs_dL": {
+  "median": 0.0,
+  "max": 0.0,
+  "argmax_k": 229
+ },
+ "decoded_hot_peak_over_still_max": 0.29,
+ "decoded_hot_peak_over_still_p99_of_pixels": -0.05,
+ "decoded_hot_amp_above_0.3Hz_max": 0.168,
+ "decoded_hot_amp_above_0.3Hz_p99": 0.024
+}

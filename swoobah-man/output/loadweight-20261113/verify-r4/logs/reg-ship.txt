@@ -1,0 +1,62 @@
+== v4reg ship
+PRE-vs-R4 scenarios 2014 {"bothClean":1516,"fixed":85,"bothDirty":373,"regress":40,"missing":0}
+FIXED by action: {"removeAttr":27,"tripleSplit":4,"removeUpper":27,"removeAfterSrcB":27}
+STILL DIRTY in both by action: {"tripleSplit":19,"removeProto":39,"removeNS":39,"removeNode":39,"cancelKeep":9,"retargetB":9,"retargetC":9,"retargetA":9,"removeAttr":12,"removeThenB":9,"removeThenReuse":9,"doubleSameA":9,"doubleB":9,"cancelThenB":9,"swapRetargetB":9,"tripleBA":9,"tripleBB":9,"tripleAA":9,"tripleMicro":9,"tripleRemove":9,"removeUpper":12,"setAttrB":9,"setAttrSameA":9,"srcSameA":9,"srcSetB":9,"removeAfterSrcB":12,"removeThenSetA":9,"removeThenSetB":9,"cancelNull":3,"swapBoth":3,"swapLoad":3,"nullLoad":3}
+ ! ship/ok/sync/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! ship/slow/sync/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! ship/404/sync/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! ship/corrupt/sync/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! ship/zero/sync/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! ship/ok/micro/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! ship/slow/micro/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! ship/404/micro/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! ship/corrupt/micro/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! ship/zero/micro/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! ship/ok/flight/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! ship/slow/flight/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! ship/404/flight/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! ship/corrupt/flight/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! ship/zero/flight/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! ship/ok/dispatch/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! ship/slow/dispatch/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! ship/404/dispatch/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! ship/corrupt/dispatch/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! ship/zero/dispatch/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! ship/ok/poll/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! ship/slow/poll/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! ship/404/poll/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! ship/corrupt/poll/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! ship/zero/poll/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! ship/ok/warmsync/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! ship/slow/warmsync/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! ship/404/warmsync/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! ship/corrupt/warmsync/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! ship/zero/warmsync/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! ship/ok/warmmicro/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! ship/slow/warmmicro/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! ship/404/warmmicro/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! ship/corrupt/warmmicro/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! ship/zero/warmmicro/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! ship/ok/warmdispatch/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! ship/slow/warmdispatch/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! ship/404/warmdispatch/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! ship/corrupt/warmdispatch/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! ship/zero/warmdispatch/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+
+== v4class pre-r4 ship
+WRAP 2014 CLEAN 1556 DIVERGENT 458
+  81 x ship fail BYPASS
+  248 x ship fail FAIL+EVENT-TRIGGER(first event is the tier error, plain has load)
+  46 x ship fail OTHER
+  36 x ship good BYPASS
+  37 x ship good OTHER
+  10 x ship good SLOW-ARTIFACT(plain PNG not delayed)
+
+== v4cancel pre-r4 ship
+early-cancel scenarios 100 violating (PNG request or fallback after cancel) 0 | plain-action scenarios (fallback count) 33 bad 6
+ ! FB ship/404/warmsync fb 1 warns 1 png 0
+ ! FB ship/corrupt/warmsync fb 1 warns 1 png 0
+ ! FB ship/zero/warmsync fb 1 warns 1 png 0
+ ! FB ship/404/warmmicro fb 1 warns 1 png 0
+ ! FB ship/corrupt/warmmicro fb 1 warns 1 png 0
+ ! FB ship/zero/warmmicro fb 1 warns 1 png 0

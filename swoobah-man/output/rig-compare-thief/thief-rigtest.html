@@ -1,0 +1,208 @@
+<title>Swoobah Man dief-rigtest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --ground:#f1eef2; --panel:#ffffff; --ink:#1f1823; --mute:#665b6b; --rule:#dcd4de;
+  --lane:#4f2a3a; --lane-edge:#6a3a4f; --rust:#b25c2c; --visor:#1f9e99; --warn:#b3471f;
+  --display:"Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --body:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Consolas, monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#141016; --panel:#1e1822; --ink:#eee8f0; --mute:#a597a9; --rule:#372d3b;
+    --lane:#3e2130; --lane-edge:#5a3146; --rust:#d77a45; --visor:#4fd8d2; --warn:#e3794f;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#141016; --panel:#1e1822; --ink:#eee8f0; --mute:#a597a9; --rule:#372d3b;
+  --lane:#3e2130; --lane-edge:#5a3146; --rust:#d77a45; --visor:#4fd8d2; --warn:#e3794f;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font:15px/1.55 var(--body);padding-block:28px 72px;padding-inline:max(16px,4vw)}
+main{max-width:1080px;margin:0 auto;display:grid;gap:40px}
+h1,h2{font-family:var(--display);font-weight:600;text-wrap:balance;margin:0;letter-spacing:.01em}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.1}
+h2{font-size:20px}
+p{margin:0;max-width:66ch}
+.eyebrow{font:500 12px/1 var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--mute)}
+.head{display:grid;gap:10px}
+.verdict{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:start;background:var(--panel);border:1px solid var(--visor);padding:18px 20px;border-radius:4px}
+.verdict .tag{font:700 13px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--visor);padding-top:4px}
+.verdict p{font-size:16px}
+.verdict ul{margin:4px 0 0;padding-left:18px;grid-column:2;max-width:66ch}
+.verdict li{margin:3px 0}
+section{display:grid;gap:14px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:4px;overflow:hidden;background:var(--panel)}
+.seg button{font:500 13px/1 var(--mono);border:0;background:transparent;color:var(--ink);padding:9px 12px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--ground)}
+button:focus-visible{outline:2px solid var(--visor);outline-offset:2px}
+.hint{font:400 12px/1.4 var(--mono);color:var(--mute)}
+.stage-wrap{overflow-x:auto}
+.stage{display:grid;grid-template-columns:64px repeat(3,minmax(var(--cell),1fr));gap:8px;min-width:max-content}
+.colhead{display:grid;gap:2px;padding:0 2px 4px}
+.colhead b{font:600 15px/1.2 var(--display);letter-spacing:.03em}
+.colhead span{font-size:12.5px;color:var(--mute);line-height:1.35}
+.colhead.win b::after{content:"  ● keuze judge";font:500 11px var(--mono);color:var(--visor);letter-spacing:.04em}
+.rowlab{font:500 12px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--mute);align-self:center}
+.tile{background:var(--lane);border:1px solid var(--lane-edge);border-radius:3px;display:flex;justify-content:center;align-items:center;padding:8px;min-height:calc(var(--cell) + 16px)}
+canvas{display:block;image-rendering:auto}
+.tablewrap{overflow-x:auto;background:var(--panel);border:1px solid var(--rule);border-radius:4px}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:14px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--rule);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+th{font:600 12px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
+td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.best{color:var(--visor);font-weight:500}
+td.bad{color:var(--warn);font-weight:500}
+td.read{color:var(--mute);font-size:13px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
+ol,ul.plain{margin:0;padding-left:20px;max-width:66ch}
+li{margin:5px 0}
+.kind{font:500 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;padding:3px 6px;border-radius:3px;border:1px solid var(--rule);color:var(--mute);margin-left:6px;white-space:nowrap}
+.gifs{display:grid;gap:20px}
+.gifs figure{margin:0;display:grid;gap:6px}
+.gifs img{width:100%;max-width:958px;height:auto;border:1px solid var(--rule);border-radius:3px}
+.gifs figcaption{font:400 12px/1.4 var(--mono);color:var(--mute)}
+.foot{font-size:13px;color:var(--mute);border-top:1px solid var(--rule);padding-top:14px}
+.foot code{font-family:var(--mono);font-size:12.5px}
+@media (max-width:420px){.verdict{grid-template-columns:1fr}.verdict ul{grid-column:1}}
+</style>
+
+<main>
+  <header class="head">
+    <div class="eyebrow">Swoobah Man · hoofdpersonage · test 23 sep 2026</div>
+    <h1>Beweegt de dief soepeler met een echt skelet?</h1>
+    <p>De dief in de game is een 3D-model dat alleen als geheel beweegt: zweven, indeuken, kantelen. Hier staat hij naast twee nieuwe 3D-versies van fal.ai met een skelet. Zelfde camera, licht, grootte en 24 fps, dus alleen de beweging verschilt.</p>
+  </header>
+
+  <div class="verdict" role="note">
+    <div class="tag">Uitslag</div>
+    <p><strong>De huidige dief (V0) oogt het soepelst.</strong> Een echt skelet is voor soepelheid nu niet de moeite waard.</p>
+    <ul>
+      <li>V2 (Meshy) is van voren en achteren het rustigst, maar trekt van opzij mank.</li>
+      <li>V1 (Tripo) valt af: het model heeft een tweede gezicht op de rug.</li>
+      <li>De nieuwe versies lopen in drafpasjes. Tim vroeg juist om één zweefstoot, en dat doet V0.</li>
+      <li>Oordeel van animotty, met Jev: V0 0,85 · V2 0,14 · V1 0,00.</li>
+    </ul>
+  </div>
+
+  <section aria-labelledby="s-stage">
+    <h2 id="s-stage">Naast elkaar</h2>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Grootte">
+        <button id="size-128" aria-pressed="true" data-size="128">Game-formaat</button>
+        <button id="size-256" aria-pressed="false" data-size="256">2× groot</button>
+      </div>
+      <div class="seg" role="group" aria-label="Snelheid">
+        <button id="fps-24" aria-pressed="true" data-fps="24">24 fps</button>
+        <button id="fps-8" aria-pressed="false" data-fps="8">8 fps</button>
+        <button id="fps-0" aria-pressed="false" data-fps="0">Pauze</button>
+      </div>
+      <span class="hint" id="state-hint">Op 8 fps zie je schokjes en de loopnaad beter.</span>
+    </div>
+    <div class="stage-wrap">
+      <div class="stage" id="stage" style="--cell:128px">
+        <div></div>
+        <div class="colhead win"><b>V0 · nu in de game</b><span>trellis-2 model, geen skelet, alleen de hele figuur beweegt</span></div>
+        <div class="colhead"><b>V1 · Tripo H3.1</b><span>met de hand gerigd, 8 botten (Meshy auto-rig weigerde)</span></div>
+        <div class="colhead"><b>V2 · Meshy 7.1</b><span>met de hand gerigd, precies dezelfde beweging als V1</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="s-gif">
+    <h2 id="s-gif">Als GIF</h2>
+    <p>Dezelfde vergelijking als bewegend plaatje, versies naast elkaar in kolommen, op 2× grootte en 24 fps.</p>
+    <div class="gifs">
+      <figure><img src="gif/NAAST-ELKAAR-lopen.gif" width="958" height="878" alt="V0, V1 en V2 naast elkaar lopend, van opzij, voor en achter"><figcaption>Lopen · 12 frames</figcaption></figure>
+      <figure><img src="gif/NAAST-ELKAAR-stilstaan.gif" width="958" height="612" alt="V0, V1 en V2 naast elkaar stilstaand, van voren en opzij"><figcaption>Stilstaan · 27 frames</figcaption></figure>
+    </div>
+  </section>
+
+  <section aria-labelledby="s-metrics">
+    <h2 id="s-metrics">Metingen</h2>
+    <p>Op game-formaat, gemeten over alle frames. Lager is een kleinere sprong. Let op: V1 en V2 meten deels rustiger omdat ze minder op en neer gaan (3 px tegen 8 px), niet omdat de beweging beter gebouwd is.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Meting</th><th>V0 nu</th><th>V1 Tripo</th><th>V2 Meshy</th><th>Wat het zegt</th></tr></thead>
+        <tbody>
+          <tr><td>Lopen: grootste stap per frame (px)</td><td class="num">3,31</td><td class="num">2,13</td><td class="num best">2,02</td><td class="read">kleinere sprong</td></tr>
+          <tr><td>Lopen: grootste tempo-schok (px)</td><td class="num">2,54</td><td class="num best">1,87</td><td class="num">1,92</td><td class="read">gelijkmatiger tempo</td></tr>
+          <tr><td>Lopen: loopnaad (1,0 = naadloos)</td><td class="num best">0,96</td><td class="num">1,33</td><td class="num">1,32</td><td class="read">geen hapering bij herstart</td></tr>
+          <tr><td>Opzij lopen: stap in de twee helften (px)</td><td class="num best">stoot, dan glijden</td><td class="num bad">0,3 / 2,0</td><td class="num bad">0,3 / 2,0</td><td class="read">V1 en V2 trekken mank</td></tr>
+          <tr><td>Stilstaan: grootste stap (px)</td><td class="num">0,47</td><td class="num best">0,23</td><td class="num">0,34</td><td class="read">rustige ademhaling</td></tr>
+          <tr><td>Breedte/hoogte (goedgekeurd 0,779)</td><td class="num best">0,758</td><td class="num">0,735</td><td class="num">0,728</td><td class="read">dichtst bij de goedgekeurde sprite</td></tr>
+          <tr><td>Gezicht op de rug</td><td class="num best">nee</td><td class="num bad">ja</td><td class="num best">nee</td><td class="read">fout van Tripo zelf</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="two" aria-label="Fouten en vervolg">
+    <div>
+      <h2>Fouten, ernstigste eerst</h2>
+      <ol>
+        <li>V1: tweede gezicht op de rug<span class="kind">generator</span></li>
+        <li>V1, V2: van opzij mank lopen<span class="kind">beweging</span></li>
+        <li>V1, V2: drafpas in plaats van zweefstoot<span class="kind">beweging</span></li>
+        <li>V1, V2: armstompje steekt uit, met een doorkijkje<span class="kind">rig</span></li>
+        <li>V1, V2: mantel waaiert en krijgt een inkeping<span class="kind">rig</span></li>
+        <li>Alle drie: de gloed van het vizier knippert bij de herstart<span class="kind">zit nu in de game</span></li>
+        <li>Alle drie: de ogen steken van opzij buiten de kap uit<span class="kind">model</span></li>
+      </ol>
+    </div>
+    <div>
+      <h2>Wat de judge aanraadt</h2>
+      <ul class="plain">
+        <li><strong>Eerst de vizier-gloed repareren.</strong> Die springt in de huidige game terug op het herstartmoment van de loop.</li>
+        <li><strong>Dan de huidige dief een naslepende mantelrand geven.</strong> De ghosts hebben die al; bij de dief staat hij uit.</li>
+        <li><strong>Toch een skelet?</strong> Dan alleen het Meshy-model, opnieuw bewogen als zweefstoot, met een naslepende mantelketting. Eén ronde.</li>
+      </ul>
+    </div>
+  </section>
+
+  <p class="foot">Kosten van deze test: $1,00 tot $1,36 van de $5. Alle drie kregen dezelfde nabewerking (lift 1,45 · gamma 1,0 · bloom 0,55), die de huidige game-frames tot op 0,33/255 nabootst. Stilstaan = 27 frames, lopen = 12 frames, per richting. Bronnen in <code>output/rig-compare-thief/</code>: METRICS.json, JUDGE-ANIMOTTY.md, COSTS.md.</p>
+</main>
+
+<script>
+(function(){
+  var ROWS=[["walk_D","lopen · voor",12],["walk_L","lopen · opzij",12],["walk_U","lopen · achter",12],["idle_D","stil · voor",27],["idle_L","stil · opzij",27]];
+  var VERS=["v0","v1","v2"], stage=document.getElementById("stage"), cells=[], imgs={};
+  var size=128, fps=24, frame=0, last=0;
+  var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  ROWS.forEach(function(r){
+    var lab=document.createElement("div"); lab.className="rowlab"; lab.textContent=r[1]; stage.appendChild(lab);
+    VERS.forEach(function(v){
+      var t=document.createElement("div"); t.className="tile";
+      var c=document.createElement("canvas"); c.width=c.height=128;
+      c.setAttribute("aria-label",v.toUpperCase()+" "+r[1]); c.setAttribute("role","img");
+      t.appendChild(c); stage.appendChild(t);
+      cells.push({c:c,ctx:c.getContext("2d"),clip:v+"_"+r[0],n:r[2]});
+    });
+  });
+  function img(src){ if(!imgs[src]){ var i=new Image(); i.onload=draw; i.src=src; imgs[src]=i; } return imgs[src]; }
+  function draw(){
+    cells.forEach(function(k){
+      var im=img("sheets/"+k.clip+"_"+size+".png"); if(!im.complete||!im.naturalWidth) return;
+      var i=frame%k.n; k.ctx.clearRect(0,0,size,size); k.ctx.drawImage(im,i*size,0,size,size,0,0,size,size);
+    });
+  }
+  function setSize(s){ size=s; stage.style.setProperty("--cell",s+"px"); cells.forEach(function(k){k.c.width=k.c.height=s;}); draw(); }
+  function tick(now){
+    if(fps>0 && now-last>=1000/fps){ last=now; frame++; draw(); }
+    requestAnimationFrame(tick);
+  }
+  function press(group,btn){ document.querySelectorAll(group+" button").forEach(function(b){b.setAttribute("aria-pressed",b===btn?"true":"false");}); }
+  document.querySelectorAll("[data-size]").forEach(function(b){ b.addEventListener("click",function(){ press('[aria-label="Grootte"]',b); setSize(+b.dataset.size); }); });
+  document.querySelectorAll("[data-fps]").forEach(function(b){ b.addEventListener("click",function(){ press('[aria-label="Snelheid"]',b); fps=+b.dataset.fps; }); });
+  if(reduce){ fps=0; press('[aria-label="Snelheid"]',document.getElementById("fps-0")); document.getElementById("state-hint").textContent="Gepauzeerd omdat je systeem minder beweging vraagt. Kies 24 of 8 fps om af te spelen."; }
+  draw(); requestAnimationFrame(tick);
+})();
+</script>

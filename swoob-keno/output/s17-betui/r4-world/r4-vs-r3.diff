@@ -1,0 +1,1112 @@
+--- r3-world/tree/ui-s17/look-d.js	2026-11-06 20:13:58.296523200 +0100
++++ r4-world/tree/ui-s17/look-d.js	2026-11-06 22:52:24.636578200 +0100
+@@ -1,400 +1,424 @@
+-/* SWOOB KENO · S17 r3 look D "the signal yard", painted after mock A (r1-world/concepts/mockA-signal-yard.png). Presentation only: it never decides an
+- * outcome, a payout or a timing of the draw, and it is inert unless html[data-look="d"].
+- * r3 (Tim after r2: "every element looks ugly", the CSS-gradient controls, flags, chart and sheets): the yard and the deck are now painted art from the r3 kit
+- * (art-s17/kit-*.png): a timber beam with iron bands across the screen (d-beam-strip), the chalk slate hanging from it (d-slate, 9-slice), a rope with ten
+- * numbered canvas pennants over the dead water above the board (kit-flag-plain / -hit / -miss, the number printed by the game), the deck console on painted
+- * wood plates with brass rims (kit-btn-plate, kit-btn-round, kit-risk-bar, kit-panel) and a brass ship-wheel FIRE (kit-fire-ring over kit-fire-core) whose
+- * label sits inside the text-safe circle. During the draw the deck keeps a labelled draw panel (what is being played + ten pegs), so it never goes empty.
+- * Sources (read only): swoob:ui events, the board cells' hit / drawn classes, js/math.js pay tables (payRow / settlePayout: the same facts the chart shows).
+- * RG-C5: every beat is a module constant and identical for every result; colour by "paid at least the bet" (game.js `won`), never by the size of a win.
+- * A net-loss round settles plainly negative: the slate is neutral, the hit glow on the board goes out, the chart's reached cell drops its gold. */
+-import * as M from '../js/math.js';
+-import { payDisclosure } from '../js/pay-disclosure.js';
+-const { DRAW_COUNT, MAX_PICKS, payRow, settlePayout } = M;
+-
+-const doc = document.documentElement;
+-const isD = () => doc.dataset.look === 'd';
+-const rm = () => doc.dataset.rm === '1' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+-const $ = id => document.getElementById(id);
+-const PHONE_MQ = matchMedia('(max-width: 1023px) and (orientation: portrait)');
+-const T = Object.freeze({ DRAW_TEXT_MIN_MS: 340, HOIST_MS: 240, SLATE_FADE_MS: 160, MONEY_SETTLE_MS: 140, MONEY_FADE_MS: 220, NOTE_MS: 1800, READY_MAX_MS: 2500, READY_QUIET_MS: 350 });   // module constants (RG-C5)
+-const FLAG = Object.freeze({ W: 300, H: 415 });   // kit flag canvas; the rope loop is at (150, 1)
+-const fmt = micro => { const neg = micro < 0n; const a = neg ? -micro : micro; return `${neg ? '−' : ''}${(a / 1_000_000n).toString().replace(/\B(?=(\d{3})+$)/g, ',')}.${((a % 1_000_000n) / 10_000n).toString().padStart(2, '0')}`; };
+-const signed = micro => (micro > 0n ? '+' : '') + fmt(micro);
+-const mk = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
+-const RISK_LABEL = Object.freeze({ classic: 'Classic', low: 'Low', medium: 'Medium', high: 'High' });
+-
+-/* ---------- DOM: the yard ---------- */
+-const yard = mk('div', 'lkd-yard'); yard.id = 'lkdYard';            // z -1: above the water plate, BELOW the board
+-const tags = mk('div', 'lkd-tags'); tags.id = 'lkdTags';            // z 2: the two tappable tags
+-const shore = mk('div', 'lkd-shore'); shore.setAttribute('aria-hidden', 'true');   // phone: the painted cove strip (art-s17/kit-backdrop-phone.jpg)
+-const beam = mk('div', 'lkd-beam'); beam.setAttribute('aria-hidden', 'true');      // the timber beam with iron bands across the screen
+-const SVGNS = 'http://www.w3.org/2000/svg';
+-const rope = document.createElementNS(SVGNS, 'svg'); rope.setAttribute('class', 'lkd-rope'); rope.setAttribute('aria-hidden', 'true');
+-rope.innerHTML = '<path class="r0"/><path class="r1"/><path class="r2"/>';
+-const flagsEl = mk('ol', 'lkd-flags'); flagsEl.setAttribute('aria-label', 'Balls drawn this round');
+-const flags = [];
+-for (let k = 0; k < DRAW_COUNT; k++) { const f = mk('li', 'lkd-flag', '<b></b>'); f.dataset.k = String(k); flags.push(f); flagsEl.append(f); }
+-const slate = mk('div', 'lkd-slate'); slate.setAttribute('aria-hidden', 'true');   // V2's live region announces every phase in words
+-slate.innerHTML = '<div class="lkd-big"><b></b></div><i class="lkd-l1"></i><i class="lkd-l2"></i>';
+-const sBig = slate.querySelector('.lkd-big b'), sL1 = slate.querySelector('.lkd-l1'), sL2 = slate.querySelector('.lkd-l2'), bigBox = slate.querySelector('.lkd-big');
+-const seal = mk('button', 'lkd-tag lkd-seal', '<span class="lkd-ico" aria-hidden="true"></span><span class="lkd-cap">Fair check</span>'); seal.type = 'button'; seal.id = 'lkdSeal';
+-seal.setAttribute('aria-label', 'Fair check: the locked draw and your receipt');
+-const buoy = mk('button', 'lkd-tag lkd-buoy', '<span class="lkd-ico" aria-hidden="true"></span><span class="lkd-cap">Play safe</span>'); buoy.type = 'button'; buoy.id = 'lkdSafe';
+-buoy.setAttribute('aria-haspopup', 'dialog'); buoy.setAttribute('aria-controls', 'lkdSheet'); buoy.setAttribute('aria-label', 'Play safe: time, limits and calm motion');
+-yard.append(shore, rope, beam, flagsEl, slate); tags.append(buoy, seal);
+-document.body.append(yard, tags);
+-
+-/* the play-safe card: the harbour master's card (paper on the quay), non-modal; Esc and Close shut it */
+-const sheet = mk('section', 'lkd-sheet lkd-paper'); sheet.id = 'lkdSheet'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-labelledby', 'lkdSheetT'); sheet.hidden = true;
+-sheet.innerHTML = `<h2 id="lkdSheetT">Play safe</h2>
+-<dl><div><dt>Playing for</dt><dd id="lkdTime">0 min</dd></div><div><dt>Rounds</dt><dd id="lkdRounds">0</dd></div><div><dt>Session</dt><dd id="lkdNet">0.00</dd></div></dl>
+-<p class="lkd-unitline">Every amount here is demo credits. No real money is played.</p>
+-<button type="button" class="lkd-calm" id="lkdCalm" aria-pressed="false"><span>Calm motion: off</span><i>Less movement, same game</i></button>
+-<p>Deposit limits, loss limits and time-outs arrive with cash play.</p>
+-<p>If it stops being fun, stop. Free help: begambleaware.org</p>
+-<button type="button" class="lkd-close" id="lkdClose">Close</button>`;
+-document.body.append(sheet);
+-
+-/* ---------- DOM: the deck ---------- */
+-const v2 = $('v2');
+-const unit = mk('span', 'lkd-unit', 'Demo'); unit.title = 'Demo credits: no real money';   // the label above the balance names the unit (Credits); the chip names the mode (Demo)
+-const balSpan = document.querySelector('#v2 .v2-bar-txt > span'); if (balSpan) balSpan.append(unit);
+-/* the chart caption: what the figures are (credits back at this bet) and, on desktop, the return-to-player in plain words */
+-const chartU = mk('span', 'lkd-chartu'); const rtp = mk('span', 'lkd-rtp');
+-const chartHead = document.querySelector('#v2Chart .v2-chart-head'); if (chartHead) chartHead.append(chartU, rtp);
+-const pct1 = bps => { const t = Number(bps) / 100; return t.toFixed(1); };
+-let rtpText = '';
+-function renderRtp() { try { const d = payDisclosure(M, S.risk); rtpText = `${pct1(d.rtpMinBps)}–${pct1(d.rtpMaxBps)}%`; const t = `RTP ${rtpText}: paid back over many rounds`; if (rtp.textContent !== t) rtp.textContent = t; } catch { /* unknown risk: leave it */ } }
+-function renderChartUnit() { const t = S.picks ? `credits back on a ${fmt(S.wager)} bet` : ''; if (chartU.textContent !== t) chartU.textContent = t; }
+-/* the risk caption says what risk does */
+-const riskEl = $('v2Risk'); const riskWhy = mk('span', 'lkd-riskwhy', 'higher = rarer pays, bigger top'); riskWhy.setAttribute('aria-hidden', 'true');
+-if (riskEl) { riskEl.append(riskWhy); riskEl.setAttribute('aria-description', 'Higher risk pays on fewer hit counts and pays more at the top. Every table returns about 96.5 percent over many rounds.'); }
+-/* FIRE: our own label inside the wheel's text-safe circle (the word + one short line) */
+-const fireEl = $('v2Fire'); const fl = mk('span', 'lkd-fl', '<b></b><i></i>'); fl.setAttribute('aria-hidden', 'true');
+-if (fireEl) fireEl.append(fl);
+-const flB = fl.querySelector('b'), flI = fl.querySelector('i');
+-/* the draw panel: in the setup rows while the balls fly (what is being played, ten pegs = balls landed) */
+-const drawp = mk('div', 'lkd-drawp', '<span class="lkd-dp-t"></span><span class="lkd-pegs">' + '<i></i>'.repeat(DRAW_COUNT) + '</span><span class="lkd-dp-s"></span>');
+-drawp.setAttribute('aria-hidden', 'true'); if (v2) v2.append(drawp);
+-const dpT = drawp.querySelector('.lkd-dp-t'), dpS = drawp.querySelector('.lkd-dp-s'), pegs = [...drawp.querySelectorAll('.lkd-pegs i')];
+-
+-/* the autoplay card: painted chips instead of the native selects (the selects stay the source the game reads), a visible Start, a plain hint */
+-const autoCfg = $('autoConfig');
+-const autoGo = mk('button', 'lkd-autogo', 'Start autoplay'); autoGo.type = 'button'; autoGo.id = 'lkdAutoGo';
+-const autoHint = mk('p', 'lkd-autohint'); autoHint.id = 'lkdAutoHint';
+-const autoClose = mk('button', 'lkd-autoclose', 'Close'); autoClose.type = 'button'; autoClose.id = 'lkdAutoClose';
+-const CHIPS = Object.freeze({ autoRounds: { title: 'Rounds', fmt: v => (v === '0' ? 'Off' : v) }, autoLoss: { title: 'Stop after losing', fmt: v => (v === '' ? null : `${v} bet${v === '1' ? '' : 's'}`) },
+-  autoStopWin: { title: 'Stop on a win of', fmt: v => (v === '0' ? 'Off' : `${v}× bet`) } });
+-const chipGroups = [];
+-if (autoCfg) {
+-  for (const [id, c] of Object.entries(CHIPS)) {
+-    const sel = $(id); if (!sel) continue;
+-    const g = mk('div', 'lkd-chips'); g.setAttribute('role', 'radiogroup'); const gid = `lkdG-${id}`; g.dataset.for = id;
+-    g.innerHTML = `<span class="lkd-chips-t" id="${gid}">${c.title}</span><span class="lkd-chips-r"></span>`; g.setAttribute('aria-labelledby', gid);
+-    const row = g.querySelector('.lkd-chips-r');
+-    for (const o of sel.options) { const t = c.fmt(o.value); if (t == null) continue; const b = mk('button', 'lkd-chip', t); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.v = o.value;
+-      b.addEventListener('click', () => { if (sel.disabled) return; sel.value = o.value; sel.dispatchEvent(new Event('change', { bubbles: true })); syncChips(); }); row.append(b); }
+-    chipGroups.push({ sel, g }); sel.closest('label')?.classList.add('lkd-selhost');
+-    autoCfg.insertBefore(g, autoCfg.querySelector('label.check') || autoCfg.firstChild);
+-  }
+-  const row = mk('div', 'lkd-autorow'); row.append(autoClose, autoGo); autoCfg.append(autoHint, row);
+-}
+-function syncChips() { for (const { sel, g } of chipGroups) for (const b of g.querySelectorAll('.lkd-chip')) { const on = b.dataset.v === sel.value; b.setAttribute('aria-checked', String(on)); b.tabIndex = on || (!sel.value && b === g.querySelector('.lkd-chip')) ? 0 : -1; b.toggleAttribute('disabled', sel.disabled); } }
+-
+-/* the receipt as two aligned columns (label | value, tabular numerals); the game's own text receipt stays in the DOM for copy and is hidden in this look */
+-const receiptSrc = $('receipt'); const receipt2 = mk('dl', 'lkd-receipt'); receipt2.setAttribute('aria-label', 'Receipt');
+-if (receiptSrc) receiptSrc.after(receipt2);
+-const RLAB = Object.freeze({ 'ROUND': 'Round', 'YOUR NUMBERS': 'Your numbers', 'BALLS DRAWN': 'Balls drawn', 'RISK': 'Risk', 'YOU HIT': 'You hit', 'BET / PAID': 'Bet / paid',
+-  'your seed': 'Your seed', 'server seed': 'Server seed', 'locked hash': 'Locked hash', 'game tag': 'Game tag', 'next hash': 'Next hash' });
+-function renderReceipt2() {
+-  if (!receiptSrc) return; const lines = receiptSrc.textContent.split('\n').map(s => s.replace(/\s+$/, '')).filter(Boolean); const rows = [];
+-  for (const ln of lines) {
+-    if (ln.startsWith('re-derived')) { const ok = /MATCH/.test(ln) && !/MISMATCH/.test(ln); rows.push(['Re-derived', ln.replace(/^re-derived\s+/, '').replace(/\s{2,}/g, ' · '), ok ? 'ok' : 'bad']); continue; }
+-    const k = ln.slice(0, 13).trim(); const v = ln.slice(13).trim();
+-    if (RLAB[k]) rows.push([RLAB[k], v.replace(/\s*\(just played\)\s*$/, ' · just played').replace(/\s{2,}/g, ' · ').replace(/(\d\.\d+)x(?![a-z])/g, '$1×'), '']);
+-    else rows.push(['', ln.trim(), '']);
+-  }
+-  receipt2.textContent = '';
+-  for (const [k, v, c] of rows) { const dt = mk('dt'); dt.textContent = k; const dd = mk('dd', c || null); dd.textContent = v; receipt2.append(dt, dd); }
+-}
+-if (receiptSrc) new MutationObserver(renderReceipt2).observe(receiptSrc, { childList: true, subtree: true, characterData: true });
+-
+-/* ---------- state (presentation only) ---------- */
+-const S = { mode: 'pre', picks: 0, wager: 0n, low: false, risk: 'classic', landed: 0, hits: 0, roundPicks: 0, roundWager: 0n, roundRisk: 'classic', result: null, key: '', flown: new Set(), last: null,
+-  auto: false, autoPlayed: 0, autoPlanned: 0, note: '', note2: '', noteT: 0, endNote: null, planned: 0, canPlay: false, played: false, run: null };
+-const sess = { t0: performance.now(), rounds: 0, net: 0n };
+-
+-/* ---------- copy (stop-slop pass: short, concrete, no hype) ---------- */
+-function riskFacts(n) {   // the facts the chart already shows, at this bet: the fewest hits that pay the bet back, and the top pay
+-  if (!n || !S.wager) return null;
+-  let first = null; for (let h = 1; h <= n; h++) { const p = settlePayout(S.wager, n, h, S.risk); if (p >= S.wager && p > 0n) { first = h; break; } }
+-  return { first, top: settlePayout(S.wager, n, n, S.risk), row: payRow(n, S.risk) };
+-}
+-let lastSig = '';
+-function slateSet(mode, big, small, l1, l2, tone) {
+-  const sig = [mode, big, small, l1, l2, tone].join('|'); if (sig === lastSig) return; const modeChanged = !lastSig.startsWith(mode + '|'); lastSig = sig;
+-  slate.dataset.mode = mode; slate.dataset.tone = tone || '';
+-  const html = `${big}<small>${small}</small>`; if (sBig.innerHTML !== html) { sBig.innerHTML = html; fitBig(); }
+-  if (sL1.textContent !== l1) sL1.textContent = l1; if (sL2.textContent !== l2) sL2.textContent = l2;
+-  if (modeChanged && !rm() && slate.animate) for (const n of [sL1, sL2]) n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: T.SLATE_FADE_MS, easing: 'cubic-bezier(.2,.8,.2,1)' });
+-}
+-function fitBig() {   // the number box never resizes (CLS 0): a long figure is scaled down inside it, never wider
+-  sBig.style.scale = ''; const w = bigBox.clientWidth, s = sBig.scrollWidth; if (w > 0 && s > w) sBig.style.scale = String(Math.max(0.55, w / s));
+-}
+-/* r2 fix pass F5 (kept): during the draw the slate text changes at most once per DRAW_TEXT_MIN_MS, with a trailing write, so a glyph pixel flips at most 3 times a second */
+-let drawTextT = 0, drawTextAt = -1e9;
+-function renderSlate() {
+-  if (S.mode === 'draw') {
+-    const wait = drawTextAt + T.DRAW_TEXT_MIN_MS - performance.now();
+-    if (wait > 0) { if (!drawTextT) drawTextT = setTimeout(() => { drawTextT = 0; renderSlate(); }, wait); return; }
+-    drawTextAt = performance.now();
+-    const pay = S.roundPicks ? settlePayout(S.roundWager, S.roundPicks, S.hits, S.roundRisk) : 0n;
+-    slateSet('draw', `${S.hits}/${S.roundPicks}`, 'hit', S.last ? `Last ball: ${S.last}` : 'Cannons away', pay > 0n ? `Pays ${fmt(pay)} credits now` : 'No pay yet', 'draw');
+-    renderDrawPanel(true); renderFire(); return;
+-  }
+-  if (S.mode === 'result' && S.result) {
+-    const r = S.result, won = r.payout >= r.wager && r.payout > 0n, net = r.payout - r.wager;   // same rule as game.js `won`: a part-return is NOT a win
+-    const l1 = r.hits === 0 ? `None of your ${r.picks} hit` : `${r.hits} of your ${r.picks} hit`;
+-    const end = S.endNote;   // F7: when autoplay ends on a settled round, the end message takes the two lines (the number stays the last round's)
+-    slateSet('result', signed(net), 'credits', end ? end[0] : l1, end ? end[1] : `${fmt(r.payout)} back on a ${fmt(r.wager)} bet`, won ? 'won' : r.payout > 0n ? 'part' : 'none');
+-    renderFire(); return;
+-  }
+-  const n = S.picks, f = riskFacts(n);
+-  let l1, l2;
+-  if (S.note) { l1 = S.note; l2 = S.note2 || (f ? `Top pay ${fmt(f.top)} credits` : ''); }
+-  else if (S.endNote) { l1 = S.endNote[0]; l2 = S.endNote[1]; }
+-  else if (S.low) { l1 = 'Balance is below the bet.'; l2 = 'Lower the bet to play.'; }
+-  else if (!n) { l1 = `Pick up to ${MAX_PICKS} numbers.`; l2 = `${DRAW_COUNT} balls, one flag each.`; }
+-  else { l1 = f.first ? `${f.first} hit${f.first === 1 ? ' pays' : 's pay'} your bet back` : 'Pays below the bet'; l2 = `Top pay ${fmt(f.top)} credits`; }
+-  slateSet('pre', `${n}/${MAX_PICKS}`, n === MAX_PICKS ? 'full' : 'picked', l1, l2, n ? 'ready' : 'empty');
+-  renderFire();
+-}
+-function note(text, text2 = '') { S.note = text; S.note2 = text2; clearTimeout(S.noteT); renderSlate(); S.noteT = setTimeout(() => { S.note = ''; S.note2 = ''; renderSlate(); }, T.NOTE_MS); }
+-
+-/* ---------- FIRE label: the word and one short line, always inside the wheel's text-safe circle ---------- */
+-function renderFire() {
+-  const word = ($('v2FireB') || {}).textContent || 'FIRE';
+-  let b = word, i;
+-  if (S.auto) { b = 'STOP'; i = `${S.autoPlayed} of ${S.autoPlanned}`; }
+-  else if (S.mode === 'draw') { b = `${dpShown}/${DRAW_COUNT}`; i = 'balls'; }
+-  else if (word === 'START') i = `${S.planned} rounds`;
+-  else if (!S.picks) i = 'pick first';
+-  else if (S.low) i = 'low balance';
+-  else i = `bet ${fmt(S.wager)}`;
+-  if (flB.textContent !== b) flB.textContent = b; if (flI.textContent !== i) flI.textContent = i;
+-  fl.dataset.k = S.auto ? 'stop' : S.mode === 'draw' ? 'count' : b === 'START' ? 'start' : 'fire';
+-}
+-new MutationObserver(renderFire).observe($('v2FireB') || doc, { childList: true, characterData: true, subtree: true });
+-
+-/* ---------- the draw panel ---------- */
+-let dpShown = 0;
+-function renderDrawPanel(text) {   // pegs on every landing; the words only from the paced slate write (<= 3 text changes a second)
+-  const n = Math.min(DRAW_COUNT, S.landed); if (text) dpShown = n;
+-  const t = S.auto ? `Autoplay ${S.autoPlayed + (S.mode === 'draw' ? 1 : 0)} of ${S.autoPlanned}` : `Ball ${dpShown} of ${DRAW_COUNT}`;
+-  if (dpT.textContent !== t) dpT.textContent = t;
+-  pegs.forEach((p, k) => p.classList.toggle('on', k < n));
+-  const s = `${S.roundPicks} number${S.roundPicks === 1 ? '' : 's'} · bet ${fmt(S.roundWager)} · ${RISK_LABEL[S.roundRisk] || ''}`;
+-  if (dpS.textContent !== s) dpS.textContent = s;
+-}
+-
+-/* ---------- the flags: ten canvas pennants on the rope; a pending flag carries its ball's place (1-10) until the first round, then the drawn number ---------- */
+-function clearFlags() { S.flown.clear(); for (const f of flags) { f.className = 'lkd-flag'; f.querySelector('b').textContent = ''; f.removeAttribute('aria-label'); } flagsEl.dataset.state = 'furled'; }
+-function ordinalFlags() { flags.forEach((f, k) => { f.className = 'lkd-flag ord'; f.querySelector('b').textContent = String(k + 1); }); }
+-function hoist(n, hit) {
+-  if (S.flown.has(n)) return; const k = S.flown.size; if (k >= DRAW_COUNT) return; S.flown.add(n); S.last = n;
+-  const f = flags[k]; f.className = 'lkd-flag up ' + (hit ? 'hit' : 'miss'); f.querySelector('b').textContent = String(n);
+-  f.setAttribute('aria-label', `${n}, ${hit ? 'hit' : 'no hit'}`); flagsEl.dataset.state = 'flying';
+-  if (!rm() && f.animate) f.animate([{ transform: 'translateY(-8px) scaleY(.7)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: T.HOIST_MS, easing: 'cubic-bezier(.2,.8,.2,1)' });   // one hoist, identical for hit and miss
+-  renderSlate();
+-}
+-const boardEl = $('board');
+-if (boardEl) new MutationObserver(list => {
+-  if (S.mode !== 'draw') return;
+-  for (const m of list) {
+-    const c = m.target; if (!c.classList || !c.classList.contains('cell')) continue;
+-    const was = m.oldValue || '', hitNow = c.classList.contains('hit') && !/\bhit\b/.test(was), drawnNow = c.classList.contains('drawn') && !/\bdrawn\b/.test(was);
+-    if (hitNow || drawnNow) hoist(Number(c.dataset.n), hitNow);
+-  }
+-}).observe(boardEl, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
+-/* an 11th pick: the card is full; say so on the slate (the board refuses the pick itself) */
+-if (boardEl) boardEl.addEventListener('pointerdown', e => { const c = e.target.closest && e.target.closest('.cell'); if (!c || S.mode !== 'pre' || S.picks < MAX_PICKS || c.classList.contains('picked')) return; note('Card full.', 'Tap a ship to free it.'); }, true);
+-
+-/* ---------- the frame budget: the ambient raft loops hold still while the cannons fire and the chests open ---------- */
+-let held = [];
+-function holdAmbient() { if (!isD()) return; held = document.getAnimations().filter(a => a.playState === 'running' && a.effect && a.effect.getTiming().iterations === Infinity && a.effect.target && boardEl && boardEl.contains(a.effect.target)); held.forEach(a => a.pause()); }
+-function releaseAmbient() { held.forEach(a => { if (a.playState === 'paused') a.play(); }); held = []; }
+-
+-/* ---------- the balance mirror: one change per settle, a short crossfade, never a digit roll ---------- */
+-const balSrc = document.querySelector('#v2 .v2-bar-txt .v2-bal-v');
+-let balT = 0;
+-function balanceMirror() { return document.querySelector('#v2 .v2-bar-txt .v2-bal-v + .lkc-m'); }
+-if (balSrc) new MutationObserver(() => {
+-  if (!isD()) return; clearTimeout(balT);
+-  balT = setTimeout(() => { const m = balanceMirror(); if (!m) return; const t = balSrc.textContent.replace(/\d+/, d => d.replace(/\B(?=(\d{3})+$)/g, ','));
+-    if (m.dataset.lkd === t) return; m.dataset.lkd = t; m.textContent = t;
+-    if (!rm() && m.animate) m.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: T.MONEY_FADE_MS, easing: 'linear' }); }, T.MONEY_SETTLE_MS);
+-}).observe(balSrc, { childList: true, characterData: true, subtree: true });
+-
+-/* ---------- game events ---------- */
+-const AUTO_END = Object.freeze({ 'COMPLETE': 'Autoplay done', 'LOSS LIMIT REACHED': 'Autoplay stopped: loss limit', 'STOP ON WIN': 'Autoplay stopped: win limit', 'BALANCE TARGET REACHED': 'Autoplay stopped: above start',
+-  'BALANCE BELOW BET': 'Autoplay stopped: balance low', 'PLAYER STOP': 'Autoplay stopped', 'TAB HIDDEN': 'Autoplay paused: tab hidden' });
+-function autoEnded() {
+-  const run = S.run; S.run = null; if (!run) return;
+-  setTimeout(() => {
+-    const st = (($('status') || {}).textContent || '').trim(), m = /^AUTO ([A-Z ]+?) ·/.exec(st);
+-    const head = (m && AUTO_END[m[1]]) || 'Autoplay stopped';
+-    S.endNote = [`${head}.`, `${run.rounds} round${run.rounds === 1 ? '' : 's'}, net ${signed(run.net)} credits`]; renderSlate();
+-  }, 450);
+-}
+-addEventListener('swoob:ui', e => {
+-  const d = e.detail || {};
+-  switch (d.type) {
+-    case 'state': {
+-      const key = `${d.picks.length}:${d.wager}:${d.risk}`, wasAuto = S.auto, riskWas = S.risk;
+-      Object.assign(S, { picks: d.picks.length, wager: BigInt(d.wager), low: !!d.low, risk: d.risk, auto: !!d.auto, autoPlayed: d.autoPlayed || 0, autoPlanned: d.autoPlanned || 0, planned: d.plannedRounds || 0, canPlay: !!d.canPlay });
+-      if (S.auto && !wasAuto) { S.run = { rounds: 0, net: 0n }; S.endNote = null; }
+-      if (!S.auto && wasAuto) autoEnded();
+-      if (S.mode === 'result' && key !== S.key && !d.busy) { S.mode = 'pre'; S.result = null; }
+-      if (key !== S.key && S.endNote && !S.auto && S.key) S.endNote = null;
+-      if (S.note && S.picks < MAX_PICKS && !S.note2.startsWith('over')) { S.note = ''; clearTimeout(S.noteT); }
+-      if (riskWas !== S.risk && S.key && isD()) { renderRtp(); queueMicrotask(() => note(`${RISK_LABEL[S.risk]}: ${rtpText} paid back`, 'over many rounds, not each one')); }
+-      S.key = key; doc.toggleAttribute('data-lkd-auto', S.auto); queueMicrotask(() => { renderSlate(); renderAuto(); markZeroCells(); renderRtp(); renderChartUnit(); syncChips(); }); break;
+-    }
+-    case 'round-start': S.mode = 'draw'; S.landed = 0; S.hits = 0; S.last = null; S.roundPicks = S.picks; S.roundWager = S.wager; S.roundRisk = S.risk; S.result = null; S.note = ''; S.endNote = null; S.played = true;
+-      clearFlags(); flagsEl.dataset.state = 'flying'; delete doc.dataset.lkdNet;
+-      seal.querySelector('.lkd-cap').textContent = 'Fair check'; doc.dataset.lkdPhase = 'draw'; holdAmbient(); dpShown = 0; renderDrawPanel(true); renderSlate(); break;
+-    case 'landing': S.landed++; S.hits = d.hits; renderDrawPanel(false); renderSlate(); break;
+-    case 'settle': {
+-      S.mode = 'result'; S.result = { picks: d.picks, hits: d.hits, payout: BigInt(d.payout), wager: BigInt(d.wager) };
+-      const net = S.result.payout - S.result.wager; sess.rounds++; sess.net += net; if (S.run) { S.run.rounds++; S.run.net += net; }
+-      doc.dataset.lkdNet = net < 0n ? 'loss' : 'even';   // a net loss settles plainly: no hit glow, no gold chart cell (hit markers stay as facts)
+-      doc.dataset.lkdPhase = 'settle';
+-      seal.querySelector('.lkd-cap').textContent = 'Receipt'; renderSlate(); renderSheet(); break;
+-    }
+-    case 'rearm': releaseAmbient(); doc.dataset.lkdPhase = 'rest'; relayout(); if (d.recovered) { S.mode = 'pre'; renderSlate(); } break;
+-    default: break;
+-  }
+-});
+-
+-/* the chart: a cell that pays 0.00 at this bet is left out on the phone (the caption says what pays), so 8 picks and up fit without clipping */
+-function markZeroCells() { for (const c of document.querySelectorAll('#v2Chart .v2-cell')) { const b = c.querySelector('b'); c.classList.toggle('lkd-zero', !!b && /^0\.00$/.test(b.textContent.trim())); } }   /* F8: a zero cell stays out at settle too (it popped in and shifted the row) */
+-const cellsEl = $('v2Cells'); if (cellsEl) new MutationObserver(() => { markZeroCells(); renderChartUnit(); }).observe(cellsEl, { childList: true, subtree: true, characterData: true });
+-
+-/* ---------- buttons ---------- */
+-seal.addEventListener('click', () => { const b = $('openFair'); if (b) b.click(); });
+-function renderSheet() {
+-  const min = Math.floor((performance.now() - sess.t0) / 60000);
+-  $('lkdTime').textContent = min < 1 ? 'under 1 min' : `${min} min`;
+-  $('lkdRounds').textContent = String(sess.rounds);
+-  $('lkdNet').textContent = signed(sess.net);
+-  const calm = $('rustig'), on = calm && calm.getAttribute('aria-pressed') === 'true';
+-  $('lkdCalm').setAttribute('aria-pressed', String(!!on)); $('lkdCalm').querySelector('span').textContent = on ? 'Calm motion: on' : 'Calm motion: off';
+-}
+-let lastFocus = null;
+-function openSheet() { lastFocus = document.activeElement; renderSheet(); sheet.hidden = false; buoy.setAttribute('aria-expanded', 'true'); $('lkdClose').focus(); }
+-function closeSheet() { sheet.hidden = true; buoy.setAttribute('aria-expanded', 'false'); if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+-buoy.setAttribute('aria-expanded', 'false');
+-for (const b of [buoy, seal]) b.addEventListener('pointerdown', () => { b.classList.add('pressed'); setTimeout(() => b.classList.remove('pressed'), 180); });
+-buoy.addEventListener('click', () => (sheet.hidden ? openSheet() : closeSheet()));
+-$('lkdClose').addEventListener('click', closeSheet);
+-document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !sheet.hidden) closeSheet(); });
+-$('lkdCalm').addEventListener('click', () => { const c = $('rustig'); if (c) c.click(); setTimeout(renderSheet, 0); });
+-setInterval(() => { if (!sheet.hidden) renderSheet(); }, 30000);
+-
+-/* autoplay card: Start is live once rounds and a loss limit are set and numbers are picked */
+-function renderAuto() {
+-  if (!autoCfg) return;
+-  const rounds = +($('autoRounds') || {}).value || 0, loss = ($('autoLoss') || {}).value || '';
+-  const why = !S.picks ? 'Pick numbers first.' : !rounds ? 'Choose how many rounds.' : !loss ? 'Choose a loss limit: autoplay stops there.' : `Runs ${rounds} rounds. FIRE turns into STOP.`;
+-  autoHint.textContent = why; const ok = !!(S.picks && rounds && loss);
+-  autoGo.setAttribute('aria-disabled', String(!ok)); autoGo.textContent = ok ? `Start ${rounds} rounds` : 'Start autoplay';
+-}
+-for (const id of ['autoRounds', 'autoLoss', 'autoStopWin']) { const s = $(id); if (s) s.addEventListener('change', () => { renderAuto(); syncChips(); }); }
+-autoGo.addEventListener('click', () => { if (autoGo.getAttribute('aria-disabled') === 'true') return; const f = $('v2Fire'); if (f) f.click(); });
+-autoClose.addEventListener('click', () => { const a = $('auto'); if (a && autoCfg && !autoCfg.hidden) a.click(); const v = $('v2Auto'); if (v) v.focus(); });
+-renderAuto(); syncChips();
+-/* arrow keys move inside a chip group (radio pattern) */
+-if (autoCfg) autoCfg.addEventListener('keydown', ev => { const b = ev.target.closest && ev.target.closest('.lkd-chip'); if (!b || !['ArrowLeft', 'ArrowRight'].includes(ev.key)) return;
+-  const all = [...b.parentNode.children], k = all.indexOf(b) + (ev.key === 'ArrowRight' ? 1 : -1), n = all[(k + all.length) % all.length]; n.click(); n.focus(); ev.preventDefault(); });
+-
+-/* ---------- layout: from the board's rest rect and the title plate, on layout events only (never during a draw), so nothing moves between phases ---------- */
+-const set = (n, o) => { for (const k in o) n.style[k] = Math.round(o[k] * 10) / 10 + 'px'; };
+-let lastLay = '', revealT = 0;
+-function layout() {
+-  if (!isD() || !boardEl) return;
+-  if (doc.dataset.lkdPhase === 'draw') return;   // never during a draw
+-  const vw = innerWidth, b = boardEl.getBoundingClientRect(), plate = $('v2Plate'), pb = plate ? plate.getBoundingClientRect().bottom : 70;
+-  if (!(b.width > 0)) return;
+-  const cell = boardEl.querySelector('.cell'), cr = cell ? cell.getBoundingClientRect() : b, sail = cr.height * 0.5;   // top-row sails overhang the tile by about half a tile
+-  const phone = PHONE_MQ.matches;
+-  const pad = phone ? 6 : Math.max(8, b.left + b.width / 2 - 330), gap = phone ? 3 : 10;
+-  const span = phone ? vw - 2 * pad : Math.min(660, vw - 2 * pad);
+-  const x0 = phone ? pad : b.left + b.width / 2 - span / 2;
+-  const fw = Math.floor(Math.min(phone ? 40 : 54, (span - 9 * gap) / 10)), fh = Math.round(fw * FLAG.H / FLAG.W);
+-  const sag = Math.round(fh * (phone ? 0.34 : 0.3));
+-  const lowBottom = b.top - sail - (phone ? 4 : 8);           // the lowest flag (centre of the rope) clears the top sails
+-  const ropeC = lowBottom - fh, ropeE = ropeC - sag;
+-  const beamH = phone ? 44 : 56, beamTop = ropeE + 7 - beamH;
+-  /* the rope: a parabola from screen edge to screen edge (or the flag span on desktop), the ends tucked under the beam */
+-  const rx0 = phone ? -4 : x0 - 40, rx1 = phone ? vw + 4 : x0 + span + 40, rmid = (rx0 + rx1) / 2, half = (rx1 - rx0) / 2;
+-  const ropeAt = x => ropeC - sag * ((x - rmid) / half) ** 2;
+-  const rTop = ropeE - 4, rH = ropeC - rTop + 8;
+-  set(rope, { left: 0, top: rTop, width: vw, height: rH }); rope.setAttribute('viewBox', `0 0 ${vw} ${rH.toFixed(1)}`);
+-  const dPath = `M ${rx0} ${ropeE - rTop} Q ${rmid} ${ropeC + sag - rTop} ${rx1} ${ropeE - rTop}`;
+-  for (const p of rope.querySelectorAll('path')) p.setAttribute('d', dPath);
+-  set(flagsEl, { left: 0, top: 0, width: vw, height: 0 }); flagsEl.style.setProperty('--fw', fw + 'px'); flagsEl.style.setProperty('--fh', fh + 'px');
+-  flags.forEach((f, k) => { const cx = x0 + k * (fw + gap) + fw / 2, y = ropeAt(cx), slope = -2 * sag * (cx - rmid) / (half * half);
+-    f.style.left = (cx - fw / 2).toFixed(1) + 'px'; f.style.top = (y - 1).toFixed(1) + 'px'; f.style.rotate = (Math.atan(slope) * 180 / Math.PI * 0.5).toFixed(2) + 'deg'; });
+-  set(beam, { left: phone ? -6 : -24, top: beamTop, width: vw + (phone ? 12 : 48), height: beamH });
+-  /* the slate hangs in front of the beam, centred, its feet just over the rope */
+-  const sw = phone ? Math.min(240, vw - 2 * 86) : 440, sh = phone ? 104 : 124;
+-  const sTop = Math.min(beamTop + beamH - 10, ropeC + 2 - sh);
+-  set(slate, { left: vw / 2 - sw / 2, top: sTop, width: sw, height: sh });
+-  const tagW = phone ? 76 : 84, edge = phone ? 8 : 0;
+-  if (phone) {
+-    const tagY = pb + 4;
+-    set(buoy, { left: edge, top: tagY, width: tagW, height: 70 });
+-    set(seal, { left: vw - edge - tagW, top: tagY, width: tagW, height: 70 });
+-    const shH = beamTop + beamH * 0.55;   // the cove strip runs from the top edge down under the beam (the beam hides the seam)
+-    set(shore, { left: 0, top: 0, width: vw, height: shH }); shore.style.backgroundSize = `max(100%, ${(shH * 1536 / 788).toFixed(1)}px) auto`;
+-    yard.dataset.lay = 'phone';
+-  } else {
+-    set(buoy, { left: vw / 2 - sw / 2 - 16 - tagW, top: sTop + 6, width: tagW, height: 72 });
+-    set(seal, { left: vw / 2 + sw / 2 + 16, top: sTop + 6, width: tagW, height: 72 });
+-    set(shore, { left: 0, top: 0, width: 0, height: 0 });
+-    yard.dataset.lay = 'desk';
+-  }
+-  fitBig();
+-  const sig = [Math.round(b.top), Math.round(b.left), vw, Math.round(pb)].join(',');
+-  if (sig !== lastLay) { lastLay = sig; clearTimeout(revealT); revealT = setTimeout(reveal, T.READY_QUIET_MS); }   // F8: shown only after the board has been still for READY_QUIET_MS
+-}
+-/* load stability (r2 D10 / CLS): the yard stays hidden until two layout passes agree, so it never jumps after it is first shown */
+-function reveal() { if (!doc.hasAttribute('data-lkd-ready')) doc.setAttribute('data-lkd-ready', ''); }
+-setTimeout(() => { layout(); reveal(); }, T.READY_MAX_MS);
+-const relayout = () => requestAnimationFrame(layout);
+-addEventListener('resize', relayout);
+-addEventListener('swoob:board-layout', relayout);
+-addEventListener('swoob:board-lift', relayout);
+-document.fonts?.ready.then(() => { relayout(); setTimeout(relayout, 120); });
+-new MutationObserver(relayout).observe(doc, { attributes: true, attributeFilter: ['data-look'] });
+-requestAnimationFrame(layout); setTimeout(layout, 400); setTimeout(layout, 900);
+-
+-/* ---------- the game's drawers in look D: the copy says what this screen shows, multipliers read "×", amounts are credits ---------- */
+-const COPY = Object.freeze({
+-  fairH: 'Fairness receipt',
+-  fairLead: 'The draw was locked before you pressed FIRE: the server seed was committed as a hash and is shown after the round. This page works the draw out again from the seeds, the round number and your numbers, so a receipt only checks out for the numbers you played. Copy it and check it anywhere.',
+-  infoH: 'How to play · pay table',
+-  infoLead: 'Pick 1 to 10 numbers and press FIRE. The cannons fire 10 balls at the 40 rafts. On the board a ship marks your number. A ball on your number opens a treasure chest: a hit. A ball on a raft you did not pick sinks it to a red marker. Every ball also raises a flag on the rope with its number: gold with a tick for a hit, grey and torn for a miss. The table shows what each hit count pays, as × your bet (1.00× = your bet back; less is a loss). Amounts on screen are demo credits. Risk picks the table: a higher risk pays on fewer hit counts and pays more at the top. RTP (return to player) is the share of all bets the game pays back over a very large number of rounds: about 96 credits for every 100 bet. One round can land far above or below that.',
+-});
+-const ORIG = new Map();
+-function setCopy(sel, text) { const n = document.querySelector(sel); if (!n) return; if (!ORIG.has(sel)) ORIG.set(sel, n.textContent); const t = isD() ? text : ORIG.get(sel); if (n.textContent !== t) n.textContent = t; }
+-function applyCopy() { setCopy('#v2 .v2-bar-txt > span:first-child em', 'Credits'); setCopy('#dFair h3', COPY.fairH); setCopy('#dFair .lead', COPY.fairLead); setCopy('#dInfo h3', COPY.infoH); setCopy('#dInfo .lead', COPY.infoLead); }
+-const timesX = root => { if (!isD() || !root) return; const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); for (let t; (t = w.nextNode());) { const v = t.nodeValue.replace(/(\d\.\d+)x(?![a-z])/g, '$1×'); if (v !== t.nodeValue) t.nodeValue = v; } };
+-for (const r of document.querySelectorAll('#dInfo .paytable')) new MutationObserver(() => timesX(r)).observe(r, { childList: true, subtree: true, characterData: true });
+-applyCopy(); renderReceipt2(); document.querySelectorAll('#dInfo .paytable').forEach(timesX);
+-new MutationObserver(applyCopy).observe(doc, { attributes: true, attributeFilter: ['data-look'] });
+-
+-clearFlags(); ordinalFlags(); renderSlate(); renderRtp(); doc.dataset.lkdPhase = 'rest';
+-window.__lkd = { get mode() { return S.mode; }, flags: () => flags.map(f => (f.classList.contains('hit') ? 'H' : f.classList.contains('miss') ? 'm' : '-')).join(''), slate: () => [sBig.textContent, sL1.textContent, sL2.textContent].join(' | '),
+-  fire: () => [flB.textContent, flI.textContent].join(' | '), held: () => held.length, layout };
++/* SWOOB KENO · S17 r3 look D "the signal yard", painted after mock A (r1-world/concepts/mockA-signal-yard.png). Presentation only: it never decides an
++ * outcome, a payout or a timing of the draw, and it is inert unless html[data-look="d"].
++ * r3 (Tim after r2: "every element looks ugly", the CSS-gradient controls, flags, chart and sheets): the yard and the deck are now painted art from the r3 kit
++ * (art-s17/kit-*.png): a timber beam with iron bands across the screen (d-beam-strip), the chalk slate hanging from it (d-slate, 9-slice), a rope with ten
++ * numbered canvas pennants over the dead water above the board (kit-flag-plain / -hit / -miss, the number printed by the game), the deck console on painted
++ * wood plates with brass rims (kit-btn-plate, kit-btn-round, kit-risk-bar, kit-panel) and a brass ship-wheel FIRE (kit-fire-ring over kit-fire-core) whose
++ * label sits inside the text-safe circle. During the draw the deck keeps a labelled draw panel (what is being played + ten pegs), so it never goes empty.
++ * Sources (read only): swoob:ui events, the board cells' hit / drawn classes, js/math.js pay tables (payRow / settlePayout: the same facts the chart shows).
++ * RG-C5: every beat is a module constant and identical for every result; colour by "paid at least the bet" (game.js `won`), never by the size of a win.
++ * A net-loss round settles plainly negative: the slate is neutral, the hit glow on the board goes out, the chart's reached cell drops its gold. */
++import * as M from '../js/math.js';
++import { payDisclosure } from '../js/pay-disclosure.js';
++const { DRAW_COUNT, MAX_PICKS, payRow, settlePayout } = M;
++
++const doc = document.documentElement;
++const isD = () => doc.dataset.look === 'd';
++const rm = () => doc.dataset.rm === '1' || matchMedia('(prefers-reduced-motion: reduce)').matches;
++const $ = id => document.getElementById(id);
++const PHONE_MQ = matchMedia('(max-width: 1023px) and (orientation: portrait)');
++const T = Object.freeze({ DRAW_TEXT_MIN_MS: 340, HOIST_MS: 240, SLATE_FADE_MS: 160, MONEY_SETTLE_MS: 140, MONEY_FADE_MS: 220, NOTE_MS: 1800, READY_MAX_MS: 2500, READY_QUIET_MS: 350,
++  BET_PULSE_MS: 90, BET_PULSE_SCALE: 1.08, CREDIT_SETTLE_MS: 220, CREDIT_SETTLE_SCALE: 1.06, STAMP_MS: 160, STAMP_SCALE: 1.18, STAMP_LINES_DELAY_MS: 165 });   // module constants (RG-C5); r4 feel beats are the same for every value   // module constants (RG-C5)
++const FLAG = Object.freeze({ W: 300, H: 415 });   // kit flag canvas; the rope loop is at (150, 1)
++const fmt = micro => { const neg = micro < 0n; const a = neg ? -micro : micro; return `${neg ? '−' : ''}${(a / 1_000_000n).toString().replace(/\B(?=(\d{3})+$)/g, ',')}.${((a % 1_000_000n) / 10_000n).toString().padStart(2, '0')}`; };
++const signed = micro => (micro > 0n ? '+' : '') + fmt(micro);
++const mk = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
++const RISK_LABEL = Object.freeze({ classic: 'Classic', low: 'Low', medium: 'Medium', high: 'High' });
++
++/* ---------- DOM: the yard ---------- */
++const yard = mk('div', 'lkd-yard'); yard.id = 'lkdYard';            // z -1: above the water plate, BELOW the board
++const tags = mk('div', 'lkd-tags'); tags.id = 'lkdTags';            // z 2: the two tappable tags
++const shore = mk('div', 'lkd-shore'); shore.setAttribute('aria-hidden', 'true');   // phone: the painted cove strip (art-s17/kit-backdrop-phone.jpg)
++const beam = mk('div', 'lkd-beam'); beam.setAttribute('aria-hidden', 'true');      // the timber beam with iron bands across the screen
++const SVGNS = 'http://www.w3.org/2000/svg';
++const rope = document.createElementNS(SVGNS, 'svg'); rope.setAttribute('class', 'lkd-rope'); rope.setAttribute('aria-hidden', 'true');
++rope.innerHTML = '<path class="r0"/><path class="r1"/><path class="r2"/>';
++const flagsEl = mk('ol', 'lkd-flags'); flagsEl.setAttribute('aria-label', 'Balls drawn this round');
++const flags = [];
++for (let k = 0; k < DRAW_COUNT; k++) { const f = mk('li', 'lkd-flag', '<b></b>'); f.dataset.k = String(k); flags.push(f); flagsEl.append(f); }
++const slate = mk('div', 'lkd-slate'); slate.setAttribute('aria-hidden', 'true');   // V2's live region announces every phase in words
++slate.innerHTML = '<div class="lkd-big"><b></b></div><i class="lkd-l1"></i><i class="lkd-l2"></i>';
++const sBig = slate.querySelector('.lkd-big b'), sL1 = slate.querySelector('.lkd-l1'), sL2 = slate.querySelector('.lkd-l2'), bigBox = slate.querySelector('.lkd-big');
++const seal = mk('button', 'lkd-tag lkd-seal', '<span class="lkd-ico" aria-hidden="true"></span><span class="lkd-cap">Fair Check</span>'); seal.type = 'button'; seal.id = 'lkdSeal';
++seal.setAttribute('aria-label', 'Fair check: the locked draw and your receipt');
++const buoy = mk('button', 'lkd-tag lkd-buoy', '<span class="lkd-ico" aria-hidden="true"></span><span class="lkd-cap">Play Safe</span>'); buoy.type = 'button'; buoy.id = 'lkdSafe';
++buoy.setAttribute('aria-haspopup', 'dialog'); buoy.setAttribute('aria-controls', 'lkdSheet'); buoy.setAttribute('aria-label', 'Play safe: time, limits and calm motion');
++yard.append(shore, rope, beam, flagsEl, slate); tags.append(buoy, seal);
++document.body.append(yard, tags);
++
++/* the play-safe card: the harbour master's card (paper on the quay), non-modal; Esc and Close shut it */
++const sheet = mk('section', 'lkd-sheet lkd-paper'); sheet.id = 'lkdSheet'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-labelledby', 'lkdSheetT'); sheet.hidden = true;
++sheet.innerHTML = `<h2 id="lkdSheetT">Play safe</h2>
++<dl><div><dt>Playing for</dt><dd id="lkdTime">0 min</dd></div><div><dt>Rounds</dt><dd id="lkdRounds">0</dd></div><div><dt>Session</dt><dd id="lkdNet">0.00</dd></div></dl>
++<p class="lkd-unitline">Every amount here is demo credits. No real money is played.</p>
++<button type="button" class="lkd-calm" id="lkdCalm" aria-pressed="false"><span>Calm motion: off</span><i>Less movement, same game</i></button>
++<p>Deposit limits, loss limits and time-outs arrive with cash play.</p>
++<p>If it stops being fun, stop. Free help: begambleaware.org</p>
++<button type="button" class="lkd-close" id="lkdClose">Close</button>`;
++document.body.append(sheet);
++
++/* ---------- DOM: the deck ---------- */
++const v2 = $('v2');
++const unit = mk('span', 'lkd-unit', 'Demo'); unit.title = 'Demo credits: no real money';   // the label above the balance names the unit (Credits); the chip names the mode (Demo)
++const balSpan = document.querySelector('#v2 .v2-bar-txt > span'); if (balSpan) balSpan.append(unit);
++/* the chart caption: what the figures are (credits back at this bet) and, on desktop, the return-to-player in plain words */
++const chartU = mk('span', 'lkd-chartu'); const rtp = mk('span', 'lkd-rtp');
++const chartHead = document.querySelector('#v2Chart .v2-chart-head'); if (chartHead) chartHead.append(chartU, rtp);
++const pct1 = bps => { const t = Number(bps) / 100; return t.toFixed(1); };
++let rtpText = '';
++function renderRtp() { try { const d = payDisclosure(M, S.risk); rtpText = `${pct1(d.rtpMinBps)}–${pct1(d.rtpMaxBps)}%`; const t = `RTP ${rtpText}: paid back over many rounds`; if (rtp.textContent !== t) rtp.textContent = t; } catch { /* unknown risk: leave it */ } }
++function renderChartUnit() { const t = S.picks ? `credits back on a ${fmt(S.wager)} bet` : ''; if (chartU.textContent !== t) chartU.textContent = t; }
++/* the risk caption says what risk does */
++const riskEl = $('v2Risk'); const riskWhy = mk('span', 'lkd-riskwhy', 'higher = rarer pays, bigger top'); riskWhy.setAttribute('aria-hidden', 'true');
++if (riskEl) { riskEl.append(riskWhy); riskEl.setAttribute('aria-description', 'Higher risk pays on fewer hit counts and pays more at the top. Every table returns about 96.5 percent over many rounds.'); }
++/* FIRE: our own label inside the wheel's text-safe circle (the word + one short line) */
++const fireEl = $('v2Fire'); const fl = mk('span', 'lkd-fl', '<b></b><i></i>'); fl.setAttribute('aria-hidden', 'true');
++if (fireEl) fireEl.append(fl);
++const flB = fl.querySelector('b'), flI = fl.querySelector('i');
++/* the draw panel: in the setup rows while the balls fly (what is being played, ten pegs = balls landed) */
++const drawp = mk('div', 'lkd-drawp', '<span class="lkd-dp-t"></span><span class="lkd-pegs">' + '<i></i>'.repeat(DRAW_COUNT) + '</span><span class="lkd-dp-s"></span>');
++drawp.setAttribute('aria-hidden', 'true'); if (v2) v2.append(drawp);
++const dpT = drawp.querySelector('.lkd-dp-t'), dpS = drawp.querySelector('.lkd-dp-s'), pegs = [...drawp.querySelectorAll('.lkd-pegs i')];
++
++/* the autoplay card: painted chips instead of the native selects (the selects stay the source the game reads), a visible Start, a plain hint */
++const autoCfg = $('autoConfig');
++const autoGo = mk('button', 'lkd-autogo', 'Start autoplay'); autoGo.type = 'button'; autoGo.id = 'lkdAutoGo';
++const autoHint = mk('p', 'lkd-autohint'); autoHint.id = 'lkdAutoHint';
++const autoClose = mk('button', 'lkd-autoclose', 'Close'); autoClose.type = 'button'; autoClose.id = 'lkdAutoClose';
++const CHIPS = Object.freeze({ autoRounds: { title: 'Rounds', fmt: v => (v === '0' ? 'Off' : v) }, autoLoss: { title: 'Loss limit, in bets', fmt: v => (v === '' ? null : v) },   // r4: one row per group on a phone
++  autoStopWin: { title: 'Stop on a win of, × bet', fmt: v => (v === '0' ? 'Off' : `${v}×`) } });
++const chipGroups = [];
++if (autoCfg) {
++  for (const [id, c] of Object.entries(CHIPS)) {
++    const sel = $(id); if (!sel) continue;
++    const g = mk('div', 'lkd-chips'); g.setAttribute('role', 'radiogroup'); const gid = `lkdG-${id}`; g.dataset.for = id;
++    g.innerHTML = `<span class="lkd-chips-t" id="${gid}">${c.title}</span><span class="lkd-chips-r"></span>`; g.setAttribute('aria-labelledby', gid);
++    const row = g.querySelector('.lkd-chips-r');
++    for (const o of sel.options) { const t = c.fmt(o.value); if (t == null) continue; const b = mk('button', 'lkd-chip', t); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.v = o.value;
++      b.addEventListener('click', () => { if (sel.disabled) return; sel.value = o.value; sel.dispatchEvent(new Event('change', { bubbles: true })); syncChips(); }); row.append(b); }
++    chipGroups.push({ sel, g }); sel.closest('label')?.classList.add('lkd-selhost');
++    autoCfg.insertBefore(g, autoCfg.querySelector('label.check') || autoCfg.firstChild);
++  }
++  const row = mk('div', 'lkd-autorow'); row.append(autoClose, autoGo); autoCfg.append(autoHint, row);
++}
++function syncChips() { for (const { sel, g } of chipGroups) for (const b of g.querySelectorAll('.lkd-chip')) { const on = b.dataset.v === sel.value; b.setAttribute('aria-checked', String(on)); b.tabIndex = on || (!sel.value && b === g.querySelector('.lkd-chip')) ? 0 : -1; b.toggleAttribute('disabled', sel.disabled); } }
++
++/* the receipt as two aligned columns (label | value, tabular numerals); the game's own text receipt stays in the DOM for copy and is hidden in this look */
++const receiptSrc = $('receipt'); const receipt2 = mk('dl', 'lkd-receipt'); receipt2.setAttribute('aria-label', 'Receipt');
++if (receiptSrc) receiptSrc.after(receipt2);
++const RLAB = Object.freeze({ 'ROUND': 'Round', 'YOUR NUMBERS': 'Your numbers', 'BALLS DRAWN': 'Balls drawn', 'RISK': 'Risk', 'YOU HIT': 'You hit', 'BET / PAID': 'Bet / paid',
++  'your seed': 'Your seed', 'server seed': 'Server seed', 'locked hash': 'Locked hash', 'game tag': 'Game tag', 'next hash': 'Next hash' });
++function renderReceipt2() {
++  if (!receiptSrc) return; const lines = receiptSrc.textContent.split('\n').map(s => s.replace(/\s+$/, '')).filter(Boolean); const rows = [];
++  for (const ln of lines) {
++    if (ln.startsWith('re-derived')) { const ok = /MATCH/.test(ln) && !/MISMATCH/.test(ln); rows.push(['Re-derived', ln.replace(/^re-derived\s+/, '').replace(/\s{2,}/g, ' · '), ok ? 'ok' : 'bad']); continue; }
++    const k = ln.slice(0, 13).trim(); const v = ln.slice(13).trim();
++    if (RLAB[k]) rows.push([RLAB[k], v.replace(/\s*\(just played\)\s*$/, ' · just played').replace(/\s{2,}/g, ' · ').replace(/(\d\.\d+)x(?![a-z])/g, '$1×'), '']);
++    else rows.push(['', ln.trim(), '']);
++  }
++  receipt2.textContent = '';
++  for (const [k, v, c] of rows) { const dt = mk('dt'); dt.textContent = k; const dd = mk('dd', c || null); dd.textContent = v; receipt2.append(dt, dd); }
++}
++if (receiptSrc) new MutationObserver(renderReceipt2).observe(receiptSrc, { childList: true, subtree: true, characterData: true });
++
++/* ---------- state (presentation only) ---------- */
++const S = { mode: 'pre', picks: 0, wager: 0n, low: false, risk: 'classic', landed: 0, hits: 0, roundPicks: 0, roundWager: 0n, roundRisk: 'classic', result: null, key: '', flown: new Set(), last: null,
++  auto: false, autoPlayed: 0, autoPlanned: 0, note: '', note2: '', noteT: 0, endNote: null, planned: 0, canPlay: false, played: false, run: null };
++const sess = { t0: performance.now(), rounds: 0, net: 0n };
++
++/* ---------- copy (stop-slop pass: short, concrete, no hype) ---------- */
++function riskFacts(n) {   // the facts the chart already shows, at this bet: the fewest hits that pay the bet back, and the top pay
++  if (!n || !S.wager) return null;
++  let first = null; for (let h = 1; h <= n; h++) { const p = settlePayout(S.wager, n, h, S.risk); if (p >= S.wager && p > 0n) { first = h; break; } }
++  return { first, top: settlePayout(S.wager, n, n, S.risk), row: payRow(n, S.risk) };
++}
++let lastSig = '';
++function slateSet(mode, big, small, l1, l2, tone) {
++  const sig = [mode, big, small, l1, l2, tone].join('|'); if (sig === lastSig) return; const modeChanged = !lastSig.startsWith(mode + '|'); lastSig = sig;
++  slate.dataset.mode = mode; slate.dataset.tone = tone || '';
++  const html = `${big}<small>${small}</small>`; if (sBig.innerHTML !== html) { sBig.innerHTML = html; fitBig(); }
++  if (sL1.textContent !== l1) sL1.textContent = l1; if (sL2.textContent !== l2) sL2.textContent = l2;
++  const stamp = modeChanged && mode === 'result' && tone === 'won' && !!S.result && S.result.payout > S.result.wager && !rm() && !!bigBox.animate;   // r4: a net win only (tone 'won' = net > 0), never a loss or an even round
++  if (stamp) bigBox.animate([{ transform: `scale(${T.STAMP_SCALE})` }, { transform: 'scale(1)' }], { duration: T.STAMP_MS, easing: 'cubic-bezier(.2,.8,.2,1)' });
++  if (modeChanged && !rm() && slate.animate) for (const n of [sL1, sL2]) n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: T.SLATE_FADE_MS, delay: stamp ? T.STAMP_LINES_DELAY_MS : 0, fill: 'backwards', easing: 'cubic-bezier(.2,.8,.2,1)' });
++}
++function fitBig() {   // the number box never resizes (CLS 0): a long figure is scaled down inside it, never wider
++  sBig.style.scale = ''; const w = bigBox.clientWidth, s = sBig.scrollWidth; if (w > 0 && s > w) sBig.style.scale = String(Math.max(0.55, w / s));
++}
++/* r2 fix pass F5 (kept): during the draw the slate text changes at most once per DRAW_TEXT_MIN_MS, with a trailing write, so a glyph pixel flips at most 3 times a second */
++function renderSlate() {
++  if (S.mode === 'draw') {   // r4 (N17): every draw readout comes from the ONE paced counter (pace.shown / pace.hits), written in the same task as the flag
++    const pay = S.roundPicks ? settlePayout(S.roundWager, S.roundPicks, pace.hits, S.roundRisk) : 0n;
++    slateSet('draw', `${pace.hits}/${S.roundPicks}`, 'hit', pay > 0n ? `Pays ${fmt(pay)} credits now` : (pace.shown ? 'No pay yet' : 'Cannons away'), '', 'draw');
++    renderDrawPanel(); renderFire(); return;
++  }
++  if (S.mode === 'result' && S.result) {
++    const r = S.result, won = r.payout >= r.wager && r.payout > 0n, net = r.payout - r.wager;   // same rule as game.js `won`: a part-return is NOT a win
++    const l1 = r.hits === 0 ? `None of your ${r.picks} hit` : `${r.hits} of your ${r.picks} hit`;
++    const end = S.endNote;   // F7: when autoplay ends on a settled round, the end message takes the two lines (the number stays the last round's)
++    slateSet('result', signed(net), 'credits', end ? end[0] : l1, end ? end[1] : `${fmt(r.payout)} back on a ${fmt(r.wager)} bet`, won ? 'won' : r.payout > 0n ? 'part' : 'none');
++    renderFire(); return;
++  }
++  const n = S.picks, f = riskFacts(n);
++  let l1, l2;
++  if (S.note) { l1 = S.note; l2 = S.note2 || (f ? `Top pay ${fmt(f.top)} credits` : ''); }
++  else if (S.endNote) { l1 = S.endNote[0]; l2 = S.endNote[1]; }
++  else if (S.low) { l1 = 'Balance is below the bet.'; l2 = 'Lower the bet to play.'; }
++  else if (!n) { l1 = `Pick up to ${MAX_PICKS} numbers.`; l2 = `${DRAW_COUNT} balls, one flag each.`; }
++  else { l1 = f.first ? `${f.first} hit${f.first === 1 ? ' pays' : 's pay'} your bet back` : 'Pays below the bet'; l2 = `Top pay ${fmt(f.top)} credits`; }
++  slateSet('pre', `${n}/${MAX_PICKS}`, n === MAX_PICKS ? 'full' : 'picked', l1, l2, n ? 'ready' : 'empty');
++  renderFire();
++}
++function note(text, text2 = '') { S.note = text; S.note2 = text2; clearTimeout(S.noteT); renderSlate(); S.noteT = setTimeout(() => { S.note = ''; S.note2 = ''; renderSlate(); }, T.NOTE_MS); }
++
++/* ---------- FIRE label: the word and one short line, always inside the wheel's text-safe circle ---------- */
++function renderFire() {
++  const word = ($('v2FireB') || {}).textContent || 'FIRE';
++  let b = word, i;
++  /* r4 pass 1: one word on the wheel (FIRE / START / STOP); only STOP carries a line, the run counter "3/10" (the same figure as the draw panel).
++   * The bet lives on the BET plate beside the wheel and "pick first" / "low balance" on the slate, so no line ever leaves the text-safe circle. */
++  i = '';
++  if (S.auto) { b = 'STOP'; i = `${autoK()}/${S.autoPlanned}`; }
++  else if (S.mode === 'draw') b = 'FIRE';
++  if (flB.textContent !== b) flB.textContent = b; if (flI.textContent !== i) flI.textContent = i;
++  fl.dataset.k = S.auto ? 'stop' : S.mode === 'draw' ? 'count' : b === 'START' ? 'start' : 'fire';
++}
++new MutationObserver(renderFire).observe($('v2FireB') || doc, { childList: true, characterData: true, subtree: true });
++
++/* ---------- the draw panel ---------- */
++const autoK = () => Math.min(S.autoPlanned || 0, (S.autoPlayed || 0) + (S.mode === 'draw' ? 1 : 0));   // r4 (N24): the round being played, the same on FIRE and the panel
++function renderDrawPanel() {   // r4 (N17): pegs and words from the one paced counter, so they always match the flags and the slate
++  const n = pace.shown;
++  const t = S.auto ? `Autoplay ${autoK()}/${S.autoPlanned} · ball ${n}` : `Ball ${n} of ${DRAW_COUNT}`;
++  if (dpT.textContent !== t) dpT.textContent = t;
++  pegs.forEach((p, k) => p.classList.toggle('on', k < n));
++  const s = `${S.roundPicks} number${S.roundPicks === 1 ? '' : 's'} · bet ${fmt(S.roundWager)} · ${RISK_LABEL[S.roundRisk] || ''}`;
++  if (dpS.textContent !== s) dpS.textContent = s;
++}
++
++/* ---------- the flags: ten canvas pennants on the rope; a pending flag carries its ball's place (1-10) until the first round, then the drawn number ---------- */
++function clearFlags() { S.flown.clear(); for (const f of flags) { f.className = 'lkd-flag'; f.querySelector('b').textContent = ''; f.removeAttribute('aria-label'); } flagsEl.dataset.state = 'furled'; }
++function ordinalFlags() { flags.forEach(f => { f.className = 'lkd-flag ord'; f.querySelector('b').textContent = ''; }); }   // r4 (N26): blank canvas until a ball names it
++/* r4 (N17): ONE paced source of truth. Every ball the board shows goes into a queue; a single pacer takes at most one ball per DRAW_TEXT_MIN_MS (the V61
++ * 3 Hz rule) and, in the same task, raises its flag, lights its peg and writes the panel, the slate and FIRE. So the rope, the pegs and every number agree
++ * in every frame, in normal, turbo, reduced motion and Calm alike. At settle the queue is flushed in one task. Pacing only: no outcome is touched. */
++const pace = { q: [], shown: 0, hits: 0, t: 0, at: -1e9 };
++function paceReset() { clearTimeout(pace.t); pace.t = 0; pace.q.length = 0; pace.shown = 0; pace.hits = 0; pace.at = -1e9; }
++function paceStep(e) { if (!hoist(e.n, e.hit)) return; pace.shown++; if (e.hit) pace.hits++; renderSlate(); }
++function paceTick() {
++  if (pace.t || !pace.q.length) return;
++  const wait = pace.at + T.DRAW_TEXT_MIN_MS - performance.now();
++  if (wait > 0) { pace.t = setTimeout(() => { pace.t = 0; paceTick(); }, wait); return; }
++  pace.at = performance.now(); paceStep(pace.q.shift()); paceTick();
++}
++function paceFlush() { clearTimeout(pace.t); pace.t = 0; while (pace.q.length) paceStep(pace.q.shift()); }
++function hoist(n, hit) {
++  if (S.flown.has(n)) return false; const k = S.flown.size; if (k >= DRAW_COUNT) return false; S.flown.add(n); S.last = n;
++  const f = flags[k]; f.className = 'lkd-flag up ' + (hit ? 'hit' : 'miss'); f.querySelector('b').textContent = String(n);
++  f.setAttribute('aria-label', `${n}, ${hit ? 'hit' : 'no hit'}`); flagsEl.dataset.state = 'flying';
++  if (!rm() && f.animate) f.animate([{ transform: 'translateY(-8px) scaleY(.7)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: T.HOIST_MS, easing: 'cubic-bezier(.2,.8,.2,1)' });   // one hoist, identical for hit and miss
++  return true;
++}
++const boardEl = $('board');
++if (boardEl) new MutationObserver(list => {
++  if (S.mode !== 'draw') return;
++  for (const m of list) {
++    const c = m.target; if (!c.classList || !c.classList.contains('cell')) continue;
++    const was = m.oldValue || '', hitNow = c.classList.contains('hit') && !/\bhit\b/.test(was), drawnNow = c.classList.contains('drawn') && !/\bdrawn\b/.test(was);
++    if (hitNow || drawnNow) { const n = Number(c.dataset.n); if (!pace.q.some(x => x.n === n) && !S.flown.has(n)) { pace.q.push({ n, hit: hitNow }); paceTick(); } }
++  }
++}).observe(boardEl, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
++/* an 11th pick: the card is full; say so on the slate (the board refuses the pick itself) */
++if (boardEl) boardEl.addEventListener('pointerdown', e => { const c = e.target.closest && e.target.closest('.cell'); if (!c || S.mode !== 'pre' || S.picks < MAX_PICKS || c.classList.contains('picked')) return; note('Card full.', 'Tap a ship to free it.'); }, true);
++
++/* ---------- the frame budget: the ambient raft loops hold still while the cannons fire and the chests open ---------- */
++let held = [];
++function holdAmbient() { if (!isD()) return; held = document.getAnimations().filter(a => a.playState === 'running' && a.effect && a.effect.getTiming().iterations === Infinity && a.effect.target && boardEl && boardEl.contains(a.effect.target)); held.forEach(a => a.pause()); }
++function releaseAmbient() { held.forEach(a => { if (a.playState === 'paused') a.play(); }); held = []; }
++
++/* ---------- the balance mirror: one change per settle, a short crossfade, never a digit roll ---------- */
++const balSrc = document.querySelector('#v2 .v2-bar-txt .v2-bal-v');
++let balT = 0;
++function balanceMirror() { return document.querySelector('#v2 .v2-bar-txt .v2-bal-v + .lkc-m'); }
++if (balSrc) new MutationObserver(() => {
++  if (!isD()) return; clearTimeout(balT);
++  balT = setTimeout(() => { const m = balanceMirror(); if (!m) return; const t = balSrc.textContent.replace(/\d+/, d => d.replace(/\B(?=(\d{3})+$)/g, ','));
++    if (m.dataset.lkd === t) return; m.dataset.lkd = t; m.textContent = t;
++    if (!rm() && m.animate) m.animate([{ transform: `scale(${T.CREDIT_SETTLE_SCALE})` }, { transform: 'scale(1)' }], { duration: T.CREDIT_SETTLE_MS, easing: 'cubic-bezier(.2,.8,.2,1)' }); }, T.MONEY_SETTLE_MS);   // r4: settle as a scale, the same for every amount
++}).observe(balSrc, { childList: true, characterData: true, subtree: true });
++
++/* ---------- game events ---------- */
++const AUTO_END = Object.freeze({ 'COMPLETE': 'Autoplay done', 'LOSS LIMIT REACHED': 'Autoplay stopped: loss limit', 'STOP ON WIN': 'Autoplay stopped: win limit', 'BALANCE TARGET REACHED': 'Autoplay stopped: above start',
++  'BALANCE BELOW BET': 'Autoplay stopped: balance low', 'PLAYER STOP': 'Autoplay stopped', 'TAB HIDDEN': 'Autoplay paused: tab hidden' });
++function autoEnded() {
++  const run = S.run; S.run = null; if (!run) return;
++  setTimeout(() => {
++    const st = (($('status') || {}).textContent || '').trim(), m = /^AUTO ([A-Z ]+?) ·/.exec(st);
++    const head = (m && AUTO_END[m[1]]) || 'Autoplay stopped';
++    S.endNote = [`${head}.`, `${run.rounds} round${run.rounds === 1 ? '' : 's'}, net ${signed(run.net)} credits`]; renderSlate();
++  }, 450);
++}
++addEventListener('swoob:ui', e => {
++  const d = e.detail || {};
++  switch (d.type) {
++    case 'state': {
++      const key = `${d.picks.length}:${d.wager}:${d.risk}`, wasAuto = S.auto, riskWas = S.risk;
++      Object.assign(S, { picks: d.picks.length, wager: BigInt(d.wager), low: !!d.low, risk: d.risk, auto: !!d.auto, autoPlayed: d.autoPlayed || 0, autoPlanned: d.autoPlanned || 0, planned: d.plannedRounds || 0, canPlay: !!d.canPlay });
++      if (S.auto && !wasAuto) { S.run = { rounds: 0, net: 0n }; S.endNote = null; }
++      if (!S.auto && wasAuto) autoEnded();
++      if (S.mode === 'result' && key !== S.key && !d.busy) { S.mode = 'pre'; S.result = null; }
++      if (key !== S.key && S.endNote && !S.auto && S.key) S.endNote = null;
++      if (S.note && S.picks < MAX_PICKS && !S.note2.startsWith('over')) { S.note = ''; clearTimeout(S.noteT); }
++      if (riskWas !== S.risk && S.key && isD()) { renderRtp(); queueMicrotask(() => note(`${RISK_LABEL[S.risk]}: ${rtpText} paid back`, 'over many rounds, not each one')); }
++      S.key = key; doc.toggleAttribute('data-lkd-auto', S.auto); queueMicrotask(() => { renderSlate(); renderAuto(); markZeroCells(); renderRtp(); renderChartUnit(); syncChips(); }); break;
++    }
++    case 'round-start': S.mode = 'draw'; S.landed = 0; S.hits = 0; S.last = null; S.roundPicks = S.picks; S.roundWager = S.wager; S.roundRisk = S.risk; S.result = null; S.note = ''; S.endNote = null; S.played = true;
++      clearFlags(); paceReset(); flagsEl.dataset.state = 'flying'; delete doc.dataset.lkdNet;
++      seal.querySelector('.lkd-cap').textContent = 'Fair Check'; doc.dataset.lkdPhase = 'draw'; holdAmbient(); renderDrawPanel(); renderSlate(); break;
++    case 'landing': S.landed++; S.hits = d.hits; break;   // r4: the readouts follow the paced counter, not the raw landing
++    case 'settle': {
++      paceFlush();
++      S.mode = 'result'; S.result = { picks: d.picks, hits: d.hits, payout: BigInt(d.payout), wager: BigInt(d.wager) };
++      const net = S.result.payout - S.result.wager; sess.rounds++; sess.net += net; if (S.run) { S.run.rounds++; S.run.net += net; }
++      doc.dataset.lkdNet = net < 0n ? 'loss' : 'even';   // a net loss settles plainly: no hit glow, no gold chart cell (hit markers stay as facts)
++      doc.dataset.lkdPhase = 'settle';
++      seal.querySelector('.lkd-cap').textContent = 'Receipt'; renderSlate(); renderSheet(); break;
++    }
++    case 'rearm': releaseAmbient(); doc.dataset.lkdPhase = 'rest'; relayout(); if (d.recovered) { S.mode = 'pre'; renderSlate(); } break;
++    default: break;
++  }
++});
++
++/* the chart: a cell that pays 0.00 at this bet is left out on the phone (the caption says what pays), so 8 picks and up fit without clipping */
++function markZeroCells() { let shown = 0; for (const c of document.querySelectorAll('#v2Chart .v2-cell')) { const b = c.querySelector('b'); const z = !!b && /^0\.00$/.test(b.textContent.trim()); c.classList.toggle('lkd-zero', z); if (!z) shown++; }
++  const ch = $('v2Chart'); if (ch) ch.toggleAttribute('data-r4-dense', shown > 6 || (!PHONE_MQ.matches && shown > 8)); }   /* F8: a zero cell stays out at settle too (it popped in and shifted the row) */
++const cellsEl = $('v2Cells'); if (cellsEl) new MutationObserver(() => { markZeroCells(); renderChartUnit(); chartMore(); }).observe(cellsEl, { childList: true, subtree: true, characterData: true });
++/* r4 pass 1 (P2): the chart strip scrolls sideways when its figures do not fit; a chevron shows on the side with more, and the reached cell stays in view */
++function chartMore() { const c = cellsEl, ch = $('v2Chart'); if (!c || !ch) return; const max = c.scrollWidth - c.clientWidth;
++  const now = c.querySelector('.v2-cell.now, .v2-cell.got'); if (now && max > 1) { const a = now.offsetLeft - c.offsetLeft, b = a + now.offsetWidth; if (a < c.scrollLeft || b > c.scrollLeft + c.clientWidth) c.scrollLeft = Math.max(0, b - c.clientWidth); }
++  const m = []; if (max > 1 && c.scrollLeft > 1) m.push('l'); if (max > 1 && c.scrollLeft < max - 1) m.push('r'); const t = m.join(' '); if ((ch.getAttribute('data-r4-more') || '') !== t) { if (t) ch.setAttribute('data-r4-more', t); else ch.removeAttribute('data-r4-more'); } }
++if (cellsEl) { cellsEl.addEventListener('scroll', chartMore, { passive: true }); new MutationObserver(chartMore).observe(cellsEl, { subtree: true, attributes: true, attributeFilter: ['class'] }); addEventListener('resize', chartMore); }
++
++/* ---------- buttons ---------- */
++seal.addEventListener('click', () => { const b = $('openFair'); if (b) b.click(); });
++function renderSheet() {
++  const min = Math.floor((performance.now() - sess.t0) / 60000);
++  $('lkdTime').textContent = min < 1 ? 'under 1 min' : `${min} min`;
++  $('lkdRounds').textContent = String(sess.rounds);
++  $('lkdNet').textContent = signed(sess.net);
++  const calm = $('rustig'), on = calm && calm.getAttribute('aria-pressed') === 'true';
++  $('lkdCalm').setAttribute('aria-pressed', String(!!on)); $('lkdCalm').querySelector('span').textContent = on ? 'Calm motion: on' : 'Calm motion: off';
++}
++let lastFocus = null;
++function openSheet() { lastFocus = document.activeElement; renderSheet(); sheet.hidden = false; buoy.setAttribute('aria-expanded', 'true'); $('lkdClose').focus(); }
++function closeSheet() { sheet.hidden = true; buoy.setAttribute('aria-expanded', 'false'); if (lastFocus && lastFocus.focus) lastFocus.focus(); }
++buoy.setAttribute('aria-expanded', 'false');
++for (const b of [buoy, seal]) b.addEventListener('pointerdown', () => { b.classList.add('pressed'); setTimeout(() => b.classList.remove('pressed'), 180); });
++buoy.addEventListener('click', () => (sheet.hidden ? openSheet() : closeSheet()));
++$('lkdClose').addEventListener('click', closeSheet);
++document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !sheet.hidden) closeSheet(); });
++$('lkdCalm').addEventListener('click', () => { const c = $('rustig'); if (c) c.click(); setTimeout(renderSheet, 0); });
++setInterval(() => { if (!sheet.hidden) renderSheet(); }, 30000);
++
++/* autoplay card: Start is live once rounds and a loss limit are set and numbers are picked */
++function renderAuto() {
++  if (!autoCfg) return;
++  const rounds = +($('autoRounds') || {}).value || 0, loss = ($('autoLoss') || {}).value || '';
++  const why = !S.picks ? 'Pick numbers first.' : !rounds ? 'Choose how many rounds.' : !loss ? 'Choose a loss limit: autoplay stops there.' : `Runs ${rounds} rounds. FIRE turns into STOP.`;
++  autoHint.textContent = why; const ok = !!(S.picks && rounds && loss);
++  autoGo.setAttribute('aria-disabled', String(!ok)); autoGo.textContent = ok ? `Start ${rounds} Rounds` : 'Start Autoplay';
++}
++for (const id of ['autoRounds', 'autoLoss', 'autoStopWin']) { const s = $(id); if (s) s.addEventListener('change', () => { renderAuto(); syncChips(); }); }
++autoGo.addEventListener('click', () => { if (autoGo.getAttribute('aria-disabled') === 'true') return; const f = $('v2Fire'); if (f) f.click(); });
++autoClose.addEventListener('click', () => { const a = $('auto'); if (a && autoCfg && !autoCfg.hidden) a.click(); const v = $('v2Auto'); if (v) v.focus(); });
++renderAuto(); syncChips();
++/* arrow keys move inside a chip group (radio pattern) */
++if (autoCfg) autoCfg.addEventListener('keydown', ev => { const b = ev.target.closest && ev.target.closest('.lkd-chip'); if (!b || !['ArrowLeft', 'ArrowRight'].includes(ev.key)) return;
++  const all = [...b.parentNode.children], k = all.indexOf(b) + (ev.key === 'ArrowRight' ? 1 : -1), n = all[(k + all.length) % all.length]; n.click(); n.focus(); ev.preventDefault(); });
++
++/* ---------- layout: from the board's rest rect and the title plate, on layout events only (never during a draw), so nothing moves between phases ---------- */
++const set = (n, o) => { for (const k in o) n.style[k] = Math.round(o[k] * 10) / 10 + 'px'; };
++let lastLay = '', revealT = 0;
++function layout() {
++  if (!isD() || !boardEl) return;
++  if (doc.dataset.lkdPhase === 'draw') return;   // never during a draw
++  const vw = innerWidth, b = boardEl.getBoundingClientRect(), plate = $('v2Plate'), pb = plate ? plate.getBoundingClientRect().bottom : 70;
++  if (!(b.width > 0)) return;
++  const cell = boardEl.querySelector('.cell'), cr = cell ? cell.getBoundingClientRect() : b, sail = cr.height * 0.5;   // top-row sails overhang the tile by about half a tile
++  const phone = PHONE_MQ.matches;
++  const pad = phone ? 6 : Math.max(8, b.left + b.width / 2 - 330), gap = phone ? 3 : 10;
++  const span = phone ? vw - 2 * pad : Math.min(660, vw - 2 * pad);
++  const x0 = phone ? pad : b.left + b.width / 2 - span / 2;
++  const fw = Math.floor(Math.min(phone ? 40 : 54, (span - 9 * gap) / 10)), fh = Math.round(fw * FLAG.H / FLAG.W);
++  const sag = Math.round(fh * (phone ? 0.34 : 0.3));
++  const lowBottom = b.top - sail - (phone ? 4 : 8);           // the lowest flag (centre of the rope) clears the top sails
++  const ropeC = lowBottom - fh, ropeE = ropeC - sag;
++  const beamH = phone ? 44 : 56, beamTop = ropeE + 7 - beamH;
++  /* the rope: a parabola from screen edge to screen edge (or the flag span on desktop), the ends tucked under the beam */
++  const rx0 = phone ? -4 : x0 - 40, rx1 = phone ? vw + 4 : x0 + span + 40, rmid = (rx0 + rx1) / 2, half = (rx1 - rx0) / 2;
++  const ropeAt = x => ropeC - sag * ((x - rmid) / half) ** 2;
++  const rTop = ropeE - 4, rH = ropeC - rTop + 8;
++  set(rope, { left: 0, top: rTop, width: vw, height: rH }); rope.setAttribute('viewBox', `0 0 ${vw} ${rH.toFixed(1)}`);
++  const dPath = `M ${rx0} ${ropeE - rTop} Q ${rmid} ${ropeC + sag - rTop} ${rx1} ${ropeE - rTop}`;
++  for (const p of rope.querySelectorAll('path')) p.setAttribute('d', dPath);
++  set(flagsEl, { left: 0, top: 0, width: vw, height: 0 }); flagsEl.style.setProperty('--fw', fw + 'px'); flagsEl.style.setProperty('--fh', fh + 'px');
++  flags.forEach((f, k) => { const cx = x0 + k * (fw + gap) + fw / 2, y = ropeAt(cx), slope = -2 * sag * (cx - rmid) / (half * half);
++    f.style.left = (cx - fw / 2).toFixed(1) + 'px'; f.style.top = (y - 1).toFixed(1) + 'px'; f.style.rotate = (Math.atan(slope) * 180 / Math.PI * 0.5).toFixed(2) + 'deg'; });
++  set(beam, { left: phone ? -6 : -24, top: beamTop, width: vw + (phone ? 12 : 48), height: beamH });
++  /* the slate hangs in front of the beam, centred, its feet just over the rope */
++  const sw = phone ? Math.min(240, vw - 2 * 86) : 440, sh = phone ? 104 : 124;
++  const sTop = Math.min(beamTop + beamH - 10, ropeC + 2 - sh);
++  set(slate, { left: vw / 2 - sw / 2, top: sTop, width: sw, height: sh });
++  const tagW = phone ? 76 : 84, edge = phone ? 8 : 0;
++  if (phone) {
++    const tagY = pb + 4;
++    set(buoy, { left: edge, top: tagY, width: tagW, height: 70 });
++    set(seal, { left: vw - edge - tagW, top: tagY, width: tagW, height: 70 });
++    const shH = beamTop + beamH * 0.55;   // the cove strip runs from the top edge down under the beam (the beam hides the seam)
++    set(shore, { left: 0, top: 0, width: vw, height: shH }); shore.style.backgroundSize = `max(100%, ${(shH * 1536 / 788).toFixed(1)}px) auto`;
++    yard.dataset.lay = 'phone';
++  } else {
++    set(buoy, { left: vw / 2 - sw / 2 - 16 - tagW, top: sTop + 6, width: tagW, height: 72 });
++    set(seal, { left: vw / 2 + sw / 2 + 16, top: sTop + 6, width: tagW, height: 72 });
++    set(shore, { left: 0, top: 0, width: 0, height: 0 });
++    yard.dataset.lay = 'desk';
++  }
++  fitBig();
++  const sig = [Math.round(b.top), Math.round(b.left), vw, Math.round(pb)].join(',');
++  if (sig !== lastLay) { lastLay = sig; clearTimeout(revealT); revealT = setTimeout(reveal, T.READY_QUIET_MS); }   // F8: shown only after the board has been still for READY_QUIET_MS
++}
++/* load stability (r2 D10 / CLS): the yard stays hidden until two layout passes agree, so it never jumps after it is first shown */
++function reveal() { if (!doc.hasAttribute('data-lkd-ready')) doc.setAttribute('data-lkd-ready', ''); }
++setTimeout(() => { layout(); reveal(); }, T.READY_MAX_MS);
++const relayout = () => requestAnimationFrame(layout);
++addEventListener('resize', relayout);
++addEventListener('swoob:board-layout', relayout);
++addEventListener('swoob:board-lift', relayout);
++document.fonts?.ready.then(() => { relayout(); setTimeout(relayout, 120); });
++new MutationObserver(relayout).observe(doc, { attributes: true, attributeFilter: ['data-look'] });
++requestAnimationFrame(layout); setTimeout(layout, 400); setTimeout(layout, 900);
++
++/* ---------- the game's drawers in look D: the copy says what this screen shows, multipliers read "×", amounts are credits ---------- */
++const COPY = Object.freeze({
++  fairH: 'Fairness receipt',
++  fairLead: 'The draw was locked before you pressed FIRE: the server seed was committed as a hash and is shown after the round. This page works the draw out again from the seeds, the round number and your numbers, so a receipt only checks out for the numbers you played. Copy it and check it anywhere.',
++  infoH: 'How to play · pay table',
++  infoLead: 'Pick 1 to 10 numbers and press FIRE. The cannons fire 10 balls at the 40 rafts. A ball on one of your numbers opens a chest: a hit. Each ball also raises a flag on the rope: gold with a tick for a hit, grey and torn for a miss. The table shows what each hit count pays, as × your bet (1.00× is your bet back). Risk picks the table: higher risk pays on fewer hit counts and more at the top. RTP is what the game pays back over a very large number of rounds, about 96 credits for every 100 bet. One round can land far above or below that. All amounts are demo credits.',
++});
++const ORIG = new Map();
++function setCopy(sel, text) { const n = document.querySelector(sel); if (!n) return; if (!ORIG.has(sel)) ORIG.set(sel, n.textContent); const t = isD() ? text : ORIG.get(sel); if (n.textContent !== t) n.textContent = t; }
++function applyCopy() { setCopy('#v2 .v2-bar-txt > span:first-child em', 'Demo credits'); setCopy('#autoConfig label.check span', 'Stop above my start balance'); setCopy('#dFair h3', COPY.fairH); setCopy('#dFair .lead', COPY.fairLead); setCopy('#dInfo h3', COPY.infoH); setCopy('#dInfo .lead', COPY.infoLead); }
++const timesX = root => { if (!isD() || !root) return; const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); for (let t; (t = w.nextNode());) { const v = t.nodeValue.replace(/(\d\.\d+)x(?![a-z])/g, '$1×'); if (v !== t.nodeValue) t.nodeValue = v; } };
++for (const r of document.querySelectorAll('#dInfo .paytable')) new MutationObserver(() => timesX(r)).observe(r, { childList: true, subtree: true, characterData: true });
++applyCopy(); renderReceipt2(); document.querySelectorAll('#dInfo .paytable').forEach(timesX);
++new MutationObserver(applyCopy).observe(doc, { attributes: true, attributeFilter: ['data-look'] });
++
++/* r4 feel: the BET value pulses 1 -> 1.08 -> 1 over 90 ms when - or + changes it (the same pulse for every value; off under reduced motion) */
++const betV = $('v2BetV'); let betWas = betV ? betV.textContent : '';
++if (betV) new MutationObserver(() => { const t = betV.textContent; if (t === betWas) return; betWas = t; if (!isD() || rm() || !betV.animate || S.mode === 'draw') return;
++  betV.animate([{ transform: 'scale(1)' }, { transform: `scale(${T.BET_PULSE_SCALE})` }, { transform: 'scale(1)' }], { duration: T.BET_PULSE_MS, easing: 'ease-out' }); }).observe(betV, { childList: true, characterData: true, subtree: true });
++clearFlags(); ordinalFlags(); renderSlate(); renderRtp(); doc.dataset.lkdPhase = 'rest';
++window.__lkd = { get mode() { return S.mode; }, flags: () => flags.map(f => (f.classList.contains('hit') ? 'H' : f.classList.contains('miss') ? 'm' : '-')).join(''), slate: () => [sBig.textContent, sL1.textContent, sL2.textContent].join(' | '),
++  fire: () => [flB.textContent, flI.textContent].join(' | '), held: () => held.length, layout,
++  sync: () => ({ flags: flags.filter(f => f.classList.contains('up')).length, flagHits: flags.filter(f => f.classList.contains('hit')).length, pegs: pegs.filter(p => p.classList.contains('on')).length,
++    panel: dpT.textContent, slateBig: sBig.textContent, fire: [flB.textContent, flI.textContent].join(' | '), shown: pace.shown, hits: pace.hits, queued: pace.q.length, mode: S.mode }) };
+--- r3-world/tree/ui-s17/look-d.css	2026-11-06 20:09:36.068538000 +0100
++++ r4-world/tree/ui-s17/look-d.css	2026-11-06 22:57:33.841770800 +0100
+@@ -738,3 +738,282 @@
+   html[data-look="d"] #v2 .lkd-drawp { grid-template-columns: 150px auto minmax(0, 1fr); grid-auto-flow: row; }
+   html[data-look="d"] #v2 .lkd-dp-s { text-align: right; }
+ }
++
++/* =====================================================================================================================================================
++ * r4 · THE BET CONSOLE AND ITS TYPE (Tim after r3: "het gaat vooral om dat lelijk betting ui met font"). Presentation only; later rules win.
++ * Root cause (autisk N18): the painted rim took no layout space (border 0 + an 11 px border-image) and padding was 0-3 px, so labels ran over the rims and
++ * the type was shrunk to 12.5 px to fit. Now every plate has a REAL border as wide as its border-image (9 px; the painted brass is the outer ~4.4 px of it)
++ * plus >= 6 px padding, and the console is re-flowed after mock A so labels can be 15 px:
++ *   phone  chart (full width) / RISK (full width, segments sized to content, 8 px apart) / [Random | Clear] [AUTO] / [- BET +] [TURBO] + FIRE / credits line
++ *   desk   [risk] [chart] above [credits] [Random] [Clear]  [- BET +]  [AUTO][TURBO] [FIRE]
++ * TYPE SCALE (5 steps, Rubik unless noted): 12 micro-labels + helper lines + FIRE sub line · 15 control labels + slate lines · 17 amounts (tabular) ·
++ * 22 Lilita display (FIRE / START / STOP) · 30 Lilita slate count and title. CASING: Title Case for controls; CAPS only for the micro-labels RISK,
++ * DEMO CREDITS and BET; helper and status lines in sentence case. VOICES: Lilita One for words painted on the world (title, FIRE/START/STOP, slate count,
++ * raft numerals); Rubik for everything the player reads to decide. TEXT SHADOW: one 1 px dark offset, no blur halo.
++ * ===================================================================================================================================================== */
++html[data-look="d"] { --r4-plate: url('../art-s17/kit-btn-plate.png') 70 fill / 9px stretch; --r4-plate-on: url('../art-s17/kit-btn-plate-on.png') 70 fill / 9px stretch;
++  --r4-panel: url('../art-s17/kit-panel.png') 72 fill / 9px stretch; --r4-riskbar: url('../art-s17/kit-risk-bar.png') 70 fill / 9px stretch; --r4-riskon: url('../art-s17/kit-risk-on.png') 70 fill / 9px stretch;
++  --r4-sh: 0 1px 0 rgba(30, 12, 2, .95); --r4-ink: #fff6e2; --r4-cap: #f6e6c4; --r4-dark: #2a1406; }
++/* the deck stain one step darker so flat cream type holds >= 4.5:1 without a blur halo */
++html[data-look="d"] #v2 { --c-dock-bg: linear-gradient(180deg, rgba(40, 20, 6, .46), rgba(30, 14, 4, .56)), url('../art-s17/d-deck.jpg') center top / 560px auto; }
++/* ---- type: one recipe per role ---- */
++html[data-look="d"] #v2 :is(#v2Random, #v2Clear, #v2Risk button) { font: 600 15px/1 'Rubik', system-ui, sans-serif !important; letter-spacing: 0; text-transform: none; text-shadow: var(--r4-sh) !important; white-space: nowrap; }
++html[data-look="d"] #v2 #v2Risk button[aria-checked="true"] { color: var(--r4-dark); text-shadow: none !important; }
++html[data-look="d"] #v2 :is(#v2Risk .v2-risk-lab, #v2Bet .v2-bet-val small, .v2-bar-txt em) { font: 600 12px/1 'Rubik', system-ui, sans-serif !important; letter-spacing: .06em; text-transform: uppercase; color: var(--r4-cap);
++  text-shadow: var(--r4-sh) !important; white-space: nowrap; }
++html[data-look="d"] #v2 :is(.lkd-riskwhy, #v2Chart .v2-chart-head, #v2Chart .v2-chart-head b, #v2Chart .v2-chart-head span, #v2Chart .v2-cell em, #v2Chart .v2-chart-empty) {
++  font: 500 12px/1 'Rubik', system-ui, sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--r4-cap); text-shadow: var(--r4-sh) !important; }
++html[data-look="d"] #v2 #v2Chart .v2-chart-head b { font-weight: 600 !important; color: var(--r4-ink); }
++html[data-look="d"] #v2 :is(#v2Bet .v2-bet-val b, .v2-bar-txt .lkc-m, #v2Chart .v2-cell b) { font: 600 17px/1 'Rubik', system-ui, sans-serif !important; font-variant-numeric: tabular-nums; letter-spacing: 0;
++  color: #ffffff; text-shadow: var(--r4-sh) !important; white-space: nowrap; }
++html[data-look="d"] #v2 .v2-bar-txt .lkc-m.plus { color: #9ff0b0; }
++/* ---- plates: a REAL 9 px border (the rim) + >= 6 px padding; text never reaches the rim ---- */
++html[data-look="d"] #v2 :is(#v2Random, #v2Clear) { box-sizing: border-box; border: 9px solid transparent !important; border-image: var(--r4-plate) !important; padding: 0 6px !important;
++  display: grid; place-items: center; color: var(--r4-ink); }
++html[data-look="d"] #v2 :is(#v2Random, #v2Clear)[aria-disabled="true"] { color: #d9c7a4; filter: saturate(.45) brightness(.8); }
++/* BET: the stepper is three objects: [-] the value plate [+]. The value plate is the only 9-slice (the old #v2Bet plate behind the discs was the doubled rim, N19) */
++html[data-look="d"] #v2 #v2Bet { border: 0 !important; border-image: none !important; background: none !important; box-shadow: none !important; filter: none !important; padding: 0 !important;
++  display: grid !important; grid-template-columns: 44px minmax(0, 1fr) 44px !important; column-gap: 8px; align-items: center; }
++html[data-look="d"] #v2 #v2Bet::before, html[data-look="d"] #v2 #v2Bet::after { content: none !important; }
++html[data-look="d"] #v2 #v2Bet .v2-bet-val { box-sizing: border-box; height: 100%; border: 9px solid transparent; border-image: var(--r4-plate); padding: 0 6px; display: grid; align-content: center; justify-items: center;
++  row-gap: 2px; filter: drop-shadow(1px 2px 2px rgba(10, 4, 1, .45)); min-width: 0; }
++html[data-look="d"] #v2 #v2Bet .v2-bet-val b { display: inline-block; transform-origin: 50% 60%; }
++html[data-look="d"] #v2 :is(#v2Dec, #v2Inc) { width: 44px !important; height: 44px !important; padding: 0 !important; position: relative; }
++html[data-look="d"] #v2 :is(#v2Dec, #v2Inc)::before { inset: 0 !important; }
++html[data-look="d"] #v2 :is(#v2Dec, #v2Inc) span { font: 600 22px/1 'Rubik', system-ui, sans-serif !important; color: var(--r4-ink); text-shadow: var(--r4-sh); }
++/* AUTO / TURBO: 44 px round brass plates with a clear icon (the aria-labels name them); on = the gold plate with a dark icon, a 120 ms crossfade */
++html[data-look="d"] #v2 :is(#v2Auto, #v2Turbo) { box-sizing: border-box; width: 44px !important; height: 44px !important; padding: 0 !important; border: 0 !important; border-image: none !important; border-radius: 50% !important;
++  background: url('../art-s17/kit-btn-round.png') center / 100% 100% no-repeat !important; box-shadow: none !important; filter: drop-shadow(1px 2px 2px rgba(10, 4, 1, .45)); font-size: 0 !important; color: transparent !important;
++  isolation: isolate; -webkit-backdrop-filter: none; backdrop-filter: none; }
++html[data-look="d"] #v2 :is(#v2Auto, #v2Turbo)::after, html[data-look="d"] #v2 #v2Auto[data-sub]::after { content: '' !important; position: absolute; inset: 0 !important; z-index: 0; border-radius: 50%;
++  background: url('../art-s17/kit-btn-round-on.png') center / 100% 100% no-repeat; opacity: 0; transition: opacity 120ms linear; box-shadow: none; }
++html[data-look="d"] #v2 :is(#v2Auto.armed, #v2Turbo[aria-pressed="true"])::after { opacity: 1; }
++html[data-look="d"] #v2 :is(#v2Auto, #v2Turbo)::before, html[data-look="d"] #v2 #v2Auto[data-sub]::before { content: '' !important; display: block; position: absolute; left: 50% !important; top: 50% !important; width: 20px !important; height: 20px !important;
++  margin: -10px 0 0 -10px !important; z-index: 1; background: var(--r4-ink) !important; transition: background-color 120ms linear; opacity: 1 !important; }
++html[data-look="d"] #v2 :is(#v2Auto.armed, #v2Turbo[aria-pressed="true"])::before { background: var(--r4-dark) !important; }
++html[data-look="d"] #v2 :is(#v2Auto, #v2Turbo).pressed { translate: none; }
++html[data-look="d"] #v2 :is(#v2Auto, #v2Turbo)[aria-disabled="true"] { filter: saturate(.4) brightness(.78); }
++@media (prefers-reduced-motion: reduce) { html[data-look="d"] #v2 :is(#v2Auto, #v2Turbo)::after, html[data-look="d"] #v2 :is(#v2Auto, #v2Turbo)::before { transition: none; } }
++html[data-look="d"][data-rm="1"] #v2 :is(#v2Auto, #v2Turbo)::after, html[data-look="d"][data-rm="1"] #v2 :is(#v2Auto, #v2Turbo)::before { transition: none; }
++/* RISK: the track has a real 9 px side border; each segment is its label + 16 px each side, 8 px apart; the chosen plate is drawn inside the segment */
++html[data-look="d"] #v2 #v2Risk { box-sizing: border-box; display: flex !important; align-items: stretch; gap: 8px !important; border-style: solid !important; border-color: transparent !important; border-width: 0 9px !important;
++  border-image: var(--r4-riskbar) !important; padding: 0 !important; grid-template-columns: none !important; }
++html[data-look="d"] #v2 #v2Risk button { flex: 1 0 auto; padding: 0 16px !important; height: 44px !important; min-height: 44px !important; display: grid; place-items: center; }
++html[data-look="d"] #v2 #v2Risk button[aria-checked="true"]::before { inset: 3px 0 !important; border-image: var(--r4-riskon) !important; }
++html[data-look="d"] #v2 #v2Risk .v2-risk-lab { position: absolute !important; left: -7px !important; top: -19px !important; width: auto !important; height: 12px; margin: 0; padding: 0; display: block !important; }
++html[data-look="d"] #v2 #v2Risk .lkd-riskwhy { left: 38px !important; right: auto !important; top: -19px !important; height: 12px !important; line-height: 12px !important; overflow: visible; }
++/* the chart: one panel with a real 9 px rim; each cell is label over amount with >= 5 px inside the rim */
++html[data-look="d"] #v2 #v2Chart .v2-cells { box-sizing: border-box; border: 9px solid transparent !important; border-image: var(--r4-panel) !important; padding: 0 2px !important; height: 58px !important; }
++html[data-look="d"] #v2 #v2Chart .v2-cell { row-gap: 2px; gap: 2px; align-content: center; padding: 0 3px; min-width: 0; }
++html[data-look="d"] #v2 #v2Chart .v2-cell + .v2-cell::before { top: 4px; bottom: 4px; }
++html[data-look="d"] #v2 #v2Chart .v2-cell.now, html[data-look="d"] #v2 #v2Chart .v2-cell.got { border-radius: 6px; }
++html[data-look="d"] #v2 #v2Chart[data-r4-dense] .v2-cell b { font-size: 15px !important; }
++html[data-look="d"] #v2 #v2Chart .v2-chart-head { white-space: nowrap; }
++/* money: DEMO folds into the label ("DEMO CREDITS"); the chip goes */
++html[data-look="d"] #v2 .lkd-unit { display: none !important; }
++html[data-look="d"] #v2 .v2-bar-txt > span + span { display: none !important; }
++html[data-look="d"] #v2 .v2-bar-txt .lkc-m { transform-origin: 0 60%; }
++/* FIRE: 22 px Lilita word in every state, a 12 px Rubik sub line; the press scales the wheel and its label to .94 over 90 ms (the hit box never moves) */
++html[data-look="d"] #v2 #v2Fire .lkd-fl b, html[data-look="d"] #v2 #v2Fire .lkd-fl:is([data-k="start"], [data-k="stop"], [data-k="count"]) b { font-size: 22px !important; line-height: 1 !important; }
++html[data-look="d"] #v2 #v2Fire .lkd-fl i { font: 600 12px/1 'Rubik', system-ui, sans-serif !important; text-shadow: var(--r4-sh); }
++html[data-look="d"] #v2 #v2Fire .lkd-fl { gap: 3px; }
++html[data-look="d"] #v2 #v2Fire .lkd-fl i:empty { display: none; }
++html[data-look="d"] #v2 #v2Fire :is(.lk-core, .lkd-fl) { transition: scale 90ms cubic-bezier(.2, .8, .2, 1), filter 160ms cubic-bezier(.2, .8, .2, 1); }
++html[data-look="d"] #v2 #v2Fire.pressed .lk-core { scale: .94; filter: drop-shadow(2px 4px 4px rgba(10, 4, 1, .5)); }
++html[data-look="d"] #v2 #v2Fire.pressed .lkd-fl { scale: .94; }
++html[data-look="d"][data-rm="1"] #v2 #v2Fire :is(.lk-core, .lkd-fl) { transition: none; }
++@media (prefers-reduced-motion: reduce) { html[data-look="d"] #v2 #v2Fire :is(.lk-core, .lkd-fl) { transition: none; } }
++/* the draw: setup controls step back; BET stays as the locked bet of this round (no empty wood row, N23); the panel says the ball count once */
++html[data-look="d"][data-lkd-phase="draw"] #v2 #v2Bet { opacity: 1 !important; visibility: visible !important; }
++html[data-look="d"][data-lkd-phase="draw"] #v2 #v2Bet :is(#v2Dec, #v2Inc) { opacity: .45; }
++html[data-look="d"] #v2 .lkd-dp-s { display: none !important; }
++html[data-look="d"] #v2 .lkd-dp-t { font: 600 15px/1 'Rubik', system-ui, sans-serif !important; color: var(--r4-ink); text-shadow: var(--r4-sh); }
++html[data-look="d"] #v2 .lkd-drawp { border: 9px solid transparent !important; border-image: var(--r4-panel) !important; padding: 6px 12px !important; row-gap: 12px !important; }
++html[data-look="d"] #v2 .lkd-pegs { gap: 7px; }
++html[data-look="d"] #v2 .lkd-pegs i { width: 16px; height: 16px; }
++
++/* ---------- r4 PHONE geometry (portrait). F = FIRE, L = left of FIRE, A = left of the AUTO/TURBO column ---------- */
++@media (max-width: 1023px) and (orientation: portrait) {
++  html[data-look="d"] { --r4-dock: 303px; }
++  html[data-look="d"] #v2 { --c-dock: 303px; --r4F: 116px; --r4L: calc(100vw - 28px - var(--r4F)); --r4A: calc(var(--r4L) - 52px); }
++  html[data-look="d"] #v2 .v2-bar-bg { height: calc(var(--sb) + var(--c-dock)) !important; }
++  html[data-look="d"] #v2 .v2-fire { right: 10px !important; left: auto !important; width: var(--r4F) !important; height: var(--r4F) !important; bottom: calc(var(--sb) + 29px) !important; }
++  /* the credits line: DEMO CREDITS + the figure on the wood, one baseline (the slim money strip of the portrait grammar) */
++  html[data-look="d"] #v2 .v2-bar-txt { left: 10px !important; right: auto !important; width: var(--r4L) !important; bottom: calc(var(--sb) + 6px) !important; height: 22px !important; padding: 0 2px !important;
++    border: 0 !important; border-image: none !important; background: none !important; filter: none !important; display: flex !important; align-items: center; }
++  html[data-look="d"] #v2 .v2-bar-txt > span { position: static !important; display: flex !important; flex-direction: row !important; align-items: baseline !important; column-gap: 8px !important; }
++  /* row D: [-] BET [+] ; TURBO beside it */
++  html[data-look="d"] #v2 #v2Bet { left: 10px !important; right: auto !important; width: var(--r4A) !important; bottom: calc(var(--sb) + 32px) !important; height: 58px !important; --h: 58px; }
++  html[data-look="d"] #v2 #v2Turbo { left: calc(10px + var(--r4A) + 8px) !important; right: auto !important; top: auto !important; bottom: calc(var(--sb) + 39px) !important; }
++  /* row C: Random | Clear ; AUTO beside it */
++  html[data-look="d"] #v2 :is(#v2Random, #v2Clear) { top: auto !important; right: auto !important; bottom: calc(var(--sb) + 98px) !important; height: 44px !important; }
++  html[data-look="d"] #v2 #v2Random { left: 10px !important; width: calc((var(--r4A) - 8px) * .56) !important; }
++  html[data-look="d"] #v2 #v2Clear { left: calc(10px + (var(--r4A) - 8px) * .56 + 8px) !important; width: calc((var(--r4A) - 8px) * .44) !important; }
++  html[data-look="d"] #v2 #v2Auto { left: calc(10px + var(--r4A) + 8px) !important; right: auto !important; top: auto !important; bottom: calc(var(--sb) + 98px) !important; }
++  /* row B: RISK across the deck above FIRE */
++  html[data-look="d"] #v2 #v2Risk { left: 10px !important; right: auto !important; width: calc(100vw - 20px) !important; bottom: calc(var(--sb) + 153px) !important; height: 44px !important; }
++  /* the chart across the top */
++  html[data-look="d"] #v2 #v2Chart { left: 10px !important; right: 10px !important; bottom: calc(var(--sb) + 221px) !important; height: 76px !important; --h: 76px; }
++  /* the draw panel takes the setup rows left of FIRE (rows B and C) */
++  html[data-look="d"] #v2 .lkd-drawp { left: 10px !important; width: var(--r4L) !important; bottom: calc(var(--sb) + 98px) !important; height: 117px !important; }
++  /* the autoplay card sits wholly above the deck (N20); it scrolls inside if the screen is short */
++  html.v2on[data-look="d"] .auto-config:not([hidden]) { position: fixed !important; left: 10px !important; right: 10px !important; width: auto !important; top: auto !important;
++    bottom: calc(var(--safe-b, 0px) + var(--r4-dock) + 8px) !important; max-height: calc(100vh - var(--safe-b, 0px) - var(--r4-dock) - 72px) !important; overflow: auto !important; overscroll-behavior: contain; }
++}
++
++/* ---------- r4 DESKTOP geometry: the 1040 x 146 dock. Row 1: RISK | the chart. Row 2: credits | Random | Clear | [- BET +] ... AUTO TURBO | FIRE ---------- */
++@media not ((max-width: 1023px) and (orientation: portrait)) {
++  html[data-look="d"] #v2 :is(#v2Random, #v2Clear, #v2Bet, #v2Auto, #v2Turbo, .v2-bar-txt) { top: auto !important; right: auto !important; bottom: 22px !important; height: 44px !important; }
++  html[data-look="d"] #v2 .v2-bar-txt { left: calc(var(--c-dl) + 14px) !important; width: 222px !important; box-sizing: border-box; border: 9px solid transparent !important; border-image: var(--r4-plate) !important;
++    padding: 0 6px !important; display: flex !important; align-items: center; justify-content: center; filter: drop-shadow(1px 2px 2px rgba(10, 4, 1, .45)); }
++  html[data-look="d"] #v2 .v2-bar-txt > span { position: static !important; display: flex !important; flex-direction: row !important; align-items: baseline !important; column-gap: 8px !important; }
++  html[data-look="d"] #v2 #v2Random { left: calc(var(--c-dl) + 248px) !important; width: 120px !important; }
++  html[data-look="d"] #v2 #v2Clear { left: calc(var(--c-dl) + 376px) !important; width: 92px !important; }
++  html[data-look="d"] #v2 #v2Bet { left: calc(var(--c-dl) + 484px) !important; width: 234px !important; }
++  html[data-look="d"] #v2 #v2Bet .v2-bet-val { grid-auto-flow: column; column-gap: 7px; align-items: baseline; justify-content: center; align-content: center; }
++  html[data-look="d"] #v2 #v2Auto { left: calc(var(--c-dl) + 780px) !important; }
++  html[data-look="d"] #v2 #v2Turbo { left: calc(var(--c-dl) + 832px) !important; }
++  html[data-look="d"] #v2 #v2Risk { left: calc(var(--c-dl) + 16px) !important; right: auto !important; top: auto !important; width: 352px !important; bottom: 74px !important; height: 44px !important; }
++  html[data-look="d"] #v2 #v2Chart { left: calc(var(--c-dl) + 384px) !important; right: auto !important; top: auto !important; width: 492px !important; bottom: 74px !important; height: 74px !important; --h: 74px; }
++  html[data-look="d"] #v2 #v2Chart .v2-chart-head .lkd-rtp { margin-left: auto; }
++  /* the draw panel takes the RISK slot (the setup row that steps back); BET stays as this round's bet */
++  html[data-look="d"] #v2 .lkd-drawp { left: calc(var(--c-dl) + 16px) !important; width: 352px !important; bottom: 74px !important; height: 63px !important; grid-template-columns: auto auto !important;
++    grid-auto-flow: column !important; justify-content: center; align-content: center; column-gap: 16px !important; padding: 0 12px !important; }
++  html[data-look="d"] #v2 .lkd-dp-t { width: auto !important; }
++}
++/* ---------- r4 the two tags (N25): kit wood plates with brass rims instead of black pills; the seal gets a tick glyph so it never reads as an error badge ---------- */
++html[data-look="d"] .lkd-tag .lkd-cap { box-sizing: border-box; background: none !important; box-shadow: none !important; border: 7px solid transparent !important; border-image: url('../art-s17/kit-btn-plate.png') 70 fill / 7px stretch !important;
++  border-radius: 0 !important; padding: 0 5px !important; font: 600 12px/1 'Rubik', system-ui, sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--r4-ink) !important;
++  text-shadow: var(--r4-sh) !important; white-space: nowrap; }
++html[data-look="d"] .lkd-seal .lkd-ico { position: relative; }
++html[data-look="d"] .lkd-seal .lkd-ico::after { content: ''; position: absolute; left: 50%; top: 50%; width: 46%; height: 46%; translate: -50% -50%; background: #fff6e2;
++  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M4 12.5l5 5L20 6.5' fill='none' stroke='black' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/></svg>") center / contain no-repeat;
++  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M4 12.5l5 5L20 6.5' fill='none' stroke='black' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/></svg>") center / contain no-repeat;
++  filter: drop-shadow(0 1px 0 rgba(60, 4, 2, .9)); }
++/* ---------- r4 the autoplay card + the play-safe sheet in kit material (dark painted wood, brass rim, cream ink) (N27) ---------- */
++html.v2on[data-look="d"] .auto-config:not([hidden]), html[data-look="d"] .lkd-sheet { background: none !important; box-shadow: none !important; border: 13px solid transparent !important; border-radius: 0 !important;
++  border-image: url('../art-s17/kit-panel.png') 72 fill / 13px stretch !important; filter: drop-shadow(2px 5px 6px rgba(4, 18, 26, .5)); color: var(--r4-ink) !important; font-family: 'Rubik', system-ui, sans-serif; }
++html.v2on[data-look="d"] .auto-config .lkd-chips-t, html[data-look="d"] .lkd-sheet dt { font: 600 12px/1.2 'Rubik', system-ui, sans-serif !important; letter-spacing: .06em; text-transform: uppercase; color: var(--r4-cap) !important; }
++html.v2on[data-look="d"] .auto-config :is(.lkd-autohint, label, p), html[data-look="d"] .lkd-sheet p { font: 500 15px/1.35 'Rubik', system-ui, sans-serif !important; color: var(--r4-ink) !important; text-shadow: none !important; }
++html.v2on[data-look="d"] .auto-config .lkd-chip, html.v2on[data-look="d"] .auto-config :is(.lkd-autogo, .lkd-autoclose) { border-width: 9px !important; border-image: var(--r4-plate) !important; padding: 0 8px !important;
++  font: 600 15px/1 'Rubik', system-ui, sans-serif !important; min-height: 44px; box-sizing: border-box; }
++html.v2on[data-look="d"] .auto-config :is(.lkd-chip[aria-checked="true"], .lkd-autogo:not([aria-disabled="true"])) { border-image: var(--r4-plate-on) !important; color: var(--r4-dark) !important; }
++html[data-look="d"] .lkd-sheet h2 { font: 600 17px/1.2 'Rubik', system-ui, sans-serif !important; color: #ffffff !important; margin: 0 0 10px; padding-right: 0; }
++html[data-look="d"] .lkd-sheet dd { font: 600 17px/1.2 'Rubik', system-ui, sans-serif !important; font-variant-numeric: tabular-nums; color: #ffffff !important; }
++html[data-look="d"] .lkd-sheet .lkd-close { border: 9px solid transparent !important; border-image: var(--r4-plate) !important; background: none !important; box-shadow: none !important; color: var(--r4-ink) !important;
++  font: 600 15px/1 'Rubik', system-ui, sans-serif !important; min-height: 44px; padding: 0 10px !important; }
++/* Calm motion as a real switch: a track + thumb that slides (transform only), on = gold */
++html[data-look="d"] .lkd-sheet .lkd-calm { position: relative; display: grid !important; grid-template-columns: 1fr auto; grid-template-rows: auto auto; column-gap: 14px; row-gap: 3px; align-items: center; text-align: left;
++  min-height: 52px; padding: 6px 10px !important; background: rgba(0, 0, 0, .18) !important; box-shadow: inset 0 0 0 1px rgba(232, 181, 78, .35) !important; border: 0 !important; border-radius: 10px !important; color: var(--r4-ink) !important; }
++html[data-look="d"] .lkd-sheet .lkd-calm span { grid-column: 1; font: 600 15px/1.2 'Rubik', system-ui, sans-serif !important; color: #ffffff !important; }
++html[data-look="d"] .lkd-sheet .lkd-calm i { grid-column: 1; font: 500 12px/1.2 'Rubik', system-ui, sans-serif !important; font-style: normal; color: var(--r4-cap) !important; }
++html[data-look="d"] .lkd-sheet .lkd-calm::before { content: ''; grid-column: 2; grid-row: 1 / 3; width: 46px; height: 28px; border-radius: 14px; background: #3a2414; box-shadow: inset 0 0 0 2px #c99a4a; }
++html[data-look="d"] .lkd-sheet .lkd-calm::after { content: ''; position: absolute; right: 30px; top: 50%; width: 20px; height: 20px; margin-top: -10px; border-radius: 50%; background: #fff6e2; transition: transform 120ms cubic-bezier(.2, .8, .2, 1); }
++html[data-look="d"] .lkd-sheet .lkd-calm[aria-pressed="true"]::before { background: #e8b54e; }
++html[data-look="d"] .lkd-sheet .lkd-calm[aria-pressed="true"]::after { transform: translateX(18px); background: #2a1406; }
++html[data-look="d"][data-rm="1"] .lkd-sheet .lkd-calm::after { transition: none; }
++@media (prefers-reduced-motion: reduce) { html[data-look="d"] .lkd-sheet .lkd-calm::after { transition: none; } }
++/* ---------- r4 the game's drawers: the close X keeps clear of the heading (N27); Share is a 44 px target ---------- */
++html[data-look="d"] .drawer :is(h3) { padding-right: 56px !important; }
++html[data-look="d"] .drawer .close { min-width: 44px; min-height: 44px; }
++html[data-look="d"] #share { min-height: 44px !important; padding-top: 0 !important; padding-bottom: 0 !important; }
++/* ---------- r4 d1920 focus ring (N28): a wider dark band on large cells so one tone holds >= 3:1 on bright water ---------- */
++@media (min-width: 1600px) { html[data-look="d"] #board .cell:focus-visible { outline-width: 3px; box-shadow: 0 0 0 7px #1d1108, 0 0 0 10px #fff6e2; } }
++/* r4 tags: the caption plate is as wide as its words + rim + padding, centred under the object (it may be wider than the 76 px tag box) */
++html[data-look="d"] .lkd-tag { overflow: visible; }
++html[data-look="d"] .lkd-tag .lkd-cap { width: max-content !important; align-self: center; border-width: 6px !important; border-image-width: 6px !important; padding: 2px 5px !important; }
++html[data-look="d"] #v2 .lkd-pegs { gap: 6px !important; } html[data-look="d"] #v2 .lkd-pegs i { width: 14px !important; height: 14px !important; }
++/* r4 autoplay card: one row of chips per group, the checkbox in sentence case, the disclosure note at 12 px */
++html.v2on[data-look="d"] .auto-config .lkd-chips-r { flex-wrap: nowrap !important; gap: 8px !important; }
++html.v2on[data-look="d"] .auto-config .lkd-chip { flex: 1 1 0; min-width: 0 !important; padding: 0 4px !important; }
++html.v2on[data-look="d"] .auto-config:not([hidden]) { gap: 12px !important; padding: 4px 6px !important; }
++html.v2on[data-look="d"] .auto-config label.check { font: 600 15px/1.2 'Rubik', system-ui, sans-serif !important; text-transform: none !important; letter-spacing: 0 !important; min-height: 44px; display: flex; align-items: center; gap: 10px; }
++html.v2on[data-look="d"] .auto-config :is(p:not(.lkd-autohint), .note, small) { font: 500 12px/1.35 'Rubik', system-ui, sans-serif !important; color: var(--r4-cap) !important; text-transform: none !important; letter-spacing: 0 !important; margin: 0; }
++/* r4 casing: group titles and sheet labels in sentence case (CAPS stay only on RISK, DEMO CREDITS and BET) */
++html.v2on[data-look="d"] .auto-config .lkd-chips-t, html[data-look="d"] .lkd-sheet dt { text-transform: none !important; letter-spacing: 0 !important; font-size: 12px !important; }
++/* r4 fix: vertical room inside the rims (chart cells 60 tall: 9 rim + >= 5.5 + label 12 + 2 + amount 17; desktop money plates 46 tall) */
++html[data-look="d"] #v2 #v2Chart .v2-cells { height: 60px !important; }
++@media (max-width: 1023px) and (orientation: portrait) {
++  html[data-look="d"] { --r4-dock: 305px; } html[data-look="d"] #v2 { --c-dock: 305px; }
++  html[data-look="d"] #v2 #v2Chart { height: 78px !important; --h: 78px; }
++}
++@media not ((max-width: 1023px) and (orientation: portrait)) {
++  html[data-look="d"] #v2 :is(#v2Bet, .v2-bar-txt) { bottom: 21px !important; height: 46px !important; }
++  html[data-look="d"] #v2 #v2Chart { height: 76px !important; --h: 76px; }
++}
++
++/* =====================================================================================================================================================
++ * r4 self-check pass 1 fixes (iphone, evidence-pass1/; one attempt per failed line)
++ * P1 vertical room: a text line box is the font's content area (~1.19 em), so 15 px labels need plates >= 48 px and 12 + 17 px stacks need 64 px.
++ * P2 the chart: amounts scale with the bet (up to 9 cells and "1,000.00"+ at 10 picks), so no single row of fixed cells fits a phone. The panel is drawn
++ *    BEHIND a scroll strip that sits 14 px inside the rim; cells are as wide as their figures, the strip scrolls sideways when they do not fit, and the
++ *    reached cell is kept in view during the draw. A figure is never clipped against the rim.
++ * P3 "Random 10" is 87.6 px wide at 15 px: Random takes 63 % of the row.
++ * ===================================================================================================================================================== */
++html[data-look="d"] #v2 #v2Chart { isolation: isolate; }
++html[data-look="d"] #v2 #v2Chart::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 62px; box-sizing: border-box; border: 9px solid transparent; border-image: var(--r4-panel);
++  z-index: -1; pointer-events: none; filter: drop-shadow(1px 2px 2px rgba(10, 4, 1, .4)); }
++html[data-look="d"] #v2 #v2Chart .v2-cells { border: 0 !important; border-image: none !important; margin: 9px 14px !important; padding: 0 !important; height: 44px !important; box-sizing: border-box;
++  display: flex !important; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scrollbar-width: none; overscroll-behavior-x: contain; background: none !important; box-shadow: none !important; }
++html[data-look="d"] #v2 #v2Chart .v2-cells::-webkit-scrollbar { display: none; }
++html[data-look="d"] #v2 #v2Chart .v2-cell { flex: 1 0 auto !important; min-width: 0; padding: 0 7px !important; scroll-snap-align: start; display: grid; align-content: center; justify-items: center; row-gap: 1px; }
++html[data-look="d"] #v2 #v2Chart .v2-cell:is(.now, .got) { border-radius: 6px; }
++/* more figures off to the side: a brass chevron at the strip's edge, shown only while the strip can scroll that way */
++html[data-look="d"] #v2 #v2Chart::before { content: none; }
++html[data-look="d"] #v2 #v2Chart[data-r4-more~="r"]::before, html[data-look="d"] #v2 #v2Chart[data-r4-more~="l"]::before { content: ''; position: absolute; bottom: 9px; width: 14px; height: 44px; z-index: 2; pointer-events: none;
++  background: #e8b54e; -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 44'><path d='M4 15l6 7-6 7' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/></svg>") center / contain no-repeat;
++  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 44'><path d='M4 15l6 7-6 7' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/></svg>") center / contain no-repeat; }
++html[data-look="d"] #v2 #v2Chart[data-r4-more~="r"]::before { right: 1px; }
++html[data-look="d"] #v2 #v2Chart[data-r4-more="l"]::before { left: 1px; scale: -1 1; }
++/* tags: room above and below the words */
++html[data-look="d"] .lkd-tag .lkd-cap { padding: 5px 5px !important; }
++/* the FIRE label: one word in every state but STOP (STOP + "3/10"); the amounts live on the BET plate beside it */
++html[data-look="d"] #v2 #v2Risk button[aria-checked="true"]::before { inset: 0 !important; }
++
++@media (max-width: 1023px) and (orientation: portrait) {
++  html[data-look="d"] { --r4-dock: 317px; } html[data-look="d"] #v2 { --c-dock: 317px; }
++  html[data-look="d"] #v2 .v2-fire { bottom: calc(var(--sb) + 34px) !important; }
++  html[data-look="d"] #v2 #v2Bet { bottom: calc(var(--sb) + 32px) !important; height: 64px !important; --h: 64px; }
++  html[data-look="d"] #v2 #v2Bet .v2-bet-val { row-gap: 0 !important; }
++  html[data-look="d"] #v2 #v2Turbo { bottom: calc(var(--sb) + 42px) !important; }
++  html[data-look="d"] #v2 :is(#v2Random, #v2Clear) { bottom: calc(var(--sb) + 104px) !important; height: 48px !important; }
++  html[data-look="d"] #v2 #v2Random { width: calc((var(--r4A) - 8px) * .63) !important; }
++  html[data-look="d"] #v2 #v2Clear { left: calc(10px + (var(--r4A) - 8px) * .63 + 8px) !important; width: calc((var(--r4A) - 8px) * .37) !important; }
++  html[data-look="d"] #v2 #v2Auto { bottom: calc(var(--sb) + 106px) !important; }
++  html[data-look="d"] #v2 #v2Risk { bottom: calc(var(--sb) + 160px) !important; height: 48px !important; }
++  html[data-look="d"] #v2 #v2Risk button { height: 48px !important; min-height: 48px !important; }
++  html[data-look="d"] #v2 #v2Chart { bottom: calc(var(--sb) + 233px) !important; height: 78px !important; }
++  html[data-look="d"] #v2 .lkd-drawp { bottom: calc(var(--sb) + 104px) !important; height: 123px !important; }
++}
++@media not ((max-width: 1023px) and (orientation: portrait)) {
++  html[data-look="d"] #v2 .v2-bar-bg { height: 152px !important; bottom: 12px !important; }
++  html[data-look="d"] #v2 :is(#v2Random, #v2Clear, #v2Bet, .v2-bar-txt) { bottom: 20px !important; height: 50px !important; }
++  html[data-look="d"] #v2 :is(#v2Auto, #v2Turbo) { bottom: 23px !important; }
++  html[data-look="d"] #v2 #v2Risk { bottom: 80px !important; height: 48px !important; }
++  html[data-look="d"] #v2 #v2Risk button { height: 48px !important; min-height: 48px !important; }
++  html[data-look="d"] #v2 #v2Chart { bottom: 80px !important; height: 78px !important; }
++  html[data-look="d"] #v2 .lkd-drawp { bottom: 80px !important; height: 67px !important; }
++}
++/* r4 pass 1 desktop: the 146 px dock stays (the 152 px one touched the bottom raft row); 48 px plates, row 1 from 74 px */
++@media not ((max-width: 1023px) and (orientation: portrait)) {
++  html[data-look="d"] #v2 .v2-bar-bg { height: 146px !important; }
++  html[data-look="d"] #v2 :is(#v2Random, #v2Clear, #v2Bet, .v2-bar-txt) { bottom: 20px !important; height: 48px !important; }
++  html[data-look="d"] #v2 :is(#v2Auto, #v2Turbo) { bottom: 22px !important; }
++  html[data-look="d"] #v2 #v2Risk { bottom: 74px !important; }
++  html[data-look="d"] #v2 #v2Chart { bottom: 74px !important; height: 76px !important; }
++  html[data-look="d"] #v2 .lkd-drawp { bottom: 74px !important; }
++}
++/* r4 pass 2 fixes: the chart panel 66 px with a 48 px strip (amount stacks are 35 px of line box); tag captions 7 px top and bottom; START fits the text-safe circle with no tracking */
++html[data-look="d"] #v2 #v2Chart::after { height: 66px; }
++html[data-look="d"] #v2 #v2Chart .v2-cells { height: 48px !important; }
++html[data-look="d"] #v2 #v2Chart[data-r4-more~="r"]::before, html[data-look="d"] #v2 #v2Chart[data-r4-more~="l"]::before { height: 48px; }
++html[data-look="d"] .lkd-tag .lkd-cap { padding: 7px 5px !important; }
++html[data-look="d"] #v2 #v2Fire .lkd-fl b { letter-spacing: 0 !important; }
++@media (max-width: 1023px) and (orientation: portrait) {
++  html[data-look="d"] { --r4-dock: 321px; } html[data-look="d"] #v2 { --c-dock: 321px; }
++  html[data-look="d"] #v2 #v2Chart { height: 82px !important; }
++}
++@media not ((max-width: 1023px) and (orientation: portrait)) { html[data-look="d"] #v2 #v2Chart { height: 80px !important; } }
++/* r4 pass 2: the chosen end segment covers the track rim on its side (no doubled rim beside Classic or High) */
++html[data-look="d"] #v2 #v2Risk [data-risk="classic"][aria-checked="true"]::before { left: -9px !important; }
++html[data-look="d"] #v2 #v2Risk [data-risk="high"][aria-checked="true"]::before { right: -9px !important; }

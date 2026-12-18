@@ -1,0 +1,401 @@
+diff --git a/C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/optimization/_xlplay-r16-backup.js b/C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/js/xlplay.js
+index 81e3093..c6d342b 100644
+--- a/C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/optimization/_xlplay-r16-backup.js
++++ b/C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/js/xlplay.js
+@@ -1303,37 +1303,8 @@
+    * s41DispQueueShot claim and build the new record immediately, while s41Display's blit guard is
+    * on, so `syncBuilds` must rise. Read in exactly one place; nothing in the game sets it. */
+   var s41DispShotSyncControl = false;
+-  /* DEV ONLY (`?demandstick=on`): the must-fail for the SANCTIONED EXCEPTION itself (verify-r9
+-   * MAJOR 3). It leaves `s41DispInDemandBuild` raised after the demanded build returns, which is
+-   * exactly the regression shape the verifier named: every later build under a blit is then exempt
+-   * and `syncBuilds` goes quiet while every other gate stays green. `_probe-dispagree.mjs
+-   * --control=demandstick` loads `?shotsync=on&demandstick=on` and REQUIRES the syncBuilds
+-   * must-fail to stop firing, which is what proves the exemption is covered. Read in exactly one
+-   * place (the demanded build's finally); nothing in the game sets it. */
+-  var s41DispDemandStickControl = false;
+-  /* DEV ONLY (`?dispstrip=on`) - S45 ROUND 11: THE MUST-FAIL FOR THE ONE-KERNEL LAW ITSELF. It
+-   * rebuilds a record the way round 10 did, resampling the source cell straight into the wide strip
+-   * instead of assembling the kernel's one-cell output - which is exactly the shipped blocker
+-   * (verify-r10: 281 of 1719 cells >= 2 LSB, worst 85; 46 of 79 live paints at max 10). Under it
+-   * `_probe-dispagree --control=strip` MUST go red on the all-cells pass; a gate for "the two paths
+-   * are one operation" that cannot be broken by making them two operations is not a gate. Read in
+-   * exactly one place (s41DispStrip); nothing in the game sets it. */
+-  var s41DispStripControl = false;
+-  /* DEV ONLY (`?dispnomask=on`) - S45 ROUND 13: THE MUST-FAIL FOR THE CELL MASK ITSELF. Since round
+-   * 12 a record is a SPARSE strip and the whole of "a cell that is not filled is never drawn from"
+-   * rests on one mask read per blit (`s41DispCellReady`). verify-r12 item 4e built that mutant by
+-   * hand - the mask condition deleted - and measured the agreement gate RED at 192-242 LSB over
+-   * 541-1163 px on 7 of 12 keys, which is what proves the condition is load-bearing; it was the
+-   * verifier's instrument and not the gate's, and 141 walked-past cells rested on it. It ships as a
+-   * control now: under it the ready test answers true for any strip that exists, so unfilled (blank)
+-   * cells are blitted and `_probe-dispagree --control=nomask` MUST go red. Read in exactly one
+-   * place (s41DispCellReady); nothing in the game sets it. */
+-  var s41DispNoMaskControl = false;
+-  /* DEV ONLY round-14 controls. `dispready=off` disables the off-paint whole-record ready-mask
+-   * prewarm; `dispforcewant=on` forces the cacheable branch on widths that normally retain no
+-   * record (the phone must-fail). Nothing in the game sets either flag. */
+-  var s41DispNoReadyPrewarmControl = false;
+-  var s41DispForceWantControl = false;
++  /* S45 round 17: gate-only display-cache mutants live in harness-served source, never
++   * in product URL state. The shipped path carries no gate-only assignment or branch. */
+   /* S42 finding 5 (perf): the QC record is built ONLY once an instrument has asked for it. It is a
+    * measurement, read by nothing in the game, and it cost one object plus three arrays per cyan
+    * frame. `__s41Drawn(i)` arms it; `?drawn=on` arms it before the first paint. DECLARED HERE, ABOVE
+@@ -1351,11 +1322,6 @@
+         if (/[?&]rimfill=on/.test(q)) s41RimFill = true;
+         if (/[?&]disp=off\b/.test(q)) s41DispOff = true;
+         if (/[?&]shotsync=on\b/.test(q)) s41DispShotSyncControl = true;
+-        if (/[?&]demandstick=on\b/.test(q)) s41DispDemandStickControl = true;
+-        if (/[?&]dispstrip=on\b/.test(q)) s41DispStripControl = true;
+-        if (/[?&]dispnomask=on\b/.test(q)) s41DispNoMaskControl = true;
+-        if (/[?&]dispready=off\b/.test(q)) s41DispNoReadyPrewarmControl = true;
+-        if (/[?&]dispforcewant=on\b/.test(q)) s41DispForceWantControl = true;
+         var ml = /[?&]levers=([a-z]+)/.exec(q);
+         if (ml) s41LeversArg = ml[1];
+       }
+@@ -1938,21 +1904,20 @@
+                 fillSliceBudgetMs: S41_DISP_FILL_SLICE_MS, fillTimeoutMs: S41_DISP_FILL_TIMEOUT_MS,
+                 warmOpen: s41DispWarmOpen(), warmComplete: s41DispWarmComplete(),
+                 recordsStarted: s41DispRecordsStarted, recordsMax: S41_DISP_RECORDS_MAX,
+-                noMask: s41DispNoMaskControl,
+-                readyPrewarmOff: s41DispNoReadyPrewarmControl, forceWant: s41DispForceWantControl,
+                 scratchBlits: s41DispScratchBlits,
+                 lateBytes: s41DispLateBytes, lateMb: Math.round(s41DispLateBytes / 1048576 * 100) / 100,
+                 lateMaxBytes: s41DispLateBudgetBytes(), lateReady: s41DispLateReady,
+                 latePending: s41DispLatePending, lateQueued: s41DispLateFillQueue.length,
+-                lateFull: s41DispLateFull,
+                 lateHits: s41DispLateHits, lateEvicted: s41DispLateEvicted,
+                 lateFillsOffPaint: s41DispLateFillsOffPaint,
+-                demandStick: s41DispDemandStickControl, stripControl: s41DispStripControl,
++                observedBytes: s41DispRecordBytes() + s41DispLateObservedBytes(),
++                observedMb: Math.round((s41DispRecordBytes() + s41DispLateObservedBytes()) / 1048576 * 1000) / 1000,
++                residentCells: s41DispResidentCells(),
+                 /* the two paint flags AS THEY READ RIGHT NOW. Between paints both must be false:
+                  * `inBlit` proves s41Blit's try/finally never stranded the guard (verify-r9
+                  * finding 8) and `inDemandBuild` proves the sanctioned exception was handed back
+                  * (verify-r9 MAJOR 3) - the one regression that would silence `syncBuilds` without
+-                 * changing any other number. `?demandstick=on` is the must-fail for the second. */
++                 * changing any other number. `?harness-mutant=on` is the must-fail for the second. */
+                 inBlit: s41DispInBlit, inDemandBuild: s41DispInDemandBuild,
+                 shotBudgetMs: S41_DISP_SHOT_BUDGET_MS, shotBuildMsMax: Math.round(s41DispShotBuildMsMax * 100) / 100,
+                 shotSliceMsMax: Math.round(s41DispShotSliceMsMax * 100) / 100 };
+@@ -2149,7 +2114,7 @@
+     /* Round 15: after warm-up the retained set is immutable. Evicting a width that can no longer
+      * be rebuilt would only trade a cache hit for the direct kernel without releasing enough
+      * population to admit anything new. */
+-    if (!s41DispNoReadyPrewarmControl && !s41DispWarmOpen()) return 0;
++    if (!s41DispWarmOpen()) return 0;
+     if (seq < s41DispEvictNextPaint) return 0;
+     s41DispEvictNextPaint = seq + S41_DISP_EVICT_SWEEP_PAINTS;
+     var C = CS41();
+@@ -2206,7 +2171,7 @@
+    *  only (the note). Round 11: this is the memory question alone - what SURFACE a blit draws from
+    *  is s41DispBlitW's, and a size above the ratio is drawn through the kernel with no record. */
+   function s41DispWants(rec, cw) {
+-    return rec.scale > 1 && (s41DispForceWantControl || cw <= rec.cell[0] * S41_DISP_MAX_RATIO);
++    return rec.scale > 1 && cw <= rec.cell[0] * S41_DISP_MAX_RATIO;
+   }
+   /** THE KEY IS THE WIDTH ALONE; the height follows the cell's own aspect from it. Rounding the two
+    *  independently doubled the key count for nothing (37x34 AND 37x35 for one square), and the
+@@ -2253,7 +2218,7 @@
+    *  through this function and through nothing else: the direct fallback's surface, the cells of a
+    *  cached record, the direct rim and the cells of a cached rim. Round 10 had two parallel
+    *  implementations of "one clean resample" - this one, and a per-cell drawImage into a WIDE STRIP
+-   *  inside round 10's `s41DispDrawCopy` (retired in round 12; `?dispstrip=on` is what keeps that
++   *  inside round 10's `s41DispDrawCopy` (retired in round 12; `?harness-mutant=on` is what keeps that
+    *  operation executable as the must-fail) - and they are not the same operation in Skia: the verifier measured the
+    *  record against the lone-cell draw at up to 85 LSB on 281 of 1719 cells, and 46 of 79 live paints
+    *  broke the <= 1 LSB law at max 10. A strip is not a cell. So the strip is now ASSEMBLED from this
+@@ -2272,21 +2237,20 @@
+   var s41DispScratchBlits = 0, s41DispRimScratchBlits = 0;      // kernel calls made BY A BLIT, body / rim
+   var s41DispCopyCells = 0, s41DispRimCopyCells = 0;            // ... and BY A RECORD BUILD
+   var s41DispInCopy = false;
+-  /* ROUND 16: the late pool is READ-ONLY inside a paint. A resident ImageBitmap is a legal
+-   * 1:1 blit. A miss reserves a bounded entry and queues its exact cell; no kernel, prefetch or
+-   * createImageBitmap call runs here. The existing off-paint slice performs the fill later, while
+-   * this paint takes the same direct/scratch fallback counted by A2.
+-   *
+-   * The byte cap is derived from Tim's 60 MB design budget for six figures, applied to the number
+-   * of s41 figures this game can display and reduced by the retained full-record bytes actually
+-   * allocated. This replaces the unexplained 19.5 MB literal and makes the six-figure projection
+-   * a runtime invariant rather than a number chosen to clear its gate. */
+-  var S41_DISP_CACHE_BUDGET_BYTES = 60 * 1024 * 1024;
+-  var S41_DISP_CACHE_BUDGET_FIGURES = 6;
++  /* ROUND 17 B1: the late pool is READ-ONLY inside a paint and is a real LRU. A resident
++   * ImageBitmap is a legal 1:1 blit. A miss reserves one exact cell; if the pool is full, the
++   * least-recently-used live entry is removed and the miss is admitted. No kernel, prefetch or
++   * createImageBitmap call runs in the paint; the off-paint slice owns every fill.
++   *
++   * SIZE COMES FROM THE MEASURED WORKING SET, NOT THE A4 CEILING. Verotty measured the desktop
++   * 10 s set at 5.294..5.565 MB for two figures (median 5.426), with 4.351 MB covering 90%; the
++   * linear six-figure projections are 16.3 MB whole-set and 13.1 MB at 90%. The measured peak is
++   * 2.783 MB/figure, bounded at 6 MiB/figure (36 MB at six, below A4; the live 50 s demand census decides). Full-record bytes are subtracted
++   * because they serve the same display-cell population. A4 observes allocations independently. */
++  var S41_DISP_LATE_BYTES_PER_FIGURE = 6 * 1024 * 1024;
+   var s41DispLateBytes = 0, s41DispLateReady = 0, s41DispLatePending = 0, s41DispLateHits = 0;
+   var s41DispLateByFigure = {}, s41DispLateWasHit = false, s41DispLateSeq = 0;
+   var s41DispLateList = [], s41DispLateEvicted = 0, s41DispLateFillQueue = [], s41DispLateFillsOffPaint = 0;
+-  var s41DispLateFull = false;
+   function s41DispKernel(slot, img, sx, sw, sh, cw, ch) {
+     var pad = s41DispPads[slot];
+     var c = pad.c;
+@@ -2331,8 +2295,31 @@
+   }
+   function s41DispLateBudgetBytes() {
+     var activeFigures = Math.max(1, s41BaseFigures().length);
+-    return Math.max(0, Math.floor(S41_DISP_CACHE_BUDGET_BYTES * activeFigures /
+-      S41_DISP_CACHE_BUDGET_FIGURES) - s41DispRecordBytes());
++    return Math.max(0, S41_DISP_LATE_BYTES_PER_FIGURE * activeFigures - s41DispRecordBytes());
++  }
++  function s41DispLateObservedBytes() {
++    var total = 0;
++    for (var q = 0; q < s41DispLateList.length; q++) if (s41DispLateList[q].bmp) total += s41DispLateList[q].bytes;
++    return total;
++  }
++  function s41DispResidentCells() {
++    var out = { body: 0, rim: 0 }, C = CS41();
++    if (C) {
++      var sh = C.__sheets(), fig, clip, skin, q, i;
++      for (fig in sh) for (clip in sh[fig]) for (skin in sh[fig][clip]) {
++        var rec = sh[fig][clip][skin], list = rec && rec.disp;
++        for (q = 0; list && q < list.length; q++) {
++          var d = list[q]; if (!d || d.evicted) continue;
++          for (i = 0; d.cells && i < d.cells.length; i++) if (d.cells[i]) out.body += 1;
++          for (i = 0; d.rimCells && i < d.rimCells.length; i++) if (d.rimCells[i]) out.rim += 1;
++        }
++      }
++    }
++    for (var n = 0; n < s41DispLateList.length; n++) if (s41DispLateList[n].bmp) {
++      if (s41DispLateList[n].slot) out.rim += 1; else out.body += 1;
++    }
++    out.total = out.body + out.rim;
++    return out;
+   }
+   function s41DispLateRemove(e, closeBitmap) {
+     if (!e) return;
+@@ -2347,9 +2334,20 @@
+   }
+   function s41DispLateReserve(rec, i, cw, ch, slot, map, key) {
+     var bytes = cw * ch * 4, budget = s41DispLateBudgetBytes();
+-    /* The retained late set is finite and immutable once its design byte budget is full. A cell
+-     * outside the completed set stays on the direct kernel; no eviction can recreate A1 churn. */
+-    if (s41DispLateBytes + bytes > budget) { s41DispLateFull = true; return null; }
++    if (bytes > budget) return null;
++    while (s41DispLateBytes + bytes > budget && s41DispLateList.length) {
++      /* Never evict a reservation whose createImageBitmap has not settled: doing so admits another
++       * reservation before the first allocation can finish and turns the LRU into an async churn
++       * pump. LRU is over the LIVE resident set; when every candidate is pending this demand takes
++       * the direct path and retries on a later paint. */
++      var oldest = -1;
++      for (var q = 0; q < s41DispLateList.length; q++) if (s41DispLateList[q].bmp &&
++          (oldest < 0 || s41DispLateList[q].used < s41DispLateList[oldest].used)) oldest = q;
++      if (oldest < 0) return null;
++      s41DispLateRemove(s41DispLateList[oldest], true);
++      s41DispLateEvicted += 1;
++    }
++    if (s41DispLateBytes + bytes > budget) return null;
+     var e = map[key] = { bmp: null, bytes: bytes, used: ++s41DispLateSeq, map: map, key: key,
+       figure: rec.figure, rec: rec, frame: i, cellW: cw, cellH: ch, slot: slot };
+     s41DispLateList.push(e); s41DispLateFillQueue.push(e);
+@@ -2360,7 +2358,7 @@
+   }
+   function s41DispLateCell(rec, i, cw, ch, slot) {
+     s41DispLateWasHit = false;
+-    if (!rec || s41DispNoReadyPrewarmControl || s41DispOff || typeof root.createImageBitmap !== 'function') return null;
++    if (!rec || s41DispOff || typeof root.createImageBitmap !== 'function') return null;
+     var key = slot + '/' + cw + 'x' + ch + '/' + i;
+     var map = rec.dispLate, e = map && map[key];
+     if (e && e.bmp) { e.used = ++s41DispLateSeq; s41DispLateHits += 1; s41DispLateWasHit = true; return e.bmp; }
+@@ -2370,26 +2368,18 @@
+    * queue one exact cell, but it never calls the kernel or prefetches; the paint still falls back
+    * to s41DispScratch/s41DispRimScratch and the off-paint slice owns every fill. */
+   function s41DispWantLateCell(rec, i, cw, ch, slot) {
+-    if (!rec || s41DispNoReadyPrewarmControl || s41DispOff || typeof root.createImageBitmap !== 'function') return;
++    if (!rec || s41DispOff || typeof root.createImageBitmap !== 'function') return;
+     var key = slot + '/' + cw + 'x' + ch + '/' + i;
+     var map = rec.dispLate || (rec.dispLate = {});
+-    if (!map[key] && !s41DispLateFull) s41DispLateReserve(rec, i, cw, ch, slot, map, key);
++    if (!map[key]) s41DispLateReserve(rec, i, cw, ch, slot, map, key);
+   }
+   function s41DispLateFillOne() {
+     var e = s41DispLateFillQueue.shift();
+     if (!e || !e.map || e.map[e.key] !== e || e.bmp) return 0;
+     var rec = e.rec, cw = e.cellW, ch = e.cellH, pad;
+-    /* OFF-PAINT temporal prefetch; see the design-derived junction horizon below. */
+-    var map = e.map;
+-    /* The 120 ms junction beat is the design horizon over which a moving ghost visibly changes
+-     * direction. Convert that beat through this sheet's own fps, off-paint, for temporal prefetch. */
+-    var ahead = Math.max(0, Math.ceil(GHOST_JUNCTION_MS * (rec.fps || 30) / 1000));
+-    for (var k = 1; k <= ahead && !s41DispLateFull; k++) {
+-      var j = rec.loop ? (e.frame + k) % rec.frames : e.frame + k;
+-      if (j >= rec.frames) break;
+-      var siblingKey = e.slot + '/' + cw + 'x' + ch + '/' + j;
+-      if (!map[siblingKey]) s41DispLateReserve(rec, j, cw, ch, e.slot, map, siblingKey);
+-    }
++    /* A1 binds this queue to compulsory first demands. Admit the exact demanded cell only: temporal
++     * sibling prefetch created 1100+ pending entries and 80-117 fills/s against a 49-55/s first-
++     * demand rate, so it was work outside the measured working set rather than LRU residency. */
+     s41DispInCopy = 2;
+     try { pad = e.slot ? s41DispRimScratch(rec, e.frame, cw, ch) : s41DispScratch(rec, e.frame, cw, ch); }
+     finally { s41DispInCopy = false; }
+@@ -2444,14 +2434,14 @@
+       /* S45 round 9 (verify-r8 MAJOR 1): THE RECORD EXISTS AND THIS PAINT IS ASKING FOR IT. If it
+        * is a queued one-shot whose source has decoded, build it NOW - see s41DispBuildDemanded.
+        * No wall clock may decide whether a demanded lookup has an image. */
+-      if (!d.img && (s41DispNoReadyPrewarmControl || s41DispWarmOpen())) s41DispBuildDemanded(rec, d);
++      if (!d.img && s41DispWarmOpen()) s41DispBuildDemanded(rec, d);
+       if (d.img) d.demanded = true;
+       return d.img ? d : null;
+     }
+     /* ROUND 15: no record begins after the bounded warm-up. The direct arm is the same kernel at
+      * the same pixels; refusing a late cache object changes cost only and makes A1 structurally
+      * zero in steady state instead of relying on a lucky eviction cadence. */
+-    if (!s41DispNoReadyPrewarmControl && !s41DispWarmOpen()) return null;
++    if (!s41DispWarmOpen()) return null;
+     if (S41_DISP_LAZY_ONESHOTS && !rec.loop) {
+       /* (b) a one-shot asked for before its figure's loop was (a paint order the game does not
+        * produce, a harness might): queued, never built here; this frame takes the direct path */
+@@ -2574,9 +2564,9 @@
+        * be the very thing this catch exists to prevent (verify-r9 finding 8) */
+       try { console.error('swoobah-xlplay: the demanded ' + s41DispLabel(rec, d) + ' copy threw - this frame takes the direct blit', err); } catch (e2) { /* nothing left to report with */ }
+     } finally {
+-      /* the flag is cleared here and nowhere else; `?demandstick=on` is the documented must-fail
++      /* the flag is cleared here and nowhere else; `?harness-mutant=on` is the documented must-fail
+        * that leaves it raised, so the gate can prove the exemption is covered */
+-      if (!s41DispDemandStickControl) s41DispInDemandBuild = false;
++      s41DispInDemandBuild = false;
+       var ms = root.performance.now() - t0;
+       if (ms > s41DispDemandMsMax) s41DispDemandMsMax = ms;
+     }
+@@ -2697,12 +2687,12 @@
+    *  creates the record and starts NOTHING: the shot queue builds it in its slice. */
+   function s41DispStart(rec, cw, ch, queued) {
+     var list = rec.disp || (rec.disp = []);
+-    if (!s41DispNoReadyPrewarmControl && s41DispRecordsStarted >= S41_DISP_RECORDS_MAX) return null;
++    if (s41DispRecordsStarted >= S41_DISP_RECORDS_MAX) return null;
+     /* ROUND 15: the cap is a retained-set cap, not an eviction trigger. Round 14 rebuilt about
+      * 4.4 records/s because the fifth width evicted the first and the walk immediately asked for
+      * it again. Once four exact widths are resident, later widths use the identical direct kernel.
+      * This keeps the existing 60 MB projection while turning construction into finite warm-up. */
+-    if (!s41DispNoReadyPrewarmControl && !s41DispWarmOpen()) return null;
++    if (!s41DispWarmOpen()) return null;
+     var rx = cw / rec.cellBoard[0], ry = ch / rec.cellBoard[1];
+     var d = { cellW: cw, cellH: ch, img: null, imgG: null, cells: null, filled: 0,
+               rim: null, rimG: null, rimCells: null, rimFilled: 0, rimW: 0, rimH: 0,
+@@ -2729,9 +2719,9 @@
+     /* The shipped arm spends its budget in exact cells, not full strips: with a zero strip cap the
+      * requested frame takes the kernel once and enters the bounded bitmap LRU. The r15-only
+      * prewarm-off comparator restores one r14-style strip slot and continuing LRU churn. */
+-    /* `?dispready=off` is the explicitly labelled NO-CACHE mechanism comparator: cap 0 means
++    /* `?harness-mutant=off` is the explicitly labelled NO-CACHE mechanism comparator: cap 0 means
+      * neither full records nor late cells exist, so every cacheable cell takes the direct kernel. */
+-    var cap = s41DispNoReadyPrewarmControl ? 0 : s41DispKeyCap(rec);
++    var cap = s41DispKeyCap(rec);
+     if (cap <= 0) return null;
+     if (list.length >= cap) {
+       var oldest = 0;
+@@ -2739,7 +2729,7 @@
+       s41DispDrop(rec, list[oldest], 'lru');
+     }
+     list.push(d);
+-    if (!s41DispNoReadyPrewarmControl) s41DispRecordsStarted += 1;
++    s41DispRecordsStarted += 1;
+     s41DispBuilding += 1;
+     s41DispWantRimDecode(rec);          // round 11: the rim bake needs its own Image decoded, once per sheet
+     if (queued) return d;
+@@ -2764,7 +2754,7 @@
+    *  shipped per-sheet cap, and s41DispStart still enforces the shipped two-record global cap. */
+   function s41DispScan(oneShotsToo) {
+     var C = CS41();
+-    if (!C || !B.MOVE || s41DispOff || (!s41DispNoReadyPrewarmControl && !s41DispWarmOpen())) return 0;
++    if (!C || !B.MOVE || s41DispOff || !s41DispWarmOpen()) return 0;
+     var cols = B.MOVE.cols, rows = B.MOVE.rows, ks = [], col, row, q, n = 0;
+     for (row = 0; row < rows; row++) for (col = 0; col < cols; col++) {
+       if (B.isWalkable(col, row)) ks.push(s41DispKeyScale(cellPx(col, row)));
+@@ -2774,7 +2764,7 @@
+       if (!s41Ready(fig)) continue;
+       for (clip in sh[fig]) for (skin in sh[fig][clip]) {
+         var rec = sh[fig][clip][skin];
+-        if (!rec.img || !(rec.scale > 1) || (!s41DispNoReadyPrewarmControl && s41DispKeyCap(rec) <= 0) || (!s41DispNoReadyPrewarmControl && rec.disp && rec.disp.length >= s41DispKeyCap(rec))) continue;
++        if (!rec.img || !(rec.scale > 1) || s41DispKeyCap(rec) <= 0 || (rec.disp && rec.disp.length >= s41DispKeyCap(rec))) continue;
+         /* (b) loops only; a one-shot waits for its first use (a harness may ask for all) */
+         if (S41_DISP_LAZY_ONESHOTS && !rec.loop && !oneShotsToo) continue;
+         var seen = [];
+@@ -2909,7 +2899,7 @@
+    *      proved cell opens the strip.
+    *    `prove` 2 = the build's last resort, after LIT_RETRIES (round 11's "drawing it unproved",
+    *      unchanged in meaning): open the strip and keep the cell without a proof.
+-   *    `?dispstrip=on` (the must-fail) keeps round 10's operation exactly: the source cell is
++   *    `?harness-mutant=on` (the must-fail) keeps round 10's operation exactly: the source cell is
+    *      resampled STRAIGHT into the wide strip instead of through the one-cell kernel, so the
+    *      all-cells pass of `_probe-dispagree` still goes red under it. */
+   function s41DispCellFill(rec, d, i, slot, prove) {
+@@ -2935,10 +2925,8 @@
+     var was = s41DispInCopy, ok = true, k = null;
+     s41DispInCopy = prove ? 1 : 2;      // 1 = this fill IS the build; 2 = a blit filling a cell
+     try {
+-      if (!s41DispStripControl) {
+-        k = s41DispKernel(slot, img, i * rec.cell[0], rec.cell[0], rec.cell[1], d.cellW, d.cellH);
+-        if (prove === 1) { s41DispCellProofs += 1; ok = s41DispProvedCell(k, 0, d.cellW, d.cellH); if (ok) s41DispInkProved(rec, slot); }
+-      }
++      k = s41DispKernel(slot, img, i * rec.cell[0], rec.cell[0], rec.cell[1], d.cellW, d.cellH);
++      if (prove === 1) { s41DispCellProofs += 1; ok = s41DispProvedCell(k, 0, d.cellW, d.cellH); if (ok) s41DispInkProved(rec, slot); }
+       if (ok) {
+         if (!mask) mask = s41DispOpen(rec, d, slot);
+         var g2 = s41DispStripG(d, slot);
+@@ -2954,7 +2942,7 @@
+     }
+     if (!ok) {
+       s41DispCellUnproved += 1;
+-      /* only reachable under `?dispstrip=on`, where the draw has to happen before it can be read:
++      /* only reachable under `?harness-mutant=on`, where the draw has to happen before it can be read:
+        * leave nothing half-open, so the invariant above ("a strip exists = its ink was proved")
+        * holds on the control tree too */
+       if (mask && !(slot ? d.rimFilled : d.filled)) {
+@@ -3024,7 +3012,7 @@
+    * work is about the same ~96 cells a second the in-paint form did - in a budgeted slice.
+    *
+    * WHAT HOLDS IT: `fillsInPaint` must be 0 (a lazy fill with a paint on the stack), gated by
+-   * `tools/s41/_probe-s44.mjs` H and RED on the round-12 tree by construction; `?dispnomask=on` is
++   * `tools/s41/_probe-s44.mjs` H and RED on the round-12 tree by construction; `?harness-mutant=on` is
+    * the must-fail for the mask read itself; and `_probe-dispagree` still holds cached == direct over
+    * every filled cell of every record, which is what makes "fill it later" a cost decision. */
+   var S41_DISP_FILL_SLICE_MS = 2;       // fixed 4 ms gate = 2 x this design budget; one indivisible cell may overrun once
+@@ -3041,14 +3029,13 @@
+   var s41DispDirectCells = 0;           // BODY blits that took the kernel because their cell was not ready yet
+   var s41DispDirectRimCells = 0;        // the same miss class, decomposed for the rim
+   /** Is cell `i` of `d`'s `slot` strip RESIDENT and drawable? A mask read and nothing else - that is
+-   *  the whole of round 13's in-paint cost. `?dispnomask=on` is the must-fail (see its declaration):
++   *  the whole of round 13's in-paint cost. `?harness-mutant=on` is the must-fail (see its declaration):
+    *  it answers true for any strip that exists, so blank cells get blitted and the agreement gate
+    *  must go red. */
+   function s41DispCellReady(d, i, slot) {
+     if (!d || d.evicted) return false;
+     var mask = slot ? d.rimCells : d.cells;
+     if (!mask) return false;
+-    if (s41DispNoMaskControl) return true;
+     return !!mask[i];
+   }
+   /** Mark exact cell `i` to be filled OFF the paint and make sure a slice is coming. Called BY
+@@ -3056,7 +3043,7 @@
+    *  queue entry per (record, slot). `slot` 1 also asks the slice to LAND the rim strip, the work
+    *  round 12 did inside the blit. A cell already filled is not marked. */
+   function s41DispWantCells(rec, d, slot, i) {
+-    if (!d || d.evicted || (!s41DispNoReadyPrewarmControl && !s41DispWarmOpen())) return;
++    if (!d || d.evicted || !s41DispWarmOpen()) return;
+     var want = slot ? d.rimWant : d.want;
+     if (!want) {
+       want = new Uint8Array(rec.frames);
+@@ -3076,9 +3063,9 @@
+    * unexplained 24-frame window left six cells cold on a 30-frame idle and contradicted the nearby
+    * round-13 "NOT KEPT" note. There is no replacement number: rec.frames is the source of truth.
+    * Every frame is marked for the same bounded fill slice; no direct prewarm loop can outrun the
+-   * slice clock. Body and rim use this identical path. `?dispready=off` remains the mechanism arm. */
++   * slice clock. Body and rim use this identical path. `?harness-mutant=off` remains the mechanism arm. */
+   function s41DispPrewarmReady(rec, d, slot) {
+-    if (!d || d.evicted || s41DispNoReadyPrewarmControl || !s41DispWarmOpen()) return;
++    if (!d || d.evicted || !s41DispWarmOpen()) return;
+     if (slot && (!rec.rim || !rec.dispRimReady)) return;
+     var want = slot ? d.rimWant : d.want;
+     if (!want) {

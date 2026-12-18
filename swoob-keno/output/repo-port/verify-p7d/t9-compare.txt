@@ -1,0 +1,7 @@
+﻿labels: new-instant-a, new-instant-b, old-instant-a, old-instant-b
+reference outcome (old instant a): 50 rounds, e.g. 2/1360000/1000000 0/0/1000000 1/240000/1000000 1/240000/1000000 1/240000/1000000
+new-instant-a  rounds 50 settles 50 outcomes identical to old-instant-a: true  | start-gap ms median 832 p10 746 p90 1126 mean 884 | start->settle median 393 | errs 0
+new-instant-b  rounds 50 settles 50 outcomes identical to old-instant-a: true  | start-gap ms median 833 p10 753 p90 1125 mean 890 | start->settle median 397 | errs 0
+old-instant-a  rounds 50 settles 50 outcomes identical to old-instant-a: true  | start-gap ms median 826 p10 741 p90 1117 mean 879 | start->settle median 389 | errs 0
+old-instant-b  rounds 50 settles 50 outcomes identical to old-instant-a: true  | start-gap ms median 832 p10 752 p90 1146 mean 890 | start->settle median 392 | errs 0
+instant mean round-to-round old 884 new 887 ratio 1.0030 diff ms 3 | old-vs-old repeat spread 12ms

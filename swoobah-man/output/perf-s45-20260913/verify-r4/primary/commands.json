@@ -1,0 +1,120 @@
+[
+  {
+    "out": "111-a-retry",
+    "command": "node output/perf-s45-20260913/verify-r3-independent/visual.mjs live",
+    "cwd": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man",
+    "env": {
+      "HEAD_DIR": "C:\\Users\\Erstr\\AppData\\Local\\Temp\\tmp.SlWpTRC6il\\swoobah-man",
+      "NEW_DIR": "C:\\Users\\Erstr\\AppData\\Local\\Temp\\tmp.SlWpTRC6il\\new\\swoobah-man",
+      "HEAD_PORT": "5260",
+      "NEW_PORT": "5261",
+      "NEW_QUERY": "&s41levers=111",
+      "VERIFY_OUT": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\output\\perf-s45-20260913\\verify-r4\\primary\\111-a-retry"
+    },
+    "note": "s41levers is ignored by product; initial 010 therefore tests full patch, not board-only cell"
+  },
+  {
+    "out": "111-b",
+    "command": "node output/perf-s45-20260913/verify-r3-independent/visual.mjs live",
+    "cwd": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man",
+    "env": {
+      "HEAD_DIR": "C:\\Users\\Erstr\\AppData\\Local\\Temp\\tmp.SlWpTRC6il\\swoobah-man",
+      "NEW_DIR": "C:\\Users\\Erstr\\AppData\\Local\\Temp\\tmp.SlWpTRC6il\\new\\swoobah-man",
+      "HEAD_PORT": "5260",
+      "NEW_PORT": "5261",
+      "NEW_QUERY": "&s41levers=111",
+      "VERIFY_OUT": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\output\\perf-s45-20260913\\verify-r4\\primary\\111-b"
+    },
+    "note": "s41levers is ignored by product; initial 010 therefore tests full patch, not board-only cell"
+  },
+  {
+    "out": "010",
+    "command": "node output/perf-s45-20260913/verify-r3-independent/visual.mjs live",
+    "cwd": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man",
+    "env": {
+      "HEAD_DIR": "C:\\Users\\Erstr\\AppData\\Local\\Temp\\tmp.SlWpTRC6il\\swoobah-man",
+      "NEW_DIR": "C:\\Users\\Erstr\\AppData\\Local\\Temp\\tmp.SlWpTRC6il\\new\\swoobah-man",
+      "HEAD_PORT": "5260",
+      "NEW_PORT": "5261",
+      "NEW_QUERY": "&s41levers=010",
+      "VERIFY_OUT": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\output\\perf-s45-20260913\\verify-r4\\primary\\010"
+    },
+    "note": "s41levers is ignored by product; initial 010 therefore tests full patch, not board-only cell"
+  },
+  {
+    "out": "010-corrected",
+    "command": "node output/perf-s45-20260913/verify-r3-independent/visual.mjs live",
+    "cwd": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man",
+    "env": {
+      "HEAD_DIR": "C:\\Users\\Erstr\\AppData\\Local\\Temp\\tmp.SlWpTRC6il\\swoobah-man",
+      "NEW_DIR": "C:\\Users\\Erstr\\AppData\\Local\\Temp\\tmp.SlWpTRC6il\\cell010\\swoobah-man",
+      "HEAD_PORT": "5260",
+      "NEW_PORT": "5261",
+      "NEW_QUERY": "",
+      "VERIFY_OUT": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\output\\perf-s45-20260913\\verify-r4\\primary\\010-corrected"
+    },
+    "note": "s41levers is ignored by product; initial 010 therefore tests full patch, not board-only cell"
+  },
+  {
+    "out": "pinned",
+    "command": "node output/perf-s45-20260913/verify-r3-independent/visual.mjs pinned",
+    "cwd": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man",
+    "env": {
+      "HEAD_DIR": "C:\\Users\\Erstr\\AppData\\Local\\Temp\\tmp.SlWpTRC6il\\swoobah-man",
+      "NEW_DIR": "C:\\Users\\Erstr\\AppData\\Local\\Temp\\tmp.SlWpTRC6il\\new\\swoobah-man",
+      "HEAD_PORT": "5260",
+      "NEW_PORT": "5261",
+      "NEW_QUERY": "",
+      "VERIFY_OUT": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\output\\perf-s45-20260913\\verify-r4\\primary\\pinned"
+    },
+    "note": "s41levers is ignored by product; initial 010 therefore tests full patch, not board-only cell"
+  },
+  {
+    "command": "node output/perf-s45-20260913/verify-r4/primary/cache.mjs desktop",
+    "cwd": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man"
+  },
+  {
+    "command": "node output/perf-s45-20260913/verify-r4/primary/policy.mjs",
+    "cwd": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man"
+  },
+  {
+    "command": "node tools/s45/_evict-cancel-test.mjs",
+    "cwd": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man"
+  },
+  {
+    "command": "node output/perf-s45-20260913/verify-r4/primary/run-s44.mjs",
+    "cwd": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man"
+  },
+  {
+    "command": "node output/perf-s45-20260913/verify-r4/primary/blink.mjs",
+    "cwd": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man"
+  },
+  {
+    "command": "node tools/s45/_probe-ticks.mjs s38 5262",
+    "cwd": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man"
+  },
+  {
+    "command": "node tools/s45/_probe-ticks.mjs s41 5262",
+    "cwd": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man"
+  },
+  {
+    "command": "node output/perf-s45-20260913/verify-r4/primary/ownership.mjs",
+    "cwd": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man"
+  },
+  {
+    "command": "node output/perf-s45-20260913/verify-r4/primary/ownership-v2.mjs",
+    "cwd": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man"
+  },
+  {
+    "command": "node --check js/xlplay.js",
+    "cwd": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man"
+  },
+  {
+    "command": "node --check js/boardxl.js",
+    "cwd": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man"
+  },
+  {
+    "command": "npm run gate",
+    "cwd": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man"
+  }
+]

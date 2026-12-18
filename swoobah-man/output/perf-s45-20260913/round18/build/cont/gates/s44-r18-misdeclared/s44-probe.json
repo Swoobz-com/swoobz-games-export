@@ -1,0 +1,66 @@
+{
+  "status": "RED",
+  "reason": "declared required symbol absent",
+  "symbolRows": [
+    {
+      "path": "window.SwoobahXLPlay.__castS41",
+      "clause": "census",
+      "absent": "na",
+      "type": "function",
+      "present": true,
+      "grepCount": 1
+    },
+    {
+      "path": "window.SwoobahXLPlay.__s41DispWarm",
+      "clause": "warm-drain",
+      "absent": "na",
+      "type": "function",
+      "present": true,
+      "grepCount": 4
+    },
+    {
+      "path": "window.SwoobahXLPlay.__s41Drawn",
+      "clause": "per-paint-source",
+      "absent": "na",
+      "type": "function",
+      "present": true,
+      "grepCount": 2
+    },
+    {
+      "path": "window.SwoobahXLPlay.__castS41().dispCache.latePending",
+      "clause": "late-pending-drain",
+      "absent": "na",
+      "type": "number",
+      "present": true,
+      "grepCount": 1
+    },
+    {
+      "path": "window.SwoobahXLPlay.__castS41().dispCache.fillQueued",
+      "clause": "record-fill-drain",
+      "absent": "na",
+      "type": "number",
+      "present": true,
+      "grepCount": 3
+    },
+    {
+      "path": "window.SwoobahXLPlay.__castS41().dispCache.lateQueued",
+      "clause": "late-fill-drain",
+      "absent": "na",
+      "type": "number",
+      "present": true,
+      "grepCount": 1
+    },
+    {
+      "path": "window.__r18DeliberatelyMisdeclared",
+      "clause": "declared-symbol-control",
+      "absent": "required",
+      "type": "undefined",
+      "present": false,
+      "grepCount": 0
+    }
+  ],
+  "servedMd5": "1f21c299cc69fc0069374903de22be67",
+  "servedPageMd5": "1f21c299cc69fc0069374903de22be67",
+  "chromeExeBeforeLaunch": 0,
+  "errs": []
+}

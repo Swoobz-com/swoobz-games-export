@@ -1,0 +1,85 @@
+{
+  "withdrawals": [
+    "Sparse chromatic hem-tip centroid (2.121% step, 1.140 gain) withdrawn: alpha-only bands and 2D template controls show damped monotone flow. Optical-flow maxima 0.57-0.80% withdrawn as physical-landmark measurements: moving occlusions and smooth-rim aperture ambiguity; maxima vary with feature mask. Use isolated eyes/mouth centroids and hem template tracking instead.",
+    "Alpha250 internal-hole Hausdorff and IoU are opacity/seam diagnostics, not outer silhouettes."
+  ],
+  "definitions": {
+    "seams": "600x560 setup; ROI x180:420 y260:350, common alpha>=250, excludes face and edges. Mean absolute CV64 Laplacian(gray) new/old; Hough of abs(Laplacian)>8 with minLineLength30 threshold20 maxLineGap5.",
+    "physics": "Alpha-weighted x centroid in six hem bands y377+18i:395+18i; shift half-range in held-driver first0.25s vs final0.25s; source pixels=hi/4."
+  },
+  "front": {
+    "original_matte_max_Lstar": 99.97516657989952,
+    "original_matte_p999_Lstar": 99.6127615863741,
+    "seam_laplacian_new_over_old": 1.024713666923547,
+    "hough_old_new": [
+      0,
+      0
+    ],
+    "no_deform_control_max_delta": 0,
+    "isolated_landmark_steps_pctH": {
+      "eyes": 0.20656030897842478,
+      "mouth": 0.1968213266682348
+    },
+    "strip_size": [
+      7650,
+      140
+    ],
+    "frame_count": 60,
+    "strip_cells_equal_first51": true
+  },
+  "side": {
+    "original_matte_max_Lstar": 99.97516657989952,
+    "original_matte_p999_Lstar": 99.6127615863741,
+    "seam_laplacian_new_over_old": 1.024713666923547,
+    "hough_old_new": [
+      0,
+      0
+    ],
+    "no_deform_control_max_delta": 0,
+    "isolated_landmark_steps_pctH": {
+      "eyes": 0.1983605558483818,
+      "mouth": 0.19773951081457955
+    },
+    "strip_size": [
+      7650,
+      140
+    ],
+    "frame_count": 60,
+    "strip_cells_equal_first51": true
+  },
+  "back": {
+    "original_matte_max_Lstar": 99.97516657989952,
+    "original_matte_p999_Lstar": 99.6127615863741,
+    "seam_laplacian_new_over_old": 1.024713666923547,
+    "hough_old_new": [
+      0,
+      0
+    ],
+    "no_deform_control_max_delta": 0,
+    "strip_size": [
+      7650,
+      140
+    ],
+    "frame_count": 60,
+    "strip_cells_equal_first51": true
+  },
+  "physics_held_driver_first_quarter_half_range_px": [
+    0.18223914992592682,
+    0.4638949640940737,
+    0.685692323006414,
+    0.8219113391726154,
+    0.849490807367637,
+    0.776978021347901
+  ],
+  "physics_held_driver_last_quarter_half_range_px": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "physics_vs_bake_band_centroid_max_source_px": 0.0001855212468768741,
+  "matte_linear_luminance_gain_ceiling": 0.6655276244537389,
+  "md5_after": "455f15c0e54bbeb6eb972ef5fbeddbc4"
+}

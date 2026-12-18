@@ -1,0 +1,15 @@
+ console.log('\n=== '+tag+'  settled='+settled+' collectBack='+collectOk)
+ for(const ph of ['ready','vending','settled']){const s=S[ph]
+  console.log('  '+ph.padEnd(8)+' cab='+s.cab+' con='+s.consolePresent+' tier='+s.tierByPlate+' cmpCls='+s.compact+' strip='+s.topstrip+' bandcol='+s.bandcols+' flush='+s.flush+' ov='+s.ov+' bodyOv='+s.bodyOv+' keypad='+(s.keypad?JSON.stringify(s.keypad):'none'))
+  if(s.under44.length)console.log('     UNDER44('+s.under44.length+'): '+s.under44.join(' | '))
+  if(s.small.length)console.log('     SUB11('+s.small.length+'): '+s.small.join(' | '))
+  if(s.pair&&s.room)console.log('     pairC='+s.pair.c+' pairW='+s.pair.w+' roomL='+s.room.l+' roomR='+s.room.r+' roomW='+s.room.w+' vwC='+(w/2))}
+ const keys=[...new Set([...Object.keys(S.ready.boxes),...Object.keys(S.settled.boxes)])]
+ let moved=0
+ for(const k of keys){const a=S.ready.boxes[k],c=S.settled.boxes[k];if(!a||!c)continue
+  const d=Math.max(Math.abs(a.x-c.x),Math.abs(a.y-c.y),Math.abs(a.w-c.w),Math.abs(a.h-c.h))
+  if(d>0.51){moved++;console.log('     MOVED d='+d.toFixed(2)+' '+k)}}
+ console.log('     boxes moved ready->settled: '+moved)
+ await p.close()}
+}finally{await b.close()}
+fs.writeFileSync(OUT+'/A-geo.json',JSON.stringify(rows,null,1))

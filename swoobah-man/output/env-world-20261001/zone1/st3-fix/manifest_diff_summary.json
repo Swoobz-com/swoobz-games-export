@@ -1,0 +1,46 @@
+{
+ "cleanPatches": {
+  "before_n": 8,
+  "after_n": 3,
+  "byte_identical_n": 2,
+  "changed": [
+   "ST3-repair"
+  ],
+  "removed": [
+   "S08-under",
+   "S10-under",
+   "S11-under",
+   "S12-under",
+   "S14-under"
+  ],
+  "added": [],
+  "order_preserved": true
+ },
+ "layers": {
+  "before_n": 35,
+  "after_n": 30,
+  "byte_identical_n": 30,
+  "changed": [],
+  "removed": [
+   "S08",
+   "S10",
+   "S11",
+   "S12",
+   "S14"
+  ],
+  "added": [],
+  "order_preserved": true
+ },
+ "outside_arrays_identical": true,
+ "parse_ok": true,
+ "crlf_preserved": true,
+ "diff_added_lines": [
+  "+   \"x\": 2049,",
+  "+   \"y\": 512,",
+  "+   \"w\": 125,",
+  "+   \"h\": 115,",
+  "+   \"fill\": \"quilt_poisson\",",
+  "+   \"ring_rms\": 0.0307"
+ ],
+ "diff_removed_line_count": 191
+}

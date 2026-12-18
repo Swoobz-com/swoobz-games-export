@@ -1,0 +1,8 @@
+{"model":"jev-latest","state":{
+"plate_task":"Free re-cut of the phone cannon's front parapet occluder plate so it no longer covers the rotated wheel (desktop occluder minus the rotated cart's rest area grown 2 px, top edge redrawn along painted stone, <= 1 px soft edge), plus measure a floor-average gate against a newly defined comparison zone.",
+"repack_task":"Re-pack six updated plates into the SWOOB KENO Spine rig v2 atlas, seat the muzzle smoke frame ~10 px back along the barrel, add a 1024x768 off-screen note to WIRING.md, re-render sheets and self-check.",
+"policy":"AGENTS.md s1 ALL-CLAUDE: plateotty (plates), rigotty (Spine rigs), gateotty (rig verifier), codotty (coding) on claude-opus-5-5."},
+"questions":{
+"plate_route":{"type":"choice","instructions":"Who executes `plate_task`?","criteria":{"plateotty":"plateotty","rigotty":"rigotty","codotty":"codotty","gateotty":"gateotty"}},
+"repack_route":{"type":"choice","instructions":"Who executes `repack_task`?","criteria":{"plateotty":"plateotty","rigotty":"rigotty","codotty":"codotty","gateotty":"gateotty"}},
+"judgement":{"type":"noul","instructions":"Does routing these tasks need judgement beyond the fixed norm in `policy`?"}}}

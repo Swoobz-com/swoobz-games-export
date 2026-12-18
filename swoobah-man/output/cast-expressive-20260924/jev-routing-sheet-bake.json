@@ -1,0 +1,90 @@
+{
+ "request": {
+  "model": "jev-latest",
+  "state": {
+   "task": "Bake the approved Spine rigs (thief + cyan, proof round 3c export json) into the per-figure/per-clip/per-skin sprite SHEETS + sheets.json manifest in the exact format the game engine already loads for the s41 cast (js/castset-s41.js, board scale, 1 sheet px = 1 board px), written to an output folder only (no js/ changes; engine wiring comes later). Then verify the baked sheets: motion and timing equal to the proof frames, ground/islands/cut-edge gates on the sheets, legibility on the board plate, sheet byte size vs a 12 MiB/figure cache budget."
+  },
+  "questions": {
+   "maker": {
+    "type": "choice",
+    "instructions": "Which agent should BAKE the sheets?",
+    "criteria": {
+     "rigotty": "Spine rig maker: builds skeletons/keys, renders frame sequences and sheets from Spine json, self-checks with its own instrument",
+     "codotty": "engine code builder: implements engine changes in js/, wiring, tests",
+     "plateotty": "art plates and layer cutting",
+     "animotty": "motion director: specs and motion judgement"
+    }
+   },
+   "verifier": {
+    "type": "choice",
+    "instructions": "Which agent should VERIFY the baked sheets?",
+    "criteria": {
+     "gateotty": "independent adversarial verifier of rigs and their renders, own instrument, default FAIL",
+     "verotty": "verifier of engine/math/perf builds in the running game",
+     "animotty": "motion director: specs and motion judgement",
+     "aliveness-director": "aliveness judgement of motion"
+    }
+   },
+   "model": {
+    "type": "choice",
+    "instructions": "Which model for maker and verifier?",
+    "criteria": {
+     "claude-opus-5-5": "baseline: rig/3D/asset/coding producers, all verifiers, taste",
+     "claude-opus-5": "money/RNG only",
+     "claude-sonnet-5": "research + two mechanical QA agents",
+     "claude-fable-5-1": "diff-only second opinion"
+    }
+   },
+   "judgement_needed": {
+    "type": "noul",
+    "instructions": "Does routing this need judgement beyond the fixed AGENTS.md norm?"
+   }
+  }
+ },
+ "response": {
+  "model": "jev-1.13.0",
+  "answers": {
+   "maker": {
+    "type": "choice",
+    "choice": "rigotty",
+    "confidence": 1.0,
+    "probabilities": {
+     "codotty": 0.0,
+     "rigotty": 1.0,
+     "animotty": 0.0,
+     "plateotty": 0.0
+    }
+   },
+   "verifier": {
+    "type": "choice",
+    "choice": "gateotty",
+    "confidence": 0.5,
+    "probabilities": {
+     "gateotty": 0.63,
+     "verotty": 0.36,
+     "aliveness-director": 0.0,
+     "animotty": 0.01
+    }
+   },
+   "model": {
+    "type": "choice",
+    "choice": "claude-opus-5-5",
+    "confidence": 0.82,
+    "probabilities": {
+     "claude-opus-5-5": 0.86,
+     "claude-sonnet-5": 0.12,
+     "claude-opus-5": 0.01,
+     "claude-fable-5-1": 0.01
+    }
+   },
+   "judgement_needed": {
+    "type": "noul",
+    "noul": 0.82
+   }
+  },
+  "usage": {
+   "input_tokens": 804,
+   "output_tokens": 203
+  }
+ }
+}

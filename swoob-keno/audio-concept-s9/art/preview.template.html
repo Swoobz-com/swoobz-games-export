@@ -1,0 +1,169 @@
+<title>Swoob Keno Naval Layer</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+:root { --coal:#07090d; --s1:#0e1116; --s2:#14171d; --s3:#1b2028; --glass:rgba(16,20,27,.86); --hair:rgba(122,134,152,.22); --text:#e8ecf1; --muted:#9aa3b2; --dim:#b7c1d0; --faint:#5c6675; --volt:#00D0DE; --gold:#f0b542; --sea:#0b2a30; --display:'Anton','Impact',sans-serif; --body:'Geist','Inter',system-ui,sans-serif; --mono:'Geist Mono',ui-monospace,monospace; --ease:cubic-bezier(.16,1,.3,1); }
+* { box-sizing:border-box }
+body { margin:0; background:var(--coal); color:var(--text); font-family:var(--body); font-size:15px; line-height:1.5; color-scheme:dark }
+.wrap { max-width:1240px; margin:0 auto; padding:28px 22px 80px }
+h1 { font-family:var(--display); font-size:clamp(30px,5vw,46px); letter-spacing:.05em; text-transform:uppercase; margin:0; line-height:1 } h1 span { color:var(--volt) }
+.kicker { font-family:var(--mono); font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--muted); margin-bottom:8px }
+.lead { max-width:68ch; color:var(--dim); margin:12px 0 0 }
+h2 { font-family:var(--display); font-size:22px; letter-spacing:.06em; text-transform:uppercase; margin:44px 0 12px; text-wrap:balance }
+h3 { font-family:var(--mono); font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--muted); margin:18px 0 8px; font-weight:500 }
+p { max-width:70ch }
+.panel { background:var(--glass); border:1px solid var(--hair); border-radius:16px; box-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 24px 60px rgba(0,0,0,.6); padding:16px }
+.demo { display:grid; grid-template-columns:minmax(0,1fr) 280px; gap:16px; align-items:start }
+@media (max-width:900px){ .demo { grid-template-columns:1fr } }
+canvas.scene { width:100%; background:#000; border-radius:12px; display:block; touch-action:manipulation }
+#scene { aspect-ratio:2048/1143 } #phone { aspect-ratio:1152/2064; max-width:300px; margin:0 auto }
+.ctl { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; align-items:center }
+.btn { font-family:var(--mono); font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--text); background:var(--s3); border:1px solid var(--hair); border-radius:999px; min-height:40px; padding:6px 16px; cursor:pointer }
+.btn.hero { background:var(--volt); color:#04141a; border-color:#00F0FF; font-family:var(--display); font-size:14px }
+.btn:focus-visible { outline:2px solid var(--volt); outline-offset:3px }
+.toggle { display:inline-flex; border:1px solid var(--hair); border-radius:999px; overflow:hidden } .toggle button { border:0; border-radius:0; min-height:40px } .toggle button[aria-pressed=true] { background:var(--volt); color:#04141a }
+.side dl { display:grid; grid-template-columns:auto 1fr; gap:6px 12px; font-family:var(--mono); font-size:12px; margin:0 } .side dt { color:var(--muted) } .side dd { margin:0; font-variant-numeric:tabular-nums }
+.status { font-family:var(--mono); font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--dim); min-height:18px; margin-top:8px }
+.grid { display:grid; gap:14px } .g2 { grid-template-columns:repeat(2,minmax(0,1fr)) } .g3 { grid-template-columns:repeat(3,minmax(0,1fr)) }
+@media (max-width:760px){ .g3 { grid-template-columns:repeat(2,minmax(0,1fr)) } .g2 { grid-template-columns:1fr } }
+.card { background:var(--s2); border:1px solid var(--hair); border-radius:12px; padding:10px; display:grid; gap:8px }
+.card img { width:100%; height:auto; display:block; border-radius:8px; background:var(--sea) } .card img.flat { background:#000 } .card img.chk { background:repeating-conic-gradient(#1b2028 0 25%, #14171d 0 50%) 0 0/16px 16px }
+.card .cap { font-family:var(--mono); font-size:11px; color:var(--muted); letter-spacing:.06em; display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; font-variant-numeric:tabular-nums }
+.pick { border-color:var(--volt) } .pick .cap b { color:var(--volt) }
+.tag { display:inline-block; font-family:var(--mono); font-size:10px; letter-spacing:.14em; text-transform:uppercase; padding:2px 8px; border-radius:999px; border:1px solid var(--hair); color:var(--dim) } .tag.ok { color:var(--volt); border-color:rgba(0,208,222,.4) }
+.q { border-left:2px solid var(--gold); padding-left:14px; margin:12px 0 } .q b { color:var(--gold) }
+ol.rules { padding-left:20px; color:var(--dim) } ol.rules li { margin:6px 0 }
+.review { white-space:pre-wrap; font-family:var(--mono); font-size:12px; color:var(--dim); max-width:none; overflow-x:auto }
+@media (prefers-reduced-motion:reduce){ * { animation:none!important; transition:none!important } }
+</style>
+<div class="wrap">
+  <div class="kicker">Swoob Keno · art pass 2 · 2026-09-18 · plateotty (fal nano-banana-pro) · landscape · Stake 8×5 board</div>
+  <h1>Swoob <span>Keno</span> naval layer</h1>
+  <p class="lead">Round 2 after your notes: a landscape map with the four gun emplacements painted into the sea plate, ships with real volume, one emplacement on the phone, and the Stake board (8 × 5 on desktop, 5 × 8 on phone). The demo is live: place boats, press PLAY, the corners fire on your hits.</p>
+
+  <h2>Live demo · desktop</h2>
+  <div class="panel demo">
+    <div>
+      <canvas class="scene" id="scene" width="2048" height="1143" aria-label="8 by 5 keno board floating on the sea, four corner emplacements"></canvas>
+      <div class="ctl">
+        <button class="btn hero" id="play">PLAY</button>
+        <button class="btn" id="quick">Quick pick 5</button>
+        <button class="btn" id="clear">Clear</button>
+        <span class="toggle" role="group" aria-label="graphics"><button class="btn" id="gfxOn" aria-pressed="true">Naval</button><button class="btn" id="gfxOff" aria-pressed="false">Clean</button></span>
+        <span class="toggle" role="group" aria-label="ship tier"><button class="btn tier" data-t="wood" aria-pressed="true">Wood</button><button class="btn tier" data-t="steel" aria-pressed="false">Steel</button><button class="btn tier" data-t="cruiser" aria-pressed="false">Cruiser</button></span>
+      </div>
+      <div class="status" id="status">tap cells to place boats · play draws ten balls</div>
+    </div>
+    <div class="side">
+      <h3>What you are looking at</h3>
+      <dl>
+        <dt>ball hits your boat</dt><dd>the nearest gun fires: kick −13 px along the barrel in 2 f, spring return over 22 f, flash 3 f, shell 240 ms, splash, hull lights on</dd>
+        <dt>ball lands elsewhere</dt><dd>wake ripple only</dd>
+        <dt>loss / sub-stake</dt><dd>hits still fire (a fact), no fanfare</dd>
+        <dt>the guns</dt><dd>bottom-left carries the cut GUN layer and recoils; the other three are painted and flash only until each gets its own cut layer (next round)</dd>
+        <dt>ship tier</dt><dd>by bet band; tier reads as SIZE (19 → 28 → 36 px long side in a 44 px cell)</dd>
+        <dt>frame budget</dt><dd id="fps">measuring…</dd>
+      </dl>
+      <h3>Phone · one emplacement</h3>
+      <canvas class="scene" id="phone" width="576" height="1032" aria-label="phone: 5 by 8 board, one emplacement bottom left"></canvas>
+    </div>
+  </div>
+
+  <h2>Sea plate · landscape 16:9 <span class="tag ok">band L 29.0, no darkening</span></h2>
+  <div class="grid g2">
+    <div class="card pick"><img src="__SEA__" alt="sea plate with four emplacements"><div class="cap"><span><b>sea_landscape · picked B4 of 4</b></span><span>board band mean L 29.0 · open water 22.5 · stone in band 5.1 % · panel seam 0.64 L</span></div></div>
+    <div class="card"><img src="__PHONE__" alt="phone plate, one emplacement" style="max-height:520px;object-fit:contain"><div class="cap"><span>sea_portrait · one emplacement bottom-left</span><span>band mean L 25.1</span></div></div>
+  </div>
+
+  <h2>Ships · three tiers, one camera, one scale <span class="tag ok">headroom PASS</span></h2>
+  <div class="grid g3" id="boats"></div>
+  <p style="margin-top:8px;color:var(--muted);font-family:var(--mono);font-size:12px">idle | lit per tier. Brightest channel 90 / 89 / 89 (≤ 148), saturation 0.63 / 0.61 / 0.62 (≥ 0.45), silhouette idle vs lit IoU 1.000, key residue 0.000 %. All three from ONE generation so the light matches.</p>
+
+  <h2>Gun layer · cut from the plate, recoils over a stone patch</h2>
+  <div class="grid g3">
+    <div class="card"><img class="chk" src="__GUN__" alt="gun cut"><div class="cap"><span>gun_cut · 428×287</span><span>composite-back diff 0.26/255</span></div></div>
+    <div class="card"><img class="flat" src="__BASEPATCH__" alt="base patch"><div class="cap"><span>base_patch · rock extended under the gun</span><span>recoil reveals stone</span></div></div>
+    <div class="card"><div class="review" style="font-size:11px">A GENERATED gun was tried too: keyed and best-aligned it registers to the painted base at silhouette IoU 0.77 and would jump on the first recoil. The cut ships; the generation is logged as evidence, not dropped.</div></div>
+  </div>
+
+  <h2>Maker's QA montage</h2>
+  <div class="card"><img class="flat" src="__MONTAGE__" alt="plateotty QA montage"><div class="cap"><span>assembled desktop · phone · intrusion census (red = stone inside the board rect) · boats · recoil strip</span></div></div>
+
+  <h2>Independent judgement · artotty</h2>
+  <div class="card"><div class="review" id="artotty">__ARTOTTY__</div></div>
+
+  <h2>Rulings still in force</h2>
+  <ol class="rules">
+    <li><b>Register</b> stylised low-poly; the coal-glass chassis stays. Sea colour #17555f demoted to crests (the bible was amended: a sea painted in it cannot average L ≤ 30).</li>
+    <li><b>Turret count by rank</b>, not autoplay rounds. <b>Ship tier by bet band</b>. Every fire timing is a const; 100x fires exactly like 0.98x (RG-C5).</li>
+    <li><b>Both modes equally smooth</b>: clean mode has no canvas at all; gate P95 ≤ 16.7 ms at 4× throttle.</li>
+    <li>Spend this round: $1.35 of $5 on fal (9 generations). Nothing wired yet (LAW 0: freeze first).</li>
+  </ol>
+
+  <h2>Your calls</h2>
+  <div class="q"><b>1 · Is this the look?</b> If yes, the next round patches only the numbered residuals (cells 32/39 sit on stone at 80 %; top guns need their own layer) and freezes; then the rig and the wiring.</div>
+  <div class="q"><b>2 · Radar</b> at the bottom: build (phone: replaces the caption row; desktop: beside the ladder) or park.</div>
+</div>
+<script>
+const A = __ASSETS__;
+const img = {}; for (const k of Object.keys(A)) { const i = new Image(); i.src = A[k]; img[k] = i; }
+const ease = t => t >= 1 ? 1 : 1 - Math.pow(2, -10*t);
+const SHELL_MS = 240, BALL_STEP = 340, RECOIL_MS = 400;
+function recoil(t){ if (t < 0 || t > RECOIL_MS) return 0; if (t < 33) return -13.3 * (t/33); if (t < 150) return -13.3 + 15.7 * (1 - Math.pow(1 - (t-33)/117, 3)); if (t < 267) return 2.4 - 3.5 * (0.5 - 0.5*Math.cos(Math.PI*(t-150)/117)); if (t < 350) return -1.1 + 1.5 * (0.5 - 0.5*Math.cos(Math.PI*(t-267)/83)); return 0.4 * (1 - (t-350)/50); }
+function makeDemo(canvasId, cfg){
+  const cv = document.getElementById(canvasId), ctx = cv.getContext('2d'); const W = cv.width, H = cv.height;
+  const st = { gfx: true, tier: 'wood', picks: new Set(), drawn: [], hits: new Set(), busy: false, shots: [], splashes: [], flashes: [], wakes: [], fireAt: cfg.guns.map(() => -1e9), last: performance.now(), frames: [] };
+  const [bx0, by0, bx1, by1] = cfg.board; const COLS = cfg.cols, ROWS = cfg.rows; const GAP = cfg.gap; const CW = (bx1-bx0 - GAP*(COLS-1))/COLS, CH = (by1-by0 - GAP*(ROWS-1))/ROWS;
+  const cellXY = i => [bx0 + (i%COLS)*(CW+GAP), by0 + Math.floor(i/COLS)*(CH+GAP)];
+  function roundRect(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+  function draw(now){
+    const dt = now - st.last; st.last = now; st.frames.push(dt); if (st.frames.length > 120) st.frames.shift();
+    ctx.clearRect(0,0,W,H);
+    if (st.gfx) { if (img[cfg.plate].complete) ctx.drawImage(img[cfg.plate], 0, 0, W, H);
+      cfg.guns.forEach((g, k) => { if (!g.layer) return; const rc = recoil(now - st.fireAt[k]); const dx = rc * Math.cos(g.angle), dy = -rc * Math.sin(g.angle);
+        ctx.save(); if (g.flip < 0) { ctx.translate(W,0); ctx.scale(-1,1); }
+        if (img.gun.complete) ctx.drawImage(img.gun, g.gun[0] + dx, g.gun[1] + dy, g.gun[2], g.gun[3]);
+        ctx.restore(); });
+    } else { ctx.fillStyle = '#07090d'; ctx.fillRect(0,0,W,H); }
+    const S = cfg.scale;
+    ctx.fillStyle = 'rgba(16,20,27,.86)'; ctx.strokeStyle = 'rgba(122,134,152,.22)'; ctx.lineWidth = 2*S; roundRect(bx0-12*S, by0-12*S, bx1-bx0+24*S, by1-by0+24*S, 16*S); ctx.fill(); ctx.stroke();
+    for (let i = 0; i < COLS*ROWS; i++) { const [x,y] = cellXY(i); const picked = st.picks.has(i), hit = st.hits.has(i), drawn = st.drawn.includes(i);
+      ctx.fillStyle = hit ? '#00D0DE' : picked ? 'rgba(0,240,255,.14)' : drawn ? '#14171d' : '#1b2028'; ctx.strokeStyle = hit ? '#00F0FF' : picked ? '#00D0DE' : 'rgba(122,134,152,.22)'; roundRect(x,y,CW,CH,8*S); ctx.fill(); ctx.stroke();
+      const showBoat = st.gfx && picked;
+      if (showBoat) { const b = img['boat_' + st.tier + (hit ? '_lit' : '_idle')]; if (b.complete) { const sc = cfg.boatScale; const bw = b.width*sc, bh = b.height*sc; ctx.drawImage(b, x + CW/2 - bw/2, y + CH/2 - bh/2, bw, bh); } }
+      ctx.fillStyle = hit ? '#04141a' : picked ? '#00D0DE' : drawn ? '#9aa3b2' : '#b7c1d0'; ctx.textAlign = showBoat ? 'right' : 'center'; ctx.textBaseline = showBoat ? 'top' : 'middle';
+      ctx.font = `500 ${(showBoat ? 20 : 34)*S}px "Geist Mono", monospace`; ctx.fillText(String(i+1), showBoat ? x+CW-8*S : x+CW/2, showBoat ? y+6*S : y+CH/2);
+      if (drawn && !picked) { ctx.strokeStyle = '#9aa3b2'; ctx.lineWidth = 3*S; ctx.beginPath(); ctx.ellipse(x+CW/2, y+CH/2, CW*.26, CH*.2, 0, 0, Math.PI*2); ctx.stroke(); ctx.lineWidth = 2*S; } }
+    if (st.gfx) { ctx.globalCompositeOperation = 'lighter';
+      st.flashes = st.flashes.filter(q => now - q.t0 < 50); for (const q of st.flashes) { const fr = img['flash_' + Math.min(2, Math.floor((now-q.t0)/17))]; const g = cfg.guns[q.k]; if (fr.complete) ctx.drawImage(fr, g.muzzle[0]-70*S, g.muzzle[1]-70*S, 140*S, 140*S); }
+      st.shots = st.shots.filter(s => now - s.t0 < SHELL_MS); for (const s of st.shots) { const p = ease((now-s.t0)/SHELL_MS); const x = s.x0+(s.x1-s.x0)*p, y = s.y0+(s.y1-s.y0)*p - Math.sin(p*Math.PI)*120*S; const a = Math.atan2(s.y1-s.y0, s.x1-s.x0); ctx.save(); ctx.translate(x,y); ctx.rotate(a); if (img.shell.complete) ctx.drawImage(img.shell, -64*S, -32*S, 128*S, 64*S); ctx.restore(); }
+      st.splashes = st.splashes.filter(s => now - s.t0 < 320); for (const s of st.splashes) { const f = Math.min(3, Math.floor((now-s.t0)/80)); const im = img['splash_'+f]; if (im.complete) ctx.drawImage(im, s.x-80*S, s.y-80*S, 160*S, 160*S); }
+      st.wakes = st.wakes.filter(s => now - s.t0 < 400); for (const s of st.wakes) { ctx.globalAlpha = 1-(now-s.t0)/400; if (img.wake.complete) ctx.drawImage(img.wake, s.x-64*S, s.y-64*S, 128*S, 128*S); ctx.globalAlpha = 1; }
+      ctx.globalCompositeOperation = 'source-over'; }
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+  cv.addEventListener('click', e => { if (st.busy) return; const r = cv.getBoundingClientRect(); const x = (e.clientX-r.left)*W/r.width, y = (e.clientY-r.top)*H/r.height; for (let i = 0; i < COLS*ROWS; i++) { const [cx,cy] = cellXY(i); if (x >= cx && x <= cx+CW && y >= cy && y <= cy+CH) { st.hits.clear(); st.drawn = []; if (st.picks.has(i)) st.picks.delete(i); else if (st.picks.size < 10) st.picks.add(i); cfg.status(`${st.picks.size} picked`); } } });
+  async function play(){ if (st.busy || !st.picks.size) { cfg.status('pick some numbers first'); return; } st.busy = true; st.hits.clear(); st.drawn = []; const pool = [...Array(COLS*ROWS).keys()]; for (let i = pool.length-1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [pool[i],pool[j]] = [pool[j],pool[i]]; } let hits = 0;
+    for (const n of pool.slice(0,10)) { const [cx,cy] = cellXY(n); const x = cx+CW/2, y = cy+CH/2; const now = performance.now();
+      if (st.picks.has(n)) { let best = 0, bd = 1e9; cfg.guns.forEach((g,k) => { const d = Math.hypot(g.muzzle[0]-x, g.muzzle[1]-y); if (d < bd) { bd = d; best = k; } }); const g = cfg.guns[best]; st.fireAt[best] = now; st.flashes.push({k: best, t0: now}); st.shots.push({x0: g.muzzle[0], y0: g.muzzle[1], x1: x, y1: y, t0: now});
+        await new Promise(r => setTimeout(r, SHELL_MS)); st.splashes.push({x, y, t0: performance.now()}); st.hits.add(n); hits++; st.drawn.push(n); cfg.status(`${hits} hit${hits>1?'s':''}`); await new Promise(r => setTimeout(r, BALL_STEP-SHELL_MS)); }
+      else { st.drawn.push(n); st.wakes.push({x, y, t0: now}); await new Promise(r => setTimeout(r, BALL_STEP)); } }
+    cfg.status(`${hits} of ${st.picks.size} · ${hits ? 'lit boats stay lit until you touch the card' : 'no hits, nothing fires'}`); st.busy = false; }
+  return { st, play, quick(){ if (st.busy) return; st.picks.clear(); st.hits.clear(); st.drawn = []; while (st.picks.size < 5) st.picks.add(Math.floor(Math.random()*COLS*ROWS)); cfg.status('5 picked'); }, clear(){ if (st.busy) return; st.picks.clear(); st.hits.clear(); st.drawn = []; cfg.status('cleared'); } };
+}
+const status = t => document.getElementById('status').textContent = t;
+const gunAngle = 0.32;
+const D = makeDemo('scene', { plate: 'sea', board: [389+30, 171+30, 1658-30, 971-30], cols: 8, rows: 5, gap: 14, scale: 1.55, status, boatScale: 0.62,
+  guns: [ { layer: true, flip: 1, patch: [0, 748, 927, 788], gun: [129, 804, 428, 287], muzzle: [540, 830], angle: gunAngle },
+          { layer: false, flip: -1, muzzle: [2048-540, 830], angle: gunAngle },
+          { layer: false, flip: 1, muzzle: [300, 175], angle: gunAngle }, { layer: false, flip: -1, muzzle: [2048-300, 175], angle: gunAngle } ] });
+const P = makeDemo('phone', { plate: 'phone', board: [23+8, 144+8, 552-8, 711-8], cols: 5, rows: 8, gap: 6, scale: 0.5, status: () => {}, boatScale: 0.24,
+  guns: [ { layer: false, flip: 1, muzzle: [120, 880], angle: gunAngle } ] });
+document.getElementById('play').onclick = () => { D.play(); if (!P.st.picks.size) P.quick(); P.play(); };
+document.getElementById('quick').onclick = () => { D.quick(); P.quick(); }; document.getElementById('clear').onclick = () => { D.clear(); P.clear(); };
+document.getElementById('gfxOn').onclick = () => setG(true); document.getElementById('gfxOff').onclick = () => setG(false);
+function setG(v){ D.st.gfx = v; P.st.gfx = v; document.getElementById('gfxOn').setAttribute('aria-pressed', v); document.getElementById('gfxOff').setAttribute('aria-pressed', !v); }
+document.querySelectorAll('.tier').forEach(b => b.onclick = () => { D.st.tier = P.st.tier = b.dataset.t; document.querySelectorAll('.tier').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+setInterval(() => { const f = D.st.frames.slice().sort((a,b)=>a-b); if (f.length > 30) document.getElementById('fps').textContent = `P95 ${f[Math.floor(f.length*.95)].toFixed(1)} ms · median ${f[Math.floor(f.length/2)].toFixed(1)} ms (${D.st.gfx ? 'naval' : 'clean'}, 2048 px canvas)`; }, 1000);
+const bg = document.getElementById('boats'); for (const t of ['wood','steel','cruiser']) bg.insertAdjacentHTML('beforeend', `<div class="card"><img class="chk" src="${A['sheet_'+t]}" alt="${t} idle and lit"><div class="cap"><span>${t}</span><span>${t === 'wood' ? 'bet ≤ 1.00' : t === 'steel' ? 'bet ≤ 10.00' : 'bet > 10.00'}</span></div></div>`);
+</script>

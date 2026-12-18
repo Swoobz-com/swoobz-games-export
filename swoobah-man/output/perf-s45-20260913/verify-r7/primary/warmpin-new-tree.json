@@ -1,0 +1,93 @@
+{
+ "beforeStart": {
+  "slot": 18,
+  "clockMs": 299.89999999999986,
+  "batch": 3,
+  "draws": 0,
+  "labels": [],
+  "warmRemaining": 0
+ },
+ "roundRunning": true,
+ "series": [
+  {
+   "slot": 500,
+   "clockMs": 8000,
+   "batch": 3,
+   "draws": 3,
+   "labels": [
+    "dead rope drop",
+    "dead rope hang",
+    "live rope drop"
+   ],
+   "warmRemaining": 9
+  },
+  {
+   "slot": 500,
+   "clockMs": 8000,
+   "batch": 3,
+   "draws": 3,
+   "labels": [
+    "live rope hang",
+    "player hit D",
+    "player hit L"
+   ],
+   "warmRemaining": 6
+  },
+  {
+   "slot": 500,
+   "clockMs": 8000,
+   "batch": 3,
+   "draws": 3,
+   "labels": [
+    "player hit R",
+    "player hit U",
+    "player hot hit D"
+   ],
+   "warmRemaining": 3
+  },
+  {
+   "slot": 500,
+   "clockMs": 8000,
+   "batch": 3,
+   "draws": 3,
+   "labels": [
+    "player hot hit L",
+    "player hot hit R",
+    "player hot hit U"
+   ],
+   "warmRemaining": 0
+  },
+  {
+   "slot": 500,
+   "clockMs": 8000,
+   "batch": 3,
+   "draws": 0,
+   "labels": [],
+   "warmRemaining": 0
+  },
+  {
+   "slot": 500,
+   "clockMs": 8000,
+   "batch": 3,
+   "draws": 0,
+   "labels": [],
+   "warmRemaining": 0
+  }
+ ],
+ "distinctLabels": [
+  "dead rope drop",
+  "dead rope hang",
+  "live rope drop",
+  "live rope hang",
+  "player hit D",
+  "player hit L",
+  "player hit R",
+  "player hit U",
+  "player hot hit D",
+  "player hot hit L",
+  "player hot hit R",
+  "player hot hit U"
+ ],
+ "setSize": 12,
+ "pageerrors": []
+}

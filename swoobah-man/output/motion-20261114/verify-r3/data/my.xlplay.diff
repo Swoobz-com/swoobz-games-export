@@ -1,0 +1,152 @@
+4186a4187
+>         fxBreath();                     // r3a: paint only, snapshots the old round's last frame
+4240a4242
+>         fx.lightAt = play.clockMs;      // r3a: the refilled board re-lights in cell order
+4751a4754
+>       fx.pick[idx] = play.clockMs; fx.flare = [play.col, play.row, play.clockMs];   // r3a, paint only
+4785c4788
+<     if (play.boardGen === gen) play.eaten[idx] = 1;
+---
+>     if (play.boardGen === gen) { play.eaten[idx] = 1; fx.pick[idx] = play.clockMs; }   // r3a: pickup stamp, paint only
+6958c6961
+<   var TIK_POUNCE_TAU_MS = 45, TIK_POUNCE_STEP_MS = 2, TIK_POUNCE_FLOOR = 1.25;
+---
+>   var TIK_POUNCE_TAU_MS = 45, TIK_POUNCE_STEP_MS = 2, TIK_POUNCE_FLOOR = 1.25, TIK_SH_REACH = 0.9;   // r3a
+6976c6979,6980
+<       var vT = len(b1[0] - b2[0], b1[1] - b2[1]) / 10;
+---
+>       /* r3a (MINOR-3): floor off his walking speed even if he stood still at contact, so riding him later is never faster */
+>       var vT = Math.max(len(b1[0] - b2[0], b1[1] - b2[1]) / 10, PLAYER_SPEED_CELLS_PER_S / 1000 * Math.max(ax, ay));
+7071,7077c7075,7080
+<         /* the shadow leaves where it is (the logical square, or a return blend still under way) at
+<          * contact and joins the body by TIK_ARRIVE_MS */
+<         if (tr.shKey !== k.strikeAtMs) {
+<           var q = E < 1 ? 1 / (1 - E) : 0, s0p = tikRetBlend(tr, tr.retS, [p.x, p.y], tNow) || [p.x, p.y];
+<           tr.shKey = k.strikeAtMs; tr.shD = [(s0p[0] - oc[0]) * q, (s0p[1] - oc[1]) * q];
+<         }
+<         sh = [oc[0] + tr.shD[0] * (1 - E), oc[1] + tr.shD[1] * (1 - E)];
+---
+>         /* r3a (MINOR-2; r2 joined the body by TIK_ARRIVE_MS and rode the return): the shadow reaches out
+>          * toward the body and is home by the strike's end (sin^2, at most TIK_SH_REACH cells out), so the
+>          * return and a quick re-chase never move it */
+>         var sdx = oc[0] - p.x, sdy = oc[1] - p.y, sdl = Math.sqrt(sdx * sdx + sdy * sdy);
+>         var sw = Math.sin(Math.PI * Math.min(1, sc / TIK_STRIKE_MS)); sw *= sw * (sdl > TIK_SH_REACH ? TIK_SH_REACH / sdl : 1);
+>         sh = [p.x + sdx * sw, p.y + sdy * sw];
+7109,7111c7112
+<       /* r2: the shadow rides the same blend from where it was last drawn back onto the logical
+<        * square, so it lands there with the body and without a step */
+<       sh = tikRetBlend(tr, tr.retS, sh, tNow);
+---
+>       /* r3a: the shadow is already home (strike end), so it stays on the logical square here */
+7143c7144
+<   var GHOST_TOP_MARGIN = 1.25;
+---
+>   var GHOST_TOP_MARGIN = 1.25, GHOST_UP_MS = 100;
+7145c7146
+<     var tr = trailOf(i), k = play.tik;
+---
+>     var tr = trailOf(i), k = play.tik, ch = k && k.ghost === i;
+7148c7149
+<     if (!(k && k.ghost === i) && !tr.top) { tr.seeF = 0; return false; }
+---
+>     if (!ch && !tr.top) { tr.seeF = 0; return false; }
+7154c7155,7157
+<     tr.top = (k && k.ghost === i) || tr.topU < 1;
+---
+>     /* r3a (MINOR-1): a chaser goes over him only with the boxes apart and the chase GHOST_UP_MS old */
+>     if (ch && !tr.top) tr.top = tr.topU >= 1 && play.clockMs - k.atMs >= GHOST_UP_MS;
+>     else tr.top = ch || tr.topU < 1;
+7170,7171c7173,7176
+<       if (tr.seeTik !== k.atMs) { tr.seeTik = k.atMs; tr.seeF0 = tr.seeF || 0; }
+<       var carry = tr.seeF0 * (1 - smooth01((t - k.atMs) / GHOST_SEE_FADE_MS));   // what it brought in dies out
+---
+>       if (tr.seeTik !== k.atMs) { tr.seeTik = k.atMs; tr.seeF0 = tr.seeF || 0; tr.seeR0 = tr.seeF0 > 0 ? tikRemaining(play.ghosts[i]) : 0; }
+>       /* r3a (MINOR-5): it also dies out with the way left, so the blow always lands whole */
+>       var rr = tr.seeF0 > 0 && k.strikeAtMs === null ? (isFinite(tr.seeR0) ? tikRemaining(play.ghosts[i]) / tr.seeR0 : 1) : 0;
+>       var carry = tr.seeF0 * (1 - smooth01((t - k.atMs) / GHOST_SEE_FADE_MS)) * (rr > 0 ? Math.min(1, rr) : 0);
+7699a7705,7781
+>   /* r3a · PICKUP, BREATH, WARM. Paint only: logic never reads `fx`. Stamps are play.clockMs.
+>    * pick[idx]: when a pellet was eaten (the board draws it swelling 1 -> 1.4 and fading, FX_PICK_MS).
+>    * flare: the power pellet's cell + time (the board flares nearby path lights). lightAt: the board
+>    * was refilled (pellets re-light in cell order). breathAt: a round was committed; for FX_BREATH_MS
+>    * the last frame of the old round (snapshot taken at the commit event, before any new paint)
+>    * dissolves into the new one under a soft dim. The commit itself is not delayed. */
+>   var FX_BREATH_MS = 220, FX_BREATH_DIM = 0.2;
+>   var fx = { pick: new Float64Array(COLS * ROWS).fill(-1e9), flare: null, lightAt: -1e9, breathAt: -1e9,
+>              cv: null, snap: null, snapOk: false, rm: false, clock: function () { return play.clockMs; } };
+>   if (B.setMarksFx) B.setMarksFx(fx);
+>   function fxBreath() {
+>     fx.breathAt = fx.lightAt = play.clockMs; fx.flare = null; fx.snapOk = false;
+>     var c = fx.cv;
+>     if (!c || !c.width || !root.document) return;
+>     try {
+>       var s = fx.snap || (fx.snap = root.document.createElement('canvas'));
+>       if (s.width !== c.width || s.height !== c.height) { s.width = c.width; s.height = c.height; }
+>       var g = s.getContext('2d');
+>       g.globalCompositeOperation = 'copy'; g.drawImage(c, 0, 0); g.globalCompositeOperation = 'source-over';
+>       fx.snapOk = true;
+>     } catch (e) { fx.snapOk = false; }
+>   }
+>   function breathAge() { var d = play.clockMs - fx.breathAt; return d >= 0 && d < FX_BREATH_MS ? d : -1; }
+>   function drawBreath(ctx) {
+>     var d = breathAge();
+>     if (d <= 0 || !ctx.canvas) return;     // d 0: a repaint at the commit instant itself shows the new round as it is
+>     var u = d / FX_BREATH_MS, o = 1 - smooth01(u), v = fx.rm ? 0 : FX_BREATH_DIM * Math.sin(Math.PI * u);
+>     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+>     if (fx.snapOk && fx.snap.width === ctx.canvas.width && fx.snap.height === ctx.canvas.height && o > 0.004) {
+>       ctx.globalAlpha = o; ctx.drawImage(fx.snap, 0, 0);
+>     }
+>     if (v > 0.004) { ctx.globalAlpha = v; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); }
+>     ctx.restore();
+>   }
+>   /* WARM (r3a hitch hunt): the first draw in a new paint state compiles a GPU pipeline, 70-160 ms in
+>    * one frame (trace: r3a/BUILD-LOG). A hidden canvas does not warm the screen's pipelines, so the board
+>    * calls fx.warm(ctx) on the SCREEN, between its bezel fill and the opaque plate that then covers it:
+>    * each state the game first reaches mid-round is drawn once at the spawn square, one slice per idle
+>    * paint, and never seen. */
+>   var warmStep = 0;
+>   function warmSlice(g) {
+>     if (warmStep > 5 || !playerArtReady()) return;
+>     var cell = [SPAWN[0], SPAWN[1]], c = B.cellToScreen(cell[0], cell[1]), s = cellPx(cell[0], cell[1]), x = c[0], y = c[1], n;
+>     var im = art.player[playerFacing()];
+>     for (n = 0; n < 6; n++) {
+>       g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = n & 1 ? 0.5 : 1;
+>       if (n >> 1 === 1) { g.translate(x, y); g.scale(1.1, 0.9); g.translate(-x, -y); }
+>       if (n >> 1 === 2) { g.translate(x, y); g.rotate(0.1); g.translate(-x, -y); }
+>       try {
+>         if (warmStep === 0) {
+>           // the hunter's sheets go up first, at the 'high' quality he is drawn with: warmed after the
+>           // player/sign/rope they came up differently and 1c read ~0.3 dE00 lower (r3a/BUILD-LOG)
+>           if (n === 0) { g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+>             PLAYER_ART_KEYS.forEach(function (k) { [art.hunter[k], art.loom[k], art.hunterWarm[k], art.loomWarm[k]].forEach(function (h) {
+>               if (h) g.drawImage(h, 0, 0, PLAYER_ART_BOX, PLAYER_ART_BOX, x - s, y - s, 2 * s, 2 * s); }); });
+>             g.imageSmoothingQuality = 'low'; }
+>           drawPlayer(g, x, y, s, g.globalAlpha);
+>         }
+>         else if (warmStep === 1) { drawSign(g, x, y, s, [0, -1], false, cell); drawSign(g, x, y, s, [0, -1], true, cell); }
+>         else if (warmStep === 2) { drawAppendixGlow(g, x, y, s); drawRope(g, x, y, s, n > 2, [0, -1], cell); }
+>         else if (warmStep === 3) { for (var f in HUNTER_LOOM_VISOR) drawVisorGlow(g, f, x, y - s, s, 1, 0); }
+>         else if (warmStep === 4) {
+>           g.lineWidth = 3; g.strokeStyle = 'rgba(255,160,60,.6)'; g.beginPath(); g.arc(x, y, s * 0.6, 0, TAU); g.stroke();
+>           g.beginPath(); g.rect(x - s, y - s, s * 1.5, s * 2); g.clip(); g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(x - s, y - s, s, s);
+>           if (im) g.drawImage(im, 0, 0, 64, 64, x - s * 0.5, y - s * 0.5, s, s);
+>         } else if (im) {
+>           g.beginPath(); g.rect(x - s, y - s, 2 * s, 2 * s); g.arc(x, y, s * 0.2, 0, TAU, true); g.clip('evenodd');
+>           g.drawImage(im, 0, 0, 64, 64, x - s * 0.5, y - s * 0.5, s, s);
+>           g.globalCompositeOperation = 'lighter'; g.drawImage(im, 0, 0, 64, 64, x - s * 0.5, y - s * 0.5, s, s);
+>         }
+>       } catch (e) { /* a warm draw is never worth an error */ }
+>       g.restore();
+>     }
+>     warmStep++;
+>   }
+>   fx.warm = function (g) { if (warmStep < 6 && !roundRunning() && !play.hunter) warmSlice(g); };
+> 
+7749a7832,7833
+>       drawBreath(ctx);                                    // r3a
+>       fx.cv = ctx.canvas; fx.rm = prefersReducedMotionXL();
+7878a7963,7966
+>     /* r3a, read-only: a warden is on screen (approach, lunge, caught, withdraw; fake and real alike) /
+>      * the 220 ms round-start breath is running. No side effects. */
+>     hunterBusy: function () { return !!play.hunter && play.hunter.stage !== 'caught'; },
+>     breathBusy: function () { return breathAge() >= 0; },

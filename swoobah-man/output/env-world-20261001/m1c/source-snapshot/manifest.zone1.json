@@ -1,0 +1,971 @@
+{
+ "version": 1,
+ "zone": "zone1",
+ "box": [
+  1790,
+  56,
+  2440,
+  950
+ ],
+ "cleanPatches": [
+  {
+   "id": "S15-under",
+   "file": "clean/S15-under.png",
+   "x": 2003,
+   "y": 752,
+   "w": 63,
+   "h": 59,
+   "fill": "shift_clone",
+   "shift": [
+    -47,
+    -58
+   ],
+   "ring_rms": 0.0802,
+   "residual_px": 230
+  },
+  {
+   "id": "ST2-wall",
+   "file": "clean/ST2-wall.png",
+   "x": 2273,
+   "y": 72,
+   "w": 164,
+   "h": 201,
+   "fill": "shift_clone+halo_dehaze",
+   "shift": [
+    -114,
+    -54
+   ],
+   "ring_rms": 0.0753,
+   "residual_px": 232,
+   "hole_px": 10095,
+   "note": "baked ST2 plume + F-B footprint removed; wall ridges continued by a shift of the same wall band; vent (2330,255) re-emits"
+  },
+  {
+   "id": "ST3-repair",
+   "file": "clean/ST3-repair.png",
+   "x": 2049,
+   "y": 512,
+   "w": 125,
+   "h": 115,
+   "fill": "quilt_poisson",
+   "shift": [
+    145,
+    -4
+   ],
+   "ring_rms": 0.0307
+  }
+ ],
+ "masks": [
+  {
+   "id": "P03",
+   "file": "masks/P03.png",
+   "x": 1863,
+   "y": 233,
+   "w": 309,
+   "h": 194,
+   "kind": "lava"
+  },
+  {
+   "id": "P10",
+   "file": "masks/P10.png",
+   "x": 1910,
+   "y": 542,
+   "w": 412,
+   "h": 383,
+   "kind": "lava",
+   "flowExclude": [
+    {
+     "id": "S08",
+     "file": "layers/S08.png",
+     "x": 2044,
+     "y": 619,
+     "dilate": 10
+    },
+    {
+     "id": "S10",
+     "file": "layers/S10.png",
+     "x": 1912,
+     "y": 618,
+     "dilate": 10
+    },
+    {
+     "id": "S11",
+     "file": "layers/S11.png",
+     "x": 2112,
+     "y": 637,
+     "dilate": 10
+    },
+    {
+     "id": "S12",
+     "file": "layers/S12.png",
+     "x": 2049,
+     "y": 646,
+     "dilate": 10
+    },
+    {
+     "id": "S14",
+     "file": "layers/S14.png",
+     "x": 1914,
+     "y": 662,
+     "dilate": 10
+    }
+   ]
+  }
+ ],
+ "layers": [
+  {
+   "id": "S15",
+   "file": "layers/S15.png",
+   "x": 1998,
+   "y": 747,
+   "w": 73,
+   "h": 69,
+   "pivot": [
+    2034.0,
+    781.0
+   ],
+   "kind": "stone",
+   "group": "S15",
+   "parent": null,
+   "depthRow": 17.08,
+   "motion": {
+    "amp_px": 2,
+    "tilt_deg": 6,
+    "hz": 0.1,
+    "note": "R-a: +6 deg/450 ms nudge on each E1 burst"
+   },
+   "pass": "mid"
+  },
+  {
+   "id": "FB-stemA",
+   "file": "layers/FB-stemA.png",
+   "x": 2287,
+   "y": 213,
+   "w": 45,
+   "h": 45,
+   "pivot": [
+    2309,
+    248
+   ],
+   "kind": "stem",
+   "group": "F-B",
+   "parent": null,
+   "depthRow": 1.87,
+   "motion": {
+    "amp_px": 3.5,
+    "period_s": 5.0,
+    "hidden_px_under_cap": 6
+   },
+   "pass": "back"
+  },
+  {
+   "id": "FB-capA",
+   "file": "layers/FB-capA.png",
+   "x": 2283,
+   "y": 192,
+   "w": 55,
+   "h": 55,
+   "pivot": [
+    2310.5,
+    230.0
+   ],
+   "kind": "cap",
+   "group": "F-B",
+   "parent": "FB-stemA",
+   "depthRow": 1.87,
+   "motion": {
+    "lag_ms": 160,
+    "glow_breathe_L": 4
+   },
+   "pass": "back"
+  },
+  {
+   "id": "FB-stemB",
+   "file": "layers/FB-stemB.png",
+   "x": 2306,
+   "y": 204,
+   "w": 44,
+   "h": 66,
+   "pivot": [
+    2327,
+    249
+   ],
+   "kind": "stem",
+   "group": "F-B",
+   "parent": null,
+   "depthRow": 1.9,
+   "motion": {
+    "amp_px": 3.5,
+    "period_s": 5.0,
+    "hidden_px_under_cap": 6
+   },
+   "pass": "back"
+  },
+  {
+   "id": "FB-capB",
+   "file": "layers/FB-capB.png",
+   "x": 2310,
+   "y": 200,
+   "w": 41,
+   "h": 46,
+   "pivot": [
+    2331.5,
+    228.0
+   ],
+   "kind": "cap",
+   "group": "F-B",
+   "parent": "FB-stemB",
+   "depthRow": 1.9,
+   "motion": {
+    "lag_ms": 160,
+    "glow_breathe_L": 4
+   },
+   "pass": "back"
+  },
+  {
+   "id": "FB-stemC",
+   "file": "layers/FB-stemC.png",
+   "x": 2319,
+   "y": 192,
+   "w": 72,
+   "h": 80,
+   "pivot": [
+    2353,
+    249
+   ],
+   "kind": "stem",
+   "group": "F-B",
+   "parent": null,
+   "depthRow": 1.88,
+   "motion": {
+    "amp_px": 3.5,
+    "period_s": 5.0,
+    "hidden_px_under_cap": 6
+   },
+   "pass": "back"
+  },
+  {
+   "id": "FB-capC",
+   "file": "layers/FB-capC.png",
+   "x": 2321,
+   "y": 171,
+   "w": 69,
+   "h": 56,
+   "pivot": [
+    2357,
+    218.0
+   ],
+   "kind": "cap",
+   "group": "F-B",
+   "parent": "FB-stemC",
+   "depthRow": 1.88,
+   "motion": {
+    "lag_ms": 160,
+    "glow_breathe_L": 4
+   },
+   "pass": "back"
+  },
+  {
+   "id": "FB-stemD",
+   "file": "layers/FB-stemD.png",
+   "x": 2348,
+   "y": 152,
+   "w": 49,
+   "h": 54,
+   "pivot": [
+    2365,
+    191
+   ],
+   "kind": "stem",
+   "group": "F-B",
+   "parent": null,
+   "depthRow": -0.12,
+   "motion": {
+    "amp_px": 3.5,
+    "period_s": 5.0,
+    "hidden_px_under_cap": 6
+   },
+   "pass": "back"
+  },
+  {
+   "id": "FB-capD",
+   "file": "layers/FB-capD.png",
+   "x": 2354,
+   "y": 146,
+   "w": 47,
+   "h": 47,
+   "pivot": [
+    2377,
+    175.0
+   ],
+   "kind": "cap",
+   "group": "F-B",
+   "parent": "FB-stemD",
+   "depthRow": -0.12,
+   "motion": {
+    "lag_ms": 160,
+    "glow_breathe_L": 4
+   },
+   "pass": "back"
+  },
+  {
+   "id": "FB-stemE",
+   "file": "layers/FB-stemE.png",
+   "x": 2361,
+   "y": 236,
+   "w": 47,
+   "h": 48,
+   "pivot": [
+    2384,
+    267
+   ],
+   "kind": "stem",
+   "group": "F-B",
+   "parent": null,
+   "depthRow": 2.46,
+   "motion": {
+    "amp_px": 3.5,
+    "period_s": 5.0,
+    "hidden_px_under_cap": 6
+   },
+   "pass": "back"
+  },
+  {
+   "id": "FB-capE",
+   "file": "layers/FB-capE.png",
+   "x": 2361,
+   "y": 223,
+   "w": 49,
+   "h": 55,
+   "pivot": [
+    2384,
+    260.0
+   ],
+   "kind": "cap",
+   "group": "F-B",
+   "parent": "FB-stemE",
+   "depthRow": 2.46,
+   "motion": {
+    "lag_ms": 160,
+    "glow_breathe_L": 4
+   },
+   "pass": "back"
+  },
+  {
+   "id": "FN1-stem1",
+   "file": "layers/FN1-stem1.png",
+   "x": 2363,
+   "y": 646,
+   "w": 40,
+   "h": 41,
+   "pivot": [
+    2388.4,
+    679.7
+   ],
+   "kind": "stem",
+   "group": "F-N1",
+   "parent": null,
+   "pass": "back",
+   "depthRow": 14.25,
+   "motion": {
+    "amp_px": 3.0,
+    "period_s": 7.0,
+    "hidden_px_under_cap": 6
+   },
+   "ampScale": 0.3
+  },
+  {
+   "id": "FN1-cap1",
+   "file": "layers/FN1-cap1.png",
+   "x": 2362,
+   "y": 652,
+   "w": 31,
+   "h": 30,
+   "pivot": [
+    2380.8,
+    669.3
+   ],
+   "kind": "cap",
+   "group": "F-N1",
+   "parent": "FN1-stem1",
+   "pass": "back",
+   "depthRow": 14.25,
+   "motion": {
+    "lag_ms": 170,
+    "glow_breathe_L": 4
+   }
+  },
+  {
+   "id": "FN1-stem2",
+   "file": "layers/FN1-stem2.png",
+   "x": 2368,
+   "y": 611,
+   "w": 45,
+   "h": 50,
+   "pivot": [
+    2395.5,
+    654.0
+   ],
+   "kind": "stem",
+   "group": "F-N1",
+   "parent": null,
+   "pass": "back",
+   "depthRow": 13.61,
+   "motion": {
+    "amp_px": 3.0,
+    "period_s": 7.0,
+    "hidden_px_under_cap": 6
+   }
+  },
+  {
+   "id": "FN1-cap2",
+   "file": "layers/FN1-cap2.png",
+   "x": 2367,
+   "y": 617,
+   "w": 41,
+   "h": 35,
+   "pivot": [
+    2390.5,
+    640.8
+   ],
+   "kind": "cap",
+   "group": "F-N1",
+   "parent": "FN1-stem2",
+   "pass": "back",
+   "depthRow": 13.61,
+   "motion": {
+    "lag_ms": 170,
+    "glow_breathe_L": 4
+   }
+  },
+  {
+   "id": "FN1-stem3",
+   "file": "layers/FN1-stem3.png",
+   "x": 2381,
+   "y": 645,
+   "w": 38,
+   "h": 49,
+   "pivot": [
+    2397.5,
+    687.7
+   ],
+   "kind": "stem",
+   "group": "F-N1",
+   "parent": null,
+   "pass": "back",
+   "depthRow": 14.44,
+   "motion": {
+    "amp_px": 3.0,
+    "period_s": 7.0,
+    "hidden_px_under_cap": 6
+   }
+  },
+  {
+   "id": "FN1-cap3",
+   "file": "layers/FN1-cap3.png",
+   "x": 2391,
+   "y": 658,
+   "w": 27,
+   "h": 28,
+   "pivot": [
+    2401.0,
+    674.1
+   ],
+   "kind": "cap",
+   "group": "F-N1",
+   "parent": "FN1-stem3",
+   "pass": "back",
+   "depthRow": 14.44,
+   "motion": {
+    "lag_ms": 170,
+    "glow_breathe_L": 4
+   }
+  },
+  {
+   "id": "FN1-stem4",
+   "file": "layers/FN1-stem4.png",
+   "x": 2388,
+   "y": 584,
+   "w": 56,
+   "h": 49,
+   "pivot": [
+    2414.4,
+    625.7
+   ],
+   "kind": "stem",
+   "group": "F-N1",
+   "parent": null,
+   "pass": "back",
+   "depthRow": 12.88,
+   "motion": {
+    "amp_px": 3.0,
+    "period_s": 7.0,
+    "hidden_px_under_cap": 6
+   }
+  },
+  {
+   "id": "FN1-cap4",
+   "file": "layers/FN1-cap4.png",
+   "x": 2393,
+   "y": 592,
+   "w": 46,
+   "h": 40,
+   "pivot": [
+    2415.8,
+    618.9
+   ],
+   "kind": "cap",
+   "group": "F-N1",
+   "parent": "FN1-stem4",
+   "pass": "back",
+   "depthRow": 12.88,
+   "motion": {
+    "lag_ms": 170,
+    "glow_breathe_L": 4
+   }
+  },
+  {
+   "id": "FN1-stem5",
+   "file": "layers/FN1-stem5.png",
+   "x": 2401,
+   "y": 610,
+   "w": 30,
+   "h": 35,
+   "pivot": [
+    2416.5,
+    637.6
+   ],
+   "kind": "stem",
+   "group": "F-N1",
+   "parent": null,
+   "pass": "back",
+   "depthRow": 13.19,
+   "motion": {
+    "amp_px": 3.0,
+    "period_s": 7.0,
+    "hidden_px_under_cap": 6
+   }
+  },
+  {
+   "id": "FN1-cap5",
+   "file": "layers/FN1-cap5.png",
+   "x": 2400,
+   "y": 611,
+   "w": 32,
+   "h": 25,
+   "pivot": [
+    2415.8,
+    624.0
+   ],
+   "kind": "cap",
+   "group": "F-N1",
+   "parent": "FN1-stem5",
+   "pass": "back",
+   "depthRow": 13.19,
+   "motion": {
+    "lag_ms": 170,
+    "glow_breathe_L": 4
+   }
+  },
+  {
+   "id": "FN1-stem6",
+   "file": "layers/FN1-stem6.png",
+   "x": 2403,
+   "y": 629,
+   "w": 38,
+   "h": 61,
+   "pivot": [
+    2421.1,
+    683.9
+   ],
+   "kind": "stem",
+   "group": "F-N1",
+   "parent": null,
+   "pass": "back",
+   "depthRow": 14.34,
+   "motion": {
+    "amp_px": 3.0,
+    "period_s": 7.0,
+    "hidden_px_under_cap": 6
+   }
+  },
+  {
+   "id": "FN1-cap6",
+   "file": "layers/FN1-cap6.png",
+   "x": 2396,
+   "y": 640,
+   "w": 47,
+   "h": 41,
+   "pivot": [
+    2417.8,
+    670.3
+   ],
+   "kind": "cap",
+   "group": "F-N1",
+   "parent": "FN1-stem6",
+   "pass": "back",
+   "depthRow": 14.34,
+   "motion": {
+    "lag_ms": 170,
+    "glow_breathe_L": 4
+   }
+  },
+  {
+   "id": "FN1-stem7",
+   "file": "layers/FN1-stem7.png",
+   "x": 2416,
+   "y": 618,
+   "w": 45,
+   "h": 44,
+   "pivot": [
+    2436.9,
+    654.2
+   ],
+   "kind": "stem",
+   "group": "F-N1",
+   "parent": null,
+   "pass": "back",
+   "depthRow": 13.6,
+   "motion": {
+    "amp_px": 3.0,
+    "period_s": 7.0,
+    "hidden_px_under_cap": 6
+   }
+  },
+  {
+   "id": "FN1-cap7",
+   "file": "layers/FN1-cap7.png",
+   "x": 2416,
+   "y": 617,
+   "w": 46,
+   "h": 40,
+   "pivot": [
+    2438.0,
+    645.6
+   ],
+   "kind": "cap",
+   "group": "F-N1",
+   "parent": "FN1-stem7",
+   "pass": "back",
+   "depthRow": 13.6,
+   "motion": {
+    "lag_ms": 170,
+    "glow_breathe_L": 4
+   }
+  },
+  {
+   "id": "FN1-stem8",
+   "file": "layers/FN1-stem8.png",
+   "x": 2416,
+   "y": 647,
+   "w": 48,
+   "h": 46,
+   "pivot": [
+    2424.2,
+    686.7
+   ],
+   "kind": "stem",
+   "group": "F-N1",
+   "parent": null,
+   "pass": "back",
+   "depthRow": 14.41,
+   "motion": {
+    "amp_px": 3.0,
+    "period_s": 7.0,
+    "hidden_px_under_cap": 6
+   }
+  },
+  {
+   "id": "FN1-cap8",
+   "file": "layers/FN1-cap8.png",
+   "x": 2420,
+   "y": 653,
+   "w": 38,
+   "h": 38,
+   "pivot": [
+    2441.0,
+    677.2
+   ],
+   "kind": "cap",
+   "group": "F-N1",
+   "parent": "FN1-stem8",
+   "pass": "back",
+   "depthRow": 14.41,
+   "motion": {
+    "lag_ms": 170,
+    "glow_breathe_L": 4
+   }
+  },
+  {
+   "id": "FN1-stem9",
+   "file": "layers/FN1-stem9.png",
+   "x": 2427,
+   "y": 668,
+   "w": 40,
+   "h": 29,
+   "pivot": [
+    2455.8,
+    690.0
+   ],
+   "kind": "stem",
+   "group": "F-N1",
+   "parent": null,
+   "pass": "back",
+   "depthRow": 14.48,
+   "motion": {
+    "amp_px": 3.0,
+    "period_s": 7.0,
+    "hidden_px_under_cap": 6
+   }
+  },
+  {
+   "id": "FN1-cap9",
+   "file": "layers/FN1-cap9.png",
+   "x": 2428,
+   "y": 668,
+   "w": 37,
+   "h": 30,
+   "pivot": [
+    2447.1,
+    688.2
+   ],
+   "kind": "cap",
+   "group": "F-N1",
+   "parent": "FN1-stem9",
+   "pass": "back",
+   "depthRow": 14.48,
+   "motion": {
+    "lag_ms": 170,
+    "glow_breathe_L": 4
+   }
+  },
+  {
+   "id": "SN1",
+   "file": "layers/SN1-frames/frame_00.png",
+   "x": 2048,
+   "y": 314,
+   "w": 72,
+   "h": 64,
+   "pivot": [
+    2084.0,
+    352.0
+   ],
+   "kind": "stone",
+   "group": "SN1",
+   "parent": null,
+   "pass": "mid",
+   "depthRow": 5.73,
+   "motion": {
+    "frames": 24,
+    "period_ms": 8400,
+    "baked": true,
+    "amp_px": 0,
+    "tilt_deg": 0,
+    "note": "Blender-rendered heavy bob (centroid 3.0 px p-p) + elliptical tilt (3.0-4.5 deg) baked into the frames; draw frame floor(t/period*24)%24 at (x,y) with NO extra transform; a 2-frame crossfade is optional (350 ms/frame)"
+   },
+   "sheet": {
+    "dir": "layers/SN1-frames/",
+    "pattern": "frame_%02d.png",
+    "count": 24,
+    "frame_w": 72,
+    "frame_h": 64
+   },
+   "ring": {
+    "dir": "layers/SN1-ring-frames/",
+    "pattern": "ring_%02d.png",
+    "count": 24,
+    "x": 2048,
+    "y": 314,
+    "w": 72,
+    "h": 64,
+    "pass": "mid",
+    "drawBelow": "SN1",
+    "note": "contact ring (dark core #2a0c24 60 %, south-weighted + hot meniscus rim, cap #ff980c); same frame index as the stone; never drawn over the cast"
+   },
+   "cleanPatch": null,
+   "source": "Blender 5.2.1 scene env_world_zone1 (assets/env-world/zone1/blender/zone1-stones.blend); colours from S15's painted body ramp; evidence output/env-world-20261001/zone1/blender-stone/"
+  }
+ ],
+ "vents": [
+  {
+   "id": "ST2",
+   "x": 2330,
+   "y": 255,
+   "clampX": [
+    2292,
+    2408
+   ],
+   "pass": "front",
+   "glowAlpha": 0.09,
+   "phaseMs": 0
+  }
+ ],
+ "events": [
+  {
+   "id": "E1",
+   "x": 2039,
+   "y": 746,
+   "reactsWith": [
+    "S15"
+   ],
+   "firstMs": 2300,
+   "periodMs": 9600,
+   "jitterMs": 900,
+   "sigs": [
+    {
+     "n": 4,
+     "lean": -6,
+     "swell": 900,
+     "stag": 60
+    },
+    {
+     "n": 6,
+     "lean": 9,
+     "swell": 760,
+     "stag": 44
+    },
+    {
+     "n": 3,
+     "lean": -15,
+     "swell": 1000,
+     "stag": 86
+    },
+    {
+     "n": 5,
+     "lean": 3,
+     "swell": 830,
+     "stag": 54
+    },
+    {
+     "n": 3,
+     "lean": 11,
+     "swell": 950,
+     "stag": 72
+    },
+    {
+     "n": 6,
+     "lean": -11,
+     "swell": 710,
+     "stag": 40
+    },
+    {
+     "n": 5,
+     "lean": 14,
+     "swell": 880,
+     "stag": 66
+    }
+   ],
+   "riseMin": 77,
+   "riseMax": 93,
+   "dxMin": -42,
+   "dxMax": 26,
+   "flash": {
+    "spots": [
+     [
+      2039,
+      770,
+      62,
+      1.0
+     ],
+     [
+      2072,
+      716,
+      78,
+      0.7
+     ]
+    ],
+    "laneRect": [
+     36,
+     0,
+     57,
+     21
+    ]
+   }
+  }
+ ],
+ "pools": [
+  {
+   "id": "P03",
+   "phaseMs": 0,
+   "rows": {
+    "ay": 4.6,
+    "lam": 128,
+    "per": 15500,
+    "ph": 0.4,
+    "dir": 1,
+    "ax": 2.2,
+    "lamx": 172,
+    "perx": 22500,
+    "phx": 2.0
+   },
+   "cols": {
+    "ax": 4.0,
+    "lam": 158,
+    "per": 18500,
+    "ph": 1.7,
+    "dir": -1,
+    "ay": 1.9,
+    "lamy": 190,
+    "pery": 27000,
+    "phy": 4.1
+   },
+   "bubbles": [
+    {
+     "x": 1950,
+     "y": 300,
+     "off": 3400
+    },
+    {
+     "x": 2120,
+     "y": 380,
+     "off": 9600
+    }
+   ],
+   "bubblePeriod": 12600,
+   "bubbleMaxR": 9
+  },
+  {
+   "id": "P10",
+   "phaseMs": 16,
+   "rows": {
+    "ay": 5.6,
+    "lam": 148,
+    "per": 21000,
+    "ph": 2.6,
+    "dir": 1,
+    "ax": 2.7,
+    "lamx": 205,
+    "perx": 29000,
+    "phx": 0.7
+   },
+   "cols": {
+    "ax": 4.9,
+    "lam": 176,
+    "per": 24500,
+    "ph": 5.1,
+    "dir": 1,
+    "ay": 2.4,
+    "lamy": 230,
+    "pery": 33000,
+    "phy": 1.3
+   },
+   "bubbles": [
+    {
+     "x": 2205,
+     "y": 868,
+     "off": 7400
+    }
+   ],
+   "bubblePeriod": 13800,
+   "bubbleMaxR": 8
+  }
+ ],
+ "groups": {
+  "F-N1": {
+   "capGlowScale": 0.34,
+   "capGlowRadius": 0.7,
+   "t2Mul": 1.35,
+   "periodMul": 1.55
+  }
+ }
+}

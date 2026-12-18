@@ -1,0 +1,43 @@
+{
+ "hang": "assets/env-world/zone2/.*_img/ship/.*[.]webp",
+ "fast": false,
+ "samples": [
+  [
+   0.6,
+   "[{\"id\":\"zone1\",\"ready\":false,\"failed\":null,\"finished\":false,\"inflight\":1},{\"id\":\"zone2\",\"ready\":false,\"failed\":null,\"finished\":false,\"inflight\":1}]"
+  ],
+  [
+   4.4,
+   "[{\"id\":\"zone1\",\"ready\":true,\"failed\":null,\"finished\":true,\"inflight\":0},{\"id\":\"zone2\",\"ready\":false,\"failed\":null,\"finished\":false,\"inflight\":7}]"
+  ],
+  [
+   7.4,
+   "[{\"id\":\"zone1\",\"ready\":true,\"failed\":null,\"finished\":true,\"inflight\":0},{\"id\":\"zone2\",\"ready\":false,\"failed\":null,\"finished\":false,\"inflight\":7}]"
+  ],
+  [
+   10.5,
+   "[{\"id\":\"zone1\",\"ready\":true,\"failed\":null,\"finished\":true,\"inflight\":0},{\"id\":\"zone2\",\"ready\":false,\"failed\":null,\"finished\":false,\"inflight\":7}]"
+  ],
+  [
+   13.6,
+   "[{\"id\":\"zone1\",\"ready\":true,\"failed\":null,\"finished\":true,\"inflight\":0},{\"id\":\"zone2\",\"ready\":false,\"failed\":null,\"finished\":false,\"inflight\":7}]"
+  ],
+  [
+   14.1,
+   "[{\"id\":\"zone1\",\"ready\":true,\"failed\":null,\"finished\":true,\"inflight\":0},{\"id\":\"zone2\",\"ready\":false,\"failed\":null,\"finished\":false,\"inflight\":7}]"
+  ]
+ ],
+ "cons": [],
+ "errs": [],
+ "zone1ReadyS": 1.8,
+ "zone2DoneS": null,
+ "fallbacks": 0,
+ "server": {
+  "zone2Webp": 6,
+  "zone2Hung": 6,
+  "hungClosedByClient": 0,
+  "zone2Png": 0,
+  "total": 237
+ },
+ "zone2PngPaths": []
+}

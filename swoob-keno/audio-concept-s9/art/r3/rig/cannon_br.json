@@ -1,0 +1,888 @@
+{
+	"skeleton": {
+		"hash": "",
+		"spine": "4.3.0",
+		"x": 0,
+		"y": 0,
+		"width": 0,
+		"height": 0,
+		"images": "./images",
+		"audio": "./audio/",
+		"fps": 30
+	},
+	"bones": [
+		{
+			"name": "root",
+			"rotation": -24.9246,
+			"scaleX": 1.874593,
+			"scaleY": 1.874593
+		},
+		{
+			"name": "carriage",
+			"parent": "root",
+			"x": 0,
+			"y": 0
+		},
+		{
+			"name": "barrel",
+			"parent": "carriage",
+			"x": 0,
+			"y": 0
+		},
+		{
+			"name": "muzzle",
+			"parent": "root",
+			"x": 67.163,
+			"y": 0
+		},
+		{
+			"name": "puff_a",
+			"parent": "root",
+			"x": 67.163,
+			"y": 0
+		},
+		{
+			"name": "puff_b",
+			"parent": "root",
+			"x": 67.163,
+			"y": 0
+		},
+		{
+			"name": "puff_c",
+			"parent": "root",
+			"x": 67.163,
+			"y": 0
+		}
+	],
+	"slots": [
+		{
+			"name": "bounds_anchor",
+			"bone": "root",
+			"color": "ffffff00",
+			"blend": "normal",
+			"attachment": "anchor"
+		},
+		{
+			"name": "gun",
+			"bone": "barrel",
+			"blend": "normal",
+			"attachment": "gun"
+		},
+		{
+			"name": "puff_a",
+			"bone": "puff_a",
+			"blend": "normal"
+		},
+		{
+			"name": "puff_b",
+			"bone": "puff_b",
+			"blend": "normal"
+		},
+		{
+			"name": "puff_c",
+			"bone": "puff_c",
+			"blend": "normal"
+		},
+		{
+			"name": "muzzle",
+			"bone": "muzzle",
+			"blend": "additive"
+		}
+	],
+	"skins": [
+		{
+			"name": "default",
+			"attachments": {
+				"bounds_anchor": {
+					"anchor": {
+						"x": 0,
+						"y": 0,
+						"scaleX": 100,
+						"scaleY": 100,
+						"width": 4,
+						"height": 4
+					}
+				},
+				"gun": {
+					"gun": {
+						"path": "gun_br",
+						"x": 9.7493,
+						"y": -9.5871,
+						"rotation": 24.9246,
+						"scaleX": 0.533449,
+						"scaleY": 0.533449,
+						"width": 222,
+						"height": 198
+					}
+				},
+				"muzzle": {
+					"muzzle_0": {
+						"x": 34.490798,
+						"y": 0,
+						"rotation": -90,
+						"scaleX": 0.460123,
+						"scaleY": 0.460123,
+						"width": 192,
+						"height": 192
+					},
+					"muzzle_1": {
+						"x": 34.490798,
+						"y": 0,
+						"rotation": -90,
+						"scaleX": 0.460123,
+						"scaleY": 0.460123,
+						"width": 192,
+						"height": 192
+					},
+					"muzzle_2": {
+						"x": 34.490798,
+						"y": 0,
+						"rotation": -90,
+						"scaleX": 0.460123,
+						"scaleY": 0.460123,
+						"width": 192,
+						"height": 192
+					}
+				},
+				"puff_a": {
+					"puff": {
+						"x": 12,
+						"y": 0,
+						"scaleX": 0.5,
+						"scaleY": 0.5,
+						"width": 128,
+						"height": 64
+					}
+				},
+				"puff_b": {
+					"puff": {
+						"x": 12,
+						"y": 0,
+						"scaleX": 0.5,
+						"scaleY": 0.5,
+						"width": 128,
+						"height": 64
+					}
+				},
+				"puff_c": {
+					"puff": {
+						"x": 12,
+						"y": 0,
+						"scaleX": 0.5,
+						"scaleY": 0.5,
+						"width": 128,
+						"height": 64
+					}
+				}
+			}
+		}
+	],
+	"animations": {
+		"idle": {
+			"bones": {
+				"carriage": {
+					"translate": [
+						{
+							"time": 0
+						},
+						{
+							"time": 1
+						}
+					]
+				},
+				"barrel": {
+					"rotate": [
+						{
+							"time": 0,
+							"value": 0
+						},
+						{
+							"time": 1,
+							"value": 0
+						}
+					]
+				}
+			},
+			"slots": {
+				"muzzle": {
+					"attachment": [
+						{
+							"time": 0,
+							"name": null,
+							"curve": "stepped"
+						},
+						{
+							"time": 1,
+							"name": null,
+							"curve": "stepped"
+						}
+					]
+				}
+			}
+		},
+		"fire": {
+			"bones": {
+				"carriage": {
+					"translate": [
+						{
+							"time": 0,
+							"curve": [
+								0.0252,
+								0,
+								0.06,
+								2,
+								0.0252,
+								0,
+								0.06,
+								0
+							]
+						},
+						{
+							"time": 0.06,
+							"x": 2,
+							"curve": [
+								0.06,
+								2,
+								0.1064,
+								-18,
+								0.06,
+								0,
+								0.1064,
+								0
+							]
+						},
+						{
+							"time": 0.14,
+							"x": -18,
+							"curve": [
+								0.1904,
+								-18,
+								0.2096,
+								4,
+								0.1904,
+								0,
+								0.2096,
+								0
+							]
+						},
+						{
+							"time": 0.26,
+							"x": 4,
+							"curve": [
+								0.2852,
+								4,
+								0.2948,
+								0,
+								0.2852,
+								0,
+								0.2948,
+								0
+							]
+						},
+						{
+							"time": 0.32
+						}
+					]
+				},
+				"barrel": {
+					"rotate": [
+						{
+							"time": 0,
+							"value": 0,
+							"curve": [
+								0.0252,
+								0,
+								0.06,
+								1.5
+							]
+						},
+						{
+							"time": 0.06,
+							"value": 1.5,
+							"curve": [
+								0.06,
+								1.5,
+								0.1064,
+								4
+							]
+						},
+						{
+							"time": 0.14,
+							"value": 4,
+							"curve": [
+								0.1904,
+								4,
+								0.2096,
+								0
+							]
+						},
+						{
+							"time": 0.26,
+							"value": 0
+						},
+						{
+							"time": 0.32,
+							"value": 0
+						}
+					]
+				}
+			},
+			"slots": {
+				"muzzle": {
+					"attachment": [
+						{
+							"time": 0,
+							"name": null,
+							"curve": "stepped"
+						},
+						{
+							"time": 0.06,
+							"name": "muzzle_0",
+							"curve": "stepped"
+						},
+						{
+							"time": 0.0933,
+							"name": "muzzle_1",
+							"curve": "stepped"
+						},
+						{
+							"time": 0.1267,
+							"name": "muzzle_2",
+							"curve": "stepped"
+						},
+						{
+							"time": 0.16,
+							"name": null,
+							"curve": "stepped"
+						},
+						{
+							"time": 0.32,
+							"name": null,
+							"curve": "stepped"
+						}
+					]
+				}
+			},
+			"events": [
+				{
+					"time": 0.06,
+					"name": "shot"
+				}
+			]
+		},
+		"fire_turbo": {
+			"bones": {
+				"carriage": {
+					"translate": [
+						{
+							"time": 0,
+							"curve": [
+								0.0168,
+								0,
+								0.04,
+								2,
+								0.0168,
+								0,
+								0.04,
+								0
+							]
+						},
+						{
+							"time": 0.04,
+							"x": 2,
+							"curve": [
+								0.04,
+								2,
+								0.0632,
+								-18,
+								0.04,
+								0,
+								0.0632,
+								0
+							]
+						},
+						{
+							"time": 0.08,
+							"x": -18,
+							"curve": [
+								0.0947,
+								-18,
+								0.1003,
+								4,
+								0.0947,
+								0,
+								0.1003,
+								0
+							]
+						},
+						{
+							"time": 0.115,
+							"x": 4,
+							"curve": [
+								0.1276,
+								4,
+								0.1324,
+								0,
+								0.1276,
+								0,
+								0.1324,
+								0
+							]
+						},
+						{
+							"time": 0.145
+						}
+					]
+				},
+				"barrel": {
+					"rotate": [
+						{
+							"time": 0,
+							"value": 0,
+							"curve": [
+								0.0168,
+								0,
+								0.04,
+								1.5
+							]
+						},
+						{
+							"time": 0.04,
+							"value": 1.5,
+							"curve": [
+								0.04,
+								1.5,
+								0.0632,
+								4
+							]
+						},
+						{
+							"time": 0.08,
+							"value": 4,
+							"curve": [
+								0.0947,
+								4,
+								0.1003,
+								0
+							]
+						},
+						{
+							"time": 0.115,
+							"value": 0
+						},
+						{
+							"time": 0.145,
+							"value": 0
+						}
+					]
+				}
+			},
+			"slots": {
+				"muzzle": {
+					"attachment": [
+						{
+							"time": 0,
+							"name": null,
+							"curve": "stepped"
+						},
+						{
+							"time": 0.04,
+							"name": "muzzle_0",
+							"curve": "stepped"
+						},
+						{
+							"time": 0.0733,
+							"name": "muzzle_1",
+							"curve": "stepped"
+						},
+						{
+							"time": 0.1067,
+							"name": "muzzle_2",
+							"curve": "stepped"
+						},
+						{
+							"time": 0.14,
+							"name": null,
+							"curve": "stepped"
+						},
+						{
+							"time": 0.145,
+							"name": null,
+							"curve": "stepped"
+						}
+					]
+				}
+			},
+			"events": [
+				{
+					"time": 0.04,
+					"name": "shot"
+				}
+			]
+		},
+		"fire_reduced": {
+			"bones": {
+				"carriage": {
+					"translate": [
+						{
+							"time": 0
+						},
+						{
+							"time": 0.32
+						}
+					]
+				},
+				"barrel": {
+					"rotate": [
+						{
+							"time": 0,
+							"value": 0
+						},
+						{
+							"time": 0.32,
+							"value": 0
+						}
+					]
+				}
+			},
+			"slots": {
+				"muzzle": {
+					"attachment": [
+						{
+							"time": 0,
+							"name": null,
+							"curve": "stepped"
+						},
+						{
+							"time": 0.06,
+							"name": "muzzle_0",
+							"curve": "stepped"
+						},
+						{
+							"time": 0.16,
+							"name": null,
+							"curve": "stepped"
+						},
+						{
+							"time": 0.32,
+							"name": null,
+							"curve": "stepped"
+						}
+					]
+				}
+			},
+			"events": [
+				{
+					"time": 0.06,
+					"name": "shot"
+				}
+			]
+		},
+		"puff_a": {
+			"slots": {
+				"puff_a": {
+					"attachment": [
+						{
+							"time": 0,
+							"name": null,
+							"curve": "stepped"
+						},
+						{
+							"time": 0.016,
+							"name": "puff",
+							"curve": "stepped"
+						},
+						{
+							"time": 0.436,
+							"name": null,
+							"curve": "stepped"
+						}
+					],
+					"alpha": [
+						{
+							"time": 0,
+							"value": 0,
+							"curve": "stepped"
+						},
+						{
+							"time": 0.016,
+							"value": 0.85
+						},
+						{
+							"time": 0.12,
+							"value": 0.7,
+							"curve": [
+								0.2527,
+								0.7,
+								0.436,
+								0
+							]
+						},
+						{
+							"time": 0.436,
+							"value": 0
+						}
+					]
+				}
+			},
+			"bones": {
+				"puff_a": {
+					"translate": [
+						{
+							"time": 0,
+							"curve": "stepped"
+						},
+						{
+							"time": 0.016,
+							"curve": [
+								0.016,
+								0,
+								0.2596,
+								45,
+								0.016,
+								0,
+								0.2596,
+								0
+							]
+						},
+						{
+							"time": 0.436,
+							"x": 45
+						}
+					],
+					"scale": [
+						{
+							"time": 0,
+							"x": 0.45,
+							"y": 0.45,
+							"curve": "stepped"
+						},
+						{
+							"time": 0.016,
+							"x": 0.45,
+							"y": 0.45,
+							"curve": [
+								0.016,
+								0.45,
+								0.2596,
+								1,
+								0.016,
+								0.45,
+								0.2596,
+								1
+							]
+						},
+						{
+							"time": 0.436
+						}
+					]
+				}
+			}
+		},
+		"puff_b": {
+			"slots": {
+				"puff_b": {
+					"attachment": [
+						{
+							"time": 0,
+							"name": null,
+							"curve": "stepped"
+						},
+						{
+							"time": 0.016,
+							"name": "puff",
+							"curve": "stepped"
+						},
+						{
+							"time": 0.436,
+							"name": null,
+							"curve": "stepped"
+						}
+					],
+					"alpha": [
+						{
+							"time": 0,
+							"value": 0,
+							"curve": "stepped"
+						},
+						{
+							"time": 0.016,
+							"value": 0.85
+						},
+						{
+							"time": 0.12,
+							"value": 0.7,
+							"curve": [
+								0.2527,
+								0.7,
+								0.436,
+								0
+							]
+						},
+						{
+							"time": 0.436,
+							"value": 0
+						}
+					]
+				}
+			},
+			"bones": {
+				"puff_b": {
+					"translate": [
+						{
+							"time": 0,
+							"curve": "stepped"
+						},
+						{
+							"time": 0.016,
+							"curve": [
+								0.016,
+								0,
+								0.2596,
+								45,
+								0.016,
+								0,
+								0.2596,
+								0
+							]
+						},
+						{
+							"time": 0.436,
+							"x": 45
+						}
+					],
+					"scale": [
+						{
+							"time": 0,
+							"x": 0.45,
+							"y": 0.45,
+							"curve": "stepped"
+						},
+						{
+							"time": 0.016,
+							"x": 0.45,
+							"y": 0.45,
+							"curve": [
+								0.016,
+								0.45,
+								0.2596,
+								1,
+								0.016,
+								0.45,
+								0.2596,
+								1
+							]
+						},
+						{
+							"time": 0.436
+						}
+					]
+				}
+			}
+		},
+		"puff_c": {
+			"slots": {
+				"puff_c": {
+					"attachment": [
+						{
+							"time": 0,
+							"name": null,
+							"curve": "stepped"
+						},
+						{
+							"time": 0.016,
+							"name": "puff",
+							"curve": "stepped"
+						},
+						{
+							"time": 0.436,
+							"name": null,
+							"curve": "stepped"
+						}
+					],
+					"alpha": [
+						{
+							"time": 0,
+							"value": 0,
+							"curve": "stepped"
+						},
+						{
+							"time": 0.016,
+							"value": 0.85
+						},
+						{
+							"time": 0.12,
+							"value": 0.7,
+							"curve": [
+								0.2527,
+								0.7,
+								0.436,
+								0
+							]
+						},
+						{
+							"time": 0.436,
+							"value": 0
+						}
+					]
+				}
+			},
+			"bones": {
+				"puff_c": {
+					"translate": [
+						{
+							"time": 0,
+							"curve": "stepped"
+						},
+						{
+							"time": 0.016,
+							"curve": [
+								0.016,
+								0,
+								0.2596,
+								45,
+								0.016,
+								0,
+								0.2596,
+								0
+							]
+						},
+						{
+							"time": 0.436,
+							"x": 45
+						}
+					],
+					"scale": [
+						{
+							"time": 0,
+							"x": 0.45,
+							"y": 0.45,
+							"curve": "stepped"
+						},
+						{
+							"time": 0.016,
+							"x": 0.45,
+							"y": 0.45,
+							"curve": [
+								0.016,
+								0.45,
+								0.2596,
+								1,
+								0.016,
+								0.45,
+								0.2596,
+								1
+							]
+						},
+						{
+							"time": 0.436
+						}
+					]
+				}
+			}
+		}
+	},
+	"events": {
+		"shot": {}
+	}
+}

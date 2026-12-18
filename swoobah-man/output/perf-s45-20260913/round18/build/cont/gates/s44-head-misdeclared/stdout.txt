@@ -1,0 +1,13 @@
+S44 served xlplay md5 18650781923c1e7ad875167239c99625 (asserted) chrome.exe before launch 15
+SYMBOL census window.SwoobahXLPlay.__castS41 typeof=function grep=1
+SYMBOL warm-drain window.SwoobahXLPlay.__s41DispWarm typeof=function grep=2
+SYMBOL per-paint-source window.SwoobahXLPlay.__s41Drawn typeof=function grep=2
+SYMBOL late-pending-drain window.SwoobahXLPlay.__castS41().dispCache.latePending typeof=undefined grep=0
+SYMBOL record-fill-drain window.SwoobahXLPlay.__castS41().dispCache.fillQueued typeof=undefined grep=0
+SYMBOL late-fill-drain window.SwoobahXLPlay.__castS41().dispCache.lateQueued typeof=undefined grep=0
+SYMBOL declared-symbol-control window.__r18DeliberatelyMisdeclared typeof=undefined grep=0
+FAIL declared required symbol absent [{"path":"window.__r18DeliberatelyMisdeclared","clause":"declared-symbol-control","absent":"required","type":"undefined","present":false,"grepCount":0}]
+
+--- stderr ---
+
+EXIT=1 SIGNAL=null

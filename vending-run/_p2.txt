@@ -1,0 +1,11 @@
+ const small=[];{const wk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n
+  while((n=wk.nextNode())){const t=n.textContent.trim();if(!t)continue;const el=n.parentElement;if(!el||el.closest('style,script'))continue
+   const s=getComputedStyle(el);if(s.display==='none'||s.visibility==='hidden'||parseFloat(s.opacity)===0)continue
+   const q=el.getBoundingClientRect(); if(q.width===0||q.height===0)continue
+   const px=parseFloat(s.fontSize); if(px<11)small.push(t.slice(0,22)+' @'+px.toFixed(2))}}
+ const kp=[...document.querySelectorAll('*')].find(e=>/ENTER CODE/i.test(e.textContent||'')&&e.children.length<8)
+ const de=document.documentElement
+ const boxes={}
+ const norm=e=>(e.textContent||'').replace(/\s+/g,' ').trim()
+ document.querySelectorAll('button').forEach(e=>{const t=norm(e);const k=t.slice(0,22)||e.className;if(boxes[k])return;boxes[k]=R(e)})
+ boxes['__console']=R(con); boxes['__cabinet']=R(tt); boxes['__slab']=R(document.querySelector('.vend-chassis-slab'))

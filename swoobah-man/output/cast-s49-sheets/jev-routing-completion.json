@@ -1,0 +1,73 @@
+{
+ "request": {
+  "model": "jev-latest",
+  "state": {
+   "task": "Two parallel jobs after a sheet bake of approved thief+cyan rigs: (1) complete the export with missing reachable cells (thief back-view turn/stop, look-ahead variants, cyan back/side clips, cyan idle without blink, turn entry phases) using the SAME generator and no new keys; (2) write a key-pose spec for NEW actions not yet designed: thief idle-break A/B, thief hit, cyan strike and spook, derived from the approved cast performance bible."
+  },
+  "questions": {
+   "job1": {
+    "type": "choice",
+    "instructions": "Which agent should do job 1?",
+    "criteria": {
+     "rigotty": "Spine rig maker: completes exports from existing generators, renders sheets",
+     "animotty": "motion director: writes key-pose specs for new actions from the personality bible",
+     "game-designer": "mechanic/dynamics decisions and personality bible author",
+     "plateotty": "art plates",
+     "codotty": "engine code"
+    }
+   },
+   "job2": {
+    "type": "choice",
+    "instructions": "Which agent should do job 2?",
+    "criteria": {
+     "rigotty": "Spine rig maker: completes exports from existing generators, renders sheets",
+     "animotty": "motion director: writes key-pose specs for new actions from the personality bible",
+     "game-designer": "mechanic/dynamics decisions and personality bible author",
+     "plateotty": "art plates",
+     "codotty": "engine code"
+    }
+   },
+   "judgement_needed": {
+    "type": "noul",
+    "instructions": "Does routing this need judgement beyond the fixed AGENTS.md norm?"
+   }
+  }
+ },
+ "response": {
+  "model": "jev-1.13.0",
+  "answers": {
+   "job1": {
+    "type": "choice",
+    "choice": "rigotty",
+    "confidence": 1.0,
+    "probabilities": {
+     "codotty": 0.0,
+     "rigotty": 1.0,
+     "animotty": 0.0,
+     "game-designer": 0.0,
+     "plateotty": 0.0
+    }
+   },
+   "job2": {
+    "type": "choice",
+    "choice": "animotty",
+    "confidence": 1.0,
+    "probabilities": {
+     "codotty": 0.0,
+     "rigotty": 0.0,
+     "animotty": 1.0,
+     "game-designer": 0.0,
+     "plateotty": 0.0
+    }
+   },
+   "judgement_needed": {
+    "type": "noul",
+    "noul": 0.8
+   }
+  },
+  "usage": {
+   "input_tokens": 653,
+   "output_tokens": 147
+  }
+ }
+}

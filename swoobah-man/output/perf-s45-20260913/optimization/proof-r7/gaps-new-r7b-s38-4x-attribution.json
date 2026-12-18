@@ -1,0 +1,341 @@
+{
+ "file": "output/perf-s45-20260913/optimization/proof-r7/gaps-new-r7b-s38-4x.json",
+ "windows": 3,
+ "bound": 64,
+ "touchedPaints": 760,
+ "perLabel": {
+  "dead rope drop": {
+   "draws": 182,
+   "over": 5,
+   "stall": 5,
+   "schedule": 0,
+   "worst": [
+    {
+     "gap": 75.1,
+     "paintsInGap": 6,
+     "maxPaintInterval": 34.4,
+     "cause": "STALL"
+    },
+    {
+     "gap": 70.5,
+     "paintsInGap": 5,
+     "maxPaintInterval": 36,
+     "cause": "STALL"
+    },
+    {
+     "gap": 69.9,
+     "paintsInGap": 3,
+     "maxPaintInterval": 31,
+     "cause": "STALL"
+    }
+   ]
+  },
+  "dead rope hang": {
+   "draws": 182,
+   "over": 5,
+   "stall": 5,
+   "schedule": 0,
+   "worst": [
+    {
+     "gap": 75.2,
+     "paintsInGap": 7,
+     "maxPaintInterval": 34.4,
+     "cause": "STALL"
+    },
+    {
+     "gap": 70.5,
+     "paintsInGap": 5,
+     "maxPaintInterval": 36,
+     "cause": "STALL"
+    },
+    {
+     "gap": 69.9,
+     "paintsInGap": 3,
+     "maxPaintInterval": 31,
+     "cause": "STALL"
+    }
+   ]
+  },
+  "live rope drop": {
+   "draws": 182,
+   "over": 7,
+   "stall": 6,
+   "schedule": 1,
+   "worst": [
+    {
+     "gap": 71.6,
+     "paintsInGap": 6,
+     "maxPaintInterval": 18.7,
+     "cause": "SCHEDULE"
+    },
+    {
+     "gap": 70.5,
+     "paintsInGap": 5,
+     "maxPaintInterval": 36,
+     "cause": "STALL"
+    },
+    {
+     "gap": 69.9,
+     "paintsInGap": 3,
+     "maxPaintInterval": 31,
+     "cause": "STALL"
+    }
+   ]
+  },
+  "live rope hang": {
+   "draws": 182,
+   "over": 7,
+   "stall": 6,
+   "schedule": 1,
+   "worst": [
+    {
+     "gap": 71.6,
+     "paintsInGap": 6,
+     "maxPaintInterval": 18.7,
+     "cause": "SCHEDULE"
+    },
+    {
+     "gap": 70.5,
+     "paintsInGap": 5,
+     "maxPaintInterval": 36,
+     "cause": "STALL"
+    },
+    {
+     "gap": 69.9,
+     "paintsInGap": 3,
+     "maxPaintInterval": 31,
+     "cause": "STALL"
+    }
+   ]
+  },
+  "player hit D": {
+   "draws": 188,
+   "over": 6,
+   "stall": 5,
+   "schedule": 1,
+   "worst": [
+    {
+     "gap": 88.1,
+     "paintsInGap": 6,
+     "maxPaintInterval": 34.4,
+     "cause": "STALL"
+    },
+    {
+     "gap": 69.5,
+     "paintsInGap": 4,
+     "maxPaintInterval": 31,
+     "cause": "STALL"
+    },
+    {
+     "gap": 67.9,
+     "paintsInGap": 4,
+     "maxPaintInterval": 30.4,
+     "cause": "STALL"
+    }
+   ]
+  },
+  "player hit L": {
+   "draws": 188,
+   "over": 6,
+   "stall": 5,
+   "schedule": 1,
+   "worst": [
+    {
+     "gap": 88.9,
+     "paintsInGap": 7,
+     "maxPaintInterval": 34.4,
+     "cause": "STALL"
+    },
+    {
+     "gap": 69.5,
+     "paintsInGap": 4,
+     "maxPaintInterval": 31,
+     "cause": "STALL"
+    },
+    {
+     "gap": 67.9,
+     "paintsInGap": 4,
+     "maxPaintInterval": 30.4,
+     "cause": "STALL"
+    }
+   ]
+  },
+  "player hit R": {
+   "draws": 188,
+   "over": 5,
+   "stall": 5,
+   "schedule": 0,
+   "worst": [
+    {
+     "gap": 88.9,
+     "paintsInGap": 7,
+     "maxPaintInterval": 34.4,
+     "cause": "STALL"
+    },
+    {
+     "gap": 70.7,
+     "paintsInGap": 8,
+     "maxPaintInterval": 24.3,
+     "cause": "STALL"
+    },
+    {
+     "gap": 69.5,
+     "paintsInGap": 4,
+     "maxPaintInterval": 31,
+     "cause": "STALL"
+    }
+   ]
+  },
+  "player hit U": {
+   "draws": 188,
+   "over": 5,
+   "stall": 5,
+   "schedule": 0,
+   "worst": [
+    {
+     "gap": 82,
+     "paintsInGap": 6,
+     "maxPaintInterval": 34.4,
+     "cause": "STALL"
+    },
+    {
+     "gap": 70.7,
+     "paintsInGap": 8,
+     "maxPaintInterval": 24.3,
+     "cause": "STALL"
+    },
+    {
+     "gap": 69.6,
+     "paintsInGap": 5,
+     "maxPaintInterval": 31,
+     "cause": "STALL"
+    }
+   ]
+  },
+  "player hot hit D": {
+   "draws": 183,
+   "over": 7,
+   "stall": 7,
+   "schedule": 0,
+   "worst": [
+    {
+     "gap": 77.5,
+     "paintsInGap": 10,
+     "maxPaintInterval": 24.3,
+     "cause": "STALL"
+    },
+    {
+     "gap": 76.7,
+     "paintsInGap": 7,
+     "maxPaintInterval": 38,
+     "cause": "STALL"
+    },
+    {
+     "gap": 71.4,
+     "paintsInGap": 5,
+     "maxPaintInterval": 34.4,
+     "cause": "STALL"
+    }
+   ]
+  },
+  "player hot hit L": {
+   "draws": 183,
+   "over": 7,
+   "stall": 7,
+   "schedule": 0,
+   "worst": [
+    {
+     "gap": 77.5,
+     "paintsInGap": 10,
+     "maxPaintInterval": 24.3,
+     "cause": "STALL"
+    },
+    {
+     "gap": 76.7,
+     "paintsInGap": 7,
+     "maxPaintInterval": 38,
+     "cause": "STALL"
+    },
+    {
+     "gap": 71.4,
+     "paintsInGap": 5,
+     "maxPaintInterval": 34.4,
+     "cause": "STALL"
+    }
+   ]
+  },
+  "player hot hit R": {
+   "draws": 183,
+   "over": 7,
+   "stall": 7,
+   "schedule": 0,
+   "worst": [
+    {
+     "gap": 76.7,
+     "paintsInGap": 7,
+     "maxPaintInterval": 38,
+     "cause": "STALL"
+    },
+    {
+     "gap": 71.4,
+     "paintsInGap": 5,
+     "maxPaintInterval": 34.4,
+     "cause": "STALL"
+    },
+    {
+     "gap": 70.8,
+     "paintsInGap": 9,
+     "maxPaintInterval": 24.3,
+     "cause": "STALL"
+    }
+   ]
+  },
+  "player hot hit U": {
+   "draws": 183,
+   "over": 7,
+   "stall": 7,
+   "schedule": 0,
+   "worst": [
+    {
+     "gap": 76.7,
+     "paintsInGap": 7,
+     "maxPaintInterval": 38,
+     "cause": "STALL"
+    },
+    {
+     "gap": 70.8,
+     "paintsInGap": 9,
+     "maxPaintInterval": 24.3,
+     "cause": "STALL"
+    },
+    {
+     "gap": 70.4,
+     "paintsInGap": 3,
+     "maxPaintInterval": 36,
+     "cause": "STALL"
+    }
+   ]
+  }
+ },
+ "totals": {
+  "over": 74,
+  "stall": 70,
+  "schedule": 4,
+  "noPaintAtAll": 0
+ },
+ "worstSchedule": {
+  "label": "live rope hang",
+  "gap": 71.6,
+  "paintsInGap": 6,
+  "maxPaintInterval": 18.7
+ },
+ "paintInterval": {
+  "n": 759,
+  "p50": 14.3,
+  "p95": 20.6,
+  "p99": 29.9,
+  "max": 38,
+  "overBoundOverWindows": 32,
+  "share": "4.2%"
+ }
+}

@@ -1,0 +1,17 @@
+tier net case | requests images MiB | board art env envSettled (ms) | tier mapped/webp/fallback | failed pageErrors
+png none desktop-default | 141 128 39.84 | 1868 3107 - - | None 0 0 0 | 0 0 1
+png none desktop-env | 237 221 40.46 | 1716 2951 2951 2951 | None 0 0 0 | 0 0 0
+png none phone-default | 140 128 39.84 | 1594 2609 - - | None 0 0 0 | 0 0 0
+png none phone-env | 237 221 40.46 | 1644 2600 2497 2497 | None 0 0 0 | 0 0 0
+png 4g desktop-default | 141 128 39.84 | 34249 29340 - - | None 0 0 0 | 0 0 1
+png 4g desktop-env | 237 221 40.46 | 34881 29419 34881 34881 | None 0 0 0 | 0 0 0
+png 4g phone-default | 140 128 39.84 | 34061 29127 - - | None 0 0 0 | 0 0 0
+png 4g phone-env | 237 221 40.46 | 34892 29447 34892 34892 | None 0 0 0 | 0 0 0
+ship none desktop-default | 141 128 9.50 | 3189 3282 - - | ship 128 128 0 | 0 0 1
+ship none desktop-env | 237 221 9.88 | 1746 2708 2623 2623 | ship 223 223 0 | 0 0 0
+ship none phone-default | 140 128 9.50 | 2404 2458 - - | ship 128 128 0 | 0 0 0
+ship none phone-env | 237 221 9.88 | 2306 2380 2556 2556 | ship 223 223 0 | 0 0 0
+ship 4g desktop-default | 141 128 9.50 | 8625 8217 - - | ship 128 128 0 | 0 0 1
+ship 4g desktop-env | 237 221 9.88 | 8801 8244 9185 9557 | ship 223 223 0 | 0 0 0
+ship 4g phone-default | 140 128 9.50 | 8496 8091 - - | ship 128 128 0 | 0 0 0
+ship 4g phone-env | 237 221 9.88 | 8852 8213 9155 9177 | ship 223 223 0 | 0 0 0

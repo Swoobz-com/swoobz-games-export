@@ -1,0 +1,204 @@
+{
+ "desktop-normal": {
+  "final": {
+   "maxTrans": 32,
+   "maxRedTrans": 6,
+   "pxFail": 8806,
+   "pxRedFail": 0
+  },
+  "final_area_pct": {
+   "field": {
+    "css": [
+     341,
+     256
+    ],
+    "dev": [
+     341,
+     256
+    ],
+    "which": "341x256 CSS"
+   },
+   "generalWorst": 7.573,
+   "redWorst": 0,
+   "generalAt": {
+    "x": 0,
+    "y": 527
+   },
+   "redAt": null
+  },
+  "sc232_final": "FAIL",
+  "sc231_final": "PASS (area escape: flashing area < 25 % of the field)",
+  "recoil_floor": {
+   "maxTrans": 32,
+   "maxRedTrans": 0,
+   "pxFail": 8745,
+   "pxRedFail": 0
+  },
+  "muzzle_zone": {
+   "max_general": 7,
+   "max_red": 6,
+   "px_general_ge7": 1,
+   "px_red_ge7": 0,
+   "px_any": 5448
+  },
+  "muzzle_still": {
+   "maxTrans": 6,
+   "maxRedTrans": 6,
+   "pxFail": 0,
+   "pxRedFail": 0
+  }
+ },
+ "desktop-turbo": {
+  "final": {
+   "maxTrans": 42,
+   "maxRedTrans": 14,
+   "pxFail": 10096,
+   "pxRedFail": 10
+  },
+  "final_area_pct": {
+   "field": {
+    "css": [
+     341,
+     256
+    ],
+    "dev": [
+     341,
+     256
+    ],
+    "which": "341x256 CSS"
+   },
+   "generalWorst": 10.94,
+   "redWorst": 0.011,
+   "generalAt": {
+    "x": 0,
+    "y": 536
+   },
+   "redAt": {
+    "x": 0,
+    "y": 392
+   }
+  },
+  "sc232_final": "FAIL",
+  "sc231_final": "PASS (area escape: flashing area < 25 % of the field)",
+  "recoil_floor": {
+   "maxTrans": 42,
+   "maxRedTrans": 0,
+   "pxFail": 7961,
+   "pxRedFail": 0
+  },
+  "muzzle_zone": {
+   "max_general": 14,
+   "max_red": 14,
+   "px_general_ge7": 2269,
+   "px_red_ge7": 10,
+   "px_any": 5897
+  },
+  "muzzle_still": {
+   "maxTrans": 14,
+   "maxRedTrans": 14,
+   "pxFail": 2456,
+   "pxRedFail": 10
+  }
+ },
+ "phone-normal": {
+  "final": {
+   "maxTrans": 34,
+   "maxRedTrans": 6,
+   "pxFail": 23688,
+   "pxRedFail": 0
+  },
+  "final_area_pct": {
+   "field": {
+    "css": [
+     131,
+     284
+    ],
+    "dev": [
+     393,
+     852
+    ],
+    "which": "1/3 x 1/3 viewport"
+   },
+   "generalWorst": 5.509,
+   "redWorst": 0,
+   "generalAt": {
+    "x": 0,
+    "y": 1613
+   },
+   "redAt": null
+  },
+  "sc232_final": "FAIL",
+  "sc231_final": "PASS (area escape: flashing area < 25 % of the field)",
+  "recoil_floor": {
+   "maxTrans": 34,
+   "maxRedTrans": 2,
+   "pxFail": 23347,
+   "pxRedFail": 0
+  },
+  "muzzle_zone": {
+   "max_general": 7,
+   "max_red": 6,
+   "px_general_ge7": 176,
+   "px_red_ge7": 0,
+   "px_any": 10875
+  },
+  "muzzle_still": {
+   "maxTrans": 7,
+   "maxRedTrans": 6,
+   "pxFail": 105,
+   "pxRedFail": 0
+  }
+ },
+ "phone-turbo": {
+  "final": {
+   "maxTrans": 42,
+   "maxRedTrans": 14,
+   "pxFail": 25816,
+   "pxRedFail": 14
+  },
+  "final_area_pct": {
+   "field": {
+    "css": [
+     131,
+     284
+    ],
+    "dev": [
+     393,
+     852
+    ],
+    "which": "1/3 x 1/3 viewport"
+   },
+   "generalWorst": 7.71,
+   "redWorst": 0.004,
+   "generalAt": {
+    "x": 0,
+    "y": 1618
+   },
+   "redAt": {
+    "x": 0,
+    "y": 1366
+   }
+  },
+  "sc232_final": "FAIL",
+  "sc231_final": "PASS (area escape: flashing area < 25 % of the field)",
+  "recoil_floor": {
+   "maxTrans": 42,
+   "maxRedTrans": 0,
+   "pxFail": 21355,
+   "pxRedFail": 0
+  },
+  "muzzle_zone": {
+   "max_general": 14,
+   "max_red": 14,
+   "px_general_ge7": 4657,
+   "px_red_ge7": 14,
+   "px_any": 12228
+  },
+  "muzzle_still": {
+   "maxTrans": 14,
+   "maxRedTrans": 14,
+   "pxFail": 5039,
+   "pxRedFail": 14
+  }
+ }
+}

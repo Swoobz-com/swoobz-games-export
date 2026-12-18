@@ -1,0 +1,16 @@
+import puppeteer from 'puppeteer-core';
+import { readFileSync, writeFileSync } from 'node:fs';
+const LIB = readFileSync(new URL('./vlib.js', import.meta.url), 'utf8');
+const [, , build, vp, seed, out, cap, tailArg] = process.argv; const TAILV = tailArg || 400;
+const PORTS = { after: 5851, before: 5852 };
+const browser = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--no-sandbox'] });
+const page = await browser.newPage();
+await page.evaluateOnNewDocument(LIB);
+await page.setViewport(vp === 'phone' ? { width: 390, height: 844, deviceScaleFactor: 1, isMobile: true, hasTouch: true } : { width: 1600, height: 900, deviceScaleFactor: 1 });
+await page.goto('http://127.0.0.1:' + PORTS[build] + '/boardxl.html', { waitUntil: 'networkidle0' });
+await page.waitForFunction('window.BOARD_XL_READY===true', { timeout: 90000 });
+await page.waitForFunction('window.SwoobahXLPlay && window.SwoobahXLPlay.__artReady && window.SwoobahXLPlay.__artReady().all === true', { timeout: 90000 });
+await page.evaluate(([c, TAILV]) => { window.__CAP = c; window.__TAILARG = TAILV; window.__TAIL = Number(window.__TAILARG||400); window.__V.install(); window.__V.loopMode = true; }, [Number(cap || 3), Number(TAILV)]);
+const r = await page.evaluate(async (s) => { const V = window.__V; await V.runSynthetic(s, 16.667, Number(window.__CAP||3), Number(window.__TAIL||0)); return V.logicStr(); }, Number(seed));
+writeFileSync(out, r.split('|').join('\n'));
+await browser.close();

@@ -1,0 +1,11 @@
+new A {"ready":true,"settled":true,"zones":["zone1:true@1243","zone2:true@2161"]}
+new A2 {"ready":true,"settled":true,"zones":["zone1:true@1873","zone2:true@1788"]}
+new B {"ready":true,"settled":true,"zones":["zone1:true@2205","zone2:true@6193"]}
+new N1 {"ready":true,"settled":true,"zones":["zone1:true@1784","zone2:false@null"]}
+new N2 {"ready":true,"settled":true,"zones":["zone1:true@1926","zone2:false@null"]}
+new N1 vs N2 ["0/0","0/0","0/0"]
+new A vs A2 ["0/0","0/0","0/0"]
+new A vs B ["123/6","142/6","135/6"]
+new A vs N1 ["43877/143","44167/144","44083/138"]
+new B vs N1 ["44000/143","44309/144","44218/138"]
+EXIT 0

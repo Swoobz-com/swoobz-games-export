@@ -1,0 +1,1512 @@
+{
+ "md5": "bec92b17259922372bfab3151071be05",
+ "tag": "v7d",
+ "rows": [
+  {
+   "n": 1,
+   "tid": "zone1",
+   "name": "buildStatic throws",
+   "exp": "drop",
+   "ok": false,
+   "notes": [
+    "ROI zone1 differs from the old board 108990,0"
+   ],
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "mode": "old",
+   "guard": "ok",
+   "waiters": 0,
+   "zones": [
+    "zone1:DROP(static layer: vv fault in buildStatic)"
+   ],
+   "failed": "no zone (zone1: static layer: vv fault in buildStatic)",
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: zone zone1: could not load static layer: vv fault in buildStatic; this zone stays on the ol",
+    "console: EnvWorld: could not load no zone (zone1: static layer: vv fault in buildStatic); staying on the old b"
+   ]
+  },
+  {
+   "n": 1,
+   "tid": "zone1",
+   "name": "buildStatic: getContext null",
+   "exp": "drop",
+   "ok": false,
+   "notes": [
+    "ROI zone1 differs from the old board 108990,0"
+   ],
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "mode": "old",
+   "guard": "ok",
+   "waiters": 0,
+   "zones": [
+    "zone1:DROP(static layer: Cannot read properties of null (read)"
+   ],
+   "failed": "no zone (zone1: static layer: Cannot read properties of null (reading 'drawImage'))",
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: zone zone1: could not load static layer: Cannot read properties of null (reading 'drawImage",
+    "console: EnvWorld: could not load no zone (zone1: static layer: Cannot read properties of null (reading 'drawI"
+   ]
+  },
+  {
+   "n": 1,
+   "tid": "zone1",
+   "name": "buildStatic: createImageBitmap throws",
+   "exp": "drop",
+   "ok": false,
+   "notes": [
+    "ROI zone1 differs from the old board 108990,0"
+   ],
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "mode": "old",
+   "guard": "ok",
+   "waiters": 1,
+   "zones": [
+    "zone1:DROP(static layer: vv cib throw)"
+   ],
+   "failed": "no zone (zone1: static layer: vv cib throw)",
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: zone zone1: could not load static layer: vv cib throw; this zone stays on the old board",
+    "console: EnvWorld: could not load no zone (zone1: static layer: vv cib throw); staying on the old board"
+   ]
+  },
+  {
+   "n": 1,
+   "tid": "zone1",
+   "name": "plate waiter throws (plate held 2.5 s)",
+   "exp": "drop",
+   "ok": true,
+   "notes": [],
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "mode": "old",
+   "guard": "ok",
+   "waiters": 1,
+   "zones": [
+    "zone1:DROP(assembly: vv fault in the waiter go)"
+   ],
+   "failed": "no zone (zone1: assembly: vv fault in the waiter go)",
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: zone zone1: could not load assembly: vv fault in the waiter go; this zone stays on the old ",
+    "console: EnvWorld: could not load no zone (zone1: assembly: vv fault in the waiter go); staying on the old boa"
+   ]
+  },
+  {
+   "n": 1,
+   "tid": "zone1",
+   "name": "assembleZone throws inside a held-plate waiter",
+   "exp": "drop",
+   "ok": true,
+   "notes": [],
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "mode": "old",
+   "guard": "ok",
+   "waiters": 1,
+   "zones": [
+    "zone1:DROP(vv fault in assembleZone)"
+   ],
+   "failed": "no zone (zone1: vv fault in assembleZone)",
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: zone zone1: could not load vv fault in assembleZone; this zone stays on the old board",
+    "console: EnvWorld: could not load no zone (zone1: vv fault in assembleZone); staying on the old board"
+   ]
+  },
+  {
+   "n": 1,
+   "tid": "zone1",
+   "name": "buildStatic throws inside a held-plate waiter",
+   "exp": "drop",
+   "ok": false,
+   "notes": [
+    "ROI zone1 differs from the old board 108990,0"
+   ],
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "mode": "old",
+   "guard": "ok",
+   "waiters": 1,
+   "zones": [
+    "zone1:DROP(static layer: vv fault in buildStatic)"
+   ],
+   "failed": "no zone (zone1: static layer: vv fault in buildStatic)",
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: zone zone1: could not load static layer: vv fault in buildStatic; this zone stays on the ol",
+    "console: EnvWorld: could not load no zone (zone1: static layer: vv fault in buildStatic); staying on the old b"
+   ]
+  },
+  {
+   "n": 1,
+   "tid": "zone1",
+   "name": "control: held plate, no fault",
+   "exp": "ready",
+   "ok": true,
+   "notes": [],
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "mode": "new",
+   "guard": "ok",
+   "waiters": 1,
+   "zones": [
+    "zone1:ready"
+   ],
+   "failed": null,
+   "nonFinite": 0,
+   "errs": []
+  },
+  {
+   "n": 1,
+   "tid": "zone1",
+   "name": "buildSprites throws",
+   "exp": "closed",
+   "ok": false,
+   "notes": [
+    "ROI zone1 differs from the old board 108990,0"
+   ],
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "mode": "old",
+   "guard": "ok",
+   "waiters": 0,
+   "zones": [
+    "zone1:ready"
+   ],
+   "failed": "the global load steps (vv fault in buildSprites)",
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: could not load the global load steps (vv fault in buildSprites); staying on the old board"
+   ]
+  },
+  {
+   "n": 1,
+   "tid": "zone1",
+   "name": "sprites: createImageBitmap rejects",
+   "exp": "closed",
+   "ok": false,
+   "notes": [
+    "ROI zone1 differs from the old board 108990,0"
+   ],
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "mode": "old",
+   "guard": "ok",
+   "waiters": 1,
+   "zones": [
+    "zone1:ready"
+   ],
+   "failed": "sprites (sprite glow)",
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: createImageBitmap failed Error: vv cib reject",
+    "console: EnvWorld: could not load sprites (sprite glow); staying on the old board"
+   ]
+  },
+  {
+   "n": 1,
+   "tid": "zone1",
+   "name": "sprites: createImageBitmap throws",
+   "exp": "closed",
+   "ok": false,
+   "notes": [
+    "ROI zone1 differs from the old board 108990,0"
+   ],
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "mode": "old",
+   "guard": "ok",
+   "waiters": 0,
+   "zones": [
+    "zone1:ready"
+   ],
+   "failed": "the global load steps (vv cib throw)",
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: could not load the global load steps (vv cib throw); staying on the old board"
+   ]
+  },
+  {
+   "n": 1,
+   "tid": "zone1",
+   "name": "sprites: getContext null",
+   "exp": "closed",
+   "ok": false,
+   "notes": [
+    "ROI zone1 differs from the old board 108990,0"
+   ],
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "mode": "old",
+   "guard": "ok",
+   "waiters": 1,
+   "zones": [
+    "zone1:ready"
+   ],
+   "failed": "the global load steps (Cannot read properties of null (reading 'createRadialGradient'))",
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: could not load the global load steps (Cannot read properties of null (reading 'createRadial"
+   ]
+  },
+  {
+   "n": 1,
+   "tid": "zone1",
+   "name": "planAudit always throws",
+   "exp": "closed",
+   "ok": false,
+   "notes": [
+    "ROI zone1 differs from the old board 108990,0"
+   ],
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "mode": "old",
+   "guard": "ok",
+   "waiters": 0,
+   "zones": [
+    "zone1:DROP(planner audit: vv fault in planAudit)"
+   ],
+   "failed": "no zone after the global checks (zone1: planner audit: vv fault in planAudit)",
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: zone zone1: planner audit: vv fault in planAudit; this zone stays on the old board (the oth",
+    "console: EnvWorld: could not load no zone after the global checks (zone1: planner audit: vv fault in planAudit"
+   ]
+  },
+  {
+   "n": 1,
+   "tid": "zone1",
+   "name": "lanternGuard: lanternAlpha removed",
+   "exp": "ready",
+   "ok": true,
+   "notes": [],
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "mode": "new",
+   "guard": "DRIFT",
+   "waiters": 0,
+   "zones": [
+    "zone1:ready"
+   ],
+   "failed": null,
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: LANTERN GUARD: boardxl.js no longer exports lanternAlpha; the lantern constants of the env "
+   ]
+  },
+  {
+   "n": 1,
+   "tid": "zone1",
+   "name": "lanternGuard: lanternAlpha throws",
+   "exp": "closed",
+   "ok": true,
+   "notes": [],
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "mode": "old",
+   "guard": "ERROR",
+   "waiters": 0,
+   "zones": [],
+   "failed": "the lantern guard (ERROR)",
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: LANTERN GUARD threw (vv); the env stays on the old board",
+    "console: EnvWorld: could not load the lantern guard (ERROR); staying on the old board"
+   ]
+  },
+  {
+   "n": 1,
+   "tid": "zone1",
+   "name": "createImageBitmap missing for the page",
+   "exp": "closed",
+   "ok": true,
+   "notes": [],
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "mode": "old",
+   "guard": "ok",
+   "waiters": 0,
+   "zones": [
+    "zone1:DROP(bitmaps: root.createImageBitmap is not a function)"
+   ],
+   "failed": "no zone (zone1: bitmaps: root.createImageBitmap is not a function)",
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: zone zone1: could not load bitmaps: root.createImageBitmap is not a function; this zone sta",
+    "console: EnvWorld: could not load no zone (zone1: bitmaps: root.createImageBitmap is not a function); staying "
+   ]
+  },
+  {
+   "n": 2,
+   "tid": "zone1",
+   "name": "buildStatic throws",
+   "exp": "drop",
+   "ok": false,
+   "notes": [
+    "ROI zone1 vs old board = 109178,129409",
+    "ROI ztest vs healthy = 0,55"
+   ],
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "mode": "new",
+   "guard": "ok",
+   "waiters": 1,
+   "zones": [
+    "zone1:DROP(static layer: vv fault in buildStatic)",
+    "ztest:ready"
+   ],
+   "failed": null,
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: zone zone1: could not load static layer: vv fault in buildStatic; this zone stays on the ol"
+   ]
+  },
+  {
+   "n": 2,
+   "tid": "zone1",
+   "name": "buildStatic: getContext null",
+   "exp": "drop",
+   "ok": false,
+   "notes": [
+    "ROI zone1 vs old board = 109178,129409",
+    "ROI ztest vs healthy = 0,55"
+   ],
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "mode": "new",
+   "guard": "ok",
+   "waiters": 0,
+   "zones": [
+    "zone1:DROP(static layer: Cannot read properties of null (read)",
+    "ztest:ready"
+   ],
+   "failed": null,
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: zone zone1: could not load static layer: Cannot read properties of null (reading 'drawImage"
+   ]
+  },
+  {
+   "n": 2,
+   "tid": "zone1",
+   "name": "buildStatic: createImageBitmap throws",
+   "exp": "drop",
+   "ok": false,
+   "notes": [
+    "ROI zone1 vs old board = 109178,129409",
+    "ROI ztest vs healthy = 0,55"
+   ],
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "mode": "new",
+   "guard": "ok",
+   "waiters": 2,
+   "zones": [
+    "zone1:DROP(static layer: vv cib throw)",
+    "ztest:ready"
+   ],
+   "failed": null,
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: zone zone1: could not load static layer: vv cib throw; this zone stays on the old board (th"
+   ]
+  },
+  {
+   "n": 2,
+   "tid": "zone1",
+   "name": "plate waiter throws (plate held 2.5 s)",
+   "exp": "drop",
+   "ok": false,
+   "notes": [
+    "ROI zone1 vs old board = 109178,129409",
+    "ROI ztest vs healthy = 0,55"
+   ],
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "mode": "new",
+   "guard": "ok",
+   "waiters": 2,
+   "zones": [
+    "zone1:DROP(assembly: vv fault in the waiter go)",
+    "ztest:ready"
+   ],
+   "failed": null,
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: zone zone1: could not load assembly: vv fault in the waiter go; this zone stays on the old "
+   ]
+  },
+  {
+   "n": 2,
+   "tid": "zone1",
+   "name": "assembleZone throws inside a held-plate waiter",
+   "exp": "drop",
+   "ok": false,
+   "notes": [
+    "ROI zone1 vs old board = 109178,129409",
+    "ROI ztest vs healthy = 0,55"
+   ],
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "mode": "new",
+   "guard": "ok",
+   "waiters": 2,
+   "zones": [
+    "zone1:DROP(vv fault in assembleZone)",
+    "ztest:ready"
+   ],
+   "failed": null,
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: zone zone1: could not load vv fault in assembleZone; this zone stays on the old board (the "
+   ]
+  },
+  {
+   "n": 2,
+   "tid": "zone1",
+   "name": "buildStatic throws inside a held-plate waiter",
+   "exp": "drop",
+   "ok": false,
+   "notes": [
+    "ROI zone1 vs old board = 109178,129409",
+    "ROI ztest vs healthy = 0,55"
+   ],
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "mode": "new",
+   "guard": "ok",
+   "waiters": 2,
+   "zones": [
+    "zone1:DROP(static layer: vv fault in buildStatic)",
+    "ztest:ready"
+   ],
+   "failed": null,
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: zone zone1: could not load static layer: vv fault in buildStatic; this zone stays on the ol"
+   ]
+  },
+  {
+   "n": 2,
+   "tid": "ztest",
+   "name": "buildStatic throws",
+   "exp": "drop",
+   "ok": false,
+   "notes": [
+    "ROI ztest vs old board = 108467,129682"
+   ],
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "mode": "new",
+   "guard": "ok",
+   "waiters": 1,
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(static layer: vv fault in buildStatic)"
+   ],
+   "failed": null,
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: zone ztest: could not load static layer: vv fault in buildStatic; this zone stays on the ol"
+   ]
+  },
+  {
+   "n": 2,
+   "tid": "ztest",
+   "name": "buildStatic: getContext null",
+   "exp": "drop",
+   "ok": false,
+   "notes": [
+    "ROI ztest vs old board = 108467,129682"
+   ],
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "mode": "new",
+   "guard": "ok",
+   "waiters": 2,
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(static layer: Cannot read properties of null (read)"
+   ],
+   "failed": null,
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: zone ztest: could not load static layer: Cannot read properties of null (reading 'drawImage"
+   ]
+  },
+  {
+   "n": 2,
+   "tid": "ztest",
+   "name": "buildStatic: createImageBitmap throws",
+   "exp": "drop",
+   "ok": false,
+   "notes": [
+    "ROI ztest vs old board = 108467,129682"
+   ],
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "mode": "new",
+   "guard": "ok",
+   "waiters": 2,
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(static layer: vv cib throw)"
+   ],
+   "failed": null,
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: zone ztest: could not load static layer: vv cib throw; this zone stays on the old board (th"
+   ]
+  },
+  {
+   "n": 2,
+   "tid": "ztest",
+   "name": "plate waiter throws (plate held 2.5 s)",
+   "exp": "drop",
+   "ok": false,
+   "notes": [
+    "ROI ztest vs old board = 108467,129682"
+   ],
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "mode": "new",
+   "guard": "ok",
+   "waiters": 2,
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(assembly: vv fault in the waiter go)"
+   ],
+   "failed": null,
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: zone ztest: could not load assembly: vv fault in the waiter go; this zone stays on the old "
+   ]
+  },
+  {
+   "n": 2,
+   "tid": "ztest",
+   "name": "assembleZone throws inside a held-plate waiter",
+   "exp": "drop",
+   "ok": false,
+   "notes": [
+    "ROI ztest vs old board = 108467,129682"
+   ],
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "mode": "new",
+   "guard": "ok",
+   "waiters": 2,
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(vv fault in assembleZone)"
+   ],
+   "failed": null,
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: zone ztest: could not load vv fault in assembleZone; this zone stays on the old board (the "
+   ]
+  },
+  {
+   "n": 2,
+   "tid": "ztest",
+   "name": "buildStatic throws inside a held-plate waiter",
+   "exp": "drop",
+   "ok": false,
+   "notes": [
+    "ROI ztest vs old board = 108467,129682"
+   ],
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "mode": "new",
+   "guard": "ok",
+   "waiters": 2,
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP(static layer: vv fault in buildStatic)"
+   ],
+   "failed": null,
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: zone ztest: could not load static layer: vv fault in buildStatic; this zone stays on the ol"
+   ]
+  },
+  {
+   "n": 2,
+   "tid": "ztest",
+   "name": "control: held plate, no fault",
+   "exp": "ready",
+   "ok": true,
+   "notes": [],
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "mode": "new",
+   "guard": "ok",
+   "waiters": 2,
+   "zones": [
+    "zone1:ready",
+    "ztest:ready"
+   ],
+   "failed": null,
+   "nonFinite": 0,
+   "errs": []
+  },
+  {
+   "n": 2,
+   "tid": "zone1",
+   "name": "buildSprites throws",
+   "exp": "closed",
+   "ok": false,
+   "notes": [
+    "ROI zone1 differs from the old board 108990,0",
+    "ROI ztest differs from the old board 108467,0"
+   ],
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "mode": "old",
+   "guard": "ok",
+   "waiters": 0,
+   "zones": [
+    "zone1:ready",
+    "ztest:ready"
+   ],
+   "failed": "the global load steps (vv fault in buildSprites)",
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: could not load the global load steps (vv fault in buildSprites); staying on the old board"
+   ]
+  },
+  {
+   "n": 2,
+   "tid": "zone1",
+   "name": "sprites: createImageBitmap rejects",
+   "exp": "closed",
+   "ok": false,
+   "notes": [
+    "ROI zone1 differs from the old board 108990,0",
+    "ROI ztest differs from the old board 108467,0"
+   ],
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "mode": "old",
+   "guard": "ok",
+   "waiters": 0,
+   "zones": [
+    "zone1:ready",
+    "ztest:ready"
+   ],
+   "failed": "sprites (sprite glow)",
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: createImageBitmap failed Error: vv cib reject",
+    "console: EnvWorld: could not load sprites (sprite glow); staying on the old board"
+   ]
+  },
+  {
+   "n": 2,
+   "tid": "zone1",
+   "name": "sprites: createImageBitmap throws",
+   "exp": "closed",
+   "ok": false,
+   "notes": [
+    "ROI zone1 differs from the old board 108990,0",
+    "ROI ztest differs from the old board 108467,0"
+   ],
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "mode": "old",
+   "guard": "ok",
+   "waiters": 2,
+   "zones": [
+    "zone1:ready",
+    "ztest:ready"
+   ],
+   "failed": "the global load steps (vv cib throw)",
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: could not load the global load steps (vv cib throw); staying on the old board"
+   ]
+  },
+  {
+   "n": 2,
+   "tid": "zone1",
+   "name": "sprites: getContext null",
+   "exp": "closed",
+   "ok": false,
+   "notes": [
+    "ROI zone1 differs from the old board 108990,0",
+    "ROI ztest differs from the old board 108467,0"
+   ],
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "mode": "old",
+   "guard": "ok",
+   "waiters": 2,
+   "zones": [
+    "zone1:ready",
+    "ztest:ready"
+   ],
+   "failed": "the global load steps (Cannot read properties of null (reading 'createRadialGradient'))",
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: could not load the global load steps (Cannot read properties of null (reading 'createRadial"
+   ]
+  },
+  {
+   "n": 2,
+   "tid": "zone1",
+   "name": "planAudit always throws",
+   "exp": "closed",
+   "ok": false,
+   "notes": [
+    "ROI zone1 differs from the old board 108990,0",
+    "ROI ztest differs from the old board 108467,0"
+   ],
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "mode": "old",
+   "guard": "ok",
+   "waiters": 1,
+   "zones": [
+    "zone1:DROP(planner audit: vv fault in planAudit)",
+    "ztest:DROP(planner audit: vv fault in planAudit)"
+   ],
+   "failed": "no zone after the global checks (zone1: planner audit: vv fault in planAudit; ztest: planner audit: vv fault i",
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: zone ztest: planner audit: vv fault in planAudit; this zone stays on the old board (the oth",
+    "console: EnvWorld: zone zone1: planner audit: vv fault in planAudit; this zone stays on the old board (the oth",
+    "console: EnvWorld: could not load no zone after the global checks (zone1: planner audit: vv fault in planAudit"
+   ]
+  },
+  {
+   "n": 2,
+   "tid": "zone1",
+   "name": "lanternGuard: lanternAlpha removed",
+   "exp": "ready",
+   "ok": true,
+   "notes": [],
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "mode": "new",
+   "guard": "DRIFT",
+   "waiters": 0,
+   "zones": [
+    "zone1:ready",
+    "ztest:ready"
+   ],
+   "failed": null,
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: LANTERN GUARD: boardxl.js no longer exports lanternAlpha; the lantern constants of the env "
+   ]
+  },
+  {
+   "n": 2,
+   "tid": "zone1",
+   "name": "lanternGuard: lanternAlpha throws",
+   "exp": "closed",
+   "ok": true,
+   "notes": [],
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "mode": "old",
+   "guard": "ERROR",
+   "waiters": 0,
+   "zones": [],
+   "failed": "the lantern guard (ERROR)",
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: LANTERN GUARD threw (vv); the env stays on the old board",
+    "console: EnvWorld: could not load the lantern guard (ERROR); staying on the old board"
+   ]
+  },
+  {
+   "n": 2,
+   "tid": "zone1",
+   "name": "createImageBitmap missing for the page",
+   "exp": "closed",
+   "ok": true,
+   "notes": [],
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "mode": "old",
+   "guard": "ok",
+   "waiters": 0,
+   "zones": [
+    "zone1:DROP(bitmaps: root.createImageBitmap is not a function)",
+    "ztest:DROP(bitmaps: root.createImageBitmap is not a function)"
+   ],
+   "failed": "no zone (zone1: bitmaps: root.createImageBitmap is not a function; ztest: bitmaps: root.createImageBitmap is n",
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: zone ztest: could not load bitmaps: root.createImageBitmap is not a function; this zone sta",
+    "console: EnvWorld: zone zone1: could not load bitmaps: root.createImageBitmap is not a function; this zone sta",
+    "console: EnvWorld: could not load no zone (zone1: bitmaps: root.createImageBitmap is not a function; ztest: bi"
+   ]
+  },
+  {
+   "n": 3,
+   "tid": "zone1",
+   "name": "buildStatic throws",
+   "exp": "drop",
+   "ok": false,
+   "notes": [
+    "ROI zone1 vs old board = 109178,129409",
+    "ROI ztest vs healthy = 0,55",
+    "ROI ztest3 vs healthy = 0,754"
+   ],
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "mode": "new",
+   "guard": "ok",
+   "waiters": 1,
+   "zones": [
+    "zone1:DROP(static layer: vv fault in buildStatic)",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: zone zone1: could not load static layer: vv fault in buildStatic; this zone stays on the ol"
+   ]
+  },
+  {
+   "n": 3,
+   "tid": "zone1",
+   "name": "buildStatic: getContext null",
+   "exp": "drop",
+   "ok": false,
+   "notes": [
+    "ROI zone1 vs old board = 109178,129409",
+    "ROI ztest vs healthy = 0,55",
+    "ROI ztest3 vs healthy = 0,754"
+   ],
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "mode": "new",
+   "guard": "ok",
+   "waiters": 1,
+   "zones": [
+    "zone1:DROP(static layer: Cannot read properties of null (read)",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: zone zone1: could not load static layer: Cannot read properties of null (reading 'drawImage"
+   ]
+  },
+  {
+   "n": 3,
+   "tid": "zone1",
+   "name": "buildStatic: createImageBitmap throws",
+   "exp": "drop",
+   "ok": false,
+   "notes": [
+    "ROI zone1 vs old board = 109178,129409",
+    "ROI ztest vs healthy = 0,55",
+    "ROI ztest3 vs healthy = 0,754"
+   ],
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "mode": "new",
+   "guard": "ok",
+   "waiters": 0,
+   "zones": [
+    "zone1:DROP(static layer: vv cib throw)",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: zone zone1: could not load static layer: vv cib throw; this zone stays on the old board (th"
+   ]
+  },
+  {
+   "n": 3,
+   "tid": "zone1",
+   "name": "plate waiter throws (plate held 2.5 s)",
+   "exp": "drop",
+   "ok": false,
+   "notes": [
+    "ROI zone1 vs old board = 109178,129409",
+    "ROI ztest vs healthy = 0,55",
+    "ROI ztest3 vs healthy = 0,754"
+   ],
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "mode": "new",
+   "guard": "ok",
+   "waiters": 3,
+   "zones": [
+    "zone1:DROP(assembly: vv fault in the waiter go)",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: zone zone1: could not load assembly: vv fault in the waiter go; this zone stays on the old "
+   ]
+  },
+  {
+   "n": 3,
+   "tid": "zone1",
+   "name": "assembleZone throws inside a held-plate waiter",
+   "exp": "drop",
+   "ok": false,
+   "notes": [
+    "ROI zone1 vs old board = 109178,129409",
+    "ROI ztest vs healthy = 0,55",
+    "ROI ztest3 vs healthy = 0,754"
+   ],
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "mode": "new",
+   "guard": "ok",
+   "waiters": 3,
+   "zones": [
+    "zone1:DROP(vv fault in assembleZone)",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: zone zone1: could not load vv fault in assembleZone; this zone stays on the old board (the "
+   ]
+  },
+  {
+   "n": 3,
+   "tid": "zone1",
+   "name": "buildStatic throws inside a held-plate waiter",
+   "exp": "drop",
+   "ok": false,
+   "notes": [
+    "ROI zone1 vs old board = 109178,129409",
+    "ROI ztest vs healthy = 0,55",
+    "ROI ztest3 vs healthy = 0,754"
+   ],
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "mode": "new",
+   "guard": "ok",
+   "waiters": 3,
+   "zones": [
+    "zone1:DROP(static layer: vv fault in buildStatic)",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: zone zone1: could not load static layer: vv fault in buildStatic; this zone stays on the ol"
+   ]
+  },
+  {
+   "n": 3,
+   "tid": "ztest3",
+   "name": "buildStatic throws",
+   "exp": "drop",
+   "ok": false,
+   "notes": [
+    "ROI ztest vs healthy = 2,0",
+    "ROI ztest3 vs old board = 111810,130631"
+   ],
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "mode": "new",
+   "guard": "ok",
+   "waiters": 3,
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:DROP(static layer: vv fault in buildStatic)"
+   ],
+   "failed": null,
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: zone ztest3: could not load static layer: vv fault in buildStatic; this zone stays on the o"
+   ]
+  },
+  {
+   "n": 3,
+   "tid": "ztest3",
+   "name": "buildStatic: getContext null",
+   "exp": "drop",
+   "ok": false,
+   "notes": [
+    "ROI ztest vs healthy = 2,0",
+    "ROI ztest3 vs old board = 111810,130631"
+   ],
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "mode": "new",
+   "guard": "ok",
+   "waiters": 1,
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:DROP(static layer: Cannot read properties of null (read)"
+   ],
+   "failed": null,
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: zone ztest3: could not load static layer: Cannot read properties of null (reading 'drawImag"
+   ]
+  },
+  {
+   "n": 3,
+   "tid": "ztest3",
+   "name": "buildStatic: createImageBitmap throws",
+   "exp": "drop",
+   "ok": false,
+   "notes": [
+    "ROI ztest vs healthy = 2,0",
+    "ROI ztest3 vs old board = 111810,130631"
+   ],
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "mode": "new",
+   "guard": "ok",
+   "waiters": 0,
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:DROP(static layer: vv cib throw)"
+   ],
+   "failed": null,
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: zone ztest3: could not load static layer: vv cib throw; this zone stays on the old board (t"
+   ]
+  },
+  {
+   "n": 3,
+   "tid": "ztest3",
+   "name": "plate waiter throws (plate held 2.5 s)",
+   "exp": "drop",
+   "ok": false,
+   "notes": [
+    "ROI ztest vs healthy = 2,0",
+    "ROI ztest3 vs old board = 111810,130631"
+   ],
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "mode": "new",
+   "guard": "ok",
+   "waiters": 3,
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:DROP(assembly: vv fault in the waiter go)"
+   ],
+   "failed": null,
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: zone ztest3: could not load assembly: vv fault in the waiter go; this zone stays on the old"
+   ]
+  },
+  {
+   "n": 3,
+   "tid": "ztest3",
+   "name": "assembleZone throws inside a held-plate waiter",
+   "exp": "drop",
+   "ok": false,
+   "notes": [
+    "ROI ztest vs healthy = 2,0",
+    "ROI ztest3 vs old board = 111810,130631"
+   ],
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "mode": "new",
+   "guard": "ok",
+   "waiters": 3,
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:DROP(vv fault in assembleZone)"
+   ],
+   "failed": null,
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: zone ztest3: could not load vv fault in assembleZone; this zone stays on the old board (the"
+   ]
+  },
+  {
+   "n": 3,
+   "tid": "ztest3",
+   "name": "buildStatic throws inside a held-plate waiter",
+   "exp": "drop",
+   "ok": false,
+   "notes": [
+    "ROI ztest vs healthy = 2,0",
+    "ROI ztest3 vs old board = 111810,130631"
+   ],
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "mode": "new",
+   "guard": "ok",
+   "waiters": 3,
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:DROP(static layer: vv fault in buildStatic)"
+   ],
+   "failed": null,
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: zone ztest3: could not load static layer: vv fault in buildStatic; this zone stays on the o"
+   ]
+  },
+  {
+   "n": 3,
+   "tid": "ztest3",
+   "name": "control: held plate, no fault",
+   "exp": "ready",
+   "ok": true,
+   "notes": [],
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "mode": "new",
+   "guard": "ok",
+   "waiters": 3,
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "nonFinite": 0,
+   "errs": []
+  },
+  {
+   "n": 3,
+   "tid": "zone1",
+   "name": "buildSprites throws",
+   "exp": "closed",
+   "ok": false,
+   "notes": [
+    "ROI zone1 differs from the old board 108990,0",
+    "ROI ztest differs from the old board 108467,0",
+    "ROI ztest3 differs from the old board 111810,0"
+   ],
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "mode": "old",
+   "guard": "ok",
+   "waiters": 3,
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": "the global load steps (vv fault in buildSprites)",
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: could not load the global load steps (vv fault in buildSprites); staying on the old board"
+   ]
+  },
+  {
+   "n": 3,
+   "tid": "zone1",
+   "name": "sprites: createImageBitmap rejects",
+   "exp": "closed",
+   "ok": false,
+   "notes": [
+    "ROI zone1 differs from the old board 108990,0",
+    "ROI ztest differs from the old board 108467,0",
+    "ROI ztest3 differs from the old board 111810,0"
+   ],
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "mode": "old",
+   "guard": "ok",
+   "waiters": 3,
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": "sprites (sprite glow)",
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: createImageBitmap failed Error: vv cib reject",
+    "console: EnvWorld: could not load sprites (sprite glow); staying on the old board"
+   ]
+  },
+  {
+   "n": 3,
+   "tid": "zone1",
+   "name": "sprites: createImageBitmap throws",
+   "exp": "closed",
+   "ok": false,
+   "notes": [
+    "ROI zone1 differs from the old board 108990,0",
+    "ROI ztest differs from the old board 108467,0",
+    "ROI ztest3 differs from the old board 111810,0"
+   ],
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "mode": "old",
+   "guard": "ok",
+   "waiters": 3,
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": "the global load steps (vv cib throw)",
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: could not load the global load steps (vv cib throw); staying on the old board"
+   ]
+  },
+  {
+   "n": 3,
+   "tid": "zone1",
+   "name": "sprites: getContext null",
+   "exp": "closed",
+   "ok": false,
+   "notes": [
+    "ROI zone1 differs from the old board 108990,0",
+    "ROI ztest differs from the old board 108467,0",
+    "ROI ztest3 differs from the old board 111810,0"
+   ],
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "mode": "old",
+   "guard": "ok",
+   "waiters": 2,
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": "the global load steps (Cannot read properties of null (reading 'createRadialGradient'))",
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: could not load the global load steps (Cannot read properties of null (reading 'createRadial"
+   ]
+  },
+  {
+   "n": 3,
+   "tid": "zone1",
+   "name": "planAudit always throws",
+   "exp": "closed",
+   "ok": false,
+   "notes": [
+    "ROI zone1 differs from the old board 108990,0",
+    "ROI ztest differs from the old board 108467,0",
+    "ROI ztest3 differs from the old board 111810,0"
+   ],
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "mode": "old",
+   "guard": "ok",
+   "waiters": 3,
+   "zones": [
+    "zone1:DROP(planner audit: vv fault in planAudit)",
+    "ztest:DROP(planner audit: vv fault in planAudit)",
+    "ztest3:DROP(planner audit: vv fault in planAudit)"
+   ],
+   "failed": "no zone after the global checks (zone1: planner audit: vv fault in planAudit; ztest: planner audit: vv fault i",
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: zone ztest3: planner audit: vv fault in planAudit; this zone stays on the old board (the ot",
+    "console: EnvWorld: zone ztest: planner audit: vv fault in planAudit; this zone stays on the old board (the oth",
+    "console: EnvWorld: zone zone1: planner audit: vv fault in planAudit; this zone stays on the old board (the oth"
+   ]
+  },
+  {
+   "n": 3,
+   "tid": "zone1",
+   "name": "lanternGuard: lanternAlpha removed",
+   "exp": "ready",
+   "ok": true,
+   "notes": [],
+   "cbs": [
+    true
+   ],
+   "ready": true,
+   "mode": "new",
+   "guard": "DRIFT",
+   "waiters": 3,
+   "zones": [
+    "zone1:ready",
+    "ztest:ready",
+    "ztest3:ready"
+   ],
+   "failed": null,
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: LANTERN GUARD: boardxl.js no longer exports lanternAlpha; the lantern constants of the env "
+   ]
+  },
+  {
+   "n": 3,
+   "tid": "zone1",
+   "name": "lanternGuard: lanternAlpha throws",
+   "exp": "closed",
+   "ok": true,
+   "notes": [],
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "mode": "old",
+   "guard": "ERROR",
+   "waiters": 0,
+   "zones": [],
+   "failed": "the lantern guard (ERROR)",
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: LANTERN GUARD threw (vv); the env stays on the old board",
+    "console: EnvWorld: could not load the lantern guard (ERROR); staying on the old board"
+   ]
+  },
+  {
+   "n": 3,
+   "tid": "zone1",
+   "name": "createImageBitmap missing for the page",
+   "exp": "closed",
+   "ok": true,
+   "notes": [],
+   "cbs": [
+    false
+   ],
+   "ready": false,
+   "mode": "old",
+   "guard": "ok",
+   "waiters": 0,
+   "zones": [
+    "zone1:DROP(bitmaps: root.createImageBitmap is not a function)",
+    "ztest:DROP(bitmaps: root.createImageBitmap is not a function)",
+    "ztest3:DROP(bitmaps: root.createImageBitmap is not a function)"
+   ],
+   "failed": "no zone (zone1: bitmaps: root.createImageBitmap is not a function; ztest: bitmaps: root.createImageBitmap is n",
+   "nonFinite": 0,
+   "errs": [
+    "console: EnvWorld: zone ztest: could not load bitmaps: root.createImageBitmap is not a function; this zone sta",
+    "console: EnvWorld: zone ztest3: could not load bitmaps: root.createImageBitmap is not a function; this zone st",
+    "console: EnvWorld: zone zone1: could not load bitmaps: root.createImageBitmap is not a function; this zone sta"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,83 @@
+{
+  "frames": 465,
+  "method": "CDP sample delta attributed to nearest named project-layer ancestor; ms/frame averages, not additive P95s",
+  "ms_per_frame": {
+    "resident touch": 3.73,
+    "(program)": 3.195,
+    "pellets": 2.804,
+    "rope/sign": 2.179,
+    "cast asynchronous rim baking": 1.247,
+    "world lava/lanterns": 0.966,
+    "path lights": 0.679,
+    "cast display cache builds/maintenance": 0.664,
+    "unattributed/browser": 0.352,
+    "(idle)": 0.286,
+    "cast player (thief)": 0.27,
+    "cast legacy ghosts / ghost housekeeping": 0.217,
+    "HUD": 0.213,
+    "cast cyan/violet s41": 0.208,
+    "(garbage collector)": 0.183,
+    "cast other": 0.093,
+    "board plate/layout": 0.079,
+    "cast hunter (warden)": 0.042,
+    "update": 0.037
+  },
+  "sheet_inclusive_ms_per_frame": {
+    "cyan/turn/front": {
+      "ms": 0.002,
+      "calls": 0.024
+    },
+    "violet/turn/back": {
+      "ms": 0.001,
+      "calls": 0.037
+    },
+    "cyan/move/front": {
+      "ms": 0.046,
+      "calls": 0.551
+    },
+    "violet/move/back": {
+      "ms": 0.02,
+      "calls": 0.378
+    },
+    "cyan/move/side": {
+      "ms": 0.025,
+      "calls": 0.249
+    },
+    "cyan/turn/side": {
+      "ms": 0.002,
+      "calls": 0.015
+    },
+    "violet/move/side": {
+      "ms": 0.017,
+      "calls": 0.301
+    },
+    "violet/turn/side": {
+      "ms": 0.001,
+      "calls": 0.039
+    },
+    "violet/idle/back": {
+      "ms": 0.005,
+      "calls": 0.073
+    },
+    "violet/idle/side": {
+      "ms": 0.007,
+      "calls": 0.12
+    },
+    "cyan/idle/front": {
+      "ms": 0.005,
+      "calls": 0.067
+    },
+    "violet/move/front": {
+      "ms": 0.003,
+      "calls": 0.039
+    },
+    "violet/turn/front": {
+      "ms": 0.0,
+      "calls": 0.017
+    },
+    "cyan/idle/side": {
+      "ms": 0.007,
+      "calls": 0.099
+    }
+  }
+}

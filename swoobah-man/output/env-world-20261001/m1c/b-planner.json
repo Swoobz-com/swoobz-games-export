@@ -1,0 +1,526 @@
+{
+ "engineMd5": {
+  "v7": "1de0a4b955547f0001cafa998c887657",
+  "v7b": "2779e7d626fb8c09b074161b9c5362b2"
+ },
+ "windowMs": 86400000,
+ "gapMs": 1000,
+ "configs": {
+  "drift": {
+   "ztestEvent": {
+    "periodMs": 10700,
+    "jitterMs": 900,
+    "firstMs": 4100
+   },
+   "v7": {
+    "census": {
+     "ready": true,
+     "planner": {
+      "events": 2,
+      "scan": 96,
+      "minGapMs": 44,
+      "pair": [
+       "ztest/EZ",
+       "zone1/E1",
+       914961
+      ],
+      "minAllowedMs": 1000
+     },
+     "zones": [
+      {
+       "id": "zone1",
+       "ready": true,
+       "failed": null,
+       "events": [
+        {
+         "id": "E1",
+         "firstMs": 2300,
+         "periodMs": 9600,
+         "maxTotal": 4024
+        }
+       ]
+      },
+      {
+       "id": "ztest",
+       "ready": true,
+       "failed": null,
+       "events": [
+        {
+         "id": "EZ",
+         "firstMs": 5800,
+         "periodMs": 10700,
+         "maxTotal": 4024
+        }
+       ]
+      }
+     ]
+    },
+    "eventAt": null,
+    "errors": [],
+    "zone1Events": 9002,
+    "ztestEvents": 8077,
+    "ztestSkipped": 0,
+    "ztestShifted": 0,
+    "ztestMinSelfGapMs": 8913,
+    "zone1MinSelfGapMs": 7813,
+    "cross": {
+     "nearCollisions": 1728,
+     "byStart": 1624,
+     "byPop": 1652,
+     "minCrossStartGapMs": 1,
+     "minCrossPopGapMs": 0,
+     "examples": [
+      {
+       "zone1Start": 60343,
+       "ztestStart": 59899,
+       "startGap": 444,
+       "popGap": 614
+      },
+      {
+       "zone1Start": 69834,
+       "ztestStart": 70443,
+       "startGap": 609,
+       "popGap": 589
+      },
+      {
+       "zone1Start": 155649,
+       "ztestStart": 156003,
+       "startGap": 354,
+       "popGap": 254
+      }
+     ]
+    }
+   },
+   "v7b": {
+    "census": {
+     "ready": true,
+     "planner": {
+      "gate": "hard",
+      "events": 2,
+      "scan": 96,
+      "minGapMs": 1004,
+      "minPopGapMs": 1001,
+      "pair": [
+       "ztest/EZ",
+       "zone1/E1",
+       68831
+      ],
+      "minAllowedMs": 1000,
+      "shiftedInScan": 27,
+      "rejectedInScan": 0,
+      "starved": []
+     },
+     "zones": [
+      {
+       "id": "zone1",
+       "ready": true,
+       "failed": null,
+       "events": [
+        {
+         "id": "E1",
+         "firstMs": 2300,
+         "periodMs": 9600,
+         "maxTotal": 4024
+        }
+       ],
+       "planner": [
+        {
+         "id": "E1",
+         "salt": 0,
+         "shiftMax": 1888,
+         "prior": 0
+        }
+       ]
+      },
+      {
+       "id": "ztest",
+       "ready": true,
+       "failed": null,
+       "events": [
+        {
+         "id": "EZ",
+         "firstMs": 5800,
+         "periodMs": 10700,
+         "maxTotal": 4024
+        }
+       ],
+       "planner": [
+        {
+         "id": "EZ",
+         "salt": 27655,
+         "shiftMax": 2000,
+         "prior": 1
+        }
+       ]
+      }
+     ]
+    },
+    "eventAt": {
+     "planned": 800,
+     "wrong": 0,
+     "skippedChecked": 0,
+     "skippedDrawn": 0,
+     "wrongExamples": []
+    },
+    "errors": [],
+    "zone1Events": 9002,
+    "ztestEvents": 8077,
+    "ztestSkipped": 0,
+    "ztestShifted": 1767,
+    "ztestMinSelfGapMs": 7316,
+    "zone1MinSelfGapMs": 7813,
+    "cross": {
+     "nearCollisions": 0,
+     "byStart": 0,
+     "byPop": 0,
+     "minCrossStartGapMs": 1000,
+     "minCrossPopGapMs": 1000,
+     "examples": []
+    }
+   },
+   "zone1StartsV7vsV7b": {
+    "compared": 9002,
+    "differ": 0
+   },
+   "PASS": true
+  },
+  "samePeriod": {
+   "ztestEvent": {
+    "periodMs": 9600,
+    "jitterMs": 900,
+    "firstMs": 4100
+   },
+   "v7": {
+    "census": {
+     "ready": true,
+     "planner": {
+      "events": 2,
+      "scan": 96,
+      "minGapMs": 3500,
+      "pair": [
+       "zone1/E1",
+       "ztest/EZ",
+       2872
+      ],
+      "minAllowedMs": 1000
+     },
+     "zones": [
+      {
+       "id": "zone1",
+       "ready": true,
+       "failed": null,
+       "events": [
+        {
+         "id": "E1",
+         "firstMs": 2300,
+         "periodMs": 9600,
+         "maxTotal": 4024
+        }
+       ]
+      },
+      {
+       "id": "ztest",
+       "ready": true,
+       "failed": null,
+       "events": [
+        {
+         "id": "EZ",
+         "firstMs": 5800,
+         "periodMs": 9600,
+         "maxTotal": 4024
+        }
+       ]
+      }
+     ]
+    },
+    "eventAt": null,
+    "errors": [],
+    "zone1Events": 9002,
+    "ztestEvents": 9002,
+    "ztestSkipped": 0,
+    "ztestShifted": 0,
+    "ztestMinSelfGapMs": 7813,
+    "zone1MinSelfGapMs": 7813,
+    "cross": {
+     "nearCollisions": 0,
+     "byStart": 0,
+     "byPop": 0,
+     "minCrossStartGapMs": 3500,
+     "minCrossPopGapMs": 3500,
+     "examples": []
+    }
+   },
+   "v7b": {
+    "census": {
+     "ready": true,
+     "planner": {
+      "gate": "hard",
+      "events": 2,
+      "scan": 96,
+      "minGapMs": 1904,
+      "minPopGapMs": 1904,
+      "pair": [
+       "zone1/E1",
+       "ztest/EZ",
+       588798
+      ],
+      "minAllowedMs": 1000,
+      "shiftedInScan": 0,
+      "rejectedInScan": 0,
+      "starved": []
+     },
+     "zones": [
+      {
+       "id": "zone1",
+       "ready": true,
+       "failed": null,
+       "events": [
+        {
+         "id": "E1",
+         "firstMs": 2300,
+         "periodMs": 9600,
+         "maxTotal": 4024
+        }
+       ],
+       "planner": [
+        {
+         "id": "E1",
+         "salt": 0,
+         "shiftMax": 1888,
+         "prior": 0
+        }
+       ]
+      },
+      {
+       "id": "ztest",
+       "ready": true,
+       "failed": null,
+       "events": [
+        {
+         "id": "EZ",
+         "firstMs": 5800,
+         "periodMs": 9600,
+         "maxTotal": 4024
+        }
+       ],
+       "planner": [
+        {
+         "id": "EZ",
+         "salt": 27655,
+         "shiftMax": 1888,
+         "prior": 1
+        }
+       ]
+      }
+     ]
+    },
+    "eventAt": {
+     "planned": 800,
+     "wrong": 0,
+     "skippedChecked": 0,
+     "skippedDrawn": 0,
+     "wrongExamples": []
+    },
+    "errors": [],
+    "zone1Events": 9002,
+    "ztestEvents": 9002,
+    "ztestSkipped": 0,
+    "ztestShifted": 0,
+    "ztestMinSelfGapMs": 7849,
+    "zone1MinSelfGapMs": 7813,
+    "cross": {
+     "nearCollisions": 0,
+     "byStart": 0,
+     "byPop": 0,
+     "minCrossStartGapMs": 1715,
+     "minCrossPopGapMs": 1715,
+     "examples": []
+    }
+   },
+   "zone1StartsV7vsV7b": {
+    "compared": 9002,
+    "differ": 0
+   },
+   "PASS": true
+  },
+  "noSlack": {
+   "ztestEvent": {
+    "periodMs": 5824,
+    "jitterMs": 900,
+    "firstMs": 4100
+   },
+   "v7": {
+    "census": {
+     "ready": true,
+     "planner": {
+      "events": 2,
+      "scan": 96,
+      "minGapMs": 88,
+      "pair": [
+       "zone1/E1",
+       "ztest/EZ",
+       290198
+      ],
+      "minAllowedMs": 1000
+     },
+     "zones": [
+      {
+       "id": "zone1",
+       "ready": true,
+       "failed": null,
+       "events": [
+        {
+         "id": "E1",
+         "firstMs": 2300,
+         "periodMs": 9600,
+         "maxTotal": 4024
+        }
+       ]
+      },
+      {
+       "id": "ztest",
+       "ready": true,
+       "failed": null,
+       "events": [
+        {
+         "id": "EZ",
+         "firstMs": 5800,
+         "periodMs": 5824,
+         "maxTotal": 4024
+        }
+       ]
+      }
+     ]
+    },
+    "eventAt": null,
+    "errors": [],
+    "zone1Events": 9002,
+    "ztestEvents": 14838,
+    "ztestSkipped": 0,
+    "ztestShifted": 0,
+    "ztestMinSelfGapMs": 4037,
+    "zone1MinSelfGapMs": 7813,
+    "cross": {
+     "nearCollisions": 3195,
+     "byStart": 3018,
+     "byPop": 3033,
+     "minCrossStartGapMs": 0,
+     "minCrossPopGapMs": 0,
+     "examples": [
+      {
+       "zone1Start": 12076,
+       "ztestStart": 11800,
+       "startGap": 276,
+       "popGap": 276
+      },
+      {
+       "zone1Start": 69834,
+       "ztestStart": 70720,
+       "startGap": 886,
+       "popGap": 936
+      },
+      {
+       "zone1Start": 87839,
+       "ztestStart": 87739,
+       "startGap": 100,
+       "popGap": 200
+      }
+     ]
+    }
+   },
+   "v7b": {
+    "census": {
+     "ready": true,
+     "planner": {
+      "gate": "hard",
+      "events": 2,
+      "scan": 96,
+      "minGapMs": 1071,
+      "minPopGapMs": 1051,
+      "pair": [
+       "zone1/E1",
+       "ztest/EZ",
+       406273
+      ],
+      "minAllowedMs": 1000,
+      "shiftedInScan": 0,
+      "rejectedInScan": 21,
+      "starved": []
+     },
+     "zones": [
+      {
+       "id": "zone1",
+       "ready": true,
+       "failed": null,
+       "events": [
+        {
+         "id": "E1",
+         "firstMs": 2300,
+         "periodMs": 9600,
+         "maxTotal": 4024
+        }
+       ],
+       "planner": [
+        {
+         "id": "E1",
+         "salt": 0,
+         "shiftMax": 1888,
+         "prior": 0
+        }
+       ]
+      },
+      {
+       "id": "ztest",
+       "ready": true,
+       "failed": null,
+       "events": [
+        {
+         "id": "EZ",
+         "firstMs": 5800,
+         "periodMs": 5824,
+         "maxTotal": 4024
+        }
+       ],
+       "planner": [
+        {
+         "id": "EZ",
+         "salt": 27655,
+         "shiftMax": 0,
+         "prior": 1
+        }
+       ]
+      }
+     ]
+    },
+    "eventAt": {
+     "planned": 721,
+     "wrong": 0,
+     "skippedChecked": 79,
+     "skippedDrawn": 0,
+     "wrongExamples": []
+    },
+    "errors": [],
+    "zone1Events": 9002,
+    "ztestEvents": 14838,
+    "ztestSkipped": 3260,
+    "ztestShifted": 0,
+    "ztestMinSelfGapMs": 4058,
+    "zone1MinSelfGapMs": 7813,
+    "cross": {
+     "nearCollisions": 0,
+     "byStart": 0,
+     "byPop": 0,
+     "minCrossStartGapMs": 1001,
+     "minCrossPopGapMs": 1001,
+     "examples": []
+    }
+   },
+   "zone1StartsV7vsV7b": {
+    "compared": 9002,
+    "differ": 0
+   },
+   "PASS": true
+  }
+ },
+ "PASS": true
+}

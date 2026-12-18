@@ -1,0 +1,21 @@
+{
+  "translated_control_pixels": 3,
+  "measured_contour_pctH": 0.6666666666666666,
+  "threshold": 0.5,
+  "result": "FAIL",
+  "rigid_track_control": {
+    "phase_ms": 0,
+    "amplitude_ratio": 1,
+    "required_independence": "abs(phase)>10ms OR abs(ratio-1)>0.01",
+    "independent": false
+  },
+  "period_control": {
+    "true_seconds": 2.1,
+    "allowed_seconds": [
+      1.55,
+      1.85
+    ],
+    "result": "FAIL",
+    "measured_seconds": 2.100001343055993
+  }
+}

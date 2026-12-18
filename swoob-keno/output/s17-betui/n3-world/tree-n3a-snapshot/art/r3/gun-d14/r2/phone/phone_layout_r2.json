@@ -1,0 +1,122 @@
+{
+ "viewport_css": [
+  412.0,
+  915.0
+ ],
+ "dpr": 2.6262,
+ "plate": "r2/phone/bastion_bl_r2.png",
+ "plate_px": [
+  540,
+  506
+ ],
+ "backdrop_rect": [
+  0,
+  1030,
+  540,
+  1536
+ ],
+ "gun_group": {
+  "rotation_deg": -15.0,
+  "pivot_bastion_local": [
+   284.0,
+   251.5
+  ],
+  "mouth_bastion_local": [
+   305.8,
+   80.3
+  ],
+  "barrel_axis_after_rot": [
+   0.6487,
+   -0.761
+  ],
+  "aim_deg": -49.6,
+  "layers_bastion_local": {
+   "shadow_bl": [
+    102,
+    78
+   ],
+   "carriage_bl": [
+    127,
+    95
+   ],
+   "barrel_bl (r2)": [
+    144,
+    71
+   ],
+   "occluder_bl (static, not rotated)": [
+    130,
+    202
+   ],
+   "occluder_phone (static, not rotated; REPLACES occluder_bl on phone)": [
+    114,
+    201
+   ]
+  }
+ },
+ "mock_removed_px": 151614,
+ "variants": {
+  "bastion030": {
+   "scale": 0.3,
+   "css_size": [
+    162.0,
+    151.8
+   ],
+   "css_left": -16.48,
+   "css_top": 790.65,
+   "right_edge_pct_vw": 35.3,
+   "top_edge_pct_vh": 86.4,
+   "muzzle_css": [
+    75.3,
+    814.7
+   ],
+   "muzzle_pct": [
+    18.3,
+    89.0
+   ],
+   "aim_deg": -49.6
+  },
+  "bastion024": {
+   "scale": 0.24,
+   "css_size": [
+    129.6,
+    121.4
+   ],
+   "css_left": -16.48,
+   "css_top": 821.01,
+   "right_edge_pct_vw": 27.5,
+   "top_edge_pct_vh": 89.7,
+   "muzzle_css": [
+    56.9,
+    840.3
+   ],
+   "muzzle_pct": [
+    13.8,
+    91.8
+   ],
+   "aim_deg": -49.6
+  },
+  "offscreen": {
+   "bastion": null,
+   "muzzle_mouth_css": [
+    0.0,
+    805.2
+   ],
+   "muzzle_frames": "F1 (83 ms) -> F2 (167 ms)",
+   "aim_deg": -49.6,
+   "plate_scale": 0.3
+  }
+ },
+ "occluder_phone": {
+  "plate": "r2/phone/occluder_phone.png",
+  "offset_bastion_local": [
+   114,
+   201
+  ],
+  "plate_px": [
+   265,
+   164
+  ],
+  "static": true,
+  "note": "v2fix2 2026-09-23: phone only; desktop keeps occluder_bl/occluder_br. Same slot and draw order as occluder_bl (above carriage + barrel, below muzzle)."
+ }
+}

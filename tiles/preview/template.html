@@ -1,0 +1,191 @@
+<title>Swoobz Lobby Tiles</title>
+<meta name="description" content="Casino-lobby tiles voor de Swoobz games, met en zonder naam: de vijf platform-Originals in Tim's richting, plus de overige games.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+/* Layout: a dim casino-lobby floor — sticky control bar, then a dense square-tile grid; a tile opens a detail sheet with both versions side by side. Deliberately single dark look (it previews a dark lobby). */
+:root {
+  --floor: #120f17;
+  --panel: #1d1925;
+  --panel-2: #272130;
+  --line: #3a3245;
+  --ink: #f4efe7;
+  --muted: #a99fb6;
+  --gold: #f2b544;
+  --gold-ink: #1a1306;
+  --display: "Bricolage Grotesque", "Arial Black", system-ui, sans-serif;
+  --body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --tile-min: 220px;
+  color-scheme: dark;
+}
+html { background: var(--floor); }
+body { background: var(--floor); color: var(--ink); font: 15px/1.5 var(--body); }
+.wrap { max-width: 1320px; margin: 0 auto; padding-inline: 20px; padding-block: 28px 64px; }
+
+header.top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 32px; }
+h1 { font: 800 clamp(30px, 5vw, 48px)/1 var(--display); letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
+h1 span { color: var(--gold); }
+.sub { color: var(--muted); margin: 8px 0 0; max-width: 62ch; }
+.sub b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; margin-top: 22px; padding-block: 12px; background: color-mix(in srgb, var(--floor) 88%, transparent); backdrop-filter: blur(8px); display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; border-bottom: 1px solid var(--line); }
+.seg { display: inline-flex; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+.seg button { font: 600 13px/1 var(--body); color: var(--muted); background: none; border: 0; border-radius: 999px; padding: 9px 14px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--gold); color: var(--gold-ink); }
+.seg button:focus-visible, .tile:focus-visible, .close:focus-visible, details summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.hint { color: var(--muted); font-size: 13px; }
+
+.set-head { margin-top: 34px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.set-head h2 { font: 800 clamp(20px, 3vw, 26px)/1.1 var(--display); margin: 0; }
+.set-head p { margin: 0; color: var(--muted); font-size: 14px; max-width: 70ch; }
+.grid.wide { --tile-min: 380px; }
+body.dense .grid.wide { --tile-min: 220px; }
+.grid { margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(var(--tile-min), 100%), 1fr)); gap: 18px; }
+body.dense { --tile-min: 128px; }
+body.dense .grid { gap: 10px; }
+body.dense .meta { display: none; }
+
+.tile { all: unset; cursor: pointer; display: grid; gap: 10px; min-width: 0; }
+.art { position: relative; aspect-ratio: var(--ratio, 1); max-width: 100%; border-radius: 14px; overflow: hidden; background: var(--panel-2); box-shadow: 0 10px 30px -14px #000; transition: transform .25s ease, box-shadow .25s ease; }
+.art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .3s ease; }
+.art img.alt { opacity: 0; }
+body.mode-none .art img.main { opacity: 0; }
+body.mode-none .art img.alt { opacity: 1; }
+@media (hover: hover) {
+  .tile:hover .art { transform: translateY(-3px); box-shadow: 0 18px 36px -14px #000, 0 0 0 2px var(--gold); }
+}
+.meta { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0; }
+.meta strong { font: 600 15px/1.2 var(--display); letter-spacing: 0.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.meta code { font: 11px/1 var(--mono); color: var(--muted); white-space: nowrap; }
+
+/* detail sheet */
+dialog { width: min(1100px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 0; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); color: var(--ink); }
+dialog::backdrop { background: rgb(8 6 12 / .78); }
+.sheet { padding: 22px; display: grid; gap: 18px; }
+.sheet-head { display: flex; justify-content: space-between; align-items: start; gap: 16px; }
+.sheet h2 { font: 800 clamp(24px, 4vw, 34px)/1.05 var(--display); margin: 0; text-wrap: balance; }
+.sheet .folder { font: 12px/1.4 var(--mono); color: var(--muted); margin-top: 6px; overflow-wrap: anywhere; }
+.close { font: 600 14px/1 var(--body); color: var(--ink); background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px; padding: 9px 14px; cursor: pointer; flex-shrink: 0; }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 14px; }
+.pair figure { margin: 0; display: grid; gap: 6px; min-width: 0; }
+.pair img { width: 100%; aspect-ratio: var(--ratio, 1); object-fit: cover; border-radius: 12px; display: block; }
+.pair figcaption { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.facts { display: grid; gap: 10px; max-width: 75ch; }
+.facts p { margin: 0; }
+.facts .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.09em; color: var(--gold); display: block; margin-bottom: 2px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.chips li { font-size: 12px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; }
+details { background: var(--floor); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+details summary { cursor: pointer; font-weight: 600; }
+details pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 12.5px/1.55 var(--mono); color: var(--muted); margin: 10px 0 0; }
+.tech { font: 12px/1.5 var(--mono); color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Swoobz <span>Lobby</span> Tiles</h1>
+      <p class="sub"><b id="count-games">0</b> games · <b id="count-tiles">0</b> tiles. Klik op een tile voor beide versies, het thema en de gebruikte prompt.</p>
+    </div>
+  </header>
+
+  <div class="bar" role="toolbar" aria-label="Weergave">
+    <div class="seg" role="group" aria-label="Versie">
+      <button id="mode-name" type="button" aria-pressed="true">Met naam</button>
+      <button id="mode-none" type="button" aria-pressed="false">Zonder naam</button>
+    </div>
+    <div class="seg" role="group" aria-label="Grootte">
+      <button id="size-big" type="button" aria-pressed="true">Groot</button>
+      <button id="size-dense" type="button" aria-pressed="false">Lobby-dichtheid</button>
+    </div>
+    <span class="hint" id="hint">Lobby-dichtheid toont de tiles zo klein als in een echte casino-lobby.</span>
+  </div>
+
+  <main>
+    <section aria-labelledby="h-keuzes">
+      <div class="set-head"><h2 id="h-keuzes">Jouw keuzes</h2><p>De concepten die je koos, met de gevraagde aanpassingen.</p></div>
+      <div class="grid wide" id="grid-keuzes" style="--ratio: 16 / 9"></div>
+    </section>
+    <section aria-labelledby="h-platform">
+      <div class="set-head"><h2 id="h-platform">In Tim's richting</h2><p>De vijf Originals zoals ze in Swoobz-com/swoobz staan, plus Standoff en Automat, in de stijl van Tim's refreftiles. 16:9, het formaat van de GameCard (1280×720). Vault, Strikeline en Abyss Line hebben twee takes.</p></div>
+      <div class="grid wide" id="grid-platform" style="--ratio: 16 / 9"></div>
+    </section>
+    <section aria-labelledby="h-concepts">
+      <div class="set-head"><h2 id="h-concepts">Concepten</h2><p>Drie andere ideeën per game, in dezelfde stijl. Per game: 1, 2, 3 op een rij.</p></div>
+      <div class="grid wide" id="grid-concepts" style="--ratio: 16 / 9"></div>
+    </section>
+    <section aria-labelledby="h-other">
+      <div class="set-head"><h2 id="h-other">Overige games</h2><p>Eerste ronde, vierkant 1:1, nog in de oude stijl.</p></div>
+      <div class="grid" id="grid-other"></div>
+    </section>
+  </main>
+</div>
+
+<dialog id="sheet" aria-labelledby="sheet-title">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div>
+        <h2 id="sheet-title"></h2>
+        <div class="folder" id="sheet-folder"></div>
+      </div>
+      <button class="close" id="close" type="button">Sluiten</button>
+    </div>
+    <div class="pair">
+      <figure><img id="img-name" alt=""><figcaption>Met naam</figcaption></figure>
+      <figure><img id="img-none" alt=""><figcaption>Zonder naam</figcaption></figure>
+    </div>
+    <div class="facts">
+      <p><span class="lbl">Waar de game over gaat</span><span id="sheet-theme"></span></p>
+      <div><span class="lbl">Herkenbare elementen</span><ul class="chips" id="sheet-elements"></ul></div>
+      <details><summary>Beeldprompt (zonder naam)</summary><pre id="sheet-prompt"></pre></details>
+      <details><summary>Titelstijl (met naam)</summary><pre id="sheet-title-style"></pre></details>
+      <p class="tech" id="sheet-tech"></p>
+    </div>
+  </div>
+</dialog>
+
+<script>
+const GAMES = /*DATA*/[];
+const $ = (id) => document.getElementById(id);
+$('count-games').textContent = GAMES.length;
+$('count-tiles').textContent = GAMES.length * 2;
+
+for (const g of GAMES) {
+  const b = document.createElement('button');
+  b.className = 'tile';
+  b.type = 'button';
+  b.setAttribute('aria-label', `${g.name} openen`);
+  b.innerHTML = `<div class="art"><img class="main" loading="lazy" src="img/${g.key}-with-name.webp" alt="${g.name} tile met naam"><img class="alt" loading="lazy" src="img/${g.key}-no-name.webp" alt="${g.name} tile zonder naam"></div><div class="meta"><strong></strong><code></code></div>`;
+  b.querySelector('strong').textContent = g.name;
+  b.querySelector('code').textContent = g.slug;
+  b.addEventListener('click', () => openSheet(g));
+  $(`grid-${g.set}`).appendChild(b);
+}
+
+function setPressed(onId, offId) { $(onId).setAttribute('aria-pressed', 'true'); $(offId).setAttribute('aria-pressed', 'false'); }
+$('mode-name').addEventListener('click', () => { document.body.classList.remove('mode-none'); setPressed('mode-name', 'mode-none'); });
+$('mode-none').addEventListener('click', () => { document.body.classList.add('mode-none'); setPressed('mode-none', 'mode-name'); });
+$('size-big').addEventListener('click', () => { document.body.classList.remove('dense'); setPressed('size-big', 'size-dense'); });
+$('size-dense').addEventListener('click', () => { document.body.classList.add('dense'); setPressed('size-dense', 'size-big'); });
+
+const sheet = $('sheet');
+function openSheet(g) {
+  $('sheet-title').textContent = g.name;
+  $('sheet-folder').textContent = g.folder;
+  sheet.style.setProperty('--ratio', g.ratio.replace(':', ' / '));
+  $('img-name').src = `img/${g.key}-with-name.webp`; $('img-name').alt = `${g.name} met naam`;
+  $('img-none').src = `img/${g.key}-no-name.webp`; $('img-none').alt = `${g.name} zonder naam`;
+  $('sheet-theme').textContent = g.theme;
+  const ul = $('sheet-elements'); ul.replaceChildren();
+  for (const e of g.elements) { const li = document.createElement('li'); li.textContent = e; ul.appendChild(li); }
+  $('sheet-prompt').textContent = g.prompt;
+  $('sheet-title-style').textContent = g.title_style;
+  $('sheet-tech').textContent = `${g.ratio} · scène: ${g.model_scene} · titel: ${g.model_title} · seed ${g.seed}`;
+  if (typeof sheet.showModal === 'function') sheet.showModal(); else sheet.setAttribute('open', '');
+}
+$('close').addEventListener('click', () => sheet.close());
+sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); });
+</script>

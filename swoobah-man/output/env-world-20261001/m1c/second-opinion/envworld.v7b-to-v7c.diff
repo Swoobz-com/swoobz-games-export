@@ -1,0 +1,151 @@
+--- envworld.v7b-60f48e42.js	2026-11-07 04:48:03.758025600 +0100
++++ envworld.v7c-2779e7d6.js	2026-11-07 05:04:01.232683800 +0100
+@@ -39,6 +39,9 @@
+  * v7b (M1b, closing the M1 second opinion): every manifest field the engine reads is range-checked before the zone's images load (validateManifest, the RANGE_* consts); the global load steps (transient
+  * window, planner) run per zone and drop only the offending zone; the event planner is a hard gate (plannedStart: zone-aware jitter, shift or skip, never two eruptions within 1 s); vents carry laneAlpha;
+  * each zone's cache build margin covers its measured reach (zoneReach). Zone 1 draws exactly what v7 drew.
++ *
++ * v7c (M1c, closing the M1b verifier round): the pool wave phases are range-checked (RANGE_PHASE_RAD), every list has a length cap (MAX_*), pool bubbles are range-checked against the zone box and
++ * counted in zoneReach, the planner audit is inside the per-zone guard, and an event the planner skips in more than PLANNER_SKIP_WARN_SHARE of its scanned windows logs one warning. Zone 1 draws exactly what v7b drew.
+  */
+ (function (root) {
+   'use strict';
+@@ -151,6 +154,10 @@
+   var RANGE_SHEET_COUNT = [1, 240], RANGE_SPRITE_PX = [1, 1024];       /* frames per baked sequence (memory: 240 x a 72 px frame); a ring frame's w / h */
+   var RANGE_ALPHA = [0, 1];           /* every globalAlpha-like weight (vent glowAlpha, vent laneAlpha, a flash spot's weight): canvas ignores a value > 1, so the light would jump instead of saturating */
+   var RANGE_PHASE_MS = [0, 600000];   /* phase offsets (vent / pool phaseMs, bubble off): ten minutes exceeds every period here and keeps float precision; negative phases are not used */
++  var RANGE_PHASE_RAD = [-1e6, 1e6];  /* wave phase offsets in radians (pool rows / cols ph, phx, phy): wave() feeds ph x 1.7 to sin(); 1.8e308 x 1.7 overflows to Infinity -> NaN reaches drawImage. A phase only matters modulo 2 pi, 1e6 rad keeps sin() accurate to ~1e-10 and the product finite */
++  var MAX_LAYERS = 120, MAX_POOLS = 8, MAX_VENTS = 16, MAX_EVENTS = 12, MAX_BUBBLES = 64;   /* list-length caps per zone (per pool for bubbles); over the cap the zone is dropped whole. Zone 1 has 30 layers, 2 pools, 1 vent, 1 event, 1-2 bubbles per pool; each cap is >= 4x that: layers = one decoded bitmap each (the phone memory budget is still open), pools = one flow canvas each, vents = one steam canvas each, events = the planner load cost grows ~E^2.2 (measured 224 ms at 16, 857 ms at 32), bubbles = a loop in every frame (20,000 measured p95 63 ms) */
++  var BUBBLE_REACH_PAD_PX = 11;        /* a bubble can paint this far past bubbleMaxR x 1.9 (its ripple at the end of the pop): jitter +-8 plate px + about 3 px of stroke and anti-alias */
++  var PLANNER_SKIP_WARN_SHARE = 0.25;  /* the planner skips an eruption it cannot place; an event that loses more than this share of its scanned windows is starved and logs one warning (measured: zone 1 skips 0 %, a sane second zone 0-7 %) */
+   var RANGE_EV_FIRST_MS = [0, 600000], RANGE_EV_OFFSET_MS = [-600000, 600000], RANGE_EV_PERIOD_MS = [2000, 600000];   /* event schedule (first start >= 0 after the offset; a period shorter than 2 s cannot hold one run plus rest) */
+   var RANGE_EV_JITTER_MS = [0, 300000];    /* jitter is a +- half-width, so it is >= 0 (minor 3: a negative one passed the rest check and broke the eventAt +-1 search); its upper bound is the rest check: period - 2 x jitter >= the longest run */
+   var RANGE_SIG_N = [1, 12], RANGE_SIG_LEAN = [-45, 45], RANGE_SIG_SWELL = [1, 5000], RANGE_SIG_STAG = [0, 500];   /* signature: sparks per eruption, lean deg (tan stays finite), dome swell ms, launch stagger ms */
+@@ -314,12 +321,15 @@
+   function isId(v) { return typeof v === 'string' && v.length > 0 && v.indexOf(':') < 0; }
+   function xy(o, what) { inR(o.x, RANGE_X, what + '.x'); inR(o.y, RANGE_Y, what + '.y'); }
+   function listOf(man, k) { if (man[k] === undefined) return []; if (!Array.isArray(man[k])) bad(k + ' must be a list'); return man[k]; }
++  function capLen(list, max, what) { if (list.length > max) bad(what + ' has ' + list.length + ' entries (max ' + max + ')'); }
++  function inBox(o, bx, what) { if (!(o.x >= bx[0] && o.x <= bx[2] && o.y >= bx[1] && o.y <= bx[3])) bad(what + ' lies outside the zone box ' + JSON.stringify(bx)); }
+   function uniq(list, what) { var seen = {}; list.forEach(function (o, i) { if (!o || typeof o !== 'object' || !isId(o.id)) bad(what + '[' + i + '].id'); if (seen[o.id]) bad(what + ' id ' + o.id + ' repeats'); seen[o.id] = 1; }); return seen; }
+   function validateManifest(man, zid) {
+     if (man.version !== undefined && man.version !== 1) bad('version ' + JSON.stringify(man.version));
+     if (man.zone !== undefined && man.zone !== zid) bad('zone ' + JSON.stringify(man.zone) + ' is not the index id ' + zid);
+     if (man.box !== undefined) { if (!numArr(man.box, 4) || !(man.box[0] < man.box[2] && man.box[1] < man.box[3])) bad('box'); xy({ x: man.box[0], y: man.box[1] }, 'box'); xy({ x: man.box[2], y: man.box[3] }, 'box'); }
+     var pa = listOf(man, 'cleanPatches'), ma = listOf(man, 'masks'), la = listOf(man, 'layers'), va = listOf(man, 'vents'), ea = listOf(man, 'events'), po = listOf(man, 'pools');
++    capLen(la, MAX_LAYERS, 'layers'); capLen(po, MAX_POOLS, 'pools'); capLen(va, MAX_VENTS, 'vents'); capLen(ea, MAX_EVENTS, 'events');       /* M1c minor 4 */
+     uniq(pa, 'cleanPatches'); pa.forEach(function (p) { var w = 'patch ' + p.id; if (typeof p.file !== 'string' || !p.file) bad(w + '.file'); xy(p, w); });
+     var maskIds = uniq(ma, 'masks'), lava = {};
+     ma.forEach(function (m) {
+@@ -401,12 +411,14 @@
+         var o = c[q[0]], wq = w + '.' + q[0]; if (!o || typeof o !== 'object') bad(wq);
+         inR(o.lam, RANGE_FLOW_LAM, wq + '.lam'); inR(o[q[1]], RANGE_FLOW_LAM, wq + '.' + q[1]); inR(o.per, RANGE_FLOW_PER, wq + '.per'); inR(o[q[2]], RANGE_FLOW_PER, wq + '.' + q[2]);
+         if (o.dir !== 1 && o.dir !== -1) bad(wq + '.dir must be 1 or -1');
+-        ['ax', 'ay', 'ph', 'phx', 'phy'].forEach(function (k) { if (o[k] !== undefined && !isNum(o[k])) bad(wq + '.' + k); });
++        ['ax', 'ay'].forEach(function (k) { if (o[k] !== undefined && !isNum(o[k])) bad(wq + '.' + k); });
++        ['ph', 'phx', 'phy'].forEach(function (k) { optR(o, k, RANGE_PHASE_RAD, wq); });       /* M1c major: finite-but-huge phases overflowed in wave() */
+       });
+       ['ax', 'ay'].forEach(function (k) { var s = Math.abs(num(c.rows[k], 0)) + Math.abs(num(c.cols[k], 0)); if (!(s <= LANE_DILATE_PX)) bad(w + ': |rows.' + k + '| + |cols.' + k + '| = ' + s + ' exceeds the lane cut (' + LANE_DILATE_PX + ' px)'); });
+       inR(c.bubblePeriod, RANGE_BUBBLE_PERIOD_MS, w + '.bubblePeriod'); inR(c.bubbleMaxR, RANGE_BUBBLE_R, w + '.bubbleMaxR');
+       if (!Array.isArray(c.bubbles)) bad(w + '.bubbles');
+-      c.bubbles.forEach(function (b, i) { var wb = w + '.bubbles[' + i + ']'; if (!b) bad(wb); xy(b, wb); inR(b.off, RANGE_PHASE_MS, wb + '.off'); });
++      capLen(c.bubbles, MAX_BUBBLES, w + '.bubbles');
++      c.bubbles.forEach(function (b, i) { var wb = w + '.bubbles[' + i + ']'; if (!b) bad(wb); xy(b, wb); if (man.box !== undefined) inBox(b, man.box, wb); inR(b.off, RANGE_PHASE_MS, wb + '.off'); });       /* M1c minor 3: against the zone box (without a box: after assembly, against the derived one) */
+     });
+     Object.keys(lava).forEach(function (id) { if (!po.some(function (c) { return c && c.id === id; })) bad('lava mask ' + id + ' has no pools[] entry'); });
+     return maskIds;
+@@ -560,21 +572,44 @@
+   /* plan every zone in order, then the audit re-measures the first PLANNER_SCAN starts of every event: two starts or two pops of different events closer than PLANNER_MIN_GAP_MS drop the LATER zone of the
+    * pair and the rest is re-planned without it. By construction this never fires; it is the gate's own check. Returns the zones that pass. */
+   function planZones(okZ) {
+-    for (var round = 0; round <= okZ.length + 1; round++) {
++    var rounds = okZ.length + 1;
++    for (var round = 0; round <= rounds; round++) {
+       var prior = [], keep = [];
+       okZ.forEach(function (Z) { try { planZone(Z, prior); keep.push(Z); } catch (e) { dropReady(Z, 'planner: ' + e.message); } });
+       okZ = keep;
+-      var a = planAudit(okZ);
+-      if (!a.violation) return okZ;
++      var a;
++      try { a = planAudit(okZ); if (!a.violation) { planWarn(okZ); return okZ; } }       /* M1c minor 2: the audit is inside the per-zone guard */
++      catch (e) { okZ = dropAuditCulprit(okZ, e); if (!okZ.length) return okZ; continue; }
+       dropReady(a.violation, 'planner: ' + a.text);
+       okZ = okZ.filter(function (Z) { return Z.ready; });
+     }
+     return okZ;
+   }
++  /* the audit threw: audit every zone alone; the zone(s) whose solo audit throws are dropped. If none does (a fault only the combination shows), or every one does (the audit itself is broken), the LATEST zone is
++   * dropped and the loop audits the rest again; a zone is never kept unaudited. */
++  function dropAuditCulprit(okZ, err) {
++    if (!okZ.length) return okZ;       /* nothing left to drop (the audit throws even for an empty list): the caller stops */
++    var bads = okZ.filter(function (Z) { try { planAudit([Z]); return false; } catch (e2) { return true; } });
++    if (!bads.length || bads.length === okZ.length) bads = [okZ[okZ.length - 1]];
++    bads.forEach(function (Z) { dropReady(Z, 'planner audit: ' + err.message); });
++    return okZ.filter(function (Z) { return Z.ready; });
++  }
++  /* M1c minor 5: an event the planner skips in more than PLANNER_SKIP_WARN_SHARE of its scanned windows is starved (the hard gate is met by skipping): one warning naming it, one note, and S.planner.starved */
++  function planWarn(okZ) {
++    var starved = [];
++    okZ.forEach(function (Z) {
++      Z.events.forEach(function (c) {
++        var share = c.scanSkipped / PLANNER_SCAN; if (!(share > PLANNER_SKIP_WARN_SHARE)) return;
++        var msg = 'planner: event ' + Z.id + '/' + c.id + ' loses ' + c.scanSkipped + ' of its first ' + PLANNER_SCAN + ' eruptions (' + Math.round(share * 100) + ' % > ' + Math.round(PLANNER_SKIP_WARN_SHARE * 100) + ' %) to the 1 s spacing gate; give it a period that clears the other events';
++        starved.push({ event: Z.id + '/' + c.id, skipped: c.scanSkipped, of: PLANNER_SCAN }); S.notes.push(msg); console.warn('EnvWorld: ' + msg);
++      });
++    });
++    S.planner.starved = starved;
++  }
+   /* the scan of the first PLANNER_SCAN planned starts of every event (rejected ones are absent); fills S.planner for the census */
+   function planAudit(okZ) {
+     var starts = [], minGap = Infinity, minPop = Infinity, minPair = null, viol = null, txt = '', rej = 0, shf = 0, span = PLANNER_MIN_GAP_MS + RANGE_SIG_SWELL[1] + EV_TENSION_MS;
+-    okZ.forEach(function (Z) { Z.events.forEach(function (c) { for (var i = 0; i < PLANNER_SCAN; i++) { var s = plannedStart(c, i); if (s === null) { rej++; continue; } if (s !== nominalStart(c, i)) shf++; starts.push({ t: s, pop: popOf(c, i, s), c: c, Z: Z, who: Z.id + '/' + c.id }); } }); });
++    okZ.forEach(function (Z) { Z.events.forEach(function (c) { c.scanSkipped = 0; for (var i = 0; i < PLANNER_SCAN; i++) { var s = plannedStart(c, i); if (s === null) { rej++; c.scanSkipped++; continue; } if (s !== nominalStart(c, i)) shf++; starts.push({ t: s, pop: popOf(c, i, s), c: c, Z: Z, who: Z.id + '/' + c.id }); } }); });
+     starts.sort(function (a, b) { return a.t - b.t; });
+     for (var k = 0; k < starts.length; k++) for (var l = k + 1; l < starts.length && starts[l].t - starts[k].t < span; l++) {
+       if (starts[l].c === starts[k].c) continue;
+@@ -715,6 +750,7 @@
+     jobs.forEach(function (j) { if (j.kind === 'flowexclude') (Z.flowExclude[j.meta.id] = Z.flowExclude[j.meta.id] || []).push({ img: j.img, x: j.ex.x, y: j.ex.y, dilate: j.ex.dilate }); });
+     buildPools(Z, jobs, man, plateImg);
+     Z.box = zoneBox(Z, man);
++    Object.keys(Z.pools).forEach(function (id) { Z.pools[id].cfg.bubbles.forEach(function (b, i) { inBox(b, Z.box, 'pool ' + id + '.bubbles[' + i + ']'); }); });       /* M1c minor 3: also when the box is derived */
+     Z.reach = zoneReach(Z);
+     Z.buildMargin = Math.max(ZONE_BUILD_MARGIN_PX, Math.ceil(Z.reach)); Z.keepMargin = Math.max(ZONE_KEEP_MARGIN_PX, Z.buildMargin + (ZONE_KEEP_MARGIN_PX - ZONE_BUILD_MARGIN_PX));
+     if (!(isFinite(Z.reach) && Z.buildMargin >= Z.reach && Z.keepMargin > Z.buildMargin)) bad('build margin ' + Z.buildMargin + ' does not cover the reach ' + Z.reach);
+@@ -735,10 +771,11 @@
+ 
+   /* minor 7: how far (plate px) anything the zone draws can lie outside its box. Everything the zone puts on the canvas: the pools grown by the halo pad (HALO_PAD), the flash spots (r x 1, r x 0.8), every cap
+    * glow (capGlowRadius x its opaque width, plus its stem's full sway), every plant group and steam canvas (their boxes + GROUP_PAD), the spark field of every event (dx band, rise, + the 48 px sprite),
+-   * every stone (its sprite + its bob + half its diagonal for tilt and ring), the patches. The zone's build margin is max(ZONE_BUILD_MARGIN_PX, this): no pixel of a zone can reach the canvas before its cache is built. */
++   * every stone (its sprite + its bob + half its diagonal for tilt and ring), the patches, the pool bubbles (M1c). The zone's build margin is max(ZONE_BUILD_MARGIN_PX, this): no pixel of a zone can reach the canvas before its cache is built. */
+   function zoneReach(Z) {
+     var b = Z.box, r = 0, out = function (x0, y0, x1, y1) { r = Math.max(r, b[0] - x0, b[1] - y0, x1 - b[2], y1 - b[3]); };
+     Object.keys(Z.pools).forEach(function (id) { var m = Z.pools[id].mk; out(m.ox - HALO_PAD, m.oy - HALO_PAD, m.ox + m.w + HALO_PAD, m.oy + m.h + HALO_PAD); });
++    Object.keys(Z.pools).forEach(function (id) { var cf = Z.pools[id].cfg, bp = BUBBLE_REACH_PAD_PX + cf.bubbleMaxR * 1.9; cf.bubbles.forEach(function (bb) { out(bb.x - bp, bb.y - bp, bb.x + bp, bb.y + bp); }); });       /* M1c minor 3: pool bubbles */
+     Z.events.forEach(function (c) {
+       (c.flash ? c.flash.spots : []).forEach(function (sp) { out(sp[0] - sp[2], sp[1] - sp[2] * 0.8, sp[0] + sp[2], sp[1] + sp[2] * 0.8); });
+       out(c.x + c.dxMin - 24, c.y - c.riseMax - 24, c.x + c.dxMax + 24, c.y + EV_DOME_R1 + 24);
+@@ -789,7 +826,7 @@
+       firstMs: num(e.firstMs, EV_FIRST_MS) + num(e.offsetMs, 0) + Z.idx * PLANNER_STAGGER_MS, periodMs: num(e.periodMs, EV_PERIOD_MS), jitterMs: num(e.jitterMs, EV_JITTER_MS),
+       sigs: sigs, maxTotal: maxTotal, riseMin: num(e.riseMin, SPARK_RISE_MIN), riseMax: num(e.riseMax, SPARK_RISE_MAX), dxMin: num(e.dxMin, SPARK_DX_MIN), dxMax: num(e.dxMax, SPARK_DX_MAX), flash: null };
+     if (!(c.jitterMs >= 0 && c.periodMs - 2 * c.jitterMs >= maxTotal)) bad('event ' + c.id + ': jitter must be >= 0 and its period must leave rest for its longest run (' + Math.round(maxTotal) + ' ms)');      /* minor 3: a negative jitter is rejected */
+-    c.salt = 0; c.shiftMax = 0; c.prior = []; c.memo = {}; c.memoN = 0;      /* set for real by planZone */
++    c.salt = 0; c.shiftMax = 0; c.prior = []; c.memo = {}; c.memoN = 0; c.scanSkipped = 0;      /* set for real by planZone */
+     if (!(c.riseMin > 0 && c.riseMax >= c.riseMin) || !(c.dxMax - c.dxMin > 4)) bad('event ' + c.id + ': spark bands');
+     if (e.flash) {
+       var sp = e.flash.spots, lr = e.flash.laneRect;
+@@ -918,6 +955,7 @@
+     var chk = function (w, name, pos) {
+       if (!w || typeof w !== 'object') bad('pool ' + id + ': ' + name + ' missing');
+       ['ax', 'ay', 'ph', 'phx', 'phy', 'dir'].forEach(function (k) { if (w[k] !== undefined && !isNum(w[k])) bad('pool ' + id + ': ' + name + '.' + k); });
++      ['ph', 'phx', 'phy'].forEach(function (k) { if (w[k] !== undefined && (w[k] < RANGE_PHASE_RAD[0] || w[k] > RANGE_PHASE_RAD[1])) bad('pool ' + id + ': ' + name + '.' + k + ' = ' + w[k] + ' (allowed ' + RANGE_PHASE_RAD[0] + '..' + RANGE_PHASE_RAD[1] + ')'); });       /* M1c major */
+       pos.forEach(function (k) { if (!isNum(w[k]) || !(w[k] > 0)) bad('pool ' + id + ': ' + name + '.' + k + ' must be a positive number'); });
+       ['ax', 'ay', 'ph', 'dir'].forEach(function (k) { if (!isNum(w[k])) bad('pool ' + id + ': ' + name + '.' + k); });
+     };
+@@ -925,6 +963,7 @@
+     chk(c.cols, 'cols', ['lam', 'per', 'lamy', 'pery']);
+     ['phx'].forEach(function (k) { if (!isNum(c.rows[k])) bad('pool ' + id + ': rows.' + k); });
+     ['phy'].forEach(function (k) { if (!isNum(c.cols[k])) bad('pool ' + id + ': cols.' + k); });
++    if (Array.isArray(c.bubbles) && c.bubbles.length > MAX_BUBBLES) bad('pool ' + id + ': ' + c.bubbles.length + ' bubbles (max ' + MAX_BUBBLES + ')');
+     if (!Array.isArray(c.bubbles) || c.bubbles.some(function (b) { return !b || !isNum(b.x) || !isNum(b.y) || !isNum(b.off); })) bad('pool ' + id + ': bubbles');
+     if (!isNum(c.bubblePeriod) || !(c.bubblePeriod > BUBBLE_SWELL_MS + BUBBLE_POP_MS) || !isNum(c.bubbleMaxR) || !(c.bubbleMaxR > 0)) bad('pool ' + id + ': bubblePeriod / bubbleMaxR');
+     return { rows: c.rows, cols: c.cols, bubbles: c.bubbles, bubblePeriod: c.bubblePeriod, bubbleMaxR: c.bubbleMaxR, phaseMs: num(c.phaseMs, 0) };

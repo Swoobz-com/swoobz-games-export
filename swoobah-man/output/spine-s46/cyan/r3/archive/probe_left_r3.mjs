@@ -1,0 +1,4 @@
+import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';import {loadSkeleton,pose,drawSkeleton,createCanvas} from './renderer-r3-library.mjs';
+const H=path.dirname(fileURLToPath(import.meta.url)),P=path.join(H,'r3/left-probes');
+for(const name of fs.readdirSync(P).filter(n=>n.endsWith('.json'))){const file=path.join(P,name),doc=JSON.parse(fs.readFileSync(file)),ld=await loadSkeleton({doc,file,imagesDir:path.join(H,'images-matte-v2')});const sk=pose(ld,{skin:'side',animation:'idle',loop:true},38/30),c=createCanvas(600,560),x=c.getContext('2d');x.translate(300,520);x.scale(5,-5);drawSkeleton(x,ld,sk);fs.writeFileSync(path.join(P,name.replace('.json','.png')),c.toBuffer('image/png'));}
+console.log('Rendered left gain ladder at f38 only; candidate untouched.');

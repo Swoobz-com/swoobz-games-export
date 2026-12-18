@@ -1,0 +1,93 @@
+{
+ "md5": "2ae2f52024927deb7a6b1c3a2ccb1f19",
+ "stallPatchedMs": 1600,
+ "rows": [
+  {
+   "name": "manifest XHR never answers",
+   "R1_join": {
+    "ok": true,
+    "cbs": [
+     true
+    ],
+    "zone1Ready": true,
+    "msAfterStart": 310
+   },
+   "R2_dropMs": {
+    "ok": true,
+    "tDrop": 2075,
+    "window": [
+     1600,
+     2282
+    ]
+   },
+   "R3_cancel": {
+    "ok": true,
+    "cancelled": 1,
+    "inflight": 0,
+    "settled": true
+   },
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP"
+   ],
+   "failed": [
+    null,
+    "load timed out (no progress for 1600 ms; stage: zone ztest)"
+   ],
+   "cbsEnd": [
+    true
+   ],
+   "ok": true
+  },
+  {
+   "name": "layer images never answer",
+   "R1_join": {
+    "ok": true,
+    "cbs": [
+     true
+    ],
+    "zone1Ready": true,
+    "msAfterStart": 288
+   },
+   "R2_dropMs": {
+    "ok": true,
+    "tDrop": 2044,
+    "window": [
+     1600,
+     2260
+    ]
+   },
+   "R3_cancel": {
+    "ok": true,
+    "cancelled": 82,
+    "inflight": 0,
+    "settled": true
+   },
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP"
+   ],
+   "failed": [
+    null,
+    "load timed out (no progress for 1600 ms; stage: zone ztest)"
+   ],
+   "cbsEnd": [
+    true
+   ],
+   "ok": true
+  },
+  {
+   "name": "R4 healthy load",
+   "ok": true,
+   "cbs": [
+    true
+   ],
+   "settled": true,
+   "inflight": 0,
+   "zones": [
+    "zone1:true",
+    "ztest:true"
+   ]
+  }
+ ]
+}

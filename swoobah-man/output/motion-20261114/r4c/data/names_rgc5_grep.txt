@@ -1,0 +1,11 @@
+# r4c names + RG-C5 grep (final CA)
+sfxLoad: pre page 0, all js/*.js 0, final page 4 (1 definition + 2 calls + 1 comment-free self call)
+oldLanterns locals X, k: declarations of X in envworld pre 0 / final 1; of k pre 19 / final 20 (function-scoped in oldLanterns)
+boardxl-html.r4c.diff: added lines 11; with class= / id= / @keyframes: 0
+envworld.r4c.diff: added lines 2; with class= / id= / @keyframes: 0
+--- js/xlsfx.js md5 40d1ba5306d812a768483ffe0dff463f (6000 B)
+play fns: 12, with zero params: 12
+money/state words outside the 2-line header (stake|win|meter|balance|streak|session|phase|banner|wager|worth): 0
+reads of the game: ['SwoobahXLPlay, c = P && P.cues && P.cues()']
+clock reads (performance.now / Date.): 0; ctx.currentTime is the audio clock for scheduling only
+--- envworld edit reads: ['X.__play().hunter', 'X.__imp()[1]']

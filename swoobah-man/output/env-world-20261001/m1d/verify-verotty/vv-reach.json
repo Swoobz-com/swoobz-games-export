@@ -1,0 +1,170 @@
+[
+ {
+  "name": "zone-1 event as shipped",
+  "ev": {
+   "dxMin": -42,
+   "dxMax": 26,
+   "riseMin": 77,
+   "riseMax": 93
+  },
+  "frames": 4000,
+  "drawn": true,
+  "ext": {
+   "left": 58.04,
+   "right": 44.83,
+   "up": 121.39,
+   "down": 36.6
+  },
+  "maxExt": 121.39,
+  "reach": 131.1,
+  "covers": true,
+  "slack": 9.71
+ },
+ {
+  "name": "sideways dominates: dx -400..400, rise default",
+  "ev": {
+   "dxMin": -400,
+   "dxMax": 400,
+   "riseMin": 77,
+   "riseMax": 93
+  },
+  "frames": 4000,
+  "drawn": true,
+  "ext": {
+   "left": 64.61,
+   "right": 65.5,
+   "up": 121.39,
+   "down": 36.6
+  },
+  "maxExt": 121.39,
+  "reach": 427.6,
+  "covers": true,
+  "slack": 306.21
+ },
+ {
+  "name": "left only: dx -300..0",
+  "ev": {
+   "dxMin": -300,
+   "dxMax": 0,
+   "riseMin": 77,
+   "riseMax": 93
+  },
+  "frames": 4000,
+  "drawn": true,
+  "ext": {
+   "left": 80.44,
+   "right": 44.5,
+   "up": 121.39,
+   "down": 36.6
+  },
+  "maxExt": 121.39,
+  "reach": 327.6,
+  "covers": true,
+  "slack": 206.21
+ },
+ {
+  "name": "right only: dx 0..300",
+  "ev": {
+   "dxMin": 0,
+   "dxMax": 300,
+   "riseMin": 77,
+   "riseMax": 93
+  },
+  "frames": 4000,
+  "drawn": true,
+  "ext": {
+   "left": 44.5,
+   "right": 79.91,
+   "up": 121.39,
+   "down": 36.6
+  },
+  "maxExt": 121.39,
+  "reach": 327.6,
+  "covers": true,
+  "slack": 206.21
+ },
+ {
+  "name": "up dominates: rise 395..400, dx -10..10",
+  "ev": {
+   "dxMin": -10,
+   "dxMax": 10,
+   "riseMin": 395,
+   "riseMax": 400
+  },
+  "frames": 4000,
+  "drawn": true,
+  "ext": {
+   "left": 44.5,
+   "right": 44.5,
+   "up": 428.12,
+   "down": 36.6
+  },
+  "maxExt": 428.12,
+  "reach": 438.1,
+  "covers": true,
+  "slack": 9.98
+ },
+ {
+  "name": "dx both positive 100..200 (band excludes 0)",
+  "ev": {
+   "dxMin": 100,
+   "dxMax": 200,
+   "riseMin": 77,
+   "riseMax": 93
+  },
+  "frames": 4000,
+  "drawn": true,
+  "ext": {
+   "left": 44.5,
+   "right": 178.02,
+   "up": 121.39,
+   "down": 36.6
+  },
+  "maxExt": 178.02,
+  "reach": 227.6,
+  "covers": true,
+  "slack": 49.58
+ },
+ {
+  "name": "dx both negative -200..-100",
+  "ev": {
+   "dxMin": -200,
+   "dxMax": -100,
+   "riseMin": 77,
+   "riseMax": 93
+  },
+  "frames": 4000,
+  "drawn": true,
+  "ext": {
+   "left": 178.21,
+   "right": 44.5,
+   "up": 121.39,
+   "down": 36.6
+  },
+  "maxExt": 178.21,
+  "reach": 227.6,
+  "covers": true,
+  "slack": 49.39
+ },
+ {
+  "name": "narrow default-like: dx -5..5, rise 77..93",
+  "ev": {
+   "dxMin": -5,
+   "dxMax": 5,
+   "riseMin": 77,
+   "riseMax": 93
+  },
+  "frames": 4000,
+  "drawn": true,
+  "ext": {
+   "left": 44.5,
+   "right": 44.5,
+   "up": 121.39,
+   "down": 36.6
+  },
+  "maxExt": 121.39,
+  "reach": 131.1,
+  "covers": true,
+  "slack": 9.71
+ }
+]

@@ -1,0 +1,240 @@
+{
+  "source": "User task 2026-09-20; D14-GAP-PLAN raft section; producer measurement, not independent art approval",
+  "generation_usd": 0.45,
+  "generation_count": 3,
+  "raft_downward_gamma": 1.408133139144411,
+  "styles": {
+    "raft_idle": {
+      "file": "deck/raft_cell.png",
+      "size": [
+        352,
+        252
+      ],
+      "bytes": 106224,
+      "alpha_bbox_xyxy": [
+        0,
+        0,
+        352,
+        252
+      ],
+      "opaque_area_alpha_gt127": 74102,
+      "edge_ring_pixels": 4552,
+      "green_edge_mean_255": 0.0,
+      "green_edge_max_255": 0.0,
+      "green_spill_pct_alpha_gt0": 0.0,
+      "brightest_channel_mean": 101.75370435345874,
+      "saturation_mean": 0.7644998891698257,
+      "headroom_pass": true,
+      "sha256": "df0b195667b9a3cb4f0c48db91a81a8c62a24733c8cbd8bca9f69905735a9932"
+    },
+    "raft_lit": {
+      "file": "deck/raft_cell_lit.png",
+      "size": [
+        352,
+        252
+      ],
+      "bytes": 126731,
+      "alpha_bbox_xyxy": [
+        0,
+        0,
+        352,
+        252
+      ],
+      "opaque_area_alpha_gt127": 74102,
+      "edge_ring_pixels": 4552,
+      "green_edge_mean_255": 0.0,
+      "green_edge_max_255": 0.0,
+      "green_spill_pct_alpha_gt0": 0.0,
+      "brightest_channel_mean": 193.67471863107608,
+      "saturation_mean": 0.6703108212552388,
+      "headroom_pass": false,
+      "sha256": "12da5d3414326c081356570cb9792931b2c6f48f76ae9a326cace0f85f449761"
+    },
+    "boat": {
+      "file": "boats/pick_boat.png",
+      "size": [
+        432,
+        488
+      ],
+      "bytes": 147929,
+      "alpha_bbox_xyxy": [
+        66,
+        73,
+        366,
+        414
+      ],
+      "opaque_area_alpha_gt127": 62432,
+      "edge_ring_pixels": 4626,
+      "green_edge_mean_255": 0.0,
+      "green_edge_max_255": 0.0,
+      "green_spill_pct_alpha_gt0": 0.0,
+      "brightest_channel_mean": 111.53349243977448,
+      "saturation_mean": 0.4411504389072352,
+      "headroom_pass": false,
+      "sha256": "ebbc2c4b65443856beef2544749f1c4032c04da3047c514e05d6d9f977439815"
+    },
+    "shadow": {
+      "file": "boats/pick_boat_shadow.png",
+      "size": [
+        432,
+        488
+      ],
+      "bytes": 4577,
+      "alpha_bbox_xyxy": [
+        23,
+        336,
+        418,
+        427
+      ],
+      "opaque_area_alpha_gt127": 0,
+      "edge_ring_pixels": 28225,
+      "green_edge_mean_255": 0.0,
+      "green_edge_max_255": 0.0,
+      "green_spill_pct_alpha_gt0": 0.0,
+      "brightest_channel_mean": null,
+      "saturation_mean": null,
+      "headroom_pass": null,
+      "sha256": "0895f475edf4015324719145c0e32a5b70bab2f0f13036a81df68b88da792789"
+    }
+  },
+  "raft": {
+    "numeral_color": "#F3E6C8 (user permitted assumption; proof does not alter live DOM)",
+    "contrast_method": "WCAG linear sRGB relative luminance; minimum across entire numeral-reserve mask, not mean face",
+    "numeral_mask_bbox": [
+      99,
+      74,
+      254,
+      174
+    ],
+    "numeral_mask_pixels": 15500,
+    "idle_numeral_contrast_min": 11.162929888046147,
+    "lit_numeral_contrast_min": 10.364105996024703,
+    "boundary_method": "Pixel-paired WCAG contrast idle vs lit over top face outside dilated central numeral reserve; mask saved",
+    "boundary_pixels": 22161,
+    "idle_lit_boundary_contrast_min": 3.0627789933938,
+    "idle_lit_boundary_contrast_mean": 3.1497801304182427,
+    "silhouette_iou": 1.0,
+    "alpha_identical": true,
+    "numeral_idle_pass": true,
+    "numeral_lit_pass": true,
+    "state_boundary_pass": true,
+    "visual_observations": {
+      "logs": 4,
+      "rope_bindings": 2,
+      "baked_numerals_or_text": 0,
+      "front_bevel_visible": true,
+      "foreshortened_top_visible": true,
+      "overhead_square": false,
+      "opaque_bbox_aspect_height_over_width": 0.7159090909090909,
+      "front_end_depth_fraction_hand_marked_approx": 0.17,
+      "exact_d14_camera_match": "NOT VERIFIED: front ends look thicker and face more upright than d14. Three-quarter class observed, not independent art approval.",
+      "fixed_light": "Top-right specified identically in prompts; no per-cell transforms. Exact image lighting not independently verified."
+    }
+  },
+  "boat": {
+    "sail_method": "Hand-bounded sail polygon; neutral cloth only, skull excluded; mask saved. L=BT709 gamma-encoded luma 0-255",
+    "sail_pixels": 17873,
+    "sail_cloth_L_mean": 53.762245118334924,
+    "whole_object_width_px": 300,
+    "composite_whole_object_width_px": 75,
+    "hull_excluding_bowsprit_width_px_approx": 280,
+    "hull_cell_width_pct_approx": 79.09604519774011,
+    "canvas_margin_x_pct": 15.277777777777779,
+    "contact_anchor_canvas_px": [
+      220,
+      381
+    ],
+    "timber_headroom": {
+      "brightest_channel_mean": 138.3889247867666,
+      "saturation_mean": 0.7166372445118754,
+      "gamma": 1.1438926760456525,
+      "pixels": 30952,
+      "pass": true
+    },
+    "skull": {
+      "source_main_skull_bbox_xyxy": [
+        178,
+        167,
+        228,
+        235
+      ],
+      "source_main_skull_connected_pixels": 2145,
+      "deployment_scale": 0.25,
+      "deployment_skull_bbox_px": [
+        12.5,
+        17.0
+      ],
+      "producer_look": "Viewed complete boat-actual-scale.png at native pixels. White skull and eye sockets readable; tiny pennant skull not required.",
+      "visible_pass_producer": true
+    },
+    "visual_observations": {
+      "baked_water_foam_reflection_or_glow": 0,
+      "baked_ground_shadow": 0,
+      "main_black_sail": 1,
+      "tiny_black_pennant": 1,
+      "light_direction_independent_verification": "not run"
+    }
+  },
+  "composite": {
+    "size": [
+      1440,
+      900
+    ],
+    "viewport_source": "live-rects.json desktop-1440x900",
+    "backdrop_transform": "native2752x1536 ->1440x804 Lanczos, reflect48px top/bottom; same mapping as existing desktop-proof.png, NOT a repaired backdrop",
+    "picked_cells": [
+      6,
+      18,
+      27
+    ],
+    "raft_reuse_count": 40,
+    "rotated_or_mirrored_instances": 0,
+    "old_raft_proxy_method": "Warm R>1.055G and G>1.12B in viewed raft-only XYXY[330,350,1110,713]; leftover if new overlay alpha<0.95. Proxy includes rope/numeral; no water reflections claimed. Pixel frame1440x900.",
+    "old_raft_proxy_pixels": 167304,
+    "old_raft_pixels_left_visible_proxy": 67443,
+    "between_cell_sliver_pixels_proxy": 26179,
+    "between_cell_sliver_area_alpha_weighted": 26159.239215686273,
+    "sliver_gate_pass": false,
+    "render_method": "Pillow static sprite placement at frozen live-rects; numerals emulate separate DOM text, 22px Arial Bold #F3E6C8. NOT a browser screenshot or integrated game.",
+    "limitations": [
+      "Existing 6-row background grid does not register to 5-row live grid. Cannot hide old rafts while keeping transparent sprites and exact cell geometry.",
+      "Upper live row also crosses galleon hulls; existing backdrop is not a clean board plate.",
+      "Inherited mirrored48px top/bottom is diagnostic mapping only.",
+      "Boats extend above their clickable cells; a live integration must allow visible overflow without changing click targets.",
+      "Exact d14 camera/material/light needs independent art review."
+    ]
+  },
+  "headroom_scope": "Idle raft and warm boat TIMBER are rest-state bodies. Black cloth/white skull are reserved achromatic materials. Lit raft is a terminal selected-state colour replacement, not a rest-state additive source; its 193.67 brightest-channel mean FAILS the rest-body headroom gate. Full boat S0.441 also fails if that gate is incorrectly applied to reserved black/white cloth instead of timber; values retained, not hidden.",
+  "protected_tier_assets": {
+    "boats/measure.json": true,
+    "boats/t1_dinghy_idle.png": true,
+    "boats/t1_dinghy_lit.png": true,
+    "boats/t1_dinghy_shadow.png": true,
+    "boats/t2_sloop_idle.png": true,
+    "boats/t2_sloop_lit.png": true,
+    "boats/t2_sloop_shadow.png": true,
+    "boats/t3_galleon_idle.png": true,
+    "boats/t3_galleon_lit.png": true,
+    "boats/t3_galleon_shadow.png": true
+  },
+  "status": "PARTIAL: requested sprites and proof delivered; old-raft occlusion fails and exact camera match remains unverified.",
+  "generation_ledger": "deck/pick-sprite-work/generation-inputs.json",
+  "jev": {
+    "model": "jev-1.13.0",
+    "answers": {
+      "report_partial": {
+        "type": "noul",
+        "noul": 0.88
+      },
+      "not_independent_visual_qa": {
+        "type": "noul",
+        "noul": 0.94
+      }
+    },
+    "usage": {
+      "input_tokens": 716,
+      "output_tokens": 43
+    }
+  },
+  "montage_viewed_by_producer": true
+}

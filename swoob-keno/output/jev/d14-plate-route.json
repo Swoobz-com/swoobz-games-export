@@ -1,0 +1,5 @@
+{"state": {"task": "SWOOB KENO: execute art/r3/D14-GAP-PLAN.md steps 2-3: build the geometry guide from art/r3/live-rects.json (desktop 1440x900: board 331,235 778x480 + 24 px margin = empty water; four 322x322 corner blocks = empty tower gun mounts; plaque 324,774 792x72), then ONE 2K nano-banana-pro/edit proof with d14 as Image 1 and the guide as Image 2 using the prompt in the plan, composite under the new live layout, measure, then (if the proof holds) the 4K final. Budget $0.45 for these steps, $5.00 total left.",
+ "policy": "AGENTS.md section 1: gpt-6-astra(high) = asset producers (plateotty owns art/r3 tooling); claude-opus-5 = judges; orchestrator_direct = Fable calls fal itself."},
+ "questions": {
+   "route": {"type": "choice", "instructions": "Select the executor for `task` following `policy`.", "criteria": {"plateotty_astra": "plateotty on gpt-6-astra(high)", "orchestrator_direct": "Fable calls fal-ai/nano-banana-pro/edit itself and composites with the r3 scripts", "promptotty_astra": "promptotty (advice-only tools, cannot generate)"}},
+   "judgement": {"type": "noul", "instructions": "Does `task` need judgement beyond a fixed norm?"}}}

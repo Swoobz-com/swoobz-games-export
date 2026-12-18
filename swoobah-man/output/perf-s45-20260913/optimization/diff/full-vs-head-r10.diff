@@ -1,0 +1,1593 @@
+diff --git a/swoobah-man/js/xlplay.js b/swoobah-man/js/xlplay.js
+index 1ae7dced..73325132 100644
+--- a/swoobah-man/js/xlplay.js
++++ b/swoobah-man/js/xlplay.js
+@@ -1288,9 +1288,11 @@
+    * centre must then move far more than 3 L*. Read in exactly one place (s41RimSprite) and only at
+    * BAKE time, so the shipped path cannot reach it. */
+   var s41RimFill = false;
+-  /* DEV ONLY (`?disp=off`): draw the 2x sheets by the direct scaled blit instead of through the
+-   * display-size cache - the CONTROL for the smoothness round (bake alone vs bake + cache). Read
+-   * in exactly one place (s41Display). Default false; the s38 path never reads it. */
++  /* DEV ONLY (`?disp=off`): serve every 2x blit from the one-resample SCRATCH instead of from a
++   * retained record - the CONTROL for the smoothness round (bake alone vs bake + cache), and since
++   * round 10 the FORCED-DIRECT arm of `tools/s45/_probe-dispagree.mjs`, which is why it must draw
++   * the same pixels as the cache and not the old fractional-rect blit. Read in exactly one place
++   * (s41Display); the geometry does not read it at all. Default false; s38 never reads it. */
+   var s41DispOff = false;
+   /* DEV ONLY (`?levers=off` | `?levers=<letters>`): the S45 cache levers (a) rim half-res, (b) lazy
+    * one-shots, (c) width buckets — see the S45 note in the display-cache block. null = all on (the
+@@ -1301,6 +1303,14 @@
+    * s41DispQueueShot claim and build the new record immediately, while s41Display's blit guard is
+    * on, so `syncBuilds` must rise. Read in exactly one place; nothing in the game sets it. */
+   var s41DispShotSyncControl = false;
++  /* DEV ONLY (`?demandstick=on`): the must-fail for the SANCTIONED EXCEPTION itself (verify-r9
++   * MAJOR 3). It leaves `s41DispInDemandBuild` raised after the demanded build returns, which is
++   * exactly the regression shape the verifier named: every later build under a blit is then exempt
++   * and `syncBuilds` goes quiet while every other gate stays green. `_probe-dispagree.mjs
++   * --control=demandstick` loads `?shotsync=on&demandstick=on` and REQUIRES the syncBuilds
++   * must-fail to stop firing, which is what proves the exemption is covered. Read in exactly one
++   * place (the demanded build's finally); nothing in the game sets it. */
++  var s41DispDemandStickControl = false;
+   /* S42 finding 5 (perf): the QC record is built ONLY once an instrument has asked for it. It is a
+    * measurement, read by nothing in the game, and it cost one object plus three arrays per cyan
+    * frame. `__s41Drawn(i)` arms it; `?drawn=on` arms it before the first paint. DECLARED HERE, ABOVE
+@@ -1318,6 +1328,7 @@
+         if (/[?&]rimfill=on/.test(q)) s41RimFill = true;
+         if (/[?&]disp=off\b/.test(q)) s41DispOff = true;
+         if (/[?&]shotsync=on\b/.test(q)) s41DispShotSyncControl = true;
++        if (/[?&]demandstick=on\b/.test(q)) s41DispDemandStickControl = true;
+         var ml = /[?&]levers=([a-z]+)/.exec(q);
+         if (ml) s41LeversArg = ml[1];
+       }
+@@ -1407,7 +1418,6 @@
+   /* Scratch, reused every frame so the hot path allocates nothing (S42 finding 5). Neither escapes:
+    * drawLavaBounce only reads the cell, and __ghostRect copies before it hands the rect out. */
+   var s41CellScratch = [0, 0];
+-  var s41DispCellScratch = [0, 0];
+   /* -- S44 . THE DISPLAY-SIZE CACHE ---------------------------------------------------------
+    * The rigs now bake at 2x (`scale` in the manifest). A 2x sheet blitted straight to a 0.60x
+    * board is a 3.3:1 downscale done by the compositor on EVERY frame of EVERY figure; Tim's
+@@ -1418,10 +1428,11 @@
+    * blank: S34's lilac square), and the paint blits it 1:1 at INTEGER coordinates - mirrored
+    * blits included: the mirror pivot is chosen so the flipped rect lands on whole pixels too.
+    *
+-   * SCALE 1 DOES NOT CACHE. Today's 1x sheets take exactly the HEAD blit (s41Display answers null
+-   * before it does anything), so the old captures stay the reference and a 1x figure is
+-   * byte-for-byte what it was. `?disp=off` puts a 2x sheet on that same direct path - the
+-   * control that separates the bake from the cache.
++   * SCALE 1 DOES NOT CACHE. Today's 1x sheets take exactly the HEAD blit (s41DispBlitW answers 0
++   * before anything else happens), so the old captures stay the reference and a 1x figure is
++   * byte-for-byte what it was. A 2x sheet NEVER takes that blit any more (round 10): with the cache
++   * off, missing or still building it is served from the one-resample scratch at the same rect, so
++   * `?disp=off` still separates the bake from the cache - in cost, not in pixels.
+    *
+    * AND NEITHER DOES A DISPLAY SIZE ABOVE HALF THE SOURCE CELL (S41_DISP_MAX_RATIO). Bilinear
+    * sampling reads every source texel down to a 2:1 shrink and starts skipping texels - the
+@@ -1445,9 +1456,10 @@
+    * drift-free size for every cached sheet; the sizes found are QUEUED and started
+    * S41_DISP_PER_PAINT per paint, so a layout change costs a few frames of spread work and no
+    * hitch, and after the queue drains no square the board can show falls back again.
+-   * `__s41DispWarm()` runs the whole scan at once for a harness that must not photograph a
+-   * fallback frame. WHEN IT IS REBUILT: never, for a size already built; S41_DISP_KEYS caps the
+-   * records per sheet (LRU beyond it), sized to hold one layout's sizes plus the last one's.
++   * `__s41DispWarm()` runs the whole scan at once for a harness that wants a warm cache - and since
++   * round 10 that is a SPEED request, not a correctness one: a fallback frame is the same picture.
++   * WHEN IT IS REBUILT: never, for a size already built; S41_DISP_KEYS caps the records per sheet
++   * (paint-ordinal LRU beyond it) and S41_DISP_PREWARM_KEYS caps what the scan speculates on.
+    *
+    * CELL BY CELL, NOT ONE STRIP: a single downscale of a 40-cell strip lets the filter sample
+    * across cell seams and bleeds the neighbouring pose into every frame's edge. Each cell is
+@@ -1455,15 +1467,6 @@
+    * The rim is baked FROM the display copy (same mask maths on its own cell), and the blink
+    * overlay's clip rect is scaled by the same ratios, so nothing downstream sees the 2x. */
+   var S41_DISP_MAX_RATIO = 0.5;         // cache only below this display/source cell ratio (see above)
+-  /* WHERE THE DISPLAY RIM COMES FROM. true: the loader's SOURCE-size rim (baked once at 2x by the
+-   * S43 bake, the one the gates were tuned on) is resampled into the display size exactly like the
+-   * sheet - so the rim is the same bake at every size. false: a fresh rim is baked on each display
+-   * copy. MEASURED EQUAL on the LB4 gate (cyan, square [28,23], 2x bake): both give
+-   * rgb(105,117,111) -> rgb(111,124,118), db* just under the +0.2 floor, dL* +2.7/+2.8 - the
+-   * warmth the 1x bake measured (+0.3) is lost in the 2x sheet's softer downscaled edge, not in
+-   * where the rim is baked. Default false = bake on the copy (the S44 spec's wording, and what the
+-   * S44 captures were made with); true is kept as the documented alternative. */
+-  var S41_DISP_RIM_FROM_SOURCE = false;
+   /* -- S45 . THE THREE CACHE LEVERS (Tim's ruling, 2026-09-10) ------------------------------
+    * Measured before them (output/perf-s45/CACHE-BREAKDOWN-before-levers.md, desktop 1600x900): the
+    * board's perspective spans 16 integer widths a figure (31..46 px), 20 sheets x 16 = 320 records
+@@ -1472,52 +1475,78 @@
+    * Budget: 60 MB desktop for SIX figures. `?levers=off` restores the S44 cache (an A/B, and the
+    * s38 dump must not know the difference: the cache exists only for s41 records with scale > 1).
+    *
+-   * (a) THE RIM AT HALF RESOLUTION. The rim is still BAKED exactly as before - the same mask and
+-   *     colour maths on the full-size display copy (s41RimSprite, so its luminance behaviour is
+-   *     the S43 bake's) - and is then HELD at ceil(cellW/2) x ceil(cellH/2) a cell (a 2:1 box
+-   *     downsample, smoothing 'high') and blitted back to the body's size by s41LavaRim, which
+-   *     already maps its bands through the rim's own cell size. A rim is a soft ~3.4 px band; the
+-   *     round trip softens it (measured on the two rim-flip squares, see the S45 close), LB4 is
+-   *     recalibrated on the result by its owner.
++   * (a) THE RIM AT HALF RESOLUTION - RETIRED IN ROUND 10, for the same reason as (c). It baked the
++   *     rim on the display copy (s41RimSprite) and held it at ceil(cellW/2) x ceil(cellH/2), so the
++   *     rim a frame drew was a function of WHICH RECORD served it - and with the body already exact,
++   *     that was the entire measured disagreement between the cached and the direct blit (every
++   *     ghostpath key with a rim-bearing record differed, max |d| 4-58; every key without one was
++   *     0 px). s41Blit now weights the sheet's own S43 bake at its own resolution on both paths, so
++   *     the rim is the same pixels whatever the cache is doing, no record carries rim bytes, and no
++   *     build bakes one. `?levers=a` is kept parseable and is now a no-op.
+    * (b) ONE-SHOTS ARE BUILT LAZILY, IN A TIME-BUDGETED SLICE - NEVER INSIDE A BLIT. The board
+-   *     scan pre-warms LOOPS only (`rec.loop` from the manifest: idle / move / power). The moment
+-   *     a figure is painted at a size bucket it has not been seen at (its first paint after
+-   *     ghostsInit, a follow-cam / resize bucket change) EVERY one-shot sheet of that figure
+-   *     (blink / turn / move_in / move_out, loop:false) gets an empty record at that bucket and
+-   *     goes on `s41DispShotQueue`; the source sheet's decode() is requested at once (off the
++   *     scan pre-warms LOOPS only (`rec.loop` from the manifest: idle / move / power). A one-shot
++   *     (blink / turn / move_in / move_out, loop:false) gets its empty record when a paint actually
++   *     ASKS for it at a width - S45 round 10 stopped queueing the figure's whole family on every
++   *     width change, because with exact-width records that was 352 of 443 builds in a 20 s round,
++   *     nearly all of them sheets that width never paints. The record goes on `s41DispShotQueue`
++   *     and the source sheet's decode() is requested at once (off the
+    *     main thread). The paint's housekeeping then drains the queue at <= S41_DISP_SHOT_BUDGET_MS
+    *     of measured build work per paint (draw the cells -> prove the ink -> the canvas serves the
+    *     blit from the next paint, the exported Image replaces it when it lands); an entry whose
+    *     decode has not resolved waits, and the first build of a paint always runs (so a single
+-   *     build may overrun the budget by its own length, ~1-3 ms for 3 cells). Until the record
+-   *     holds an image the blit takes the direct 2x path (the `-dispoff` cells prove that path
+-   *     holds 4x). A first cut built these SYNCHRONOUSLY on first use and cost 60-180 ms inside
++   *     build may overrun the budget by its own length, ~1-3 ms for 3 cells). THE BUDGET SIZES
++   *     PREWARM ONLY (S45 round 9, verify-r8 MAJOR 1): a paint that actually ASKS for a queued
++   *     record builds it there and then, in s41DispBuildDemanded, so no wall clock decides whether
++   *     a demanded lookup has an image. Only a record whose source has not decoded yet still falls
++   *     to the direct 2x path (the `-dispoff` cells prove that path holds 4x).
++   *     A first cut built these SYNCHRONOUSLY on first use and cost 60-180 ms inside
+    *     one frame at 4x CPU - the undecoded 2x sheet decoded inside drawImage (ROUND3.md 3b) - so
+    *     the rule is now instrumented: `syncBuilds` in the census counts any record build that ran
+-   *     while a blit OR a nested/re-entrant paint was on the stack, and must read 0. The dev-only
+-   *     `?shotsync=on` control claims and builds a queued shot inside s41Display so the counter's
++   *     while a blit OR a nested/re-entrant paint was on the stack, and must read 0 - with ONE
++   *     sanctioned exception, the demanded build above, which is gated on `d.ready` (so it can
++   *     never be the 60-180 ms decode-inside-drawImage class) and is counted apart as `demandSync`.
++   *     The dev-only `?shotsync=on` control claims and builds a shot that has NOT decoded inside
++   *     s41Display, is not on the demand path, and still counts into `syncBuilds`, so the counter's
+    *     must-fail is real. A one-shot miss never schedules the board scan: it is not evidence of an
+    *     unseen size.
+-   * (c) WIDTHS COLLAPSED WITHIN 7 %. The requested width `cw` (the drift-free key above) is mapped
+-   *     to a geometric BUCKET b = floor(ln cw / ln S41_DISP_BUCKET_RATIO): the ladder 1.07^b
+-   *     anchored on 1 px, so the buckets are fixed for every board, viewport and figure - not on
+-   *     whatever the smallest key happens to be. The record is built ONCE per bucket at the
+-   *     bucket's REFERENCE width refW = the largest integer below 1.07^(b+1) (the biggest width
+-   *     that bucket can ever ask for), height from the cell aspect (s41DispHeight). A blit at cw
+-   *     draws the record scaled by cw / refW, which is > 1 / 1.07: ALWAYS a shrink of at most
+-   *     6.54 % (a cached copy is never upscaled) and exactly 1:1 on the reference width itself;
+-   *     the root and the blink rect scale by the same ratio. Desktop 1600x900: 31..46 ->
+-   *     {31} {32,33} {34,35,36} {37,38} {39,40,41} {42,43,44} {45,46 | ref 47} = 7 records a
+-   *     sheet instead of 16. The blit is one smoothed drawImage either way. */
+-  var S41_DISP_RIM_HALF_RES = s41LeverOn('a');     // (a)
++   * (c) WIDTHS COLLAPSED WITHIN 7 % - RETIRED IN ROUND 10, AND THE REASON IS THE LAW BELOW. Round 3
++   *     mapped the requested width `cw` to a geometric bucket (ladder 1.07^b) and served it from the
++   *     bucket's REFERENCE record, scaled by cw / refW - a shrink of up to 6.54 % INSIDE THE BLIT.
++   *     That silently repealed the S44 rule three paragraphs up ("the paint blits it 1:1 at INTEGER
++   *     coordinates"), and a blit that resamples cannot agree with any other blit of the same
++   *     record: measured in this browser on the shipped sheets (proof-r10/kernel-probe.json), one
++   *     resample (source -> 35) against two (source -> 36 -> 35) differs by up to 89/255 over ~600
++   *     px, and the SAME two-step differs by up to 85/255 again depending only on whether the copy
++   *     is still the build canvas or the exported Image (a PNG is unpremultiplied; a canvas is not,
++   *     and Skia resamples them differently). At 1:1 both of those terms are 0 px, max 0 - measured,
++   *     not argued. So the collapse is gone: RATIO IS 1, every requested width is its own record,
++   *     and what bounds the population instead is the prewarm neighbourhood (S41_DISP_PREWARM_KEYS)
++   *     plus the per-sheet LRU cap (S41_DISP_KEYS), both of which decide only HOW FAST a paint is,
++   *     never WHAT it draws. `?levers=c` is kept parseable and is now a no-op.
++   *
++   * THE LAW (S45 round 10, verify-r9 blocker 1) - THE BLIT NEVER RESAMPLES, SO THE TWO PATHS AGREE.
++   *     A cached record is used ONLY when it is exactly the destination size (s41Blit checks
++   *     d.cellW/d.cellH against the geometry and falls through if they ever disagree), and the
++   *     destination rect is integer-rounded. The DIRECT fallback - a record not built yet, an
++   *     un-decoded sheet, `?disp=off` - no longer draws the source cell at the fractional rect it
++   *     used to (that was the round-9 blocker: 675 px at max |d| 173 on cyan `turn` 38x35, which is
++   *     this file's integer-vs-fractional term, 569 px at max 195 in the kernel probe). It resamples
++   *     the source cell ONCE into a reused scratch canvas at the SAME size the record would have,
++   *     and blits THAT 1:1 into the SAME integer rect. Both paths are therefore one resample of the
++   *     same source rect to the same size, composited at the same place, and they agree by
++   *     construction; `tools/s45/_probe-dispagree.mjs` proves it on every ghostpath key of both
++   *     casts, with a must-fail control. What this buys is bigger than the blocker: once the raster
++   *     does not depend on WHICH path served it, no schedule, budget, eviction or cap can move a
++   *     pixel, so all of those become pure perf knobs. */
++  var S41_DISP_RIM_HALF_RES = false;               // (a) retired in round 10: the rim never lives on a record
+   var S41_DISP_LAZY_ONESHOTS = s41LeverOn('b');    // (b)
+-  var S41_DISP_BUCKET_RATIO = s41LeverOn('c') ? 1.07 : 1;   // (c); 1 = every width its own record
++  var S41_DISP_BUCKET_RATIO = 1;                   // (c) retired in round 10: every width is its own record
+   var S41_DISP_SHOT_BUDGET_MS = 3;      // (b) build work the housekeeping may spend per paint on one-shots
+   var s41DispShotQueue = [];            // (b) the pending one-shot records: [rec, d, rec, d, ...]
+   var s41DispShotBucket = {};           // (b) per figure: the reference width its one-shots were last queued at
+   var s41DispOneShotSync = 0;           // (b) one-shot records built in the budgeted slice (kept name: the probes read it)
+   var s41DispOneShotAsync = 0;          // ... and the ones that fell to the async loop build (harness warm(true) only)
+-  var s41DispSyncBuilds = 0;            // (b) THE RULE: builds under a blit or nested paint - must be 0
++  var s41DispSyncBuilds = 0;            // (b) THE RULE: builds under a blit or nested paint - must be 0 (the ONE sanctioned exception is the demanded build below, which is counted apart)
+   var s41DispInBlit = false;            // ... the flag the blit raises so a build can tell
+   var s41DispDraining = false;          // ... a nested paint cannot re-enter the same queue drain
+   var s41DispPaintDepth = 0;            // ... 1 is the normal paint; >1 is the sync/re-entrant must-fail
+@@ -1526,14 +1555,53 @@
+   var s41DispShotPaintMs = 0;           // ... measured drain work accumulated across those passes
+   var s41DispShotBuildMsMax = 0;        // (b) the longest single one-shot build, ms (instrument)
+   var s41DispShotSliceMsMax = 0;        // (b) the longest per-paint slice, ms (instrument)
+-  var s41DispLastReq = 0;               // the width the LAST s41Display call was asked for (scratch)
++  var s41DispDemandSync = 0;            // (b) S45 r9: queued one-shots built ON the paint that demanded them (no wall clock in that answer)
++  var s41DispDemandMsMax = 0;           // ... the longest such build, ms - the cost the fix adds to a demanding paint
++  var s41DispDemandFailed = 0;          // ... demanded builds that came back unproved or threw: that frame still takes the direct blit
++  var s41DispInDemandBuild = false;     // ... raised only around the demanded build, the sanctioned exception to the syncBuilds rule
++  /* S45 round 10 (verify-r9 MAJOR 2 / finding 13): ONE demanded build a paint. The measured cost is
++   * one full copy (2.5 ms at desktop-4x on the verifier's machine, and the same work as a prewarm
++   * build), and before this cap a paint that asked for N queued one-shots paid N of them. The cap is
++   * free of raster consequence BY THE LAW ABOVE - a record that is not built this paint is drawn
++   * from the scratch at the same pixels - so it is a pure cost bound, not a selection. */
++  var S41_DISP_DEMAND_PER_PAINT = 1;
++  var s41DispDemandPaint = -1;          // ... the paint ordinal the budget below belongs to
++  var s41DispDemandLeft = 0;            // ... demanded builds still allowed in that paint
++  var s41DispDemandCapped = 0;          // ... demands refused by the cap (instrument: the frame took the scratch)
++  var s41DispDecodeRejected = 0;        // (b) S45 r10 finding 5: source decodes that REJECTED - the record stays unready and direct
+   var s41DispGeomScratch = [0, 0, 0, 0, 0, 0];
+-  var S41_DISP_KEYS = 24;               // display records kept per sheet before the LRU one is dropped
++  /* S45 round 10 - WHAT BOUNDS THE POPULATION NOW THAT EVERY WIDTH IS ITS OWN RECORD. The board's
++   * perspective spans 16 integer widths a figure on the desktop plate, and prewarming all of them
++   * for every sheet is 2.3x the collapsed population the 60 MB budget was measured against. Two
++   * bounds, and NEITHER can change a raster (the law above): the board scan prewarms only the
++   * PREWARM_KEYS widths nearest the width its figure is actually being painted at, and the per-sheet
++   * LRU cap holds KEYS records by paint ordinal. A width outside both is drawn from the scratch and
++   * built on its next ask. */
++  var S41_DISP_KEYS = 8;                // hard per-sheet LRU cap (paint-ordinal LRU)
++  var S41_DISP_PREWARM_KEYS = 4;        // widths the board scan queues per sheet, nearest the painted width
++  var S41_DISP_RETAIN_MS = 250;         // unused prewarm tail (read as paints below, never as ms)
++  var S41_DISP_DEMAND_RETAIN_MS = 1000;  // a requested reaction stays stable across the forward/reverse replay window
++  var S41_DISP_EVICT_SWEEP_MS = 250;    // prune superseded one-shot families within a quarter-second OF PAINTS; never per blit
++  /* S45 round 8 · THE EVICTION CLOCK IS THE PAINT ORDINAL, NOT THE WALL CLOCK (verify-r7 blocker 1).
++   * The three windows above are the design intent in milliseconds; the sweep counts PAINTS, at the
++   * nominal 60 Hz, because a rendered frame may not be a function of real elapsed time. Keyed on
++   * performance.now() the same game state painted two different rasters on two loads of the same
++   * trace: the cyan ghost's `turn` display copy at width 38 was swept on 3 of 36 loads right before
++   * it was painted, the paint fell from the cached blit to the direct one, 657 px at max |d| 93. A
++   * paint ordinal is part of the deterministic replay, so the retained population is the same on
++   * every load - and unlike a longer retain window it changes the PROPERTY, not the rate. */
++  var S41_DISP_NOMINAL_HZ = 60;
++  var S41_DISP_RETAIN_PAINTS = Math.round(S41_DISP_RETAIN_MS * S41_DISP_NOMINAL_HZ / 1000);                // 15 paints
++  var S41_DISP_DEMAND_RETAIN_PAINTS = Math.round(S41_DISP_DEMAND_RETAIN_MS * S41_DISP_NOMINAL_HZ / 1000);  // 60 paints
++  var S41_DISP_EVICT_SWEEP_PAINTS = Math.round(S41_DISP_EVICT_SWEEP_MS * S41_DISP_NOMINAL_HZ / 1000);      // 15 paints
+   var S41_DISP_PER_PAINT = 6;           // queued pre-warm builds started per paint (spreads the work)
+   var s41DispBuilding = 0;              // resamples in flight, for the probe and the harnesses
+-  var s41DispBuilt = 0;                 // ...and finished, ever
++  var s41DispBuilt = 0;                 // ...and finished records still retained
++  var s41DispBuiltEver = 0;              // monotone diagnostic: every finished build, including later eviction
+   var s41DispQueue = [];                // the pre-warm work: [rec, cw, ch, rec, cw, ch, ...]
+   var s41DispScanWanted = false;        // a lazy miss happened: scan the board's sizes next paint
++  var s41DispPaintSeq = 0;              // THE EVICTION CLOCK: top-level paints since load (draw(), depth 1)
++  var s41DispEvictNextPaint = 0, s41DispEvictedBuckets = {}, s41DispEvictedRecords = 0, s41DispCancelledShots = 0, s41DispCancelledQueued = 0;
+   var s41RectScratch = [0, 0, 0, 0];
+ 
+   function CS41() { return root.SwoobahCastS41 || null; }
+@@ -1587,13 +1655,32 @@
+     var C = CS41();
+     var out = { figures: {}, totalBytes: 0, building: s41DispBuilding, built: s41DispBuilt,
+                 queued: s41DispQueue.length / 3, paintDepth: s41DispPaintDepth, draining: s41DispDraining,
+-                off: s41DispOff, keysCap: S41_DISP_KEYS,
+-                maxRatio: S41_DISP_MAX_RATIO,
++                off: s41DispOff, keysCap: S41_DISP_KEYS, builtEver: s41DispBuiltEver,
++                maxRatio: S41_DISP_MAX_RATIO, retainMs: S41_DISP_RETAIN_MS, demandRetainMs: S41_DISP_DEMAND_RETAIN_MS,
++                /* S45 round 8: the eviction clock, in paints, and the same three windows in the
++                 * unit the sweep actually compares (nominal 60 Hz) */
++                paintSeq: s41DispPaintSeq, sweepPaints: S41_DISP_EVICT_SWEEP_PAINTS,
++                retainPaints: S41_DISP_RETAIN_PAINTS, demandRetainPaints: S41_DISP_DEMAND_RETAIN_PAINTS,
++                evictedRecords: s41DispEvictedRecords, cancelledShots: s41DispCancelledShots, cancelledQueued: s41DispCancelledQueued,
+                 /* S45: which levers this page runs, and how the one-shots' first uses were built */
+                 levers: { arg: s41LeversArg, rimHalf: S41_DISP_RIM_HALF_RES, lazyOneShots: S41_DISP_LAZY_ONESHOTS,
+                           bucketRatio: S41_DISP_BUCKET_RATIO },
+                 oneShotSync: s41DispOneShotSync, oneShotAsync: s41DispOneShotAsync,
+                 syncBuilds: s41DispSyncBuilds, oneShotQueued: s41DispShotQueue.length / 2,
++                /* S45 round 9: the DEMANDED build class, counted apart from syncBuilds (verify-r8 MAJOR 1)
++                 * S45 round 10: its per-paint cap, the demands that cap refused, and the decode
++                 * rejections that keep a record unready - all three gated by _probe-dispagree. */
++                demandSync: s41DispDemandSync, demandFailed: s41DispDemandFailed,
++                demandMsMax: Math.round(s41DispDemandMsMax * 100) / 100,
++                demandPerPaint: S41_DISP_DEMAND_PER_PAINT, demandCapped: s41DispDemandCapped,
++                decodeRejected: s41DispDecodeRejected, prewarmKeys: S41_DISP_PREWARM_KEYS,
++                scratchBlits: s41DispScratchBlits, demandStick: s41DispDemandStickControl,
++                /* the two paint flags AS THEY READ RIGHT NOW. Between paints both must be false:
++                 * `inBlit` proves s41Blit's try/finally never stranded the guard (verify-r9
++                 * finding 8) and `inDemandBuild` proves the sanctioned exception was handed back
++                 * (verify-r9 MAJOR 3) - the one regression that would silence `syncBuilds` without
++                 * changing any other number. `?demandstick=on` is the must-fail for the second. */
++                inBlit: s41DispInBlit, inDemandBuild: s41DispInDemandBuild,
+                 shotBudgetMs: S41_DISP_SHOT_BUDGET_MS, shotBuildMsMax: Math.round(s41DispShotBuildMsMax * 100) / 100,
+                 shotSliceMsMax: Math.round(s41DispShotSliceMsMax * 100) / 100 };
+     if (!C) return out;
+@@ -1711,6 +1798,98 @@
+     }
+     return null;
+   }
++  function s41DispBucketKey(fig, rw) { return fig + '/' + rw; }
++  /** Wall time for the record's `used` stamp ONLY - the INSTRUMENT field that
++   *  tools/s45/cache-breakdown.mjs reads to separate a record that was BUILT from one that was
++   *  TOUCHED. Nothing in this file reads `used`: every eviction and every LRU decision runs on
++   *  `usedPaint` (the paint ordinal), so no drop can depend on real elapsed time. */
++  function s41DispNow() { return root.performance ? root.performance.now() : play.clockMs; }
++  /** Drop one retained record. A queued one-shot owns one `building` count even though no build
++   * has started, so removing its queue pair releases that ownership now. An async loop build is
++   * marked evicted: its already-running callback releases the count and discards its result. */
++  function s41DispDrop(rec, d) {
++    if (d.evicted) return false;
++    var list = rec.disp || [], at = list.indexOf(d);
++    if (at >= 0) list.splice(at, 1);
++    d.evicted = true;
++    for (var q = s41DispShotQueue.length - 2; q >= 0; q -= 2) {
++      if (s41DispShotQueue[q + 1] !== d) continue;
++      s41DispShotQueue.splice(q, 2);
++      if (d.building) { d.building = false; s41DispBuilding -= 1; }
++      s41DispCancelledShots += 1;
++    }
++    if (d.img && s41DispBuilt > 0) s41DispBuilt -= 1;
++    s41DispEvictedRecords += 1;
++    return true;
++  }
++  /** Evict the lazy one-shot population for stale figure/width buckets while retaining every
++   * loop at all seven 1.07 buckets. A recently used loop keeps its matching one-shots resident.
++   * Tombstones stop a stale one-shot family from being requeued until a real blit requests it;
++   * S41_DISP_KEYS remains the unchanged per-sheet hard cap.
++   *
++   * S45 round 8 - TWO changes, both about WHICH record the next paint can find, neither about how
++   * long a record lives (verify-r7 blocker 1; a longer S41_DISP_RETAIN_MS would have moved the rate
++   * and left the property broken):
++   *   1. THE PROTECTION SET IS KEYED BY THE RECORD'S OWN cellW, ONE-SHOTS INCLUDED. Before, only a
++   *      LOOP record could make a width active, so a one-shot served at a width its figure's loop is
++   *      not being drawn at was unprotected - the cyan ghost's `turn` copy at width 38 while its
++   *      `move` loop painted 36, which is ordinary play: the ghosts walk squares of different
++   *      cellPx, so loop and reaction sit in different 1.07 buckets from one frame to the next.
++   *   2. THE FAMILY IS THE UNIT AND THE CLOCK IS THE PAINT ORDINAL. A bucket survives whole or goes
++   *      whole - no half-resident family, no per-record race - and the three tests below read
++   *      s41DispPaintSeq, never performance.now(). Three ways a bucket is not eligible at all: it is
++   *      the family the geometry is queueing one-shots into right now; it SERVED a blit inside the
++   *      demand window; any record of it was looked up or created inside the retain window. What is
++   *      left is a bucket no paint can ask for. */
++  function s41DispEvictStale() {
++    var seq = s41DispPaintSeq;
++    if (seq < s41DispEvictNextPaint) return 0;
++    s41DispEvictNextPaint = seq + S41_DISP_EVICT_SWEEP_PAINTS;
++    var C = CS41();
++    if (!C || s41DispOff) return 0;
++    var sh = C.__sheets(), buckets = {}, served = {}, touched = {}, fig, clip, skin, q, d, key;
++    for (fig in sh) for (clip in sh[fig]) for (skin in sh[fig][clip]) {
++      var rec = sh[fig][clip][skin], list = rec.disp || [];
++      for (q = 0; q < list.length; q++) {
++        d = list[q]; key = s41DispBucketKey(fig, d.cellW);
++        /* `served` = the last paint a real blit was HANDED a record of this (figure, width), loop or
++         * one-shot. `d.img` is required, so a record marked demanded while still unbuilt can neither
++         * protect nor condemn a family (verify-r7 major 2 - the class dies here, at the reader, not
++         * only at the three writers). `touched` = the last paint ANY record of the bucket was looked
++         * up or created, which is what keeps a fresh copy alive before its first blit. */
++        if (d.demanded && d.img && (served[key] === undefined || d.usedPaint > served[key])) served[key] = d.usedPaint;
++        if (touched[key] === undefined || d.usedPaint > touched[key]) touched[key] = d.usedPaint;
++        if (!rec.loop && buckets[key] === undefined) buckets[key] = 1;   /* a SET of the one-shot buckets in play. Nothing reads the value - only the `for (key in buckets)` below - and the three bucket tests are what protect a fresh family, so the old max-`used` aggregate was dead arithmetic (verify-r6 finding 6). */
++      }
++    }
++    var dropped = 0, cutoff = seq - S41_DISP_RETAIN_PAINTS, demandCutoff = seq - S41_DISP_DEMAND_RETAIN_PAINTS;
++    for (key in buckets) {
++      var slash = key.lastIndexOf('/'), oldFig = key.slice(0, slash), rw = +key.slice(slash + 1);
++      if (s41DispShotBucket[oldFig] === rw) continue;                            // the live one-shot family
++      if (served[key] !== undefined && served[key] > demandCutoff) continue;     // it served a blit, recently
++      if (touched[key] !== undefined && touched[key] > cutoff) continue;         // or was asked for / built
++      s41DispEvictedBuckets[key] = seq;
++      for (q = s41DispQueue.length - 3; q >= 0; q -= 3) {
++        if (!s41DispQueue[q].loop && s41DispQueue[q].figure === oldFig && s41DispQueue[q + 1] === rw) {
++          s41DispQueue.splice(q, 3); s41DispCancelledQueued += 1;
++        }
++      }
++      var oldSheets = sh[oldFig];
++      if (!oldSheets) continue;
++      for (clip in oldSheets) for (skin in oldSheets[clip]) {
++        var oldRec = oldSheets[clip][skin], oldList = oldRec.disp || [];
++        if (oldRec.loop) continue;
++        for (q = oldList.length - 1; q >= 0; q--) {
++          d = oldList[q];
++          if (d.cellW !== rw || d.building) continue;
++          /* no per-record cutoff: the bucket's three tests above already ruled, and a family that
++           * goes half-resident is the same defect one record at a time */
++          if (s41DispDrop(oldRec, d)) dropped += 1;
++        }
++      }
++    }
++    return dropped;
++  }
+   /** The display-size record for `rec` at square size `s` (canvas px per tile, as ghostScreen
+    *  reports it), or null: while it is still being built, for a 1x sheet (scale 1 takes the HEAD
+    *  blit, by design), and under `?disp=off`. `rec.cellBoard` / `rec.rootBoard` are the 1x BOARD
+@@ -1740,10 +1919,47 @@
+     var ref = Math.ceil(Math.pow(R, b + 1)) - 1;
+     return ref < cw ? cw : ref;
+   }
+-  /** The per-blit geometry of record `d` drawn at requested width `cw`: [w, h, rootX, rootY, rx, ry]
+-   *  in the reused scratch. At cw == d.cellW this is the S44 1:1 blit in every number (same
+-   *  expressions, same order); below it the record is shrunk by cw / d.cellW (< 6.54 %). */
+-  function s41DispGeom(rec, d, cw) {
++  /** Does this sheet go through the display path at square size `s`, and at what width? Returns the
++   *  requested display width (> 0) or 0 for a sheet that does not cache at all (scale 1, or a
++   *  display size above S41_DISP_MAX_RATIO of the source cell). It is deliberately INDEPENDENT of
++   *  the cache's state and of `?disp=off`: the geometry a cacheable sheet is drawn with is the same
++   *  whether the record exists, is still building, or is switched off - that is the law. */
++  function s41DispBlitW(rec, s) {
++    if (!rec || !(rec.scale > 1) || !rec.cellBoard || !rec.rootBoard) return 0;
++    var cw = s41DispReqW(rec, s);
++    return s41DispWants(rec, cw) ? cw : 0;
++  }
++  /** S45 round 10 · THE DIRECT FALLBACK'S SURFACE. One cell of `rec`, resampled ONCE into a reused
++   *  canvas at exactly the size the record for this width has (or would have), through the same
++   *  expressions s41DispDrawCopy uses for a cached cell: same source rect, same integer destination
++   *  rect at the origin, same smoothing and quality. The blit then draws THIS 1:1, exactly as it
++   *  draws the record - so cached and direct are one resample of the same rect to the same size.
++   *  Measured equal at 0 px / max 0 against the record (both as the build canvas and as the exported
++   *  Image) in proof-r10/kernel-probe.json, and on the board by tools/s45/_probe-dispagree.mjs.
++   *  ONE canvas for the whole page: the fallback is per blit, so an allocation here would be per
++   *  blit too. It is never read back and never retained - the cache is the thing that retains. */
++  var s41DispScratchCanvas = null, s41DispScratchCtx = null, s41DispScratchBlits = 0;
++  function s41DispScratch(rec, i, cw, ch) {
++    var c = s41DispScratchCanvas;
++    if (!c) { c = s41DispScratchCanvas = root.document.createElement('canvas'); c.width = 0; }
++    if (c.width !== cw || c.height !== ch) {
++      c.width = cw; c.height = ch;                     // a resize clears it; the context survives
++      s41DispScratchCtx = null;
++    }
++    var g2 = s41DispScratchCtx;
++    if (!g2) { g2 = s41DispScratchCtx = c.getContext('2d', { willReadFrequently: true }); }
++    else g2.clearRect(0, 0, cw, ch);
++    g2.imageSmoothingEnabled = true;
++    g2.imageSmoothingQuality = 'high';
++    g2.drawImage(rec.img, i * rec.cell[0], 0, rec.cell[0], rec.cell[1], 0, 0, cw, ch);
++    s41DispScratchBlits += 1;
++    return c;
++  }
++  /** The per-blit geometry at requested width `cw`: [w, h, rootX, rootY, rx, ry] in the reused
++   *  scratch. The record (when there is one) is ALWAYS exactly w x h - round 10 retired the bucket
++   *  shrink - so this is the S44 1:1 blit in every number, and the direct fallback uses the same
++   *  six numbers. It reads no record, which is what makes that identity structural. */
++  function s41DispGeom(rec, cw) {
+     var g = s41DispGeomScratch;
+     var w = cw, h = s41DispHeight(rec, cw);
+     var rx = w / rec.cellBoard[0], ry = h / rec.cellBoard[1];
+@@ -1754,43 +1970,64 @@
+     if (!rec || !rec.img || s41DispOff || !(rec.scale > 1)) return null;
+     var cw = s41DispReqW(rec, s);
+     if (!s41DispWants(rec, cw)) return null;
+-    s41DispLastReq = cw;
++    /* round 10: refW IS cw (the bucket collapse is retired), so the record this returns is always
++     * exactly the destination size - and s41Blit checks that again before it uses it. */
+     var rw = s41DispRefW(cw), rh = s41DispHeight(rec, rw);
+-    /* (b) a LOOP painted at a bucket this figure has not been seen at: queue its one-shots now,
+-     * so they are built in the budgeted slice before their first use, not at it */
+-    if (S41_DISP_LAZY_ONESHOTS && rec.loop && s41DispShotBucket[rec.figure] !== rw) s41DispQueueShots(rec.figure, rw);
++    delete s41DispEvictedBuckets[s41DispBucketKey(rec.figure, rw)];
++    /* (b) THE FIGURE'S WIDTH, for the eviction sweep's live-family test and for the prewarm
++     * neighbourhood. S45 ROUND 10: it no longer QUEUES the whole one-shot family here. With the
++     * bucket collapse retired a figure changes width every pixel of perspective instead of every
++     * 7 %, and the family is ~11 sheets, so speculating on all of them cost 352 of the 443 record
++     * builds in a 20 s round at desktop-4x (proof-r10/demandcost-4x.log) - to build blink, turn,
++     * move_in and move_out at widths where only one of them is ever painted. A one-shot is queued
++     * when it is actually asked for (the branch below), and the frame that asks draws it from the
++     * scratch at the same pixels. That trade only exists because the two paths agree. */
++    if (S41_DISP_LAZY_ONESHOTS && rec.loop) s41DispShotBucket[rec.figure] = rw;
+     var d = s41DispFind(rec, rw, rh);
+-    if (d) { d.used = play.clockMs; return d.img ? d : null; }
++    /* (c) DEMAND IS A SERVED BLIT, NOT A LOOKUP (verify-r6 item 13). Marking a record that is
++     * still building made an UNPAINTABLE loop record this figure's active bucket in
++     * s41DispEvictStale, which then evicted - and tombstoned - the one-shot family of the bucket
++     * the paint is really drawing from. Reachable in ordinary play: a bucket change misses,
++     * s41DispStart creates the record demanded:false, and the next paint finds it unbuilt and
++     * marks it. Only a record handed back WITH an image has actually been demanded. `usedPaint` is
++     * still refreshed on every lookup, which is what keeps a building record off the LRU chop (and
++     * `used`, the instrument's wall stamp, with it). */
++    if (d) {
++      d.used = s41DispNow(); d.usedPaint = s41DispPaintSeq;
++      /* S45 round 9 (verify-r8 MAJOR 1): THE RECORD EXISTS AND THIS PAINT IS ASKING FOR IT. If it
++       * is a queued one-shot whose source has decoded, build it NOW - see s41DispBuildDemanded.
++       * No wall clock may decide whether a demanded lookup has an image. */
++      if (!d.img) s41DispBuildDemanded(rec, d);
++      if (d.img) d.demanded = true;
++      return d.img ? d : null;
++    }
+     if (S41_DISP_LAZY_ONESHOTS && !rec.loop) {
+       /* (b) a one-shot asked for before its figure's loop was (a paint order the game does not
+        * produce, a harness might): queued, never built here; this frame takes the direct path */
+-      s41DispQueueShot(rec, rw, rh);
++      var demanded = s41DispQueueShot(rec, rw, rh);
++      if (demanded) demanded.demanded = true;
+       return null;
+     }
+     s41DispScanWanted = true;
+     s41DispStart(rec, rw, rh, false);
+     return null;
+   }
+-  /** (b) Queue EVERY one-shot sheet of `fig` at reference width `rw` (once per figure per bucket). */
+-  function s41DispQueueShots(fig, rw) {
+-    var C = CS41(), sh = C && C.__sheets()[fig], clip, skin;
+-    s41DispShotBucket[fig] = rw;
+-    if (!sh) return;
+-    for (clip in sh) for (skin in sh[clip]) {
+-      var rec = sh[clip][skin];
+-      if (!rec.img || rec.loop || !(rec.scale > 1)) continue;
+-      s41DispQueueShot(rec, rw, s41DispHeight(rec, rw));
+-    }
+-  }
+   /** (b) One empty record for (rec, rw x rh) on the shot queue; the source's decode is requested
+    *  now and `d.ready` says when the build may run. The shipped path does no draw work here; only
+    *  the documented `?shotsync=on` must-fail deliberately violates that rule. */
+   function s41DispQueueShot(rec, rw, rh) {
+     if (s41DispFind(rec, rw, rh)) return;
+     var d = s41DispStart(rec, rw, rh, true);
+-    d.ready = false; d.attempt = 0;
++    d.ready = false; d.attempt = 0; d.decodeFailed = false;
++    /* S45 round 10 (verify-r9 finding 5): A REJECTED DECODE IS NOT A READY RECORD. `then(arm, arm)`
++     * armed `d.ready` on rejection as well as fulfilment, so the one property the demanded build
++     * rests on - "its own decode has already resolved" - was not guaranteed by the handler that is
++     * supposed to guarantee it, and a rejected sheet was built anyway, inside the demanding paint.
++     * Now the rejection marks the record and leaves it unready: it is never built, the frame draws
++     * the SAME pixels from the scratch (the law), and the count is in the census. */
+     var arm = function () { d.ready = true; };
+-    if (typeof rec.img.decode === 'function') { rec.img.decode().then(arm, arm); } else { arm(); }
++    var rejected = function () { d.decodeFailed = true; s41DispDecodeRejected += 1; };
++    if (typeof rec.img.decode === 'function') { rec.img.decode().then(arm, rejected); } else { arm(); }
+     s41DispShotQueue.push(rec, d);
+     /* DEV ONLY must-fail: claim exactly as the real drain does, but build now while s41Display's
+      * blit guard is on. An unproved copy goes back to the tail for the real later retry. */
+@@ -1798,6 +2035,76 @@
+       s41DispShotQueue.splice(s41DispShotQueue.length - 2, 2);
+       if (!s41DispBuildShot(rec, d)) s41DispShotQueue.push(rec, d);
+     }
++    return d;
++  }
++  /** (b) · S45 ROUND 9 · THE DEMANDED ONE-SHOT IS BUILT ON THE PAINT THAT ASKS FOR IT.
++   *  (verify-r8 MAJOR 1.) The budgeted slice below is PREWARM - it sizes how much work a paint
++   *  spends AHEAD of first use, and prewarm cannot change which record a paint gets, so the wall
++   *  clock is legitimate there. A DEMANDED lookup is a different question and it was being answered
++   *  by that same clock: when the deadline (`:2007`) expired, a queued record still held `img:null`,
++   *  s41Display returned null and the blit took the DIRECT path - the round-7 blocker's own frame
++   *  and own record reached through a different door (verify-r8/primary/budgetstall.mjs: cyan
++   *  `turn` at width 38, cam3750-f88, `disp [38,35]` becomes `disp null` under a growing clock;
++   *  round 7 measured that shape at 657 px, max |d| 93). Building it here takes wall time out of
++   *  the answer completely: the record is already queued, so it IS going to be built - all the
++   *  clock ever decided was which frame got to see it.
++   *  THE 60-180 ms CLASS STAYS SHUT. The banned first cut (the note above, ROUND3.md 3b) built on
++   *  first use from an UNDECODED 2x sheet and the decode ran inside drawImage. This builds only a
++   *  record whose own decode has already resolved - `d.ready`, armed by the decode() requested when
++   *  it was queued, which is exactly the drain's own gate (`:2015`) - so it is the same ~1 ms copy
++   *  the slice does, measured into `demandMsMax`. An unready record is left alone and the frame
++   *  takes the direct blit as before: readiness is a property of the sheet's decode, not of elapsed
++   *  time, and a harness can hold it still.
++   *  It runs under a blit by construction, so it is the ONE sanctioned exception to the `syncBuilds`
++   *  rule and is counted apart, in `demandSync`; `?shotsync=on` still counts into `syncBuilds` and
++   *  its must-fail is untouched. NON-THROWING: it sits inside the paint's own try/finally (`draw()`, `:6064`),
++   *  but a throw from here would abandon the actor's raster mid-paint, so it is guarded exactly as
++   *  touchResident is - the queue pair is put back at its index, the record keeps its `building`
++   *  claim for a later drain, and the frame falls back to the direct blit.
++   *
++   *  S45 ROUND 10 — THREE BOUNDS, AND THE LAW IS WHAT MAKES THEM FREE (verify-r9 MAJOR 2 /
++   *  findings 6 and 12). Since round 10 the direct fallback draws the same pixels as the record
++   *  (`s41DispScratch`), so refusing a demanded build costs a scratch resample and not one pixel:
++   *    · S41_DISP_DEMAND_PER_PAINT builds a paint. The verifier measured 2.5 ms for ONE copy at
++   *      desktop-4x and named the uncapped worst case (~4 demands = ~10 ms) as the cost finding;
++   *      the cap makes the worst case one copy, whatever the board does.
++   *    · ONE ATTEMPT PER RECORD HERE, EVER. An unproved copy used to cost two attempts and two full
++   *      copies on every demanding paint (the demand's, then the drain's) and kept the frame direct
++   *      through all of them; retries now belong to the budgeted drain alone, as the comment beside
++   *      them always said.
++   *    · A REJECTED DECODE IS NOT READY (s41DispQueueShot), so it never reaches this function. */
++  function s41DispBuildDemanded(rec, d) {
++    if (!S41_DISP_LAZY_ONESHOTS || rec.loop || s41DispOff) return false;
++    if (!d.ready || d.img || d.evicted || s41DispDraining || !s41DispShotQueue.length) return false;
++    if (d.attempt > 0) return false;          // unproved once already: the budgeted drain owns every retry
++    if (s41DispDemandPaint !== s41DispPaintSeq) { s41DispDemandPaint = s41DispPaintSeq; s41DispDemandLeft = S41_DISP_DEMAND_PER_PAINT; }
++    if (s41DispDemandLeft <= 0) { s41DispDemandCapped += 1; return false; }
++    var at = -1, q;
++    for (q = s41DispShotQueue.length - 2; q >= 0; q -= 2) { if (s41DispShotQueue[q + 1] === d) { at = q; break; } }
++    if (at < 0) return false;                 // not on the queue: an async loop build owns this record
++    s41DispDemandLeft -= 1;
++    s41DispShotQueue.splice(at, 2);           // claim before the build, exactly as the drain does
++    var t0 = root.performance.now(), done = false, threw = false;
++    s41DispInDemandBuild = true;
++    try {
++      done = s41DispBuildShot(rec, d);
++    } catch (err) {
++      threw = true;
++      s41DispShotQueue.splice(at, 0, rec, d); // restore the exact claim; a later drain may retry it
++      /* the report is best-effort: s41DispLabel and console are the paint's, and a throw HERE would
++       * be the very thing this catch exists to prevent (verify-r9 finding 8) */
++      try { console.error('swoobah-xlplay: the demanded ' + s41DispLabel(rec, d) + ' copy threw - this frame takes the direct blit', err); } catch (e2) { /* nothing left to report with */ }
++    } finally {
++      /* the flag is cleared here and nowhere else; `?demandstick=on` is the documented must-fail
++       * that leaves it raised, so the gate can prove the exemption is covered */
++      if (!s41DispDemandStickControl) s41DispInDemandBuild = false;
++      var ms = root.performance.now() - t0;
++      if (ms > s41DispDemandMsMax) s41DispDemandMsMax = ms;
++    }
++    if (done) { s41DispDemandSync += 1; return true; }
++    if (!threw) s41DispShotQueue.push(rec, d);   // unproved ink: one retry on a later drain, never here
++    s41DispDemandFailed += 1;
++    return false;
+   }
+   /** (b) THE BUDGETED SLICE, from the paint's housekeeping. The first ghost pass starts ONE
+    *  deadline for the whole paint; the second pass continues that deadline instead of receiving
+@@ -1848,7 +2155,13 @@
+    *  and the exported Image replaces it. Counts toward `syncBuilds` if a blit or a nested paint
+    *  is on the stack. */
+   function s41DispBuildShot(rec, d) {
+-    if (s41DispInBlit || s41DispPaintDepth > 1) s41DispSyncBuilds += 1;
++    /* S45 round 9: the demanded build IS under a blit by construction and is the one sanctioned
++     * case, counted in `demandSync` instead; every other build under a blit or a nested paint
++     * still trips this counter, `?shotsync=on` included, so its must-fail is unchanged.
++     * S45 round 10 (verify-r9 finding 7): THE EXEMPTION IS NARROWED TO WHAT IT SANCTIONS. The old
++     * form also exempted a demanded build inside a RE-ENTRANT paint, which is a different defect
++     * and was never sanctioned; a nested paint trips the counter now whatever the demand flag says. */
++    if ((s41DispPaintDepth > 1) || (s41DispInBlit && !s41DispInDemandBuild)) s41DispSyncBuilds += 1;
+     var c = s41DispDrawCopy(rec, d);
+     if (!s41DispProved(c)) {
+       d.attempt += 1;
+@@ -1856,12 +2169,17 @@
+       console.error('swoobah-xlplay: the ' + s41DispLabel(rec, d) + ' copy never decoded - drawing it unproved');
+     }
+     d.img = c;
+-    exportSprite(c, s41DispLabel(rec, d), function (v) { if (d.img === c) d.img = v; });
++    exportSprite(c, s41DispLabel(rec, d), function (v) {
++      if (d.evicted) return false;
++      if (d.img === c) d.img = v;
++      return true;
++    });
+     /* Do not repaint synchronously here: exportSprite's onload repaints after the Image lands. */
+     s41DispCopyLanded(rec, d, c, false);
+     /* Account only after every synchronous completion step: any throw above leaves this claimed
+      * record building, so the drain can restore it without double-decrementing on its clean retry. */
+-    s41DispBuilding -= 1; s41DispBuilt += 1; s41DispOneShotSync += 1;
++    if (d.building) { d.building = false; s41DispBuilding -= 1; }
++    s41DispBuilt += 1; s41DispBuiltEver += 1; s41DispOneShotSync += 1;
+     return true;
+   }
+   /** Create the record for (rec, cw x ch) and start its resample. Callers have checked it is not
+@@ -1873,11 +2191,14 @@
+     var rx = cw / rec.cellBoard[0], ry = ch / rec.cellBoard[1];
+     var d = { cellW: cw, cellH: ch, img: null, rim: null, rimW: 0, rimH: 0,
+               rootX: rec.rootBoard[0] * rx, rootY: rec.rootBoard[1] * ry,
+-              ratioX: rx, ratioY: ry, key: cw + 'x' + ch, used: play.clockMs };
++              ratioX: rx, ratioY: ry, key: cw + 'x' + ch, used: s41DispNow(), usedPaint: s41DispPaintSeq,
++              demanded: false, building: true, evicted: false };
+     if (list.length >= S41_DISP_KEYS) {
++      /* the hard cap's victim is the least recently PAINTED record, by paint ordinal - the one
++       * remaining drop decision in this file, and it reads no wall clock either */
+       var oldest = 0;
+-      for (var q = 1; q < list.length; q++) if (list[q].used < list[oldest].used) oldest = q;
+-      list.splice(oldest, 1);
++      for (var q = 1; q < list.length; q++) if (list[q].usedPaint < list[oldest].usedPaint) oldest = q;
++      s41DispDrop(rec, list[oldest]);
+     }
+     list.push(d);
+     s41DispBuilding += 1;
+@@ -1886,10 +2207,29 @@
+     s41Resample(rec, d);
+     return d;
+   }
++  /** The width this sheet is being drawn at right now, for the prewarm neighbourhood below: its
++   *  most recently PAINTED record, else the width its figure's one-shot family was queued at (which
++   *  is the width the figure's loop was last painted at), else 0 = "nothing has asked yet". */
++  function s41DispAnchorW(rec, fig) {
++    var list = rec.disp, best = 0, bestSeq = -1, q;
++    for (q = 0; list && q < list.length; q++) {
++      if (list[q].usedPaint > bestSeq) { bestSeq = list[q].usedPaint; best = list[q].cellW; }
++    }
++    if (best > 0) return best;
++    return s41DispShotBucket[fig] > 0 ? s41DispShotBucket[fig] : 0;
++  }
+   /** THE SCAN. Every walkable square's drift-free tile size, once (one cellPx call a square), then
+    *  for every cached sheet of every ready figure the integer (cw, ch) that size gives - deduped
+-   *  per sheet in a tiny local list - and every size not yet a record goes on the queue. Runs
+-   *  once per lazy miss, from drawGhosts; allocates the queue entries and nothing else. */
++   *  per sheet in a tiny local list. Runs once per lazy miss, from drawGhosts; allocates the queue
++   *  entries and nothing else.
++   *
++   *  S45 ROUND 10 - IT PREWARMS A NEIGHBOURHOOD, NOT THE WHOLE PLATE. With the bucket collapse
++   *  retired (every width is its own record) the plate's 16 integer widths a figure would be 2.3x
++   *  the population the 60 MB budget was measured against, so a sheet queues only the
++   *  S41_DISP_PREWARM_KEYS widths NEAREST the width it is actually being painted at - the ones a
++   *  walking figure reaches next. A width outside the neighbourhood is not a hole: the paint draws
++   *  it from the scratch at the same pixels (the law) and asks for the record, which is built
++   *  before the next paint. So this bound is a cost decision end to end, never a raster one. */
+   function s41DispScan(oneShotsToo) {
+     var C = CS41();
+     if (!C || !B.MOVE || s41DispOff) return 0;
+@@ -1909,12 +2249,20 @@
+         for (q = 0; q < ks.length; q++) {
+           var cw = Math.max(1, Math.round(rec.cellBoard[0] * ks[q]));
+           if (!s41DispWants(rec, cw)) continue;
+-          var rw = s41DispRefW(cw);                          // (c) one record per bucket
++          var rw = s41DispRefW(cw);                          // (c) retired: rw === cw
++          if (!rec.loop && s41DispEvictedBuckets[s41DispBucketKey(fig, rw)] !== undefined) continue;
+           if (seen.indexOf(rw) >= 0) continue;
+           seen.push(rw);
+-          var rh = s41DispHeight(rec, rw);
+-          if (s41DispFind(rec, rw, rh)) continue;
+-          s41DispQueue.push(rec, rw, rh);
++        }
++        if (!seen.length) continue;
++        seen.sort(function (a, b) { return a - b; });
++        var anchor = s41DispAnchorW(rec, fig) || seen[seen.length >> 1];
++        seen.sort(function (a, b) { return Math.abs(a - anchor) - Math.abs(b - anchor) || a - b; });
++        var keep = Math.min(seen.length, S41_DISP_PREWARM_KEYS);
++        for (q = 0; q < keep; q++) {
++          var rw2 = seen[q], rh = s41DispHeight(rec, rw2);
++          if (s41DispFind(rec, rw2, rh)) continue;
++          s41DispQueue.push(rec, rw2, rh);
+           n += 1;
+         }
+       }
+@@ -1961,51 +2309,29 @@
+       return false;
+     } catch (e) { return true; }
+   }
+-  /** The copy `v` is in: bake its rim (warm clips), then optionally repaint. One-shot completion
+-   *  passes false because exportSprite's Image onload owns that asynchronous repaint. */
++  /** The copy `v` is in; the only thing left to do is repaint. One-shot completion passes false
++   *  because exportSprite's Image onload owns that asynchronous repaint.
++   *
++   *  S45 ROUND 10 - THE DISPLAY-SIZE RIM IS GONE, AND THE LAW IS WHY. The copy used to bake its own
++   *  rim here (s41RimSprite on the copy, or the source rim resampled into the copy's size under
++   *  S41_DISP_RIM_FROM_SOURCE) and hold it at half resolution under lever (a). A rim that lives on
++   *  the RECORD cannot obey direct-vs-cached agreement: the forced-direct arm has no record, so the
++   *  rim it draws is a function of cache state by construction - and that was the whole measured
++   *  residual once the body was exact (proof-r10/dispagree-before-rim.json: every differing
++   *  ghostpath key carried a rim-bearing record and differed only there, max |d| 4-58; the keys
++   *  whose records carried no rim were 0 px). s41Blit now weights the sheet's OWN S43 bake, at its
++   *  own resolution, on both paths. What went with it: `s41DispRimLanded`, `s41ResampleRim`, the
++   *  (a) lever and S41_DISP_RIM_FROM_SOURCE, 18 % of every record's bytes, and the rim bake - the
++   *  longer half of a build. `s41RimSprite` itself stays: the LOADER bakes the source rim with it. */
+   function s41DispCopyLanded(rec, d, v, repaint) {
+-    var C = CS41();
+-    if (C && C.WARM_CLIPS.indexOf(rec.clip) >= 0) {
+-      if (S41_DISP_RIM_FROM_SOURCE && rec.rim) s41ResampleRim(rec, d);
+-      else s41RimSprite(v, d.cellW, d.cellH, s41DispLabel(rec, d).replace('disp', 'rim'),
+-                        function (r) { s41DispRimLanded(rec, d, r); });
+-    }
++    if (d.evicted) return;
+     if (repaint && needsPaint) needsPaint();
+   }
+-  /** (a) THE RIM LANDS. `r` is the rim baked at the copy's own size (the S43 maths, unchanged).
+-   *  Lever off: held as is. Lever on: HELD AT HALF RESOLUTION - each cell box-downsampled 2:1 into
+-   *  ceil(cellW/2) x ceil(cellH/2) through the same decode -> draw -> prove -> exportSprite pipe,
+-   *  and s41LavaRim blits it back up through the rim's own cell size (d.rimW x d.rimH). */
+-  function s41DispRimLanded(rec, d, r) {
+-    if (!S41_DISP_RIM_HALF_RES) {
+-      d.rimW = d.cellW; d.rimH = d.cellH; d.rim = r;
+-      if (needsPaint) needsPaint();
+-      return;
+-    }
+-    var rw = Math.ceil(d.cellW / 2), rh = Math.ceil(d.cellH / 2), attempt = 0;
+-    var label = s41DispLabel(rec, d).replace('disp', 'rim/2');
+-    var build = function () {
+-      var c = root.document.createElement('canvas');
+-      c.width = rw * rec.frames; c.height = rh;
+-      var g2 = c.getContext('2d', { willReadFrequently: true });
+-      g2.imageSmoothingEnabled = true;
+-      g2.imageSmoothingQuality = 'high';
+-      for (var i = 0; i < rec.frames; i++) {
+-        g2.drawImage(r, i * d.cellW, 0, d.cellW, d.cellH, i * rw, 0, rw, rh);
+-      }
+-      if (!s41DispProved(c)) {
+-        attempt += 1;
+-        if (attempt <= LIT_RETRIES) { root.setTimeout(build, LIT_RETRY_MS); return; }
+-        console.error('swoobah-xlplay: the ' + label + ' copy never decoded - drawing it unproved');
+-      }
+-      exportSprite(c, label, function (v) { d.rimW = rw; d.rimH = rh; d.rim = v; if (needsPaint) needsPaint(); });
+-    };
+-    if (typeof r.decode === 'function') { r.decode().then(build, build); } else { build(); }
+-  }
+   function s41Resample(rec, d) {
+     var attempt = 0;
+     var label = s41DispLabel(rec, d);
+     var build = function () {
++      if (d.evicted) { if (d.building) { d.building = false; s41DispBuilding -= 1; } return; }
+       var c = s41DispDrawCopy(rec, d);
+       if (!s41DispProved(c)) {
+         attempt += 1;
+@@ -2013,46 +2339,16 @@
+         console.error('swoobah-xlplay: the ' + label + ' copy never decoded - drawing it unproved');
+       }
+       exportSprite(c, label, function (v) {
++        if (d.building) { d.building = false; s41DispBuilding -= 1; }
++        if (d.evicted) return false;
+         d.img = v;
+-        s41DispBuilding -= 1; s41DispBuilt += 1;
++        s41DispBuilt += 1; s41DispBuiltEver += 1;
+         s41DispCopyLanded(rec, d, v, true);
+       });
+     };
+     if (typeof rec.img.decode === 'function') { rec.img.decode().then(build, build); } else { build(); }
+   }
+ 
+-  /** The display-size RIM: the loader's source rim resampled cell by cell into `d`'s size, the same
+-   *  pipe as the sheet (decode -> draw -> prove -> exportSprite). The source rim is a whole-sheet
+-   *  strip of the source cell, so the cell rects are the sheet's own. */
+-  function s41ResampleRim(rec, d) {
+-    var attempt = 0, src = rec.rim;
+-    var label = 's41 rim ' + rec.figure + ' ' + rec.clip + ' ' + rec.skin + ' ' + d.key;
+-    var build = function () {
+-      var c = root.document.createElement('canvas');
+-      c.width = d.cellW * rec.frames; c.height = d.cellH;
+-      var g2 = c.getContext('2d', { willReadFrequently: true });
+-      g2.imageSmoothingEnabled = true;
+-      g2.imageSmoothingQuality = 'high';
+-      var sw = rec.cell[0], sh = rec.cell[1];
+-      for (var i = 0; i < rec.frames; i++) {
+-        g2.drawImage(src, i * sw, 0, sw, sh, i * d.cellW, 0, d.cellW, d.cellH);
+-      }
+-      var ok = true;
+-      try {
+-        var dat = g2.getImageData(0, 0, c.width, c.height).data, ink = 0;
+-        for (var n = 3; n < dat.length; n += 4) if (dat[n] > 8) { ink += 1; if (ink > 64) break; }
+-        ok = ink > 64;
+-      } catch (e) { ok = true; }
+-      if (!ok) {
+-        attempt += 1;
+-        if (attempt <= LIT_RETRIES) { root.setTimeout(build, LIT_RETRY_MS); return; }
+-        console.error('swoobah-xlplay: the ' + label + ' copy never decoded - drawing it unproved');
+-      }
+-      exportSprite(c, label, function (v) { s41DispRimLanded(rec, d, v); });
+-    };
+-    if (typeof src.decode === 'function') { src.decode().then(build, build); } else { build(); }
+-  }
+-
+   /** THE ONE S41 BLIT. `rec` is a sheet record, `n` the frame, (x,y) the LANE MIDPOINT the root
+    *  goes on, `s` = cellPx of the square. It draws the cell root-anchored, then the lava bounce
+    *  (loops only — a one-shot carries no ember copy, the S37 law). Returns the destination rect it
+@@ -2063,27 +2359,41 @@
+   function s41Blit(ctx, rec, n, x, y, s, flip, cell, bounceMul) {
+     if (!rec || !rec.img) return null;
+     var i = ((n % rec.frames) + rec.frames) % rec.frames;
++    var d = null;
+     s41DispInBlit = true;                 // (b) instrument: no record may be built under this
+-    var d = s41Display(rec, s);
+-    s41DispInBlit = false;
++    try { d = s41Display(rec, s); } finally { s41DispInBlit = false; }   // r10 finding 8: never strand the flag
+     var src, sx, sw, sh, w, h, dx, dy, rim, rimSx, rimCell, pivot = x, left;
+-    if (d) {
+-      /* THE CACHED PATH: 1:1, integer, already resampled with smoothing. `left` is where the
+-       * blit LANDS on screen; for a mirrored blit the pivot is chosen so that lands on a whole
+-       * pixel too: a scale(-1) about p maps [dx, dx+w] onto [2p-dx-w, 2p-dx], so
+-       * p = (dx + w + left) / 2 puts it exactly at the rounded mirrored position. */
+-      /* S45 (c): the record is the bucket's reference size; the blit is at the REQUESTED width
+-       * (s41DispLastReq, set by s41Display just above) - 1:1 on the reference width, a shrink of
+-       * < 6.54 % below it. (a): the rim is blitted through ITS OWN cell size (half the copy's). */
+-      var gm = s41DispGeom(rec, d, s41DispLastReq);
+-      src = d.img; sw = d.cellW; sh = d.cellH; w = gm[0]; h = gm[1]; sx = i * sw;
++    var cw = s41DispBlitW(rec, s);
++    if (cw > 0) {
++      /* THE DISPLAY PATH, SERVED EITHER WAY (S45 round 10). The geometry is a function of the sheet
++       * and the requested width alone - not of the cache - and the blit is 1:1 at INTEGER
++       * coordinates, which is the S44 rule this file always stated and round 3's bucket lever
++       * quietly broke. `left` is where the blit LANDS on screen; for a mirrored blit the pivot is
++       * chosen so that lands on a whole pixel too: a scale(-1) about p maps [dx, dx+w] onto
++       * [2p-dx-w, 2p-dx], so p = (dx + w + left) / 2 puts it exactly at the rounded mirrored
++       * position. THE RECORD IS USED ONLY IF IT IS EXACTLY w x h - that test is the law in code: a
++       * record of any other size (a future bucket lever, a stale manifest aspect) falls through to
++       * the scratch instead of being resampled into place, so no blit can ever resample again.
++       * (a): the rim is blitted through ITS OWN cell size (half the copy's). */
++      var gm = s41DispGeom(rec, cw);
++      w = gm[0]; h = gm[1];
+       dx = Math.round(x - gm[2]); dy = Math.round(y - gm[3]);
++      if (d && d.img && d.cellW === w && d.cellH === h) { src = d.img; sx = i * w; }
++      else { src = s41DispScratch(rec, i, w, h); sx = 0; d = null; }
++      sw = w; sh = h;
+       if (flip) { left = Math.round(x - w + gm[2]); pivot = (dx + w + left) / 2; } else { left = dx; }
+-      if (d.rim) { rim = d.rim; rimSx = i * d.rimW; rimCell = s41DispCellScratch; rimCell[0] = d.rimW; rimCell[1] = d.rimH; }
+-      else if (rec.rim) { rim = rec.rim; rimSx = i * rec.cell[0]; rimCell = rec.cell; }   // display rim still baking
++      /* THE RIM IS THE SHEET'S OWN, ON BOTH PATHS (S45 round 10). A per-record rim cannot obey the
++       * law: the forced-direct arm has no record at all, so a display-size rim is by definition a
++       * pixel the cache state decides. Measured before this change on the shipped board, with the
++       * body already exact at 0 px: every ghostpath key that differed had a rim-bearing record and
++       * differed ONLY there (max |d| 4-58; the two keys whose records carried no rim were 0 px).
++       * So the display rim is gone - lever (a) with it - and s41LavaRim weights the S43 bake at its
++       * own resolution for every blit. It also takes the rim bytes (18 % of a record) and the rim
++       * bake (the longer half of a build) out of the cache entirely. */
++      if (rec.rim) { rim = rec.rim; rimSx = i * rec.cell[0]; rimCell = rec.cell; }
+     } else {
+       /* THE DIRECT PATH - HEAD's blit, unchanged in every number for a 1x sheet (cellBoard ==
+-       * cell, rootBoard == root), and the one-frame fallback for a 2x size not built yet. */
++       * cell, rootBoard == root) and for a display size this cache does not serve at all. */
+       var k = s / s41TileBoardPx();
+       var cb = rec.cellBoard || rec.cell, rb = rec.rootBoard || rec.root;
+       src = rec.img; sw = rec.cell[0]; sh = rec.cell[1]; sx = i * sw;
+@@ -2155,21 +2465,27 @@
+   function s41BlinkOverlay(ctx, rec, n, x, y, s, flip, rect) {
+     if (!rec || !rec.img || !rect) return;
+     var i = ((n % rec.frames) + rec.frames) % rec.frames;
++    var d = null;
+     s41DispInBlit = true;
+-    var d = s41Display(rec, s);
+-    s41DispInBlit = false;
++    try { d = s41Display(rec, s); } finally { s41DispInBlit = false; }   // r10 finding 8
+     /* `rect` is the eyelid box in 1x BOARD cell px (the installer's blink_clip), so it scales by
+-     * whatever ratios this display size uses - cached or direct. Same pivot rule as s41Blit. */
+-    var src, sw, sh, w, h, dx, dy, rx, ry, pivot = x;
+-    if (d) {
+-      var gm = s41DispGeom(rec, d, s41DispLastReq);          // S45 (c): same requested-width geometry as s41Blit
+-      src = d.img; sw = d.cellW; sh = d.cellH; w = gm[0]; h = gm[1];
++     * whatever ratios this display size uses - cached or direct. Same pivot rule as s41Blit, and
++     * since round 10 the same surface rule: the record when it is exactly the destination size,
++     * the one-resample scratch otherwise, never a resampling blit. */
++    var src, sx, sw, sh, w, h, dx, dy, rx, ry, pivot = x;
++    var cw = s41DispBlitW(rec, s);
++    if (cw > 0) {
++      var gm = s41DispGeom(rec, cw);
++      w = gm[0]; h = gm[1];
+       dx = Math.round(x - gm[2]); dy = Math.round(y - gm[3]); rx = gm[4]; ry = gm[5];
++      if (d && d.img && d.cellW === w && d.cellH === h) { src = d.img; sx = i * w; }
++      else { src = s41DispScratch(rec, i, w, h); sx = 0; }
++      sw = w; sh = h;
+       if (flip) pivot = (dx + w + Math.round(x - w + gm[2])) / 2;
+     } else {
+       var k = s / s41TileBoardPx();
+       var cb = rec.cellBoard || rec.cell, rb = rec.rootBoard || rec.root;
+-      src = rec.img; sw = rec.cell[0]; sh = rec.cell[1];
++      src = rec.img; sw = rec.cell[0]; sh = rec.cell[1]; sx = i * sw;
+       w = cb[0] * k; h = cb[1] * k;
+       dx = x - rb[0] * k; dy = y - rb[1] * k; rx = k; ry = k;
+     }
+@@ -2178,7 +2494,7 @@
+     ctx.beginPath();
+     ctx.rect(dx + rect[0] * rx, dy + rect[1] * ry, rect[2] * rx, rect[3] * ry);
+     ctx.clip();
+-    ctx.drawImage(src, i * sw, 0, sw, sh, dx, dy, w, h);
++    ctx.drawImage(src, sx, 0, sw, sh, dx, dy, w, h);
+     ctx.restore();
+   }
+ 
+@@ -3825,38 +4141,122 @@
+    * wider sets (hunter/loom embers, ghost strike, s41 sheets) were
+    * measured at 0.3 ms a draw at 4x and dropped. The plate is boardxl.js's, not reachable here. */
+   var TOUCH_LABEL = /^(dead|live) rope |^player (hot )?hit /;   // 4 rope sheets + the 8 lit/hot `hit` sheets
+-  var TOUCH_PER_PAINT = 3;                                      // round-robin: 3 sheets a paint, so each of the 12 is touched every 4th paint — LRU only needs "recent", and no paint carries all 12 (measured 0.4-0.7 ms a draw at 4x)
++  var TOUCH_PER_CADENCE = 4, TOUCH_MAX_PER_PAINT = 12;          // 12 sheets at 4 a due slot = THREE windows, so a sheet returns after 3 paints. Was 3 a slot: 4 windows x 16.6 ms = 66.4 ms, over the bound at 60 Hz BEFORE any stall (verify-r6 item 3)
++  /** TOUCH_REVISIT_MS IS A BATCH-SIZING TARGET, NOT A MEASURED EVICTION BOUND (verify-r7 item 15).
++   *  It is the coverage period the batch arithmetic below is sized from - `ceil(sheets/batch)`
++   *  windows of touched paints - and nothing more. The decode-LRU horizon it is nominally protecting
++   *  against was MEASURED for the first time in round 7 and could not be reached at all inside 15 s
++   *  at 4x, on a touched sheet or a never-touched control (verify-r7/primary/lru-new.json: every
++   *  draw 0-0.2 ms at t = 2/5/8/10/12/15 s), so this constant is >200x conservative and NO WALL-CLOCK
++   *  CLIFF AT 64 ms WAS OBSERVED - within 15 s, on ONE desktop machine, at 4x CPU throttle. That is
++   *  the whole evidence: a longer horizon is unmeasured, other machines are unmeasured, and THE
++   *  PHONE IS UNMEASURED. The structural bound is the checkable one; there is no hard wall-clock
++   *  bound, because the touch only runs when the page paints.
++   *  COVERAGE IS NOT RESIDENCY, and that question is CLOSED AS NOT PROVEN (verify-r8, verify-r7
++   *  item 12): the cost is measured (4 of the 12 first warm touch draws do 20-133.2 ms of real
++   *  decode work at 4x) and the benefit has never been reachable by any harness run so far, because
++   *  no eviction happens inside the window anyone has measured - on a touched sheet or on a
++   *  never-touched control. The mechanism demonstrably pays and has never been shown to earn; it is
++   *  carried as a documented insurance premium, not as an open question, and reopening it needs a
++   *  harness that FORCES a byte-pressure eviction and times the first blit after it.
++   *  See optimization/REVISIT-BOUND.md. */
++  var TOUCH_CADENCE_MS = 16, TOUCH_REVISIT_MS = 64;             // GAME-clock schedule: deterministic when a harness pins/replays the clock
+   var TOUCH_SRC = 256, TOUCH_DST = 64;                          // one frame box at the paint's own scale (~1/4), so it is the same cache entry the paint uses
+-  var touchSet = [], touchByLabel = {}, touchLastMs = 0, touchMaxMs = 0, touchDraws = 0, touchPaints = 0, touchLastDraws = 0, touchCursor = 0;
+-  /* dev only: `?touch=off` measures the board without the touch (the spike hunt's A/B); nothing in the game sets it */
+-  var touchOff = !!(root.location && /[?&]touch=off(&|$)/.test(root.location.search || ''));
++  var touchSet = [], touchLabels = [], touchByLabel = {}, touchLastMs = 0, touchMaxMs = 0, touchDraws = 0, touchPaints = 0, touchLastDraws = 0, touchLastBatch = 0, touchCursor = 0, touchLastSlot = null, touchActive = false, touchWarmRemaining = 0, touchLastLabels = [], touchLastClockMs = 0;
++  var TOUCH_WARM_PER_PAINT = 3;                                 // warm-up draws at most 3 a paint: these are the FIRST decodes (55-85 ms each at 4x), and spreading the 12 over 4 paints instead of 3 keeps the worst load-time paint where round 6 had it (measured 215 ms, not 261)
++  var TOUCH_WARM_MAX_SWEEPS = 2;                                // a sheet that never becomes drawable must not hold the warm drain open for the whole session: after two passes the rest pays at first use, exactly as it did before this patch
++  var touchWarmCovered = {}, touchWarmCount = 0, touchWarmNext = 0, touchWarmSweeps = 0, touchLastWindows = 0, touchWindow = 0;
++  /** WARM-UP IS DISTINCT-SHEET COVERAGE, NOT A DRAW COUNT (verify-r6 item 12). A set keyed by the
++   *  stable label plus a cursor that advances over the label-sorted roster ACROSS paints, so
++   *  several paints inside one 16 ms slot can no longer redraw one window three times and declare
++   *  warm-up finished with 3 of 12 sheets resident. No wall time, no arrival ORDER; membership at a
++   *  pinned clock still follows image arrival - touchSheet's touchWarmReset (:4088) clears the
++   *  covered set and sends the cursor back to index 0 on every image replacement, so WHICH sheets
++   *  are in the covered set, and where the sweep starts, are arrival-driven. Harmless (warm-up
++   *  writes no pixel) but it is membership, not order (verify-r7 finding 6). */
++  function touchWarmReset() { touchWarmCovered = {}; touchWarmCount = 0; touchWarmNext = 0; touchWarmSweeps = 0; touchWarmRemaining = touchSet.length; }
++  /* dev only: `?touch=off` is the no-residency control; `?touchms=N` isolates cadence without another source edit. */
++  var touchQuery = root.location ? root.location.search || '' : '';
++  var touchOff = /[?&]touch=off(&|$)/.test(touchQuery);
++  var touchCadenceMatch = /[?&]touchms=(\d+)(?:&|$)/.exec(touchQuery);
++  if (touchCadenceMatch) TOUCH_CADENCE_MS = Math.max(16, Number(touchCadenceMatch[1]));
+   /** keyed by LABEL: buildLitSprites rebuilds all four rope copies on each file's arrival, so a label's
+    *  earlier Image is garbage the moment its successor lands — touching it would keep dead sheets resident */
+   function touchSheet(img, label) {
+     if (!img || typeof img !== 'object') return;
+     var prev = touchByLabel[label];
+-    if (prev) { var at = touchSet.indexOf(prev); if (at >= 0) touchSet.splice(at, 1); }
+-    touchByLabel[label] = img;
+-    touchSet.push(img);
++    if (prev) { var at = touchSet.indexOf(prev); if (at >= 0) { touchSet.splice(at, 1); touchLabels.splice(at, 1); } }
++    touchByLabel[label] = img; img.__s45TouchLabel = label; // diagnostic identity; no draw path reads it
++    var put = 0; while (put < touchLabels.length && touchLabels[put] < label) put += 1;
++    touchSet.splice(put, 0, img); touchLabels.splice(put, 0, label); // image arrival order is not paint order
++    touchWarmReset();                       // a replacement image has never been resident on this canvas: the whole roster is re-covered
++    touchLastSlot = null;
+   }
+   function touchResident(ctx) {
+     if (touchOff || !touchSet.length || !ctx || typeof ctx.drawImage !== 'function') return;
+-    touchPaints += 1;
+-    var t0 = root.performance ? root.performance.now() : 0, i, n = touchDraws;
+-    ctx.save();
+-    ctx.globalCompositeOperation = 'destination-over';   // under the opaque plate: dst + src * (1 - 1) = dst
+-    ctx.globalAlpha = 1;
+-    ctx.imageSmoothingEnabled = true;
+-    ctx.imageSmoothingQuality = 'high';
+-    for (i = 0; i < TOUCH_PER_PAINT && i < touchSet.length; i++) {
+-      touchCursor = (touchCursor + 1) % touchSet.length;
+-      var im = touchSet[touchCursor], w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
+-      if (!(w > 0 && h > 0)) continue;
+-      try { ctx.drawImage(im, 0, 0, Math.min(TOUCH_SRC, w), Math.min(TOUCH_SRC, h), 0, 0, TOUCH_DST, TOUCH_DST); touchDraws += 1; } catch (e) { /* not drawable yet — it pays at first use, as before */ }
++    var clock = play.clockMs, slot = Math.floor(clock / TOUCH_CADENCE_MS), active = roundRunning();
++    if (active && !touchActive) {
++      touchWarmReset(); touchLastSlot = null; touchLastClockMs = clock; touchCursor = 0;
++    }
++    touchActive = active;
++    if (!active && touchWarmRemaining <= 0) { touchLastDraws = 0; touchLastLabels = []; return; }
++    if (touchLastSlot === slot && touchWarmRemaining <= 0) { touchLastDraws = 0; touchLastLabels = []; return; }
++    var gap = touchLastSlot === null ? TOUCH_CADENCE_MS : Math.max(TOUCH_CADENCE_MS, Math.abs(clock - touchLastClockMs));
++    var opportunities = Math.max(1, Math.floor(TOUCH_REVISIT_MS / gap));
++    var batch = Math.min(TOUCH_MAX_PER_PAINT, Math.max(TOUCH_PER_CADENCE, Math.ceil(touchSet.length / opportunities)));
++    /* (item 3) THE WINDOW COUNT DERIVES FROM THE BATCH ACTUALLY DRAWN. 12 sheets at 4 a slot is
++     * three DISJOINT windows and a revisit of 3 paints - 49.8 ms at the measured 60.24 Hz, inside
++     * the 64 ms bound in wall time as well as in the game clock (the two run at 1.001 here). The
++     * old stride of 3 under a batch of 4 overlapped: indices 0/3/6/9 twice a cycle, the other 8
++     * once every 4 paints = 66.6 ms. A frame slower than 21.3 ms lifts the batch instead (the
++     * 50 ms dtMs cap makes one paint touch all 12), so the schedule degrades toward touch-all. */
++    var windows = Math.max(1, Math.ceil(touchSet.length / batch));
++    /* BOTH CURSORS ADVANCE PER TOUCHED PAINT, NOT PER SLOT (item 3, measured). The window used to
++     * be `slot % windows`: a frame longer than TOUCH_CADENCE_MS skips a slot index, so the window
++     * sequence skipped with it and one window could starve for several cycles - 68 of the 136
++     * over-64 ms wall gaps at 4x were that, one of them 83.7 ms with FOURTEEN paints inside it at
++     * a 14.4 ms cadence. A cursor visits all `windows` windows in `windows` touched paints by
++     * construction. It is game-clock-driven state (the slot gate above decides which paints count)
++     * and reads no wall time, so a pinned/replayed clock still produces the identical sequence -
++     * and under a pinned clock the steady state never touches at all (the slot guard returns). */
++    var warming = touchWarmRemaining > 0;
++    var start;
++    if (warming) { batch = Math.min(batch, TOUCH_WARM_PER_PAINT); start = touchWarmNext % touchSet.length; }
++    else { touchWindow = (touchWindow + 1) % windows; start = touchWindow * batch; }
++    touchLastSlot = slot; touchLastClockMs = clock; touchLastBatch = batch; touchLastWindows = windows; touchPaints += 1;
++    var t0 = root.performance ? root.performance.now() : 0, i = 0, n = touchDraws, saved = false, labels = [];
++    try {
++      ctx.save(); saved = true;
++      ctx.globalCompositeOperation = 'destination-over';   // under the opaque plate: dst + src * (1 - 1) = dst
++      ctx.globalAlpha = 1;
++      ctx.imageSmoothingEnabled = true;
++      ctx.imageSmoothingQuality = 'high';
++      for (i = 0; i < batch && i < touchSet.length; i++) {
++        touchCursor = (start + i) % touchSet.length;
++        var im = touchSet[touchCursor], w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
++        if (!(w > 0 && h > 0)) continue;
++        try {
++          ctx.drawImage(im, 0, 0, Math.min(TOUCH_SRC, w), Math.min(TOUCH_SRC, h), 0, 0, TOUCH_DST, TOUCH_DST);
++          touchDraws += 1; labels.push(touchLabels[touchCursor]);
++          if (warming && touchWarmCovered[touchLabels[touchCursor]] === undefined) { touchWarmCovered[touchLabels[touchCursor]] = 1; touchWarmCount += 1; }
++        } catch (e) { /* not drawable yet — it pays at first use, as before */ }
++      }
++    } catch (e) { /* residency is opportunistic: never escape into paint ownership */ }
++    finally {
++      /* A swallowed restore used to leave the context in `destination-over` for the rest of the
++       * session (verify-r6 finding 5: 201486 px, never recovered). Re-assert the two properties
++       * this function sets that can write pixels, so a broken restore cannot repaint the game. */
++      if (saved) { try { ctx.restore(); } catch (e) { try { ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; } catch (e2) { /* a broken probe context cannot strand the game */ } } }
++      if (warming) {
++        var visited = Math.min(Math.max(i, 1), touchSet.length);   // always forward, even if the loop threw, so the sweep bound terminates
++        touchWarmSweeps += Math.floor((start + visited) / touchSet.length);
++        touchWarmNext = (start + visited) % touchSet.length;
++        touchWarmRemaining = Math.max(0, touchSet.length - touchWarmCount);
++        if (touchWarmRemaining > 0 && touchWarmSweeps >= TOUCH_WARM_MAX_SWEEPS) touchWarmRemaining = 0;
++      }
++      if (root.performance) { touchLastMs = root.performance.now() - t0; if (touchLastMs > touchMaxMs) touchMaxMs = touchLastMs; }
++      touchLastDraws = touchDraws - n; touchLastLabels = labels;
+     }
+-    ctx.restore();
+-    if (root.performance) { touchLastMs = root.performance.now() - t0; if (touchLastMs > touchMaxMs) touchMaxMs = touchLastMs; }
+-    touchLastDraws = touchDraws - n;
+   }
+ 
+   function exportSprite(canvas, label, assign) {
+@@ -3868,7 +4268,11 @@
+       return;
+     }
+     var im = new root.Image();
+-    im.onload = function () { if (TOUCH_LABEL.test(label)) touchSheet(im, label); assign(im); if (needsPaint) needsPaint(); };
++    im.onload = function () {
++      if (assign(im) === false) return;  // cancelled async owner: no touch and no repaint
++      if (TOUCH_LABEL.test(label)) touchSheet(im, label);
++      if (needsPaint) needsPaint();
++    };
+     im.onerror = function () {
+       console.error('swoobah-xlplay: could not re-import the ' + label + ' sprite');
+       assign(canvas);
+@@ -3911,10 +4315,15 @@
+    *  `cellW/cellH` are the sheet's cell size, so the centroid and radius are the SPRITE's, not the
+    *  strip's. A tainted canvas (file://, no server) cannot be read back: the rim is skipped and
+    *  the figure simply draws with no bounce, which is the honest degradation. */
+-  function s41RimSprite(img, cellW, cellH, label, assign) {
++  function s41RimSprite(img, cellW, cellH, label, assign, cancelled) {
++    var land = function (v) {
++      if (cancelled && cancelled()) return false;
++      return assign(v);
++    };
+     /* the must-fail control: the S38 bake, verbatim — a whole-body warm fill through litSprite */
+     if (s41RimFill) {
+-      litSprite(img, LAVA_BOUNCE_RGB, 1, 'source-atop', label + ' [CONTROL fill]', assign);
++      if (cancelled && cancelled()) return;
++      litSprite(img, LAVA_BOUNCE_RGB, 1, 'source-atop', label + ' [CONTROL fill]', land);
+       return;
+     }
+     var attempt = 0;
+@@ -3924,6 +4333,7 @@
+     var hE = Math.atan2(ember[2], ember[1]);
+     var MAXH = S41_RIM_HUE_DEG * Math.PI / 180;
+     function build() {
++      if (cancelled && cancelled()) return;  // deferred decode and every retry honour eviction
+       var c = root.document.createElement('canvas');
+       c.width = img.naturalWidth || img.width; c.height = img.naturalHeight || img.height;
+       var g2 = c.getContext('2d', { willReadFrequently: true });
+@@ -4019,7 +4429,8 @@
+         }
+       }
+       g2.putImageData(dat, 0, 0);
+-      exportSprite(c, label, assign);
++      if (cancelled && cancelled()) return;
++      exportSprite(c, label, land);
+     }
+     if (typeof img.decode === 'function') { img.decode().then(build, build); } else { build(); }
+   }
+@@ -5729,6 +6140,7 @@
+      * scan; it runs here, once, and its queue is started a few builds per paint. Nothing on the
+      * s38 path reaches this branch. */
+     if (s41()) {
++      s41DispEvictStale();
+       if (s41DispScanWanted) { s41DispScanWanted = false; s41DispScan(); }
+       if (s41DispQueue.length) s41DispDrain(S41_DISP_PER_PAINT);
+       if (s41DispShotQueue.length) s41DispDrainShots();   // (b) both ghost passes share this paint's deadline
+@@ -5742,9 +6154,9 @@
+     s41DispPaintDepth += 1;
+     if (s41DispPaintDepth === 1) {
+       s41DispShotDeadline = 0; s41DispShotAttempted = false; s41DispShotPaintMs = 0;
++      s41DispPaintSeq += 1;              // the display cache's whole clock: one tick per top-level paint
+     }
+     try {
+-      touchResident(ctx);   // S45: the big sheets stay most-recently-used in the canvas's decode cache (THE RESIDENT TOUCH)
+       /* DEV ONLY (`?layers=off` / __layersOff): the ghost layer alone, with its contact shadow and
+        * its lava bounce suppressed — the bare-plate half of the S41 live capture, so the sprite's own
+        * pixels can be read against the board with none of the S38 layers over them. It is off by
+@@ -5789,6 +6201,8 @@
+       if (s41DispPaintDepth === 0) {
+         s41DispShotDeadline = 0; s41DispShotAttempted = false;
+       }
++      /* Residency runs only after ownership/deadline bookkeeping is restored. It is non-throwing. */
++      touchResident(ctx);
+     }
+   }
+ 
+@@ -5980,6 +6394,16 @@
+     /* S44 - the display cache's harness hook: run the board scan and start EVERY queued build
+      * now, so a capture never photographs a direct-blit fallback frame. Returns the census; the
+      * caller then waits for `building === 0`. Dev/instrument only. */
++    /* S45 round 10 - THE AGREEMENT GATE'S SWITCH. `?disp=off` at runtime: read with no argument,
++     * set with true/false. It exists so `tools/s45/_probe-dispagree.mjs` can paint the SAME pinned
++     * frame from the cache and from the one-resample scratch IN ONE LOAD, with no reload, no
++     * re-warm and no scheduling difference between the two arms - the only way the two rasters can
++     * be compared with nothing but the path itself changing. It flips one boolean the geometry does
++     * not read, moves no actor, touches no money, and nothing in the game calls it. */
++    __s41DispOff: function (v) {
++      if (v !== undefined) { s41DispOff = !!v; if (needsPaint) needsPaint(); }
++      return s41DispOff;
++    },
+     __s41DispWarm: function (oneShotsToo) {
+       /* S45 (b): the game's scan pre-warms loops only; a harness that must photograph a one-shot
+        * from the cache before its first use passes true and gets the S44 all-sheets scan. */
+@@ -6140,7 +6564,12 @@
+                 hunterClipLoaded: art.hclipLoaded,
+                 ghostClips: ghostClipsReady(), ghostClipLoaded: art.ghostClipLoaded,
+                 /* S45: the resident touch — sheets in the fixed set, draws in the last paint, its cost, the worst paint */
+-                touch: { off: touchOff, perPaint: TOUCH_PER_PAINT, set: touchSet.length, draws: touchLastDraws, lastMs: Math.round(touchLastMs * 1000) / 1000, maxMs: Math.round(touchMaxMs * 1000) / 1000, paints: touchPaints } };
++                touch: { off: touchOff, perCadence: TOUCH_PER_CADENCE, maxPerPaint: TOUCH_MAX_PER_PAINT, batch: touchLastBatch,
++                         cadenceMs: TOUCH_CADENCE_MS, revisitMs: TOUCH_REVISIT_MS, clock: 'play', set: touchSet.length,
++                         draws: touchLastDraws, labels: touchLastLabels.slice(), clockMs: touchLastClockMs,
++                         totalDraws: touchDraws, warmRemaining: touchWarmRemaining, windows: touchLastWindows,
++                         warmCovered: touchWarmCount, warmSweeps: touchWarmSweeps, warmLabels: Object.keys(touchWarmCovered).sort(),
++                         lastMs: Math.round(touchLastMs * 1000) / 1000, maxMs: Math.round(touchMaxMs * 1000) / 1000, paints: touchPaints } };
+       r.all = r.player && r.hunter && r.loom && r.ghosts && r.rope && r.pellets && r.clips && r.hunterClips && r.ghostClips;
+       return r;
+     },
+diff --git a/swoobah-man/tools/s45/_evict-cancel-r10.mjs b/swoobah-man/tools/s45/_evict-cancel-r10.mjs
+new file mode 100644
+index 00000000..b3c0140b
+--- /dev/null
++++ b/swoobah-man/tools/s45/_evict-cancel-r10.mjs
+@@ -0,0 +1,154 @@
++/* S45 round 10 — THE EVICTION-CANCELLATION GATE, ON THE CODE THAT STILL EXISTS.
++ *
++ * `_evict-cancel-test.mjs` (round 8, committed) exercises four races, and ALL FOUR are display-rim
++ * races: evict while the half-rim decode is in flight / after its export starts, and the same pair
++ * for the full-size rim. Round 10 retired the display-size rim entirely — a rim held on a record
++ * cannot obey the direct-vs-cached agreement law — so `s41DispRimLanded` and `s41ResampleRim` are
++ * gone and that gate now dies on a ReferenceError before it asserts anything. Those four races are
++ * unreachable by construction, which is a stronger result than passing them.
++ *
++ * What remains reachable is the COPY's own cancellation discipline, and this gate holds exactly
++ * that, in the same style (the real functions extracted from js/xlplay.js and run in a VM, plus a
++ * must-fail control that strips the guards and must be caught):
++ *   0  a record dropped twice releases its `building` ownership ONCE;
++ *   1  evict while the copy's SOURCE DECODE is in flight  -> no draw, no assign, no repaint, and
++ *      the `building` count is released exactly once;
++ *   2  evict after the copy's EXPORT starts but before Image.onload -> no assign, no repaint, and
++ *      `built` is not incremented for a record nobody can paint.
++ *
++ *   node tools/s45/_evict-cancel-r10.mjs
++ * No server, no browser, no game file touched.
++ */
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { dirname, resolve } from 'node:path';
++import { fileURLToPath } from 'node:url';
++import vm from 'node:vm';
++
++const GAME = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
++const XLPLAY = resolve(GAME, 'js', 'xlplay.js');
++const source = readFileSync(XLPLAY, 'utf8');
++
++function between(start, end) {
++  const a = source.indexOf(start);
++  const b = source.indexOf(end, a + start.length);
++  assert.ok(a >= 0 && b > a, `source anchors missing: ${start} .. ${end}`);
++  return source.slice(a, b);
++}
++
++const subjectFns = [
++  between('  function s41DispDrop(rec, d) {', '  /** Evict the lazy one-shot population'),
++  between('  function s41DispDrawCopy(rec, d) {', '  /** THE PROOF: a keyed sheet has ink'),
++  between('  function s41DispCopyLanded(rec, d, v, repaint) {', '  function s41Resample(rec, d) {'),
++  between('  function s41Resample(rec, d) {', '  /** THE ONE S41 BLIT.'),
++  between('  function exportSprite(canvas, label, assign) {', '  /* sRGB <-> CIE Lab'),
++].join('\n');
++
++async function exercise(code) {
++  const metrics = { active: null, lateDraws: 0, lateRepaints: 0, images: [] };
++  class FakeImage {
++    constructor() { metrics.images.push(this); }
++    set src(v) { this._src = v; }
++    get src() { return this._src; }
++  }
++  const drawContext = {
++    imageSmoothingEnabled: false,
++    imageSmoothingQuality: 'low',
++    drawImage() { if (metrics.active && metrics.active.evicted) metrics.lateDraws += 1; },
++  };
++  const sandbox = {
++    console,
++    __metrics: metrics,
++    __root: {
++      Image: FakeImage,
++      document: { createElement: () => ({ width: 0, height: 0, getContext: () => drawContext, toDataURL: () => 'data:image/png;base64,AA==' }) },
++      setTimeout: (fn) => fn(),
++    },
++  };
++  vm.createContext(sandbox);
++  vm.runInContext(`
++    var root = __root;
++    var s41DispShotQueue = [], s41DispBuilding = 0, s41DispCancelledShots = 0;
++    var s41DispBuilt = 0, s41DispBuiltEver = 0, s41DispEvictedRecords = 0;
++    var LIT_RETRIES = 1, LIT_RETRY_MS = 1;
++    var TOUCH_LABEL = /$a/, needsPaint = function () {
++      if (__metrics.active && __metrics.active.evicted) __metrics.lateRepaints += 1;
++    };
++    function touchSheet() {}
++    function s41DispLabel() { return 's41 disp test'; }
++    function s41DispProved() { return true; }
++    ${code}
++    globalThis.__api = {
++      drop: s41DispDrop,
++      resample: s41Resample,
++      queueShot: function (rec, d) { s41DispShotQueue.push(rec, d); },
++      reset: function (building, built) {
++        s41DispShotQueue.length = 0; s41DispBuilding = building; s41DispBuilt = built;
++        s41DispBuiltEver = 0; s41DispCancelledShots = 0; s41DispEvictedRecords = 0;
++      },
++      stats: function () { return { building: s41DispBuilding, built: s41DispBuilt, evictedRecords: s41DispEvictedRecords }; }
++    };
++  `, sandbox, { filename: XLPLAY });
++  const api = sandbox.__api;
++  const REC = (d, decode) => ({ disp: [d], frames: 1, figure: 'cyan', clip: 'idle', skin: 'side',
++    cell: [18, 18], img: decode ? { decode: () => decode } : {} });
++
++  /* 0 · ownership is released once even if two eviction paths name the same record */
++  const owned = { evicted: false, building: true, img: null };
++  const ownedRec = { disp: [owned] };
++  api.reset(1, 0);
++  api.queueShot(ownedRec, owned);
++  assert.equal(api.drop(ownedRec, owned), true);
++  assert.equal(api.drop(ownedRec, owned), false);
++  const afterDouble = JSON.parse(JSON.stringify(api.stats()));
++
++  /* 1 · eviction while the copy's source decode is in flight */
++  metrics.lateDraws = 0; metrics.lateRepaints = 0; metrics.images.length = 0;
++  let releaseDecode;
++  const decode = new Promise((r) => { releaseDecode = r; });
++  const decodeD = { evicted: false, building: true, img: null, cellW: 9, cellH: 9, key: '9x9' };
++  const decodeRec = REC(decodeD, decode);
++  metrics.active = decodeD;
++  api.reset(1, 0);
++  api.resample(decodeRec, decodeD);
++  api.drop(decodeRec, decodeD);
++  releaseDecode();
++  await Promise.resolve(); await Promise.resolve();
++  const afterDecode = { lateDraws: metrics.lateDraws, lateAssign: !!decodeD.img, lateRepaints: metrics.lateRepaints, ...JSON.parse(JSON.stringify(api.stats())) };
++
++  /* 2 · eviction after the export starts but before Image.onload */
++  metrics.lateDraws = 0; metrics.lateRepaints = 0; metrics.images.length = 0;
++  const exportD = { evicted: false, building: true, img: null, cellW: 9, cellH: 9, key: '9x9' };
++  const exportRec = REC(exportD, null);
++  metrics.active = exportD;
++  api.reset(1, 0);
++  api.resample(exportRec, exportD);                 // no decode(): builds now, exports now
++  assert.equal(metrics.images.length, 1, 'export race did not reach Image creation');
++  api.drop(exportRec, exportD);
++  metrics.images[0].onload();
++  const afterExport = { lateDraws: metrics.lateDraws, lateAssign: !!exportD.img, lateRepaints: metrics.lateRepaints, ...JSON.parse(JSON.stringify(api.stats())) };
++
++  return { double: afterDouble, decode: afterDecode, export: afterExport };
++}
++
++const expected = { lateDraws: 0, lateAssign: false, lateRepaints: 0, building: 0, built: 0, evictedRecords: 1 };
++const result = await exercise(subjectFns);
++assert.deepEqual(result.double, { building: 0, built: 0, evictedRecords: 1 }, 'double drop released ownership twice');
++assert.deepEqual(result.decode, expected, 'evict-during-copy-decode leaked work');
++assert.deepEqual(result.export, expected, 'evict-during-copy-export leaked completion');
++
++/* MUST-FAIL: strip the copy's eviction guards and the export's cancellation return. */
++const mutant = subjectFns
++  .replace("      if (d.evicted) { if (d.building) { d.building = false; s41DispBuilding -= 1; } return; }\n", '')
++  .replace("        if (d.evicted) return false;\n        d.img = v;", '        d.img = v;')
++  .replace("      if (assign(im) === false) return;  // cancelled async owner: no touch and no repaint\n", '      assign(im);\n');
++assert.notEqual(mutant, subjectFns, 'the must-fail control patched nothing — the anchors moved');
++const control = await exercise(mutant);
++assert.ok(control.decode.lateDraws > 0, 'copy-decode must-fail control escaped the gate');
++assert.ok(control.export.lateAssign && control.export.lateRepaints > 0, 'copy-export must-fail control escaped the gate');
++
++console.log('GREEN _evict-cancel-r10');
++console.log('double drop ', JSON.stringify(result.double));
++console.log('copy decode ', JSON.stringify(result.decode));
++console.log('copy export ', JSON.stringify(result.export));
++console.log('control caught', JSON.stringify(control));
+diff --git a/swoobah-man/tools/s45/_probe-dispagree.mjs b/swoobah-man/tools/s45/_probe-dispagree.mjs
+new file mode 100644
+index 00000000..68f80bc5
+--- /dev/null
++++ b/swoobah-man/tools/s45/_probe-dispagree.mjs
+@@ -0,0 +1,234 @@
++/* S45 round 10 — THE DISPLAY-AGREEMENT GATE.
++ *
++ * THE LAW (verify-r9 blocker 1, ruling (ii)): the s41 display cache's CACHED blit and the DIRECT
++ * blit of the SAME record at the SAME requested width must agree to <= 1 LSB. Round 9 measured them
++ * 173/255 apart over 675 px on one frame, which is why every "flake" since round 3 was really a
++ * timing question about which path won a paint.
++ *
++ * WHAT IT DOES. For each cast (s41, s38) it loads the board ONCE, warms the cache, pins the state,
++ * the clock and the camera, kills rAF, and then for every ghostpath key (cams 0 and 3750 x trace
++ * frames 0, 1, 30, 59, 88, 89) it paints the SAME frame TWICE in the SAME load:
++ *     CACHED  — the shipped path, records retained and used;
++ *     DIRECT  — the same paint with the display cache forced off (`__s41DispOff(true)`, the runtime
++ *               twin of `?disp=off`), so every 2x blit comes off the one-resample scratch.
++ * It diffs the two whole canvases pixel by pixel: px count, max |delta|, bbox, and the per-key
++ * drawn signature of both arms (so a key where the CACHED arm did not actually use a record is
++ * reported as NO-CACHE instead of passing vacuously). PASS = max |delta| <= 1 on every key, at
++ * least one key genuinely served from a record on s41, and no page errors.
++ *
++ * It also reads the census the verifier asked for a gate on (verify-r9 MAJOR 3 / finding 4):
++ * demandFailed must be 0, demandMsMax must be <= DEMAND_MS_CEIL, syncBuilds must be 0.
++ *
++ * THE MUST-FAILS (each one must make this gate go RED, and the gate says so itself):
++ *   --control=rounding    the DIRECT arm is captured with one rounding difference reintroduced in
++ *                         the page: for SPRITE-SIZED blits only (dest width < 100 px, so the board
++ *                         underneath is untouched and the diff can only come from the figures), the
++ *                         destination x/y are floored + 0.5 — exactly the sub-pixel term the round-9
++ *                         blocker was made of. The agreement assertion must go red.
++ *   --control=shotsync    `?shotsync=on` — a record is claimed and built inside the blit guard. The
++ *                         census assertion `syncBuilds === 0` must go red, which is what proves that
++ *                         assertion is live and that the counter still sees an unsanctioned build.
++ *   --control=demandstick `?demandstick=on` — the demanded build hands its exemption flag back to
++ *                         nobody. `inDemandBuild` then reads true between paints and the gate must
++ *                         go red: a stuck flag is the one regression that silences `syncBuilds`
++ *                         while every other number in this subsystem stays exactly as it was.
++ *
++ *   node tools/s45/_probe-dispagree.mjs [--port 5203] [--casts s41,s38] [--control=<name>] [--out <dir>]
++ *
++ * Run from the game dir. One server, one Chrome, port >= 5200, its own PID killed in a finally, and
++ * it never kills a PID that is not its own.
++ */
++import { spawn, execSync } from 'node:child_process';
++import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
++import { dirname, resolve } from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { createHash } from 'node:crypto';
++import puppeteer from 'puppeteer-core';
++
++const GAME = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
++const ARGS = process.argv.slice(2);
++const argOf = (name, dflt) => {
++  const eq = ARGS.find((a) => a.startsWith('--' + name + '='));
++  if (eq) return eq.slice(name.length + 3);
++  const i = ARGS.indexOf('--' + name);
++  return i >= 0 && ARGS[i + 1] && !ARGS[i + 1].startsWith('--') ? ARGS[i + 1] : dflt;
++};
++const PORT = Number(argOf('port', 5203));
++const CASTS = String(argOf('casts', 's41,s38')).split(',').filter(Boolean);
++const CONTROL = argOf('control', '');
++const OUT = resolve(argOf('out', resolve(GAME, 'output', 'perf-s45-20260913', 'optimization', 'proof-r10')));
++const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
++const TRACE = resolve(GAME, 'output', 'live-s41', 'trace-live.json');
++const PICK = [0, 1, 30, 59, 88, 89], CAMS = [0, 3750];
++const LSB_MAX = 1;                 // THE LAW
++const DEMAND_MS_CEIL = 6;          // one copy's worth of work at 4x, with headroom; the cap is 1/paint
++if (PORT < 5200) throw new Error('port must be >= 5200 (dev-server hygiene)');
++if (CONTROL && !['rounding', 'shotsync', 'demandstick'].includes(CONTROL)) throw new Error('unknown --control ' + CONTROL);
++mkdirSync(OUT, { recursive: true });
++const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
++const md5 = (b) => createHash('md5').update(b).digest('hex');
++
++function listening(port) {
++  try {
++    return execSync('netstat -ano | findstr LISTENING | findstr :' + port, { encoding: 'utf8' })
++      .trim().split(/\r?\n/).filter(Boolean).map((l) => Number(l.trim().split(/\s+/).pop()));
++  } catch (e) { return []; }
++}
++let srv = null;
++async function up() {
++  const held = listening(PORT);
++  if (held.length) throw new Error('port ' + PORT + ' held by pid ' + held.join(',') + ' — refusing to kill anything that is not mine');
++  srv = spawn(process.execPath, ['serve.mjs', String(PORT)], { cwd: GAME, stdio: 'ignore' });
++  for (let i = 0; i < 60; i++) {
++    try { if ((await fetch('http://127.0.0.1:' + PORT + '/boardxl.html')).ok) return; } catch (e) { /* not yet */ }
++    await sleep(100);
++  }
++  throw new Error('server did not come up on ' + PORT);
++}
++
++const trace = JSON.parse(readFileSync(TRACE, 'utf8'));
++let W = 0, H = 0;
++function diffBuf(a, b) {
++  let px = 0, max = 0, x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
++  for (let i = 0; i < a.length; i += 4) {
++    let d = 0;
++    for (let c = 0; c < 4; c++) { const v = Math.abs(a[i + c] - b[i + c]); if (v > d) d = v; }
++    if (d) {
++      px += 1; if (d > max) max = d;
++      const p = i / 4, x = p % W, y = (p - x) / W;
++      if (x < x0) x0 = x; if (y < y0) y0 = y; if (x > x1) x1 = x; if (y > y1) y1 = y;
++    }
++  }
++  return { px, max, bbox: px ? [x0, y0, x1, y1] : null };
++}
++
++const report = { when: new Date().toISOString(), port: PORT, control: CONTROL || null, lsbMax: LSB_MAX,
++  demandMsCeil: DEMAND_MS_CEIL, xlplay: md5(readFileSync(resolve(GAME, 'js', 'xlplay.js'))),
++  boardxl: md5(readFileSync(resolve(GAME, 'js', 'boardxl.js'))), casts: {}, failures: [], verdict: null };
++
++let browser = null;
++try {
++  await up();
++  for (const cast of CASTS) {
++    browser = await puppeteer.launch({ executablePath: CHROME, headless: false,
++      args: ['--window-size=1616,1020', '--force-color-profile=srgb', '--disable-lcd-text', '--no-first-run'],
++      defaultViewport: { width: 1600, height: 900, deviceScaleFactor: 1 } });
++    const page = (await browser.pages())[0];
++    const errs = []; page.on('pageerror', (e) => errs.push(e.message));
++    const query = CONTROL === 'shotsync' ? '&shotsync=on'
++      : CONTROL === 'demandstick' ? '&demandstick=on' : '';
++    await page.goto('http://127.0.0.1:' + PORT + '/boardxl.html?cast=' + cast + '&drawn=on' + query, { waitUntil: 'load' });
++    await page.waitForFunction('window.BOARD_XL_READY === true', { timeout: 60000 });
++    await page.waitForFunction('window.SwoobahBoardXL.pelletsReady()', { timeout: 60000 });
++    await page.waitForFunction('window.SwoobahXLPlay.__artReady().all', { timeout: 120000 });
++    await page.waitForFunction('window.SwoobahXLPlay.__warmReady().ghosts > 0', { timeout: 60000 });
++    if (cast === 's41') await page.waitForFunction('window.SwoobahXLPlay.__castS41().ready', { timeout: 120000 });
++    await sleep(1000);
++    await page.evaluate('window.pinDrift(0)');
++    await sleep(300);
++    if (cast === 's41') {
++      await page.evaluate('window.SwoobahXLPlay.__s41DispWarm && window.SwoobahXLPlay.__s41DispWarm(true)');
++      await page.waitForFunction('(function(){var c=window.SwoobahXLPlay.__castS41().dispCache;return !c||(c.building===0&&c.queued===0);})()', { timeout: 120000 });
++    }
++    await page.evaluate('(function(){ var P=window.SwoobahXLPlay; P.startRound(); P.__pinClock(8000); })()');
++    await page.waitForFunction('window.SwoobahXLPlay.roundRunning()', { timeout: 15000 });
++    await sleep(400);
++    await page.evaluate('(function(){ window.__rafReal=window.requestAnimationFrame; window.requestAnimationFrame=function(){return 0;}; })()');
++    await sleep(250);
++
++    const keys = {};
++    for (const cam of CAMS) for (const f of PICK) {
++      const r = await page.evaluate(async (st, camMs, controlRounding) => {
++        const B = window.SwoobahBoardXL, P = window.SwoobahXLPlay;
++        const cv = document.getElementById('screen');
++        const paint = async () => {
++          const p = P.__play();
++          p.ghosts = JSON.parse(JSON.stringify(st.ghosts)); p.col = st.col; p.row = st.row; p.prog = st.prog;
++          p.dir = st.dir; p.want = st.want; p.facing = st.facing; p.walkCells = st.walkCells; p.tik = st.tik;
++          P.__pinClock(st.clockMs); B.camClock(camMs);
++          const g = cv.getContext('2d');
++          if (window.SwoobahXLMobile) window.SwoobahXLMobile.beforeDraw();
++          B.draw(g, cv.width, cv.height, { grid: false, gridLava: true, marks: true, t: 0, eaten: P.eatenMask() });
++          P.draw(g);
++          const bm = await createImageBitmap(cv), sc = document.createElement('canvas');
++          sc.width = cv.width; sc.height = cv.height;
++          const sg = sc.getContext('2d', { willReadFrequently: true });
++          sg.drawImage(bm, 0, 0); bm.close();
++          const dat = sg.getImageData(0, 0, cv.width, cv.height), a = new Uint8Array(dat.data.buffer);
++          let s = '';
++          for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000));
++          const drawn = [];
++          for (let i = 0; i < 4; i++) {
++            const x = P.__s41Drawn ? P.__s41Drawn(i) : null;
++            drawn.push(x ? { fig: x.figure, clip: x.clip, frame: x.frame, sq: Math.round(x.sq * 100) / 100,
++              disp: x.disp ? [x.disp.cellW, x.disp.cellH, !!x.disp.rim] : null } : null);
++          }
++          return { b64: btoa(s), drawn, w: cv.width, h: cv.height };
++        };
++        const cached = await paint();
++        /* THE DIRECT ARM — same load, same pinned state, cache forced off */
++        let patched = null;
++        if (controlRounding) {
++          /* MUST-FAIL: one rounding difference, in the DIRECT arm only */
++          patched = CanvasRenderingContext2D.prototype.drawImage;
++          const orig = patched;
++          CanvasRenderingContext2D.prototype.drawImage = function (img, a1, a2, a3, a4, a5, a6, a7, a8) {
++            if (arguments.length === 9 && a7 < 100) return orig.call(this, img, a1, a2, a3, a4, Math.floor(a5) + 0.5, Math.floor(a6) + 0.5, a7, a8);
++            return orig.apply(this, arguments);
++          };
++        }
++        const off = P.__s41DispOff ? P.__s41DispOff(true) : null;
++        const direct = await paint();
++        if (P.__s41DispOff) P.__s41DispOff(false);
++        if (patched) CanvasRenderingContext2D.prototype.drawImage = patched;
++        const c = (function () { try { return P.__castS41().dispCache; } catch (e) { return null; } })();
++        return { cached, direct, dispOffWorked: off === true,
++          census: c ? { built: c.built, builtEver: c.builtEver, building: c.building, queued: c.queued,
++            oneShotQueued: c.oneShotQueued, syncBuilds: c.syncBuilds, demandSync: c.demandSync,
++            demandFailed: c.demandFailed, demandMsMax: c.demandMsMax, demandCapped: c.demandCapped,
++            decodeRejected: c.decodeRejected, scratchBlits: c.scratchBlits, keysCap: c.keysCap,
++            inBlit: c.inBlit, inDemandBuild: c.inDemandBuild,
++            prewarmKeys: c.prewarmKeys, bucketRatio: c.levers.bucketRatio, totalMb: c.totalMb,
++            paintSeq: c.paintSeq } : null };
++      }, trace[f], cam, CONTROL === 'rounding');
++      const key = 'cam' + cam + '-f' + f;
++      const A = Buffer.from(r.cached.b64, 'base64'), Bb = Buffer.from(r.direct.b64, 'base64');
++      W = r.cached.w; H = r.cached.h;
++      const dd = diffBuf(A, Bb);
++      const servedFromRecord = (r.cached.drawn || []).filter((x) => x && x.disp).length;
++      const directUsedRecord = (r.direct.drawn || []).filter((x) => x && x.disp).length;
++      keys[key] = { px: dd.px, max: dd.max, bbox: dd.bbox, cachedMd5: md5(A), directMd5: md5(Bb),
++        servedFromRecord, directUsedRecord, dispOffWorked: r.dispOffWorked,
++        cachedDrawn: r.cached.drawn, directDrawn: r.direct.drawn, census: r.census };
++      if (dd.max > LSB_MAX) report.failures.push(cast + ' ' + key + ': max |delta| ' + dd.max + ' over ' + dd.px + ' px, bbox ' + JSON.stringify(dd.bbox));
++      if (!r.dispOffWorked && cast === 's41') report.failures.push(cast + ' ' + key + ': __s41DispOff hook did not report true — the DIRECT arm is not forced');
++      if (directUsedRecord > 0) report.failures.push(cast + ' ' + key + ': the DIRECT arm still used a record (' + directUsedRecord + ')');
++      console.log(cast, key, 'px', dd.px, 'max', dd.max, 'cached-records', servedFromRecord, 'direct-records', directUsedRecord);
++    }
++    const last = keys['cam3750-f89'] || keys[Object.keys(keys).pop()];
++    const census = last && last.census;
++    const recordKeys = Object.values(keys).filter((k) => k.servedFromRecord > 0).length;
++    if (cast === 's41') {
++      if (!recordKeys) report.failures.push('s41: no key was served from a record — the agreement test would be vacuous');
++      if (census) {
++        if (census.demandFailed !== 0) report.failures.push('s41 census: demandFailed ' + census.demandFailed + ' (must be 0)');
++        if (census.demandMsMax > DEMAND_MS_CEIL) report.failures.push('s41 census: demandMsMax ' + census.demandMsMax + ' ms > ' + DEMAND_MS_CEIL);
++        if (census.syncBuilds !== 0) report.failures.push('s41 census: syncBuilds ' + census.syncBuilds + ' (must be 0)');
++        if (census.inBlit !== false) report.failures.push('s41 census: inBlit is ' + census.inBlit + ' between paints — the blit guard was stranded');
++        if (census.inDemandBuild !== false) report.failures.push('s41 census: inDemandBuild is ' + census.inDemandBuild + ' between paints — the syncBuilds exemption is stuck and the counter is blind');
++        if (!CONTROL && !(census.demandSync > 0)) report.failures.push('s41 census: demandSync 0 — no demanded build ran, so its bounds were not exercised');
++      } else report.failures.push('s41: no census');
++    }
++    if (errs.length) report.failures.push(cast + ': ' + errs.length + ' page error(s): ' + errs.join(' | '));
++    report.casts[cast] = { keys, census, errs, recordKeys };
++    await browser.close(); browser = null;
++  }
++  report.verdict = report.failures.length ? 'RED' : 'GREEN';
++  writeFileSync(resolve(OUT, 'dispagree' + (CONTROL ? '-control-' + CONTROL : '') + '.json'), JSON.stringify(report, null, 2));
++  console.log('--- _probe-dispagree', report.verdict, CONTROL ? '(control=' + CONTROL + ')' : '', '---');
++  for (const f of report.failures) console.log('  FAIL', f);
++  if (report.verdict === 'RED') process.exitCode = 1;
++} finally {
++  if (browser) await browser.close().catch(() => {});
++  if (srv) srv.kill();
++}

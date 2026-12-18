@@ -1,0 +1,214 @@
+{
+ "_labels": {
+  "registration_rest": "cannon: in-situ composite of the rig at clip time 0 (rest pose) vs base + cut gun at its cut origin; mean |dL| and p99 |dL| (0-255 luma) over the gun plate's own bbox; 1 px = 1 base-plate px",
+  "recoil_px": "cannon fire_pad: alpha-weighted centroid shift of the GUN-ONLY pixels (muzzle frames excluded) projected on the measured barrel axis, base-plate px; negative = toward the breech",
+  "terminal_static": "frames from the clip end to f59 all byte-identical (md5 of the 1x frame)",
+  "impact_alpha": "impact isolation (transparent render): sum of alpha over the whole window per frame, in 'full-opacity pixel' units at 1x (160 px = 1 cell)"
+ },
+ "tl": {
+  "fire_pad": {
+   "terminal_static_from_frame": 10,
+   "unique_frames_after_end": 1,
+   "registration_rest_mean_dL": 1.007,
+   "registration_rest_p99_dL": 10.957,
+   "recoil_px_along_axis": {
+    "f1": 1.41,
+    "f5": -20.7,
+    "f6": -8.97,
+    "f7": 2.76,
+    "f8": 5.62,
+    "f9": 1.36
+   },
+   "L_plate_px": 144.25
+  },
+  "round_normal": {
+   "terminal_static_from_frame": 26,
+   "unique_frames_after_end": 1
+  },
+  "round_turbo": {
+   "terminal_static_from_frame": 28,
+   "unique_frames_after_end": 1
+  }
+ },
+ "tr": {
+  "fire_pad": {
+   "terminal_static_from_frame": 10,
+   "unique_frames_after_end": 1,
+   "registration_rest_mean_dL": 0.983,
+   "registration_rest_p99_dL": 11.089,
+   "recoil_px_along_axis": {
+    "f1": 1.1,
+    "f5": -19.8,
+    "f6": -8.72,
+    "f7": 2.37,
+    "f8": 5.07,
+    "f9": 1.22
+   },
+   "L_plate_px": 130.138
+  },
+  "round_normal": {
+   "terminal_static_from_frame": 26,
+   "unique_frames_after_end": 1
+  },
+  "round_turbo": {
+   "terminal_static_from_frame": 28,
+   "unique_frames_after_end": 1
+  }
+ },
+ "bl": {
+  "fire_pad": {
+   "terminal_static_from_frame": 10,
+   "unique_frames_after_end": 1,
+   "registration_rest_mean_dL": 1.284,
+   "registration_rest_p99_dL": 13.489,
+   "recoil_px_along_axis": {
+    "f1": 1.58,
+    "f5": -26.73,
+    "f6": -11.7,
+    "f7": 3.3,
+    "f8": 6.99,
+    "f9": 1.66
+   },
+   "L_plate_px": 179.388
+  },
+  "round_normal": {
+   "terminal_static_from_frame": 26,
+   "unique_frames_after_end": 1
+  },
+  "round_turbo": {
+   "terminal_static_from_frame": 28,
+   "unique_frames_after_end": 1
+  }
+ },
+ "br": {
+  "fire_pad": {
+   "terminal_static_from_frame": 10,
+   "unique_frames_after_end": 1,
+   "registration_rest_mean_dL": 0.881,
+   "registration_rest_p99_dL": 10.663,
+   "recoil_px_along_axis": {
+    "f1": 1.53,
+    "f5": -28.57,
+    "f6": -12.59,
+    "f7": 3.35,
+    "f8": 7.26,
+    "f9": 1.71
+   },
+   "L_plate_px": 187.459
+  },
+  "round_normal": {
+   "terminal_static_from_frame": 26,
+   "unique_frames_after_end": 1
+  },
+  "round_turbo": {
+   "terminal_static_from_frame": 28,
+   "unique_frames_after_end": 1
+  }
+ },
+ "left": {
+  "fire_pad": {
+   "terminal_static_from_frame": 10,
+   "unique_frames_after_end": 1,
+   "registration_rest_mean_dL": 0.895,
+   "registration_rest_p99_dL": 9.684,
+   "recoil_px_along_axis": {
+    "f1": 2.44,
+    "f5": -51.92,
+    "f6": -23.11,
+    "f7": 5.71,
+    "f8": 12.73,
+    "f9": 3.06
+   },
+   "L_plate_px": 326.559
+  },
+  "round_normal": {
+   "terminal_static_from_frame": 26,
+   "unique_frames_after_end": 1
+  },
+  "round_turbo": {
+   "terminal_static_from_frame": 28,
+   "unique_frames_after_end": 1
+  },
+  "fire_turbo_pad": {
+   "terminal_static_from_frame": 5,
+   "unique_frames_after_end": 1
+  },
+  "fire_reduced_pad": {
+   "terminal_static_from_frame": 10,
+   "unique_frames_after_end": 1
+  },
+  "idle_pad": {
+   "terminal_static_from_frame": 0,
+   "unique_frames_after_end": 1
+  },
+  "puff_pad": {
+   "terminal_static_from_frame": 14,
+   "unique_frames_after_end": 1
+  }
+ },
+ "right": {
+  "fire_pad": {
+   "terminal_static_from_frame": 10,
+   "unique_frames_after_end": 1,
+   "registration_rest_mean_dL": 0.985,
+   "registration_rest_p99_dL": 9.785,
+   "recoil_px_along_axis": {
+    "f1": 2.11,
+    "f5": -53.4,
+    "f6": -23.97,
+    "f7": 5.46,
+    "f8": 12.67,
+    "f9": 3.05
+   },
+   "L_plate_px": 323.611
+  },
+  "round_normal": {
+   "terminal_static_from_frame": 26,
+   "unique_frames_after_end": 1
+  },
+  "round_turbo": {
+   "terminal_static_from_frame": 28,
+   "unique_frames_after_end": 1
+  }
+ },
+ "hit_pad": {
+  "alpha_sum_f0_f12": [
+   3065.1,
+   3065.1,
+   3716.3,
+   6393.6,
+   4214.8,
+   1087.1,
+   267.5,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "first_empty_frame": 7,
+  "first_empty_ms": 233.3,
+  "unique_frames_after_first_empty": 1
+ },
+ "splash_pad": {
+  "alpha_sum_f0_f12": [
+   1046.1,
+   1345.1,
+   2187.3,
+   2509.4,
+   2913.4,
+   2865.1,
+   2317.6,
+   1520.5,
+   618.4,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "first_empty_frame": 9,
+  "first_empty_ms": 300.0,
+  "unique_frames_after_first_empty": 1
+ }
+}

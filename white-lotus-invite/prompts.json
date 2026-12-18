@@ -1,0 +1,54 @@
+{
+ "style_block": "Look: hyper-realistic cinematic macro cinematography, shot on a cinema camera with anamorphic lenses at water level, shallow depth of field, cold blue-white moonlight from above and one warm candle glow inside the lotus, thin mist drifting, mirror-black water with soft ripples, filmic colour grade, crushed blacks, bloom on the highlights. Mysterious, sacred, quiet, deliberate; one continuous camera move per shot. Nothing looks rendered or animated. No text, no letters, no glyphs, no writing anywhere, no hands, no people, no faces, no UI, no watermark, no CGI look, no cartoon, no film grain.",
+ "tag": "wl",
+ "shots": [
+  {
+   "id": "wl-1",
+   "title": "arrival",
+   "endpoint": "minimax/h3-max/reference-to-video",
+   "duration": 10,
+   "expansion_mode": "quality",
+   "resolution": "768P",
+   "aspect_ratio": "16:9",
+   "references": [
+    {
+     "slot": "Image 1",
+     "file": "key-1.jpg"
+    }
+   ],
+   "prompt": "Image 1 is a single large white lotus floating on still black water at night: real translucent petals with veins and water droplets, a warm candle glow inside the flower, a full moon and thin mist behind, and in the heart of the lotus a small ivory envelope sealed with a disc of white wax stamped with a lotus emblem. The envelope carries no writing. The shot opens on black water and mist only, the moon's reflection trembling. The camera glides low and steady across the water toward a faint warm glow in the mist; the closed white lotus bud from Image 1 drifts into frame, glowing from within, ripples spreading from it. As the camera settles in front of it the outer petals begin to unfold one by one, light spilling out between them, mist curling away from the flower. The shot ends with the lotus half open and the sealed envelope just becoming visible inside."
+  },
+  {
+   "id": "wl-2",
+   "title": "the seal",
+   "endpoint": "minimax/h3-max/reference-to-video",
+   "duration": 10,
+   "expansion_mode": "quality",
+   "resolution": "768P",
+   "aspect_ratio": "16:9",
+   "references": [
+    {
+     "slot": "Image 1",
+     "file": "key-1.jpg"
+    }
+   ],
+   "prompt": "Image 1 is a single large white lotus floating on still black water at night: real translucent petals with veins and water droplets, a warm candle glow inside the flower, a full moon and thin mist behind, and in the heart of the lotus a small ivory envelope sealed with a disc of white wax stamped with a lotus emblem. The envelope carries no writing. Extreme close-up. The lotus from Image 1 is fully open; the camera pushes in on the ivory envelope resting in its heart, the white wax seal with the lotus emblem catching the candle glow, water droplets on the petals in the foreground. The wax seal cracks by itself with a soft glow along the crack, the envelope flap lifts and the letter inside slides upward on its own, unfolding; from the open letter a slow plume of glowing white light like luminous ink rises into the mist, illuminating the petals from below. The paper is plain with no writing. The shot ends on the glowing light rising against the moon."
+  },
+  {
+   "id": "wl-3",
+   "title": "the petal",
+   "endpoint": "minimax/h3-max/reference-to-video",
+   "duration": 6,
+   "expansion_mode": "quality",
+   "resolution": "768P",
+   "aspect_ratio": "16:9",
+   "references": [
+    {
+     "slot": "Image 1",
+     "file": "key-1.jpg"
+    }
+   ],
+   "prompt": "Image 1 is a single large white lotus floating on still black water at night: real translucent petals with veins and water droplets, a warm candle glow inside the flower, a full moon and thin mist behind, and in the heart of the lotus a small ivory envelope sealed with a disc of white wax stamped with a lotus emblem. The envelope carries no writing. Wide shot from above, the open lotus from Image 1 small in the centre of a vast black water surface under the moon, its glow the only warm light, mist rolling. A single white petal detaches and drifts down through the frame toward camera in slow descent, glowing at its edge; as it passes, the lotus glow fades and the water darkens until only the petal remains against black, then it too fades. The final second is pure black with faint mist."
+  }
+ ]
+}

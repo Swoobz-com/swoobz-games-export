@@ -1,0 +1,576 @@
+{
+ "note": "verify-r11 item 2 + addendum 11. Counters are prototype-level (toDataURL=PNG export per build, getImageData=ink proof, off-screen drawImage=kernel cells), identical on every tree.",
+ "idle1x": {
+  "head": {
+   "keysCap": 24,
+   "prewarmKeys": null,
+   "secs": 55.1,
+   "buildsPerS": null,
+   "exportsPerS": 0.4,
+   "inkProofsPerS": 0.4,
+   "readbackMpxPerS": 0,
+   "kernelCellsPerS": null,
+   "rimKernelCellsPerS": null,
+   "evictByDelta": null,
+   "evictedPerS": null,
+   "mb": [
+    20.77,
+    21.15
+   ],
+   "builtNet": [
+    225,
+    247
+   ],
+   "paintsPerS": null,
+   "screenDrawsPerS": 177329.55
+  },
+  "k8": {
+   "keysCap": 8,
+   "prewarmKeys": 4,
+   "secs": 55.1,
+   "buildsPerS": 4.43,
+   "exportsPerS": 4.43,
+   "inkProofsPerS": 7.39,
+   "readbackMpxPerS": 0.22,
+   "kernelCellsPerS": 81.85,
+   "rimKernelCellsPerS": 76.79,
+   "evictByDelta": {
+    "lru": 145,
+    "stale": 77,
+    "decode": 0,
+    "other": 0
+   },
+   "evictedPerS": 4.03,
+   "mb": [
+    20.48,
+    28.04
+   ],
+   "builtNet": [
+    110,
+    132
+   ],
+   "paintsPerS": 180.99,
+   "screenDrawsPerS": 176517.53
+  },
+  "new": {
+   "keysCap": 4,
+   "prewarmKeys": 3,
+   "secs": 55.1,
+   "buildsPerS": 7.19,
+   "exportsPerS": 7.19,
+   "inkProofsPerS": 12.9,
+   "readbackMpxPerS": 0.43,
+   "kernelCellsPerS": 155.79,
+   "rimKernelCellsPerS": 150.89,
+   "evictByDelta": {
+    "lru": 314,
+    "stale": 77,
+    "decode": 0,
+    "other": 0
+   },
+   "evictedPerS": 7.09,
+   "mb": [
+    11.56,
+    15.9
+   ],
+   "builtNet": [
+    66,
+    71
+   ],
+   "paintsPerS": 180.86,
+   "screenDrawsPerS": 176407.8
+  },
+  "r10": {
+   "keysCap": 8,
+   "prewarmKeys": 4,
+   "secs": 55.1,
+   "buildsPerS": 4.46,
+   "exportsPerS": 4.46,
+   "inkProofsPerS": 4.46,
+   "readbackMpxPerS": 0.12,
+   "kernelCellsPerS": null,
+   "rimKernelCellsPerS": null,
+   "evictByDelta": null,
+   "evictedPerS": 4.03,
+   "mb": [
+    12.34,
+    15.17
+   ],
+   "builtNet": [
+    109,
+    133
+   ],
+   "paintsPerS": 181.3,
+   "screenDrawsPerS": 176825.01
+  }
+ },
+ "play4x": {
+  "head": {
+   "keysCap": 24,
+   "prewarmKeys": null,
+   "secs": 55.2,
+   "buildsPerS": null,
+   "exportsPerS": 1,
+   "inkProofsPerS": 1,
+   "readbackMpxPerS": 0,
+   "kernelCellsPerS": null,
+   "rimKernelCellsPerS": null,
+   "evictByDelta": null,
+   "evictedPerS": null,
+   "mb": [
+    20.14,
+    21.15
+   ],
+   "builtNet": [
+    192,
+    247
+   ],
+   "paintsPerS": null,
+   "screenDrawsPerS": 83369.39
+  },
+  "k8": {
+   "keysCap": 8,
+   "prewarmKeys": 4,
+   "secs": 55.2,
+   "buildsPerS": 4.73,
+   "exportsPerS": 4.73,
+   "inkProofsPerS": 7.86,
+   "readbackMpxPerS": 0.24,
+   "kernelCellsPerS": 86.98,
+   "rimKernelCellsPerS": 81.22,
+   "evictByDelta": {
+    "lru": 144,
+    "stale": 84,
+    "decode": 0,
+    "other": 0
+   },
+   "evictedPerS": 4.13,
+   "mb": [
+    16.37,
+    27.75
+   ],
+   "builtNet": [
+    99,
+    132
+   ],
+   "paintsPerS": 76.91,
+   "screenDrawsPerS": 75741.91
+  },
+  "new": {
+   "keysCap": 4,
+   "prewarmKeys": 3,
+   "secs": 55.2,
+   "buildsPerS": 7.21,
+   "exportsPerS": 7.21,
+   "inkProofsPerS": 12.87,
+   "readbackMpxPerS": 0.42,
+   "kernelCellsPerS": 154.4,
+   "rimKernelCellsPerS": 148.9,
+   "evictByDelta": {
+    "lru": 304,
+    "stale": 80,
+    "decode": 0,
+    "other": 0
+   },
+   "evictedPerS": 6.96,
+   "mb": [
+    9.24,
+    14.33
+   ],
+   "builtNet": [
+    59,
+    73
+   ],
+   "paintsPerS": 79.78,
+   "screenDrawsPerS": 78509.33
+  }
+ },
+ "histogram": {
+  "desktop-4x-s38": {
+   "NEW": {
+    "reps": [
+     {
+      "rep": 1,
+      "ourP95": 15.6,
+      "ourMedian": 10,
+      "vsyncP95": 17.8,
+      "castDrawP95": 9.1,
+      "boardDrawP95": 6.1,
+      "hz": 182,
+      "throttleRatio": 4.3,
+      "chromeExeBeforeLaunch": 0,
+      "valid": true
+     },
+     {
+      "rep": 2,
+      "ourP95": 14.6,
+      "ourMedian": 9.8,
+      "vsyncP95": 17.1,
+      "castDrawP95": 9,
+      "boardDrawP95": 5.9,
+      "hz": 182,
+      "throttleRatio": 4.49,
+      "chromeExeBeforeLaunch": 0,
+      "valid": true
+     },
+     {
+      "rep": 3,
+      "ourP95": 18.8,
+      "ourMedian": 11.1,
+      "vsyncP95": 22.2,
+      "castDrawP95": 10.9,
+      "boardDrawP95": 7.3,
+      "hz": 182,
+      "throttleRatio": 4.41,
+      "chromeExeBeforeLaunch": 0,
+      "valid": true
+     }
+    ],
+    "ourP95median": 15.6,
+    "castDrawP95median": 9.1,
+    "repsOver16_7": 1,
+    "n": 3
+   },
+   "HEAD": {
+    "reps": [
+     {
+      "rep": 1,
+      "ourP95": 15.7,
+      "ourMedian": 10.8,
+      "vsyncP95": 22.3,
+      "castDrawP95": 9.4,
+      "boardDrawP95": 6.5,
+      "hz": 182,
+      "throttleRatio": 4.33,
+      "chromeExeBeforeLaunch": 0,
+      "valid": true
+     },
+     {
+      "rep": 2,
+      "ourP95": 14.7,
+      "ourMedian": 9.9,
+      "vsyncP95": 20.6,
+      "castDrawP95": 8.5,
+      "boardDrawP95": 6,
+      "hz": 182,
+      "throttleRatio": 4.45,
+      "chromeExeBeforeLaunch": 0,
+      "valid": true
+     },
+     {
+      "rep": 3,
+      "ourP95": 13,
+      "ourMedian": 9.1,
+      "vsyncP95": 16.7,
+      "castDrawP95": 7.4,
+      "boardDrawP95": 5.5,
+      "hz": 182,
+      "throttleRatio": 4.38,
+      "chromeExeBeforeLaunch": 0,
+      "valid": true
+     }
+    ],
+    "ourP95median": 14.7,
+    "castDrawP95median": 8.5,
+    "repsOver16_7": 0,
+    "n": 3
+   }
+  },
+  "desktop-4x-s41": {
+   "NEW": {
+    "reps": [
+     {
+      "rep": 1,
+      "ourP95": 21.7,
+      "ourMedian": 12.4,
+      "vsyncP95": 32.7,
+      "castDrawP95": 15.1,
+      "boardDrawP95": 7.3,
+      "hz": 182,
+      "throttleRatio": 4.38,
+      "chromeExeBeforeLaunch": 0,
+      "valid": true
+     },
+     {
+      "rep": 2,
+      "ourP95": 16.4,
+      "ourMedian": 10.3,
+      "vsyncP95": 26.8,
+      "castDrawP95": 10.7,
+      "boardDrawP95": 6,
+      "hz": 182,
+      "throttleRatio": 4.36,
+      "chromeExeBeforeLaunch": 0,
+      "valid": true
+     },
+     {
+      "rep": 3,
+      "ourP95": 39.9,
+      "ourMedian": 23.5,
+      "vsyncP95": 56.1,
+      "castDrawP95": 29.7,
+      "boardDrawP95": 10.9,
+      "hz": 182,
+      "throttleRatio": 4.43,
+      "chromeExeBeforeLaunch": 0,
+      "valid": true
+     },
+     {
+      "rep": 4,
+      "ourP95": 21.7,
+      "ourMedian": 12.2,
+      "vsyncP95": 33.1,
+      "castDrawP95": 13.2,
+      "boardDrawP95": 8.1,
+      "hz": 182,
+      "throttleRatio": 4.31,
+      "chromeExeBeforeLaunch": 0,
+      "valid": true
+     },
+     {
+      "rep": 5,
+      "ourP95": 14.5,
+      "ourMedian": 9.6,
+      "vsyncP95": 21.8,
+      "castDrawP95": 9.1,
+      "boardDrawP95": 5.3,
+      "hz": 182,
+      "throttleRatio": 4.41,
+      "chromeExeBeforeLaunch": 0,
+      "valid": true
+     },
+     {
+      "rep": 6,
+      "ourP95": 13.7,
+      "ourMedian": 9.6,
+      "vsyncP95": 22,
+      "castDrawP95": 8.3,
+      "boardDrawP95": 5.4,
+      "hz": 182,
+      "throttleRatio": 4.38,
+      "chromeExeBeforeLaunch": 0,
+      "valid": true
+     }
+    ],
+    "ourP95median": 19.049999999999997,
+    "castDrawP95median": 11.95,
+    "repsOver16_7": 3,
+    "n": 6
+   },
+   "HEAD": {
+    "reps": [
+     {
+      "rep": 1,
+      "ourP95": 14.9,
+      "ourMedian": 9.9,
+      "vsyncP95": 21.8,
+      "castDrawP95": 9.1,
+      "boardDrawP95": 6.2,
+      "hz": 182,
+      "throttleRatio": 4.4,
+      "chromeExeBeforeLaunch": 0,
+      "valid": true
+     },
+     {
+      "rep": 2,
+      "ourP95": 12.9,
+      "ourMedian": 8.9,
+      "vsyncP95": 16.7,
+      "castDrawP95": 7.2,
+      "boardDrawP95": 5.1,
+      "hz": 182,
+      "throttleRatio": 4.39,
+      "chromeExeBeforeLaunch": 0,
+      "valid": true
+     },
+     {
+      "rep": 3,
+      "ourP95": 16.5,
+      "ourMedian": 11.2,
+      "vsyncP95": 22.1,
+      "castDrawP95": 10.5,
+      "boardDrawP95": 6.7,
+      "hz": 182,
+      "throttleRatio": 4.33,
+      "chromeExeBeforeLaunch": 0,
+      "valid": true
+     },
+     {
+      "rep": 4,
+      "ourP95": 15.8,
+      "ourMedian": 10.3,
+      "vsyncP95": 22.1,
+      "castDrawP95": 10,
+      "boardDrawP95": 6.7,
+      "hz": 182,
+      "throttleRatio": 4.32,
+      "chromeExeBeforeLaunch": 0,
+      "valid": true
+     },
+     {
+      "rep": 5,
+      "ourP95": 13,
+      "ourMedian": 9.1,
+      "vsyncP95": 16.8,
+      "castDrawP95": 7.1,
+      "boardDrawP95": 5.4,
+      "hz": 182,
+      "throttleRatio": 3.91,
+      "chromeExeBeforeLaunch": 0,
+      "valid": true
+     },
+     {
+      "rep": 6,
+      "ourP95": 14.1,
+      "ourMedian": 9.9,
+      "vsyncP95": 18,
+      "castDrawP95": 8.8,
+      "boardDrawP95": 6.1,
+      "hz": 182,
+      "throttleRatio": 4.46,
+      "chromeExeBeforeLaunch": 0,
+      "valid": true
+     }
+    ],
+    "ourP95median": 14.5,
+    "castDrawP95median": 8.95,
+    "repsOver16_7": 0,
+    "n": 6
+   },
+   "K8_keys8_prewarm4": {
+    "reps": [
+     {
+      "rep": 4,
+      "ourP95": 19,
+      "ourMedian": 10.9,
+      "vsyncP95": 28.5,
+      "castDrawP95": 12.3,
+      "boardDrawP95": 7.3,
+      "hz": 182,
+      "throttleRatio": 4.47,
+      "chromeExeBeforeLaunch": 0,
+      "valid": true
+     },
+     {
+      "rep": 5,
+      "ourP95": 15.7,
+      "ourMedian": 10,
+      "vsyncP95": 27.6,
+      "castDrawP95": 10.4,
+      "boardDrawP95": 6,
+      "hz": 182,
+      "throttleRatio": 4.35,
+      "chromeExeBeforeLaunch": 0,
+      "valid": true
+     },
+     {
+      "rep": 6,
+      "ourP95": 13.9,
+      "ourMedian": 9.5,
+      "vsyncP95": 21.8,
+      "castDrawP95": 9,
+      "boardDrawP95": 5.5,
+      "hz": 182,
+      "throttleRatio": 4.35,
+      "chromeExeBeforeLaunch": 0,
+      "valid": true
+     }
+    ],
+    "ourP95median": 15.7,
+    "castDrawP95median": 10.4,
+    "repsOver16_7": 1,
+    "n": 3
+   }
+  },
+  "phone-4x-s41": {
+   "NEW": {
+    "reps": [
+     {
+      "rep": 1,
+      "ourP95": 8.5,
+      "ourMedian": 5.9,
+      "vsyncP95": 11.6,
+      "castDrawP95": 3.9,
+      "boardDrawP95": 4.7,
+      "hz": 182,
+      "throttleRatio": 4.4,
+      "chromeExeBeforeLaunch": 0,
+      "valid": true
+     },
+     {
+      "rep": 2,
+      "ourP95": 9.1,
+      "ourMedian": 6.5,
+      "vsyncP95": 11.9,
+      "castDrawP95": 4.6,
+      "boardDrawP95": 4.8,
+      "hz": 182,
+      "throttleRatio": 4.36,
+      "chromeExeBeforeLaunch": 0,
+      "valid": true
+     },
+     {
+      "rep": 3,
+      "ourP95": 8,
+      "ourMedian": 6,
+      "vsyncP95": 11.6,
+      "castDrawP95": 3.6,
+      "boardDrawP95": 4.5,
+      "hz": 182,
+      "throttleRatio": 4.41,
+      "chromeExeBeforeLaunch": 0,
+      "valid": true
+     }
+    ],
+    "ourP95median": 8.5,
+    "castDrawP95median": 3.9,
+    "repsOver16_7": 0,
+    "n": 3
+   },
+   "HEAD": {
+    "reps": [
+     {
+      "rep": 1,
+      "ourP95": 9,
+      "ourMedian": 6.5,
+      "vsyncP95": 11.6,
+      "castDrawP95": 3.5,
+      "boardDrawP95": 5.7,
+      "hz": 182,
+      "throttleRatio": 4.42,
+      "chromeExeBeforeLaunch": 0,
+      "valid": true
+     },
+     {
+      "rep": 2,
+      "ourP95": 9.2,
+      "ourMedian": 6.9,
+      "vsyncP95": 12,
+      "castDrawP95": 3.5,
+      "boardDrawP95": 5.7,
+      "hz": 182,
+      "throttleRatio": 4.43,
+      "chromeExeBeforeLaunch": 0,
+      "valid": true
+     },
+     {
+      "rep": 3,
+      "ourP95": 8.9,
+      "ourMedian": 6.3,
+      "vsyncP95": 11.6,
+      "castDrawP95": 3.4,
+      "boardDrawP95": 5.5,
+      "hz": 182,
+      "throttleRatio": 4.36,
+      "chromeExeBeforeLaunch": 0,
+      "valid": true
+     }
+    ],
+    "ourP95median": 9,
+    "castDrawP95median": 3.5,
+    "repsOver16_7": 0,
+    "n": 3
+   }
+  }
+ }
+}

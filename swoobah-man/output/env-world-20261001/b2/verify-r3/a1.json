@@ -1,0 +1,470 @@
+{
+ "vps": {
+  "desktop": {
+   "arms": {
+    "D1": {
+     "mode": "old",
+     "envModuleType": "undefined",
+     "envRequests": [],
+     "errs": [
+      "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+     ],
+     "nReq": 305
+    },
+    "D2": {
+     "mode": "old",
+     "envModuleType": "undefined",
+     "envRequests": [],
+     "errs": [],
+     "nReq": 304
+    },
+    "DB": {
+     "mode": "old",
+     "envModuleType": "undefined",
+     "envRequests": [],
+     "errs": [],
+     "nReq": 304
+    },
+    "EA": {
+     "mode": "old",
+     "envModuleType": "undefined",
+     "envRequests": [
+      "js/envworld.js FAILED"
+     ],
+     "errs": [
+      "console: Failed to load resource: net::ERR_FAILED",
+      "console: boardxl: could not load js/envworld.js; staying on the old board"
+     ],
+     "nReq": 305
+    },
+    "EN": {
+     "mode": "new",
+     "envModuleType": "object",
+     "envRequests": [
+      "js/envworld.js 200",
+      "assets/env-world/zones.json 200",
+      "assets/env-world/zone1/manifest.json 200",
+      "assets/env-world/zone2/manifest.json 200",
+      "assets/env-world/zone1/clean/ST2-wall.png 200",
+      "assets/env-world/zone1/layers/S11.png 200",
+      "assets/env-world/zone1/layers/S10.png 200",
+      "assets/env-world/zone1/layers/S12.png 200",
+      "assets/env-world/zone1/layers/S14.png 200",
+      "assets/env-world/zone1/layers/S15.png 200",
+      "assets/env-world/zone1/layers/FB-stemA.png 200",
+      "assets/env-world/zone1/layers/FB-capA.png 200",
+      "assets/env-world/zone1/layers/FB-stemB.png 200",
+      "assets/env-world/zone1/layers/FB-capB.png 200",
+      "assets/env-world/zone1/layers/FB-stemC.png 200",
+      "assets/env-world/zone1/layers/FB-capC.png 200",
+      "assets/env-world/zone1/layers/FB-stemD.png 200",
+      "assets/env-world/zone1/layers/FB-capD.png 200",
+      "assets/env-world/zone1/layers/FB-stemE.png 200",
+      "assets/env-world/zone1/layers/FB-capE.png 200",
+      "assets/env-world/zone1/layers/FN1-stem1.png 200",
+      "assets/env-world/zone1/layers/FN1-cap1.png 200",
+      "assets/env-world/zone1/layers/FN1-stem2.png 200",
+      "assets/env-world/zone1/layers/FN1-cap2.png 200",
+      "assets/env-world/zone1/layers/FN1-stem3.png 200",
+      "assets/env-world/zone1/layers/FN1-cap3.png 200",
+      "assets/env-world/zone1/layers/FN1-stem4.png 200",
+      "assets/env-world/zone1/layers/FN1-cap4.png 200",
+      "assets/env-world/zone1/layers/FN1-stem5.png 200",
+      "assets/env-world/zone1/layers/FN1-cap5.png 200",
+      "assets/env-world/zone1/layers/FN1-stem6.png 200",
+      "assets/env-world/zone1/layers/FN1-cap6.png 200",
+      "assets/env-world/zone1/layers/FN1-stem7.png 200",
+      "assets/env-world/zone1/layers/FN1-cap7.png 200",
+      "assets/env-world/zone1/layers/FN1-stem8.png 200",
+      "assets/env-world/zone1/layers/FN1-cap8.png 200",
+      "assets/env-world/zone1/layers/FN1-stem9.png 200",
+      "assets/env-world/zone1/layers/FN1-cap9.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_00.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_01.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_02.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_03.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_04.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_06.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_05.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_07.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_08.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_09.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_10.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_11.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_12.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_13.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_14.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_15.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_16.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_17.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_18.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_19.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_20.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_21.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_22.png 200",
+      "assets/env-world/zone1/masks/P03.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_23.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_00.png 200",
+      "assets/env-world/zone1/clean/ST3-repair.png 200",
+      "assets/env-world/zone1/clean/S15-under.png 200",
+      "assets/env-world/zone1/masks/P10.png 200",
+      "assets/env-world/zone1/layers/S08.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_01.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_02.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_03.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_04.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_05.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_06.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_07.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_08.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_09.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_10.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_11.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_12.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_13.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_14.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_15.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_16.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_17.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_19.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_18.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_20.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_21.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_23.png 200",
+      "assets/env-world/zone2/clean/S01-under.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_22.png 200",
+      "assets/env-world/zone2/clean/ST1-wall.png 200",
+      "assets/env-world/zone2/masks/P04.png 200",
+      "assets/env-world/zone2/masks/P02.png 200",
+      "assets/env-world/zone2/masks/P05.png 200",
+      "assets/env-world/zone2/layers/S01.png 200"
+     ],
+     "errs": [],
+     "nReq": 401
+    }
+   },
+   "cmp": {
+    "D2_vs_D1": [
+     {
+      "pin": 0,
+      "diffPx": 0,
+      "max": 0
+     },
+     {
+      "pin": 4200,
+      "diffPx": 0,
+      "max": 0
+     },
+     {
+      "pin": 7000,
+      "diffPx": 0,
+      "max": 0
+     },
+     {
+      "pin": 24382,
+      "diffPx": 0,
+      "max": 0
+     }
+    ],
+    "DB_vs_D1": [
+     {
+      "pin": 0,
+      "diffPx": 0,
+      "max": 0
+     },
+     {
+      "pin": 4200,
+      "diffPx": 0,
+      "max": 0
+     },
+     {
+      "pin": 7000,
+      "diffPx": 0,
+      "max": 0
+     },
+     {
+      "pin": 24382,
+      "diffPx": 0,
+      "max": 0
+     }
+    ],
+    "EA_vs_D1": [
+     {
+      "pin": 0,
+      "diffPx": 0,
+      "max": 0
+     },
+     {
+      "pin": 4200,
+      "diffPx": 0,
+      "max": 0
+     },
+     {
+      "pin": 7000,
+      "diffPx": 0,
+      "max": 0
+     },
+     {
+      "pin": 24382,
+      "diffPx": 0,
+      "max": 0
+     }
+    ],
+    "EN_vs_D1": [
+     {
+      "pin": 0,
+      "diffPx": 816617,
+      "max": 194
+     },
+     {
+      "pin": 4200,
+      "diffPx": 816617,
+      "max": 194
+     },
+     {
+      "pin": 7000,
+      "diffPx": 816617,
+      "max": 194
+     },
+     {
+      "pin": 24382,
+      "diffPx": 816617,
+      "max": 194
+     }
+    ]
+   }
+  },
+  "phone": {
+   "arms": {
+    "D1": {
+     "mode": "old",
+     "envModuleType": "undefined",
+     "envRequests": [],
+     "errs": [],
+     "nReq": 363
+    },
+    "D2": {
+     "mode": "old",
+     "envModuleType": "undefined",
+     "envRequests": [],
+     "errs": [],
+     "nReq": 363
+    },
+    "DB": {
+     "mode": "old",
+     "envModuleType": "undefined",
+     "envRequests": [],
+     "errs": [],
+     "nReq": 361
+    },
+    "EA": {
+     "mode": "old",
+     "envModuleType": "undefined",
+     "envRequests": [
+      "js/envworld.js FAILED"
+     ],
+     "errs": [
+      "console: Failed to load resource: net::ERR_FAILED",
+      "console: boardxl: could not load js/envworld.js; staying on the old board"
+     ],
+     "nReq": 362
+    },
+    "EN": {
+     "mode": "new",
+     "envModuleType": "object",
+     "envRequests": [
+      "js/envworld.js 200",
+      "assets/env-world/zones.json 200",
+      "assets/env-world/zone2/manifest.json 200",
+      "assets/env-world/zone1/manifest.json 200",
+      "assets/env-world/zone2/masks/P02.png 200",
+      "assets/env-world/zone2/masks/P04.png 200",
+      "assets/env-world/zone2/clean/S01-under.png 200",
+      "assets/env-world/zone2/masks/P05.png 200",
+      "assets/env-world/zone2/clean/ST1-wall.png 200",
+      "assets/env-world/zone2/layers/S01.png 200",
+      "assets/env-world/zone1/clean/S15-under.png 200",
+      "assets/env-world/zone1/clean/ST2-wall.png 200",
+      "assets/env-world/zone1/clean/ST3-repair.png 200",
+      "assets/env-world/zone1/masks/P03.png 200",
+      "assets/env-world/zone1/masks/P10.png 200",
+      "assets/env-world/zone1/layers/S08.png 200",
+      "assets/env-world/zone1/layers/S10.png 200",
+      "assets/env-world/zone1/layers/S11.png 200",
+      "assets/env-world/zone1/layers/S12.png 200",
+      "assets/env-world/zone1/layers/S14.png 200",
+      "assets/env-world/zone1/layers/S15.png 200",
+      "assets/env-world/zone1/layers/FB-stemA.png 200",
+      "assets/env-world/zone1/layers/FB-capA.png 200",
+      "assets/env-world/zone1/layers/FB-stemB.png 200",
+      "assets/env-world/zone1/layers/FB-capB.png 200",
+      "assets/env-world/zone1/layers/FB-stemC.png 200",
+      "assets/env-world/zone1/layers/FB-capC.png 200",
+      "assets/env-world/zone1/layers/FB-stemD.png 200",
+      "assets/env-world/zone1/layers/FB-capD.png 200",
+      "assets/env-world/zone1/layers/FB-stemE.png 200",
+      "assets/env-world/zone1/layers/FB-capE.png 200",
+      "assets/env-world/zone1/layers/FN1-stem1.png 200",
+      "assets/env-world/zone1/layers/FN1-cap1.png 200",
+      "assets/env-world/zone1/layers/FN1-stem2.png 200",
+      "assets/env-world/zone1/layers/FN1-cap2.png 200",
+      "assets/env-world/zone1/layers/FN1-stem3.png 200",
+      "assets/env-world/zone1/layers/FN1-cap3.png 200",
+      "assets/env-world/zone1/layers/FN1-stem4.png 200",
+      "assets/env-world/zone1/layers/FN1-cap4.png 200",
+      "assets/env-world/zone1/layers/FN1-stem5.png 200",
+      "assets/env-world/zone1/layers/FN1-stem6.png 200",
+      "assets/env-world/zone1/layers/FN1-cap5.png 200",
+      "assets/env-world/zone1/layers/FN1-cap6.png 200",
+      "assets/env-world/zone1/layers/FN1-stem7.png 200",
+      "assets/env-world/zone1/layers/FN1-cap7.png 200",
+      "assets/env-world/zone1/layers/FN1-stem8.png 200",
+      "assets/env-world/zone1/layers/FN1-cap8.png 200",
+      "assets/env-world/zone1/layers/FN1-stem9.png 200",
+      "assets/env-world/zone1/layers/FN1-cap9.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_00.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_01.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_02.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_03.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_04.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_05.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_06.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_07.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_08.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_09.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_10.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_11.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_12.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_13.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_14.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_15.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_16.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_17.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_18.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_19.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_20.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_21.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_22.png 200",
+      "assets/env-world/zone1/layers/SN1-frames/frame_23.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_00.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_01.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_02.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_03.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_04.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_05.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_06.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_07.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_08.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_09.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_10.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_11.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_12.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_13.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_14.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_16.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_15.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_17.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_18.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_19.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_20.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_21.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_22.png 200",
+      "assets/env-world/zone1/layers/SN1-ring-frames/ring_23.png 200"
+     ],
+     "errs": [],
+     "nReq": 458
+    }
+   },
+   "cmp": {
+    "D2_vs_D1": [
+     {
+      "pin": 0,
+      "diffPx": 0,
+      "max": 0
+     },
+     {
+      "pin": 4200,
+      "diffPx": 0,
+      "max": 0
+     },
+     {
+      "pin": 7000,
+      "diffPx": 0,
+      "max": 0
+     },
+     {
+      "pin": 24382,
+      "diffPx": 0,
+      "max": 0
+     }
+    ],
+    "DB_vs_D1": [
+     {
+      "pin": 0,
+      "diffPx": 0,
+      "max": 0
+     },
+     {
+      "pin": 4200,
+      "diffPx": 0,
+      "max": 0
+     },
+     {
+      "pin": 7000,
+      "diffPx": 0,
+      "max": 0
+     },
+     {
+      "pin": 24382,
+      "diffPx": 0,
+      "max": 0
+     }
+    ],
+    "EA_vs_D1": [
+     {
+      "pin": 0,
+      "diffPx": 0,
+      "max": 0
+     },
+     {
+      "pin": 4200,
+      "diffPx": 0,
+      "max": 0
+     },
+     {
+      "pin": 7000,
+      "diffPx": 0,
+      "max": 0
+     },
+     {
+      "pin": 24382,
+      "diffPx": 0,
+      "max": 0
+     }
+    ],
+    "EN_vs_D1": [
+     {
+      "pin": 0,
+      "diffPx": 846688,
+      "max": 195
+     },
+     {
+      "pin": 4200,
+      "diffPx": 846688,
+      "max": 195
+     },
+     {
+      "pin": 7000,
+      "diffPx": 846688,
+      "max": 195
+     },
+     {
+      "pin": 24382,
+      "diffPx": 846688,
+      "max": 195
+     }
+    ]
+   }
+  }
+ }
+}

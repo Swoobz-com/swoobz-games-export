@@ -1,0 +1,313 @@
+[
+ {
+  "name": "BASELINE (pristine scratch copy)",
+  "buildError": null,
+  "exit": 0,
+  "passed": 101,
+  "failedCount": 0,
+  "failed": [],
+  "suiteErrors": []
+ },
+ {
+  "name": "CONTROL must-kill: MICRO_PER_UNIT 1_000_000n -> 100_000n",
+  "file": "console",
+  "killed": true,
+  "killedBy": "tests",
+  "buildError": null,
+  "exit": 1,
+  "passed": 92,
+  "failedCount": 9,
+  "failed": [
+   "keno-console.test.ts > typed bet: the text becomes a bigint amount parses plain amounts exactly, comma or dot, with no float on the way",
+   "keno-console.test.ts > typed bet: the amount lands on a rung the host leaves open prints two decimals from the bigint",
+   "keno-console.test.ts > typed bet: the BET value turns into a field in the bar a tap on the value opens a decimal field in place, in the bar, with the current bet; there is no sheet",
+   "keno-console.test.ts > typed bet: the BET value turns into a field in the bar Enter sets the typed rung as a bigint and closes the field",
+   "keno-console.test.ts > typed bet: the BET value turns into a field in the bar leaving the field sets it too",
+   "keno-console.test.ts > typed bet: the BET value turns into a field in the bar a tap on - or + sets the typed amount first, so the step starts from it"
+  ],
+  "suiteErrors": []
+ },
+ {
+  "name": "M1 parse: decimals padded to 5, not 6",
+  "file": "console",
+  "killed": true,
+  "killedBy": "tests",
+  "buildError": null,
+  "exit": 1,
+  "passed": 100,
+  "failedCount": 1,
+  "failed": [
+   "keno-console.test.ts > typed bet: the text becomes a bigint amount parses plain amounts exactly, comma or dot, with no float on the way"
+  ],
+  "suiteErrors": []
+ },
+ {
+  "name": "M2 rung: an exact in-between rung rounds one rung down (<= -> <)",
+  "file": "console",
+  "killed": true,
+  "killedBy": "tests",
+  "buildError": null,
+  "exit": 1,
+  "passed": 97,
+  "failedCount": 4,
+  "failed": [
+   "keno-console.test.ts > typed bet: the amount lands on a rung the host leaves open an amount on a rung is taken as typed",
+   "keno-console.test.ts > typed bet: the BET value turns into a field in the bar Enter sets the typed rung as a bigint and closes the field",
+   "keno-console.test.ts > typed bet: the BET value turns into a field in the bar leaving the field sets it too",
+   "keno-console.test.ts > typed bet: the BET value turns into a field in the bar a tap on - or + sets the typed amount first, so the step starts from it"
+  ],
+  "suiteErrors": []
+ },
+ {
+  "name": "M3 rung: host-closed rungs are not filtered out",
+  "file": "console",
+  "killed": true,
+  "killedBy": "tests",
+  "buildError": null,
+  "exit": 1,
+  "passed": 96,
+  "failedCount": 5,
+  "failed": [
+   "keno-console.test.ts > typed bet: the amount lands on a rung the host leaves open the host's limit is the ceiling: a 10 USDC table never yields more than 10",
+   "keno-console.test.ts > typed bet: the amount lands on a rung the host leaves open a refused floor (only 2.00 and below open) is honoured",
+   "keno-console.test.ts > typed bet: the amount lands on a rung the host leaves open no open rung, or no bigint, gives nothing to set",
+   "keno-console.test.ts > typed bet: the BET value turns into a field in the bar clamps to the host's open rungs: a table capped at 10 sets 10, never more, and the range says so",
+   "keno-console.test.ts > typed bet: the BET value turns into a field in the bar a closed card (no open rung) keeps the bet"
+  ],
+  "suiteErrors": []
+ },
+ {
+  "name": "M4 guard: wagerRequestOpen ignores an active autoplay run",
+  "file": "console",
+  "killed": true,
+  "killedBy": "tests",
+  "buildError": null,
+  "exit": 1,
+  "passed": 99,
+  "failedCount": 2,
+  "failed": [
+   "keno-console.test.ts > a set-wager event in the autoplay gap is open only for a bigint, in the pick phase, with no round showing and no run active",
+   "keno-console.test.ts > a set-wager event in the autoplay gap the BUILT listener moves the wager only through the guard: refused in the autoplay gap, once the run is over it sets exactly the rung asked"
+  ],
+  "suiteErrors": []
+ },
+ {
+  "name": "M5 loss limit: reached only when strictly over (>= -> >)",
+  "file": "console",
+  "killed": true,
+  "killedBy": "tests",
+  "buildError": null,
+  "exit": 1,
+  "passed": 99,
+  "failedCount": 2,
+  "failed": [
+   "keno-console.test.ts > loss limit Off a set limit is wager x bets and stops exactly when it is reached",
+   "keno-console.test.ts > keno-console.js source: no float on the way the stake and loss-limit functions make no number of an amount: no Math, no Number, no unary plus"
+  ],
+  "suiteErrors": []
+ },
+ {
+  "name": "M6 loss limit: a malformed select value counts as Off",
+  "file": "console",
+  "killed": true,
+  "killedBy": "tests",
+  "buildError": null,
+  "exit": 1,
+  "passed": 99,
+  "failedCount": 2,
+  "failed": [
+   "keno-console.test.ts > loss limit Off a malformed value is never a limit: lossLimitMicro gives undefined (game.js refuses it, the console turns it into Off)",
+   "keno-console.test.ts > loss limit Off a loss select left with no valid choice falls back to Off when the console installs, and says so to the game"
+  ],
+  "suiteErrors": []
+ },
+ {
+  "name": "M7a LEAD (i): float on the stake inside commit() (unary plus, value-preserving)",
+  "file": "console",
+  "killed": false,
+  "killedBy": null,
+  "buildError": null,
+  "exit": 0,
+  "passed": 101,
+  "failedCount": 0,
+  "failed": [],
+  "suiteErrors": []
+ },
+ {
+  "name": "M7b LEAD (i): float on the stake inside commit(), lossy (cents truncated through a double)",
+  "file": "console",
+  "killed": true,
+  "killedBy": "tests",
+  "buildError": null,
+  "exit": 1,
+  "passed": 100,
+  "failedCount": 1,
+  "failed": [
+   "keno-console.test.ts > typed bet: the BET value turns into a field in the bar under the lowest bet it sets the lowest, and says so"
+  ],
+  "suiteErrors": []
+ },
+ {
+  "name": "M7c LEAD (i): float on the amounts inside range() (unary plus + Math.max, display)",
+  "file": "console",
+  "killed": false,
+  "killedBy": null,
+  "buildError": null,
+  "exit": 0,
+  "passed": 101,
+  "failedCount": 0,
+  "failed": [],
+  "suiteErrors": []
+ },
+ {
+  "name": "M7d LEAD (i): commit() compares the stake as a double",
+  "file": "console",
+  "killed": false,
+  "killedBy": null,
+  "buildError": null,
+  "exit": 0,
+  "passed": 101,
+  "failedCount": 0,
+  "failed": [],
+  "suiteErrors": []
+ },
+ {
+  "name": "M8 game.js edit: the set-wager listener loses its guard",
+  "file": "build",
+  "killed": true,
+  "killedBy": "tests",
+  "buildError": null,
+  "exit": 1,
+  "passed": 100,
+  "failedCount": 1,
+  "failed": [
+   "keno-console.test.ts > a set-wager event in the autoplay gap the BUILT listener moves the wager only through the guard: refused in the autoplay gap, once the run is over it sets exactly the rung asked"
+  ],
+  "suiteErrors": []
+ },
+ {
+  "name": "M9 css: Instant autoplay gap 150ms -> 0ms",
+  "file": "css",
+  "killed": true,
+  "killedBy": "tests",
+  "buildError": null,
+  "exit": 1,
+  "passed": 99,
+  "failedCount": 2,
+  "failed": [
+   "keno-console.test.ts > Instant runs rounds one after another (owner ruling, 2026-11-10) only html.instant changes the round floor and the autoplay gap: 500ms and 150ms, one line each",
+   "keno-console.test.ts > Instant runs rounds one after another (owner ruling, 2026-11-10) Normal and Turbo keep the frozen values: no other shipped rule sets them"
+  ],
+  "suiteErrors": []
+ },
+ {
+  "name": "M10 game.js edit: a set loss limit never stops the run",
+  "file": "build",
+  "killed": false,
+  "killedBy": null,
+  "buildError": null,
+  "exit": 0,
+  "passed": 101,
+  "failedCount": 0,
+  "failed": [],
+  "suiteErrors": []
+ },
+ {
+  "name": "M11 game.js edit: an unset loss limit starts a run anyway (the refusal is removed)",
+  "file": "build",
+  "killed": false,
+  "killedBy": null,
+  "buildError": null,
+  "exit": 0,
+  "passed": 101,
+  "failedCount": 0,
+  "failed": [],
+  "suiteErrors": []
+ },
+ {
+  "name": "M12 round-host: setWager takes any bigint, on the ladder or not",
+  "file": "host",
+  "killed": true,
+  "killedBy": "tests",
+  "buildError": null,
+  "exit": 1,
+  "passed": 100,
+  "failedCount": 1,
+  "failed": [
+   "keno-console.test.ts > round-host setWager (as built) refuses what is not an open ladder rung an off-ladder bigint is rejected, with or without picks, and the wager stays"
+  ],
+  "suiteErrors": []
+ },
+ {
+  "name": "M13 rounds: cap 500 -> 5000",
+  "file": "console",
+  "killed": true,
+  "killedBy": "tests",
+  "buildError": null,
+  "exit": 1,
+  "passed": 97,
+  "failedCount": 4,
+  "failed": [
+   "keno-console.test.ts > typed autoplay round count whole numbers from 1 to 500; more is held at 500",
+   "keno-console.test.ts > typed round count in the autoplay card holds 1 to 500: 999 becomes 500, 0 and letters set nothing",
+   "keno-console.test.ts > typed round count in the autoplay card takes six digits, so 1000 and 5000 reach the clamp and its note instead of being cut to 100 and 500",
+   "keno-console.test.ts > typed round count in the autoplay card sits on the Rounds caption row: the field joins the chip group's wrapper, not the radiogroup, and a note takes the unit's place"
+  ],
+  "suiteErrors": []
+ },
+ {
+  "name": "M14 css: Instant round floor 500ms -> 0ms",
+  "file": "css",
+  "killed": true,
+  "killedBy": "tests",
+  "buildError": null,
+  "exit": 1,
+  "passed": 99,
+  "failedCount": 2,
+  "failed": [
+   "keno-console.test.ts > Instant runs rounds one after another (owner ruling, 2026-11-10) only html.instant changes the round floor and the autoplay gap: 500ms and 150ms, one line each",
+   "keno-console.test.ts > Instant runs rounds one after another (owner ruling, 2026-11-10) Normal and Turbo keep the frozen values: no other shipped rule sets them"
+  ],
+  "suiteErrors": []
+ },
+ {
+  "name": "M15 console: the typed bet opens while the steppers are locked",
+  "file": "console",
+  "killed": true,
+  "killedBy": "tests",
+  "buildError": null,
+  "exit": 1,
+  "passed": 100,
+  "failedCount": 1,
+  "failed": [
+   "keno-console.test.ts > typed bet: the BET value turns into a field in the bar locked steppers (a round or autoplay) close the field, keep the bet, and the value does not open"
+  ],
+  "suiteErrors": []
+ },
+ {
+  "name": "M16 console: a round start no longer cancels an open bet field",
+  "file": "console",
+  "killed": true,
+  "killedBy": "tests",
+  "buildError": null,
+  "exit": 1,
+  "passed": 100,
+  "failedCount": 1,
+  "failed": [
+   "keno-console.test.ts > typed bet: the BET value turns into a field in the bar a round starting while the field is open closes it and keeps the bet"
+  ],
+  "suiteErrors": []
+ },
+ {
+  "name": "M17 game.js edit: loss limit taken from a fixed 1.00 bet, not the bet in play",
+  "file": "build",
+  "killed": false,
+  "killedBy": null,
+  "buildError": null,
+  "exit": 0,
+  "passed": 101,
+  "failedCount": 0,
+  "failed": [],
+  "suiteErrors": []
+ }
+]

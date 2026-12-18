@@ -1,0 +1,135 @@
+{
+ "outputs": {
+  "tone_monotone": true,
+  "desktop/now/bronze": {
+   "file": "full-desktop-now-bronze.png",
+   "md5": "584ee9a87cf4bdf96eece2c82687b759"
+  },
+  "desktop/now/obsidian": {
+   "file": "full-desktop-now-obsidian.png",
+   "md5": "1630033a0132a85f7a869fb44b78d222"
+  },
+  "desktop/now/grade": {},
+  "desktop/now/cast_pass": {},
+  "desktop/A/bronze": {
+   "file": "full-desktop-A-bronze.png",
+   "md5": "0e628855edf3aced7fb8fb22cf90a2f3"
+  },
+  "desktop/A/obsidian": {
+   "file": "full-desktop-A-obsidian.png",
+   "md5": "84d8c6f7602d5ca40867c9b10cbcf6ae"
+  },
+  "desktop/A/grade": {
+   "lane": "L* x0.74, C* x0.90",
+   "mass (incl. the lava-lit rims: A darkens all stone)": "L* x0.70, C* x0.90",
+   "wall": "L* x0.72, C* x0.85, hue kept",
+   "lava + boulders": "unchanged (identity)",
+   "seam": "L* x0.92"
+  },
+  "desktop/A/cast_pass": {
+   "curve": "L + 9 sin(pi L/95) (monotone, identity at 0 and >= 95)",
+   "chroma": 1.1
+  },
+  "desktop/B/bronze": {
+   "file": "full-desktop-B-bronze.png",
+   "md5": "0caa0181d846f5d7f2d557dfe1ec0e7e"
+  },
+  "desktop/B/obsidian": {
+   "file": "full-desktop-B-obsidian.png",
+   "md5": "51a46b628dab58437479803a57f987ac"
+  },
+  "desktop/B/grade": {
+   "lava": "painted pixels kept: low band (8 px) compressed x0.45 around L* 56, fine band x0.85; bright veins within ~1 tile of a lane calmed by 35 %; C* x1.05 (gamut-safe); hue pulled 40 % toward 45 (hot orange). Rim stone (<= 7 px) + boulders = now.",
+   "lane": "L* x1.16 + 5 (cap 64), C* x0.95",
+   "mass": "L* x1.06 + 1.5",
+   "wall": "L* x0.90"
+  },
+  "desktop/B/cast_pass": {},
+  "desktop/C/bronze": {
+   "file": "full-desktop-C-bronze.png",
+   "md5": "58f5ddaf20afc83beb05ac43b0935cbc"
+  },
+  "desktop/C/obsidian": {
+   "file": "full-desktop-C-obsidian.png",
+   "md5": "4ea1e691846d9a5681ee66d8336c98ea"
+  },
+  "desktop/C/grade": {
+   "lava": "painted pixels kept: low band (8 px) compressed x0.60 around L* 55 (+2), fine band x1.0 (crack art intact); hotspots = the painting's own top 1.5-7 % veins, +6 L*, toward hue 62, ONLY >= ~1 tile from a lane; inside that margin bright veins are calmed 45 %; C* x1.10 gamut-safe; hue pulled 35 % toward 45. Rim stone (<= 7 px) + boulders = now.",
+   "lane": "texture x0.70 then x1.02 + 3 (cap 60), C* x0.78, hue nudged <= 4.5 deg toward 322",
+   "mass": "L* x0.80, C* x0.82",
+   "wall": "L* x0.66 x vignette (to -20 %), C* x0.85, hue kept (no olive)",
+   "accent (mushrooms, cave cracks)": "L* x0.88, C* and hue kept",
+   "tunnels": "mouths + approach = playfield, kept at their `now` pixels (not darkened)"
+  },
+  "desktop/C/cast_pass": {
+   "curve": "L + 4 sin(pi L/95) (monotone, identity at 0 and >= 95)",
+   "chroma": 1.06
+  },
+  "phone/now/bronze": {
+   "file": "full-phone-now-bronze.png",
+   "md5": "bffda2798bd99f9bee5cff7d1817346f"
+  },
+  "phone/now/obsidian": {
+   "file": "full-phone-now-obsidian.png",
+   "md5": "48e67abd78d358f1759e24503becd94c"
+  },
+  "phone/now/grade": {},
+  "phone/now/cast_pass": {},
+  "phone/A/bronze": {
+   "file": "full-phone-A-bronze.png",
+   "md5": "ebfcf2b9afd89363138845662a13973b"
+  },
+  "phone/A/obsidian": {
+   "file": "full-phone-A-obsidian.png",
+   "md5": "e88ef1f970c847287f086efad9c639d3"
+  },
+  "phone/A/grade": {
+   "lane": "L* x0.74, C* x0.90",
+   "mass (incl. the lava-lit rims: A darkens all stone)": "L* x0.70, C* x0.90",
+   "wall": "L* x0.72, C* x0.85, hue kept",
+   "lava + boulders": "unchanged (identity)",
+   "seam": "L* x0.92"
+  },
+  "phone/A/cast_pass": {
+   "curve": "L + 9 sin(pi L/95) (monotone, identity at 0 and >= 95)",
+   "chroma": 1.1
+  },
+  "phone/B/bronze": {
+   "file": "full-phone-B-bronze.png",
+   "md5": "5b70b435869ca5af517e9bc66935bed7"
+  },
+  "phone/B/obsidian": {
+   "file": "full-phone-B-obsidian.png",
+   "md5": "8616bec9a29bfdf997cd8b48cd17b676"
+  },
+  "phone/B/grade": {
+   "lava": "painted pixels kept: low band (8 px) compressed x0.45 around L* 56, fine band x0.85; bright veins within ~1 tile of a lane calmed by 35 %; C* x1.05 (gamut-safe); hue pulled 40 % toward 45 (hot orange). Rim stone (<= 7 px) + boulders = now.",
+   "lane": "L* x1.16 + 5 (cap 64), C* x0.95",
+   "mass": "L* x1.06 + 1.5",
+   "wall": "L* x0.90"
+  },
+  "phone/B/cast_pass": {},
+  "phone/C/bronze": {
+   "file": "full-phone-C-bronze.png",
+   "md5": "cda65b8345758d49816e15abc0d31a27"
+  },
+  "phone/C/obsidian": {
+   "file": "full-phone-C-obsidian.png",
+   "md5": "e7a6d9ad7f7311da7885ebdcc235fd0d"
+  },
+  "phone/C/grade": {
+   "lava": "painted pixels kept: low band (8 px) compressed x0.60 around L* 55 (+2), fine band x1.0 (crack art intact); hotspots = the painting's own top 1.5-7 % veins, +6 L*, toward hue 62, ONLY >= ~1 tile from a lane; inside that margin bright veins are calmed 45 %; C* x1.10 gamut-safe; hue pulled 35 % toward 45. Rim stone (<= 7 px) + boulders = now.",
+   "lane": "texture x0.70 then x1.02 + 3 (cap 60), C* x0.78, hue nudged <= 4.5 deg toward 322",
+   "mass": "L* x0.80, C* x0.82",
+   "wall": "L* x0.66 x vignette (to -20 %), C* x0.85, hue kept (no olive)",
+   "accent (mushrooms, cave cracks)": "L* x0.88, C* and hue kept",
+   "tunnels": "mouths + approach = playfield, kept at their `now` pixels (not darkened)"
+  },
+  "phone/C/cast_pass": {
+   "curve": "L + 4 sin(pi L/95) (monotone, identity at 0 and >= 95)",
+   "chroma": 1.06
+  }
+ },
+ "stage": "variants",
+ "done_at": "2026-09-28T16:54:16"
+}

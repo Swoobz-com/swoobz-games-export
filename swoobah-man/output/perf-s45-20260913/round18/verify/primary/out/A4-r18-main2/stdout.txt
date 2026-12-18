@@ -1,0 +1,205 @@
+{
+ "criterion": "A4",
+ "tag": "A4-r18-main2",
+ "treeMd5": "1f21c299cc69fc0069374903de22be67",
+ "servedMd5": "1f21c299cc69fc0069374903de22be67",
+ "phone": false,
+ "control": null,
+ "K": 3,
+ "seed": 20260910,
+ "throttle": 4,
+ "settleMs": 10000,
+ "secs": 50.2,
+ "chromeExeBeforeLaunch": 30,
+ "displayRefresh": {
+  "medianDeltaMs": 33.3,
+  "hz": 30,
+  "screen": {
+   "width": 5120,
+   "height": 1440,
+   "availWidth": 5120,
+   "availHeight": 1440,
+   "dpr": 1
+  }
+ },
+ "osDisplays": "[{\"Name\":\"Parsec Virtual Display Adapter\",\"CurrentHorizontalResolution\":2880,\"CurrentVerticalResolution\":1800,\"CurrentRefreshRate\":60,\"Status\":\"OK\"},{\"Name\":\"AMD Radeon(TM) Graphics\",\"CurrentHorizontalResolution\":null,\"CurrentVerticalResolution\":null,\"CurrentRefreshRate\":null,\"Status\":\"OK\"},{\"Name\":\"NVIDIA GeForce RTX 4070 SUPER\",\"CurrentHorizontalResolution\":5120,\"CurrentVerticalResolution\":1440,\"CurrentRefreshRate\":239,\"Status\":\"OK\"}]",
+ "pageErrors": 0,
+ "pageErrorMessages": [],
+ "paintsPerSec": 35.9241,
+ "symbols": [
+  {
+   "clause": "A4 record half (sheet walk)",
+   "leaf": "__sheets",
+   "path": "window.SwoobahCastS41.__sheets",
+   "type": "function",
+   "grep": 6,
+   "present": true,
+   "status": "present"
+  },
+  {
+   "clause": "A4 late half (settled late bitmaps)",
+   "leaf": "dispLate",
+   "path": "",
+   "type": "n/a",
+   "grep": 3,
+   "present": true,
+   "status": "present"
+  }
+ ],
+ "absent": [],
+ "maxRafGapMsLast10": 129.3,
+ "phoneCensus": null,
+ "first10": {
+  "lateFillPerSec": 57.1824,
+  "offPaintPerSec": 63.4079,
+  "offPaintPerPaint": 2.9333,
+  "inPaintPerPaint": 40.9973
+ },
+ "last10": {
+  "offPaintPerSec": 40.1891,
+  "lateFillPerSec": 40.1891,
+  "nonFillOffPaintPerSec": 0,
+  "firstDemandPerSec": 40.1891,
+  "offPaintPerPaint": 1.3247,
+  "inPaintPerPaint": 34.1623,
+  "toDataURLPerSec": 0,
+  "readbackMpxInPerSec": 0,
+  "readbackMpxOffPerSec": 0,
+  "productDirectBodyPerPaint": 0.7792,
+  "productDirectRimPerPaint": 0.7208,
+  "harnessDirectPerPaint": 0,
+  "harnessDirectRimPerPaint": 0
+ },
+ "product": {
+  "instrument": {
+   "recordBytes": 260640,
+   "lateBytes": 19097252,
+   "totalBytes": 19357892,
+   "recordAllocations": 2,
+   "lateAllocations": 3487
+  },
+  "productCensusObservedMb": 18.461,
+  "totalMb": 18.46,
+  "observedMb": 18.461,
+  "observedBytes": 19357892,
+  "residentCells": {
+   "body": 1869,
+   "rim": 1666,
+   "total": 3535
+  },
+  "sixFigureProjectionMb": 55.383,
+  "forcedWidthMb": 0,
+  "building": 0,
+  "queued": 0,
+  "fillQueued": 0,
+  "warmOpen": false,
+  "warmPaints": null,
+  "paintSeq": 2293,
+  "fillSliceMsMax": 14.3,
+  "fillSliceBudgetMs": 2,
+  "cellsFilled": 48,
+  "cellsTotal": 48,
+  "directBodyTotal": 2174,
+  "directRimTotal": 1978,
+  "lateFull": null,
+  "latePending": 0,
+  "lateQueued": 0,
+  "lateReady": 3487,
+  "lateBytesMb": 18.21,
+  "lateMaxMb": 23.751,
+  "lateHits": 4604,
+  "lateEvicted": 0,
+  "lateEvictedDelta": 0,
+  "lateEvictedLast10": 0,
+  "lateHitsLast10": 767,
+  "lateFillsOffPaint": 3487,
+  "fillsInPaint": 0,
+  "buildFillsInPaint": 0,
+  "warmComplete": true,
+  "recordsStarted": 2,
+  "recordsMax": 2,
+  "lastOffPaintOrdinal": 2172,
+  "lastOffPaintAgeMs": 210.2
+ },
+ "lateAttrib": {
+  "lateFillInPaint": 0,
+  "lateFillOffPaint": 408,
+  "lateReserveInPaint": 0,
+  "lateAnyInPaint": 0,
+  "lateFillInPaintTotal": 0,
+  "lateFillOffPaintTotal": 3487,
+  "forcedLateMisses": 0
+ },
+ "workingSet": {
+  "allTimeDistinct": 3510,
+  "allTimeMb": 18.329,
+  "winWarm": 462,
+  "winCold": 408,
+  "idealHitPct": 53.1,
+  "compulsoryMissPct": 46.9,
+  "distinctCells": 408,
+  "demands": 870,
+  "totalMb": 1.914,
+  "mbFor90pctFreqRanked": 1.701,
+  "mbFor90pctFirstDemand": 1.712,
+  "mbFor50pctFreqRanked": 0.86,
+  "curveFreq": [
+   [
+    0.005,
+    0.0034
+   ],
+   [
+    0.154,
+    0.1207
+   ],
+   [
+    0.313,
+    0.2207
+   ],
+   [
+    0.457,
+    0.2989
+   ],
+   [
+    0.615,
+    0.377
+   ],
+   [
+    0.77,
+    0.4552
+   ],
+   [
+    0.921,
+    0.5333
+   ],
+   [
+    1.08,
+    0.6115
+   ],
+   [
+    1.239,
+    0.6897
+   ],
+   [
+    1.404,
+    0.7678
+   ],
+   [
+    1.578,
+    0.846
+   ],
+   [
+    1.752,
+    0.9241
+   ]
+  ]
+ },
+ "total": {
+  "offPaintPerSec": 49.7839,
+  "inPaintPerPaint": 31.6729
+ }
+}
+
+--- stderr ---
+
+EXIT=0 SIGNAL=null

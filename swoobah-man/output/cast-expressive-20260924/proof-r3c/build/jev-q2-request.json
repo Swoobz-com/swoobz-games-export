@@ -1,0 +1,31 @@
+{
+ "model": "jev-latest",
+ "state": {
+  "task": "Ship ONE value of a single Spine animation key (the side-view turn overlay's near-arm Q2 key, original -4 deg, previous round -3 deg) for a cut-out thief rig. HARD rule A7 (gate owner's method): wherever the near arm stub is exposed beyond the cloak front edge, the contact between the exposed part and the figure must be ONE contiguous run >= 3.0 game px, both as the exposed part grown by 1 hi-res px and as the base of the exposed part; its intent is 'no thin stalk / no detached-looking sliver'. The brief asked for about -1 deg so the rule passes at turn f2 and f3, and to report any other gate a fix breaks.",
+  "observations": [
+   "Measured sweep on the gate owner's own instrument, every side pose:",
+   "-3 deg: turn f3 fails, one run 2.917 / base 2.833 px (C 0.42 px, exposed 0.58 px2); every other pose passes.",
+   "-1 deg: turn f3 fails, a 1-hi-res-px graze: C 0.083 px, exposed 0.035 px2 (5 hi-res px), run 0.417 px, i.e. a tiny sliver of arm poking past the edge; turn f1 and f2 pass.",
+   "-0.75 deg: turn f3 graze as at -1 (run 0.333) AND turn f1 base splits into 0.667 + 6.083 px.",
+   "-0.5 deg: turn f2 and f3 pass (no exposure at all); turn f1 + walk wf1 fails: a decisive crossing (C 1.25 px, exposed 4.6 px2, main run 5.75 px) plus two extra contact specks of 0.58 and 0.33 px, so 'one contiguous run' fails.",
+   "0 / +0.5 / +1 deg: f2 f3 pass; turn f1 fails the same way (extra specks) or turn f1 + wf2 base splits.",
+   "-5 / -6 deg: turn f2 + wf3 fails (graze 1.83 px / split).",
+   "No single value passes on every side pose. A1 (walk clearance, 2.083 px) is unchanged by any value."
+  ]
+ },
+ "questions": {
+  "ship": {
+   "type": "choice",
+   "instructions": "Which single key value should be shipped in the proof export, given that every value leaves one A7 literal failure and the failure will be reported to the orchestrator for a ruling?",
+   "criteria": {
+    "MINUS_1": "-1 deg: the brief's named value; leaves a 1-hi-res-px sliver at turn f3 (the exact kind of thin stalk the rule targets)",
+    "MINUS_0_5": "-0.5 deg: meets the brief's literal target (f2 and f3 pass); leaves a decisive wide crossing at turn f1 whose only defect is two sub-pixel extra contact specks",
+    "MINUS_3": "-3 deg: keep the previous round's value unchanged (f3 run 2.917 px)"
+   }
+  },
+  "needs_ruling": {
+   "type": "noul",
+   "instructions": "Does the remaining A7 failure need an orchestrator ruling (spec text or an extra key) rather than more tuning of this one key?"
+  }
+ }
+}

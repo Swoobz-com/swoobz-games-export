@@ -1,0 +1,188 @@
+{
+ "row": {
+  "tag": "head-inject",
+  "arm": "inject",
+  "treeMd5": "18650781923c1e7ad875167239c99625",
+  "throttle": 4,
+  "secs": 5,
+  "chromeExeBeforeLaunch": 22,
+  "displayRefresh": {
+   "medianDeltaMs": 16.7,
+   "hz": 60,
+   "screen": [
+    5120,
+    1440,
+    1
+   ]
+  },
+  "osDisplays": "[{\"Name\":\"Parsec Virtual Display Adapter\",\"CurrentHorizontalResolution\":null,\"CurrentVerticalResolution\":null,\"CurrentRefreshRate\":null,\"Status\":\"OK\"},{\"Name\":\"AMD Radeon(TM) Graphics\",\"CurrentHorizontalResolution\":null,\"CurrentVerticalResolution\":null,\"CurrentRefreshRate\":null,\"Status\":\"OK\"},{\"Name\":\"NVIDIA GeForce RTX 4070 SUPER\",\"CurrentHorizontalResolution\":5120,\"CurrentVerticalResolution\":1440,\"CurrentRefreshRate\":239,\"Status\":\"OK\"}]",
+  "pageErrors": 0,
+  "injected": {
+   "armed": true,
+   "fired": 1,
+   "nulled": 40,
+   "released": 0
+  },
+  "fillSliceMsMax": {
+   "before": null,
+   "after": null
+  },
+  "fillSlices": {
+   "before": null,
+   "after": null
+  },
+  "fillQueued": {
+   "before": null,
+   "after": null
+  },
+  "fillWants": {
+   "before": null,
+   "after": null
+  },
+  "fillDropped": {
+   "before": null,
+   "after": null
+  },
+  "ceilingMs": 4,
+  "sliceDelta": null,
+  "verdict": "INJECTION-FIRED-NO-SLICE-TREE"
+ },
+ "before": {
+  "figures": {
+   "cyan": {
+    "sheets": 20,
+    "cached": 20,
+    "scale": 2,
+    "sizes": {
+     "36x34": 20,
+     "33x31": 9,
+     "31x29": 9,
+     "38x35": 9,
+     "41x38": 9,
+     "44x41": 9,
+     "47x44": 9
+    },
+    "records": 74,
+    "oneShotRecords": 11,
+    "bytes": 9658872,
+    "rimBytes": 1651752,
+    "srcBytes": 21127680,
+    "mb": 9.21,
+    "srcMb": 20.15
+   },
+   "violet": {
+    "sheets": 20,
+    "cached": 20,
+    "scale": 2,
+    "sizes": {
+     "41x42": 20,
+     "38x39": 20,
+     "36x37": 20,
+     "33x34": 9,
+     "31x32": 9,
+     "44x45": 9,
+     "47x49": 9
+    },
+    "records": 96,
+    "oneShotRecords": 33,
+    "bytes": 11081160,
+    "rimBytes": 1823472,
+    "srcBytes": 23391360,
+    "mb": 10.57,
+    "srcMb": 22.31
+   }
+  },
+  "totalBytes": 20740032,
+  "building": 0,
+  "built": 170,
+  "queued": 0,
+  "paintDepth": 0,
+  "draining": false,
+  "off": false,
+  "keysCap": 24,
+  "maxRatio": 0.5,
+  "levers": {
+   "arg": null,
+   "rimHalf": true,
+   "lazyOneShots": true,
+   "bucketRatio": 1.07
+  },
+  "oneShotSync": 44,
+  "oneShotAsync": 0,
+  "syncBuilds": 0,
+  "oneShotQueued": 0,
+  "shotBudgetMs": 3,
+  "shotBuildMsMax": 10.2,
+  "shotSliceMsMax": 10.2,
+  "totalMb": 19.78
+ },
+ "after": {
+  "figures": {
+   "cyan": {
+    "sheets": 20,
+    "cached": 20,
+    "scale": 2,
+    "sizes": {
+     "36x34": 20,
+     "33x31": 9,
+     "31x29": 9,
+     "38x35": 9,
+     "41x38": 9,
+     "44x41": 9,
+     "47x44": 9
+    },
+    "records": 74,
+    "oneShotRecords": 11,
+    "bytes": 9658872,
+    "rimBytes": 1651752,
+    "srcBytes": 0,
+    "mb": 9.21,
+    "srcMb": 0
+   },
+   "violet": {
+    "sheets": 20,
+    "cached": 20,
+    "scale": 2,
+    "sizes": {
+     "41x42": 20,
+     "38x39": 20,
+     "36x37": 20,
+     "33x34": 9,
+     "31x32": 9,
+     "44x45": 9,
+     "47x49": 9
+    },
+    "records": 96,
+    "oneShotRecords": 33,
+    "bytes": 11081160,
+    "rimBytes": 1823472,
+    "srcBytes": 0,
+    "mb": 10.57,
+    "srcMb": 0
+   }
+  },
+  "totalBytes": 20740032,
+  "building": 0,
+  "built": 170,
+  "queued": 0,
+  "paintDepth": 0,
+  "draining": false,
+  "off": false,
+  "keysCap": 24,
+  "maxRatio": 0.5,
+  "levers": {
+   "arg": null,
+   "rimHalf": true,
+   "lazyOneShots": true,
+   "bucketRatio": 1.07
+  },
+  "oneShotSync": 44,
+  "oneShotAsync": 0,
+  "syncBuilds": 0,
+  "oneShotQueued": 0,
+  "shotBudgetMs": 3,
+  "shotBuildMsMax": 10.2,
+  "shotSliceMsMax": 10.2,
+  "totalMb": 19.78
+ }
+}

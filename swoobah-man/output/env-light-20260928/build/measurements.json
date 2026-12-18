@@ -1,0 +1,1446 @@
+{
+ "ladder": [
+  0.015,
+  0.0292,
+  0.057,
+  0.1112,
+  0.2169,
+  0.4229,
+  0.8247
+ ],
+ "definitions": {
+  "ladder": "relative luminance Y (sRGB), rung i = 0.015 x 1.95^i, nearest in log; zone value = trimmed mean (15-90 %) outside cast + 2 px + shadows",
+  "ring": "the IMMEDIATE surround: 6-12 board px outside the figure silhouette (alpha > 0.5), other figures excluded, shadows included (they are what the eye sees there)",
+  "body": "figure pixels alpha > 0.5 minus authored highlights (L* > 85 in the approved source)",
+  "clipping": "body pixels with L* > 92 (authored highlights excluded, see body); pass <= 1 %",
+  "brown": "lava pixels with Lab hue 25-80, L* <= 48 and C* 12-68; FAIL if > 45 % brown OR big-surface median L* < 30 OR median C* < 60 (midpoints between shipped lava and old option ii; the first definition 30 % / 45 / 62 failed the shipped lava at L* 44.9 and is kept as pass_first_definition)",
+  "hotspots": "lava pixels in the top 13 % of L*; big surface = the other 87 %",
+  "chroma_retention": "median body C* / median body C* in `now`",
+  "form_spread": "body L* p90 - p10 (form shadows kept if >= now)",
+  "ghost_min_dE00": "min CIEDE2000 between the high-chroma body medians of cyan_c, violet, pink, white"
+ },
+ "now/bronze": {
+  "zones": {
+   "lane": {
+    "Y": 0.0484,
+    "rung": 2,
+    "L_mean": 25.4,
+    "C_mean": 28.0
+   },
+   "lava_big": {
+    "Y": 0.1467,
+    "rung": 3,
+    "L_mean": 41.7,
+    "C_mean": 73.5
+   },
+   "lava_hotspots": {
+    "Y": 0.3089,
+    "rung": 5,
+    "L_mean": 62.7,
+    "C_mean": 89.4
+   },
+   "mass": {
+    "Y": 0.0386,
+    "rung": 1,
+    "L_mean": 21.9,
+    "C_mean": 28.5
+   },
+   "wall": {
+    "Y": 0.0209,
+    "rung": 0,
+    "L_mean": 15.9,
+    "C_mean": 26.3
+   },
+   "playfield": {
+    "Y": 0.0722,
+    "rung": 2,
+    "L_mean": 30.8,
+    "C_mean": 41.5
+   }
+  },
+  "figures": {
+   "violet": {
+    "Y": 0.1681,
+    "rung": 4,
+    "ring_Y": 0.0529,
+    "wcag_vs_ring": 2.12,
+    "dL_vs_ring": 14.0,
+    "dE00_vs_ring": 21.9,
+    "clip_pct": 0.0,
+    "median_C": 48.5,
+    "form_p10_p90_L": 40.6,
+    "chroma_retention": 1.0,
+    "form_spread_vs_now": 0.0
+   },
+   "pink": {
+    "Y": 0.1982,
+    "rung": 4,
+    "ring_Y": 0.0345,
+    "wcag_vs_ring": 2.94,
+    "dL_vs_ring": 25.4,
+    "dE00_vs_ring": 24.3,
+    "clip_pct": 0.0,
+    "median_C": 47.7,
+    "form_p10_p90_L": 35.0,
+    "chroma_retention": 1.0,
+    "form_spread_vs_now": 0.0
+   },
+   "white": {
+    "Y": 0.3067,
+    "rung": 5,
+    "ring_Y": 0.0613,
+    "wcag_vs_ring": 3.2,
+    "dL_vs_ring": 29.1,
+    "dE00_vs_ring": 31.5,
+    "clip_pct": 0.0,
+    "median_C": 32.7,
+    "form_p10_p90_L": 34.1,
+    "chroma_retention": 1.0,
+    "form_spread_vs_now": 0.0
+   },
+   "cyan_b": {
+    "Y": 0.2524,
+    "rung": 4,
+    "ring_Y": 0.0595,
+    "wcag_vs_ring": 2.76,
+    "dL_vs_ring": 27.3,
+    "dE00_vs_ring": 51.0,
+    "clip_pct": 0.0,
+    "median_C": 24.5,
+    "form_p10_p90_L": 44.9,
+    "chroma_retention": 1.0,
+    "form_spread_vs_now": 0.0
+   },
+   "cyan_c": {
+    "Y": 0.252,
+    "rung": 4,
+    "ring_Y": 0.0882,
+    "wcag_vs_ring": 2.19,
+    "dL_vs_ring": 28.6,
+    "dE00_vs_ring": 51.8,
+    "clip_pct": 0.0,
+    "median_C": 24.5,
+    "form_p10_p90_L": 40.6,
+    "chroma_retention": 1.0,
+    "form_spread_vs_now": 0.0
+   },
+   "thief_a": {
+    "Y": 0.2035,
+    "rung": 4,
+    "ring_Y": 0.0274,
+    "wcag_vs_ring": 3.27,
+    "dL_vs_ring": 31.5,
+    "dE00_vs_ring": 41.6,
+    "clip_pct": 0.0,
+    "median_C": 65.2,
+    "form_p10_p90_L": 51.8,
+    "chroma_retention": 1.0,
+    "form_spread_vs_now": 0.0
+   },
+   "thief_c": {
+    "Y": 0.2002,
+    "rung": 4,
+    "ring_Y": 0.0432,
+    "wcag_vs_ring": 2.68,
+    "dL_vs_ring": 26.0,
+    "dE00_vs_ring": 37.4,
+    "clip_pct": 0.0,
+    "median_C": 65.3,
+    "form_p10_p90_L": 50.8,
+    "chroma_retention": 1.0,
+    "form_spread_vs_now": 0.0
+   },
+   "warden_bronze": {
+    "Y": 0.1305,
+    "rung": 3,
+    "ring_Y": 0.045,
+    "wcag_vs_ring": 1.9,
+    "dL_vs_ring": 12.9,
+    "dE00_vs_ring": 16.6,
+    "clip_pct": 0.0,
+    "median_C": 21.7,
+    "form_p10_p90_L": 51.4,
+    "chroma_retention": 1.0,
+    "form_spread_vs_now": 0.0
+   }
+  },
+  "lava": {
+   "median_C": 87.4,
+   "median_hue": 41.3,
+   "big_L": 44.9,
+   "hotspot_L": 62.7,
+   "hot_minus_big_L": 17.8,
+   "big_texture_sd_L": 12.74,
+   "brown": {
+    "brown_frac": 0.216,
+    "big_surface_median_L": 44.9,
+    "big_surface_median_C": 83.1,
+    "pass": true,
+    "pass_first_definition": false
+   }
+  },
+  "dots_vs_lane_wcag": 4.01,
+  "wall_vs_playfield": {
+   "wall_L": 15.9,
+   "playfield_L": 30.8,
+   "wall_C": 26.3,
+   "playfield_C": 41.5
+  },
+  "ghost_min_dE00": {
+   "value": 17.8,
+   "pair": [
+    "pink",
+    "white"
+   ]
+  }
+ },
+ "now/obsidian": {
+  "zones": {
+   "lane": {
+    "Y": 0.0484,
+    "rung": 2,
+    "L_mean": 25.4,
+    "C_mean": 28.0
+   },
+   "lava_big": {
+    "Y": 0.1467,
+    "rung": 3,
+    "L_mean": 41.7,
+    "C_mean": 73.5
+   },
+   "lava_hotspots": {
+    "Y": 0.3089,
+    "rung": 5,
+    "L_mean": 62.7,
+    "C_mean": 89.4
+   },
+   "mass": {
+    "Y": 0.0386,
+    "rung": 1,
+    "L_mean": 21.9,
+    "C_mean": 28.5
+   },
+   "wall": {
+    "Y": 0.0209,
+    "rung": 0,
+    "L_mean": 15.9,
+    "C_mean": 26.3
+   },
+   "playfield": {
+    "Y": 0.0722,
+    "rung": 2,
+    "L_mean": 30.8,
+    "C_mean": 41.5
+   }
+  },
+  "figures": {
+   "violet": {
+    "Y": 0.1681,
+    "rung": 4,
+    "ring_Y": 0.0529,
+    "wcag_vs_ring": 2.12,
+    "dL_vs_ring": 14.0,
+    "dE00_vs_ring": 21.9,
+    "clip_pct": 0.0,
+    "median_C": 48.5,
+    "form_p10_p90_L": 40.6,
+    "chroma_retention": 1.0,
+    "form_spread_vs_now": 0.0
+   },
+   "pink": {
+    "Y": 0.1982,
+    "rung": 4,
+    "ring_Y": 0.0345,
+    "wcag_vs_ring": 2.94,
+    "dL_vs_ring": 25.4,
+    "dE00_vs_ring": 24.3,
+    "clip_pct": 0.0,
+    "median_C": 47.7,
+    "form_p10_p90_L": 35.0,
+    "chroma_retention": 1.0,
+    "form_spread_vs_now": 0.0
+   },
+   "white": {
+    "Y": 0.3067,
+    "rung": 5,
+    "ring_Y": 0.0613,
+    "wcag_vs_ring": 3.2,
+    "dL_vs_ring": 29.1,
+    "dE00_vs_ring": 31.5,
+    "clip_pct": 0.0,
+    "median_C": 32.7,
+    "form_p10_p90_L": 34.1,
+    "chroma_retention": 1.0,
+    "form_spread_vs_now": 0.0
+   },
+   "cyan_b": {
+    "Y": 0.2524,
+    "rung": 4,
+    "ring_Y": 0.0595,
+    "wcag_vs_ring": 2.76,
+    "dL_vs_ring": 27.3,
+    "dE00_vs_ring": 51.0,
+    "clip_pct": 0.0,
+    "median_C": 24.5,
+    "form_p10_p90_L": 44.9,
+    "chroma_retention": 1.0,
+    "form_spread_vs_now": 0.0
+   },
+   "cyan_c": {
+    "Y": 0.252,
+    "rung": 4,
+    "ring_Y": 0.0882,
+    "wcag_vs_ring": 2.19,
+    "dL_vs_ring": 28.6,
+    "dE00_vs_ring": 51.8,
+    "clip_pct": 0.0,
+    "median_C": 24.5,
+    "form_p10_p90_L": 40.6,
+    "chroma_retention": 1.0,
+    "form_spread_vs_now": 0.0
+   },
+   "thief_a": {
+    "Y": 0.2035,
+    "rung": 4,
+    "ring_Y": 0.0274,
+    "wcag_vs_ring": 3.27,
+    "dL_vs_ring": 31.5,
+    "dE00_vs_ring": 41.6,
+    "clip_pct": 0.0,
+    "median_C": 65.2,
+    "form_p10_p90_L": 51.8,
+    "chroma_retention": 1.0,
+    "form_spread_vs_now": 0.0
+   },
+   "thief_c": {
+    "Y": 0.2002,
+    "rung": 4,
+    "ring_Y": 0.0432,
+    "wcag_vs_ring": 2.68,
+    "dL_vs_ring": 26.0,
+    "dE00_vs_ring": 37.4,
+    "clip_pct": 0.0,
+    "median_C": 65.3,
+    "form_p10_p90_L": 50.8,
+    "chroma_retention": 1.0,
+    "form_spread_vs_now": 0.0
+   },
+   "warden_obsidian": {
+    "Y": 0.0937,
+    "rung": 3,
+    "ring_Y": 0.045,
+    "wcag_vs_ring": 1.51,
+    "dL_vs_ring": 3.2,
+    "dE00_vs_ring": 17.8,
+    "clip_pct": 0.0,
+    "median_C": 12.3,
+    "form_p10_p90_L": 55.4,
+    "chroma_retention": 1.0,
+    "form_spread_vs_now": 0.0
+   }
+  },
+  "lava": {
+   "median_C": 87.4,
+   "median_hue": 41.3,
+   "big_L": 44.9,
+   "hotspot_L": 62.7,
+   "hot_minus_big_L": 17.8,
+   "big_texture_sd_L": 12.74,
+   "brown": {
+    "brown_frac": 0.216,
+    "big_surface_median_L": 44.9,
+    "big_surface_median_C": 83.1,
+    "pass": true,
+    "pass_first_definition": false
+   }
+  },
+  "dots_vs_lane_wcag": 4.01,
+  "wall_vs_playfield": {
+   "wall_L": 15.9,
+   "playfield_L": 30.8,
+   "wall_C": 26.3,
+   "playfield_C": 41.5
+  },
+  "ghost_min_dE00": {
+   "value": 17.8,
+   "pair": [
+    "pink",
+    "white"
+   ]
+  }
+ },
+ "A/bronze": {
+  "zones": {
+   "lane": {
+    "Y": 0.0284,
+    "rung": 1,
+    "L_mean": 18.7,
+    "C_mean": 25.2
+   },
+   "lava_big": {
+    "Y": 0.1461,
+    "rung": 3,
+    "L_mean": 41.5,
+    "C_mean": 73.4
+   },
+   "lava_hotspots": {
+    "Y": 0.3086,
+    "rung": 5,
+    "L_mean": 62.7,
+    "C_mean": 89.4
+   },
+   "mass": {
+    "Y": 0.0218,
+    "rung": 1,
+    "L_mean": 15.6,
+    "C_mean": 25.6
+   },
+   "wall": {
+    "Y": 0.0132,
+    "rung": 0,
+    "L_mean": 11.4,
+    "C_mean": 22.4
+   },
+   "playfield": {
+    "Y": 0.0552,
+    "rung": 2,
+    "L_mean": 26.3,
+    "C_mean": 39.6
+   }
+  },
+  "figures": {
+   "violet": {
+    "Y": 0.2682,
+    "rung": 4,
+    "ring_Y": 0.0352,
+    "wcag_vs_ring": 3.73,
+    "dL_vs_ring": 32.2,
+    "dE00_vs_ring": 33.0,
+    "clip_pct": 0.0,
+    "median_C": 52.7,
+    "form_p10_p90_L": 43.4,
+    "chroma_retention": 1.087,
+    "form_spread_vs_now": 2.8
+   },
+   "pink": {
+    "Y": 0.3026,
+    "rung": 4,
+    "ring_Y": 0.0247,
+    "wcag_vs_ring": 4.72,
+    "dL_vs_ring": 41.6,
+    "dE00_vs_ring": 37.8,
+    "clip_pct": 0.0,
+    "median_C": 51.4,
+    "form_p10_p90_L": 34.1,
+    "chroma_retention": 1.078,
+    "form_spread_vs_now": -0.9
+   },
+   "white": {
+    "Y": 0.4486,
+    "rung": 5,
+    "ring_Y": 0.0458,
+    "wcag_vs_ring": 5.2,
+    "dL_vs_ring": 46.2,
+    "dE00_vs_ring": 48.2,
+    "clip_pct": 0.0,
+    "median_C": 35.1,
+    "form_p10_p90_L": 29.0,
+    "chroma_retention": 1.073,
+    "form_spread_vs_now": -5.1
+   },
+   "cyan_b": {
+    "Y": 0.3951,
+    "rung": 5,
+    "ring_Y": 0.0448,
+    "wcag_vs_ring": 4.69,
+    "dL_vs_ring": 46.9,
+    "dE00_vs_ring": 63.6,
+    "clip_pct": 0.0,
+    "median_C": 27.4,
+    "form_p10_p90_L": 45.9,
+    "chroma_retention": 1.118,
+    "form_spread_vs_now": 1.0
+   },
+   "cyan_c": {
+    "Y": 0.3959,
+    "rung": 5,
+    "ring_Y": 0.0761,
+    "wcag_vs_ring": 3.54,
+    "dL_vs_ring": 47.6,
+    "dE00_vs_ring": 64.3,
+    "clip_pct": 0.0,
+    "median_C": 27.5,
+    "form_p10_p90_L": 41.6,
+    "chroma_retention": 1.122,
+    "form_spread_vs_now": 1.0
+   },
+   "thief_a": {
+    "Y": 0.3089,
+    "rung": 5,
+    "ring_Y": 0.0171,
+    "wcag_vs_ring": 5.35,
+    "dL_vs_ring": 48.4,
+    "dE00_vs_ring": 53.2,
+    "clip_pct": 0.0,
+    "median_C": 68.6,
+    "form_p10_p90_L": 51.7,
+    "chroma_retention": 1.052,
+    "form_spread_vs_now": -0.1
+   },
+   "thief_c": {
+    "Y": 0.3046,
+    "rung": 5,
+    "ring_Y": 0.0253,
+    "wcag_vs_ring": 4.71,
+    "dL_vs_ring": 43.9,
+    "dE00_vs_ring": 50.0,
+    "clip_pct": 0.0,
+    "median_C": 68.6,
+    "form_p10_p90_L": 50.7,
+    "chroma_retention": 1.051,
+    "form_spread_vs_now": -0.1
+   },
+   "warden_bronze": {
+    "Y": 0.2054,
+    "rung": 4,
+    "ring_Y": 0.0277,
+    "wcag_vs_ring": 3.29,
+    "dL_vs_ring": 29.6,
+    "dE00_vs_ring": 26.8,
+    "clip_pct": 0.0,
+    "median_C": 24.3,
+    "form_p10_p90_L": 56.1,
+    "chroma_retention": 1.12,
+    "form_spread_vs_now": 4.7
+   }
+  },
+  "lava": {
+   "median_C": 87.3,
+   "median_hue": 41.3,
+   "big_L": 44.7,
+   "hotspot_L": 62.7,
+   "hot_minus_big_L": 18.0,
+   "big_texture_sd_L": 12.85,
+   "brown": {
+    "brown_frac": 0.216,
+    "big_surface_median_L": 44.7,
+    "big_surface_median_C": 83.1,
+    "pass": true,
+    "pass_first_definition": false
+   }
+  },
+  "dots_vs_lane_wcag": 4.73,
+  "wall_vs_playfield": {
+   "wall_L": 11.4,
+   "playfield_L": 26.3,
+   "wall_C": 22.4,
+   "playfield_C": 39.6
+  },
+  "ghost_min_dE00": {
+   "value": 16.8,
+   "pair": [
+    "pink",
+    "white"
+   ]
+  }
+ },
+ "A/obsidian": {
+  "zones": {
+   "lane": {
+    "Y": 0.0284,
+    "rung": 1,
+    "L_mean": 18.7,
+    "C_mean": 25.2
+   },
+   "lava_big": {
+    "Y": 0.1461,
+    "rung": 3,
+    "L_mean": 41.5,
+    "C_mean": 73.4
+   },
+   "lava_hotspots": {
+    "Y": 0.3086,
+    "rung": 5,
+    "L_mean": 62.7,
+    "C_mean": 89.4
+   },
+   "mass": {
+    "Y": 0.0218,
+    "rung": 1,
+    "L_mean": 15.6,
+    "C_mean": 25.6
+   },
+   "wall": {
+    "Y": 0.0132,
+    "rung": 0,
+    "L_mean": 11.4,
+    "C_mean": 22.4
+   },
+   "playfield": {
+    "Y": 0.0552,
+    "rung": 2,
+    "L_mean": 26.3,
+    "C_mean": 39.6
+   }
+  },
+  "figures": {
+   "violet": {
+    "Y": 0.2682,
+    "rung": 4,
+    "ring_Y": 0.0352,
+    "wcag_vs_ring": 3.73,
+    "dL_vs_ring": 32.2,
+    "dE00_vs_ring": 33.0,
+    "clip_pct": 0.0,
+    "median_C": 52.7,
+    "form_p10_p90_L": 43.4,
+    "chroma_retention": 1.087,
+    "form_spread_vs_now": 2.8
+   },
+   "pink": {
+    "Y": 0.3026,
+    "rung": 4,
+    "ring_Y": 0.0247,
+    "wcag_vs_ring": 4.72,
+    "dL_vs_ring": 41.6,
+    "dE00_vs_ring": 37.8,
+    "clip_pct": 0.0,
+    "median_C": 51.4,
+    "form_p10_p90_L": 34.1,
+    "chroma_retention": 1.078,
+    "form_spread_vs_now": -0.9
+   },
+   "white": {
+    "Y": 0.4486,
+    "rung": 5,
+    "ring_Y": 0.0458,
+    "wcag_vs_ring": 5.2,
+    "dL_vs_ring": 46.2,
+    "dE00_vs_ring": 48.2,
+    "clip_pct": 0.0,
+    "median_C": 35.1,
+    "form_p10_p90_L": 29.0,
+    "chroma_retention": 1.073,
+    "form_spread_vs_now": -5.1
+   },
+   "cyan_b": {
+    "Y": 0.3951,
+    "rung": 5,
+    "ring_Y": 0.0448,
+    "wcag_vs_ring": 4.69,
+    "dL_vs_ring": 46.9,
+    "dE00_vs_ring": 63.6,
+    "clip_pct": 0.0,
+    "median_C": 27.4,
+    "form_p10_p90_L": 45.9,
+    "chroma_retention": 1.118,
+    "form_spread_vs_now": 1.0
+   },
+   "cyan_c": {
+    "Y": 0.3959,
+    "rung": 5,
+    "ring_Y": 0.0761,
+    "wcag_vs_ring": 3.54,
+    "dL_vs_ring": 47.6,
+    "dE00_vs_ring": 64.3,
+    "clip_pct": 0.0,
+    "median_C": 27.5,
+    "form_p10_p90_L": 41.6,
+    "chroma_retention": 1.122,
+    "form_spread_vs_now": 1.0
+   },
+   "thief_a": {
+    "Y": 0.3089,
+    "rung": 5,
+    "ring_Y": 0.0171,
+    "wcag_vs_ring": 5.35,
+    "dL_vs_ring": 48.4,
+    "dE00_vs_ring": 53.2,
+    "clip_pct": 0.0,
+    "median_C": 68.6,
+    "form_p10_p90_L": 51.7,
+    "chroma_retention": 1.052,
+    "form_spread_vs_now": -0.1
+   },
+   "thief_c": {
+    "Y": 0.3046,
+    "rung": 5,
+    "ring_Y": 0.0253,
+    "wcag_vs_ring": 4.71,
+    "dL_vs_ring": 43.9,
+    "dE00_vs_ring": 50.0,
+    "clip_pct": 0.0,
+    "median_C": 68.6,
+    "form_p10_p90_L": 50.7,
+    "chroma_retention": 1.051,
+    "form_spread_vs_now": -0.1
+   },
+   "warden_obsidian": {
+    "Y": 0.1465,
+    "rung": 3,
+    "ring_Y": 0.0277,
+    "wcag_vs_ring": 2.53,
+    "dL_vs_ring": 12.0,
+    "dE00_vs_ring": 18.8,
+    "clip_pct": 0.0,
+    "median_C": 13.6,
+    "form_p10_p90_L": 58.3,
+    "chroma_retention": 1.106,
+    "form_spread_vs_now": 2.9
+   }
+  },
+  "lava": {
+   "median_C": 87.3,
+   "median_hue": 41.3,
+   "big_L": 44.7,
+   "hotspot_L": 62.7,
+   "hot_minus_big_L": 18.0,
+   "big_texture_sd_L": 12.85,
+   "brown": {
+    "brown_frac": 0.216,
+    "big_surface_median_L": 44.7,
+    "big_surface_median_C": 83.1,
+    "pass": true,
+    "pass_first_definition": false
+   }
+  },
+  "dots_vs_lane_wcag": 4.73,
+  "wall_vs_playfield": {
+   "wall_L": 11.4,
+   "playfield_L": 26.3,
+   "wall_C": 22.4,
+   "playfield_C": 39.6
+  },
+  "ghost_min_dE00": {
+   "value": 16.8,
+   "pair": [
+    "pink",
+    "white"
+   ]
+  }
+ },
+ "B/bronze": {
+  "zones": {
+   "lane": {
+    "Y": 0.0852,
+    "rung": 3,
+    "L_mean": 34.0,
+    "C_mean": 26.8
+   },
+   "lava_big": {
+    "Y": 0.2195,
+    "rung": 4,
+    "L_mean": 52.2,
+    "C_mean": 88.5
+   },
+   "lava_hotspots": {
+    "Y": 0.2909,
+    "rung": 4,
+    "L_mean": 61.1,
+    "C_mean": 89.3
+   },
+   "mass": {
+    "Y": 0.0506,
+    "rung": 2,
+    "L_mean": 25.4,
+    "C_mean": 28.6
+   },
+   "wall": {
+    "Y": 0.018,
+    "rung": 0,
+    "L_mean": 14.3,
+    "C_mean": 26.3
+   },
+   "playfield": {
+    "Y": 0.1114,
+    "rung": 3,
+    "L_mean": 36.9,
+    "C_mean": 44.8
+   }
+  },
+  "figures": {
+   "violet": {
+    "Y": 0.1688,
+    "rung": 4,
+    "ring_Y": 0.0899,
+    "wcag_vs_ring": 1.56,
+    "dL_vs_ring": 6.8,
+    "dE00_vs_ring": 19.6,
+    "clip_pct": 0.0,
+    "median_C": 48.6,
+    "form_p10_p90_L": 41.0,
+    "chroma_retention": 1.002,
+    "form_spread_vs_now": 0.4
+   },
+   "pink": {
+    "Y": 0.1989,
+    "rung": 4,
+    "ring_Y": 0.0732,
+    "wcag_vs_ring": 2.02,
+    "dL_vs_ring": 17.3,
+    "dE00_vs_ring": 19.3,
+    "clip_pct": 0.0,
+    "median_C": 47.8,
+    "form_p10_p90_L": 35.4,
+    "chroma_retention": 1.002,
+    "form_spread_vs_now": 0.4
+   },
+   "white": {
+    "Y": 0.3075,
+    "rung": 5,
+    "ring_Y": 0.139,
+    "wcag_vs_ring": 1.89,
+    "dL_vs_ring": 16.9,
+    "dE00_vs_ring": 22.0,
+    "clip_pct": 0.0,
+    "median_C": 32.7,
+    "form_p10_p90_L": 34.0,
+    "chroma_retention": 1.0,
+    "form_spread_vs_now": -0.1
+   },
+   "cyan_b": {
+    "Y": 0.2525,
+    "rung": 4,
+    "ring_Y": 0.1004,
+    "wcag_vs_ring": 2.01,
+    "dL_vs_ring": 21.5,
+    "dE00_vs_ring": 49.0,
+    "clip_pct": 0.0,
+    "median_C": 24.5,
+    "form_p10_p90_L": 44.9,
+    "chroma_retention": 1.0,
+    "form_spread_vs_now": 0.0
+   },
+   "cyan_c": {
+    "Y": 0.252,
+    "rung": 4,
+    "ring_Y": 0.1042,
+    "wcag_vs_ring": 1.96,
+    "dL_vs_ring": 21.5,
+    "dE00_vs_ring": 49.4,
+    "clip_pct": 0.0,
+    "median_C": 24.5,
+    "form_p10_p90_L": 40.8,
+    "chroma_retention": 1.0,
+    "form_spread_vs_now": 0.2
+   },
+   "thief_a": {
+    "Y": 0.2044,
+    "rung": 4,
+    "ring_Y": 0.0401,
+    "wcag_vs_ring": 2.82,
+    "dL_vs_ring": 28.6,
+    "dE00_vs_ring": 40.5,
+    "clip_pct": 0.0,
+    "median_C": 65.2,
+    "form_p10_p90_L": 51.8,
+    "chroma_retention": 1.0,
+    "form_spread_vs_now": 0.0
+   },
+   "thief_c": {
+    "Y": 0.2017,
+    "rung": 4,
+    "ring_Y": 0.067,
+    "wcag_vs_ring": 2.15,
+    "dL_vs_ring": 19.5,
+    "dE00_vs_ring": 34.7,
+    "clip_pct": 0.0,
+    "median_C": 65.3,
+    "form_p10_p90_L": 50.9,
+    "chroma_retention": 1.0,
+    "form_spread_vs_now": 0.1
+   },
+   "warden_bronze": {
+    "Y": 0.1311,
+    "rung": 3,
+    "ring_Y": 0.0652,
+    "wcag_vs_ring": 1.57,
+    "dL_vs_ring": 7.1,
+    "dE00_vs_ring": 14.3,
+    "clip_pct": 0.0,
+    "median_C": 21.7,
+    "form_p10_p90_L": 51.6,
+    "chroma_retention": 1.0,
+    "form_spread_vs_now": 0.2
+   }
+  },
+  "lava": {
+   "median_C": 89.2,
+   "median_hue": 42.6,
+   "big_L": 54.6,
+   "hotspot_L": 61.1,
+   "hot_minus_big_L": 6.4,
+   "big_texture_sd_L": 5.86,
+   "brown": {
+    "brown_frac": 0.013,
+    "big_surface_median_L": 54.6,
+    "big_surface_median_C": 87.5,
+    "pass": true,
+    "pass_first_definition": true
+   }
+  },
+  "dots_vs_lane_wcag": 3.2,
+  "wall_vs_playfield": {
+   "wall_L": 14.3,
+   "playfield_L": 36.9,
+   "wall_C": 26.3,
+   "playfield_C": 44.8
+  },
+  "ghost_min_dE00": {
+   "value": 17.9,
+   "pair": [
+    "pink",
+    "white"
+   ]
+  }
+ },
+ "B/obsidian": {
+  "zones": {
+   "lane": {
+    "Y": 0.0852,
+    "rung": 3,
+    "L_mean": 34.0,
+    "C_mean": 26.8
+   },
+   "lava_big": {
+    "Y": 0.2195,
+    "rung": 4,
+    "L_mean": 52.2,
+    "C_mean": 88.5
+   },
+   "lava_hotspots": {
+    "Y": 0.2909,
+    "rung": 4,
+    "L_mean": 61.1,
+    "C_mean": 89.3
+   },
+   "mass": {
+    "Y": 0.0506,
+    "rung": 2,
+    "L_mean": 25.4,
+    "C_mean": 28.6
+   },
+   "wall": {
+    "Y": 0.018,
+    "rung": 0,
+    "L_mean": 14.3,
+    "C_mean": 26.3
+   },
+   "playfield": {
+    "Y": 0.1114,
+    "rung": 3,
+    "L_mean": 36.9,
+    "C_mean": 44.8
+   }
+  },
+  "figures": {
+   "violet": {
+    "Y": 0.1688,
+    "rung": 4,
+    "ring_Y": 0.0899,
+    "wcag_vs_ring": 1.56,
+    "dL_vs_ring": 6.8,
+    "dE00_vs_ring": 19.6,
+    "clip_pct": 0.0,
+    "median_C": 48.6,
+    "form_p10_p90_L": 41.0,
+    "chroma_retention": 1.002,
+    "form_spread_vs_now": 0.4
+   },
+   "pink": {
+    "Y": 0.1989,
+    "rung": 4,
+    "ring_Y": 0.0732,
+    "wcag_vs_ring": 2.02,
+    "dL_vs_ring": 17.3,
+    "dE00_vs_ring": 19.3,
+    "clip_pct": 0.0,
+    "median_C": 47.8,
+    "form_p10_p90_L": 35.4,
+    "chroma_retention": 1.002,
+    "form_spread_vs_now": 0.4
+   },
+   "white": {
+    "Y": 0.3075,
+    "rung": 5,
+    "ring_Y": 0.139,
+    "wcag_vs_ring": 1.89,
+    "dL_vs_ring": 16.9,
+    "dE00_vs_ring": 22.0,
+    "clip_pct": 0.0,
+    "median_C": 32.7,
+    "form_p10_p90_L": 34.0,
+    "chroma_retention": 1.0,
+    "form_spread_vs_now": -0.1
+   },
+   "cyan_b": {
+    "Y": 0.2525,
+    "rung": 4,
+    "ring_Y": 0.1004,
+    "wcag_vs_ring": 2.01,
+    "dL_vs_ring": 21.5,
+    "dE00_vs_ring": 49.0,
+    "clip_pct": 0.0,
+    "median_C": 24.5,
+    "form_p10_p90_L": 44.9,
+    "chroma_retention": 1.0,
+    "form_spread_vs_now": 0.0
+   },
+   "cyan_c": {
+    "Y": 0.252,
+    "rung": 4,
+    "ring_Y": 0.1042,
+    "wcag_vs_ring": 1.96,
+    "dL_vs_ring": 21.5,
+    "dE00_vs_ring": 49.4,
+    "clip_pct": 0.0,
+    "median_C": 24.5,
+    "form_p10_p90_L": 40.8,
+    "chroma_retention": 1.0,
+    "form_spread_vs_now": 0.2
+   },
+   "thief_a": {
+    "Y": 0.2044,
+    "rung": 4,
+    "ring_Y": 0.0401,
+    "wcag_vs_ring": 2.82,
+    "dL_vs_ring": 28.6,
+    "dE00_vs_ring": 40.5,
+    "clip_pct": 0.0,
+    "median_C": 65.2,
+    "form_p10_p90_L": 51.8,
+    "chroma_retention": 1.0,
+    "form_spread_vs_now": 0.0
+   },
+   "thief_c": {
+    "Y": 0.2017,
+    "rung": 4,
+    "ring_Y": 0.067,
+    "wcag_vs_ring": 2.15,
+    "dL_vs_ring": 19.5,
+    "dE00_vs_ring": 34.7,
+    "clip_pct": 0.0,
+    "median_C": 65.3,
+    "form_p10_p90_L": 50.9,
+    "chroma_retention": 1.0,
+    "form_spread_vs_now": 0.1
+   },
+   "warden_obsidian": {
+    "Y": 0.0941,
+    "rung": 3,
+    "ring_Y": 0.0652,
+    "wcag_vs_ring": 1.25,
+    "dL_vs_ring": 9.1,
+    "dE00_vs_ring": 18.6,
+    "clip_pct": 0.0,
+    "median_C": 12.3,
+    "form_p10_p90_L": 55.5,
+    "chroma_retention": 1.0,
+    "form_spread_vs_now": 0.1
+   }
+  },
+  "lava": {
+   "median_C": 89.2,
+   "median_hue": 42.6,
+   "big_L": 54.6,
+   "hotspot_L": 61.1,
+   "hot_minus_big_L": 6.4,
+   "big_texture_sd_L": 5.86,
+   "brown": {
+    "brown_frac": 0.013,
+    "big_surface_median_L": 54.6,
+    "big_surface_median_C": 87.5,
+    "pass": true,
+    "pass_first_definition": true
+   }
+  },
+  "dots_vs_lane_wcag": 3.2,
+  "wall_vs_playfield": {
+   "wall_L": 14.3,
+   "playfield_L": 36.9,
+   "wall_C": 26.3,
+   "playfield_C": 44.8
+  },
+  "ghost_min_dE00": {
+   "value": 17.9,
+   "pair": [
+    "pink",
+    "white"
+   ]
+  }
+ },
+ "C/bronze": {
+  "zones": {
+   "lane": {
+    "Y": 0.0584,
+    "rung": 2,
+    "L_mean": 28.3,
+    "C_mean": 22.0
+   },
+   "lava_big": {
+    "Y": 0.2138,
+    "rung": 4,
+    "L_mean": 51.9,
+    "C_mean": 91.1
+   },
+   "lava_hotspots": {
+    "Y": 0.4942,
+    "rung": 5,
+    "L_mean": 72.5,
+    "C_mean": 80.6
+   },
+   "mass": {
+    "Y": 0.0293,
+    "rung": 1,
+    "L_mean": 18.7,
+    "C_mean": 23.4
+   },
+   "wall": {
+    "Y": 0.0094,
+    "rung": 0,
+    "L_mean": 8.6,
+    "C_mean": 13.3
+   },
+   "playfield": {
+    "Y": 0.0897,
+    "rung": 3,
+    "L_mean": 32.8,
+    "C_mean": 41.6
+   }
+  },
+  "figures": {
+   "violet": {
+    "Y": 0.2248,
+    "rung": 4,
+    "ring_Y": 0.066,
+    "wcag_vs_ring": 2.37,
+    "dL_vs_ring": 19.9,
+    "dE00_vs_ring": 25.4,
+    "clip_pct": 0.0,
+    "median_C": 53.2,
+    "form_p10_p90_L": 42.7,
+    "chroma_retention": 1.097,
+    "form_spread_vs_now": 2.1
+   },
+   "pink": {
+    "Y": 0.2587,
+    "rung": 4,
+    "ring_Y": 0.0561,
+    "wcag_vs_ring": 2.91,
+    "dL_vs_ring": 30.0,
+    "dE00_vs_ring": 29.7,
+    "clip_pct": 0.0,
+    "median_C": 52.0,
+    "form_p10_p90_L": 35.1,
+    "chroma_retention": 1.09,
+    "form_spread_vs_now": 0.1
+   },
+   "white": {
+    "Y": 0.392,
+    "rung": 5,
+    "ring_Y": 0.1059,
+    "wcag_vs_ring": 2.83,
+    "dL_vs_ring": 30.4,
+    "dE00_vs_ring": 33.6,
+    "clip_pct": 0.0,
+    "median_C": 34.9,
+    "form_p10_p90_L": 32.2,
+    "chroma_retention": 1.067,
+    "form_spread_vs_now": -1.9
+   },
+   "cyan_b": {
+    "Y": 0.3353,
+    "rung": 5,
+    "ring_Y": 0.0778,
+    "wcag_vs_ring": 3.01,
+    "dL_vs_ring": 35.6,
+    "dE00_vs_ring": 56.0,
+    "clip_pct": 0.0,
+    "median_C": 26.9,
+    "form_p10_p90_L": 47.5,
+    "chroma_retention": 1.098,
+    "form_spread_vs_now": 2.6
+   },
+   "cyan_c": {
+    "Y": 0.335,
+    "rung": 5,
+    "ring_Y": 0.1011,
+    "wcag_vs_ring": 2.55,
+    "dL_vs_ring": 34.4,
+    "dE00_vs_ring": 56.0,
+    "clip_pct": 0.0,
+    "median_C": 26.9,
+    "form_p10_p90_L": 42.8,
+    "chroma_retention": 1.098,
+    "form_spread_vs_now": 2.2
+   },
+   "thief_a": {
+    "Y": 0.2656,
+    "rung": 4,
+    "ring_Y": 0.0263,
+    "wcag_vs_ring": 4.14,
+    "dL_vs_ring": 41.5,
+    "dE00_vs_ring": 48.1,
+    "clip_pct": 0.0,
+    "median_C": 70.2,
+    "form_p10_p90_L": 52.1,
+    "chroma_retention": 1.077,
+    "form_spread_vs_now": 0.3
+   },
+   "thief_c": {
+    "Y": 0.2618,
+    "rung": 4,
+    "ring_Y": 0.0441,
+    "wcag_vs_ring": 3.31,
+    "dL_vs_ring": 32.9,
+    "dE00_vs_ring": 43.1,
+    "clip_pct": 0.0,
+    "median_C": 69.8,
+    "form_p10_p90_L": 51.6,
+    "chroma_retention": 1.069,
+    "form_spread_vs_now": 0.8
+   },
+   "warden_bronze": {
+    "Y": 0.1732,
+    "rung": 4,
+    "ring_Y": 0.0432,
+    "wcag_vs_ring": 2.4,
+    "dL_vs_ring": 19.9,
+    "dE00_vs_ring": 20.6,
+    "clip_pct": 0.0,
+    "median_C": 23.8,
+    "form_p10_p90_L": 54.7,
+    "chroma_retention": 1.097,
+    "form_spread_vs_now": 3.3
+   }
+  },
+  "lava": {
+   "median_C": 86.4,
+   "median_hue": 43.0,
+   "big_L": 54.1,
+   "hotspot_L": 72.5,
+   "hot_minus_big_L": 18.3,
+   "big_texture_sd_L": 5.69,
+   "brown": {
+    "brown_frac": 0.01,
+    "big_surface_median_L": 54.1,
+    "big_surface_median_C": 88.0,
+    "pass": true,
+    "pass_first_definition": true
+   }
+  },
+  "dots_vs_lane_wcag": 3.77,
+  "wall_vs_playfield": {
+   "wall_L": 8.6,
+   "playfield_L": 32.8,
+   "wall_C": 13.3,
+   "playfield_C": 41.6
+  },
+  "ghost_min_dE00": {
+   "value": 16.4,
+   "pair": [
+    "pink",
+    "white"
+   ]
+  }
+ },
+ "C/obsidian": {
+  "zones": {
+   "lane": {
+    "Y": 0.0584,
+    "rung": 2,
+    "L_mean": 28.3,
+    "C_mean": 22.0
+   },
+   "lava_big": {
+    "Y": 0.2138,
+    "rung": 4,
+    "L_mean": 51.9,
+    "C_mean": 91.1
+   },
+   "lava_hotspots": {
+    "Y": 0.4942,
+    "rung": 5,
+    "L_mean": 72.5,
+    "C_mean": 80.6
+   },
+   "mass": {
+    "Y": 0.0293,
+    "rung": 1,
+    "L_mean": 18.7,
+    "C_mean": 23.4
+   },
+   "wall": {
+    "Y": 0.0094,
+    "rung": 0,
+    "L_mean": 8.6,
+    "C_mean": 13.3
+   },
+   "playfield": {
+    "Y": 0.0897,
+    "rung": 3,
+    "L_mean": 32.8,
+    "C_mean": 41.6
+   }
+  },
+  "figures": {
+   "violet": {
+    "Y": 0.2248,
+    "rung": 4,
+    "ring_Y": 0.066,
+    "wcag_vs_ring": 2.37,
+    "dL_vs_ring": 19.9,
+    "dE00_vs_ring": 25.4,
+    "clip_pct": 0.0,
+    "median_C": 53.2,
+    "form_p10_p90_L": 42.7,
+    "chroma_retention": 1.097,
+    "form_spread_vs_now": 2.1
+   },
+   "pink": {
+    "Y": 0.2587,
+    "rung": 4,
+    "ring_Y": 0.0561,
+    "wcag_vs_ring": 2.91,
+    "dL_vs_ring": 30.0,
+    "dE00_vs_ring": 29.7,
+    "clip_pct": 0.0,
+    "median_C": 52.0,
+    "form_p10_p90_L": 35.1,
+    "chroma_retention": 1.09,
+    "form_spread_vs_now": 0.1
+   },
+   "white": {
+    "Y": 0.392,
+    "rung": 5,
+    "ring_Y": 0.1059,
+    "wcag_vs_ring": 2.83,
+    "dL_vs_ring": 30.4,
+    "dE00_vs_ring": 33.6,
+    "clip_pct": 0.0,
+    "median_C": 34.9,
+    "form_p10_p90_L": 32.2,
+    "chroma_retention": 1.067,
+    "form_spread_vs_now": -1.9
+   },
+   "cyan_b": {
+    "Y": 0.3353,
+    "rung": 5,
+    "ring_Y": 0.0778,
+    "wcag_vs_ring": 3.01,
+    "dL_vs_ring": 35.6,
+    "dE00_vs_ring": 56.0,
+    "clip_pct": 0.0,
+    "median_C": 26.9,
+    "form_p10_p90_L": 47.5,
+    "chroma_retention": 1.098,
+    "form_spread_vs_now": 2.6
+   },
+   "cyan_c": {
+    "Y": 0.335,
+    "rung": 5,
+    "ring_Y": 0.1011,
+    "wcag_vs_ring": 2.55,
+    "dL_vs_ring": 34.4,
+    "dE00_vs_ring": 56.0,
+    "clip_pct": 0.0,
+    "median_C": 26.9,
+    "form_p10_p90_L": 42.8,
+    "chroma_retention": 1.098,
+    "form_spread_vs_now": 2.2
+   },
+   "thief_a": {
+    "Y": 0.2656,
+    "rung": 4,
+    "ring_Y": 0.0263,
+    "wcag_vs_ring": 4.14,
+    "dL_vs_ring": 41.5,
+    "dE00_vs_ring": 48.1,
+    "clip_pct": 0.0,
+    "median_C": 70.2,
+    "form_p10_p90_L": 52.1,
+    "chroma_retention": 1.077,
+    "form_spread_vs_now": 0.3
+   },
+   "thief_c": {
+    "Y": 0.2618,
+    "rung": 4,
+    "ring_Y": 0.0441,
+    "wcag_vs_ring": 3.31,
+    "dL_vs_ring": 32.9,
+    "dE00_vs_ring": 43.1,
+    "clip_pct": 0.0,
+    "median_C": 69.8,
+    "form_p10_p90_L": 51.6,
+    "chroma_retention": 1.069,
+    "form_spread_vs_now": 0.8
+   },
+   "warden_obsidian": {
+    "Y": 0.124,
+    "rung": 3,
+    "ring_Y": 0.0432,
+    "wcag_vs_ring": 1.87,
+    "dL_vs_ring": 3.0,
+    "dE00_vs_ring": 16.3,
+    "clip_pct": 0.0,
+    "median_C": 13.4,
+    "form_p10_p90_L": 56.5,
+    "chroma_retention": 1.089,
+    "form_spread_vs_now": 1.1
+   }
+  },
+  "lava": {
+   "median_C": 86.4,
+   "median_hue": 43.0,
+   "big_L": 54.1,
+   "hotspot_L": 72.5,
+   "hot_minus_big_L": 18.3,
+   "big_texture_sd_L": 5.69,
+   "brown": {
+    "brown_frac": 0.01,
+    "big_surface_median_L": 54.1,
+    "big_surface_median_C": 88.0,
+    "pass": true,
+    "pass_first_definition": true
+   }
+  },
+  "dots_vs_lane_wcag": 3.77,
+  "wall_vs_playfield": {
+   "wall_L": 8.6,
+   "playfield_L": 32.8,
+   "wall_C": 13.3,
+   "playfield_C": 41.6
+  },
+  "ghost_min_dE00": {
+   "value": 16.4,
+   "pair": [
+    "pink",
+    "white"
+   ]
+  }
+ },
+ "controls": {
+  "old_option_ii_lava": {
+   "brown_frac": 0.763,
+   "big_surface_median_L": 16.2,
+   "big_surface_median_C": 34.9,
+   "pass": false,
+   "pass_first_definition": false,
+   "expected": "FAIL"
+  },
+  "old_current_lava_same_mask": {
+   "brown_frac": 0.217,
+   "big_surface_median_L": 46.1,
+   "big_surface_median_C": 84.4,
+   "pass": true,
+   "pass_first_definition": true
+  },
+  "blown_cast_clip_pct": {
+   "thief_c": 17.54,
+   "cyan_c": 56.04,
+   "white": 61.82
+  },
+  "blown_cast_expected": "FAIL (> 1 %)",
+  "blown_cast_pass": false
+ }
+}

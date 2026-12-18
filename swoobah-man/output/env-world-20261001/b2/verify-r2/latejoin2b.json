@@ -1,0 +1,581 @@
+{
+ "variants": {
+  "N0": {
+   "st": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "joinMs": 1714,
+      "cacheBuilt": true
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "assets/env-world/zone2/manifest.json (HTTP 404)",
+      "joinMs": null,
+      "cacheBuilt": false
+     }
+    ],
+    "z2surf": 0,
+    "z1surf": 107,
+    "totalMiB": 6.899,
+    "pc": 0,
+    "mode": "new"
+   },
+   "st2": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "joinMs": 1714,
+      "cacheBuilt": true
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "assets/env-world/zone2/manifest.json (HTTP 404)",
+      "joinMs": null,
+      "cacheBuilt": false
+     }
+    ],
+    "z2surf": 0,
+    "z1surf": 107,
+    "totalMiB": 6.899,
+    "pc": 0,
+    "mode": "new"
+   },
+   "msgs": [
+    "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "error: EnvWorld: zone zone2: could not load assets/env-world/zone2/manifest.json (HTTP 404); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrs": [
+    "console: EnvWorld: zone zone2: could not load assets/env-world/zone2/manifest.json (HTTP 404); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "cmp": {
+    "D": [
+     {
+      "pin": 4200,
+      "diffPx": 808610,
+      "max": 194
+     },
+     {
+      "pin": 24382,
+      "diffPx": 808217,
+      "max": 193
+     }
+    ]
+   }
+  },
+  "P0": {
+   "st": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0,
+    "notes": [
+     "lane cut: 18 lane cells subtracted from the flow of 989,241",
+     "lane cut: 5 lane cells subtracted from the flow of 1331,234",
+     "flow exclude: 1 footprints subtracted from the flow of 1331,234",
+     "lane cut: 21 lane cells subtracted from the flow of 1512,239",
+     "flow exclude: 1 footprints subtracted from the flow of 1512,239",
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zone zone2 dropped: pool P03 already belongs to zone1",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "joinMs": 1890,
+      "cacheBuilt": true
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "pool P03 already belongs to zone1",
+      "joinMs": 1797,
+      "cacheBuilt": false
+     }
+    ],
+    "z2surf": 0,
+    "z1surf": 107,
+    "totalMiB": 6.899,
+    "pc": 0,
+    "mode": "new"
+   },
+   "st2": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0,
+    "notes": [
+     "lane cut: 18 lane cells subtracted from the flow of 989,241",
+     "lane cut: 5 lane cells subtracted from the flow of 1331,234",
+     "flow exclude: 1 footprints subtracted from the flow of 1331,234",
+     "lane cut: 21 lane cells subtracted from the flow of 1512,239",
+     "flow exclude: 1 footprints subtracted from the flow of 1512,239",
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zone zone2 dropped: pool P03 already belongs to zone1",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "joinMs": 1890,
+      "cacheBuilt": true
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "pool P03 already belongs to zone1",
+      "joinMs": 1797,
+      "cacheBuilt": false
+     }
+    ],
+    "z2surf": 0,
+    "z1surf": 107,
+    "totalMiB": 6.899,
+    "pc": 0,
+    "mode": "new"
+   },
+   "msgs": [
+    "error: EnvWorld: zone zone2: pool P03 already belongs to zone1; this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrs": [
+    "console: EnvWorld: zone zone2: pool P03 already belongs to zone1; this zone stays on the old board (the other zones are not affected)"
+   ],
+   "cmp": {
+    "N0": [
+     {
+      "pin": 4200,
+      "diffPx": 0,
+      "max": 0
+     },
+     {
+      "pin": 24382,
+      "diffPx": 0,
+      "max": 0
+     }
+    ],
+    "D": [
+     {
+      "pin": 4200,
+      "diffPx": 808610,
+      "max": 194
+     },
+     {
+      "pin": 24382,
+      "diffPx": 808217,
+      "max": 193
+     }
+    ]
+   }
+  },
+  "P1": {
+   "st": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0,
+    "notes": [
+     "lane cut: 18 lane cells subtracted from the flow of 989,241",
+     "lane cut: 5 lane cells subtracted from the flow of 1331,234",
+     "flow exclude: 1 footprints subtracted from the flow of 1331,234",
+     "lane cut: 21 lane cells subtracted from the flow of 1512,239",
+     "flow exclude: 1 footprints subtracted from the flow of 1512,239",
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zone zone2 dropped: pool P03 already belongs to zone1",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "joinMs": 7215,
+      "cacheBuilt": true
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "pool P03 already belongs to zone1",
+      "joinMs": 1930,
+      "cacheBuilt": false
+     }
+    ],
+    "z2surf": 0,
+    "z1surf": 107,
+    "totalMiB": 6.899,
+    "pc": 0,
+    "mode": "new"
+   },
+   "st2": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0,
+    "notes": [
+     "lane cut: 18 lane cells subtracted from the flow of 989,241",
+     "lane cut: 5 lane cells subtracted from the flow of 1331,234",
+     "flow exclude: 1 footprints subtracted from the flow of 1331,234",
+     "lane cut: 21 lane cells subtracted from the flow of 1512,239",
+     "flow exclude: 1 footprints subtracted from the flow of 1512,239",
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "zone zone2 dropped: pool P03 already belongs to zone1",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "joinMs": 7215,
+      "cacheBuilt": true
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "pool P03 already belongs to zone1",
+      "joinMs": 1930,
+      "cacheBuilt": false
+     }
+    ],
+    "z2surf": 0,
+    "z1surf": 107,
+    "totalMiB": 6.899,
+    "pc": 0,
+    "mode": "new"
+   },
+   "msgs": [
+    "error: EnvWorld: zone zone2: pool P03 already belongs to zone1; this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrs": [
+    "console: EnvWorld: zone zone2: pool P03 already belongs to zone1; this zone stays on the old board (the other zones are not affected)"
+   ],
+   "cmp": {
+    "N0": [
+     {
+      "pin": 4200,
+      "diffPx": 326,
+      "max": 9
+     },
+     {
+      "pin": 24382,
+      "diffPx": 317,
+      "max": 10
+     }
+    ],
+    "P0": [
+     {
+      "pin": 4200,
+      "diffPx": 326,
+      "max": 9
+     },
+     {
+      "pin": 24382,
+      "diffPx": 317,
+      "max": 10
+     }
+    ],
+    "D": [
+     {
+      "pin": 4200,
+      "diffPx": 808611,
+      "max": 194
+     },
+     {
+      "pin": 24382,
+      "diffPx": 808221,
+      "max": 193
+     }
+    ]
+   }
+  },
+  "T1": {
+   "st": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "lane cut: 18 lane cells subtracted from the flow of 989,241",
+     "lane cut: 5 lane cells subtracted from the flow of 1331,234",
+     "flow exclude: 1 footprints subtracted from the flow of 1331,234",
+     "lane cut: 21 lane cells subtracted from the flow of 1512,239",
+     "flow exclude: 1 footprints subtracted from the flow of 1512,239",
+     "zone zone2 dropped: the global load steps while it joined (inject-plan-2nd)",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "joinMs": 1680,
+      "cacheBuilt": true
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "the global load steps while it joined (inject-plan-2nd)",
+      "joinMs": null,
+      "cacheBuilt": false
+     }
+    ],
+    "z2surf": 0,
+    "z1surf": 107,
+    "totalMiB": 6.899,
+    "pc": 3,
+    "mode": "new"
+   },
+   "st2": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "lane cut: 18 lane cells subtracted from the flow of 989,241",
+     "lane cut: 5 lane cells subtracted from the flow of 1331,234",
+     "flow exclude: 1 footprints subtracted from the flow of 1331,234",
+     "lane cut: 21 lane cells subtracted from the flow of 1512,239",
+     "flow exclude: 1 footprints subtracted from the flow of 1512,239",
+     "zone zone2 dropped: the global load steps while it joined (inject-plan-2nd)",
+     "zones not loaded: zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "joinMs": 1680,
+      "cacheBuilt": true
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "the global load steps while it joined (inject-plan-2nd)",
+      "joinMs": null,
+      "cacheBuilt": false
+     }
+    ],
+    "z2surf": 0,
+    "z1surf": 107,
+    "totalMiB": 6.899,
+    "pc": 3,
+    "mode": "new"
+   },
+   "msgs": [
+    "error: EnvWorld: zone zone2: the global load steps while it joined (inject-plan-2nd); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrs": [
+    "console: EnvWorld: zone zone2: the global load steps while it joined (inject-plan-2nd); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "cmp": {
+    "N0": [
+     {
+      "pin": 4200,
+      "diffPx": 430,
+      "max": 9
+     },
+     {
+      "pin": 24382,
+      "diffPx": 419,
+      "max": 10
+     }
+    ],
+    "P0": [
+     {
+      "pin": 4200,
+      "diffPx": 430,
+      "max": 9
+     },
+     {
+      "pin": 24382,
+      "diffPx": 419,
+      "max": 10
+     }
+    ],
+    "D": [
+     {
+      "pin": 4200,
+      "diffPx": 808612,
+      "max": 194
+     },
+     {
+      "pin": 24382,
+      "diffPx": 808221,
+      "max": 193
+     }
+    ]
+   }
+  },
+  "T2": {
+   "st": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "lane cut: 18 lane cells subtracted from the flow of 989,241",
+     "lane cut: 5 lane cells subtracted from the flow of 1331,234",
+     "flow exclude: 1 footprints subtracted from the flow of 1331,234",
+     "lane cut: 21 lane cells subtracted from the flow of 1512,239",
+     "flow exclude: 1 footprints subtracted from the flow of 1512,239",
+     "zone zone2 dropped: the global load steps while it joined (inject-plan-from-2nd)",
+     "zone zone1 dropped: the global load steps (inject-plan-from-2nd)",
+     "zones not loaded: zone1, zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": false,
+      "failed": "the global load steps (inject-plan-from-2nd)",
+      "joinMs": 1536,
+      "cacheBuilt": false
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "the global load steps while it joined (inject-plan-from-2nd)",
+      "joinMs": null,
+      "cacheBuilt": false
+     }
+    ],
+    "z2surf": 0,
+    "z1surf": 0,
+    "totalMiB": 0.259,
+    "pc": 3,
+    "mode": "new"
+   },
+   "st2": {
+    "ready": true,
+    "failed": null,
+    "settled": true,
+    "inflight": 0,
+    "notes": [
+     "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+     "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+     "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+     "lane cut: 18 lane cells subtracted from the flow of 989,241",
+     "lane cut: 5 lane cells subtracted from the flow of 1331,234",
+     "flow exclude: 1 footprints subtracted from the flow of 1331,234",
+     "lane cut: 21 lane cells subtracted from the flow of 1512,239",
+     "flow exclude: 1 footprints subtracted from the flow of 1512,239",
+     "zone zone2 dropped: the global load steps while it joined (inject-plan-from-2nd)",
+     "zone zone1 dropped: the global load steps (inject-plan-from-2nd)",
+     "zones not loaded: zone1, zone2"
+    ],
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": false,
+      "failed": "the global load steps (inject-plan-from-2nd)",
+      "joinMs": 1536,
+      "cacheBuilt": false
+     },
+     {
+      "id": "zone2",
+      "ready": false,
+      "failed": "the global load steps while it joined (inject-plan-from-2nd)",
+      "joinMs": null,
+      "cacheBuilt": false
+     }
+    ],
+    "z2surf": 0,
+    "z1surf": 0,
+    "totalMiB": 0.259,
+    "pc": 3,
+    "mode": "new"
+   },
+   "msgs": [
+    "error: EnvWorld: zone zone2: the global load steps while it joined (inject-plan-from-2nd); this zone stays on the old board (the other zones are not affected)",
+    "error: EnvWorld: zone zone1: the global load steps (inject-plan-from-2nd); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "pageErrs": [
+    "console: EnvWorld: zone zone2: the global load steps while it joined (inject-plan-from-2nd); this zone stays on the old board (the other zones are not affected)",
+    "console: EnvWorld: zone zone1: the global load steps (inject-plan-from-2nd); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "cmp": {
+    "N0": [
+     {
+      "pin": 4200,
+      "diffPx": 68038,
+      "max": 194
+     },
+     {
+      "pin": 24382,
+      "diffPx": 68095,
+      "max": 193
+     }
+    ],
+    "P0": [
+     {
+      "pin": 4200,
+      "diffPx": 68038,
+      "max": 194
+     },
+     {
+      "pin": 24382,
+      "diffPx": 68095,
+      "max": 193
+     }
+    ],
+    "D": [
+     {
+      "pin": 4200,
+      "diffPx": 795552,
+      "max": 29
+     },
+     {
+      "pin": 24382,
+      "diffPx": 795084,
+      "max": 29
+     }
+    ]
+   }
+  }
+ }
+}

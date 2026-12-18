@@ -1,0 +1,277 @@
+{
+ "at": "2026-11-07T09:04:25.058Z",
+ "checks": {
+  "httpNon200": [
+   "HTTP 404 /favicon.ico"
+  ],
+  "jsErrorsAndRealConsoleErrors": [],
+  "onlyNon200IsFavicon": true,
+  "census": {
+   "ready": true,
+   "temporary": false,
+   "notes": [
+    "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+    "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+    "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+    "lane cut: 18 lane cells subtracted from the flow of 989,241",
+    "lane cut: 5 lane cells subtracted from the flow of 1331,234",
+    "flow exclude: 1 footprints subtracted from the flow of 1331,234",
+    "lane cut: 21 lane cells subtracted from the flow of 1512,239",
+    "flow exclude: 1 footprints subtracted from the flow of 1512,239"
+   ],
+   "totalMiB": 9.526,
+   "byKindMiB": {
+    "clean-patch": 0.275,
+    "layer-stone": 0.022,
+    "layer-stem": 0.125,
+    "layer-cap": 0.098,
+    "layer-sheet": 0.422,
+    "layer-ring": 0.422,
+    "mask-alpha": 0.287,
+    "pool-native": 1.58,
+    "pool-inner": 1.149,
+    "pool-full": 1.149,
+    "static-layer": 1.994,
+    "sprite": 0.259,
+    "pool-surface": 0.375,
+    "pool-scratch": 0.375,
+    "pool-output": 0.375,
+    "halo": 0.14,
+    "group-canvas": 0.24,
+    "group-output": 0.24
+   },
+   "loadMs": 2620.2,
+   "buildMs": [
+    {
+     "what": "assemble zone1 (pools, masks, native crops)",
+     "ms": 181.5
+    },
+    {
+     "what": "zone zone1 (load, pools, masks, native crops)",
+     "ms": 1283.7
+    },
+    {
+     "what": "assemble zone2 (pools, masks, native crops)",
+     "ms": 20.9
+    },
+    {
+     "what": "zone zone2 (load, pools, masks, native crops)",
+     "ms": 1398.3
+    },
+    {
+     "what": "cache zone1 5346x2984",
+     "ms": 1.1
+    },
+    {
+     "what": "cache zone2 5346x2984",
+     "ms": 1.4
+    }
+   ],
+   "surfaces": 142
+  },
+  "censusSeparateFromS41": {
+   "envSurfaceIdsHaveNoS41Entries": true,
+   "envCensusIsItsOwnObject": true,
+   "s41Present": true
+  },
+  "zeroRafWhenPinnedIdle": {
+   "rafCalls": 0,
+   "pass": true
+  },
+  "envClockRunsWhenUnpinned": {
+   "rafCallsIn900ms": 152,
+   "envClockAdvancedMs": 902,
+   "pass": true
+  },
+  "pinnedRevisit": {
+   "t9000_first": "ce7f9f135185d720",
+   "t14000": "41976be81594f139",
+   "t9000_again": "ce7f9f135185d720",
+   "sameTimeSamePixels": true,
+   "differentTimesDifferentPixels": true
+  },
+  "eKeyToggle": {
+   "modeBefore": "new",
+   "modeAfterE": "old",
+   "modeAfterEE": "new",
+   "oldPixelsDifferFromNew": true,
+   "newPixelsRestored": true
+  },
+  "envSetApi": {
+   "old": "old",
+   "new": "new"
+  },
+  "flowMotionVisibleAndControl": {
+   "flowOn_t7000_vs_t9500_differ": true,
+   "flowOff_t7000_vs_t9500_differ": false,
+   "controlFailsAsExpected": true
+  },
+  "stonesMoveAndControl": {
+   "stonesOn_t1000_vs_t5200_differ": true,
+   "stonesOff_identical_control": true
+  },
+  "evictOnLayoutChange": {
+   "keyBefore": "5346x2984",
+   "keyAfter": "4056x2264",
+   "evictionsBefore": 0,
+   "evictionsAfter": 2,
+   "buildsBefore": 2,
+   "buildsAfter": 4,
+   "surfacesBefore": 142,
+   "surfacesAfter": 142,
+   "MiBBefore": 9.526,
+   "MiBAfter": 8.787,
+   "afterRestoreKey": "5346x2984",
+   "afterRestoreEvictions": 4,
+   "afterRestoreSurfaces": 142
+  },
+  "eruptionVariety": {
+   "spread": {
+    "sparks": 320,
+    "sparksOnTheLateralLimit": 33,
+    "minNeighbourDxGapPlatePx": 7
+   },
+   "signatures": 7,
+   "adjacentEqualPairs": [],
+   "risePlatePx": [
+    77,
+    92.8
+   ],
+   "riseDesktopPx_at_0_4857": [
+    37.4,
+    45.1
+   ],
+   "riseDesktopPx_at_0_5508": [
+    42.4,
+    51.1
+   ],
+   "minStartGapMs": 7881,
+   "consecutiveEventsWithSameCount": 0,
+   "events": 60
+  },
+  "stoneRuling": {
+   "cobbleIdsPresentAsPoses": [],
+   "s15MaxAbsDy": 3.71818008694987,
+   "s15MaxAbsRotDeg": 10.796433482806707,
+   "sn1": {
+    "dy": 0,
+    "rotDeg": 0,
+    "baked": true
+   },
+   "layers": [
+    "SN1",
+    "S15",
+    "S01"
+   ],
+   "flowExcludeNote": [
+    "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+    "flow exclude: 1 footprints subtracted from the flow of 1331,234",
+    "flow exclude: 1 footprints subtracted from the flow of 1512,239"
+   ]
+  },
+  "noStaleFrameAfterResize": {
+   "staleBeforeResize": false,
+   "staleAfterResizeAndIdle": false,
+   "pass": true,
+   "cacheBuilds": 4,
+   "control_hookCut_staleAfterResize": true,
+   "controlFailsAsExpected": true
+  },
+  "setOptSeenAtSamePin": {
+   "glowOn": "7a6bbacde2d73782",
+   "glowOffSamePin": "97be7047445068e1",
+   "glowOnAgain": "7a6bbacde2d73782",
+   "pass": true
+  },
+  "unReduceDoesNotPop": {
+   "heldPicture": "526a787e28d06b30",
+   "rightAfterToggle": "526a787e28d06b30",
+   "after50ms": "526a787e28d06b30",
+   "after3s": "47a6b2c4926caf34",
+   "motionPhaseAfter3s": 20331,
+   "noPop": true,
+   "motionBack": true
+  },
+  "malformedSheetFailsClosed": {
+   "cases": [
+    {
+     "variant": "ringShort",
+     "ready": true,
+     "mode": "new",
+     "nothingHalfRegistered": false,
+     "consoleErrors": [
+      "EnvWorld: zone zone1: could not load assets/env-world/zone1/manifest.json (layer SN1.ring.count != sheet.count); this zone stays on the old board (the other zones are not affected)"
+     ]
+    },
+    {
+     "variant": "frameMissing",
+     "ready": true,
+     "mode": "new",
+     "nothingHalfRegistered": false,
+     "consoleErrors": [
+      "EnvWorld: zone zone1: could not load assets/env-world/zone1/layers/SN1-frames/frame_07.png; this zone stays on the old board (the other zones are not affected)"
+     ]
+    },
+    {
+     "variant": "periodZero",
+     "ready": true,
+     "mode": "new",
+     "nothingHalfRegistered": false,
+     "consoleErrors": [
+      "EnvWorld: zone zone1: could not load assets/env-world/zone1/manifest.json (layer SN1.motion.period_ms = 0 (allowed 2000..120000)); this zone stays on the old board (the other zones are not affected)"
+     ]
+    },
+    {
+     "variant": "manifest404",
+     "ready": true,
+     "mode": "new",
+     "nothingHalfRegistered": false,
+     "consoleErrors": [
+      "EnvWorld: zone zone1: could not load assets/env-world/zone1/manifest.json (HTTP 404); this zone stays on the old board (the other zones are not affected)"
+     ]
+    },
+    {
+     "variant": "manifestAbort",
+     "ready": true,
+     "mode": "new",
+     "nothingHalfRegistered": false,
+     "consoleErrors": [
+      "EnvWorld: zone zone1: could not load assets/env-world/zone1/manifest.json (network error); this zone stays on the old board (the other zones are not affected)"
+     ]
+    }
+   ],
+   "pass": false
+  },
+  "twoLoadsSamePixels": {
+   "h1": "7a6bbacde2d73782",
+   "h2": "7a6bbacde2d73782",
+   "same": true
+  },
+  "reducedMotion": {
+   "reducedFlag": true,
+   "eventDrawnAtBurstTimeInRM": null,
+   "frozenAcrossTimes": true,
+   "hashes": [
+    "ef0045508d6af2c5",
+    "ef0045508d6af2c5",
+    "ef0045508d6af2c5"
+   ],
+   "baseWarmthKept_haloOnDiffersFromHaloOff": true,
+   "rafKeepsRunningForEnv": false,
+   "envClockAdvancedMsAfterUnpinUnderRM": 0,
+   "msgs": [],
+   "normalPageEventDrawnAtSameTime": {
+    "i": 0,
+    "n": 4,
+    "u": 1200,
+    "ub": 150
+   },
+   "normalPageDiffersFromRM": true
+  },
+  "defaultUrl": {
+   "envGlobals": "undefined/function/undefined",
+   "msgs": [],
+   "eKeyInert": "old"
+  }
+ }
+}

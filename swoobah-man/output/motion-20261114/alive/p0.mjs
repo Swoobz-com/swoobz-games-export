@@ -1,0 +1,12 @@
+import puppeteer from 'puppeteer-core';
+const b = await puppeteer.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--no-sandbox','--force-device-scale-factor=1']});
+const p = await b.newPage();
+const errs=[]; p.on('pageerror',e=>errs.push(String(e))); p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+await p.setViewport({width:1600,height:900});
+await p.goto('http://127.0.0.1:5472/boardxl.html?env=new',{waitUntil:'networkidle0'});
+await p.waitForFunction('window.BOARD_XL_READY===true',{timeout:30000});
+await new Promise(r=>setTimeout(r,1500));
+await p.screenshot({path:'f0_idle_1600.png'});
+const info = await p.evaluate(()=>({keys:Object.keys(window).filter(k=>/swoob|xl|env|round|play|board/i.test(k)), play:Object.keys(window.SwoobahXLPlay||{}), btns:[...document.querySelectorAll('button,[role=button],input,select')].map(e=>(e.id||e.className||e.tagName)+':'+(e.textContent||'').trim().slice(0,20))}));
+console.log(JSON.stringify(info,null,1)); console.log(errs);
+await b.close();

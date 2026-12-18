@@ -1,0 +1,41 @@
+
+== PER-ITEM TABLE (BRIEF-R19 section 3; my runs only; r19 = ade7362d, HEAD = LF 18650781, s41 desktop 1600x900) ==
+ITEM 1 nomask/lateshift split ........ GREEN (gating, MET)
+  nomask on the FINAL probe dc59b94b (15:04Z, 60 Hz, CPU 100, chrome.exe 18-26): product line moved =
+  js/xlplay.js:3092 "return !!mask[i];" (s41DispCellReady) -> true. PRODUCT mask reads 33, PRODUCT blank
+  blits 30 (a); 29 of 30 keys RED with source record AND blank-blit delta 1 in the same paint (b); 29 record
+  cells read back blank from the product strip (c). Quoted RED: "FAIL record-key arm: 29 key(s) with max
+  |delta| >= 2 between the cached and the direct load". Late cells unmoved (max 0 on 389). Mutant off: the
+  same 30 keys 0 RED at 15:00Z and 15:12Z. lateshift (15:33Z): product line js/xlplay.js:2282 (kernel
+  drawImage, +1 px under s41DispLateFillOne): 421 of 421 late cells at 255, 10 board keys 73-98 LSB, phone
+  rim 24 of 24 at 255. Both arms fire. Harness product writes gone (gate diff). Comments :3059-3065 and
+  :3076-3083 match my numbers. MINOR: unmutated, only 1 of 30 record-key samples is record-served (29
+  direct), so record-vs-direct agreement rests on 1 key per run (the vacuity guard is recordKeys >= 1).
+ITEM 2 U7 per-clause HEAD execution ... GREEN (gating, MET by my runs; builder PARTIAL superseded)
+  S44 final probe 4eee80f1 on LF HEAD (14:56Z, 60 Hz): exit 0, 18 checks scored (A; B-G for both figures;
+  H x3), 11 named N-A rows, 0 FAIL. dispagree dc59b94b on LF HEAD (14:58Z, 8 launches, 60 Hz):
+  record walk scored (3234 cells / 280 records, 575 at 85 LSB = the known HEAD round-10 defect), 12 board
+  keys scored (10 INVALID, ESC-3), 30 record keys INVALID, phone-body scored (34), phone-rim named N-A,
+  s38 12 keys 0 LSB, 13 named N-A rows each with typeof undefined and grep 0. Must-fails: mis-declared
+  symbol exit 1 on BOTH trees and BOTH probes (r19 15:35Z x2, HEAD 15:40Z x2, quoted "FAIL declared
+  required symbol absent: window.__vero19Misdeclared"); present-and-broken brokenwarm RED (15:36Z).
+  MINOR: page.goto is not a bounded named row (S44:102, dispagree:501/:808/:875); a nav timeout is a crash.
+ITEM 3 U6 vacuity guards .............. NOT MET (gating) -> BLOCKER 2 (criterion-caused, ESC-1/ESC-2)
+  Guards GREEN on r19: rim guard via late arm (late rim 207, 15:00Z); demandSync == 0 (0 in every run).
+  demandwarm must-fail did NOT fire (15:38Z GREEN, demandSync 0). Uncontrolled r19: GREEN 15:00Z (s41+s38)
+  and 15:12Z (s41); the misdeclared run 15:35Z (otherwise uncontrolled) RED by the phone-body arm 34.
+ITEM 4 U8 __s41DispOff removed ......... GREEN (gating, MET)
+  grep __s41DispOff js/xlplay.js = 0; census off (js/xlplay.js:1849) true in every direct load, false in
+  every cached load. directnooff (15:34Z) RED: 10 x "the DIRECT arm still used a record (2)" + "dispCache.off
+  is false in the DIRECT load". Enumeration (mine, grep): dunder properties 38 = 38, identical sets; URL
+  switch set identical (disp, drawn, layers, levers, rimfill, shotsync, touch); location/storage/eval sites
+  2 = 2. Add-side empty.
+ITEM 5 walk-counter writer ............ GREEN. walkItersInPaint 0 and cached == walked on every r19 arm I ran
+  (8 dispagree runs + 8 A4 arms); walkinpaint (15:36Z) RED: "14840 on an arm with 384 late misses (must be 0)".
+ITEM 6 per-draw source ................ GREEN. twoghost (15:37Z) FIRED: ghost 0 record w35 f0, ghost 2 direct
+  w39 f16 in one paint; nullSource 0 on every record-key arm I ran.
+ITEM 7 comments name real kinds ....... GREEN (my grep: demandstick, strip, nomask, nocache, lateshift,
+  walkinpaint all resolve; stuck-flag / no-cache / demand-flag / mask-read grep 0). Its renamed-kind must-fail
+  NOT REACHED by me.
+U1 S44 retry printout ................. GREEN. r19 15:12Z: FIRST sample 101, ONLY after retry 7 (cyan idle
+  2,3,4,9,12,21,25) of 108. noservice (15:35Z) RED, 4 failures, 0 of 30 / 0 of 24 keys served.

@@ -1,0 +1,27 @@
+s41 cam0-f0 px 0 max 0 cached-records 2 direct-records 0
+s41 cam0-f1 px 0 max 0 cached-records 2 direct-records 0
+s41 cam0-f30 px 0 max 0 cached-records 2 direct-records 0
+s41 cam0-f59 px 0 max 0 cached-records 2 direct-records 0
+s41 cam0-f88 px 0 max 0 cached-records 2 direct-records 0
+s41 cam0-f89 px 0 max 0 cached-records 2 direct-records 0
+s41 cam3750-f0 px 0 max 0 cached-records 2 direct-records 0
+s41 cam3750-f1 px 0 max 0 cached-records 2 direct-records 0
+s41 cam3750-f30 px 0 max 0 cached-records 2 direct-records 0
+s41 cam3750-f59 px 0 max 0 cached-records 2 direct-records 0
+s41 cam3750-f88 px 0 max 0 cached-records 2 direct-records 0
+s41 cam3750-f89 px 0 max 0 cached-records 2 direct-records 0
+all-cells: 1506 body cells + 726 rim cells over 137 records / 40 sheets | maxRecVsKer 0 maxRecVsRef 0 maxRimRecVsKer 0 | cells >= 2 LSB: 0 body, 0 rim, 0 vs reference | unfilled cells skipped: 33 body, 0 rim (round 12: never drawn from)
+s38 cam0-f0 px 0 max 0 cached-records 0 direct-records 0
+s38 cam0-f1 px 0 max 0 cached-records 0 direct-records 0
+s38 cam0-f30 px 0 max 0 cached-records 0 direct-records 0
+s38 cam0-f59 px 0 max 0 cached-records 0 direct-records 0
+s38 cam0-f88 px 0 max 0 cached-records 0 direct-records 0
+s38 cam0-f89 px 0 max 0 cached-records 0 direct-records 0
+s38 cam3750-f0 px 0 max 0 cached-records 0 direct-records 0
+s38 cam3750-f1 px 0 max 0 cached-records 0 direct-records 0
+s38 cam3750-f30 px 0 max 0 cached-records 0 direct-records 0
+s38 cam3750-f59 px 0 max 0 cached-records 0 direct-records 0
+s38 cam3750-f88 px 0 max 0 cached-records 0 direct-records 0
+s38 cam3750-f89 px 0 max 0 cached-records 0 direct-records 0
+--- _probe-dispagree RED (control=demandstick) ---
+  FAIL s41 census: inDemandBuild is true between paints — the syncBuilds exemption is stuck and the counter is blind

@@ -1,0 +1,1174 @@
+{
+ "thief-main": {
+  "R3": [
+   {
+    "event": "input",
+    "detail": "L",
+    "input_frame": 68,
+    "first_changed_frame": 68,
+    "expected_first_changed_frame": 68,
+    "PASS": true,
+    "cf_pid": [
+     "80f0ff278f13",
+     "9a4e57b7ef8d"
+    ],
+    "act_pid": [
+     "80f0ff278f13",
+     "89fe9045ca0f"
+    ],
+    "cf_pos": [
+     [
+      2176.91,
+      495.53
+     ],
+     [
+      2176.91,
+      495.53
+     ]
+    ],
+    "act_pos": [
+     [
+      2176.91,
+      495.53
+     ],
+     [
+      2173.076,
+      495.476
+     ]
+    ]
+   },
+   {
+    "event": "want",
+    "detail": "D",
+    "input_frame": 142,
+    "first_changed_frame": 143,
+    "expected_first_changed_frame": 143,
+    "PASS": true,
+    "cf_pid": [
+     "dff7b4b7bd09",
+     "3be54cf18076"
+    ],
+    "act_pid": [
+     "dff7b4b7bd09",
+     "3be54cf18076"
+    ],
+    "cf_pos": [
+     [
+      1892.4932000000001,
+      491.544
+     ],
+     [
+      1888.64,
+      491.49
+     ]
+    ],
+    "act_pos": [
+     [
+      1892.4932000000001,
+      491.544
+     ],
+     [
+      1888.64,
+      491.49
+     ]
+    ]
+   },
+   {
+    "event": "release",
+    "detail": "stop",
+    "input_frame": 201,
+    "first_changed_frame": 201,
+    "expected_first_changed_frame": 201,
+    "PASS": true,
+    "cf_pid": [
+     "0e48a4792dca",
+     "23f6ff709d74"
+    ],
+    "act_pid": [
+     "0e48a4792dca",
+     "8ad95e771897"
+    ],
+    "cf_pos": [
+     [
+      1891.3303999999996,
+      723.999199999998
+     ],
+     [
+      1892.0935999999997,
+      729.104399999998
+     ]
+    ],
+    "act_pos": [
+     [
+      1891.3303999999996,
+      723.999199999998
+     ],
+     [
+      1891.58,
+      725.67
+     ]
+    ]
+   },
+   {
+    "event": "cashout",
+    "detail": "D",
+    "input_frame": 284,
+    "first_changed_frame": 284,
+    "expected_first_changed_frame": 284,
+    "PASS": true,
+    "cf_pid": [
+     "1e0f439da61b",
+     "701fde0685ed"
+    ],
+    "act_pid": [
+     "1e0f439da61b",
+     "7eb59a29cb05"
+    ],
+    "cf_pos": [
+     [
+      1891.58,
+      725.67
+     ],
+     [
+      1891.58,
+      725.67
+     ]
+    ],
+    "act_pos": [
+     [
+      1891.58,
+      725.67
+     ],
+     [
+      1891.58,
+      725.67
+     ]
+    ]
+   },
+   {
+    "event": "turn (view swap)",
+    "detail": "D",
+    "input_frame": 151,
+    "first_changed_frame": 151,
+    "expected_first_changed_frame": 151,
+    "PASS": true,
+    "note": "the turn clip f0 is drawn on the frame the root crosses the turn cell"
+   }
+  ]
+ },
+ "I-4": {
+  "R3 (a)": [
+   {
+    "event": "input",
+    "detail": "L",
+    "input_frame": 6,
+    "first_changed_frame": 6,
+    "expected_first_changed_frame": 6,
+    "PASS": true,
+    "cf_pid": [
+     "3d8bd83c118c",
+     "3d8bd83c118c"
+    ],
+    "act_pid": [
+     "3d8bd83c118c",
+     "89fe9045ca0f"
+    ],
+    "cf_pos": [
+     [
+      2048.99,
+      493.74
+     ],
+     [
+      2048.99,
+      493.74
+     ]
+    ],
+    "act_pos": [
+     [
+      2048.99,
+      493.74
+     ],
+     [
+      2045.1463999999999,
+      493.68600000000004
+     ]
+    ]
+   },
+   {
+    "event": "want",
+    "detail": "D",
+    "input_frame": 47,
+    "first_changed_frame": 47,
+    "expected_first_changed_frame": 47,
+    "PASS": true,
+    "cf_pid": [
+     "dff7b4b7bd09",
+     "3be54cf18076"
+    ],
+    "act_pid": [
+     "dff7b4b7bd09",
+     "71bc3ff1cdb1"
+    ],
+    "cf_pos": [
+     [
+      1891.2087999999999,
+      491.526
+     ],
+     [
+      1887.3548,
+      491.472
+     ]
+    ],
+    "act_pos": [
+     [
+      1891.2087999999999,
+      491.526
+     ],
+     [
+      1887.3548,
+      491.472
+     ]
+    ]
+   },
+   {
+    "event": "release",
+    "detail": "stop",
+    "input_frame": 80,
+    "first_changed_frame": 80,
+    "expected_first_changed_frame": 80,
+    "PASS": true,
+    "cf_pid": [
+     "be0e4a8813fd",
+     "09400ad41df6"
+    ],
+    "act_pid": [
+     "be0e4a8813fd",
+     "34655d6c06a3"
+    ],
+    "cf_pos": [
+     [
+      1872.6588,
+      599.0664
+     ],
+     [
+      1873.35,
+      603.69
+     ]
+    ],
+    "act_pos": [
+     [
+      1872.6588,
+      599.0664
+     ],
+     [
+      1873.35,
+      603.69
+     ]
+    ]
+   },
+   {
+    "event": "turn (view swap)",
+    "detail": "D",
+    "input_frame": 55,
+    "first_changed_frame": 55,
+    "expected_first_changed_frame": 55,
+    "PASS": true,
+    "note": "the turn clip f0 is drawn on the frame the root crosses the turn cell"
+   }
+  ]
+ },
+ "I-5": {
+  "R3 (a)": [
+   {
+    "event": "input",
+    "detail": "L",
+    "input_frame": 6,
+    "first_changed_frame": 6,
+    "expected_first_changed_frame": 6,
+    "PASS": true,
+    "cf_pid": [
+     "3d8bd83c118c",
+     "3d8bd83c118c"
+    ],
+    "act_pid": [
+     "3d8bd83c118c",
+     "89fe9045ca0f"
+    ],
+    "cf_pos": [
+     [
+      1092.38,
+      375.43
+     ],
+     [
+      1092.38,
+      375.43
+     ]
+    ],
+    "act_pos": [
+     [
+      1092.38,
+      375.43
+     ],
+     [
+      1088.6096,
+      375.3736
+     ]
+    ]
+   },
+   {
+    "event": "want",
+    "detail": "D",
+    "input_frame": 39,
+    "first_changed_frame": 39,
+    "expected_first_changed_frame": 39,
+    "PASS": true,
+    "cf_pid": [
+     "22272596a9b1",
+     "317f6af6336d"
+    ],
+    "act_pid": [
+     "22272596a9b1",
+     "6b719e25e974"
+    ],
+    "cf_pos": [
+     [
+      967.8292,
+      373.5588
+     ],
+     [
+      964.0491999999999,
+      373.5016
+     ]
+    ],
+    "act_pos": [
+     [
+      967.8292,
+      373.5588
+     ],
+     [
+      964.0491999999999,
+      373.5016
+     ]
+    ]
+   },
+   {
+    "event": "want",
+    "detail": "L",
+    "input_frame": 48,
+    "first_changed_frame": 55,
+    "expected_first_changed_frame": 55,
+    "PASS": true,
+    "cf_pid": [
+     "392bf718ee69",
+     "392bf718ee69"
+    ],
+    "act_pid": [
+     "392bf718ee69",
+     "392bf718ee69"
+    ],
+    "cf_pos": [
+     [
+      934.8108,
+      374.42240000000015
+     ],
+     [
+      934.0631999999999,
+      378.50960000000015
+     ]
+    ],
+    "act_pos": [
+     [
+      934.8108,
+      374.42240000000015
+     ],
+     [
+      934.0631999999999,
+      378.50960000000015
+     ]
+    ]
+   },
+   {
+    "event": "release",
+    "detail": "stop",
+    "input_frame": 89,
+    "first_changed_frame": 89,
+    "expected_first_changed_frame": 89,
+    "PASS": true,
+    "cf_pid": [
+     "22272596a9b1",
+     "317f6af6336d"
+    ],
+    "act_pid": [
+     "22272596a9b1",
+     "e70a09e24a96"
+    ],
+    "cf_pos": [
+     [
+      802.3188000000001,
+      405.2588
+     ],
+     [
+      798.4800000000002,
+      405.2024
+     ]
+    ],
+    "act_pos": [
+     [
+      802.3188000000001,
+      405.2588
+     ],
+     [
+      801.04,
+      405.24
+     ]
+    ]
+   },
+   {
+    "event": "turn (view swap)",
+    "detail": "D",
+    "input_frame": 47,
+    "first_changed_frame": 47,
+    "expected_first_changed_frame": 47,
+    "PASS": true,
+    "note": "the turn clip f0 is drawn on the frame the root crosses the turn cell"
+   },
+   {
+    "event": "turn (view swap)",
+    "detail": "L",
+    "input_frame": 55,
+    "first_changed_frame": 55,
+    "expected_first_changed_frame": 55,
+    "PASS": true,
+    "note": "the turn clip f0 is drawn on the frame the root crosses the turn cell"
+   }
+  ]
+ },
+ "I-6": {
+  "R3 (a)": [
+   {
+    "event": "input",
+    "detail": "L",
+    "input_frame": 6,
+    "first_changed_frame": 6,
+    "expected_first_changed_frame": 6,
+    "PASS": true,
+    "cf_pid": [
+     "3d8bd83c118c",
+     "3d8bd83c118c"
+    ],
+    "act_pid": [
+     "3d8bd83c118c",
+     "89fe9045ca0f"
+    ],
+    "cf_pos": [
+     [
+      1984.91,
+      492.84
+     ],
+     [
+      1984.91,
+      492.84
+     ]
+    ],
+    "act_pos": [
+     [
+      1984.91,
+      492.84
+     ],
+     [
+      1981.0616,
+      492.786
+     ]
+    ]
+   },
+   {
+    "event": "want",
+    "detail": "D",
+    "input_frame": 30,
+    "first_changed_frame": 31,
+    "expected_first_changed_frame": 31,
+    "PASS": true,
+    "cf_pid": [
+     "57b1b1465500",
+     "c55eacbc4c14"
+    ],
+    "act_pid": [
+     "57b1b1465500",
+     "c55eacbc4c14"
+    ],
+    "cf_pos": [
+     [
+      1892.4932000000001,
+      491.544
+     ],
+     [
+      1888.64,
+      491.49
+     ]
+    ],
+    "act_pos": [
+     [
+      1892.4932000000001,
+      491.544
+     ],
+     [
+      1888.64,
+      491.49
+     ]
+    ]
+   },
+   {
+    "event": "release",
+    "detail": "stop",
+    "input_frame": 47,
+    "first_changed_frame": 47,
+    "expected_first_changed_frame": 47,
+    "PASS": true,
+    "cf_pid": [
+     "6e9ddb19a85f",
+     "f619c66c8c8e"
+    ],
+    "act_pid": [
+     "6e9ddb19a85f",
+     "34655d6c06a3"
+    ],
+    "cf_pos": [
+     [
+      1861.5424,
+      524.6936000000002
+     ],
+     [
+      1862.2044,
+      529.1216000000002
+     ]
+    ],
+    "act_pos": [
+     [
+      1861.5424,
+      524.6936000000002
+     ],
+     [
+      1861.98,
+      527.62
+     ]
+    ]
+   },
+   {
+    "event": "turn (view swap)",
+    "detail": "D",
+    "input_frame": 39,
+    "first_changed_frame": 39,
+    "expected_first_changed_frame": 39,
+    "PASS": true,
+    "note": "the turn clip f0 is drawn on the frame the root crosses the turn cell"
+   }
+  ]
+ },
+ "I-7": {
+  "R3 (a)": [
+   {
+    "event": "input",
+    "detail": "L",
+    "input_frame": 12,
+    "first_changed_frame": 12,
+    "expected_first_changed_frame": 12,
+    "PASS": true,
+    "cf_pid": [
+     "7bcdd4e55311",
+     "7bcdd4e55311"
+    ],
+    "act_pid": [
+     "7bcdd4e55311",
+     "89fe9045ca0f"
+    ],
+    "cf_pos": [
+     [
+      2176.91,
+      495.53
+     ],
+     [
+      2176.91,
+      495.53
+     ]
+    ],
+    "act_pos": [
+     [
+      2176.91,
+      495.53
+     ],
+     [
+      2173.076,
+      495.476
+     ]
+    ]
+   },
+   {
+    "event": "release",
+    "detail": "stop",
+    "input_frame": 20,
+    "first_changed_frame": 20,
+    "expected_first_changed_frame": 20,
+    "PASS": true,
+    "cf_pid": [
+     "bad9d5975197",
+     "a32d509f211f"
+    ],
+    "act_pid": [
+     "bad9d5975197",
+     "e70a09e24a96"
+    ],
+    "cf_pos": [
+     [
+      2146.238,
+      495.09799999999996
+     ],
+     [
+      2142.4024,
+      495.044
+     ]
+    ],
+    "act_pos": [
+     [
+      2146.238,
+      495.09799999999996
+     ],
+     [
+      2144.96,
+      495.08
+     ]
+    ]
+   }
+  ]
+ },
+ "I-8": {
+  "R3 (c)": [
+   {
+    "event": "input",
+    "detail": "L",
+    "input_frame": 6,
+    "first_changed_frame": 6,
+    "expected_first_changed_frame": 6,
+    "PASS": true,
+    "cf_pid": [
+     "3d8bd83c118c",
+     "3d8bd83c118c"
+    ],
+    "act_pid": [
+     "3d8bd83c118c",
+     "89fe9045ca0f"
+    ],
+    "cf_pos": [
+     [
+      2176.91,
+      495.53
+     ],
+     [
+      2176.91,
+      495.53
+     ]
+    ],
+    "act_pos": [
+     [
+      2176.91,
+      495.53
+     ],
+     [
+      2173.076,
+      495.476
+     ]
+    ]
+   },
+   {
+    "event": "release",
+    "detail": "stop",
+    "input_frame": 47,
+    "first_changed_frame": 47,
+    "expected_first_changed_frame": 47,
+    "PASS": true,
+    "cf_pid": [
+     "dff7b4b7bd09",
+     "3be54cf18076"
+    ],
+    "act_pid": [
+     "dff7b4b7bd09",
+     "ab6c4255107a"
+    ],
+    "cf_pos": [
+     [
+      2019.5223999999998,
+      493.326
+     ],
+     [
+      2015.6779999999999,
+      493.272
+     ]
+    ],
+    "act_pos": [
+     [
+      2019.5223999999998,
+      493.326
+     ],
+     [
+      2016.96,
+      493.29
+     ]
+    ]
+   }
+  ]
+ },
+ "I-9": {
+  "R3 cash-out": [
+   {
+    "event": "input",
+    "detail": "L",
+    "input_frame": 6,
+    "first_changed_frame": 6,
+    "expected_first_changed_frame": 6,
+    "PASS": true,
+    "cf_pid": [
+     "3d8bd83c118c",
+     "3d8bd83c118c"
+    ],
+    "act_pid": [
+     "3d8bd83c118c",
+     "89fe9045ca0f"
+    ],
+    "cf_pos": [
+     [
+      2176.91,
+      495.53
+     ],
+     [
+      2176.91,
+      495.53
+     ]
+    ],
+    "act_pos": [
+     [
+      2176.91,
+      495.53
+     ],
+     [
+      2173.076,
+      495.476
+     ]
+    ]
+   },
+   {
+    "event": "cashout",
+    "detail": "L",
+    "input_frame": 47,
+    "first_changed_frame": 47,
+    "expected_first_changed_frame": 47,
+    "PASS": true,
+    "cf_pid": [
+     "dff7b4b7bd09",
+     "3be54cf18076"
+    ],
+    "act_pid": [
+     "dff7b4b7bd09",
+     "7eb59a29cb05"
+    ],
+    "cf_pos": [
+     [
+      2019.5223999999998,
+      493.326
+     ],
+     [
+      2015.6779999999999,
+      493.272
+     ]
+    ],
+    "act_pos": [
+     [
+      2019.5223999999998,
+      493.326
+     ],
+     [
+      2016.96,
+      493.29
+     ]
+    ]
+   }
+  ]
+ },
+ "I-15": {
+  "R3 want L -> R": [
+   {
+    "event": "input",
+    "detail": "D",
+    "input_frame": 5,
+    "first_changed_frame": 5,
+    "expected_first_changed_frame": 5,
+    "PASS": true,
+    "cf_pid": [
+     "292d1a8745ea",
+     "3d8bd83c118c"
+    ],
+    "act_pid": [
+     "292d1a8745ea",
+     "3ca32873601f"
+    ],
+    "cf_pos": [
+     [
+      1289.37,
+      220.08
+     ],
+     [
+      1289.37,
+      220.08
+     ]
+    ],
+    "act_pos": [
+     [
+      1289.37,
+      220.08
+     ],
+     [
+      1289.1684,
+      223.698
+     ]
+    ]
+   },
+   {
+    "event": "want",
+    "detail": "L",
+    "input_frame": 39,
+    "first_changed_frame": 39,
+    "expected_first_changed_frame": 39,
+    "PASS": true,
+    "cf_pid": [
+     "733fda0c3ce6",
+     "733fda0c3ce6"
+    ],
+    "act_pid": [
+     "733fda0c3ce6",
+     "9ecf387fbc63"
+    ],
+    "cf_pos": [
+     [
+      1282.2420000000002,
+      347.73440000000005
+     ],
+     [
+      1282.02,
+      351.71600000000007
+     ]
+    ],
+    "act_pos": [
+     [
+      1282.2420000000002,
+      347.73440000000005
+     ],
+     [
+      1282.02,
+      351.71600000000007
+     ]
+    ]
+   },
+   {
+    "event": "want",
+    "detail": "R",
+    "input_frame": 43,
+    "first_changed_frame": 43,
+    "expected_first_changed_frame": 43,
+    "PASS": true,
+    "cf_pid": [
+     "d1d64c1715c1",
+     "d1d64c1715c1"
+    ],
+    "act_pid": [
+     "d1d64c1715c1",
+     "b82d77884901"
+    ],
+    "cf_pos": [
+     [
+      1281.354,
+      363.6608000000001
+     ],
+     [
+      1281.132,
+      367.6424000000001
+     ]
+    ],
+    "act_pos": [
+     [
+      1281.354,
+      363.6608000000001
+     ],
+     [
+      1281.132,
+      367.6424000000001
+     ]
+    ]
+   },
+   {
+    "event": "release",
+    "detail": "stop",
+    "input_frame": 71,
+    "first_changed_frame": 71,
+    "expected_first_changed_frame": 71,
+    "PASS": true,
+    "cf_pid": [
+     "57b1b1465500",
+     "c55eacbc4c14"
+    ],
+    "act_pid": [
+     "57b1b1465500",
+     "e70a09e24a96"
+    ],
+    "cf_pos": [
+     [
+      1371.8592,
+      379.6324
+     ],
+     [
+      1375.6092,
+      379.6884
+     ]
+    ],
+    "act_pos": [
+     [
+      1371.8592,
+      379.6324
+     ],
+     [
+      1374.36,
+      379.67
+     ]
+    ]
+   },
+   {
+    "event": "turn (view swap)",
+    "detail": "R",
+    "input_frame": 46,
+    "first_changed_frame": 46,
+    "expected_first_changed_frame": 46,
+    "PASS": true,
+    "note": "the turn clip f0 is drawn on the frame the root crosses the turn cell"
+   }
+  ],
+  "R3 want L -> cancelled": [
+   {
+    "event": "input",
+    "detail": "D",
+    "input_frame": 5,
+    "first_changed_frame": 5,
+    "expected_first_changed_frame": 5,
+    "PASS": true,
+    "cf_pid": [
+     "292d1a8745ea",
+     "3d8bd83c118c"
+    ],
+    "act_pid": [
+     "292d1a8745ea",
+     "3ca32873601f"
+    ],
+    "cf_pos": [
+     [
+      1289.37,
+      220.08
+     ],
+     [
+      1289.37,
+      220.08
+     ]
+    ],
+    "act_pos": [
+     [
+      1289.37,
+      220.08
+     ],
+     [
+      1289.1684,
+      223.698
+     ]
+    ]
+   },
+   {
+    "event": "want",
+    "detail": "L",
+    "input_frame": 39,
+    "first_changed_frame": 39,
+    "expected_first_changed_frame": 39,
+    "PASS": true,
+    "cf_pid": [
+     "733fda0c3ce6",
+     "733fda0c3ce6"
+    ],
+    "act_pid": [
+     "733fda0c3ce6",
+     "9ecf387fbc63"
+    ],
+    "cf_pos": [
+     [
+      1282.2420000000002,
+      347.73440000000005
+     ],
+     [
+      1282.02,
+      351.71600000000007
+     ]
+    ],
+    "act_pos": [
+     [
+      1282.2420000000002,
+      347.73440000000005
+     ],
+     [
+      1282.02,
+      351.71600000000007
+     ]
+    ]
+   },
+   {
+    "event": "want-cancel",
+    "detail": "-",
+    "input_frame": 43,
+    "first_changed_frame": 43,
+    "expected_first_changed_frame": 43,
+    "PASS": true,
+    "cf_pid": [
+     "d1d64c1715c1",
+     "d1d64c1715c1"
+    ],
+    "act_pid": [
+     "d1d64c1715c1",
+     "2604a2b174e7"
+    ],
+    "cf_pos": [
+     [
+      1281.354,
+      363.6608000000001
+     ],
+     [
+      1281.132,
+      367.6424000000001
+     ]
+    ],
+    "act_pos": [
+     [
+      1281.354,
+      363.6608000000001
+     ],
+     [
+      1281.132,
+      367.6424000000001
+     ]
+    ]
+   },
+   {
+    "event": "release",
+    "detail": "stop",
+    "input_frame": 71,
+    "first_changed_frame": 71,
+    "expected_first_changed_frame": 71,
+    "PASS": true,
+    "cf_pid": [
+     "8969a945b2d5",
+     "733fda0c3ce6"
+    ],
+    "act_pid": [
+     "8969a945b2d5",
+     "34655d6c06a3"
+    ],
+    "cf_pos": [
+     [
+      1274.8592,
+      480.02920000000023
+     ],
+     [
+      1274.618,
+      484.3572000000002
+     ]
+    ],
+    "act_pos": [
+     [
+      1274.8592,
+      480.02920000000023
+     ],
+     [
+      1274.7,
+      482.89
+     ]
+    ]
+   }
+  ]
+ },
+ "I-16": {
+  "R3 cash-out U": [
+   {
+    "event": "input",
+    "detail": "U",
+    "input_frame": 6,
+    "first_changed_frame": 6,
+    "expected_first_changed_frame": 6,
+    "PASS": true,
+    "cf_pid": [
+     "3d8bd83c118c",
+     "3d8bd83c118c"
+    ],
+    "act_pid": [
+     "3d8bd83c118c",
+     "fbd12c2ac108"
+    ],
+    "cf_pos": [
+     [
+      1272.65,
+      519.57
+     ],
+     [
+      1272.65,
+      519.57
+     ]
+    ],
+    "act_pos": [
+     [
+      1272.65,
+      519.57
+     ],
+     [
+      1272.8960000000002,
+      515.1684
+     ]
+    ]
+   },
+   {
+    "event": "cashout",
+    "detail": "U",
+    "input_frame": 47,
+    "first_changed_frame": 47,
+    "expected_first_changed_frame": 47,
+    "PASS": true,
+    "cf_pid": [
+     "8b4ad573bd31",
+     "2e5f172249ba"
+    ],
+    "act_pid": [
+     "8b4ad573bd31",
+     "7eb59a29cb05"
+    ],
+    "cf_pos": [
+     [
+      1282.2420000000002,
+      347.7343999999999
+     ],
+     [
+      1282.4624000000001,
+      343.78479999999985
+     ]
+    ],
+    "act_pos": [
+     [
+      1282.2420000000002,
+      347.7343999999999
+     ],
+     [
+      1282.39,
+      345.08
+     ]
+    ]
+   }
+  ]
+ }
+}

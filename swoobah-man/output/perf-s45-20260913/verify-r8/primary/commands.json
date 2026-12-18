@@ -1,0 +1,76 @@
+{
+ "note": "verify-r8 PRIMARY. PRIM = output/perf-s45-20260913/verify-r8/primary, P7 = verify-r7/primary, OPT = output/perf-s45-20260913/optimization. All from the game dir. HEAD tree = git archive 01c3068a into TEMP/vr8head, deleted in the finally.",
+ "gate": [
+  ["md5sum js/xlplay.js", "08361acccca8fbdf52b8dd41af4fb515 - matches the brief, run continued"],
+  ["md5sum js/boardxl.js boardxl.html", "a22e946b82a50fdab16510217fd0b4f9 / 664c71f7c01baa3ae811117a88405097 - round-4/6 bytes, unmoved"],
+  ["sha256sum OPT/diff/task-only-r8.diff OPT/diff/full-vs-head-r8.diff", "bca96a07... / 38d68ca7... both match the brief"],
+  ["git archive 01c3068a | tar -x -C TEMP/vr8head", "10120/10120 files, xlplay 6af86769a6d1f732cfdacc2c0967b4a8"]
+ ],
+ "item1_ghostpath": [
+  ["GP_CAST=s41 node PRIM/ghostpath8.mjs . 24 new-s41 5290", "1 raster + 1 disp signature (including the rim channel r7 was blind to) on all 12 keys, 24 loads, 0 pageerrors, built 181 evicted 0, paintSeq at first capture 85..89"],
+  ["GP_CAST=s41 node PRIM/ghostpath8.mjs TEMP/vr8head/swoobah-man 24 head-s41 5291", "HEAD control 1/1 on all 12 keys, and the 12 disp signatures plus the f88 md5 d736d86e4afc17b5632dc06f9e2fc33e equal the patched tree"],
+  ["GP_CAST=s38 node PRIM/ghostpath8.mjs . 24 new-s38 5292", "1/1 on all 12 keys, 24 loads, 0 pageerrors, paintSeq spread 7"],
+  ["node -e (group OPT/ghostpath-r8/ghostpath-final-s41.json by md5)", "the builder outlier is load 5 on FOUR keys: cam0-f88 20c6f40162b7de93a66bd23707428495, cam0-f89 36a9c684a98a5cc9162e18bee8f99db7, cam3750-f88 e592b244832962c71496f7774bd0308a, cam3750-f89 7c708ee2818749c702da42ea31ebac2b"]
+ ],
+ "item2_cell111": [
+  ["sh PRIM/run-loop8.sh nvh TEMP/vr8head/swoobah-man . 17", "16 clean reps (rep 17 died at startup with no diagnostic), 384 comparisons, 0 non-zero, pin 64/64"],
+  ["sh PRIM/run-loop8.sh nvh2 TEMP/vr8head/swoobah-man . 3", "3 clean reps, 72 comparisons, 0 non-zero - 19 clean nvh reps total"],
+  ["sh PRIM/run-loop8.sh idNEW . . 17", "17/17 reps, 408 comparisons, 0 non-zero, pin 68/68"],
+  ["node PRIM/census8.mjs", "frame-census.json: 38 reps, 912 comparisons, 0 non-zero, 0 pageerrors, s38 cam0 pin 76/76 = 3162599807729f39773c3412faac84f4"]
+ ],
+ "item3_evictionclock": [
+  ["grep -n usedPaint / .used / s41DispNow / s41DispPaintSeq / performance.now in js/xlplay.js", "s41DispNow has exactly 2 call sites (:1887, :2007), both WRITES of .used; .used is read nowhere in the file; every drop decision reads usedPaint or seq. Remaining wall readers: :1935 :1942 :1948 :1958 :1967 (the one-shot build budget) and :4055 :4085 (the touch cost instrument)"],
+  ["node PRIM/evictclock.mjs . new 5293", "2 s wall stall with 0 paints -> 0 evictions; ONE paint after it -> 0 evictions; 120 further paints in 101 ms of wall -> 11 evictions. fast and stall loads identical at every checkpoint (159->148 records, byte-identical bucket maps)"],
+  ["node PRIM/evictclock.mjs OPT/trees-r7/new/swoobah-man r7ctl 5294", "MUST-FAIL CONTROL: on the r7 tree the SAME single paint after the same elapsed wall evicts 11 at once, and the following 120 paints evict 0 - the opposite dependence"],
+  ["node PRIM/evictclock2.mjs . new2 5295", "30 paints over 24 ms of wall vs 30 paints over 2358 ms of wall: identical - 11 evicted, 148 records, byte-identical bucket maps"],
+  ["node PRIM/evictclock2.mjs OPT/trees-r7/new/swoobah-man r7ctl2 5296", "FAILED ATTEMPT, retained: the 40-paint prime drains the r7 tree to its 148 floor before the window opens, so the arms cannot differ. Superseded by evictclock-r7ctl"]
+ ],
+ "item4_addendum11_paintordinality": [
+  ["node PRIM/paintshift.mjs . 16 new 5297", "K = 0..16 extra top-level paints = the WHOLE 15-paint lattice period: 1 retained bucket map, 181 records, 0 evicted at every K; rasters 1 distinct on 8 keys and 2 on the four f88/f89 keys at K=2 only - px 326-357, max delta 1, bbox [1000,307,1039,345] - and those four md5s ARE the builder outlier md5s"],
+  ["PRERAMP=120 node PRIM/paintshift.mjs . 16 new-live 5298", "the same sweep with the eviction LIVE (11 already evicted, population 148): 1 distinct raster on ALL 12 keys, 1 bucket map, evictedRecords 11 at every K"]
+ ],
+ "item5_dimg": [
+  ["node PRIM/demand8.mjs . 5299 r8", "baseline / undemanded / demandedNull all keep the painted bucket one-shot family 11 -> 11"],
+  ["node PRIM/demand8.mjs OPT/trees-r7/new/swoobah-man 5303 r7ctl", "MUST-FAIL CONTROL: on the r7 tree demandedNull destroys it, 11 -> 0, while baseline and undemanded keep 11"]
+ ],
+ "addendum13_budget": [
+  ["node PRIM/budgetstall.mjs . new 5304", "FAILED ATTEMPT, retained: a CONSTANT +10000 ms offset shifts t0 and the deadline together (:1936) and stalls nothing - 0/12 keys differ"],
+  ["PLAYMS=250 node PRIM/budgetstall.mjs . short 5305", "a GROWING offset (+1000 ms per performance.now call) with a 250 ms play window: cam3750-f88 cyan turn disp [38,35] -> null = the DIRECT blit. shotBuildMsMax 1000.4 proves the injection bit"],
+  ["GP_CAST=s41 GP_NOWARM=1 GP_THROTTLE=6 GP_PLAYMS=400 node PRIM/ghostpath8.mjs . 10 nowarm6x 5306", "10 loads at 6x CPU throttle with no warm: 1 raster + 1 disp on all 12 keys, but built 166 not 181 and cyan turn at 38 is null (direct) on ALL 10 - self-consistent at one machine speed, different from the 1x raster"]
+ ],
+ "items6_7_9_gates": [
+  ["sh PRIM/gates8a.sh", "_qa-blink 5 ok 0 failed; _probe-ticks 1.00 per display frame for all 12 s on both casts; _evict-cancel-test GREEN with its control caught; _probe-s44 produced an EMPTY log (failed attempt, re-run below)"],
+  ["node P7/run-s44.mjs", "GREEN, H purity 24/24 identical whole-canvas hashes, pageerrors 0, builds during the probe one-shots only 148->159, oneShotAsync 0"],
+  ["CAM_PORT=5207 node _qa-lavabounce.mjs with its own server on 5207, killed after", "5 assertions 0 failed GREEN, LB3 LB4 LB5 PASS"],
+  ["sh PRIM/gates8b.sh", "warmpin 12/12 distinct labels, warmRemaining 9/6/3/0 in one pinned slot; real play warmCovered 12 warmSweeps 1 at 1x and 4x; give-up refused 2 sweeps 2 covered 11; throws paintDepth 0 on all 7 trials with save, restore and touch drawImage 0 px and the after-control 0 px; touch on/off control bites 512 draws over 128 paints vs 0 and 0; cache 19.39 -> 19.48, budgeted peak 19.482, match true, Table D PASS, syncBuilds oneShotQueued queued async all 0; demandreal demandedUnbuilt 0, one-shots 11 -> 11, builtEver 280 -> 280"],
+  ["node P7/throw.mjs OPT/trees-r7/r6ctl/swoobah-man r6ctl-restoreonly touchRestore", "MUST-FAIL CONTROL: the r6 tree leaves 201486 px on the restore throw and 200337 px on the control after it, never recovering. The r8 tree leaves 0 and 0"],
+  ["node -e read cache/CACHE-BREAKDOWN.json", "POSITIVE CONTROL, real round: paintSeq 190 -> 2414, evictedRecords 11 -> 110, builtEver 159 -> 258, built steady at 148"],
+  ["sh PRIM/run-loop8.sh cell010 TEMP/vr8head/swoobah-man OPT/trees-r7/cell010/swoobah-man 1", "24/24 comparisons, 0 px"],
+  ["PORT_XL=5282 node P7/histogram.mjs --matrix --only desktop-4x-s38 --reps 1, twice", "ticks 1.00 per display frame for all 12 s; 824 and 815 frames; FRAME P95 20.8 both runs; over 33.4 ms 3 then 4; max 49.9 and 83.3; 0 pauses, 0 restarts, no gap over 250 ms. GATE FAIL because the DISPLAY CADENCE MEASURED 238.1 Hz - r7 measured 60.24 Hz on the same cell - which sets the allowance to 4.41 ms"],
+  ["node P7/cache.mjs phone", "phone census 0 / 0 MB, 0 records for cyan and violet - the s41 display cache does not exist on the phone, so none of this round machinery runs there"],
+  ["node P7/gaps.mjs s38 4", "12/12 sheets, 2178 draws over 255 touched paints = 8.54 draws per paint; per-sheet medians 45.9-50.0 game and 46.7-49.7 wall; 206 game and 242 wall gaps over 64 ms; touched-paint interval P50 34.2 P95 53.7 max 97.6, 215 of 254 (85 percent) over 21.3 ms"]
+ ],
+ "item10_diffs": [
+  ["tr -cd CR < each file | wc -c", "0 CR bytes in js/xlplay.js, js/boardxl.js, boardxl.html, OPT/REVISIT-BOUND.md"],
+  ["node --check js/xlplay.js js/boardxl.js", "both parse"],
+  ["patch -R -p1 < OPT/diff/task-only-r8.diff on a copy in TEMP", "md5 27c284fe46fa193085ea5be633762eab exactly, and the reversed copy parses"],
+  ["patch -p1 < OPT/diff/full-vs-head-r8.diff on HEAD copies in TEMP", "reconstructs all four files byte-exactly: 08361acc / a22e946b / 664c71f7 / 9c00f62c"],
+  ["grep diff --git in OPT/diff/full-vs-head-r8.diff", "swoobah-man/boardxl.html, swoobah-man/js/boardxl.js, swoobah-man/js/xlplay.js, and tools/s45/_evict-cancel-test.mjs - the last path is MISSING the swoobah-man/ prefix; the file lives at swoobah-man/tools/s45/"]
+ ],
+ "addendum12_tombstones": [
+  ["grep -n s41DispEvictedBuckets in js/xlplay.js and across the repo", "4 occurrences, no reader anywhere else: :1554 declaration, :1807 write (now a paint ordinal), :1874 unconditional delete on lookup, :2047 a bare not-undefined presence test. NO reader compares the stored value to any clock, so the ms to paint unit change is inert"]
+ ],
+ "item8_addendum14_revisitbound": [
+  ["node -e compare REVISIT-BOUND 2.2 to verify-r7/primary/lru-new.json", "2.2 matches lru-new.json exactly: 0.2/0.1, 0/0.1, 0/0, 0/0, 0/0, 0.1/0 at t = 2/5/8/10/12/15. lru-new.json md5 c975da69ff6e064e9fe3853548cc81f9, untouched this round"],
+  ["grep -n TOUCH_REVISIT_MS and TOUCH_PER_CADENCE in js/xlplay.js", "TOUCH_PER_CADENCE :3982, the new docblock :3983-3990, TOUCH_REVISIT_MS :3991, touchWarmReset :4005, the batch and window arithmetic :4033-4034. Every line reference inside REVISIT-BOUND.md (:3934, :3935 twice, :3981, :3993) and the :4017 cross-reference in the source comment at :4001 are PRE-R8"]
+ ],
+ "hygiene": {
+  "before": "netstat showed nothing of mine on 52xx or 53xx; 8 node processes, all Adobe Creative Cloud or spine-mcp in other projects - NONE with a swoobah-man command line, so nothing was killed",
+  "ports": "5207 (_qa-lavabounce, own server, killed after checking PID 7192 command line and parent), 5290/5291 the cell-111 loop pair, 5290-5292 ghostpath, 5293-5296 evictclock, 5297/5298 paintshift, 5299/5303 demand8, 5304/5305 budgetstall, 5306 throttled ghostpath, 5282/5284/5288 the reused r7 tools. One server pair at a time, gates sequential, every harness kills its own server in a finally",
+  "after": "52xx clear; TEMP/vr8head, TEMP/vr8rev and TEMP/vr8full deleted"
+ },
+ "deviations": [
+  "Several REUSED round-7 harnesses (cache.mjs, blink.mjs, throw.mjs, warmpin.mjs, warm.mjs, warmgiveup.mjs, demandreal.mjs, gaps.mjs, histogram.mjs, run-s44.mjs) have their output path HARDCODED to verify-r7/primary. Their .log went to verify-r8/primary as intended, but their own artifacts overwrote the round-7 copies: gaps-s38-4x.json, cache/CACHE-BREAKDOWN json and md, blink PNGs and REPORT.json, histogram outputs, s44/s44-probe.json, throw json files, warm json files, demandreal-r8.json. The round-7 numbers those files carried are preserved verbatim in verify-r7/VERDICT.md; lru-new.json, ghostpath json files, frame-census.json and commands.json of round 7 are untouched. Disclosed, not hidden.",
+  "The cell-111 loop lost one rep (nvh-17) to a silent startup death with a 2-line log and no diagnostic - the same shape as the builder onoff-17 (BUILD-LOG-R8 residual 6). A 3-rep follow-on ran clean, so it is not the last rep. Rate on my run: 1 in 39 rep starts. Undiagnosed."
+ ]
+}

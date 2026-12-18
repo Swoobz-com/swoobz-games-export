@@ -1,0 +1,21 @@
+/* r2 copy (ports repointed) of verify-r1/tools/vweight.mjs. node vweight.mjs <after|before> <def|env> <desktop|phone> : wire bytes of a cold page load (cache off) until the game is ready + 4 s */
+import puppeteer from 'puppeteer-core';
+const PORTS = { after: 5881, before: 5883 };
+const VP = { desktop: { width: 1600, height: 900, deviceScaleFactor: 1 }, phone: { width: 390, height: 844, deviceScaleFactor: 1, isMobile: true, hasTouch: true } };
+const [, , build, envS, vp] = process.argv;
+const browser = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--no-sandbox'] });
+const page = await browser.newPage(); await page.setViewport(VP[vp]);
+const cdp = await page.createCDPSession(); await cdp.send('Network.enable'); await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
+const reqs = new Map(); let total = 0, n = 0;
+cdp.on('Network.requestWillBeSent', (e) => { reqs.set(e.requestId, { url: e.request.url, enc: 0 }); });
+const bad = []; cdp.on('Network.responseReceived', (e) => { if (e.response.status >= 400) bad.push(e.response.status + ' ' + e.response.url.replace(/^.*127\.0\.0\.1:\d+/, '')); });
+cdp.on('Network.loadingFinished', (e) => { const r = reqs.get(e.requestId); if (r) { r.enc = e.encodedDataLength; total += e.encodedDataLength; n++; } });
+await page.goto('http://127.0.0.1:' + PORTS[build] + '/boardxl.html' + (envS === 'env' ? '?env=new' : ''), { waitUntil: 'networkidle0' });
+await page.waitForFunction('window.BOARD_XL_READY===true', { timeout: 90000 });
+await page.waitForFunction('window.SwoobahXLPlay && window.SwoobahXLPlay.__artReady && window.SwoobahXLPlay.__artReady().all === true', { timeout: 90000 });
+if (envS === 'env') await page.waitForFunction('window.__envReady && window.__envReady()', { timeout: 90000 });
+await new Promise((r) => setTimeout(r, 4000));
+const big = [...reqs.values()].sort((a, b) => b.enc - a.enc).slice(0, 3).map((r) => r.url.replace(/^.*127\.0\.0\.1:\d+/, '') + ' ' + r.enc);
+const nonLocal = [...reqs.values()].filter((r) => r.url.indexOf('http://127.0.0.1:' + PORTS[build]) !== 0 && !/^(data|blob):/.test(r.url)).length;
+console.log(JSON.stringify({ build, env: envS, vp, requests: n, wire_bytes: total, cap: 10485760, margin: 10485760 - total, nonLocal, top3: big, bad }));
+await browser.close();

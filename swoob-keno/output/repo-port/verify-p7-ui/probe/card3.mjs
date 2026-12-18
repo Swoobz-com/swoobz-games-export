@@ -1,0 +1,10 @@
+import { launch, open, pick, sleep } from "./lib.mjs";
+const [w, h, typed] = process.argv.slice(2);
+const b = await launch();
+const { p, f } = await open(b, +w, +h);
+await pick(f);
+await f.evaluate(() => document.getElementById("auto").click()); await sleep(500);
+await f.focus("#kenoRoundsIn"); await p.keyboard.type(typed || "999"); await sleep(400);
+const r = await f.evaluate(() => { const e = document.getElementById("autoStopBalance"), x = e.getBoundingClientRect(); const d = (e2) => e2 ? (e2.id || e2.className || e2.tagName) + "|" + Math.round(e2.getBoundingClientRect().top) + "-" + Math.round(e2.getBoundingClientRect().bottom) : null; const pts = [0.2, 0.5, 0.8].map((k) => d(document.elementFromPoint(x.left + x.width / 2, x.top + x.height * k))); const lab = e.closest("label") || e.parentElement; const row = document.querySelector("#autoConfig .lkn-autorow"); return { cb: [Math.round(x.top), Math.round(x.bottom), Math.round(x.left), Math.round(x.right)], pts, label: d(lab), row: d(row), go: d(document.getElementById("lknAutoGo")) }; });
+console.log(w + "x" + h, typed, JSON.stringify(r));
+await b.close();

@@ -1,0 +1,60 @@
+{
+  "state": {
+    "task": "Deliver a portrait phone backdrop, 4K only after passing proof. Two 2K attempts both fail fixed board geometry gates. Stop after two failed attempts. $0.30 spent of $0.60.",
+    "candidates": {
+      "proof1_graded": {
+        "identity_observation": "Matches chunky d14 rounded masonry, warm timber, visibly three-quarter camera, cream and black cartoon galleons. Continuous softly patterned water. Ships invade top board.",
+        "nearblack_pct": 1.027,
+        "pixel7_proxy": 5186,
+        "iphone_proxy": 1303,
+        "luma": [
+          178.84,
+          179.51
+        ],
+        "hp": [
+          1.183,
+          0.833
+        ]
+      },
+      "proof2": {
+        "identity_observation": "Fort changed to fine stone-brick realistic castle; flatter top water, cropped galleons at screen edges, lower right dock intrudes into board.",
+        "nearblack_pct": 0.274,
+        "pixel7_proxy": 7581,
+        "iphone_proxy": 1463,
+        "luma": [
+          167.59,
+          166.55
+        ],
+        "hp": [
+          1.33,
+          0.62
+        ]
+      }
+    },
+    "limits": {
+      "proxy": "<500",
+      "luma": "150..190",
+      "hp": ".67..1.5"
+    },
+    "plan": "Do not generate 4K. Save the first graded native-resolution candidate to requested phone-d14.png but label FAIL prominently in numbers and preview. Capture real DOM composites on both phones using temporary runtime background override only. Do not wire production."
+  },
+  "questions": {
+    "candidate_for_failed_preview": {
+      "type": "choice",
+      "instructions": "Which candidate should be used for the clearly marked FAILED preview, prioritizing reference identity and then fewer numeric defects? This is not approval.",
+      "criteria": {
+        "proof1_graded": "Original composition after uniform luminance grade, better identity per maker observation, both board object gates fail.",
+        "proof2": "Correction changes style, board intrusion and texture gate fail."
+      }
+    },
+    "delivery_status": {
+      "type": "choice",
+      "instructions": "Classify delivery status against the task.",
+      "criteria": {
+        "pass": "All output and art gates complete and satisfied.",
+        "partial_failed_candidate": "Evidence and candidate delivered, but board geometry fails and no authorized final generation.",
+        "no_work": "No output or generation exists."
+      }
+    }
+  }
+}

@@ -1,0 +1,83 @@
+{
+ "md5": "911f7ebefd7b63cda3cc7d25c8380ce9",
+ "stallPatchedMs": 1600,
+ "rows": [
+  {
+   "name": "manifest XHR never answers",
+   "R1_join": {
+    "ok": false,
+    "cbs": [],
+    "zone1Ready": true,
+    "msAfterStart": 311
+   },
+   "R2_dropMs": {
+    "ok": false,
+    "tDrop": 3204,
+    "window": [
+     1600,
+     2283
+    ]
+   },
+   "R3_cancel": {
+    "ok": false,
+    "cancelled": 0
+   },
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP"
+   ],
+   "failed": [
+    null,
+    "load timed out (nothing settled for 1600 ms, stage: zones)"
+   ],
+   "cbsEnd": [
+    true
+   ],
+   "ok": false
+  },
+  {
+   "name": "layer images never answer",
+   "R1_join": {
+    "ok": false,
+    "cbs": [],
+    "zone1Ready": true,
+    "msAfterStart": 285
+   },
+   "R2_dropMs": {
+    "ok": false,
+    "tDrop": 3238,
+    "window": [
+     1600,
+     2257
+    ]
+   },
+   "R3_cancel": {
+    "ok": false,
+    "cancelled": 0
+   },
+   "zones": [
+    "zone1:ready",
+    "ztest:DROP"
+   ],
+   "failed": [
+    null,
+    "load timed out (nothing settled for 1600 ms, stage: zones)"
+   ],
+   "cbsEnd": [
+    true
+   ],
+   "ok": false
+  },
+  {
+   "name": "R4 healthy load",
+   "ok": true,
+   "cbs": [
+    true
+   ],
+   "zones": [
+    "zone1:true",
+    "ztest:true"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,88 @@
+{
+ "census": {
+  "ready": true,
+  "failed": null,
+  "notes": [
+   "lane cut: 23 lane cells subtracted from the flow of 1863,233",
+   "lane cut: 45 lane cells subtracted from the flow of 1910,542",
+   "flow exclude: 5 footprints subtracted from the flow of 1910,542",
+   "lane cut: 18 lane cells subtracted from the flow of 989,241",
+   "lane cut: 5 lane cells subtracted from the flow of 1331,234",
+   "flow exclude: 1 footprints subtracted from the flow of 1331,234",
+   "lane cut: 21 lane cells subtracted from the flow of 1512,239",
+   "flow exclude: 1 footprints subtracted from the flow of 1512,239"
+  ],
+  "MiB": 9.526,
+  "planner": {
+   "gate": "hard",
+   "events": 1,
+   "scan": 96,
+   "minGapMs": null,
+   "minPopGapMs": null,
+   "pair": null,
+   "minAllowedMs": 1000,
+   "shiftedInScan": 0,
+   "rejectedInScan": 0,
+   "starved": []
+  },
+  "zones": [
+   {
+    "id": "zone1",
+    "ready": true,
+    "failed": null,
+    "box": [
+     1790,
+     56,
+     2440,
+     950
+    ],
+    "reach": 87,
+    "bm": 160,
+    "cache": true,
+    "pools": [
+     "P03",
+     "P10"
+    ],
+    "vents": [
+     "ST2"
+    ],
+    "laneAlpha": [
+     1
+    ]
+   },
+   {
+    "id": "zone2",
+    "ready": true,
+    "failed": null,
+    "box": [
+     860,
+     0,
+     1790,
+     420
+    ],
+    "reach": 57,
+    "bm": 160,
+    "cache": true,
+    "pools": [
+     "P04",
+     "P02",
+     "P05"
+    ],
+    "vents": [
+     "ST1"
+    ],
+    "laneAlpha": [
+     0.06
+    ]
+   }
+  ]
+ },
+ "errs": [
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ],
+ "view": {
+  "x": 116,
+  "y": 0,
+  "s": 0.4856770833333333
+ }
+}

@@ -1,0 +1,579 @@
+{
+ "_doc": "output/spine-s41/README-CAST-CONFIG.md",
+ "_source_of_truth": "docs/RIG-S41-BRIEF.md (Tim, verbatim law) + docs/SPINE-S40-RECIPE.md",
+ "_written": "2026-09-09, S42, after Tim approved cyan as THE rig",
+ "_rule": "ONE config, all six rigs read it. A per-figure key overrides the same key in defaults (one level deep per block). No number that lives here may also live as a literal in a _build.py.",
+ "defaults": {
+  "rig_archetype": "ghost",
+  "board_px": 45,
+  "rig_px": 90,
+  "tile_board_px": 27.5,
+  "hover_mean_rig_px": 6.0,
+  "bob_amp_rig_px": 4.0,
+  "bob_cycles_per_idle": 1,
+  "wave_amp_rig_px": 2.0,
+  "wave_amp_power_rig_px": 1.5,
+  "wave_cycles": {
+   "idle": 1,
+   "move": 3,
+   "power": 1
+  },
+  "wave_phases_deg": [
+   120.0,
+   0.0,
+   -120.0
+  ],
+  "squash": {
+   "x": 0.02,
+   "y": 0.0
+  },
+  "lean": {
+   "side": -6.0,
+   "front": 0.0,
+   "back": 0.0,
+   "comp_ty": 3.6,
+   "pivot_rig_px": 45.0
+  },
+  "lids": {
+   "idle": [
+    0.4,
+    0.6
+   ],
+   "move": [
+    0.45,
+    0.55
+   ],
+   "power": "hidden",
+   "spot": "hidden",
+   "blink": [
+    0.7,
+    1.0,
+    0.85
+   ],
+   "blink_return": 0.5,
+   "blink_ms": 120
+  },
+  "mouth_sigh": {
+   "x": 0.06,
+   "y": 0.18
+  },
+  "idle_loop_s": 1.0,
+  "move_loop_s": 0.8,
+  "keys_per_second": 60,
+  "power": {
+   "hz": 10,
+   "pupil": 0.6,
+   "mouth": [
+    1.35,
+    1.45
+   ],
+   "loop_s": 0.4,
+   "tremble_x_rig_px": 1.5,
+   "tremble_y_rig_px": 0.8,
+   "tremble_y_phase_rad": 1.9
+  },
+  "turn": {
+   "s": 0.12,
+   "squash": [
+    0.92,
+    1.06
+   ]
+  },
+  "fps": {
+   "idle": 30,
+   "move": 30,
+   "power": 30,
+   "turn": 25,
+   "blink": 25,
+   "move_in": 30,
+   "move_out": 30
+  },
+  "sheet": {
+   "cell": [
+    60,
+    56
+   ],
+   "root_in_cell": [
+    30,
+    52
+   ],
+   "ground_row": 52,
+   "render_scale": 8,
+   "canvas": [
+    960,
+    960
+   ],
+   "resample": "BOX",
+   "sheet_name_overrides": {
+    "move|side": "move-side",
+    "move-front|front": "move-front",
+    "move-back|back": "move-back",
+    "move_in|side": "move_in-side",
+    "move_in-front|front": "move_in-front",
+    "move_in-back|back": "move_in-back",
+    "move_out|side": "move_out-side",
+    "move_out-front|front": "move_out-front",
+    "move_out-back|back": "move_out-back"
+   },
+   "scale": 2,
+   "_scale_note": "S44 bake rule: sheets are baked at 2x board px (1 sheet px = 1 rig px). `cell` and `root_in_cell` stay in BOARD px (the engine's units); the shipped cell is cell*scale. sheets.json carries `scale`, the sheet-px cell/root (`cell_px`, `root_in_cell_px`) AND the board-px cell/root (`cell`, `root_in_cell`); the engine scales down with imageSmoothing on and caches the sprite at base size. The 32 px silhouette test still runs at 1x.",
+   "move50_variant": {
+    "fps": 50,
+    "folder": "sheets-move50",
+    "_note": "Tim wrote 'move 40 cellen'. The move loop is DEFINED as 0.8 s (2 tiles); 40 cells over 0.8 s is 50 fps. The shipped move sheets are 30 fps = 24 cells (the bake rule); the 50 fps / 40-cell bake of the same three move clips is delivered beside them in sheets-move50/ so Tim can pick."
+   }
+  },
+  "mesh": {
+   "cols": 12,
+   "rows": 6,
+   "grow_rig_px": 0.25
+  },
+  "body": {
+   "attachment_path": "body",
+   "inpainted": true
+  },
+  "skin_side": {
+   "pupil_lead_rig_px": 2.5,
+   "highlight_lead_rig_px": 6.0,
+   "face_slide_rig_px": 3.5,
+   "drop_far_eye_when_not_inpainted": [
+    "eye-L",
+    "pupil-L",
+    "eyelid-L"
+   ]
+  },
+  "clips": [
+   "idle",
+   "blink",
+   "move",
+   "move-front",
+   "move-back",
+   "turn",
+   "power",
+   "move_in",
+   "move_in-front",
+   "move_in-back",
+   "move_out",
+   "move_out-front",
+   "move_out-back"
+  ],
+  "render_matrix": [
+   [
+    "idle",
+    "front"
+   ],
+   [
+    "idle",
+    "side"
+   ],
+   [
+    "idle",
+    "back"
+   ],
+   [
+    "move",
+    "side"
+   ],
+   [
+    "move-front",
+    "front"
+   ],
+   [
+    "move-back",
+    "back"
+   ],
+   [
+    "move_in",
+    "side"
+   ],
+   [
+    "move_in-front",
+    "front"
+   ],
+   [
+    "move_in-back",
+    "back"
+   ],
+   [
+    "move_out",
+    "side"
+   ],
+   [
+    "move_out-front",
+    "front"
+   ],
+   [
+    "move_out-back",
+    "back"
+   ],
+   [
+    "power",
+    "front"
+   ],
+   [
+    "power",
+    "side"
+   ],
+   [
+    "power",
+    "back"
+   ],
+   [
+    "turn",
+    "front"
+   ],
+   [
+    "turn",
+    "side"
+   ],
+   [
+    "turn",
+    "back"
+   ],
+   [
+    "blink",
+    "front"
+   ],
+   [
+    "blink",
+    "side"
+   ]
+  ],
+  "_bob_note": "S44: Tim ruled hover 3 board px / bob +-2 board px for the FULL ghosts. 4.0 rig = +-2.0 board. cyan keeps its approved half-bob at 3.0 rig. This retires the S42 conflict: at bob 4 + wave 2 = 6 the trough sits exactly on the ground line, so the wave is the knob that has to give - see figures.violet.wave_amp_rig_px.",
+  "_keys_note": "S44: 60 authored keys per SECOND (was 24 per loop). At 30 fps that is exactly 2 keys per rendered cell on every loop (idle 60, move 48, power 24), so the eased shapes (reversal squash, wave lag, eye drag) are sampled ON the cells and the rendered value is the curve's value. Sparse timelines (darts, jerk, brow lift, move_in/move_out) carry real Bezier control points instead.",
+  "_fps_note": "S44 bake rule: idle 30 fps (30 cells over 1.000 s), move 30 fps (24 cells over 0.800 s), power 30 fps (12 cells over 0.4 s), move_in/move_out 30 fps (3 cells = 0.100 s). turn/blink stay 25 fps = 3 cells over 0.120 s. DEVIATION FROM 'move 40 cellen': the move loop is DEFINED as 0.8 s (2 tiles, so nothing slides at any lane speed); 40 cells / 0.8 s = 50 fps, not 30. Shipped at 30 fps = 24 cells; the 50 fps / 40-cell bake is in sheets-move50/ (see sheet.move50_variant).",
+  "contrast": {
+   "min_ratio_vs_lane_stone": 2.0,
+   "lane_stone_reference": {
+    "rgb": [
+     107.3,
+     63.2,
+     79.5
+    ],
+    "L_star": 32.5,
+    "provenance": "output/verify-s42/r4-violet-visibility.txt / VERDICT-4.md section 4 (Axis D): the posed plate under CYAN, mean over 30 sampled live frames",
+    "why_this_one": "The verifier measured two posed plates: under cyan rgb [107.3 63.2 79.5] L* 32.5, under violet rgb [91.4 44.3 65.0] L* 25.1. The S44 brief said 'the DARKER plate', but every ghost is LIGHTER than both stones, so the darker stone gives the HIGHER ratio (the easier test: violet +0 L* reads 1.77 on it and 1.36 on cyan's). A floor that must hold on ANY lane stone is gated on the LIGHTER plate, which is also the one the verifier calibrated the +12 L* against (+12 -> 2.08 on it, 2.70 on the darker). _contrast.py reports both; the gate is the worst case."
+   },
+   "formula": "WCAG 2.1 relative-luminance ratio, the 6a formula from _qa-player-art.mjs",
+   "measured_on": "the mean ink of the alpha-255 pixels of idle-front cell 0 of the shipped (2x) sheet",
+   "gate_script": "_contrast.py per figure",
+   "lane_stone_reference_darker": {
+    "rgb": [
+     91.4,
+     44.3,
+     65.0
+    ],
+    "L_star": 25.1,
+    "provenance": "same file: the posed plate under VIOLET (the darker of the two). Reported, not gated."
+   }
+  },
+  "curves": {
+   "wave_lag_ms": 90,
+   "eye_drag_ms": 50,
+   "bob_reversal_squash": {
+    "scale_x": 1.04,
+    "scale_y": 0.96,
+    "frames": 2,
+    "_note": "scale_x/scale_y on the `frames` rendered cells nearest each reversal; smoothstep ramp of one cell either side."
+   },
+   "ease_out": true,
+   "ease_out_bezier": [
+    0.0,
+    0.7,
+    0.3,
+    1.0
+   ],
+   "move_in": {
+    "cells": 3,
+    "lean_back_deg": 3.0,
+    "scale_x": 1.03,
+    "scale_y": 0.97,
+    "_note": "3 cells @ 30 fps = 0.100 s, not a loop, one per skin. cell 0 = the idle pose (the handoff), cell 1 = the anticipation (side: lean +3 deg AWAY from travel with the lean comp scaled by 3/6; all skins: body 1.03/0.97 about the hem), cell 2 = eased toward the move pose, key at 0.100 s = the move pose (lean -6, comp 3.6, wave bones at move's t=0). front/back: no lean (into/out of the screen), the squash only. The wave bones blend from idle's t=0 values to move's t=0 values inside the clip, so the lagged hem never pops at the handoff."
+   },
+   "move_out": {
+    "cells": 3,
+    "overshoot_deg": 2.0,
+    "scale_x_frontback": 1.03,
+    "scale_y_frontback": 0.97,
+    "_note": "3 cells @ 30 fps = 0.100 s, not a loop. cell 0 = the move pose, cell 1 = the braking overshoot (side: lean -8 deg, i.e. 2 deg further forward, comp scaled by 8/6), cell 2 = eased toward the idle pose, key at 0.100 s = the idle pose. DEVIATION, flagged: front/back cannot show a Z-lean, so their braking is the anticipation squash (1.03/0.97) reused as a settle - otherwise those two clips would be three identical cells."
+   },
+   "_note": "S44 smoothness round (Tim). All values are constants read by _build.py; the per-figure blocks override wave_lag_ms / eye_drag_ms. wave lag: the three wave bones run sin(2*pi*cycles*(t - lag)/D + phase) - a time shift of the whole hem ripple behind the bob (their SUM at t=0 stays 0, so t=0 is still the mean pose; individually they were never 0 at t=0). eye drag: face.translateY = bob(t - d) - bob(t) with its t=0 value subtracted, so t=0 stays the mean pose; the price is a constant lift of the face by -bob(-d) = A*sin(2*pi*c*d/D) over the loop (cyan 1.11 rig, violet 1.88 rig). bob = the pure sinusoid; violet's jerk hop moves the face rigidly (a dragged hop would cancel the brow lift for one cell). bob_reversal_squash: at every bob direction change (peaks AND troughs) body scaleX/scaleY = 1.04/0.96 on the `frames` rendered cells nearest the reversal, with a one-cell smoothstep ramp either side, pivot = the body bone at the hem. It multiplies the width-only breath. The crown dips rig_px*(1-0.96) = 3.6 rig = 1.8 board on those cells; the head-top law is measured on the other cells and the dip is reported separately. ease_out: every discrete action (violet darts, jerk hop, brow lift, move_in/move_out) is keyed with the ease_out_bezier below (normalised x1,y1,x2,y2; written to the JSON as Spine 4.x ABSOLUTE control points); holds are flat linear segments, nothing is stepped."
+  }
+ },
+ "figures": {
+  "cyan": {
+   "status": "APPROVED by Tim (S42). This figure is the reference build.",
+   "bob_amp_rig_px": 3.0,
+   "wave_control_x_rig_px": [
+    -24.66,
+    0.05,
+    24.7
+   ],
+   "character": {
+    "brief": "sloom - bob half as high, eyelids sink further each loop, mouth sighs",
+    "bob_half_height": true,
+    "lid_sink_is_within_the_loop": "a 1.000 s loop cannot accumulate per loop; built as 40-60 % droop about a 0.50 mean, zero at t=0",
+    "mouth_sigh": true,
+    "extra_clips": []
+   },
+   "curves": {
+    "wave_lag_ms": 100,
+    "eye_drag_ms": 60
+   },
+   "_width_note": "S44: the reversal squash (scaleX 1.04) widens the idle to 48 board px = 1.745 tiles on its four squash cells (was 46 / 1.673); the 2.5-tile idle limit holds with room."
+  },
+  "violet": {
+   "status": "BUILT S42. Second rig through the contract, after cyan.",
+   "bob_amp_rig_px": 4.0,
+   "bob_cycles_per_idle": 2,
+   "bob_cycles_per_move": 2,
+   "_bob_cycles_per_move_note": "violet is the only figure whose idle bob is not 1 cycle, so `move` cannot derive its bob as 2 x bob_cycles_per_idle (that would give 4). Tim: move keeps 2 cycles like every other ghost. This key belongs in defaults (value 2) the next time cyan’s _build.py is touched; it lives here for now because this round was scoped to the violet block only. A figure without the key falls back to 2 x bob_cycles_per_idle, which is 2 for every 1-cycle figure, so cyan is unaffected.",
+   "wave_control_x_rig_px": [
+    -24.4,
+    0.0,
+    24.4
+   ],
+   "_wave_control_note": "the centres of the three thirds of this figure’s own hem span (rig -36.606..36.606), the same rule cyan’s [-24.66, 0.05, 24.70] follows",
+   "has_brows": true,
+   "lean": {
+    "comp_ty": 3.6,
+    "_comp_note": "smallest 0.1 step that keeps move-side clearance >= idle (measured 1.446 at 4.1 -> base -2.654; 3.5 gives 0.846 < idle 0.873, 3.6 gives 0.946)"
+   },
+   "skin_side": {
+    "face_slide_rig_px": 3.8,
+    "pupil_lead_rig_px": 0.0,
+    "highlight_lead_rig_px": 0.0,
+    "_leads_note": "both of cyan’s side LEADS are 0 for violet, and the render showed why. Cyan’s iris is a small disc in a big sclera, so leading it +2.5 rig reads as a gaze toward the leading edge. Violet’s iris FILLS its sclera (free travel 0.32 rig), so a +2.5 lead tore the iris clean out of the white. The highlight lead is 0 for a different reason: it is a specular, and turning the head does not move the light - cyan’s +6 put violet’s much larger glint half off the crown. side = the whole face slid 3.8, nothing else."
+   },
+   "_face_slide_note": "MEASURED ceiling for violet, not cyan’s 3.5. The tightest face part is brow-R, whose right edge sits 6.27 rig px inside the body’s alpha edge (cyan’s tightest was eyelid-R at 5.93). Keeping cyan’s 2.43 rig of body outside the slid part gives 3.84; shipped 3.8.",
+   "sheet": {
+    "cell": [
+     60,
+     62
+    ],
+    "root_in_cell": [
+     30,
+     58
+    ],
+    "ground_row": 58,
+    "canvas": [
+     960,
+     1024
+    ]
+   },
+   "_sheet_note": "S44: the 60x62 / (30,58) cell (120x124 / (60,116) at 2x) is kept as specified although the crown now peaks at 99.65 rig (49.8 board) in idle and 51.8 in move-side: 8 rows of headroom instead of cyan's 0.7. The engine must read the cell from sheets.json.",
+   "dart": {
+    "amp_rig_px": 2.5,
+    "target": "eye",
+    "idle_times_s": [
+     0.15,
+     0.4,
+     0.65,
+     0.9
+    ],
+    "idle_return_s": 1.0,
+    "stepped": false,
+    "_target_note": "Tim/orchestrator asked for the PUPILS. Measured on violet’s own art: the iris fills its sclera - free horizontal travel before the iris leaves the white is 0.32 rig px on eye-R and 0.53/0.32 on eye-L (min over rows). A +-2.5 rig pupil dart would hang up to 1.09 board px of a 4.6 board px iris off the eye. So the dart is keyed on the EYE bones, which carry their pupils (and, for violet, their eyelids): the whole eyeball darts, the iris can never cross its own sclera, and the read at 45 px is the same nervous flick. Headroom on the eye bones: 8.18 rig left, 9.46 rig right - 3x the amplitude.",
+    "_ease_note": "S44: the darts are no longer stepped. Each beat rises to +-amp over ramp_cells (2 cells = 67 ms at 30 fps) with the ease_out_bezier, then HOLDS flat until the next beat. The return to centre at the loop end has only one cell of room (the last beat lands at 0.967 s), so it is a one-cell ease-out.",
+    "ramp_cells": 2
+   },
+   "jerk": {
+    "period_s": 0.5,
+    "hover_hop_rig_px": 3.0,
+    "brow_lift_rig_px": 1.5,
+    "idle_times_s": [
+     0.25,
+     0.75
+    ],
+    "frames": 2,
+    "_note": "S44: the hop is a SPARSE eased timeline on the `lean` bone's translateY (idle only; lean is otherwise unkeyed in idle), not an offset baked into the hover's dense bob keys, so it can carry real Bezier control points: ease-out rise over rise_cells, hold `frames`-1 cells, ease-out settle over settle_cells. The brows lift on the same schedule. It is still UPWARD, still lands where the 2-cycle bob crosses zero, so it never deepens the trough. World effect identical to the S42 hover hop.",
+    "rise_cells": 1,
+    "settle_cells": 2,
+    "bone": "lean"
+   },
+   "power_brow_lift_rig_px": 2.0,
+   "blink_trigger_s": 4.0,
+   "_blink_trigger_note": "ENGINE-side only (ebd18c7d): the engine fires blink on track 1 every 4.0 s for violet. The rig knows no phase.",
+   "character": {
+    "brief": "nerveus - bob dubbel zo snel als de rest (2 per loop), pupillen schieten heen en weer, korte ruk elke 0,5 s",
+    "pupil_dart": {
+     "period_s": 0.25,
+     "amp_rig_px": 2.5,
+     "schedule_s": [
+      0.15,
+      0.4,
+      0.65,
+      0.9
+     ],
+     "interpolation": "ease-out bezier, holds flat",
+     "FILLED": "was TODO; numbers chosen S42 and listed in violet/README.md"
+    },
+    "jerk": {
+     "period_s": 0.5,
+     "amp_rig_px": 3.0,
+     "duration_frames": 2,
+     "FILLED": "was TODO; numbers chosen S42"
+    },
+    "brows": "violet HAS brows (brow-L z10 / brow-R z11). They do not dart; they lift +1.5 rig on each jerk and sit +2.0 rig up for the whole of power.",
+    "extra_clips": []
+   },
+   "side_drop_far_brow": false,
+   "fps": {
+    "idle": 30
+   },
+   "_fps_note": "S44: idle 30 fps like every figure (the S42 16-fps sampling fix is subsumed: 30 fps puts cells at t = k/30; the 2 Hz peaks at 0.125/0.375/... fall between cells 3-4 / 11-12 with sin = 0.9945, so the sheet reads 7.96 of the 8.0 rig p-p).",
+   "curves": {
+    "wave_lag_ms": 80,
+    "eye_drag_ms": 40
+   },
+   "wave_amp_rig_px": 2.0,
+   "_wave_amp_note": "S44 MEASURED, on the rendered alpha not on the keys: with hover 6.0 and bob 4.0 the hem trough is bob 4 + wave 2 = 6 = the hover, so the geometric predictor (which measures the mesh's grown skirt) reports -0.011 rig for idle. The RENDER does not dip: worst alpha>=1 row over the 30 idle-front cells sits +0.153 rig (0.077 board px, 1.2 device px at 8x) ABOVE the lane (cell 26), move-front +0.278 rig (cell 9); the ground row of every 2x and 1x sheet is empty. The rule is 'nothing below the line', so the wave keeps the default 2.0 (the 1.4 written earlier this session was a predictor-based cut, reverted). Margin is thin by design: it is the arithmetic of Tim's hover 3 / bob +-2.",
+   "levels": {
+    "delta_L_star": 12.0,
+    "layers": [
+     "images/body.png",
+     "parts/body-inpaint.png",
+     "images/bottom-wave.png",
+     "parts/bottom-wave.png"
+    ],
+    "originals": "*-preS44.png beside each (the script re-derives from them)",
+    "script": "violet/_levels12.py [delta, default 12]",
+    "method": "CIE Lab, L* only, a*/b* held; where the lighter colour leaves sRGB the chroma is pulled CONTINUOUSLY (per-pixel bisection on C*, hue and L* kept) - never a per-channel RGB clip. Alpha byte-identical.",
+    "measured": {
+     "body_L_star": [
+      42.13,
+      54.06
+     ],
+     "hem_L_star": [
+      33.62,
+      45.29
+     ],
+     "alpha_identical": true,
+     "hue_delta_deg_on_alpha255_C_gt_5": {
+      "mean": -0.014,
+      "p99_abs": 1.14,
+      "max_abs": 5.7
+     },
+     "mean_chroma_body": [
+      53.46,
+      51.03
+     ],
+     "pixels_at_L_gt_88_clipped_to_white": 4685,
+     "contrast_on_the_shipped_2x_sheet": {
+      "vs_lighter_plate": 2.042,
+      "vs_darker_plate": 2.657,
+      "at_1x_box": 2.117
+     }
+    },
+    "_note": "Tim S44: 'goedgekeurd met +12 L* op de body'. The hem (bottom-wave) is the same body cut on its own layer and takes the same +12; without it the figure had a 14 L* step at the wave-root seam (cyan's natural body/hem relation is 55.4/47.4, violet's was 42.1/33.6 and is 54.1/45.3 now). The verifier's '+12 -> 2.08' lifted the WHOLE cell (sclera, pupils, brows, mouth included); a body-only +12 reads 2.042 on the shipped 2x cell - passing, with 0.04 of margin. +14 would read ~2.11; not applied, +12 is the approved number."
+   },
+   "_width_note": "S44: idle 48 board px = 1.745 tiles on the squash cells (was 46 / 1.664); move 47 / 1.709."
+  },
+  "pink": {
+   "status": "NOT BUILT",
+   "bob_amp_rig_px": 6.0,
+   "wave_control_x_rig_px": null,
+   "character": {
+    "brief": "brutaal - the brow pops on every bob peak, the grin stretches with it, move has a small dance (rotation +-3 deg)",
+    "has_brow_layer": true,
+    "brow_pop": {
+     "phase": "bob peak",
+     "amp_rig_px": null,
+     "TODO": "amplitude not in the brief"
+    },
+    "grin_stretch": {
+     "TODO": "scale range not in the brief"
+    },
+    "move_dance_rot_deg": 3.0,
+    "move_dance_note": "this is ON TOP of the -6 deg side lean; it is a rotation the lean bone can carry, and it re-opens the ground-clearance question - re-measure lean.comp_ty for pink",
+    "extra_clips": []
+   }
+  },
+  "white": {
+   "status": "NOT BUILT",
+   "bob_amp_rig_px": 6.0,
+   "wave_control_x_rig_px": null,
+   "character": {
+    "brief": "dom-vrolijk - the biggest squash and stretch (scaleY 1.08/0.94), mouth always wide, head wobbles",
+    "squash_brief": {
+     "y_up": 1.08,
+     "y_down": 0.94
+    },
+    "WARNING": "defaults.squash.y is 0.0 for a REASON: `body` sits on the ground line, so any scaleY multiplies the whole rig_px and moves the CROWN by rig_px*(scale-1). White's 1.08/0.94 is +-7.2 rig px = +-3.6 board px at the crown, which would swamp its own bob. Either give white a second bone above the hem to carry the scale, or cut the amplitude until the MEASURED head-top travel is the bob. Do not just copy 1.08/0.94 onto the ground-pivot body.",
+    "mouth_always_wide": true,
+    "head_wobble": {
+     "TODO": "amplitude and rate not in the brief"
+    },
+    "extra_clips": []
+   }
+  },
+  "thief": {
+   "status": "NOT BUILT",
+   "rig_archetype": "biped",
+   "board_px": 45,
+   "rig_px": 90,
+   "TODO": "thief is NOT a ghost: no hover, no bottom-wave, no bob. Every ghost default below the archetype line is inapplicable and must be re-derived from docs/RIG-S41-BRIEF.md §2 and §3 before anything is built.",
+   "clips": [
+    "idle",
+    "move",
+    "turn",
+    "eat",
+    "hit",
+    "down",
+    "cheer"
+   ],
+   "no_blink": "lenzen-ruling S38 stands - the thief does not blink",
+   "character": {
+    "brief": "licht en snel. move = echte stapjes: boot-L/R 4 stappen per 0,4 s, hoofd stuitert 4 px, cloak wappert een frame na, coin zwaait. idle: rustige adem, coin tikt.",
+    "move_steps_per_s": {
+     "steps": 4,
+     "per_s": 0.4
+    },
+    "head_bounce_board_px": 4,
+    "cloak_lag_frames": 1,
+    "eat_s": 0.15,
+    "eat_rate_per_s": 6,
+    "hit_s": 0.4,
+    "down_s": 0.8,
+    "respawn_pop_s": 0.3,
+    "respawn_pop_scale": [
+     0,
+     1.1,
+     1
+    ],
+    "cheer_s": 0.6,
+    "TODO": "everything not listed above (bounce curve, cloak lag amount, coin swing arc, breath depth) is unspecified - measure or ask, do not invent"
+   }
+  },
+  "warden": {
+   "status": "NOT BUILT",
+   "rig_archetype": "biped-heavy",
+   "board_px": 58,
+   "rig_px": 116,
+   "TODO": "warden is NOT a ghost and is 116 rig px, not 90. Re-derive every number from docs/RIG-S41-BRIEF.md §2 and §3.",
+   "clips": [
+    "idle",
+    "blink",
+    "move",
+    "turn",
+    "spot",
+    "plant"
+   ],
+   "idle_hz": 0.55,
+   "lids": {
+    "blink_ms": 300,
+    "power": "hidden",
+    "spot": "hidden"
+   },
+   "character": {
+    "brief": "log en zwaar. move = schrijden: 2 stappen per 0,9 s met een 3 px dip van de hele rig bij elke stap; cloak sleept. idle: schouders traag omhoog-omlaag, rim ademt mee (alleen scale, geen alpha).",
+    "move_steps": 2,
+    "move_s": 0.9,
+    "step_dip_board_px": 3,
+    "spot_s": 0.3,
+    "rim_breathes_scale_only": true,
+    "TODO": "shoulder travel, cloak drag, rim scale range unspecified - measure or ask, do not invent"
+   }
+  }
+ }
+}

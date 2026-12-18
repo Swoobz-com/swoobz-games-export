@@ -1,0 +1,695 @@
+{
+ "duration_s": 21.0,
+ "sample_rate": 48000,
+ "draw_constants_ms": {
+  "FIRST": 60,
+  "CADENCE": 340,
+  "FLIGHT": 320,
+  "SETTLE": 530,
+  "CEREMONY_STOP": 80,
+  "LID_STAGGER": 70,
+  "COINS_AT": 180,
+  "COIN_FLIGHT": 440,
+  "REARM_TAIL": 32
+ },
+ "picks_ms": [
+  2000,
+  2700,
+  3400,
+  4100,
+  4800
+ ],
+ "rounds": [
+  {
+   "commit_ms": 6000,
+   "hit_k": [
+    1,
+    5,
+    9
+   ]
+  },
+  {
+   "commit_ms": 12000,
+   "hit_k": [
+    2,
+    6
+   ]
+  }
+ ],
+ "controls": [
+  {
+   "kind": "commit",
+   "t_ms": 6000,
+   "round": 0
+  },
+  {
+   "kind": "rearm",
+   "t_ms": 10842,
+   "round": 0
+  },
+  {
+   "kind": "commit",
+   "t_ms": 12000,
+   "round": 1
+  },
+  {
+   "kind": "rearm",
+   "t_ms": 16772,
+   "round": 1
+  }
+ ],
+ "events": [
+  {
+   "cue": "PRESS",
+   "t_doc_ms": 2000.0,
+   "pick": 0,
+   "file": "sfx_01_raft_press",
+   "onset_in_file_ms": 5.0,
+   "file_start_ms": 1995.0
+  },
+  {
+   "cue": "BREAK",
+   "t_doc_ms": 2090.0,
+   "pick": 0,
+   "file": "sfx_02_raft_break",
+   "onset_in_file_ms": 5.0,
+   "file_start_ms": 2085.0
+  },
+  {
+   "cue": "LAND",
+   "t_doc_ms": 2140.0,
+   "pick": 0,
+   "file": "sfx_03_boat_land",
+   "onset_in_file_ms": 5.0,
+   "file_start_ms": 2135.0
+  },
+  {
+   "cue": "PRESS",
+   "t_doc_ms": 2700.0,
+   "pick": 1,
+   "file": "sfx_01_raft_press",
+   "onset_in_file_ms": 5.0,
+   "file_start_ms": 2695.0
+  },
+  {
+   "cue": "BREAK",
+   "t_doc_ms": 2790.0,
+   "pick": 1,
+   "file": "sfx_02_raft_break",
+   "onset_in_file_ms": 5.0,
+   "file_start_ms": 2785.0
+  },
+  {
+   "cue": "LAND",
+   "t_doc_ms": 2840.0,
+   "pick": 1,
+   "file": "sfx_03_boat_land",
+   "onset_in_file_ms": 5.0,
+   "file_start_ms": 2835.0
+  },
+  {
+   "cue": "PRESS",
+   "t_doc_ms": 3400.0,
+   "pick": 2,
+   "file": "sfx_01_raft_press",
+   "onset_in_file_ms": 5.0,
+   "file_start_ms": 3395.0
+  },
+  {
+   "cue": "BREAK",
+   "t_doc_ms": 3490.0,
+   "pick": 2,
+   "file": "sfx_02_raft_break",
+   "onset_in_file_ms": 5.0,
+   "file_start_ms": 3485.0
+  },
+  {
+   "cue": "LAND",
+   "t_doc_ms": 3540.0,
+   "pick": 2,
+   "file": "sfx_03_boat_land",
+   "onset_in_file_ms": 5.0,
+   "file_start_ms": 3535.0
+  },
+  {
+   "cue": "PRESS",
+   "t_doc_ms": 4100.0,
+   "pick": 3,
+   "file": "sfx_01_raft_press",
+   "onset_in_file_ms": 5.0,
+   "file_start_ms": 4095.0
+  },
+  {
+   "cue": "BREAK",
+   "t_doc_ms": 4190.0,
+   "pick": 3,
+   "file": "sfx_02_raft_break",
+   "onset_in_file_ms": 5.0,
+   "file_start_ms": 4185.0
+  },
+  {
+   "cue": "LAND",
+   "t_doc_ms": 4240.0,
+   "pick": 3,
+   "file": "sfx_03_boat_land",
+   "onset_in_file_ms": 5.0,
+   "file_start_ms": 4235.0
+  },
+  {
+   "cue": "PRESS",
+   "t_doc_ms": 4800.0,
+   "pick": 4,
+   "file": "sfx_01_raft_press",
+   "onset_in_file_ms": 5.0,
+   "file_start_ms": 4795.0
+  },
+  {
+   "cue": "BREAK",
+   "t_doc_ms": 4890.0,
+   "pick": 4,
+   "file": "sfx_02_raft_break",
+   "onset_in_file_ms": 5.0,
+   "file_start_ms": 4885.0
+  },
+  {
+   "cue": "LAND",
+   "t_doc_ms": 4940.0,
+   "pick": 4,
+   "file": "sfx_03_boat_land",
+   "onset_in_file_ms": 5.0,
+   "file_start_ms": 4935.0
+  },
+  {
+   "cue": "CANNON",
+   "t_doc_ms": 6060.0,
+   "round": 0,
+   "k": 0,
+   "file": "sfx_04_cannon",
+   "onset_in_file_ms": 0.0,
+   "file_start_ms": 6060.0
+  },
+  {
+   "cue": "DRAWN",
+   "t_doc_ms": 6390.0,
+   "round": 0,
+   "k": 0,
+   "file": "sfx_03_boat_land",
+   "onset_in_file_ms": 5.0,
+   "file_start_ms": 6385.0
+  },
+  {
+   "cue": "CANNON",
+   "t_doc_ms": 6400.0,
+   "round": 0,
+   "k": 1,
+   "file": "sfx_04_cannon",
+   "onset_in_file_ms": 0.0,
+   "file_start_ms": 6400.0
+  },
+  {
+   "cue": "HIT",
+   "t_doc_ms": 6730.0,
+   "round": 0,
+   "k": 1,
+   "file": "sfx_05_boat_hit",
+   "onset_in_file_ms": 5.0,
+   "file_start_ms": 6725.0
+  },
+  {
+   "cue": "CANNON",
+   "t_doc_ms": 6740.0,
+   "round": 0,
+   "k": 2,
+   "file": "sfx_04_cannon",
+   "onset_in_file_ms": 0.0,
+   "file_start_ms": 6740.0
+  },
+  {
+   "cue": "CHEST",
+   "t_doc_ms": 6830.0,
+   "round": 0,
+   "k": 1,
+   "file": "sfx_07_chest_surface",
+   "onset_in_file_ms": 1.0,
+   "file_start_ms": 6829.0
+  },
+  {
+   "cue": "SINK",
+   "t_doc_ms": 6870.0,
+   "round": 0,
+   "k": 1,
+   "file": "sfx_06_boat_sink",
+   "onset_in_file_ms": 1.0,
+   "file_start_ms": 6869.0
+  },
+  {
+   "cue": "DRAWN",
+   "t_doc_ms": 7070.0,
+   "round": 0,
+   "k": 2,
+   "file": "sfx_03_boat_land",
+   "onset_in_file_ms": 5.0,
+   "file_start_ms": 7065.0
+  },
+  {
+   "cue": "CANNON",
+   "t_doc_ms": 7080.0,
+   "round": 0,
+   "k": 3,
+   "file": "sfx_04_cannon",
+   "onset_in_file_ms": 0.0,
+   "file_start_ms": 7080.0
+  },
+  {
+   "cue": "DRAWN",
+   "t_doc_ms": 7410.0,
+   "round": 0,
+   "k": 3,
+   "file": "sfx_03_boat_land",
+   "onset_in_file_ms": 5.0,
+   "file_start_ms": 7405.0
+  },
+  {
+   "cue": "CANNON",
+   "t_doc_ms": 7420.0,
+   "round": 0,
+   "k": 4,
+   "file": "sfx_04_cannon",
+   "onset_in_file_ms": 0.0,
+   "file_start_ms": 7420.0
+  },
+  {
+   "cue": "DRAWN",
+   "t_doc_ms": 7750.0,
+   "round": 0,
+   "k": 4,
+   "file": "sfx_03_boat_land",
+   "onset_in_file_ms": 5.0,
+   "file_start_ms": 7745.0
+  },
+  {
+   "cue": "CANNON",
+   "t_doc_ms": 7760.0,
+   "round": 0,
+   "k": 5,
+   "file": "sfx_04_cannon",
+   "onset_in_file_ms": 0.0,
+   "file_start_ms": 7760.0
+  },
+  {
+   "cue": "HIT",
+   "t_doc_ms": 8090.0,
+   "round": 0,
+   "k": 5,
+   "file": "sfx_05_boat_hit",
+   "onset_in_file_ms": 5.0,
+   "file_start_ms": 8085.0
+  },
+  {
+   "cue": "CANNON",
+   "t_doc_ms": 8100.0,
+   "round": 0,
+   "k": 6,
+   "file": "sfx_04_cannon",
+   "onset_in_file_ms": 0.0,
+   "file_start_ms": 8100.0
+  },
+  {
+   "cue": "CHEST",
+   "t_doc_ms": 8190.0,
+   "round": 0,
+   "k": 5,
+   "file": "sfx_07_chest_surface",
+   "onset_in_file_ms": 1.0,
+   "file_start_ms": 8189.0
+  },
+  {
+   "cue": "SINK",
+   "t_doc_ms": 8230.0,
+   "round": 0,
+   "k": 5,
+   "file": "sfx_06_boat_sink",
+   "onset_in_file_ms": 1.0,
+   "file_start_ms": 8229.0
+  },
+  {
+   "cue": "DRAWN",
+   "t_doc_ms": 8430.0,
+   "round": 0,
+   "k": 6,
+   "file": "sfx_03_boat_land",
+   "onset_in_file_ms": 5.0,
+   "file_start_ms": 8425.0
+  },
+  {
+   "cue": "CANNON",
+   "t_doc_ms": 8440.0,
+   "round": 0,
+   "k": 7,
+   "file": "sfx_04_cannon",
+   "onset_in_file_ms": 0.0,
+   "file_start_ms": 8440.0
+  },
+  {
+   "cue": "DRAWN",
+   "t_doc_ms": 8770.0,
+   "round": 0,
+   "k": 7,
+   "file": "sfx_03_boat_land",
+   "onset_in_file_ms": 5.0,
+   "file_start_ms": 8765.0
+  },
+  {
+   "cue": "CANNON",
+   "t_doc_ms": 8780.0,
+   "round": 0,
+   "k": 8,
+   "file": "sfx_04_cannon",
+   "onset_in_file_ms": 0.0,
+   "file_start_ms": 8780.0
+  },
+  {
+   "cue": "DRAWN",
+   "t_doc_ms": 9110.0,
+   "round": 0,
+   "k": 8,
+   "file": "sfx_03_boat_land",
+   "onset_in_file_ms": 5.0,
+   "file_start_ms": 9105.0
+  },
+  {
+   "cue": "CANNON",
+   "t_doc_ms": 9120.0,
+   "round": 0,
+   "k": 9,
+   "file": "sfx_04_cannon",
+   "onset_in_file_ms": 0.0,
+   "file_start_ms": 9120.0
+  },
+  {
+   "cue": "HIT",
+   "t_doc_ms": 9450.0,
+   "round": 0,
+   "k": 9,
+   "file": "sfx_05_boat_hit",
+   "onset_in_file_ms": 5.0,
+   "file_start_ms": 9445.0
+  },
+  {
+   "cue": "CHEST",
+   "t_doc_ms": 9550.0,
+   "round": 0,
+   "k": 9,
+   "file": "sfx_07_chest_surface",
+   "onset_in_file_ms": 1.0,
+   "file_start_ms": 9549.0
+  },
+  {
+   "cue": "SINK",
+   "t_doc_ms": 9590.0,
+   "round": 0,
+   "k": 9,
+   "file": "sfx_06_boat_sink",
+   "onset_in_file_ms": 1.0,
+   "file_start_ms": 9589.0
+  },
+  {
+   "cue": "HINGE",
+   "t_doc_ms": 10080.0,
+   "round": 0,
+   "file": "sfx_08a_lid_hinge",
+   "onset_in_file_ms": 1.0,
+   "file_start_ms": 10079.0
+  },
+  {
+   "cue": "HINGE",
+   "t_doc_ms": 10150.0,
+   "round": 0,
+   "file": "sfx_08a_lid_hinge",
+   "onset_in_file_ms": 1.0,
+   "file_start_ms": 10149.0
+  },
+  {
+   "cue": "HINGE",
+   "t_doc_ms": 10220.0,
+   "round": 0,
+   "file": "sfx_08a_lid_hinge",
+   "onset_in_file_ms": 1.0,
+   "file_start_ms": 10219.0
+  },
+  {
+   "cue": "JINGLE",
+   "t_doc_ms": 10230.0,
+   "round": 0,
+   "file": "sfx_08b_coin_jingle",
+   "onset_in_file_ms": 1.0,
+   "file_start_ms": 10229.0
+  },
+  {
+   "cue": "CANNON",
+   "t_doc_ms": 12060.0,
+   "round": 1,
+   "k": 0,
+   "file": "sfx_04_cannon",
+   "onset_in_file_ms": 0.0,
+   "file_start_ms": 12060.0
+  },
+  {
+   "cue": "DRAWN",
+   "t_doc_ms": 12390.0,
+   "round": 1,
+   "k": 0,
+   "file": "sfx_03_boat_land",
+   "onset_in_file_ms": 5.0,
+   "file_start_ms": 12385.0
+  },
+  {
+   "cue": "CANNON",
+   "t_doc_ms": 12400.0,
+   "round": 1,
+   "k": 1,
+   "file": "sfx_04_cannon",
+   "onset_in_file_ms": 0.0,
+   "file_start_ms": 12400.0
+  },
+  {
+   "cue": "DRAWN",
+   "t_doc_ms": 12730.0,
+   "round": 1,
+   "k": 1,
+   "file": "sfx_03_boat_land",
+   "onset_in_file_ms": 5.0,
+   "file_start_ms": 12725.0
+  },
+  {
+   "cue": "CANNON",
+   "t_doc_ms": 12740.0,
+   "round": 1,
+   "k": 2,
+   "file": "sfx_04_cannon",
+   "onset_in_file_ms": 0.0,
+   "file_start_ms": 12740.0
+  },
+  {
+   "cue": "HIT",
+   "t_doc_ms": 13070.0,
+   "round": 1,
+   "k": 2,
+   "file": "sfx_05_boat_hit",
+   "onset_in_file_ms": 5.0,
+   "file_start_ms": 13065.0
+  },
+  {
+   "cue": "CANNON",
+   "t_doc_ms": 13080.0,
+   "round": 1,
+   "k": 3,
+   "file": "sfx_04_cannon",
+   "onset_in_file_ms": 0.0,
+   "file_start_ms": 13080.0
+  },
+  {
+   "cue": "CHEST",
+   "t_doc_ms": 13170.0,
+   "round": 1,
+   "k": 2,
+   "file": "sfx_07_chest_surface",
+   "onset_in_file_ms": 1.0,
+   "file_start_ms": 13169.0
+  },
+  {
+   "cue": "SINK",
+   "t_doc_ms": 13210.0,
+   "round": 1,
+   "k": 2,
+   "file": "sfx_06_boat_sink",
+   "onset_in_file_ms": 1.0,
+   "file_start_ms": 13209.0
+  },
+  {
+   "cue": "DRAWN",
+   "t_doc_ms": 13410.0,
+   "round": 1,
+   "k": 3,
+   "file": "sfx_03_boat_land",
+   "onset_in_file_ms": 5.0,
+   "file_start_ms": 13405.0
+  },
+  {
+   "cue": "CANNON",
+   "t_doc_ms": 13420.0,
+   "round": 1,
+   "k": 4,
+   "file": "sfx_04_cannon",
+   "onset_in_file_ms": 0.0,
+   "file_start_ms": 13420.0
+  },
+  {
+   "cue": "DRAWN",
+   "t_doc_ms": 13750.0,
+   "round": 1,
+   "k": 4,
+   "file": "sfx_03_boat_land",
+   "onset_in_file_ms": 5.0,
+   "file_start_ms": 13745.0
+  },
+  {
+   "cue": "CANNON",
+   "t_doc_ms": 13760.0,
+   "round": 1,
+   "k": 5,
+   "file": "sfx_04_cannon",
+   "onset_in_file_ms": 0.0,
+   "file_start_ms": 13760.0
+  },
+  {
+   "cue": "DRAWN",
+   "t_doc_ms": 14090.0,
+   "round": 1,
+   "k": 5,
+   "file": "sfx_03_boat_land",
+   "onset_in_file_ms": 5.0,
+   "file_start_ms": 14085.0
+  },
+  {
+   "cue": "CANNON",
+   "t_doc_ms": 14100.0,
+   "round": 1,
+   "k": 6,
+   "file": "sfx_04_cannon",
+   "onset_in_file_ms": 0.0,
+   "file_start_ms": 14100.0
+  },
+  {
+   "cue": "HIT",
+   "t_doc_ms": 14430.0,
+   "round": 1,
+   "k": 6,
+   "file": "sfx_05_boat_hit",
+   "onset_in_file_ms": 5.0,
+   "file_start_ms": 14425.0
+  },
+  {
+   "cue": "CANNON",
+   "t_doc_ms": 14440.0,
+   "round": 1,
+   "k": 7,
+   "file": "sfx_04_cannon",
+   "onset_in_file_ms": 0.0,
+   "file_start_ms": 14440.0
+  },
+  {
+   "cue": "CHEST",
+   "t_doc_ms": 14530.0,
+   "round": 1,
+   "k": 6,
+   "file": "sfx_07_chest_surface",
+   "onset_in_file_ms": 1.0,
+   "file_start_ms": 14529.0
+  },
+  {
+   "cue": "SINK",
+   "t_doc_ms": 14570.0,
+   "round": 1,
+   "k": 6,
+   "file": "sfx_06_boat_sink",
+   "onset_in_file_ms": 1.0,
+   "file_start_ms": 14569.0
+  },
+  {
+   "cue": "DRAWN",
+   "t_doc_ms": 14770.0,
+   "round": 1,
+   "k": 7,
+   "file": "sfx_03_boat_land",
+   "onset_in_file_ms": 5.0,
+   "file_start_ms": 14765.0
+  },
+  {
+   "cue": "CANNON",
+   "t_doc_ms": 14780.0,
+   "round": 1,
+   "k": 8,
+   "file": "sfx_04_cannon",
+   "onset_in_file_ms": 0.0,
+   "file_start_ms": 14780.0
+  },
+  {
+   "cue": "DRAWN",
+   "t_doc_ms": 15110.0,
+   "round": 1,
+   "k": 8,
+   "file": "sfx_03_boat_land",
+   "onset_in_file_ms": 5.0,
+   "file_start_ms": 15105.0
+  },
+  {
+   "cue": "CANNON",
+   "t_doc_ms": 15120.0,
+   "round": 1,
+   "k": 9,
+   "file": "sfx_04_cannon",
+   "onset_in_file_ms": 0.0,
+   "file_start_ms": 15120.0
+  },
+  {
+   "cue": "DRAWN",
+   "t_doc_ms": 15450.0,
+   "round": 1,
+   "k": 9,
+   "file": "sfx_03_boat_land",
+   "onset_in_file_ms": 5.0,
+   "file_start_ms": 15445.0
+  },
+  {
+   "cue": "HINGE",
+   "t_doc_ms": 16080.0,
+   "round": 1,
+   "file": "sfx_08a_lid_hinge",
+   "onset_in_file_ms": 1.0,
+   "file_start_ms": 16079.0
+  },
+  {
+   "cue": "HINGE",
+   "t_doc_ms": 16150.0,
+   "round": 1,
+   "file": "sfx_08a_lid_hinge",
+   "onset_in_file_ms": 1.0,
+   "file_start_ms": 16149.0
+  },
+  {
+   "cue": "JINGLE",
+   "t_doc_ms": 16230.0,
+   "round": 1,
+   "file": "sfx_08b_coin_jingle",
+   "onset_in_file_ms": 1.0,
+   "file_start_ms": 16229.0
+  }
+ ],
+ "bed": {
+  "music": "mus_a_cozy_harbour_loop.wav from 0 s",
+  "amb": "amb_harbour_loop.wav from 0 s, looped",
+  "fade_in_ms": 20,
+  "fade_out_s": 2.5
+ }
+}

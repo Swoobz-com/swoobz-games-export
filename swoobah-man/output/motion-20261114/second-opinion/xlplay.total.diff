@@ -1,0 +1,694 @@
+--- C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/output/motion-20261114/r1/xlplay.pre.js	2026-11-14 23:42:00.044825200 +0100
++++ C:/Users/Erstr/swoobz-work/swoobah-env-world/swoobah-man/js/xlplay.js	2026-11-19 22:23:14.699390500 +0100
+@@ -4184,6 +4184,7 @@
+     if (s !== round) return;            // another state object; not ours
+     switch (evt.type) {
+       case 'commit':
++        fxBreath();                     // r3a: paint only, snapshots the old round's last frame
+         resetWalker();
+         play.eaten = new Uint8Array(COLS * ROWS);
+         play.boardGen += 1;
+@@ -4238,6 +4239,7 @@
+          * owes the ruling is a board that visibly refills. */
+         play.eaten = new Uint8Array(COLS * ROWS);
+         play.boardGen += 1;
++        fx.lightAt = play.clockMs;      // r3a: the refilled board re-lights in cell order
+         break;
+ 
+       case 'buster':
+@@ -4749,6 +4751,7 @@
+        * it draws nothing from the tape. */
+       RD.eatPowerPellet(round);
+       play.eaten[idx] = 1;
++      fx.pick[idx] = play.clockMs; fx.flare = [play.col, play.row, play.clockMs];   // r3a, paint only
+       play.stalled = false;
+       return true;
+     }
+@@ -4782,7 +4785,7 @@
+     }
+     play.stalled = false;
+     if (verb === 'ignored') return true; // the round is not running; nothing to eat
+-    if (play.boardGen === gen) play.eaten[idx] = 1;
++    if (play.boardGen === gen) { play.eaten[idx] = 1; fx.pick[idx] = play.clockMs; }   // r3a: pickup stamp, paint only
+     return true;
+   }
+ 
+@@ -5954,6 +5957,22 @@
+    *  one seed at one dt paint the same pixels (13k's property). */
+   function easeOutBack(t) { var c = 1.70158; t = t - 1; return t * t * ((c + 1) * t + c) + 1; }
+ 
++  /* S47 · THE THIEF'S TURN LEAN, BLENDED. The lean is +-ALIVE_LEAN_DEG on a horizontal leg and 0 on a
++   * vertical one, so a turn used to rotate the sprite about its base by 5 deg in ONE frame (3.9 px box
++   * step against 2.35 px of walking). The drawn lean now blends from where it was to the new target
++   * over PLAYER_TURN_BLEND_MS, on play.clockMs. Paint-only memo; nothing that moves reads it. */
++  var PLAYER_TURN_BLEND_MS = 90;
++  var playerLeanMemo = { key: null, from: 0, at: -1e9, last: 0, lastT: -1e9 };
++  function playerTurnLean(key, target, t) {
++    var m = playerLeanMemo;
++    if (t < m.lastT || m.key === null) { m.key = key; m.from = target; m.at = -1e9; }
++    else if (key !== m.key) { m.key = key; m.from = m.last; m.at = t; }
++    var w = prefersReducedMotionXL() ? 1 : smooth01((t - m.at) / PLAYER_TURN_BLEND_MS);
++    var r = m.from + (target - m.from) * w;
++    m.last = r; m.lastT = t;
++    return r;
++  }
++
+   /** The thief's draw-time deformation: {sx, sy, rot} — scale about the base and a lean, from the
+    *  walker's own state and the clock. */
+   function playerAlive() {
+@@ -5975,6 +5994,8 @@
+         sy *= 1 + ALIVE_BREATH * b; sx *= 1 - ALIVE_BREATH * 0.6 * b;
+       }
+     }
++    /* S47: a turn (or a stop) changes the lean's TARGET; the drawn lean blends to it */
++    rot = playerTurnLean(moving ? 'm' + (play.dir[0] || 0) : 's', rot, t);
+     var hit = t - play.hitAtMs;
+     if (hit >= 0 && hit < ALIVE_HIT_MS) {     // the recoil: squash hard, then wobble out
+       var w = hit / ALIVE_HIT_MS, dec = Math.exp(-4 * w);
+@@ -6413,9 +6434,32 @@
+     return { sx: sx, sy: sy, rot: rot };
+   }
+ 
++  /* S47 · THE WARDEN ARRIVES AND LEAVES, HE DOES NOT POP. He used to be drawn at full alpha on his
++   * first frame (47 of 47 episodes, 5.4-12 squares from the thief) and gone at full alpha on the
++   * frame the withdraw ends (39 of 39). Now alpha and scale (about his base line, shadow with it)
++   * ramp over HUNTER_APPEAR_MS from the start of 'approach' and over the last HUNTER_VANISH_MS of
++   * 'withdraw' (all of it if the withdraw is shorter). Read off h.t, the Buster's own clock, so a fake
++   * and a real Buster are the same picture until the reveal (13k). Paint only; the walk, its timing
++   * and the stage machine are untouched. Reduced motion: the fade stays, the scale does not. */
++  var HUNTER_APPEAR_MS = 170;
++  var HUNTER_VANISH_MS = 170;
++  var HUNTER_APPEAR_SCALE0 = 0.72;
++  function hunterAppear(h) {
++    if (!h) return 1;
++    if (h.stage === 'approach') return smooth01(h.t / HUNTER_APPEAR_MS);
++    if (h.stage === 'withdraw') {
++      var W = h.withdrawSteps * HUNTER_STEP_MS;
++      return W > 0 ? smooth01((W - h.t) / Math.min(HUNTER_VANISH_MS, W)) : 1;
++    }
++    return 1;
++  }
++
+   function drawHunter(ctx, x, y, s) {
+     var r = HUNTER_RADIUS_CELLS * s;
+     ctx.save();
++    var app = hunterAppear(play.hunter);
++    var appS = (app < 1 && !prefersReducedMotionXL()) ? HUNTER_APPEAR_SCALE0 + (1 - HUNTER_APPEAR_SCALE0) * app : 1;
++    if (app < 1) ctx.globalAlpha = ctx.globalAlpha * app;
+     if (!hunterArtReady()) {
+       /* NO ART YET — the blood disc, unchanged. */
+       disc(ctx, x, y, r + HUNTER_RIM_CELLS * s, HUNTER_RIM);
+@@ -6454,7 +6498,7 @@
+     ctx.fillStyle = PLAYER_SHADOW_FILL;
+     ctx.beginPath();
+     ctx.ellipse(x, y,
+-                PLAYER_SHADOW_RX_CELLS * s * shrink * 1.2, PLAYER_SHADOW_RY_CELLS * s * shrink * 1.2, 0, 0, TAU);
++                PLAYER_SHADOW_RX_CELLS * s * shrink * 1.2 * appS, PLAYER_SHADOW_RY_CELLS * s * shrink * 1.2 * appS, 0, 0, TAU);
+     ctx.fill();
+     ctx.imageSmoothingEnabled = true;
+     ctx.imageSmoothingQuality = 'high';
+@@ -6472,6 +6516,9 @@
+     var cl = hunterClip(play.hunter);
+     var baseY = y - lift + ra * PLAYER_ART_FIT_FRAC;
+     ctx.save();
++    /* S47: the spawn/withdraw scale is about his own MIDDLE (the box centre), so materialising does
++     * not push the body along his path; the rig below stays about the base line. */
++    if (appS !== 1) { ctx.translate(x, y - lift); ctx.scale(appS, appS); ctx.translate(-x, -(y - lift)); }
+     ctx.translate(x, baseY); ctx.rotate(hv.rot); ctx.scale(hv.sx, hv.sy); ctx.translate(-x, -baseY);
+     if (cl) {
+       /* A CLIP IS PLAYING. It replaces BOTH the flat and the loom sheet: the loom set is the walk pose
+@@ -6755,14 +6802,23 @@
+       }
+     }
+     if (g.pdir && g.prog * per < GHOST_JUNCTION_MS) {
+-      var r = 1 - g.prog * per / GHOST_JUNCTION_MS;           // 1 -> 0 leaving the turn cell
+-      jx *= 1 - GHOST_JUNCTION_STRETCH * r; jy *= 1 + GHOST_JUNCTION_STRETCH * r;
++      /* S47: the pose is CONTINUOUS across the junction. Before, the squash ended at full and the
++       * stretch began at full in the next frame (wide-short to narrow-tall in one frame, 5.6 px
++       * against a 1.2 px walk step). Now the squash it arrived with decays over the first half of
++       * the window while the stretch rises from zero and settles, both off g.prog as before. */
++      var ju = g.prog * per / GHOST_JUNCTION_MS;               // 0 -> 1 leaving the turn cell
++      var qa = Math.min(1, ju / 0.5), qc = 1 - qa * qa * (3 - 2 * qa), r = Math.sin(Math.PI * ju);   // smoothstep, inline
++      jx *= (1 + GHOST_JUNCTION_SQUASH * qc) * (1 - GHOST_JUNCTION_STRETCH * r);
++      jy *= (1 - GHOST_JUNCTION_SQUASH * qc) * (1 + GHOST_JUNCTION_STRETCH * r);
+     }
+     if (jx !== 1 || jy !== 1) { out.stretchX = (out.stretchX || 1) * jx; out.stretchY = (out.stretchY || 1) * jy; }
+     if (g.pdir) {
+       var since = g.prog * per;
+       if (since < GHOST_LEAN_MS) {
+-        var e = 1 - easeOutBack(since / GHOST_LEAN_MS);       // 1 at the turn, through 0 with an overshoot
++        /* S47: the lean EASES IN (smoothstep over 0.28 of the lean window, 70 ms) instead of starting
++         * at full 12 deg. Inline and off GHOST_LEAN_MS alone: this function must stay self-contained. */
++        var li = Math.min(1, since / (GHOST_LEAN_MS * 0.28));
++        var e = (1 - easeOutBack(since / GHOST_LEAN_MS)) * li * li * (3 - 2 * li);
+         var v = ghostScreenDir(g, g.dir);
+         out.lean = GHOST_LEAN_DEG * Math.PI / 180 * e * v[0];
+         out.stretchX = (out.stretchX || 1) * (1 + GHOST_LEAN_STRETCH * e * Math.abs(v[0]));   // R7: composed with the junction beat
+@@ -6809,10 +6865,164 @@
+     return null;
+   }
+ 
++  /* S47 (2026-11-14, the owner after playing: "the monsters really jump to the thief, it looks bad;
++   * make the running smoother") · THE TIK AS ONE AUTHORED MOVE. PAINT ONLY. Measured before
++   * (output/motion-20261114/diag): the sprint started at 7.8x the patrol speed in one frame, the ghost
++   * popped 11-39 px onto the thief on the contact frame and snapped 27-60 px back to its catch square
++   * 180 ms later. Every value below is a draw-time offset derived from clocks the walker already keeps
++   * (play.clockMs, play.tik.atMs, play.tik.strikeAtMs, g.strikeAtMs) and from a short paint-side memory
++   * of where the walker and the thief WERE (ghostTrail / thiefTrail), which nothing that moves reads.
++   * The walker, TIK_RUN_CELLS_PER_S, the contact instant (strikeAtMs, play.hitAtMs) and TIK_STRIKE_MS
++   * are untouched.
++   *   LAUNCH   the chase reads the walker's path a little late, lag(u) = a*u*exp(-u/T) with
++   *            a = 1 - patrol/sprint: the drawn speed starts AT the patrol speed, reaches the sprint in
++   *            about 2T and pays the lag back at no more than 1.12x the sprint (gone by about 5T).
++   *   WIND-UP  over the chase's last TIK_COIL_CELLS lane squares (the time it has left, read off the
++   *            lane distance) the runner coils: wider, shorter, leaning back.
++   *   POUNCE   contact -> the thief's BODY. It leaves where the sprint left it at the sprint's
++   *            speed and only slows (motion r2: a pursuit, see tikPounce), lands on his body within
++   *            about TIK_ARRIVE_MS and then rides him. The coil and the lunge lean turn about the
++   *            body's centre, so the pose never moves the body.
++   *   RETURN   strike end -> +TIK_RETURN_MS: from the point it struck back to its own walking pose,
++   *            smoothstep; it stays drawn over the thief until their boxes part (ghostOnTop).
++   * The contact SHADOW stays on the logical square through the chase; it travels with the body only
++   * during the strike and the return, and lands back on the square with the return blend.
++   * prefers-reduced-motion: no coil or lunge pose; every position stays continuous. RG-C5: nothing
++   * here reads the stake, the meter or a win. */
++  var TIK_LAUNCH_T_MS = 70;
++  var TIK_ARRIVE_MS = 130;              // the pounce is on his body by then
++  var TIK_COIL_CELLS = 1.6;
++  var TIK_COIL = 0.10;                  // coil: 10 % wider / shorter at its peak
++  var TIK_COIL_LEAN_DEG = 8;
++  var TIK_LUNGE_STRETCH = 0.06;
++  var TIK_RETURN_MS = 380;              // at least; longer when the way back is long:
++  var TIK_RETURN_MS_PER_CELL = 300;     //   the pose it heads for keeps walking away (about 1/3 more way),
++  var TIK_RETURN_MS_MAX = 1300;         //   so peak = 1.5 x 1.35 d / T + its walk stays under 0.25 a frame
++  var TIK_RETURN_CARRY_MS = 80;         // the strike's last motion carries into the return and dies out
++  var GHOST_TRAIL_MS = 160;             // how much of the walker's past the paint keeps
++  var ghostTrail = [];                  // per ghost: { pts: [[t, x, y], ...], launch, skid, ret }
++  var thiefTrail = { pts: [] };
++  function smooth01(v) { v = v < 0 ? 0 : v > 1 ? 1 : v; return v * v * (3 - 2 * v); }
++  function trailOf(i) { return ghostTrail[i] || (ghostTrail[i] = { pts: [], launchKey: null, launchT0: 0, pounceKey: null, po: null, pv: null, pw: 0, retKey: null, ret: null, retV: null, retT0: 0, retMs: 0, last: null, lastT: 0, prev: null, prevT: 0 }); }
++  function trailPush(tr, t, x, y) {
++    var pts = tr.pts, n = pts.length;
++    if (n && t < pts[n - 1][0]) { pts.length = 0; n = 0; }       // the clock went back: a new round
++    if (n && t === pts[n - 1][0]) { pts[n - 1][1] = x; pts[n - 1][2] = y; return; }
++    pts.push([t, x, y]);
++    while (pts.length > 2 && pts[1][0] < t - GHOST_TRAIL_MS) pts.shift();
++  }
++  function trailAt(pts, t) {
++    var n = pts.length;
++    if (!n) return null;
++    if (t <= pts[0][0]) return [pts[0][1], pts[0][2]];
++    for (var j = n - 1; j > 0; j--) {
++      if (pts[j - 1][0] <= t) {
++        var a = pts[j - 1], b = pts[j], f = Math.min(1, (t - a[0]) / ((b[0] - a[0]) || 1));
++        return [a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
++      }
++    }
++    return [pts[n - 1][1], pts[n - 1][2]];
++  }
++  /** The thief's fractional square, the cell-space twin of screenPos(). */
++  function thiefCellPos() {
++    if (!play.dir || play.prog <= 0) return [play.col, play.row];
++    var n = playerNextCell(play.col, play.row, play.dir);
++    if (!n) return [play.col, play.row];
++    if (n[2]) return [play.col + play.dir[0] * play.prog, play.row + play.dir[1] * play.prog];
++    return [play.col + (n[0] - play.col) * play.prog, play.row + (n[1] - play.row) * play.prog];
++  }
++  function tikLag(u) { var a = 1 - GHOST_SPEED_CELLS_PER_S / TIK_RUN_CELLS_PER_S; return u > 0 ? a * u * Math.exp(-u / TIK_LAUNCH_T_MS) : 0; }
++
++  /** S47: the drawn chase point (cell space) — the walker's own path, read TIK lag late. */
++  function tikChaseCell(tr, k, t, p) {
++    if (tr.launchKey !== k.atMs) {
++      /* the walker's chase effectively began at the previous sample: the frame that called onTik()
++       * already moved it a full dt at the sprint */
++      var pts = tr.pts, t0 = k.atMs - 16.667;
++      for (var j = pts.length - 1; j >= 0; j--) if (pts[j][0] < k.atMs) { t0 = pts[j][0]; break; }
++      tr.launchKey = k.atMs; tr.launchT0 = t0;
++    }
++    return tikChaseAt(tr, t) || [p.x, p.y];
++  }
++  function tikChaseAt(tr, t) { return trailAt(tr.pts, t - tikLag(t - tr.launchT0)); }
++
++  /** S47 POUNCE (motion r2): the drawn BOX point, `sc` ms after contact. It flies at the thief's body
++   *  on a pursuit whose speed only falls, sigma(t) = sf + (s0 - sf) e^(-t / TIK_POUNCE_TAU_MS):
++   *  s0 = the speed the sprint was last DRAWN at, starting from where it was last drawn (the logic's
++   *  contact frame can stop or pull the walker back; the paint does not follow that), sf at least
++   *  TIK_POUNCE_FLOOR x the thief's speed and enough to arrive within TIK_ARRIVE_MS. When s0 is too slow
++   *  for that it keeps s0 if that still lands before the strike ends, and only then kicks. It steers at
++   *  his live trail on a fixed TIK_POUNCE_STEP_MS grid and, once on him, rides him. In BOX space (anchor
++   *  minus lift, in rows: kc = cell px / row px), so the strike's lift blend adds no speed of its own,
++   *  and every length is measured as drawn (ax, ay = column and row px over cell px: a row is taller
++   *  than a column is wide, so a cell-space speed would rise on screen as the path turns vertical).
++   *  Stamped once per contact; po / pv stay for the lunge. Replaces the damped spring, which overshot
++   *  and re-accelerated (verify-r1 MINOR-1). */
++  var TIK_POUNCE_TAU_MS = 45, TIK_POUNCE_STEP_MS = 2, TIK_POUNCE_FLOOR = 1.25, TIK_SH_REACH = 0.9;   // r3a
++  function tikPounce(tr, tc, sc, liftFrom, liftTo, kc, ax, ay) {
++    function len(dx, dy) { return Math.sqrt(ax * ax * dx * dx + ay * ay * dy * dy); }
++    if (tr.pounceKey !== tc) {
++      tr.pAx = ax; tr.pAy = ay;
++      var g1 = tikChaseAt(tr, tc) || [0, 0], g2 = tikChaseAt(tr, tc - 10) || g1;
++      var b1 = trailAt(thiefTrail.pts, tc) || thiefCellPos(), b2 = trailAt(thiefTrail.pts, tc - 10) || b1;
++      tr.pounceKey = tc;
++      tr.po = [g1[0] - b1[0], g1[1] - b1[1]];
++      tr.pv = [((g1[0] - g2[0]) - (b1[0] - b2[0])) / 10, ((g1[1] - g2[1]) - (b1[1] - b2[1])) / 10];
++      var t0 = tc, a0 = g1, s0 = len(g1[0] - g2[0], g1[1] - g2[1]) / 10;
++      var ldt = tr.lastT - tr.prevT;
++      if (tr.last && tr.prev && tr.lastT <= tc && tr.lastT > tc - 100 && ldt > 0) {
++        t0 = tr.lastT; a0 = tr.last;
++        s0 = len(tr.last[0] - tr.prev[0], tr.last[1] - tr.prev[1]) / ldt;
++      }
++      tr.pB = [a0[0], a0[1] - liftFrom * kc]; tr.pS = t0 - tc; tr.pT0 = tr.pS; tr.pArr = false;
++      var bt = trailAt(thiefTrail.pts, t0) || b1;
++      /* r3a (MINOR-3): floor off his walking speed even if he stood still at contact, so riding him later is never faster */
++      var vT = Math.max(len(b1[0] - b2[0], b1[1] - b2[1]) / 10, PLAYER_SPEED_CELLS_PER_S / 1000 * Math.max(ax, ay));
++      var gap = len(bt[0] - tr.pB[0], bt[1] - liftTo * kc - tr.pB[1]);
++      var TA = TIK_ARRIVE_MS + (tc - t0), TS = TIK_STRIKE_MS + (tc - t0);
++      var c = TIK_POUNCE_TAU_MS * (1 - Math.exp(-TA / TIK_POUNCE_TAU_MS));
++      var need = Math.max(TIK_POUNCE_FLOOR * vT, (gap + vT * TA - s0 * c) / (TA - c));
++      var flat = Math.max(TIK_POUNCE_FLOOR * vT, (gap + vT * TS) / TS);
++      if (need <= s0) { tr.pS0 = s0; tr.pSf = need; }                 // slows from the sprint's speed
++      else if (flat <= s0) { tr.pS0 = tr.pSf = s0; }                   // keeps it, lands before the end
++      else { tr.pS0 = tr.pSf = flat; }                                 // too slow to land: a flat kick
++    }
++    var h = TIK_POUNCE_STEP_MS;
++    while (tr.pS + h <= sc) { tikPounceStep(tr, tc, h, liftTo, kc, true); }
++    return tikPounceStep(tr, tc, sc - tr.pS, liftTo, kc, false);
++  }
++  function tikPounceStep(tr, tc, h, liftTo, kc, commit) {
++    var s = tr.pS, T = trailAt(thiefTrail.pts, tc + s + h) || thiefCellPos();
++    var tx = T[0], ty = T[1] - liftTo * kc, x = tx, y = ty, arr = tr.pArr;
++    if (!arr && h > 0) {
++      var sig = tr.pSf + (tr.pS0 - tr.pSf) * Math.exp(-(s + h / 2 - tr.pT0) / TIK_POUNCE_TAU_MS), m = sig * h;
++      var dx = tx - tr.pB[0], dy = ty - tr.pB[1], d = Math.sqrt(tr.pAx * tr.pAx * dx * dx + tr.pAy * tr.pAy * dy * dy);
++      if (d > m) { x = tr.pB[0] + dx / d * m; y = tr.pB[1] + dy / d * m; } else arr = true;
++    } else if (!arr) { x = tr.pB[0]; y = tr.pB[1]; }
++    if (commit) { tr.pB = [x, y]; tr.pS = s + h; tr.pArr = arr; }
++    return [x, y];
++  }
++  /** S47 WIND-UP: lane squares left between the chaser and the thief's square (memoised on his square). */
++  var tikDistMemo = { col: -1, row: -1, d: null };
++  function tikRemaining(g) {
++    if (tikDistMemo.col !== play.col || tikDistMemo.row !== play.row || !tikDistMemo.d) {
++      tikDistMemo = { col: play.col, row: play.row, d: laneDistances(play.col, play.row) };
++    }
++    var dd = tikDistMemo.d[g.row * B.MOVE.cols + g.col];
++    return dd < 0 ? Infinity : Math.max(0, dd - g.prog);
++  }
++
+   /** Ghost i on screen: patrol pose, or — while it is the one striking — the dive/strike/return
+    *  over the player's current position. Returns {x, y, sq, dir, squash, strike, phase}. */
+   function ghostScreen(i) {
+     var p = ghostPose(i);
++    var tr = trailOf(i), tNow = play.clockMs;
++    if (tr.lastT > tNow) {                                  // a new round: forget the old one's paint state
++      tr.retKey = null; tr.ret = null; tr.last = null; tr.prev = null; tr.lastT = 0; tr.prevT = 0; tr.pounceKey = null;
++      tr.lastS = null; tr.shKey = null;                    // r2
++    }
++    trailPush(tr, tNow, p.x, p.y);
++    var tc0 = thiefCellPos(); trailPush(thiefTrail, tNow, tc0[0], tc0[1]);
+     var xy = B.cellToScreen(p.x, p.y);
+     var sq = cellPx(Math.max(0, Math.min(B.MOVE.cols - 1, Math.round(p.x))), Math.max(0, Math.min(B.MOVE.rows - 1, Math.round(p.y))));
+     /* S46 r2 · THE THIEF'S RULE FOR THE GHOSTS (Tim, 2026-11-13): the contact shadow ON the
+@@ -6825,20 +7035,151 @@
+     var out = { x: xy[0], y: xy[1], sq: sq, dir: p.dir, squash: 0, strike: false,
+                 ground: ground, lift: GHOST_ART_LIFT_CELLS + ground };
+     ghostTurnLean(i, out);
+-    var k = play.tik;
+-    if (!k || k.ghost !== i) return out;
+-    out.chasing = true;
+-    if (k.strikeAtMs !== null) {
+-      var u = Math.min(1, (play.clockMs - k.strikeAtMs) / TIK_STRIKE_MS);
+-      out.strike = true; out.squash = Math.sin(u * Math.PI);
+-      out.ground = TIK_STRIKE_GROUND_CELLS; out.lift = TIK_STRIKE_LIFT_CELLS + TIK_STRIKE_GROUND_CELLS;
+-      var pp = screenPos(); out.x = pp[0]; out.y = pp[1];   // on the player, where the blow lands
+-    } else {
++    var k = play.tik, rm = prefersReducedMotionXL();
++    var oc = [p.x, p.y];                                   // S47: the drawn point in squares (paint only)
++    var sh = [p.x, p.y];                                   // r2: the contact shadow's point (logical outside strike/return)
++    var strikeLift = TIK_STRIKE_LIFT_CELLS + TIK_STRIKE_GROUND_CELLS;
++    if (k && k.ghost === i) {
++      out.chasing = true;
+       out.lift = GHOST_ART_LIFT_CELLS * 0.8 + ground;        // running low
++      /* S47 LAUNCH: the drawn chase point, late by tikLag (paint only) */
++      var cc = tikChaseCell(tr, k, tNow, p);
++      if (k.strikeAtMs === null) {
++        oc = cc;
++        if (!rm) {
++          /* WIND-UP, read off the time the chase has left: over its last TIK_COIL_CELLS lane squares
++           * (about 3 frames at the sprint) the runner coils, wider, shorter, leaning back. */
++          var coil = smooth01(1 - tikRemaining(play.ghosts[i]) / TIK_COIL_CELLS);
++          if (coil > 0) {
++            var dv = play.ghosts[i].dir ? play.ghosts[i].dir[0] : 0;
++            out.stretchX = (out.stretchX || 1) * (1 + TIK_COIL * coil);
++            out.stretchY = (out.stretchY || 1) * (1 - TIK_COIL * coil);
++            out.actLean = (out.actLean || 0) - TIK_COIL_LEAN_DEG * Math.PI / 180 * dv * coil;
++          }
++        }
++      } else {
++        var sc = Math.max(0, tNow - k.strikeAtMs);
++        out.strike = true;
++        var u = Math.min(1, sc / TIK_STRIKE_MS);
++        out.squash = Math.sin(u * Math.PI);
++        var E = smooth01(sc / TIK_ARRIVE_MS);
++        out.ground = ground + (TIK_STRIKE_GROUND_CELLS - ground) * E;
++        var lift0 = out.lift;
++        out.lift = out.lift + (strikeLift - out.lift) * E;
++        /* r2: the pounce flies the BOX; the anchor is the box plus this frame's lift, in rows */
++        var cs = B.cellSize(Math.max(0, Math.min(B.MOVE.cols - 1, Math.round(p.x))), Math.max(0, Math.min(B.MOVE.rows - 1, Math.round(p.y))));
++        var kc = cs[1] > 0 ? sq / cs[1] : 1;
++        var bx = tikPounce(tr, k.strikeAtMs, sc, tr.pounceKey !== k.strikeAtMs && tr.lastLift !== undefined ? tr.lastLift : lift0, strikeLift, kc,
++                           cs[0] > 0 ? cs[0] / sq : 1, cs[1] > 0 ? cs[1] / sq : 1);
++        oc = [bx[0], bx[1] + out.lift * kc];                  // the blow lands on the thief's body
++        /* r3a (MINOR-2; r2 joined the body by TIK_ARRIVE_MS and rode the return): the shadow reaches out
++         * toward the body and is home by the strike's end (sin^2, at most TIK_SH_REACH cells out), so the
++         * return and a quick re-chase never move it */
++        var sdx = oc[0] - p.x, sdy = oc[1] - p.y, sdl = Math.sqrt(sdx * sdx + sdy * sdy);
++        var sw = Math.sin(Math.PI * Math.min(1, sc / TIK_STRIKE_MS)); sw *= sw * (sdl > TIK_SH_REACH ? TIK_SH_REACH / sdl : 1);
++        sh = [p.x + sdx * sw, p.y + sdy * sw];
++        if (!rm) {
++          /* the coil releases into the lunge: stretched along the travel, leaning into it */
++          var tv = tr.pv, tvl = Math.sqrt(tv[0] * tv[0] + tv[1] * tv[1]) || 1;
++          var cr = 1 - smooth01(sc / 50), lunge = Math.sin(Math.PI * Math.min(1, sc / TIK_ARRIVE_MS));
++          out.stretchX = (out.stretchX || 1) * (1 + TIK_COIL * cr) * (1 + TIK_LUNGE_STRETCH * lunge * Math.abs(tv[0] / tvl));
++          out.stretchY = (out.stretchY || 1) * (1 - TIK_COIL * cr) * (1 + TIK_LUNGE_STRETCH * lunge * Math.abs(tv[1] / tvl));
++          out.actLean = (out.actLean || 0) + TIK_COIL_LEAN_DEG * Math.PI / 180 * (tv[0] / tvl) * (lunge - cr);
++        }
++      }
+     }
++    /* S47 RETURN: after the strike, from where it was last drawn back to its own pose: never a snap.
++     * Stamped once per strike off the last drawn point and its motion (which carries in and dies out
++     * over TIK_RETURN_CARRY_MS), then a smoothstep over a time that grows with the way back. The blend
++     * runs on its own stamped start, so a new chase that begins mid-return blends out of it too.
++     * r2: a STRIKE does not: the pounce already leaves from the last drawn point, and blending it
++     * again bent its speed (it slowed, then sped up). */
++    var striking = k && k.ghost === i && k.strikeAtMs !== null;
++    var sk = play.ghosts[i].strikeAtMs, rt0 = tNow - (sk + TIK_STRIKE_MS);
++    if (rt0 >= 0 && rt0 < TIK_RETURN_MS && !striking && tr.retKey !== sk && tr.last) {
++      tr.retKey = sk; tr.retT0 = tr.lastT;
++      tr.ret = [tr.last[0], tr.last[1]];
++      tr.retS = tr.lastS ? [tr.lastS[0], tr.lastS[1]] : [tr.last[0], tr.last[1]];
++      var vdt = tr.lastT - tr.prevT;
++      tr.retV = tr.prev && vdt > 0 && !rm ? [(tr.last[0] - tr.prev[0]) / vdt, (tr.last[1] - tr.prev[1]) / vdt] : [0, 0];
++      var rd = Math.sqrt((tr.ret[0] - oc[0]) * (tr.ret[0] - oc[0]) + (tr.ret[1] - oc[1]) * (tr.ret[1] - oc[1]));
++      tr.retMs = Math.max(TIK_RETURN_MS, Math.min(TIK_RETURN_MS_MAX, TIK_RETURN_MS_PER_CELL * rd));
++    }
++    var rt = tNow - tr.retT0;
++    if (!striking && tr.retKey !== null && tr.ret && rt >= 0 && rt < tr.retMs) {
++      var Er = smooth01(rt / tr.retMs);
++      oc = tikRetBlend(tr, tr.ret, oc, tNow);
++      /* r3a: the shadow is already home (strike end), so it stays on the logical square here */
++      out.ground = TIK_STRIKE_GROUND_CELLS + (out.ground - TIK_STRIKE_GROUND_CELLS) * Er;
++      out.lift = strikeLift + (out.lift - strikeLift) * Er;
++    }
++    if (tr.lastT !== tNow) { tr.prev = tr.last; tr.prevT = tr.lastT; }
++    tr.last = oc; tr.lastT = tNow; tr.lastS = sh; tr.lastLift = out.lift;
++    var fxy = B.cellToScreen(oc[0], oc[1]);
++    out.x = fxy[0]; out.y = fxy[1];
++    var sxy = B.cellToScreen(sh[0], sh[1]);
++    out.sx = sxy[0]; out.sy = sxy[1];                       // r2: where the contact shadow is drawn
+     return out;
+   }
+ 
++  /** S47 RETURN blend at time t: from `from` (+ the carried motion) to `to`; null outside the window. */
++  function tikRetBlend(tr, from, to, t) {
++    var rt = t - tr.retT0;
++    if (tr.retKey === null || !tr.ret || !from || rt < 0 || rt >= tr.retMs) return null;
++    var cf = TIK_RETURN_CARRY_MS * (1 - Math.exp(-rt / TIK_RETURN_CARRY_MS)), Er = smooth01(rt / tr.retMs);
++    var F0 = from[0] + tr.retV[0] * cf, F1 = from[1] + tr.retV[1] * cf;
++    return [F0 + (to[0] - F0) * Er, F1 + (to[1] - F1) * Er];
++  }
++
++  /** r2 (verify-r1 MAJOR-1) · THE STRIKER'S LAYER. ghostScreen once per paint, shared by both passes. */
++  function ghostScreenPaint(i) {
++    var tr = trailOf(i);
++    if (tr.gsSeq !== s41DispPaintSeq || !tr.gs) { tr.gsSeq = s41DispPaintSeq; tr.gs = ghostScreen(i); }
++    return tr.gs;
++  }
++  /** Over the thief while it chases and strikes, and after that until its box and his have parted:
++   *  the hand-back to the normal order happens only where the two do not overlap, so the ghost never
++   *  pops from over him to under him. Decided once per paint (both passes read the same answer). The
++   *  boxes are the drawn sprite boxes with a margin for breath, stretch and the hit squash. */
++  var GHOST_TOP_MARGIN = 1.25, GHOST_UP_MS = 100;
++  function ghostOnTop(i) {
++    var tr = trailOf(i), k = play.tik, ch = k && k.ghost === i;
++    if (tr.topSeq === s41DispPaintSeq) return !!tr.top;
++    tr.topSeq = s41DispPaintSeq; tr.topU = 1;
++    if (!ch && !tr.top) { tr.seeF = 0; return false; }
++    /* u: how far apart the two boxes are, 0 = centres together, 1 = edges just parted */
++    var g = ghostScreenPaint(i), pp = screenPos(), s = cellPx(play.col, play.row);
++    var hg = GHOST_ART_RADIUS_CELLS * g.sq * GHOST_TOP_MARGIN, ht = PLAYER_ART_RADIUS_CELLS * s * GHOST_TOP_MARGIN;
++    var dx = Math.abs(g.x - pp[0]), dy = Math.abs((g.y - g.lift * g.sq) - (pp[1] - PLAYER_ART_LIFT_CELLS * s));
++    tr.topU = Math.min(1, Math.max(dx, dy) / (hg + ht));
++    /* r3a (MINOR-1): a chaser goes over him only with the boxes apart and the chase GHOST_UP_MS old */
++    if (ch && !tr.top) tr.top = tr.topU >= 1 && play.clockMs - k.atMs >= GHOST_UP_MS;
++    else tr.top = ch || tr.topU < 1;
++    return !!tr.top;
++  }
++  /** r2 · THROUGH HIM. Held over the thief after its blow, the striker would hide him (the H2b rule:
++   *  the whole thief on screen 240 ms after the blow). So once the pounce has landed (TIK_ARRIVE_MS)
++   *  it turns see-through over his body: over GHOST_SEE_FADE_MS down to GHOST_SEE_ALPHA where the
++   *  two centres meet, back to whole toward the edge of the overlap (u = 1), so the hand-back to the
++   *  normal order still happens at full alpha and nothing pops. A new chase by the same ghost while
++   *  it is still see-through makes it whole again over GHOST_SEE_FADE_MS from the chase's start.
++   *  Paint only: reads the layer's u and the paint stamps; writes only its own trail fields. */
++  var GHOST_SEE_ALPHA = 0.4, GHOST_SEE_FADE_MS = 100, GHOST_SEE_EDGE = 0.5;
++  function ghostSeeAlpha(i) {
++    var k = play.tik, tr = trailOf(i), t = play.clockMs;
++    var near = smooth01((1 - (tr.topU === undefined ? 1 : tr.topU)) / GHOST_SEE_EDGE);
++    var f = smooth01((t - play.ghosts[i].strikeAtMs - TIK_ARRIVE_MS) / GHOST_SEE_FADE_MS) * near;
++    if (k && k.ghost === i) {
++      if (tr.seeTik !== k.atMs) { tr.seeTik = k.atMs; tr.seeF0 = tr.seeF || 0; tr.seeR0 = tr.seeF0 > 0 ? tikRemaining(play.ghosts[i]) : 0; }
++      /* r3a (MINOR-5): it also dies out with the way left, so the blow always lands whole */
++      var rr = tr.seeF0 > 0 && k.strikeAtMs === null ? (isFinite(tr.seeR0) ? tikRemaining(play.ghosts[i]) / tr.seeR0 : 1) : 0;
++      var carry = tr.seeF0 * (1 - smooth01((t - k.atMs) / GHOST_SEE_FADE_MS)) * (rr > 0 ? Math.min(1, rr) : 0);
++      f = k.strikeAtMs === null ? carry : Math.max(carry, f);
++    }
++    tr.seeF = f;
++    return 1 - (1 - GHOST_SEE_ALPHA) * f;
++  }
++
+   /** S35 · OPTION G — the walk-sheet frame ghost `i` is on. Per ghost, never shared: the constant
+    *  offset GHOST_PHASE_OFFSET_FRAMES * i takes the four off each other's phase. Pure function of
+    *  the layer's own clock and the ghost's index. */
+@@ -7052,7 +7393,7 @@
+    *  the S38 sheets and mean nothing on this art. */
+   function drawGhostS41(ctx, i, fig) {
+     var C = CS41();
+-    var g = ghostScreen(i);
++    var g = ghostScreenPaint(i);
+     var gw = play.ghosts[i];
+     var sk = C.skinFor(g.dir), skin = sk[0], flip = sk[1];
+     var cl = ghostClip(i, gw);
+@@ -7135,7 +7476,7 @@
+       ctx.fillStyle = flashG;
+       ctx.beginPath(); ctx.arc(g.x, g.y, flashR, 0, TAU); ctx.fill();
+     }
+-    if (!layersOff) s41Shadow(ctx, g.x, g.y, g.sq, GHOST_SHADOW_SIZE_FRAC);
++    if (!layersOff) s41Shadow(ctx, g.sx, g.sy, g.sq, GHOST_SHADOW_SIZE_FRAC);   // r2: on the logical square
+     /* ── NO ENGINE DEFORMATION ON THE RIGGED SET (S42 finding A3) ────────────────────────────
+      * R7's rule, which this file already states: a keyed clip carries its own deformation, so the
+      * engine's shorthand stands down while one plays. On s41 EVERY state is a keyed clip, so the
+@@ -7237,13 +7578,13 @@
+     ctx.imageSmoothingEnabled = true;
+     ctx.imageSmoothingQuality = 'high';
+     for (var i = 0; i < GHOST_COLOURS.length; i++) {
+-      var striking = !!play.tik && play.tik.ghost === i;   // the chaser is drawn over the player for the whole run
++      var striking = ghostOnTop(i);   // the chaser is drawn over the player for the whole run, and (r2) until it has left him
+       if ((layer === 'strike') !== striking) continue;
+       /* S41 · this index only, and only once its whole sheet set is in. Every other index falls
+        * through to the S38 path below, unchanged. */
+       var s41fig = s41() ? s41Figure(i) : null;
+       if (s41fig && s41Ready(s41fig)) { drawGhostS41(ctx, i, s41fig); continue; }
+-      var g = ghostScreen(i);
++      var g = ghostScreenPaint(i);
+       var ra = GHOST_ART_RADIUS_CELLS * g.sq;
+       /* R7: which sheet is playing decides how much of the ENGINE's own acting is still wanted.
+        * The keyed clips already carry the sprint's stretch and the strike's squash — doubling them
+@@ -7275,7 +7616,7 @@
+        * ellipse is centred ON the logical square (g.y) and the foot line still meets its top edge. */
+       ctx.fillStyle = 'rgba(0,0,0,' + GHOST_SHADOW_ALPHA + ')';
+       ctx.beginPath();
+-      ctx.ellipse(g.x, g.y,
++      ctx.ellipse(g.sx, g.sy,                     // r2: the shadow's own point (the logical square in the chase)
+                   PLAYER_SHADOW_RX_CELLS * g.sq * GHOST_SHADOW_SIZE_FRAC,
+                   PLAYER_SHADOW_RY_CELLS * g.sq * GHOST_SHADOW_SIZE_FRAC, 0, 0, TAU);
+       ctx.fill();
+@@ -7283,10 +7624,19 @@
+        * The shadow above is drawn before it and stays flat on the square. */
+       wsq *= (g.stretchX || 1); hsq *= (g.stretchY || 1);
+       var lean = g.lean || 0;
++      var seeA = striking ? ghostSeeAlpha(i) : 1, seeGa = ctx.globalAlpha;   // r2: see-through over the thief
++      if (seeA < 1) ctx.globalAlpha = seeGa * seeA;
+       if (lean) {
+         var by = g.y - g.lift * g.sq + ra * hsq;
+         ctx.save(); ctx.translate(g.x, by); ctx.rotate(lean); ctx.translate(-g.x, -by);
+       }
++      /* r2: the tik's coil and lunge lean turn about the body's CENTRE, so the pose never carries
++       * the body along (verify-r1 MINOR-1); the R4 turn-lean above keeps its base pivot. */
++      var act = g.actLean || 0;
++      if (act) {
++        var cyA = g.y - g.lift * g.sq;
++        ctx.save(); ctx.translate(g.x, cyA); ctx.rotate(act); ctx.translate(-g.x, -cyA);
++      }
+       var fr = cl ? cl.frame : ghostWalkFrame(i);
+       var sheet = cl ? art.ghostClip[GHOST_COLOURS[i]][cl.clip][g.dir] : art.ghost[GHOST_COLOURS[i]][g.dir];
+       var sx = (fr % PLAYER_ART_COLS) * GHOST_ART_BOX;
+@@ -7309,7 +7659,9 @@
+          * otherwise show the open eye through the lid) and inside the same lean transform. */
+         if (ghostBlinkClosed(i, play.clockMs)) drawGhostLids(ctx, i, g.dir, fr, gdx, gdy, gdw, gdh);
+       }
++      if (act) ctx.restore();
+       if (lean) ctx.restore();
++      if (seeA < 1) ctx.globalAlpha = seeGa;
+     }
+     /* S44 display-cache housekeeping. The old board scan is now harness-only: no product path
+      * assigns a scan request, and late-cell misses queue only their exact cell into the off-paint
+@@ -7322,6 +7674,124 @@
+     ctx.restore();
+   }
+ 
++  /** S47 · THE WARDEN THROUGH THE TUNNEL. hunterPos() (the logical read, unchanged) slides him off
++   *  the edge for the whole wrapped step and the next step starts at the far mouth: on screen a 925 px
++   *  jump across the plate in one frame. Drawn instead as the tunnel works: he walks OUT of mouth a
++   *  and, on the same step, IN through mouth b from beyond the edge, each copy clipped at its own
++   *  mouth's outer edge, so the two visible parts always add up to one warden and nothing is ever
++   *  drawn between the mouths. The more visible copy is drawn first. Paint only. */
++  function drawHunterTunnel(ctx, g) {
++    var sa = cellPx(g.a[0], g.a[1]), sb = cellPx(g.b[0], g.b[1]);
++    var A = B.cellToScreen(g.a[0], g.a[1]), Bm = B.cellToScreen(g.b[0], g.b[1]);
++    var d = g.d[0], big = 1e5;
++    var edgeA = A[0] + d * sa * 0.5, edgeB = Bm[0] - d * sb * 0.5;
++    var sides = [
++      { x: A[0] + d * sa * g.p, y: A[1], s: sa, keepLeftOf: d > 0, edge: edgeA },
++      { x: Bm[0] - d * sb * (1 - g.p), y: Bm[1], s: sb, keepLeftOf: d < 0, edge: edgeB },
++    ];
++    if (g.p >= 0.5) sides.reverse();
++    for (var j = 0; j < 2; j++) {
++      var c = sides[j];
++      ctx.save();
++      ctx.beginPath();
++      if (c.keepLeftOf) ctx.rect(-big, -big, c.edge + big, 2 * big);
++      else ctx.rect(c.edge, -big, big, 2 * big);
++      ctx.clip();
++      drawHunter(ctx, c.x, c.y, c.s);
++      ctx.restore();
++    }
++  }
++
++  /* r3a · PICKUP, BREATH, WARM. Paint only: logic never reads `fx`. Stamps are play.clockMs.
++   * pick[idx]: when a pellet was eaten (the board draws it swelling 1 -> 1.4 and fading, FX_PICK_MS).
++   * flare: the power pellet's cell + time (the board flares nearby path lights). lightAt: the board
++   * was refilled (pellets re-light in cell order). breathAt: a round was committed; for FX_BREATH_MS
++   * the last frame of the old round (snapshot taken at the commit event, before any new paint)
++   * dissolves into the new one under a soft dim. The commit itself is not delayed. */
++  var FX_BREATH_MS = 220, FX_BREATH_DIM = 0.2;
++  var fx = { pick: new Float64Array(COLS * ROWS).fill(-1e9), flare: null, lightAt: -1e9, breathAt: -1e9,
++             cv: null, snap: null, snapOk: false, rm: false, clock: function () { return play.clockMs; } };
++  if (B.setMarksFx) B.setMarksFx(fx);
++  function fxBreath() {
++    fx.breathAt = fx.lightAt = play.clockMs; fx.flare = null; fx.snapOk = false;
++    var c = fx.cv;
++    if (!c || !c.width || !root.document) return;
++    try {
++      var s = fx.snap || (fx.snap = root.document.createElement('canvas'));
++      if (s.width !== c.width || s.height !== c.height) { s.width = c.width; s.height = c.height; }
++      var g = s.getContext('2d');
++      g.globalCompositeOperation = 'copy'; g.drawImage(c, 0, 0); g.globalCompositeOperation = 'source-over';
++      fx.snapOk = true;
++    } catch (e) { fx.snapOk = false; }
++  }
++  function breathAge() { var d = play.clockMs - fx.breathAt; return d >= 0 && d < FX_BREATH_MS ? d : -1; }
++  function drawBreath(ctx) {
++    var d = breathAge();
++    if (d <= 0 || !ctx.canvas) return;     // d 0: a repaint at the commit instant itself shows the new round as it is
++    var u = d / FX_BREATH_MS, o = 1 - smooth01(u), v = fx.rm ? 0 : FX_BREATH_DIM * Math.sin(Math.PI * u);
++    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
++    if (fx.snapOk && fx.snap.width === ctx.canvas.width && fx.snap.height === ctx.canvas.height && o > 0.004) {
++      ctx.globalAlpha = o; ctx.drawImage(fx.snap, 0, 0);
++    }
++    if (v > 0.004) { ctx.globalAlpha = v; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); }
++    ctx.restore();
++  }
++  /* WARM (r3a hitch hunt): the first draw in a new paint state compiles a GPU pipeline, 70-160 ms in
++   * one frame (trace: r3a/BUILD-LOG). A hidden canvas does not warm the screen's pipelines, so the board
++   * calls fx.warm(ctx) on the SCREEN, between its bezel fill and the opaque plate that then covers it:
++   * each state the game first reaches mid-round is drawn once at the spawn square, one slice per idle
++   * paint, and never seen. r3d: one variant n of one step per paint, 42 paints. A single compile costs
++   * 70-195 ms here and the compiles of one frame overlap, so one draw per paint measured no better. */
++  var warmStep = 0, warmN = 0;
++  function warmSlice(g) {
++    if (warmStep > 6 || !playerArtReady()) return;
++    var cell = [SPAWN[0], SPAWN[1]], c = B.cellToScreen(cell[0], cell[1]), s = cellPx(cell[0], cell[1]), x = c[0], y = c[1], n = warmN, f;
++    var im = art.player[playerFacing()];
++    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = n & 1 ? 0.5 : 1;
++    if (warmStep < 6 && n >> 1 === 1) { g.translate(x, y); g.scale(1.1, 0.9); g.translate(-x, -y); }
++    if (warmStep < 6 && n >> 1 === 2) { g.translate(x, y); g.rotate(0.1); g.translate(-x, -y); }
++    try {
++      if (warmStep === 0) {
++        // the hunter's sheets first, at the 'high' quality he is drawn with
++        if (n === 0) { g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
++          PLAYER_ART_KEYS.forEach(function (k) { [art.hunter[k], art.loom[k], art.hunterWarm[k], art.loomWarm[k]].forEach(function (h) {
++            if (h) g.drawImage(h, 0, 0, PLAYER_ART_BOX, PLAYER_ART_BOX, x - s, y - s, 2 * s, 2 * s); }); });
++          g.imageSmoothingQuality = 'low'; }
++        drawPlayer(g, x, y, s, g.globalAlpha);
++      }
++      else if (warmStep === 1) { drawSign(g, x, y, s, [0, -1], false, cell); drawSign(g, x, y, s, [0, -1], true, cell); }
++      else if (warmStep === 2) { drawAppendixGlow(g, x, y, s); drawRope(g, x, y, s, n > 2, [0, -1], cell); }
++      else if (warmStep === 3) { for (f in HUNTER_LOOM_VISOR) drawVisorGlow(g, f, x, y - s, s, 1, 0); }
++      else if (warmStep === 4) {
++        g.lineWidth = 3; g.strokeStyle = 'rgba(255,160,60,.6)'; g.beginPath(); g.arc(x, y, s * 0.6, 0, TAU); g.stroke();
++        g.beginPath(); g.rect(x - s, y - s, s * 1.5, s * 2); g.clip(); g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(x - s, y - s, s, s);
++        if (im) g.drawImage(im, 0, 0, 64, 64, x - s * 0.5, y - s * 0.5, s, s);
++      } else if (warmStep === 5) {
++        if (im) { g.beginPath(); g.rect(x - s, y - s, 2 * s, 2 * s); g.arc(x, y, s * 0.2, 0, TAU, true); g.clip('evenodd');
++          g.drawImage(im, 0, 0, 64, 64, x - s * 0.5, y - s * 0.5, s, s);
++          g.globalCompositeOperation = 'lighter'; g.drawImage(im, 0, 0, 64, 64, x - s * 0.5, y - s * 0.5, s, s); }
++      } else {
++        /* r3d: the visor glow as the WITHDRAW draws it (drawHunter :6533): alpha < 1, 'high', the S47
++         * uniform shrink, with and without the lean, glow weight full / fading / 0 */
++        g.globalAlpha = 0.6; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
++        g.translate(x, y); g.scale(0.86, 0.86); if (n & 1) g.rotate(0.1); g.translate(-x, -y);
++        for (f in HUNTER_LOOM_VISOR) drawVisorGlow(g, f, x, y - s, s, [0.9, 0.3, 0][n >> 1], 0);
++      }
++    } catch (e) { /* a warm draw is never worth an error */ }
++    g.restore();
++    if (++warmN > 5) { warmN = 0; warmStep++; }
++  }
++  /* r3c: start WARM_AFTER_MS (wall time) after all art is in, not during load: slow warm frames there
++   * hit the 50 ms dt cap, shift the load-time clock and with it 1c's lava-flicker phase (r3c/BUILD-LOG).
++   * r3d: no round/warden guard; a round committed before the queue is empty keeps one slice per paint. */
++  var WARM_AFTER_MS = 1500, warmFrom = 0;
++  fx.warm = function (g) {
++    if (warmStep > 6) return;
++    if (!root.SwoobahXLPlay.__artReady().all) { warmFrom = 0; return; }
++    var t = performance.now(); if (!warmFrom) warmFrom = t;
++    if (t - warmFrom > WARM_AFTER_MS) warmSlice(g);
++  };
++
+   /** Everything this layer puts on the board, in one call, over the board. Paint ownership is
+    *  exception-safe: a failed canvas call cannot strand depth/deadline state across later paints. */
+   function draw(ctx) {
+@@ -7369,8 +7839,11 @@
+          * smaller than one at the bottom and a hunter that kept one size while it
+          * walked would visibly grow and shrink against the stone it is on. */
+         var hg = hunterSegment(play.hunter);
+-        drawHunter(ctx, hp[0], hp[1], cellPx(hg.a[0], hg.a[1]));
++        if (hg.wrapped) drawHunterTunnel(ctx, hg);
++        else drawHunter(ctx, hp[0], hp[1], cellPx(hg.a[0], hg.a[1]));
+       }
++      drawBreath(ctx);                                    // r3a
++      fx.cv = ctx.canvas; fx.rm = prefersReducedMotionXL();
+     } finally {
+       s41DispPaintDepth -= 1;
+       if (s41DispPaintDepth === 0) {
+@@ -7500,6 +7973,10 @@
+     /* the wiring */
+     init: init, update: update, draw: draw, animating: animating,
+     eatenMask: function () { return play.eaten; },
++    /* r3a, read-only: a warden is on screen (approach, lunge, caught, withdraw; fake and real alike) /
++     * the 220 ms round-start breath is running. No side effects. */
++    hunterBusy: function () { return !!play.hunter && play.hunter.stage !== 'caught'; },
++    breathBusy: function () { return breathAge() >= 0; },
+     hud: hud, banner: function () { return play.banner; },
+     formatUnits: formatUnits,
+     setWant: setWant, startRound: startRound, setWager: setWager,

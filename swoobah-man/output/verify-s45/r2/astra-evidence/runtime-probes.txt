@@ -1,0 +1,21 @@
+OWNERSHIP histogram.mjs {"pid":46732,"actual":"\"C:\\Program Files\\nodejs\\node.exe\" C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\serve.mjs 5197","actualMatch":true,"mixedSlashCase":true,"foreign":false,"wrongPort":false}
+OWNERSHIP _spike-hunt.mjs {"pid":46732,"actual":"\"C:\\Program Files\\nodejs\\node.exe\" C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\serve.mjs 5197","actualMatch":true,"mixedSlashCase":true,"foreign":false,"wrongPort":false}
+COMMAND C:\Program Files\nodejs\node.exe C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man\tools\s41\_probe-s41.mjs dump s38 astra-tools-r2
+EXIT tools/s41/_probe-s41.mjs ["dump","s38","astra-tools-r2"] 0
+S38 PIXELS {"freshMd5":"3162599807729f39773c3412faac84f4","baselineMd5":"3162599807729f39773c3412faac84f4","identical":true,"bytes":4678912}
+COMMAND C:\Program Files\nodejs\node.exe C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man\_qa-lavabounce.mjs --cast=s41
+EXIT _qa-lavabounce.mjs ["--cast=s41"] 0
+COMMAND C:\Program Files\nodejs\node.exe C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man\_qa-lavabounce.mjs --cast=s41 --control
+EXIT _qa-lavabounce.mjs ["--cast=s41","--control"] 0
+COMMAND C:\Program Files\nodejs\node.exe C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man\_qa-lavabounce.mjs --control
+EXIT _qa-lavabounce.mjs ["--control"] 0
+COMMAND C:\Program Files\nodejs\node.exe C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man\_qa-lavabounce.mjs --cast=s41 --control=flat
+EXIT _qa-lavabounce.mjs ["--cast=s41","--control=flat"] 0
+COMMAND C:\Program Files\nodejs\node.exe C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man\_qa-lavabounce.mjs --cast=s41 --control=fill
+EXIT _qa-lavabounce.mjs ["--cast=s41","--control=fill"] 1
+THROW-ONCE WORKING {"probe":{"calls":128,"thrown":1,"resumed":127,"clockBefore":1358.4000000000005,"clockAfter":1966.7000000000007},"visible":"visible","errors":["Uncaught Error: ASTRA_THROW_ONCE"]}
+THROW-ONCE HEAD negative control {"probe":{"calls":1,"thrown":1,"resumed":0,"clockBefore":1124.8999999999996,"clockAfter":null},"visible":"visible","errors":["Uncaught Error: ASTRA_THROW_ONCE"]}
+STOP 46732 aliveListeners []
+COMMAND C:\Program Files\nodejs\node.exe C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man\tools\s45\_probe-ticks.mjs s41 5197
+EXIT tools/s45/_probe-ticks.mjs ["s41","5197"] 0
+FINAL LISTENERS []

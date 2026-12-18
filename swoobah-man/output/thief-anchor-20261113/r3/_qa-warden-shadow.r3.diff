@@ -1,0 +1,15 @@
+--- output/thief-anchor-20261113/r3/_qa-warden-shadow.pre-r3.mjs	2026-09-08 14:08:44.955495800 +0200
++++ _qa-warden-shadow.mjs	2026-11-13 17:23:47.226228700 +0100
+@@ -265,7 +265,11 @@
+       const px = withH.x0 + i, py = withH.y0 + j, o = (j * withH.n + i) * 4;
+       const dr = withH.d[o] - bare.d[o], dg = withH.d[o + 1] - bare.d[o + 1], db = withH.d[o + 2] - bare.d[o + 2];
+       const changed = dr * dr + dg * dg + db * db > 400;
+-      const ex = (px - h.x) / (RX * s), ey = (py - (h.y + DROP * s)) / (RY * s);
++      /* S46 r3 (2026-11-13) · the ellipse is centred ON the logical point now: S46 r2 moved the
++       * contact shadow onto the warden's square and raised his body by DROP instead (js/xlplay.js
++       * drawHunter `ctx.ellipse(x, y, ...)`), so W1/W2 sample it at h.y. DROP still names his facing's
++       * foot-line drop in the report; no threshold moved. */
++      const ex = (px - h.x) / (RX * s), ey = (py - h.y) / (RY * s);
+       if (ex * ex + ey * ey > 1) continue;
+       inEll++;
+       const bright = withH.d[o] + withH.d[o + 1] + withH.d[o + 2] > bare.d[o] + bare.d[o + 1] + bare.d[o + 2] - 12;

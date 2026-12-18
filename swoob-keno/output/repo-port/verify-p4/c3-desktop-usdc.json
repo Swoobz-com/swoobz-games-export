@@ -1,0 +1,2940 @@
+{
+ "name": "desktop-usdc",
+ "vpName": "desktop",
+ "mode": "usdc",
+ "demo": "0",
+ "base": "http://127.0.0.1:5481",
+ "chromePid": 29064,
+ "readyMs": 2418,
+ "quietAfterMs": 5985,
+ "srcdocBytes": 17054,
+ "srcdocGz9": 6401,
+ "srcdocGz6": 6403,
+ "frameSandboxAttr": null,
+ "frameAllow": "autoplay; fullscreen",
+ "firstLoadReqs": [
+  {
+   "url": "http://127.0.0.1:5481/?mode=usdc&demo=0",
+   "t": 456,
+   "afterGesture": false,
+   "init": {
+    "type": "other",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/html",
+   "cache": false,
+   "encoded": 785
+  },
+  {
+   "url": "http://127.0.0.1:5481/harness.js",
+   "t": 471,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/?mode=usdc&demo=0",
+    "line": 0,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 264512
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/framework/arcade.b1.css",
+   "t": 628,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 112,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/css",
+   "cache": false,
+   "encoded": 9644
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/styles.b1.css",
+   "t": 628,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 113,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/css",
+   "cache": false,
+   "encoded": 5657
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/ui-v2/v2.b1.css",
+   "t": 628,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 114,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/css",
+   "cache": false,
+   "encoded": 7448
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/ui-s17/looks.b1.css",
+   "t": 628,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 119,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/css",
+   "cache": false,
+   "encoded": 3771
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/ui-s17/look-n.b1.css",
+   "t": 628,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 121,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/css",
+   "cache": false,
+   "encoded": 25289
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/js/keno-audio.js",
+   "t": 628,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 239,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 10143
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/ui-v2/v2.js",
+   "t": 628,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 241,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 9207
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/js/game.js",
+   "t": 628,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 242,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 11478
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/ui-s17/looks.js",
+   "t": 628,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 243,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 1818
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/ui-s17/look-n.js",
+   "t": 629,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 244,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 13193
+  },
+  {
+   "url": "http://127.0.0.1:5481/favicon.ico",
+   "t": 630,
+   "afterGesture": false,
+   "init": {
+    "type": "other",
+    "stack": []
+   },
+   "status": 204,
+   "mime": "text/plain",
+   "cache": false,
+   "encoded": 111
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art/s11/backdrop/desktop-s11.png",
+   "t": 684,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/framework/arcade.b1.css",
+    "stack": []
+   },
+   "status": 404,
+   "mime": "text/plain",
+   "cache": false,
+   "encoded": 150
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/js/math.js",
+   "t": 691,
+   "afterGesture": false,
+   "init": {
+    "type": "script",
+    "url": "http://127.0.0.1:5481/originals/keno/ui-v2/v2.js",
+    "line": 0,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 2139
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/js/round-host.js",
+   "t": 691,
+   "afterGesture": false,
+   "init": {
+    "type": "script",
+    "url": "http://127.0.0.1:5481/originals/keno/ui-v2/v2.js",
+    "line": 0,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 2215
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/framework/rank.js",
+   "t": 692,
+   "afterGesture": false,
+   "init": {
+    "type": "script",
+    "url": "http://127.0.0.1:5481/originals/keno/js/game.js",
+    "line": 0,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 957
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/framework/store.js",
+   "t": 692,
+   "afterGesture": false,
+   "init": {
+    "type": "script",
+    "url": "http://127.0.0.1:5481/originals/keno/js/game.js",
+    "line": 0,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 410
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/framework/cabinet.js",
+   "t": 692,
+   "afterGesture": false,
+   "init": {
+    "type": "script",
+    "url": "http://127.0.0.1:5481/originals/keno/js/game.js",
+    "line": 0,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 3201
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/framework/fair.js",
+   "t": 692,
+   "afterGesture": false,
+   "init": {
+    "type": "script",
+    "url": "http://127.0.0.1:5481/originals/keno/js/game.js",
+    "line": 0,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 1491
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/js/pay-disclosure.js",
+   "t": 692,
+   "afterGesture": false,
+   "init": {
+    "type": "script",
+    "url": "http://127.0.0.1:5481/originals/keno/js/game.js",
+    "line": 0,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 747
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/framework/motion.js",
+   "t": 692,
+   "afterGesture": false,
+   "init": {
+    "type": "script",
+    "url": "http://127.0.0.1:5481/originals/keno/js/game.js",
+    "line": 0,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 838
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/framework/timing.js",
+   "t": 692,
+   "afterGesture": false,
+   "init": {
+    "type": "script",
+    "url": "http://127.0.0.1:5481/originals/keno/js/game.js",
+    "line": 0,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 529
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/js/cannon.js",
+   "t": 692,
+   "afterGesture": false,
+   "init": {
+    "type": "script",
+    "url": "http://127.0.0.1:5481/originals/keno/js/game.js",
+    "line": 0,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 4301
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/js/cannon-rig.js",
+   "t": 692,
+   "afterGesture": false,
+   "init": {
+    "type": "script",
+    "url": "http://127.0.0.1:5481/originals/keno/js/game.js",
+    "line": 0,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 6025
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/js/board-fx.js",
+   "t": 692,
+   "afterGesture": false,
+   "init": {
+    "type": "script",
+    "url": "http://127.0.0.1:5481/originals/keno/js/game.js",
+    "line": 0,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 13941
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/js/chest-ceremony.js",
+   "t": 692,
+   "afterGesture": false,
+   "init": {
+    "type": "script",
+    "url": "http://127.0.0.1:5481/originals/keno/js/game.js",
+    "line": 0,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 7426
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/js/ambient.js",
+   "t": 692,
+   "afterGesture": false,
+   "init": {
+    "type": "script",
+    "url": "http://127.0.0.1:5481/originals/keno/js/game.js",
+    "line": 0,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 3527
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/js/rm.js",
+   "t": 692,
+   "afterGesture": false,
+   "init": {
+    "type": "script",
+    "url": "http://127.0.0.1:5481/originals/keno/js/game.js",
+    "line": 0,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 742
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-s17/nautilus/nau-backdrop-desktop.jpg",
+   "t": 750,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/ui-s17/look-n.b1.css",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/jpeg",
+   "cache": false,
+   "encoded": 661003
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/kit/art-s17/nautilus/nau-chart-cell.webp",
+   "t": 750,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/ui-s17/look-n.b1.css",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 8190
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/fonts/b1/rubik-wght-b1.woff2",
+   "t": 750,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/ui-s17/look-n.b1.css",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "font/woff2",
+   "cache": false,
+   "encoded": 36481
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/kit/art-s17/nautilus/nau-round.webp",
+   "t": 750,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/ui-s17/look-n.b1.css",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 19169
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/kit/art-s17/nautilus/nau-plate.webp",
+   "t": 750,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/ui-s17/look-n.b1.css",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 23577
+  },
+  {
+   "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9h4l5-4v14l-5-4H4z'/%3E%3Cpath d='M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11'/%3E%3C/svg%3E",
+   "t": 750,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/ui-s17/look-n.b1.css",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/svg+xml",
+   "cache": false,
+   "encoded": 0
+  },
+  {
+   "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9c3-3 6-3 9 0s6 3 9 0M3 15c3-3 6-3 9 0s6 3 9 0'/%3E%3C/svg%3E",
+   "t": 750,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/ui-s17/look-n.b1.css",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/svg+xml",
+   "cache": false,
+   "encoded": 0
+  },
+  {
+   "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01'/%3E%3C/svg%3E",
+   "t": 750,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/ui-s17/look-n.b1.css",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/svg+xml",
+   "cache": false,
+   "encoded": 0
+  },
+  {
+   "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v16M8 20h8M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z'/%3E%3C/svg%3E",
+   "t": 750,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/ui-s17/look-n.b1.css",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/svg+xml",
+   "cache": false,
+   "encoded": 0
+  },
+  {
+   "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.7.3-1 .9-1 1.6M12 17h.01'/%3E%3C/svg%3E",
+   "t": 750,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/ui-s17/look-n.b1.css",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/svg+xml",
+   "cache": false,
+   "encoded": 0
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/fonts/b1/lilitaone-b1.woff2",
+   "t": 751,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/styles.b1.css",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "font/woff2",
+   "cache": false,
+   "encoded": 10901
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/kit/art-s17/nautilus/nau-chart.webp",
+   "t": 751,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/ui-s17/look-n.b1.css",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 27029
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/kit/art-s17/nautilus/nau-risk-rail.webp",
+   "t": 751,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/ui-s17/look-n.b1.css",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 31491
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/kit/art-s17/nautilus/nau-fire-core.webp",
+   "t": 751,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/ui-s17/look-n.b1.css",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 8120
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/kit/art-s17/nautilus/nau-fire-wheel.webp",
+   "t": 751,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/ui-s17/look-n.b1.css",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 44581
+  },
+  {
+   "url": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M19.5 12a7.5 7.5 0 1 1-2.2-5.3' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'/><path d='M20.5 3.5v6h-6z' fill='black'/></svg>",
+   "t": 751,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/ui-s17/look-n.b1.css",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/svg+xml",
+   "cache": false,
+   "encoded": 0
+  },
+  {
+   "url": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M14 1.5 4 13.5h6.5L9 22.5l11-13h-6.6z' fill='black'/></svg>",
+   "t": 751,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/ui-s17/look-n.b1.css",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/svg+xml",
+   "cache": false,
+   "encoded": 0
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/kit/art-s17/nautilus/nau-bar.webp",
+   "t": 751,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/ui-s17/look-n.b1.css",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 12867
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/kit/art-s17/nautilus/nau-plate-on.webp",
+   "t": 764,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/ui-s17/look-n.b1.css",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 25793
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/js/s8-art-data.js",
+   "t": 768,
+   "afterGesture": false,
+   "init": {
+    "type": "script",
+    "url": "http://127.0.0.1:5481/originals/keno/js/board-fx.js",
+    "line": 0,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 2806
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/js/s13-water-masks.js",
+   "t": 768,
+   "afterGesture": false,
+   "init": {
+    "type": "script",
+    "url": "http://127.0.0.1:5481/originals/keno/js/board-fx.js",
+    "line": 0,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 371
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art/s8/crop/boat_water_shadow.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 1750
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art/s8/crop/boat_ripple.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 2164
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art/s8/crop/boat_hull.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 2840
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art/s8/crop/boat_foam.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 807
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art-s16/states/boat_rig_a.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 3600
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art/s8/crop/pick_splash_strip.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 7258
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art-s16/states/boat_wreck_strip_a.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 21311
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art/s8/crop/chest_lid_open_strip.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 27651
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art/s8/crop/chest_foam.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 1143
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art/s8/crop/chest_water_shadow.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 1842
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art/s8/crop/chest_surface_foam_strip.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 5376
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art/s8/crop/raft_a_idle.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 4388
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art/s8/crop/raft_a_break_strip.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 29783
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art/s8/crop/raft_a_foam.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 625
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art/s8/crop/raft_b_idle.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 4144
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art/s8/crop/raft_b_break_strip.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 27839
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art/s8/crop/raft_b_foam.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 481
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art/s8/crop/raft_c_idle.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 4092
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art/s8/crop/raft_c_break_strip.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 27557
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art/s8/crop/raft_c_foam.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 627
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art-s16/states/plank_a.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 2540
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art-s16/states/plank_b.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 2532
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art-s16/states/plank_c.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 2424
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art/s8/crop/boat_rig.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 2970
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art/s8/crop/boat_wreck_strip.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 19819
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art-s16/states/boat_rig_d.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 3356
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art-s16/states/boat_wreck_strip_d.webp",
+   "t": 796,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 20543
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/masks/water-layout.webp",
+   "t": 796,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 16033
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/masks/water-light-desktop.webp",
+   "t": 821,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 14091
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/kit/art-s17/kit-flag-plain.webp",
+   "t": 821,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/ui-s17/look-n.b1.css",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 7504
+  },
+  {
+   "url": "data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20376%20190%22%20preserveAspectRatio=%22none%22%3E%3Cdefs%3E%3CradialGradient%20id=%22s%22%20cx=%2250%25%22%20cy=%2250%25%22%20r=%2250%25%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%231a0a04%22%20stop-opacity=%22.72%22/%3E%3Cstop%20offset=%22.5%22%20stop-color=%22%232a1308%22%20stop-opacity=%22.46%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%232a1308%22%20stop-opacity=%220%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Cellipse%20cx=%22188%22%20cy=%2282%22%20rx=%22118%22%20ry=%2268%22%20fill=%22url%28%23s%29%22/%3E%3C/svg%3E",
+   "t": 926,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/styles.b1.css",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/svg+xml",
+   "cache": false,
+   "encoded": 0
+  },
+  {
+   "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAQAElEQVR4AdzdyY9l6VEF8KyuHrDbbmxjYwQCIRbAig0gdgiBEIIFLFiBWLBBTEKMEvzPgDFgaLd7KOIX3PM68uZ988vsTKM8/qb4Ik6ciHvzZVZ18dabN2/+qfB3hb8p/FXhzwt/Ufjrwt8W/rHA5u9r/MvCHxd+p/ArhZ8rfLPwfuGdwlt3L+j/iu+rAg3eq/GDwk8Ufr7wq4XfLPxe4Q8Kv18w/+0af6Pw6wt+q0b7f1jjnxT+rEA3etKOnn9ae87d5fcXav0zhW8XvlH4esH4rRp/svCzhV8s/FLhlwvu0Noat5+uPZp/pUa8365RDvC65u8W1IPfn6o5X79W4+8W/qigvv9Q4z8X/mUW7LOq3aeFjJm/qT1279T4XuFLhS8XfqTwbuHtwusCm7ty+qrmL+Lr1atXcgM5f1ykf1D4aIG1XOT9fu39aOHHCt8s/Hjh2wXjt2q0//Uav1qgDz3o92Gt/6vwH4V/Kxit4X9q7Tz431rbg+/V3BoXfvCY2u/TXw1AfLVRI3zw/0r5xM9oT16vGBNAECIYA2tnde+OnQscCh5YIyYgkuzYvzTIWb6fFHGif38ZreVFTMJ9UPuKrQlm4TWHc3rQgj8+FPO7dQcUHew502yaLLBObMVnpzns4YYHrRUP1EA8e2rjQQyswRmbNIA74SmntxSMc4kiYkTeHmgAgSUVh5xwaARBBGbD1mvVWHk//6/xFpA3DQiuQIqgAApDC1pFTE8SaAiCKgh95E1D9z3FKfx/lhLW/PEvDjsx+TaCfefAFge+JgeFo7sagNh4qQMOzsHaPpvY42rPmXr1k40ICGIEhS/O/SUpybvgooCcEoDjONQE7Nj3xRf2PymEIhAfPIVgbp8u8qOFfMFcqgqocIrmSVd8UHw+7EfjN9V4nxWMgfj888OOL3HdA2u1EU8d1EBBwVxdQD3AHNTIudG+u3jL4zMFk5iARgGQQEZSjNgI6pIO44RDmE3gjJ07PwxvAUX77xJBMcF8PsU0UxTwlCpS7ih6kDvRV+Gjb7n//Ksawj5oArXgezaBmM7orJCpgTpAmkGxA00AeSu4K6g4HyuuIBwLyDkwgC5mTdhpAE7SAAkoqAAIsRHAvbr24r40v/wViy4KqvieZB/gjAprT0M4DxTaPhtgZ08B+aIv/wdFqSZgA3i4ozZ8gCbjy5ma0FwT+FbkcwiYg/o40wjs1M4d8d2X44MG0BWCK2DgkqIqrqecMwXnXPFBEI3hnG3uCvYiMISXP4EivCIqpgb4TiUD5vYU3DloCOvAnqLxw19ru8QpN/u/Fhs83FEoPvjSAOCNoznorLBqoegaAMzVxb66sFFHPt37uKLz8ZFNzgUJyTq7Y8i580Bht5pAENAUmoONOy/q24CkF+GJTgtC0YbwiqmwnmxQfAXP029kY4+duUJ5WqNtf68X5xQMLvjwwRcu/Ipnbp87miu0Oig8mNvzUKqHms6cNMCHDiQpYYEYcRhoAmAHaQIBdZWiCwTmGkBAdu7Fz0sb6UATAkd4ogeKQMBAMZxpgFl8greuS0HP0mG54z7whYvYYoE5Ds74pjv9QY3UzH7uqzWu0HcZSJIDRhIHlwKFBLZGEEgATaDLfAsATWDPWdu/pF8MSXgRnQb00AS0oRHxwNxeYI+gCgLmCsXOfX64vggLHz744pNvxdNoGg7M7TljA+FntMbTuYZha+xvAQwEAIkHxwinERQ8TaABzO1pEk1wzM+zO19Ejw50CezhK3ejfeISk6hgTmwFc363+GN/EZb7fIF4CimWwvuWA74tgbn9NGMa0h3AD+z/QIE0QMgaJQmCGSckkLU5IRRawRV+NoDXEP9+R82O/UsF/vIEeeUNRwvFJiYQ1pqmrd9SvKvzXvzwCfwrZppA4cHnEzDXCJoAJ7YaBzdze+b9UwBnCg+cGyFzI0g2ozlITJEJ4vu/BgDNMIUiINsXgfFtC2/5pfByBA1vn04RdCdqJUknP+9Ho9q6/ms0gbjqpogaT6EVXOHB3J4zNmwhTWDEuxuAs2OQEBvjRBIkhoITJw1gbs/Zi/uJoMqFN2huBdfUyc1emdxFSMVvQWszOtX09l9LE9BdHVJUsXHwRgCFt8YvfIzsNQR7808k6GCiD4q6y3MeG4EhJIx5Ugil8BHKmljivIgmWJ5++UCe/BRfXvKzTwNiEhrM6WX/rB/5SuuzvlZNoC7iqteEfVziW50+rcU9W4VxySZkbgRJgTnEKWdrRDACEQzMZxO8lD8uTi7eYHJQ+PyUY885vTxJQCNr+jxq8auA/aUJoBbqoNBiB9b263j3Zc+5OkLz1QDrTYcSCpKgtTMXOYvnGYg/T3xE0wRpAE+N89x7duN4+vGUB+5y0AAgL3nInx60AbrQkRbwZLmNJhA3SHyNCtnHUf0y9reAbEhCUoHEvNomnLEnAKecg7mg5gTylEQ4I+EISthn+VPBqvhywDcNMJ9+edKAFjQyWhP15h/8BDsDqYMxyHU1A1zV2tgNYDEhKUjhfaAI7LGVLMcKHlgLaj3Fy5NDTPua4Ll+HsAdNIAm1rj4p4nty1HRaWQkJD3s0+CLQuIbAQ+josOcW+PcDWCiqCAhkJxip/B+pJifLiXNScTqooq4wL5iR8CIeJMm8LSu4K0SdHPlfOFzcGBbBjiDIuOOq8KHuz3ncp9aWdPiSb73F89jXwoNOG3BmZrj/anCmSi6pFJ4xQcNoPAaILDHnnOC8EE0o7UARmtP0RRRQ9gjpvMu1rGMnCvSgr5Xe0ZxIfM5mrd/98r+2BfO4B5+GgBfMLcnt+hFA3Ni0sLZsRiPfY4D4INXYJ39jPb6DSAJ0AAgsTSCYqfwfr3o987W9tlypgDEAeIR0b5knSm4p8j3UdAQEdS5J7cL5UKgaAPxawSxgG++UiRze9C+yx/79s9frbe+cAa27sU3v8Cf8xatHMgdCGwv+dbR038tHwQFxgNwwk1dwdwem6DtJBwDCSk+zAbwBkjxNQBoAjYcE4ZgAZ8JYiSowii8BtAM5oR1xzkokmZo1EV+gT9gqxB8ucsP8An+RBLM7bNh6x7/fDz4MXQ0RWKxdcfdwNo5EelFK7kDIa/+fX/le+0XHoAjXngCrp+Uc/s13MkD2pYoJgyBMaybQMHTBH7NaK4x2LlPNMUB8/h1Jqg9BVEYRQJzjUBkAgM7d41gj082ua/A7vsbL/7ig78A8bUKYgyc+TNxMdzjgz/QaDvUPV8EgcQWF9wzuseOiHQiMFjLEZw/B+CEG57qA2pqD085gnz77wTadOgCMHYJ5ucARVf8wNq3Anc4I5ZCAcHs8Q3mhFSMFFCBFFKRwJm7gbUGgXlH0RUc/F18+EYpH1g70wxsxeCDXxySfF3pL9wmnOPPFsydM4649DKXGzj7QrF8G8AFcJt1VEt1ciYXOTb8D+IOJAUMwSXwqtcIeQtogPkHDs4F5CtNYIxwfDsXh6AKqygawJMK5mAfUnBz56CYirqF9ZkGALbO+OZTE4QbvsTAC8ztAe64GsFe8pBLYM/d5wJ8cEsd1U/t1EhDOMM1OfV/GGJjfVEDgEtx4mnXBD4DaAAwz7cCfoirwGBOOPsCgziCK4SCKIwC7YMCBmw0gjvu5qkWJ+DX20TjsHPHfaM998IND/xA8QPrIDbO5IH/RPaMzwX40Vr91E7xNYG5xpCLvLrBkyjyuegyQ+AkTcCRYnv1K7wGAHMB2HKuGEQGc3t88wf823OmiAqjsIqkWIG1fYVko7AKjDy+/IgZfhK0th//7rjLD5jb44cA8mcLfBqDeWbPOcgFMjc+J+BGA1rTRt3Ux0gfXOUm/9cmgYNc5gA4ARcJzIk3gSbItwJNYO3MHQVSfMU1KjQBnfGDlJFf+4iwUxhPaGDNh/s44ucOHjjkbRQeRsDFuTjycZ8fjQSaQAwxneHLPy5iQOZGsAf8zdH82WD5HIAPnvSmgbpoALC2L1+6v2NCBOM6UYZAdAUD4nOUNwHBNYBRQQRAgHMCEz5Pm/3pAzH+7ImDNBs8wNy+c7aKqrjeOOL5my/gr2kH/ro24MTWPfflh4fCpwE0mD1cnYO4IHZG8xeDpQloqW6gJnRQN6M9ucr7bRMNYGEuUZfXUAgXialonCl4ikFwc43Bhi/iaoAI7Unj3zkiCsqeH6M1v2Buz5lC8i0GKPqEPZh75vY0Cl9iKihO+OxrAjY4GmlgvgXnW/vPZQ93+LQIrRvA2pl69BtA8TWBja3EGEOaQCOsmyBiK5YCsuEvbwGNYG6vON0piCZIkRUYFGyCX8geGzFAc7g/YR9ib3SHjcTFlqsm8DYw4qYx6KBxpwbyBvdgnm2t7X3hWL0FaK1e9FYbOqiPXPoNIHmFIYCRCHecTFRWhACXOeWIQ4UgcgplLSBbPgk8hRaj3N1rAkXjQ8EgvsztO+dXIT3R4kpInCBrZ2zccTdwF2eJpwnyJsDRHr7yZ4NjIJfsZczZep39L3rEGdRL3vShjdEe3t0Akn6Q/PgVaSeiGWrCIXgbaALiE1txCJ2CTbE1mAaACJ0mQCTk3AG+MvINIS4ee7HdnQgn5+wk6q5GCPh1Xqnchdd8E9ABN+IEbM3XY/bsPzuMekUXmgQ0sN+/B5CwxDUCeALs9e/NNUKwZKkBgPgKwWmE1gCgGRSNDX8Re90ERESEH+ALFM8IyDrjC9iL749f+y9gSLaQfSM7d9zHQ+HTWLg6Ezu80gS+TdFC/nizgSX1FzfQKXrQka5AFxrtGoAQEockPwVYi8AxcEJMTgnrSUsDENw+O43l6Y/Q5okV34gCnxP2QMHvYV2OaoI+r30x+cAtieOHk2bQFM7ElrvGDPY1Adty/XK+6FFsaUE/+Sq8mhjp0/9AhEIrECGMKYxGAOcBEaD89n9AyjlHnHNMXE9/msBaMHf4VXhCGwktnhjOYfrtYkoicHgKhr3E8ZtNgJNmwNe5+LjM5rTG15ncw22Gl/tcP9c5nvIEdVIPoEn/YZDkJKsBJG7M2ggKBRFkisLxFJnAeRMY87S5w7cGgMSKXzxuKqJGKIdrfoqPo3GrCTRCGlTucg43Ygbl+sV84UwHDQCKb3yjKBKUqIKA5BUoY+bOFJCtO+5GmDjXWQruVetNAOZrofkGPuOPL7ipqic0Ac74ywkfDQD4yVeD4kXEfbgp51s4i48lf7zlCIovZw1w7w2Q5P1o5FemfnduBHP7EYYtYYhGHPEE4ZRzT5fCawBvAWuB2brnfgROA6Sh2PB3a+CXN5UmxSlvAtzEwwUveWp8PPHFKfeJCNbuvBTgK381CroBCC9JSSu0P4zxR6mw9WfsGoItoQiWJhCAMMT0xBNY8TWBZrCHgHieLOJCfNgnNEEzml+N8RTgiAOOswnM7YlFC7zkh6f87LsHxJMnX+DsWWOVP+7B7luAhBXVn8ApfP4tvPx7eEbQEP7CBTtvhClSisY5MYnqCdMEYG6fWERVeAIbouVQLwAAEABJREFUiW6PD2BzUwwR8FNIb6pwxM08/PAJL3zcUXjn7sKu+Ivvm/J9JGc4ywV/4+6nAIX0ZM/i+4cQQeEzmqcJvCm2mkAQAYhFVOJqAG8Ba0ISlcCB4s83wKPkvxQq/PDY1wQtzkLCnK18AvnZ5wsW0xcxhC/+/XsARUgDKKonPNAQYN+43l+/CRSRCoIQjcC+FWgCDWBOROdsPWkwG0Bz8PEoGE1AAFzCET/A0bcrZ3IwsrFntJ4NcBHP/HJta7zI4fFLNIdpuWuAfAvwFvBUg6aw7zUN5vac+ayg+GDu24dzzaSYgkRgwmmAwJqACs02sAZ3nwL44aGgOCm8BgisvbECNhpAU7hHTDiLawpel+QKHoQJf2HV34w2Oi/Tm3zxNUH3/rMAxVVYMFdEhpKTrKSBUERzxsanZA0DmsLafY7ZuE8o94hHUE1AUHvxdS/5m6R6xMnyFmA1OeKFX75dmQPezuRAB5rgDv2HZhwdw6rwydnbbws0ZNNN4O4x/4fOx311ie+OK4iiWTjgR9Ek60nwCd6fzOXP160JQgTO3PX0awBjmogv5wRmSzgiBmkA8diB+ZNhaQL8FBJHnOQtP4UHc3sgBzb0ccddOMp5KYAc6U0betMOvDnpBubgAQN27E9uhANkEps/ceE9mwIZJSNBSSu0ov97OfTPnIO5v3mjITwlRHEHSeQ1ACQBPuv6HbEITEAN4J65PffZAIGMT4Y9TYAbjmAOdMF3Fv8knqvi04reNPLG9OB4g/o2GtijI00Vib179OxGOCnwYrTEdxf4EZtv6AawSXwJKpDiKr5iK7riB9bgnB17BeYjjiWGuD1BFZlwRIQpqLvO0c1o/pQQN8AzoEeQPXwh9gd5DvE9dfSgC31SdB+u88E6P135sG1fQ2gGhXJPI/Bz8ueDEV8d3OeHPw2GRzeAQ0kpjoIqrD/MUWR/vy6jeWDPm8C3CU8KQSTIeSAgwprLuRgRVKyI6ixCZp4x+08xJqZxDdzn3kE+hIcyoi3QwgNCeIX14VnhFd3vXCbsOdMI7DRLF6v88UNT6LfBEqeOPv+yB7UjNrin+PxoKqM69V8JK7t+TXsyNYCiaoLAt4M5t9YgGsDoe6W7BNIEEg2skRXDOSEV3gj2AjZgbdwLyU3sNTzvQKO6kdEcF8A1sAbnh0B4uROfHim+p1uBA4W2p9hgnj1ze5pG4RRNIaOrGLtGiCZFSg7OEt8dRecDD+CrfwqQTJ5MT7Mm8DkgsLYP5vbXTWKPD4ElzLmkBQ5ZZ1D8dl9iTzhgA+Y7JDnjbnOZ2JtYts8dxCQaEM7IRwpvnFz7j6sZBOFQa3f5kDstCK6IijmLaj860Y1e1u4oVu64Z+5t4I5ztvyLA2IG1s745M8d/nJfMzjv/48hkvJUeooDxTb3ql7DvnNF1wjgLWCPHyQERhIQtRYQMWBDcCi9tr8iqHHbYnuXPWyffr672OCAD+AWWDNWeHmBOb3s74N7fMhZ/sQnvCKCeQrAB780jq7m4uAVHylemsCaD/6jL9vAnsKzYSumu+b22OHYfxaAgKdX4EnC2r5zhAJr+84VXSNoAKP7BFJsJBAEZKxBcOcISBIIAfvmOXN+KtZ/pc2HJ9i9Msvp9KVweOEXbnJJvnI2twd1/fOvpZn4AH7kSmziK7wCaAb+XaQfzXxL9e00n6t8W/VQeduKiaM7fCkgP4E1OKMzmIO4MG3VgS8+5fCgARQUFFLwmXBfKOZGzeCcHXuJgLl9AQgQQhIHayScEZlY5bK/3DExbsFZsHW+3uNbjEOIjYIBccDcmVzlE8gb7IdLN1otxHfHfTnKVwFAkeTOr/t08rlK0X2w9pNV4KcvexqBjUZQB76nX4VNY31Q8ddz63y7mfHxxB+P/idiOFdIgcBcd0qaEfT3Oz83QwXjANxlKyF3NYH77hAeYcEnCGOfGMiUu7s5mk84h/XeXGdOJBCbf1AQDbeG/QmcYuOemMlPTvSwlrezxvLki5+YfHgC5az4oPjO+aCR4qb4Kbii24PMvRm8IbxhcaArbvzxnyIrNPjwCD5gWjtnJzfx8ZQDP/LYvQE4TwEVE1GGjDrR+T8HmsBdcF8wYii4bgViWE9CXM847p0DBQcJgqKKSySFEG+CIFk7X8NdfnCSB200uflOuCb95k14iq8w8uJPDLka7fHnvuIrqMIqtFEz2PO0GwP7E/m2gIvw8pSjGLRV8MBafOd44ameOIC5XPoNwKGiIacJzO3F6M1ScEF3WPaI1I7qwB13wdy+4EggoxsRI35ERqyu7r6sgaDGfci5EcQhCL/izSKIKXbEMZ9wDjji5r6C4a/4IJ8IJ+cQxi/xE5sPRTEqvnN36avIKapCK6qnm+5AOyPYd84O3HPfvnM+8cBVbLFwN1rbd66Ocgisdzkg54BDQBIJzgmwM+RpjSNNwIcryBAjIiuOYonNf8CWoMfgHkhwFl7i4hBfLFDoFD6jV+Qazti6yw//8ld4+hincOGIg1zcIb74Gokfa+fu0VXxFFExze3RnG9gRzOjtbhqwUbR3XEfzDUHH+xyD2f3re27y8Z9c37Z0Br6r4TZjJGA1hx0YZYiM97Ecs7pDMwPAvaIpQkUnkCEUTj7YrhrjH/7+6AwQFg+iM83n3wTXgEUP7AHOTePjaIrPrB3xqf4NKAFmE+ezsMh8d3l14iPc/kTXsFSeIWzRx9+2fANdDAGztnRMzXiSxME/IJ94N9oL3CXD/7D3djfAhwwQMpcUAQY5xNuinNodEcy7oe00b6ipWCEEZx/Z2DOt/2M5oH7gfvx5clLYxE+sOdMMdnmLn/m9pyxUSz2YO0MB7zkAub2tu67J67iA398uEPTFERRPIk01lS0YtPfYj1IKzgLcHCHP7XiU3E1QT5LGMEHSMjnC7Zi8oU/bjSgef87gRzGsUCISRZc2P3cvHzitX8PiNcGh+7yofCCgrk952XWX+ZsATHrPqj/EbOG/snAHNlgXXxiK0BgrbDs+SQaDsnPCPacic9OnEBse3iBNTgXn/889d4qiu7tYcTDuXtiKLjCKwKd7YnrfPeftXG+BboW2rbOcaUjPeUQ3xohxTaCxrDPhj0f+Cs+0Mde/7+MQQwQE0TyFa//vqCEGWfcNQODDbjLB6KSRZRvIyKJ4ZwdEuAed0iCmBnNxUecuMT3pCo2wcHcmTv8iSUu4QlBEIg45vZncdzBz318+EpsvsUFscX01Ct8oBnYucsX8ePfnB7xL4Z8T0I1AZ/gHt3oJ8ZH5YC2yVW+IJ598dyTB25Ax7r2//91tgOGnHEcY0aMA2tFAHe6EXgJViQRFJxv5BAyEkEs5+JJSMy4MRIexAExAZcUQMEVwWjPubv8ikMEBVZoRQevx4zmgT12ioUvH3zxybcYIJ6ie9IV3ecG8DnCPlv35B0OeJgn56183TkK+kIZ0osfwFU8/iH62qMvWxrSTuMarZ2x/76FSzbK912SZizpwBo40AzudRNsfFsQFDkk+CaABgACCyweOzEVO+A3wAXEIy7goxAQPuzF41cMoqf4RoW1B+ZgX9EVH8ztuY83PuJ5qhVXwRVawf0E4RctRnvO2crFXfmKIZ45DRQq+bLjvz9fbejnfC80wQI582mkZ2Btnw/64UYrUD/7+KhF/z+OtLBJaEaSTpdLUPLW9hWAQ444J34nwgFiNQqOBEKK0oFqnxjm4jmvrf42wwfwF+AC4oiHl9iBtTNCJo7iET3iWyemuAoB5vaBjTuK7549ReRXDHkrtIL7c/rAWjM4x08u7vHHj5Ev+eNHEzb8yjWw3vcgsT8IegdlmBhGfmlJI3nQDU9x8YkO/f83kDFDT5WEFF3SSdaYhDWDRuDUHUE47SSKRL6QEEixiUB0MLcn5iwwcvytIQ7ygJ/RHjs+NBKfBA8In1iKIt4W3IsQ7HPPHb7Fkq/c/fcQAT0U35OPh5z5El8zgbk9GtCCPzrRaw37zncPEodXgC8+6UurwBoXWuAG/WMg8RVV8VN4f0MlCec/CpG4c6JInkAEkJCgMwGBFIcABBWM2Ob22buLHD+BdZA9hQ/s4StBfvhUOCC6QtoTR6Lis8Nnwh44Z4cfuGtNf3GmJjN/fOTtvjuK7skHXPhyxg+uxJcvn/Izgj1nfLFbP0junwt++ONbrKkZDWgTfv3fBUhGURVXt0tUA6zH7LFhr2kEEEhAgUNWICAyQRPUSBi27omtmSb4heyZw0yED0koOMFBIeyJJ+6+n697v4jiB3y5gxuY25eTmJoA8LFWMOdsxVX0wBoH8StEf6aSJ53kKo8Je840A790uaYJ3Ae++OQbcLCPt3yN/RDaVMy89r3aQMIg6XmuSYCNfckIICBfIPGAEAISlWDEsXaOoPv8iG+cSHwcCMVeUfjka118e3w7T5HF2YTvnXVACHAHx4AfAoknN5AbW3EUWtF9dvAB0tye/Phyl+i0wV0O8pEn0M9oz5nGYuuOmP33ForfOV9igvv80ItPY/jHn1ycfdkECVAMRFzmJMaccuACO8RnAhJ0xoY/9kAsIAjRiAPm9sUQj0/+NFYgBmiICMR/fKX4xvhUtKO/XElSxo0m4EMTGEE8MBdHkRVb0QNr+8mLBjSUG03lkPy8Peeb1Dp5Rkd3+TjYBPgH4ycJ9+hKKzUJ+LTv3Bw38d63gSRDBnwmUd9TQXL2UjQXFQ1xSIF0Gh988gPuREACzde0c2TE54cYE/bEQVZC7BVH0XEC/vhVoC4+owsweYrBZyB3MWmRJ17xzX3vx8EdYeVPBxrRRQ6aWl4pfL61Zu1Mg2gUWqgFXeh4chNU8LavMRz4oZ0RJz6NuAF+3QAuEEDCEpKcX5L4iwpgbo8AEvV0c8qBAiFuLpgg/CHDjt91AxCTaIrGzj1+iEAMIJo1v2LxhZ+7Cg982ONHnMr9oi93A77kyC8ovjjiyp8+YG6PjfzkIXe54EwT/OUSyAk0BbAxsgNzOqyb4OBnguXppw/QHg+Fphs+kLnCA44dB3EJS0ZHK7Y/SMh/CJJRI/iFieQlLRinHCFt5Niep5VfNipCXMK6R0zFA/OIhyQ/RCAGWNvny3327oE5f7jzcfR7PiIHgCM/IBa/ii/GhH1g5w5uBJe3/HGWg0IrvNHavnOFYU8jY+7RT0OAeWzZKepmEyzFlxYe7NiLwS/tYM75Bfts+6cA3ewJV3yFVnTjGhpDE7AngqAcISxBI+cItPNipgkIRVRCElUB+TAqpDO+3NOVfBkRt++cHfvc4weHLsTyvbzCXfWFJ3/i8R3Y4xgXmELLH1ecNa2CBwpPEzb04INP3D1wRpqIy6d8+XLHGC2diXuvCVbFdy4GDcVzF/i05yxgqy7y6j8MSvEVWBMoMtgPrANvCsWQDGcCIk0ExK11N+ICSVww9gopeYX04ckbxZoQ7NwJUXcVwx3x3GEb4fi89skXExQB+BQTV7DGAydiEjW5eloVeYRtwyAAABAASURBVBY+T70ztnTgH2e50o7GgbW8kr849KOj++YKSBdadxMsxcfLnjNx8GPvHljzx05u8hIHouf3OAgZxUYIUQYBgvacsQHFUwwCCSIgYQB5wZHinwCTgHv88cEXv2LYRw5R4pvbc8YeH81gX9xrPvThtAV+xQ/wloN85KbgnnCF9mFuwp5zduzdkwf+8vSA+Zu/3rCBt6wHixZyE4+eCklHuvI1m4DfQPHZs2ErNpjTnz/Nh4MYtBYPuu4cIeeQEcFdAEIDYvadKwQnYM5OEMEEFTzEkUZODGITlyD88cWH2MgYw8GZYvNvz5g98RSHLz5vCXkA34lhTWQCy20W36d40AT2PfVyl7N78sSf0Aqt+BP2QGPIX57yc5cPMWkK5jTGhZ5GNjTWLGzw8xY2sqcNf3TGQew0nrnY3+VMYAVmrOBAgAl7EkphOJWcwjjzmkGGAEgYEbOHrHOJaQBxxBOXH8kjmEawB/aNieOe+wp0q1c/kQL8gP/kbo27POSkyF75nnZFN7fnjA1fONIFf8UFYhvlaV9eYC5vsHZPnvwoOA0V16io79aBOM6M9sSmubdPuNBcDvyJqfD/WnfBHJ+OqQEUVhHBJUkHxAD7EkNOE3CsMIqomM4ERRQhXWhEEFlxKn7/R6hsxeSHDyJMEMLa6FwM9vjhctNX//IBUr74GeUKeBrt40/w5DeL4klkw15OeBNdwQP5JBfasQus5egc6ClXPmmXmPQUl6b2zBVe0TWiBqA7nu7STFwcPPGg8LjZF3P3x8GflhAtbI39dGUsT0QBYiCWJuAAYaNgbIgRYsghjbBEiFju7uJHokSIAPwAn0BIa3ZiuqcB+HgM4M8/KCbI12hPTDmAt4K1M7nLAV9PFcEDa/szDz4DecFaBznLVywFpSktFZiuoPCKPt9E7DyIeE1OeCh6uIgnRv8U0AWXzRY0Qu1PcZCXNCcSA3OJlGn/O/whizBSktAchONLcvGDCH9gzhfyYG5fQopwkKvgVwAvECf85AS44mAEnPDTqIT1VHm68pRpAPvO5TR98D8Rv3zKN7DGQ0E9RLRcF35+K3LuQePbXXURH8zxnVz4/uytpcAHdRs2nLu4FkEAziWjaydhxLaaIL74cy8gFl+SALHYsFegg1wvORz58S8WLniIj8uEAslXgRVe0X1fNSq8PU8awd3nh7/mX7F2b9riKp79GZN/EFPubBSWhp56T7zC+/AJ5vY9ZOXyzh33xcfTfPLARTxx+z8Nc+koijgi4CIHEkNSoHSZQM50re9Tio+cUQJI5k0gJn+QubsISoJ/oz0xY8f2McC/OICD+PIjoByNWRNWkRVb0cHcq9YZW1rc479ouONuDbUhtjwT130xxeOjTPrNSkff7xUeUnxa05wPd9wFc3nw4Uxu/RYVFzytnJ8EF8oQWY445FwQwTSB0R4bXetbQV5byKcJnCEsPvjWAOV+9xkhpMUR726Jz+axgLdYKURyk5eiWCssWCu2vAN7bHDng6+d4PtIL3mxlau7NOSHP7H4ok/erL73awQjXemJu3vugPvW7vLtvLlMHsSf61PnHCLLOYIEihjmkpiEvQVAM2gKiSAN3ggQLtO3GNZN/lRyl9gtRXBVPHHlQET5BHK1L28wB0KDuX33+XkguAAH4I67/IilkGBun0beojRUeA8UDWntDr7sje4c5cLhAT4Pj4ZQioKUwIIRSRMAEoLzr9gKr1tnEyDvTEIawBtBwIhgBHHsPwXEguRFyORltJYXLkQHc3dwDazPemMd0FXMDyuIkdY17b9MG81wwFcDqkOAp32c9jaiAnF4FhaykuRcEMQQVHyvQ6O1M4X1PUrx89rSDJpCJzvTBOzwmH75twZnTwGx8JYTUTWzfNYNgK+nL4WYWu4V/FACe3QVX+yArrjhSB+FxhMU32gv5/LZG3aS3mu0dbAiK6DAyBJrNgGSRPLEawKfYtMIaQJvAjb4IOyOMTjradrie8reyElcAsqJ4MSXk9Gec3zxTgNrBk0hh/5Dm1Nirm0GBxps6YoHjXGht6IDXjCbA8+D2iG75nDuGlFihSxiSPqUjCgB2RDME+/p9+kVNIIm0BwEDB/Eg3P5XGW/UQDiykkuQHS5evV6c2kA/DWDHNIE829Jn8Vp4UAzuiooDmLT1E8a4MdQOuPmnB1794B+R+NG8KOGWwYLUUeCCY4EMkghhzDi9tgQKE2g+N4GGsIeMYlH2Pg0fhHAlYjJSRPLQ05ySz6aOg2w2QRXkl9zEF/x/cgJmgAvfDQle9xPDntVA4iyNIGggiOhCSKYBgDE7bGJaL4dKL7RJ1pCOsNJE4AQT46NnLxaPfnElosmsIebplb8QCPLQzOf83f6+Nph4WBNW7qKhwM9FR80A04aQLPSjH6B9cE3EUNBrsJCFlEFnmSJpUuRNpeAc3EJFdGM8xWKOFzF6waX5UNYTU1khZcH0TW0fTzXuVhrAnne8vNAONBT8QEfzUF/8cTVlN2ApYE9HGv68Mvhw90LdjaaAFkFRxBR0AzEc0ZcxBCeQBycBRcwuu7Kkg8nhE0TKHqaQF7WzujoDeZbGWjop2gCjTD1pJu4QRqhm3D5m0Ry2gHx3eJGE4UliiddoSOYBshraxJn547w+EgisO4m2CLvwmNiaQINgB+ennhNTXSQmxyd4zybwFwhNHfncUkO8lt4iEFXHDSe2OFg7Uwcb1INCOaaYC8HF8S4CRaifE2yBEJU0TWB35tDmsGTRFSJuYcTwkBUa03A75NjyWk2gdctvnLCXSHs4UZshfcWAPOnaAJ86Dc5aAA42ATEdelmWATjTzF1JWKagFC+BSj8+o9ONYck2Cu2wmsAwNFev8Y4nvBUTcyzW82XnDQBft4ECo6vnDSCJ1CeQiq44vtgCzdrAs4L4SEeXfEAc/zopegncbj4U2oR2fu1COZ8kiUSwRRbE3gL+CNUzWBNSMK6o/CeJjCXlCboT7Sj4Nl31qizzqnGzYZB6hIsOeFG5Cm+nHCXnzOcZgEUwlouGtt553Euj8HBw5VGFFcDgCZwJo7G04CBt4Hm3PGgETI3FSpJDbIRDWEEEfXq9O1A4TWCUWNIhr0EEIU0AK6g0EY2ARvI2simc5NoeF0zjpyIPPPRBCA/Z+IrgOL7RZfRWj7OcLtlE9BUfGM40ENM8fOjNh73mhGRJlQimV+jz4O7QzBF9XRM0Tw1iu7bAlgjzw4XYgWSwRPMwZmOltCEPWfAHm7WCEtOiozn+k2gCHJwjqOnzhOoCOZ42sdJjg80O2Vj4TA19eb08GgAsHYulrji53cumkBjtE5IMGpC1QQ3EyqJDLJEIZommMIpPEQ8Np5yBSQYohP2JAWSicCSBGv7kmQrP5Br5xdul45LTsln5iIHhbDHvRxwwQk383C6is/CQZHpJZ7GU3wcjGmCcPAW0ASAC/3eRYJQjDQBEP+i15OMt4As1BnChEsTIIk40ZA2lxAOOBELv4CAEVMifpXszxQm7Pk1syTZu8vXTZugcvElH3wVIDkogLkc6at5w9nYwtflq/ksmtIzHOhHRxyM9MVR/rTQBLShnXn/+wAOQorhPWLeCkX2Jl8LYYQAaSIRD1Ewt68B8FA8/BQTYcQVWMH9lagtOGMD7N2Vn2bis5v82rxGLgqQPFIA4pvLRUx5KD4u8rGmdXPZEvfMPXriQENxNYC3Kh72nIuHgwaINl/VoYRFiki6FWHEnCnEzd8GlRxChAPEQfHBnri44EQ0pBV2XXB7knGu2GA+YY8Pvh67CYjt6Se8UT5ylQuNFQBwsUdrOvdPLqXL2V+jEcXRcDjMJtAM9pxrAjxoQrevCW6iCSYxhmkCNo/RBJJVbEA8sBaTQDgppkKn+Ob2cJZMniacCWq0R2T3FZ+tub2nagINoBDySkPjAJM3nZ1f/PlkNAHtPEwKLr7iexMY7dE8umqCDwhtEkFDjkiERI4NuHwzLKT505mIB/bEQ5RQ+GnSyRE/3NyVsCeN2JI0j+hy0Az8yA2s+dYs4lwsPKKw5IKLHPDBQwFwwodZuOAAsxmbB6NLcYCD4msCbyW8hJA7TboBPB3EJbJ5yBEJaUJf1aEi7gHRcmQO1mKKTyREcTLaw0WBCSwxP0r6nUJgbd+5YrCXR3zxownsEaLFv/YzQZHGXQPgpuiKD0QPD/zFB3w0Mh7yxfOqZtzTBAqvCfzuxRyfonsn7pckj4zCawIwt0ckhImEINurCIp6BC1C2YglpthgTWBCKqxk/O7AL5D8JnEN+841goTd5Y/ghAdzItgXt8Je/rUSfzaB+HhzLp644oO5PRzkeCsesxHFV3igh3HHR1AkPGEKnwawRvBBA1QWt2wCCQe4gHWFuVO0JJIkFN6TrsApen6TaA9ybszbwJPIH6HlpLnBXIPZv0VeYoAGAEJ7Gxjty09M2gLtrXFwltzlfy3Ew0F8+Su8NwF4iJz1/+NIwT3xGiDwwQnBtUhINrFrX5nLfQnzqQB4GK2RRxxRRfc0K65iB9b2FZmN7gbzIGeSJoKGEofwcjMqQOLeugkUXh7EFlu+nngxxQbrXfwS92oO421ER7FxkD89Aw9V//1ygiOkCRQevAGsEXRGtJBkL5Hiev6XwkPd5IdPvokQ2EcaUQVU6DztRmuFV2QF19lsJSgpsLbvfNoRgihiyk0TyE9sXC7Oq/LJF/+BooN87PEvjpgBLvbk/SpOrh1HEyS+3GlEF6N1/1vBYiFBEEVP8fMGIA5MkhLpTlXMLXAazPPac1eyIC4hxFYMcZwj56n1Gs8Tb1R4TeFMkRXbU0bgwBqcSZSdpMHcWdG4EztxcbCWY+fF4EooOPHBHOQmhlhyNYI9ejiHK0PvrosJONCHrnShg7EbgIGgCBFE4UFBrKc4SAL7g6ii++VGo+jE1l2QNL/8i5N4OJT5HXKeXA3giTcqvCcaeYVVSEmBBOURWNtnw5c7aQB3neEhHg6Az64QxR9nXG4F/kBccSbsObtVrLUfeoC8abKDwA6MsygEAaIQyVkIszXPaH4K+AA+QeHnG0c8fpBUMA2QJ95cARVPF7PBu/8LHK+7NUoBzcBGsprA3enDuXi4iG2Uq71bFIOPNWi2hbXdLX/xJs+S496Havq1jsg4BHMFIgIxwBzsr2Ef2BFwC84gZ4ruafdtxmcNMLfHF7KK5RXvaQdzDWFfMZFX2C4+4lvQELXPH1t33NcEfBn5KpPdtwIccZAnLS79VpBi8qGZJuzlPCMOc5618ZagRUCTniMkSAggS4B9IFAKqmh5ghVRMQNryDpjfsrw2z1z+3zwiYeieEoVHcwVq7u1DJq44kKtD34tNhLVAMAPf6Ah+KOBvDQAmMvfPl0Oxlgdsgd3IXrGp7Vz1/AC8yBnWd9y3PSNZIIwsM5ojjBIQJE8wQqmcAqokH534LeI4Pf0czSHaWPtnvt88YuD4ii4woO5ImkKhYKDTz0na6xuh2GZAAAEzklEQVSagC8+0wDWiiBHPDSAUQPYO/ktMD4zRD8+opvRmqbOxex8iq95DY/2JV6Q+EYB+5+KtQBGvVn/Y26PCIgTJcVXuBQ0f0BzaNQUzhXePcXXQPzxTQhFUfAU3mvangJ5cuc/q1L0LvoiNF988p0mEF+uctQAYI6b/ZOboFht6cYfaAJ6lln/a2n4gHXuiQfW58Tl4xDaXxnwjYOx89tN6pBRDbsva+eIK5ZX+iy+wioqKCwo7gR7awUHTzwxkBDIU6/YCu/7PWgExVEoBTv7qed4YrwFFJtPcTUBmCsETrjJ1SjvFql8HSzG8vRHL37c00T8xJ+1s3K3+0BmTuPXNXHmnhH4Oxi37uz9GpzaTxnyCWKA+esEN5ZNEyOGuT2GElC4FFNBzTWEfeeSi2DuBPY6UDlEhO8UQKEV3Cf8/Ihn76bFr7j9NZpAfFD4NIA1fvjKBxRPHvg72/xkPoSmF1t36MEHfXxWMufbefsqUrG3LxYbI9jjh83FTVAxxOJDXCO/gJ/xHZsOGZZ9N4CnxNoZQwl4ehXdKCn77imoJ5WYChd4qs3naO5JT8H9iBdoBGfu8KcgVz/5EtoAzvyLowHExN++nOSmGKAYCmGfHt0Eih6U/2jFhm3u041WYG6fD/bA3p4zDxNtwdye2IrEzu9T3Klwx79wKyv2gbi4gZjQ/h10gLpAAMWv6Z2LgiOCVIpvzQlb4imagiqkX9b4pc2pYD+ffP4URXEepfjjLSBPsRReXKO48iaO4svVSCg50wrYRCNze0Avtu4pIs2Afvw4p3Xu8Mleg7DxZoXc4cd57p3VBEVQHBAT+JEbn/gY30bcYdnvnn7iuOgCEpIBc6RTfE+tAvoVrd/RHwIb0BwKr2E0jgbyZlAEBRH7UYovQTjSBOLTg0DyVRwjsYjnLJpltOcM3FNMSCH5cJ92dKVfU6n/seeeGDR2RxOAubt8qoU45zZBOLoPePAH5v23gotHF18BPAVEcNEFxJAwWiPh3GtTAygkKGqKm9EeOAfNouju+V6v8Pzk6eP3UYsv0QWKIJ58xccDrBVJYeSc3M1bsLqvYLQAc2IC2xTeB2IFtHbGn5hi0VnDZ25fTNryJ1Z8uW/Oh3hsXtcrXn2KysOvOuPLObR9WbnLtxz4Aut+A9R5/+uSiEFEcAkYGiXBuXN2klBExfQkGxXXPLBnbgT2hHaXD74Uogu/PJ34PCqWOIQXGw98AmviEctTqQigEEA8Z2AO7BRc4T29YO1MEcSRNy3yIORhoBltxGcnNr3dFQ80BagFf/3BcCn2Wis1sscPW3eAvwB3e/33AQghaQSRUBRAhiPgFDg12ss9nQzuGifmnhjAN/D/pIVHegB/HHDBC1camDsjHsFSXAWdjWDfWrHzo7DR2hmR6cWfAiu8N6Jvlf6bSDD3rdG+cw2Cg/ju8qHwmsAcH83hYXTejZCcloZQH2f4s2Ov2O6CuX3oXwRFAEQFV0Dz7BsRimMXORfEnvjOiQnsA+sJdruiL0+i+0+OJTY+uMo3DeAtZY0T8RRT8RXXE57ff6zH/LJLAyganfjmz7dAxc6/15/if6eCaADQBOzyRnC3jvvv7ikcHkaNgBf/XQOFhzJWD1Af5+wUHB9wH/hg8+r/AAAA//9zUmzUAAAABklEQVQDAKXyRlJZ0f28AAAAAElFTkSuQmCC",
+   "t": 1200,
+   "afterGesture": false,
+   "init": {
+    "type": "other",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/png",
+   "cache": false,
+   "encoded": 0
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art/s8/crop/raft_c_idle.webp",
+   "t": 1200,
+   "afterGesture": false,
+   "init": {
+    "type": "other",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 4092
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art/s13/ambient/ambient_flag_strip.webp",
+   "t": 1202,
+   "afterGesture": false,
+   "init": {
+    "type": "other",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 25507
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art/s8/crop/raft_b_idle.webp",
+   "t": 1397,
+   "afterGesture": false,
+   "init": {
+    "type": "other",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 4144
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/vendor/spine-canvas-4.3.13/spine-canvas.min.js",
+   "t": 2301,
+   "afterGesture": false,
+   "init": {
+    "type": "script",
+    "stack": [
+     "cannon-rig.js:0",
+     "cannon-rig.js:0",
+     "cannon-rig.js:0"
+    ]
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 57329
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/js/rig-data.js",
+   "t": 2301,
+   "afterGesture": false,
+   "init": {
+    "type": "script",
+    "stack": [
+     "cannon-rig.js:0",
+     "cannon-rig.js:0",
+     "cannon-rig.js:0"
+    ]
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 3055
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/kit/art/s13/rig/swoob_rig_v2_s13.webp",
+   "t": 2318,
+   "afterGesture": false,
+   "init": {
+    "type": "other",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 157394
+  }
+ ],
+ "beforeFire": {
+  "line": "7 numbers · 3 hits or more pays at least 1.00 back",
+  "fire": "FIRE\n1.00"
+ },
+ "settleMs": 4049,
+ "afterSettle": {
+  "line": "1 of your 7 came up · nothing back",
+  "strip": "USDC\n999.00\nBET\n1.00\nTHIS ROUND\n−1.00",
+  "state": "settled"
+ },
+ "fairText": "STATUS       Session open, checked when you close it\nSESSION LOCK abababababababababababababababababababababababababababababababab\nROUNDS       0 rounds recorded on this device",
+ "hostMsgTypes": [
+  "keno:ready",
+  "keno:row",
+  "keno:engine-ready",
+  "keno:row",
+  "keno:row",
+  "keno:row",
+  "keno:row",
+  "keno:row",
+  "keno:row",
+  "keno:row",
+  "keno:round",
+  "keno:revealed",
+  "keno:fair"
+ ],
+ "infoText": "×\nHow it pays\n\nPick 1 to 10 numbers and press FIRE. The cannons fire 10 balls at the 40 rafts.\n\nHits\nA ball on one of your numbers opens a chest: a hit.\nFlags\nEach ball raises a flag on the rope: gold with a tick for a hit, grey and torn for a miss.\nPays\nThe table shows what each hit count pays, as × your bet. 1.00× is your bet back.\nRisk\nRisk picks the table. Higher risk pays on fewer hit counts and more at the top.\nRTP\nOver a very large number of rounds the game pays back about 96 USDC for every 100 USDC bet. One round can land far above or below that.\nMoney\nAll amounts are USDC.\npick 1\n1 hit → 3.86×\npick 2\n1 hit → 1.90×\n2 hits → 4.06×\npick 3\n1 hit → 0.98×\n2 hits → 3.02×\n3 hits → 10.00×\npick 4\n1 hit → 0.78×\n2 hits → 1.75×\n3 hits → 4.87×\n4 hits → 21.60×\npick 5\n1 hit → 0.24×\n2 hits → 1.36×\n3 hits → 3.99×\n4 hits → 16.07×\n5 hits → 36.00×\npick 6\n1 hit → 0.00×\n2 hits → 0.97×\n3 hits → 3.60×\n4 hits → 6.82×\n5 hits → 16.08×\n6 hits → 40.00×\npick 7\n1 hit → 0.00×\n2 hits → 0.46×\n3 hits → 2.92×\n4 hits → 4.38×\n5 hits → 13.64×\n6 hits → 30.22×\n7 hits → 60.00×\npick 8\n1 hit → 0.00×\n2 hits → 0.00×\n3 hits → 2.14×\n4 hits → 3.89×\n5 hits → 12.66×\n6 hits → 21.43×\n7 hits → 53.59×\n8 hits → 70.00×\npick 9\n1 hit → 0.00×\n2 hits → 0.00×\n3 hits → 1.51×\n4 hits → 2.92×\n5 hits → 7.79×\n6 hits → 14.62×\n7 hits → 42.89×\n8 hits → 58.49×\n9 hits → 85.00×\npick 10\n1 hit → 0.00×\n2 hits → 0.00×\n3 hits → 1.36×\n4 hits → 2.19×\n5 hits → 4.38×\n6 hits → 7.79×\n7 hits → 16.56×\n8 hits → 48.71×\n9 hits → 77.95×\n10 hits → 100.00×\n\n40 numbers · pick 1 to 10 · 10 balls drawn · each row: how many of your picks hit → what it pays, times your bet. Classic risk · return to player 96.17% to 96.56% on every pick count · biggest pay 100x your bet (10 of 10).",
+ "historyText": null,
+ "wording": {
+  "textHits": [],
+  "attrHits": [],
+  "currencyAttr": "USDC"
+ },
+ "hostStatus": "",
+ "allReqs": [
+  {
+   "url": "http://127.0.0.1:5481/?mode=usdc&demo=0",
+   "t": 456,
+   "afterGesture": false,
+   "init": {
+    "type": "other",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/html",
+   "cache": false,
+   "encoded": 785
+  },
+  {
+   "url": "http://127.0.0.1:5481/harness.js",
+   "t": 471,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/?mode=usdc&demo=0",
+    "line": 0,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 264512
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/framework/arcade.b1.css",
+   "t": 628,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 112,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/css",
+   "cache": false,
+   "encoded": 9644
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/styles.b1.css",
+   "t": 628,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 113,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/css",
+   "cache": false,
+   "encoded": 5657
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/ui-v2/v2.b1.css",
+   "t": 628,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 114,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/css",
+   "cache": false,
+   "encoded": 7448
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/ui-s17/looks.b1.css",
+   "t": 628,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 119,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/css",
+   "cache": false,
+   "encoded": 3771
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/ui-s17/look-n.b1.css",
+   "t": 628,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 121,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/css",
+   "cache": false,
+   "encoded": 25289
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/js/keno-audio.js",
+   "t": 628,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 239,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 10143
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/ui-v2/v2.js",
+   "t": 628,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 241,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 9207
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/js/game.js",
+   "t": 628,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 242,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 11478
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/ui-s17/looks.js",
+   "t": 628,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 243,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 1818
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/ui-s17/look-n.js",
+   "t": 629,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 244,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 13193
+  },
+  {
+   "url": "http://127.0.0.1:5481/favicon.ico",
+   "t": 630,
+   "afterGesture": false,
+   "init": {
+    "type": "other",
+    "stack": []
+   },
+   "status": 204,
+   "mime": "text/plain",
+   "cache": false,
+   "encoded": 111
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art/s11/backdrop/desktop-s11.png",
+   "t": 684,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/framework/arcade.b1.css",
+    "stack": []
+   },
+   "status": 404,
+   "mime": "text/plain",
+   "cache": false,
+   "encoded": 150
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/js/math.js",
+   "t": 691,
+   "afterGesture": false,
+   "init": {
+    "type": "script",
+    "url": "http://127.0.0.1:5481/originals/keno/ui-v2/v2.js",
+    "line": 0,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 2139
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/js/round-host.js",
+   "t": 691,
+   "afterGesture": false,
+   "init": {
+    "type": "script",
+    "url": "http://127.0.0.1:5481/originals/keno/ui-v2/v2.js",
+    "line": 0,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 2215
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/framework/rank.js",
+   "t": 692,
+   "afterGesture": false,
+   "init": {
+    "type": "script",
+    "url": "http://127.0.0.1:5481/originals/keno/js/game.js",
+    "line": 0,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 957
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/framework/store.js",
+   "t": 692,
+   "afterGesture": false,
+   "init": {
+    "type": "script",
+    "url": "http://127.0.0.1:5481/originals/keno/js/game.js",
+    "line": 0,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 410
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/framework/cabinet.js",
+   "t": 692,
+   "afterGesture": false,
+   "init": {
+    "type": "script",
+    "url": "http://127.0.0.1:5481/originals/keno/js/game.js",
+    "line": 0,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 3201
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/framework/fair.js",
+   "t": 692,
+   "afterGesture": false,
+   "init": {
+    "type": "script",
+    "url": "http://127.0.0.1:5481/originals/keno/js/game.js",
+    "line": 0,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 1491
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/js/pay-disclosure.js",
+   "t": 692,
+   "afterGesture": false,
+   "init": {
+    "type": "script",
+    "url": "http://127.0.0.1:5481/originals/keno/js/game.js",
+    "line": 0,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 747
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/framework/motion.js",
+   "t": 692,
+   "afterGesture": false,
+   "init": {
+    "type": "script",
+    "url": "http://127.0.0.1:5481/originals/keno/js/game.js",
+    "line": 0,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 838
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/framework/timing.js",
+   "t": 692,
+   "afterGesture": false,
+   "init": {
+    "type": "script",
+    "url": "http://127.0.0.1:5481/originals/keno/js/game.js",
+    "line": 0,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 529
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/js/cannon.js",
+   "t": 692,
+   "afterGesture": false,
+   "init": {
+    "type": "script",
+    "url": "http://127.0.0.1:5481/originals/keno/js/game.js",
+    "line": 0,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 4301
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/js/cannon-rig.js",
+   "t": 692,
+   "afterGesture": false,
+   "init": {
+    "type": "script",
+    "url": "http://127.0.0.1:5481/originals/keno/js/game.js",
+    "line": 0,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 6025
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/js/board-fx.js",
+   "t": 692,
+   "afterGesture": false,
+   "init": {
+    "type": "script",
+    "url": "http://127.0.0.1:5481/originals/keno/js/game.js",
+    "line": 0,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 13941
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/js/chest-ceremony.js",
+   "t": 692,
+   "afterGesture": false,
+   "init": {
+    "type": "script",
+    "url": "http://127.0.0.1:5481/originals/keno/js/game.js",
+    "line": 0,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 7426
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/js/ambient.js",
+   "t": 692,
+   "afterGesture": false,
+   "init": {
+    "type": "script",
+    "url": "http://127.0.0.1:5481/originals/keno/js/game.js",
+    "line": 0,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 3527
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/js/rm.js",
+   "t": 692,
+   "afterGesture": false,
+   "init": {
+    "type": "script",
+    "url": "http://127.0.0.1:5481/originals/keno/js/game.js",
+    "line": 0,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 742
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-s17/nautilus/nau-backdrop-desktop.jpg",
+   "t": 750,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/ui-s17/look-n.b1.css",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/jpeg",
+   "cache": false,
+   "encoded": 661003
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/kit/art-s17/nautilus/nau-chart-cell.webp",
+   "t": 750,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/ui-s17/look-n.b1.css",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 8190
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/fonts/b1/rubik-wght-b1.woff2",
+   "t": 750,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/ui-s17/look-n.b1.css",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "font/woff2",
+   "cache": false,
+   "encoded": 36481
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/kit/art-s17/nautilus/nau-round.webp",
+   "t": 750,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/ui-s17/look-n.b1.css",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 19169
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/kit/art-s17/nautilus/nau-plate.webp",
+   "t": 750,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/ui-s17/look-n.b1.css",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 23577
+  },
+  {
+   "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9h4l5-4v14l-5-4H4z'/%3E%3Cpath d='M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11'/%3E%3C/svg%3E",
+   "t": 750,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/ui-s17/look-n.b1.css",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/svg+xml",
+   "cache": false,
+   "encoded": 0
+  },
+  {
+   "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9c3-3 6-3 9 0s6 3 9 0M3 15c3-3 6-3 9 0s6 3 9 0'/%3E%3C/svg%3E",
+   "t": 750,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/ui-s17/look-n.b1.css",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/svg+xml",
+   "cache": false,
+   "encoded": 0
+  },
+  {
+   "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01'/%3E%3C/svg%3E",
+   "t": 750,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/ui-s17/look-n.b1.css",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/svg+xml",
+   "cache": false,
+   "encoded": 0
+  },
+  {
+   "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v16M8 20h8M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z'/%3E%3C/svg%3E",
+   "t": 750,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/ui-s17/look-n.b1.css",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/svg+xml",
+   "cache": false,
+   "encoded": 0
+  },
+  {
+   "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.7.3-1 .9-1 1.6M12 17h.01'/%3E%3C/svg%3E",
+   "t": 750,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/ui-s17/look-n.b1.css",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/svg+xml",
+   "cache": false,
+   "encoded": 0
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/fonts/b1/lilitaone-b1.woff2",
+   "t": 751,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/styles.b1.css",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "font/woff2",
+   "cache": false,
+   "encoded": 10901
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/kit/art-s17/nautilus/nau-chart.webp",
+   "t": 751,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/ui-s17/look-n.b1.css",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 27029
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/kit/art-s17/nautilus/nau-risk-rail.webp",
+   "t": 751,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/ui-s17/look-n.b1.css",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 31491
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/kit/art-s17/nautilus/nau-fire-core.webp",
+   "t": 751,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/ui-s17/look-n.b1.css",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 8120
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/kit/art-s17/nautilus/nau-fire-wheel.webp",
+   "t": 751,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/ui-s17/look-n.b1.css",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 44581
+  },
+  {
+   "url": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M19.5 12a7.5 7.5 0 1 1-2.2-5.3' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'/><path d='M20.5 3.5v6h-6z' fill='black'/></svg>",
+   "t": 751,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/ui-s17/look-n.b1.css",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/svg+xml",
+   "cache": false,
+   "encoded": 0
+  },
+  {
+   "url": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M14 1.5 4 13.5h6.5L9 22.5l11-13h-6.6z' fill='black'/></svg>",
+   "t": 751,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/ui-s17/look-n.b1.css",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/svg+xml",
+   "cache": false,
+   "encoded": 0
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/kit/art-s17/nautilus/nau-bar.webp",
+   "t": 751,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/ui-s17/look-n.b1.css",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 12867
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/kit/art-s17/nautilus/nau-plate-on.webp",
+   "t": 764,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/ui-s17/look-n.b1.css",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 25793
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/js/s8-art-data.js",
+   "t": 768,
+   "afterGesture": false,
+   "init": {
+    "type": "script",
+    "url": "http://127.0.0.1:5481/originals/keno/js/board-fx.js",
+    "line": 0,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 2806
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/js/s13-water-masks.js",
+   "t": 768,
+   "afterGesture": false,
+   "init": {
+    "type": "script",
+    "url": "http://127.0.0.1:5481/originals/keno/js/board-fx.js",
+    "line": 0,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 371
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art/s8/crop/boat_water_shadow.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 1750
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art/s8/crop/boat_ripple.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 2164
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art/s8/crop/boat_hull.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 2840
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art/s8/crop/boat_foam.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 807
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art-s16/states/boat_rig_a.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 3600
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art/s8/crop/pick_splash_strip.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 7258
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art-s16/states/boat_wreck_strip_a.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 21311
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art/s8/crop/chest_lid_open_strip.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 27651
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art/s8/crop/chest_foam.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 1143
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art/s8/crop/chest_water_shadow.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 1842
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art/s8/crop/chest_surface_foam_strip.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 5376
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art/s8/crop/raft_a_idle.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 4388
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art/s8/crop/raft_a_break_strip.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 29783
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art/s8/crop/raft_a_foam.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 625
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art/s8/crop/raft_b_idle.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 4144
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art/s8/crop/raft_b_break_strip.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 27839
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art/s8/crop/raft_b_foam.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 481
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art/s8/crop/raft_c_idle.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 4092
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art/s8/crop/raft_c_break_strip.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 27557
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art/s8/crop/raft_c_foam.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 627
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art-s16/states/plank_a.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 2540
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art-s16/states/plank_b.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 2532
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art-s16/states/plank_c.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 2424
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art/s8/crop/boat_rig.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 2970
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art/s8/crop/boat_wreck_strip.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 19819
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art-s16/states/boat_rig_d.webp",
+   "t": 795,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 3356
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art-s16/states/boat_wreck_strip_d.webp",
+   "t": 796,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 20543
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/masks/water-layout.webp",
+   "t": 796,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 16033
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/masks/water-light-desktop.webp",
+   "t": 821,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "about:srcdoc",
+    "line": 247,
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 14091
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/kit/art-s17/kit-flag-plain.webp",
+   "t": 821,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/ui-s17/look-n.b1.css",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 7504
+  },
+  {
+   "url": "data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20376%20190%22%20preserveAspectRatio=%22none%22%3E%3Cdefs%3E%3CradialGradient%20id=%22s%22%20cx=%2250%25%22%20cy=%2250%25%22%20r=%2250%25%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%231a0a04%22%20stop-opacity=%22.72%22/%3E%3Cstop%20offset=%22.5%22%20stop-color=%22%232a1308%22%20stop-opacity=%22.46%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%232a1308%22%20stop-opacity=%220%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Cellipse%20cx=%22188%22%20cy=%2282%22%20rx=%22118%22%20ry=%2268%22%20fill=%22url%28%23s%29%22/%3E%3C/svg%3E",
+   "t": 926,
+   "afterGesture": false,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/styles.b1.css",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/svg+xml",
+   "cache": false,
+   "encoded": 0
+  },
+  {
+   "url": "data:image/png;base64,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",
+   "t": 1200,
+   "afterGesture": false,
+   "init": {
+    "type": "other",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/png",
+   "cache": false,
+   "encoded": 0
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art/s8/crop/raft_c_idle.webp",
+   "t": 1200,
+   "afterGesture": false,
+   "init": {
+    "type": "other",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 4092
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art/s13/ambient/ambient_flag_strip.webp",
+   "t": 1202,
+   "afterGesture": false,
+   "init": {
+    "type": "other",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 25507
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art/s8/crop/raft_b_idle.webp",
+   "t": 1397,
+   "afterGesture": false,
+   "init": {
+    "type": "other",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 4144
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/vendor/spine-canvas-4.3.13/spine-canvas.min.js",
+   "t": 2301,
+   "afterGesture": false,
+   "init": {
+    "type": "script",
+    "stack": [
+     "cannon-rig.js:0",
+     "cannon-rig.js:0",
+     "cannon-rig.js:0"
+    ]
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 57329
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/js/rig-data.js",
+   "t": 2301,
+   "afterGesture": false,
+   "init": {
+    "type": "script",
+    "stack": [
+     "cannon-rig.js:0",
+     "cannon-rig.js:0",
+     "cannon-rig.js:0"
+    ]
+   },
+   "status": 200,
+   "mime": "text/javascript",
+   "cache": false,
+   "encoded": 3055
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/kit/art/s13/rig/swoob_rig_v2_s13.webp",
+   "t": 2318,
+   "afterGesture": false,
+   "init": {
+    "type": "other",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 157394
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/audio-b1/sfx/sfx_01_raft_press.wav",
+   "t": 6530,
+   "afterGesture": true,
+   "init": {
+    "type": "script",
+    "stack": [
+     "keno-audio.js:0",
+     "keno-audio.js:0",
+     "keno-audio.js:0"
+    ]
+   },
+   "status": 200,
+   "mime": "audio/wav",
+   "cache": false,
+   "encoded": 18014
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/audio-b1/sfx/sfx_02_raft_break.wav",
+   "t": 6530,
+   "afterGesture": true,
+   "init": {
+    "type": "script",
+    "stack": [
+     "keno-audio.js:0",
+     "keno-audio.js:0",
+     "keno-audio.js:0"
+    ]
+   },
+   "status": 200,
+   "mime": "audio/wav",
+   "cache": false,
+   "encoded": 32414
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/audio-b1/sfx/sfx_03_boat_land.wav",
+   "t": 6530,
+   "afterGesture": true,
+   "init": {
+    "type": "script",
+    "stack": [
+     "keno-audio.js:0",
+     "keno-audio.js:0",
+     "keno-audio.js:0"
+    ]
+   },
+   "status": 200,
+   "mime": "audio/wav",
+   "cache": false,
+   "encoded": 28574
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/audio-b1/sfx/sfx_04_cannon.wav",
+   "t": 6530,
+   "afterGesture": true,
+   "init": {
+    "type": "script",
+    "stack": [
+     "keno-audio.js:0",
+     "keno-audio.js:0",
+     "keno-audio.js:0"
+    ]
+   },
+   "status": 200,
+   "mime": "audio/wav",
+   "cache": false,
+   "encoded": 19454
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/audio-b1/sfx/sfx_05_boat_hit.wav",
+   "t": 6530,
+   "afterGesture": true,
+   "init": {
+    "type": "script",
+    "stack": [
+     "keno-audio.js:0",
+     "keno-audio.js:0",
+     "keno-audio.js:0"
+    ]
+   },
+   "status": 200,
+   "mime": "audio/wav",
+   "cache": false,
+   "encoded": 33470
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/audio-b1/sfx/sfx_06_boat_sink.wav",
+   "t": 6530,
+   "afterGesture": true,
+   "init": {
+    "type": "script",
+    "stack": [
+     "keno-audio.js:0",
+     "keno-audio.js:0",
+     "keno-audio.js:0"
+    ]
+   },
+   "status": 200,
+   "mime": "audio/wav",
+   "cache": false,
+   "encoded": 43454
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/audio-b1/sfx/sfx_07_chest_surface.wav",
+   "t": 6530,
+   "afterGesture": true,
+   "init": {
+    "type": "script",
+    "stack": [
+     "keno-audio.js:0",
+     "keno-audio.js:0",
+     "keno-audio.js:0"
+    ]
+   },
+   "status": 200,
+   "mime": "audio/wav",
+   "cache": false,
+   "encoded": 53150
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/audio-b1/sfx/sfx_08a_lid_hinge.wav",
+   "t": 6530,
+   "afterGesture": true,
+   "init": {
+    "type": "script",
+    "stack": [
+     "keno-audio.js:0",
+     "keno-audio.js:0",
+     "keno-audio.js:0"
+    ]
+   },
+   "status": 200,
+   "mime": "audio/wav",
+   "cache": false,
+   "encoded": 11774
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/audio-b1/sfx/sfx_08b_coin_jingle.wav",
+   "t": 6530,
+   "afterGesture": true,
+   "init": {
+    "type": "script",
+    "stack": [
+     "keno-audio.js:0",
+     "keno-audio.js:0",
+     "keno-audio.js:0"
+    ]
+   },
+   "status": 200,
+   "mime": "audio/wav",
+   "cache": false,
+   "encoded": 38750
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/audio-b1/sfx/sfx_08c_lid_hinge_turbo.wav",
+   "t": 6530,
+   "afterGesture": true,
+   "init": {
+    "type": "script",
+    "stack": [
+     "keno-audio.js:0",
+     "keno-audio.js:0",
+     "keno-audio.js:0"
+    ]
+   },
+   "status": 200,
+   "mime": "audio/wav",
+   "cache": false,
+   "encoded": 7419
+  },
+  {
+   "url": "http://127.0.0.1:5481/favicon.ico",
+   "t": 6554,
+   "afterGesture": true,
+   "init": {
+    "type": "other",
+    "stack": []
+   },
+   "status": 204,
+   "mime": "text/plain",
+   "cache": false,
+   "encoded": 111
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/audio-b1/opus/amb_harbour_loop.opus",
+   "t": 6556,
+   "afterGesture": true,
+   "init": {
+    "type": "script",
+    "stack": [
+     "keno-audio.js:0",
+     "keno-audio.js:0",
+     "keno-audio.js:0"
+    ]
+   },
+   "status": 200,
+   "mime": "audio/ogg",
+   "cache": false,
+   "encoded": 145271
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/audio-b1/opus/mus_a_cozy_harbour_loop.opus",
+   "t": 6600,
+   "afterGesture": true,
+   "init": {
+    "type": "script",
+    "stack": [
+     "keno-audio.js:0",
+     "keno-audio.js:0",
+     "keno-audio.js:0"
+    ]
+   },
+   "status": 200,
+   "mime": "audio/ogg",
+   "cache": false,
+   "encoded": 481375
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/audio-b1/opus/mus_b_playful_adventure_loop.opus",
+   "t": 6707,
+   "afterGesture": true,
+   "init": {
+    "type": "script",
+    "stack": [
+     "keno-audio.js:0",
+     "keno-audio.js:0",
+     "keno-audio.js:0"
+    ]
+   },
+   "status": 200,
+   "mime": "audio/ogg",
+   "cache": false,
+   "encoded": 355161
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/desk/art/s13/ambient/ambient_crab_strip.webp",
+   "t": 8859,
+   "afterGesture": true,
+   "init": {
+    "type": "other",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 14923
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art/r3/fx/shell_0.png",
+   "t": 8966,
+   "afterGesture": true,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/framework/arcade.b1.css",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/png",
+   "cache": false,
+   "encoded": 1305
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/kit/art-s17/kit-flag-miss.webp",
+   "t": 9292,
+   "afterGesture": true,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/ui-s17/look-n.b1.css",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 8114
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/kit/art-s17/kit-flag-hit.webp",
+   "t": 9640,
+   "afterGesture": true,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/ui-s17/look-n.b1.css",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 8212
+  },
+  {
+   "url": "http://127.0.0.1:5481/originals/keno/art-b1/kit/art-s17/nautilus/nau-round-on.webp",
+   "t": 16558,
+   "afterGesture": true,
+   "init": {
+    "type": "parser",
+    "url": "http://127.0.0.1:5481/originals/keno/ui-s17/look-n.b1.css",
+    "stack": []
+   },
+   "status": 200,
+   "mime": "image/webp",
+   "cache": false,
+   "encoded": 19867
+  }
+ ],
+ "consoleMsgs": [
+  {
+   "type": "error",
+   "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  }
+ ],
+ "pageErrors": [],
+ "failed": []
+}

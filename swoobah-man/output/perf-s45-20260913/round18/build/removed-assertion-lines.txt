@@ -1,0 +1,4 @@
+-      if (!recordKeys) report.failures.push('s41: no key was served from a record — the agreement test would be vacuous');
+-    if(CONTROL!=='nomask'&&CONTROL!=='rimnomask'&&rim.max>LSB_MAX)report.failures.push('phone rim arm: resident rim bitmap vs product scratch max |delta| '+rim.max+' (must be <= '+LSB_MAX+')');
+-    check(`B ${fig} idle drawn from the display cache (round 11: the rim is a record again, but it lands one bake a paint — ${rimRows} of ${rows.length} sampled frames already had it)`,
+-    check(`C ${fig} move drawn from the display cache`, rows.every((q) => q.disp));

@@ -1,0 +1,308 @@
+{
+ "ref": {
+  "320": {
+   "default_1000.00_0.00": {
+    "minGap": 0,
+    "pair": "1000.00|This round",
+    "rightSpare": -41.9
+   },
+   "allCases": {
+    "n": 12,
+    "minGap": 0,
+    "minRightSpare": -96.9,
+    "minOuterSpare": -66.9,
+    "gapOk_ge8": false,
+    "insideEndCaps": false,
+    "worstCase": [
+     "99999.99",
+     "+99999.99",
+     "99999.99|This round"
+    ]
+   }
+  },
+  "340": {
+   "default_1000.00_0.00": {
+    "minGap": 0,
+    "pair": "1000.00|This round",
+    "rightSpare": -21.9
+   },
+   "allCases": {
+    "n": 12,
+    "minGap": 0,
+    "minRightSpare": -76.9,
+    "minOuterSpare": -46.9,
+    "gapOk_ge8": false,
+    "insideEndCaps": false,
+    "worstCase": [
+     "99999.99",
+     "+99999.99",
+     "99999.99|This round"
+    ]
+   }
+  },
+  "360": {
+   "default_1000.00_0.00": {
+    "minGap": 0,
+    "pair": "1000.00|This round",
+    "rightSpare": -1.9
+   },
+   "allCases": {
+    "n": 12,
+    "minGap": 0,
+    "minRightSpare": -56.9,
+    "minOuterSpare": -26.9,
+    "gapOk_ge8": false,
+    "insideEndCaps": false,
+    "worstCase": [
+     "99999.99",
+     "+99999.99",
+     "99999.99|This round"
+    ]
+   }
+  },
+  "375": {
+   "default_1000.00_0.00": {
+    "minGap": 6,
+    "pair": "Demo credits|1000.00",
+    "rightSpare": 0
+   },
+   "allCases": {
+    "n": 12,
+    "minGap": 0,
+    "minRightSpare": -41.9,
+    "minOuterSpare": -11.9,
+    "gapOk_ge8": false,
+    "insideEndCaps": false,
+    "worstCase": [
+     "99999.99",
+     "+99999.99",
+     "99999.99|This round"
+    ]
+   }
+  },
+  "390": {
+   "default_1000.00_0.00": {
+    "minGap": 58.2,
+    "pair": "Bet|This round",
+    "rightSpare": 0
+   },
+   "allCases": {
+    "n": 12,
+    "minGap": 48.3,
+    "minRightSpare": 0,
+    "minOuterSpare": 30,
+    "gapOk_ge8": true,
+    "insideEndCaps": true,
+    "worstCase": [
+     "0.00",
+     "+99999.99",
+     "1.00|+99999.99"
+    ]
+   }
+  }
+ },
+ "practice": {
+  "320": {
+   "default_1000.00_0.00": {
+    "minGap": 8,
+    "pair": "Practice|1000.00",
+    "rightSpare": 0
+   },
+   "allCases": {
+    "n": 12,
+    "minGap": 0,
+    "minRightSpare": -26.6,
+    "minOuterSpare": 3.4,
+    "gapOk_ge8": false,
+    "insideEndCaps": false,
+    "worstCase": [
+     "99999.99",
+     "+99999.99",
+     "99999.99|This round"
+    ]
+   }
+  },
+  "340": {
+   "default_1000.00_0.00": {
+    "minGap": 8,
+    "pair": "Practice|1000.00",
+    "rightSpare": 0
+   },
+   "allCases": {
+    "n": 12,
+    "minGap": 0,
+    "minRightSpare": -6.6,
+    "minOuterSpare": 23.4,
+    "gapOk_ge8": false,
+    "insideEndCaps": false,
+    "worstCase": [
+     "99999.99",
+     "+99999.99",
+     "99999.99|This round"
+    ]
+   }
+  },
+  "360": {
+   "default_1000.00_0.00": {
+    "minGap": 8,
+    "pair": "Practice|1000.00",
+    "rightSpare": 0
+   },
+   "allCases": {
+    "n": 12,
+    "minGap": 8,
+    "minRightSpare": 0,
+    "minOuterSpare": 30,
+    "gapOk_ge8": true,
+    "insideEndCaps": true,
+    "worstCase": [
+     "0.00",
+     "0.00",
+     "Practice|0.00"
+    ]
+   }
+  },
+  "375": {
+   "default_1000.00_0.00": {
+    "minGap": 8,
+    "pair": "Practice|1000.00",
+    "rightSpare": 0
+   },
+   "allCases": {
+    "n": 12,
+    "minGap": 8,
+    "minRightSpare": 0,
+    "minOuterSpare": 30,
+    "gapOk_ge8": true,
+    "insideEndCaps": true,
+    "worstCase": [
+     "0.00",
+     "0.00",
+     "Practice|0.00"
+    ]
+   }
+  },
+  "390": {
+   "default_1000.00_0.00": {
+    "minGap": 66.3,
+    "pair": "1000.00|1.00",
+    "rightSpare": 0
+   },
+   "allCases": {
+    "n": 12,
+    "minGap": 57.2,
+    "minRightSpare": 0,
+    "minOuterSpare": 30,
+    "gapOk_ge8": true,
+    "insideEndCaps": true,
+    "worstCase": [
+     "99999.99",
+     "+99999.99",
+     "99999.99|1.00"
+    ]
+   }
+  }
+ },
+ "usdc": {
+  "320": {
+   "default_1000.00_0.00": {
+    "minGap": 6,
+    "pair": "USDC|1000.00",
+    "rightSpare": 0
+   },
+   "allCases": {
+    "n": 12,
+    "minGap": 0,
+    "minRightSpare": -36.9,
+    "minOuterSpare": -6.9,
+    "gapOk_ge8": false,
+    "insideEndCaps": false,
+    "worstCase": [
+     "99999.99",
+     "+99999.99",
+     "99999.99|This round"
+    ]
+   }
+  },
+  "340": {
+   "default_1000.00_0.00": {
+    "minGap": 6,
+    "pair": "USDC|1000.00",
+    "rightSpare": 0
+   },
+   "allCases": {
+    "n": 12,
+    "minGap": 0,
+    "minRightSpare": -16.9,
+    "minOuterSpare": 13.1,
+    "gapOk_ge8": false,
+    "insideEndCaps": false,
+    "worstCase": [
+     "99999.99",
+     "+99999.99",
+     "99999.99|This round"
+    ]
+   }
+  },
+  "360": {
+   "default_1000.00_0.00": {
+    "minGap": 6,
+    "pair": "USDC|1000.00",
+    "rightSpare": 0
+   },
+   "allCases": {
+    "n": 12,
+    "minGap": 3.1,
+    "minRightSpare": 0,
+    "minOuterSpare": 30,
+    "gapOk_ge8": false,
+    "insideEndCaps": true,
+    "worstCase": [
+     "99999.99",
+     "+99999.99",
+     "99999.99|This round"
+    ]
+   }
+  },
+  "375": {
+   "default_1000.00_0.00": {
+    "minGap": 6,
+    "pair": "USDC|1000.00",
+    "rightSpare": 0
+   },
+   "allCases": {
+    "n": 12,
+    "minGap": 6,
+    "minRightSpare": 0,
+    "minOuterSpare": 30,
+    "gapOk_ge8": false,
+    "insideEndCaps": true,
+    "worstCase": [
+     "0.00",
+     "0.00",
+     "USDC|0.00"
+    ]
+   }
+  },
+  "390": {
+   "default_1000.00_0.00": {
+    "minGap": 66.3,
+    "pair": "1000.00|1.00",
+    "rightSpare": 0
+   },
+   "allCases": {
+    "n": 12,
+    "minGap": 57.2,
+    "minRightSpare": 0,
+    "minOuterSpare": 30,
+    "gapOk_ge8": true,
+    "insideEndCaps": true,
+    "worstCase": [
+     "99999.99",
+     "+99999.99",
+     "99999.99|1.00"
+    ]
+   }
+  }
+ }
+}

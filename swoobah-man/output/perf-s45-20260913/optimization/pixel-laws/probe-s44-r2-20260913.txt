@@ -1,0 +1,26 @@
+cache cyan: scale 2 sheets 20 cached 20 records 74 keys ["36x34","33x31","31x29","38x35","41x38","44x41","47x44"] 9.21 MB (2x source decoded 20.15 MB)
+cache violet: scale 2 sheets 20 cached 20 records 74 keys ["41x42","33x34","31x32","36x37","38x39","44x45","47x49"] 10.21 MB (2x source decoded 22.31 MB)
+cache total 19.42 MB · built 148 · building 0 · queued 0 · off false · maxRatio 0.5
+ok   A cache: both figures cached, nothing in flight  {"cyanMb":9.21,"violetMb":10.21}
+ok   B cyan idle 30 @ 30 fps by clock x 0.9 Hz + phase: all 30 cells within one period, 0 mismatches  {"frames":30,"fps":30,"distinct":30,"mismatches":0,"disp":"36x34","rim":true}
+ok   B cyan idle drawn from the display cache with its rim
+ok   C cyan move 24 cells by the odometer (2 tiles a loop), 0 mismatches, all cells over 4 tiles  {"frames":24,"fps":30,"distinct":24,"mismatches":0}
+ok   C cyan move drawn from the display cache
+ok   D cyan power 12 @ 30 looping over 400 ms: 12 distinct, 2 wraps in a 1 s spook, 0 mismatches  {"frames":12,"fps":30,"clipMs":400,"distinct":12,"wraps":2,"mismatches":0}
+ok   E cyan move_in fires at the first step after ghostsInit: stamp == the step's clock, cells 0/1/2 over 100 ms, then move  {"stamp":30033.333333333332,"clock":30033.333333333332,"dir":[-1,0],"rows":["0:move_in#0","40:move_in#1","70:move_in#2","99:move_in#2","100:move#13","133:move#13"]}
+ok   F cyan move_out STAMPED by the walker on the strike arrival (moveOutMs 0/40/70 in the record) while the paint shows power (strike outranks)  {"walker":{"clock":40033.333333333336,"dir":null,"moveOutAtMs":40033.333333333336,"strikeAtMs":40033.333333333336,"tik":{"ghost":0,"strikeAtMs":40033.333333333336},"onThief":true},"rows":["0:power#0 out=0","40:power#1 out=40.0","70:power#2 out=70.0"]}
+ok   F cyan move_out from the walker record (dir null + moveOutAtMs): cells 0/1/2 over 100 ms, then idle  ["0:move_out#0","40:move_out#1","70:move_out#2","99:move_out#2","100:idle#14","133:idle#15"]
+ok   G cyan blink overlay cells 0/1/2 at 40 ms each (3 @ 25 fps), off at 120  ["0:0","20:0","40:1","60:1","80:2","100:2","120:-"]
+ok   B violet idle 30 @ 30 fps by clock x 0.9 Hz + phase: all 30 cells within one period, 0 mismatches  {"frames":30,"fps":30,"distinct":30,"mismatches":0,"disp":"41x42","rim":true}
+ok   B violet idle drawn from the display cache with its rim
+ok   C violet move 24 cells by the odometer (2 tiles a loop), 0 mismatches, all cells over 4 tiles  {"frames":24,"fps":30,"distinct":24,"mismatches":0}
+ok   C violet move drawn from the display cache
+ok   D violet power 12 @ 30 looping over 400 ms: 12 distinct, 2 wraps in a 1 s spook, 0 mismatches  {"frames":12,"fps":30,"clipMs":400,"distinct":12,"wraps":2,"mismatches":0}
+ok   E violet move_in fires at the first step after ghostsInit: stamp == the step's clock, cells 0/1/2 over 100 ms, then move  {"stamp":30033.333333333332,"clock":30033.333333333332,"dir":[-1,0],"rows":["0:move_in#0","40:move_in#1","70:move_in#2","99:move_in#2","100:move#1","133:move#1"]}
+ok   F violet move_out STAMPED by the walker on the strike arrival (moveOutMs 0/40/70 in the record) while the paint shows power (strike outranks)  {"walker":{"clock":40033.333333333336,"dir":null,"moveOutAtMs":40033.333333333336,"strikeAtMs":40033.333333333336,"tik":{"ghost":1,"strikeAtMs":40033.333333333336},"onThief":true},"rows":["0:power#0 out=0","40:power#1 out=40.0","70:power#2 out=70.0"]}
+ok   F violet move_out from the walker record (dir null + moveOutAtMs): cells 0/1/2 over 100 ms, then idle  ["0:move_out#0","40:move_out#1","70:move_out#2","99:move_out#2","100:idle#22","133:idle#23"]
+ok   G violet blink overlay cells 0/1/2 at 40 ms each (3 @ 25 fps), off at 120  ["0:0","20:0","40:1","60:1","80:2","100:2","120:-"]
+ok   H purity: 24 states painted forward / reversed / forward after a warm-up pass — identical whole-canvas hashes  24/24 identical
+H warm-up vs first measured pass: 2 of 24 states differ [{"label":"0 idle+0","diff":{"px":821777,"maxDelta":100,"bbox":[108,0,1345,746]}},{"label":"0 idle+250","diff":{"px":821809,"maxDelta":100,"bbox":[108,0,1345,746]}}]
+FAIL H cache builds during the probe are one-shots only (lever b): built 148 -> 170 == 22 one-shot records appeared, oneShotAsync 0, building 0, size keys per figure unchanged  {"lazyOneShots":true,"oneShotSync":44,"oneShotRecords":{"before":22,"after":44},"keys":{"cyan":"36x34,44x41","violet":"41x42,44x45"}}
+RED - 1 failure(s) · pageerrors 0

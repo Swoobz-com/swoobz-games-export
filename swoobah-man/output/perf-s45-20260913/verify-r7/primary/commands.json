@@ -1,0 +1,218 @@
+{
+ "cwd": "C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man",
+ "round": 7,
+ "verifier": "primary",
+ "baseline": "git HEAD 01c3068accac3ed51838d1ff47f6b8a92274008f, archived from the repo root swoobz-games-export/swoobz-games-export",
+ "pathAbbreviation": {
+  "PRIM": "C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/output/perf-s45-20260913/verify-r7/primary"
+ },
+ "inputMd5": {
+  "js/xlplay.js": "27c284fe46fa193085ea5be633762eab",
+  "js/boardxl.js": "a22e946b82a50fdab16510217fd0b4f9",
+  "boardxl.html": "664c71f7c01baa3ae811117a88405097"
+ },
+ "treeMd5": {
+  "head (git archive 01c3068a)": "6af86769a6d1f732cfdacc2c0967b4a8",
+  "new (head + the 3 working-tree files)": "27c284fe46fa193085ea5be633762eab",
+  "r6ctl (new, task-only-r7.diff reverse-applied)": "637af74f7e7abf5421b352bbc7ba8a30"
+ },
+ "diffSha256": {
+  "task-only-r7.diff": "b01848698d9abb9e8d850044cfd65b84f94b1e0f44cd12a0a900d2d4af6d6828",
+  "full-vs-head-r7.diff": "c9c01e05fcec6f2399b28744eff33d6e63a57f12db9ea8494a255952dcd59c4b"
+ },
+ "ports": {
+  "the four 17-rep loops (two servers)": "5290 / 5291",
+  "single-server tools": "5282",
+  "ghostpath": "5283",
+  "demandreal": "5284",
+  "touchcost": "5285",
+  "lru": "5286",
+  "warmpin-tree": "5287",
+  "warmgiveup": "5288"
+ },
+ "canvas": "1568 x 746 = 1169728 px (every 'differing px of' figure below is out of that)",
+ "commands": [
+  {
+   "command": "md5sum js/xlplay.js js/boardxl.js boardxl.html",
+   "log": "(stdout) 27c284fe46fa193085ea5be633762eab / a22e946b82a50fdab16510217fd0b4f9 / 664c71f7c01baa3ae811117a88405097",
+   "note": "the brief's gate: the xlplay md5 matches, so the run continued"
+  },
+  {
+   "command": "git -C .. rev-parse HEAD ; git -C .. status --porcelain -- swoobah-man/js swoobah-man/boardxl.html",
+   "log": "(stdout) 01c3068accac3ed51838d1ff47f6b8a92274008f ; M boardxl.html, M js/boardxl.js, M js/xlplay.js"
+  },
+  {
+   "command": "sha256sum output/perf-s45-20260913/optimization/diff/task-only-r7.diff full-vs-head-r7.diff",
+   "log": "(stdout) b01848698d9abb9e8d850044cfd65b84f94b1e0f44cd12a0a900d2d4af6d6828 and c9c01e05fcec6f2399b28744eff33d6e63a57f12db9ea8494a255952dcd59c4b - exactly as the brief declares"
+  },
+  {
+   "command": "node --check js/xlplay.js ; node --check js/boardxl.js ; tr -cd '\r' < each file | wc -c",
+   "log": "(stdout) both parse; 0 carriage-return bytes in all three files"
+  },
+  {
+   "command": "git -C .. archive HEAD swoobah-man | tar -x -C PRIM/trees/head ; build new and r6ctl ; (cd PRIM/trees/r6ctl/swoobah-man && patch -R -p1 < task-only-r7.diff)",
+   "log": "(stdout) head 6af86769 / new 27c284fe / r6ctl 637af74f7e7abf5421b352bbc7ba8a30 - the reverse-apply lands exactly on the round-6 md5; node --check on the reversed copy OK"
+  },
+  {
+   "command": "grep -n 'performance.now()' js/xlplay.js ; sed -n '3925,4040p' js/xlplay.js | grep -n 'performance|play.clockMs'",
+   "log": "(stdout) in the touch section performance.now appears only at :3995 and :4025 (t0 and the cost report); the slot gate and both cursors read play.clockMs (:3965, :3992, :3993). OUTSIDE it, s41DispNow() at :1721 IS performance.now and it drives the display cache's sweep gate (:1745), its retention cutoffs (:1760) and every record's `used` (:1842, :1962)"
+  },
+  {
+   "command": "sh PRIM/run-loop.sh smoke PRIM/trees/new/swoobah-man PRIM/trees/new/swoobah-man 1",
+   "log": "PRIM/smoke-1.log",
+   "note": "one dry rep of the instrument before the real loops; it already produced the 657 px frame on an IDENTICAL PAIR"
+  },
+  {
+   "command": "sh PRIM/chain.sh  (4 loops x 17 reps, one server pair at a time, HEAD_PORT 5290 NEW_PORT 5291)",
+   "log": "PRIM/chain.log, PRIM/<loop>-<rep>.log, PRIM/<loop>-<rep>/live.json",
+   "note": "A idNEW = r7 on both ports; B idHEAD = HEAD on both ports; D idNEWoff = r7 on both ports with ?touch=off on BOTH; C nvh = HEAD vs r7. Each rep = 4 fresh Chrome launches, 24 frame comparisons, plus the s38 cam0 pinned dump on both builds"
+  },
+  {
+   "command": "node PRIM/tally.mjs idNEW | idHEAD | idNEWoff | nvh",
+   "log": "(stdout) idNEW 3 non-zero of 408 in 3 of 17 reps; idHEAD 4 of 408 in 1 of 17; idNEWoff 2 of 408 in 2 of 17; nvh 2 of 408 in 2 of 17; 136 s38 cam0 pin checks, 0 mismatches; 0 page errors in all 68 reps"
+  },
+  {
+   "command": "node PRIM/census7.mjs",
+   "log": "(stdout) + PRIM/frame-census.json",
+   "note": "per-frame classification of all 1632 frames"
+  },
+  {
+   "command": "node PRIM/maskdiff.mjs smoke-1 s41-cam3750-f88 ; node PRIM/maskdiff.mjs idHEAD-5 s38-cam0-f88",
+   "log": "(stdout) + PRIM/<dir>/maskdiff-<key>.json",
+   "note": "re-diffs the captured frames with the lights-only truth mask at dilations 0/1/2/3/4/8 px"
+  },
+  {
+   "command": "node PRIM/crop.mjs smoke-1 s41-cam3750-f88 510 261 70 70 8 ; node PRIM/crop.mjs idHEAD-5 s38-cam0-f88 990 297 60 60 8",
+   "log": "PRIM/<dir>/crop-<key>.png and heat-<key>.png",
+   "note": "the decisive picture: the 657 px residue is the cyan GHOST sprite; the HEAD flake is the s38 warden, sub-LSB"
+  },
+  {
+   "command": "node PRIM/ghostpath.mjs PRIM/trees/new/swoobah-man 12 new 5283",
+   "log": "(stdout) + PRIM/ghostpath-new.json",
+   "note": "12 fresh loads of ONE tree: 2 distinct rasters on cam3750-f88, perfectly correlated with 2 distinct __s41Drawn(0).disp signatures (width 38 vs null)"
+  },
+  {
+   "command": "node PRIM/ghostpath.mjs PRIM/trees/new/swoobah-man 24 new24 5283",
+   "log": "(stdout) + PRIM/ghostpath-new24.json",
+   "note": "1 of 24 loads DIRECT; r7 total 3 of 36"
+  },
+  {
+   "command": "node PRIM/ghostpath.mjs PRIM/trees/head/swoobah-man 12 head 5283",
+   "log": "(stdout) + PRIM/ghostpath-head.json",
+   "note": "12 of 12 loads one raster, disp 38 every time, built 181 every load, evictedRecords undefined (HEAD has no eviction counter)"
+  },
+  {
+   "command": "node PRIM/ghostpath.mjs PRIM/trees/r6ctl/swoobah-man 12 r6ctl 5283 ; ... 24 r6ctl24",
+   "log": "(stdout) + PRIM/ghostpath-r6ctl.json, ghostpath-r6ctl24.json",
+   "note": "0 of 36 loads DIRECT on the r6 tree; built 160, evicted 82-88 - the same eviction machinery as r7"
+  },
+  {
+   "command": "sh PRIM/gates.sh",
+   "log": "PRIM/gates.log plus the per-tool logs and jsons",
+   "note": "items 3-9 and addendum 11b/12/15, strictly sequential, one server at a time"
+  },
+  {
+   "command": "node PRIM/demandreal.mjs PRIM/trees/new/swoobah-man new 5284 ; ... r6ctl",
+   "log": "PRIM/demandreal-new.log, demandreal-r6ctl.log, + jsons",
+   "note": "item 3 through the REAL lookup (canvas resize -> bucket miss -> 270 ms synchronous stall -> second paint). r7 demandedUnbuilt 0, demanded {36}; r6 demandedUnbuilt 1, demanded {29,36} - the must-fail control fires"
+  },
+  {
+   "command": "node PRIM/demand.mjs PRIM/trees/{new,r6ctl}/swoobah-man 5282 <tag>",
+   "log": "PRIM/demand-new.log, demand-r6ctl.log",
+   "note": "the round-6 fabricated-state harness kept as a second control; the fabricated demandedNull record still evicts on BOTH trees, because the fix is at the write site (:1842) and the gate at :1756 still has no img check"
+  },
+  {
+   "command": "node PRIM/warmpin.mjs",
+   "log": "PRIM/warmpin.log + warmpin.json",
+   "note": "item 4 deterministic: 4 paints in ONE pinned slot cover 12 of 12 distinct labels, warmRemaining 12-9-6-3-0, paints 5-6 draw 0"
+  },
+  {
+   "command": "node PRIM/warmpin-tree.mjs PRIM/trees/r6ctl/swoobah-man 5287 r6ctl ; ... PRIM/trees/new/swoobah-man 5287 new-tree",
+   "log": "PRIM/warmpin-r6ctl.log, warmpin-newtree.log",
+   "note": "the must-fail control ON MY OWN RUN: the r6 tree redraws the SAME three labels on all four paints (3 of 12 distinct) while the r7 tree covers 12 of 12"
+  },
+  {
+   "command": "node PRIM/warmgiveup.mjs PRIM/trees/new/swoobah-man 5288 new",
+   "log": "PRIM/warmgiveup-new.log + warmgiveup-new.json",
+   "note": "item 4 give-up: one sheet's touch draw forced to throw; warm runs exactly 2 sweeps (8 paints), covers 11 of 12, then warmRemaining is forced to 0 and the drain stops - the first positive test of TOUCH_WARM_MAX_SWEEPS"
+  },
+  {
+   "command": "node PRIM/warm.mjs s38 1 ; node PRIM/warm.mjs s38 4",
+   "log": "PRIM/warm-s38-1x.log, warm-s38-4x.log + jsons",
+   "note": "real play: warmCovered 12, warmSweeps 1, warmRemaining 0, windows 3 at both rates; touch.maxMs 35.5 at 1x and 136.2 at 4x"
+  },
+  {
+   "command": "node PRIM/gaps.mjs s38 4",
+   "log": "PRIM/gaps-s38-4x.log + gaps-s38-4x.json",
+   "note": "item 5: 9 s of steered play at CDP rate 4, every destination-over drawImage stamped with performance.now AND play.clockMs and keyed by img.__s45TouchLabel"
+  },
+  {
+   "command": "node -e '<own attribution pass over gaps-s38-4x.json>'",
+   "log": "(stdout) 22 wall gaps > 64 ms, 22 of 22 STALL-attributed, 0 SCHEDULE; touched-paint interval n 419 P50 16.7 P95 33.6 max 83.2 ms, 113 of 419 above the 21.3 ms the bound needs"
+  },
+  {
+   "command": "node PRIM/throw.mjs PRIM/trees/new/swoobah-man new ; ... new-restoreonly touchRestore ; ... PRIM/trees/r6ctl/swoobah-man r6ctl-restoreonly touchRestore ; ... PRIM/trees/head/swoobah-man head",
+   "log": "PRIM/throw-new.log, throw-new-restoreonly.log, throw-r6ctl-restoreonly.log, throw-head.log + jsons",
+   "note": "item 6: paintDepthSeries 0/0/0 on every trial on r7 and touchDrawsOnThrowPaint > 0 so no trial was vacuous"
+  },
+  {
+   "command": "node PRIM/touchoff-check.mjs",
+   "log": "PRIM/touchoff-check.log",
+   "note": "item 7 control: ?touch=off -> off true, totalDraws 0, paints 0; without it 485 draws over 123 touched paints"
+  },
+  {
+   "command": "node PRIM/cache.mjs desktop",
+   "log": "PRIM/cache.log + PRIM/cache/CACHE-BREAKDOWN.json",
+   "note": "item 8: census 19.41 -> 19.49 MB, budgeted peak 19.495, match true, Table D PASS, syncBuilds 0 / async 0 / queued 0"
+  },
+  {
+   "command": "GAME_DIR=PRIM/trees/new/swoobah-man PORT_XL=5282 node tools/s45/_spike-hunt.mjs --cast s38 --loads 2 --ms 20000 --tag r7new",
+   "log": "PRIM/spike-r7new.log",
+   "note": "item 8: attribution firstDraw 0 of 0 and 0 of 4; cast max 22.7 / 51.7 ms; touch.maxMs 133.4 / 165.7 at 4x; writes only inside the r7 tree copy"
+  },
+  {
+   "command": "PORT_XL=5282 node PRIM/histogram.mjs --matrix --only desktop-4x-s38 --reps 1",
+   "log": "PRIM/histogram.log + histogram/desktop-4x-s38-r1.json + SUMMARY.txt",
+   "note": "valid, 60.24 Hz, FRAME P95 17.1 P99 17.2 max 17.6, ticks 1.00 per display frame for all 12 s, GATE PASS*"
+  },
+  {
+   "command": "node PRIM/run-s44.mjs",
+   "log": "PRIM/s44.log (first attempt PRIM/s44-attempt1.log died on my own port typo)",
+   "note": "item 9: GREEN, H purity 24/24 identical whole-canvas hashes, pageerrors 0"
+  },
+  {
+   "command": "node PRIM/blink.mjs",
+   "log": "PRIM/blink.log",
+   "note": "item 9: 5 ok, 0 failed"
+  },
+  {
+   "command": "node tools/s45/_probe-ticks.mjs s38 5282 ; node tools/s45/_probe-ticks.mjs s41 5282",
+   "log": "PRIM/ticks-s38.log, ticks-s41.log",
+   "note": "item 9: perFrame 1 for every one of the 12 seconds on both casts"
+  },
+  {
+   "command": "node tools/s45/_evict-cancel-test.mjs",
+   "log": "PRIM/evict-cancel.log",
+   "note": "item 9: GREEN with its must-fail control caught (lateDraws 1 / lateRepaints 1 in the control rows)"
+  },
+  {
+   "command": "node PRIM/touchcost.mjs PRIM/trees/new/swoobah-man on '' 5285 4 ; ... off '&touch=off' 5285 4",
+   "log": "PRIM/touchcost-on.log, touchcost-off.log + jsons",
+   "note": "addendum 11b: EVERY 64x64 destination-over touch draw runs at transform [1,0,0,1,0,0] on the 1568x746 canvas, device box [0,0,64,64] - nowhere near the residue bbox [530,281,558,311]. addendum 12: the first TOUCH draw of 4 of the 12 sheets costs over 20 ms (max 133.2), so the warm draws do force real decodes; but NO game-path draw of any touch-labelled sheet happened in 9 s of play in either run, so the ON-vs-OFF first-use comparison measured nothing and is reported as a limit"
+  },
+  {
+   "command": "node PRIM/lru.mjs PRIM/trees/new/swoobah-man new 5286 4",
+   "log": "PRIM/lru-new.log + lru-new.json",
+   "note": "addendum 15: ?touch=off, one hand-made 64x64 touch of 'player hit U' at t0, then a 256x256 real draw of it and of a NEVER-touched control at t = 2/5/8/10/12/15 s under a live round at 4x. Every draw 0-0.2 ms on BOTH sheets: no eviction was reachable within 15 s, so the horizon on this machine is > 15 s and the 64 ms constant is nowhere near a cliff"
+  }
+ ],
+ "serverHygiene": "Before the run: netstat -ano | grep LISTENING showed nothing of mine on 5xxx (only 5040 and 5939, unrelated services) and Get-CimInstance Win32_Process -Filter Name='node.exe' listed seven node processes, ALL Adobe Creative Cloud Experience or spine-mcp - none with a swoobah-man command line, so NOTHING was killed. Every harness starts its own server and kills it in a finally; the four 17-rep loops and the gate chain ran strictly one server pair at a time; all ports >= 5282.",
+ "failedAttempts": [
+  "The Bash tool refuses a heredoc past roughly 85 lines, so every harness was written in 2-3 appended chunks and node --check-ed after the last one; no partial file was ever executed.",
+  "maskdiff.mjs v1 assumed a 1600x900 canvas; the boardxl screen canvas is 1568x746 (1169728 px), so its first bbox [190,275,1156,305] was nonsense. It was caught because it disagreed with the instrument's own bbox, fixed in place and re-run. The wrong run is the reason the canvas size is now stated in the file.",
+  "run-s44.mjs: I rewrote PORT_XL to 5214 while the runner still served on 5282, so _probe-s44 died on ERR_CONNECTION_REFUSED. Retained as PRIM/s44-attempt1.log; re-run GREEN on 5282.",
+  "touchcost.mjs measured nothing on the game side: in 9 s of play at 4x the game draws no rope and no hit sheet, so firstGame is empty in BOTH the touch-on and the touch-off run. Reported as a limit, not as a pass. The instrument is retained.",
+  "lru.mjs found no eviction at all within 15 s on either the touched or the never-touched sheet, so it could not locate a horizon; that null result is the finding, not a failure to be hidden.",
+  "smoke-1 was a one-rep dry run before the four loops; it is retained and it already carried the 657 px flake, which is why the loops were designed the way they are."
+ ]
+}

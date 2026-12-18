@@ -1,0 +1,137 @@
+{
+  "format": {
+    "aspect_ratio": "16:9",
+    "resolution": "2K"
+  },
+  "style_block": "Style: premium casino-lobby game banner, polished 3D game key art like a top-tier online slot thumbnail. Dense, richly detailed, saturated, glossy and cinematic, with strong warm-vs-cool lighting, volumetric light, rim light and sparkling highlights. One hero subject in the CENTRE of the frame, large and instantly readable; the scene fills the whole frame edge to edge. Keep every important element inside the central 60% of the width, because the tile is cropped narrower on small screens. Leave the lower-middle of the frame visually calm (water, floor, glow) so a big logo can later sit there without hiding the hero's face. Full-bleed image: no border, no frame, no inset card, no vignette box, no letterbox bars.",
+  "negative_block": "Absolutely no text, letters, numbers, logos, watermarks, signatures or UI anywhere in the image. If a reference image contains a logo or lettering, do NOT copy it: replace that area with scenery. No real-world brands. No deformed hands, no extra fingers, no broken faces, no extra eyes or limbs.",
+  "title_edit_template": "Edit Image 1: add the game logo \"{NAME}\" as the main element, exactly in the style of a premium casino slot logo. {TITLE_STYLE} The logo is huge and centred horizontally, spanning about 60-70% of the image width, {PLACEMENT} Chunky bold 3D letters with a bevel, glossy specular highlights, a thick dark outline and a soft drop shadow, lit by the same light as the scene so it sits IN the image. Spell it exactly \"{NAME}\", every letter correct and sharp, no extra words, no tagline, no other text. Keep the rest of Image 1 the same: same scene, same hero, same colours, same framing. Do not add any new people, characters or objects. Do not add a reflection, mirror image or ghost copy of the title. Full-bleed, no border.",
+  "title_placement_default": "placed in the middle-to-lower part of the frame in front of the hero, overlapping it slightly the way a key-art logo does, while the hero's face and eyes stay fully visible above it.",
+  "set": "picks: revisions of the chosen concepts (2026-10-12)",
+  "out_dir": "picks",
+  "manifest": "manifest-picks.json",
+  "games": [
+    {
+      "name": "STANDOFF",
+      "folder": "swoobz-games-export/streetfighter (package frozen-requiem)",
+      "built": true,
+      "theme": "Rock-paper-scissors rebuilt as a Mortal Kombat / Street Fighter duel: STRIKE beats THROW, THROW beats BLOCK, BLOCK beats STRIKE. A ten-boss conquest ladder, final boss RONIN ZERO.",
+      "palette": [
+        "ink black",
+        "amber-red impact",
+        "steel",
+        "cold moonlight blue"
+      ],
+      "key_elements": [
+        "two fighters mid-clash",
+        "fist versus open palm (the RPS triangle)",
+        "impact shockwave and sparks",
+        "gothic cathedral arena, armored ronin boss"
+      ],
+      "title_style": "Heavy condensed slab capitals in brushed steel with a thick dark outline, cracked down the middle by the impact, edges glowing hot amber-red with sparks, like a fighting-game title card, sitting just below the clash.",
+      "slug": "standoff-c2r",
+      "concept": "Concept 2: De ladder · revisie",
+      "variant_of": "standoff",
+      "prompt": "Image 1 is a rough composition sketch to redo: keep its idea (a lone hero at the bottom looking up a grand staircase lined with ten bosses, the ronin boss at the top), but redraw it as clean, polished, premium stylised 3D slot key art, NOT gritty photo-realism. Image 2 shows the designs of the two main fighters. Composition: a straight, symmetrical grand stone staircase rises up the centre to a pagoda temple gate. The masked hero in a dark wrapped gi stands at the foot of the stairs, seen from behind, in the lower-LEFT of the frame. Five bosses stand on each side of the stairs, ten clearly designed boss fighters, each a distinct readable silhouette with one coloured accent light: a sumo giant, a twin-blade kunoichi, a monk with prayer beads, a red oni with a club, a winged tengu, a fan dancer, a chain-sickle assassin, a lion-dance warrior, an archer, a heavy armored general. They all face the hero and get larger toward the top. At the top, framed by the temple gate and one bold lightning bolt, the armored ronin boss in a black lacquered horned samurai helmet, eyes glowing red, a drawn steel katana (a real blade, not a glowing laser). Clean shapes, crisp rim light, amber torches along the stairs, cold blue storm sky, light rain. No muddy textures, no random extra figures, no melted or smeared details. Anatomically correct hands with five fingers.",
+      "revision_of": "standoff-c2",
+      "note": "schoner, minder AI: ontworpen bazen, rechte trap, held linksonder",
+      "refs": [
+        "tiles/concepts/standoff-c2/standoff-c2-no-name.png",
+        "tiles/standoff/standoff-no-name.png"
+      ],
+      "title_placement": "placed in the lower-middle of the frame, on the stairs below the bosses, without covering the hero at the lower left or the ronin boss at the top."
+    },
+    {
+      "name": "VAULT",
+      "folder": "Swoobz-com/swoobz · app/platform (id: vault)",
+      "built": true,
+      "theme": "Crypto vault crawl: a bank-vault corridor of gold bars; crack the vault and go deeper for bigger reveals. Accent green #00E676 on deep vault green.",
+      "palette": [
+        "emerald green #00E676",
+        "vault green #0c2418",
+        "gold",
+        "black steel"
+      ],
+      "key_elements": [
+        "round vault door swung open",
+        "gold bars",
+        "green emeralds pouring out",
+        "brass wheel handle",
+        "dark marble vault hall"
+      ],
+      "title_style": "Style the letters like the VAULT logo in the extra reference image: massive polished gold 3D capitals with deep bevels, rivets and a dark green outline. Take only the logo style from that reference, nothing else.",
+      "slug": "vault-c2r",
+      "concept": "Concept 2: Het tegelveld · revisie",
+      "variant_of": "vault",
+      "prompt": "Edit Image 1 and fix one thing only: the hinged tile lid that has flipped open above the pit in the centre is far too small for the hole. Make that open lid exactly the same size and shape as the square hole it came from: a thick black-and-gold floor tile, hinged on the back edge of the hole, standing open at about 100 degrees, so it is clearly the cover of that hole. Keep everything else in Image 1 exactly the same: camera, framing, lighting, colours and every other object.",
+      "title_refs": [
+        "tiles/_refs/tim/vault.jpg"
+      ],
+      "revision_of": "vault-c2",
+      "note": "luik even groot als het gat",
+      "refs": [
+        "tiles/concepts/vault-c2/vault-c2-no-name.png"
+      ],
+      "title_placement": "placed in the upper-middle of the frame, over the dark back wall, so the pit, its lid and the rug stay fully visible below it."
+    },
+    {
+      "name": "AUTOMAT",
+      "folder": "swoobz-games-export/originals/vending (+ vending-run)",
+      "built": true,
+      "theme": "The multiplier vending machine: buy 1-10 packs, each resolves against one public prize table; 1 in 20 vends a GOLD pack (5x-100x).",
+      "palette": [
+        "warm-white porcelain",
+        "black ink line",
+        "cyan neon",
+        "gold foil"
+      ],
+      "key_elements": [
+        "porcelain vending machine covered in one continuous ink doodle line",
+        "cyan neon header glow",
+        "foil-wrapped packs on spiral coils",
+        "a glowing gold pack dropping into the tray"
+      ],
+      "title_style": "Large glossy 3D capital letters in cyan neon glass with a chrome rim, a dark outline and a soft cyan glow, in front of the lower part of the image. Do not change the gold pack and do not add faces or eyes to anything.",
+      "slug": "automat-c1r",
+      "concept": "Concept 1: Close-up van het gouden pakje · revisie",
+      "variant_of": "automat",
+      "prompt": "Extreme close-up product shot inside a vending machine, looking through the glass front. In the centre of the frame one trading-card booster pack in gleaming gold foil: a portrait rectangle about 1.8 times as tall as it is wide, like a collectible card-game booster pack, flat and stiff, with crimped serrated seal strips across the top and bottom edges and a simple embossed star emblem in the middle. It tips forward off the end of a chrome spiral wire coil, frozen mid-fall, with a warm golden glow and sparkles around it. Left and right, slightly out of focus, rows of the same booster packs in silver and pearl foil standing upright in chrome spiral wire coils. Warm-white porcelain interior with thin black ink-line doodles, a cyan neon light strip at the top, shallow depth of field with bokeh. The packs are plain objects: no faces, no eyes, no text.",
+      "revision_of": "automat-c1",
+      "note": "booster-pakjes in plaats van zachte zakjes (vanaf nul; de edit hield de zakjes en kreeg oogjes)",
+      "title_seed": 77
+    },
+    {
+      "name": "ABYSS LINE",
+      "folder": "Swoobz-com/swoobz · app/platform (id: assay)",
+      "built": true,
+      "theme": "Deep-sea line descent: drop a lantern line into the abyss, past a giant kraken, and claim before the line snaps. Deep navy register.",
+      "palette": [
+        "abyss navy #0E2A3A",
+        "black-blue #03090F",
+        "kraken red",
+        "lantern gold",
+        "cream"
+      ],
+      "key_elements": [
+        "giant red kraken with a glowing eye",
+        "curling tentacles",
+        "hanging lantern on a line",
+        "sunken treasure",
+        "light rays from above"
+      ],
+      "title_style": "Two lines, ABYSS on top and LINE below, in cream-and-gold carved 3D serif capitals on an old weathered wooden plaque with brass trim, sitting in the middle of the frame across the line.",
+      "slug": "assay-c1r",
+      "concept": "Concept 1: Doorsnede van de diepte · revisie",
+      "variant_of": "assay",
+      "prompt": "Edit Image 1: right now the kraken looks buried under the sandy sea floor. Change the bottom of the image so the sandy seabed with the shipwreck is a ledge that ends in a steep rocky cliff edge, and below it the water drops into an open, dark-blue abyss. The giant kraken floats freely in that open water: its huge glowing amber eye and its curling red tentacles rise out of the darkness toward the lantern, with no sand, rock or ground covering or cutting off any part of it. Keep the reef, the wreck, the jellyfish, the lantern line and the colours the same.",
+      "title_refs": [
+        "tiles/_refs/tim/assay.jpg"
+      ],
+      "revision_of": "assay-c1",
+      "note": "kraken vrij in open water, niet onder het zand",
+      "refs": [
+        "tiles/concepts/assay-c1/assay-c1-no-name.png"
+      ]
+    }
+  ]
+}

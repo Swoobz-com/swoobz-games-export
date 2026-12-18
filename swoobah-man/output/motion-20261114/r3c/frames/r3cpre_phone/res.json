@@ -1,0 +1,226 @@
+{
+ "dev": "phone",
+ "port": 5476,
+ "tag": "r3cpre",
+ "controls": {
+  "#bet-down": {
+   "box0": [
+    12,
+    51.5,
+    44,
+    44,
+    ""
+   ],
+   "clip": {
+    "x": 8,
+    "y": 47,
+    "width": 52,
+    "height": 52
+   },
+   "scale0": 1,
+   "scaleF1": 0.981558,
+   "clsDown": "dn",
+   "box10": [
+    12,
+    51.5,
+    44,
+    44,
+    ""
+   ],
+   "scale10": 1,
+   "moved": false
+  },
+  "#bet-up": {
+   "box0": [
+    152,
+    51.5,
+    44,
+    44,
+    ""
+   ],
+   "clip": {
+    "x": 148,
+    "y": 47,
+    "width": 52,
+    "height": 52
+   },
+   "scale0": 1,
+   "scaleF1": 0.981558,
+   "clsDown": "dn",
+   "box10": [
+    152,
+    51.5,
+    44,
+    44,
+    ""
+   ],
+   "scale10": 1,
+   "moved": false
+  },
+  "#go": {
+   "box0": [
+    206,
+    51.5,
+    118,
+    44,
+    "go"
+   ],
+   "clip": {
+    "x": 202,
+    "y": 47,
+    "width": 126,
+    "height": 52
+   },
+   "scale0": 1,
+   "scaleF1": 0.981558,
+   "clsDown": "go dn",
+   "box10": [
+    206,
+    51.5,
+    118,
+    44,
+    "go"
+   ],
+   "scale10": 1,
+   "moved": false
+  },
+  "#helpbtn": {
+   "box0": [
+    334,
+    51.5,
+    44,
+    44,
+    ""
+   ],
+   "clip": {
+    "x": 330,
+    "y": 47,
+    "width": 52,
+    "height": 52
+   },
+   "scale0": 1,
+   "scaleF1": 0.981558,
+   "clsDown": "dn",
+   "box10": [
+    334,
+    51.5,
+    44,
+    44,
+    ""
+   ],
+   "scale10": 1,
+   "moved": false
+  },
+  "#pad .k[data-dir=up]": {
+   "box0": [
+    163,
+    684.2,
+    64,
+    64,
+    "k up"
+   ],
+   "clip": {
+    "x": 159,
+    "y": 680,
+    "width": 72,
+    "height": 72
+   },
+   "scale0": 1,
+   "scaleF1": 0.981558,
+   "clsDown": "k up dn",
+   "box10": [
+    163,
+    684.2,
+    64,
+    64,
+    "k up"
+   ],
+   "scale10": 1,
+   "moved": false
+  },
+  "#pad .k[data-dir=left]": {
+   "box0": [
+    91,
+    719.2,
+    64,
+    64,
+    "k lf"
+   ],
+   "clip": {
+    "x": 87,
+    "y": 715,
+    "width": 72,
+    "height": 72
+   },
+   "scale0": 1,
+   "scaleF1": 0.981558,
+   "clsDown": "k lf dn",
+   "box10": [
+    91,
+    719.2,
+    64,
+    64,
+    "k lf"
+   ],
+   "scale10": 1,
+   "moved": false
+  },
+  "#pad .k[data-dir=right]": {
+   "box0": [
+    235,
+    719.2,
+    64,
+    64,
+    "k rt"
+   ],
+   "clip": {
+    "x": 231,
+    "y": 715,
+    "width": 72,
+    "height": 72
+   },
+   "scale0": 1,
+   "scaleF1": 0.981558,
+   "clsDown": "k rt dn",
+   "box10": [
+    235,
+    719.2,
+    64,
+    64,
+    "k rt"
+   ],
+   "scale10": 1,
+   "moved": false
+  },
+  "#pad .k[data-dir=down]": {
+   "box0": [
+    164.3,
+    755.5,
+    61.4,
+    61.4,
+    "k dn"
+   ],
+   "clip": {
+    "x": 160,
+    "y": 751,
+    "width": 70,
+    "height": 70
+   },
+   "scale0": 0.96,
+   "scaleF1": 0.96,
+   "clsDown": "k dn",
+   "box10": [
+    0,
+    676.2,
+    64,
+    64,
+    "k"
+   ],
+   "scale10": 1,
+   "moved": true
+  }
+ },
+ "errs": [
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found) @http://127.0.0.1:5476/favicon.ico"
+ ]
+}

@@ -1,0 +1,1265 @@
+{
+ "pins": [
+  1500,
+  4300,
+  7000,
+  12500
+ ],
+ "rois": {
+  "zone1": [
+   1790,
+   56,
+   650,
+   894
+  ],
+  "ztest": [
+   390,
+   456,
+   650,
+   494
+  ]
+ },
+ "cases": {
+  "twoZonesValid": {
+   "census": {
+    "ready": true,
+    "failed": null,
+    "mode": "new",
+    "transientMaxMs": 14000,
+    "planner": {
+     "events": 2,
+     "scan": 96,
+     "minGapMs": 3500,
+     "pair": [
+      "zone1/E1",
+      "ztest/EZ",
+      2872
+     ],
+     "minAllowedMs": 1000
+    },
+    "MiB": 13.538,
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true,
+      "layers": 30,
+      "events": [
+       {
+        "id": "E1",
+        "firstMs": 2300,
+        "periodMs": 9600,
+        "maxTotal": 4024
+       }
+      ]
+     },
+     {
+      "id": "ztest",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true,
+      "layers": 30,
+      "events": [
+       {
+        "id": "EZ",
+        "firstMs": 5800,
+        "periodMs": 9600,
+        "maxTotal": 4024
+       }
+      ]
+     }
+    ]
+   },
+   "consoleErrors": [],
+   "zone1VsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ztestRoiVsEnvOff": [
+    {
+     "diffPx": 65695,
+     "max": 201
+    },
+    {
+     "diffPx": 65773,
+     "max": 201
+    },
+    {
+     "diffPx": 65752,
+     "max": 201
+    },
+    {
+     "diffPx": 65738,
+     "max": 201
+    }
+   ],
+   "ztestRoiVsZone1Only": [
+    {
+     "diffPx": 27950,
+     "max": 201
+    },
+    {
+     "diffPx": 27961,
+     "max": 201
+    },
+    {
+     "diffPx": 27947,
+     "max": 201
+    },
+    {
+     "diffPx": 28032,
+     "max": 201
+    }
+   ]
+  },
+  "ztestManifest404": {
+   "census": {
+    "ready": true,
+    "failed": null,
+    "mode": "new",
+    "transientMaxMs": 14000,
+    "planner": {
+     "events": 1,
+     "scan": 96,
+     "minGapMs": 7881,
+     "pair": [
+      "zone1/E1",
+      "zone1/E1",
+      31992
+     ],
+     "minAllowedMs": 1000
+    },
+    "MiB": 6.899,
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true,
+      "layers": 30,
+      "events": [
+       {
+        "id": "E1",
+        "firstMs": 2300,
+        "periodMs": 9600,
+        "maxTotal": 4024
+       }
+      ]
+     },
+     {
+      "id": "ztest",
+      "ready": false,
+      "failed": "assets/env-world/ztest/manifest.json (HTTP 404)",
+      "cacheBuilt": false,
+      "layers": 0,
+      "events": []
+     }
+    ]
+   },
+   "consoleErrors": [
+    "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "console: EnvWorld: zone ztest: could not load assets/env-world/ztest/manifest.json (HTTP 404); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "zone1VsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ztestRoiVsEnvOff": [
+    {
+     "diffPx": 60334,
+     "max": 26
+    },
+    {
+     "diffPx": 60334,
+     "max": 26
+    },
+    {
+     "diffPx": 60334,
+     "max": 26
+    },
+    {
+     "diffPx": 60334,
+     "max": 26
+    }
+   ],
+   "ztestRoiVsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ]
+  },
+  "ztestMalformedJson": {
+   "census": {
+    "ready": true,
+    "failed": null,
+    "mode": "new",
+    "transientMaxMs": 14000,
+    "planner": {
+     "events": 1,
+     "scan": 96,
+     "minGapMs": 7881,
+     "pair": [
+      "zone1/E1",
+      "zone1/E1",
+      31992
+     ],
+     "minAllowedMs": 1000
+    },
+    "MiB": 6.899,
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true,
+      "layers": 30,
+      "events": [
+       {
+        "id": "E1",
+        "firstMs": 2300,
+        "periodMs": 9600,
+        "maxTotal": 4024
+       }
+      ]
+     },
+     {
+      "id": "ztest",
+      "ready": false,
+      "failed": "assets/env-world/ztest/manifest.json (Unexpected end of JSON input)",
+      "cacheBuilt": false,
+      "layers": 0,
+      "events": []
+     }
+    ]
+   },
+   "consoleErrors": [
+    "console: EnvWorld: zone ztest: could not load assets/env-world/ztest/manifest.json (Unexpected end of JSON input); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "zone1VsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ztestRoiVsEnvOff": [
+    {
+     "diffPx": 60334,
+     "max": 26
+    },
+    {
+     "diffPx": 60334,
+     "max": 26
+    },
+    {
+     "diffPx": 60334,
+     "max": 26
+    },
+    {
+     "diffPx": 60334,
+     "max": 26
+    }
+   ],
+   "ztestRoiVsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ]
+  },
+  "ztestLayerPng404": {
+   "census": {
+    "ready": true,
+    "failed": null,
+    "mode": "new",
+    "transientMaxMs": 14000,
+    "planner": {
+     "events": 1,
+     "scan": 96,
+     "minGapMs": 7881,
+     "pair": [
+      "zone1/E1",
+      "zone1/E1",
+      31992
+     ],
+     "minAllowedMs": 1000
+    },
+    "MiB": 6.899,
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true,
+      "layers": 30,
+      "events": [
+       {
+        "id": "E1",
+        "firstMs": 2300,
+        "periodMs": 9600,
+        "maxTotal": 4024
+       }
+      ]
+     },
+     {
+      "id": "ztest",
+      "ready": false,
+      "failed": "assets/env-world/ztest/layers/FN1-cap3.png",
+      "cacheBuilt": false,
+      "layers": 0,
+      "events": []
+     }
+    ]
+   },
+   "consoleErrors": [
+    "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "console: EnvWorld: zone ztest: could not load assets/env-world/ztest/layers/FN1-cap3.png; this zone stays on the old board (the other zones are not affected)"
+   ],
+   "zone1VsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ztestRoiVsEnvOff": [
+    {
+     "diffPx": 60334,
+     "max": 26
+    },
+    {
+     "diffPx": 60334,
+     "max": 26
+    },
+    {
+     "diffPx": 60334,
+     "max": 26
+    },
+    {
+     "diffPx": 60334,
+     "max": 26
+    }
+   ],
+   "ztestRoiVsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ]
+  },
+  "ztestMask404": {
+   "census": {
+    "ready": true,
+    "failed": null,
+    "mode": "new",
+    "transientMaxMs": 14000,
+    "planner": {
+     "events": 1,
+     "scan": 96,
+     "minGapMs": 7881,
+     "pair": [
+      "zone1/E1",
+      "zone1/E1",
+      31992
+     ],
+     "minAllowedMs": 1000
+    },
+    "MiB": 6.899,
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true,
+      "layers": 30,
+      "events": [
+       {
+        "id": "E1",
+        "firstMs": 2300,
+        "periodMs": 9600,
+        "maxTotal": 4024
+       }
+      ]
+     },
+     {
+      "id": "ztest",
+      "ready": false,
+      "failed": "assets/env-world/ztest/masks/P10.png",
+      "cacheBuilt": false,
+      "layers": 0,
+      "events": []
+     }
+    ]
+   },
+   "consoleErrors": [
+    "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "console: EnvWorld: zone ztest: could not load assets/env-world/ztest/masks/P10.png; this zone stays on the old board (the other zones are not affected)"
+   ],
+   "zone1VsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ztestRoiVsEnvOff": [
+    {
+     "diffPx": 60334,
+     "max": 26
+    },
+    {
+     "diffPx": 60334,
+     "max": 26
+    },
+    {
+     "diffPx": 60334,
+     "max": 26
+    },
+    {
+     "diffPx": 60334,
+     "max": 26
+    }
+   ],
+   "ztestRoiVsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ]
+  },
+  "ztestBadEventField": {
+   "census": {
+    "ready": true,
+    "failed": null,
+    "mode": "new",
+    "transientMaxMs": 14000,
+    "planner": {
+     "events": 1,
+     "scan": 96,
+     "minGapMs": 7881,
+     "pair": [
+      "zone1/E1",
+      "zone1/E1",
+      31992
+     ],
+     "minAllowedMs": 1000
+    },
+    "MiB": 6.899,
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true,
+      "layers": 30,
+      "events": [
+       {
+        "id": "E1",
+        "firstMs": 2300,
+        "periodMs": 9600,
+        "maxTotal": 4024
+       }
+      ]
+     },
+     {
+      "id": "ztest",
+      "ready": false,
+      "failed": "event EZ: spark bands",
+      "cacheBuilt": false,
+      "layers": 0,
+      "events": []
+     }
+    ]
+   },
+   "consoleErrors": [
+    "console: EnvWorld: zone ztest: could not load event EZ: spark bands; this zone stays on the old board (the other zones are not affected)"
+   ],
+   "zone1VsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ztestRoiVsEnvOff": [
+    {
+     "diffPx": 60334,
+     "max": 26
+    },
+    {
+     "diffPx": 60334,
+     "max": 26
+    },
+    {
+     "diffPx": 60334,
+     "max": 26
+    },
+    {
+     "diffPx": 60334,
+     "max": 26
+    }
+   ],
+   "ztestRoiVsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ]
+  },
+  "ztestBadVentClamp": {
+   "census": {
+    "ready": true,
+    "failed": null,
+    "mode": "new",
+    "transientMaxMs": 14000,
+    "planner": {
+     "events": 1,
+     "scan": 96,
+     "minGapMs": 7881,
+     "pair": [
+      "zone1/E1",
+      "zone1/E1",
+      31992
+     ],
+     "minAllowedMs": 1000
+    },
+    "MiB": 6.899,
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true,
+      "layers": 30,
+      "events": [
+       {
+        "id": "E1",
+        "firstMs": 2300,
+        "periodMs": 9600,
+        "maxTotal": 4024
+       }
+      ]
+     },
+     {
+      "id": "ztest",
+      "ready": false,
+      "failed": "vent VZ: clampX",
+      "cacheBuilt": false,
+      "layers": 0,
+      "events": []
+     }
+    ]
+   },
+   "consoleErrors": [
+    "console: EnvWorld: zone ztest: could not load vent VZ: clampX; this zone stays on the old board (the other zones are not affected)"
+   ],
+   "zone1VsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ztestRoiVsEnvOff": [
+    {
+     "diffPx": 60334,
+     "max": 26
+    },
+    {
+     "diffPx": 60334,
+     "max": 26
+    },
+    {
+     "diffPx": 60334,
+     "max": 26
+    },
+    {
+     "diffPx": 60334,
+     "max": 26
+    }
+   ],
+   "ztestRoiVsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ]
+  },
+  "ztestSheetFrame404": {
+   "census": {
+    "ready": true,
+    "failed": null,
+    "mode": "new",
+    "transientMaxMs": 14000,
+    "planner": {
+     "events": 1,
+     "scan": 96,
+     "minGapMs": 7881,
+     "pair": [
+      "zone1/E1",
+      "zone1/E1",
+      31992
+     ],
+     "minAllowedMs": 1000
+    },
+    "MiB": 6.899,
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true,
+      "layers": 30,
+      "events": [
+       {
+        "id": "E1",
+        "firstMs": 2300,
+        "periodMs": 9600,
+        "maxTotal": 4024
+       }
+      ]
+     },
+     {
+      "id": "ztest",
+      "ready": false,
+      "failed": "assets/env-world/ztest/layers/SN1-frames/frame_07.png",
+      "cacheBuilt": false,
+      "layers": 0,
+      "events": []
+     }
+    ]
+   },
+   "consoleErrors": [
+    "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "console: EnvWorld: zone ztest: could not load assets/env-world/ztest/layers/SN1-frames/frame_07.png; this zone stays on the old board (the other zones are not affected)"
+   ],
+   "zone1VsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ztestRoiVsEnvOff": [
+    {
+     "diffPx": 60334,
+     "max": 26
+    },
+    {
+     "diffPx": 60334,
+     "max": 26
+    },
+    {
+     "diffPx": 60334,
+     "max": 26
+    },
+    {
+     "diffPx": 60334,
+     "max": 26
+    }
+   ],
+   "ztestRoiVsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ]
+  },
+  "zone1Manifest404_ztestValid": {
+   "census": {
+    "ready": true,
+    "failed": null,
+    "mode": "new",
+    "transientMaxMs": 14000,
+    "planner": {
+     "events": 1,
+     "scan": 96,
+     "minGapMs": 7881,
+     "pair": [
+      "ztest/EZ",
+      "ztest/EZ",
+      35492
+     ],
+     "minAllowedMs": 1000
+    },
+    "MiB": 6.899,
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": false,
+      "failed": "assets/env-world/zone1/manifest.json (HTTP 404)",
+      "cacheBuilt": false,
+      "layers": 0,
+      "events": []
+     },
+     {
+      "id": "ztest",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true,
+      "layers": 30,
+      "events": [
+       {
+        "id": "EZ",
+        "firstMs": 5800,
+        "periodMs": 9600,
+        "maxTotal": 4024
+       }
+      ]
+     }
+    ]
+   },
+   "consoleErrors": [
+    "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "console: EnvWorld: zone zone1: could not load assets/env-world/zone1/manifest.json (HTTP 404); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "zone1VsZone1Only": [
+    {
+     "diffPx": 66069,
+     "max": 197
+    },
+    {
+     "diffPx": 66064,
+     "max": 194
+    },
+    {
+     "diffPx": 65977,
+     "max": 193
+    },
+    {
+     "diffPx": 66101,
+     "max": 197
+    }
+   ],
+   "ztestRoiVsEnvOff": [
+    {
+     "diffPx": 65695,
+     "max": 201
+    },
+    {
+     "diffPx": 65773,
+     "max": 201
+    },
+    {
+     "diffPx": 65752,
+     "max": 201
+    },
+    {
+     "diffPx": 65738,
+     "max": 201
+    }
+   ],
+   "ztestRoiVsZone1Only": [
+    {
+     "diffPx": 27950,
+     "max": 201
+    },
+    {
+     "diffPx": 27961,
+     "max": 201
+    },
+    {
+     "diffPx": 27947,
+     "max": 201
+    },
+    {
+     "diffPx": 28032,
+     "max": 201
+    }
+   ]
+  },
+  "bothFail": {
+   "census": {
+    "ready": false,
+    "failed": "no zone (zone1: assets/env-world/zone1/manifest.json (HTTP 404); ztest: assets/env-world/ztest/manifest.json (HTTP 404))",
+    "mode": "old",
+    "transientMaxMs": null,
+    "planner": null,
+    "MiB": 0,
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": false,
+      "failed": "assets/env-world/zone1/manifest.json (HTTP 404)",
+      "cacheBuilt": false,
+      "layers": 0,
+      "events": []
+     },
+     {
+      "id": "ztest",
+      "ready": false,
+      "failed": "assets/env-world/ztest/manifest.json (HTTP 404)",
+      "cacheBuilt": false,
+      "layers": 0,
+      "events": []
+     }
+    ]
+   },
+   "consoleErrors": [
+    "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "console: EnvWorld: zone zone1: could not load assets/env-world/zone1/manifest.json (HTTP 404); this zone stays on the old board (the other zones are not affected)",
+    "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "console: EnvWorld: zone ztest: could not load assets/env-world/ztest/manifest.json (HTTP 404); this zone stays on the old board (the other zones are not affected)"
+   ],
+   "zone1VsZone1Only": [
+    {
+     "diffPx": 121885,
+     "max": 197
+    },
+    {
+     "diffPx": 121886,
+     "max": 194
+    },
+    {
+     "diffPx": 121855,
+     "max": 193
+    },
+    {
+     "diffPx": 121948,
+     "max": 197
+    }
+   ],
+   "ztestRoiVsEnvOff": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ztestRoiVsZone1Only": [
+    {
+     "diffPx": 60334,
+     "max": 26
+    },
+    {
+     "diffPx": 60334,
+     "max": 26
+    },
+    {
+     "diffPx": 60334,
+     "max": 26
+    },
+    {
+     "diffPx": 60334,
+     "max": 26
+    }
+   ]
+  },
+  "index404": {
+   "census": {
+    "ready": false,
+    "failed": "zones.json (HTTP 404)",
+    "mode": "old",
+    "transientMaxMs": null,
+    "planner": null,
+    "MiB": 0,
+    "zones": []
+   },
+   "consoleErrors": [
+    "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "console: EnvWorld: could not load zones.json (HTTP 404); staying on the old board"
+   ],
+   "zone1VsZone1Only": [
+    {
+     "diffPx": 121885,
+     "max": 197
+    },
+    {
+     "diffPx": 121886,
+     "max": 194
+    },
+    {
+     "diffPx": 121855,
+     "max": 193
+    },
+    {
+     "diffPx": 121948,
+     "max": 197
+    }
+   ],
+   "ztestRoiVsEnvOff": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ztestRoiVsZone1Only": [
+    {
+     "diffPx": 60334,
+     "max": 26
+    },
+    {
+     "diffPx": 60334,
+     "max": 26
+    },
+    {
+     "diffPx": 60334,
+     "max": 26
+    },
+    {
+     "diffPx": 60334,
+     "max": 26
+    }
+   ]
+  },
+  "ztestBubble20s_F7": {
+   "census": {
+    "ready": true,
+    "failed": null,
+    "mode": "new",
+    "transientMaxMs": 20200,
+    "planner": {
+     "events": 2,
+     "scan": 96,
+     "minGapMs": 3500,
+     "pair": [
+      "zone1/E1",
+      "ztest/EZ",
+      2872
+     ],
+     "minAllowedMs": 1000
+    },
+    "MiB": 13.538,
+    "zones": [
+     {
+      "id": "zone1",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true,
+      "layers": 30,
+      "events": [
+       {
+        "id": "E1",
+        "firstMs": 2300,
+        "periodMs": 9600,
+        "maxTotal": 4024
+       }
+      ]
+     },
+     {
+      "id": "ztest",
+      "ready": true,
+      "failed": null,
+      "cacheBuilt": true,
+      "layers": 30,
+      "events": [
+       {
+        "id": "EZ",
+        "firstMs": 5800,
+        "periodMs": 9600,
+        "maxTotal": 4024
+       }
+      ]
+     }
+    ]
+   },
+   "consoleErrors": [],
+   "zone1VsZone1Only": [
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    },
+    {
+     "diffPx": 0,
+     "max": 0
+    }
+   ],
+   "ztestRoiVsEnvOff": [
+    {
+     "diffPx": 65695,
+     "max": 201
+    },
+    {
+     "diffPx": 65773,
+     "max": 201
+    },
+    {
+     "diffPx": 65752,
+     "max": 201
+    },
+    {
+     "diffPx": 65738,
+     "max": 201
+    }
+   ],
+   "ztestRoiVsZone1Only": [
+    {
+     "diffPx": 27950,
+     "max": 201
+    },
+    {
+     "diffPx": 27961,
+     "max": 201
+    },
+    {
+     "diffPx": 27947,
+     "max": 201
+    },
+    {
+     "diffPx": 28032,
+     "max": 201
+    }
+   ]
+  }
+ },
+ "ref": {
+  "ready": true,
+  "failed": null,
+  "mode": "new",
+  "transientMaxMs": 14000,
+  "planner": {
+   "events": 1,
+   "scan": 96,
+   "minGapMs": 7881,
+   "pair": [
+    "zone1/E1",
+    "zone1/E1",
+    31992
+   ],
+   "minAllowedMs": 1000
+  },
+  "MiB": 6.899,
+  "zones": [
+   {
+    "id": "zone1",
+    "ready": true,
+    "failed": null,
+    "cacheBuilt": true,
+    "layers": 30,
+    "events": [
+     {
+      "id": "E1",
+      "firstMs": 2300,
+      "periodMs": 9600,
+      "maxTotal": 4024
+     }
+    ]
+   }
+  ]
+ },
+ "roiCanvas": {
+  "zone1": {
+   "x": 985,
+   "y": 27,
+   "w": 316,
+   "h": 434
+  },
+  "ztest": {
+   "x": 305,
+   "y": 221,
+   "w": 316,
+   "h": 240
+  }
+ }
+}

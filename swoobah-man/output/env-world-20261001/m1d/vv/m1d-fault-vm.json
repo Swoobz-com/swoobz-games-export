@@ -1,0 +1,327 @@
+{
+ "md5": "bec92b17259922372bfab3151071be05",
+ "engine": "v7d",
+ "cases": [
+  {
+   "name": "control: no fault",
+   "why": "cb",
+   "cbCalls": [
+    true
+   ],
+   "thrownOutOfLoad": null,
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zA:ready",
+    "zB:ready"
+   ],
+   "lantern": "ok",
+   "lanternDrift": false,
+   "errs": [],
+   "escaped": [],
+   "terminated": true,
+   "limbo": false,
+   "pass": true
+  },
+  {
+   "name": "buildStatic throws in zone A of 2 (zB still renders, cb fires)",
+   "why": "cb",
+   "cbCalls": [
+    true
+   ],
+   "thrownOutOfLoad": null,
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zA:DROPPED static layer: m1d buildStatic fault zA",
+    "zB:ready"
+   ],
+   "lantern": "ok",
+   "lanternDrift": false,
+   "errs": [
+    "EnvWorld: zone zA: could not load static layer: m1d buildStatic fault zA; this zone stays on the old board (the other zones are not affected)"
+   ],
+   "escaped": [],
+   "terminated": true,
+   "limbo": false,
+   "pass": true
+  },
+  {
+   "name": "buildStatic throws in zone B of 2",
+   "why": "cb",
+   "cbCalls": [
+    true
+   ],
+   "thrownOutOfLoad": null,
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zA:ready",
+    "zB:DROPPED static layer: m1d buildStatic fault zB"
+   ],
+   "lantern": "ok",
+   "lanternDrift": false,
+   "errs": [
+    "EnvWorld: zone zB: could not load static layer: m1d buildStatic fault zB; this zone stays on the old board (the other zones are not affected)"
+   ],
+   "escaped": [],
+   "terminated": true,
+   "limbo": false,
+   "pass": true
+  },
+  {
+   "name": "buildStatic: getContext null in every zone (the Safari canvas-memory case)",
+   "why": "cb",
+   "cbCalls": [
+    false
+   ],
+   "thrownOutOfLoad": null,
+   "ready": false,
+   "failed": "no zone (zA: static layer: Cannot read properties of null (reading 'drawImage'); zB: static layer: Cannot read propertie",
+   "zones": [
+    "zA:DROPPED static layer: Cannot read properties of null (reading 'drawImage')",
+    "zB:DROPPED static layer: Cannot read properties of null (reading 'drawImage')"
+   ],
+   "lantern": "ok",
+   "lanternDrift": false,
+   "errs": [
+    "EnvWorld: zone zA: could not load static layer: Cannot read properties of null (reading 'drawImage'); this zone stays on the old board (the other zones are not affected)",
+    "EnvWorld: zone zB: could not load static layer: Cannot read properties of null (reading 'drawImage'); this zone stays on the old board (the other zones are not affected)",
+    "EnvWorld: could not load no zone (zA: static layer: Cannot read properties of null (reading 'drawImage'); zB: static layer: Cannot read properties of null (reading 'drawImage')); staying on the old bo"
+   ],
+   "escaped": [],
+   "terminated": true,
+   "limbo": false,
+   "pass": true
+  },
+  {
+   "name": "plate waiter throws for zone A (plate late; the others still run)",
+   "why": "cb",
+   "cbCalls": [
+    true
+   ],
+   "thrownOutOfLoad": null,
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zA:DROPPED plate waiter: m1d waiter fault",
+    "zB:ready"
+   ],
+   "lantern": "ok",
+   "lanternDrift": false,
+   "errs": [
+    "EnvWorld: zone zA: could not load plate waiter: m1d waiter fault; this zone stays on the old board (the other zones are not affected)"
+   ],
+   "escaped": [],
+   "terminated": true,
+   "limbo": false,
+   "pass": true
+  },
+  {
+   "name": "plate late, no fault (the waiter path itself)",
+   "why": "cb",
+   "cbCalls": [
+    true
+   ],
+   "thrownOutOfLoad": null,
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zA:ready",
+    "zB:ready"
+   ],
+   "lantern": "ok",
+   "lanternDrift": false,
+   "errs": [],
+   "escaped": [],
+   "terminated": true,
+   "limbo": false,
+   "pass": true
+  },
+  {
+   "name": "buildSprites throws (fail closed, cb fires, S.failed set)",
+   "why": "cb",
+   "cbCalls": [
+    false
+   ],
+   "thrownOutOfLoad": null,
+   "ready": false,
+   "failed": "the global load steps (m1d sprites fault)",
+   "zones": [
+    "zA:ready",
+    "zB:ready"
+   ],
+   "lantern": "ok",
+   "lanternDrift": false,
+   "errs": [
+    "EnvWorld: could not load the global load steps (m1d sprites fault); staying on the old board"
+   ],
+   "escaped": [],
+   "terminated": true,
+   "limbo": false,
+   "pass": true
+  },
+  {
+   "name": "sprite bitmap rejected (fail closed)",
+   "why": "cb",
+   "cbCalls": [
+    false
+   ],
+   "thrownOutOfLoad": null,
+   "ready": false,
+   "failed": "sprites (sprite glow)",
+   "zones": [
+    "zA:ready",
+    "zB:ready"
+   ],
+   "lantern": "ok",
+   "lanternDrift": false,
+   "errs": [
+    "EnvWorld: createImageBitmap failed Error: m1d reject",
+    "EnvWorld: could not load sprites (sprite glow); staying on the old board",
+    "EnvWorld: createImageBitmap failed Error: m1d reject",
+    "EnvWorld: createImageBitmap failed Error: m1d reject"
+   ],
+   "escaped": [],
+   "terminated": true,
+   "limbo": false,
+   "pass": true
+  },
+  {
+   "name": "no createImageBitmap at all (fail closed)",
+   "why": "cb",
+   "cbCalls": [
+    false
+   ],
+   "thrownOutOfLoad": null,
+   "ready": false,
+   "failed": "no zone (zA: bitmaps: root.createImageBitmap is not a function; zB: bitmaps: root.createImageBitmap is not a function)",
+   "zones": [
+    "zA:DROPPED bitmaps: root.createImageBitmap is not a function",
+    "zB:DROPPED bitmaps: root.createImageBitmap is not a function"
+   ],
+   "lantern": "ok",
+   "lanternDrift": false,
+   "errs": [
+    "EnvWorld: zone zA: could not load bitmaps: root.createImageBitmap is not a function; this zone stays on the old board (the other zones are not affected)",
+    "EnvWorld: zone zB: could not load bitmaps: root.createImageBitmap is not a function; this zone stays on the old board (the other zones are not affected)",
+    "EnvWorld: could not load no zone (zA: bitmaps: root.createImageBitmap is not a function; zB: bitmaps: root.createImageBitmap is not a function); staying on the old board"
+   ],
+   "escaped": [],
+   "terminated": true,
+   "limbo": false,
+   "pass": true
+  },
+  {
+   "name": "lanternAlpha missing (fail loudly, no throw out of load, env runs on its copy)",
+   "why": "cb",
+   "cbCalls": [
+    true
+   ],
+   "thrownOutOfLoad": null,
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zA:ready",
+    "zB:ready"
+   ],
+   "lantern": "DRIFT",
+   "lanternDrift": false,
+   "errs": [
+    "EnvWorld: LANTERN GUARD: boardxl.js no longer exports lanternAlpha; the lantern constants of the env cannot follow them; the env keeps its own copy of the formula"
+   ],
+   "escaped": [],
+   "terminated": true,
+   "limbo": false,
+   "pass": true
+  },
+  {
+   "name": "lanternAlpha and MIN / MAX missing (FATAL, fail closed)",
+   "why": "cb",
+   "cbCalls": [
+    false
+   ],
+   "thrownOutOfLoad": null,
+   "ready": false,
+   "failed": "the lantern guard (FATAL)",
+   "zones": [],
+   "lantern": "FATAL",
+   "lanternDrift": false,
+   "errs": [
+    "EnvWorld: LANTERN GUARD: boardxl.js no longer exports lanternAlpha nor LANTERN_BREATH_MIN / MAX; the lantern constants of the env cannot follow them; the env stays on the old board",
+    "EnvWorld: could not load the lantern guard (FATAL); staying on the old board"
+   ],
+   "escaped": [],
+   "terminated": true,
+   "limbo": false,
+   "pass": true
+  },
+  {
+   "name": "lanternAlpha throws (ERROR, fail closed)",
+   "why": "cb",
+   "cbCalls": [
+    false
+   ],
+   "thrownOutOfLoad": null,
+   "ready": false,
+   "failed": "the lantern guard (ERROR)",
+   "zones": [],
+   "lantern": "ERROR",
+   "lanternDrift": false,
+   "errs": [
+    "EnvWorld: LANTERN GUARD threw (m1d lantern); the env stays on the old board",
+    "EnvWorld: could not load the lantern guard (ERROR); staying on the old board"
+   ],
+   "escaped": [],
+   "terminated": true,
+   "limbo": false,
+   "pass": true
+  },
+  {
+   "name": "MIN / MAX missing, lanternAlpha present (DRIFT, draw through the board)",
+   "why": "cb",
+   "cbCalls": [
+    true
+   ],
+   "thrownOutOfLoad": null,
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zA:ready",
+    "zB:ready"
+   ],
+   "lantern": "DRIFT",
+   "lanternDrift": true,
+   "errs": [
+    "EnvWorld: LANTERN GUARD: boardxl.js no longer exports LANTERN_BREATH_MIN / MAX; the lantern constants of the env cannot follow them; the env now draws the lanterns through B.lanternAlpha"
+   ],
+   "escaped": [],
+   "terminated": true,
+   "limbo": false,
+   "pass": true
+  },
+  {
+   "name": "board reduced (lanternAlpha answers the mean): pending, not ok",
+   "why": "cb",
+   "cbCalls": [
+    true
+   ],
+   "thrownOutOfLoad": null,
+   "ready": true,
+   "failed": null,
+   "zones": [
+    "zA:ready",
+    "zB:ready"
+   ],
+   "lantern": "pending (the board is reduced)",
+   "lanternDrift": false,
+   "errs": [],
+   "escaped": [],
+   "terminated": true,
+   "limbo": false,
+   "pass": true
+  }
+ ],
+ "passed": 14,
+ "of": 14
+}

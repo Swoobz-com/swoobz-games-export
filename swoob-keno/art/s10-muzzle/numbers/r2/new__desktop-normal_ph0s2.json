@@ -1,0 +1,453 @@
+{
+ "variant": "new",
+ "case": "desktop-normal",
+ "jsonSources": {
+  "cannon_bl.json": "efb26317e33c0011166d2db689b8449e454a25e096440fc76ac72648671a5ba9",
+  "cannon_br.json": "3c3aba6c2decea752b1883ed1d50eda523b589403b9fe5369acc9489994904e6",
+  "cannon_phone.json": "878dfbccbc42ab76baf565f444cc13eb88675c830723720596d60ea7bb295248",
+  "impact.json": "4c2aa9b1bdd3eb58871c5629ae43c4436ca0f091c02e41774b5968d2a26ff1ce"
+ },
+ "viewport": {
+  "width": 1440,
+  "height": 900,
+  "deviceScaleFactor": 1
+ },
+ "canvas": {
+  "W": 1456,
+  "H": 282,
+  "ox": -8,
+  "oy": 518,
+  "dpr": 1,
+  "top": 518
+ },
+ "layers": {
+  "MUZ": [
+   "muzzle_a",
+   "muzzle_b"
+  ],
+  "BODY": [
+   "bounds_anchor",
+   "basepatch",
+   "shadow",
+   "carriage",
+   "barrel",
+   "occluder"
+  ],
+  "FBS": []
+ },
+ "frames": 76,
+ "alignMaxAll": 255,
+ "alignMaxAfterFirstShot": 0,
+ "flip": null,
+ "field": {
+  "css": [
+   341,
+   256
+  ],
+  "dev": [
+   341,
+   256
+  ],
+  "which": "341x256 CSS"
+ },
+ "res": {
+  "final": {
+   "maxGen": 20,
+   "maxRed": 4,
+   "capped": false,
+   "pxGe7": 3702,
+   "pxRedGe7": 0,
+   "areaGenPct": 3.921,
+   "areaRedPct": 0
+  },
+  "body": {
+   "maxGen": 20,
+   "maxRed": 0,
+   "capped": false,
+   "pxGe7": 3766,
+   "pxRedGe7": 0,
+   "areaGenPct": 3.994,
+   "areaRedPct": 0
+  },
+  "muzzle": {
+   "maxGen": 5,
+   "maxRed": 4,
+   "capped": false,
+   "pxGe7": 0,
+   "pxRedGe7": 0,
+   "areaGenPct": 0,
+   "areaRedPct": 0
+  }
+ },
+ "pulse": [
+  {
+   "k": 0,
+   "peak": 1142.4,
+   "maxOneFrameRisePct": 67.2,
+   "peaks": 2,
+   "leftAtNextShotPct": 16.7,
+   "tPeak": 66.7
+  },
+  {
+   "k": 1,
+   "peak": 1142.4,
+   "maxOneFrameRisePct": 67.2,
+   "peaks": 2,
+   "leftAtNextShotPct": 20.7,
+   "tPeak": 60
+  }
+ ],
+ "eAdd": [
+  [
+   -16.67,
+   0
+  ],
+  [
+   16.67,
+   0
+  ],
+  [
+   33.33,
+   0
+  ],
+  [
+   50,
+   0
+  ],
+  [
+   66.67,
+   0
+  ],
+  [
+   83.33,
+   0
+  ],
+  [
+   100,
+   0
+  ],
+  [
+   116.67,
+   0
+  ],
+  [
+   133.33,
+   0
+  ],
+  [
+   150,
+   0
+  ],
+  [
+   166.67,
+   0
+  ],
+  [
+   183.33,
+   0
+  ],
+  [
+   200,
+   0
+  ],
+  [
+   216.67,
+   374.76
+  ],
+  [
+   233.33,
+   374.76
+  ],
+  [
+   250,
+   374.76
+  ],
+  [
+   266.67,
+   1142.4
+  ],
+  [
+   283.33,
+   1134.76
+  ],
+  [
+   300,
+   1117.63
+  ],
+  [
+   316.67,
+   1097.25
+  ],
+  [
+   333.33,
+   1070.56
+  ],
+  [
+   350,
+   1032.36
+  ],
+  [
+   366.67,
+   992.89
+  ],
+  [
+   383.33,
+   942.41
+  ],
+  [
+   400,
+   881.32
+  ],
+  [
+   416.67,
+   823.17
+  ],
+  [
+   433.33,
+   751.82
+  ],
+  [
+   450,
+   676.35
+  ],
+  [
+   466.67,
+   585.54
+  ],
+  [
+   483.33,
+   495.01
+  ],
+  [
+   500,
+   402.09
+  ],
+  [
+   516.67,
+   299.05
+  ],
+  [
+   533.33,
+   190.31
+  ],
+  [
+   550,
+   430.55
+  ],
+  [
+   566.67,
+   374.76
+  ],
+  [
+   583.33,
+   374.76
+  ],
+  [
+   600,
+   1142.4
+  ],
+  [
+   616.67,
+   1134.76
+  ],
+  [
+   633.33,
+   1127.46
+  ],
+  [
+   650,
+   1104.93
+  ],
+  [
+   666.67,
+   1076.04
+  ],
+  [
+   683.33,
+   1054.58
+  ],
+  [
+   700,
+   1003.58
+  ],
+  [
+   716.67,
+   962.59
+  ],
+  [
+   733.33,
+   917.99
+  ],
+  [
+   750,
+   848.52
+  ],
+  [
+   766.67,
+   778.84
+  ],
+  [
+   783.33,
+   700.62
+  ],
+  [
+   800,
+   620.06
+  ],
+  [
+   816.67,
+   534.82
+  ],
+  [
+   833.33,
+   436.29
+  ],
+  [
+   850,
+   340.1
+  ],
+  [
+   866.67,
+   236.44
+  ],
+  [
+   883.33,
+   124.94
+  ],
+  [
+   900,
+   0
+  ],
+  [
+   916.67,
+   0
+  ],
+  [
+   933.33,
+   0
+  ],
+  [
+   950,
+   0
+  ],
+  [
+   966.67,
+   0
+  ],
+  [
+   983.33,
+   0
+  ],
+  [
+   1000,
+   0
+  ],
+  [
+   1016.67,
+   0
+  ],
+  [
+   1033.33,
+   0
+  ],
+  [
+   1050,
+   0
+  ],
+  [
+   1066.67,
+   0
+  ],
+  [
+   1083.33,
+   0
+  ],
+  [
+   1100,
+   0
+  ],
+  [
+   1116.67,
+   0
+  ],
+  [
+   1133.33,
+   0
+  ],
+  [
+   1150,
+   0
+  ],
+  [
+   1166.67,
+   0
+  ],
+  [
+   1183.33,
+   0
+  ],
+  [
+   1200,
+   0
+  ],
+  [
+   1216.67,
+   0
+  ],
+  [
+   1233.33,
+   0
+  ],
+  [
+   1250,
+   0
+  ]
+ ],
+ "gapFrames": [
+  {
+   "t": 200,
+   "fbSingleSlotFireballShowing": false
+  },
+  {
+   "t": 216.667,
+   "fbSingleSlotFireballShowing": true
+  },
+  {
+   "t": 233.333,
+   "fbSingleSlotFireballShowing": true
+  },
+  {
+   "t": 250,
+   "fbSingleSlotFireballShowing": true
+  },
+  {
+   "t": 266.667,
+   "fbSingleSlotFireballShowing": false
+  },
+  {
+   "t": 550,
+   "fbSingleSlotFireballShowing": true
+  },
+  {
+   "t": 566.667,
+   "fbSingleSlotFireballShowing": true
+  },
+  {
+   "t": 583.333,
+   "fbSingleSlotFireballShowing": true
+  },
+  {
+   "t": 600,
+   "fbSingleSlotFireballShowing": false
+  }
+ ],
+ "gapLayers": [
+  "body",
+  "fireball",
+  "smoke",
+  "final"
+ ],
+ "pre": 200,
+ "step": 340,
+ "errs": []
+}

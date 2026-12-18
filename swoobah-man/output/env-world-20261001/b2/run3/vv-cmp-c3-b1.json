@@ -1,0 +1,12 @@
+{
+ "same": 26,
+ "changed": [],
+ "nameMismatch": 0,
+ "newBad": [
+  "21 nf=0 z1px=491/491/491 pe=0 z1ok=true | CONTROL zone1 vent glowAlpha 0.6 (z1 ROI MUST differ)",
+  "22 nf=null z1px= pe=0 z1ok=false | INDEX duplicate zone ids (whole page must stay old)",
+  "23 nf=null z1px= pe=0 z1ok=false | INDEX id with colon",
+  "24 nf=null z1px= pe=0 z1ok=false | INDEX entry without manifest",
+  "25 nf=null z1px= pe=0 z1ok=false | INDEX zones: [] "
+ ]
+}

@@ -1,0 +1,1596 @@
+{
+  "when": "2026-09-21T19:24:19.721Z",
+  "port": 5522,
+  "control": "nomask",
+  "lsbMax": 1,
+  "demandMsCeil": 6,
+  "launches": [
+    {
+      "cast": "s41",
+      "viewport": "desktop",
+      "treeMd5": "432223e7769d2584c7c82830a44d604a",
+      "chromeExeBeforeLaunch": 28,
+      "osDisplays": "[{\"Name\":\"Parsec Virtual Display Adapter\",\"CurrentHorizontalResolution\":3440,\"CurrentVerticalResolution\":1440,\"CurrentRefreshRate\":60,\"Status\":\"OK\"},{\"Name\":\"AMD Radeon(TM) Graphics\",\"CurrentHorizontalResolution\":null,\"CurrentVerticalResolution\":null,\"CurrentRefreshRate\":null,\"Status\":\"OK\"},{\"Name\":\"NVIDIA GeForce RTX 4070 SUPER\",\"CurrentHorizontalResolution\":5120,\"CurrentVerticalResolution\":1440,\"CurrentRefreshRate\":239,\"Status\":\"OK\"}]",
+      "mutantMd5": "90a39f76a6fd0e556d5cb251549440c7",
+      "displayRefresh": {
+        "medianDeltaMs": 4.2,
+        "hz": 238
+      }
+    },
+    {
+      "cast": "s41",
+      "viewport": "phone",
+      "treeMd5": "432223e7769d2584c7c82830a44d604a",
+      "chromeExeBeforeLaunch": 28,
+      "osDisplays": "[{\"Name\":\"Parsec Virtual Display Adapter\",\"CurrentHorizontalResolution\":3440,\"CurrentVerticalResolution\":1440,\"CurrentRefreshRate\":60,\"Status\":\"OK\"},{\"Name\":\"AMD Radeon(TM) Graphics\",\"CurrentHorizontalResolution\":null,\"CurrentVerticalResolution\":null,\"CurrentRefreshRate\":null,\"Status\":\"OK\"},{\"Name\":\"NVIDIA GeForce RTX 4070 SUPER\",\"CurrentHorizontalResolution\":5120,\"CurrentVerticalResolution\":1440,\"CurrentRefreshRate\":239,\"Status\":\"OK\"}]",
+      "displayRefresh": {
+        "medianDeltaMs": 4.2,
+        "hz": 238
+      }
+    },
+    {
+      "cast": "s41",
+      "viewport": "phone-forced-cacheable-rim",
+      "treeMd5": "432223e7769d2584c7c82830a44d604a",
+      "chromeExeBeforeLaunch": 30,
+      "osDisplays": "[{\"Name\":\"Parsec Virtual Display Adapter\",\"CurrentHorizontalResolution\":3440,\"CurrentVerticalResolution\":1440,\"CurrentRefreshRate\":60,\"Status\":\"OK\"},{\"Name\":\"AMD Radeon(TM) Graphics\",\"CurrentHorizontalResolution\":null,\"CurrentVerticalResolution\":null,\"CurrentRefreshRate\":null,\"Status\":\"OK\"},{\"Name\":\"NVIDIA GeForce RTX 4070 SUPER\",\"CurrentHorizontalResolution\":5120,\"CurrentVerticalResolution\":1440,\"CurrentRefreshRate\":239,\"Status\":\"OK\"}]",
+      "mutantMd5": "0db6eaaf4c010452ad8fdf1f380b1371",
+      "displayRefresh": {
+        "medianDeltaMs": 4.2,
+        "hz": 238
+      }
+    }
+  ],
+  "xlplay": "432223e7769d2584c7c82830a44d604a",
+  "boardxl": "a22e946b82a50fdab16510217fd0b4f9",
+  "casts": {
+    "s41": {
+      "keys": {
+        "cam0-f0": {
+          "px": 1229,
+          "max": 85,
+          "bbox": [
+            642,
+            225,
+            687,
+            411
+          ],
+          "cachedMd5": "b86dce9aa62a9fd1f2ca05607e2058d5",
+          "directMd5": "c0ca70b6335b83fad7fa379404a325e4",
+          "servedFromRecord": 0,
+          "directUsedRecord": 0,
+          "dispOffWorked": true,
+          "cachedDrawn": [
+            {
+              "fig": "cyan",
+              "clip": "move",
+              "frame": 9,
+              "sq": 16.04,
+              "disp": null
+            },
+            {
+              "fig": "violet",
+              "clip": "move",
+              "frame": 21,
+              "sq": 17.9,
+              "disp": null
+            },
+            null,
+            null
+          ],
+          "directDrawn": [
+            {
+              "fig": "cyan",
+              "clip": "move",
+              "frame": 9,
+              "sq": 16.04,
+              "disp": null
+            },
+            {
+              "fig": "violet",
+              "clip": "move",
+              "frame": 21,
+              "sq": 17.9,
+              "disp": null
+            },
+            null,
+            null
+          ],
+          "census": {
+            "built": 2,
+            "builtEver": 2,
+            "building": 0,
+            "queued": 0,
+            "oneShotQueued": 0,
+            "syncBuilds": 0,
+            "demandSync": 0,
+            "demandFailed": 0,
+            "demandMsMax": 0,
+            "demandCapped": 0,
+            "decodeRejected": 0,
+            "decodeRetried": 0,
+            "decodeDead": 0,
+            "scratchBlits": 27,
+            "rimScratchBlits": 23,
+            "copyCells": 2,
+            "rimRecords": 0,
+            "rimUnproved": 0,
+            "rimDeferred": 0,
+            "evictBy": {
+              "lru": 0,
+              "stale": 0,
+              "decode": 0,
+              "other": 0
+            },
+            "keysCap": 1,
+            "fillsInPaint": 0,
+            "buildFillsInPaint": 2,
+            "fillsOffPaint": 4,
+            "fillQueued": 0,
+            "fillSlices": 27,
+            "fillSliceMsMax": 2,
+            "directCells": 27,
+            "cellFills": 6,
+            "rimCellFills": 0,
+            "inBlit": false,
+            "inDemandBuild": false,
+            "bucketRatio": 1,
+            "totalMb": 2.22,
+            "paintSeq": 424
+          }
+        },
+        "cam0-f1": {
+          "px": 1224,
+          "max": 86,
+          "bbox": [
+            640,
+            225,
+            685,
+            411
+          ],
+          "cachedMd5": "d05cfbff1145e0ac69beb32d35a949dc",
+          "directMd5": "f27128362f8562306acb87340e559bb7",
+          "servedFromRecord": 0,
+          "directUsedRecord": 0,
+          "dispOffWorked": true,
+          "cachedDrawn": [
+            {
+              "fig": "cyan",
+              "clip": "move",
+              "frame": 10,
+              "sq": 16.04,
+              "disp": null
+            },
+            {
+              "fig": "violet",
+              "clip": "move",
+              "frame": 22,
+              "sq": 17.9,
+              "disp": null
+            },
+            null,
+            null
+          ],
+          "directDrawn": [
+            {
+              "fig": "cyan",
+              "clip": "move",
+              "frame": 10,
+              "sq": 16.04,
+              "disp": null
+            },
+            {
+              "fig": "violet",
+              "clip": "move",
+              "frame": 22,
+              "sq": 17.9,
+              "disp": null
+            },
+            null,
+            null
+          ],
+          "census": {
+            "built": 2,
+            "builtEver": 2,
+            "building": 0,
+            "queued": 0,
+            "oneShotQueued": 0,
+            "syncBuilds": 0,
+            "demandSync": 0,
+            "demandFailed": 0,
+            "demandMsMax": 0,
+            "demandCapped": 0,
+            "decodeRejected": 0,
+            "decodeRetried": 0,
+            "decodeDead": 0,
+            "scratchBlits": 29,
+            "rimScratchBlits": 25,
+            "copyCells": 2,
+            "rimRecords": 0,
+            "rimUnproved": 0,
+            "rimDeferred": 0,
+            "evictBy": {
+              "lru": 0,
+              "stale": 0,
+              "decode": 0,
+              "other": 0
+            },
+            "keysCap": 1,
+            "fillsInPaint": 0,
+            "buildFillsInPaint": 2,
+            "fillsOffPaint": 4,
+            "fillQueued": 0,
+            "fillSlices": 28,
+            "fillSliceMsMax": 2,
+            "directCells": 29,
+            "cellFills": 6,
+            "rimCellFills": 0,
+            "inBlit": false,
+            "inDemandBuild": false,
+            "bucketRatio": 1,
+            "totalMb": 2.22,
+            "paintSeq": 427
+          }
+        },
+        "cam0-f30": {
+          "px": 0,
+          "max": 0,
+          "bbox": null,
+          "cachedMd5": "70c828016c50d3aa533e5007ec66b217",
+          "directMd5": "70c828016c50d3aa533e5007ec66b217",
+          "servedFromRecord": 0,
+          "directUsedRecord": 0,
+          "dispOffWorked": true,
+          "cachedDrawn": [
+            {
+              "fig": "cyan",
+              "clip": "turn",
+              "frame": 2,
+              "sq": 16.69,
+              "disp": null
+            },
+            {
+              "fig": "violet",
+              "clip": "move",
+              "frame": 16,
+              "sq": 17.15,
+              "disp": null
+            },
+            null,
+            null
+          ],
+          "directDrawn": [
+            {
+              "fig": "cyan",
+              "clip": "turn",
+              "frame": 2,
+              "sq": 16.69,
+              "disp": null
+            },
+            {
+              "fig": "violet",
+              "clip": "move",
+              "frame": 16,
+              "sq": 17.15,
+              "disp": null
+            },
+            null,
+            null
+          ],
+          "census": {
+            "built": 2,
+            "builtEver": 2,
+            "building": 0,
+            "queued": 0,
+            "oneShotQueued": 0,
+            "syncBuilds": 0,
+            "demandSync": 0,
+            "demandFailed": 0,
+            "demandMsMax": 0,
+            "demandCapped": 0,
+            "decodeRejected": 0,
+            "decodeRetried": 0,
+            "decodeDead": 0,
+            "scratchBlits": 35,
+            "rimScratchBlits": 28,
+            "copyCells": 2,
+            "rimRecords": 0,
+            "rimUnproved": 0,
+            "rimDeferred": 0,
+            "evictBy": {
+              "lru": 0,
+              "stale": 0,
+              "decode": 0,
+              "other": 0
+            },
+            "keysCap": 1,
+            "fillsInPaint": 0,
+            "buildFillsInPaint": 2,
+            "fillsOffPaint": 4,
+            "fillQueued": 0,
+            "fillSlices": 29,
+            "fillSliceMsMax": 2,
+            "directCells": 35,
+            "cellFills": 6,
+            "rimCellFills": 0,
+            "inBlit": false,
+            "inDemandBuild": false,
+            "bucketRatio": 1,
+            "totalMb": 2.48,
+            "paintSeq": 430
+          }
+        },
+        "cam0-f59": {
+          "px": 0,
+          "max": 0,
+          "bbox": null,
+          "cachedMd5": "33b497fdb7beea4f7cd3124d7e16b1fc",
+          "directMd5": "33b497fdb7beea4f7cd3124d7e16b1fc",
+          "servedFromRecord": 0,
+          "directUsedRecord": 0,
+          "dispOffWorked": true,
+          "cachedDrawn": [
+            {
+              "fig": "cyan",
+              "clip": "move",
+              "frame": 22,
+              "sq": 16.73,
+              "disp": null
+            },
+            {
+              "fig": "violet",
+              "clip": "move",
+              "frame": 10,
+              "sq": 16.25,
+              "disp": null
+            },
+            null,
+            null
+          ],
+          "directDrawn": [
+            {
+              "fig": "cyan",
+              "clip": "move",
+              "frame": 22,
+              "sq": 16.73,
+              "disp": null
+            },
+            {
+              "fig": "violet",
+              "clip": "move",
+              "frame": 10,
+              "sq": 16.25,
+              "disp": null
+            },
+            null,
+            null
+          ],
+          "census": {
+            "built": 2,
+            "builtEver": 2,
+            "building": 0,
+            "queued": 0,
+            "oneShotQueued": 0,
+            "syncBuilds": 0,
+            "demandSync": 0,
+            "demandFailed": 0,
+            "demandMsMax": 0,
+            "demandCapped": 0,
+            "decodeRejected": 0,
+            "decodeRetried": 0,
+            "decodeDead": 0,
+            "scratchBlits": 41,
+            "rimScratchBlits": 34,
+            "copyCells": 2,
+            "rimRecords": 0,
+            "rimUnproved": 0,
+            "rimDeferred": 0,
+            "evictBy": {
+              "lru": 0,
+              "stale": 0,
+              "decode": 0,
+              "other": 0
+            },
+            "keysCap": 1,
+            "fillsInPaint": 0,
+            "buildFillsInPaint": 2,
+            "fillsOffPaint": 4,
+            "fillQueued": 0,
+            "fillSlices": 32,
+            "fillSliceMsMax": 3.8,
+            "directCells": 41,
+            "cellFills": 6,
+            "rimCellFills": 0,
+            "inBlit": false,
+            "inDemandBuild": false,
+            "bucketRatio": 1,
+            "totalMb": 2.95,
+            "paintSeq": 433
+          }
+        },
+        "cam0-f88": {
+          "px": 0,
+          "max": 0,
+          "bbox": null,
+          "cachedMd5": "054d6a8b7ba0528a503533755c0ed658",
+          "directMd5": "054d6a8b7ba0528a503533755c0ed658",
+          "servedFromRecord": 0,
+          "directUsedRecord": 0,
+          "dispOffWorked": true,
+          "cachedDrawn": [
+            {
+              "fig": "cyan",
+              "clip": "turn",
+              "frame": 2,
+              "sq": 16.77,
+              "disp": null
+            },
+            {
+              "fig": "violet",
+              "clip": "move",
+              "frame": 3,
+              "sq": 16.01,
+              "disp": null
+            },
+            null,
+            null
+          ],
+          "directDrawn": [
+            {
+              "fig": "cyan",
+              "clip": "turn",
+              "frame": 2,
+              "sq": 16.77,
+              "disp": null
+            },
+            {
+              "fig": "violet",
+              "clip": "move",
+              "frame": 3,
+              "sq": 16.01,
+              "disp": null
+            },
+            null,
+            null
+          ],
+          "census": {
+            "built": 2,
+            "builtEver": 2,
+            "building": 0,
+            "queued": 0,
+            "oneShotQueued": 0,
+            "syncBuilds": 0,
+            "demandSync": 0,
+            "demandFailed": 0,
+            "demandMsMax": 0,
+            "demandCapped": 0,
+            "decodeRejected": 0,
+            "decodeRetried": 0,
+            "decodeDead": 0,
+            "scratchBlits": 47,
+            "rimScratchBlits": 37,
+            "copyCells": 2,
+            "rimRecords": 0,
+            "rimUnproved": 0,
+            "rimDeferred": 0,
+            "evictBy": {
+              "lru": 0,
+              "stale": 0,
+              "decode": 0,
+              "other": 0
+            },
+            "keysCap": 1,
+            "fillsInPaint": 0,
+            "buildFillsInPaint": 2,
+            "fillsOffPaint": 4,
+            "fillQueued": 0,
+            "fillSlices": 35,
+            "fillSliceMsMax": 3.8,
+            "directCells": 47,
+            "cellFills": 6,
+            "rimCellFills": 0,
+            "inBlit": false,
+            "inDemandBuild": false,
+            "bucketRatio": 1,
+            "totalMb": 3.19,
+            "paintSeq": 436
+          }
+        },
+        "cam0-f89": {
+          "px": 545,
+          "max": 94,
+          "bbox": [
+            696,
+            222,
+            722,
+            248
+          ],
+          "cachedMd5": "1ebb9f4c99af87432329a42da46cccb5",
+          "directMd5": "d89156045f805bf6a68d86522ae38b05",
+          "servedFromRecord": 0,
+          "directUsedRecord": 0,
+          "dispOffWorked": true,
+          "cachedDrawn": [
+            {
+              "fig": "cyan",
+              "clip": "move",
+              "frame": 17,
+              "sq": 16.77,
+              "disp": null
+            },
+            {
+              "fig": "violet",
+              "clip": "move",
+              "frame": 5,
+              "sq": 16.01,
+              "disp": null
+            },
+            null,
+            null
+          ],
+          "directDrawn": [
+            {
+              "fig": "cyan",
+              "clip": "move",
+              "frame": 17,
+              "sq": 16.77,
+              "disp": null
+            },
+            {
+              "fig": "violet",
+              "clip": "move",
+              "frame": 5,
+              "sq": 16.01,
+              "disp": null
+            },
+            null,
+            null
+          ],
+          "census": {
+            "built": 2,
+            "builtEver": 2,
+            "building": 0,
+            "queued": 0,
+            "oneShotQueued": 0,
+            "syncBuilds": 0,
+            "demandSync": 0,
+            "demandFailed": 0,
+            "demandMsMax": 0,
+            "demandCapped": 0,
+            "decodeRejected": 0,
+            "decodeRetried": 0,
+            "decodeDead": 0,
+            "scratchBlits": 51,
+            "rimScratchBlits": 41,
+            "copyCells": 2,
+            "rimRecords": 0,
+            "rimUnproved": 0,
+            "rimDeferred": 0,
+            "evictBy": {
+              "lru": 0,
+              "stale": 0,
+              "decode": 0,
+              "other": 0
+            },
+            "keysCap": 1,
+            "fillsInPaint": 0,
+            "buildFillsInPaint": 2,
+            "fillsOffPaint": 4,
+            "fillQueued": 0,
+            "fillSlices": 38,
+            "fillSliceMsMax": 3.8,
+            "directCells": 51,
+            "cellFills": 6,
+            "rimCellFills": 0,
+            "inBlit": false,
+            "inDemandBuild": false,
+            "bucketRatio": 1,
+            "totalMb": 3.42,
+            "paintSeq": 439
+          }
+        },
+        "cam3750-f0": {
+          "px": 1227,
+          "max": 85,
+          "bbox": [
+            641,
+            224,
+            686,
+            411
+          ],
+          "cachedMd5": "ca7511a8f3920d209ecb47e8d3da0249",
+          "directMd5": "1ff5cead8d6ad3cf2981a936a79f389b",
+          "servedFromRecord": 0,
+          "directUsedRecord": 0,
+          "dispOffWorked": true,
+          "cachedDrawn": [
+            {
+              "fig": "cyan",
+              "clip": "move",
+              "frame": 9,
+              "sq": 16.12,
+              "disp": null
+            },
+            {
+              "fig": "violet",
+              "clip": "move",
+              "frame": 21,
+              "sq": 17.99,
+              "disp": null
+            },
+            null,
+            null
+          ],
+          "directDrawn": [
+            {
+              "fig": "cyan",
+              "clip": "move",
+              "frame": 9,
+              "sq": 16.12,
+              "disp": null
+            },
+            {
+              "fig": "violet",
+              "clip": "move",
+              "frame": 21,
+              "sq": 17.99,
+              "disp": null
+            },
+            null,
+            null
+          ],
+          "census": {
+            "built": 2,
+            "builtEver": 2,
+            "building": 0,
+            "queued": 0,
+            "oneShotQueued": 0,
+            "syncBuilds": 0,
+            "demandSync": 0,
+            "demandFailed": 0,
+            "demandMsMax": 0,
+            "demandCapped": 0,
+            "decodeRejected": 0,
+            "decodeRetried": 0,
+            "decodeDead": 0,
+            "scratchBlits": 53,
+            "rimScratchBlits": 43,
+            "copyCells": 2,
+            "rimRecords": 0,
+            "rimUnproved": 0,
+            "rimDeferred": 0,
+            "evictBy": {
+              "lru": 0,
+              "stale": 0,
+              "decode": 0,
+              "other": 0
+            },
+            "keysCap": 1,
+            "fillsInPaint": 0,
+            "buildFillsInPaint": 2,
+            "fillsOffPaint": 4,
+            "fillQueued": 0,
+            "fillSlices": 41,
+            "fillSliceMsMax": 3.8,
+            "directCells": 53,
+            "cellFills": 6,
+            "rimCellFills": 0,
+            "inBlit": false,
+            "inDemandBuild": false,
+            "bucketRatio": 1,
+            "totalMb": 3.42,
+            "paintSeq": 442
+          }
+        },
+        "cam3750-f1": {
+          "px": 1223,
+          "max": 86,
+          "bbox": [
+            639,
+            224,
+            684,
+            411
+          ],
+          "cachedMd5": "3d3515bba205a4638871d3fc617f5131",
+          "directMd5": "b52343bcc4b47e1e3ecb1d625b073ba2",
+          "servedFromRecord": 0,
+          "directUsedRecord": 0,
+          "dispOffWorked": true,
+          "cachedDrawn": [
+            {
+              "fig": "cyan",
+              "clip": "move",
+              "frame": 10,
+              "sq": 16.12,
+              "disp": null
+            },
+            {
+              "fig": "violet",
+              "clip": "move",
+              "frame": 22,
+              "sq": 17.99,
+              "disp": null
+            },
+            null,
+            null
+          ],
+          "directDrawn": [
+            {
+              "fig": "cyan",
+              "clip": "move",
+              "frame": 10,
+              "sq": 16.12,
+              "disp": null
+            },
+            {
+              "fig": "violet",
+              "clip": "move",
+              "frame": 22,
+              "sq": 17.99,
+              "disp": null
+            },
+            null,
+            null
+          ],
+          "census": {
+            "built": 2,
+            "builtEver": 2,
+            "building": 0,
+            "queued": 0,
+            "oneShotQueued": 0,
+            "syncBuilds": 0,
+            "demandSync": 0,
+            "demandFailed": 0,
+            "demandMsMax": 0,
+            "demandCapped": 0,
+            "decodeRejected": 0,
+            "decodeRetried": 0,
+            "decodeDead": 0,
+            "scratchBlits": 55,
+            "rimScratchBlits": 45,
+            "copyCells": 2,
+            "rimRecords": 0,
+            "rimUnproved": 0,
+            "rimDeferred": 0,
+            "evictBy": {
+              "lru": 0,
+              "stale": 0,
+              "decode": 0,
+              "other": 0
+            },
+            "keysCap": 1,
+            "fillsInPaint": 0,
+            "buildFillsInPaint": 2,
+            "fillsOffPaint": 4,
+            "fillQueued": 0,
+            "fillSlices": 42,
+            "fillSliceMsMax": 3.8,
+            "directCells": 55,
+            "cellFills": 6,
+            "rimCellFills": 0,
+            "inBlit": false,
+            "inDemandBuild": false,
+            "bucketRatio": 1,
+            "totalMb": 3.42,
+            "paintSeq": 445
+          }
+        },
+        "cam3750-f30": {
+          "px": 1171,
+          "max": 73,
+          "bbox": [
+            643,
+            277,
+            674,
+            338
+          ],
+          "cachedMd5": "824f65edb057ba176215b5bc40656223",
+          "directMd5": "afefe83b121cd93e4063f7fbfefe92ab",
+          "servedFromRecord": 0,
+          "directUsedRecord": 0,
+          "dispOffWorked": true,
+          "cachedDrawn": [
+            {
+              "fig": "cyan",
+              "clip": "turn",
+              "frame": 2,
+              "sq": 16.77,
+              "disp": null
+            },
+            {
+              "fig": "violet",
+              "clip": "move",
+              "frame": 16,
+              "sq": 17.24,
+              "disp": null
+            },
+            null,
+            null
+          ],
+          "directDrawn": [
+            {
+              "fig": "cyan",
+              "clip": "turn",
+              "frame": 2,
+              "sq": 16.77,
+              "disp": null
+            },
+            {
+              "fig": "violet",
+              "clip": "move",
+              "frame": 16,
+              "sq": 17.24,
+              "disp": null
+            },
+            null,
+            null
+          ],
+          "census": {
+            "built": 2,
+            "builtEver": 2,
+            "building": 0,
+            "queued": 0,
+            "oneShotQueued": 0,
+            "syncBuilds": 0,
+            "demandSync": 0,
+            "demandFailed": 0,
+            "demandMsMax": 0,
+            "demandCapped": 0,
+            "decodeRejected": 0,
+            "decodeRetried": 0,
+            "decodeDead": 0,
+            "scratchBlits": 57,
+            "rimScratchBlits": 46,
+            "copyCells": 2,
+            "rimRecords": 0,
+            "rimUnproved": 0,
+            "rimDeferred": 0,
+            "evictBy": {
+              "lru": 0,
+              "stale": 0,
+              "decode": 0,
+              "other": 0
+            },
+            "keysCap": 1,
+            "fillsInPaint": 0,
+            "buildFillsInPaint": 2,
+            "fillsOffPaint": 4,
+            "fillQueued": 0,
+            "fillSlices": 43,
+            "fillSliceMsMax": 3.8,
+            "directCells": 57,
+            "cellFills": 6,
+            "rimCellFills": 0,
+            "inBlit": false,
+            "inDemandBuild": false,
+            "bucketRatio": 1,
+            "totalMb": 3.42,
+            "paintSeq": 448
+          }
+        },
+        "cam3750-f59": {
+          "px": 1162,
+          "max": 81,
+          "bbox": [
+            584,
+            245,
+            680,
+            304
+          ],
+          "cachedMd5": "7103c64f31c4b618fc9b9c504b21b25d",
+          "directMd5": "5ead8607248598b76a3cf5fe361abfac",
+          "servedFromRecord": 0,
+          "directUsedRecord": 0,
+          "dispOffWorked": true,
+          "cachedDrawn": [
+            {
+              "fig": "cyan",
+              "clip": "move",
+              "frame": 22,
+              "sq": 16.82,
+              "disp": null
+            },
+            {
+              "fig": "violet",
+              "clip": "move",
+              "frame": 10,
+              "sq": 16.33,
+              "disp": null
+            },
+            null,
+            null
+          ],
+          "directDrawn": [
+            {
+              "fig": "cyan",
+              "clip": "move",
+              "frame": 22,
+              "sq": 16.82,
+              "disp": null
+            },
+            {
+              "fig": "violet",
+              "clip": "move",
+              "frame": 10,
+              "sq": 16.33,
+              "disp": null
+            },
+            null,
+            null
+          ],
+          "census": {
+            "built": 2,
+            "builtEver": 2,
+            "building": 0,
+            "queued": 0,
+            "oneShotQueued": 0,
+            "syncBuilds": 0,
+            "demandSync": 0,
+            "demandFailed": 0,
+            "demandMsMax": 0,
+            "demandCapped": 0,
+            "decodeRejected": 0,
+            "decodeRetried": 0,
+            "decodeDead": 0,
+            "scratchBlits": 59,
+            "rimScratchBlits": 48,
+            "copyCells": 2,
+            "rimRecords": 0,
+            "rimUnproved": 0,
+            "rimDeferred": 0,
+            "evictBy": {
+              "lru": 0,
+              "stale": 0,
+              "decode": 0,
+              "other": 0
+            },
+            "keysCap": 1,
+            "fillsInPaint": 0,
+            "buildFillsInPaint": 2,
+            "fillsOffPaint": 4,
+            "fillQueued": 0,
+            "fillSlices": 44,
+            "fillSliceMsMax": 3.8,
+            "directCells": 59,
+            "cellFills": 6,
+            "rimCellFills": 0,
+            "inBlit": false,
+            "inDemandBuild": false,
+            "bucketRatio": 1,
+            "totalMb": 3.42,
+            "paintSeq": 451
+          }
+        },
+        "cam3750-f88": {
+          "px": 1155,
+          "max": 82,
+          "bbox": [
+            531,
+            222,
+            719,
+            310
+          ],
+          "cachedMd5": "406cc06b09a8412b14b5ccaa0d1d1cb0",
+          "directMd5": "eecfbb82a10c9749f46d08db4f8645ba",
+          "servedFromRecord": 0,
+          "directUsedRecord": 0,
+          "dispOffWorked": true,
+          "cachedDrawn": [
+            {
+              "fig": "cyan",
+              "clip": "turn",
+              "frame": 2,
+              "sq": 16.85,
+              "disp": null
+            },
+            {
+              "fig": "violet",
+              "clip": "move",
+              "frame": 3,
+              "sq": 16.09,
+              "disp": null
+            },
+            null,
+            null
+          ],
+          "directDrawn": [
+            {
+              "fig": "cyan",
+              "clip": "turn",
+              "frame": 2,
+              "sq": 16.85,
+              "disp": null
+            },
+            {
+              "fig": "violet",
+              "clip": "move",
+              "frame": 3,
+              "sq": 16.09,
+              "disp": null
+            },
+            null,
+            null
+          ],
+          "census": {
+            "built": 2,
+            "builtEver": 2,
+            "building": 0,
+            "queued": 0,
+            "oneShotQueued": 0,
+            "syncBuilds": 0,
+            "demandSync": 0,
+            "demandFailed": 0,
+            "demandMsMax": 0,
+            "demandCapped": 0,
+            "decodeRejected": 0,
+            "decodeRetried": 0,
+            "decodeDead": 0,
+            "scratchBlits": 61,
+            "rimScratchBlits": 49,
+            "copyCells": 2,
+            "rimRecords": 0,
+            "rimUnproved": 0,
+            "rimDeferred": 0,
+            "evictBy": {
+              "lru": 0,
+              "stale": 0,
+              "decode": 0,
+              "other": 0
+            },
+            "keysCap": 1,
+            "fillsInPaint": 0,
+            "buildFillsInPaint": 2,
+            "fillsOffPaint": 4,
+            "fillQueued": 0,
+            "fillSlices": 45,
+            "fillSliceMsMax": 3.8,
+            "directCells": 61,
+            "cellFills": 6,
+            "rimCellFills": 0,
+            "inBlit": false,
+            "inDemandBuild": false,
+            "bucketRatio": 1,
+            "totalMb": 3.42,
+            "paintSeq": 454
+          }
+        },
+        "cam3750-f89": {
+          "px": 1167,
+          "max": 98,
+          "bbox": [
+            529,
+            222,
+            721,
+            312
+          ],
+          "cachedMd5": "0820ada1a8a965750da94aa5128bfcc0",
+          "directMd5": "6230ab23f650408ea6b4052b2d9a7e1d",
+          "servedFromRecord": 0,
+          "directUsedRecord": 0,
+          "dispOffWorked": true,
+          "cachedDrawn": [
+            {
+              "fig": "cyan",
+              "clip": "move",
+              "frame": 17,
+              "sq": 16.85,
+              "disp": null
+            },
+            {
+              "fig": "violet",
+              "clip": "move",
+              "frame": 5,
+              "sq": 16.09,
+              "disp": null
+            },
+            null,
+            null
+          ],
+          "directDrawn": [
+            {
+              "fig": "cyan",
+              "clip": "move",
+              "frame": 17,
+              "sq": 16.85,
+              "disp": null
+            },
+            {
+              "fig": "violet",
+              "clip": "move",
+              "frame": 5,
+              "sq": 16.09,
+              "disp": null
+            },
+            null,
+            null
+          ],
+          "census": {
+            "built": 2,
+            "builtEver": 2,
+            "building": 0,
+            "queued": 0,
+            "oneShotQueued": 0,
+            "syncBuilds": 0,
+            "demandSync": 0,
+            "demandFailed": 0,
+            "demandMsMax": 0,
+            "demandCapped": 0,
+            "decodeRejected": 0,
+            "decodeRetried": 0,
+            "decodeDead": 0,
+            "scratchBlits": 63,
+            "rimScratchBlits": 51,
+            "copyCells": 2,
+            "rimRecords": 0,
+            "rimUnproved": 0,
+            "rimDeferred": 0,
+            "evictBy": {
+              "lru": 0,
+              "stale": 0,
+              "decode": 0,
+              "other": 0
+            },
+            "keysCap": 1,
+            "fillsInPaint": 0,
+            "buildFillsInPaint": 2,
+            "fillsOffPaint": 4,
+            "fillQueued": 0,
+            "fillSlices": 46,
+            "fillSliceMsMax": 3.8,
+            "directCells": 63,
+            "cellFills": 6,
+            "rimCellFills": 0,
+            "inBlit": false,
+            "inDemandBuild": false,
+            "bucketRatio": 1,
+            "totalMb": 3.42,
+            "paintSeq": 457
+          }
+        }
+      },
+      "census": {
+        "built": 2,
+        "builtEver": 2,
+        "building": 0,
+        "queued": 0,
+        "oneShotQueued": 0,
+        "syncBuilds": 0,
+        "demandSync": 0,
+        "demandFailed": 0,
+        "demandMsMax": 0,
+        "demandCapped": 0,
+        "decodeRejected": 0,
+        "decodeRetried": 0,
+        "decodeDead": 0,
+        "scratchBlits": 63,
+        "rimScratchBlits": 51,
+        "copyCells": 2,
+        "rimRecords": 0,
+        "rimUnproved": 0,
+        "rimDeferred": 0,
+        "evictBy": {
+          "lru": 0,
+          "stale": 0,
+          "decode": 0,
+          "other": 0
+        },
+        "keysCap": 1,
+        "fillsInPaint": 0,
+        "buildFillsInPaint": 2,
+        "fillsOffPaint": 4,
+        "fillQueued": 0,
+        "fillSlices": 46,
+        "fillSliceMsMax": 3.8,
+        "directCells": 63,
+        "cellFills": 6,
+        "rimCellFills": 0,
+        "inBlit": false,
+        "inDemandBuild": false,
+        "bucketRatio": 1,
+        "totalMb": 3.42,
+        "paintSeq": 457
+      },
+      "errs": [],
+      "recordKeys": 0,
+      "cells": {
+        "sheets": 2,
+        "records": 2,
+        "cells": 6,
+        "rimCells": 0,
+        "skipped": 0,
+        "skippedRim": 0,
+        "ge2": 6,
+        "rimGe2": 0,
+        "refGe2": 6,
+        "maxRecVsKer": 127,
+        "maxRecVsRef": 127,
+        "maxRimRecVsKer": 0,
+        "worst": [
+          {
+            "fig": "cyan",
+            "clip": "move_in",
+            "skin": "side",
+            "w": {
+              "key": "35x33",
+              "frame": 0,
+              "recVsKer": [
+                565,
+                116
+              ],
+              "recVsRef": [
+                565,
+                116
+              ]
+            }
+          },
+          {
+            "fig": "cyan",
+            "clip": "move_in",
+            "skin": "side",
+            "w": {
+              "key": "35x33",
+              "frame": 1,
+              "recVsKer": [
+                564,
+                112
+              ],
+              "recVsRef": [
+                564,
+                112
+              ]
+            }
+          },
+          {
+            "fig": "cyan",
+            "clip": "move_in",
+            "skin": "side",
+            "w": {
+              "key": "35x33",
+              "frame": 2,
+              "recVsKer": [
+                570,
+                112
+              ],
+              "recVsRef": [
+                570,
+                112
+              ]
+            }
+          },
+          {
+            "fig": "violet",
+            "clip": "move_in",
+            "skin": "side",
+            "w": {
+              "key": "39x40",
+              "frame": 0,
+              "recVsKer": [
+                678,
+                127
+              ],
+              "recVsRef": [
+                678,
+                127
+              ]
+            }
+          },
+          {
+            "fig": "violet",
+            "clip": "move_in",
+            "skin": "side",
+            "w": {
+              "key": "39x40",
+              "frame": 1,
+              "recVsKer": [
+                675,
+                126
+              ],
+              "recVsRef": [
+                675,
+                126
+              ]
+            }
+          },
+          {
+            "fig": "violet",
+            "clip": "move_in",
+            "skin": "side",
+            "w": {
+              "key": "39x40",
+              "frame": 2,
+              "recVsKer": [
+                678,
+                110
+              ],
+              "recVsRef": [
+                678,
+                110
+              ]
+            }
+          }
+        ],
+        "perSheet": [
+          {
+            "fig": "cyan",
+            "clip": "move_in",
+            "skin": "side",
+            "frames": 3,
+            "records": 1,
+            "cells": 3,
+            "rimCells": 0,
+            "skipped": 0,
+            "skippedRim": 0,
+            "ge2": 3,
+            "rimGe2": 0,
+            "refGe2": 3,
+            "maxRecVsKer": 116,
+            "maxRecVsRef": 116,
+            "maxRimRecVsKer": 0,
+            "worst": [
+              {
+                "key": "35x33",
+                "frame": 0,
+                "recVsKer": [
+                  565,
+                  116
+                ],
+                "recVsRef": [
+                  565,
+                  116
+                ]
+              },
+              {
+                "key": "35x33",
+                "frame": 1,
+                "recVsKer": [
+                  564,
+                  112
+                ],
+                "recVsRef": [
+                  564,
+                  112
+                ]
+              },
+              {
+                "key": "35x33",
+                "frame": 2,
+                "recVsKer": [
+                  570,
+                  112
+                ],
+                "recVsRef": [
+                  570,
+                  112
+                ]
+              }
+            ]
+          },
+          {
+            "fig": "violet",
+            "clip": "move_in",
+            "skin": "side",
+            "frames": 3,
+            "records": 1,
+            "cells": 3,
+            "rimCells": 0,
+            "skipped": 0,
+            "skippedRim": 0,
+            "ge2": 3,
+            "rimGe2": 0,
+            "refGe2": 3,
+            "maxRecVsKer": 127,
+            "maxRecVsRef": 127,
+            "maxRimRecVsKer": 0,
+            "worst": [
+              {
+                "key": "39x40",
+                "frame": 0,
+                "recVsKer": [
+                  678,
+                  127
+                ],
+                "recVsRef": [
+                  678,
+                  127
+                ]
+              },
+              {
+                "key": "39x40",
+                "frame": 1,
+                "recVsKer": [
+                  675,
+                  126
+                ],
+                "recVsRef": [
+                  675,
+                  126
+                ]
+              },
+              {
+                "key": "39x40",
+                "frame": 2,
+                "recVsKer": [
+                  678,
+                  110
+                ],
+                "recVsRef": [
+                  678,
+                  110
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "late": {
+        "keys": 665,
+        "cells": 665,
+        "body": 341,
+        "rim": 324,
+        "ge2": 665,
+        "max": 255,
+        "worst": [
+          {
+            "fig": "cyan",
+            "clip": "idle",
+            "skin": "front",
+            "key": "0/35x33/6",
+            "px": 555,
+            "max": 119
+          },
+          {
+            "fig": "cyan",
+            "clip": "idle",
+            "skin": "front",
+            "key": "1/35x33/6",
+            "px": 404,
+            "max": 255
+          },
+          {
+            "fig": "cyan",
+            "clip": "idle",
+            "skin": "front",
+            "key": "0/35x33/7",
+            "px": 548,
+            "max": 112
+          },
+          {
+            "fig": "cyan",
+            "clip": "idle",
+            "skin": "front",
+            "key": "0/35x33/8",
+            "px": 548,
+            "max": 112
+          },
+          {
+            "fig": "cyan",
+            "clip": "idle",
+            "skin": "front",
+            "key": "0/35x33/9",
+            "px": 551,
+            "max": 119
+          },
+          {
+            "fig": "cyan",
+            "clip": "idle",
+            "skin": "front",
+            "key": "0/35x33/10",
+            "px": 551,
+            "max": 120
+          },
+          {
+            "fig": "cyan",
+            "clip": "idle",
+            "skin": "front",
+            "key": "1/35x33/7",
+            "px": 391,
+            "max": 255
+          },
+          {
+            "fig": "cyan",
+            "clip": "idle",
+            "skin": "front",
+            "key": "1/35x33/8",
+            "px": 388,
+            "max": 255
+          },
+          {
+            "fig": "cyan",
+            "clip": "idle",
+            "skin": "front",
+            "key": "1/35x33/9",
+            "px": 396,
+            "max": 255
+          },
+          {
+            "fig": "cyan",
+            "clip": "idle",
+            "skin": "front",
+            "key": "1/35x33/10",
+            "px": 396,
+            "max": 255
+          },
+          {
+            "fig": "cyan",
+            "clip": "idle",
+            "skin": "front",
+            "key": "0/35x33/11",
+            "px": 552,
+            "max": 120
+          },
+          {
+            "fig": "cyan",
+            "clip": "idle",
+            "skin": "front",
+            "key": "0/35x33/12",
+            "px": 554,
+            "max": 118
+          }
+        ]
+      }
+    }
+  },
+  "failures": [
+    "s41 cam0-f0: max |delta| 85 over 1229 px (floor 2), bbox [642,225,687,411]",
+    "s41 cam0-f1: max |delta| 86 over 1224 px (floor 2), bbox [640,225,685,411]",
+    "s41 cam0-f89: max |delta| 94 over 545 px (floor 2), bbox [696,222,722,248]",
+    "s41 cam3750-f0: max |delta| 85 over 1227 px (floor 2), bbox [641,224,686,411]",
+    "s41 cam3750-f1: max |delta| 86 over 1223 px (floor 2), bbox [639,224,684,411]",
+    "s41 cam3750-f30: max |delta| 73 over 1171 px (floor 2), bbox [643,277,674,338]",
+    "s41 cam3750-f59: max |delta| 81 over 1162 px (floor 2), bbox [584,245,680,304]",
+    "s41 cam3750-f88: max |delta| 82 over 1155 px (floor 2), bbox [531,222,719,310]",
+    "s41 cam3750-f89: max |delta| 98 over 1167 px (floor 2), bbox [529,222,721,312]",
+    "s41 all-cells: record vs kernel max |delta| 127 on 6 of 6 cells (must be <= 1)",
+    "s41 all-cells: record vs ONE clean reference resample max |delta| 127 on 6 of 6 cells (must be <= 1)",
+    "s41 all-cells: no RIM record cells were walked - the rim half of the law is vacuous",
+    "s41 late-cell arm: bitmap vs kernel max |delta| 255 on 665 of 665 cells",
+    "s41: no key was served from a record — the agreement test would be vacuous",
+    "phone arm: screen-context body resample vs the kernel max |delta| 34 (stated bound 1)",
+    "phone rim arm: no resident rim key/cell was compared - the forced-cacheable arm is vacuous",
+    "nomask control did not move any resident phone rim cell through the product fill path"
+  ],
+  "verdict": "RED",
+  "nomaskCoverage": {
+    "redKeys": 9,
+    "redCells": 12,
+    "lateRed": 665
+  },
+  "phone": {
+    "dpr": 2.625,
+    "lsbMax": 1,
+    "worst": 34,
+    "records": 0,
+    "cells": [
+      {
+        "fig": "cyan",
+        "clip": "move",
+        "frame": 22,
+        "w": 112,
+        "h": 105,
+        "px": 0,
+        "max": 0
+      },
+      {
+        "fig": "violet",
+        "clip": "move",
+        "frame": 10,
+        "w": 125,
+        "h": 129,
+        "px": 133,
+        "max": 34
+      }
+    ],
+    "errs": []
+  },
+  "phoneRim": {
+    "rim": {
+      "keys": 0,
+      "cells": 0,
+      "differing": 0,
+      "max": 0,
+      "worst": []
+    },
+    "errs": [],
+    "mutantMd5": "0db6eaaf4c010452ad8fdf1f380b1371"
+  }
+}

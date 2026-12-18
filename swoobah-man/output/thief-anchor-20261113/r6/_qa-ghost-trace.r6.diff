@@ -1,0 +1,16 @@
+--- output/thief-anchor-20261113/r6/_qa-ghost-trace.pre-r6.mjs	2026-11-13 19:46:05.550292000 +0100
++++ _qa-ghost-trace.mjs	2026-11-13 19:47:35.605145400 +0100
+@@ -46,7 +46,12 @@
+ const SRC_PATH = path.join(HERE, 'js', 'xlplay.js');
+ const SRC = fs.readFileSync(SRC_PATH, 'utf8');
+ const SRC_MD5 = createHash('md5').update(fs.readFileSync(SRC_PATH)).digest('hex');
+-const TESTED = 'TESTED BUILD: ' + SRC_PATH + '  md5 ' + SRC_MD5 +
++/* S46 r6 · without --build the copy next to this script is gated, which in the main export folder is
++ * an OLD build (546b89d6, verify-r45/logs/gt-noflag.log) and still exits 0. The exit code and the
++ * thresholds are unchanged; the verdict line now says so in capitals, so a green run of the wrong
++ * build cannot be read as a green run of the worktree. */
++const NOT_WT = '!!! NOT THE WORKTREE BUILD (no --build=<worktree game root> given; gated the copy next to this script) !!!';
++const TESTED = (BUILD_ARG ? '' : NOT_WT + '  ') + 'TESTED BUILD: ' + SRC_PATH + '  md5 ' + SRC_MD5 +
+                (BUILD_ARG ? '  (--build)' : '  (no --build given: the copy next to this script)');
+ console.log('\n  ' + TESTED + '\n');
+ const CONTROL = process.argv.includes('--control');

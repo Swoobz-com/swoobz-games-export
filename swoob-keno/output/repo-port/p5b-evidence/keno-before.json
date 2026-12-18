@@ -1,0 +1,4941 @@
+{
+  "mode": "keno",
+  "tag": "before",
+  "startedAt": "2026-11-09T18:44:14.348Z",
+  "runs": [
+    {
+      "vp": "360x780",
+      "hostFirstView": {
+        "scrollY": 0,
+        "scrollHeight": 1589,
+        "innerHeight": 780,
+        "headerBottom": 57,
+        "sectionClass": "relative flex scroll-mt-20 flex-col items-center overflow-hidden h-[100dvh] min-h-0 w-full px-0 pb-[calc(4.5rem+env(safe-area-inset-bottom))] pt-16 lg:pb-0",
+        "section": [
+          0,
+          0,
+          360,
+          780
+        ],
+        "content": [
+          0,
+          64,
+          360,
+          644
+        ],
+        "band": [
+          0,
+          120,
+          360,
+          94
+        ],
+        "back": [
+          12,
+          72,
+          87,
+          44
+        ],
+        "iframe": [
+          0,
+          214,
+          360,
+          494
+        ],
+        "iframeClass": "min-h-0 w-full flex-1 border-0"
+      },
+      "swipeOnGameScrolledTo": 0,
+      "hostPlayView": {
+        "scrollY": 157,
+        "scrollHeight": 1589,
+        "innerHeight": 780,
+        "headerBottom": 57,
+        "sectionClass": "relative flex scroll-mt-20 flex-col items-center overflow-hidden h-[100dvh] min-h-0 w-full px-0 pb-[calc(4.5rem+env(safe-area-inset-bottom))] pt-16 lg:pb-0",
+        "section": [
+          0,
+          -157,
+          360,
+          780
+        ],
+        "content": [
+          0,
+          -93,
+          360,
+          644
+        ],
+        "band": [
+          0,
+          -37,
+          360,
+          94
+        ],
+        "back": [
+          12,
+          -85,
+          87,
+          44
+        ],
+        "iframe": [
+          0,
+          57,
+          360,
+          494
+        ],
+        "iframeClass": "min-h-0 w-full flex-1 border-0"
+      },
+      "idle": {
+        "innerWidth": 360,
+        "innerHeight": 494,
+        "counts": {
+          "pennants": 10,
+          "cells": 40,
+          "risk": 1,
+          "chart": 1,
+          "fire": 1,
+          "fireRow": 2,
+          "betRow": 3,
+          "strip": 1
+        },
+        "overlaps": [
+          {
+            "a": ".lkn-flag",
+            "b": "#board .cell",
+            "px2": 714
+          },
+          {
+            "a": ".lkn-flag",
+            "b": "#board .cell#8",
+            "px2": 157
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell",
+            "px2": 91
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell#1",
+            "px2": 229
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell#8",
+            "px2": 158
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell#9",
+            "px2": 399
+          },
+          {
+            "a": ".lkn-flag#2",
+            "b": "#board .cell#9",
+            "px2": 487
+          },
+          {
+            "a": ".lkn-flag#2",
+            "b": "#board .cell#10",
+            "px2": 382
+          },
+          {
+            "a": ".lkn-flag#3",
+            "b": "#board .cell#10",
+            "px2": 894
+          },
+          {
+            "a": ".lkn-flag#3",
+            "b": "#board .cell#11",
+            "px2": 174
+          },
+          {
+            "a": ".lkn-flag#4",
+            "b": "#board .cell#11",
+            "px2": 1210
+          },
+          {
+            "a": ".lkn-flag#5",
+            "b": "#board .cell#12",
+            "px2": 1210
+          },
+          {
+            "a": ".lkn-flag#6",
+            "b": "#board .cell#12",
+            "px2": 173
+          },
+          {
+            "a": ".lkn-flag#6",
+            "b": "#board .cell#13",
+            "px2": 881
+          },
+          {
+            "a": ".lkn-flag#7",
+            "b": "#board .cell#5",
+            "px2": 7
+          },
+          {
+            "a": ".lkn-flag#7",
+            "b": "#board .cell#6",
+            "px2": 9
+          },
+          {
+            "a": ".lkn-flag#7",
+            "b": "#board .cell#13",
+            "px2": 379
+          },
+          {
+            "a": ".lkn-flag#7",
+            "b": "#board .cell#14",
+            "px2": 481
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#6",
+            "px2": 210
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#7",
+            "px2": 83
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#14",
+            "px2": 419
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#15",
+            "px2": 165
+          },
+          {
+            "a": ".lkn-flag#9",
+            "b": "#board .cell#7",
+            "px2": 735
+          },
+          {
+            "a": ".lkn-flag#9",
+            "b": "#board .cell#15",
+            "px2": 136
+          },
+          {
+            "a": "#board .cell#16",
+            "b": "#v2Risk",
+            "px2": 340
+          },
+          {
+            "a": "#board .cell#17",
+            "b": "#v2Risk",
+            "px2": 387
+          },
+          {
+            "a": "#board .cell#18",
+            "b": "#v2Risk",
+            "px2": 387
+          },
+          {
+            "a": "#board .cell#19",
+            "b": "#v2Risk",
+            "px2": 387
+          },
+          {
+            "a": "#board .cell#20",
+            "b": "#v2Risk",
+            "px2": 387
+          },
+          {
+            "a": "#board .cell#21",
+            "b": "#v2Risk",
+            "px2": 387
+          },
+          {
+            "a": "#board .cell#22",
+            "b": "#v2Risk",
+            "px2": 387
+          },
+          {
+            "a": "#board .cell#23",
+            "b": "#v2Risk",
+            "px2": 340
+          },
+          {
+            "a": "#board .cell#24",
+            "b": "#v2Risk",
+            "px2": 781
+          },
+          {
+            "a": "#board .cell#24",
+            "b": "#v2Chart",
+            "px2": 280
+          },
+          {
+            "a": "#board .cell#25",
+            "b": "#v2Risk",
+            "px2": 889
+          },
+          {
+            "a": "#board .cell#25",
+            "b": "#v2Chart",
+            "px2": 319
+          },
+          {
+            "a": "#board .cell#26",
+            "b": "#v2Risk",
+            "px2": 889
+          },
+          {
+            "a": "#board .cell#26",
+            "b": "#v2Chart",
+            "px2": 319
+          },
+          {
+            "a": "#board .cell#27",
+            "b": "#v2Risk",
+            "px2": 889
+          },
+          {
+            "a": "#board .cell#27",
+            "b": "#v2Chart",
+            "px2": 319
+          },
+          {
+            "a": "#board .cell#28",
+            "b": "#v2Risk",
+            "px2": 889
+          },
+          {
+            "a": "#board .cell#28",
+            "b": "#v2Chart",
+            "px2": 319
+          },
+          {
+            "a": "#board .cell#29",
+            "b": "#v2Risk",
+            "px2": 889
+          },
+          {
+            "a": "#board .cell#29",
+            "b": "#v2Chart",
+            "px2": 319
+          },
+          {
+            "a": "#board .cell#30",
+            "b": "#v2Risk",
+            "px2": 889
+          },
+          {
+            "a": "#board .cell#30",
+            "b": "#v2Chart",
+            "px2": 319
+          },
+          {
+            "a": "#board .cell#31",
+            "b": "#v2Risk",
+            "px2": 781
+          },
+          {
+            "a": "#board .cell#31",
+            "b": "#v2Chart",
+            "px2": 280
+          },
+          {
+            "a": "#board .cell#32",
+            "b": "#v2Chart",
+            "px2": 1350
+          },
+          {
+            "a": "#board .cell#33",
+            "b": "#v2Chart",
+            "px2": 1537
+          },
+          {
+            "a": "#board .cell#34",
+            "b": "#v2Chart",
+            "px2": 1537
+          },
+          {
+            "a": "#board .cell#35",
+            "b": "#v2Chart",
+            "px2": 1537
+          },
+          {
+            "a": "#board .cell#36",
+            "b": "#v2Chart",
+            "px2": 1537
+          },
+          {
+            "a": "#board .cell#37",
+            "b": "#v2Chart",
+            "px2": 1537
+          },
+          {
+            "a": "#board .cell#38",
+            "b": "#v2Chart",
+            "px2": 1537
+          },
+          {
+            "a": "#board .cell#39",
+            "b": "#v2Chart",
+            "px2": 1350
+          }
+        ],
+        "outside": [],
+        "boxes": {
+          "#board": [
+            5,
+            74,
+            350,
+            247
+          ],
+          ".lkn-flags": [
+            0,
+            0,
+            360,
+            0
+          ],
+          "#v2Risk": [
+            10,
+            207,
+            340,
+            46
+          ],
+          "#v2Chart": [
+            10,
+            261,
+            340,
+            62
+          ],
+          "#v2Fire": [
+            148,
+            342,
+            64,
+            64
+          ],
+          "#v2Bet": [
+            112,
+            414,
+            136,
+            44
+          ],
+          "#v2Strip": [
+            6,
+            461,
+            348,
+            30
+          ],
+          "#v2Plate": [
+            58,
+            6,
+            244,
+            60
+          ]
+        },
+        "mode": "pre",
+        "plate": "SWOOB KENO1 number · 1 hit pays at least 1.00 back1 of 10 picked · 1+ pay back",
+        "strip": "Practice1000.00Bet1.00This round0.00"
+      },
+      "settled": true,
+      "settle": {
+        "innerWidth": 360,
+        "innerHeight": 494,
+        "counts": {
+          "pennants": 10,
+          "cells": 40,
+          "risk": 1,
+          "chart": 1,
+          "fire": 1,
+          "fireRow": 2,
+          "betRow": 3,
+          "strip": 1
+        },
+        "overlaps": [
+          {
+            "a": ".lkn-flag",
+            "b": "#board .cell",
+            "px2": 714
+          },
+          {
+            "a": ".lkn-flag",
+            "b": "#board .cell#8",
+            "px2": 157
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell",
+            "px2": 91
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell#1",
+            "px2": 229
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell#8",
+            "px2": 158
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell#9",
+            "px2": 399
+          },
+          {
+            "a": ".lkn-flag#2",
+            "b": "#board .cell#9",
+            "px2": 487
+          },
+          {
+            "a": ".lkn-flag#2",
+            "b": "#board .cell#10",
+            "px2": 382
+          },
+          {
+            "a": ".lkn-flag#3",
+            "b": "#board .cell#10",
+            "px2": 894
+          },
+          {
+            "a": ".lkn-flag#3",
+            "b": "#board .cell#11",
+            "px2": 174
+          },
+          {
+            "a": ".lkn-flag#4",
+            "b": "#board .cell#11",
+            "px2": 1210
+          },
+          {
+            "a": ".lkn-flag#5",
+            "b": "#board .cell#12",
+            "px2": 1210
+          },
+          {
+            "a": ".lkn-flag#6",
+            "b": "#board .cell#12",
+            "px2": 173
+          },
+          {
+            "a": ".lkn-flag#6",
+            "b": "#board .cell#13",
+            "px2": 881
+          },
+          {
+            "a": ".lkn-flag#7",
+            "b": "#board .cell#5",
+            "px2": 7
+          },
+          {
+            "a": ".lkn-flag#7",
+            "b": "#board .cell#6",
+            "px2": 9
+          },
+          {
+            "a": ".lkn-flag#7",
+            "b": "#board .cell#13",
+            "px2": 379
+          },
+          {
+            "a": ".lkn-flag#7",
+            "b": "#board .cell#14",
+            "px2": 481
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#6",
+            "px2": 210
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#7",
+            "px2": 83
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#14",
+            "px2": 419
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#15",
+            "px2": 165
+          },
+          {
+            "a": ".lkn-flag#9",
+            "b": "#board .cell#7",
+            "px2": 735
+          },
+          {
+            "a": ".lkn-flag#9",
+            "b": "#board .cell#15",
+            "px2": 136
+          },
+          {
+            "a": "#board .cell#16",
+            "b": "#v2Risk",
+            "px2": 340
+          },
+          {
+            "a": "#board .cell#17",
+            "b": "#v2Risk",
+            "px2": 387
+          },
+          {
+            "a": "#board .cell#18",
+            "b": "#v2Risk",
+            "px2": 387
+          },
+          {
+            "a": "#board .cell#19",
+            "b": "#v2Risk",
+            "px2": 387
+          },
+          {
+            "a": "#board .cell#20",
+            "b": "#v2Risk",
+            "px2": 387
+          },
+          {
+            "a": "#board .cell#21",
+            "b": "#v2Risk",
+            "px2": 387
+          },
+          {
+            "a": "#board .cell#22",
+            "b": "#v2Risk",
+            "px2": 387
+          },
+          {
+            "a": "#board .cell#23",
+            "b": "#v2Risk",
+            "px2": 340
+          },
+          {
+            "a": "#board .cell#24",
+            "b": "#v2Risk",
+            "px2": 781
+          },
+          {
+            "a": "#board .cell#24",
+            "b": "#v2Chart",
+            "px2": 280
+          },
+          {
+            "a": "#board .cell#25",
+            "b": "#v2Risk",
+            "px2": 889
+          },
+          {
+            "a": "#board .cell#25",
+            "b": "#v2Chart",
+            "px2": 319
+          },
+          {
+            "a": "#board .cell#26",
+            "b": "#v2Risk",
+            "px2": 889
+          },
+          {
+            "a": "#board .cell#26",
+            "b": "#v2Chart",
+            "px2": 319
+          },
+          {
+            "a": "#board .cell#27",
+            "b": "#v2Risk",
+            "px2": 889
+          },
+          {
+            "a": "#board .cell#27",
+            "b": "#v2Chart",
+            "px2": 319
+          },
+          {
+            "a": "#board .cell#28",
+            "b": "#v2Risk",
+            "px2": 889
+          },
+          {
+            "a": "#board .cell#28",
+            "b": "#v2Chart",
+            "px2": 319
+          },
+          {
+            "a": "#board .cell#29",
+            "b": "#v2Risk",
+            "px2": 889
+          },
+          {
+            "a": "#board .cell#29",
+            "b": "#v2Chart",
+            "px2": 319
+          },
+          {
+            "a": "#board .cell#30",
+            "b": "#v2Risk",
+            "px2": 889
+          },
+          {
+            "a": "#board .cell#30",
+            "b": "#v2Chart",
+            "px2": 319
+          },
+          {
+            "a": "#board .cell#31",
+            "b": "#v2Risk",
+            "px2": 781
+          },
+          {
+            "a": "#board .cell#31",
+            "b": "#v2Chart",
+            "px2": 280
+          },
+          {
+            "a": "#board .cell#32",
+            "b": "#v2Chart",
+            "px2": 1350
+          },
+          {
+            "a": "#board .cell#33",
+            "b": "#v2Chart",
+            "px2": 1537
+          },
+          {
+            "a": "#board .cell#34",
+            "b": "#v2Chart",
+            "px2": 1537
+          },
+          {
+            "a": "#board .cell#35",
+            "b": "#v2Chart",
+            "px2": 1537
+          },
+          {
+            "a": "#board .cell#36",
+            "b": "#v2Chart",
+            "px2": 1537
+          },
+          {
+            "a": "#board .cell#37",
+            "b": "#v2Chart",
+            "px2": 1537
+          },
+          {
+            "a": "#board .cell#38",
+            "b": "#v2Chart",
+            "px2": 1537
+          },
+          {
+            "a": "#board .cell#39",
+            "b": "#v2Chart",
+            "px2": 1350
+          }
+        ],
+        "outside": [],
+        "boxes": {
+          "#board": [
+            5,
+            74,
+            350,
+            247
+          ],
+          ".lkn-flags": [
+            0,
+            0,
+            360,
+            0
+          ],
+          "#v2Risk": [
+            10,
+            207,
+            340,
+            46
+          ],
+          "#v2Chart": [
+            10,
+            261,
+            340,
+            62
+          ],
+          "#v2Fire": [
+            148,
+            342,
+            64,
+            64
+          ],
+          "#v2Bet": [
+            112,
+            414,
+            136,
+            44
+          ],
+          "#v2Strip": [
+            6,
+            461,
+            348,
+            30
+          ],
+          "#v2Plate": [
+            58,
+            6,
+            244,
+            60
+          ]
+        },
+        "mode": "result",
+        "plate": "SWOOB KENOYour number came up · 3.86 back on 1.001 of 1 hit · 3.86 back",
+        "strip": "Practice1002.86Bet1.00This round+2.86"
+      },
+      "kenoNotFound": [],
+      "notFound": [],
+      "console": [],
+      "failed": []
+    },
+    {
+      "vp": "375x667",
+      "hostFirstView": {
+        "scrollY": 0,
+        "scrollHeight": 1476,
+        "innerHeight": 667,
+        "headerBottom": 57,
+        "sectionClass": "relative flex scroll-mt-20 flex-col items-center overflow-hidden h-[100dvh] min-h-0 w-full px-0 pb-[calc(4.5rem+env(safe-area-inset-bottom))] pt-16 lg:pb-0",
+        "section": [
+          0,
+          0,
+          375,
+          667
+        ],
+        "content": [
+          0,
+          64,
+          375,
+          531
+        ],
+        "band": [
+          0,
+          120,
+          375,
+          94
+        ],
+        "back": [
+          12,
+          72,
+          87,
+          44
+        ],
+        "iframe": [
+          0,
+          214,
+          375,
+          381
+        ],
+        "iframeClass": "min-h-0 w-full flex-1 border-0"
+      },
+      "swipeOnGameScrolledTo": 0,
+      "hostPlayView": {
+        "scrollY": 157,
+        "scrollHeight": 1476,
+        "innerHeight": 667,
+        "headerBottom": 57,
+        "sectionClass": "relative flex scroll-mt-20 flex-col items-center overflow-hidden h-[100dvh] min-h-0 w-full px-0 pb-[calc(4.5rem+env(safe-area-inset-bottom))] pt-16 lg:pb-0",
+        "section": [
+          0,
+          -157,
+          375,
+          667
+        ],
+        "content": [
+          0,
+          -93,
+          375,
+          531
+        ],
+        "band": [
+          0,
+          -37,
+          375,
+          94
+        ],
+        "back": [
+          12,
+          -85,
+          87,
+          44
+        ],
+        "iframe": [
+          0,
+          57,
+          375,
+          381
+        ],
+        "iframeClass": "min-h-0 w-full flex-1 border-0"
+      },
+      "idle": {
+        "innerWidth": 375,
+        "innerHeight": 381,
+        "counts": {
+          "pennants": 10,
+          "cells": 40,
+          "risk": 1,
+          "chart": 1,
+          "fire": 1,
+          "fireRow": 2,
+          "betRow": 3,
+          "strip": 1
+        },
+        "overlaps": [
+          {
+            "a": ".lkn-flag",
+            "b": "#board .cell",
+            "px2": 716
+          },
+          {
+            "a": ".lkn-flag",
+            "b": "#board .cell#8",
+            "px2": 234
+          },
+          {
+            "a": ".lkn-flag",
+            "b": "#v2Risk",
+            "px2": 1119
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell",
+            "px2": 80
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell#1",
+            "px2": 205
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell#8",
+            "px2": 187
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell#9",
+            "px2": 481
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#v2Risk",
+            "px2": 1178
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#v2Chart",
+            "px2": 127
+          },
+          {
+            "a": ".lkn-flag#2",
+            "b": "#board .cell#9",
+            "px2": 560
+          },
+          {
+            "a": ".lkn-flag#2",
+            "b": "#board .cell#10",
+            "px2": 446
+          },
+          {
+            "a": ".lkn-flag#2",
+            "b": "#v2Risk",
+            "px2": 806
+          },
+          {
+            "a": ".lkn-flag#2",
+            "b": "#v2Chart",
+            "px2": 498
+          },
+          {
+            "a": ".lkn-flag#3",
+            "b": "#board .cell#10",
+            "px2": 1001
+          },
+          {
+            "a": ".lkn-flag#3",
+            "b": "#board .cell#11",
+            "px2": 200
+          },
+          {
+            "a": ".lkn-flag#3",
+            "b": "#v2Risk",
+            "px2": 567
+          },
+          {
+            "a": ".lkn-flag#3",
+            "b": "#v2Chart",
+            "px2": 737
+          },
+          {
+            "a": ".lkn-flag#4",
+            "b": "#board .cell#11",
+            "px2": 1318
+          },
+          {
+            "a": ".lkn-flag#4",
+            "b": "#v2Risk",
+            "px2": 435
+          },
+          {
+            "a": ".lkn-flag#4",
+            "b": "#v2Chart",
+            "px2": 869
+          },
+          {
+            "a": ".lkn-flag#5",
+            "b": "#board .cell#12",
+            "px2": 1318
+          },
+          {
+            "a": ".lkn-flag#5",
+            "b": "#v2Risk",
+            "px2": 412
+          },
+          {
+            "a": ".lkn-flag#5",
+            "b": "#v2Chart",
+            "px2": 892
+          },
+          {
+            "a": ".lkn-flag#6",
+            "b": "#board .cell#12",
+            "px2": 200
+          },
+          {
+            "a": ".lkn-flag#6",
+            "b": "#board .cell#13",
+            "px2": 1001
+          },
+          {
+            "a": ".lkn-flag#6",
+            "b": "#v2Risk",
+            "px2": 584
+          },
+          {
+            "a": ".lkn-flag#6",
+            "b": "#v2Chart",
+            "px2": 720
+          },
+          {
+            "a": ".lkn-flag#7",
+            "b": "#board .cell#13",
+            "px2": 443
+          },
+          {
+            "a": ".lkn-flag#7",
+            "b": "#board .cell#14",
+            "px2": 557
+          },
+          {
+            "a": ".lkn-flag#7",
+            "b": "#v2Risk",
+            "px2": 813
+          },
+          {
+            "a": ".lkn-flag#7",
+            "b": "#v2Chart",
+            "px2": 491
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#6",
+            "px2": 183
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#7",
+            "px2": 71
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#14",
+            "px2": 503
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#15",
+            "px2": 196
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#v2Risk",
+            "px2": 1144
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#v2Chart",
+            "px2": 160
+          },
+          {
+            "a": ".lkn-flag#9",
+            "b": "#board .cell#7",
+            "px2": 740
+          },
+          {
+            "a": ".lkn-flag#9",
+            "b": "#board .cell#15",
+            "px2": 209
+          },
+          {
+            "a": ".lkn-flag#9",
+            "b": "#v2Risk",
+            "px2": 1097
+          },
+          {
+            "a": "#board .cell",
+            "b": "#v2Risk",
+            "px2": 774
+          },
+          {
+            "a": "#board .cell#1",
+            "b": "#v2Risk",
+            "px2": 876
+          },
+          {
+            "a": "#board .cell#2",
+            "b": "#v2Risk",
+            "px2": 876
+          },
+          {
+            "a": "#board .cell#3",
+            "b": "#v2Risk",
+            "px2": 876
+          },
+          {
+            "a": "#board .cell#4",
+            "b": "#v2Risk",
+            "px2": 876
+          },
+          {
+            "a": "#board .cell#5",
+            "b": "#v2Risk",
+            "px2": 876
+          },
+          {
+            "a": "#board .cell#6",
+            "b": "#v2Risk",
+            "px2": 876
+          },
+          {
+            "a": "#board .cell#7",
+            "b": "#v2Risk",
+            "px2": 774
+          },
+          {
+            "a": "#board .cell#8",
+            "b": "#v2Risk",
+            "px2": 380
+          },
+          {
+            "a": "#board .cell#8",
+            "b": "#v2Chart",
+            "px2": 801
+          },
+          {
+            "a": "#board .cell#9",
+            "b": "#v2Risk",
+            "px2": 430
+          },
+          {
+            "a": "#board .cell#9",
+            "b": "#v2Chart",
+            "px2": 906
+          },
+          {
+            "a": "#board .cell#10",
+            "b": "#v2Risk",
+            "px2": 430
+          },
+          {
+            "a": "#board .cell#10",
+            "b": "#v2Chart",
+            "px2": 906
+          },
+          {
+            "a": "#board .cell#11",
+            "b": "#v2Risk",
+            "px2": 430
+          },
+          {
+            "a": "#board .cell#11",
+            "b": "#v2Chart",
+            "px2": 906
+          },
+          {
+            "a": "#board .cell#12",
+            "b": "#v2Risk",
+            "px2": 430
+          },
+          {
+            "a": "#board .cell#12",
+            "b": "#v2Chart",
+            "px2": 906
+          },
+          {
+            "a": "#board .cell#13",
+            "b": "#v2Risk",
+            "px2": 430
+          },
+          {
+            "a": "#board .cell#13",
+            "b": "#v2Chart",
+            "px2": 906
+          },
+          {
+            "a": "#board .cell#14",
+            "b": "#v2Risk",
+            "px2": 430
+          },
+          {
+            "a": "#board .cell#14",
+            "b": "#v2Chart",
+            "px2": 906
+          },
+          {
+            "a": "#board .cell#15",
+            "b": "#v2Risk",
+            "px2": 380
+          },
+          {
+            "a": "#board .cell#15",
+            "b": "#v2Chart",
+            "px2": 801
+          },
+          {
+            "a": "#board .cell#16",
+            "b": "#v2Chart",
+            "px2": 961
+          },
+          {
+            "a": "#board .cell#17",
+            "b": "#v2Chart",
+            "px2": 1088
+          },
+          {
+            "a": "#board .cell#18",
+            "b": "#v2Chart",
+            "px2": 1088
+          },
+          {
+            "a": "#board .cell#19",
+            "b": "#v2Chart",
+            "px2": 1088
+          },
+          {
+            "a": "#board .cell#20",
+            "b": "#v2Chart",
+            "px2": 1088
+          },
+          {
+            "a": "#board .cell#21",
+            "b": "#v2Chart",
+            "px2": 1088
+          },
+          {
+            "a": "#board .cell#22",
+            "b": "#v2Chart",
+            "px2": 1088
+          },
+          {
+            "a": "#board .cell#23",
+            "b": "#v2Chart",
+            "px2": 961
+          },
+          {
+            "a": "#board .cell#24",
+            "b": "#v2Random",
+            "px2": 1485
+          },
+          {
+            "a": "#board .cell#25",
+            "b": "#v2Random",
+            "px2": 1680
+          },
+          {
+            "a": "#board .cell#26",
+            "b": "#v2Random",
+            "px2": 1680
+          },
+          {
+            "a": "#board .cell#27",
+            "b": "#v2Fire",
+            "px2": 1192
+          },
+          {
+            "a": "#board .cell#28",
+            "b": "#v2Fire",
+            "px2": 1192
+          },
+          {
+            "a": "#board .cell#29",
+            "b": "#v2Clear",
+            "px2": 1680
+          },
+          {
+            "a": "#board .cell#30",
+            "b": "#v2Clear",
+            "px2": 1680
+          },
+          {
+            "a": "#board .cell#31",
+            "b": "#v2Clear",
+            "px2": 1485
+          },
+          {
+            "a": "#board .cell#32",
+            "b": "#v2Auto",
+            "px2": 1223
+          },
+          {
+            "a": "#board .cell#33",
+            "b": "#v2Auto",
+            "px2": 1384
+          },
+          {
+            "a": "#board .cell#34",
+            "b": "#v2Auto",
+            "px2": 467
+          },
+          {
+            "a": "#board .cell#34",
+            "b": "#v2Bet",
+            "px2": 660
+          },
+          {
+            "a": "#board .cell#35",
+            "b": "#v2Bet",
+            "px2": 1384
+          },
+          {
+            "a": "#board .cell#36",
+            "b": "#v2Bet",
+            "px2": 1384
+          },
+          {
+            "a": "#board .cell#37",
+            "b": "#v2Bet",
+            "px2": 660
+          },
+          {
+            "a": "#board .cell#37",
+            "b": "#v2Turbo",
+            "px2": 467
+          },
+          {
+            "a": "#board .cell#38",
+            "b": "#v2Turbo",
+            "px2": 1384
+          },
+          {
+            "a": "#board .cell#39",
+            "b": "#v2Turbo",
+            "px2": 1223
+          }
+        ],
+        "outside": [],
+        "boxes": {
+          "#board": [
+            5,
+            75,
+            365,
+            258
+          ],
+          ".lkn-flags": [
+            0,
+            0,
+            375,
+            0
+          ],
+          "#v2Risk": [
+            10,
+            94,
+            355,
+            46
+          ],
+          "#v2Chart": [
+            10,
+            148,
+            355,
+            62
+          ],
+          "#v2Fire": [
+            156,
+            229,
+            64,
+            64
+          ],
+          "#v2Bet": [
+            120,
+            301,
+            136,
+            44
+          ],
+          "#v2Strip": [
+            6,
+            348,
+            363,
+            30
+          ],
+          "#v2Plate": [
+            58,
+            6,
+            259,
+            60
+          ]
+        },
+        "mode": "pre",
+        "plate": "SWOOB KENOTap up to 10 numbers, or bring back your last 1.0 of 10 picked · tap a",
+        "strip": "Practice1000.00Bet1.00This round0.00"
+      },
+      "settled": true,
+      "settle": {
+        "innerWidth": 375,
+        "innerHeight": 381,
+        "counts": {
+          "pennants": 10,
+          "cells": 40,
+          "risk": 1,
+          "chart": 1,
+          "fire": 1,
+          "fireRow": 2,
+          "betRow": 3,
+          "strip": 1
+        },
+        "overlaps": [
+          {
+            "a": ".lkn-flag",
+            "b": "#board .cell",
+            "px2": 716
+          },
+          {
+            "a": ".lkn-flag",
+            "b": "#board .cell#8",
+            "px2": 234
+          },
+          {
+            "a": ".lkn-flag",
+            "b": "#v2Risk",
+            "px2": 1119
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell",
+            "px2": 80
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell#1",
+            "px2": 205
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell#8",
+            "px2": 187
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell#9",
+            "px2": 481
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#v2Risk",
+            "px2": 1178
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#v2Chart",
+            "px2": 127
+          },
+          {
+            "a": ".lkn-flag#2",
+            "b": "#board .cell#9",
+            "px2": 560
+          },
+          {
+            "a": ".lkn-flag#2",
+            "b": "#board .cell#10",
+            "px2": 446
+          },
+          {
+            "a": ".lkn-flag#2",
+            "b": "#v2Risk",
+            "px2": 806
+          },
+          {
+            "a": ".lkn-flag#2",
+            "b": "#v2Chart",
+            "px2": 498
+          },
+          {
+            "a": ".lkn-flag#3",
+            "b": "#board .cell#10",
+            "px2": 1001
+          },
+          {
+            "a": ".lkn-flag#3",
+            "b": "#board .cell#11",
+            "px2": 200
+          },
+          {
+            "a": ".lkn-flag#3",
+            "b": "#v2Risk",
+            "px2": 567
+          },
+          {
+            "a": ".lkn-flag#3",
+            "b": "#v2Chart",
+            "px2": 737
+          },
+          {
+            "a": ".lkn-flag#4",
+            "b": "#board .cell#11",
+            "px2": 1318
+          },
+          {
+            "a": ".lkn-flag#4",
+            "b": "#v2Risk",
+            "px2": 435
+          },
+          {
+            "a": ".lkn-flag#4",
+            "b": "#v2Chart",
+            "px2": 869
+          },
+          {
+            "a": ".lkn-flag#5",
+            "b": "#board .cell#12",
+            "px2": 1318
+          },
+          {
+            "a": ".lkn-flag#5",
+            "b": "#v2Risk",
+            "px2": 412
+          },
+          {
+            "a": ".lkn-flag#5",
+            "b": "#v2Chart",
+            "px2": 892
+          },
+          {
+            "a": ".lkn-flag#6",
+            "b": "#board .cell#12",
+            "px2": 200
+          },
+          {
+            "a": ".lkn-flag#6",
+            "b": "#board .cell#13",
+            "px2": 1001
+          },
+          {
+            "a": ".lkn-flag#6",
+            "b": "#v2Risk",
+            "px2": 584
+          },
+          {
+            "a": ".lkn-flag#6",
+            "b": "#v2Chart",
+            "px2": 720
+          },
+          {
+            "a": ".lkn-flag#7",
+            "b": "#board .cell#13",
+            "px2": 443
+          },
+          {
+            "a": ".lkn-flag#7",
+            "b": "#board .cell#14",
+            "px2": 557
+          },
+          {
+            "a": ".lkn-flag#7",
+            "b": "#v2Risk",
+            "px2": 813
+          },
+          {
+            "a": ".lkn-flag#7",
+            "b": "#v2Chart",
+            "px2": 491
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#6",
+            "px2": 183
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#7",
+            "px2": 71
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#14",
+            "px2": 503
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#15",
+            "px2": 196
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#v2Risk",
+            "px2": 1144
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#v2Chart",
+            "px2": 160
+          },
+          {
+            "a": ".lkn-flag#9",
+            "b": "#board .cell#7",
+            "px2": 740
+          },
+          {
+            "a": ".lkn-flag#9",
+            "b": "#board .cell#15",
+            "px2": 209
+          },
+          {
+            "a": ".lkn-flag#9",
+            "b": "#v2Risk",
+            "px2": 1097
+          },
+          {
+            "a": "#board .cell",
+            "b": "#v2Risk",
+            "px2": 774
+          },
+          {
+            "a": "#board .cell#1",
+            "b": "#v2Risk",
+            "px2": 876
+          },
+          {
+            "a": "#board .cell#2",
+            "b": "#v2Risk",
+            "px2": 876
+          },
+          {
+            "a": "#board .cell#3",
+            "b": "#v2Risk",
+            "px2": 876
+          },
+          {
+            "a": "#board .cell#4",
+            "b": "#v2Risk",
+            "px2": 876
+          },
+          {
+            "a": "#board .cell#5",
+            "b": "#v2Risk",
+            "px2": 876
+          },
+          {
+            "a": "#board .cell#6",
+            "b": "#v2Risk",
+            "px2": 876
+          },
+          {
+            "a": "#board .cell#7",
+            "b": "#v2Risk",
+            "px2": 774
+          },
+          {
+            "a": "#board .cell#8",
+            "b": "#v2Risk",
+            "px2": 380
+          },
+          {
+            "a": "#board .cell#8",
+            "b": "#v2Chart",
+            "px2": 801
+          },
+          {
+            "a": "#board .cell#9",
+            "b": "#v2Risk",
+            "px2": 430
+          },
+          {
+            "a": "#board .cell#9",
+            "b": "#v2Chart",
+            "px2": 906
+          },
+          {
+            "a": "#board .cell#10",
+            "b": "#v2Risk",
+            "px2": 430
+          },
+          {
+            "a": "#board .cell#10",
+            "b": "#v2Chart",
+            "px2": 906
+          },
+          {
+            "a": "#board .cell#11",
+            "b": "#v2Risk",
+            "px2": 430
+          },
+          {
+            "a": "#board .cell#11",
+            "b": "#v2Chart",
+            "px2": 906
+          },
+          {
+            "a": "#board .cell#12",
+            "b": "#v2Risk",
+            "px2": 430
+          },
+          {
+            "a": "#board .cell#12",
+            "b": "#v2Chart",
+            "px2": 906
+          },
+          {
+            "a": "#board .cell#13",
+            "b": "#v2Risk",
+            "px2": 430
+          },
+          {
+            "a": "#board .cell#13",
+            "b": "#v2Chart",
+            "px2": 906
+          },
+          {
+            "a": "#board .cell#14",
+            "b": "#v2Risk",
+            "px2": 430
+          },
+          {
+            "a": "#board .cell#14",
+            "b": "#v2Chart",
+            "px2": 906
+          },
+          {
+            "a": "#board .cell#15",
+            "b": "#v2Risk",
+            "px2": 380
+          },
+          {
+            "a": "#board .cell#15",
+            "b": "#v2Chart",
+            "px2": 801
+          },
+          {
+            "a": "#board .cell#16",
+            "b": "#v2Chart",
+            "px2": 961
+          },
+          {
+            "a": "#board .cell#17",
+            "b": "#v2Chart",
+            "px2": 1088
+          },
+          {
+            "a": "#board .cell#18",
+            "b": "#v2Chart",
+            "px2": 1088
+          },
+          {
+            "a": "#board .cell#19",
+            "b": "#v2Chart",
+            "px2": 1088
+          },
+          {
+            "a": "#board .cell#20",
+            "b": "#v2Chart",
+            "px2": 1088
+          },
+          {
+            "a": "#board .cell#21",
+            "b": "#v2Chart",
+            "px2": 1088
+          },
+          {
+            "a": "#board .cell#22",
+            "b": "#v2Chart",
+            "px2": 1088
+          },
+          {
+            "a": "#board .cell#23",
+            "b": "#v2Chart",
+            "px2": 961
+          },
+          {
+            "a": "#board .cell#24",
+            "b": "#v2Random",
+            "px2": 1485
+          },
+          {
+            "a": "#board .cell#25",
+            "b": "#v2Random",
+            "px2": 1680
+          },
+          {
+            "a": "#board .cell#26",
+            "b": "#v2Random",
+            "px2": 1680
+          },
+          {
+            "a": "#board .cell#27",
+            "b": "#v2Fire",
+            "px2": 1192
+          },
+          {
+            "a": "#board .cell#28",
+            "b": "#v2Fire",
+            "px2": 1192
+          },
+          {
+            "a": "#board .cell#29",
+            "b": "#v2Clear",
+            "px2": 1680
+          },
+          {
+            "a": "#board .cell#30",
+            "b": "#v2Clear",
+            "px2": 1680
+          },
+          {
+            "a": "#board .cell#31",
+            "b": "#v2Clear",
+            "px2": 1485
+          },
+          {
+            "a": "#board .cell#32",
+            "b": "#v2Auto",
+            "px2": 1223
+          },
+          {
+            "a": "#board .cell#33",
+            "b": "#v2Auto",
+            "px2": 1384
+          },
+          {
+            "a": "#board .cell#34",
+            "b": "#v2Auto",
+            "px2": 467
+          },
+          {
+            "a": "#board .cell#34",
+            "b": "#v2Bet",
+            "px2": 660
+          },
+          {
+            "a": "#board .cell#35",
+            "b": "#v2Bet",
+            "px2": 1384
+          },
+          {
+            "a": "#board .cell#36",
+            "b": "#v2Bet",
+            "px2": 1384
+          },
+          {
+            "a": "#board .cell#37",
+            "b": "#v2Bet",
+            "px2": 660
+          },
+          {
+            "a": "#board .cell#37",
+            "b": "#v2Turbo",
+            "px2": 467
+          },
+          {
+            "a": "#board .cell#38",
+            "b": "#v2Turbo",
+            "px2": 1384
+          },
+          {
+            "a": "#board .cell#39",
+            "b": "#v2Turbo",
+            "px2": 1223
+          }
+        ],
+        "outside": [],
+        "boxes": {
+          "#board": [
+            5,
+            75,
+            365,
+            258
+          ],
+          ".lkn-flags": [
+            0,
+            0,
+            375,
+            0
+          ],
+          "#v2Risk": [
+            10,
+            94,
+            355,
+            46
+          ],
+          "#v2Chart": [
+            10,
+            148,
+            355,
+            62
+          ],
+          "#v2Fire": [
+            156,
+            229,
+            64,
+            64
+          ],
+          "#v2Bet": [
+            120,
+            301,
+            136,
+            44
+          ],
+          "#v2Strip": [
+            6,
+            348,
+            363,
+            30
+          ],
+          "#v2Plate": [
+            58,
+            6,
+            259,
+            60
+          ]
+        },
+        "mode": "result",
+        "plate": "SWOOB KENO2 of your 5 came up · 1.36 back on 1.002 of 5 hit · 1.36 back",
+        "strip": "Practice1000.36Bet1.00This round+0.36"
+      },
+      "kenoNotFound": [],
+      "notFound": [],
+      "console": [],
+      "failed": []
+    },
+    {
+      "vp": "390x844",
+      "hostFirstView": {
+        "scrollY": 0,
+        "scrollHeight": 1653,
+        "innerHeight": 844,
+        "headerBottom": 57,
+        "sectionClass": "relative flex scroll-mt-20 flex-col items-center overflow-hidden h-[100dvh] min-h-0 w-full px-0 pb-[calc(4.5rem+env(safe-area-inset-bottom))] pt-16 lg:pb-0",
+        "section": [
+          0,
+          0,
+          390,
+          844
+        ],
+        "content": [
+          0,
+          64,
+          390,
+          708
+        ],
+        "band": [
+          0,
+          120,
+          390,
+          94
+        ],
+        "back": [
+          12,
+          72,
+          87,
+          44
+        ],
+        "iframe": [
+          0,
+          214,
+          390,
+          558
+        ],
+        "iframeClass": "min-h-0 w-full flex-1 border-0"
+      },
+      "swipeOnGameScrolledTo": 0,
+      "hostPlayView": {
+        "scrollY": 157,
+        "scrollHeight": 1653,
+        "innerHeight": 844,
+        "headerBottom": 57,
+        "sectionClass": "relative flex scroll-mt-20 flex-col items-center overflow-hidden h-[100dvh] min-h-0 w-full px-0 pb-[calc(4.5rem+env(safe-area-inset-bottom))] pt-16 lg:pb-0",
+        "section": [
+          0,
+          -157,
+          390,
+          844
+        ],
+        "content": [
+          0,
+          -93,
+          390,
+          708
+        ],
+        "band": [
+          0,
+          -37,
+          390,
+          94
+        ],
+        "back": [
+          12,
+          -85,
+          87,
+          44
+        ],
+        "iframe": [
+          0,
+          57,
+          390,
+          558
+        ],
+        "iframeClass": "min-h-0 w-full flex-1 border-0"
+      },
+      "idle": {
+        "innerWidth": 390,
+        "innerHeight": 558,
+        "counts": {
+          "pennants": 10,
+          "cells": 40,
+          "risk": 1,
+          "chart": 1,
+          "fire": 1,
+          "fireRow": 2,
+          "betRow": 3,
+          "strip": 1
+        },
+        "overlaps": [
+          {
+            "a": ".lkn-flag",
+            "b": "#board .cell",
+            "px2": 573
+          },
+          {
+            "a": ".lkn-flag",
+            "b": "#board .cell#8",
+            "px2": 327
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell",
+            "px2": 74
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell#1",
+            "px2": 120
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell#8",
+            "px2": 325
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell#9",
+            "px2": 527
+          },
+          {
+            "a": ".lkn-flag#2",
+            "b": "#board .cell#9",
+            "px2": 759
+          },
+          {
+            "a": ".lkn-flag#2",
+            "b": "#board .cell#10",
+            "px2": 458
+          },
+          {
+            "a": ".lkn-flag#3",
+            "b": "#board .cell#10",
+            "px2": 1103
+          },
+          {
+            "a": ".lkn-flag#3",
+            "b": "#board .cell#11",
+            "px2": 172
+          },
+          {
+            "a": ".lkn-flag#4",
+            "b": "#board .cell#11",
+            "px2": 1363
+          },
+          {
+            "a": ".lkn-flag#5",
+            "b": "#board .cell#12",
+            "px2": 1338
+          },
+          {
+            "a": ".lkn-flag#6",
+            "b": "#board .cell#12",
+            "px2": 169
+          },
+          {
+            "a": ".lkn-flag#6",
+            "b": "#board .cell#13",
+            "px2": 1107
+          },
+          {
+            "a": ".lkn-flag#7",
+            "b": "#board .cell#13",
+            "px2": 453
+          },
+          {
+            "a": ".lkn-flag#7",
+            "b": "#board .cell#14",
+            "px2": 758
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#6",
+            "px2": 100
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#7",
+            "px2": 62
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#14",
+            "px2": 544
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#15",
+            "px2": 340
+          },
+          {
+            "a": ".lkn-flag#9",
+            "b": "#board .cell#7",
+            "px2": 593
+          },
+          {
+            "a": ".lkn-flag#9",
+            "b": "#board .cell#15",
+            "px2": 304
+          },
+          {
+            "a": "#board .cell#24",
+            "b": "#v2Risk",
+            "px2": 492
+          },
+          {
+            "a": "#board .cell#25",
+            "b": "#v2Risk",
+            "px2": 498
+          },
+          {
+            "a": "#board .cell#26",
+            "b": "#v2Risk",
+            "px2": 498
+          },
+          {
+            "a": "#board .cell#27",
+            "b": "#v2Risk",
+            "px2": 498
+          },
+          {
+            "a": "#board .cell#28",
+            "b": "#v2Risk",
+            "px2": 498
+          },
+          {
+            "a": "#board .cell#29",
+            "b": "#v2Risk",
+            "px2": 498
+          },
+          {
+            "a": "#board .cell#30",
+            "b": "#v2Risk",
+            "px2": 498
+          },
+          {
+            "a": "#board .cell#31",
+            "b": "#v2Risk",
+            "px2": 492
+          },
+          {
+            "a": "#board .cell#32",
+            "b": "#v2Risk",
+            "px2": 810
+          },
+          {
+            "a": "#board .cell#32",
+            "b": "#v2Chart",
+            "px2": 564
+          },
+          {
+            "a": "#board .cell#33",
+            "b": "#v2Risk",
+            "px2": 819
+          },
+          {
+            "a": "#board .cell#33",
+            "b": "#v2Chart",
+            "px2": 571
+          },
+          {
+            "a": "#board .cell#34",
+            "b": "#v2Risk",
+            "px2": 819
+          },
+          {
+            "a": "#board .cell#34",
+            "b": "#v2Chart",
+            "px2": 571
+          },
+          {
+            "a": "#board .cell#35",
+            "b": "#v2Risk",
+            "px2": 819
+          },
+          {
+            "a": "#board .cell#35",
+            "b": "#v2Chart",
+            "px2": 571
+          },
+          {
+            "a": "#board .cell#36",
+            "b": "#v2Risk",
+            "px2": 819
+          },
+          {
+            "a": "#board .cell#36",
+            "b": "#v2Chart",
+            "px2": 571
+          },
+          {
+            "a": "#board .cell#37",
+            "b": "#v2Risk",
+            "px2": 819
+          },
+          {
+            "a": "#board .cell#37",
+            "b": "#v2Chart",
+            "px2": 571
+          },
+          {
+            "a": "#board .cell#38",
+            "b": "#v2Risk",
+            "px2": 819
+          },
+          {
+            "a": "#board .cell#38",
+            "b": "#v2Chart",
+            "px2": 571
+          },
+          {
+            "a": "#board .cell#39",
+            "b": "#v2Risk",
+            "px2": 810
+          },
+          {
+            "a": "#board .cell#39",
+            "b": "#v2Chart",
+            "px2": 564
+          }
+        ],
+        "outside": [],
+        "boxes": {
+          "#board": [
+            10,
+            76,
+            371,
+            262
+          ],
+          ".lkn-flags": [
+            0,
+            0,
+            390,
+            0
+          ],
+          "#v2Risk": [
+            10,
+            271,
+            370,
+            46
+          ],
+          "#v2Chart": [
+            10,
+            325,
+            370,
+            62
+          ],
+          "#v2Fire": [
+            163,
+            406,
+            64,
+            64
+          ],
+          "#v2Bet": [
+            127,
+            478,
+            136,
+            44
+          ],
+          "#v2Strip": [
+            6,
+            525,
+            378,
+            30
+          ],
+          "#v2Plate": [
+            58,
+            6,
+            274,
+            60
+          ]
+        },
+        "mode": "pre",
+        "plate": "SWOOB KENO1 number · 1 hit pays at least 1.00 back1 of 10 picked · 1+ pay back",
+        "strip": "Practice1000.00Bet1.00This round0.00"
+      },
+      "settled": true,
+      "settle": {
+        "innerWidth": 390,
+        "innerHeight": 558,
+        "counts": {
+          "pennants": 10,
+          "cells": 40,
+          "risk": 1,
+          "chart": 1,
+          "fire": 1,
+          "fireRow": 2,
+          "betRow": 3,
+          "strip": 1
+        },
+        "overlaps": [
+          {
+            "a": ".lkn-flag",
+            "b": "#board .cell",
+            "px2": 573
+          },
+          {
+            "a": ".lkn-flag",
+            "b": "#board .cell#8",
+            "px2": 327
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell",
+            "px2": 74
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell#1",
+            "px2": 120
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell#8",
+            "px2": 325
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell#9",
+            "px2": 527
+          },
+          {
+            "a": ".lkn-flag#2",
+            "b": "#board .cell#9",
+            "px2": 759
+          },
+          {
+            "a": ".lkn-flag#2",
+            "b": "#board .cell#10",
+            "px2": 458
+          },
+          {
+            "a": ".lkn-flag#3",
+            "b": "#board .cell#10",
+            "px2": 1103
+          },
+          {
+            "a": ".lkn-flag#3",
+            "b": "#board .cell#11",
+            "px2": 172
+          },
+          {
+            "a": ".lkn-flag#4",
+            "b": "#board .cell#11",
+            "px2": 1363
+          },
+          {
+            "a": ".lkn-flag#5",
+            "b": "#board .cell#12",
+            "px2": 1338
+          },
+          {
+            "a": ".lkn-flag#6",
+            "b": "#board .cell#12",
+            "px2": 169
+          },
+          {
+            "a": ".lkn-flag#6",
+            "b": "#board .cell#13",
+            "px2": 1107
+          },
+          {
+            "a": ".lkn-flag#7",
+            "b": "#board .cell#13",
+            "px2": 453
+          },
+          {
+            "a": ".lkn-flag#7",
+            "b": "#board .cell#14",
+            "px2": 758
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#6",
+            "px2": 100
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#7",
+            "px2": 62
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#14",
+            "px2": 544
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#15",
+            "px2": 340
+          },
+          {
+            "a": ".lkn-flag#9",
+            "b": "#board .cell#7",
+            "px2": 593
+          },
+          {
+            "a": ".lkn-flag#9",
+            "b": "#board .cell#15",
+            "px2": 304
+          },
+          {
+            "a": "#board .cell#24",
+            "b": "#v2Risk",
+            "px2": 492
+          },
+          {
+            "a": "#board .cell#25",
+            "b": "#v2Risk",
+            "px2": 498
+          },
+          {
+            "a": "#board .cell#26",
+            "b": "#v2Risk",
+            "px2": 498
+          },
+          {
+            "a": "#board .cell#27",
+            "b": "#v2Risk",
+            "px2": 498
+          },
+          {
+            "a": "#board .cell#28",
+            "b": "#v2Risk",
+            "px2": 498
+          },
+          {
+            "a": "#board .cell#29",
+            "b": "#v2Risk",
+            "px2": 498
+          },
+          {
+            "a": "#board .cell#30",
+            "b": "#v2Risk",
+            "px2": 498
+          },
+          {
+            "a": "#board .cell#31",
+            "b": "#v2Risk",
+            "px2": 492
+          },
+          {
+            "a": "#board .cell#32",
+            "b": "#v2Risk",
+            "px2": 810
+          },
+          {
+            "a": "#board .cell#32",
+            "b": "#v2Chart",
+            "px2": 564
+          },
+          {
+            "a": "#board .cell#33",
+            "b": "#v2Risk",
+            "px2": 819
+          },
+          {
+            "a": "#board .cell#33",
+            "b": "#v2Chart",
+            "px2": 571
+          },
+          {
+            "a": "#board .cell#34",
+            "b": "#v2Risk",
+            "px2": 819
+          },
+          {
+            "a": "#board .cell#34",
+            "b": "#v2Chart",
+            "px2": 571
+          },
+          {
+            "a": "#board .cell#35",
+            "b": "#v2Risk",
+            "px2": 819
+          },
+          {
+            "a": "#board .cell#35",
+            "b": "#v2Chart",
+            "px2": 571
+          },
+          {
+            "a": "#board .cell#36",
+            "b": "#v2Risk",
+            "px2": 819
+          },
+          {
+            "a": "#board .cell#36",
+            "b": "#v2Chart",
+            "px2": 571
+          },
+          {
+            "a": "#board .cell#37",
+            "b": "#v2Risk",
+            "px2": 819
+          },
+          {
+            "a": "#board .cell#37",
+            "b": "#v2Chart",
+            "px2": 571
+          },
+          {
+            "a": "#board .cell#38",
+            "b": "#v2Risk",
+            "px2": 819
+          },
+          {
+            "a": "#board .cell#38",
+            "b": "#v2Chart",
+            "px2": 571
+          },
+          {
+            "a": "#board .cell#39",
+            "b": "#v2Risk",
+            "px2": 810
+          },
+          {
+            "a": "#board .cell#39",
+            "b": "#v2Chart",
+            "px2": 564
+          }
+        ],
+        "outside": [],
+        "boxes": {
+          "#board": [
+            10,
+            76,
+            371,
+            262
+          ],
+          ".lkn-flags": [
+            0,
+            0,
+            390,
+            0
+          ],
+          "#v2Risk": [
+            10,
+            271,
+            370,
+            46
+          ],
+          "#v2Chart": [
+            10,
+            325,
+            370,
+            62
+          ],
+          "#v2Fire": [
+            163,
+            406,
+            64,
+            64
+          ],
+          "#v2Bet": [
+            127,
+            478,
+            136,
+            44
+          ],
+          "#v2Strip": [
+            6,
+            525,
+            378,
+            30
+          ],
+          "#v2Plate": [
+            58,
+            6,
+            274,
+            60
+          ]
+        },
+        "mode": "result",
+        "plate": "SWOOB KENOYour number did not come up · nothing backNone of 1 hit · 0.00 back",
+        "strip": "Practice999.00Bet1.00This round−1.00"
+      },
+      "kenoNotFound": [],
+      "notFound": [],
+      "console": [],
+      "failed": []
+    },
+    {
+      "vp": "393x852",
+      "hostFirstView": {
+        "scrollY": 0,
+        "scrollHeight": 1661,
+        "innerHeight": 852,
+        "headerBottom": 57,
+        "sectionClass": "relative flex scroll-mt-20 flex-col items-center overflow-hidden h-[100dvh] min-h-0 w-full px-0 pb-[calc(4.5rem+env(safe-area-inset-bottom))] pt-16 lg:pb-0",
+        "section": [
+          0,
+          0,
+          393,
+          852
+        ],
+        "content": [
+          0,
+          64,
+          393,
+          716
+        ],
+        "band": [
+          0,
+          120,
+          393,
+          94
+        ],
+        "back": [
+          12,
+          72,
+          87,
+          44
+        ],
+        "iframe": [
+          0,
+          214,
+          393,
+          566
+        ],
+        "iframeClass": "min-h-0 w-full flex-1 border-0"
+      },
+      "swipeOnGameScrolledTo": 0,
+      "hostPlayView": {
+        "scrollY": 157,
+        "scrollHeight": 1661,
+        "innerHeight": 852,
+        "headerBottom": 57,
+        "sectionClass": "relative flex scroll-mt-20 flex-col items-center overflow-hidden h-[100dvh] min-h-0 w-full px-0 pb-[calc(4.5rem+env(safe-area-inset-bottom))] pt-16 lg:pb-0",
+        "section": [
+          0,
+          -157,
+          393,
+          852
+        ],
+        "content": [
+          0,
+          -93,
+          393,
+          716
+        ],
+        "band": [
+          0,
+          -37,
+          393,
+          94
+        ],
+        "back": [
+          12,
+          -85,
+          87,
+          44
+        ],
+        "iframe": [
+          0,
+          57,
+          393,
+          566
+        ],
+        "iframeClass": "min-h-0 w-full flex-1 border-0"
+      },
+      "idle": {
+        "innerWidth": 393,
+        "innerHeight": 566,
+        "counts": {
+          "pennants": 10,
+          "cells": 40,
+          "risk": 1,
+          "chart": 1,
+          "fire": 1,
+          "fireRow": 2,
+          "betRow": 3,
+          "strip": 1
+        },
+        "overlaps": [
+          {
+            "a": ".lkn-flag",
+            "b": "#board .cell",
+            "px2": 529
+          },
+          {
+            "a": ".lkn-flag",
+            "b": "#board .cell#8",
+            "px2": 341
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell",
+            "px2": 70
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell#1",
+            "px2": 98
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell#8",
+            "px2": 374
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell#9",
+            "px2": 526
+          },
+          {
+            "a": ".lkn-flag#2",
+            "b": "#board .cell#9",
+            "px2": 822
+          },
+          {
+            "a": ".lkn-flag#2",
+            "b": "#board .cell#10",
+            "px2": 450
+          },
+          {
+            "a": ".lkn-flag#3",
+            "b": "#board .cell#10",
+            "px2": 1128
+          },
+          {
+            "a": ".lkn-flag#3",
+            "b": "#board .cell#11",
+            "px2": 159
+          },
+          {
+            "a": ".lkn-flag#4",
+            "b": "#board .cell#11",
+            "px2": 1338
+          },
+          {
+            "a": ".lkn-flag#5",
+            "b": "#board .cell#12",
+            "px2": 1309
+          },
+          {
+            "a": ".lkn-flag#6",
+            "b": "#board .cell#12",
+            "px2": 157
+          },
+          {
+            "a": ".lkn-flag#6",
+            "b": "#board .cell#13",
+            "px2": 1130
+          },
+          {
+            "a": ".lkn-flag#7",
+            "b": "#board .cell#13",
+            "px2": 445
+          },
+          {
+            "a": ".lkn-flag#7",
+            "b": "#board .cell#14",
+            "px2": 818
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#6",
+            "px2": 79
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#7",
+            "px2": 56
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#14",
+            "px2": 544
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#15",
+            "px2": 389
+          },
+          {
+            "a": ".lkn-flag#9",
+            "b": "#board .cell#7",
+            "px2": 546
+          },
+          {
+            "a": ".lkn-flag#9",
+            "b": "#board .cell#15",
+            "px2": 322
+          },
+          {
+            "a": "#board .cell#24",
+            "b": "#v2Risk",
+            "px2": 148
+          },
+          {
+            "a": "#board .cell#25",
+            "b": "#v2Risk",
+            "px2": 148
+          },
+          {
+            "a": "#board .cell#26",
+            "b": "#v2Risk",
+            "px2": 148
+          },
+          {
+            "a": "#board .cell#27",
+            "b": "#v2Risk",
+            "px2": 148
+          },
+          {
+            "a": "#board .cell#28",
+            "b": "#v2Risk",
+            "px2": 148
+          },
+          {
+            "a": "#board .cell#29",
+            "b": "#v2Risk",
+            "px2": 148
+          },
+          {
+            "a": "#board .cell#30",
+            "b": "#v2Risk",
+            "px2": 148
+          },
+          {
+            "a": "#board .cell#31",
+            "b": "#v2Risk",
+            "px2": 148
+          },
+          {
+            "a": "#board .cell#32",
+            "b": "#v2Risk",
+            "px2": 1169
+          },
+          {
+            "a": "#board .cell#32",
+            "b": "#v2Chart",
+            "px2": 221
+          },
+          {
+            "a": "#board .cell#33",
+            "b": "#v2Risk",
+            "px2": 1169
+          },
+          {
+            "a": "#board .cell#33",
+            "b": "#v2Chart",
+            "px2": 221
+          },
+          {
+            "a": "#board .cell#34",
+            "b": "#v2Risk",
+            "px2": 1169
+          },
+          {
+            "a": "#board .cell#34",
+            "b": "#v2Chart",
+            "px2": 221
+          },
+          {
+            "a": "#board .cell#35",
+            "b": "#v2Risk",
+            "px2": 1169
+          },
+          {
+            "a": "#board .cell#35",
+            "b": "#v2Chart",
+            "px2": 221
+          },
+          {
+            "a": "#board .cell#36",
+            "b": "#v2Risk",
+            "px2": 1169
+          },
+          {
+            "a": "#board .cell#36",
+            "b": "#v2Chart",
+            "px2": 221
+          },
+          {
+            "a": "#board .cell#37",
+            "b": "#v2Risk",
+            "px2": 1169
+          },
+          {
+            "a": "#board .cell#37",
+            "b": "#v2Chart",
+            "px2": 221
+          },
+          {
+            "a": "#board .cell#38",
+            "b": "#v2Risk",
+            "px2": 1169
+          },
+          {
+            "a": "#board .cell#38",
+            "b": "#v2Chart",
+            "px2": 221
+          },
+          {
+            "a": "#board .cell#39",
+            "b": "#v2Risk",
+            "px2": 1169
+          },
+          {
+            "a": "#board .cell#39",
+            "b": "#v2Chart",
+            "px2": 221
+          }
+        ],
+        "outside": [],
+        "boxes": {
+          "#board": [
+            11,
+            76,
+            371,
+            262
+          ],
+          ".lkn-flags": [
+            0,
+            0,
+            393,
+            0
+          ],
+          "#v2Risk": [
+            10,
+            279,
+            373,
+            46
+          ],
+          "#v2Chart": [
+            10,
+            333,
+            373,
+            62
+          ],
+          "#v2Fire": [
+            165,
+            414,
+            64,
+            64
+          ],
+          "#v2Bet": [
+            129,
+            486,
+            136,
+            44
+          ],
+          "#v2Strip": [
+            6,
+            533,
+            381,
+            30
+          ],
+          "#v2Plate": [
+            58,
+            6,
+            277,
+            60
+          ]
+        },
+        "mode": "pre",
+        "plate": "SWOOB KENO1 number · 1 hit pays at least 1.00 back1 of 10 picked · 1+ pay back",
+        "strip": "Practice1000.00Bet1.00This round0.00"
+      },
+      "settled": true,
+      "settle": {
+        "innerWidth": 393,
+        "innerHeight": 566,
+        "counts": {
+          "pennants": 10,
+          "cells": 40,
+          "risk": 1,
+          "chart": 1,
+          "fire": 1,
+          "fireRow": 2,
+          "betRow": 3,
+          "strip": 1
+        },
+        "overlaps": [
+          {
+            "a": ".lkn-flag",
+            "b": "#board .cell",
+            "px2": 529
+          },
+          {
+            "a": ".lkn-flag",
+            "b": "#board .cell#8",
+            "px2": 341
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell",
+            "px2": 70
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell#1",
+            "px2": 98
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell#8",
+            "px2": 374
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell#9",
+            "px2": 526
+          },
+          {
+            "a": ".lkn-flag#2",
+            "b": "#board .cell#9",
+            "px2": 822
+          },
+          {
+            "a": ".lkn-flag#2",
+            "b": "#board .cell#10",
+            "px2": 450
+          },
+          {
+            "a": ".lkn-flag#3",
+            "b": "#board .cell#10",
+            "px2": 1128
+          },
+          {
+            "a": ".lkn-flag#3",
+            "b": "#board .cell#11",
+            "px2": 159
+          },
+          {
+            "a": ".lkn-flag#4",
+            "b": "#board .cell#11",
+            "px2": 1338
+          },
+          {
+            "a": ".lkn-flag#5",
+            "b": "#board .cell#12",
+            "px2": 1309
+          },
+          {
+            "a": ".lkn-flag#6",
+            "b": "#board .cell#12",
+            "px2": 157
+          },
+          {
+            "a": ".lkn-flag#6",
+            "b": "#board .cell#13",
+            "px2": 1130
+          },
+          {
+            "a": ".lkn-flag#7",
+            "b": "#board .cell#13",
+            "px2": 445
+          },
+          {
+            "a": ".lkn-flag#7",
+            "b": "#board .cell#14",
+            "px2": 818
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#6",
+            "px2": 79
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#7",
+            "px2": 56
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#14",
+            "px2": 544
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#15",
+            "px2": 389
+          },
+          {
+            "a": ".lkn-flag#9",
+            "b": "#board .cell#7",
+            "px2": 546
+          },
+          {
+            "a": ".lkn-flag#9",
+            "b": "#board .cell#15",
+            "px2": 322
+          },
+          {
+            "a": "#board .cell#24",
+            "b": "#v2Risk",
+            "px2": 148
+          },
+          {
+            "a": "#board .cell#25",
+            "b": "#v2Risk",
+            "px2": 148
+          },
+          {
+            "a": "#board .cell#26",
+            "b": "#v2Risk",
+            "px2": 148
+          },
+          {
+            "a": "#board .cell#27",
+            "b": "#v2Risk",
+            "px2": 148
+          },
+          {
+            "a": "#board .cell#28",
+            "b": "#v2Risk",
+            "px2": 148
+          },
+          {
+            "a": "#board .cell#29",
+            "b": "#v2Risk",
+            "px2": 148
+          },
+          {
+            "a": "#board .cell#30",
+            "b": "#v2Risk",
+            "px2": 148
+          },
+          {
+            "a": "#board .cell#31",
+            "b": "#v2Risk",
+            "px2": 148
+          },
+          {
+            "a": "#board .cell#32",
+            "b": "#v2Risk",
+            "px2": 1169
+          },
+          {
+            "a": "#board .cell#32",
+            "b": "#v2Chart",
+            "px2": 221
+          },
+          {
+            "a": "#board .cell#33",
+            "b": "#v2Risk",
+            "px2": 1169
+          },
+          {
+            "a": "#board .cell#33",
+            "b": "#v2Chart",
+            "px2": 221
+          },
+          {
+            "a": "#board .cell#34",
+            "b": "#v2Risk",
+            "px2": 1169
+          },
+          {
+            "a": "#board .cell#34",
+            "b": "#v2Chart",
+            "px2": 221
+          },
+          {
+            "a": "#board .cell#35",
+            "b": "#v2Risk",
+            "px2": 1169
+          },
+          {
+            "a": "#board .cell#35",
+            "b": "#v2Chart",
+            "px2": 221
+          },
+          {
+            "a": "#board .cell#36",
+            "b": "#v2Risk",
+            "px2": 1169
+          },
+          {
+            "a": "#board .cell#36",
+            "b": "#v2Chart",
+            "px2": 221
+          },
+          {
+            "a": "#board .cell#37",
+            "b": "#v2Risk",
+            "px2": 1169
+          },
+          {
+            "a": "#board .cell#37",
+            "b": "#v2Chart",
+            "px2": 221
+          },
+          {
+            "a": "#board .cell#38",
+            "b": "#v2Risk",
+            "px2": 1169
+          },
+          {
+            "a": "#board .cell#38",
+            "b": "#v2Chart",
+            "px2": 221
+          },
+          {
+            "a": "#board .cell#39",
+            "b": "#v2Risk",
+            "px2": 1169
+          },
+          {
+            "a": "#board .cell#39",
+            "b": "#v2Chart",
+            "px2": 221
+          }
+        ],
+        "outside": [],
+        "boxes": {
+          "#board": [
+            11,
+            76,
+            371,
+            262
+          ],
+          ".lkn-flags": [
+            0,
+            0,
+            393,
+            0
+          ],
+          "#v2Risk": [
+            10,
+            279,
+            373,
+            46
+          ],
+          "#v2Chart": [
+            10,
+            333,
+            373,
+            62
+          ],
+          "#v2Fire": [
+            165,
+            414,
+            64,
+            64
+          ],
+          "#v2Bet": [
+            129,
+            486,
+            136,
+            44
+          ],
+          "#v2Strip": [
+            6,
+            533,
+            381,
+            30
+          ],
+          "#v2Plate": [
+            58,
+            6,
+            277,
+            60
+          ]
+        },
+        "mode": "result",
+        "plate": "SWOOB KENOYour number came up · 3.86 back on 1.001 of 1 hit · 3.86 back",
+        "strip": "Practice1002.86Bet1.00This round+2.86"
+      },
+      "kenoNotFound": [],
+      "notFound": [],
+      "console": [],
+      "failed": []
+    },
+    {
+      "vp": "412x915",
+      "hostFirstView": {
+        "scrollY": 0,
+        "scrollHeight": 1702,
+        "innerHeight": 915,
+        "headerBottom": 57,
+        "sectionClass": "relative flex scroll-mt-20 flex-col items-center overflow-hidden h-[100dvh] min-h-0 w-full px-0 pb-[calc(4.5rem+env(safe-area-inset-bottom))] pt-16 lg:pb-0",
+        "section": [
+          0,
+          0,
+          412,
+          915
+        ],
+        "content": [
+          0,
+          64,
+          412,
+          779
+        ],
+        "band": [
+          0,
+          120,
+          412,
+          86
+        ],
+        "back": [
+          12,
+          72,
+          87,
+          44
+        ],
+        "iframe": [
+          0,
+          206,
+          412,
+          637
+        ],
+        "iframeClass": "min-h-0 w-full flex-1 border-0"
+      },
+      "swipeOnGameScrolledTo": 0,
+      "hostPlayView": {
+        "scrollY": 149,
+        "scrollHeight": 1702,
+        "innerHeight": 915,
+        "headerBottom": 57,
+        "sectionClass": "relative flex scroll-mt-20 flex-col items-center overflow-hidden h-[100dvh] min-h-0 w-full px-0 pb-[calc(4.5rem+env(safe-area-inset-bottom))] pt-16 lg:pb-0",
+        "section": [
+          0,
+          -149,
+          412,
+          915
+        ],
+        "content": [
+          0,
+          -85,
+          412,
+          779
+        ],
+        "band": [
+          0,
+          -29,
+          412,
+          86
+        ],
+        "back": [
+          12,
+          -77,
+          87,
+          44
+        ],
+        "iframe": [
+          0,
+          57,
+          412,
+          637
+        ],
+        "iframeClass": "min-h-0 w-full flex-1 border-0"
+      },
+      "idle": {
+        "innerWidth": 412,
+        "innerHeight": 637,
+        "counts": {
+          "pennants": 10,
+          "cells": 40,
+          "risk": 1,
+          "chart": 1,
+          "fire": 1,
+          "fireRow": 2,
+          "betRow": 3,
+          "strip": 1
+        },
+        "overlaps": [
+          {
+            "a": ".lkn-flag",
+            "b": "#board .cell",
+            "px2": 598
+          },
+          {
+            "a": ".lkn-flag",
+            "b": "#board .cell#8",
+            "px2": 468
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell",
+            "px2": 42
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell#1",
+            "px2": 81
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell#8",
+            "px2": 355
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell#9",
+            "px2": 689
+          },
+          {
+            "a": ".lkn-flag#2",
+            "b": "#board .cell#9",
+            "px2": 863
+          },
+          {
+            "a": ".lkn-flag#2",
+            "b": "#board .cell#10",
+            "px2": 589
+          },
+          {
+            "a": ".lkn-flag#3",
+            "b": "#board .cell#10",
+            "px2": 1233
+          },
+          {
+            "a": ".lkn-flag#3",
+            "b": "#board .cell#11",
+            "px2": 218
+          },
+          {
+            "a": ".lkn-flag#4",
+            "b": "#board .cell#11",
+            "px2": 1451
+          },
+          {
+            "a": ".lkn-flag#5",
+            "b": "#board .cell#12",
+            "px2": 1421
+          },
+          {
+            "a": ".lkn-flag#6",
+            "b": "#board .cell#12",
+            "px2": 216
+          },
+          {
+            "a": ".lkn-flag#6",
+            "b": "#board .cell#13",
+            "px2": 1235
+          },
+          {
+            "a": ".lkn-flag#7",
+            "b": "#board .cell#13",
+            "px2": 584
+          },
+          {
+            "a": ".lkn-flag#7",
+            "b": "#board .cell#14",
+            "px2": 862
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#6",
+            "px2": 56
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#7",
+            "px2": 29
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#14",
+            "px2": 712
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#15",
+            "px2": 369
+          },
+          {
+            "a": ".lkn-flag#9",
+            "b": "#board .cell#7",
+            "px2": 622
+          },
+          {
+            "a": ".lkn-flag#9",
+            "b": "#board .cell#15",
+            "px2": 443
+          },
+          {
+            "a": "#board .cell#32",
+            "b": "#v2Risk",
+            "px2": 344
+          },
+          {
+            "a": "#board .cell#33",
+            "b": "#v2Risk",
+            "px2": 359
+          },
+          {
+            "a": "#board .cell#34",
+            "b": "#v2Risk",
+            "px2": 359
+          },
+          {
+            "a": "#board .cell#35",
+            "b": "#v2Risk",
+            "px2": 359
+          },
+          {
+            "a": "#board .cell#36",
+            "b": "#v2Risk",
+            "px2": 359
+          },
+          {
+            "a": "#board .cell#37",
+            "b": "#v2Risk",
+            "px2": 359
+          },
+          {
+            "a": "#board .cell#38",
+            "b": "#v2Risk",
+            "px2": 359
+          },
+          {
+            "a": "#board .cell#39",
+            "b": "#v2Risk",
+            "px2": 344
+          }
+        ],
+        "outside": [],
+        "boxes": {
+          "#board": [
+            8,
+            76,
+            396,
+            281
+          ],
+          ".lkn-flags": [
+            0,
+            0,
+            412,
+            0
+          ],
+          "#v2Risk": [
+            10,
+            350,
+            392,
+            46
+          ],
+          "#v2Chart": [
+            10,
+            404,
+            392,
+            62
+          ],
+          "#v2Fire": [
+            174,
+            485,
+            64,
+            64
+          ],
+          "#v2Bet": [
+            138,
+            557,
+            136,
+            44
+          ],
+          "#v2Strip": [
+            6,
+            604,
+            400,
+            30
+          ],
+          "#v2Plate": [
+            58,
+            6,
+            296,
+            60
+          ]
+        },
+        "mode": "pre",
+        "plate": "SWOOB KENO1 number · 1 hit pays at least 1.00 back1 of 10 picked · 1+ pay back",
+        "strip": "Practice1000.00Bet1.00This round0.00"
+      },
+      "settled": true,
+      "settle": {
+        "innerWidth": 412,
+        "innerHeight": 637,
+        "counts": {
+          "pennants": 10,
+          "cells": 40,
+          "risk": 1,
+          "chart": 1,
+          "fire": 1,
+          "fireRow": 2,
+          "betRow": 3,
+          "strip": 1
+        },
+        "overlaps": [
+          {
+            "a": ".lkn-flag",
+            "b": "#board .cell",
+            "px2": 598
+          },
+          {
+            "a": ".lkn-flag",
+            "b": "#board .cell#8",
+            "px2": 468
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell",
+            "px2": 42
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell#1",
+            "px2": 81
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell#8",
+            "px2": 355
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell#9",
+            "px2": 689
+          },
+          {
+            "a": ".lkn-flag#2",
+            "b": "#board .cell#9",
+            "px2": 863
+          },
+          {
+            "a": ".lkn-flag#2",
+            "b": "#board .cell#10",
+            "px2": 589
+          },
+          {
+            "a": ".lkn-flag#3",
+            "b": "#board .cell#10",
+            "px2": 1233
+          },
+          {
+            "a": ".lkn-flag#3",
+            "b": "#board .cell#11",
+            "px2": 218
+          },
+          {
+            "a": ".lkn-flag#4",
+            "b": "#board .cell#11",
+            "px2": 1451
+          },
+          {
+            "a": ".lkn-flag#5",
+            "b": "#board .cell#12",
+            "px2": 1421
+          },
+          {
+            "a": ".lkn-flag#6",
+            "b": "#board .cell#12",
+            "px2": 216
+          },
+          {
+            "a": ".lkn-flag#6",
+            "b": "#board .cell#13",
+            "px2": 1235
+          },
+          {
+            "a": ".lkn-flag#7",
+            "b": "#board .cell#13",
+            "px2": 584
+          },
+          {
+            "a": ".lkn-flag#7",
+            "b": "#board .cell#14",
+            "px2": 862
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#6",
+            "px2": 56
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#7",
+            "px2": 29
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#14",
+            "px2": 712
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#15",
+            "px2": 369
+          },
+          {
+            "a": ".lkn-flag#9",
+            "b": "#board .cell#7",
+            "px2": 622
+          },
+          {
+            "a": ".lkn-flag#9",
+            "b": "#board .cell#15",
+            "px2": 443
+          },
+          {
+            "a": "#board .cell#32",
+            "b": "#v2Risk",
+            "px2": 344
+          },
+          {
+            "a": "#board .cell#33",
+            "b": "#v2Risk",
+            "px2": 359
+          },
+          {
+            "a": "#board .cell#34",
+            "b": "#v2Risk",
+            "px2": 359
+          },
+          {
+            "a": "#board .cell#35",
+            "b": "#v2Risk",
+            "px2": 359
+          },
+          {
+            "a": "#board .cell#36",
+            "b": "#v2Risk",
+            "px2": 359
+          },
+          {
+            "a": "#board .cell#37",
+            "b": "#v2Risk",
+            "px2": 359
+          },
+          {
+            "a": "#board .cell#38",
+            "b": "#v2Risk",
+            "px2": 359
+          },
+          {
+            "a": "#board .cell#39",
+            "b": "#v2Risk",
+            "px2": 344
+          }
+        ],
+        "outside": [],
+        "boxes": {
+          "#board": [
+            8,
+            76,
+            396,
+            281
+          ],
+          ".lkn-flags": [
+            0,
+            0,
+            412,
+            0
+          ],
+          "#v2Risk": [
+            10,
+            350,
+            392,
+            46
+          ],
+          "#v2Chart": [
+            10,
+            404,
+            392,
+            62
+          ],
+          "#v2Fire": [
+            174,
+            485,
+            64,
+            64
+          ],
+          "#v2Bet": [
+            138,
+            557,
+            136,
+            44
+          ],
+          "#v2Strip": [
+            6,
+            604,
+            400,
+            30
+          ],
+          "#v2Plate": [
+            58,
+            6,
+            296,
+            60
+          ]
+        },
+        "mode": "result",
+        "plate": "SWOOB KENOYour number came up · 3.86 back on 1.001 of 1 hit · 3.86 back",
+        "strip": "Practice1002.86Bet1.00This round+2.86"
+      },
+      "kenoNotFound": [],
+      "notFound": [],
+      "console": [],
+      "failed": []
+    },
+    {
+      "vp": "430x932",
+      "hostFirstView": {
+        "scrollY": 0,
+        "scrollHeight": 1719,
+        "innerHeight": 932,
+        "headerBottom": 57,
+        "sectionClass": "relative flex scroll-mt-20 flex-col items-center overflow-hidden h-[100dvh] min-h-0 w-full px-0 pb-[calc(4.5rem+env(safe-area-inset-bottom))] pt-16 lg:pb-0",
+        "section": [
+          0,
+          0,
+          430,
+          932
+        ],
+        "content": [
+          0,
+          64,
+          430,
+          796
+        ],
+        "band": [
+          0,
+          120,
+          430,
+          86
+        ],
+        "back": [
+          12,
+          72,
+          87,
+          44
+        ],
+        "iframe": [
+          0,
+          206,
+          430,
+          654
+        ],
+        "iframeClass": "min-h-0 w-full flex-1 border-0"
+      },
+      "swipeOnGameScrolledTo": 0,
+      "hostPlayView": {
+        "scrollY": 149,
+        "scrollHeight": 1719,
+        "innerHeight": 932,
+        "headerBottom": 57,
+        "sectionClass": "relative flex scroll-mt-20 flex-col items-center overflow-hidden h-[100dvh] min-h-0 w-full px-0 pb-[calc(4.5rem+env(safe-area-inset-bottom))] pt-16 lg:pb-0",
+        "section": [
+          0,
+          -149,
+          430,
+          932
+        ],
+        "content": [
+          0,
+          -85,
+          430,
+          796
+        ],
+        "band": [
+          0,
+          -29,
+          430,
+          86
+        ],
+        "back": [
+          12,
+          -77,
+          87,
+          44
+        ],
+        "iframe": [
+          0,
+          57,
+          430,
+          654
+        ],
+        "iframeClass": "min-h-0 w-full flex-1 border-0"
+      },
+      "idle": {
+        "innerWidth": 430,
+        "innerHeight": 654,
+        "counts": {
+          "pennants": 10,
+          "cells": 40,
+          "risk": 1,
+          "chart": 1,
+          "fire": 1,
+          "fireRow": 2,
+          "betRow": 3,
+          "strip": 1
+        },
+        "overlaps": [
+          {
+            "a": ".lkn-flag",
+            "b": "#board .cell",
+            "px2": 587
+          },
+          {
+            "a": ".lkn-flag",
+            "b": "#board .cell#8",
+            "px2": 586
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell",
+            "px2": 20
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell#1",
+            "px2": 39
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell#8",
+            "px2": 406
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell#9",
+            "px2": 808
+          },
+          {
+            "a": ".lkn-flag#2",
+            "b": "#board .cell#9",
+            "px2": 941
+          },
+          {
+            "a": ".lkn-flag#2",
+            "b": "#board .cell#10",
+            "px2": 653
+          },
+          {
+            "a": ".lkn-flag#3",
+            "b": "#board .cell#10",
+            "px2": 1312
+          },
+          {
+            "a": ".lkn-flag#3",
+            "b": "#board .cell#11",
+            "px2": 239
+          },
+          {
+            "a": ".lkn-flag#4",
+            "b": "#board .cell#11",
+            "px2": 1508
+          },
+          {
+            "a": ".lkn-flag#5",
+            "b": "#board .cell#12",
+            "px2": 1473
+          },
+          {
+            "a": ".lkn-flag#6",
+            "b": "#board .cell#12",
+            "px2": 239
+          },
+          {
+            "a": ".lkn-flag#6",
+            "b": "#board .cell#13",
+            "px2": 1330
+          },
+          {
+            "a": ".lkn-flag#7",
+            "b": "#board .cell#13",
+            "px2": 650
+          },
+          {
+            "a": ".lkn-flag#7",
+            "b": "#board .cell#14",
+            "px2": 943
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#6",
+            "px2": 13
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#7",
+            "px2": 7
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#14",
+            "px2": 832
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#15",
+            "px2": 421
+          },
+          {
+            "a": ".lkn-flag#9",
+            "b": "#board .cell#7",
+            "px2": 612
+          },
+          {
+            "a": ".lkn-flag#9",
+            "b": "#board .cell#15",
+            "px2": 558
+          },
+          {
+            "a": "#board .cell#32",
+            "b": "#v2Risk",
+            "px2": 245
+          },
+          {
+            "a": "#board .cell#33",
+            "b": "#v2Risk",
+            "px2": 256
+          },
+          {
+            "a": "#board .cell#34",
+            "b": "#v2Risk",
+            "px2": 256
+          },
+          {
+            "a": "#board .cell#35",
+            "b": "#v2Risk",
+            "px2": 256
+          },
+          {
+            "a": "#board .cell#36",
+            "b": "#v2Risk",
+            "px2": 256
+          },
+          {
+            "a": "#board .cell#37",
+            "b": "#v2Risk",
+            "px2": 256
+          },
+          {
+            "a": "#board .cell#38",
+            "b": "#v2Risk",
+            "px2": 256
+          },
+          {
+            "a": "#board .cell#39",
+            "b": "#v2Risk",
+            "px2": 245
+          }
+        ],
+        "outside": [],
+        "boxes": {
+          "#board": [
+            8,
+            77,
+            414,
+            295
+          ],
+          ".lkn-flags": [
+            0,
+            0,
+            430,
+            0
+          ],
+          "#v2Risk": [
+            10,
+            367,
+            410,
+            46
+          ],
+          "#v2Chart": [
+            10,
+            421,
+            410,
+            62
+          ],
+          "#v2Fire": [
+            183,
+            502,
+            64,
+            64
+          ],
+          "#v2Bet": [
+            147,
+            574,
+            136,
+            44
+          ],
+          "#v2Strip": [
+            6,
+            621,
+            418,
+            30
+          ],
+          "#v2Plate": [
+            58,
+            6,
+            314,
+            60
+          ]
+        },
+        "mode": "pre",
+        "plate": "SWOOB KENO1 number · 1 hit pays at least 1.00 back1 of 10 picked · 1+ pay back",
+        "strip": "Practice1000.00Bet1.00This round0.00"
+      },
+      "settled": true,
+      "settle": {
+        "innerWidth": 430,
+        "innerHeight": 654,
+        "counts": {
+          "pennants": 10,
+          "cells": 40,
+          "risk": 1,
+          "chart": 1,
+          "fire": 1,
+          "fireRow": 2,
+          "betRow": 3,
+          "strip": 1
+        },
+        "overlaps": [
+          {
+            "a": ".lkn-flag",
+            "b": "#board .cell",
+            "px2": 587
+          },
+          {
+            "a": ".lkn-flag",
+            "b": "#board .cell#8",
+            "px2": 586
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell",
+            "px2": 20
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell#1",
+            "px2": 39
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell#8",
+            "px2": 406
+          },
+          {
+            "a": ".lkn-flag#1",
+            "b": "#board .cell#9",
+            "px2": 808
+          },
+          {
+            "a": ".lkn-flag#2",
+            "b": "#board .cell#9",
+            "px2": 941
+          },
+          {
+            "a": ".lkn-flag#2",
+            "b": "#board .cell#10",
+            "px2": 653
+          },
+          {
+            "a": ".lkn-flag#3",
+            "b": "#board .cell#10",
+            "px2": 1312
+          },
+          {
+            "a": ".lkn-flag#3",
+            "b": "#board .cell#11",
+            "px2": 239
+          },
+          {
+            "a": ".lkn-flag#4",
+            "b": "#board .cell#11",
+            "px2": 1508
+          },
+          {
+            "a": ".lkn-flag#5",
+            "b": "#board .cell#12",
+            "px2": 1473
+          },
+          {
+            "a": ".lkn-flag#6",
+            "b": "#board .cell#12",
+            "px2": 239
+          },
+          {
+            "a": ".lkn-flag#6",
+            "b": "#board .cell#13",
+            "px2": 1330
+          },
+          {
+            "a": ".lkn-flag#7",
+            "b": "#board .cell#13",
+            "px2": 650
+          },
+          {
+            "a": ".lkn-flag#7",
+            "b": "#board .cell#14",
+            "px2": 943
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#6",
+            "px2": 13
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#7",
+            "px2": 7
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#14",
+            "px2": 832
+          },
+          {
+            "a": ".lkn-flag#8",
+            "b": "#board .cell#15",
+            "px2": 421
+          },
+          {
+            "a": ".lkn-flag#9",
+            "b": "#board .cell#7",
+            "px2": 612
+          },
+          {
+            "a": ".lkn-flag#9",
+            "b": "#board .cell#15",
+            "px2": 558
+          },
+          {
+            "a": "#board .cell#32",
+            "b": "#v2Risk",
+            "px2": 245
+          },
+          {
+            "a": "#board .cell#33",
+            "b": "#v2Risk",
+            "px2": 256
+          },
+          {
+            "a": "#board .cell#34",
+            "b": "#v2Risk",
+            "px2": 256
+          },
+          {
+            "a": "#board .cell#35",
+            "b": "#v2Risk",
+            "px2": 256
+          },
+          {
+            "a": "#board .cell#36",
+            "b": "#v2Risk",
+            "px2": 256
+          },
+          {
+            "a": "#board .cell#37",
+            "b": "#v2Risk",
+            "px2": 256
+          },
+          {
+            "a": "#board .cell#38",
+            "b": "#v2Risk",
+            "px2": 256
+          },
+          {
+            "a": "#board .cell#39",
+            "b": "#v2Risk",
+            "px2": 245
+          }
+        ],
+        "outside": [],
+        "boxes": {
+          "#board": [
+            8,
+            77,
+            414,
+            295
+          ],
+          ".lkn-flags": [
+            0,
+            0,
+            430,
+            0
+          ],
+          "#v2Risk": [
+            10,
+            367,
+            410,
+            46
+          ],
+          "#v2Chart": [
+            10,
+            421,
+            410,
+            62
+          ],
+          "#v2Fire": [
+            183,
+            502,
+            64,
+            64
+          ],
+          "#v2Bet": [
+            147,
+            574,
+            136,
+            44
+          ],
+          "#v2Strip": [
+            6,
+            621,
+            418,
+            30
+          ],
+          "#v2Plate": [
+            58,
+            6,
+            314,
+            60
+          ]
+        },
+        "mode": "result",
+        "plate": "SWOOB KENOYour number did not come up · nothing backNone of 1 hit · 0.00 back",
+        "strip": "Practice999.00Bet1.00This round−1.00"
+      },
+      "kenoNotFound": [],
+      "notFound": [],
+      "console": [],
+      "failed": []
+    },
+    {
+      "vp": "1440x900",
+      "hostFirstView": {
+        "scrollY": 0,
+        "scrollHeight": 1451,
+        "innerHeight": 900,
+        "headerBottom": 65,
+        "sectionClass": "relative flex scroll-mt-20 flex-col items-center overflow-hidden h-[100dvh] min-h-0 w-full px-0 pb-[calc(4.5rem+env(safe-area-inset-bottom))] pt-16 lg:pb-0",
+        "section": [
+          0,
+          0,
+          1440,
+          900
+        ],
+        "content": [
+          0,
+          64,
+          1440,
+          836
+        ],
+        "band": [
+          0,
+          120,
+          1440,
+          54
+        ],
+        "back": [
+          12,
+          72,
+          87,
+          44
+        ],
+        "iframe": [
+          0,
+          174,
+          1440,
+          726
+        ],
+        "iframeClass": "min-h-0 w-full flex-1 border-0"
+      },
+      "hostPlayView": {
+        "scrollY": 0,
+        "scrollHeight": 1451,
+        "innerHeight": 900,
+        "headerBottom": 65,
+        "sectionClass": "relative flex scroll-mt-20 flex-col items-center overflow-hidden h-[100dvh] min-h-0 w-full px-0 pb-[calc(4.5rem+env(safe-area-inset-bottom))] pt-16 lg:pb-0",
+        "section": [
+          0,
+          0,
+          1440,
+          900
+        ],
+        "content": [
+          0,
+          64,
+          1440,
+          836
+        ],
+        "band": [
+          0,
+          120,
+          1440,
+          54
+        ],
+        "back": [
+          12,
+          72,
+          87,
+          44
+        ],
+        "iframe": [
+          0,
+          174,
+          1440,
+          726
+        ],
+        "iframeClass": "min-h-0 w-full flex-1 border-0"
+      },
+      "idle": {
+        "innerWidth": 1440,
+        "innerHeight": 726,
+        "counts": {
+          "pennants": 10,
+          "cells": 40,
+          "risk": 1,
+          "chart": 1,
+          "fire": 1,
+          "fireRow": 2,
+          "betRow": 3,
+          "strip": 1
+        },
+        "overlaps": [
+          {
+            "a": "#board .cell#37",
+            "b": "#v2Chart",
+            "px2": 338
+          },
+          {
+            "a": "#board .cell#38",
+            "b": "#v2Chart",
+            "px2": 507
+          },
+          {
+            "a": "#board .cell#39",
+            "b": "#v2Chart",
+            "px2": 508
+          }
+        ],
+        "outside": [],
+        "boxes": {
+          "#board": [
+            488,
+            261,
+            464,
+            306
+          ],
+          ".lkn-flags": [
+            0,
+            0,
+            1440,
+            0
+          ],
+          "#v2Risk": [
+            40,
+            589,
+            600,
+            46
+          ],
+          "#v2Chart": [
+            800,
+            557,
+            600,
+            78
+          ],
+          "#v2Fire": [
+            667,
+            568,
+            106,
+            106
+          ],
+          "#v2Bet": [
+            800,
+            636,
+            228,
+            48
+          ],
+          "#v2Strip": [
+            40,
+            692,
+            1360,
+            32
+          ],
+          "#v2Plate": [
+            460,
+            6,
+            520,
+            60
+          ]
+        },
+        "mode": "pre",
+        "plate": "SWOOB KENOTap up to 10 numbers, or bring back your last 1.0 of 10 picked · tap a",
+        "strip": "Practice1000.00Bet1.00This round0.00"
+      },
+      "settled": true,
+      "settle": {
+        "innerWidth": 1440,
+        "innerHeight": 726,
+        "counts": {
+          "pennants": 10,
+          "cells": 40,
+          "risk": 1,
+          "chart": 1,
+          "fire": 1,
+          "fireRow": 2,
+          "betRow": 3,
+          "strip": 1
+        },
+        "overlaps": [
+          {
+            "a": "#board .cell#37",
+            "b": "#v2Chart",
+            "px2": 338
+          },
+          {
+            "a": "#board .cell#38",
+            "b": "#v2Chart",
+            "px2": 507
+          },
+          {
+            "a": "#board .cell#39",
+            "b": "#v2Chart",
+            "px2": 508
+          }
+        ],
+        "outside": [],
+        "boxes": {
+          "#board": [
+            488,
+            261,
+            464,
+            306
+          ],
+          ".lkn-flags": [
+            0,
+            0,
+            1440,
+            0
+          ],
+          "#v2Risk": [
+            40,
+            589,
+            600,
+            46
+          ],
+          "#v2Chart": [
+            800,
+            557,
+            600,
+            78
+          ],
+          "#v2Fire": [
+            667,
+            568,
+            106,
+            106
+          ],
+          "#v2Bet": [
+            800,
+            636,
+            228,
+            48
+          ],
+          "#v2Strip": [
+            40,
+            692,
+            1360,
+            32
+          ],
+          "#v2Plate": [
+            460,
+            6,
+            520,
+            60
+          ]
+        },
+        "mode": "result",
+        "plate": "SWOOB KENO3 of your 5 came up · 3.99 back on 1.003 of 5 hit · 3.99 back",
+        "strip": "Practice1002.99Bet1.00This round+2.99"
+      },
+      "kenoNotFound": [],
+      "notFound": [],
+      "console": [],
+      "failed": []
+    },
+    {
+      "vp": "1280x720",
+      "hostFirstView": {
+        "scrollY": 0,
+        "scrollHeight": 1271,
+        "innerHeight": 720,
+        "headerBottom": 65,
+        "sectionClass": "relative flex scroll-mt-20 flex-col items-center overflow-hidden h-[100dvh] min-h-0 w-full px-0 pb-[calc(4.5rem+env(safe-area-inset-bottom))] pt-16 lg:pb-0",
+        "section": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "content": [
+          0,
+          64,
+          1280,
+          656
+        ],
+        "band": [
+          0,
+          120,
+          1280,
+          54
+        ],
+        "back": [
+          12,
+          72,
+          87,
+          44
+        ],
+        "iframe": [
+          0,
+          174,
+          1280,
+          546
+        ],
+        "iframeClass": "min-h-0 w-full flex-1 border-0"
+      },
+      "hostPlayView": {
+        "scrollY": 0,
+        "scrollHeight": 1271,
+        "innerHeight": 720,
+        "headerBottom": 65,
+        "sectionClass": "relative flex scroll-mt-20 flex-col items-center overflow-hidden h-[100dvh] min-h-0 w-full px-0 pb-[calc(4.5rem+env(safe-area-inset-bottom))] pt-16 lg:pb-0",
+        "section": [
+          0,
+          0,
+          1280,
+          720
+        ],
+        "content": [
+          0,
+          64,
+          1280,
+          656
+        ],
+        "band": [
+          0,
+          120,
+          1280,
+          54
+        ],
+        "back": [
+          12,
+          72,
+          87,
+          44
+        ],
+        "iframe": [
+          0,
+          174,
+          1280,
+          546
+        ],
+        "iframeClass": "min-h-0 w-full flex-1 border-0"
+      },
+      "idle": {
+        "innerWidth": 1280,
+        "innerHeight": 546,
+        "counts": {
+          "pennants": 10,
+          "cells": 40,
+          "risk": 1,
+          "chart": 1,
+          "fire": 1,
+          "fireRow": 2,
+          "betRow": 3,
+          "strip": 1
+        },
+        "overlaps": [
+          {
+            "a": "#board .cell#34",
+            "b": "#v2Fire",
+            "px2": 43
+          },
+          {
+            "a": "#board .cell#35",
+            "b": "#v2Fire",
+            "px2": 356
+          },
+          {
+            "a": "#board .cell#36",
+            "b": "#v2Fire",
+            "px2": 355
+          },
+          {
+            "a": "#board .cell#37",
+            "b": "#v2Chart",
+            "px2": 107
+          },
+          {
+            "a": "#board .cell#37",
+            "b": "#v2Fire",
+            "px2": 43
+          },
+          {
+            "a": "#board .cell#38",
+            "b": "#v2Chart",
+            "px2": 758
+          },
+          {
+            "a": "#board .cell#39",
+            "b": "#v2Chart",
+            "px2": 758
+          }
+        ],
+        "outside": [
+          {
+            "s": "#v2Risk",
+            "r": [
+              -40,
+              409,
+              560,
+              455
+            ]
+          },
+          {
+            "s": "#v2Chart",
+            "r": [
+              720,
+              377,
+              1320,
+              455
+            ]
+          },
+          {
+            "s": "#v2Strip",
+            "r": [
+              -40,
+              512,
+              1320,
+              544
+            ]
+          }
+        ],
+        "boxes": {
+          "#board": [
+            466,
+            178,
+            349,
+            219
+          ],
+          ".lkn-flags": [
+            0,
+            0,
+            1280,
+            0
+          ],
+          "#v2Risk": [
+            -40,
+            409,
+            600,
+            46
+          ],
+          "#v2Chart": [
+            720,
+            377,
+            600,
+            78
+          ],
+          "#v2Fire": [
+            587,
+            388,
+            106,
+            106
+          ],
+          "#v2Bet": [
+            720,
+            456,
+            228,
+            48
+          ],
+          "#v2Strip": [
+            -40,
+            512,
+            1360,
+            32
+          ],
+          "#v2Plate": [
+            380,
+            6,
+            520,
+            60
+          ]
+        },
+        "mode": "pre",
+        "plate": "SWOOB KENOTap up to 10 numbers, or bring back your last 5.0 of 10 picked · tap a",
+        "strip": "Practice1000.00Bet1.00This round0.00"
+      },
+      "settled": true,
+      "settle": {
+        "innerWidth": 1280,
+        "innerHeight": 546,
+        "counts": {
+          "pennants": 10,
+          "cells": 40,
+          "risk": 1,
+          "chart": 1,
+          "fire": 1,
+          "fireRow": 2,
+          "betRow": 3,
+          "strip": 1
+        },
+        "overlaps": [
+          {
+            "a": "#board .cell#34",
+            "b": "#v2Fire",
+            "px2": 43
+          },
+          {
+            "a": "#board .cell#35",
+            "b": "#v2Fire",
+            "px2": 356
+          },
+          {
+            "a": "#board .cell#36",
+            "b": "#v2Fire",
+            "px2": 355
+          },
+          {
+            "a": "#board .cell#37",
+            "b": "#v2Chart",
+            "px2": 107
+          },
+          {
+            "a": "#board .cell#37",
+            "b": "#v2Fire",
+            "px2": 43
+          },
+          {
+            "a": "#board .cell#38",
+            "b": "#v2Chart",
+            "px2": 758
+          },
+          {
+            "a": "#board .cell#39",
+            "b": "#v2Chart",
+            "px2": 758
+          }
+        ],
+        "outside": [
+          {
+            "s": "#v2Risk",
+            "r": [
+              -40,
+              409,
+              560,
+              455
+            ]
+          },
+          {
+            "s": "#v2Chart",
+            "r": [
+              720,
+              377,
+              1320,
+              455
+            ]
+          },
+          {
+            "s": "#v2Strip",
+            "r": [
+              -40,
+              512,
+              1320,
+              544
+            ]
+          }
+        ],
+        "boxes": {
+          "#board": [
+            466,
+            178,
+            349,
+            219
+          ],
+          ".lkn-flags": [
+            0,
+            0,
+            1280,
+            0
+          ],
+          "#v2Risk": [
+            -40,
+            409,
+            600,
+            46
+          ],
+          "#v2Chart": [
+            720,
+            377,
+            600,
+            78
+          ],
+          "#v2Fire": [
+            587,
+            388,
+            106,
+            106
+          ],
+          "#v2Bet": [
+            720,
+            456,
+            228,
+            48
+          ],
+          "#v2Strip": [
+            -40,
+            512,
+            1360,
+            32
+          ],
+          "#v2Plate": [
+            380,
+            6,
+            520,
+            60
+          ]
+        },
+        "mode": "result",
+        "plate": "SWOOB KENO1 of your 5 came up · 0.24 back on 1.001 of 5 hit · 0.24 back",
+        "strip": "Practice999.24Bet1.00This round−0.76"
+      },
+      "kenoNotFound": [],
+      "notFound": [],
+      "console": [],
+      "failed": []
+    }
+  ]
+}

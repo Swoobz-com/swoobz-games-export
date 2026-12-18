@@ -1,0 +1,104 @@
+{
+  "input": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\output\\spine-s46\\cyan\\images",
+  "output": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoobah-man\\output\\spine-s46\\cyan\\images-matte",
+  "method": "CIELAB L* tanh soft knee; target a*/b* retained, chroma reduced continuously only for sRGB gamut; alpha untouched",
+  "knee_Lstar": 74.0,
+  "cap_Lstar": 81.5,
+  "graded_layers": [
+    "body.png",
+    "bottom-wave.png",
+    "highlight.png"
+  ],
+  "face_layers": "copied byte-for-byte; eyes, pupils, eyelids and mouth are not graded",
+  "warm_lava_pass": {
+    "existing_warm_rim": true,
+    "lower_rim_minus_interior_bstar": 27.943876277724645,
+    "lower_rim_minus_interior_Lstar": 43.89889892378412,
+    "mode": "auto",
+    "applied": false,
+    "requested_bstar_add": 0.0,
+    "requested_Lstar_add": 0.0
+  },
+  "layers": {
+    "body.png": {
+      "before": {
+        "Lstar_max": 100.00000386666652,
+        "Lstar_p99_9": 99.41877967034928,
+        "Lstar_median": 55.01877326101034
+      },
+      "after": {
+        "Lstar_max": 81.65994719976337,
+        "Lstar_p99_9": 81.59649243040904,
+        "Lstar_median": 55.01877326101034
+      },
+      "alpha_md5_before": "8d53205e1d47d224589f12a4357a8f78",
+      "alpha_md5_after": "8d53205e1d47d224589f12a4357a8f78",
+      "alpha_identical": true,
+      "midtone_mean_ab_shift": 0.0,
+      "midtone_max_ab_shift": 0.0,
+      "changed_dL_gt_2_area_percent": 6.417903874573053,
+      "changed_pixels_outside_highlight_region": 0,
+      "ssim_Lstar_global": 0.992053978647632,
+      "ssim_Lstar_outside_highlight": 1.0
+    },
+    "bottom-wave.png": {
+      "before": {
+        "Lstar_max": 100.00000386666652,
+        "Lstar_p99_9": 99.82802600435656,
+        "Lstar_median": 46.89806710238558
+      },
+      "after": {
+        "Lstar_max": 81.65994719976337,
+        "Lstar_p99_9": 81.64070141123355,
+        "Lstar_median": 46.89806710238558
+      },
+      "alpha_md5_before": "b9421f06e4db2e568c809acf746cc896",
+      "alpha_md5_after": "b9421f06e4db2e568c809acf746cc896",
+      "alpha_identical": true,
+      "midtone_mean_ab_shift": 0.0,
+      "midtone_max_ab_shift": 0.0,
+      "changed_dL_gt_2_area_percent": 9.186139606575532,
+      "changed_pixels_outside_highlight_region": 0,
+      "ssim_Lstar_global": 0.9775571121912845,
+      "ssim_Lstar_outside_highlight": 1.0
+    },
+    "highlight.png": {
+      "before": {
+        "Lstar_max": 95.70178906664128,
+        "Lstar_p99_9": 95.66669213443272,
+        "Lstar_median": 92.84140102947268
+      },
+      "after": {
+        "Lstar_max": 81.57157649968657,
+        "Lstar_p99_9": 81.57157649968657,
+        "Lstar_median": 81.3559382439594
+      },
+      "alpha_md5_before": "8c5e6b873ea2a663ed0b4dd16c48e7a7",
+      "alpha_md5_after": "8c5e6b873ea2a663ed0b4dd16c48e7a7",
+      "alpha_identical": true,
+      "midtone_mean_ab_shift": 0.0,
+      "midtone_max_ab_shift": 0.0,
+      "changed_dL_gt_2_area_percent": 100.0,
+      "changed_pixels_outside_highlight_region": 0,
+      "ssim_Lstar_global": 0.49384465960835927,
+      "ssim_Lstar_outside_highlight": 1.0
+    }
+  },
+  "structural_check": {
+    "changed_dL_gt_2_area_percent_all_material": 7.185948624427804,
+    "changed_pixels_outside_highlight_region": 0,
+    "highlight_region_definition": "original alpha>=128 and original L*>74.0",
+    "pass_structure_area_le_15_percent": true
+  },
+  "unchanged_pngs_byte_identical": {
+    "body-orig.png": true,
+    "bounds_anchor.png": true,
+    "eye-L.png": true,
+    "eye-R.png": true,
+    "eyelid-L.png": true,
+    "eyelid-R.png": true,
+    "mouth.png": true,
+    "pupil-L.png": true,
+    "pupil-R.png": true
+  }
+}

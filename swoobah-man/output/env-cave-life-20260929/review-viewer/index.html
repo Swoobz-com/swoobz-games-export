@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vulkaangrot vergelijking</title>
+<style>
+  :root {
+    --bg: #141414;
+    --panel: #1c1c1c;
+    --line: #333333;
+    --text: #e4e4e4;
+    --muted: #a0a0a0;
+    --warn: #e0b04a;
+    --focus: #8ab4ff;
+    --gutter: 16px;
+    --board-max: 1568px;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --mono: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 var(--sans); }
+  main { padding: var(--gutter); max-width: calc(var(--board-max) + 2 * var(--gutter)); margin: 0 auto; }
+  h1 { font-size: 20px; margin: 0 0 8px; }
+  h2 { font-size: 16px; margin: 0 0 8px; }
+  h3 { font-size: 14px; margin: 12px 0 4px; }
+  p, ul, ol { margin: 0 0 8px; }
+  section { margin: 0 0 var(--gutter); }
+  .box { background: var(--panel); border: 1px solid var(--line); padding: var(--gutter); }
+  .status { font-weight: 600; font-size: 16px; }
+  .warn { border-left: 3px solid var(--warn); padding-left: 10px; margin: 8px 0; }
+  .mono, code { font-family: var(--mono); font-size: 13px; }
+  .muted { color: var(--muted); }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 8px; }
+  button {
+    font: 14px var(--sans); color: var(--text); background: #262626; border: 1px solid #4a4a4a;
+    padding: 7px 12px; cursor: pointer;
+  }
+  button:hover { background: #2e2e2e; }
+  button[aria-pressed="true"], button[aria-selected="true"] { background: #3a3a3a; border-color: #8a8a8a; }
+  button:disabled { opacity: .5; cursor: default; }
+  button.primary { font-weight: 600; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  input[type=range] { width: 260px; }
+  .sep { width: 1px; height: 24px; background: var(--line); }
+  .readout { font-family: var(--mono); font-size: 13px; color: var(--muted); white-space: pre-wrap; margin: 0 0 8px; }
+  #msg { font-family: var(--mono); font-size: 13px; color: var(--warn); min-height: 1.2em; margin: 0 0 8px; }
+  /* Stage: both boards at identical CSS size. No filters, overlays or tints on the video. */
+  #stage { background: var(--bg); }
+  #stage figure { margin: 0 0 var(--gutter); }
+  #stage figcaption { font-family: var(--mono); font-size: 13px; margin: 0 0 6px; }
+  #stage figcaption b { font-family: var(--sans); font-size: 14px; }
+  video {
+    display: block; width: 100%; max-width: var(--board-max); height: auto;
+    aspect-ratio: 1568 / 846; background: #000;
+  }
+  #stage.mode-ab { display: grid; }
+  #stage.mode-ab figure { grid-area: 1 / 1; }
+  #stage.mode-ab figure.inactive { visibility: hidden; }
+  #stage:fullscreen { padding: var(--gutter); overflow: auto; }
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--gutter); }
+  .check { list-style: none; padding: 0; }
+  .check li::before { content: "\2610  "; font-family: var(--mono); }
+  kbd { font-family: var(--mono); font-size: 12px; border: 1px solid #555; padding: 0 4px; }
+</style>
+</head>
+<body>
+<main>
+  <section>
+    <h1>Vulkaangrot vergelijking</h1>
+    <p class="status">Beoordelingsproef · 5 seconden · GEEN volledig technisch PASS</p>
+    <p class="warn">Stoom is te zwak: minder zichtbaar dan de oorspronkelijke basis; dat is géén gewenste verbetering. Oorspronkelijke hoeveelheid en uitstraling blijven referentie.</p>
+    <p class="warn">Nog onvoldoende gecontroleerd: fA deel3, kleine zwam achteraan (x429–434,y73–78); fB deel0, bij stoomopening rechts (x1332–1337,y91–97).</p>
+    <p class="muted">A = kandidaat <span class="mono">validation-5s/video/desktop-full.mp4</span> (5 s). B = goedgekeurde basis <span class="mono">env-motion-20260929/video-r3/desktop-full.mp4</span>, alleen de eerste 5 van 12 s (gestopt door de speler, bestand ongewijzigd). Hashes: <span class="mono">REFERENCE.json</span>.</p>
+  </section>
+
+  <section>
+    <div class="controls" role="toolbar" aria-label="Afspelen">
+      <button id="btnStart" class="primary" disabled>Speel beide vanaf begin · 1×</button>
+      <button id="btnPause" disabled>Pauze</button>
+      <button id="btnReplay" disabled>Opnieuw</button>
+      <label class="mono" for="seek">tijd</label>
+      <input id="seek" type="range" min="0" max="4.983" step="0.016667" value="0" disabled aria-label="Zoek 0 tot 5 seconden">
+      <span id="tLabel" class="mono">0.000 s</span>
+      <span class="sep"></span>
+      <button id="btnFs">Volledig scherm</button>
+    </div>
+    <div class="controls">
+      <span class="mono">weergave</span>
+      <button id="modeAB" aria-pressed="true">A/B wisselen (één bord)</button>
+      <button id="modeStack" aria-pressed="false">Onder elkaar (beide volledig)</button>
+      <span class="sep"></span>
+      <div role="tablist" aria-label="A/B keuze" id="abTabs" class="controls" style="margin:0">
+        <button role="tab" id="tabA" aria-selected="true">A · kandidaat</button>
+        <button role="tab" id="tabB" aria-selected="false">B · basis</button>
+      </div>
+    </div>
+    <p class="muted">Toetsen: <kbd>Spatie</kbd> pauze/verder · <kbd>R</kbd> opnieuw vanaf 0 · <kbd>A</kbd>/<kbd>B</kbd>/<kbd>X</kbd> wissel · <kbd>←</kbd>/<kbd>→</kbd> één frame · <kbd>F</kbd> volledig scherm. Niets speelt automatisch af; start is altijd een klik of toets.</p>
+    <div id="msg" role="status" aria-live="polite">Video's laden…</div>
+    <div id="readout" class="readout"></div>
+  </section>
+
+  <section id="stage" class="mode-ab" aria-label="Borden">
+    <figure id="figA">
+      <figcaption><b>A · kandidaat (validation-5s)</b> <span id="dimA"></span></figcaption>
+      <video id="vA" src="../validation-5s/video/desktop-full.mp4" preload="auto" muted playsinline disablepictureinpicture disableremoteplayback></video>
+    </figure>
+    <figure id="figB" class="inactive">
+      <figcaption><b>B · basis r3 (0–5 s van 12 s)</b> <span id="dimB"></span></figcaption>
+      <video id="vB" src="../../env-motion-20260929/video-r3/desktop-full.mp4" preload="auto" muted playsinline disablepictureinpicture disableremoteplayback></video>
+    </figure>
+  </section>
+
+  <section class="box">
+    <h2>Vragen voor de beoordelaar</h2>
+    <ul class="check">
+      <li>Voelen de planten organisch aan, zonder rubberachtig gedrag?</li>
+      <li>Liggen de rotsen echt in hete lava?</li>
+      <li>Stijgen de vonken op?</li>
+      <li>Blijven de speler en het pad goed te volgen?</li>
+    </ul>
+  </section>
+
+  <section class="box">
+    <h2>Technisch (uit <a href="../validation-5s/verify/VERDICT.md" style="color:var(--focus)">validation-5s/verify/VERDICT.md</a>) · VERDICT: NOT A PASS</h2>
+    <div class="cols">
+      <div>
+        <h3>1 · Wat de basis al heeft</h3>
+        <p>De goedgekeurde basis heeft gedecodeerd al 41 hotspot-pixels per frame boven still +1 L* (eerder gemeten maximum +5,08). De absolute still+1-grens is daarmee al met de basis niet haalbaar. De drempel is niet opnieuw gedefinieerd.</p>
+      </div>
+      <div>
+        <h3>2 · Wat de nieuwe effecten doen</h3>
+        <p>In de uitgevoerde PNG's: 0 nieuwe overschrijdingen boven +1. Gedecodeerd: tot 5 px/frame, maximaal +1,40.</p>
+        <p>Voorbeeld frame 280 (534,492): oude en nieuwe PNG zijn identiek, beide +1,75. Gedecodeerd: oud +0,75, nieuw +1,40. Dat is een codec-verschil, geen bewijs van toegevoegd licht.</p>
+        <p>Rotsbeweging, contact en guard apart: tot 143 verdonkerde pixels (occlusie); tot 15 verhelderde pixels, geen daarvan boven +1; guard-rand 13,4 vs 12,2 L* (+1,2) op f296 (329,675); één nieuwe codec-tik van 4,7 L* bij R-c, f289.</p>
+        <p>Er zijn dus wél verschillen; dit is geen "nul verschillen".</p>
+      </div>
+      <div>
+        <h3>3 · Zelfde meetmethode</h3>
+        <p>Beide gemeten met expliciete BT.709 limited→full decode, gelijke klok frames 0–299, dezelfde still en hetzelfde hotspotmasker. Fysieke rots-occlusie is apart gerapporteerd.</p>
+        <p>Verschillende encodes: identieke PNG-inhoud kan anders decoderen.</p>
+        <p>Dit zijn gedecodeerde desktop-bevindingen. Telefoon, vaste crop (hotspots/planten) en live afspelen door een beoordelaar zijn niet volledig gedaan. Geen volledige PASS zolang dit openstaat.</p>
+        <p>Het globale maximum (basis +5,08) is niet hetzelfde als wat de nieuwe effecten toevoegen (0 in PNG, gedecodeerd max +1,40).</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  "use strict";
+  const FPS = 60, END = 5, LAST = 299 / FPS;      // last compared frame (299) presents at 4.9833 s
+  const A = document.getElementById("vA"), B = document.getElementById("vB");
+  const vids = [A, B];
+  const $ = (id) => document.getElementById(id);
+  const msg = (t) => { $("msg").textContent = t; };
+  const state = { playing: false, stops: {}, hardSeeks: [], rateResets: 0, ab: "A", mode: "ab", ready: false };
+  window.__review = state;
+
+  function forceRate(v) { v.defaultPlaybackRate = 1; v.playbackRate = 1; }
+  vids.forEach((v) => {
+    forceRate(v);
+    v.loop = false; v.autoplay = false;
+    v.addEventListener("ratechange", () => {
+      if (v.playbackRate !== 1 || v.defaultPlaybackRate !== 1) { state.rateResets++; forceRate(v); }
+    });
+    v.addEventListener("error", () => msg("Bron ontbreekt of kan niet laden: " + v.getAttribute("src")));
+  });
+
+  // Wait until BOTH are loaded enough to play through before enabling the shared start.
+  const loaded = (v) => new Promise((res) => {
+    if (v.readyState >= 4) return res();
+    v.addEventListener("canplaythrough", () => res(), { once: true });
+  });
+  Promise.all(vids.map(loaded)).then(() => {
+    state.ready = true;
+    ["btnStart", "btnPause", "btnReplay", "seek"].forEach((id) => $(id).disabled = false);
+    msg("Beide video's geladen. Klik 'Speel beide vanaf begin · 1×'.");
+    updateDims(); readout();
+  });
+
+  const seekTo = (v, t) => new Promise((res) => {
+    const done = () => { clearTimeout(to); res(); };
+    const to = setTimeout(res, 2000);
+    v.addEventListener("seeked", done, { once: true });
+    v.currentTime = t;
+  });
+
+  function pauseAll() { vids.forEach((v) => v.pause()); state.playing = false; $("btnPause").textContent = "Verder"; }
+
+  async function playFrom(t) {
+    if (!state.ready) return;
+    pauseAll(); state.stops = {};
+    await Promise.all(vids.map((v) => seekTo(v, t)));
+    vids.forEach(forceRate);
+    const ps = vids.map((v) => v.play());           // same tick, no rate change afterwards
+    try {
+      await Promise.all(ps);
+      state.playing = true; $("btnPause").textContent = "Pauze";
+      msg("Speelt · 1× · beide gestart vanaf " + t.toFixed(3) + " s");
+      vids.forEach(watchStop);
+    } catch (e) {
+      pauseAll();
+      msg("Afspelen is door de browser geblokkeerd (" + e.name + "). Klik opnieuw op de startknop.");
+    }
+  }
+
+  // Stop each video after the last compared frame (frame 299). Baseline is stopped by playback control only.
+  function stopOne(v, key) {
+    if (!v.paused) v.pause();
+    if (state.stops[key] !== undefined) return;
+    state.stops[key] = v.currentTime;
+    if (v.currentTime > END + 1e-3) {             // overshoot past 5 s: hard seek back, disclosed
+      state.hardSeeks.push({ video: key, from: v.currentTime });
+      v.currentTime = LAST + 0.001;
+    }
+    if (state.stops.A !== undefined && state.stops.B !== undefined) {
+      state.playing = false; $("btnPause").textContent = "Verder";
+      msg("Gestopt bij 5 s. A stopte op " + state.stops.A.toFixed(3) + " s, B op " + state.stops.B.toFixed(3) + " s" +
+          (state.hardSeeks.length ? " · harde seek terug toegepast (" + state.hardSeeks.length + "×)" : " · geen harde seek nodig"));
+    }
+  }
+  function watchStop(v) {
+    const key = v === A ? "A" : "B";
+    if ("requestVideoFrameCallback" in v) {
+      const cb = (_now, meta) => {
+        if (v.paused) return;
+        if (meta.mediaTime >= LAST - 1e-3) stopOne(v, key); else v.requestVideoFrameCallback(cb);
+      };
+      v.requestVideoFrameCallback(cb);
+    }
+    v.addEventListener("ended", () => stopOne(v, key), { once: true });
+    const tick = () => {
+      if (v.paused) { if (v.ended || v.currentTime >= LAST - 1e-3) stopOne(v, key); return; }
+      if (v.currentTime >= END - 1e-3) { stopOne(v, key); return; }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  async function togglePause() {
+    if (!state.ready) return;
+    if (state.playing) { pauseAll(); msg("Gepauzeerd op " + A.currentTime.toFixed(3) + " s"); return; }
+    const t = A.currentTime;
+    if (t >= LAST - 1e-3) { msg("Einde van de 5 s bereikt. Gebruik 'Opnieuw'."); return; }
+    const drift = Math.abs(B.currentTime - t);
+    if (drift > 1 / FPS) state.hardSeeks.push({ video: "B", from: B.currentTime, to: t, reason: "resume align" });
+    await playFrom(t);                              // both seek to the same time, then play
+    if (drift > 1 / FPS) msg("Verder vanaf " + t.toFixed(3) + " s · B is met een harde seek gelijkgezet (verschil was " + (drift * 1000).toFixed(0) + " ms)");
+  }
+
+  async function seekBoth(t) {
+    pauseAll();
+    t = Math.max(0, Math.min(LAST, t));
+    await Promise.all(vids.map((v) => seekTo(v, t)));
+    msg("Gepauzeerd, beide op " + t.toFixed(3) + " s (frame " + Math.round(t * FPS) + ")");
+  }
+
+  function setAB(which) {
+    state.ab = which;
+    $("figA").classList.toggle("inactive", state.mode === "ab" && which !== "A");
+    $("figB").classList.toggle("inactive", state.mode === "ab" && which !== "B");
+    $("tabA").setAttribute("aria-selected", String(which === "A"));
+    $("tabB").setAttribute("aria-selected", String(which === "B"));
+  }
+  function setMode(m) {
+    state.mode = m;
+    $("stage").classList.toggle("mode-ab", m === "ab");
+    $("modeAB").setAttribute("aria-pressed", String(m === "ab"));
+    $("modeStack").setAttribute("aria-pressed", String(m === "stack"));
+    $("abTabs").style.visibility = m === "ab" ? "visible" : "hidden";
+    setAB(state.ab); updateDims();
+  }
+
+  function updateDims() {
+    [[A, "dimA"], [B, "dimB"]].forEach(([v, id]) => {
+      const r = v.getBoundingClientRect();
+      const nw = v.videoWidth || 1568, nh = v.videoHeight || 846;
+      const scale = r.width / nw;
+      $(id).textContent = "native " + nw + "×" + nh + " · weergave " + r.width.toFixed(0) + "×" + r.height.toFixed(0) +
+        " CSS px · schaal " + (scale * 100).toFixed(1) + "% · DPR " + window.devicePixelRatio;
+    });
+  }
+  new ResizeObserver(updateDims).observe($("stage"));
+  window.addEventListener("resize", updateDims);
+
+  function readout() {
+    const d = (B.currentTime - A.currentTime) * 1000;
+    $("readout").textContent =
+      "A " + A.currentTime.toFixed(3) + " s  rate " + A.playbackRate + "  |  B " + B.currentTime.toFixed(3) + " s  rate " + B.playbackRate +
+      "  |  B−A " + d.toFixed(1) + " ms (alleen gemeten, nooit gecorrigeerd met snelheid)" +
+      "  |  harde seeks " + state.hardSeeks.length + "  |  rate-resets " + state.rateResets;
+    if (document.activeElement !== $("seek")) $("seek").value = Math.min(A.currentTime, LAST);
+    $("tLabel").textContent = A.currentTime.toFixed(3) + " s";
+    requestAnimationFrame(readout);
+  }
+
+  $("btnStart").addEventListener("click", () => playFrom(0));
+  $("btnReplay").addEventListener("click", () => playFrom(0));
+  $("btnPause").addEventListener("click", togglePause);
+  $("seek").addEventListener("input", (e) => seekBoth(parseFloat(e.target.value)));
+  $("modeAB").addEventListener("click", () => setMode("ab"));
+  $("modeStack").addEventListener("click", () => setMode("stack"));
+  $("tabA").addEventListener("click", () => setAB("A"));
+  $("tabB").addEventListener("click", () => setAB("B"));
+  $("btnFs").addEventListener("click", () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else $("stage").requestFullscreen().catch(() => msg("Volledig scherm niet toegestaan door de browser."));
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const tag = (e.target.tagName || "").toLowerCase();
+    const k = e.key.toLowerCase();
+    if (k === " " && (tag === "button" || tag === "input")) return;  // native activation
+    if (k === " " || k === "k") { e.preventDefault(); togglePause(); }
+    else if (k === "r") playFrom(0);
+    else if (k === "a") setAB("A");
+    else if (k === "b") setAB("B");
+    else if (k === "x") setAB(state.ab === "A" ? "B" : "A");
+    else if (k === "f") $("btnFs").click();
+    else if ((k === "arrowleft" || k === "arrowright") && tag !== "input") {
+      e.preventDefault();
+      seekBoth(Math.round(A.currentTime * FPS) / FPS + (k === "arrowright" ? 1 : -1) / FPS);
+    }
+  });
+})();
+</script>
+</body>
+</html>

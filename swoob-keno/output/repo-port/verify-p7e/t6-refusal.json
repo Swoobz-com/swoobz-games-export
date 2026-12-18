@@ -1,0 +1,89 @@
+{
+ "A_idle_refused": {
+  "roundState": "idle",
+  "note": "That bet is not open right now",
+  "noteHidden": false,
+  "betShown": "BET1.00",
+  "asked": [
+   [
+    "5000000",
+    true,
+    "idle"
+   ]
+  ]
+ },
+ "A2_idle_control_accepted": {
+  "roundState": "idle",
+  "note": "",
+  "noteHidden": true,
+  "betShown": "BET5.00",
+  "asked": [
+   [
+    "5000000",
+    false,
+    "idle"
+   ]
+  ]
+ },
+ "B_drawing": {
+  "roundState": "drawing",
+  "note": "",
+  "noteHidden": true,
+  "betShown": "BET5.00",
+  "asked": []
+ },
+ "B_afterDrawing_roundState": "settled",
+ "B_settledOrIdle": {
+  "roundState": "settled",
+  "note": "Rounded down to 2.00",
+  "noteHidden": false,
+  "betShown": "BET2.00",
+  "asked": [
+   [
+    "2000000",
+    false,
+    "settled"
+   ]
+  ]
+ },
+ "B2_after_round_host_refusal": {
+  "roundState": "settled",
+  "note": "Rounded down to 2.00",
+  "noteHidden": false,
+  "betShown": "BET2.00",
+  "asked": [
+   [
+    "2000000",
+    false,
+    "settled"
+   ]
+  ]
+ },
+ "D_auto": {
+  "roundState": "drawing",
+  "note": "Change it between rounds",
+  "noteHidden": false,
+  "betShown": "BET2.00",
+  "asked": [
+   [
+    "5000000",
+    false,
+    "drawing"
+   ]
+  ]
+ },
+ "D_autoState": "0/10 · net 0.00",
+ "E_after_stop_refusal": {
+  "roundState": "settled",
+  "note": "That bet is not open right now",
+  "noteHidden": false,
+  "betShown": "BET2.00",
+  "asked": [
+   [
+    "5000000",
+    true,
+    "settled"
+   ]
+  ]
+ }
+}

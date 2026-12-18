@@ -1,0 +1,148 @@
+{
+ "note": "Fixed placement, identical in every variant. Cells are movement-grid (57x29) squares; screen xy = SwoobahBoardXL.cellToScreen(col,row), scale s = min(cellSize) (engine cellPx). Chosen from build/geometry-desktop.json + the lava-pool distance (breath-diff mask): context a = max distance from lava, b = <= 8 px from a lava pool edge, c = 4-way junction with dots. All figures face front (D) and hold one fixed frame.",
+ "contexts": {
+  "a_dark_lane": {
+   "label_nl": "donkere baan, ver van lava",
+   "cells": [
+    [
+     55,
+     12
+    ],
+    [
+     52,
+     12
+    ]
+   ]
+  },
+  "b_bright_lava": {
+   "label_nl": "direct naast fel lava",
+   "cells": [
+    [
+     8,
+     23
+    ],
+    [
+     11,
+     23
+    ],
+    [
+     16,
+     23
+    ]
+   ]
+  },
+  "c_busy_crossing": {
+   "label_nl": "drukke kruising met dots",
+   "cells": [
+    [
+     42,
+     6
+    ],
+    [
+     45,
+     6
+    ],
+    [
+     42,
+     9
+    ]
+   ]
+  },
+  "d_warden_lava": {
+   "label_nl": "bewaker direct naast fel lava",
+   "cells": [
+    [
+     28,
+     23
+    ]
+   ]
+  }
+ },
+ "figures": [
+  {
+   "id": "warden",
+   "context": "a_dark_lane",
+   "cell": [
+    52,
+    12
+   ],
+   "source": "engine assets/hunter/walk_D.png frame 0 (bronze, shipped S37_WARDEN_BASE #503f50 w_dark 1.00) | output/fal/s38wob_wardenD/f000-k.png (obsidian probe #2A2230 w_dark 0.05)"
+  },
+  {
+   "id": "thief_a",
+   "context": "a_dark_lane",
+   "cell": [
+    55,
+    12
+   ],
+   "source": "r4 thief/idle-front.png cell n=0"
+  },
+  {
+   "id": "pink",
+   "context": "b_bright_lava",
+   "cell": [
+    8,
+    23
+   ],
+   "source": "engine assets/ghosts-small/pink_D.png frame 0"
+  },
+  {
+   "id": "cyan_b",
+   "context": "b_bright_lava",
+   "cell": [
+    11,
+    23
+   ],
+   "source": "r4 cyan/idle-front.png cell n=0"
+  },
+  {
+   "id": "white",
+   "context": "b_bright_lava",
+   "cell": [
+    16,
+    23
+   ],
+   "source": "engine assets/ghosts-small/white_D.png frame 0"
+  },
+  {
+   "id": "thief_c",
+   "context": "c_busy_crossing",
+   "cell": [
+    42,
+    6
+   ],
+   "source": "r4 thief/idle-front.png cell n=0"
+  },
+  {
+   "id": "cyan_c",
+   "context": "c_busy_crossing",
+   "cell": [
+    45,
+    6
+   ],
+   "source": "r4 cyan/idle-front.png cell n=0"
+  },
+  {
+   "id": "violet",
+   "context": "c_busy_crossing",
+   "cell": [
+    42,
+    9
+   ],
+   "source": "engine assets/ghosts-small/violet_D.png frame 0"
+  },
+  {
+   "id": "wardenlava",
+   "context": "d_warden_lava",
+   "cell": [
+    28,
+    23
+   ],
+   "source": "same warden tiles as `warden`, second spot: a lane square 6 px from a bright pool (r2, judge item: never tested next to lava)"
+  }
+ ],
+ "phone_focus_cell": [
+  42,
+  6
+ ]
+}

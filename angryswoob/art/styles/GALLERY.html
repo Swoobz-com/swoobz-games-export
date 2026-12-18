@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ANGRY SWOOB — 20 world styles</title>
+<style>
+  :root {
+    --bg:#0b1e26; --panel:#102831; --ink:#e8f1f4; --soft:#9db3bc; --faint:#6d8892;
+    --rule:#1e3d48; --orange:#f0a02e; --good:#4fbf9b; --bad:#f08a72;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+    font:400 16px/1.6 "Segoe UI",system-ui,sans-serif; -webkit-font-smoothing:antialiased; }
+  .wrap { max-width:1500px; margin:0 auto; padding:28px 20px 70px; }
+  h1 { font-family:"Segoe UI Black","Franklin Gothic Heavy",Impact,sans-serif;
+    font-size:clamp(26px,4vw,40px); letter-spacing:-.03em; margin:4px 0 8px; }
+  h1 span { color:var(--orange); }
+  .kicker { font-size:11px; letter-spacing:.15em; text-transform:uppercase; color:var(--faint); font-weight:700; }
+  .lede { color:var(--soft); max-width:70ch; margin:0 0 8px; font-size:15px; }
+  .hint { color:var(--faint); font-size:13.5px; margin:14px 0 26px; }
+
+  .filters { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 22px; }
+  button { font:700 13px/1 "Segoe UI",system-ui,sans-serif; padding:9px 14px; border-radius:8px;
+    border:1px solid var(--rule); background:transparent; color:var(--ink); cursor:pointer; }
+  button:hover { background:#17333d; }
+  button[aria-pressed="true"] { background:var(--orange); border-color:var(--orange); color:#1a1206; }
+  button:focus-visible { outline:2px solid var(--orange); outline-offset:2px; }
+
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(330px,1fr)); gap:16px; }
+  figure { margin:0; background:var(--panel); border:1px solid var(--rule); border-radius:12px; overflow:hidden; }
+  figure.pick { border-color:var(--orange); }
+  figure.miss { opacity:.62; }
+  a.shot { display:block; }
+  img { display:block; width:100%; height:auto; background:#16607d; }
+  figcaption { padding:11px 14px 14px; }
+  .row { display:flex; align-items:baseline; gap:8px; }
+  .no { font-family:"Cascadia Mono",Consolas,monospace; font-size:12px; color:var(--faint); }
+  .nm { font-family:"Segoe UI Black","Franklin Gothic Heavy",Impact,sans-serif; font-size:15px; letter-spacing:-.01em; }
+  .tag { margin-left:auto; font-size:10.5px; font-weight:700; letter-spacing:.08em;
+    text-transform:uppercase; padding:3px 7px; border-radius:5px; }
+  .tag.pick { background:var(--orange); color:#1a1206; }
+  .tag.ok   { background:#16413a; color:var(--good); }
+  .tag.miss { background:#4a2019; color:var(--bad); }
+  .note { margin:6px 0 0; font-size:13px; color:var(--soft); line-height:1.45; }
+  footer { margin-top:38px; padding-top:18px; border-top:1px solid var(--rule); font-size:13px; color:var(--faint); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">ANGRY SWOOB &middot; world art direction &middot; 20 candidates</div>
+  <h1>Pick the <span>world</span></h1>
+  <p class="lede">All 20 use one shared scene description with a single swapped art-style sentence &mdash; which is why the cannonball swoob stays the same character across every one of them. Recraft V4.1, 1344&times;768, 25 credits total.</p>
+  <p class="hint">Click any frame to open it full size. Orange border = my shortlist. Faded = the style brief did not land, don't build on these.</p>
+
+  <div class="filters">
+    <button id="f-all"  aria-pressed="true">All 20</button>
+    <button id="f-pick" aria-pressed="false">Shortlist (3)</button>
+    <button id="f-ok"   aria-pressed="false">Landed (14)</button>
+    <button id="f-miss" aria-pressed="false">Missed the brief (6)</button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <footer>Local file &mdash; images load from this folder. Full-res masters are the same PNGs.</footer>
+</div>
+
+<script>
+var S = [
+ [1,'VECTOR','pick','Safest and cheapest to animate. Thick outlines, flat vivid colour, the Angry Birds shelf.'],
+ [2,'CLAYMATION','ok','Real plasticine feel on the beanie. Warm and tactile.'],
+ [3,'CUT PAPER','ok','Layered paper depth planes. Clean, distinctive, reads well.'],
+ [4,'FELT','pick','My pick. The only style that EXPLAINS why the character is a fuzzy plush ball — it makes the cast’s material into the whole world’s material.'],
+ [5,'PIXEL','miss','Half-landed: the giant is pixelated, the hero is not. Inconsistent.'],
+ [6,'ANIME','ok','Bold cel linework, strong screentone sky. Confident.'],
+ [7,'PAINTERLY','ok','Lush painted background. Beautiful, expensive to animate.'],
+ [8,'3D CGI','miss','Style is fine, composition is broken — the fortress is cropped off the right edge.'],
+ [9,'LOW POLY','miss','Style completely ignored. Came back as the same smooth vector look.'],
+ [10,'STORYBOOK','ok','Loose watercolour and ink. Gentle, charming.'],
+ [11,'COMIC','ok','Halftone shading and bold inks. Punchy.'],
+ [12,'SYNTHWAVE','ok','Neon grid night world. Strong mood, fights the cute register.'],
+ [13,'TILT-SHIFT','ok','The most beautiful frame here, and the most expensive to build in engine.'],
+ [14,'VINYL TOY','pick','The merch read. Glossy moulded figures with seam lines — your mascots already look like designer toys.'],
+ [15,'CHALK','miss','Dark ground arrived, chalk texture did not. Flat vector on black.'],
+ [16,'STAINED GLASS','miss','No lead cames, no glass. Style ignored entirely.'],
+ [17,'LINOCUT','miss','Some grain, but the carved relief texture never arrived.'],
+ [18,'RUBBER HOSE','ok','1930s cel look, aged sepia. Distinctive and it holds.'],
+ [19,'MID-CENTURY','ok','Strongest graphic identity. Flat shapes, retro palette — would make a great brand look.'],
+ [20,'VOXEL','ok','Blocky cube world. Clear silhouettes, very readable.']
+];
+
+var grid = document.getElementById('grid');
+S.forEach(function (s) {
+  var n = String(s[0]).padStart(2,'0'), cls = s[2];
+  var fig = document.createElement('figure');
+  fig.className = (cls === 'pick' ? 'pick' : cls === 'miss' ? 'miss' : '');
+  fig.dataset.kind = cls;
+  var tagText = cls === 'pick' ? 'shortlist' : cls === 'miss' ? 'missed' : 'landed';
+  var tagCls  = cls === 'pick' ? 'pick' : cls === 'miss' ? 'miss' : 'ok';
+  fig.innerHTML =
+    '<a class="shot" href="' + n + '.png" target="_blank" rel="noopener">' +
+      '<img src="' + n + '.png" alt="Style ' + n + ' ' + s[1] + '" loading="lazy">' +
+    '</a>' +
+    '<figcaption><div class="row"><span class="no">' + n + '</span>' +
+      '<span class="nm">' + s[1] + '</span>' +
+      '<span class="tag ' + tagCls + '">' + tagText + '</span></div>' +
+      '<p class="note">' + s[3] + '</p></figcaption>';
+  grid.appendChild(fig);
+});
+
+var btns = { all:'f-all', pick:'f-pick', ok:'f-ok', miss:'f-miss' };
+function show(kind) {
+  Object.keys(btns).forEach(function (k) {
+    document.getElementById(btns[k]).setAttribute('aria-pressed', String(k === kind));
+  });
+  [].forEach.call(grid.children, function (fig) {
+    var k = fig.dataset.kind;
+    // "landed" means the style brief arrived — the shortlist counts as landed too,
+    // which is where the 14 comes from (20 minus the 6 that missed).
+    var vis = kind === 'all' || k === kind || (kind === 'ok' && k === 'pick');
+    fig.style.display = vis ? '' : 'none';
+  });
+}
+Object.keys(btns).forEach(function (k) {
+  document.getElementById(btns[k]).onclick = function () { show(k); };
+});
+</script>
+</body>
+</html>

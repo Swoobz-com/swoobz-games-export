@@ -1,0 +1,523 @@
+{
+  "timestamp_utc": "2026-09-21T00:09:06.295447+00:00",
+  "spend_usd": 0.3,
+  "hard_cap_usd": 0.3,
+  "generation_count": 2,
+  "entries": [
+    {
+      "endpoint_id": "fal-ai/nano-banana-pro/edit",
+      "request_id": "01a0c144-0628-7f41-9f2b-d2e1d42ad44b",
+      "input": {
+        "image_urls": [
+          "https://v3b.fal.media/files/b/0aab3ec2/2swexwWYFpI9HFI_RT-tB_raft_cell.png"
+        ],
+        "prompt": "SUBJECT + ACTION: Relight this exact raft in Image 1, changing ONLY illumination. A broad organic warm golden pool of light falls directionally from above-left onto the middle of the wooden deck. The hot gold centre fades smoothly and substantially toward both side logs and the top/bottom edges; preserve rounded log shading, dark plank seams and readable longitudinal wood grain THROUGH the light. A faint thin warm rim lights the top rope and top edge. This is a winning/lit state of the same wooden raft, NOT a new yellow card. Face central hot area should have gamma-encoded BT709 luma 210/255, face overall mean 195/255, golden hue 47 degrees, face side edges 165-175/255: clear continuous centre-to-edge shading, never a uniformly bright rectangular fill. Side logs and rope stay close to the original brown, no more than 15 levels brighter. Keep the middle dark plank seam clearly visible.\nSTYLE-LOCK: Same rounded, hand-painted pirate-game wood as the idle raft; warm directional light, visible grain and seams, no flat yellow card. Hold soft sculpted 3D cartoon wood, refuse flat vector cards and photorealism.\nCONSISTENCY-LOCK: Image 1 is the exact geometry reference. Identical silhouette, identical number and width of planks and side logs, identical rope positions, identical log ends, identical camera, identical framing and raft location. Do not widen or straighten anything. Only relight the wood, no added objects. Saturated mid-tone brown wood stays visible; highlights restricted to the requested warm centre illumination and thin rim/bevel glints, never whitewashed or pastel surfaces.\nFRAMING + OUTPUT: One isolated raft, same full-canvas crop and aspect as Image 1. Replace only transparent pixels with flat solid #00B140 green-screen. No cast shadow and no external halo. Do not shrink the raft or add margins.\nNEGATIVE: text, numerals, letters, watermark, chest, boat, added objects, card, rectangular yellow panel, flat yellow wash, solid yellow fill, bleached grain, erased seam, white hotspot, lens flare, green wood, green reflections, cyan or violet wash, background scene, drop shadow.",
+        "num_images": 1,
+        "resolution": "1K",
+        "aspect_ratio": "auto",
+        "output_format": "png",
+        "seed": 921471,
+        "limit_generations": true
+      },
+      "output_url": "https://v3b.fal.media/files/b/0aab3ec5/GfK0E-f4eb4HzixOnVjkC_KAftjPmj.png",
+      "quoted_cost_usd": 0.15,
+      "cost_note": "fal live get_pricing USD0.15 per image; not a reconciled billing ledger",
+      "verdict": "REJECT",
+      "reason": "Face too dark/orange and logs darkened",
+      "measurements": {
+        "gates": {
+          "hot_centre_L": {
+            "value": 168.980785020095,
+            "target": "200..220",
+            "status": "FAIL",
+            "source": "User relight dispatch 2026-09-21"
+          },
+          "mean_face_L": {
+            "value": 144.00327261370666,
+            "target": "185..215",
+            "status": "FAIL",
+            "source": "User relight dispatch 2026-09-21"
+          },
+          "face_hue_degrees": {
+            "value": 32.221920013427734,
+            "target": "44..50",
+            "status": "FAIL",
+            "source": "User relight dispatch 2026-09-21"
+          },
+          "centre_to_edge_deltaL": {
+            "value": 67.19624519611261,
+            "target": ">=25",
+            "status": "PASS",
+            "source": "User relight dispatch 2026-09-21"
+          },
+          "highpass_energy_ratio": {
+            "value": 5.46640585539696,
+            "target": ">=0.6",
+            "status": "PASS",
+            "source": "User relight dispatch 2026-09-21"
+          },
+          "log_deltaL_abs": {
+            "value": 73.42705436554131,
+            "target": "<=20",
+            "status": "FAIL",
+            "source": "User relight dispatch 2026-09-21"
+          },
+          "alpha_edge_green_excess_max_255": {
+            "value": 0.0,
+            "target": "<2",
+            "status": "PASS",
+            "source": "User relight dispatch 2026-09-21"
+          },
+          "alpha_IoU": {
+            "value": 1.0,
+            "target": ">=0.98",
+            "status": "PASS",
+            "source": "User relight dispatch 2026-09-21"
+          }
+        },
+        "face_area": 51712,
+        "core_area": 19159,
+        "edge_area": 12726,
+        "log_L": 65.93621964816971,
+        "edge_L": 101.78453982398239,
+        "highpass_energy": 17.17785183255843,
+        "idle_highpass_energy": 3.1424398932250535,
+        "alpha_identical": true,
+        "overall": "FAIL",
+        "candidate": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoob-keno\\art\\r3\\deck\\chest-work\\lit-relight-01-candidate.png",
+        "sha256": "845c2a1a7e57632d966dc5de61d87f1dc357721bccf2b29da947fd962b86d540",
+        "generation": 1,
+        "spend_usd": 0.15,
+        "processing": "key green / foreground RGB bleed / full-canvas resize / edge despill / idle alpha; NO colour grading",
+        "production_promoted": false
+      }
+    },
+    {
+      "endpoint_id": "fal-ai/nano-banana-pro/edit",
+      "request_id": "01a0c145-7db0-7f91-a2c7-472957d36cae",
+      "input": {
+        "image_urls": [
+          "https://v3b.fal.media/files/b/0aab3ec2/2swexwWYFpI9HFI_RT-tB_raft_cell.png",
+          "https://v3b.fal.media/files/b/0aab3ec5/GfK0E-f4eb4HzixOnVjkC_KAftjPmj.png"
+        ],
+        "prompt": "SUBJECT + ACTION: Relight the EXACT raft in Image 1. Image 2 shows the desired ORGANIC WOOD GRAIN AND SMOOTH LIGHT FALLOFF only, but Image 2's illumination is WRONG: far too dark and orange. Correct that one constraint: illumination. Use MUCH brighter LEMON-GOLD light on the deck face, with bright neutral ambient fill keeping the outer logs and ropes as light tan as Image 1. Do NOT reproduce Image 2's dark brown logs or orange face. Face main centre color near RGB(248,223,132), edges near RGB(195,174,110), side logs near RGB(170,140,95). Golden hue 47 degrees, not orange 32 degrees. Big broad softly feathered hot central pool, NOT a tiny hotspot. Centre gamma-encoded BT709 luma 215/255, face overall mean 195/255, outer face edges 175/255. Gradual continuous centre-to-edge light falloff. Keep dark plank seam and longitudinal grain visible THROUGH the light. Log rounding remains visible; a faint warm rim on the top rope. This is luminous wood lit with a soft golden spotlight, not a yellow rectangle.\nSTYLE-LOCK: Same rounded, hand-painted pirate-game wood as the idle raft; warm directional light, visible grain and seams, no flat yellow card. Hold soft sculpted 3D cartoon wood, refuse flat vector cards and photorealism.\nCONSISTENCY-LOCK: Image 1 is the exact geometry reference. Identical silhouette, identical number and width of planks and side logs, identical rope positions, identical log ends, identical camera, identical framing and raft location. Do not widen or straighten anything. Only relight the wood, no added objects. Saturated mid-tone brown wood stays visible; highlights restricted to the requested warm centre illumination and thin rim/bevel glints, never whitewashed or pastel surfaces.\nFRAMING + OUTPUT: One isolated raft, same full-canvas crop and aspect as Image 1. Replace only transparent pixels with flat solid #00B140 green-screen. No cast shadow and no external halo. Do not shrink the raft or add margins.\nNEGATIVE: text, numerals, letters, watermark, chest, boat, added objects, card, rectangular yellow panel, flat yellow wash, solid yellow fill, bleached grain, erased seam, white hotspot, lens flare, green wood, green reflections, cyan or violet wash, background scene, drop shadow.",
+        "num_images": 1,
+        "resolution": "1K",
+        "aspect_ratio": "auto",
+        "output_format": "png",
+        "seed": 921471,
+        "limit_generations": true
+      },
+      "output_url": "https://v3b.fal.media/files/b/0aab3ecf/rDVgDumpIXod3DQBipleq_h9IL5aqX.png",
+      "quoted_cost_usd": 0.15,
+      "cost_note": "fal live get_pricing USD0.15 per image; not a reconciled billing ledger",
+      "verdict": "REJECT",
+      "reason": "Hot centre exceeds220, hue below44; central seam geometry drift",
+      "measurements": {
+        "gates": {
+          "hot_centre_L": {
+            "value": 227.0649310089253,
+            "target": "200..220",
+            "status": "FAIL",
+            "source": "User relight dispatch 2026-09-21"
+          },
+          "mean_face_L": {
+            "value": 212.40619587716583,
+            "target": "185..215",
+            "status": "PASS",
+            "source": "User relight dispatch 2026-09-21"
+          },
+          "face_hue_degrees": {
+            "value": 43.426239013671875,
+            "target": "44..50",
+            "status": "FAIL",
+            "source": "User relight dispatch 2026-09-21"
+          },
+          "centre_to_edge_deltaL": {
+            "value": 41.89450543922547,
+            "target": ">=25",
+            "status": "PASS",
+            "source": "User relight dispatch 2026-09-21"
+          },
+          "highpass_energy_ratio": {
+            "value": 1.3586207380453768,
+            "target": ">=0.6",
+            "status": "PASS",
+            "source": "User relight dispatch 2026-09-21"
+          },
+          "log_deltaL_abs": {
+            "value": 14.555884516880099,
+            "target": "<=20",
+            "status": "PASS",
+            "source": "User relight dispatch 2026-09-21"
+          },
+          "alpha_edge_green_excess_max_255": {
+            "value": 0.0,
+            "target": "<2",
+            "status": "PASS",
+            "source": "User relight dispatch 2026-09-21"
+          },
+          "alpha_IoU": {
+            "value": 1.0,
+            "target": ">=0.98",
+            "status": "PASS",
+            "source": "User relight dispatch 2026-09-21"
+          }
+        },
+        "face_area": 51712,
+        "core_area": 19159,
+        "edge_area": 12726,
+        "log_L": 153.91915853059112,
+        "edge_L": 185.17042556969983,
+        "highpass_energy": 4.269384006996657,
+        "idle_highpass_energy": 3.1424398932250535,
+        "alpha_identical": true,
+        "overall": "FAIL",
+        "candidate": "C:\\Users\\Erstr\\OneDrive\\Bureaublad\\swoobz-games-export\\swoobz-games-export\\swoob-keno\\art\\r3\\deck\\chest-work\\lit-relight-02-candidate.png",
+        "sha256": "c2f40c98b12e0330893877477bb28a36aab6605dec89809cdd5f5caaee1ec324",
+        "generation": 2,
+        "spend_usd": 0.15,
+        "processing": "key green / foreground RGB bleed / full-canvas resize / edge despill / idle alpha; NO colour grading",
+        "production_promoted": false
+      }
+    }
+  ],
+  "reference": "Idle exact source plus local d14 visual anchor; d14 not uploaded to preserve single-geometry authority.",
+  "headroom_scope": "This is the lit effect state, not a rest-body148 gate. No downward gamma or colour regrade performed.",
+  "dispatch_jev_supplied_by_user": {
+    "choice": "plateotty_astra",
+    "probability": 0.91,
+    "confidence": 0.86,
+    "local_possible_noul": 0.28
+  },
+  "delivery_jev": {
+    "model": "jev-1.13.0",
+    "answers": {
+      "delivery_class": {
+        "type": "choice",
+        "choice": "failed_replacement_with_evidence",
+        "confidence": 1.0,
+        "probabilities": {
+          "pending_generation": 0.0,
+          "approved_replacement": 0.0,
+          "failed_replacement_with_evidence": 1.0
+        }
+      }
+    },
+    "usage": {
+      "input_tokens": 496,
+      "output_tokens": 57
+    }
+  },
+  "producer_view": {
+    "montage": "qa_montage_lit.png",
+    "composite": "composite-proof-lit.png",
+    "observations": "Viewed both final images. Gen1 is dark amber with deep log shadows. Gen2 removes square overlay edges, shows grain and gradual light, but bright centre dominates and middle seam is narrower. Closed chests occupy upper-right of lit cells1/13/28. Proof uses frozen live-rects.json and current chest CSS anchors; not a fresh browser capture.",
+    "independent_art_review": "NOT_RUN"
+  },
+  "authorized_local_finish": {
+    "status": "INSTALLED",
+    "generation_spend_usd": 0.3,
+    "local_finish_spend_usd": 0,
+    "generation_count": 2,
+    "local_pass_count": 1,
+    "gates": {
+      "hot_centre_L": {
+        "value": 214.93188652852444,
+        "target": "200..220; local aim212..218",
+        "status": "PASS",
+        "source": "User original gates + one-local-pass amendment"
+      },
+      "mean_face_L": {
+        "value": 205.15713075108292,
+        "target": "185..215; local aim195..212",
+        "status": "PASS",
+        "source": "User original gates + one-local-pass amendment"
+      },
+      "face_hue_degrees": {
+        "value": 44.722896575927734,
+        "target": "44..50",
+        "status": "PASS",
+        "source": "User-forwarded coordinator ruling withdraws45..48;44..50 remains gate of record"
+      },
+      "centre_to_edge_deltaL": {
+        "value": 30.23204976913422,
+        "target": ">=25",
+        "status": "PASS",
+        "source": "User original gates + one-local-pass amendment"
+      },
+      "highpass_energy_ratio": {
+        "value": 1.0696687979859203,
+        "target": ">=0.6",
+        "status": "PASS",
+        "source": "User original gates + one-local-pass amendment"
+      },
+      "log_deltaL_abs": {
+        "value": 14.555884516880099,
+        "target": "<=20",
+        "status": "PASS",
+        "source": "User original gates + one-local-pass amendment"
+      },
+      "alpha_edge_green_excess_max_255": {
+        "value": 0.0,
+        "target": "<2",
+        "status": "PASS",
+        "source": "User original gates + one-local-pass amendment"
+      },
+      "alpha_IoU": {
+        "value": 1.0,
+        "target": ">=0.98",
+        "status": "PASS",
+        "source": "User original gates + one-local-pass amendment"
+      }
+    },
+    "soft_knee_L": 200,
+    "soft_knee_constant": 32.60843385777958,
+    "hue_rotation_degrees": 3.2,
+    "seam": {
+      "instrument": "80percent energy width (x10..x90) of squared sigma2 highpass averaged over y75:225, x150:210; can reflect edge sharpness, not full anatomical groove width",
+      "idle": {
+        "width_px": 3,
+        "x10": 169,
+        "x90": 172,
+        "profile": [
+          0.4084205809952448,
+          0.3684907108243108,
+          0.29848698921163236,
+          0.3622234679746853,
+          0.5021080459500377,
+          0.4339092681571607,
+          0.3435312211061182,
+          0.22804220856266028,
+          0.1371983656406476,
+          0.12897582987389666,
+          0.15435449296847714,
+          0.1004017096167276,
+          0.21123944820330953,
+          0.2200375443170557,
+          0.2045578338751773,
+          0.4602713929324892,
+          0.5743373551627216,
+          3.4736603755323032,
+          14.781858789596159,
+          56.03130431746442,
+          158.3173758279457,
+          183.79300956705745,
+          57.179565805256956,
+          12.106516622691075,
+          1.7377153326000492,
+          0.19024519918990287,
+          0.017958318389880854,
+          0.00803316330595908,
+          0.05176930011281167,
+          0.24137300666278377,
+          0.13302730294163603,
+          0.17403592753223043,
+          0.1323979608846793,
+          0.10500868580586221,
+          0.172681501515822,
+          0.12428708250235987,
+          0.19194618461371593,
+          0.2125208739821043,
+          0.6918636339402477,
+          2.752941250051042,
+          4.725249126042572,
+          2.7219248856787863,
+          0.7473813289627442,
+          1.8535497798803409,
+          1.4649071630562933,
+          0.5923093970356742,
+          0.45182315884014873,
+          0.4344520765015323,
+          0.39391216966518994,
+          1.032970433721263,
+          0.6861277436842357,
+          0.5219983526954229,
+          0.37868478118052135,
+          0.3518700577244664,
+          0.35574660767916055,
+          0.3453606728374568,
+          0.454465381969516,
+          0.3103084241033856,
+          0.30376252162813167,
+          0.2010624803929823
+        ]
+      },
+      "candidate": {
+        "width_px": 1,
+        "x10": 176,
+        "x90": 177,
+        "profile": [
+          0.7464721228755907,
+          0.9473641109576301,
+          0.7893676561332155,
+          0.6912253449398533,
+          0.7351331215994473,
+          0.5507592392673762,
+          0.4473603457312497,
+          0.4071678409904731,
+          0.2600166322457912,
+          0.27179285629471905,
+          0.24153605552483653,
+          0.1798071140859354,
+          0.2751766759715508,
+          0.4642571857161915,
+          0.29537965276778216,
+          0.33608632186430704,
+          0.8832116679842863,
+          1.3626410409833587,
+          1.9528540252117428,
+          6.396909968217014,
+          6.0370798539902015,
+          0.8725546879894052,
+          1.5776204859621326,
+          8.036435363323696,
+          6.414613712697197,
+          46.600337972092454,
+          106.63448781237392,
+          749.909991133827,
+          17.965643313140582,
+          4.453432056326125,
+          11.33776817674825,
+          17.930103882896024,
+          4.9551795655142135,
+          1.7156932260180808,
+          0.3735953658590278,
+          0.3485416490824313,
+          0.525353533480745,
+          0.700358185486214,
+          0.7941078457070346,
+          0.8856276637585898,
+          0.5629839582060967,
+          0.6244069504089186,
+          0.41004505502086325,
+          0.4861808111433762,
+          0.3468114577669332,
+          0.40041450871539863,
+          0.3017596834887768,
+          0.28168095323277437,
+          0.9707036551835665,
+          1.020483030239402,
+          0.917160387436693,
+          0.7432127651686823,
+          0.6000928209631498,
+          0.8653768861830387,
+          0.6719667930118872,
+          0.8542447770657522,
+          0.8237601373568623,
+          0.7558852384180519,
+          0.8650723155355763,
+          0.5193730532027749
+        ]
+      },
+      "restored_from_idle": true,
+      "finished": {
+        "width_px": 4,
+        "x10": 169,
+        "x90": 173,
+        "profile": [
+          0.17156635218521113,
+          0.18276084465639458,
+          0.16029543171419652,
+          0.12197960651597481,
+          0.09186035588119679,
+          0.0796371807632365,
+          0.049051731474806,
+          0.08492704790332403,
+          0.0659718579455977,
+          0.06381401310606477,
+          0.06492459755950016,
+          0.043339759897056906,
+          0.09953792160185383,
+          0.11156363186811674,
+          0.10576646590085684,
+          0.13155139925940085,
+          0.33294488288821206,
+          2.3019869335741228,
+          13.604443297329448,
+          62.174762198035374,
+          197.99741447584708,
+          208.50974442650576,
+          65.33169401123725,
+          13.933928557107157,
+          2.007812910623491,
+          0.2686024196265227,
+          0.0471800607435738,
+          0.03964129758511178,
+          0.17342576598461876,
+          0.7127722209344975,
+          0.39884779877431675,
+          0.47025656850824127,
+          0.322363899159415,
+          0.29587615655611504,
+          0.5356919975653333,
+          0.360248913024293,
+          0.5439406386558787,
+          0.5459955231878629,
+          1.792800032347994,
+          6.70686732364539,
+          11.204958045030297,
+          5.875057028392271,
+          2.6378215018276525,
+          5.102244773160121,
+          3.5884196722212636,
+          1.0649202768393333,
+          0.673521893539137,
+          0.684771883385954,
+          0.6494772450115769,
+          0.7693020725979247,
+          0.4771912605382455,
+          0.31138753362060195,
+          0.1837261890669166,
+          0.19007310493672874,
+          0.16324774198814881,
+          0.20479513959242435,
+          0.1710548373733833,
+          0.14136405367705804,
+          0.22408761299185737,
+          0.1453284401841702
+        ]
+      },
+      "mask": "x156..211, plateau168..195, feather12/16px; face edge feather8px",
+      "method": "Original idle seam RGB multiplied by low-frequency flanking light ratio, then face-only hue and soft knee"
+    },
+    "outside_face_identical_to_candidate": true,
+    "logs_identical_to_candidate": true,
+    "alpha_identical_to_idle": true,
+    "sha256": "f23c41586a4616a45b0f442fd1472641157f57e0b7670cee06b431b63de1a199",
+    "source": "chest-work/lit-relight-02-candidate.png",
+    "candidate": "chest-work/lit-relight-02-finished.png",
+    "installed": true,
+    "independent_review": "NOT_RUN",
+    "producer_viewed": true,
+    "producer_observation": "Light remains continuous with a wider restored central dark wood band. The face hue is44.7229, below amendment45. No independent approval.",
+    "original_eight_gates_pass": true,
+    "amended_gates_pass": true,
+    "installed_sha256": "f23c41586a4616a45b0f442fd1472641157f57e0b7670cee06b431b63de1a199",
+    "rejected_flatcard_sha256": "358f2cdbd9f9c3571fcbbdd8699677ae1f538e44433718f28e5ec71d7e807f03",
+    "additional_spend_usd": 0,
+    "authorization": "User-forwarded coordinator ruling explicitly requests installation under44..50 hue gate.",
+    "historical_pre_install_jev": {
+      "model": "jev-1.13.0",
+      "answers": {
+        "handoff": {
+          "type": "choice",
+          "choice": "stopped_not_installed",
+          "confidence": 1.0,
+          "probabilities": {
+            "approved_installed": 0.0,
+            "stopped_not_installed": 1.0
+          }
+        }
+      },
+      "usage": {
+        "input_tokens": 4935,
+        "output_tokens": 44
+      }
+    },
+    "composite": "deck/composite-proof-lit.png",
+    "composite_sha256": "6dc0b883a23191d26f7a8a0a6ca8979d664df9de7b2daaba1f2b80aab9815ee5",
+    "composite_source_sha256": "f23c41586a4616a45b0f442fd1472641157f57e0b7670cee06b431b63de1a199"
+  },
+  "final_status": "INSTALLED"
+}

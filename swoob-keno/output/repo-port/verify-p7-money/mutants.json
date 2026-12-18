@@ -1,0 +1,194 @@
+[
+  {
+    "id": "B0-baseline",
+    "why": "the unmutated copies in .p7mut run green through the copied test",
+    "status": "green",
+    "nFailed": "0",
+    "nPassed": "30",
+    "failed": []
+  },
+  {
+    "id": "C1-control",
+    "why": "MUST-FAIL CONTROL: a 1-micro drift in the parsed amount",
+    "status": "killed",
+    "nFailed": "2",
+    "nPassed": "28",
+    "failed": [
+      "typed bet: the text becomes a bigint amount > parses plain amounts exactly, comma or dot, with no float on the way",
+      "typed bet in the console > asks the game for the rung as a bigint and closes on an exact bet"
+    ]
+  },
+  {
+    "id": "C2-control-ladder",
+    "why": "MUST-FAIL CONTROL: the lowest ladder rung moved by 1 micro",
+    "status": "killed",
+    "nFailed": "4",
+    "nPassed": "26",
+    "failed": [
+      "typed bet: the amount lands on a rung the host leaves open > the ladder is the server's: 0.10 to 100.00",
+      "typed bet: the amount lands on a rung the host leaves open > between two rungs it rounds DOWN, never up",
+      "typed bet: the amount lands on a rung the host leaves open > below the lowest bet it is the lowest bet, above the highest it is the highest",
+      "typed bet in the console > clamps to the host's open rungs: a table capped at 10 sets 10, never more"
+    ]
+  },
+  {
+    "id": "M1-no-max",
+    "why": "the highest-rung ceiling is gone: a typed amount above the table is taken verbatim",
+    "status": "killed",
+    "nFailed": "4",
+    "nPassed": "26",
+    "failed": [
+      "typed bet: the amount lands on a rung the host leaves open > below the lowest bet it is the lowest bet, above the highest it is the highest",
+      "typed bet: the amount lands on a rung the host leaves open > the host's limit is the ceiling: a 10 USDC table never yields more than 10",
+      "typed bet: the amount lands on a rung the host leaves open > a refused floor (only 2.00 and below open) is honoured",
+      "typed bet in the console > clamps to the host's open rungs: a table capped at 10 sets 10, never more"
+    ]
+  },
+  {
+    "id": "M2-no-snap",
+    "why": "no snap to a step: any amount between two rungs is taken verbatim",
+    "status": "killed",
+    "nFailed": "3",
+    "nPassed": "27",
+    "failed": [
+      "typed bet: the amount lands on a rung the host leaves open > between two rungs it rounds DOWN, never up",
+      "typed bet: the amount lands on a rung the host leaves open > the host's limit is the ceiling: a 10 USDC table never yields more than 10",
+      "typed bet in the console > between rungs it sets the rung below and says so"
+    ]
+  },
+  {
+    "id": "M3-round-up",
+    "why": "rounds UP to the next step instead of down (a bet above what was typed)",
+    "status": "killed",
+    "nFailed": "3",
+    "nPassed": "27",
+    "failed": [
+      "typed bet: the amount lands on a rung the host leaves open > between two rungs it rounds DOWN, never up",
+      "typed bet: the amount lands on a rung the host leaves open > the host's limit is the ceiling: a 10 USDC table never yields more than 10",
+      "typed bet in the console > between rungs it sets the rung below and says so"
+    ]
+  },
+  {
+    "id": "M4-no-min",
+    "why": "the lowest-rung floor is gone: 0 or 0.01 is taken verbatim",
+    "status": "killed",
+    "nFailed": "2",
+    "nPassed": "28",
+    "failed": [
+      "typed bet: the amount lands on a rung the host leaves open > below the lowest bet it is the lowest bet, above the highest it is the highest",
+      "typed bet in the console > clamps to the host's open rungs: a table capped at 10 sets 10, never more"
+    ]
+  },
+  {
+    "id": "M5-float-parse",
+    "why": "the amount is parsed through IEEE 754 (Number + Math.round) instead of bigint",
+    "status": "SURVIVED",
+    "nFailed": "0",
+    "nPassed": "30",
+    "failed": []
+  },
+  {
+    "id": "M6-no-clamp-at-all",
+    "why": "every clamp gone: the typed amount is the stake, on or off the ladder",
+    "status": "killed",
+    "nFailed": "6",
+    "nPassed": "24",
+    "failed": [
+      "typed bet: the amount lands on a rung the host leaves open > between two rungs it rounds DOWN, never up",
+      "typed bet: the amount lands on a rung the host leaves open > below the lowest bet it is the lowest bet, above the highest it is the highest",
+      "typed bet: the amount lands on a rung the host leaves open > the host's limit is the ceiling: a 10 USDC table never yields more than 10",
+      "typed bet: the amount lands on a rung the host leaves open > a refused floor (only 2.00 and below open) is honoured",
+      "typed bet in the console > between rungs it sets the rung below and says so",
+      "typed bet in the console > clamps to the host's open rungs: a table capped at 10 sets 10, never more"
+    ]
+  },
+  {
+    "id": "M7-ladder-guard-off",
+    "why": "the round machine stops re-checking the ladder: an off-ladder stake would be accepted",
+    "status": "SURVIVED",
+    "nFailed": "0",
+    "nPassed": "30",
+    "failed": []
+  },
+  {
+    "id": "M8-loss-off-by-one",
+    "why": "the loss limit stops one micro late",
+    "status": "killed",
+    "nFailed": "1",
+    "nPassed": "29",
+    "failed": [
+      "loss limit Off > a set limit is wager x bets and stops exactly when it is reached"
+    ]
+  },
+  {
+    "id": "M9-unset-becomes-off",
+    "why": "an UNSET loss limit becomes Off: autoplay would start with no limit at all",
+    "status": "killed",
+    "nFailed": "2",
+    "nPassed": "28",
+    "failed": [
+      "loss limit Off > nothing chosen is still refused (autoplay does not start)",
+      "loss limit Off > a set limit is wager x bets and stops exactly when it is reached"
+    ]
+  },
+  {
+    "id": "M10-rounds-unbounded",
+    "why": "the 500-round cap is gone: a typed count runs unbounded",
+    "status": "killed",
+    "nFailed": "2",
+    "nPassed": "28",
+    "failed": [
+      "typed autoplay round count > whole numbers from 1 to 500; more is held at 500",
+      "typed round count in the autoplay card > holds 1 to 500: 999 becomes 500, 0 and letters set nothing"
+    ]
+  },
+  {
+    "id": "M11-loss-limit-float",
+    "why": "the loss limit is computed through IEEE 754",
+    "status": "SURVIVED",
+    "nFailed": "0",
+    "nPassed": "30",
+    "failed": []
+  },
+  {
+    "id": "M12-instant-cue-stack",
+    "why": "the speed cycle order changes (Normal > Instant > Turbo)",
+    "status": "killed",
+    "nFailed": "3",
+    "nPassed": "27",
+    "failed": [
+      "speed: autoplay follows Turbo and Instant from the next round > cycles Normal > Turbo > Instant > Normal, Instant keeps Turbo's ceremony",
+      "speed: autoplay follows Turbo and Instant from the next round > a tap while a round shows waits for that round's rearm; the next round reads the new speed",
+      "speed: autoplay follows Turbo and Instant from the next round > the control names the chosen speed and says when it waits"
+    ]
+  },
+  {
+    "id": "M13-instant-drops-turbo",
+    "why": "Instant no longer keeps Turbo's ceremony timings",
+    "status": "killed",
+    "nFailed": "1",
+    "nPassed": "29",
+    "failed": [
+      "speed: autoplay follows Turbo and Instant from the next round > cycles Normal > Turbo > Instant > Normal, Instant keeps Turbo's ceremony"
+    ]
+  },
+  {
+    "id": "M14-pace-applies-mid-round",
+    "why": "a speed tap applies in the MIDDLE of a round instead of at its rearm",
+    "status": "killed",
+    "nFailed": "2",
+    "nPassed": "28",
+    "failed": [
+      "speed: autoplay follows Turbo and Instant from the next round > a tap while a round shows waits for that round's rearm; the next round reads the new speed",
+      "speed: autoplay follows Turbo and Instant from the next round > the control names the chosen speed and says when it waits"
+    ]
+  },
+  {
+    "id": "M15-wheel-scales",
+    "why": "a second custom property is written on the wheel (shape probe for the one-constant test)",
+    "status": "SURVIVED",
+    "nFailed": "0",
+    "nPassed": "30",
+    "failed": []
+  }
+]

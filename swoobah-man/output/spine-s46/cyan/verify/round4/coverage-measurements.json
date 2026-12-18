@@ -1,0 +1,6363 @@
+{
+  "stock_export_only_matches_installed": true,
+  "definitions": {
+    "r3_mask": "common full alpha>=128, eroded square9x9 hi or5x5 delivery; independent of maker mask; compare all RGBA",
+    "stock_mask": "common isolated body alpha>=250 eroded9x9; each posed triangle edge excluded7px stroke; all RGBA; NOT a whole-body identity claim",
+    "join": "full premultiplied Rec709 four-neighbor Laplacian ROI x210:390 y360:400 hi and x52:98 y90:100 delivery; ratio to R3 and S41; threshold <=1.25; R3 join RGBA must be zero",
+    "fidelity": "delivered SHIPPED frames versus freshly rendered installed stock library, premultiplied4x BOX reduction; alpha>=128; f0..50;intersection/union; no registration adjustment"
+  },
+  "skins": {
+    "front": {
+      "per_frame": [
+        {
+          "skin": "front",
+          "frame": 0,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9131,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138949,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8237,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3709,
+            "changed_pixels": 13
+          },
+          "join_hi": {
+            "lap": 1.9562418460845947,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0030381210384243,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.58060359954834,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.022253040549985,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 1,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9131,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138991,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8243,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3805,
+            "changed_pixels": 30
+          },
+          "join_hi": {
+            "lap": 1.9985151290893555,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0247132091365996,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.5910708904266357,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0263994425500953,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 2,
+          "iou": 0.9998904829701019,
+          "disagreement": 1,
+          "union": 9131,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 139024,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8235,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3747,
+            "changed_pixels": 30
+          },
+          "join_hi": {
+            "lap": 2.006761074066162,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.028941212525995,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.5195939540863037,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9980853242888131,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 3,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9130,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 139026,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8233,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3746,
+            "changed_pixels": 33
+          },
+          "join_hi": {
+            "lap": 2.062488555908203,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.057514769925823,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.52069091796875,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9985198639695299,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 4,
+          "iou": 0.9998904229673461,
+          "disagreement": 1,
+          "union": 9126,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 139076,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8223,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3799,
+            "changed_pixels": 16
+          },
+          "join_hi": {
+            "lap": 1.9628651142120361,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0064341175155365,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.471719980239868,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9791210341761067,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 5,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9126,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 139056,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8227,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3782,
+            "changed_pixels": 24
+          },
+          "join_hi": {
+            "lap": 2.0860581398010254,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0695997742359145,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.468122720718384,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.977696053801698,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 6,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9122,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 139052,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8223,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3764,
+            "changed_pixels": 24
+          },
+          "join_hi": {
+            "lap": 1.9596545696258545,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0047879516206195,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.4699628353118896,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9784249773521809,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 7,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9123,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 139043,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8225,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3794,
+            "changed_pixels": 36
+          },
+          "join_hi": {
+            "lap": 1.9339019060134888,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9915836009554999,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.502626895904541,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9913641731524933,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 8,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9129,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 139021,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8226,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3816,
+            "changed_pixels": 25
+          },
+          "join_hi": {
+            "lap": 2.049994945526123,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0511088301348357,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.5656051635742188,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.016311718612465,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 9,
+          "iou": 0.9998904709748083,
+          "disagreement": 1,
+          "union": 9130,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138966,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8234,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3740,
+            "changed_pixels": 17
+          },
+          "join_hi": {
+            "lap": 1.914175033569336,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.98146889805721,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.4807279109954834,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9826893406783541,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 10,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9124,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138903,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8232,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3797,
+            "changed_pixels": 24
+          },
+          "join_hi": {
+            "lap": 1.97486412525177,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0125864577855817,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.456448554992676,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9730715731526444,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 11,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9121,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138929,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8225,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3670,
+            "changed_pixels": 43
+          },
+          "join_hi": {
+            "lap": 2.0251762866973877,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0383833785409575,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.499680995941162,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9901972154704816,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 12,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9117,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138843,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8225,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3825,
+            "changed_pixels": 37
+          },
+          "join_hi": {
+            "lap": 2.069675922393799,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.061200000660129,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.5697739124298096,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0179630827327286,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 13,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9110,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138800,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8218,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3760,
+            "changed_pixels": 41
+          },
+          "join_hi": {
+            "lap": 2.0212464332580566,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0363683961819856,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.639756202697754,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0456851276928993,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 14,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9106,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138739,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8214,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3801,
+            "changed_pixels": 40
+          },
+          "join_hi": {
+            "lap": 2.041045904159546,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0465203230157427,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.710517168045044,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0737156287707013,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 15,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9099,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138716,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8207,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3784,
+            "changed_pixels": 30
+          },
+          "join_hi": {
+            "lap": 1.9719717502593994,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0111034293024252,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.704070806503296,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0711620352285975,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 16,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9104,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138659,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8212,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3735,
+            "changed_pixels": 29
+          },
+          "join_hi": {
+            "lap": 1.9613924026489258,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0056790033960576,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.7172114849090576,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0763674447140104,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 17,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9103,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138645,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8211,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3760,
+            "changed_pixels": 48
+          },
+          "join_hi": {
+            "lap": 1.9406994581222534,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9950689593269522,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.743210554122925,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0866664412588485,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 18,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9092,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138619,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8203,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3887,
+            "changed_pixels": 24
+          },
+          "join_hi": {
+            "lap": 1.961923599243164,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0059513676923502,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.69832706451416,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0688867699714475,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 19,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9096,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138640,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8204,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3741,
+            "changed_pixels": 21
+          },
+          "join_hi": {
+            "lap": 1.9589968919754028,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0044507357717314,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.6949164867401123,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0675357397317924,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 20,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9101,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138653,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8206,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3715,
+            "changed_pixels": 21
+          },
+          "join_hi": {
+            "lap": 1.944496512413025,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9970158506118508,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.7228219509124756,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0785899154305125,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 21,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9109,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138668,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8214,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3821,
+            "changed_pixels": 16
+          },
+          "join_hi": {
+            "lap": 1.9516717195510864,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.000694846795389,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.729194402694702,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0811142311414879,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 22,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9108,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138751,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8212,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3819,
+            "changed_pixels": 29
+          },
+          "join_hi": {
+            "lap": 1.969612956047058,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0098939875764963,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.7010154724121094,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0699517274675923,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 23,
+          "iou": 0.9998902546093064,
+          "disagreement": 1,
+          "union": 9112,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138808,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8220,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3674,
+            "changed_pixels": 32
+          },
+          "join_hi": {
+            "lap": 2.024451971054077,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0380119949089393,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.6700446605682373,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.057683277333972,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 24,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9120,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138827,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8225,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3862,
+            "changed_pixels": 29
+          },
+          "join_hi": {
+            "lap": 1.9251445531845093,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9870933796955718,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.5953664779663086,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.02810105120636,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 25,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9118,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138936,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8226,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3707,
+            "changed_pixels": 22
+          },
+          "join_hi": {
+            "lap": 1.9281346797943115,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9886265290770585,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.5772545337677,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.020926377021398,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 26,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9131,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138941,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8239,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3742,
+            "changed_pixels": 30
+          },
+          "join_hi": {
+            "lap": 1.9454516172409058,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.997505568462366,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.5342979431152344,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0039100071249019,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 27,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9124,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 139005,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8230,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3772,
+            "changed_pixels": 27
+          },
+          "join_hi": {
+            "lap": 1.896164059638977,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9722340002937574,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.4951374530792236,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9883973844130116,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 28,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9132,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138987,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8236,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3823,
+            "changed_pixels": 28
+          },
+          "join_hi": {
+            "lap": 1.8957360982894897,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9720145685559454,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.45965838432312,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9743430810251699,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 29,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9128,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 139002,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8231,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3763,
+            "changed_pixels": 20
+          },
+          "join_hi": {
+            "lap": 1.9285701513290405,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9888498115668154,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.50314998626709,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9915713846411898,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 30,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9129,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 139054,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8226,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3828,
+            "changed_pixels": 27
+          },
+          "join_hi": {
+            "lap": 1.943223237991333,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9963629953495753,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.55645751953125,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.012688067564923,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 31,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9126,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 139026,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8227,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3775,
+            "changed_pixels": 29
+          },
+          "join_hi": {
+            "lap": 1.9270046949386597,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9880471437169694,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.4274964332580566,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9616027855872982,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 32,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9120,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 139029,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8223,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3745,
+            "changed_pixels": 31
+          },
+          "join_hi": {
+            "lap": 1.899046778678894,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9737120778101275,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.405975580215454,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9530777422749971,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 33,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9124,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 139018,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8223,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3734,
+            "changed_pixels": 34
+          },
+          "join_hi": {
+            "lap": 2.010242223739624,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0307261277370212,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.4629569053649902,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9756497222950495,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 34,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9126,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138961,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8227,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3706,
+            "changed_pixels": 30
+          },
+          "join_hi": {
+            "lap": 1.9289097785949707,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9890239511269898,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.4959161281585693,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9887058405306427,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 35,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9121,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138897,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8226,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3807,
+            "changed_pixels": 30
+          },
+          "join_hi": {
+            "lap": 1.9826421737670898,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0165745532165056,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.4469070434570312,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9692918995985726,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 36,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9119,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138858,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8227,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3707,
+            "changed_pixels": 28
+          },
+          "join_hi": {
+            "lap": 1.9174671173095703,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9831568721161,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.4477379322052,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9696210390872267,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 37,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9115,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138841,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8219,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3848,
+            "changed_pixels": 44
+          },
+          "join_hi": {
+            "lap": 1.8840144872665405,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9660044616156741,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.435640335083008,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9648288247991919,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 38,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9115,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138736,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8222,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3730,
+            "changed_pixels": 22
+          },
+          "join_hi": {
+            "lap": 1.8878930807113647,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9679931610645459,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.4753003120422363,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9805393089827408,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 39,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9111,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138686,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8217,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3725,
+            "changed_pixels": 20
+          },
+          "join_hi": {
+            "lap": 1.9088802337646484,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9787540568130162,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.594684362411499,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.027830845158429,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 40,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9108,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138656,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8214,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3821,
+            "changed_pixels": 32
+          },
+          "join_hi": {
+            "lap": 1.9448686838150024,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9972066767637865,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.6171035766601562,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.036711755785866,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 41,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9101,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138627,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8209,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3769,
+            "changed_pixels": 27
+          },
+          "join_hi": {
+            "lap": 1.9461127519607544,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9978445568796098,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.639734983444214,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.045676722122027,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 42,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9103,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138611,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8210,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3745,
+            "changed_pixels": 28
+          },
+          "join_hi": {
+            "lap": 2.0564939975738525,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0544411363972401,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.650377035140991,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0498923520260637,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 43,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9096,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138591,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8207,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3728,
+            "changed_pixels": 28
+          },
+          "join_hi": {
+            "lap": 1.9569791555404663,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0034161670825377,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.72402286529541,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0790656329640422,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 44,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9095,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138573,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8199,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3715,
+            "changed_pixels": 21
+          },
+          "join_hi": {
+            "lap": 1.9608160257339478,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.005383473465049,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.679987668991089,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0616219956223032,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 45,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9097,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138604,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8201,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3691,
+            "changed_pixels": 24
+          },
+          "join_hi": {
+            "lap": 1.9516555070877075,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0006865340610318,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.7415802478790283,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.086020628970924,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 46,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9097,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138623,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8201,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3723,
+            "changed_pixels": 20
+          },
+          "join_hi": {
+            "lap": 1.9275336265563965,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9883183466753739,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.6968932151794434,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0683187800475547,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 47,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9104,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138679,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8209,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3886,
+            "changed_pixels": 30
+          },
+          "join_hi": {
+            "lap": 2.0726099014282227,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0627043610865992,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.706538677215576,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0721396314544396,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 48,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9105,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138765,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8209,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3716,
+            "changed_pixels": 31
+          },
+          "join_hi": {
+            "lap": 1.9103683233261108,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9795170558055251,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.6651394367218018,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0557401737932055,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 49,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9112,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138807,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8220,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3689,
+            "changed_pixels": 29
+          },
+          "join_hi": {
+            "lap": 1.9288538694381714,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9889952844180667,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.642321825027466,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0467014462115243,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "front",
+          "frame": 50,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9120,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138847,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8225,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3757,
+            "changed_pixels": 29
+          },
+          "join_hi": {
+            "lap": 1.966191053390503,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0081394505197017,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.60115909576416,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0303956776099015,
+            "r3_max_RGBA": 0
+          }
+        }
+      ],
+      "min_iou": 0.9998902546093064,
+      "max_disagreement": 1,
+      "nonzero_frames": [
+        2,
+        4,
+        9,
+        23
+      ],
+      "r3_hi_RGBA_max": 0,
+      "r3_delivery_RGBA_max": 0,
+      "stock_interior_RGBA_max": 1,
+      "stock_interior_min_mask_pixels": 3670,
+      "join_r3_RGBA_max": 0,
+      "join_hi_s41_ratio_range": [
+        0.9660044616156741,
+        1.0695997742359145
+      ],
+      "join_delivery_s41_ratio_range": [
+        0.9530777422749971,
+        1.0866664412588485
+      ],
+      "shipped_vs_fresh_RGBA_max": 0
+    },
+    "side": {
+      "per_frame": [
+        {
+          "skin": "side",
+          "frame": 0,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9131,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138949,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8237,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3709,
+            "changed_pixels": 13
+          },
+          "join_hi": {
+            "lap": 1.9562418460845947,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0030381210384243,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.58060359954834,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.022253040549985,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 1,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9131,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138991,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8243,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3805,
+            "changed_pixels": 30
+          },
+          "join_hi": {
+            "lap": 1.9985151290893555,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0247132091365996,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.5910708904266357,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0263994425500953,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 2,
+          "iou": 0.9998904829701019,
+          "disagreement": 1,
+          "union": 9131,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 139024,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8235,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3747,
+            "changed_pixels": 30
+          },
+          "join_hi": {
+            "lap": 2.006761074066162,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.028941212525995,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.5195939540863037,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9980853242888131,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 3,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9130,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 139026,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8233,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3746,
+            "changed_pixels": 33
+          },
+          "join_hi": {
+            "lap": 2.062488555908203,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.057514769925823,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.52069091796875,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9985198639695299,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 4,
+          "iou": 0.9998904229673461,
+          "disagreement": 1,
+          "union": 9126,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 139076,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8223,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3799,
+            "changed_pixels": 16
+          },
+          "join_hi": {
+            "lap": 1.9628651142120361,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0064341175155365,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.471719980239868,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9791210341761067,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 5,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9126,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 139056,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8227,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3782,
+            "changed_pixels": 24
+          },
+          "join_hi": {
+            "lap": 2.0860581398010254,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0695997742359145,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.468122720718384,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.977696053801698,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 6,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9122,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 139052,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8223,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3764,
+            "changed_pixels": 24
+          },
+          "join_hi": {
+            "lap": 1.9596545696258545,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0047879516206195,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.4699628353118896,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9784249773521809,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 7,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9123,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 139043,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8225,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3794,
+            "changed_pixels": 36
+          },
+          "join_hi": {
+            "lap": 1.9339019060134888,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9915836009554999,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.502626895904541,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9913641731524933,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 8,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9129,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 139021,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8226,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3816,
+            "changed_pixels": 25
+          },
+          "join_hi": {
+            "lap": 2.049994945526123,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0511088301348357,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.5656051635742188,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.016311718612465,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 9,
+          "iou": 0.9998904709748083,
+          "disagreement": 1,
+          "union": 9130,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138966,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8234,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3740,
+            "changed_pixels": 17
+          },
+          "join_hi": {
+            "lap": 1.914175033569336,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.98146889805721,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.4807279109954834,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9826893406783541,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 10,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9124,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138903,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8232,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3797,
+            "changed_pixels": 24
+          },
+          "join_hi": {
+            "lap": 1.97486412525177,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0125864577855817,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.456448554992676,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9730715731526444,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 11,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9121,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138929,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8225,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3670,
+            "changed_pixels": 43
+          },
+          "join_hi": {
+            "lap": 2.0251762866973877,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0383833785409575,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.499680995941162,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9901972154704816,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 12,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9117,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138843,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8225,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3825,
+            "changed_pixels": 37
+          },
+          "join_hi": {
+            "lap": 2.069675922393799,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.061200000660129,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.5697739124298096,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0179630827327286,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 13,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9110,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138800,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8218,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3760,
+            "changed_pixels": 41
+          },
+          "join_hi": {
+            "lap": 2.0212464332580566,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0363683961819856,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.639756202697754,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0456851276928993,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 14,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9106,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138739,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8214,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3801,
+            "changed_pixels": 40
+          },
+          "join_hi": {
+            "lap": 2.041045904159546,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0465203230157427,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.710517168045044,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0737156287707013,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 15,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9099,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138716,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8207,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3784,
+            "changed_pixels": 30
+          },
+          "join_hi": {
+            "lap": 1.9719717502593994,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0111034293024252,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.704070806503296,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0711620352285975,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 16,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9104,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138659,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8212,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3735,
+            "changed_pixels": 29
+          },
+          "join_hi": {
+            "lap": 1.9613924026489258,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0056790033960576,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.7172114849090576,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0763674447140104,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 17,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9103,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138645,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8211,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3760,
+            "changed_pixels": 48
+          },
+          "join_hi": {
+            "lap": 1.9406994581222534,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9950689593269522,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.743210554122925,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0866664412588485,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 18,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9092,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138619,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8203,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3887,
+            "changed_pixels": 24
+          },
+          "join_hi": {
+            "lap": 1.961923599243164,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0059513676923502,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.69832706451416,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0688867699714475,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 19,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9096,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138640,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8204,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3741,
+            "changed_pixels": 21
+          },
+          "join_hi": {
+            "lap": 1.9589968919754028,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0044507357717314,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.6949164867401123,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0675357397317924,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 20,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9101,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138653,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8206,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3715,
+            "changed_pixels": 21
+          },
+          "join_hi": {
+            "lap": 1.944496512413025,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9970158506118508,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.7228219509124756,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0785899154305125,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 21,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9109,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138668,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8214,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3821,
+            "changed_pixels": 16
+          },
+          "join_hi": {
+            "lap": 1.9516717195510864,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.000694846795389,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.729194402694702,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0811142311414879,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 22,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9108,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138751,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8212,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3819,
+            "changed_pixels": 29
+          },
+          "join_hi": {
+            "lap": 1.969612956047058,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0098939875764963,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.7010154724121094,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0699517274675923,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 23,
+          "iou": 0.9998902546093064,
+          "disagreement": 1,
+          "union": 9112,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138808,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8220,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3674,
+            "changed_pixels": 32
+          },
+          "join_hi": {
+            "lap": 2.024451971054077,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0380119949089393,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.6700446605682373,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.057683277333972,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 24,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9120,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138827,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8225,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3862,
+            "changed_pixels": 29
+          },
+          "join_hi": {
+            "lap": 1.9251445531845093,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9870933796955718,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.5953664779663086,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.02810105120636,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 25,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9118,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138936,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8226,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3707,
+            "changed_pixels": 22
+          },
+          "join_hi": {
+            "lap": 1.9281346797943115,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9886265290770585,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.5772545337677,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.020926377021398,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 26,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9131,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138941,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8239,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3742,
+            "changed_pixels": 30
+          },
+          "join_hi": {
+            "lap": 1.9454516172409058,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.997505568462366,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.5342979431152344,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0039100071249019,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 27,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9124,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 139005,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8230,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3772,
+            "changed_pixels": 27
+          },
+          "join_hi": {
+            "lap": 1.896164059638977,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9722340002937574,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.4951374530792236,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9883973844130116,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 28,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9132,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138987,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8236,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3823,
+            "changed_pixels": 28
+          },
+          "join_hi": {
+            "lap": 1.8957360982894897,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9720145685559454,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.45965838432312,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9743430810251699,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 29,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9128,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 139002,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8231,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3763,
+            "changed_pixels": 20
+          },
+          "join_hi": {
+            "lap": 1.9285701513290405,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9888498115668154,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.50314998626709,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9915713846411898,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 30,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9129,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 139054,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8226,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3828,
+            "changed_pixels": 27
+          },
+          "join_hi": {
+            "lap": 1.943223237991333,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9963629953495753,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.55645751953125,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.012688067564923,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 31,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9126,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 139026,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8227,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3775,
+            "changed_pixels": 29
+          },
+          "join_hi": {
+            "lap": 1.9270046949386597,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9880471437169694,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.4274964332580566,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9616027855872982,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 32,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9120,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 139029,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8223,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3745,
+            "changed_pixels": 31
+          },
+          "join_hi": {
+            "lap": 1.899046778678894,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9737120778101275,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.405975580215454,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9530777422749971,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 33,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9124,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 139018,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8223,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3734,
+            "changed_pixels": 34
+          },
+          "join_hi": {
+            "lap": 2.010242223739624,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0307261277370212,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.4629569053649902,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9756497222950495,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 34,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9126,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138961,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8227,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3706,
+            "changed_pixels": 30
+          },
+          "join_hi": {
+            "lap": 1.9289097785949707,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9890239511269898,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.4959161281585693,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9887058405306427,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 35,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9121,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138897,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8226,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3807,
+            "changed_pixels": 30
+          },
+          "join_hi": {
+            "lap": 1.9826421737670898,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0165745532165056,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.4469070434570312,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9692918995985726,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 36,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9119,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138858,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8227,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3707,
+            "changed_pixels": 28
+          },
+          "join_hi": {
+            "lap": 1.9174671173095703,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9831568721161,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.4477379322052,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9696210390872267,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 37,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9115,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138841,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8219,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3848,
+            "changed_pixels": 44
+          },
+          "join_hi": {
+            "lap": 1.8840144872665405,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9660044616156741,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.435640335083008,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9648288247991919,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 38,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9115,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138736,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8222,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3730,
+            "changed_pixels": 22
+          },
+          "join_hi": {
+            "lap": 1.8878930807113647,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9679931610645459,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.4753003120422363,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9805393089827408,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 39,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9111,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138686,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8217,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3725,
+            "changed_pixels": 20
+          },
+          "join_hi": {
+            "lap": 1.9088802337646484,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9787540568130162,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.594684362411499,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.027830845158429,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 40,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9108,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138656,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8214,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3821,
+            "changed_pixels": 32
+          },
+          "join_hi": {
+            "lap": 1.9448686838150024,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9972066767637865,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.6171035766601562,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.036711755785866,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 41,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9101,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138627,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8209,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3769,
+            "changed_pixels": 27
+          },
+          "join_hi": {
+            "lap": 1.9461127519607544,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9978445568796098,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.639734983444214,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.045676722122027,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 42,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9103,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138611,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8210,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3745,
+            "changed_pixels": 28
+          },
+          "join_hi": {
+            "lap": 2.0564939975738525,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0544411363972401,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.650377035140991,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0498923520260637,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 43,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9096,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138591,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8207,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3728,
+            "changed_pixels": 28
+          },
+          "join_hi": {
+            "lap": 1.9569791555404663,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0034161670825377,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.72402286529541,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0790656329640422,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 44,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9095,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138573,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8199,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3715,
+            "changed_pixels": 21
+          },
+          "join_hi": {
+            "lap": 1.9608160257339478,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.005383473465049,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.679987668991089,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0616219956223032,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 45,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9097,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138604,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8201,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3691,
+            "changed_pixels": 24
+          },
+          "join_hi": {
+            "lap": 1.9516555070877075,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0006865340610318,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.7415802478790283,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.086020628970924,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 46,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9097,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138623,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8201,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3723,
+            "changed_pixels": 20
+          },
+          "join_hi": {
+            "lap": 1.9275336265563965,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9883183466753739,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.6968932151794434,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0683187800475547,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 47,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9104,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138679,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8209,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3886,
+            "changed_pixels": 30
+          },
+          "join_hi": {
+            "lap": 2.0726099014282227,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0627043610865992,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.706538677215576,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0721396314544396,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 48,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9105,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138765,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8209,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3716,
+            "changed_pixels": 31
+          },
+          "join_hi": {
+            "lap": 1.9103683233261108,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9795170558055251,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.6651394367218018,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0557401737932055,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 49,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9112,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138807,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8220,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3689,
+            "changed_pixels": 29
+          },
+          "join_hi": {
+            "lap": 1.9288538694381714,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9889952844180667,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.642321825027466,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0467014462115243,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "side",
+          "frame": 50,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9120,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138847,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8225,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3757,
+            "changed_pixels": 29
+          },
+          "join_hi": {
+            "lap": 1.966191053390503,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0081394505197017,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.60115909576416,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0303956776099015,
+            "r3_max_RGBA": 0
+          }
+        }
+      ],
+      "min_iou": 0.9998902546093064,
+      "max_disagreement": 1,
+      "nonzero_frames": [
+        2,
+        4,
+        9,
+        23
+      ],
+      "r3_hi_RGBA_max": 0,
+      "r3_delivery_RGBA_max": 0,
+      "stock_interior_RGBA_max": 1,
+      "stock_interior_min_mask_pixels": 3670,
+      "join_r3_RGBA_max": 0,
+      "join_hi_s41_ratio_range": [
+        0.9660044616156741,
+        1.0695997742359145
+      ],
+      "join_delivery_s41_ratio_range": [
+        0.9530777422749971,
+        1.0866664412588485
+      ],
+      "shipped_vs_fresh_RGBA_max": 0
+    },
+    "back": {
+      "per_frame": [
+        {
+          "skin": "back",
+          "frame": 0,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9131,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138949,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8237,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3709,
+            "changed_pixels": 13
+          },
+          "join_hi": {
+            "lap": 1.9562418460845947,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0030381210384243,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.58060359954834,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.022253040549985,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 1,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9131,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138991,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8243,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3805,
+            "changed_pixels": 30
+          },
+          "join_hi": {
+            "lap": 1.9985151290893555,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0247132091365996,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.5910708904266357,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0263994425500953,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 2,
+          "iou": 0.9998904829701019,
+          "disagreement": 1,
+          "union": 9131,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 139024,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8235,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3747,
+            "changed_pixels": 30
+          },
+          "join_hi": {
+            "lap": 2.006761074066162,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.028941212525995,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.5195939540863037,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9980853242888131,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 3,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9130,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 139026,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8233,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3746,
+            "changed_pixels": 33
+          },
+          "join_hi": {
+            "lap": 2.062488555908203,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.057514769925823,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.52069091796875,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9985198639695299,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 4,
+          "iou": 0.9998904229673461,
+          "disagreement": 1,
+          "union": 9126,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 139076,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8223,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3799,
+            "changed_pixels": 16
+          },
+          "join_hi": {
+            "lap": 1.9628651142120361,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0064341175155365,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.471719980239868,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9791210341761067,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 5,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9126,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 139056,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8227,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3782,
+            "changed_pixels": 24
+          },
+          "join_hi": {
+            "lap": 2.0860581398010254,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0695997742359145,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.468122720718384,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.977696053801698,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 6,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9122,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 139052,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8223,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3764,
+            "changed_pixels": 24
+          },
+          "join_hi": {
+            "lap": 1.9596545696258545,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0047879516206195,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.4699628353118896,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9784249773521809,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 7,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9123,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 139043,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8225,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3794,
+            "changed_pixels": 36
+          },
+          "join_hi": {
+            "lap": 1.9339019060134888,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9915836009554999,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.502626895904541,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9913641731524933,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 8,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9129,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 139021,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8226,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3816,
+            "changed_pixels": 25
+          },
+          "join_hi": {
+            "lap": 2.049994945526123,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0511088301348357,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.5656051635742188,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.016311718612465,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 9,
+          "iou": 0.9998904709748083,
+          "disagreement": 1,
+          "union": 9130,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138966,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8234,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3740,
+            "changed_pixels": 17
+          },
+          "join_hi": {
+            "lap": 1.914175033569336,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.98146889805721,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.4807279109954834,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9826893406783541,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 10,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9124,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138903,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8232,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3797,
+            "changed_pixels": 24
+          },
+          "join_hi": {
+            "lap": 1.97486412525177,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0125864577855817,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.456448554992676,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9730715731526444,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 11,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9121,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138929,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8225,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3670,
+            "changed_pixels": 43
+          },
+          "join_hi": {
+            "lap": 2.0251762866973877,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0383833785409575,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.499680995941162,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9901972154704816,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 12,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9117,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138843,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8225,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3825,
+            "changed_pixels": 37
+          },
+          "join_hi": {
+            "lap": 2.069675922393799,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.061200000660129,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.5697739124298096,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0179630827327286,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 13,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9110,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138800,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8218,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3760,
+            "changed_pixels": 41
+          },
+          "join_hi": {
+            "lap": 2.0212464332580566,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0363683961819856,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.639756202697754,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0456851276928993,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 14,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9106,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138739,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8214,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3801,
+            "changed_pixels": 40
+          },
+          "join_hi": {
+            "lap": 2.041045904159546,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0465203230157427,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.710517168045044,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0737156287707013,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 15,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9099,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138716,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8207,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3784,
+            "changed_pixels": 30
+          },
+          "join_hi": {
+            "lap": 1.9719717502593994,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0111034293024252,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.704070806503296,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0711620352285975,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 16,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9104,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138659,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8212,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3735,
+            "changed_pixels": 29
+          },
+          "join_hi": {
+            "lap": 1.9613924026489258,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0056790033960576,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.7172114849090576,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0763674447140104,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 17,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9103,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138645,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8211,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3760,
+            "changed_pixels": 48
+          },
+          "join_hi": {
+            "lap": 1.9406994581222534,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9950689593269522,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.743210554122925,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0866664412588485,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 18,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9092,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138619,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8203,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3887,
+            "changed_pixels": 24
+          },
+          "join_hi": {
+            "lap": 1.961923599243164,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0059513676923502,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.69832706451416,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0688867699714475,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 19,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9096,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138640,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8204,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3741,
+            "changed_pixels": 21
+          },
+          "join_hi": {
+            "lap": 1.9589968919754028,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0044507357717314,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.6949164867401123,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0675357397317924,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 20,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9101,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138653,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8206,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3715,
+            "changed_pixels": 21
+          },
+          "join_hi": {
+            "lap": 1.944496512413025,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9970158506118508,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.7228219509124756,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0785899154305125,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 21,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9109,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138668,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8214,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3821,
+            "changed_pixels": 16
+          },
+          "join_hi": {
+            "lap": 1.9516717195510864,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.000694846795389,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.729194402694702,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0811142311414879,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 22,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9108,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138751,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8212,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3819,
+            "changed_pixels": 29
+          },
+          "join_hi": {
+            "lap": 1.969612956047058,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0098939875764963,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.7010154724121094,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0699517274675923,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 23,
+          "iou": 0.9998902546093064,
+          "disagreement": 1,
+          "union": 9112,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138808,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8220,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3674,
+            "changed_pixels": 32
+          },
+          "join_hi": {
+            "lap": 2.024451971054077,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0380119949089393,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.6700446605682373,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.057683277333972,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 24,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9120,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138827,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8225,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3862,
+            "changed_pixels": 29
+          },
+          "join_hi": {
+            "lap": 1.9251445531845093,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9870933796955718,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.5953664779663086,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.02810105120636,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 25,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9118,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138936,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8226,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3707,
+            "changed_pixels": 22
+          },
+          "join_hi": {
+            "lap": 1.9281346797943115,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9886265290770585,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.5772545337677,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.020926377021398,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 26,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9131,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138941,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8239,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3742,
+            "changed_pixels": 30
+          },
+          "join_hi": {
+            "lap": 1.9454516172409058,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.997505568462366,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.5342979431152344,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0039100071249019,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 27,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9124,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 139005,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8230,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3772,
+            "changed_pixels": 27
+          },
+          "join_hi": {
+            "lap": 1.896164059638977,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9722340002937574,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.4951374530792236,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9883973844130116,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 28,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9132,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138987,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8236,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3823,
+            "changed_pixels": 28
+          },
+          "join_hi": {
+            "lap": 1.8957360982894897,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9720145685559454,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.45965838432312,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9743430810251699,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 29,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9128,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 139002,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8231,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3763,
+            "changed_pixels": 20
+          },
+          "join_hi": {
+            "lap": 1.9285701513290405,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9888498115668154,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.50314998626709,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9915713846411898,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 30,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9129,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 139054,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8226,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3828,
+            "changed_pixels": 27
+          },
+          "join_hi": {
+            "lap": 1.943223237991333,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9963629953495753,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.55645751953125,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.012688067564923,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 31,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9126,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 139026,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8227,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3775,
+            "changed_pixels": 29
+          },
+          "join_hi": {
+            "lap": 1.9270046949386597,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9880471437169694,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.4274964332580566,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9616027855872982,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 32,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9120,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 139029,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8223,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3745,
+            "changed_pixels": 31
+          },
+          "join_hi": {
+            "lap": 1.899046778678894,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9737120778101275,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.405975580215454,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9530777422749971,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 33,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9124,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 139018,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8223,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3734,
+            "changed_pixels": 34
+          },
+          "join_hi": {
+            "lap": 2.010242223739624,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0307261277370212,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.4629569053649902,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9756497222950495,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 34,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9126,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138961,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8227,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3706,
+            "changed_pixels": 30
+          },
+          "join_hi": {
+            "lap": 1.9289097785949707,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9890239511269898,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.4959161281585693,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9887058405306427,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 35,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9121,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138897,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8226,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3807,
+            "changed_pixels": 30
+          },
+          "join_hi": {
+            "lap": 1.9826421737670898,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0165745532165056,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.4469070434570312,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9692918995985726,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 36,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9119,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138858,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8227,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3707,
+            "changed_pixels": 28
+          },
+          "join_hi": {
+            "lap": 1.9174671173095703,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9831568721161,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.4477379322052,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9696210390872267,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 37,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9115,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138841,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8219,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3848,
+            "changed_pixels": 44
+          },
+          "join_hi": {
+            "lap": 1.8840144872665405,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9660044616156741,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.435640335083008,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9648288247991919,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 38,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9115,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138736,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8222,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3730,
+            "changed_pixels": 22
+          },
+          "join_hi": {
+            "lap": 1.8878930807113647,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9679931610645459,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.4753003120422363,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9805393089827408,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 39,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9111,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138686,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8217,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3725,
+            "changed_pixels": 20
+          },
+          "join_hi": {
+            "lap": 1.9088802337646484,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9787540568130162,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.594684362411499,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.027830845158429,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 40,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9108,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138656,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8214,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3821,
+            "changed_pixels": 32
+          },
+          "join_hi": {
+            "lap": 1.9448686838150024,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9972066767637865,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.6171035766601562,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.036711755785866,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 41,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9101,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138627,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8209,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3769,
+            "changed_pixels": 27
+          },
+          "join_hi": {
+            "lap": 1.9461127519607544,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9978445568796098,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.639734983444214,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.045676722122027,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 42,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9103,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138611,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8210,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3745,
+            "changed_pixels": 28
+          },
+          "join_hi": {
+            "lap": 2.0564939975738525,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0544411363972401,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.650377035140991,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0498923520260637,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 43,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9096,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138591,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8207,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3728,
+            "changed_pixels": 28
+          },
+          "join_hi": {
+            "lap": 1.9569791555404663,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0034161670825377,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.72402286529541,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0790656329640422,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 44,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9095,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138573,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8199,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3715,
+            "changed_pixels": 21
+          },
+          "join_hi": {
+            "lap": 1.9608160257339478,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.005383473465049,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.679987668991089,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0616219956223032,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 45,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9097,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138604,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8201,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3691,
+            "changed_pixels": 24
+          },
+          "join_hi": {
+            "lap": 1.9516555070877075,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0006865340610318,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.7415802478790283,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.086020628970924,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 46,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9097,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138623,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8201,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3723,
+            "changed_pixels": 20
+          },
+          "join_hi": {
+            "lap": 1.9275336265563965,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9883183466753739,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.6968932151794434,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0683187800475547,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 47,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9104,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138679,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8209,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3886,
+            "changed_pixels": 30
+          },
+          "join_hi": {
+            "lap": 2.0726099014282227,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0627043610865992,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.706538677215576,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0721396314544396,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 48,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9105,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138765,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8209,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3716,
+            "changed_pixels": 31
+          },
+          "join_hi": {
+            "lap": 1.9103683233261108,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9795170558055251,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.6651394367218018,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0557401737932055,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 49,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9112,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138807,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8220,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3689,
+            "changed_pixels": 29
+          },
+          "join_hi": {
+            "lap": 1.9288538694381714,
+            "r3_ratio": 1.0,
+            "s41_ratio": 0.9889952844180667,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.642321825027466,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0467014462115243,
+            "r3_max_RGBA": 0
+          }
+        },
+        {
+          "skin": "back",
+          "frame": 50,
+          "iou": 1.0,
+          "disagreement": 0,
+          "union": 9120,
+          "shipped_vs_fresh_RGBA": 0,
+          "r3_hi": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 138847,
+            "changed_pixels": 0
+          },
+          "r3_delivery": {
+            "max_RGBA": 0,
+            "max_RGB": 0,
+            "max_alpha": 0,
+            "pixels": 8225,
+            "changed_pixels": 0
+          },
+          "stock_interior": {
+            "max_RGBA": 1,
+            "max_RGB": 1,
+            "max_alpha": 0,
+            "pixels": 3757,
+            "changed_pixels": 29
+          },
+          "join_hi": {
+            "lap": 1.966191053390503,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0081394505197017,
+            "r3_max_RGBA": 0
+          },
+          "join_delivery": {
+            "lap": 2.60115909576416,
+            "r3_ratio": 1.0,
+            "s41_ratio": 1.0303956776099015,
+            "r3_max_RGBA": 0
+          }
+        }
+      ],
+      "min_iou": 0.9998902546093064,
+      "max_disagreement": 1,
+      "nonzero_frames": [
+        2,
+        4,
+        9,
+        23
+      ],
+      "r3_hi_RGBA_max": 0,
+      "r3_delivery_RGBA_max": 0,
+      "stock_interior_RGBA_max": 1,
+      "stock_interior_min_mask_pixels": 3670,
+      "join_r3_RGBA_max": 0,
+      "join_hi_s41_ratio_range": [
+        0.9660044616156741,
+        1.0695997742359145
+      ],
+      "join_delivery_s41_ratio_range": [
+        0.9530777422749971,
+        1.0866664412588485
+      ],
+      "shipped_vs_fresh_RGBA_max": 0
+    }
+  },
+  "md5_after": "57e08ebb21b6fb83c622c5e2b8c37ee1"
+}

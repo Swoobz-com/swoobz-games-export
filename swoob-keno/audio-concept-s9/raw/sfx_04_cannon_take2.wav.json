@@ -1,0 +1,46 @@
+{
+ "id": "sfx_04_cannon",
+ "take": 2,
+ "endpoint": "fal-ai/elevenlabs/sound-effects/v2",
+ "request_id": "01a0d83f-b080-7c91-b2f9-918d0f7aecc0",
+ "utc": "2026-09-25T11:07:31.936067Z",
+ "payload": {
+  "text": "A small cartoon pirate cannon firing once: one short, deep, round low thump with a fast attack and a very fast decay, gone within a third of a second, followed by a tiny wooden-carriage recoil click. Warm and soft, pleasant on repetition. Strong low end, no hiss, no roar, no sustained blast, no rumble tail, no metallic ring, no explosion, no echo, no whistle. Dry and close, silence after.",
+  "duration_seconds": 1.0,
+  "prompt_influence": 0.75,
+  "loop": false,
+  "output_format": "pcm_48000"
+ },
+ "payload_sha256": "9c7ae65b9b5cefe4",
+ "retake_reason": "take1: 0% energy below 200 Hz (no low thump), body within -6 dB of peak until 350 ms (> 340 ms cadence), starts mid-sound (first sample 0.58)",
+ "wall_s": 4.4,
+ "result_headers": {
+  "x-fal-request-id": "01a0d83f-b080-7c91-b2f9-918d0f7aecc0",
+  "x-fal-billable-units": "1",
+  "x-fal-served-from": "30805d16-ef46-4ad4-a926-f5a8c579a795"
+ },
+ "status_body": {
+  "status": "COMPLETED",
+  "request_id": "01a0d83f-b080-7c91-b2f9-918d0f7aecc0",
+  "response_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d83f-b080-7c91-b2f9-918d0f7aecc0",
+  "status_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d83f-b080-7c91-b2f9-918d0f7aecc0/status",
+  "cancel_url": "https://queue.fal.run/fal-ai/elevenlabs/requests/01a0d83f-b080-7c91-b2f9-918d0f7aecc0/cancel",
+  "logs": null,
+  "metrics": {
+   "inference_time": 3.5959999561309814
+  }
+ },
+ "cost_pro_rata_usd": 0.002,
+ "cost_worst_usd": 0.002,
+ "status": "ok",
+ "file": "sfx_04_cannon_take2.wav",
+ "bytes": 192044,
+ "audio": {
+  "url": "https://v3b.fal.media/files/b/0aabd565/SYWFJtHvCQ3_vmVd62D5B_sound_effect.wav",
+  "content_type": "audio/L16; rate=48000; channels=2",
+  "file_name": "sound_effect.wav",
+  "file_size": 192044
+ },
+ "billable_units": 1.0,
+ "billed_usd": 0.002
+}

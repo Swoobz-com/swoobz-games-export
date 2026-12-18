@@ -1,0 +1,848 @@
+{
+ "checks": [
+  {
+   "name": "backup optimization/_xlplay-r19-backup.js md5 == ade7362d (unchanged, not overwritten)",
+   "ok": true,
+   "detail": "ade7362d8b37447756d702e7128b9265"
+  },
+  {
+   "name": "js/xlplay.js: code token stream (comments stripped, whitespace collapsed) identical to ade7362d = COMMENTS ONLY",
+   "ok": true,
+   "detail": {
+    "nowLen": 144524,
+    "r19Len": 144524,
+    "md5Now": "546b89d6c02bd12c95f62058bf3257a5"
+   }
+  },
+  {
+   "name": "js/xlplay.js: every changed diff line is a block-comment continuation line (\" * ...\")",
+   "ok": true,
+   "detail": {
+    "changedLines": 28,
+    "nonCommentLines": []
+   }
+  },
+  {
+   "name": "grep \"0 evictions\" in js/xlplay.js == 0 (item 1 must-fail, text part)",
+   "ok": true,
+   "detail": 0
+  },
+  {
+   "name": "js/xlplay.js budget comment cites VERDICT.txt:169-199 and keeps 12 MiB",
+   "ok": true
+  },
+  {
+   "name": "gate diff dispagree-dc59b94b-r20: every removed/changed line sits in a hunk whose replacement cites R20-1..3 or an item/MINOR number",
+   "ok": true,
+   "detail": {
+    "removedOrChanged": 26,
+    "uncited": []
+   }
+  },
+  {
+   "name": "gate diff s44-4eee80f1-r20: every removed/changed line sits in a hunk whose replacement cites R20-1..3 or an item/MINOR number",
+   "ok": true,
+   "detail": {
+    "removedOrChanged": 7,
+    "uncited": []
+   }
+  },
+  {
+   "name": "R20-3: the two phone-body lines (vacuity guard + harness-vs-harness LSB) are removed; records-on-phone (:852) and page errors (:855) kept",
+   "ok": true,
+   "detail": {
+    "goneA": true,
+    "goneB": true,
+    "kept852": true,
+    "kept855": true
+   }
+  },
+  {
+   "name": "R20-3: named row \"phone-body pixel: permanent documented N-A (R20-3)\" is written",
+   "ok": true
+  },
+  {
+   "name": "MINOR 1: wholeToken(\"window.SwoobahXLPlay.__castS41().dispCache.off\") == \"dispCache.off\" (never \"off\")",
+   "ok": true
+  },
+  {
+   "name": "MINOR 1: wholeToken(\"window.SwoobahXLPlay.__castS41\") == \"__castS41\"",
+   "ok": true
+  },
+  {
+   "name": "whole-token grep changes the zero/non-zero class of NO symbol except dispCache.off (the MINOR 1 target)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "item 4: BOARD_XL_READY and pelletsReady are NOT xlplay-owned wait symbols (expiry = INVALID, never N-A)",
+   "ok": true,
+   "detail": [
+    "__artReady",
+    "__warmReady",
+    "__castS41",
+    "fillQueued",
+    "building",
+    "roundRunning",
+    "warmComplete"
+   ]
+  },
+  {
+   "name": "item 4: every xlplay-owned wait symbol greps > 0 on r20 (so its expiry on r20 is INVALID)",
+   "ok": true,
+   "detail": [
+    "__artReady:3",
+    "__warmReady:1",
+    "__castS41:1",
+    "fillQueued:3",
+    "building:35",
+    "roundRunning:13",
+    "warmComplete:1"
+   ]
+  },
+  {
+   "name": "item 4: waitforeign symbol window.__s45WaitForeign is not xlplay-owned (its expiry is INVALID)",
+   "ok": true,
+   "detail": "__s45WaitForeign"
+  },
+  {
+   "name": "item 4: boundedWait N-A rule requires xlplayOwned && grep 0",
+   "ok": true
+  },
+  {
+   "name": "item 4: page.goto is bounded on all three dispagree paths (0 bare page.goto left; 3 await boundedGoto call sites)",
+   "ok": true,
+   "detail": 3
+  },
+  {
+   "name": "item 4: S44 page.goto bounded with a named INVALID row, and its N-A rule requires xlplayOwned && whole-token grep 0",
+   "ok": true
+  },
+  {
+   "name": "MINOR 6 parser: merged --disable-features with all four flags -> ok",
+   "ok": true
+  },
+  {
+   "name": "MINOR 6 parser: a later --disable-features without CalculateNativeWinOcclusion -> NOT ok (last wins)",
+   "ok": true
+  },
+  {
+   "name": "MINOR 6 parser: missing --disable-renderer-backgrounding -> NOT ok",
+   "ok": true
+  },
+  {
+   "name": "MINOR 6 parser: null command line (read-back failed) -> NOT ok",
+   "ok": true
+  },
+  {
+   "name": "ITEM 6: HEAD_LF_MD5 in dispagree == 18650781923c1e7ad875167239c99625",
+   "ok": true
+  },
+  {
+   "name": "ITEM 6: pair N-A only with served md5 18650781 on s41; r20 served md5 keeps the gate (rect mismatch -> INVALID)",
+   "ok": true
+  },
+  {
+   "name": "ITEM 6: the r20 rect-mismatch INVALID line is guarded only by !pairNA (same text as dc59b94b otherwise)",
+   "ok": true
+  },
+  {
+   "name": "ITEM 6: headPairNA reads servedMd5G (set from the HTTP-fetched served bytes), never a harness boolean",
+   "ok": true
+  },
+  {
+   "name": "ITEM 2 (placement ESCALATED): the one-shot key sits AFTER the harness warm + warm-drain and BEFORE startRound in the cached load; the read-only pre-warm census sits BEFORE the harness warm",
+   "ok": true,
+   "detail": {
+    "iPre": 55542,
+    "iWarm": 55741,
+    "iDrain": 56870,
+    "iKey": 56933,
+    "iRound": 65188
+   }
+  },
+  {
+   "name": "ITEM 2: demandwarm FIRED line text present",
+   "ok": true
+  },
+  {
+   "name": "ADDENDUM R2: demandwarm has THREE applies (warm, drain, cap) and the cap apply targets the unique record-cap anchor",
+   "ok": true
+  },
+  {
+   "name": "ADDENDUM R3/(6): key row prints recordsStarted, oneShotQueued, lateBytes, fillQueued before AND after the key",
+   "ok": true
+  },
+  {
+   "name": "ADDENDUM (4): expected readings coded - demandwarm FIRED needs recordsStarted >= 3 AND demandSync rise >= 1; uncontrolled expects 2/2 and 0 -> 0",
+   "ok": true
+  },
+  {
+   "name": "ADDENDUM (5): the pre-warm census gates nothing (no failures.push in its line)",
+   "ok": true
+  },
+  {
+   "name": "ADDENDUM: product file still 546b89d6 and the three demandwarm applies all resolve on it (served source builds)",
+   "ok": true,
+   "detail": "546b89d6c02bd12c95f62058bf3257a5"
+  },
+  {
+   "name": "ITEM 3: walkinpaint FIRED line present and the old RED line kept",
+   "ok": true
+  },
+  {
+   "name": "MINOR 2: 12-key arm null per-draw source -> INVALID",
+   "ok": true
+  },
+  {
+   "name": "MINOR 3: twoghost premise asserted (same width -> INVALID)",
+   "ok": true
+  },
+  {
+   "name": "MINOR 7: no \"GREEN-with-N-A\" token left in either probe",
+   "ok": true
+  },
+  {
+   "name": "MINOR 10: S44 reads typeof rows[0] only behind a rows.length guard",
+   "ok": true
+  },
+  {
+   "name": "ITEM 4: artnever served on all three paths (cached load via SERVED_KINDS, phone census, phone-rim)",
+   "ok": true
+  },
+  {
+   "name": "every served-mutation anchor greps exactly 1 on the r20 product (comment-only edits moved none)",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "analyzer (synthetic): HEAD 50 s arm with 331 strips -> item-1 must-fail FIRED (unsaturated, never delta-valid)",
+   "ok": true
+  },
+  {
+   "name": "analyzer (synthetic): r20 23.99 MiB MEASURED -> PROJECTED 71.97 <= 72.0 GREEN with cA4 budgetup 34.2 MiB -> 102.6 > 72.0 FIRED",
+   "ok": true
+  },
+  {
+   "name": "analyzer (synthetic): every A4 row prints MEASURED and PROJECTED labelled",
+   "ok": true
+  },
+  {
+   "name": "analyzer (synthetic): DELTA row valid only on the saturated HEAD arm (364 strips / 22730460 B)",
+   "ok": true
+  },
+  {
+   "name": "analyzer (synthetic): A7 must-fail 2 of 5 over 4.0 -> FIRED; the LOADED fixed arm makes the 5-arm sample NOT REACHED (never GREEN)",
+   "ok": true
+  },
+  {
+   "name": "analyzer (synthetic): budgetup at 23.9 MiB (71.7 <= 72) -> cA4 DID NOT FIRE -> A4 INVALID (never GREEN)",
+   "ok": true
+  },
+  {
+   "name": "analyzer (synthetic): A7 must-fail 0 of 5 over -> DID NOT FIRE -> A7 INVALID + escalation (E2)",
+   "ok": true
+  },
+  {
+   "name": "analyzer (synthetic): FLAGGED list carries every INVALID / NOT REACHED clause",
+   "ok": true
+  },
+  {
+   "name": "analyzer on the ROUND-19 rows: HEAD 50 s arms (331 strips) are never delta-valid and no r19 arm passes U3 without a last-30-s window",
+   "ok": true
+  },
+  {
+   "name": "node --check tools/s45/_probe-dispagree.mjs",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "node --check tools/s41/_probe-s44.mjs",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "node --check output/perf-s45-20260913/round20/build/a1c-r20.mjs",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "node --check output/perf-s45-20260913/round20/build/a2c-r20.mjs",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "node --check output/perf-s45-20260913/round20/build/a3c-r20.mjs",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "node --check output/perf-s45-20260913/round20/build/a4c-r20.mjs",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "node --check output/perf-s45-20260913/round20/build/a5c-r20.mjs",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "node --check output/perf-s45-20260913/round20/build/a6c-r20.mjs",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "node --check output/perf-s45-20260913/round20/build/a7c-r20.mjs",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "node --check output/perf-s45-20260913/round20/build/lib-r20.mjs",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "node --check output/perf-s45-20260913/round20/build/la-run-r20.mjs",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "node --check output/perf-s45-20260913/round20/build/gates-r20.mjs",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "node --check output/perf-s45-20260913/round20/build/analyze-la-r20.mjs",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "node --check output/perf-s45-20260913/round20/build/selfcheck-r20.mjs",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "dispagree-dc59b94b-r20": {
+  "hunks": 47,
+  "removedOrChangedLines": 26,
+  "removed": [
+   {
+    "hunk": "@@ -195 +230 @@ if (PORT < 5200) throw new Error('port must be >= 5200 (dev-server hygiene)');",
+    "removed": "if (CONTROL && !['rounding', 'shotsync', 'demandstick', 'strip', 'nomask', 'rimnomask', 'noservice', 'brokenwarm', 'lateshift', 'walkinpaint', 'demandwarm', 'twoghost', 'directnooff'].includes(CONTROL)) throw new Error('",
+    "cited": true,
+    "citation": "ITEM 4"
+   },
+   {
+    "hunk": "@@ -206,2 +307,3 @@ const md5 = (b) => createHash('md5').update(b).digest('hex');",
+    "removed": "* blitted blank. It separately shifts late-fill pixels so the late population in the compulsory",
+    "cited": true,
+    "citation": "item 5"
+   },
+   {
+    "hunk": "@@ -206,2 +307,3 @@ const md5 = (b) => createHash('md5').update(b).digest('hex');",
+    "removed": "* three-leg coverage conjunction is also product-backed. No shipped URL switch exists. */",
+    "cited": true,
+    "citation": "item 5"
+   },
+   {
+    "hunk": "@@ -307 +417,5 @@ function sourceCount(path) {",
+    "removed": "const leaf = (path.match(/[A-Za-z_$][A-Za-z0-9_$]*$/) || [''])[0];",
+    "cited": true,
+    "citation": "item 8"
+   },
+   {
+    "hunk": "@@ -309 +423,13 @@ function sourceCount(path) {",
+    "removed": "return src.split(leaf).length - 1;",
+    "cited": true,
+    "citation": "ITEM 8"
+   },
+   {
+    "hunk": "@@ -378,2 +510,2 @@ async function boundedWait(page, expr, ms, cast, clause, symbols) {",
+    "removed": "const syms = (symbols || []).map((p) => ({ path: p, grep: sourceCount(p) }));",
+    "cited": true,
+    "citation": "ITEM 4"
+   },
+   {
+    "hunk": "@@ -378,2 +510,2 @@ async function boundedWait(page, expr, ms, cast, clause, symbols) {",
+    "removed": "const absent = syms.length > 0 && syms.every((q) => q.grep === 0);",
+    "cited": true,
+    "citation": "ITEM 4"
+   },
+   {
+    "hunk": "@@ -501 +664 @@ async function openBoard(cast, viewportTag, query, kinds, held) {",
+    "removed": "await page.goto('http://127.0.0.1:' + PORT + '/boardxl.html?cast=' + cast + '&drawn=on' + query, { waitUntil: 'load' });",
+    "cited": true,
+    "citation": "ITEM 4"
+   },
+   {
+    "hunk": "@@ -527 +691,2 @@ try {",
+    "removed": "if (!A) { report.casts[cast] = { status: 'INVALID wait expired (cached load)' }; continue; }",
+    "cited": true,
+    "citation": "ITEM 4"
+   },
+   {
+    "hunk": "@@ -743,2 +989,12 @@ try {",
+    "removed": "if (!sameKey) report.failures.push(`INVALID: ${cast} ${key}: the cached and direct loads painted a different figure/clip/frame/rect (U8: never skipped)`);",
+    "cited": true,
+    "citation": "ITEM 6"
+   },
+   {
+    "hunk": "@@ -743,2 +989,12 @@ try {",
+    "removed": "if (dd.max >= S38_MAX_DELTA_FLOOR) report.failures.push(cast + ' ' + key + ': max |delta| ' + dd.max + ' over ' + dd.px + ' px (floor ' + S38_MAX_DELTA_FLOOR + '), bbox ' + JSON.stringify(dd.bbox));",
+    "cited": true,
+    "citation": "ITEM 6"
+   },
+   {
+    "hunk": "@@ -798,4 +1055,9 @@ try {",
+    "removed": "* U5: this is NOT R1 (retired). It compares the product body draw with the harness kernel at",
+    "cited": true,
+    "citation": "R20-3"
+   },
+   {
+    "hunk": "@@ -798,4 +1055,9 @@ try {",
+    "removed": "* offset 0 on the same canvas class; it stays a gate (add-only), and since round 19 it runs on",
+    "cited": true,
+    "citation": "R20-3"
+   },
+   {
+    "hunk": "@@ -798,4 +1055,9 @@ try {",
+    "removed": "* HEAD too (U7), with widths printed per key. */",
+    "cited": true,
+    "citation": "R20-3"
+   },
+   {
+    "hunk": "@@ -798,4 +1055,9 @@ try {",
+    "removed": "if (CASTS.includes('s41') && (!CONTROL || CONTROL === 'nomask' || CONTROL === 'lateshift' || CONTROL === 'rimnomask')) {",
+    "cited": true,
+    "citation": "R20-3"
+   },
+   {
+    "hunk": "@@ -808,2 +1073,2 @@ try {",
+    "removed": "await page.goto('http://127.0.0.1:' + PORT + '/boardxl.html?cast=s41&drawn=on', { waitUntil: 'load' });",
+    "cited": true,
+    "citation": "ITEM 4"
+   },
+   {
+    "hunk": "@@ -808,2 +1073,2 @@ try {",
+    "removed": "const ok = await boundedWait(page, 'window.BOARD_XL_READY === true', 60000, 's41', 'phone-body board-ready', ['BOARD_XL_READY'])",
+    "cited": true,
+    "citation": "ITEM 4"
+   },
+   {
+    "hunk": "@@ -850,2 +1115,2 @@ try {",
+    "removed": "if (!phone.cells.length) report.failures.push('phone arm: no ghost body cell was measured - the arm is vacuous');",
+    "cited": true,
+    "citation": "R20-3"
+   },
+   {
+    "hunk": "@@ -850,2 +1115,2 @@ try {",
+    "removed": "if (worst > PHONE_LSB_MAX) report.failures.push('phone arm: screen-context body resample vs the kernel max |delta| ' + worst + ' (stated bound ' + PHONE_LSB_MAX + ')');",
+    "cited": true,
+    "citation": "R20-3"
+   },
+   {
+    "hunk": "@@ -862 +1131 @@ try {",
+    "removed": "if (CASTS.includes('s41') && (!CONTROL || CONTROL === 'nomask' || CONTROL === 'lateshift' || CONTROL === 'rimnomask')) {",
+    "cited": true,
+    "citation": "ITEM 4"
+   },
+   {
+    "hunk": "@@ -875,2 +1147,2 @@ try {",
+    "removed": "await page.goto('http://127.0.0.1:' + PORT + '/boardxl.html?cast=s41&drawn=on', { waitUntil: 'load' });",
+    "cited": true,
+    "citation": "ITEM 4"
+   },
+   {
+    "hunk": "@@ -875,2 +1147,2 @@ try {",
+    "removed": "const ok = await boundedWait(page, 'window.BOARD_XL_READY === true', 60000, 's41', 'phone-rim board-ready', ['BOARD_XL_READY'])",
+    "cited": true,
+    "citation": "ITEM 4"
+   },
+   {
+    "hunk": "@@ -937 +1211,24 @@ try {",
+    "removed": "report.verdict = report.failures.length ? 'RED' : (report.absences.length ? 'GREEN-with-N-A' : 'GREEN');",
+    "cited": true,
+    "citation": "ITEM 6"
+   },
+   {
+    "hunk": "@@ -1057 +1356,2 @@ async function recordKeyArm(cast) {",
+    "removed": "if (invalidKeys) report.failures.push(`INVALID: record-key arm ${invalidKeys} key(s) differ in width/frame/rect between the loads (U8: never skipped)`);",
+    "cited": true,
+    "citation": "ITEM 6"
+   },
+   {
+    "hunk": "@@ -1064 +1364,2 @@ async function recordKeyArm(cast) {",
+    "removed": "if (redKeys > 0) report.failures.push(`record-key arm: ${redKeys} key(s) with max |delta| >= ${S38_MAX_DELTA_FLOOR} between the cached and the direct load`);",
+    "cited": true,
+    "citation": "ITEM 6"
+   },
+   {
+    "hunk": "@@ -1080 +1381,2 @@ async function recordKeyArm(cast) {",
+    "removed": "else if (t.g0.src === t.g2.src) report.failures.push('ITEM 6: two ghosts of one figure drawn by ' + (t.g0.w !== t.g2.w ? 'different widths' : 'the same width') + ' report the SAME source ' + t.g0.src + ' - the per-draw s",
+    "cited": true,
+    "citation": "ITEM 8"
+   }
+  ]
+ },
+ "s44-4eee80f1-r20": {
+  "hunks": 10,
+  "removedOrChangedLines": 7,
+  "removed": [
+   {
+    "hunk": "@@ -80,2 +139,2 @@ const boundedWait = async (expr, ms, clause, syms) => {",
+    "removed": "const rows = (syms || []).map((q) => ({ symbol: q, grep: src.split(q).length - 1 }));",
+    "cited": true,
+    "citation": "ITEM 4"
+   },
+   {
+    "hunk": "@@ -80,2 +139,2 @@ const boundedWait = async (expr, ms, clause, syms) => {",
+    "removed": "const absentAll = rows.length > 0 && rows.every((q) => q.grep === 0);",
+    "cited": true,
+    "citation": "ITEM 4"
+   },
+   {
+    "hunk": "@@ -102 +161,3 @@ if(CONTROL==='noservice'){",
+    "removed": "await page.goto(`http://127.0.0.1:${PORT}/boardxl.html?cast=s41&drawn=on`, { waitUntil: 'load' });",
+    "cited": true,
+    "citation": "ITEM 4"
+   },
+   {
+    "hunk": "@@ -290 +354,2 @@ for (const G of [0, 1]) {",
+    "removed": "if (!perDrawSourceGrep) naRow(`B ${fig} idle: late-or-record service guard`,'displayServed',typeof rows[0].displayServed);",
+    "cited": true,
+    "citation": "MINOR 10"
+   },
+   {
+    "hunk": "@@ -318 +383,2 @@ for (const G of [0, 1]) {",
+    "removed": "if (!perDrawSourceGrep) naRow(`C ${fig} move: late-or-record service guard`,'displayServed',typeof rows[0].displayServed);",
+    "cited": true,
+    "citation": "MINOR 10"
+   },
+   {
+    "hunk": "@@ -606,2 +672,7 @@ console.log(`S44 checks scored ${results.checks.length}, named N-A rows ${naRows",
+    "removed": "console.log(fails ? `RED - ${fails} failure(s)` : (naRows.length ? 'GREEN-with-N-A' : 'GREEN') + ' - S44 engine evidence complete', '· pageerrors', errs.length);",
+    "cited": true,
+    "citation": "ITEM 8"
+   },
+   {
+    "hunk": "@@ -606,2 +672,7 @@ console.log(`S44 checks scored ${results.checks.length}, named N-A rows ${naRows",
+    "removed": "await browser.close();",
+    "cited": true,
+    "citation": "ITEM 8"
+   }
+  ]
+ },
+ "grepTable": [
+  {
+   "symbol": "__castS41",
+   "r20Old": 1,
+   "r20Whole": 1,
+   "headOld": 1,
+   "headWhole": 1
+  },
+  {
+   "symbol": "__s41DispWarm",
+   "r20Old": 4,
+   "r20Whole": 4,
+   "headOld": 2,
+   "headWhole": 2
+  },
+  {
+   "symbol": "dispCache.off",
+   "r20Old": 159,
+   "r20Whole": 0,
+   "headOld": 121,
+   "headWhole": 0
+  },
+  {
+   "symbol": "__s41Drawn",
+   "r20Old": 2,
+   "r20Whole": 2,
+   "headOld": 2,
+   "headWhole": 2
+  },
+  {
+   "symbol": "__sheets",
+   "r20Old": 7,
+   "r20Whole": 7,
+   "headOld": 3,
+   "headWhole": 3
+  },
+  {
+   "symbol": "dispLate",
+   "r20Old": 3,
+   "r20Whole": 3,
+   "headOld": 0,
+   "headWhole": 0
+  },
+  {
+   "symbol": "recordByteWalkItersInPaint",
+   "r20Old": 2,
+   "r20Whole": 2,
+   "headOld": 0,
+   "headWhole": 0
+  },
+  {
+   "symbol": "displaySource",
+   "r20Old": 1,
+   "r20Whole": 1,
+   "headOld": 0,
+   "headWhole": 0
+  },
+  {
+   "symbol": "rimCells",
+   "r20Old": 17,
+   "r20Whole": 14,
+   "headOld": 0,
+   "headWhole": 0
+  },
+  {
+   "symbol": "s41DispWants",
+   "r20Old": 7,
+   "r20Whole": 7,
+   "headOld": 3,
+   "headWhole": 3
+  },
+  {
+   "symbol": "residentCells",
+   "r20Old": 1,
+   "r20Whole": 1,
+   "headOld": 0,
+   "headWhole": 0
+  },
+  {
+   "symbol": "demandFailed",
+   "r20Old": 1,
+   "r20Whole": 1,
+   "headOld": 0,
+   "headWhole": 0
+  },
+  {
+   "symbol": "demandMsMax",
+   "r20Old": 2,
+   "r20Whole": 2,
+   "headOld": 0,
+   "headWhole": 0
+  },
+  {
+   "symbol": "syncBuilds",
+   "r20Old": 12,
+   "r20Whole": 12,
+   "headOld": 4,
+   "headWhole": 4
+  },
+  {
+   "symbol": "inBlit",
+   "r20Old": 2,
+   "r20Whole": 2,
+   "headOld": 0,
+   "headWhole": 0
+  },
+  {
+   "symbol": "inDemandBuild",
+   "r20Old": 2,
+   "r20Whole": 2,
+   "headOld": 0,
+   "headWhole": 0
+  },
+  {
+   "symbol": "demandSync",
+   "r20Old": 4,
+   "r20Whole": 4,
+   "headOld": 0,
+   "headWhole": 0
+  },
+  {
+   "symbol": "decodeDead",
+   "r20Old": 1,
+   "r20Whole": 1,
+   "headOld": 0,
+   "headWhole": 0
+  },
+  {
+   "symbol": "scratchBlits",
+   "r20Old": 3,
+   "r20Whole": 3,
+   "headOld": 0,
+   "headWhole": 0
+  },
+  {
+   "symbol": "building",
+   "r20Old": 36,
+   "r20Whole": 35,
+   "headOld": 4,
+   "headWhole": 4
+  },
+  {
+   "symbol": "fillsInPaint",
+   "r20Old": 6,
+   "r20Whole": 6,
+   "headOld": 0,
+   "headWhole": 0
+  },
+  {
+   "symbol": "recordBytesCached",
+   "r20Old": 2,
+   "r20Whole": 2,
+   "headOld": 0,
+   "headWhole": 0
+  },
+  {
+   "symbol": "warmComplete",
+   "r20Old": 1,
+   "r20Whole": 1,
+   "headOld": 0,
+   "headWhole": 0
+  },
+  {
+   "symbol": "__artReady",
+   "r20Old": 3,
+   "r20Whole": 3,
+   "headOld": 3,
+   "headWhole": 3
+  },
+  {
+   "symbol": "__warmReady",
+   "r20Old": 1,
+   "r20Whole": 1,
+   "headOld": 1,
+   "headWhole": 1
+  },
+  {
+   "symbol": "fillQueued",
+   "r20Old": 3,
+   "r20Whole": 3,
+   "headOld": 0,
+   "headWhole": 0
+  },
+  {
+   "symbol": "roundRunning",
+   "r20Old": 13,
+   "r20Whole": 13,
+   "headOld": 12,
+   "headWhole": 12
+  },
+  {
+   "symbol": "BOARD_XL_READY",
+   "r20Old": 2,
+   "r20Whole": 2,
+   "headOld": 2,
+   "headWhole": 2
+  },
+  {
+   "symbol": "pelletsReady",
+   "r20Old": 2,
+   "r20Whole": 2,
+   "headOld": 2,
+   "headWhole": 2
+  }
+ ],
+ "anchors": [
+  {
+   "kind": "nomask",
+   "r20": 1,
+   "head": 0
+  },
+  {
+   "kind": "lateshift",
+   "r20": 1,
+   "head": 0
+  },
+  {
+   "kind": "strip",
+   "r20": 1,
+   "head": 0
+  },
+  {
+   "kind": "demandstick",
+   "r20": 1,
+   "head": 0
+  },
+  {
+   "kind": "forcewant",
+   "r20": 1,
+   "head": 1
+  },
+  {
+   "kind": "noservice_late",
+   "r20": 1,
+   "head": 0
+  },
+  {
+   "kind": "walkinpaint",
+   "r20": 1,
+   "head": 0
+  },
+  {
+   "kind": "demandwarm_warm",
+   "r20": 1,
+   "head": 0
+  },
+  {
+   "kind": "demandwarm_drain",
+   "r20": 1,
+   "head": 1
+  },
+  {
+   "kind": "twoghost",
+   "r20": 1,
+   "head": 1
+  },
+  {
+   "kind": "brokenwarm",
+   "r20": 1,
+   "head": 1
+  },
+  {
+   "kind": "artnever",
+   "r20": 1,
+   "head": 1
+  },
+  {
+   "kind": "budgetup",
+   "r20": 1,
+   "head": 0
+  },
+  {
+   "kind": "nodeadline",
+   "r20": 1,
+   "head": 0
+  },
+  {
+   "kind": "demandwarm_cap",
+   "r20": 1,
+   "head": 0
+  },
+  {
+   "kind": "drawEntry_cA1_cA5_cA6",
+   "r20": 1,
+   "head": 1
+  },
+  {
+   "kind": "cA2",
+   "r20": 1,
+   "head": 1
+  }
+ ],
+ "syntheticA": [
+  "[STATIC SELF-CHECK, not a measurement] LAYER-A VERDICT A4 desktop-4x (72.0 MiB line, R20-1): GREEN (1 valid r20 arm(s) <= 72 MiB PROJECTED; cA4 fired) - arms [{\"p\":1,\"r20\":{\"tag\":\"A4-r20-main-p1\",\"a4\":{\"MEASURED_twoFigureMiB\":23.99,\"PROJECTED_sixFigureMiB_x3_notMeasured\":71.97,\"strips\":2,\"recordBytes\":260640,\"lateBytes\":24894698.24,\"last30\":{\"lateEvictedDelta\":700,\"observedGrowthPct\":-0.01},\"armSecs\":150,\"paintsPerSec\":38},\"ctx\":\"[chrome.exe 0, 60 Hz, 38 paints/s, foreign pre 10 % arm 10 %]\"},\"head\":{\"tag\":\"A4-head-main-p1\",\"a4\":{\"MEASURED_twoFigureMiB\":21.677,\"PROJECTED_sixFigureMiB_x3_notMeasured\":65.031,\"strips\":364,\"recordBytes\":22730460,\"lateBytes\":-478.04800000041723,\"last30\":{\"lateEvictedDelta\":0,\"observedGrowthPct\":0},\"armSecs\":150,\"paintsPerSec\":40},\"ctx\":\"[chrome.exe 0, 60 Hz, 40 paints/s, foreign pre 10 % arm 10 %]\"},\"u3\":\"armSecs 150 (>= 150 true); last30 lateEvicted +700 (at the cap true) / growth -0.01 % (< 1 % true); paints/s 38 vs paired HEAD 40 (within 25 % true)\",\"status\":\"GREEN (MEASURED two-figure 23.99 MiB / PROJECTED six-figure (x3, not measured) 71.97 MiB vs line 72 MiB)\",\"delta\":\"r20 - HEAD = 6.939 MiB (10.7 %) on the PROJECTED six-figure numbers; HEAD MEASURED two-figure 21.677 MiB / PROJECTED six-figure (x3, not measured) 65.031 MiB (informational)\"}] | cA4 budgetup r20: FIRED: the A4 line reads RED under budgetup (MEASURED two-figure 34.2 MiB / PROJECTED six-figure (x3, not measured) 102.6 MiB > 72 MiB) [chrome.exe 0, 60 Hz, 38 paints/s, foreign pre 10 % arm 10 %] | cA4 budgetup HEAD: NOT REACHED | forcewant+sweep (reported only, not the must-fail): not run",
+  "[STATIC SELF-CHECK, not a measurement] LAYER-A VERDICT A4 item-1 must-fail (HEAD 50 s arm unsaturated): GREEN (must-fail fired) - [chrome.exe 0, 60 Hz, 40 paints/s, foreign pre 10 % arm 10 %]",
+  "[STATIC SELF-CHECK, not a measurement] LAYER-A VERDICT A4 phone: N-A (U5 PERMANENT DOCUMENTED N-A: 0 resident phone display cells on both trees) - no phone A4 line (BRIEF-R20 R20-1)",
+  "[STATIC SELF-CHECK, not a measurement] LAYER-A VERDICT A7 desktop-4x (R20-2): NOT REACHED / INVALID (4 of 5 fixed arms valid and not LOADED) - fixed arms [{\"tag\":\"A7-r20-main-arm1\",\"p95\":2,\"max\":4,\"n\":500,\"status\":\"GREEN-ARM\",\"loaded\":true,\"inv\":null,\"hz\":60},{\"tag\":\"A7-r20-main-arm2\",\"p95\":2.1,\"max\":4.2,\"n\":500,\"status\":\"GREEN-ARM\",\"loaded\":false,\"inv\":null,\"hz\":60},{\"tag\":\"A7-r20-main-arm3\",\"p95\":2.2,\"max\":4.4,\"n\":500,\"status\":\"GREEN-ARM\",\"loaded\":false,\"inv\":null,\"hz\":60},{\"tag\":\"A7-r20-main-arm4\",\"p95\":2.3,\"max\":4.6,\"n\":500,\"status\":\"GREEN-ARM\",\"loaded\":false,\"inv\":null,\"hz\":60},{\"tag\":\"A7-r20-main-arm5\",\"p95\":2.4,\"max\":4.8,\"n\":500,\"status\":\"GREEN-ARM\",\"loaded\":false,\"inv\":null,\"hz\":60}] | must-fail nodeadline+forcewant+sweep: FIRED (the A7 gate reads RED on the must-fail set: p95 > 4.0 ms in 3 of 5) [{\"tag\":\"A7-r20-nodeadlineforcewant-mf1\",\"p95\":3.1,\"max\":6.2,\"n\":500,\"status\":\"GREEN-ARM\",\"loaded\":false,\"inv\":null,\"hz\":60},{\"tag\":\"A7-r20-nodeadlineforcewant-mf2\",\"p95\":5.2,\"max\":10.4,\"n\":500,\"status\":\"OVER-LINE-ARM\",\"loaded\":false,\"inv\":null,\"hz\":60},{\"tag\":\"A7-r20-nodeadlineforcewant-mf3\",\"p95\":6,\"max\":12,\"n\":500,\"status\":\"OVER-LINE-ARM\",\"loaded\":false,\"inv\":null,\"hz\":60},{\"tag\":\"A7-r20-nodeadlineforcewant-mf4\",\"p95\":3.9,\"max\":7.8,\"n\":500,\"status\":\"GREEN-ARM\",\"loaded\":false,\"inv\":null,\"hz\":60},{\"tag\":\"A7-r20-nodeadlineforcewant-mf5\",\"p95\":4.4,\"max\":8.8,\"n\":500,\"status\":\"OVER-LINE-ARM\",\"loaded\":false,\"inv\":null,\"hz\":60}] | HEAD no row",
+  "[STATIC SELF-CHECK] FLAGGED [\"A1 desktop-4x: INVALID (control cA1 did not fire on both trees: r20 NOT REACHED (no arm), HEAD NOT REACHED (no arm))\",\"A1 phone-4x: NOT REACHED / INVALID (no arm | no arm)\",\"A5 phone-4x: NOT REACHED / INVALID (no arm | no arm)\",\"A6 phone-4x: NOT REACHED / INVALID (no arm | no arm)\",\"A2 desktop-4x: INVALID (cA2/cA2rim did not move the product counter by K, or NOT REACHED)\",\"A3 desktop-4x: INVALID (no arm)\",\"A5 desktop-4x: NOT REACHED (r20: NOT REACHED (no arm); HEAD: NOT REACHED (no arm); cA5 r20: NOT REACHED (no arm); cA5 HEAD: NOT REACHED (no arm))\",\"A6 desktop-4x: NOT REACHED (r20: NOT REACHED (no arm); HEAD: NOT REACHED (no arm); cA6 r20: NOT REACHED (no arm); cA6 HEAD: NOT REACHED (no arm))\",\"A7 desktop-4x (R20-2): NOT REACHED / INVALID (4 of 5 fixed arms valid and not LOADED)\",\"ITEM 5 in-paint walk over LAYER A arms: NOT REACHED\",\"ITEM 5 recordBytesCached == harness-walked allocated bytes (end of arm): NOT REACHED\"]"
+ ],
+ "syntheticB": [
+  "[STATIC SELF-CHECK, not a measurement] LAYER-A VERDICT A4 desktop-4x (72.0 MiB line, R20-1): INVALID (cA4 budgetup: DID NOT FIRE (MEASURED two-figure 23.9 MiB / PROJECTED six-figure (x3, not measured) 71.7 MiB <= 72 MiB)) - arms [{\"p\":1,\"r20\":{\"tag\":\"A4-r20-main-p1\",\"a4\":{\"MEASURED_twoFigureMiB\":23.99,\"PROJECTED_sixFigureMiB_x3_notMeasured\":71.97,\"strips\":2,\"recordBytes\":260640,\"lateBytes\":24894698.24,\"last30\":{\"lateEvictedDelta\":700,\"observedGrowthPct\":-0.01},\"armSecs\":150,\"paintsPerSec\":38},\"ctx\":\"[chrome.exe 0, 60 Hz, 38 paints/s, foreign pre 10 % arm 10 %]\"},\"head\":{\"tag\":\"A4-head-main-p1\",\"a4\":{\"MEASURED_twoFigureMiB\":21.677,\"PROJECTED_sixFigureMiB_x3_notMeasured\":65.031,\"strips\":364,\"recordBytes\":22730460,\"lateBytes\":-478.04800000041723,\"last30\":{\"lateEvictedDelta\":0,\"observedGrowthPct\":0},\"armSecs\":150,\"paintsPerSec\":40},\"ctx\":\"[chrome.exe 0, 60 Hz, 40 paints/s, foreign pre 10 % arm 10 %]\"},\"u3\":\"armSecs 150 (>= 150 true); last30 lateEvicted +700 (at the cap true) / growth -0.01 % (< 1 % true); paints/s 38 vs paired HEAD 40 (within 25 % true)\",\"status\":\"GREEN (MEASURED two-figure 23.99 MiB / PROJECTED six-figure (x3, not measured) 71.97 MiB vs line 72 MiB)\",\"delta\":\"r20 - HEAD = 6.939 MiB (10.7 %) on the PROJECTED six-figure numbers; HEAD MEASURED two-figure 21.677 MiB / PROJECTED six-figure (x3, not measured) 65.031 MiB (informational)\"}] | cA4 budgetup r20: DID NOT FIRE (MEASURED two-figure 23.9 MiB / PROJECTED six-figure (x3, not measured) 71.7 MiB <= 72 MiB) [chrome.exe 0, 60 Hz, 38 paints/s, foreign pre 10 % arm 10 %] | cA4 budgetup HEAD: NOT REACHED | forcewant+sweep (reported only, not the must-fail): not run",
+  "[STATIC SELF-CHECK, not a measurement] LAYER-A VERDICT A4 item-1 must-fail (HEAD 50 s arm unsaturated): GREEN (must-fail fired) - [chrome.exe 0, 60 Hz, 40 paints/s, foreign pre 10 % arm 10 %]",
+  "[STATIC SELF-CHECK, not a measurement] LAYER-A VERDICT A4 phone: N-A (U5 PERMANENT DOCUMENTED N-A: 0 resident phone display cells on both trees) - no phone A4 line (BRIEF-R20 R20-1)",
+  "[STATIC SELF-CHECK, not a measurement] LAYER-A VERDICT A7 desktop-4x (R20-2): INVALID (must-fail: DID NOT FIRE (p95 > 4.0 ms in 0 of 5) -> A7 INVALID + escalation (E2)) - fixed arms [{\"tag\":\"A7-r20-main-arm1\",\"p95\":2,\"max\":4,\"n\":500,\"status\":\"GREEN-ARM\",\"loaded\":true,\"inv\":null,\"hz\":60},{\"tag\":\"A7-r20-main-arm2\",\"p95\":2.1,\"max\":4.2,\"n\":500,\"status\":\"GREEN-ARM\",\"loaded\":false,\"inv\":null,\"hz\":60},{\"tag\":\"A7-r20-main-arm3\",\"p95\":2.2,\"max\":4.4,\"n\":500,\"status\":\"GREEN-ARM\",\"loaded\":false,\"inv\":null,\"hz\":60},{\"tag\":\"A7-r20-main-arm4\",\"p95\":2.3,\"max\":4.6,\"n\":500,\"status\":\"GREEN-ARM\",\"loaded\":false,\"inv\":null,\"hz\":60},{\"tag\":\"A7-r20-main-arm5\",\"p95\":2.4,\"max\":4.8,\"n\":500,\"status\":\"GREEN-ARM\",\"loaded\":false,\"inv\":null,\"hz\":60}] | must-fail nodeadline+forcewant+sweep: DID NOT FIRE (p95 > 4.0 ms in 0 of 5) -> A7 INVALID + escalation (E2) [{\"tag\":\"A7-r20-nodeadlineforcewant-mf1\",\"p95\":3,\"max\":6,\"n\":500,\"status\":\"GREEN-ARM\",\"loaded\":false,\"inv\":null,\"hz\":60},{\"tag\":\"A7-r20-nodeadlineforcewant-mf2\",\"p95\":3,\"max\":6,\"n\":500,\"status\":\"GREEN-ARM\",\"loaded\":false,\"inv\":null,\"hz\":60},{\"tag\":\"A7-r20-nodeadlineforcewant-mf3\",\"p95\":3,\"max\":6,\"n\":500,\"status\":\"GREEN-ARM\",\"loaded\":false,\"inv\":null,\"hz\":60},{\"tag\":\"A7-r20-nodeadlineforcewant-mf4\",\"p95\":3,\"max\":6,\"n\":500,\"status\":\"GREEN-ARM\",\"loaded\":false,\"inv\":null,\"hz\":60},{\"tag\":\"A7-r20-nodeadlineforcewant-mf5\",\"p95\":3,\"max\":6,\"n\":500,\"status\":\"GREEN-ARM\",\"loaded\":false,\"inv\":null,\"hz\":60}] | HEAD no row",
+  "[STATIC SELF-CHECK] FLAGGED [\"A1 desktop-4x: INVALID (control cA1 did not fire on both trees: r20 NOT REACHED (no arm), HEAD NOT REACHED (no arm))\",\"A1 phone-4x: NOT REACHED / INVALID (no arm | no arm)\",\"A5 phone-4x: NOT REACHED / INVALID (no arm | no arm)\",\"A6 phone-4x: NOT REACHED / INVALID (no arm | no arm)\",\"A2 desktop-4x: INVALID (cA2/cA2rim did not move the product counter by K, or NOT REACHED)\",\"A3 desktop-4x: INVALID (no arm)\",\"A4 desktop-4x (72.0 MiB line, R20-1): INVALID (cA4 budgetup: DID NOT FIRE (MEASURED two-figure 23.9 MiB / PROJECTED six-figure (x3, not measured) 71.7 MiB <= 72 MiB))\",\"A5 desktop-4x: NOT REACHED (r20: NOT REACHED (no arm); HEAD: NOT REACHED (no arm); cA5 r20: NOT REACHED (no arm); cA5 HEAD: NOT REACHED (no arm))\",\"A6 desktop-4x: NOT REACHED (r20: NOT REACHED (no arm); HEAD: NOT REACHED (no arm); cA6 r20: NOT REACHED (no arm); cA6 HEAD: NOT REACHED (no arm))\",\"A7 desktop-4x (R20-2): INVALID (must-fail: DID NOT FIRE (p95 > 4.0 ms in 0 of 5) -> A7 INVALID + escalation (E2))\",\"ITEM 5 in-paint walk over LAYER A arms: NOT REACHED\",\"ITEM 5 recordBytesCached == harness-walked allocated bytes (end of arm): NOT REACHED\"]"
+ ],
+ "round19RowsThroughR20Analyzer": [
+  "[STATIC SELF-CHECK, not a measurement] LAYER-A VERDICT A4 desktop-4x (72.0 MiB line, R20-1): INVALID (cA4 budgetup: NOT REACHED) - arms [{\"p\":1,\"r20\":{\"tag\":\"A4-r19-main-p1\",\"a4\":{\"MEASURED_twoFigureMiB\":16.526,\"PROJECTED_sixFigureMiB_x3_notMeasured\":49.578,\"strips\":2,\"recordBytes\":260640,\"lateBytes\":17068108,\"last30\":null,\"armSecs\":50.2,\"paintsPerSec\":32.9874,\"fromRound19Row\":true},\"ctx\":\"[chrome.exe 23, 30 Hz, 32.9874 paints/s, foreign pre n/a % arm n/a %]\"},\"head\":{\"tag\":\"A4-head-main-p1\",\"a4\":{\"MEASURED_twoFigureMiB\":21.146,\"PROJECTED_sixFigureMiB_x3_notMeasured\":63.437,\"strips\":331,\"recordBytes\":22172760,\"lateBytes\":0,\"last30\":null,\"armSecs\":50.1,\"paintsPerSec\":40.6416,\"fromRound19Row\":true},\"ctx\":\"[chrome.exe 23, 60 Hz, 40.6416 paints/s, foreign pre n/a % arm n/a %]\"},\"u3\":\"armSecs 50.2 (>= 150 false); last30 lateEvicted +n/a (at the cap false) / growth n/a % (< 1 % false); paints/",
+  "[STATIC SELF-CHECK, not a measurement] LAYER-A VERDICT A4 item-1 must-fail (HEAD 50 s arm unsaturated): NOT REACHED - ",
+  "[STATIC SELF-CHECK, not a measurement] LAYER-A VERDICT A4 phone: N-A (U5 PERMANENT DOCUMENTED N-A: 0 resident phone display cells on both trees) - no phone A4 line (BRIEF-R20 R20-1)",
+  "[STATIC SELF-CHECK, not a measurement] LAYER-A VERDICT A7 desktop-4x (R20-2): INVALID (must-fail: NOT REACHED (no must-fail arm)) - fixed arms [{\"tag\":\"A7-r19-main-arm5\",\"p95\":2,\"max\":5.5,\"n\":500,\"status\":\"GREEN-ARM\",\"loaded\":false,\"inv\":null,\"hz\":60},{\"tag\":\"A7-r19-main-arm4\",\"p95\":2.2,\"max\":4.5,\"n\":500,\"status\":\"GREEN-ARM\",\"loaded\":false,\"inv\":null,\"hz\":60},{\"tag\":\"A7-r19-main-arm3\",\"p95\":2.1,\"max\":5.3,\"n\":500,\"status\":\"GREEN-ARM\",\"loaded\":false,\"inv\":null,\"hz\":60},{\"tag\":\"A7-r19-main-arm2\",\"p95\":2.1,\"max\":5,\"n\":500,\"status\":\"GREEN-ARM\",\"loaded\":false,\"inv\":null,\"hz\":60},{\"tag\":\"A7-r19-main-arm1\",\"p95\":2.1,\"max\":10.3,\"n\":500,\"status\":\"GREEN-ARM\",\"loaded\":false,\"inv\":null,\"hz\":60}] | must-fail nodeadline+forcewant+sweep: NOT REACHED (no must-fail arm) [] | HEAD N-A asserted absence (grep s41DispFillSlice 0, scheduler calls seen 0)",
+  "[STATIC SELF-CHECK] FLAGGED [\"A1 desktop-4x: INVALID (4 of 5 valid interleaved pairs)\",\"A1 phone-4x: NOT REACHED / INVALID (no arm | no arm)\",\"A5 phone-4x: NOT REACHED / INVALID (no arm | no arm)\",\"A6 phone-4x: NOT REACHED / INVALID (no arm | no arm)\",\"A2 desktop-4x: INVALID (cA2/cA2rim did not move the product counter by K, or NOT REACHED)\",\"A4 desktop-4x (72.0 MiB line, R20-1): INVALID (cA4 budgetup: NOT REACHED)\",\"A4 item-1 must-fail (HEAD 50 s arm unsaturated): NOT REACHED\",\"A5 desktop-4x: NOT REACHED (cA5 HEAD: NOT REACHED (no arm))\",\"A6 desktop-4x: NOT REACHED (r20: NOT REACHED (no arm); HEAD: NOT REACHED (no arm); cA6 r20: NOT REACHED (no arm); cA6 HEAD: NOT REACHED (no arm))\",\"A7 desktop-4x (R20-2): INVALID (must-fail: NOT REACHED (no must-fail arm))\"]"
+ ]
+}

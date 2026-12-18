@@ -1,0 +1,11 @@
+      P.update(DT); await pump();
+      var curve = [];
+      function snap() {
+        pl.facing = 'D';
+        var a = ownInk(false), r = undisturbedInk();
+        curve.push({ t: Math.round(pl.clockMs - pl.hitAtMs), en: a.energy, refEn: r.energy, ratio: r.energy > 0 ? a.energy / r.energy : 0, own: a.own, refOwn: r.own, cnt: r.own > 0 ? a.own / r.own : 0, cyan: a.ownCyan, ok: a.settled && r.settled });
+      }
+      snap();
+      var targets = [48, 96, 144, 176, 192, 240, 320, 400, 480, 640], ti = 0, steps = 0;
+      while (ti < targets.length && steps++ < 400) { P.update(DT); await pump(); if (pl.clockMs - pl.hitAtMs >= targets[ti]) { snap(); ti++; } }
+      return { landed: landed, curve: curve };

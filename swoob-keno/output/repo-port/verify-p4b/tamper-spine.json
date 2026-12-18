@@ -1,0 +1,16 @@
+{
+ "label": "spine-runtime",
+ "port": "5481",
+ "state": {
+  "roundState": "idle",
+  "rig": "procedural",
+  "spineGlobal": "undefined",
+  "rigData": "object",
+  "marker": null,
+  "href": "about:srcdoc"
+ },
+ "logs": [
+  "error: Failed to find a valid digest in the 'integrity' attribute for resource 'http://127.0.0.1:5481/originals/keno/vendor/spine-canvas-4.3.13/spine-canvas.min.js' with computed SHA-384 integrity 'hEVq0PNMyhSqAsXyds68IBP0YtyvWTm6w4DPMH1k3/p41jqu8T89hS2q1/Gt6Fau'. The resource has been blocked.",
+  "warn: cannon rig unavailable; procedural cannon Error: failed to load http://127.0.0.1:5481/originals/keno/vendor/spine-canvas-4.3.13/spine-canvas.min.js"
+ ]
+}

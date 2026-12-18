@@ -1,0 +1,3796 @@
+[
+ {
+  "row": {
+   "tier": "png",
+   "cond": "png-held",
+   "action": "none",
+   "calls": "oldL",
+   "evOk": true,
+   "final": "dot.png",
+   "w": 55,
+   "h": 56,
+   "pngPixels": true,
+   "shimLeft": false,
+   "raw": "load:dot.png",
+   "reqs": "dot.png(200)",
+   "pngReqAfterAct": 0,
+   "tierReqAfterAct": 0,
+   "offOrigin": 0,
+   "fallback": 0,
+   "webp": 0,
+   "mapped": 0,
+   "warn": 0,
+   "sameAsPngPath": true
+  },
+  "rec": {
+   "tier": null,
+   "active": false,
+   "calls": [
+    {
+     "h": "oldL",
+     "ev": "load",
+     "isEvent": true,
+     "thisIsIm": true,
+     "t": 809,
+     "file": "dot.png"
+    }
+   ],
+   "raw": [
+    "load:dot.png"
+   ],
+   "final": {
+    "w": 55,
+    "h": 56,
+    "srcAttr": "assets/pellets/dot.png",
+    "file": "dot.png",
+    "complete": true,
+    "shimLeft": false,
+    "hash": "67e150f4"
+   },
+   "stats": {
+    "tier": null,
+    "mapped": 0,
+    "webp": 0,
+    "sdScaled": 0,
+    "fallback": []
+   },
+   "refs": {
+    "dotPng": "67e150f4",
+    "powerPng": "49bef71b"
+   }
+  },
+  "log": [
+   {
+    "path": "/assets/pellets/dot.png",
+    "q": "",
+    "t": 6529,
+    "status": 200,
+    "mode": "ok@800",
+    "closed": null
+   }
+  ],
+  "cons": [
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+ },
+ {
+  "row": {
+   "tier": "png",
+   "cond": "png-held",
+   "action": "cancel-null",
+   "calls": "-",
+   "evOk": true,
+   "callsBeforeAct": 0,
+   "final": "-",
+   "w": 0,
+   "h": 0,
+   "pngPixels": false,
+   "shimLeft": false,
+   "raw": "error:",
+   "reqs": "dot.png[x](-2)",
+   "pngReqAfterAct": 0,
+   "tierReqAfterAct": 0,
+   "offOrigin": 0,
+   "fallback": 0,
+   "webp": 0,
+   "mapped": 0,
+   "warn": 0,
+   "sameAsPngPath": true
+  },
+  "rec": {
+   "tier": null,
+   "active": false,
+   "calls": [],
+   "raw": [
+    "error:"
+   ],
+   "srvAct": 10427,
+   "actT": 312,
+   "callsBeforeAct": 0,
+   "final": {
+    "w": 0,
+    "h": 0,
+    "srcAttr": "",
+    "file": "",
+    "complete": true,
+    "shimLeft": false,
+    "hash": null
+   },
+   "stats": {
+    "tier": null,
+    "mapped": 0,
+    "webp": 0,
+    "sdScaled": 0,
+    "fallback": []
+   },
+   "refs": {
+    "dotPng": "67e150f4",
+    "powerPng": "49bef71b"
+   }
+  },
+  "log": [
+   {
+    "path": "/assets/pellets/dot.png",
+    "q": "",
+    "t": 10117,
+    "status": -2,
+    "mode": "ok@800",
+    "closed": 10429
+   }
+  ],
+  "cons": []
+ },
+ {
+  "row": {
+   "tier": "png",
+   "cond": "png-held",
+   "action": "cancel-keep",
+   "calls": "oldE",
+   "evOk": true,
+   "callsBeforeAct": 0,
+   "final": "-",
+   "w": 0,
+   "h": 0,
+   "pngPixels": false,
+   "shimLeft": false,
+   "raw": "error:",
+   "reqs": "dot.png[x](-2)",
+   "pngReqAfterAct": 0,
+   "tierReqAfterAct": 0,
+   "offOrigin": 0,
+   "fallback": 0,
+   "webp": 0,
+   "mapped": 0,
+   "warn": 0,
+   "sameAsPngPath": true
+  },
+  "rec": {
+   "tier": null,
+   "active": false,
+   "calls": [
+    {
+     "h": "oldE",
+     "ev": "error",
+     "isEvent": true,
+     "thisIsIm": true,
+     "t": 304,
+     "file": ""
+    }
+   ],
+   "raw": [
+    "error:"
+   ],
+   "srvAct": 14297,
+   "actT": 304,
+   "callsBeforeAct": 0,
+   "final": {
+    "w": 0,
+    "h": 0,
+    "srcAttr": "",
+    "file": "",
+    "complete": true,
+    "shimLeft": false,
+    "hash": null
+   },
+   "stats": {
+    "tier": null,
+    "mapped": 0,
+    "webp": 0,
+    "sdScaled": 0,
+    "fallback": []
+   },
+   "refs": {
+    "dotPng": "67e150f4",
+    "powerPng": "49bef71b"
+   }
+  },
+  "log": [
+   {
+    "path": "/assets/pellets/dot.png",
+    "q": "",
+    "t": 13994,
+    "status": -2,
+    "mode": "ok@800",
+    "closed": 14298
+   }
+  ],
+  "cons": []
+ },
+ {
+  "row": {
+   "tier": "png",
+   "cond": "png-held",
+   "action": "retarget",
+   "calls": "oldL",
+   "evOk": true,
+   "callsBeforeAct": 0,
+   "final": "power.png",
+   "w": 134,
+   "h": 134,
+   "pngPixels": false,
+   "shimLeft": false,
+   "raw": "load:power.png",
+   "reqs": "dot.png[x](-2) power.png(200)",
+   "pngReqAfterAct": 0,
+   "tierReqAfterAct": 0,
+   "offOrigin": 0,
+   "fallback": 0,
+   "webp": 0,
+   "mapped": 0,
+   "warn": 0,
+   "sameAsPngPath": true
+  },
+  "rec": {
+   "tier": null,
+   "active": false,
+   "calls": [
+    {
+     "h": "oldL",
+     "ev": "load",
+     "isEvent": true,
+     "thisIsIm": true,
+     "t": 311,
+     "file": "power.png"
+    }
+   ],
+   "raw": [
+    "load:power.png"
+   ],
+   "srvAct": 18172,
+   "actT": 309,
+   "callsBeforeAct": 0,
+   "final": {
+    "w": 134,
+    "h": 134,
+    "srcAttr": "assets/pellets/power.png",
+    "file": "power.png",
+    "complete": true,
+    "shimLeft": false,
+    "hash": "49bef71b"
+   },
+   "stats": {
+    "tier": null,
+    "mapped": 0,
+    "webp": 0,
+    "sdScaled": 0,
+    "fallback": []
+   },
+   "refs": {
+    "dotPng": "67e150f4",
+    "powerPng": "49bef71b"
+   }
+  },
+  "log": [
+   {
+    "path": "/assets/pellets/dot.png",
+    "q": "",
+    "t": 17864,
+    "status": -2,
+    "mode": "ok@800",
+    "closed": 18173
+   },
+   {
+    "path": "/assets/pellets/power.png",
+    "q": "",
+    "t": 18173,
+    "status": 200,
+    "mode": "ok",
+    "closed": null
+   }
+  ],
+  "cons": []
+ },
+ {
+  "row": {
+   "tier": "png",
+   "cond": "png-held",
+   "action": "replace",
+   "calls": "newL",
+   "evOk": true,
+   "callsBeforeAct": 0,
+   "final": "dot.png",
+   "w": 55,
+   "h": 56,
+   "pngPixels": true,
+   "shimLeft": false,
+   "raw": "load:dot.png",
+   "reqs": "dot.png(200)",
+   "pngReqAfterAct": 0,
+   "tierReqAfterAct": 0,
+   "offOrigin": 0,
+   "fallback": 0,
+   "webp": 0,
+   "mapped": 0,
+   "warn": 0,
+   "sameAsPngPath": true
+  },
+  "rec": {
+   "tier": null,
+   "active": false,
+   "calls": [
+    {
+     "h": "newL",
+     "ev": "load",
+     "isEvent": true,
+     "thisIsIm": true,
+     "t": 813,
+     "file": "dot.png"
+    }
+   ],
+   "raw": [
+    "load:dot.png"
+   ],
+   "srvAct": 22049,
+   "actT": 313,
+   "callsBeforeAct": 0,
+   "getterSeesNew": true,
+   "final": {
+    "w": 55,
+    "h": 56,
+    "srcAttr": "assets/pellets/dot.png",
+    "file": "dot.png",
+    "complete": true,
+    "shimLeft": false,
+    "hash": "67e150f4"
+   },
+   "stats": {
+    "tier": null,
+    "mapped": 0,
+    "webp": 0,
+    "sdScaled": 0,
+    "fallback": []
+   },
+   "refs": {
+    "dotPng": "67e150f4",
+    "powerPng": "49bef71b"
+   }
+  },
+  "log": [
+   {
+    "path": "/assets/pellets/dot.png",
+    "q": "",
+    "t": 21739,
+    "status": 200,
+    "mode": "ok@800",
+    "closed": null
+   }
+  ],
+  "cons": []
+ },
+ {
+  "row": {
+   "tier": "ship",
+   "cond": "slow",
+   "action": "none",
+   "calls": "oldL",
+   "evOk": true,
+   "final": "dot.webp",
+   "w": 55,
+   "h": 56,
+   "pngPixels": false,
+   "shimLeft": false,
+   "raw": "load:dot.webp",
+   "reqs": "_img/ship/dot.webp(200)",
+   "pngReqAfterAct": 0,
+   "tierReqAfterAct": 0,
+   "offOrigin": 0,
+   "fallback": 0,
+   "webp": 1,
+   "mapped": 1,
+   "warn": 0,
+   "sameAsPngPath": true
+  },
+  "rec": {
+   "tier": "ship",
+   "active": true,
+   "calls": [
+    {
+     "h": "oldL",
+     "ev": "load",
+     "isEvent": true,
+     "thisIsIm": true,
+     "t": 802,
+     "file": "dot.webp"
+    }
+   ],
+   "raw": [
+    "load:dot.webp"
+   ],
+   "final": {
+    "w": 55,
+    "h": 56,
+    "srcAttr": "assets/pellets/_img/ship/dot.webp",
+    "file": "dot.webp",
+    "complete": true,
+    "shimLeft": false,
+    "hash": "552d2b"
+   },
+   "stats": {
+    "tier": "ship",
+    "mapped": 1,
+    "webp": 1,
+    "sdScaled": 0,
+    "fallback": []
+   },
+   "refs": {
+    "dotPng": "67e150f4",
+    "powerPng": "49bef71b"
+   }
+  },
+  "log": [
+   {
+    "path": "/assets/pellets/_img/ship/dot.webp",
+    "q": "",
+    "t": 25620,
+    "status": 200,
+    "mode": "ok@800",
+    "closed": null
+   }
+  ],
+  "cons": []
+ },
+ {
+  "row": {
+   "tier": "ship",
+   "cond": "slow",
+   "action": "cancel-null",
+   "calls": "-",
+   "evOk": true,
+   "callsBeforeAct": 0,
+   "final": "-",
+   "w": 0,
+   "h": 0,
+   "pngPixels": false,
+   "shimLeft": false,
+   "raw": "error:",
+   "reqs": "_img/ship/dot.webp[x](-2)",
+   "pngReqAfterAct": 0,
+   "tierReqAfterAct": 0,
+   "offOrigin": 0,
+   "fallback": 0,
+   "webp": 0,
+   "mapped": 1,
+   "warn": 0,
+   "sameAsPngPath": true
+  },
+  "rec": {
+   "tier": "ship",
+   "active": true,
+   "calls": [],
+   "raw": [
+    "error:"
+   ],
+   "srvAct": 28676,
+   "actT": 311,
+   "callsBeforeAct": 0,
+   "final": {
+    "w": 0,
+    "h": 0,
+    "srcAttr": "",
+    "file": "",
+    "complete": true,
+    "shimLeft": false,
+    "hash": null
+   },
+   "stats": {
+    "tier": "ship",
+    "mapped": 1,
+    "webp": 0,
+    "sdScaled": 0,
+    "fallback": []
+   },
+   "refs": {
+    "dotPng": "67e150f4",
+    "powerPng": "49bef71b"
+   }
+  },
+  "log": [
+   {
+    "path": "/assets/pellets/_img/ship/dot.webp",
+    "q": "",
+    "t": 28367,
+    "status": -2,
+    "mode": "ok@800",
+    "closed": 28677
+   }
+  ],
+  "cons": []
+ },
+ {
+  "row": {
+   "tier": "ship",
+   "cond": "slow",
+   "action": "cancel-keep",
+   "calls": "oldE",
+   "evOk": true,
+   "callsBeforeAct": 0,
+   "final": "-",
+   "w": 0,
+   "h": 0,
+   "pngPixels": false,
+   "shimLeft": false,
+   "raw": "error:",
+   "reqs": "_img/ship/dot.webp[x](-2)",
+   "pngReqAfterAct": 0,
+   "tierReqAfterAct": 0,
+   "offOrigin": 0,
+   "fallback": 0,
+   "webp": 0,
+   "mapped": 1,
+   "warn": 0,
+   "sameAsPngPath": true
+  },
+  "rec": {
+   "tier": "ship",
+   "active": true,
+   "calls": [
+    {
+     "h": "oldE",
+     "ev": "error",
+     "isEvent": true,
+     "thisIsIm": true,
+     "t": 308,
+     "file": ""
+    }
+   ],
+   "raw": [
+    "error:"
+   ],
+   "srvAct": 31727,
+   "actT": 308,
+   "callsBeforeAct": 0,
+   "final": {
+    "w": 0,
+    "h": 0,
+    "srcAttr": "",
+    "file": "",
+    "complete": true,
+    "shimLeft": false,
+    "hash": null
+   },
+   "stats": {
+    "tier": "ship",
+    "mapped": 1,
+    "webp": 0,
+    "sdScaled": 0,
+    "fallback": []
+   },
+   "refs": {
+    "dotPng": "67e150f4",
+    "powerPng": "49bef71b"
+   }
+  },
+  "log": [
+   {
+    "path": "/assets/pellets/_img/ship/dot.webp",
+    "q": "",
+    "t": 31421,
+    "status": -2,
+    "mode": "ok@800",
+    "closed": 31728
+   }
+  ],
+  "cons": []
+ },
+ {
+  "row": {
+   "tier": "ship",
+   "cond": "slow",
+   "action": "retarget",
+   "calls": "oldL",
+   "evOk": true,
+   "callsBeforeAct": 0,
+   "final": "power.png",
+   "w": 134,
+   "h": 134,
+   "pngPixels": false,
+   "shimLeft": false,
+   "raw": "load:power.png",
+   "reqs": "_img/ship/dot.webp[x](-2) power.png(200)",
+   "pngReqAfterAct": 0,
+   "tierReqAfterAct": 0,
+   "offOrigin": 0,
+   "fallback": 0,
+   "webp": 0,
+   "mapped": 1,
+   "warn": 0,
+   "sameAsPngPath": true
+  },
+  "rec": {
+   "tier": "ship",
+   "active": true,
+   "calls": [
+    {
+     "h": "oldL",
+     "ev": "load",
+     "isEvent": true,
+     "thisIsIm": true,
+     "t": 313,
+     "file": "power.png"
+    }
+   ],
+   "raw": [
+    "load:power.png"
+   ],
+   "srvAct": 34777,
+   "actT": 311,
+   "callsBeforeAct": 0,
+   "final": {
+    "w": 134,
+    "h": 134,
+    "srcAttr": "assets/pellets/power.png",
+    "file": "power.png",
+    "complete": true,
+    "shimLeft": false,
+    "hash": "49bef71b"
+   },
+   "stats": {
+    "tier": "ship",
+    "mapped": 1,
+    "webp": 0,
+    "sdScaled": 0,
+    "fallback": []
+   },
+   "refs": {
+    "dotPng": "67e150f4",
+    "powerPng": "49bef71b"
+   }
+  },
+  "log": [
+   {
+    "path": "/assets/pellets/_img/ship/dot.webp",
+    "q": "",
+    "t": 34467,
+    "status": -2,
+    "mode": "ok@800",
+    "closed": 34778
+   },
+   {
+    "path": "/assets/pellets/power.png",
+    "q": "",
+    "t": 34778,
+    "status": 200,
+    "mode": "ok",
+    "closed": null
+   }
+  ],
+  "cons": []
+ },
+ {
+  "row": {
+   "tier": "ship",
+   "cond": "slow",
+   "action": "replace",
+   "calls": "newL",
+   "evOk": true,
+   "callsBeforeAct": 0,
+   "final": "dot.webp",
+   "w": 55,
+   "h": 56,
+   "pngPixels": false,
+   "shimLeft": false,
+   "raw": "load:dot.webp",
+   "reqs": "_img/ship/dot.webp(200)",
+   "pngReqAfterAct": 0,
+   "tierReqAfterAct": 0,
+   "offOrigin": 0,
+   "fallback": 0,
+   "webp": 1,
+   "mapped": 1,
+   "warn": 0,
+   "sameAsPngPath": true
+  },
+  "rec": {
+   "tier": "ship",
+   "active": true,
+   "calls": [
+    {
+     "h": "newL",
+     "ev": "load",
+     "isEvent": true,
+     "thisIsIm": true,
+     "t": 815,
+     "file": "dot.webp"
+    }
+   ],
+   "raw": [
+    "load:dot.webp"
+   ],
+   "srvAct": 37830,
+   "actT": 317,
+   "callsBeforeAct": 0,
+   "getterSeesNew": true,
+   "final": {
+    "w": 55,
+    "h": 56,
+    "srcAttr": "assets/pellets/_img/ship/dot.webp",
+    "file": "dot.webp",
+    "complete": true,
+    "shimLeft": false,
+    "hash": "552d2b"
+   },
+   "stats": {
+    "tier": "ship",
+    "mapped": 1,
+    "webp": 1,
+    "sdScaled": 0,
+    "fallback": []
+   },
+   "refs": {
+    "dotPng": "67e150f4",
+    "powerPng": "49bef71b"
+   }
+  },
+  "log": [
+   {
+    "path": "/assets/pellets/_img/ship/dot.webp",
+    "q": "",
+    "t": 37515,
+    "status": 200,
+    "mode": "ok@800",
+    "closed": null
+   }
+  ],
+  "cons": []
+ },
+ {
+  "row": {
+   "tier": "ship",
+   "cond": "missing",
+   "action": "none",
+   "calls": "oldL",
+   "evOk": true,
+   "final": "dot.png",
+   "w": 55,
+   "h": 56,
+   "pngPixels": true,
+   "shimLeft": false,
+   "raw": "error:dot.webp,load:dot.png",
+   "reqs": "_img/ship/dot.webp(404) dot.png(200)",
+   "pngReqAfterAct": 0,
+   "tierReqAfterAct": 0,
+   "offOrigin": 0,
+   "fallback": 1,
+   "webp": 0,
+   "mapped": 1,
+   "warn": 1,
+   "sameAsPngPath": true
+  },
+  "rec": {
+   "tier": "ship",
+   "active": true,
+   "calls": [
+    {
+     "h": "oldL",
+     "ev": "load",
+     "isEvent": true,
+     "thisIsIm": true,
+     "t": 815,
+     "file": "dot.png"
+    }
+   ],
+   "raw": [
+    "error:dot.webp",
+    "load:dot.png"
+   ],
+   "final": {
+    "w": 55,
+    "h": 56,
+    "srcAttr": "assets/pellets/dot.png",
+    "file": "dot.png",
+    "complete": true,
+    "shimLeft": false,
+    "hash": "67e150f4"
+   },
+   "stats": {
+    "tier": "ship",
+    "mapped": 1,
+    "webp": 0,
+    "sdScaled": 0,
+    "fallback": [
+     "assets/pellets/dot.png (did not load)"
+    ]
+   },
+   "refs": {
+    "dotPng": "67e150f4",
+    "powerPng": "49bef71b"
+   }
+  },
+  "log": [
+   {
+    "path": "/assets/pellets/_img/ship/dot.webp",
+    "q": "",
+    "t": 40565,
+    "status": 404,
+    "mode": "404@800",
+    "closed": null
+   },
+   {
+    "path": "/assets/pellets/dot.png",
+    "q": "",
+    "t": 41378,
+    "status": 200,
+    "mode": "ok",
+    "closed": null
+   }
+  ],
+  "cons": [
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "warn: SwoobahImgTier: assets/pellets/_img/ship/dot.webp did not load; loading assets/pellets/dot.png"
+  ]
+ },
+ {
+  "row": {
+   "tier": "ship",
+   "cond": "missing",
+   "action": "cancel-null",
+   "calls": "-",
+   "evOk": true,
+   "callsBeforeAct": 0,
+   "final": "-",
+   "w": 0,
+   "h": 0,
+   "pngPixels": false,
+   "shimLeft": false,
+   "raw": "error:",
+   "reqs": "_img/ship/dot.webp[x](-2)",
+   "pngReqAfterAct": 0,
+   "tierReqAfterAct": 0,
+   "offOrigin": 0,
+   "fallback": 0,
+   "webp": 0,
+   "mapped": 1,
+   "warn": 0,
+   "sameAsPngPath": true
+  },
+  "rec": {
+   "tier": "ship",
+   "active": true,
+   "calls": [],
+   "raw": [
+    "error:"
+   ],
+   "srvAct": 43613,
+   "actT": 304,
+   "callsBeforeAct": 0,
+   "final": {
+    "w": 0,
+    "h": 0,
+    "srcAttr": "",
+    "file": "",
+    "complete": true,
+    "shimLeft": false,
+    "hash": null
+   },
+   "stats": {
+    "tier": "ship",
+    "mapped": 1,
+    "webp": 0,
+    "sdScaled": 0,
+    "fallback": []
+   },
+   "refs": {
+    "dotPng": "67e150f4",
+    "powerPng": "49bef71b"
+   }
+  },
+  "log": [
+   {
+    "path": "/assets/pellets/_img/ship/dot.webp",
+    "q": "",
+    "t": 43310,
+    "status": -2,
+    "mode": "404@800",
+    "closed": 43614
+   }
+  ],
+  "cons": []
+ },
+ {
+  "row": {
+   "tier": "ship",
+   "cond": "missing",
+   "action": "cancel-keep",
+   "calls": "oldE",
+   "evOk": true,
+   "callsBeforeAct": 0,
+   "final": "-",
+   "w": 0,
+   "h": 0,
+   "pngPixels": false,
+   "shimLeft": false,
+   "raw": "error:",
+   "reqs": "_img/ship/dot.webp[x](-2)",
+   "pngReqAfterAct": 0,
+   "tierReqAfterAct": 0,
+   "offOrigin": 0,
+   "fallback": 0,
+   "webp": 0,
+   "mapped": 1,
+   "warn": 0,
+   "sameAsPngPath": true
+  },
+  "rec": {
+   "tier": "ship",
+   "active": true,
+   "calls": [
+    {
+     "h": "oldE",
+     "ev": "error",
+     "isEvent": true,
+     "thisIsIm": true,
+     "t": 311,
+     "file": ""
+    }
+   ],
+   "raw": [
+    "error:"
+   ],
+   "srvAct": 46640,
+   "actT": 311,
+   "callsBeforeAct": 0,
+   "final": {
+    "w": 0,
+    "h": 0,
+    "srcAttr": "",
+    "file": "",
+    "complete": true,
+    "shimLeft": false,
+    "hash": null
+   },
+   "stats": {
+    "tier": "ship",
+    "mapped": 1,
+    "webp": 0,
+    "sdScaled": 0,
+    "fallback": []
+   },
+   "refs": {
+    "dotPng": "67e150f4",
+    "powerPng": "49bef71b"
+   }
+  },
+  "log": [
+   {
+    "path": "/assets/pellets/_img/ship/dot.webp",
+    "q": "",
+    "t": 46331,
+    "status": -2,
+    "mode": "404@800",
+    "closed": 46641
+   }
+  ],
+  "cons": []
+ },
+ {
+  "row": {
+   "tier": "ship",
+   "cond": "missing",
+   "action": "retarget",
+   "calls": "oldL",
+   "evOk": true,
+   "callsBeforeAct": 0,
+   "final": "power.png",
+   "w": 134,
+   "h": 134,
+   "pngPixels": false,
+   "shimLeft": false,
+   "raw": "load:power.png",
+   "reqs": "_img/ship/dot.webp[x](-2) power.png(200)",
+   "pngReqAfterAct": 0,
+   "tierReqAfterAct": 0,
+   "offOrigin": 0,
+   "fallback": 0,
+   "webp": 0,
+   "mapped": 1,
+   "warn": 0,
+   "sameAsPngPath": true
+  },
+  "rec": {
+   "tier": "ship",
+   "active": true,
+   "calls": [
+    {
+     "h": "oldL",
+     "ev": "load",
+     "isEvent": true,
+     "thisIsIm": true,
+     "t": 318,
+     "file": "power.png"
+    }
+   ],
+   "raw": [
+    "load:power.png"
+   ],
+   "srvAct": 49691,
+   "actT": 316,
+   "callsBeforeAct": 0,
+   "final": {
+    "w": 134,
+    "h": 134,
+    "srcAttr": "assets/pellets/power.png",
+    "file": "power.png",
+    "complete": true,
+    "shimLeft": false,
+    "hash": "49bef71b"
+   },
+   "stats": {
+    "tier": "ship",
+    "mapped": 1,
+    "webp": 0,
+    "sdScaled": 0,
+    "fallback": []
+   },
+   "refs": {
+    "dotPng": "67e150f4",
+    "powerPng": "49bef71b"
+   }
+  },
+  "log": [
+   {
+    "path": "/assets/pellets/_img/ship/dot.webp",
+    "q": "",
+    "t": 49377,
+    "status": -2,
+    "mode": "404@800",
+    "closed": 49692
+   },
+   {
+    "path": "/assets/pellets/power.png",
+    "q": "",
+    "t": 49692,
+    "status": 200,
+    "mode": "ok",
+    "closed": null
+   }
+  ],
+  "cons": []
+ },
+ {
+  "row": {
+   "tier": "ship",
+   "cond": "missing",
+   "action": "replace",
+   "calls": "newL",
+   "evOk": true,
+   "callsBeforeAct": 0,
+   "final": "dot.png",
+   "w": 55,
+   "h": 56,
+   "pngPixels": true,
+   "shimLeft": false,
+   "raw": "error:dot.webp,load:dot.png",
+   "reqs": "_img/ship/dot.webp(404) dot.png(200)",
+   "pngReqAfterAct": 1,
+   "tierReqAfterAct": 0,
+   "offOrigin": 0,
+   "fallback": 1,
+   "webp": 0,
+   "mapped": 1,
+   "warn": 1,
+   "sameAsPngPath": true
+  },
+  "rec": {
+   "tier": "ship",
+   "active": true,
+   "calls": [
+    {
+     "h": "newL",
+     "ev": "load",
+     "isEvent": true,
+     "thisIsIm": true,
+     "t": 813,
+     "file": "dot.png"
+    }
+   ],
+   "raw": [
+    "error:dot.webp",
+    "load:dot.png"
+   ],
+   "srvAct": 52730,
+   "actT": 312,
+   "callsBeforeAct": 0,
+   "getterSeesNew": true,
+   "final": {
+    "w": 55,
+    "h": 56,
+    "srcAttr": "assets/pellets/dot.png",
+    "file": "dot.png",
+    "complete": true,
+    "shimLeft": false,
+    "hash": "67e150f4"
+   },
+   "stats": {
+    "tier": "ship",
+    "mapped": 1,
+    "webp": 0,
+    "sdScaled": 0,
+    "fallback": [
+     "assets/pellets/dot.png (did not load)"
+    ]
+   },
+   "refs": {
+    "dotPng": "67e150f4",
+    "powerPng": "49bef71b"
+   }
+  },
+  "log": [
+   {
+    "path": "/assets/pellets/_img/ship/dot.webp",
+    "q": "",
+    "t": 52420,
+    "status": 404,
+    "mode": "404@800",
+    "closed": null
+   },
+   {
+    "path": "/assets/pellets/dot.png",
+    "q": "",
+    "t": 53232,
+    "status": 200,
+    "mode": "ok",
+    "closed": null
+   }
+  ],
+  "cons": [
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "warn: SwoobahImgTier: assets/pellets/_img/ship/dot.webp did not load; loading assets/pellets/dot.png"
+  ]
+ },
+ {
+  "row": {
+   "tier": "ship",
+   "cond": "corrupt",
+   "action": "none",
+   "calls": "oldL",
+   "evOk": true,
+   "final": "dot.png",
+   "w": 55,
+   "h": 56,
+   "pngPixels": true,
+   "shimLeft": false,
+   "raw": "error:dot.webp,load:dot.png",
+   "reqs": "_img/ship/dot.webp(200) dot.png(200)",
+   "pngReqAfterAct": 0,
+   "tierReqAfterAct": 0,
+   "offOrigin": 0,
+   "fallback": 1,
+   "webp": 0,
+   "mapped": 1,
+   "warn": 1,
+   "sameAsPngPath": true
+  },
+  "rec": {
+   "tier": "ship",
+   "active": true,
+   "calls": [
+    {
+     "h": "oldL",
+     "ev": "load",
+     "isEvent": true,
+     "thisIsIm": true,
+     "t": 806,
+     "file": "dot.png"
+    }
+   ],
+   "raw": [
+    "error:dot.webp",
+    "load:dot.png"
+   ],
+   "final": {
+    "w": 55,
+    "h": 56,
+    "srcAttr": "assets/pellets/dot.png",
+    "file": "dot.png",
+    "complete": true,
+    "shimLeft": false,
+    "hash": "67e150f4"
+   },
+   "stats": {
+    "tier": "ship",
+    "mapped": 1,
+    "webp": 0,
+    "sdScaled": 0,
+    "fallback": [
+     "assets/pellets/dot.png (did not load)"
+    ]
+   },
+   "refs": {
+    "dotPng": "67e150f4",
+    "powerPng": "49bef71b"
+   }
+  },
+  "log": [
+   {
+    "path": "/assets/pellets/_img/ship/dot.webp",
+    "q": "",
+    "t": 55457,
+    "status": 200,
+    "mode": "corrupt@800",
+    "closed": null
+   },
+   {
+    "path": "/assets/pellets/dot.png",
+    "q": "",
+    "t": 56261,
+    "status": 200,
+    "mode": "ok",
+    "closed": null
+   }
+  ],
+  "cons": [
+   "warn: SwoobahImgTier: assets/pellets/_img/ship/dot.webp did not load; loading assets/pellets/dot.png"
+  ]
+ },
+ {
+  "row": {
+   "tier": "ship",
+   "cond": "corrupt",
+   "action": "cancel-null",
+   "calls": "-",
+   "evOk": true,
+   "callsBeforeAct": 0,
+   "final": "-",
+   "w": 0,
+   "h": 0,
+   "pngPixels": false,
+   "shimLeft": false,
+   "raw": "error:",
+   "reqs": "_img/ship/dot.webp[x](-2)",
+   "pngReqAfterAct": 0,
+   "tierReqAfterAct": 0,
+   "offOrigin": 0,
+   "fallback": 0,
+   "webp": 0,
+   "mapped": 1,
+   "warn": 0,
+   "sameAsPngPath": true
+  },
+  "rec": {
+   "tier": "ship",
+   "active": true,
+   "calls": [],
+   "raw": [
+    "error:"
+   ],
+   "srvAct": 58495,
+   "actT": 303,
+   "callsBeforeAct": 0,
+   "final": {
+    "w": 0,
+    "h": 0,
+    "srcAttr": "",
+    "file": "",
+    "complete": true,
+    "shimLeft": false,
+    "hash": null
+   },
+   "stats": {
+    "tier": "ship",
+    "mapped": 1,
+    "webp": 0,
+    "sdScaled": 0,
+    "fallback": []
+   },
+   "refs": {
+    "dotPng": "67e150f4",
+    "powerPng": "49bef71b"
+   }
+  },
+  "log": [
+   {
+    "path": "/assets/pellets/_img/ship/dot.webp",
+    "q": "",
+    "t": 58193,
+    "status": -2,
+    "mode": "corrupt@800",
+    "closed": 58496
+   }
+  ],
+  "cons": []
+ },
+ {
+  "row": {
+   "tier": "ship",
+   "cond": "corrupt",
+   "action": "cancel-keep",
+   "calls": "oldE",
+   "evOk": true,
+   "callsBeforeAct": 0,
+   "final": "-",
+   "w": 0,
+   "h": 0,
+   "pngPixels": false,
+   "shimLeft": false,
+   "raw": "error:",
+   "reqs": "_img/ship/dot.webp[x](-2)",
+   "pngReqAfterAct": 0,
+   "tierReqAfterAct": 0,
+   "offOrigin": 0,
+   "fallback": 0,
+   "webp": 0,
+   "mapped": 1,
+   "warn": 0,
+   "sameAsPngPath": true
+  },
+  "rec": {
+   "tier": "ship",
+   "active": true,
+   "calls": [
+    {
+     "h": "oldE",
+     "ev": "error",
+     "isEvent": true,
+     "thisIsIm": true,
+     "t": 306,
+     "file": ""
+    }
+   ],
+   "raw": [
+    "error:"
+   ],
+   "srvAct": 61525,
+   "actT": 306,
+   "callsBeforeAct": 0,
+   "final": {
+    "w": 0,
+    "h": 0,
+    "srcAttr": "",
+    "file": "",
+    "complete": true,
+    "shimLeft": false,
+    "hash": null
+   },
+   "stats": {
+    "tier": "ship",
+    "mapped": 1,
+    "webp": 0,
+    "sdScaled": 0,
+    "fallback": []
+   },
+   "refs": {
+    "dotPng": "67e150f4",
+    "powerPng": "49bef71b"
+   }
+  },
+  "log": [
+   {
+    "path": "/assets/pellets/_img/ship/dot.webp",
+    "q": "",
+    "t": 61221,
+    "status": -2,
+    "mode": "corrupt@800",
+    "closed": 61527
+   }
+  ],
+  "cons": []
+ },
+ {
+  "row": {
+   "tier": "ship",
+   "cond": "corrupt",
+   "action": "retarget",
+   "calls": "oldL",
+   "evOk": true,
+   "callsBeforeAct": 0,
+   "final": "power.png",
+   "w": 134,
+   "h": 134,
+   "pngPixels": false,
+   "shimLeft": false,
+   "raw": "load:power.png",
+   "reqs": "_img/ship/dot.webp[x](-2) power.png(200)",
+   "pngReqAfterAct": 0,
+   "tierReqAfterAct": 0,
+   "offOrigin": 0,
+   "fallback": 0,
+   "webp": 0,
+   "mapped": 1,
+   "warn": 0,
+   "sameAsPngPath": true
+  },
+  "rec": {
+   "tier": "ship",
+   "active": true,
+   "calls": [
+    {
+     "h": "oldL",
+     "ev": "load",
+     "isEvent": true,
+     "thisIsIm": true,
+     "t": 319,
+     "file": "power.png"
+    }
+   ],
+   "raw": [
+    "load:power.png"
+   ],
+   "srvAct": 64553,
+   "actT": 317,
+   "callsBeforeAct": 0,
+   "final": {
+    "w": 134,
+    "h": 134,
+    "srcAttr": "assets/pellets/power.png",
+    "file": "power.png",
+    "complete": true,
+    "shimLeft": false,
+    "hash": "49bef71b"
+   },
+   "stats": {
+    "tier": "ship",
+    "mapped": 1,
+    "webp": 0,
+    "sdScaled": 0,
+    "fallback": []
+   },
+   "refs": {
+    "dotPng": "67e150f4",
+    "powerPng": "49bef71b"
+   }
+  },
+  "log": [
+   {
+    "path": "/assets/pellets/_img/ship/dot.webp",
+    "q": "",
+    "t": 64237,
+    "status": -2,
+    "mode": "corrupt@800",
+    "closed": 64554
+   },
+   {
+    "path": "/assets/pellets/power.png",
+    "q": "",
+    "t": 64554,
+    "status": 200,
+    "mode": "ok",
+    "closed": null
+   }
+  ],
+  "cons": []
+ },
+ {
+  "row": {
+   "tier": "ship",
+   "cond": "corrupt",
+   "action": "replace",
+   "calls": "newL",
+   "evOk": true,
+   "callsBeforeAct": 0,
+   "final": "dot.png",
+   "w": 55,
+   "h": 56,
+   "pngPixels": true,
+   "shimLeft": false,
+   "raw": "error:dot.webp,load:dot.png",
+   "reqs": "_img/ship/dot.webp(200) dot.png(200)",
+   "pngReqAfterAct": 1,
+   "tierReqAfterAct": 0,
+   "offOrigin": 0,
+   "fallback": 1,
+   "webp": 0,
+   "mapped": 1,
+   "warn": 1,
+   "sameAsPngPath": true
+  },
+  "rec": {
+   "tier": "ship",
+   "active": true,
+   "calls": [
+    {
+     "h": "newL",
+     "ev": "load",
+     "isEvent": true,
+     "thisIsIm": true,
+     "t": 816,
+     "file": "dot.png"
+    }
+   ],
+   "raw": [
+    "error:dot.webp",
+    "load:dot.png"
+   ],
+   "srvAct": 67580,
+   "actT": 315,
+   "callsBeforeAct": 0,
+   "getterSeesNew": true,
+   "final": {
+    "w": 55,
+    "h": 56,
+    "srcAttr": "assets/pellets/dot.png",
+    "file": "dot.png",
+    "complete": true,
+    "shimLeft": false,
+    "hash": "67e150f4"
+   },
+   "stats": {
+    "tier": "ship",
+    "mapped": 1,
+    "webp": 0,
+    "sdScaled": 0,
+    "fallback": [
+     "assets/pellets/dot.png (did not load)"
+    ]
+   },
+   "refs": {
+    "dotPng": "67e150f4",
+    "powerPng": "49bef71b"
+   }
+  },
+  "log": [
+   {
+    "path": "/assets/pellets/_img/ship/dot.webp",
+    "q": "",
+    "t": 67266,
+    "status": 200,
+    "mode": "corrupt@800",
+    "closed": null
+   },
+   {
+    "path": "/assets/pellets/dot.png",
+    "q": "",
+    "t": 68080,
+    "status": 200,
+    "mode": "ok",
+    "closed": null
+   }
+  ],
+  "cons": [
+   "warn: SwoobahImgTier: assets/pellets/_img/ship/dot.webp did not load; loading assets/pellets/dot.png"
+  ]
+ },
+ {
+  "row": {
+   "tier": "ship",
+   "cond": "late",
+   "action": "none",
+   "calls": "oldL",
+   "evOk": true,
+   "final": "dot.png",
+   "w": 55,
+   "h": 56,
+   "pngPixels": true,
+   "shimLeft": false,
+   "raw": "error:dot.webp,load:dot.png",
+   "reqs": "_img/ship/dot.webp(404) dot.png(200)",
+   "pngReqAfterAct": 0,
+   "tierReqAfterAct": 0,
+   "offOrigin": 0,
+   "fallback": 1,
+   "webp": 0,
+   "mapped": 1,
+   "warn": 1,
+   "sameAsPngPath": true
+  },
+  "rec": {
+   "tier": "ship",
+   "active": true,
+   "calls": [
+    {
+     "h": "oldL",
+     "ev": "load",
+     "isEvent": true,
+     "thisIsIm": true,
+     "t": 818,
+     "file": "dot.png"
+    }
+   ],
+   "raw": [
+    "error:dot.webp",
+    "load:dot.png"
+   ],
+   "final": {
+    "w": 55,
+    "h": 56,
+    "srcAttr": "assets/pellets/dot.png",
+    "file": "dot.png",
+    "complete": true,
+    "shimLeft": false,
+    "hash": "67e150f4"
+   },
+   "stats": {
+    "tier": "ship",
+    "mapped": 1,
+    "webp": 0,
+    "sdScaled": 0,
+    "fallback": [
+     "assets/pellets/dot.png (did not load)"
+    ]
+   },
+   "refs": {
+    "dotPng": "67e150f4",
+    "powerPng": "49bef71b"
+   }
+  },
+  "log": [
+   {
+    "path": "/assets/pellets/_img/ship/dot.webp",
+    "q": "",
+    "t": 70307,
+    "status": 404,
+    "mode": "404",
+    "closed": null
+   },
+   {
+    "path": "/assets/pellets/dot.png",
+    "q": "",
+    "t": 70309,
+    "status": 200,
+    "mode": "ok@800",
+    "closed": null
+   }
+  ],
+  "cons": [
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "warn: SwoobahImgTier: assets/pellets/_img/ship/dot.webp did not load; loading assets/pellets/dot.png"
+  ]
+ },
+ {
+  "row": {
+   "tier": "ship",
+   "cond": "late",
+   "action": "cancel-null",
+   "calls": "-",
+   "evOk": true,
+   "callsBeforeAct": 0,
+   "final": "-",
+   "w": 0,
+   "h": 0,
+   "pngPixels": false,
+   "shimLeft": false,
+   "raw": "error:dot.webp,error:",
+   "reqs": "_img/ship/dot.webp(404) dot.png[x](-2)",
+   "pngReqAfterAct": 0,
+   "tierReqAfterAct": 0,
+   "offOrigin": 0,
+   "fallback": 1,
+   "webp": 0,
+   "mapped": 1,
+   "warn": 1,
+   "sameAsPngPath": true
+  },
+  "rec": {
+   "tier": "ship",
+   "active": true,
+   "calls": [],
+   "raw": [
+    "error:dot.webp",
+    "error:"
+   ],
+   "srvAct": 74155,
+   "actT": 313,
+   "callsBeforeAct": 0,
+   "final": {
+    "w": 0,
+    "h": 0,
+    "srcAttr": "",
+    "file": "",
+    "complete": true,
+    "shimLeft": false,
+    "hash": null
+   },
+   "stats": {
+    "tier": "ship",
+    "mapped": 1,
+    "webp": 0,
+    "sdScaled": 0,
+    "fallback": [
+     "assets/pellets/dot.png (did not load)"
+    ]
+   },
+   "refs": {
+    "dotPng": "67e150f4",
+    "powerPng": "49bef71b"
+   }
+  },
+  "log": [
+   {
+    "path": "/assets/pellets/_img/ship/dot.webp",
+    "q": "",
+    "t": 73844,
+    "status": 404,
+    "mode": "404",
+    "closed": null
+   },
+   {
+    "path": "/assets/pellets/dot.png",
+    "q": "",
+    "t": 73845,
+    "status": -2,
+    "mode": "ok@800",
+    "closed": 74157
+   }
+  ],
+  "cons": [
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "warn: SwoobahImgTier: assets/pellets/_img/ship/dot.webp did not load; loading assets/pellets/dot.png"
+  ]
+ },
+ {
+  "row": {
+   "tier": "ship",
+   "cond": "late",
+   "action": "cancel-keep",
+   "calls": "oldE",
+   "evOk": true,
+   "callsBeforeAct": 0,
+   "final": "-",
+   "w": 0,
+   "h": 0,
+   "pngPixels": false,
+   "shimLeft": false,
+   "raw": "error:dot.webp,error:",
+   "reqs": "_img/ship/dot.webp(404) dot.png[x](-2)",
+   "pngReqAfterAct": 0,
+   "tierReqAfterAct": 0,
+   "offOrigin": 0,
+   "fallback": 1,
+   "webp": 0,
+   "mapped": 1,
+   "warn": 1,
+   "sameAsPngPath": true
+  },
+  "rec": {
+   "tier": "ship",
+   "active": true,
+   "calls": [
+    {
+     "h": "oldE",
+     "ev": "error",
+     "isEvent": true,
+     "thisIsIm": true,
+     "t": 309,
+     "file": ""
+    }
+   ],
+   "raw": [
+    "error:dot.webp",
+    "error:"
+   ],
+   "srvAct": 78003,
+   "actT": 309,
+   "callsBeforeAct": 0,
+   "final": {
+    "w": 0,
+    "h": 0,
+    "srcAttr": "",
+    "file": "",
+    "complete": true,
+    "shimLeft": false,
+    "hash": null
+   },
+   "stats": {
+    "tier": "ship",
+    "mapped": 1,
+    "webp": 0,
+    "sdScaled": 0,
+    "fallback": [
+     "assets/pellets/dot.png (did not load)"
+    ]
+   },
+   "refs": {
+    "dotPng": "67e150f4",
+    "powerPng": "49bef71b"
+   }
+  },
+  "log": [
+   {
+    "path": "/assets/pellets/_img/ship/dot.webp",
+    "q": "",
+    "t": 77696,
+    "status": 404,
+    "mode": "404",
+    "closed": null
+   },
+   {
+    "path": "/assets/pellets/dot.png",
+    "q": "",
+    "t": 77697,
+    "status": -2,
+    "mode": "ok@800",
+    "closed": 78004
+   }
+  ],
+  "cons": [
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "warn: SwoobahImgTier: assets/pellets/_img/ship/dot.webp did not load; loading assets/pellets/dot.png"
+  ]
+ },
+ {
+  "row": {
+   "tier": "ship",
+   "cond": "late",
+   "action": "retarget",
+   "calls": "oldL",
+   "evOk": true,
+   "callsBeforeAct": 0,
+   "final": "power.png",
+   "w": 134,
+   "h": 134,
+   "pngPixels": false,
+   "shimLeft": false,
+   "raw": "error:dot.webp,load:power.png",
+   "reqs": "_img/ship/dot.webp(404) dot.png[x](-2) power.png(200)",
+   "pngReqAfterAct": 0,
+   "tierReqAfterAct": 0,
+   "offOrigin": 0,
+   "fallback": 1,
+   "webp": 0,
+   "mapped": 1,
+   "warn": 1,
+   "sameAsPngPath": true
+  },
+  "rec": {
+   "tier": "ship",
+   "active": true,
+   "calls": [
+    {
+     "h": "oldL",
+     "ev": "load",
+     "isEvent": true,
+     "thisIsIm": true,
+     "t": 307,
+     "file": "power.png"
+    }
+   ],
+   "raw": [
+    "error:dot.webp",
+    "load:power.png"
+   ],
+   "srvAct": 81844,
+   "actT": 306,
+   "callsBeforeAct": 0,
+   "final": {
+    "w": 134,
+    "h": 134,
+    "srcAttr": "assets/pellets/power.png",
+    "file": "power.png",
+    "complete": true,
+    "shimLeft": false,
+    "hash": "49bef71b"
+   },
+   "stats": {
+    "tier": "ship",
+    "mapped": 1,
+    "webp": 0,
+    "sdScaled": 0,
+    "fallback": [
+     "assets/pellets/dot.png (did not load)"
+    ]
+   },
+   "refs": {
+    "dotPng": "67e150f4",
+    "powerPng": "49bef71b"
+   }
+  },
+  "log": [
+   {
+    "path": "/assets/pellets/_img/ship/dot.webp",
+    "q": "",
+    "t": 81540,
+    "status": 404,
+    "mode": "404",
+    "closed": null
+   },
+   {
+    "path": "/assets/pellets/dot.png",
+    "q": "",
+    "t": 81541,
+    "status": -2,
+    "mode": "ok@800",
+    "closed": 81845
+   },
+   {
+    "path": "/assets/pellets/power.png",
+    "q": "",
+    "t": 81845,
+    "status": 200,
+    "mode": "ok",
+    "closed": null
+   }
+  ],
+  "cons": [
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "warn: SwoobahImgTier: assets/pellets/_img/ship/dot.webp did not load; loading assets/pellets/dot.png"
+  ]
+ },
+ {
+  "row": {
+   "tier": "ship",
+   "cond": "late",
+   "action": "replace",
+   "calls": "newL",
+   "evOk": true,
+   "callsBeforeAct": 0,
+   "final": "dot.png",
+   "w": 55,
+   "h": 56,
+   "pngPixels": true,
+   "shimLeft": false,
+   "raw": "error:dot.webp,load:dot.png",
+   "reqs": "_img/ship/dot.webp(404) dot.png(200)",
+   "pngReqAfterAct": 0,
+   "tierReqAfterAct": 0,
+   "offOrigin": 0,
+   "fallback": 1,
+   "webp": 0,
+   "mapped": 1,
+   "warn": 1,
+   "sameAsPngPath": true
+  },
+  "rec": {
+   "tier": "ship",
+   "active": true,
+   "calls": [
+    {
+     "h": "newL",
+     "ev": "load",
+     "isEvent": true,
+     "thisIsIm": true,
+     "t": 809,
+     "file": "dot.png"
+    }
+   ],
+   "raw": [
+    "error:dot.webp",
+    "load:dot.png"
+   ],
+   "srvAct": 85694,
+   "actT": 309,
+   "callsBeforeAct": 0,
+   "getterSeesNew": true,
+   "final": {
+    "w": 55,
+    "h": 56,
+    "srcAttr": "assets/pellets/dot.png",
+    "file": "dot.png",
+    "complete": true,
+    "shimLeft": false,
+    "hash": "67e150f4"
+   },
+   "stats": {
+    "tier": "ship",
+    "mapped": 1,
+    "webp": 0,
+    "sdScaled": 0,
+    "fallback": [
+     "assets/pellets/dot.png (did not load)"
+    ]
+   },
+   "refs": {
+    "dotPng": "67e150f4",
+    "powerPng": "49bef71b"
+   }
+  },
+  "log": [
+   {
+    "path": "/assets/pellets/_img/ship/dot.webp",
+    "q": "",
+    "t": 85387,
+    "status": 404,
+    "mode": "404",
+    "closed": null
+   },
+   {
+    "path": "/assets/pellets/dot.png",
+    "q": "",
+    "t": 85388,
+    "status": 200,
+    "mode": "ok@800",
+    "closed": null
+   }
+  ],
+  "cons": [
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "warn: SwoobahImgTier: assets/pellets/_img/ship/dot.webp did not load; loading assets/pellets/dot.png"
+  ]
+ },
+ {
+  "row": {
+   "tier": "ship",
+   "cond": "zero",
+   "action": "none",
+   "calls": "oldL",
+   "evOk": true,
+   "final": "dot.png",
+   "w": 55,
+   "h": 56,
+   "pngPixels": true,
+   "shimLeft": false,
+   "raw": "error:dot.webp,load:dot.png",
+   "reqs": "_img/ship/dot.webp(200) dot.png(200)",
+   "pngReqAfterAct": 0,
+   "tierReqAfterAct": 0,
+   "offOrigin": 0,
+   "fallback": 1,
+   "webp": 0,
+   "mapped": 1,
+   "warn": 1,
+   "sameAsPngPath": true
+  },
+  "rec": {
+   "tier": "ship",
+   "active": true,
+   "calls": [
+    {
+     "h": "oldL",
+     "ev": "load",
+     "isEvent": true,
+     "thisIsIm": true,
+     "t": 812,
+     "file": "dot.png"
+    }
+   ],
+   "raw": [
+    "error:dot.webp",
+    "load:dot.png"
+   ],
+   "final": {
+    "w": 55,
+    "h": 56,
+    "srcAttr": "assets/pellets/dot.png",
+    "file": "dot.png",
+    "complete": true,
+    "shimLeft": false,
+    "hash": "67e150f4"
+   },
+   "stats": {
+    "tier": "ship",
+    "mapped": 1,
+    "webp": 0,
+    "sdScaled": 0,
+    "fallback": [
+     "assets/pellets/dot.png (did not load)"
+    ]
+   },
+   "refs": {
+    "dotPng": "67e150f4",
+    "powerPng": "49bef71b"
+   }
+  },
+  "log": [
+   {
+    "path": "/assets/pellets/_img/ship/dot.webp",
+    "q": "",
+    "t": 89248,
+    "status": 200,
+    "mode": "zero@800",
+    "closed": null
+   },
+   {
+    "path": "/assets/pellets/dot.png",
+    "q": "",
+    "t": 90058,
+    "status": 200,
+    "mode": "ok",
+    "closed": null
+   }
+  ],
+  "cons": [
+   "warn: SwoobahImgTier: assets/pellets/_img/ship/dot.webp did not load; loading assets/pellets/dot.png"
+  ]
+ },
+ {
+  "row": {
+   "tier": "sd90",
+   "cond": "slow",
+   "action": "none",
+   "calls": "oldL",
+   "evOk": true,
+   "final": "blob",
+   "w": 55,
+   "h": 56,
+   "pngPixels": false,
+   "shimLeft": false,
+   "raw": "load:blob",
+   "reqs": "_img/sd90/dot.webp(200)",
+   "pngReqAfterAct": 0,
+   "tierReqAfterAct": 0,
+   "offOrigin": 0,
+   "fallback": 0,
+   "webp": 1,
+   "mapped": 1,
+   "warn": 0,
+   "sameAsPngPath": true
+  },
+  "rec": {
+   "tier": "sd90",
+   "active": true,
+   "calls": [
+    {
+     "h": "oldL",
+     "ev": "load",
+     "isEvent": true,
+     "thisIsIm": true,
+     "t": 807,
+     "file": "blob"
+    }
+   ],
+   "raw": [
+    "load:blob"
+   ],
+   "final": {
+    "w": 55,
+    "h": 56,
+    "srcAttr": "blob:http://127.0.0.1:5761/102106b0-e320-4346-bf71-70fb78e71fbb",
+    "file": "blob",
+    "complete": true,
+    "shimLeft": false,
+    "hash": "6a6528de"
+   },
+   "stats": {
+    "tier": "sd90",
+    "mapped": 1,
+    "webp": 1,
+    "sdScaled": 1,
+    "fallback": []
+   },
+   "refs": {
+    "dotPng": "67e150f4",
+    "powerPng": "49bef71b"
+   }
+  },
+  "log": [
+   {
+    "path": "/assets/pellets/_img/sd90/dot.webp",
+    "q": "",
+    "t": 91974,
+    "status": 200,
+    "mode": "ok@800",
+    "closed": null
+   }
+  ],
+  "cons": []
+ },
+ {
+  "row": {
+   "tier": "sd90",
+   "cond": "slow",
+   "action": "cancel-null",
+   "calls": "-",
+   "evOk": true,
+   "callsBeforeAct": 0,
+   "final": "-",
+   "w": 0,
+   "h": 0,
+   "pngPixels": false,
+   "shimLeft": false,
+   "raw": "error:",
+   "reqs": "_img/sd90/dot.webp[x](-2)",
+   "pngReqAfterAct": 0,
+   "tierReqAfterAct": 0,
+   "offOrigin": 0,
+   "fallback": 0,
+   "webp": 0,
+   "mapped": 1,
+   "warn": 0,
+   "sameAsPngPath": true
+  },
+  "rec": {
+   "tier": "sd90",
+   "active": true,
+   "calls": [],
+   "raw": [
+    "error:"
+   ],
+   "srvAct": 95013,
+   "actT": 315,
+   "callsBeforeAct": 0,
+   "final": {
+    "w": 0,
+    "h": 0,
+    "srcAttr": "",
+    "file": "",
+    "complete": true,
+    "shimLeft": false,
+    "hash": null
+   },
+   "stats": {
+    "tier": "sd90",
+    "mapped": 1,
+    "webp": 0,
+    "sdScaled": 0,
+    "fallback": []
+   },
+   "refs": {
+    "dotPng": "67e150f4",
+    "powerPng": "49bef71b"
+   }
+  },
+  "log": [
+   {
+    "path": "/assets/pellets/_img/sd90/dot.webp",
+    "q": "",
+    "t": 94699,
+    "status": -2,
+    "mode": "ok@800",
+    "closed": 95014
+   }
+  ],
+  "cons": []
+ },
+ {
+  "row": {
+   "tier": "sd90",
+   "cond": "slow",
+   "action": "cancel-keep",
+   "calls": "oldE",
+   "evOk": true,
+   "callsBeforeAct": 0,
+   "final": "-",
+   "w": 0,
+   "h": 0,
+   "pngPixels": false,
+   "shimLeft": false,
+   "raw": "error:",
+   "reqs": "_img/sd90/dot.webp[x](-2)",
+   "pngReqAfterAct": 0,
+   "tierReqAfterAct": 0,
+   "offOrigin": 0,
+   "fallback": 0,
+   "webp": 0,
+   "mapped": 1,
+   "warn": 0,
+   "sameAsPngPath": true
+  },
+  "rec": {
+   "tier": "sd90",
+   "active": true,
+   "calls": [
+    {
+     "h": "oldE",
+     "ev": "error",
+     "isEvent": true,
+     "thisIsIm": true,
+     "t": 311,
+     "file": ""
+    }
+   ],
+   "raw": [
+    "error:"
+   ],
+   "srvAct": 98042,
+   "actT": 311,
+   "callsBeforeAct": 0,
+   "final": {
+    "w": 0,
+    "h": 0,
+    "srcAttr": "",
+    "file": "",
+    "complete": true,
+    "shimLeft": false,
+    "hash": null
+   },
+   "stats": {
+    "tier": "sd90",
+    "mapped": 1,
+    "webp": 0,
+    "sdScaled": 0,
+    "fallback": []
+   },
+   "refs": {
+    "dotPng": "67e150f4",
+    "powerPng": "49bef71b"
+   }
+  },
+  "log": [
+   {
+    "path": "/assets/pellets/_img/sd90/dot.webp",
+    "q": "",
+    "t": 97733,
+    "status": -2,
+    "mode": "ok@800",
+    "closed": 98044
+   }
+  ],
+  "cons": []
+ },
+ {
+  "row": {
+   "tier": "sd90",
+   "cond": "slow",
+   "action": "retarget",
+   "calls": "oldL",
+   "evOk": true,
+   "callsBeforeAct": 0,
+   "final": "power.png",
+   "w": 134,
+   "h": 134,
+   "pngPixels": false,
+   "shimLeft": false,
+   "raw": "load:power.png",
+   "reqs": "_img/sd90/dot.webp[x](-2) power.png(200)",
+   "pngReqAfterAct": 0,
+   "tierReqAfterAct": 0,
+   "offOrigin": 0,
+   "fallback": 0,
+   "webp": 0,
+   "mapped": 1,
+   "warn": 0,
+   "sameAsPngPath": true
+  },
+  "rec": {
+   "tier": "sd90",
+   "active": true,
+   "calls": [
+    {
+     "h": "oldL",
+     "ev": "load",
+     "isEvent": true,
+     "thisIsIm": true,
+     "t": 309,
+     "file": "power.png"
+    }
+   ],
+   "raw": [
+    "load:power.png"
+   ],
+   "srvAct": 101078,
+   "actT": 307,
+   "callsBeforeAct": 0,
+   "final": {
+    "w": 134,
+    "h": 134,
+    "srcAttr": "assets/pellets/power.png",
+    "file": "power.png",
+    "complete": true,
+    "shimLeft": false,
+    "hash": "49bef71b"
+   },
+   "stats": {
+    "tier": "sd90",
+    "mapped": 1,
+    "webp": 0,
+    "sdScaled": 0,
+    "fallback": []
+   },
+   "refs": {
+    "dotPng": "67e150f4",
+    "powerPng": "49bef71b"
+   }
+  },
+  "log": [
+   {
+    "path": "/assets/pellets/_img/sd90/dot.webp",
+    "q": "",
+    "t": 100772,
+    "status": -2,
+    "mode": "ok@800",
+    "closed": 101081
+   },
+   {
+    "path": "/assets/pellets/power.png",
+    "q": "",
+    "t": 101079,
+    "status": 200,
+    "mode": "ok",
+    "closed": null
+   }
+  ],
+  "cons": []
+ },
+ {
+  "row": {
+   "tier": "sd90",
+   "cond": "slow",
+   "action": "replace",
+   "calls": "newL",
+   "evOk": true,
+   "callsBeforeAct": 0,
+   "final": "blob",
+   "w": 55,
+   "h": 56,
+   "pngPixels": false,
+   "shimLeft": false,
+   "raw": "load:blob",
+   "reqs": "_img/sd90/dot.webp(200)",
+   "pngReqAfterAct": 0,
+   "tierReqAfterAct": 0,
+   "offOrigin": 0,
+   "fallback": 0,
+   "webp": 1,
+   "mapped": 1,
+   "warn": 0,
+   "sameAsPngPath": true
+  },
+  "rec": {
+   "tier": "sd90",
+   "active": true,
+   "calls": [
+    {
+     "h": "newL",
+     "ev": "load",
+     "isEvent": true,
+     "thisIsIm": true,
+     "t": 806,
+     "file": "blob"
+    }
+   ],
+   "raw": [
+    "load:blob"
+   ],
+   "srvAct": 104110,
+   "actT": 303,
+   "callsBeforeAct": 0,
+   "getterSeesNew": true,
+   "final": {
+    "w": 55,
+    "h": 56,
+    "srcAttr": "blob:http://127.0.0.1:5761/ae5abc90-e9b4-41b2-a1aa-7f3e14ae9a4f",
+    "file": "blob",
+    "complete": true,
+    "shimLeft": false,
+    "hash": "6a6528de"
+   },
+   "stats": {
+    "tier": "sd90",
+    "mapped": 1,
+    "webp": 1,
+    "sdScaled": 1,
+    "fallback": []
+   },
+   "refs": {
+    "dotPng": "67e150f4",
+    "powerPng": "49bef71b"
+   }
+  },
+  "log": [
+   {
+    "path": "/assets/pellets/_img/sd90/dot.webp",
+    "q": "",
+    "t": 103809,
+    "status": 200,
+    "mode": "ok@800",
+    "closed": null
+   }
+  ],
+  "cons": []
+ },
+ {
+  "row": {
+   "tier": "sd90",
+   "cond": "missing",
+   "action": "none",
+   "calls": "oldL",
+   "evOk": true,
+   "final": "dot.png",
+   "w": 55,
+   "h": 56,
+   "pngPixels": true,
+   "shimLeft": false,
+   "raw": "load:dot.png",
+   "reqs": "_img/sd90/dot.webp(404) dot.png(200)",
+   "pngReqAfterAct": 0,
+   "tierReqAfterAct": 0,
+   "offOrigin": 0,
+   "fallback": 1,
+   "webp": 0,
+   "mapped": 1,
+   "warn": 1,
+   "sameAsPngPath": true
+  },
+  "rec": {
+   "tier": "sd90",
+   "active": true,
+   "calls": [
+    {
+     "h": "oldL",
+     "ev": "load",
+     "isEvent": true,
+     "thisIsIm": true,
+     "t": 817,
+     "file": "dot.png"
+    }
+   ],
+   "raw": [
+    "load:dot.png"
+   ],
+   "final": {
+    "w": 55,
+    "h": 56,
+    "srcAttr": "assets/pellets/dot.png",
+    "file": "dot.png",
+    "complete": true,
+    "shimLeft": false,
+    "hash": "67e150f4"
+   },
+   "stats": {
+    "tier": "sd90",
+    "mapped": 1,
+    "webp": 0,
+    "sdScaled": 0,
+    "fallback": [
+     "assets/pellets/dot.png (did not load)"
+    ]
+   },
+   "refs": {
+    "dotPng": "67e150f4",
+    "powerPng": "49bef71b"
+   }
+  },
+  "log": [
+   {
+    "path": "/assets/pellets/_img/sd90/dot.webp",
+    "q": "",
+    "t": 106825,
+    "status": 404,
+    "mode": "404@800",
+    "closed": null
+   },
+   {
+    "path": "/assets/pellets/dot.png",
+    "q": "",
+    "t": 107640,
+    "status": 200,
+    "mode": "ok",
+    "closed": null
+   }
+  ],
+  "cons": [
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "warn: SwoobahImgTier: assets/pellets/_img/sd90/dot.webp did not load; loading assets/pellets/dot.png"
+  ]
+ },
+ {
+  "row": {
+   "tier": "sd90",
+   "cond": "missing",
+   "action": "cancel-null",
+   "calls": "-",
+   "evOk": true,
+   "callsBeforeAct": 0,
+   "final": "-",
+   "w": 0,
+   "h": 0,
+   "pngPixels": false,
+   "shimLeft": false,
+   "raw": "error:",
+   "reqs": "_img/sd90/dot.webp[x](-2)",
+   "pngReqAfterAct": 0,
+   "tierReqAfterAct": 0,
+   "offOrigin": 0,
+   "fallback": 0,
+   "webp": 0,
+   "mapped": 1,
+   "warn": 0,
+   "sameAsPngPath": true
+  },
+  "rec": {
+   "tier": "sd90",
+   "active": true,
+   "calls": [],
+   "raw": [
+    "error:"
+   ],
+   "srvAct": 109854,
+   "actT": 304,
+   "callsBeforeAct": 0,
+   "final": {
+    "w": 0,
+    "h": 0,
+    "srcAttr": "",
+    "file": "",
+    "complete": true,
+    "shimLeft": false,
+    "hash": null
+   },
+   "stats": {
+    "tier": "sd90",
+    "mapped": 1,
+    "webp": 0,
+    "sdScaled": 0,
+    "fallback": []
+   },
+   "refs": {
+    "dotPng": "67e150f4",
+    "powerPng": "49bef71b"
+   }
+  },
+  "log": [
+   {
+    "path": "/assets/pellets/_img/sd90/dot.webp",
+    "q": "",
+    "t": 109551,
+    "status": -2,
+    "mode": "404@800",
+    "closed": 109855
+   }
+  ],
+  "cons": []
+ },
+ {
+  "row": {
+   "tier": "sd90",
+   "cond": "missing",
+   "action": "cancel-keep",
+   "calls": "oldE",
+   "evOk": true,
+   "callsBeforeAct": 0,
+   "final": "-",
+   "w": 0,
+   "h": 0,
+   "pngPixels": false,
+   "shimLeft": false,
+   "raw": "error:",
+   "reqs": "_img/sd90/dot.webp[x](-2)",
+   "pngReqAfterAct": 0,
+   "tierReqAfterAct": 0,
+   "offOrigin": 0,
+   "fallback": 0,
+   "webp": 0,
+   "mapped": 1,
+   "warn": 0,
+   "sameAsPngPath": true
+  },
+  "rec": {
+   "tier": "sd90",
+   "active": true,
+   "calls": [
+    {
+     "h": "oldE",
+     "ev": "error",
+     "isEvent": true,
+     "thisIsIm": true,
+     "t": 312,
+     "file": ""
+    }
+   ],
+   "raw": [
+    "error:"
+   ],
+   "srvAct": 112891,
+   "actT": 312,
+   "callsBeforeAct": 0,
+   "final": {
+    "w": 0,
+    "h": 0,
+    "srcAttr": "",
+    "file": "",
+    "complete": true,
+    "shimLeft": false,
+    "hash": null
+   },
+   "stats": {
+    "tier": "sd90",
+    "mapped": 1,
+    "webp": 0,
+    "sdScaled": 0,
+    "fallback": []
+   },
+   "refs": {
+    "dotPng": "67e150f4",
+    "powerPng": "49bef71b"
+   }
+  },
+  "log": [
+   {
+    "path": "/assets/pellets/_img/sd90/dot.webp",
+    "q": "",
+    "t": 112580,
+    "status": -2,
+    "mode": "404@800",
+    "closed": 112892
+   }
+  ],
+  "cons": []
+ },
+ {
+  "row": {
+   "tier": "sd90",
+   "cond": "missing",
+   "action": "retarget",
+   "calls": "oldL",
+   "evOk": true,
+   "callsBeforeAct": 0,
+   "final": "power.png",
+   "w": 134,
+   "h": 134,
+   "pngPixels": false,
+   "shimLeft": false,
+   "raw": "load:power.png",
+   "reqs": "_img/sd90/dot.webp[x](-2) power.png(200)",
+   "pngReqAfterAct": 0,
+   "tierReqAfterAct": 0,
+   "offOrigin": 0,
+   "fallback": 0,
+   "webp": 0,
+   "mapped": 1,
+   "warn": 0,
+   "sameAsPngPath": true
+  },
+  "rec": {
+   "tier": "sd90",
+   "active": true,
+   "calls": [
+    {
+     "h": "oldL",
+     "ev": "load",
+     "isEvent": true,
+     "thisIsIm": true,
+     "t": 316,
+     "file": "power.png"
+    }
+   ],
+   "raw": [
+    "load:power.png"
+   ],
+   "srvAct": 115923,
+   "actT": 315,
+   "callsBeforeAct": 0,
+   "final": {
+    "w": 134,
+    "h": 134,
+    "srcAttr": "assets/pellets/power.png",
+    "file": "power.png",
+    "complete": true,
+    "shimLeft": false,
+    "hash": "49bef71b"
+   },
+   "stats": {
+    "tier": "sd90",
+    "mapped": 1,
+    "webp": 0,
+    "sdScaled": 0,
+    "fallback": []
+   },
+   "refs": {
+    "dotPng": "67e150f4",
+    "powerPng": "49bef71b"
+   }
+  },
+  "log": [
+   {
+    "path": "/assets/pellets/_img/sd90/dot.webp",
+    "q": "",
+    "t": 115609,
+    "status": -2,
+    "mode": "404@800",
+    "closed": 115925
+   },
+   {
+    "path": "/assets/pellets/power.png",
+    "q": "",
+    "t": 115924,
+    "status": 200,
+    "mode": "ok",
+    "closed": null
+   }
+  ],
+  "cons": []
+ },
+ {
+  "row": {
+   "tier": "sd90",
+   "cond": "missing",
+   "action": "replace",
+   "calls": "newL",
+   "evOk": true,
+   "callsBeforeAct": 0,
+   "final": "dot.png",
+   "w": 55,
+   "h": 56,
+   "pngPixels": true,
+   "shimLeft": false,
+   "raw": "load:dot.png",
+   "reqs": "_img/sd90/dot.webp(404) dot.png(200)",
+   "pngReqAfterAct": 1,
+   "tierReqAfterAct": 0,
+   "offOrigin": 0,
+   "fallback": 1,
+   "webp": 0,
+   "mapped": 1,
+   "warn": 1,
+   "sameAsPngPath": true
+  },
+  "rec": {
+   "tier": "sd90",
+   "active": true,
+   "calls": [
+    {
+     "h": "newL",
+     "ev": "load",
+     "isEvent": true,
+     "thisIsIm": true,
+     "t": 810,
+     "file": "dot.png"
+    }
+   ],
+   "raw": [
+    "load:dot.png"
+   ],
+   "srvAct": 118949,
+   "actT": 310,
+   "callsBeforeAct": 0,
+   "getterSeesNew": true,
+   "final": {
+    "w": 55,
+    "h": 56,
+    "srcAttr": "assets/pellets/dot.png",
+    "file": "dot.png",
+    "complete": true,
+    "shimLeft": false,
+    "hash": "67e150f4"
+   },
+   "stats": {
+    "tier": "sd90",
+    "mapped": 1,
+    "webp": 0,
+    "sdScaled": 0,
+    "fallback": [
+     "assets/pellets/dot.png (did not load)"
+    ]
+   },
+   "refs": {
+    "dotPng": "67e150f4",
+    "powerPng": "49bef71b"
+   }
+  },
+  "log": [
+   {
+    "path": "/assets/pellets/_img/sd90/dot.webp",
+    "q": "",
+    "t": 118640,
+    "status": 404,
+    "mode": "404@800",
+    "closed": null
+   },
+   {
+    "path": "/assets/pellets/dot.png",
+    "q": "",
+    "t": 119449,
+    "status": 200,
+    "mode": "ok",
+    "closed": null
+   }
+  ],
+  "cons": [
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "warn: SwoobahImgTier: assets/pellets/_img/sd90/dot.webp did not load; loading assets/pellets/dot.png"
+  ]
+ },
+ {
+  "row": {
+   "tier": "sd90",
+   "cond": "corrupt",
+   "action": "none",
+   "calls": "oldL",
+   "evOk": true,
+   "final": "dot.png",
+   "w": 55,
+   "h": 56,
+   "pngPixels": true,
+   "shimLeft": false,
+   "raw": "load:dot.png",
+   "reqs": "_img/sd90/dot.webp(200) dot.png(200)",
+   "pngReqAfterAct": 0,
+   "tierReqAfterAct": 0,
+   "offOrigin": 0,
+   "fallback": 1,
+   "webp": 0,
+   "mapped": 1,
+   "warn": 1,
+   "sameAsPngPath": true
+  },
+  "rec": {
+   "tier": "sd90",
+   "active": true,
+   "calls": [
+    {
+     "h": "oldL",
+     "ev": "load",
+     "isEvent": true,
+     "thisIsIm": true,
+     "t": 814,
+     "file": "dot.png"
+    }
+   ],
+   "raw": [
+    "load:dot.png"
+   ],
+   "final": {
+    "w": 55,
+    "h": 56,
+    "srcAttr": "assets/pellets/dot.png",
+    "file": "dot.png",
+    "complete": true,
+    "shimLeft": false,
+    "hash": "67e150f4"
+   },
+   "stats": {
+    "tier": "sd90",
+    "mapped": 1,
+    "webp": 0,
+    "sdScaled": 0,
+    "fallback": [
+     "assets/pellets/dot.png (did not load)"
+    ]
+   },
+   "refs": {
+    "dotPng": "67e150f4",
+    "powerPng": "49bef71b"
+   }
+  },
+  "log": [
+   {
+    "path": "/assets/pellets/_img/sd90/dot.webp",
+    "q": "",
+    "t": 121666,
+    "status": 200,
+    "mode": "corrupt@800",
+    "closed": null
+   },
+   {
+    "path": "/assets/pellets/dot.png",
+    "q": "",
+    "t": 122479,
+    "status": 200,
+    "mode": "ok",
+    "closed": null
+   }
+  ],
+  "cons": [
+   "warn: SwoobahImgTier: assets/pellets/_img/sd90/dot.webp did not load; loading assets/pellets/dot.png"
+  ]
+ },
+ {
+  "row": {
+   "tier": "sd90",
+   "cond": "corrupt",
+   "action": "cancel-null",
+   "calls": "-",
+   "evOk": true,
+   "callsBeforeAct": 0,
+   "final": "-",
+   "w": 0,
+   "h": 0,
+   "pngPixels": false,
+   "shimLeft": false,
+   "raw": "error:",
+   "reqs": "_img/sd90/dot.webp[x](-2)",
+   "pngReqAfterAct": 0,
+   "tierReqAfterAct": 0,
+   "offOrigin": 0,
+   "fallback": 0,
+   "webp": 0,
+   "mapped": 1,
+   "warn": 0,
+   "sameAsPngPath": true
+  },
+  "rec": {
+   "tier": "sd90",
+   "active": true,
+   "calls": [],
+   "raw": [
+    "error:"
+   ],
+   "srvAct": 124701,
+   "actT": 315,
+   "callsBeforeAct": 0,
+   "final": {
+    "w": 0,
+    "h": 0,
+    "srcAttr": "",
+    "file": "",
+    "complete": true,
+    "shimLeft": false,
+    "hash": null
+   },
+   "stats": {
+    "tier": "sd90",
+    "mapped": 1,
+    "webp": 0,
+    "sdScaled": 0,
+    "fallback": []
+   },
+   "refs": {
+    "dotPng": "67e150f4",
+    "powerPng": "49bef71b"
+   }
+  },
+  "log": [
+   {
+    "path": "/assets/pellets/_img/sd90/dot.webp",
+    "q": "",
+    "t": 124388,
+    "status": -2,
+    "mode": "corrupt@800",
+    "closed": 124702
+   }
+  ],
+  "cons": []
+ },
+ {
+  "row": {
+   "tier": "sd90",
+   "cond": "corrupt",
+   "action": "cancel-keep",
+   "calls": "oldE",
+   "evOk": true,
+   "callsBeforeAct": 0,
+   "final": "-",
+   "w": 0,
+   "h": 0,
+   "pngPixels": false,
+   "shimLeft": false,
+   "raw": "error:",
+   "reqs": "_img/sd90/dot.webp[x](-2)",
+   "pngReqAfterAct": 0,
+   "tierReqAfterAct": 0,
+   "offOrigin": 0,
+   "fallback": 0,
+   "webp": 0,
+   "mapped": 1,
+   "warn": 0,
+   "sameAsPngPath": true
+  },
+  "rec": {
+   "tier": "sd90",
+   "active": true,
+   "calls": [
+    {
+     "h": "oldE",
+     "ev": "error",
+     "isEvent": true,
+     "thisIsIm": true,
+     "t": 317,
+     "file": ""
+    }
+   ],
+   "raw": [
+    "error:"
+   ],
+   "srvAct": 127738,
+   "actT": 317,
+   "callsBeforeAct": 0,
+   "final": {
+    "w": 0,
+    "h": 0,
+    "srcAttr": "",
+    "file": "",
+    "complete": true,
+    "shimLeft": false,
+    "hash": null
+   },
+   "stats": {
+    "tier": "sd90",
+    "mapped": 1,
+    "webp": 0,
+    "sdScaled": 0,
+    "fallback": []
+   },
+   "refs": {
+    "dotPng": "67e150f4",
+    "powerPng": "49bef71b"
+   }
+  },
+  "log": [
+   {
+    "path": "/assets/pellets/_img/sd90/dot.webp",
+    "q": "",
+    "t": 127422,
+    "status": -2,
+    "mode": "corrupt@800",
+    "closed": 127739
+   }
+  ],
+  "cons": []
+ },
+ {
+  "row": {
+   "tier": "sd90",
+   "cond": "corrupt",
+   "action": "retarget",
+   "calls": "oldL",
+   "evOk": true,
+   "callsBeforeAct": 0,
+   "final": "power.png",
+   "w": 134,
+   "h": 134,
+   "pngPixels": false,
+   "shimLeft": false,
+   "raw": "load:power.png",
+   "reqs": "_img/sd90/dot.webp[x](-2) power.png(200)",
+   "pngReqAfterAct": 0,
+   "tierReqAfterAct": 0,
+   "offOrigin": 0,
+   "fallback": 0,
+   "webp": 0,
+   "mapped": 1,
+   "warn": 0,
+   "sameAsPngPath": true
+  },
+  "rec": {
+   "tier": "sd90",
+   "active": true,
+   "calls": [
+    {
+     "h": "oldL",
+     "ev": "load",
+     "isEvent": true,
+     "thisIsIm": true,
+     "t": 317,
+     "file": "power.png"
+    }
+   ],
+   "raw": [
+    "load:power.png"
+   ],
+   "srvAct": 130784,
+   "actT": 315,
+   "callsBeforeAct": 0,
+   "final": {
+    "w": 134,
+    "h": 134,
+    "srcAttr": "assets/pellets/power.png",
+    "file": "power.png",
+    "complete": true,
+    "shimLeft": false,
+    "hash": "49bef71b"
+   },
+   "stats": {
+    "tier": "sd90",
+    "mapped": 1,
+    "webp": 0,
+    "sdScaled": 0,
+    "fallback": []
+   },
+   "refs": {
+    "dotPng": "67e150f4",
+    "powerPng": "49bef71b"
+   }
+  },
+  "log": [
+   {
+    "path": "/assets/pellets/_img/sd90/dot.webp",
+    "q": "",
+    "t": 130470,
+    "status": -2,
+    "mode": "corrupt@800",
+    "closed": 130787
+   },
+   {
+    "path": "/assets/pellets/power.png",
+    "q": "",
+    "t": 130785,
+    "status": 200,
+    "mode": "ok",
+    "closed": null
+   }
+  ],
+  "cons": []
+ },
+ {
+  "row": {
+   "tier": "sd90",
+   "cond": "corrupt",
+   "action": "replace",
+   "calls": "newL",
+   "evOk": true,
+   "callsBeforeAct": 0,
+   "final": "dot.png",
+   "w": 55,
+   "h": 56,
+   "pngPixels": true,
+   "shimLeft": false,
+   "raw": "load:dot.png",
+   "reqs": "_img/sd90/dot.webp(200) dot.png(200)",
+   "pngReqAfterAct": 1,
+   "tierReqAfterAct": 0,
+   "offOrigin": 0,
+   "fallback": 1,
+   "webp": 0,
+   "mapped": 1,
+   "warn": 1,
+   "sameAsPngPath": true
+  },
+  "rec": {
+   "tier": "sd90",
+   "active": true,
+   "calls": [
+    {
+     "h": "newL",
+     "ev": "load",
+     "isEvent": true,
+     "thisIsIm": true,
+     "t": 811,
+     "file": "dot.png"
+    }
+   ],
+   "raw": [
+    "load:dot.png"
+   ],
+   "srvAct": 133820,
+   "actT": 308,
+   "callsBeforeAct": 0,
+   "getterSeesNew": true,
+   "final": {
+    "w": 55,
+    "h": 56,
+    "srcAttr": "assets/pellets/dot.png",
+    "file": "dot.png",
+    "complete": true,
+    "shimLeft": false,
+    "hash": "67e150f4"
+   },
+   "stats": {
+    "tier": "sd90",
+    "mapped": 1,
+    "webp": 0,
+    "sdScaled": 0,
+    "fallback": [
+     "assets/pellets/dot.png (did not load)"
+    ]
+   },
+   "refs": {
+    "dotPng": "67e150f4",
+    "powerPng": "49bef71b"
+   }
+  },
+  "log": [
+   {
+    "path": "/assets/pellets/_img/sd90/dot.webp",
+    "q": "",
+    "t": 133514,
+    "status": 200,
+    "mode": "corrupt@800",
+    "closed": null
+   },
+   {
+    "path": "/assets/pellets/dot.png",
+    "q": "",
+    "t": 134323,
+    "status": 200,
+    "mode": "ok",
+    "closed": null
+   }
+  ],
+  "cons": [
+   "warn: SwoobahImgTier: assets/pellets/_img/sd90/dot.webp did not load; loading assets/pellets/dot.png"
+  ]
+ },
+ {
+  "row": {
+   "tier": "sd90",
+   "cond": "late",
+   "action": "none",
+   "calls": "oldL",
+   "evOk": true,
+   "final": "dot.png",
+   "w": 55,
+   "h": 56,
+   "pngPixels": true,
+   "shimLeft": false,
+   "raw": "load:dot.png",
+   "reqs": "_img/sd90/dot.webp(404) dot.png(200)",
+   "pngReqAfterAct": 0,
+   "tierReqAfterAct": 0,
+   "offOrigin": 0,
+   "fallback": 1,
+   "webp": 0,
+   "mapped": 1,
+   "warn": 1,
+   "sameAsPngPath": true
+  },
+  "rec": {
+   "tier": "sd90",
+   "active": true,
+   "calls": [
+    {
+     "h": "oldL",
+     "ev": "load",
+     "isEvent": true,
+     "thisIsIm": true,
+     "t": 814,
+     "file": "dot.png"
+    }
+   ],
+   "raw": [
+    "load:dot.png"
+   ],
+   "final": {
+    "w": 55,
+    "h": 56,
+    "srcAttr": "assets/pellets/dot.png",
+    "file": "dot.png",
+    "complete": true,
+    "shimLeft": false,
+    "hash": "67e150f4"
+   },
+   "stats": {
+    "tier": "sd90",
+    "mapped": 1,
+    "webp": 0,
+    "sdScaled": 0,
+    "fallback": [
+     "assets/pellets/dot.png (did not load)"
+    ]
+   },
+   "refs": {
+    "dotPng": "67e150f4",
+    "powerPng": "49bef71b"
+   }
+  },
+  "log": [
+   {
+    "path": "/assets/pellets/_img/sd90/dot.webp",
+    "q": "",
+    "t": 136557,
+    "status": 404,
+    "mode": "404",
+    "closed": null
+   },
+   {
+    "path": "/assets/pellets/dot.png",
+    "q": "",
+    "t": 136558,
+    "status": 200,
+    "mode": "ok@800",
+    "closed": null
+   }
+  ],
+  "cons": [
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "warn: SwoobahImgTier: assets/pellets/_img/sd90/dot.webp did not load; loading assets/pellets/dot.png"
+  ]
+ },
+ {
+  "row": {
+   "tier": "sd90",
+   "cond": "late",
+   "action": "cancel-null",
+   "calls": "-",
+   "evOk": true,
+   "callsBeforeAct": 0,
+   "final": "-",
+   "w": 0,
+   "h": 0,
+   "pngPixels": false,
+   "shimLeft": false,
+   "raw": "error:",
+   "reqs": "_img/sd90/dot.webp(404) dot.png[x](-2)",
+   "pngReqAfterAct": 0,
+   "tierReqAfterAct": 0,
+   "offOrigin": 0,
+   "fallback": 1,
+   "webp": 0,
+   "mapped": 1,
+   "warn": 1,
+   "sameAsPngPath": true
+  },
+  "rec": {
+   "tier": "sd90",
+   "active": true,
+   "calls": [],
+   "raw": [
+    "error:"
+   ],
+   "srvAct": 140412,
+   "actT": 313,
+   "callsBeforeAct": 0,
+   "final": {
+    "w": 0,
+    "h": 0,
+    "srcAttr": "",
+    "file": "",
+    "complete": true,
+    "shimLeft": false,
+    "hash": null
+   },
+   "stats": {
+    "tier": "sd90",
+    "mapped": 1,
+    "webp": 0,
+    "sdScaled": 0,
+    "fallback": [
+     "assets/pellets/dot.png (did not load)"
+    ]
+   },
+   "refs": {
+    "dotPng": "67e150f4",
+    "powerPng": "49bef71b"
+   }
+  },
+  "log": [
+   {
+    "path": "/assets/pellets/_img/sd90/dot.webp",
+    "q": "",
+    "t": 140100,
+    "status": 404,
+    "mode": "404",
+    "closed": null
+   },
+   {
+    "path": "/assets/pellets/dot.png",
+    "q": "",
+    "t": 140101,
+    "status": -2,
+    "mode": "ok@800",
+    "closed": 140413
+   }
+  ],
+  "cons": [
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "warn: SwoobahImgTier: assets/pellets/_img/sd90/dot.webp did not load; loading assets/pellets/dot.png"
+  ]
+ },
+ {
+  "row": {
+   "tier": "sd90",
+   "cond": "late",
+   "action": "cancel-keep",
+   "calls": "oldE",
+   "evOk": true,
+   "callsBeforeAct": 0,
+   "final": "-",
+   "w": 0,
+   "h": 0,
+   "pngPixels": false,
+   "shimLeft": false,
+   "raw": "error:",
+   "reqs": "_img/sd90/dot.webp(404) dot.png[x](-2)",
+   "pngReqAfterAct": 0,
+   "tierReqAfterAct": 0,
+   "offOrigin": 0,
+   "fallback": 1,
+   "webp": 0,
+   "mapped": 1,
+   "warn": 1,
+   "sameAsPngPath": true
+  },
+  "rec": {
+   "tier": "sd90",
+   "active": true,
+   "calls": [
+    {
+     "h": "oldE",
+     "ev": "error",
+     "isEvent": true,
+     "thisIsIm": true,
+     "t": 311,
+     "file": ""
+    }
+   ],
+   "raw": [
+    "error:"
+   ],
+   "srvAct": 144251,
+   "actT": 311,
+   "callsBeforeAct": 0,
+   "final": {
+    "w": 0,
+    "h": 0,
+    "srcAttr": "",
+    "file": "",
+    "complete": true,
+    "shimLeft": false,
+    "hash": null
+   },
+   "stats": {
+    "tier": "sd90",
+    "mapped": 1,
+    "webp": 0,
+    "sdScaled": 0,
+    "fallback": [
+     "assets/pellets/dot.png (did not load)"
+    ]
+   },
+   "refs": {
+    "dotPng": "67e150f4",
+    "powerPng": "49bef71b"
+   }
+  },
+  "log": [
+   {
+    "path": "/assets/pellets/_img/sd90/dot.webp",
+    "q": "",
+    "t": 143941,
+    "status": 404,
+    "mode": "404",
+    "closed": null
+   },
+   {
+    "path": "/assets/pellets/dot.png",
+    "q": "",
+    "t": 143942,
+    "status": -2,
+    "mode": "ok@800",
+    "closed": 144252
+   }
+  ],
+  "cons": [
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "warn: SwoobahImgTier: assets/pellets/_img/sd90/dot.webp did not load; loading assets/pellets/dot.png"
+  ]
+ },
+ {
+  "row": {
+   "tier": "sd90",
+   "cond": "late",
+   "action": "retarget",
+   "calls": "oldL",
+   "evOk": true,
+   "callsBeforeAct": 0,
+   "final": "power.png",
+   "w": 134,
+   "h": 134,
+   "pngPixels": false,
+   "shimLeft": false,
+   "raw": "load:power.png",
+   "reqs": "_img/sd90/dot.webp(404) dot.png[x](-2) power.png(200)",
+   "pngReqAfterAct": 0,
+   "tierReqAfterAct": 0,
+   "offOrigin": 0,
+   "fallback": 1,
+   "webp": 0,
+   "mapped": 1,
+   "warn": 1,
+   "sameAsPngPath": true
+  },
+  "rec": {
+   "tier": "sd90",
+   "active": true,
+   "calls": [
+    {
+     "h": "oldL",
+     "ev": "load",
+     "isEvent": true,
+     "thisIsIm": true,
+     "t": 307,
+     "file": "power.png"
+    }
+   ],
+   "raw": [
+    "load:power.png"
+   ],
+   "srvAct": 148095,
+   "actT": 305,
+   "callsBeforeAct": 0,
+   "final": {
+    "w": 134,
+    "h": 134,
+    "srcAttr": "assets/pellets/power.png",
+    "file": "power.png",
+    "complete": true,
+    "shimLeft": false,
+    "hash": "49bef71b"
+   },
+   "stats": {
+    "tier": "sd90",
+    "mapped": 1,
+    "webp": 0,
+    "sdScaled": 0,
+    "fallback": [
+     "assets/pellets/dot.png (did not load)"
+    ]
+   },
+   "refs": {
+    "dotPng": "67e150f4",
+    "powerPng": "49bef71b"
+   }
+  },
+  "log": [
+   {
+    "path": "/assets/pellets/_img/sd90/dot.webp",
+    "q": "",
+    "t": 147791,
+    "status": 404,
+    "mode": "404",
+    "closed": null
+   },
+   {
+    "path": "/assets/pellets/dot.png",
+    "q": "",
+    "t": 147792,
+    "status": -2,
+    "mode": "ok@800",
+    "closed": 148096
+   },
+   {
+    "path": "/assets/pellets/power.png",
+    "q": "",
+    "t": 148096,
+    "status": 200,
+    "mode": "ok",
+    "closed": null
+   }
+  ],
+  "cons": [
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "warn: SwoobahImgTier: assets/pellets/_img/sd90/dot.webp did not load; loading assets/pellets/dot.png"
+  ]
+ },
+ {
+  "row": {
+   "tier": "sd90",
+   "cond": "late",
+   "action": "replace",
+   "calls": "newL",
+   "evOk": true,
+   "callsBeforeAct": 0,
+   "final": "dot.png",
+   "w": 55,
+   "h": 56,
+   "pngPixels": true,
+   "shimLeft": false,
+   "raw": "load:dot.png",
+   "reqs": "_img/sd90/dot.webp(404) dot.png(200)",
+   "pngReqAfterAct": 0,
+   "tierReqAfterAct": 0,
+   "offOrigin": 0,
+   "fallback": 1,
+   "webp": 0,
+   "mapped": 1,
+   "warn": 1,
+   "sameAsPngPath": true
+  },
+  "rec": {
+   "tier": "sd90",
+   "active": true,
+   "calls": [
+    {
+     "h": "newL",
+     "ev": "load",
+     "isEvent": true,
+     "thisIsIm": true,
+     "t": 805,
+     "file": "dot.png"
+    }
+   ],
+   "raw": [
+    "load:dot.png"
+   ],
+   "srvAct": 151936,
+   "actT": 305,
+   "callsBeforeAct": 0,
+   "getterSeesNew": true,
+   "final": {
+    "w": 55,
+    "h": 56,
+    "srcAttr": "assets/pellets/dot.png",
+    "file": "dot.png",
+    "complete": true,
+    "shimLeft": false,
+    "hash": "67e150f4"
+   },
+   "stats": {
+    "tier": "sd90",
+    "mapped": 1,
+    "webp": 0,
+    "sdScaled": 0,
+    "fallback": [
+     "assets/pellets/dot.png (did not load)"
+    ]
+   },
+   "refs": {
+    "dotPng": "67e150f4",
+    "powerPng": "49bef71b"
+   }
+  },
+  "log": [
+   {
+    "path": "/assets/pellets/_img/sd90/dot.webp",
+    "q": "",
+    "t": 151633,
+    "status": 404,
+    "mode": "404",
+    "closed": null
+   },
+   {
+    "path": "/assets/pellets/dot.png",
+    "q": "",
+    "t": 151634,
+    "status": 200,
+    "mode": "ok@800",
+    "closed": null
+   }
+  ],
+  "cons": [
+   "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "warn: SwoobahImgTier: assets/pellets/_img/sd90/dot.webp did not load; loading assets/pellets/dot.png"
+  ]
+ },
+ {
+  "row": {
+   "tier": "sd90",
+   "cond": "zero",
+   "action": "none",
+   "calls": "oldL",
+   "evOk": true,
+   "final": "dot.png",
+   "w": 55,
+   "h": 56,
+   "pngPixels": true,
+   "shimLeft": false,
+   "raw": "load:dot.png",
+   "reqs": "_img/sd90/dot.webp(200) dot.png(200)",
+   "pngReqAfterAct": 0,
+   "tierReqAfterAct": 0,
+   "offOrigin": 0,
+   "fallback": 1,
+   "webp": 0,
+   "mapped": 1,
+   "warn": 1,
+   "sameAsPngPath": true
+  },
+  "rec": {
+   "tier": "sd90",
+   "active": true,
+   "calls": [
+    {
+     "h": "oldL",
+     "ev": "load",
+     "isEvent": true,
+     "thisIsIm": true,
+     "t": 809,
+     "file": "dot.png"
+    }
+   ],
+   "raw": [
+    "load:dot.png"
+   ],
+   "final": {
+    "w": 55,
+    "h": 56,
+    "srcAttr": "assets/pellets/dot.png",
+    "file": "dot.png",
+    "complete": true,
+    "shimLeft": false,
+    "hash": "67e150f4"
+   },
+   "stats": {
+    "tier": "sd90",
+    "mapped": 1,
+    "webp": 0,
+    "sdScaled": 0,
+    "fallback": [
+     "assets/pellets/dot.png (did not load)"
+    ]
+   },
+   "refs": {
+    "dotPng": "67e150f4",
+    "powerPng": "49bef71b"
+   }
+  },
+  "log": [
+   {
+    "path": "/assets/pellets/_img/sd90/dot.webp",
+    "q": "",
+    "t": 155480,
+    "status": 200,
+    "mode": "zero@800",
+    "closed": null
+   },
+   {
+    "path": "/assets/pellets/dot.png",
+    "q": "",
+    "t": 156287,
+    "status": 200,
+    "mode": "ok",
+    "closed": null
+   }
+  ],
+  "cons": [
+   "warn: SwoobahImgTier: assets/pellets/_img/sd90/dot.webp did not load; loading assets/pellets/dot.png"
+  ]
+ }
+]

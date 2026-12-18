@@ -1,0 +1,421 @@
+{
+ "label": "L_after_p4env_3",
+ "sigs": [],
+ "firsts": [],
+ "url": "http://127.0.0.1:5871/boardxl.html?env=new",
+ "cpu": 4,
+ "rows": {
+  "idle": {
+   "frames": 171,
+   "p50": 17.6,
+   "p99": 18.8,
+   "worst": 35.3,
+   "over50": 0
+  },
+  "ALL": {
+   "frames": 4960,
+   "p50": 17.6,
+   "p99": 34.7,
+   "worst": 158.6,
+   "over50": 18
+  },
+  "run": {
+   "frames": 3239,
+   "p50": 17.6,
+   "p99": 34.5,
+   "worst": 86.9,
+   "over50": 7
+  },
+  "warden-approach": {
+   "frames": 396,
+   "p50": 17.6,
+   "p99": 18.9,
+   "worst": 52.2,
+   "over50": 1
+  },
+  "warden-withdraw": {
+   "frames": 266,
+   "p50": 17.6,
+   "p99": 53.4,
+   "worst": 158.6,
+   "over50": 3
+  },
+  "celebrate": {
+   "frames": 141,
+   "p50": 17.5,
+   "p99": 18.5,
+   "worst": 88.6,
+   "over50": 1
+  },
+  "settled": {
+   "frames": 208,
+   "p50": 17.6,
+   "p99": 18.8,
+   "worst": 35.2,
+   "over50": 0
+  },
+  "ghost-strike": {
+   "frames": 498,
+   "p50": 17.6,
+   "p99": 52.4,
+   "worst": 71,
+   "over50": 6
+  },
+  "warden-search": {
+   "frames": 41,
+   "p50": 17.5,
+   "p99": 18.6,
+   "worst": 18.6,
+   "over50": 0
+  }
+ },
+ "spikes": [
+  {
+   "i": 173,
+   "ts": 5823.5,
+   "t0": 5845.5,
+   "tag": "run",
+   "heap": 6577159,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0.1,
+   "eback": 1.6,
+   "marks": 5.8,
+   "emid": 0.2,
+   "pdraw": 2,
+   "efront": 0,
+   "dt": 86.9,
+   "heapPrev": 6577159
+  },
+  {
+   "i": 180,
+   "ts": 6015.6,
+   "t0": 6024.8,
+   "tag": "run",
+   "heap": 5918433,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0.2,
+   "eback": 1.5,
+   "marks": 3.4,
+   "emid": 0.1,
+   "pdraw": 3.3,
+   "efront": 0.4,
+   "dt": 71.1,
+   "heapPrev": 5918433
+  },
+  {
+   "i": 733,
+   "ts": 15835.3,
+   "t0": 15844,
+   "tag": "warden-withdraw",
+   "heap": 8866844,
+   "upd": 0.1,
+   "eupd": 0,
+   "bdraw": 0.2,
+   "eback": 4.7,
+   "marks": 3,
+   "emid": 0,
+   "pdraw": 3.4,
+   "efront": 0,
+   "dt": 158.6,
+   "heapPrev": 8866844
+  },
+  {
+   "i": 756,
+   "ts": 16402,
+   "t0": 16413.6,
+   "tag": "run",
+   "heap": 7627297,
+   "upd": 0.1,
+   "eupd": 0,
+   "bdraw": 0.3,
+   "eback": 4.5,
+   "marks": 2.2,
+   "emid": 0.1,
+   "pdraw": 2.9,
+   "efront": 0.2,
+   "dt": 86.8,
+   "heapPrev": 5830081
+  },
+  {
+   "i": 852,
+   "ts": 18160.4,
+   "t0": 18170.9,
+   "tag": "celebrate",
+   "heap": 7862647,
+   "upd": 0.1,
+   "eupd": 0,
+   "bdraw": 0.3,
+   "eback": 5.8,
+   "marks": 4.1,
+   "emid": 0.2,
+   "pdraw": 3.9,
+   "efront": 0.2,
+   "dt": 88.6,
+   "heapPrev": 7862647
+  },
+  {
+   "i": 1055,
+   "ts": 21799.3,
+   "t0": 21870.5,
+   "tag": "ghost-strike",
+   "heap": 6890726,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0,
+   "eback": 1.1,
+   "marks": 3,
+   "emid": 0,
+   "pdraw": 3,
+   "efront": 0,
+   "dt": 69.9,
+   "heapPrev": 6245626
+  },
+  {
+   "i": 1403,
+   "ts": 27979,
+   "t0": 27983.6,
+   "tag": "warden-withdraw",
+   "heap": 8102434,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0.2,
+   "eback": 1,
+   "marks": 3.2,
+   "emid": 0.2,
+   "pdraw": 3.7,
+   "efront": 0,
+   "dt": 139.6,
+   "heapPrev": 8102434
+  },
+  {
+   "i": 1955,
+   "ts": 37858.3,
+   "t0": 37924,
+   "tag": "ghost-strike",
+   "heap": 8469392,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0.1,
+   "eback": 7.3,
+   "marks": 2.4,
+   "emid": 0.1,
+   "pdraw": 2.7,
+   "efront": 0.7,
+   "dt": 51.8,
+   "heapPrev": 6850002
+  },
+  {
+   "i": 2020,
+   "ts": 39051.9,
+   "t0": 39105,
+   "tag": "warden-approach",
+   "heap": 8435947,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0,
+   "eback": 8.6,
+   "marks": 2.8,
+   "emid": 0,
+   "pdraw": 3.2,
+   "efront": 0,
+   "dt": 52.2,
+   "heapPrev": 6916999
+  },
+  {
+   "i": 2329,
+   "ts": 44598.2,
+   "t0": 44648.1,
+   "tag": "run",
+   "heap": 6889027,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0.2,
+   "eback": 1.6,
+   "marks": 2.8,
+   "emid": 0.2,
+   "pdraw": 3.7,
+   "efront": 0.2,
+   "dt": 52.1,
+   "heapPrev": 6396361
+  },
+  {
+   "i": 2606,
+   "ts": 49551,
+   "t0": 49596.1,
+   "tag": "warden-withdraw",
+   "heap": 6377327,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0.1,
+   "eback": 0.2,
+   "marks": 0.7,
+   "emid": 0,
+   "pdraw": 0.8,
+   "efront": 0,
+   "dt": 53.4,
+   "heapPrev": 9605331
+  },
+  {
+   "i": 2712,
+   "ts": 51605.8,
+   "t0": 51661.4,
+   "tag": "ghost-strike",
+   "heap": 6482833,
+   "upd": 0.2,
+   "eupd": 0,
+   "bdraw": 0.2,
+   "eback": 4.1,
+   "marks": 4.8,
+   "emid": 0.2,
+   "pdraw": 4.5,
+   "efront": 0,
+   "dt": 52.4,
+   "heapPrev": 9331113
+  },
+  {
+   "i": 2727,
+   "ts": 51920.4,
+   "t0": 51968.3,
+   "tag": "ghost-strike",
+   "heap": 8716841,
+   "upd": 0.3,
+   "eupd": 0.1,
+   "bdraw": 0,
+   "eback": 2.6,
+   "marks": 4.1,
+   "emid": 0,
+   "pdraw": 7.5,
+   "efront": 0,
+   "dt": 52.6,
+   "heapPrev": 8716841
+  },
+  {
+   "i": 3719,
+   "ts": 69686.1,
+   "t0": 69730.5,
+   "tag": "run",
+   "heap": 10255075,
+   "upd": 1,
+   "eupd": 0,
+   "bdraw": 0.2,
+   "eback": 3.8,
+   "marks": 3,
+   "emid": 0,
+   "pdraw": 4.7,
+   "efront": 0.2,
+   "dt": 51.9,
+   "heapPrev": 9462017
+  },
+  {
+   "i": 3861,
+   "ts": 72242.8,
+   "t0": 72308.5,
+   "tag": "ghost-strike",
+   "heap": 7581699,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0.3,
+   "eback": 4.4,
+   "marks": 2.1,
+   "emid": 0.2,
+   "pdraw": 3,
+   "efront": 0,
+   "dt": 53.6,
+   "heapPrev": 7140787
+  },
+  {
+   "i": 4153,
+   "ts": 77435.4,
+   "t0": 77488.3,
+   "tag": "run",
+   "heap": 8371583,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 1.2,
+   "eback": 14.2,
+   "marks": 19.8,
+   "emid": 1.6,
+   "pdraw": 5.7,
+   "efront": 0,
+   "dt": 53.4,
+   "heapPrev": 7215631
+  },
+  {
+   "i": 4154,
+   "ts": 77488.8,
+   "t0": 77541.7,
+   "tag": "run",
+   "heap": 8753679,
+   "upd": 3.3,
+   "eupd": 0,
+   "bdraw": 0.3,
+   "eback": 10.8,
+   "marks": 4.1,
+   "emid": 0.4,
+   "pdraw": 21.3,
+   "efront": 0.4,
+   "dt": 52.8,
+   "heapPrev": 8371583
+  },
+  {
+   "i": 4155,
+   "ts": 77541.6,
+   "t0": 77612.1,
+   "tag": "ghost-strike",
+   "heap": 9226373,
+   "upd": 0.2,
+   "eupd": 0,
+   "bdraw": 0.3,
+   "eback": 3.4,
+   "marks": 2.5,
+   "emid": 0.2,
+   "pdraw": 3.2,
+   "efront": 0,
+   "dt": 71,
+   "heapPrev": 8753679
+  }
+ ],
+ "longtasks": [
+  [
+   21799.3,
+   73
+  ],
+  [
+   37858.3,
+   68
+  ],
+  [
+   39052,
+   55
+  ],
+  [
+   44598.4,
+   52
+  ],
+  [
+   49558,
+   55
+  ],
+  [
+   51608.8,
+   58
+  ],
+  [
+   72242.9,
+   68
+  ],
+  [
+   77437.4,
+   55
+  ],
+  [
+   77495.3,
+   62
+  ]
+ ],
+ "errs": [
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ]
+}

@@ -1,0 +1,64 @@
+t14 F-N1 fringe fix - plateotty (claude-fable-5-1, 2026-10-02). (.txt: the Write hook refuses .md reports.)
+
+CAUSE: the t13 key used alpha = brightest/0.55, so every glow pixel with brightest >= 0.55 became OPAQUE and its unpremultiplied
+colour a saturated orange: a baked 1-3 px hard rim around caps and stems (verotty VERDICT-r2 finding A).
+FIX (fn1_fringe_fix.py, in place on assets/env-world/zone1/layers/FN1-*.png; originals in assets/env-world/zone1/_prev-fn1-layers/;
+names, sizes, positions, pivots and manifest.json untouched, verified by shape assert): the shipped PNG still holds the original
+premultiplied glow P = rgb*a, so alpha is re-derived from P. Body = every opaque pixel except the outermost 1 px ring that is
+saturated glow (sat > 0.8, brightest < 0.62): alpha 1 and RGB byte-identical (L* unchanged by construction). That 1 px ring: soft
+bright edge, alpha floor 0.4 (caps) / 0.65 (stems, so a 2-3 px stem keeps its width), colour P/alpha. Outside the body: alpha =
+(brightest/0.62)^1.5 capped 0.85, colour P/alpha = bright warm light at low alpha (soft bloom, not a cut-out). Transparent RGB
+bleed-filled. No fal used ($0.00). Stems' hidden material under the caps is opaque body -> intact for sway.
+
+METRICS (metrics.json; "hard" = opaque px outside the body with sat > 0.8):
+layer      L* body before -> after | hard saturated rim px before -> after | rim width before (px) | mean alpha outside body after
+stem1 44.10->44.10 | 80->0 | 2.11 | 0.29      cap1 39.39->39.39 | 8->0  | 1.00 | 0.10
+stem2 45.88->45.88 | 67->0 | 1.74 | 0.24      cap2 39.71->39.71 | 17->0 | 1.02 | 0.13
+stem3 42.54->42.54 |102->0 | 3.16 | 0.32      cap3 38.47->38.47 | 10->0 | 1.04 | 0.10
+stem4 47.80->47.80 | 86->0 | 1.82 | 0.25      cap4 39.09->39.09 | 21->0 | 1.02 | 0.15
+stem5 44.15->44.15 | 21->0 | 1.34 | 0.24      cap5 45.35->45.35 | 3->0  | 1.00 | 0.09
+stem6 46.41->46.41 |115->0 | 3.27 | 0.29      cap6 38.30->38.30 | 45->0 | 1.08 | 0.13
+stem7 45.10->45.10 | 48->0 | 1.26 | 0.23      cap7 39.79->39.79 | 14->0 | 1.00 | 0.09
+stem8 43.66->43.66 | 89->0 | 2.42 | 0.28      cap8 41.04->41.04 | 21->0 | 1.04 | 0.12
+stem9 44.94->44.94 | 35->0 | 2.83 | 0.25      cap9 35.62->35.62 | 19->0 | 1.02 | 0.16
+Cap-body median L* delta = 0.00 on all 18 layers (criterion +-1). Hard rim px = 0 after (was 3-115 per layer).
+
+EVIDENCE: before-after-rest.png and before-after-sway.png (x0.49 shown 4x nearest, x1.77, x4 over the real plate, BEFORE | AFTER;
+the sway row is a crude rotate+shift test of the layers, its blocky cap edges are the test transform, not the assets);
+layers-before-after-x2.png (each layer over dark and light, before top / after bottom): no halo either way.
+WHAT I SEE: at x1.77 and x4 the hard orange outline is gone; caps keep their body colour and a soft warm bloom; stems are their
+painted width with a soft edge (slightly more translucent than before at x4, since the old "fat" look was the baked rim).
+At x0.49 before/after are near-identical (the bloom was always soft at that scale).
+
+RISK: stems' body coverage 0.40-0.75 of the old opaque px (the rest is the 1 px soft ring at alpha >= 0.65); if verotty finds the
+stems too light on phone, raise the stem floor to 0.8 in fn1_fringe_fix.py (one constant) and re-run - no other change needed.
+
+=== t14 r2 (orchestrator review: r1 AFTER had a darker brown-red ring + muddier small caps) ===
+CAUSE of r1's halo: the falloff colour was the unpremultiplied P/alpha, which is a dark saturated red at mid/low alpha; a red-orange
+at alpha 0.4 over the purple-grey ground blends to brown. r1 metrics measured only the cap BODY, so they missed it.
+FIX r2 (same files in place, same names/sizes/pivots, manifest untouched, $0): falloff colour = the body's own lit EDGE colour
+(median of body px within 1.5 px of the edge), lightened up to 35 % toward (1,.85,.6) as alpha drops -> light warm orange, never
+darker than the cap edge; ring alpha floor caps 0.55 / stems 0.75; outside alpha = brightest/0.62 capped 0.85 (gamma 1.0).
+A first r2 attempt with the 95th-percentile body colour picked the yellow cap spots and gave a pale yellow stroke - rejected on view.
+NEW METRIC (metrics.json band_*): median L* of the composite over the REAL plate in the 1-4 px band outside the body.
+  caps:  before 22.1-28.4 -> after 22.6-29.3 (every cap >= before and >= ground 18.4-27.5)   band_ok 9/9
+  stems: before 23.1-27.3 -> after 30.1-39.4 (>= before, >= ground)                           band_ok 9/9
+  band mean a*,b* after: positive (warm) on all 18.  Cap-body median L* delta still 0.00 on 18/18.
+WHAT I SEE (before-after-rest.png / before-after-sway.png, x1.77 and x4): no dark ring, no brown; caps keep their body colour with a
+light orange soft bloom; the small caps bottom-right read warm, not muddy; stems are their painted width with a lighter soft edge
+(slightly lighter than before - the old width was the baked rim). The sway row's blocky cap edges are my rotate test, not the asset.
+RISK: if verotty wants the stems darker/heavier on phone, raise the stem floor (0.75 -> 0.85) or drop the 35 % lightening to 20 %
+for stems only - one constant each in fn1_fringe_fix.py.
+
+=== t14 r3 (orchestrator: ONE conservative alpha-feather attempt, else revert) -> OUTCOME: RESTORED THE ORIGINALS ===
+fn1_feather_r3.py: from _prev originals; body = cleaned opaque mask eroded 1 px; only the 0-3 px band outside the body had its alpha
+scaled by 1 - smoothstep(0,3,d) on a distance transform; RGB, body and everything beyond 3 px byte-identical (verified 18/18).
+Metrics (metrics_r3.json): speckle (|L* - 3x3 median| > 15 inside the band) 0-2 px per layer; band hue unchanged by construction;
+band L* over the real plate: FAILS the spec on 8/9 caps (before 27.7-40.7 -> after 26.1-32.0, drops of 2-9 L*: feathering the opaque
+bright ring can only dim it); band px darker than ground 0-111 (the stems' own dark purple bases, present in the originals too).
+My eye (r3-before-after-rest.png / -sway.png at x1.77 and x4): AFTER is not better - the half-transparent rim shows the purple-grey
+ground through the orange and reads as a dim grey-brown ring; x0.49 slightly blurrier. So per the spec the 18 FN1-*.png were
+RESTORED in place from _prev-fn1-layers/ (md5 byte-identical 18/18). The current shipped F-N1 layers are the t13 originals; the
+baked rim finding A stays OPEN for the art owner (a real fix needs a regeneration keyed with a body/glow split, or a fal.ai
+redraw on a mid-grey ground so the bloom keys as light; both are new art, not an edit of these PNGs).
+Scratch outputs kept for the record: _r3_FN1-*.png (the feather candidates, NOT shipped), r3-before-after-*.png, metrics_r3.json.

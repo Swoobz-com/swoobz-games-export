@@ -1,0 +1,576 @@
+{
+ "Z2_H_rest_rig_units_24px_per_rig": {
+  "rest_F": 90.0,
+  "rest_S": 90.0,
+  "rest_B": 90.0
+ },
+ "Z2_vs_maker_90.0_pct": 0.0,
+ "Z1_front_rest_height_px": 45.0,
+ "Z6_side_back_rest_px": [
+  45.0,
+  45.0
+ ],
+ "Z1_from_hi_res": 45.0,
+ "Z4_cyan_main": {
+  "min": 41.3333,
+  "max": 50.4167,
+  "PASS": true
+ },
+ "Z4_control_normalised": {
+  "min": 45.0,
+  "max": 45.0,
+  "fails_as_required": true
+ },
+ "export_max_pupil_off_eye_128": 0.0,
+ "export_max_pupil_off_eye_64": 0.0,
+ "export_max_eye_off_dome_128": 0.0,
+ "export_max_eye_off_dome_64": 0.0,
+ "export_max_mouth_off_dome_64_hires": 0,
+ "export_max_mouth_off_dome_128_hires": 0,
+ "export_islands_a64_max": 0.0,
+ "export_islands_a128_max": 0.0,
+ "export_hole_max": 0.0,
+ "export_clip_max": 0.0,
+ "illustration_poses": {
+  "73ed086b53f7": {
+   "skin": "side",
+   "mouth_att": "mouth-smile",
+   "eye_off_dome_128": 0.0,
+   "eye_off_dome_64": 0.0,
+   "pupil_off_eye_128": 0.0,
+   "mouth_off_dome_64_hires": 0,
+   "mouth_1x": [
+    [
+     10,
+     6,
+     3
+    ],
+    [
+     10,
+     6,
+     3
+    ],
+    [
+     10,
+     6,
+     2
+    ],
+    [
+     8,
+     6,
+     2
+    ],
+    [
+     12,
+     6,
+     3
+    ]
+   ],
+   "mouth_scale": [
+    1,
+    1
+   ]
+  },
+  "ac0276d041f0": {
+   "skin": "side",
+   "mouth_att": "mouth-o",
+   "eye_off_dome_128": 1.9722,
+   "eye_off_dome_64": 2.0139,
+   "pupil_off_eye_128": 0.0,
+   "mouth_off_dome_64_hires": 0,
+   "mouth_1x": [
+    [
+     17,
+     5,
+     4
+    ],
+    [
+     14,
+     4,
+     4
+    ],
+    [
+     15,
+     5,
+     4
+    ],
+    [
+     14,
+     4,
+     4
+    ],
+    [
+     15,
+     5,
+     4
+    ]
+   ],
+   "mouth_scale": [
+    1,
+    1
+   ]
+  },
+  "dec4414cacf5": {
+   "skin": "side",
+   "mouth_att": "mouth-grin",
+   "eye_off_dome_128": 0.7986,
+   "eye_off_dome_64": 0.7708,
+   "pupil_off_eye_128": 0.0,
+   "mouth_off_dome_64_hires": 0,
+   "mouth_1x": [
+    [
+     20,
+     7,
+     4
+    ],
+    [
+     21,
+     7,
+     4
+    ],
+    [
+     25,
+     8,
+     5
+    ],
+    [
+     22,
+     7,
+     4
+    ],
+    [
+     22,
+     7,
+     5
+    ]
+   ],
+   "mouth_scale": [
+    1.03,
+    1.03
+   ]
+  },
+  "eeef88dbcdec": {
+   "skin": "side",
+   "mouth_att": "mouth-grin",
+   "eye_off_dome_128": 3.125,
+   "eye_off_dome_64": 3.1597,
+   "pupil_off_eye_128": 0.0,
+   "mouth_off_dome_64_hires": 0,
+   "mouth_1x": [
+    [
+     25,
+     7,
+     5
+    ],
+    [
+     27,
+     8,
+     5
+    ],
+    [
+     24,
+     7,
+     5
+    ],
+    [
+     27,
+     8,
+     5
+    ],
+    [
+     24,
+     7,
+     5
+    ]
+   ],
+   "mouth_scale": [
+    1.1,
+    1.1
+   ]
+  }
+ },
+ "mouth_sequences": {
+  "cyan-main | R3": {
+   "runs": [
+    [
+     "mouth-smile",
+     400.0,
+     [
+      1,
+      1
+     ],
+     0,
+     "idle + perk f0 \u00b7 smile"
+    ],
+    [
+     "mouth-o",
+     100.0,
+     [
+      1,
+      1
+     ],
+     24,
+     "idle + perk f12 \u00b7 o"
+    ],
+    [
+     "mouth-grin",
+     333.3,
+     [
+      1.1,
+      1.1
+     ],
+     30,
+     "idle + perk f15 \u00b7 grin"
+    ],
+    [
+     "mouth-smile",
+     3350.0,
+     [
+      1,
+      1
+     ],
+     50,
+     "idle + perk f25 \u00b7 smile"
+    ],
+    [
+     "mouth-grin",
+     1166.7,
+     [
+      1.06,
+      1.06
+     ],
+     251,
+     "taunt f0 \u00b7 grin"
+    ],
+    [
+     "mouth-smile",
+     1583.3,
+     [
+      1,
+      1
+     ],
+     321,
+     "taunt f35 \u00b7 smile"
+    ]
+   ],
+   "M2_fails": []
+  },
+  "I-12 | R3": {
+   "runs": [
+    [
+     "mouth-smile",
+     1333.3,
+     [
+      1,
+      1
+     ],
+     0,
+     "idle f0 \u00b7 smile"
+    ]
+   ],
+   "M2_fails": []
+  },
+  "I-13 | R3": {
+   "runs": [
+    [
+     "mouth-smile",
+     1666.7,
+     [
+      1,
+      1
+     ],
+     0,
+     "idle f0 \u00b7 smile"
+    ]
+   ],
+   "M2_fails": []
+  },
+  "I-14 | R3": {
+   "runs": [
+    [
+     "mouth-smile",
+     500.0,
+     [
+      1,
+      1
+     ],
+     0,
+     "idle f0 \u00b7 smile"
+    ],
+    [
+     "mouth-grin",
+     1166.7,
+     [
+      1.06,
+      1.06
+     ],
+     30,
+     "taunt f0 \u00b7 grin"
+    ],
+    [
+     "mouth-smile",
+     166.7,
+     [
+      1,
+      1
+     ],
+     100,
+     "taunt f35 \u00b7 smile"
+    ]
+   ],
+   "M2_fails": []
+  }
+ },
+ "mouth_face_card": {
+  "cyan front \u00b7 calm smile (idle f0)": [
+   [
+    12,
+    7,
+    3
+   ],
+   [
+    13,
+    7,
+    3
+   ],
+   [
+    10,
+    7,
+    2
+   ],
+   [
+    10,
+    7,
+    2
+   ],
+   [
+    14,
+    7,
+    3
+   ]
+  ],
+  "cyan front \u00b7 perk \"o\" (P2 snap f12)": [
+   [
+    15,
+    5,
+    4
+   ],
+   [
+    18,
+    5,
+    4
+   ],
+   [
+    14,
+    4,
+    4
+   ],
+   [
+    16,
+    5,
+    4
+   ],
+   [
+    17,
+    5,
+    5
+   ]
+  ],
+  "cyan front \u00b7 perk grin 1.10 (P2 hold f18)": [
+   [
+    28,
+    8,
+    5
+   ],
+   [
+    28,
+    9,
+    5
+   ],
+   [
+    28,
+    8,
+    5
+   ],
+   [
+    28,
+    9,
+    5
+   ],
+   [
+    28,
+    8,
+    5
+   ]
+  ],
+  "cyan front \u00b7 taunt U2 grin (f27)": [
+   [
+    22,
+    8,
+    4
+   ],
+   [
+    22,
+    8,
+    4
+   ],
+   [
+    26,
+    8,
+    4
+   ],
+   [
+    24,
+    8,
+    4
+   ],
+   [
+    24,
+    8,
+    5
+   ]
+  ],
+  "cyan side \u00b7 calm smile (idle f0)": [
+   [
+    10,
+    6,
+    3
+   ],
+   [
+    10,
+    6,
+    3
+   ],
+   [
+    10,
+    6,
+    2
+   ],
+   [
+    8,
+    6,
+    2
+   ],
+   [
+    12,
+    6,
+    3
+   ]
+  ],
+  "cyan side \u00b7 perk \"o\" (P2 snap f12)": [
+   [
+    17,
+    5,
+    4
+   ],
+   [
+    14,
+    4,
+    4
+   ],
+   [
+    15,
+    5,
+    4
+   ],
+   [
+    14,
+    4,
+    4
+   ],
+   [
+    15,
+    5,
+    4
+   ]
+  ],
+  "cyan side \u00b7 perk grin 1.10 (P2 hold f18)": [
+   [
+    25,
+    7,
+    5
+   ],
+   [
+    27,
+    8,
+    5
+   ],
+   [
+    24,
+    7,
+    5
+   ],
+   [
+    27,
+    8,
+    5
+   ],
+   [
+    24,
+    7,
+    5
+   ]
+  ],
+  "cyan side \u00b7 taunt U2 grin (f27)": [
+   [
+    20,
+    7,
+    4
+   ],
+   [
+    21,
+    7,
+    4
+   ],
+   [
+    25,
+    8,
+    5
+   ],
+   [
+    22,
+    7,
+    4
+   ],
+   [
+    22,
+    7,
+    5
+   ]
+  ]
+ },
+ "mouth_face_card_scale": {
+  "cyan front \u00b7 calm smile (idle f0)": [
+   1,
+   1
+  ],
+  "cyan front \u00b7 perk \"o\" (P2 snap f12)": [
+   1,
+   1
+  ],
+  "cyan front \u00b7 perk grin 1.10 (P2 hold f18)": [
+   1.1,
+   1.1
+  ],
+  "cyan front \u00b7 taunt U2 grin (f27)": [
+   1.03,
+   1.03
+  ],
+  "cyan side \u00b7 calm smile (idle f0)": [
+   1,
+   1
+  ],
+  "cyan side \u00b7 perk \"o\" (P2 snap f12)": [
+   1,
+   1
+  ],
+  "cyan side \u00b7 perk grin 1.10 (P2 hold f18)": [
+   1.1,
+   1.1
+  ],
+  "cyan side \u00b7 taunt U2 grin (f27)": [
+   1.03,
+   1.03
+  ]
+ }
+}

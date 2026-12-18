@@ -1,0 +1,472 @@
+{
+ "row": {
+  "tag": "ws-p-head",
+  "treeMd5": "18650781923c1e7ad875167239c99625",
+  "phone": true,
+  "control": null,
+  "K": 3,
+  "seed": 20260910,
+  "throttle": 4,
+  "settleMs": 8000,
+  "secs": 50,
+  "chromeExeBeforeLaunch": 16,
+  "displayRefresh": {
+   "medianDeltaMs": 16.6,
+   "hz": 60,
+   "screen": {
+    "width": 412,
+    "height": 915,
+    "availWidth": 412,
+    "availHeight": 915,
+    "dpr": 2.625
+   }
+  },
+  "osDisplays": "[{\"Name\":\"Parsec Virtual Display Adapter\",\"CurrentHorizontalResolution\":3440,\"CurrentVerticalResolution\":1440,\"CurrentRefreshRate\":60,\"Status\":\"OK\"},{\"Name\":\"AMD Radeon(TM) Graphics\",\"CurrentHorizontalResolution\":null,\"CurrentVerticalResolution\":null,\"CurrentRefreshRate\":null,\"Status\":\"OK\"},{\"Name\":\"NVIDIA GeForce RTX 4070 SUPER\",\"CurrentHorizontalResolution\":5120,\"CurrentVerticalResolution\":1440,\"CurrentRefreshRate\":239,\"Status\":\"OK\"}]",
+  "pageErrors": 0,
+  "pageErrorMessages": [],
+  "paintsPerSec": 59.952,
+  "first10": {
+   "offPaintPerSec": 0.9749,
+   "offPaintPerPaint": 0.0249,
+   "inPaintPerPaint": 0
+  },
+  "last10": {
+   "offPaintPerSec": 0,
+   "offPaintPerPaint": 0,
+   "inPaintPerPaint": 0,
+   "toDataURLPerSec": 0,
+   "readbackMpxInPerSec": 0,
+   "readbackMpxOffPerSec": 0,
+   "productDirectBodyPerPaint": 0,
+   "productDirectRimPerPaint": 0,
+   "harnessDirectPerPaint": 0,
+   "harnessDirectRimPerPaint": 0
+  },
+  "product": {
+   "totalMb": 0,
+   "sixFigureProjectionMb": 0,
+   "forcedWidthMb": 0,
+   "building": 0,
+   "queued": 0,
+   "fillQueued": null,
+   "warmOpen": null,
+   "warmPaints": null,
+   "paintSeq": null,
+   "fillSliceMsMax": null,
+   "fillSliceBudgetMs": null,
+   "cellsFilled": null,
+   "cellsTotal": null,
+   "directBodyTotal": null,
+   "directRimTotal": null,
+   "lateFull": null,
+   "latePending": null,
+   "lateQueued": null,
+   "lateReady": null,
+   "lateBytesMb": null,
+   "lateMaxMb": null,
+   "lateHits": null,
+   "lateEvicted": null,
+   "lateFillsOffPaint": null,
+   "fillsInPaint": null,
+   "buildFillsInPaint": null,
+   "warmComplete": null,
+   "recordsStarted": null,
+   "recordsMax": null,
+   "lastOffPaintOrdinal": 0,
+   "lastOffPaintAgeMs": 59847.4
+  },
+  "lateAttrib": {
+   "lateFillInPaint": 0,
+   "lateFillOffPaint": 0,
+   "lateReserveInPaint": 0,
+   "lateAnyInPaint": 0,
+   "lateFillInPaintTotal": 0,
+   "lateFillOffPaintTotal": 0,
+   "forcedLateMisses": 0
+  },
+  "workingSet": {
+   "allTimeDistinct": 0,
+   "allTimeMb": 0,
+   "winWarm": 0,
+   "winCold": 0,
+   "idealHitPct": 0,
+   "compulsoryMissPct": 0,
+   "distinctCells": 0,
+   "demands": 0,
+   "totalMb": 0,
+   "mbFor90pctFreqRanked": null,
+   "mbFor90pctFirstDemand": null,
+   "mbFor50pctFreqRanked": null,
+   "curveFreq": []
+  },
+  "total": {
+   "offPaintPerSec": 0,
+   "inPaintPerPaint": 0
+  },
+  "workingSetTim": {
+   "figures": [],
+   "figureCount": 0,
+   "lateByFigureBytes": null,
+   "demandEvents": 59067,
+   "windows": 57,
+   "slide10sMbPeak": 2873.033,
+   "slide10sMbMedian": 2734.675,
+   "slide10sMbMin": 1540.002,
+   "slide10sCellsPeak": 3359,
+   "perPaintCellsMedian": 14,
+   "perPaintCellsPeak": 645,
+   "perPaintMbMedian": 39.7528,
+   "perPaintMbPeak": 1170.3946,
+   "curve": [
+    {
+     "endMs": 10000,
+     "cells": 954,
+     "mb": 1540.002
+    },
+    {
+     "endMs": 15000,
+     "cells": 2594,
+     "mb": 1729.034
+    },
+    {
+     "endMs": 20000,
+     "cells": 3359,
+     "mb": 2862.673
+    },
+    {
+     "endMs": 25000,
+     "cells": 2987,
+     "mb": 2754.263
+    },
+    {
+     "endMs": 30000,
+     "cells": 3013,
+     "mb": 2573.435
+    },
+    {
+     "endMs": 35000,
+     "cells": 3227,
+     "mb": 2832.186
+    },
+    {
+     "endMs": 40000,
+     "cells": 2991,
+     "mb": 2714.067
+    },
+    {
+     "endMs": 45000,
+     "cells": 2780,
+     "mb": 2546.69
+    },
+    {
+     "endMs": 50000,
+     "cells": 2894,
+     "mb": 2769.796
+    },
+    {
+     "endMs": 55000,
+     "cells": 2473,
+     "mb": 2662.318
+    },
+    {
+     "endMs": 60000,
+     "cells": 2287,
+     "mb": 2499.624
+    },
+    {
+     "endMs": 65000,
+     "cells": 2617,
+     "mb": 2772.51
+    }
+   ]
+  }
+ },
+ "topCells": {},
+ "windows": [
+  {
+   "endMs": 10000,
+   "cells": 954,
+   "mb": 1540.002
+  },
+  {
+   "endMs": 11000,
+   "cells": 1192,
+   "mb": 1673.575
+  },
+  {
+   "endMs": 12000,
+   "cells": 1485,
+   "mb": 1693.008
+  },
+  {
+   "endMs": 13000,
+   "cells": 1838,
+   "mb": 1717.053
+  },
+  {
+   "endMs": 14000,
+   "cells": 2214,
+   "mb": 1741.947
+  },
+  {
+   "endMs": 15000,
+   "cells": 2594,
+   "mb": 1729.034
+  },
+  {
+   "endMs": 16000,
+   "cells": 2982,
+   "mb": 2264.311
+  },
+  {
+   "endMs": 17000,
+   "cells": 3273,
+   "mb": 2603.166
+  },
+  {
+   "endMs": 18000,
+   "cells": 3270,
+   "mb": 2844.099
+  },
+  {
+   "endMs": 19000,
+   "cells": 3312,
+   "mb": 2850.967
+  },
+  {
+   "endMs": 20000,
+   "cells": 3359,
+   "mb": 2862.673
+  },
+  {
+   "endMs": 21000,
+   "cells": 3248,
+   "mb": 2864.65
+  },
+  {
+   "endMs": 22000,
+   "cells": 3225,
+   "mb": 2716.724
+  },
+  {
+   "endMs": 23000,
+   "cells": 3127,
+   "mb": 2407.527
+  },
+  {
+   "endMs": 24000,
+   "cells": 3063,
+   "mb": 2448.216
+  },
+  {
+   "endMs": 25000,
+   "cells": 2987,
+   "mb": 2754.263
+  },
+  {
+   "endMs": 26000,
+   "cells": 2947,
+   "mb": 2866.624
+  },
+  {
+   "endMs": 27000,
+   "cells": 3093,
+   "mb": 2869.732
+  },
+  {
+   "endMs": 28000,
+   "cells": 3187,
+   "mb": 2873.033
+  },
+  {
+   "endMs": 29000,
+   "cells": 3129,
+   "mb": 2823.36
+  },
+  {
+   "endMs": 30000,
+   "cells": 3013,
+   "mb": 2573.435
+  },
+  {
+   "endMs": 31000,
+   "cells": 3054,
+   "mb": 2256.195
+  },
+  {
+   "endMs": 32000,
+   "cells": 3167,
+   "mb": 2605.767
+  },
+  {
+   "endMs": 33000,
+   "cells": 3216,
+   "mb": 2839.638
+  },
+  {
+   "endMs": 34000,
+   "cells": 3186,
+   "mb": 2834.112
+  },
+  {
+   "endMs": 35000,
+   "cells": 3227,
+   "mb": 2832.186
+  },
+  {
+   "endMs": 36000,
+   "cells": 3141,
+   "mb": 2829.958
+  },
+  {
+   "endMs": 37000,
+   "cells": 3047,
+   "mb": 2675.843
+  },
+  {
+   "endMs": 38000,
+   "cells": 3084,
+   "mb": 2370.126
+  },
+  {
+   "endMs": 39000,
+   "cells": 3120,
+   "mb": 2412.029
+  },
+  {
+   "endMs": 40000,
+   "cells": 2991,
+   "mb": 2714.067
+  },
+  {
+   "endMs": 41000,
+   "cells": 2986,
+   "mb": 2829.541
+  },
+  {
+   "endMs": 42000,
+   "cells": 2977,
+   "mb": 2832.251
+  },
+  {
+   "endMs": 43000,
+   "cells": 2942,
+   "mb": 2831.831
+  },
+  {
+   "endMs": 44000,
+   "cells": 2853,
+   "mb": 2786.897
+  },
+  {
+   "endMs": 45000,
+   "cells": 2780,
+   "mb": 2546.69
+  },
+  {
+   "endMs": 46000,
+   "cells": 2778,
+   "mb": 2225.577
+  },
+  {
+   "endMs": 47000,
+   "cells": 2799,
+   "mb": 2532.336
+  },
+  {
+   "endMs": 48000,
+   "cells": 2743,
+   "mb": 2760.292
+  },
+  {
+   "endMs": 49000,
+   "cells": 2843,
+   "mb": 2767.651
+  },
+  {
+   "endMs": 50000,
+   "cells": 2894,
+   "mb": 2769.796
+  },
+  {
+   "endMs": 51000,
+   "cells": 2769,
+   "mb": 2765.469
+  },
+  {
+   "endMs": 52000,
+   "cells": 2709,
+   "mb": 2646.368
+  },
+  {
+   "endMs": 53000,
+   "cells": 2603,
+   "mb": 2327.058
+  },
+  {
+   "endMs": 54000,
+   "cells": 2522,
+   "mb": 2358.74
+  },
+  {
+   "endMs": 55000,
+   "cells": 2473,
+   "mb": 2662.318
+  },
+  {
+   "endMs": 56000,
+   "cells": 2395,
+   "mb": 2775.631
+  },
+  {
+   "endMs": 57000,
+   "cells": 2343,
+   "mb": 2772.468
+  },
+  {
+   "endMs": 58000,
+   "cells": 2462,
+   "mb": 2777.312
+  },
+  {
+   "endMs": 59000,
+   "cells": 2368,
+   "mb": 2734.675
+  },
+  {
+   "endMs": 60000,
+   "cells": 2287,
+   "mb": 2499.624
+  },
+  {
+   "endMs": 61000,
+   "cells": 2360,
+   "mb": 2195.143
+  },
+  {
+   "endMs": 62000,
+   "cells": 2431,
+   "mb": 2519.596
+  },
+  {
+   "endMs": 63000,
+   "cells": 2490,
+   "mb": 2760.954
+  },
+  {
+   "endMs": 64000,
+   "cells": 2585,
+   "mb": 2765.343
+  },
+  {
+   "endMs": 65000,
+   "cells": 2617,
+   "mb": 2772.51
+  },
+  {
+   "endMs": 66000,
+   "cells": 2578,
+   "mb": 2774.948
+  }
+ ]
+}

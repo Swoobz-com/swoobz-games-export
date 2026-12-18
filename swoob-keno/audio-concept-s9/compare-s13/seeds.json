@@ -1,0 +1,133 @@
+{
+ "picks": [
+  1,
+  4,
+  9,
+  12,
+  17,
+  23,
+  29,
+  36
+ ],
+ "clientSeed": "int-c1",
+ "tag": "SWOOBKENO:40/10:classic",
+ "wagerMicro": "1000000",
+ "rounds": [
+  {
+   "round": 1,
+   "id": "R1-streak",
+   "why": "5+ hits in a row (the same-cue overlap case)",
+   "serverSeed": "33f8b0ad409fabdb6a43806712bcee1020aac907568e63c554060f7c1e591fd2",
+   "candidateIndex": 3203,
+   "nonce": 0,
+   "drawn": [
+    9,
+    23,
+    17,
+    29,
+    12,
+    36,
+    5,
+    38,
+    37,
+    14
+   ],
+   "hitPattern": "HHHHHH....",
+   "hits": 6,
+   "runs": [
+    6
+   ],
+   "payoutMicro": "21430000",
+   "wagerMicro": "1000000",
+   "won": true
+  },
+  {
+   "round": 2,
+   "id": "R2-pairs",
+   "why": "4 hits as two runs of 2, or a run of 3 + 1",
+   "serverSeed": "5a00d9f4db0df8431acd5c595f114803a34047ce7cd44ef312ce9eba08bc98f8",
+   "candidateIndex": 40,
+   "nonce": 1,
+   "drawn": [
+    19,
+    16,
+    8,
+    29,
+    1,
+    3,
+    17,
+    12,
+    39,
+    38
+   ],
+   "hitPattern": "...HH.HH..",
+   "hits": 4,
+   "runs": [
+    2,
+    2
+   ],
+   "payoutMicro": "3890000",
+   "wagerMicro": "1000000",
+   "won": true
+  },
+  {
+   "round": 3,
+   "id": "R3-spread",
+   "why": "3 hits, never next to each other (isolated hits)",
+   "serverSeed": "d47c3ef5fb003791d15d2552b5fa6c0e5dd99b0f6ebd9e5a0ff93c4671bf738d",
+   "candidateIndex": 1,
+   "nonce": 2,
+   "drawn": [
+    6,
+    38,
+    17,
+    20,
+    29,
+    35,
+    11,
+    24,
+    26,
+    4
+   ],
+   "hitPattern": "..H.H....H",
+   "hits": 3,
+   "runs": [
+    1,
+    1,
+    1
+   ],
+   "payoutMicro": "2140000",
+   "wagerMicro": "1000000",
+   "won": true
+  },
+  {
+   "round": 4,
+   "id": "R4-loss",
+   "why": "2 hits = no win (8 picks pay from 3 hits): the silent loss",
+   "serverSeed": "ac207c4fb4c7f15d4b9dfbbf97589998f8b9f9a8f693e4eaf4e579bbb1508c4f",
+   "candidateIndex": 4,
+   "nonce": 3,
+   "drawn": [
+    4,
+    28,
+    22,
+    16,
+    15,
+    31,
+    12,
+    32,
+    18,
+    11
+   ],
+   "hitPattern": "H.....H...",
+   "hits": 2,
+   "runs": [
+    1,
+    1
+   ],
+   "payoutMicro": "0",
+   "wagerMicro": "1000000",
+   "won": false
+  }
+ ]
+}

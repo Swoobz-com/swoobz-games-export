@@ -1,0 +1,210 @@
+{
+ "variant": "r2f",
+ "case": "desktop-normal",
+ "jsonSources": {
+  "cannon_bl.json": "ba934858a2005d79dad6f8fc12c4ece1ffb3bc39ba949a448662fc1615fb1d72",
+  "cannon_br.json": "c1752b710ed9908f01860f9b50cdb580f9c4e3dbd7fa0610dbeae52e172d447a",
+  "cannon_phone.json": "92480f6e2e372efd141aef96ccdfccfbbfa3e315bdad37e4f9989147ed6d671d",
+  "impact.json": "4c2aa9b1bdd3eb58871c5629ae43c4436ca0f091c02e41774b5968d2a26ff1ce"
+ },
+ "viewport": {
+  "width": 1440,
+  "height": 900,
+  "deviceScaleFactor": 1
+ },
+ "canvas": {
+  "W": 1456,
+  "H": 282,
+  "ox": -8,
+  "oy": 518,
+  "dpr": 1,
+  "top": 518
+ },
+ "layers": {
+  "MUZ": [
+   "muzzle_a",
+   "muzzle_b",
+   "fireball_a",
+   "fireball_b"
+  ],
+  "BODY": [
+   "bounds_anchor",
+   "basepatch",
+   "shadow",
+   "carriage",
+   "barrel",
+   "occluder"
+  ],
+  "FBS": [
+   "fireball_a",
+   "fireball_b"
+  ]
+ },
+ "frames": 239,
+ "alignMaxAll": 255,
+ "alignMaxAfterFirstShot": 0,
+ "flip": null,
+ "field": {
+  "css": [
+   341,
+   256
+  ],
+  "dev": [
+   341,
+   256
+  ],
+  "which": "341x256 CSS"
+ },
+ "res": {
+  "final": {
+   "maxGen": 32,
+   "maxRed": 7,
+   "capped": false,
+   "pxGe7": 13279,
+   "pxRedGe7": 223,
+   "areaGenPct": 10.884,
+   "areaRedPct": 0.251
+  },
+  "body": {
+   "maxGen": 32,
+   "maxRed": 0,
+   "capped": false,
+   "pxGe7": 8749,
+   "pxRedGe7": 0,
+   "areaGenPct": 7.548,
+   "areaRedPct": 0
+  },
+  "muzzle": {
+   "maxGen": 7,
+   "maxRed": 7,
+   "capped": false,
+   "pxGe7": 4603,
+   "pxRedGe7": 223,
+   "areaGenPct": 4.455,
+   "areaRedPct": 0.251
+  }
+ },
+ "pulse": [
+  {
+   "k": 0,
+   "peak": 714.9,
+   "maxOneFrameRisePct": 78.2,
+   "peaks": 2,
+   "leftAtNextShotPct": 7.2,
+   "tPeak": 66.7
+  },
+  {
+   "k": 1,
+   "peak": 714.9,
+   "maxOneFrameRisePct": 23.3,
+   "peaks": 2,
+   "leftAtNextShotPct": 12,
+   "tPeak": 76.7
+  },
+  {
+   "k": 2,
+   "peak": 714.9,
+   "maxOneFrameRisePct": 24.2,
+   "peaks": 2,
+   "leftAtNextShotPct": 3.8,
+   "tPeak": 70
+  },
+  {
+   "k": 3,
+   "peak": 714.9,
+   "maxOneFrameRisePct": 22,
+   "peaks": 2,
+   "leftAtNextShotPct": 9.4,
+   "tPeak": 80
+  },
+  {
+   "k": 4,
+   "peak": 714.9,
+   "maxOneFrameRisePct": 23.4,
+   "peaks": 2,
+   "leftAtNextShotPct": 13.8,
+   "tPeak": 73.3
+  },
+  {
+   "k": 5,
+   "peak": 714.9,
+   "maxOneFrameRisePct": 25.7,
+   "peaks": 2,
+   "leftAtNextShotPct": 7.2,
+   "tPeak": 66.7
+  },
+  {
+   "k": 6,
+   "peak": 714.9,
+   "maxOneFrameRisePct": 23.3,
+   "peaks": 2,
+   "leftAtNextShotPct": 12,
+   "tPeak": 76.7
+  },
+  {
+   "k": 7,
+   "peak": 714.9,
+   "maxOneFrameRisePct": 24.2,
+   "peaks": 2,
+   "leftAtNextShotPct": 3.8,
+   "tPeak": 70
+  },
+  {
+   "k": 8,
+   "peak": 714.9,
+   "maxOneFrameRisePct": 22,
+   "peaks": 2,
+   "leftAtNextShotPct": 9.4,
+   "tPeak": 80
+  },
+  {
+   "k": 9,
+   "peak": 714.9,
+   "maxOneFrameRisePct": 23.4,
+   "peaks": 2,
+   "leftAtNextShotPct": 13.8,
+   "tPeak": 73.3
+  }
+ ],
+ "gapFrames": [
+  {
+   "t": 200,
+   "fbSingleSlotFireballShowing": null
+  },
+  {
+   "t": 216.667,
+   "fbSingleSlotFireballShowing": null
+  },
+  {
+   "t": 233.333,
+   "fbSingleSlotFireballShowing": null
+  },
+  {
+   "t": 250,
+   "fbSingleSlotFireballShowing": null
+  },
+  {
+   "t": 266.667,
+   "fbSingleSlotFireballShowing": null
+  },
+  {
+   "t": 550,
+   "fbSingleSlotFireballShowing": null
+  },
+  {
+   "t": 566.667,
+   "fbSingleSlotFireballShowing": null
+  },
+  {
+   "t": 583.333,
+   "fbSingleSlotFireballShowing": null
+  },
+  {
+   "t": 600,
+   "fbSingleSlotFireballShowing": null
+  }
+ ],
+ "pre": 200,
+ "step": 340,
+ "errs": []
+}

@@ -1,0 +1,55 @@
+{
+  "model": "jev-1.13.0",
+  "answers": {
+    "visual_model": {
+      "type": "choice",
+      "choice": "opus",
+      "confidence": 0.62,
+      "probabilities": {
+        "opus": 0.72,
+        "sonnet": 0.2,
+        "fable": 0.07,
+        "session_fork": 0.01
+      }
+    },
+    "technical_model": {
+      "type": "choice",
+      "choice": "opus",
+      "confidence": 0.64,
+      "probabilities": {
+        "opus": 0.73,
+        "sonnet": 0.2,
+        "fable": 0.06,
+        "session_fork": 0.01
+      }
+    },
+    "visual_agent": {
+      "type": "choice",
+      "choice": "aliveness-director",
+      "confidence": 1.0,
+      "probabilities": {
+        "game-art-director": 0.0,
+        "aliveness-director": 1.0,
+        "animotty": 0.0
+      }
+    },
+    "technical_agent": {
+      "type": "choice",
+      "choice": "verotty",
+      "confidence": 0.98,
+      "probabilities": {
+        "verotty": 0.99,
+        "swoobz-accessibility-qa": 0.0,
+        "gateotty": 0.01
+      }
+    },
+    "judgement_needed": {
+      "type": "noul",
+      "noul": 0.9
+    }
+  },
+  "usage": {
+    "input_tokens": 1174,
+    "output_tokens": 217
+  }
+}

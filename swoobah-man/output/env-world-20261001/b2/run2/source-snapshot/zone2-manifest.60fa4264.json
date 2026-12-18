@@ -1,0 +1,41 @@
+{
+ "version": 1,
+ "zone": "zone2",
+ "box": [860, 0, 1847, 420],
+ "note": "B2 zone 2 (top-middle). Periods: P04/P02/P05 rows.per from the plan (0.04 / 0.03 / 0.045 Hz); every other period from the generator ENV/b2/vv/b2/periods.py (plan 3b rule 1, 7 % lint, 31 channels, min ratio 1.071). E3 dropped (ENV/b2/vv/b2/e3-margin.json). box: the plan envelope 860,40-1790,395 grown to y 0 and y 420 so the first env frame (steam top, P04/P05 halo) lies inside it (BUILD-LOG-B2 A1 / gate 1), and to x 1847 = the P05 halo's east edge (1512 + 281 + 54; B2 run 2 gate 4.1: the first frame reached x 1845).",
+ "cleanPatches": [
+  { "id": "S01-under", "file": "clean/S01-under.png", "x": 1701, "y": 290, "w": 32, "h": 25, "fill": "harmonic", "note": "plateotty r2 (cut_s01_r2_report.json), md5 c59757d6" },
+  { "id": "ST1-wall", "file": "clean/ST1-wall.png", "x": 905, "y": 71, "w": 104, "h": 195, "fill": "numpy inpaint", "note": "inpaintotty A2b, md5 aebbb51c: the baked ST1 plume removed; the vent (955,235) re-emits" }
+ ],
+ "masks": [
+  { "id": "P04", "file": "masks/P04.png", "x": 989, "y": 241, "w": 295, "h": 122, "kind": "lava" },
+  { "id": "P02", "file": "masks/P02.png", "x": 1331, "y": 234, "w": 109, "h": 118, "kind": "lava",
+    "flowExclude": [ { "id": "B07", "poly": [[1346, 294], [1433, 294], [1433, 348], [1346, 348]], "dilate": 9, "note": "the gate slab B07 is a walking tile but no lane cell of the move grid: code-cut, dilated past the 8.6 px flow displacement" } ] },
+  { "id": "P05", "file": "masks/P05.png", "x": 1512, "y": 239, "w": 281, "h": 123, "kind": "lava",
+    "flowExclude": [ { "id": "S01", "file": "layers/S01.png", "x": 1701, "y": 290, "dilate": 10 } ] }
+ ],
+ "layers": [
+  { "id": "S01", "file": "layers/S01.png", "x": 1701, "y": 290, "w": 32, "h": 25, "pivot": [1717.2, 302.3], "kind": "stone", "group": "S01", "parent": null, "depthRow": 4.19, "pass": "mid",
+    "motion": { "amp_px": 1.15, "tilt_deg": 3, "hz": 0.1111111111111111, "note": "B2 ruling: whole-body upward travel <= 3 px (s01-travel.json); bob period 9000 ms from the period generator" },
+    "ringBox": [3, 5, 30, 20], "ringNote": "the body box (sprite px 5-27 x 5-20) widened to 1.42x the body width, like S15 (1.41x); replaces opaqueBox(alpha > 60)" }
+ ],
+ "vents": [
+  { "id": "ST1", "x": 955, "y": 235, "clampX": [905, 1015], "pass": "back", "glowAlpha": 0.09, "phaseMs": 2800, "laneAlpha": 0.06,
+    "note": "drawn in the BACK pass: under the pellets, path lights and cast; laneAlpha 0.06 MEASURED (B2 run 2 ST1 lane gate, dilated lane cut): lane ink max 1.87 L* desktop / 2.05 L* phone (whole puff loop + the 4 heaviest puffs); 0.08 gives 2.12 / 2.45, 0.10 gives 2.99 / 3.13 (fails), so 0.06 keeps ~1 L* margin" }
+ ],
+ "events": [],
+ "pools": [
+  { "id": "P04", "phaseMs": 5,
+    "rows": { "ay": 3.8, "lam": 120, "per": 25000, "ph": 0.9, "dir": 1, "ax": 1.8, "lamx": 160, "perx": 54100, "phx": 2.3 },
+    "cols": { "ax": 3.4, "lam": 140, "per": 35700, "ph": 3.1, "dir": 1, "ay": 1.5, "lamy": 170, "pery": 101850, "phy": 0.5 },
+    "bubbles": [ { "x": 1042, "y": 294, "off": 4100 } ], "bubblePeriod": 11000, "bubbleMaxR": 8 },
+  { "id": "P02", "phaseMs": 21,
+    "rows": { "ay": 2.6, "lam": 96, "per": 33333, "ph": 4.2, "dir": -1, "ax": 1.2, "lamx": 130, "perx": 75000, "phx": 1.1 },
+    "cols": { "ax": 2.2, "lam": 110, "per": 50400, "ph": 0.3, "dir": 1, "ay": 1.0, "lamy": 140, "pery": 141050, "phy": 2.7 },
+    "bubbles": [], "bubblePeriod": 11000, "bubbleMaxR": 6 },
+  { "id": "P05", "phaseMs": 27,
+    "rows": { "ay": 3.4, "lam": 116, "per": 22222, "ph": 2.0, "dir": 1, "ax": 1.6, "lamx": 150, "perx": 67150, "phx": 5.2 },
+    "cols": { "ax": 4.2, "lam": 150, "per": 47050, "ph": 1.4, "dir": -1, "ay": 1.4, "lamy": 176, "pery": 110000, "phy": 3.6 },
+    "bubbles": [ { "x": 1748, "y": 305, "off": 9700 } ], "bubblePeriod": 15300, "bubbleMaxR": 6 }
+ ]
+}

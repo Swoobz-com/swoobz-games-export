@@ -1,0 +1,6 @@
+  const evs = await page.evaluate(() => window.__ev.slice(-14).map(e => e.join(" ")));
+  console.log("last events:", JSON.stringify(evs));
+  const raw = await page.evaluate(() => (window.KenoAudio && window.KenoAudio.log ? window.KenoAudio.log().slice(0, 30).map(e => JSON.stringify(e).slice(0, 110)) : null));
+  console.log("raw audio log:", JSON.stringify(raw));
+  const st = await page.evaluate(() => ({ fire: (document.querySelector("#v2Fire") || {}).className, dis: (document.querySelector("#v2Fire") || {}).disabled, body: document.body.className.slice(0, 120), ka: window.KenoAudio && window.KenoAudio.state ? JSON.stringify(window.KenoAudio.state()).slice(0, 300) : null }));
+  console.log("state:", JSON.stringify(st));

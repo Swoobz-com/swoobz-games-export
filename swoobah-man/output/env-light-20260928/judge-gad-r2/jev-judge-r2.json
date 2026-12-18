@@ -1,0 +1,78 @@
+{
+ "request": {
+  "model": "jev-latest",
+  "state": {
+   "goal": "User's C direction for a lava Pac-Man party game: saturated orange lava, CONCENTRATED bright spots, CALMER large surfaces, clear route, cast contrast vs immediate surround, cave walls quieter than playfield. Judge at game size; rule: no repair for residuals invisible at game size.",
+   "round2_C_vs_now": "Fix list applied: stone rims protected, crack art preserved (crack corr 0.957), boulders dark, walls darker by value with hue kept (wall L 8.9 vs 14.3, no olive), hotspots moved off the lane (0.3% within 1 tile vs 2.3%). Lava chroma 97.6 vs 93.5, hotspot pixel count +40%, broad low-band variation 4.1 vs 6.0, lane L 28.3 vs 25.6, cast WCAG vs ring +0.2..+0.8 over now (violet 2.1, cyan 3.2, thief 3.0-3.9). Side by side at 1:1 desktop the judge sees C as nearly indistinguishable from now: slightly darker walls, slightly brighter cast, lava change barely visible; concentrated bright spots not visibly concentrated.",
+   "A": "lava untouched, darker lane (L 18.9), best cast contrast (4.3-4.9) but fails a cast-exposure check: cyan/pink/white look pale.",
+   "B": "lighter lane, cast contrast below now (violet 1.5), cracks weakened (gain 0.79).",
+   "warden": "new spot next to bright lava: lava bounce light turns the obsidian warden's lower robe copper so obsidian and bronze look similar there; on the dark lane obsidian is the only dark cast member with gold rim + red visor; bronze shares the tan family of the white ghost."
+  },
+  "questions": {
+   "rank_first": {
+    "type": "choice",
+    "instructions": "Which variant should be ranked first to take to the user?",
+    "criteria": {
+     "C": "C",
+     "A": "A",
+     "now": "now",
+     "B": "B"
+    }
+   },
+   "action": {
+    "type": "choice",
+    "instructions": "For the first-ranked variant, what is the right next step?",
+    "criteria": {
+     "show": "show to user as is",
+     "push": "one more narrow, crack-preserving push first so the C direction is visible at game size"
+    }
+   },
+   "warden": {
+    "type": "choice",
+    "instructions": "Which warden colour to recommend?",
+    "criteria": {
+     "obsidian": "obsidian",
+     "bronze": "bronze"
+    }
+   }
+  }
+ },
+ "response": {
+  "model": "jev-1.13.0",
+  "answers": {
+   "rank_first": {
+    "type": "choice",
+    "choice": "C",
+    "confidence": 0.71,
+    "probabilities": {
+     "now": 0.1,
+     "B": 0.0,
+     "A": 0.12,
+     "C": 0.78
+    }
+   },
+   "action": {
+    "type": "choice",
+    "choice": "push",
+    "confidence": 0.77,
+    "probabilities": {
+     "push": 0.89,
+     "show": 0.11
+    }
+   },
+   "warden": {
+    "type": "choice",
+    "choice": "obsidian",
+    "confidence": 0.75,
+    "probabilities": {
+     "bronze": 0.13,
+     "obsidian": 0.87
+    }
+   }
+  },
+  "usage": {
+   "input_tokens": 900,
+   "output_tokens": 106
+  }
+ }
+}

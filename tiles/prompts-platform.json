@@ -1,0 +1,284 @@
+{
+  "set": "platform-v2 — the five Swoobz Originals as they ship in Swoobz-com/swoobz, in Tim's refreftiles.jpg direction",
+  "out_dir": "platform",
+  "manifest": "manifest-platform.json",
+  "format": {
+    "aspect_ratio": "16:9",
+    "resolution": "2K"
+  },
+  "style_block": "Style: premium casino-lobby game banner, polished 3D game key art like a top-tier online slot thumbnail. Dense, richly detailed, saturated, glossy and cinematic, with strong warm-vs-cool lighting, volumetric light, rim light and sparkling highlights. One hero subject in the CENTRE of the frame, large and instantly readable; the scene fills the whole frame edge to edge. Keep every important element inside the central 60% of the width, because the tile is cropped narrower on small screens. Leave the lower-middle of the frame visually calm (water, floor, glow) so a big logo can later sit there without hiding the hero's face. Full-bleed image: no border, no frame, no inset card, no vignette box, no letterbox bars.",
+  "negative_block": "Absolutely no text, letters, numbers, logos, watermarks, signatures or UI anywhere in the image. If a reference image contains a logo or lettering, do NOT copy it: replace that area with scenery. No real-world brands. No deformed hands, no extra fingers, no broken faces, no extra eyes or limbs.",
+  "title_edit_template": "Edit Image 1: add the game logo \"{NAME}\" as the main element, exactly in the style of a premium casino slot logo. {TITLE_STYLE} The logo is huge and centred horizontally, spanning about 60-70% of the image width, placed in the middle-to-lower part of the frame in front of the hero, overlapping it slightly the way a key-art logo does, while the hero's face and eyes stay fully visible above it. Chunky bold 3D letters with a bevel, glossy specular highlights, a thick dark outline and a soft drop shadow, lit by the same light as the scene so it sits IN the image. Spell it exactly \"{NAME}\", every letter correct and sharp, no extra words, no tagline, no other text. Keep the rest of Image 1 the same: same scene, same hero, same colours, same framing. Do not add any new people, characters or objects. Do not add a reflection, mirror image or ghost copy of the title. Full-bleed, no border.",
+  "games": [
+    {
+      "slug": "bonanza",
+      "name": "SWOOBZ BONANZA",
+      "folder": "Swoobz-com/swoobz · app/platform (id: bonanza)",
+      "built": true,
+      "theme": "Japanese koi-garden tumble slot: jade turtle, blue and golden koi, golden lotus, bombs and gold multiplier coins over a lantern-lit pond with a red-lacquer bridge.",
+      "palette": [
+        "sunset orange #FF8C1A",
+        "deep orange #FD4E07",
+        "koi gold",
+        "lotus pink",
+        "pond green-black"
+      ],
+      "key_elements": [
+        "golden koi leaping",
+        "water splash",
+        "stone lantern",
+        "arched garden bridge",
+        "pink lotus",
+        "golden sunset"
+      ],
+      "prompt": "Image 1 is the art-direction reference (composition, density and lighting to match; ignore any lettering in it). Image 2 is the game's golden koi symbol and Image 3 its pond background: keep that koi's design and that garden. Scene: a magnificent golden koi with shining scales and flowing fins leaps high out of a Japanese garden pond at golden-hour sunset, in the centre of the frame, a crown of water splash and droplets bursting around it. Behind it an arched wooden garden bridge, tall bamboo and a glowing stone lantern on the left; pink lotus flowers and lily pads in the foreground corners; warm orange-gold sunset sky reflecting on the water with shimmering gold light.",
+      "refs": [
+        "tiles/_refs/tim/bonanza.jpg",
+        "tiles/_refs/platform/bonanza-H4.png",
+        "tiles/_refs/platform/bonanza-bg.png"
+      ],
+      "title_style": "Use the logo in the extra reference image exactly: the word SWOOBZ in white bold letters where the two O's are an orange interlocking chain link, with the word bonanza underneath in lowercase bold orange letters. Make it glossy 3D with a dark outline, sitting in the splash below the leaping koi.",
+      "title_refs": [
+        "tiles/_refs/platform/bonanza-logo.png"
+      ],
+      "title_seed": 77
+    },
+    {
+      "slug": "vault",
+      "name": "VAULT",
+      "folder": "Swoobz-com/swoobz · app/platform (id: vault)",
+      "built": true,
+      "theme": "Crypto vault crawl: a bank-vault corridor of gold bars; crack the vault and go deeper for bigger reveals. Accent green #00E676 on deep vault green.",
+      "palette": [
+        "emerald green #00E676",
+        "vault green #0c2418",
+        "gold",
+        "black steel"
+      ],
+      "key_elements": [
+        "round vault door swung open",
+        "gold bars",
+        "green emeralds pouring out",
+        "brass wheel handle",
+        "dark marble vault hall"
+      ],
+      "prompt": "Image 1 is the art-direction reference (composition, density and lighting to match; ignore any lettering in it). Image 2 is the game's vault corridor and Image 3 its open safe: keep that design language. Scene: inside a dark, luxurious bank vault, a massive round gold vault door with a brass spoked wheel handle swings open in the centre of the frame, and a torrent of glowing green emeralds and stacked gold bars pours out of it toward the viewer, spilling across a polished black marble floor. Warm gold light glows from inside the vault, emerald-green glints and sparkles everywhere, gold bars piled in the foreground corners, dark steel walls with gold trim.",
+      "refs": [
+        "tiles/_refs/tim/vault.jpg",
+        "tiles/_refs/platform/vault-backdrop.png",
+        "tiles/_refs/platform/vault-safe-open.png"
+      ],
+      "title_style": "Massive polished gold 3D capital letters with deep bevels and bright specular glints, a dark brown outline, green emeralds and gold bars piled against the bottom of the letters.",
+      "title_seed": 77
+    },
+    {
+      "slug": "strikeline",
+      "name": "STRIKELINE",
+      "folder": "Swoobz-com/swoobz · app/platform (id: strikeline)",
+      "built": true,
+      "theme": "Ultraviolet-storm strike grid: a white-hot price line charges across a violet grid and you claim where it strikes. Violet accent, no cyan.",
+      "palette": [
+        "ultraviolet #8b5cf6",
+        "storm black-violet #0d0a1a",
+        "white-hot",
+        "magenta"
+      ],
+      "key_elements": [
+        "jagged lightning chart line",
+        "neon violet grid floor",
+        "storm clouds",
+        "strike impact ring"
+      ],
+      "prompt": "Image 1 is the art-direction reference (composition, density and lighting to match; ignore any lettering in it). Scene: an ultraviolet thunderstorm over a vast glowing neon-violet grid floor that stretches to the horizon. A jagged white-hot lightning bolt shaped like a zig-zag stock-chart line races across the sky and strikes down in the centre of the frame, blasting a bright glowing impact ring of electric energy into the grid with sparks and shards flying. Dark purple storm clouds, distant jagged mountains, violet light reflecting on the glossy grid, magenta and white highlights. No cyan.",
+      "refs": [
+        "tiles/_refs/tim/strikeline.jpg"
+      ],
+      "title_style": "Polished chrome-silver 3D italic letters, slanted forward with speed, with a violet electric glow and small lightning arcs crackling along the edges, standing on the glowing grid just in front of the strike point."
+    },
+    {
+      "slug": "pulse-crash",
+      "name": "PULSE CRASH",
+      "folder": "Swoobz-com/swoobz · app/platform (id: pulse-crash)",
+      "built": true,
+      "theme": "Cyan synthwave-terminal crash game ruled by a grumpy owl chairman: ride the heartbeat line up, cash out before it crashes.",
+      "palette": [
+        "cyan #29e6ff",
+        "deep teal #052733",
+        "hot pink",
+        "night navy"
+      ],
+      "key_elements": [
+        "owl chairman in a grey suit and round glasses",
+        "raised gavel",
+        "cyan heartbeat line",
+        "neon trading floor",
+        "city skyline at night"
+      ],
+      "prompt": "Image 1 is the art-direction reference (composition, density and lighting to match; ignore any lettering in it). Image 2 is the game's mascot, the owl chairman: keep his exact character design (brown-grey owl, grumpy frown, small round glasses, grey suit, white shirt). Scene: the owl chairman in the upper centre of the frame, leaning forward with a stern grumpy look, raising a wooden gavel high in one wing, about to slam it down. Behind him a huge neon trading floor at night with a glowing city skyline and big screens, and a bright cyan heartbeat line spikes across the whole width of the background. Cyan and hot-pink neon light, glossy reflections, dense and energetic. Correct wings and claws, no human hands.",
+      "refs": [
+        "tiles/_refs/tim/pulse-crash.jpg",
+        "tiles/_refs/platform/pulse-chairman.png"
+      ],
+      "title_style": "Two lines: PULSE on top in glossy chrome-white 3D letters with a cyan outline glow, CRASH below in glossy hot-pink 3D letters with a dark outline, a thin cyan heartbeat line running through the gap between the two words."
+    },
+    {
+      "slug": "assay",
+      "name": "ABYSS LINE",
+      "folder": "Swoobz-com/swoobz · app/platform (id: assay)",
+      "built": true,
+      "theme": "Deep-sea line descent: drop a lantern line into the abyss, past a giant kraken, and claim before the line snaps. Deep navy register.",
+      "palette": [
+        "abyss navy #0E2A3A",
+        "black-blue #03090F",
+        "kraken red",
+        "lantern gold",
+        "cream"
+      ],
+      "key_elements": [
+        "giant red kraken with a glowing eye",
+        "curling tentacles",
+        "hanging lantern on a line",
+        "sunken treasure",
+        "light rays from above"
+      ],
+      "prompt": "Image 1 is the art-direction reference (composition, density and lighting to match; ignore any lettering in it). Scene: deep underwater in a blue abyss, a giant crimson-red kraken looms in the upper right with one huge glowing amber eye, its curling suckered tentacles wrapping around the centre of the frame. A brass lantern hangs on a thin line dropped from the surface in the centre, glowing warm gold. Shafts of light fall from above, sunken ruins and rocks fade into the deep blue, gold coins and a treasure chest glint on the sea floor at the bottom, drifting bubbles and particles.",
+      "refs": [
+        "tiles/_refs/tim/assay.jpg"
+      ],
+      "title_style": "Two lines, ABYSS on top and LINE below, in cream-and-gold carved 3D serif capitals on an old weathered wooden plaque with brass trim, the kraken's tentacles curling around the plaque and the hanging lantern just above it.",
+      "title_seed": 77
+    },
+    {
+      "slug": "standoff",
+      "name": "STANDOFF",
+      "folder": "swoobz-games-export/streetfighter (package frozen-requiem)",
+      "built": true,
+      "theme": "Rock-paper-scissors rebuilt as a Mortal Kombat / Street Fighter duel: STRIKE beats THROW, THROW beats BLOCK, BLOCK beats STRIKE. A ten-boss conquest ladder, final boss RONIN ZERO.",
+      "palette": [
+        "ink black",
+        "amber-red impact",
+        "steel",
+        "cold moonlight blue"
+      ],
+      "key_elements": [
+        "two fighters mid-clash",
+        "fist versus open palm (the RPS triangle)",
+        "impact shockwave and sparks",
+        "gothic cathedral arena, armored ronin boss"
+      ],
+      "prompt": "Image 1 is the art-direction reference for register only (density, gloss, saturated colour, lighting, centred hero); do not copy its subject or any lettering in it. Image 2 is the game's earlier tile: keep its two fighters and their designs. Scene: arcade fighting-game key art at the exact frame of impact. In the centre of the frame, a lean masked street fighter in a dark wrapped gi (left) drives a blazing straight punch into the open armored palm of an armored ronin boss in a black lacquered horned samurai helmet (right). Where fist meets palm a huge ring-shaped shockwave of hot amber-red light explodes outward with sparks, embers and flying dust. Gothic cathedral arena at night, tall glowing stained-glass windows, cold blue moonlight rim light on both fighters, wet stone floor reflecting the flash. Both faces and the impact point in the upper-middle; anatomically correct hands with five fingers.",
+      "refs": [
+        "tiles/_refs/tim/pulse-crash.jpg",
+        "tiles/standoff/standoff-no-name.png"
+      ],
+      "title_style": "Heavy condensed slab capitals in brushed steel with a thick dark outline, cracked down the middle by the impact, edges glowing hot amber-red with sparks, like a fighting-game title card, sitting just below the clash."
+    },
+    {
+      "slug": "automat",
+      "name": "AUTOMAT",
+      "folder": "swoobz-games-export/originals/vending (+ vending-run)",
+      "built": true,
+      "theme": "The multiplier vending machine: buy 1-10 packs, each resolves against one public prize table; 1 in 20 vends a GOLD pack (5x-100x).",
+      "palette": [
+        "warm-white porcelain",
+        "black ink line",
+        "cyan neon",
+        "gold foil"
+      ],
+      "key_elements": [
+        "porcelain vending machine covered in one continuous ink doodle line",
+        "cyan neon header glow",
+        "foil-wrapped packs on spiral coils",
+        "a glowing gold pack dropping into the tray"
+      ],
+      "prompt": "Image 1 is the art-direction reference for register only (density, gloss, saturated colour, lighting, centred hero); do not copy its subject or any lettering in it. Image 2 is the game's earlier tile: keep this vending machine's design (warm-white porcelain body covered in one continuous black ink doodle line, cyan neon header, spiral coils with foil packs). Scene: the vending machine stands large in the centre of the frame in a dim cosy room at night, seen slightly from below so it feels monumental. One pack wrapped in gleaming gold foil bursts out of the delivery tray toward the viewer in a shower of gold light and sparkles, while silver and pearl foil packs fill the coils behind the glass. Cyan neon glow spills across a glossy floor, warm lamp light from the side, rich reflections, premium and inviting.",
+      "refs": [
+        "tiles/_refs/tim/vault.jpg",
+        "tiles/automat/automat-no-name.png"
+      ],
+      "title_style": "Big glossy 3D capital letters in cyan neon glass with a chrome rim and a dark outline, a soft cyan glow halo and small gold sparkles, sitting in front of the lower part of the machine."
+    },
+    {
+      "slug": "vault-b",
+      "name": "VAULT",
+      "folder": "Swoobz-com/swoobz · app/platform (id: vault) · take B",
+      "built": true,
+      "theme": "Crypto vault crawl: a bank-vault corridor of gold bars; crack the vault and go deeper for bigger reveals. Accent green #00E676 on deep vault green.",
+      "palette": [
+        "emerald green #00E676",
+        "vault green #0c2418",
+        "gold",
+        "black steel"
+      ],
+      "key_elements": [
+        "round vault door swung open",
+        "gold bars",
+        "green emeralds pouring out",
+        "brass wheel handle",
+        "dark marble vault hall"
+      ],
+      "prompt": "Image 1 is the game's open safe: keep that gold-and-dark-steel design language. Scene, wide 16:9: inside a dark luxurious bank vault hall. On the left a massive round gold vault door with a spoked brass wheel handle stands half open, a glowing torrent of green emeralds and gold bars pouring out of it. On the right a rolled red-brown Persian rug flaps open in mid-air and gold coins tumble out of it. In the lower middle a big heap of stacked gold bars and green emeralds on a glossy black marble floor, catching the light. Warm golden glow from inside the vault, emerald glints and sparkles everywhere, dark steel walls with gold trim. No people.",
+      "refs": [
+        "tiles/_refs/platform/vault-safe-open.png"
+      ],
+      "title_style": "Style the letters like the VAULT logo in the extra reference image: massive polished gold 3D capitals with deep bevels, rivets and a dark green outline, sitting on top of the heap of gold bars with emeralds piled against the bottom of the letters. Take only the logo style from that reference, nothing else.",
+      "variant_of": "vault",
+      "title_refs": [
+        "tiles/_refs/tim/vault.jpg"
+      ]
+    },
+    {
+      "slug": "strikeline-b",
+      "name": "STRIKELINE",
+      "folder": "Swoobz-com/swoobz · app/platform (id: strikeline) · take B",
+      "built": true,
+      "theme": "Ultraviolet-storm strike grid: a white-hot price line charges across a violet grid and you claim where it strikes. Violet accent, no cyan.",
+      "palette": [
+        "ultraviolet #8b5cf6",
+        "storm black-violet #0d0a1a",
+        "white-hot",
+        "magenta"
+      ],
+      "key_elements": [
+        "jagged lightning chart line",
+        "neon violet grid floor",
+        "storm clouds",
+        "strike impact ring"
+      ],
+      "prompt": "Image 1 is the art-direction reference: match its composition, density and lighting closely; ignore any lettering in it. Scene: an ultraviolet thunderstorm. A giant jagged white-hot lightning bolt shaped like a zig-zag stock chart runs across the full width of the purple sky from left to right, then plunges straight down into the centre of a glowing neon-violet grid floor. At the strike point a bright ring of electric energy bursts outward and shattered glowing gold coins and crystal shards fly up into the air. Dark purple storm clouds, jagged violet mountains, glossy grid reflecting magenta and white light, small dark silhouettes of rocks in the foreground corners. No cyan.",
+      "refs": [
+        "tiles/_refs/tim/strikeline.jpg"
+      ],
+      "title_style": "Polished chrome-silver 3D italic letters, slanted forward with speed, with a violet electric glow and small lightning arcs crackling along the edges, standing on the glowing grid just in front of the strike point.",
+      "variant_of": "strikeline",
+      "title_seed": 77
+    },
+    {
+      "slug": "assay-b",
+      "name": "ABYSS LINE",
+      "folder": "Swoobz-com/swoobz · app/platform (id: assay) · take B",
+      "built": true,
+      "theme": "Deep-sea line descent: drop a lantern line into the abyss, past a giant kraken, and claim before the line snaps. Deep navy register.",
+      "palette": [
+        "abyss navy #0E2A3A",
+        "black-blue #03090F",
+        "kraken red",
+        "lantern gold",
+        "cream"
+      ],
+      "key_elements": [
+        "giant red kraken with a glowing eye",
+        "curling tentacles",
+        "hanging lantern on a line",
+        "sunken treasure",
+        "light rays from above"
+      ],
+      "prompt": "Image 1 is the art-direction reference: match its composition, density and lighting closely; ignore any lettering in it. Scene: deep underwater in a dark blue abyss, a giant crimson-red kraken fills the upper half, its huge glowing amber eye on the right, its thick suckered tentacles curling down both sides of the frame and coiling around an empty space in the centre where an old wooden plaque frame with brass trim hangs, blank. A brass lantern on a thin line hangs from above, glowing warm gold just above the plaque. Shafts of light from the surface, sunken ruins in the blue haze, gold coins and treasure on the sea floor, bubbles and drifting particles.",
+      "refs": [
+        "tiles/_refs/tim/assay.jpg"
+      ],
+      "title_style": "Two lines, ABYSS on top and LINE below, in cream-and-gold carved 3D serif capitals filling the blank wooden plaque in the centre, with the kraken's tentacles wrapped around the plaque and the lantern just above it.",
+      "variant_of": "assay"
+    }
+  ]
+}

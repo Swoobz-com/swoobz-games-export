@@ -1,0 +1,58 @@
+== v4reg sd90
+PRE-vs-R4 scenarios 2014 {"bothClean":1498,"fixed":336,"bothDirty":149,"regress":31,"missing":0}
+FIXED by action: {"removeAttr":27,"doubleSameA":32,"doubleB":26,"tripleBA":32,"tripleBB":28,"tripleAA":31,"tripleSplit":35,"tripleMicro":31,"removeUpper":27,"srcSetB":9,"removeAfterSrcB":27,"removeThenSetA":12,"removeThenSetB":9,"tripleRemove":10}
+STILL DIRTY in both by action: {"tripleSplit":18,"removeProto":27,"removeNS":27,"removeNode":27,"doubleB":10,"tripleBB":10,"tripleRemove":10,"removeThenSetA":10,"removeThenSetB":10}
+ ! sd90/ok/sync/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! sd90/slow/sync/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! sd90/404/sync/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! sd90/corrupt/sync/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! sd90/zero/sync/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! sd90/ok/micro/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! sd90/slow/micro/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! sd90/404/micro/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! sd90/corrupt/micro/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! sd90/zero/micro/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! sd90/ok/flight/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! sd90/slow/flight/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! sd90/404/flight/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! sd90/corrupt/flight/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! sd90/zero/flight/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! sd90/ok/dispatch/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! sd90/slow/dispatch/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! sd90/ok/poll/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! sd90/slow/poll/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! sd90/ok/warmsync/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! sd90/slow/warmsync/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! sd90/404/warmsync/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! sd90/corrupt/warmsync/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! sd90/zero/warmsync/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! sd90/ok/warmmicro/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! sd90/slow/warmmicro/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! sd90/404/warmmicro/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! sd90/corrupt/warmmicro/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! sd90/zero/warmmicro/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! sd90/ok/warmdispatch/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+ ! sd90/slow/warmdispatch/protoDescr/before :: r4 probes ["rmIsProto:false"] vs ["rmIsProto:true"]
+
+== v4class pre-r4 sd90
+WRAP 2014 CLEAN 1529 DIVERGENT 485
+  45 x sd90 fail BYPASS
+  48 x sd90 fail FAIL+EVENT-TRIGGER(first event is the tier error, plain has load)
+  138 x sd90 fail OTHER
+  36 x sd90 good BYPASS
+  216 x sd90 good OTHER
+  2 x sd90 good SLOW-ARTIFACT(plain PNG not delayed)
+
+== v4cancel pre-r4 sd90
+early-cancel scenarios 100 violating (PNG request or fallback after cancel) 30 | plain-action scenarios (fallback count) 33 bad 6
+ ! sd90/404/sync/removeAttr/png/1/fb/1
+ ! sd90/corrupt/sync/removeAttr/png/1/fb/1
+ ! sd90/zero/sync/removeAttr/png/1/fb/1
+ ! sd90/404/sync/removeUpper/png/1/fb/1
+ ! sd90/corrupt/sync/removeUpper/png/1/fb/1
+ ! sd90/zero/sync/removeUpper/png/1/fb/1
+ ! sd90/404/micro/removeAttr/png/1/fb/1
+ ! sd90/corrupt/micro/removeAttr/png/1/fb/1
+ ! sd90/zero/micro/removeAttr/png/1/fb/1
+ ! sd90/404/micro/removeUpper/png/1/fb/1
+ ! sd90/corrupt/micro/removeUpper/png/1/fb/1

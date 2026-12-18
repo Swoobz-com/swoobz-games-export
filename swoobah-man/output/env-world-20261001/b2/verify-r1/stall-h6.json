@@ -1,0 +1,54 @@
+{
+ "variant": "h6",
+ "port": 5488,
+ "hang": "/assets/env-world/zone2/clean/,/assets/env-world/zone2/masks/,/assets/env-world/zone2/layers/",
+ "timeline": [
+  {
+   "t": 0,
+   "state": " [zone1:true zone2:false]",
+   "fps": 60,
+   "maxGap": 17,
+   "probeMs": "TIMEOUT>8000"
+  },
+  {
+   "t": 17,
+   "state": " [zone1:true zone2:false]",
+   "fps": 59,
+   "maxGap": 34,
+   "probeMs": "TIMEOUT>8000"
+  },
+  {
+   "t": 35,
+   "state": " [zone1:true zone2:false]",
+   "fps": 60,
+   "maxGap": 17,
+   "probeMs": "TIMEOUT>8000"
+  },
+  {
+   "t": 52,
+   "state": " [zone1:true zone2:false]",
+   "fps": 60,
+   "maxGap": 17,
+   "probeMs": "TIMEOUT>8000"
+  }
+ ],
+ "events": [
+  {
+   "t": 9,
+   "s": "references D and N captured"
+  },
+  {
+   "t": 159,
+   "s": "P1 loaded: boardReady=false Navigation timeout of 150000 ms exceeded"
+  },
+  {
+   "t": 370,
+   "s": "P2 opened (hung env) boardReady=false"
+  },
+  {
+   "t": 490,
+   "s": "P2 pinned check failed: Waiting failed: 120000ms exceeded"
+  }
+ ],
+ "serverPid": 61116
+}

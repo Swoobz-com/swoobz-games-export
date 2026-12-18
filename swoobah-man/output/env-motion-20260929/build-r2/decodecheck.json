@@ -1,0 +1,207 @@
+{
+ "desktop-full": {
+  "stream": {
+   "width": 1568,
+   "height": 846,
+   "pix_fmt": "yuv420p",
+   "color_range": "tv",
+   "color_space": "bt709",
+   "color_transfer": "bt709",
+   "color_primaries": "bt709",
+   "nb_frames": "720"
+  },
+  "keyframes": 1,
+  "size_bytes": 12598115,
+  "decoded_vs_png_dE00": {
+   "k0": {
+    "median": 0.858,
+    "p95": 4.218
+   },
+   "k1": {
+    "median": 0.859,
+    "p95": 4.219
+   },
+   "k250": {
+    "median": 0.858,
+    "p95": 4.187
+   },
+   "k359": {
+    "median": 0.857,
+    "p95": 4.166
+   },
+   "k500": {
+    "median": 0.856,
+    "p95": 4.157
+   },
+   "k719": {
+    "median": 0.859,
+    "p95": 4.157
+   }
+  }
+ },
+ "desktop-reduced": {
+  "stream": {
+   "width": 1568,
+   "height": 846,
+   "pix_fmt": "yuv420p",
+   "color_range": "tv",
+   "color_space": "bt709",
+   "color_transfer": "bt709",
+   "color_primaries": "bt709",
+   "nb_frames": "720"
+  },
+  "keyframes": 1,
+  "size_bytes": 1728649,
+  "decoded_vs_png_dE00": {
+   "k0": {
+    "median": 0.857,
+    "p95": 4.215
+   },
+   "k1": {
+    "median": 0.857,
+    "p95": 4.215
+   },
+   "k250": {
+    "median": 0.855,
+    "p95": 4.176
+   },
+   "k359": {
+    "median": 0.855,
+    "p95": 4.16
+   },
+   "k500": {
+    "median": 0.855,
+    "p95": 4.151
+   },
+   "k719": {
+    "median": 0.855,
+    "p95": 4.153
+   }
+  }
+ },
+ "phone-full": {
+  "stream": {
+   "width": 1170,
+   "height": 2532,
+   "pix_fmt": "yuv420p",
+   "color_range": "tv",
+   "color_space": "bt709",
+   "color_transfer": "bt709",
+   "color_primaries": "bt709",
+   "nb_frames": "720"
+  },
+  "keyframes": 1,
+  "size_bytes": 22787901,
+  "decoded_vs_png_dE00": {
+   "k0": {
+    "median": 0.62,
+    "p95": 1.852
+   },
+   "k1": {
+    "median": 0.62,
+    "p95": 1.853
+   },
+   "k250": {
+    "median": 0.619,
+    "p95": 1.82
+   },
+   "k359": {
+    "median": 0.618,
+    "p95": 1.811
+   },
+   "k500": {
+    "median": 0.617,
+    "p95": 1.786
+   },
+   "k719": {
+    "median": 0.62,
+    "p95": 1.809
+   }
+  }
+ },
+ "phone-reduced": {
+  "stream": {
+   "width": 1170,
+   "height": 2532,
+   "pix_fmt": "yuv420p",
+   "color_range": "tv",
+   "color_space": "bt709",
+   "color_transfer": "bt709",
+   "color_primaries": "bt709",
+   "nb_frames": "720"
+  },
+  "keyframes": 1,
+  "size_bytes": 4320960,
+  "decoded_vs_png_dE00": {
+   "k0": {
+    "median": 0.617,
+    "p95": 1.845
+   },
+   "k1": {
+    "median": 0.617,
+    "p95": 1.846
+   },
+   "k250": {
+    "median": 0.616,
+    "p95": 1.812
+   },
+   "k359": {
+    "median": 0.616,
+    "p95": 1.804
+   },
+   "k500": {
+    "median": 0.615,
+    "p95": 1.781
+   },
+   "k719": {
+    "median": 0.616,
+    "p95": 1.798
+   }
+  }
+ },
+ "codec_pop": {
+  "mean_err_L_min_max": [
+   0.67,
+   0.672
+  ],
+  "max_step_mean_err_L": 0.001,
+  "max_step_frame": 0,
+  "wrap_step_L": 0.001,
+  "lane_max_err_L": 10.792
+ },
+ "browser_log": "browser frames ok\n",
+ "browser_vs_png_dE00": {
+  "k0": {
+   "matched_frame": 0,
+   "median": 0.697,
+   "p95": 3.682
+  },
+  "k1": {
+   "matched_frame": 1,
+   "median": 0.697,
+   "p95": 3.682
+  },
+  "k250": {
+   "matched_frame": 250,
+   "median": 0.695,
+   "p95": 3.658
+  },
+  "k359": {
+   "matched_frame": 359,
+   "median": 0.694,
+   "p95": 3.649
+  },
+  "k500": {
+   "matched_frame": 500,
+   "median": 0.693,
+   "p95": 3.639
+  },
+  "k719": {
+   "matched_frame": 718,
+   "median": 0.696,
+   "p95": 3.644
+  }
+ },
+ "max_median_dE00": 0.859,
+ "pass_median_lt_1": true
+}

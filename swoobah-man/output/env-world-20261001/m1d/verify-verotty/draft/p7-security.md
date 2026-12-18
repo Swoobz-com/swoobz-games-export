@@ -1,0 +1,3 @@
+## Security (money / RNG / secrets)
+
+N/A for money and RNG: envworld.js is a presentation-only canvas layer (no wager, balance, RTP or RNG path). Greps on the artifact: `Math.random` 0 hits; no `eval`, `new Function`, `innerHTML`, `document.write`, storage, `fetch`, `postMessage`, `import`/`require`; no timer added by the delta; the delta is one file (js/envworld.js, 461-line diff that applies cleanly to v7c and yields the artifact md5), so no dependency or script is added. The delta adds only length caps, try/catch around load steps, and per-frame allocation changes. The caps reduce the size of what a manifest can ask for. Manifest file paths are resolved relative to the manifest folder; a `../` path is accepted exactly as in v7c (i-5).

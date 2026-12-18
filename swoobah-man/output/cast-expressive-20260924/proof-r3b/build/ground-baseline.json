@@ -1,0 +1,14 @@
+{
+ "setup_lift_rig": 0.0,
+ "setup_lift_rows": 0,
+ "setup_lift_game_px": 0.0,
+ "rest_idle_f0_rows_below_before": {
+  "F": 9,
+  "S": 1,
+  "B": 15
+ },
+ "rows_needed_for_every_rest": 11,
+ "applied": false,
+ "note": "(c) has no solution inside its 0.25 px cap (11 rows needed; the raw F / B idle f0 sink 0.750 / 1.250 px): no uniform setup lift is written (it would float the side rest), and every idle pose gets its own (b) lift key instead",
+ "rule": "smallest uniform setup lift (1/12 px steps, cap 0.25 px) bringing every idle f0 (F / S / B) to <= 4 rows (0.333 px) at alpha >= 64; spec v4 \u00a71.5 (c)"
+}

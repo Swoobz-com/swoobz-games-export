@@ -1,0 +1,17 @@
+2026-09-23T23:55:27Z START codotty fixed-size side experiment. product md5 xlplay.js=ade7362d8b37447756d702e7128b9265 boardxl.js=a22e946b82a50fdab16510217fd0b4f9. stop mark = start+2h30, box = start+3h
+2026-09-23T23:59:00Z P0 start: geometry probe (headless, read-only product) over 7 viewports; P1 decision: no existing per-request trace (round17-19 A4/A2 jsons hold only aggregates: allTimeDistinct, curveFreq, topCells top-40) -> record own trace
+2026-09-23T23:59:03Z md5 check P0 before: js/xlplay.js ade7362d8b37447756d702e7128b9265 == ade7362d8b37447756d702e7128b9265
+2026-09-23T23:59:03Z server up 127.0.0.1:5471 pid 3376 (in-process, cmdline: C:\Users\Erstr\OneDrive\Bureaublad\swoobz-games-export\swoobz-games-export\swoobah-man\output\fixed-size-proef-20260924\p0-geometry.mjs)
+2026-09-23T23:59:23Z P0 geometry 1600x900@1: canvas 1568x746 view.w 1342.89 baseW 1336.58 cam.on false zoom 1 walkable 476 breath samples 3226
+2026-09-23T23:59:42Z P0 geometry 1600x1000@1: canvas 1568x846 view.w 1522.70 baseW 1515.75 cam.on false zoom 1 walkable 476 breath samples 2973
+2026-09-24T00:00:01Z P0 geometry 1920x1080@1: canvas 1888x926 view.w 1666.66 baseW 1659.08 cam.on false zoom 1 walkable 476 breath samples 3036
+2026-09-24T00:00:20Z P0 geometry 1920x1080@1.5: canvas 2832x1389 view.w 2500.47 baseW 2488.63 cam.on false zoom 1 walkable 476 breath samples 2272
+2026-09-24T00:00:39Z P0 geometry 2560x1440@1: canvas 2528x1286 view.w 2314.81 baseW 2304.08 cam.on false zoom 1 walkable 476 breath samples 2309
+2026-09-24T00:00:58Z P0 geometry 1366x768@1: canvas 1334x614 view.w 1105.32 baseW 1100.08 cam.on false zoom 1 walkable 476 breath samples 3286
+2026-09-24T00:01:17Z P0 geometry phone412x915@2.625: canvas 1082x1586 view.w 4283.89 baseW 4263.43 cam.on true zoom 3.9403259342163257 walkable 476 breath samples 3769
+2026-09-24T00:01:18Z server closed :5471
+2026-09-24T00:01:18Z md5 check P0 after: js/xlplay.js ade7362d8b37447756d702e7128b9265 == ade7362d8b37447756d702e7128b9265
+2026-09-24T00:01:18Z P0 raw written p0-geometry-raw.json
+2026-09-24T00:01:24Z PAUSE ORDER received (S45 r20 starts; user ruling 2026-09-24). State at receipt: P0 geometry probe had already finished at 00:01:18Z (browser + server :5471 closed in finally, product md5 ade7362d asserted after). No browser/server/Chrome of mine running (process scan on 'fixed-size-proef' + port 5471 empty). Continuing OFFLINE only: P0 analysis of p0-geometry-raw.json. P1 new trace, P3 renders = NOT RUN (paused for S45 r20).
+2026-09-24T00:04:12Z P0 offline analysis done (p0_analyse.py -> p0-decomposition.json, p0-analyse.stdout.txt). P2 paused-form start: offline tier choice + distinct-demand UPPER BOUND from existing A4 census (p2_estimate.py); LRU replay NOT RUN (no ordered trace).
+2026-09-24T00:06:24Z P2 paused-form done (p2-estimate.json, p2-estimate.stdout.txt). REPORT.md write was REFUSED by the harness (subagent report-file rule); report content returned to the orchestrator as text instead. P1 trace, P2 LRU replay, P3 renders/COMPARE.html = NOT RUN (paused for S45 r20; round20/BUILD-LOG-R20.txt present at 00:05Z). Final md5 js/xlplay.js ade7362d8b37447756d702e7128b9265 (expected ade7362d8b37447756d702e7128b9265). No temp game copies made; no process of mine running.

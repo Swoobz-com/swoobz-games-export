@@ -1,0 +1,494 @@
+{
+ "newQuery": "",
+ "what": "pinned-clock dump (play clock 8000 ms, ghosts hidden, drift pinned; cam = camera clock ms set explicitly, 0 = HEAD law, 3750 = the drift maximum 1.005x)",
+ "casts": {
+  "s38": {
+   "cam0": {
+    "canvas": [
+     1568,
+     746
+    ],
+    "md5Head": "3162599807729f39773c3412faac84f4",
+    "md5New": "be64a0eef41ec00594fd4be22beae8ef",
+    "md5New2nd": "be64a0eef41ec00594fd4be22beae8ef",
+    "headStable": true,
+    "newStable": true,
+    "secondPaint": {
+     "newDrewBy": "blit",
+     "differing": 1063,
+     "maxAny": 1,
+     "maxDelta": {
+      "R": 1,
+      "G": 1,
+      "B": 1,
+      "A": 0
+     }
+    },
+    "layer": {
+     "builds": 10,
+     "bitmaps": 10,
+     "blits": 218,
+     "direct": 13,
+     "uploadInFrame": 0,
+     "errPx": 0,
+     "lagPx": 0,
+     "w": 1568,
+     "h": 746,
+     "n": 476
+    },
+    "differing": 1063,
+    "total": 1169728,
+    "pct": 0.091,
+    "maxDelta": {
+     "R": 1,
+     "G": 1,
+     "B": 1,
+     "A": 0
+    },
+    "maxAny": 1,
+    "meanAbsOverDiffering": 0.29,
+    "bbox": [
+     147,
+     98,
+     1248,
+     499
+    ],
+    "heat8x8": [
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      71,
+      0,
+      0,
+      0,
+      0,
+      185,
+      0
+     ],
+     [
+      0,
+      623,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      184,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    ],
+    "worstWindow": [
+     1192,
+     68,
+     96,
+     72,
+     117
+    ]
+   },
+   "cam3750": {
+    "canvas": [
+     1568,
+     746
+    ],
+    "md5Head": "60908d9bd1a901fdfd3f84db350f5f20",
+    "md5New": "5f7b9f9399cc0235dd6ea3346f9b73bb",
+    "md5New2nd": "5f7b9f9399cc0235dd6ea3346f9b73bb",
+    "headStable": true,
+    "newStable": true,
+    "secondPaint": {
+     "newDrewBy": "blit",
+     "differing": 1145,
+     "maxAny": 2,
+     "maxDelta": {
+      "R": 2,
+      "G": 1,
+      "B": 1,
+      "A": 0
+     }
+    },
+    "layer": {
+     "builds": 11,
+     "bitmaps": 11,
+     "blits": 223,
+     "direct": 16,
+     "uploadInFrame": 0,
+     "errPx": 0,
+     "lagPx": 0,
+     "w": 1568,
+     "h": 746,
+     "n": 476
+    },
+    "differing": 1145,
+    "total": 1169728,
+    "pct": 0.098,
+    "maxDelta": {
+     "R": 2,
+     "G": 1,
+     "B": 1,
+     "A": 0
+    },
+    "maxAny": 2,
+    "meanAbsOverDiffering": 0.29,
+    "bbox": [
+     143,
+     96,
+     1250,
+     500
+    ],
+    "heat8x8": [
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      76,
+      0,
+      0,
+      0,
+      0,
+      215,
+      0
+     ],
+     [
+      0,
+      633,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      221,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    ],
+    "worstWindow": [
+     1192,
+     68,
+     96,
+     72,
+     162
+    ]
+   }
+  }
+ },
+ "law": {
+  "file": "output/live-s41/px-HEAD.bin",
+  "md5": "3162599807729f39773c3412faac84f4",
+  "bytes": 4678912,
+  "newVsLaw": {
+   "differing": 1063,
+   "total": 1169728,
+   "pct": 0.091,
+   "maxDelta": {
+    "R": 1,
+    "G": 1,
+    "B": 1,
+    "A": 0
+   },
+   "maxAny": 1,
+   "meanAbsOverDiffering": 0.29,
+   "bbox": [
+    147,
+    98,
+    1248,
+    499
+   ],
+   "heat8x8": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     71,
+     0,
+     0,
+     0,
+     0,
+     185,
+     0
+    ],
+    [
+     0,
+     623,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     184,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ]
+  },
+  "headNowVsLaw": {
+   "differing": 0,
+   "total": 1169728,
+   "pct": 0,
+   "maxDelta": {
+    "R": 0,
+    "G": 0,
+    "B": 0,
+    "A": 0
+   },
+   "maxAny": 0,
+   "meanAbsOverDiffering": 0,
+   "bbox": null,
+   "heat8x8": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ]
+  }
+ },
+ "s41BaselineOnDisk": [
+  "px-s45-s41-on.json",
+  "px-s45on.json"
+ ]
+}

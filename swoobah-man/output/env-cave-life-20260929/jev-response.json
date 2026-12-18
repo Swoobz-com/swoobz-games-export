@@ -1,0 +1,68 @@
+{
+  "model": "jev-1.13.0",
+  "answers": {
+    "direction_model": {
+      "type": "choice",
+      "choice": "opus",
+      "confidence": 0.75,
+      "probabilities": {
+        "opus": 0.81,
+        "fable": 0.01,
+        "sonnet": 0.06,
+        "session_fork": 0.12
+      }
+    },
+    "build_model": {
+      "type": "choice",
+      "choice": "opus",
+      "confidence": 0.8,
+      "probabilities": {
+        "opus": 0.84,
+        "fable": 0.01,
+        "sonnet": 0.06,
+        "session_fork": 0.09
+      }
+    },
+    "verify_model": {
+      "type": "choice",
+      "choice": "opus",
+      "confidence": 0.87,
+      "probabilities": {
+        "opus": 0.91,
+        "fable": 0.0,
+        "sonnet": 0.03,
+        "session_fork": 0.06
+      }
+    },
+    "judge_model": {
+      "type": "choice",
+      "choice": "opus",
+      "confidence": 0.84,
+      "probabilities": {
+        "opus": 0.87,
+        "fable": 0.01,
+        "sonnet": 0.05,
+        "session_fork": 0.07
+      }
+    },
+    "direction_agent": {
+      "type": "choice",
+      "choice": "motion-director",
+      "confidence": 1.0,
+      "probabilities": {
+        "game-art-director": 0.0,
+        "aliveness-director": 0.0,
+        "codotty": 0.0,
+        "motion-director": 1.0
+      }
+    },
+    "judgement_needed": {
+      "type": "noul",
+      "noul": 0.91
+    }
+  },
+  "usage": {
+    "input_tokens": 1639,
+    "output_tokens": 267
+  }
+}

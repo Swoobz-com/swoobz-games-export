@@ -1,0 +1,16 @@
+--- C:/Users/Erstr/swoobz-work/swoobah-env-world/swoobah-man/js/envworld.js	2026-11-14 03:19:36.812205600 +0100
++++ C:/Users/Erstr/swoobz-work/scratch-r4a/swoobah-man/js/envworld.js	2026-11-20 04:01:38.087926700 +0100
+@@ -1984,11 +1984,11 @@
+     }
+     if (!lanternSprites) return;
+     ctx.save(); ctx.globalCompositeOperation = 'lighter';
+-    var c;
++    var c, X = root.SwoobahXLPlay, k = X && X.__imp && X.__play().hunter ? 1 - X.__imp()[1] * 0.6 : 1;      /* r4c: warden dim = boardxl fx.dimLantern (xlplay WD_LANTERN 0.6) */
+     for (var i = 0; i < B.LANTERNS.length; i++) {
+       c = lanternSprites[i]; if (!c || !(c.bm || c.cv)) continue;
+       var L = B.LANTERNS[i];
+-      ctx.globalAlpha = S.lanternDrift ? B.lanternAlpha(t, L.p) : lanternAlphaHeld(t, L.p, lw);      /* S.lanternDrift: the copy of the formula no longer matches boardxl.js (lanternGuard said so); use the board's own */
++      ctx.globalAlpha = (S.lanternDrift ? B.lanternAlpha(t, L.p) : lanternAlphaHeld(t, L.p, lw)) * k;      /* S.lanternDrift: the copy of the formula no longer matches boardxl.js (lanternGuard said so); use the board's own */
+       ctx.drawImage(c.bm || c.cv, view.x + L.x * view.scale - c.R, view.y + L.y * view.scale - c.R);
+     }
+     ctx.restore();

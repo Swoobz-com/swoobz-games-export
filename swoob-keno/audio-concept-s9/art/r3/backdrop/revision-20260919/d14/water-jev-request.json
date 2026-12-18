@@ -1,0 +1,19 @@
+{
+  "state": {
+    "task": "Remove 48 baked numbered wooden rafts from a native 2752x1536 lagoon background. Only segmented raft footprints plus shadows may change. Local water exemplar cloning first.",
+    "source_check": "Accepted source is this flattened PNG; it contains the rafts itself, no clean underlying lagoon layer available in supplied accepted art. Visible water exists between rafts and beneath them.",
+    "producer_observation": "Water is a smoothly shaded turquoise field with low-frequency caustics, no structural continuation underneath the rafts. Raft components segment cleanly into 48 large warm-colour components.",
+    "policy": "Check class c first: recut actual underlying accepted art if it exists. Else class b guided texture field using existing local water donors. Do not change intact ships."
+  },
+  "questions": {
+    "fill_class": {
+      "type": "choice",
+      "instructions": "Choose the appropriate fill class based on source availability and the surface exposed, not the objects being removed.",
+      "criteria": {
+        "a": "Structural continuation needing reconstruction of an edge or solid object",
+        "b": "Texture field: guided fill from water exemplars and local colour field",
+        "c": "Recut available accepted clean source with already-existing underlying water"
+      }
+    }
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "box": 128,
+  "fit": 111,
+  "cols": 6,
+  "frames": 12,
+  "fps": 24,
+  "every": 1,
+  "dirs": {
+    "L": "walk_L.png",
+    "U": "walk_U.png",
+    "D": "walk_D.png",
+    "R": "walk_R.png"
+  },
+  "source": {
+    "L": {
+      "common_bbox": [
+        91,
+        0,
+        415,
+        432
+      ],
+      "scale": 0.2569,
+      "tile_wh": [
+        83,
+        111
+      ],
+      "bob_px_256": 5,
+      "rows": 2,
+      "tag": "thiefglb_s37L",
+      "frames": 12
+    },
+    "U": {
+      "common_bbox": [
+        91,
+        0,
+        415,
+        432
+      ],
+      "scale": 0.2569,
+      "tile_wh": [
+        83,
+        111
+      ],
+      "bob_px_256": 5,
+      "rows": 2,
+      "tag": "thiefglb_s37U",
+      "frames": 12
+    },
+    "D": {
+      "common_bbox": [
+        91,
+        0,
+        415,
+        432
+      ],
+      "scale": 0.2569,
+      "tile_wh": [
+        83,
+        111
+      ],
+      "bob_px_256": 5,
+      "rows": 2,
+      "tag": "thiefglb_s37D",
+      "frames": 12
+    },
+    "R": {
+      "common_bbox": [
+        91,
+        0,
+        415,
+        432
+      ],
+      "scale": 0.2569,
+      "tile_wh": [
+        83,
+        111
+      ],
+      "bob_px_256": 5,
+      "rows": 2,
+      "tag": "thiefglb_s37L (mirrored)",
+      "frames": 12
+    }
+  }
+}

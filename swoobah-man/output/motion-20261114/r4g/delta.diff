@@ -1,0 +1,20 @@
+--- r4g/before/boardxl.html	2026-11-20 11:59:31.858901700 +0100
++++ /c/Users/Erstr/swoobz-work/scratch-r4a/swoobah-man/boardxl.html	2026-11-20 11:59:24.623616600 +0100
+@@ -582,7 +582,7 @@
+   elGo.addEventListener('click', go);
+   /* R4B: one sound switch, button and N key; the choice is kept by js/xlsfx.js */
+   var elSfx = document.getElementById('sfxbtn');
+-  function sfxFlip() { if (S) { S.toggle(); elSfx.setAttribute('aria-pressed', String(S.on())); } }
++  function sfxFlip(e) { if (!e || !e.isTrusted) return; if (S) { S.toggle(); elSfx.setAttribute('aria-pressed', String(S.on())); } }
+   /* R4C: injected once the art is in, never <script>-tagged: one more resource in the load graph moves the rope coil (js/xlplay.js:1835) */
+   function sfxLoad() {
+     if (!P.__artReady().all) { setTimeout(sfxLoad, 250); return; }
+@@ -648,7 +648,7 @@
+     if (k === 'l') { showLava = !showLava; paint(); }
+     if (k === 'm') { showMarks = !showMarks; paint(); }
+     if (k === 'd') { frozen = !frozen; sync(); }
+-    if (k === 'n') sfxFlip();
++    if (k === 'n' && !e.repeat) sfxFlip(e);
+     /* E: old board <-> env board, same clock, same frame (only when loaded with ?env=new) */
+     if (k === 'e' && ENV_ON && E && E.ready()) { envWant = !envNew; envNew = envWant; sync(); }
+   });

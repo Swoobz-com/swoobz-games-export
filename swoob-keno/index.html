@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en" class="gfx">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>SWOOB KENO</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>/* S10 M2b: reduced motion (OS) mirrored onto <html data-rm> before the first paint; js/rm.js keeps it live (OS + CALM) */document.documentElement.dataset.rm = matchMedia('(prefers-reduced-motion: reduce)').matches ? '1' : '0';</script>
+<link rel="stylesheet" href="framework/arcade.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="ground"><div class="pier"></div></div>
+<div class="ambient" aria-hidden="true"></div>
+<div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
+
+<main class="cabinet">
+  <header class="marquee" id="marquee">
+    <div class="title">SWOOB <span>KENO</span></div>
+    <div class="round" id="roundNo">ROUND #0</div>
+    <div class="status" id="status" aria-live="polite">pick 1–10 numbers</div>
+    <div class="plate" id="plate" aria-live="assertive"><div class="big"></div><div class="sub"></div></div>
+  </header>
+
+  <aside class="layout-drawer" id="sideDrawer" aria-label="game information">
+    <button class="layout-drawer-tab" id="layoutDrawerToggle" type="button" aria-label="open pay table and game information" aria-controls="layoutDrawerBody" aria-expanded="false">
+      <span>PAYTABLE</span><span aria-hidden="true">›</span>
+    </button>
+    <div class="layout-drawer-body" id="layoutDrawerBody">
+      <!-- S10 M3f (simulated phone test): the safety tools (sound, CALM) come FIRST in the drawer, reachable without scrolling -->
+      <div class="drawer-utilities">
+        <button class="rankchip" id="rankchip" aria-label="your rank"><span class="badge">0</span><span><span class="t">Newcomer</span><span class="bar"><i></i></span></span></button>
+        <button class="btn round ghost" id="mute" aria-label="sound">🔊</button>
+        <!-- S11 T1 (Tim 2026-09-29): CALM with a VISIBLE explanation (no hover needed on touch); the accessible name is the visible text
+             ("CALM Reduced motion", WCAG 2.5.3 label in name), the on/off state is aria-pressed -->
+        <button class="btn ghost rustig" id="rustig" type="button" aria-pressed="false" title="CALM: reduced motion on or off"><span class="rl-main">CALM</span> <span class="rl-sub">Reduced motion</span></button>
+        <button class="btn round ghost" id="openHistory" aria-label="history and stats">☰</button>
+        <button class="btn round ghost" id="openFair" aria-label="fairness receipt">⚖</button>
+        <button class="btn round ghost" id="openInfo" aria-label="pay table and rules">?</button>
+        <!-- TEMPORARY test switch (Tim: keep music A/B switchable for now; default A, stored, ?music=a|b wins for one load).
+             REMOVE BEFORE ANY PUBLICATION (M4 strip list, docs/INBOUW-OVERZICHT-S10.md §3) -->
+        <button class="btn round ghost rustig" id="musicAB" type="button" aria-label="test switch: background music A or B" title="TEST (temporary): background music A / B">MUSIC A</button>
+      </div>
+      <div class="card"><h4>Pay table · hits → × your bet</h4><div class="paytable"></div></div>
+      <div class="card"><h4>How it plays</h4>
+        <p style="margin:0;font-size:13px;color:var(--dim-lift)">Pick 1 to 10 numbers. Ten balls drop out of forty. Every hit climbs the ladder under the board. Same card stays on the board for the next round.</p></div>
+      <div class="card"><h4>Last rounds</h4><div class="history" id="historyRail"></div></div>
+      <div class="card"><h4>Your ranks</h4><div id="rungsRail" class="rungs"></div></div>
+    </div>
+  </aside>
+
+  <section class="stage-wrap">
+    <div class="stage" id="stage">
+      <div class="board" id="board" role="group" aria-label="keno board, numbers 1 to 40"></div>
+    </div>
+    <div class="ladder-hint" id="ladderHint"><span class="chip">pick numbers to see the pay ladder</span></div>
+    <div class="ladder" id="ladder" aria-label="pay ladder"></div>
+    <div class="ladder-cap" id="ladderCap">hits → × your bet</div>
+  </section>
+
+  <div class="bottom-zone">
+    <div class="action-plaque">
+      <section class="controls">
+        <div class="side">
+          <button class="btn ghost" id="quick" title="Q">QUICK</button>
+          <button class="btn ghost" id="lucky" hidden title="play your previous numbers again">SAME NUMBERS</button>
+        </div>
+        <button class="btn hero" id="play">PICK<small>1 to 10</small></button>
+        <div class="side right">
+          <button class="btn ghost" id="clear" title="C">CLEAR</button>
+        </div>
+      </section>
+
+      <footer class="money">
+        <div class="well"><span class="lbl">Balance</span><span class="val" id="balance">0.00</span></div>
+        <div class="well bet"><span class="lbl">Bet</span><span class="stepper"><button class="btn round ghost step" id="dec" aria-label="lower bet">−</button><span class="val" id="bet">1.00</span><button class="btn round ghost step" id="inc" aria-label="raise bet">+</button></span></div>
+        <div class="well win"><span class="lbl">This round</span><span class="val zero" id="win">0.00</span></div>
+      </footer>
+
+      <div class="run-controls" id="runControls">
+        <span class="auto-state" id="autoState" aria-live="polite" hidden></span>
+        <button class="btn ghost round util" id="turbo" type="button" aria-pressed="false" aria-describedby="runLaw" title="Turbo: faster presentation only">TURBO</button>
+        <button class="btn ghost round util" id="auto" type="button" aria-expanded="false" aria-controls="autoConfig" title="Autoplay">AUTO</button>
+        <div class="auto-config" id="autoConfig" role="group" aria-label="autoplay settings" hidden>
+          <label><span>ROUNDS</span><select id="autoRounds" aria-label="autoplay round count"><option value="0">OFF</option><option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option></select></label>
+          <label><span>LOSS LIMIT</span><select id="autoLoss" aria-label="autoplay loss limit"><option value="">REQUIRED</option><option value="1">1 BET</option><option value="5">5 BETS</option><option value="10">10 BETS</option><option value="25">25 BETS</option></select></label>
+          <label><span>STOP ON WIN</span><select id="autoStopWin" aria-label="stop on a single win of"><option value="0">OFF</option><option value="1">1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option></select></label>
+          <label class="check"><input id="autoStopBalance" type="checkbox"><span>STOP ABOVE START</span></label>
+          <p class="auto-law" id="runLaw">Turbo and autoplay change presentation only. Paytable, RTP, odds and bet are identical. STOP ends the run before the next round.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+<div class="scrim" id="scrim"></div>
+
+<section class="drawer" id="dFair" aria-label="fairness">
+  <button class="close" aria-label="close">×</button>
+  <h3>FAIRNESS RECEIPT</h3>
+  <p class="lead">The balls were locked before you pressed PLAY: the server seed was committed as a hash, and revealed after. This page re-derives the draw from the seeds, the round number and your card, so a receipt only checks out for the numbers you actually played. Copy the receipt and re-run it anywhere.</p>
+  <div class="receipt" id="receipt">no settled round yet</div>
+  <div class="field"><label for="clientSeed">client seed (yours · editable between rounds)</label><input id="clientSeed" maxlength="64" autocomplete="off"></div>
+  <button class="btn" id="share" disabled>SHARE THIS ROUND</button>
+  <p class="footnote">The next round's server seed is committed as its hash before you play and revealed after. The draw is re-derived from seeds + round number on this page. In this export the server seed is minted locally; a live host mints and commits it server-side.</p>
+</section>
+
+<section class="drawer" id="dHistory" aria-label="history and stats">
+  <button class="close" aria-label="close">×</button>
+  <h3>YOUR ROUNDS</h3>
+  <div class="history" id="history"></div>
+  <h3 style="margin-top:14px">YOUR NUMBERS</h3>
+  <div class="stats" id="stats"></div>
+  <p class="footnote">Stats live in this browser only. Steady accrual, no clock, nothing expires.</p>
+</section>
+
+<section class="drawer" id="dRank" aria-label="rank ladder">
+  <button class="close" aria-label="close">×</button>
+  <h3>YOUR RANKS</h3>
+  <div class="rungs" id="rungs"></div>
+  <p class="footnote">Ranks earn titles. Non-transferable, minted to your account on a live host, and they never change the game odds. Points accrue steadily with every round you play.</p>
+</section>
+
+<section class="drawer" id="dInfo" aria-label="pay table and rules">
+  <button class="close" aria-label="close">×</button>
+  <h3>HOW TO PLAY · PAY TABLE</h3>
+  <p class="lead">Pick 1 to 10 numbers, press PLAY, ten balls drop out of forty. The more of your numbers hit, the higher you climb the row for your pick count. Every multiplier is times your bet; below the stake is a loss. On the card: solid cyan = your number came out, grey ring = a ball you did not pick.</p>
+  <div class="paytable"></div>
+  <p class="footnote">40 numbers · pick 1 to 10 · 10 balls drawn · each row: how many of your picks hit → what it pays, times your bet · return to player 96.2% to 96.6% on every pick count · biggest pay 100x your bet (10 of 10).</p>
+</section>
+
+<!-- S10 M3 (D): the sound module (audio-concept-s9/MODULE.md §4), a classic script before the game; it loads ONE data pack after the first gesture -->
+<script src="js/keno-audio.js"></script>
+<!-- TEST tool (S10 M3b): the phone PERF meter, loaded ONLY with ?perf=1 (nothing without it). REMOVE BEFORE ANY PUBLICATION
+     (M4 strip list, docs/INBOUW-OVERZICHT-S10.md §3), with js/perf.js and the KenoPerf hook in js/game.js -->
+<script>if (new URLSearchParams(location.search).get('perf') === '1') { const s = document.createElement('script'); s.src = 'js/perf.js'; document.head.appendChild(s); }</script>
+<script type="module" src="js/game.js"></script>
+</body>
+</html>

@@ -1,0 +1,485 @@
+--- C:/Users/Erstr/OneDrive/Bureaublad/swoobz-games-export/swoobz-games-export/swoobah-man/output/env-world-20261001/zone1/engine/source-snapshot/envworld.js	2026-10-02 06:01:15.241814600 +0200
++++ C:/Users/Erstr/swoobz-work/swoobah-env-world/swoobah-man/js/envworld.js	2026-11-06 19:51:19.500127800 +0100
+@@ -15,8 +15,10 @@
+  * Every coordinate is PLATE pixels (2752 x 1536) mapped through B.view, so the camera, the dpr and the portrait
+  * follow-cam come for free. No file of the game is edited; this module reads B and nothing else.
+  *
+- * THE CLOCK. One env clock, advanced by E.update(dt) with the same 50 ms cap as the play clock, and pinnable
+- * (E.pin). It is NOT tNow: tNow wraps at 2600 ms, which is a visible jump for anything slower. Every effect
++ * THE CLOCKS. One env clock, advanced by E.update(dt) with the same 50 ms cap as the play clock, and pinnable
++ * (E.pin); it schedules the transients (eruptions, bubbles). Every continuous effect runs on a MOTION PHASE mt that advances at a speed r
++ * (0 under reduced motion, a 0 -> 1 ramp after load and after reduced motion goes off; see 'the env clocks' below).
++ * Neither is tNow: tNow wraps at 2600 ms, which is a visible jump for anything slower. Every effect
+  * below is a stateless pure function of this clock (so a pinned still is reproducible at any time, and
+  * nothing here reads a round, a wager, a balance or a win: RG-C5). The events (E1 eruption, P03/P10 bubbles)
+  * sit on a fixed schedule computed arithmetically from the clock.
+@@ -43,8 +45,9 @@
+ 
+   /* ───────────────────────────── timings and amplitudes (module consts, nothing reads state) ───────────────────────────── */
+   var DT_CAP_MS = 50;                 /* the play clock's cap (MAX_FRAME_MS), so a stalled tab cannot fast-forward the world */
+-  var RAMP_MS = 3500;                 /* the flow fades in from rest over this, so the first frame never pops off the plate */
+-  var REST_CLOCK_MS = 4300;           /* the frozen steam arrangement under prefers-reduced-motion */
++  var RAMP_MS = 3500;                 /* the SPEED of the motion phase ramps 0 -> 1 over this after load and after reduced motion is switched off (no amplitude fade, no cross-fade, no pose ever jumps) */
++  var FADE_MS = 400;                  /* transients (sparks, bubbles, the eruption and its warmth, the S15 nudge) fade out over this when reduced motion is switched on; no new one starts */
++  var MT_START_MS = 0;                /* the motion phase a fresh page starts from */
+ 
+   /* LAVA FLOW. Slow travelling displacement waves, one set per pool (own direction, period, phase, intensity).
+    * Amplitudes are PLATE px; the texture is the pool's OWN pixels sampled at a displaced position, so veins and
+@@ -71,7 +74,7 @@
+    * visited in order and adjacent ones differ in count, height and lean, so no event repeats the one before it;
+    * the per-spark details come from a hash of the event index, so a signature seen twice is still not the same event. */
+   var E1_X = 2039, E1_Y = 746;
+-  var EV_FIRST_MS = 2300, EV_PERIOD_MS = 9600, EV_JITTER_MS = 900;      /* start gaps are 7800..11400 ms; an event lasts <= 4.0 s (longest signature), so rest >= 3.8 s */
++  var EV_FIRST_MS = 2300, EV_PERIOD_MS = 9600, EV_JITTER_MS = 900;      /* start gaps are 7800..11400 ms; the longest event (signature 6: 880 + 150 + 5 x 66 x 2.8 + 150 + 1920 ms) lasts 4.02 s, so rest >= 3.77 s */
+   var EV_TENSION_MS = 150, EV_BURST_MS = 130, EV_SETTLE_MS = 420;
+   var EV_DOME_R0 = 2.0, EV_DOME_R1 = 17.0;                              /* plate px (r 17 plate = 9.4 desktop px) */
+   var SPARK_LIFE_MIN = 1500, SPARK_LIFE_VAR = 420, SPARK_DRAG_MIN = 1.6, SPARK_DRAG_MAX = 3.8, SPARK_STAG_MUL = 2.8;  /* life 1.5-1.9 s, ease-out so the end of the rise is nearly still */
+@@ -99,20 +102,18 @@
+   var FLASH_ALPHA = 0.26;
+   var CAP_GLOW_GROUP_SCALE = { 'F-N1': 0.34 };
+   var CAP_GLOW_RADIUS = { 'F-N1': 0.7 };               /* x the cap's width: F-N1's nine overlapping caps add up (scale keeps the SUM under the +12 L* cap, measured in BUILD-LOG) and at the old size and radius read as an orange fringe on the phone */
+-  var CAP_GLOW_ALPHA = 0.27, CAP_GLOW_BREATHE = 0.70, CAP_GLOW_HZ = 0.05;   /* ZONE-1: cap glow breathes +-4 L*; measured in BUILD-LOG (the glow adds ~7 L* on the wall at its peak, so +-55 % of it) */
++  var CAP_GLOW_ALPHA = 0.27, CAP_GLOW_BREATHE = 0.70, CAP_GLOW_HZ = 0.05;   /* ZONE-1: cap glow breathes +-4 L*; measured in BUILD-LOG (alpha x (1 +- 0.70) at 0.05 Hz: measured swing +-4.2 L* by the max pixel, +-3.2 by p99) */
+ 
+   /* STONES (S15 bobs; SN1 plays baked frames): heavy, slow, own phase. */
+   var STONE_AMP_GAIN = 1.6;           /* manifest amp_px is the design number; this makes it read at x0.55 */
+   /* ORCHESTRATOR RULING 2026-10-01 (zone 1): S08, S10, S11, S12, S14 are bank COBBLES, not loose bodies, and never move. Since 2026-10-02 their layers and under-patches are gone from the manifest (the plate
+    * shows them) and the flow is kept off them by masks[P10].flowExclude. ONLY S15 (R-a) bobs, tilts and nudges on an E1 eruption. */
+   var STONE_LAG_MS = 220;
+-  var FLOW_FADE_AMP = 0.12;            /* the flow layer's own alpha reaches 1 at this share of the amplitude ramp */
+-  var SN1_RING_ALPHA = 0.62;          /* the baked ring's dark core and hot rim are drawn at this weight: at full weight the rim reads like an outline (verotty, art note) */
+   var RING_RIM = 'rgba(254,114,4,0.55)', RING_RX = 0.58, RING_RY = 1.0;
+ 
+   /* PLANTS: stems bend from a fixed root, caps are rigid and follow with lag + follow-through. */
+   var PLANT_SLICES = 14, PLANT_AMP_GAIN = 2.4;
+-  var PLANT_AMP_SCALE = { 'FN1-stem1': 0.3, 'FN1-cap1': 0.3 };      /* FN1-stem1's root sits at the lane edge (cells (56,13)/(56,14)): its sway is kept off the lane pixels (lane check: 0 px > 2 L*) */
++  var PLANT_AMP_SCALE = { 'FN1-stem1': 0.3 };      /* FN1-stem1's root sits at the lane edge (cells (56,13)/(56,14)): its sway is kept off the lane pixels (lane check: 0 px > 2 L*) */
+   var CAP_WN = TAU / 1.5, CAP_ZETA = 0.28;    /* the cap is a 2nd-order system driven by the stem tip: lag ~150-240 ms and an overshoot */
+ 
+   /* STEAM ST2 */
+@@ -146,24 +147,50 @@
+     if (root.createImageBitmap) root.createImageBitmap(canvas).then(function (bm) { cb(bm); needPaint(); }, function (e) { console.error('EnvWorld: createImageBitmap failed', e); });
+   }
+ 
+-  /* ONE reduced-motion reader (TECH-RECON 7.1: the three existing ones disagree). Rule: freeze to the mean pose and keep the
+-   * light; never remove it. Cached, and kept current by the query's own change event. */
+-  var reduced = false, rmHook = null, rampFrom = 0;     /* rampFrom: the clock at which motion (re)started; every amplitude fades in from it over RAMP_MS */
++  /* ONE reduced-motion reader (TECH-RECON 7.1: the three existing ones disagree). Rule (user ruling, fix round t13): continuous effects HOLD their current pose (the motion phase stops at once),
++   * transients fade out within FADE_MS and no new one starts, the constant base warmth stays. Cached, and kept current by the query's own change event. */
++  var reduced = false, rmHook = null, rmAt = -1e9, rmW = 1;      /* rmAt: the env clock at which reduced motion was switched on (-1e9 = on from load); rmW: the transient weight at that moment (1 unless it was switched on again during a resume fade) */
++  var blocks = [], resume = null;      /* transients whose start lies in one of the (lo, hi] intervals of `blocks` are never shown (they were suppressed or faded out); resume = {t0, w0}: weight rising back to 1 if reduced motion went off during the fade */
+   (function () {
+     var mq = root.matchMedia ? root.matchMedia('(prefers-reduced-motion: reduce)') : null;
+     reduced = !!(mq && mq.matches);
+-    var on = function (e) { reduced = !!e.matches; if (!reduced) rampFrom = now(); if (rmHook) rmHook(); };
++    var on = function (e) {
++      var r = !!e.matches; if (r === reduced) return;
++      var t0 = now(), w0 = twAt(t0);                     /* the transient weight at this very moment, read before the flag flips */
++      reduced = r;
++      if (reduced) { rmAt = t0; rmW = w0; }
++      else {
++        blocks.push([w0 > 0 ? rmAt : -1e9, t0]);       /* nothing that started while reduced was on; if the fade had finished, nothing that was in flight either */
++        resume = w0 > 0 ? { t0: t0, w0: w0 } : null; rampT = 0;
++      }
++      if (rmHook) rmHook();
++    };
+     if (mq && mq.addEventListener) mq.addEventListener('change', on); else if (mq && mq.addListener) mq.addListener(on);
+   })();
+ 
+-  /* ───────────────────────────── the env clock ───────────────────────────── */
+-  var clock = 0, pinnedAt = null;
+-  function update(dt) { if (pinnedAt === null && !reduced && dt > 0) clock += Math.min(dt, DT_CAP_MS); }     /* reduced motion: the clock does not run at all */
+-  function pin(ms) { pinnedAt = (ms === null || ms === undefined) ? null : (+ms || 0); if (pinnedAt !== null) clock = pinnedAt; return pinnedAt; }
++  /* ───────────────────────────── the env clocks ─────────────────────────────
++   * clock (now()): the real env time. It schedules the TRANSIENTS (eruptions, bubbles) and the board's lanterns.
++   * mt (the motion phase): drives every CONTINUOUS effect (lava flow, plants and caps, cap-glow breath, S15, SN1 frame, steam). It advances at a rate r:
++   *   reduced motion ON  -> r = 0 at once: every continuous effect HOLDS its pose (nothing snaps to a rest pose);
++   *   reduced motion OFF -> mt resumes from the held value and r ramps 0 -> 1 over RAMP_MS (a speed ramp: no pose jump, no overlay, no cross-fade);
++   *   a fresh page starts from MT_START_MS with the same speed ramp.
++   * A pinned clock (harnesses) sets mt = the pinned time (full speed) unless reduced motion holds it. */
++  var clock = 0, pinnedAt = null, mt = MT_START_MS, rampT = 0;
++  function update(dt) {
++    if (pinnedAt !== null || !(dt > 0)) return;
++    dt = Math.min(dt, DT_CAP_MS);
++    if (!reduced) { clock += dt; rampT = Math.min(RAMP_MS, rampT + dt); mt += smooth(rampT / RAMP_MS) * dt; }
++    else if (clock < rmAt + FADE_MS) clock = Math.min(rmAt + FADE_MS, clock + dt);        /* the transients run out (they are faded), then the clock stops too */
++  }
++  function pin(ms) { pinnedAt = (ms === null || ms === undefined) ? null : (+ms || 0); if (pinnedAt !== null) { clock = pinnedAt; if (!reduced) mt = pinnedAt; } return pinnedAt; }
+   function now() { return pinnedAt !== null ? pinnedAt : clock; }
+-  function rampAt(t) { return smooth((t - rampFrom) / RAMP_MS); }
++  function twAt(t) {            /* the weight of every transient: 1; falling to 0 over FADE_MS after reduced motion is switched on; rising back if it is switched off again during that fade */
++    if (reduced) return rmW * (1 - sat((t - rmAt) / FADE_MS));
++    return resume && t < resume.t0 + FADE_MS ? lerp(resume.w0, 1, sat((t - resume.t0) / FADE_MS)) : 1;
++  }
++  function blocked(start) { for (var i = 0; i < blocks.length; i++) if (start > blocks[i][0] && start <= blocks[i][1]) return true; return reduced && start > rmAt; }
+   /* the loop needs to run for the env only when the clock can move */
+-  function animating() { return S.ready && pinnedAt === null && !reduced; }
++  function animating() { return S.ready && pinnedAt === null && (!reduced || clock < rmAt + FADE_MS); }
+ 
+   /* ───────────────────────────── census (decoded bytes, load, build, per-pass draw ms) ───────────────────────────── */
+   var surfaces = {};          /* id -> {kind, w, h, bytes} */
+@@ -678,15 +705,14 @@
+   }
+ 
+   /* ─────────────────────────────────── drawing ─────────────────────────────────── */
+-  var sPass = { back: 0, mid: 0, front: 0 };
+-  var fr = { t: 0, rm: false, ev: null, amp: 1, key: -1 };      /* the frame's shared facts, computed once in drawBack */
++  var fr = { t: 0, mt: 0, tw: 1, ev: null };      /* the frame's shared facts, computed once in drawBack: t = env clock (transients), mt = motion phase (continuous effects), tw = transient weight */
++  var TW = 1;                                      /* = fr.tw while a frame is drawn: every transient draw multiplies its alpha by it */
+ 
+   function frameFacts() {
+-    fr.rm = reduced;
+-    fr.t = now();
+-    fr.amp = reduced ? 0 : rampAt(fr.t);
+-    fr.ev = (reduced || !opt.events) ? null : eventAt(fr.t);
+-    if (fr.ev && fr.ev.start < rampFrom) fr.ev = null;          /* an eruption that began before motion was (re)started is skipped, not shown half-way */
++    fr.t = now(); fr.mt = mt; fr.tw = TW = twAt(fr.t);
++    var ev = (!opt.events || fr.tw <= 0) ? null : eventAt(fr.t);
++    if (ev && blocked(ev.start)) ev = null;                  /* none starts while reduced motion is on; one that was faded out is not brought back mid-flight */
++    fr.ev = ev;
+   }
+ 
+   /* plate px -> destination px. Normally the board's view; while a group canvas is being rendered (below) the mapping is that canvas's own, then mapView() restores it. */
+@@ -728,20 +754,15 @@
+     pc.bmOut = out; pc.tq = tq; pc.updates++; passLog.back.draws += n;
+   }
+ 
+-  function drawPoolFlow(ctx, id, t, amp) {
++  function drawPoolFlow(ctx, id, t) {
+     var P = S.pools[id], pc = cache.pools[id];
+-    if (!P || !pc || amp <= 0 || !pc.canTransfer) return;      /* no OffscreenCanvas.transferToImageBitmap: no flow, the plate shows (every other effect still works) */
++    if (!P || !pc || !pc.canTransfer) return;      /* no OffscreenCanvas.transferToImageBitmap: no flow, the plate shows (every other effect still works) */
+     var cs = cache.cs, k = view.scale / cs, W = pc.W, H = pc.H;
+     var X0 = view.x + P.rx * view.scale, Y0 = view.y + P.ry * view.scale, cw = ctx.canvas.width, ch = ctx.canvas.height;
+     if (X0 > cw || Y0 > ch || X0 + W * k < 0 || Y0 + H * k < 0) return;
+     var tq = qclock(t, FLOW_STEP_MS, P.cfg.phaseMs || 0);
+-    if (pc.tq !== tq || pc.og !== optGen || !pc.bmOut) { renderPoolFlow(id, tq, rampAt(tq)); pc.og = optGen; }
+-    if (pc.bmOut) {
+-      /* the pool bitmap is the plate's own pixels resampled; at amp 0 it differs from the plate by a faint resampling shift. It fades in with the first 12 % of the ramp so the first live frame
+-       * after load / after reduced motion never steps (verotty AC6) */
+-      var fa = sat(amp / FLOW_FADE_AMP); if (fa < 1) ctx.globalAlpha = fa;
+-      ctx.drawImage(pc.bmOut, X0, Y0, W * k, H * k); ctx.globalAlpha = 1; passLog.back.draws++;
+-    }
++    if (pc.tq !== tq || pc.og !== optGen || !pc.bmOut) { renderPoolFlow(id, tq, 1); pc.og = optGen; }
++    if (pc.bmOut) { ctx.drawImage(pc.bmOut, X0, Y0, W * k, H * k); passLog.back.draws++; }
+   }
+ 
+   function drawHalo(ctx, id) {
+@@ -755,6 +776,7 @@
+   /* a lava dome (bubble / E1): dark stretched skin, orange body, rim highlight. r in plate px, a = alpha. */
+   function drawDome(ctx, x, y, r, a) {
+     var s = view.scale, cx = X(x), cy = Y(y), R = r * s;
++    a *= TW;
+     if (R < 0.6 || a <= 0) return;
+     ctx.save();
+     ctx.globalAlpha = 0.5 * a; ctx.fillStyle = 'rgb(122,15,16)';
+@@ -768,17 +790,18 @@
+     ctx.restore();
+   }
+   function drawRipple(ctx, x, y, r, a, w) {          /* the pop: an expanding hot ring */
+-    var s = view.scale; if (a <= 0) return;
++    var s = view.scale; a *= TW; if (a <= 0) return;
+     ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = 'rgb(255,140,20)'; ctx.lineWidth = Math.max(0.8, w * s);
+     ctx.beginPath(); ctx.ellipse(X(x), Y(y), r * s, r * s * 0.82, 0, 0, TAU); ctx.stroke(); ctx.restore();
+   }
+ 
+   function drawBubbles(ctx, id, t) {
+-    var cfg = S.pools[id] && S.pools[id].cfg; if (!cfg || reduced) return;
++    var cfg = S.pools[id] && S.pools[id].cfg; if (!cfg || TW <= 0) return;
+     for (var b = 0; b < cfg.bubbles.length; b++) {
+       var bb = cfg.bubbles[b], rel = t - bb.off; if (rel < 0) continue;
+       var n = Math.floor(rel / cfg.bubblePeriod), u = rel - n * cfg.bubblePeriod;
+-      if (bb.off + n * cfg.bubblePeriod < rampFrom) continue;                 /* a bubble that began before motion (re)started is skipped, not shown half-way */
++      var bStart = bb.off + n * cfg.bubblePeriod;
++      if (blocked(bStart)) continue;       /* none starts while reduced motion is on; one that was faded out is not brought back mid-flight */
+       var jx = (hash01(n, b * 5 + 1) - 0.5) * 16, jy = (hash01(n, b * 5 + 2) - 0.5) * 12;
+       var R = cfg.bubbleMaxR * (0.8 + 0.2 * hash01(n, b * 5 + 3));
+       if (u < BUBBLE_SWELL_MS) { var e = smooth(u / BUBBLE_SWELL_MS); drawDome(ctx, bb.x + jx, bb.y + jy, lerp(1.2, R, e), 0.35 + 0.65 * e); }
+@@ -802,7 +825,7 @@
+       if (u < t2 + EV_BURST_MS) drawRipple(ctx, E1_X, E1_Y, lerp(EV_DOME_R1, 31, (u - t2) / EV_BURST_MS), 0.85 * (1 - (u - t2) / EV_BURST_MS) + 0.1, 2.4);
+       else drawRipple(ctx, E1_X, E1_Y, lerp(31, 44, (u - t2 - EV_BURST_MS) / (EV_SETTLE_MS - EV_BURST_MS)), 0.35 * (1 - v) * (1 - v), 1.2);
+       /* the crater: a dark ring that heals */
+-      var s = view.scale; ctx.save(); ctx.globalAlpha = 0.42 * (1 - v) * (1 - v); ctx.strokeStyle = 'rgb(60,8,12)'; ctx.lineWidth = Math.max(1, 3.2 * s);
++      var s = view.scale; ctx.save(); ctx.globalAlpha = TW * 0.42 * (1 - v) * (1 - v); ctx.strokeStyle = 'rgb(60,8,12)'; ctx.lineWidth = Math.max(1, 3.2 * s);
+       ctx.beginPath(); ctx.ellipse(X(E1_X), Y(E1_Y), 11 * s, 9.6 * s, 0, 0, TAU); ctx.stroke(); ctx.restore();
+     }
+   }
+@@ -815,7 +838,7 @@
+       if (tau < 0) continue;
+       var p = sparkPos(k, tau); if (p.env <= 0) continue;
+       var r = SPARK_R * k.sz * (1 - 0.3 * p.v) * s * 3.75;         /* the sprite's half-size is 3.75 x its core radius (24 / 6.4), halo included */
+-      ctx.globalAlpha = p.env;
++      ctx.globalAlpha = p.env * TW;
+       ctx.drawImage(sp, X(E1_X + p.x) - r, Y(domeTop + p.y) - r, 2 * r, 2 * r);
+     }
+     ctx.globalAlpha = 1;
+@@ -833,7 +856,7 @@
+     ctx.globalCompositeOperation = 'lighter';
+     for (var i = 0; i < spots.length; i++) {
+       var sp = spots[i], r = sp[2] * s;
+-      ctx.globalAlpha = FLASH_ALPHA * env * sp[3];
++      ctx.globalAlpha = FLASH_ALPHA * env * sp[3] * TW;
+       ctx.drawImage(g, X(sp[0]) - r, Y(sp[1]) - r * 0.8, 2 * r, 1.6 * r);
+     }
+     ctx.restore();
+@@ -855,16 +878,16 @@
+   }
+ 
+   /* ── layers ── */
+-  function stonePose(L, t, ev) {
+-    if (reduced) return { dy: 0, rot: 0, ring: 0 };
++  function stonePose(L, t, ev, w) {            /* t = motion phase; ev = the running eruption (its S15 nudge is a transient, weight w) */
++    if (w === undefined) w = 1;
+     var h = hashId(L.id), per = num(L.motion.hz, 0) > 0 ? 1000 / L.motion.hz : 6700 + (((h >>> 3) % 1000) / 1000) * 5800, ph = (((h >>> 9) % 1000) / 1000) * TAU;
+     var amp = num(L.motion.amp_px, 2) * STONE_AMP_GAIN, tilt = num(L.motion.tilt_deg, 4) * Math.PI / 180;
+     var th = TAU * t / per + ph, thT = TAU * (t - STONE_LAG_MS) / (per * 1.31) + ph * 0.7;
+-    var rp = rampAt(t), dy = rp * amp * (Math.sin(th) + 0.18 * Math.sin(2 * th + 1)), rot = rp * tilt * Math.sin(thT);
++    var dy = amp * (Math.sin(th) + 0.18 * Math.sin(2 * th + 1)), rot = tilt * Math.sin(thT);
+     var ring = (th / TAU) - Math.floor(th / TAU);
+     var react = S.events.length && S.events[0].reactsWith && S.events[0].reactsWith.indexOf(L.id) >= 0;
+     if (react && ev && ev.ub >= 0 && ev.ub < NUDGE_MS) {
+-      var q = Math.sin(Math.PI * ev.ub / NUDGE_MS) * (1 - 0.3 * ev.ub / NUDGE_MS);
++      var q = w * Math.sin(Math.PI * ev.ub / NUDGE_MS) * (1 - 0.3 * ev.ub / NUDGE_MS);
+       rot += NUDGE_TILT_DEG * Math.PI / 180 * q; dy += NUDGE_SINK_PX * q;
+     }
+     return { dy: dy, rot: rot, ring: ring };
+@@ -883,33 +906,27 @@
+     ctx.fillStyle = rg; ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, TAU); ctx.fill();
+     ctx.strokeStyle = RING_RIM; ctx.lineWidth = Math.max(0.9, s * 1.3);
+     ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, TAU); ctx.stroke();
+-    if (!reduced) {          /* lava response: a thin hot ripple leaves the ring on each bob */
+-      var p = pose.ring; ctx.globalAlpha = rampAt(t) * 0.34 * Math.pow(1 - p, 1.6);          /* x ramp: the ripple fades in with the motion, it does not start at a random phase */ ctx.strokeStyle = 'rgb(254,114,4)'; ctx.lineWidth = Math.max(0.8, s * 1.0);
++    {          /* lava response: a thin hot ripple leaves the ring on each bob (phase = the stone's own motion phase, held with it) */
++      var p = pose.ring; ctx.globalAlpha = 0.34 * Math.pow(1 - p, 1.6); ctx.strokeStyle = 'rgb(254,114,4)'; ctx.lineWidth = Math.max(0.8, s * 1.0);
+       ctx.beginPath(); ctx.ellipse(cx, cy, rx * (1.05 + 0.55 * p), ry * (1.05 + 0.55 * p), 0, 0, TAU); ctx.stroke();
+     }
+     ctx.restore();
+   }
+ 
+-  /* a BAKED FRAME SEQUENCE stone (SN1, Blender): draw the frame for the current env time at its manifest x/y with NO extra transform (the bob and the tilt are in the
+-   * frames), the ring frame of the same index UNDER it; a 2-frame crossfade (350 ms per frame, steps of 0.25-0.65 plate px) so the steps never show.
+-   * Reduced motion: frame 0, no crossfade. The ring is static lava colour: P03's flow under it may move the lava a few L* against the rim (checked, BUILD-LOG). */
++  /* a BAKED FRAME SEQUENCE stone (SN1, Blender): frame index = floor(mt / period * count) mod count, drawn ALONE at its manifest x/y with no extra transform (the bob and the tilt are in the frames),
++   * the ring frame of the SAME index under it. Exactly one stone pose is ever on screen: no frame-0 underlay, no inter-frame blend (a blend stacks two silhouettes), the stone is always opaque.
++   * The wrap 23 -> 0 is the index arithmetic (mod count) and nothing else; whether the baked frames themselves close the loop is measured (BUILD-LOG). Reduced motion holds the index. */
++  function sheetIndex(sh, t) { var P = sh.periodMs; return Math.floor((((t % P) + P) % P) / P * sh.count) % sh.count; }
+   function drawSheetStone(ctx, L, t) {
+-    var sh = L.sheet, n = sh.count, s = view.scale, f = reduced ? 0 : (((t % sh.periodMs) + sh.periodMs) % sh.periodMs) / sh.periodMs * n, i0 = Math.floor(f) % n, i1 = (i0 + 1) % n, fr = reduced ? 0 : f - Math.floor(f);
+-    var rp = reduced ? 0 : rampAt(t);        /* < 1 only while motion fades in (after load, or after reduced motion was switched off): frame 0 under, the clock frames over it at weight rp */
+-    var lay = function (frames, x, y, w, h, a) {
+-      if (rp < 1) { ctx.globalAlpha = a; ctx.drawImage(frames[0], X(x), Y(y), w * s, h * s); }
+-      ctx.globalAlpha = a * (rp < 1 ? rp : 1); ctx.drawImage(frames[i0], X(x), Y(y), w * s, h * s);
+-      if (fr > 0.02) { ctx.globalAlpha = a * (rp < 1 ? rp : 1) * fr; ctx.drawImage(frames[i1], X(x), Y(y), w * s, h * s); }
+-      ctx.globalAlpha = 1;
+-    };
+-    if (sh.ring) lay(sh.ring.frames, sh.ring.x, sh.ring.y, sh.ring.w, sh.ring.h, SN1_RING_ALPHA);
+-    lay(sh.frames, L.x, L.y, L.w, L.h, 1);
+-    passLog.back.draws += (fr > 0.02 ? 4 : 2) + (rp < 1 ? 2 : 0);
++    var sh = L.sheet, s = view.scale, i = sheetIndex(sh, t);
++    if (sh.ring) ctx.drawImage(sh.ring.frames[i], X(sh.ring.x), Y(sh.ring.y), sh.ring.w * s, sh.ring.h * s);
++    ctx.drawImage(sh.frames[i], X(L.x), Y(L.y), L.w * s, L.h * s);
++    passLog.back.draws += sh.ring ? 2 : 1;
+   }
+ 
+   function drawStone(ctx, L, t, ev) {
+     if (L.baked) { drawSheetStone(ctx, L, t); return; }
+-    var pose = stonePose(L, t, ev), s = view.scale;
++    var pose = stonePose(L, t, ev, TW), s = view.scale;
+     drawStoneRing(ctx, L, pose, t);
+     ctx.save();
+     ctx.translate(X(L.pivot[0]), Y(L.pivot[1] + pose.dy)); ctx.rotate(pose.rot);
+@@ -925,12 +942,12 @@
+     var T2 = 2000 * (0.9 + (((h >>> 14) % 1000) / 1000) * 0.3) * slowSecond;
+     return { T1: T1, T2: T2, p1: (((h >>> 2) % 1000) / 1000) * TAU, p2: (((h >>> 12) % 1000) / 1000) * TAU, A: num(L.motion.amp_px, 3.5) * PLANT_AMP_GAIN * (PLANT_AMP_SCALE[L.id] || 1) };
+   }
+-  function tipOffset(pp, t) { return rampAt(t) * pp.A * (0.72 * Math.sin(TAU * t / pp.T1 + pp.p1) + 0.28 * Math.sin(TAU * t / pp.T2 + pp.p2)); }
++  function tipOffset(pp, t) { return pp.A * (0.72 * Math.sin(TAU * t / pp.T1 + pp.p1) + 0.28 * Math.sin(TAU * t / pp.T2 + pp.p2)); }
+   function capResponse(pp, t) {            /* closed-form 2nd-order response to the two harmonics of the tip */
+     var out = 0, hs = [[0.72, pp.T1, pp.p1], [0.28, pp.T2, pp.p2]];
+     for (var i = 0; i < 2; i++) {
+       var w = TAU / hs[i][1], r = w / CAP_WN, re = 1 - r * r, im = 2 * CAP_ZETA * r, mag = 1 / Math.sqrt(re * re + im * im), arg = Math.atan2(im, re);
+-      out += rampAt(t) * pp.A * hs[i][0] * mag * Math.sin(w * t + hs[i][2] - arg);
++      out += pp.A * hs[i][0] * mag * Math.sin(w * t + hs[i][2] - arg);
+     }
+     return out;
+   }
+@@ -941,7 +958,7 @@
+     var rw = Math.max(8, (L.ob[2] - L.ob[0]) * 0.55);
+     ctx.save(); ctx.globalAlpha = 0.4; ctx.fillStyle = 'rgb(42,12,36)';
+     ctx.beginPath(); ctx.ellipse(X(L.pivot[0]), Y(L.pivot[1] + 1.5), rw * s, rw * 0.34 * s, 0, 0, TAU); ctx.fill(); ctx.restore();
+-    var tip = reduced ? 0 : tipOffset(pp, t), rootY = L.pivot[1], topY = L.y, span = Math.max(1, rootY - topY);
++    var tip = tipOffset(pp, t), rootY = L.pivot[1], topY = L.y, span = Math.max(1, rootY - topY);
+     var N = PLANT_SLICES, sh = L.h / N;
+     /* the bend is a continuous curve: the displacement is evaluated at the slice EDGES and each slice is drawn sheared between its top and bottom edge, so neighbouring slices share their edge
+      * exactly (the piecewise-constant version kinked) */
+@@ -956,7 +973,7 @@
+   }
+   function drawCap(ctx, L, t) {
+     var s = mS, par = L.parent && S.layerById[L.parent], tipX = 0, ang = 0;
+-    if (par && !reduced) {
++    if (par) {
+       var pp = plantParams(par), span = Math.max(1, par.pivot[1] - par.y), u = sat((par.pivot[1] - L.pivot[1]) / span);
+       var tip = tipOffset(pp, t);
+       tipX = tip * Math.pow(u, 1.7);                                   /* the cap sits on the stem at its own height, so it rides the bend there */
+@@ -967,9 +984,9 @@
+     ctx.save(); ctx.translate(X(L.pivot[0] + tipX), Y(L.pivot[1])); ctx.rotate(ang);
+     ctx.drawImage(L.bm, (L.x - L.pivot[0]) * s, (L.y - L.pivot[1]) * s, L.w * s, L.h * s); ctx.restore(); passLog.back.draws++;
+   }
+-  function drawCapGlow(ctx, L, t) {          /* warm underside: constant, with a +-5 % breath at 0.05 Hz (cap glow breathe), local to the cap */
++  function drawCapGlow(ctx, L, t) {          /* warm underside: alpha x (1 +- 0.70) at 0.05 Hz (cap glow breathe, +-4 L* measured), on the motion phase so it holds under reduced motion */
+     var g = S.sprites.glow; if (!g) return;
+-    var s = mS, r = (L.ob[2] - L.ob[0]) * (CAP_GLOW_RADIUS[L.group] || 0.95) * s, br = reduced ? 0 : rampAt(t) * CAP_GLOW_BREATHE * Math.sin(TAU * CAP_GLOW_HZ * t / 1000 + (hashId(L.id) & 255) * 0.0245);
++    var s = mS, r = (L.ob[2] - L.ob[0]) * (CAP_GLOW_RADIUS[L.group] || 0.95) * s, br = CAP_GLOW_BREATHE * Math.sin(TAU * CAP_GLOW_HZ * t / 1000 + (hashId(L.id) & 255) * 0.0245);
+     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = CAP_GLOW_ALPHA * (CAP_GLOW_GROUP_SCALE[L.group] || 1) * (1 + br);
+     ctx.drawImage(g, X(L.x + (L.ob[0] + L.ob[2]) * 0.5) - r, Y(L.y + L.ob[3] - (L.ob[3] - L.ob[1]) * 0.3) - r * 0.8, 2 * r, 1.6 * r); ctx.restore();
+   }
+@@ -1000,7 +1017,6 @@
+     ['group:', 'group-out:', 'group-glow:', 'group-glow-out:'].forEach(function (pre) { dropSurface(pre + g.id); });
+     if (g.bm && g.bm.close) g.bm.close();
+     if (g.gbm && g.gbm.close) g.gbm.close();
+-    if (g.restBm && g.restBm.close) g.restBm.close();
+   }
+   function renderPlantGroup(g, tq) {
+     var cs = cache.cs;
+@@ -1017,17 +1033,17 @@
+     if (g.bm) g.bm.close();
+     if (g.gbm) g.gbm.close();
+     g.bm = g.cv.transferToImageBitmap(); g.gbm = g.gcv.transferToImageBitmap();
+-    g.tq = tq; g.rm = reduced; return n;
++    g.tq = tq; return n;
+   }
+   function drawPlantGroups(ctx, pass, t, log, phase) {       /* phase 'glow' = the additive underglow, 'body' = stems + caps (source-over); the first call of a frame updates the group */
+     if (!cache || !opt.plants) return;
+     var k = view.scale / cache.cs, cw = ctx.canvas.width, ch = ctx.canvas.height;
+     for (var key in cache.groups) {
+       var g = cache.groups[key]; if (g.kind !== 'plants' || g.pass !== pass) continue;
+-      var tq = reduced ? 0 : qclock(t, GROUP_STEP_MS, g.phaseMs);
++      var tq = qclock(t, GROUP_STEP_MS, g.phaseMs);
+       var x = view.x + g.x0 * view.scale, y = view.y + g.y0 * view.scale;
+       if (x > cw || y > ch || x + g.w * k < 0 || y + g.h * k < 0) continue;
+-      if (g.tq !== tq || g.rm !== reduced || g.og !== optGen || !g.bm) { log.draws += renderPlantGroup(g, tq); g.og = optGen; }
++      if (g.tq !== tq || g.og !== optGen || !g.bm) { log.draws += renderPlantGroup(g, tq); g.og = optGen; }
+       if (phase === 'glow') { var prevOp = ctx.globalCompositeOperation; if (prevOp !== 'lighter') ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(g.gbm, x, y, g.w * k, g.h * k); ctx.globalCompositeOperation = prevOp; }
+       else ctx.drawImage(g.bm, x, y, g.w * k, g.h * k);
+       log.draws++;
+@@ -1061,21 +1077,17 @@
+     var g = cache.steam, vent = S.vents[0] || { x: VENT_X, y: VENT_Y };
+     var k = view.scale / cache.cs, x = view.x + g.x0 * view.scale, y = view.y + g.y0 * view.scale;
+     if (x > ctx.canvas.width || y > ctx.canvas.height || x + g.w * k < 0 || y + g.h * k < 0) return;
+-    var rp = reduced ? 0 : rampAt(t), tt = qclock(t, STEAM_STEP_MS, 11);      /* rp = the weight of the LIVE plume; 1 - rp is the frozen arrangement (reduced motion, and the fade-in after it) */
+-    var raster = function (tq, which) {
++    var tt = qclock(t, STEAM_STEP_MS, 11);          /* t = the motion phase: the plume holds its arrangement under reduced motion */
++    if (g.tq !== tt || g.og !== optGen || !g.bm) {
++      g.og = optGen;
+       mOx = -g.x0 * cache.cs; mOy = -g.y0 * cache.cs; mS = cache.cs;
+       g.cx.imageSmoothingEnabled = true; g.cx.imageSmoothingQuality = 'high'; g.cx.clearRect(0, 0, g.w, g.h);
+-      renderSteam(g.cx, tq);
++      renderSteam(g.cx, tt);
+       mapView();
+-      if (g[which]) g[which].close();
+-      g[which] = g.cv.transferToImageBitmap(); passLog.front.draws += STEAM_N;
+-    };
+-    if (rp < 1 && (!g.restBm || g.og !== optGen)) raster(REST_CLOCK_MS, 'restBm');
+-    if (rp > 0 && (g.tq !== tt || g.og !== optGen || !g.bm)) { raster(tt, 'bm'); g.tq = tt; }
+-    g.og = optGen;
+-    if (rp < 1 && g.restBm) { ctx.globalAlpha = 1 - rp; ctx.drawImage(g.restBm, x, y, g.w * k, g.h * k); passLog.front.draws++; }
+-    if (rp > 0 && g.bm) { ctx.globalAlpha = rp; ctx.drawImage(g.bm, x, y, g.w * k, g.h * k); passLog.front.draws++; }
+-    ctx.globalAlpha = 1;
++      if (g.bm) g.bm.close();
++      g.bm = g.cv.transferToImageBitmap(); g.tq = tt; passLog.front.draws += STEAM_N;
++    }
++    ctx.drawImage(g.bm, x, y, g.w * k, g.h * k); passLog.front.draws++;
+     var gl = S.sprites.glow;
+     if (gl) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.09; var rr = 26 * view.scale; ctx.drawImage(gl, X(vent.x) - rr, Y(vent.y) - rr, 2 * rr, 2 * rr); ctx.restore(); passLog.front.draws++; }
+   }
+@@ -1165,7 +1177,7 @@
+       else for (var i = 0; i < S.patches.length; i++) { var p = S.patches[i]; ctx.drawImage(p.bm, X(p.x), Y(p.y), p.w * view.scale, p.h * view.scale); passLog.back.draws++; }
+     }
+     /* 2. lava flow, per pool (a bitmap rastered at 30 Hz, one blit each) */
+-    for (var id in S.pools) if (opt.flow) drawPoolFlow(ctx, id, fr.t, fr.amp);
++    for (var id in S.pools) if (opt.flow) drawPoolFlow(ctx, id, fr.mt);
+     /* 3. all the additive light in one run */
+     ctx.globalCompositeOperation = 'lighter';
+     if (opt.oldAmbience) oldLavaBreath(ctx, tNow || 0);
+@@ -1173,14 +1185,14 @@
+     for (id in S.pools) if (opt.halo) drawHalo(ctx, id);
+     ctx.globalAlpha = 1;
+     if (opt.flash) drawFlash(ctx, fr.ev);
+-    drawPlantGroups(ctx, 'back', fr.t, passLog.back, 'glow');
++    drawPlantGroups(ctx, 'back', fr.mt, passLog.back, 'glow');
+     ctx.globalCompositeOperation = 'source-over';
+     /* 4. bubbles, the E1 dome */
+     for (id in S.pools) if (opt.bubbles) drawBubbles(ctx, id, fr.t);
+     drawE1Back(ctx, fr.ev);
+     /* 5. plants (group canvases), then the moving stones (S15, SN1) with their rings and anything else flagged "back" */
+-    drawPlantGroups(ctx, 'back', fr.t, passLog.back, 'body');
+-    drawLayers(ctx, 'back', fr.t, fr.ev);
++    drawPlantGroups(ctx, 'back', fr.mt, passLog.back, 'body');
++    drawLayers(ctx, 'back', fr.mt, fr.ev);
+     /* 6. the board's own lanterns */
+     if (opt.oldAmbience) oldLanterns(ctx, fr.t % 2600);
+     paintedBmSeq = bmSeq;
+@@ -1193,8 +1205,8 @@
+     var t0 = nowMs(); passLog.mid.draws = 0;
+     mapView();
+     ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+-    drawPlantGroups(ctx, 'mid', fr.t, passLog.mid, 'glow'); drawPlantGroups(ctx, 'mid', fr.t, passLog.mid, 'body');
+-    drawLayers(ctx, 'mid', fr.t, fr.ev);
++    drawPlantGroups(ctx, 'mid', fr.mt, passLog.mid, 'glow'); drawPlantGroups(ctx, 'mid', fr.mt, passLog.mid, 'body');
++    drawLayers(ctx, 'mid', fr.mt, fr.ev);
+     ctx.restore();
+     logPass(passLog.mid, nowMs() - t0);
+   }
+@@ -1204,9 +1216,9 @@
+     var t0 = nowMs(); passLog.front.draws = 0;
+     mapView();
+     ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+-    drawPlantGroups(ctx, 'front', fr.t, passLog.front, 'glow'); drawPlantGroups(ctx, 'front', fr.t, passLog.front, 'body');
+-    drawLayers(ctx, 'front', fr.t, fr.ev);
+-    if (opt.steam) drawSteam(ctx, fr.t);
++    drawPlantGroups(ctx, 'front', fr.mt, passLog.front, 'glow'); drawPlantGroups(ctx, 'front', fr.mt, passLog.front, 'body');
++    drawLayers(ctx, 'front', fr.mt, fr.ev);
++    if (opt.steam) drawSteam(ctx, fr.mt);
+     drawSparks(ctx, fr.ev);          /* last, over everything: sparks are never clipped by a mask */
+     ctx.restore();
+     logPass(passLog.front, nowMs() - t0);
+@@ -1225,7 +1237,7 @@
+       byKindMiB: Object.keys(byKind).reduce(function (o, k) { o[k] = Math.round(byKind[k] / 1048576 * 1000) / 1000; return o; }, {}),
+       surfaces: list,
+       drawMs: { back: statsOf(passLog.back), mid: statsOf(passLog.mid), front: statsOf(passLog.front) },
+-      clock: { now: now(), pinned: pinnedAt, reduced: reduced },
++      clock: { now: now(), mt: mt, tw: twAt(now()), pinned: pinnedAt, reduced: reduced },
+       layers: S.layers.map(function (l) { return { id: l.id, kind: l.kind, group: l.group, pass: l.pass, depthRow: l.depthRow }; }),
+       pools: Object.keys(S.pools)
+     };
+@@ -1258,14 +1270,14 @@
+   function poses(t) {
+     var o = { stems: {}, caps: {}, stones: {} };
+     S.layers.forEach(function (L) {
+-      if (L.kind === 'stem') o.stems[L.id] = reduced ? 0 : tipOffset(plantParams(L), t);
+-      else if (L.kind === 'cap') { var par = L.parent && S.layerById[L.parent]; if (par) { var pp = plantParams(par); o.caps[L.id] = reduced ? 0 : (capResponse(pp, t) - tipOffset(pp, t)); }
+-        o.glow = o.glow || {}; o.glow[L.id] = reduced ? 1 : 1 + rampAt(t) * CAP_GLOW_BREATHE * Math.sin(TAU * CAP_GLOW_HZ * t / 1000 + (hashId(L.id) & 255) * 0.0245); }
++      if (L.kind === 'stem') o.stems[L.id] = tipOffset(plantParams(L), t);
++      else if (L.kind === 'cap') { var par = L.parent && S.layerById[L.parent]; if (par) { var pp = plantParams(par); o.caps[L.id] = capResponse(pp, t) - tipOffset(pp, t); }
++        o.glow = o.glow || {}; o.glow[L.id] = 1 + CAP_GLOW_BREATHE * Math.sin(TAU * CAP_GLOW_HZ * t / 1000 + (hashId(L.id) & 255) * 0.0245); }
+       else if (L.kind === 'stone') { var ps = stonePose(L, t, eventAt(t)); o.stones[L.id] = { dy: ps.dy, rotDeg: ps.rot * 180 / Math.PI }; }
+     });
+     return o;
+   }
+-  function eventInfo(t) { var e = (reduced || !opt.events) ? null : eventAt(t === undefined ? now() : t); return e ? { i: e.i, n: e.sig.n, u: Math.round(e.u), ub: Math.round(e.ub) } : null; }
++  function eventInfo(t) { var tt = t === undefined ? now() : t, e = (!opt.events || twAt(tt) <= 0) ? null : eventAt(tt); if (e && blocked(e.start)) e = null; return e ? { i: e.i, n: e.sig.n, u: Math.round(e.u), ub: Math.round(e.ub) } : null; }
+   function eventStarts(n) {
+     var o = []; for (var i = 0; i < n; i++) { var sig = E1_SIGS[i % E1_SIGS.length]; o.push({ i: i, start: Math.round(EV_FIRST_MS + i * EV_PERIOD_MS + (hash01(i, 7) - 0.5) * 2 * EV_JITTER_MS), n: sig.n, lean: sig.lean }); }
+     return o;
+@@ -1274,7 +1286,10 @@
+   var api = {
+     load: load, update: update, pin: pin, now: now, animating: animating, ready: function () { return S.ready; },
+     drawBack: drawBack, drawMid: drawMid, drawFront: drawFront,
+-    census: census, resetLogs: resetLogs, reduced: function () { return reduced; },
++    /* diagnostics for the harnesses: restartMotion() = the state of a fresh page (clock 0, mt = MT_START_MS, speed ramp from 0); restartMotion(clock, mt, rampMs) = any state; sheetFrames = the decoded frame objects of a baked sheet (to count draws) */
++    restartMotion: function (clockMs, mtMs, rampMs) { clock = +clockMs || 0; mt = mtMs === undefined ? (+clockMs || MT_START_MS) : +mtMs; rampT = +rampMs || 0; blocks = []; resume = null; if (!reduced) rmAt = -1e9; return true; },
++    sheetFrames: function (id) { var L = S.layerById[id]; return L && L.sheet ? { stone: L.sheet.frames, ring: L.sheet.ring ? L.sheet.ring.frames : null, count: L.sheet.count, periodMs: L.sheet.periodMs } : null; },
++    census: census, resetLogs: resetLogs, reduced: function () { return reduced; }, motionPhase: function () { return mt; }, sheetIndex: function (id, t) { var L = S.layerById[id]; return L && L.sheet ? sheetIndex(L.sheet, t) : -1; },
+     staleFrame: function () { return bmSeq !== paintedBmSeq; },
+     onReducedChange: function (fn) { rmHook = fn; }, onNeedsPaint: function (fn) { paintHook = fn; },
+     sparkPaths: sparkPaths, eventInfo: eventInfo, overlapReport: overlapReport, poses: poses, eventStarts: eventStarts, E1: { x: E1_X, y: E1_Y }, SIGS: E1_SIGS,

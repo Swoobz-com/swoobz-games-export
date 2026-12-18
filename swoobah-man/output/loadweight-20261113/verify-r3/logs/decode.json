@@ -1,0 +1,596 @@
+[
+ {
+  "cs": "settle",
+  "wrap": false,
+  "ev": [
+   "load"
+  ],
+  "d0": null,
+  "d1": "ok",
+  "nw": 55,
+  "nh": 56,
+  "complete": true,
+  "own": false,
+  "src": "pellets/dot.png",
+  "tier": "ship",
+  "st": "ok",
+  "errs": []
+ },
+ {
+  "cs": "settle",
+  "wrap": true,
+  "ev": [
+   "load"
+  ],
+  "d0": null,
+  "d1": "ok",
+  "nw": 55,
+  "nh": 56,
+  "complete": true,
+  "own": false,
+  "src": "ship/dot.webp",
+  "tier": "ship",
+  "st": "ok",
+  "errs": []
+ },
+ {
+  "cs": "cancel",
+  "wrap": false,
+  "ev": [],
+  "d0": null,
+  "d1": "rej:EncodingError",
+  "nw": 0,
+  "nh": 0,
+  "complete": true,
+  "own": false,
+  "src": "",
+  "tier": "ship",
+  "st": "ok",
+  "errs": []
+ },
+ {
+  "cs": "cancel",
+  "wrap": true,
+  "ev": [],
+  "d0": null,
+  "d1": "rej:EncodingError",
+  "nw": 0,
+  "nh": 0,
+  "complete": true,
+  "own": false,
+  "src": "",
+  "tier": "ship",
+  "st": "ok",
+  "errs": []
+ },
+ {
+  "cs": "takeover",
+  "wrap": false,
+  "ev": [
+   "load"
+  ],
+  "d0": null,
+  "d1": "ok",
+  "nw": 134,
+  "nh": 134,
+  "complete": true,
+  "own": false,
+  "src": "pellets/power.png",
+  "tier": "ship",
+  "st": "ok",
+  "errs": []
+ },
+ {
+  "cs": "takeover",
+  "wrap": true,
+  "ev": [
+   "load"
+  ],
+  "d0": null,
+  "d1": "ok",
+  "nw": 134,
+  "nh": 134,
+  "complete": true,
+  "own": false,
+  "src": "pellets/power.png",
+  "tier": "ship",
+  "st": "ok",
+  "errs": []
+ },
+ {
+  "cs": "early",
+  "wrap": false,
+  "ev": [
+   "load"
+  ],
+  "d0": "ok",
+  "d1": "ok",
+  "nw": 55,
+  "nh": 56,
+  "complete": true,
+  "own": false,
+  "src": "pellets/dot.png",
+  "tier": "ship",
+  "st": "ok",
+  "errs": []
+ },
+ {
+  "cs": "early",
+  "wrap": true,
+  "ev": [
+   "load"
+  ],
+  "d0": "ok",
+  "d1": "ok",
+  "nw": 55,
+  "nh": 56,
+  "complete": true,
+  "own": false,
+  "src": "ship/dot.webp",
+  "tier": "ship",
+  "st": "ok",
+  "errs": []
+ },
+ {
+  "cs": "settle",
+  "wrap": true,
+  "ev": [
+   "load"
+  ],
+  "d0": null,
+  "d1": "ok",
+  "nw": 55,
+  "nh": 56,
+  "complete": true,
+  "own": false,
+  "src": "pellets/dot.png",
+  "tier": "ship",
+  "st": "404",
+  "errs": []
+ },
+ {
+  "cs": "cancel",
+  "wrap": true,
+  "ev": [],
+  "d0": null,
+  "d1": "rej:EncodingError",
+  "nw": 0,
+  "nh": 0,
+  "complete": true,
+  "own": false,
+  "src": "",
+  "tier": "ship",
+  "st": "404",
+  "errs": []
+ },
+ {
+  "cs": "takeover",
+  "wrap": true,
+  "ev": [
+   "load"
+  ],
+  "d0": null,
+  "d1": "ok",
+  "nw": 134,
+  "nh": 134,
+  "complete": true,
+  "own": false,
+  "src": "pellets/power.png",
+  "tier": "ship",
+  "st": "404",
+  "errs": []
+ },
+ {
+  "cs": "early",
+  "wrap": true,
+  "ev": [
+   "load"
+  ],
+  "d0": "rej:EncodingError",
+  "d1": "ok",
+  "nw": 55,
+  "nh": 56,
+  "complete": true,
+  "own": false,
+  "src": "pellets/dot.png",
+  "tier": "ship",
+  "st": "404",
+  "errs": []
+ },
+ {
+  "cs": "settle",
+  "wrap": true,
+  "ev": [
+   "load"
+  ],
+  "d0": null,
+  "d1": "ok",
+  "nw": 55,
+  "nh": 56,
+  "complete": true,
+  "own": false,
+  "src": "pellets/dot.png",
+  "tier": "ship",
+  "st": "corrupt",
+  "errs": []
+ },
+ {
+  "cs": "cancel",
+  "wrap": true,
+  "ev": [],
+  "d0": null,
+  "d1": "rej:EncodingError",
+  "nw": 0,
+  "nh": 0,
+  "complete": true,
+  "own": false,
+  "src": "",
+  "tier": "ship",
+  "st": "corrupt",
+  "errs": []
+ },
+ {
+  "cs": "takeover",
+  "wrap": true,
+  "ev": [
+   "load"
+  ],
+  "d0": null,
+  "d1": "ok",
+  "nw": 134,
+  "nh": 134,
+  "complete": true,
+  "own": false,
+  "src": "pellets/power.png",
+  "tier": "ship",
+  "st": "corrupt",
+  "errs": []
+ },
+ {
+  "cs": "early",
+  "wrap": true,
+  "ev": [
+   "load"
+  ],
+  "d0": "rej:EncodingError",
+  "d1": "ok",
+  "nw": 55,
+  "nh": 56,
+  "complete": true,
+  "own": false,
+  "src": "pellets/dot.png",
+  "tier": "ship",
+  "st": "corrupt",
+  "errs": []
+ },
+ {
+  "cs": "settle",
+  "wrap": true,
+  "ev": [
+   "load"
+  ],
+  "d0": null,
+  "d1": "ok",
+  "nw": 55,
+  "nh": 56,
+  "complete": true,
+  "own": false,
+  "src": "pellets/dot.png",
+  "tier": "ship",
+  "st": "zero",
+  "errs": []
+ },
+ {
+  "cs": "cancel",
+  "wrap": true,
+  "ev": [],
+  "d0": null,
+  "d1": "rej:EncodingError",
+  "nw": 0,
+  "nh": 0,
+  "complete": true,
+  "own": false,
+  "src": "",
+  "tier": "ship",
+  "st": "zero",
+  "errs": []
+ },
+ {
+  "cs": "takeover",
+  "wrap": true,
+  "ev": [
+   "load"
+  ],
+  "d0": null,
+  "d1": "ok",
+  "nw": 134,
+  "nh": 134,
+  "complete": true,
+  "own": false,
+  "src": "pellets/power.png",
+  "tier": "ship",
+  "st": "zero",
+  "errs": []
+ },
+ {
+  "cs": "early",
+  "wrap": true,
+  "ev": [
+   "load"
+  ],
+  "d0": "rej:EncodingError",
+  "d1": "ok",
+  "nw": 55,
+  "nh": 56,
+  "complete": true,
+  "own": false,
+  "src": "pellets/dot.png",
+  "tier": "ship",
+  "st": "zero",
+  "errs": []
+ },
+ {
+  "cs": "settle",
+  "wrap": true,
+  "ev": [
+   "load"
+  ],
+  "d0": null,
+  "d1": "ok",
+  "nw": 55,
+  "nh": 56,
+  "complete": true,
+  "own": false,
+  "src": "127.0.0.1:5484/0d294090-ac92-4",
+  "tier": "sd90",
+  "st": "ok",
+  "errs": []
+ },
+ {
+  "cs": "cancel",
+  "wrap": true,
+  "ev": [],
+  "d0": null,
+  "d1": "rej:EncodingError",
+  "nw": 0,
+  "nh": 0,
+  "complete": true,
+  "own": false,
+  "src": "",
+  "tier": "sd90",
+  "st": "ok",
+  "errs": []
+ },
+ {
+  "cs": "takeover",
+  "wrap": true,
+  "ev": [
+   "load"
+  ],
+  "d0": null,
+  "d1": "ok",
+  "nw": 134,
+  "nh": 134,
+  "complete": true,
+  "own": false,
+  "src": "pellets/power.png",
+  "tier": "sd90",
+  "st": "ok",
+  "errs": []
+ },
+ {
+  "cs": "early",
+  "wrap": true,
+  "ev": [
+   "load"
+  ],
+  "d0": "rej:EncodingError",
+  "d1": "ok",
+  "nw": 55,
+  "nh": 56,
+  "complete": true,
+  "own": false,
+  "src": "127.0.0.1:5484/3573d16d-5355-4",
+  "tier": "sd90",
+  "st": "ok",
+  "errs": []
+ },
+ {
+  "cs": "settle",
+  "wrap": true,
+  "ev": [
+   "load"
+  ],
+  "d0": null,
+  "d1": "ok",
+  "nw": 55,
+  "nh": 56,
+  "complete": true,
+  "own": false,
+  "src": "pellets/dot.png",
+  "tier": "sd90",
+  "st": "404",
+  "errs": []
+ },
+ {
+  "cs": "cancel",
+  "wrap": true,
+  "ev": [],
+  "d0": null,
+  "d1": "rej:EncodingError",
+  "nw": 0,
+  "nh": 0,
+  "complete": true,
+  "own": false,
+  "src": "",
+  "tier": "sd90",
+  "st": "404",
+  "errs": []
+ },
+ {
+  "cs": "takeover",
+  "wrap": true,
+  "ev": [
+   "load"
+  ],
+  "d0": null,
+  "d1": "ok",
+  "nw": 134,
+  "nh": 134,
+  "complete": true,
+  "own": false,
+  "src": "pellets/power.png",
+  "tier": "sd90",
+  "st": "404",
+  "errs": []
+ },
+ {
+  "cs": "early",
+  "wrap": true,
+  "ev": [
+   "load"
+  ],
+  "d0": "rej:EncodingError",
+  "d1": "ok",
+  "nw": 55,
+  "nh": 56,
+  "complete": true,
+  "own": false,
+  "src": "pellets/dot.png",
+  "tier": "sd90",
+  "st": "404",
+  "errs": []
+ },
+ {
+  "cs": "settle",
+  "wrap": true,
+  "ev": [
+   "load"
+  ],
+  "d0": null,
+  "d1": "ok",
+  "nw": 55,
+  "nh": 56,
+  "complete": true,
+  "own": false,
+  "src": "pellets/dot.png",
+  "tier": "sd90",
+  "st": "corrupt",
+  "errs": []
+ },
+ {
+  "cs": "cancel",
+  "wrap": true,
+  "ev": [],
+  "d0": null,
+  "d1": "rej:EncodingError",
+  "nw": 0,
+  "nh": 0,
+  "complete": true,
+  "own": false,
+  "src": "",
+  "tier": "sd90",
+  "st": "corrupt",
+  "errs": []
+ },
+ {
+  "cs": "takeover",
+  "wrap": true,
+  "ev": [
+   "load"
+  ],
+  "d0": null,
+  "d1": "ok",
+  "nw": 134,
+  "nh": 134,
+  "complete": true,
+  "own": false,
+  "src": "pellets/power.png",
+  "tier": "sd90",
+  "st": "corrupt",
+  "errs": []
+ },
+ {
+  "cs": "early",
+  "wrap": true,
+  "ev": [
+   "load"
+  ],
+  "d0": "rej:EncodingError",
+  "d1": "ok",
+  "nw": 55,
+  "nh": 56,
+  "complete": true,
+  "own": false,
+  "src": "pellets/dot.png",
+  "tier": "sd90",
+  "st": "corrupt",
+  "errs": []
+ },
+ {
+  "cs": "settle",
+  "wrap": true,
+  "ev": [
+   "load"
+  ],
+  "d0": null,
+  "d1": "ok",
+  "nw": 55,
+  "nh": 56,
+  "complete": true,
+  "own": false,
+  "src": "pellets/dot.png",
+  "tier": "sd90",
+  "st": "zero",
+  "errs": []
+ },
+ {
+  "cs": "cancel",
+  "wrap": true,
+  "ev": [],
+  "d0": null,
+  "d1": "rej:EncodingError",
+  "nw": 0,
+  "nh": 0,
+  "complete": true,
+  "own": false,
+  "src": "",
+  "tier": "sd90",
+  "st": "zero",
+  "errs": []
+ },
+ {
+  "cs": "takeover",
+  "wrap": true,
+  "ev": [
+   "load"
+  ],
+  "d0": null,
+  "d1": "ok",
+  "nw": 134,
+  "nh": 134,
+  "complete": true,
+  "own": false,
+  "src": "pellets/power.png",
+  "tier": "sd90",
+  "st": "zero",
+  "errs": []
+ },
+ {
+  "cs": "early",
+  "wrap": true,
+  "ev": [
+   "load"
+  ],
+  "d0": "rej:EncodingError",
+  "d1": "ok",
+  "nw": 55,
+  "nh": 56,
+  "complete": true,
+  "own": false,
+  "src": "pellets/dot.png",
+  "tier": "sd90",
+  "st": "zero",
+  "errs": []
+ }
+]

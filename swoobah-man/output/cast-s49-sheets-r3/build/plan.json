@@ -1,0 +1,7773 @@
+{
+ "figures": {
+  "thief": {
+   "idle": {
+    "front": {
+     "fps": 24.0,
+     "loop": true,
+     "drive": "time: n = floor(24 t) % 27, t from the idle entry (reset at the stop end, T1 / delta 1)",
+     "cells": [
+      {
+       "n": 0,
+       "pid": "9a4e57b7ef8d",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "pid": "292d1a8745ea",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "pid": "3d8bd83c118c",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "pid": "62631a0e1c49",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "pid": "7bcdd4e55311",
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "pid": "ffdc77359790",
+       "in_export": true
+      },
+      {
+       "n": 6,
+       "pid": "0bf3bfce475a",
+       "in_export": true
+      },
+      {
+       "n": 7,
+       "pid": "1aae9a46083c",
+       "in_export": true
+      },
+      {
+       "n": 8,
+       "pid": "d8c5d6ebea0d",
+       "in_export": true
+      },
+      {
+       "n": 9,
+       "pid": "cda46bed9edc",
+       "in_export": true
+      },
+      {
+       "n": 10,
+       "pid": "17818ebe6564",
+       "in_export": true
+      },
+      {
+       "n": 11,
+       "pid": "fc026cd4b1f9",
+       "in_export": true
+      },
+      {
+       "n": 12,
+       "pid": "5ad8becc4620",
+       "in_export": true
+      },
+      {
+       "n": 13,
+       "pid": "8e8db3cac0a2",
+       "in_export": true
+      },
+      {
+       "n": 14,
+       "pid": "2533427d44a2",
+       "in_export": true
+      },
+      {
+       "n": 15,
+       "pid": "1444311a1656",
+       "in_export": true
+      },
+      {
+       "n": 16,
+       "pid": "f5bbb3f74e99",
+       "in_export": true
+      },
+      {
+       "n": 17,
+       "pid": "78628afca59d",
+       "in_export": true
+      },
+      {
+       "n": 18,
+       "pid": "6297d4716e81",
+       "in_export": true
+      },
+      {
+       "n": 19,
+       "pid": "30aa873dea32",
+       "in_export": true
+      },
+      {
+       "n": 20,
+       "pid": "566f270a47d0",
+       "in_export": true
+      },
+      {
+       "n": 21,
+       "pid": "8c88aea60150",
+       "in_export": true
+      },
+      {
+       "n": 22,
+       "pid": "6383e012724d",
+       "in_export": true
+      },
+      {
+       "n": 23,
+       "pid": "1e0f439da61b",
+       "in_export": true
+      },
+      {
+       "n": 24,
+       "pid": "701fde0685ed",
+       "in_export": true
+      },
+      {
+       "n": 25,
+       "pid": "6afe2c57ad7f",
+       "in_export": true
+      },
+      {
+       "n": 26,
+       "pid": "80f0ff278f13",
+       "in_export": true
+      }
+     ]
+    },
+    "side": {
+     "fps": 24.0,
+     "loop": true,
+     "drive": "time: n = floor(24 t) % 27, t from the idle entry (reset at the stop end, T1 / delta 1)",
+     "cells": [
+      {
+       "n": 0,
+       "pid": "7a145d5fc716",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "pid": "b24dbc955a64",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "pid": "08e1a44725f0",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "pid": "480e32c9723c",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "pid": "99de0b7cba50",
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "pid": "5b9367e7d995",
+       "in_export": true
+      },
+      {
+       "n": 6,
+       "pid": "0e148aae8e0f",
+       "in_export": true
+      },
+      {
+       "n": 7,
+       "pid": "9624091314d9",
+       "in_export": true
+      },
+      {
+       "n": 8,
+       "pid": "580d3d722dad",
+       "in_export": true
+      },
+      {
+       "n": 9,
+       "pid": "a07a92c308c0",
+       "in_export": true
+      },
+      {
+       "n": 10,
+       "pid": "e00780eebb04",
+       "in_export": true
+      },
+      {
+       "n": 11,
+       "pid": "5be92d96dd2c",
+       "in_export": true
+      },
+      {
+       "n": 12,
+       "pid": "48743c39cc27",
+       "in_export": true
+      },
+      {
+       "n": 13,
+       "pid": "fdd8ef7b496d",
+       "in_export": true
+      },
+      {
+       "n": 14,
+       "pid": "244e761b825e",
+       "in_export": true
+      },
+      {
+       "n": 15,
+       "pid": "aace60e8a073",
+       "in_export": true
+      },
+      {
+       "n": 16,
+       "pid": "6d62a43612f4",
+       "in_export": true
+      },
+      {
+       "n": 17,
+       "pid": "84bbb1715421",
+       "in_export": true
+      },
+      {
+       "n": 18,
+       "pid": "98bbe66a5ed6",
+       "in_export": true
+      },
+      {
+       "n": 19,
+       "pid": "a37f32444250",
+       "in_export": true
+      },
+      {
+       "n": 20,
+       "pid": "6512272d171c",
+       "in_export": true
+      },
+      {
+       "n": 21,
+       "pid": "5ffdcea1d034",
+       "in_export": true
+      },
+      {
+       "n": 22,
+       "pid": "fcf63caa988f",
+       "in_export": true
+      },
+      {
+       "n": 23,
+       "pid": "93c50771d99a",
+       "in_export": true
+      },
+      {
+       "n": 24,
+       "pid": "691b2b546d09",
+       "in_export": true
+      },
+      {
+       "n": 25,
+       "pid": "2914101b1f2c",
+       "in_export": true
+      },
+      {
+       "n": 26,
+       "pid": "53684a4642f2",
+       "in_export": true
+      }
+     ]
+    },
+    "back": {
+     "fps": 24.0,
+     "loop": true,
+     "drive": "time: n = floor(24 t) % 27, t from the idle entry (reset at the stop end, T1 / delta 1)",
+     "cells": [
+      {
+       "n": 0,
+       "pid": "fb545ac7b7d4",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "pid": "78e1170bffec",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "pid": "20a9e77a505c",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "pid": "867f7c4bafbd",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "pid": "95d58a806cb0",
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "pid": "6a686330c221",
+       "in_export": true
+      },
+      {
+       "n": 6,
+       "pid": "764db970fac3",
+       "in_export": true
+      },
+      {
+       "n": 7,
+       "pid": "939f2b0b5bae",
+       "in_export": true
+      },
+      {
+       "n": 8,
+       "pid": "8450e0de4685",
+       "in_export": true
+      },
+      {
+       "n": 9,
+       "pid": "8c64074e01a6",
+       "in_export": true
+      },
+      {
+       "n": 10,
+       "pid": "392ecc7f165b",
+       "in_export": true
+      },
+      {
+       "n": 11,
+       "pid": "957b9cb3c80f",
+       "in_export": true
+      },
+      {
+       "n": 12,
+       "pid": "914195a70177",
+       "in_export": true
+      },
+      {
+       "n": 13,
+       "pid": "794af27168f5",
+       "in_export": true
+      },
+      {
+       "n": 14,
+       "pid": "5e745b71219a",
+       "in_export": true
+      },
+      {
+       "n": 15,
+       "pid": "7e2d4827f292",
+       "in_export": true
+      },
+      {
+       "n": 16,
+       "pid": "19ef4e835468",
+       "in_export": true
+      },
+      {
+       "n": 17,
+       "pid": "936c495f4305",
+       "in_export": true
+      },
+      {
+       "n": 18,
+       "pid": "4bff90cb282e",
+       "in_export": true
+      },
+      {
+       "n": 19,
+       "pid": "94748d0ddf4b",
+       "in_export": true
+      },
+      {
+       "n": 20,
+       "pid": "de14e7d84e12",
+       "in_export": true
+      },
+      {
+       "n": 21,
+       "pid": "43a2cd277dee",
+       "in_export": true
+      },
+      {
+       "n": 22,
+       "pid": "3f0d8fe80b52",
+       "in_export": true
+      },
+      {
+       "n": 23,
+       "pid": "18b246a2225d",
+       "in_export": true
+      },
+      {
+       "n": 24,
+       "pid": "c88fe5e29c4b",
+       "in_export": true
+      },
+      {
+       "n": 25,
+       "pid": "e85adb891130",
+       "in_export": true
+      },
+      {
+       "n": 26,
+       "pid": "3d16b934055f",
+       "in_export": true
+      }
+     ]
+    }
+   },
+   "move": {
+    "front": {
+     "fps": 28.8,
+     "loop": true,
+     "drive": "distance: wf = floor(16 * frac((s - phase0) / 4)), phase0 = 0 at the input, = the corner at every turn",
+     "cells": [
+      {
+       "wf": 0,
+       "pid": "733fda0c3ce6",
+       "in_export": true
+      },
+      {
+       "wf": 1,
+       "pid": "1cf3e50ceb91",
+       "in_export": true
+      },
+      {
+       "wf": 2,
+       "pid": "2604a2b174e7",
+       "in_export": true
+      },
+      {
+       "wf": 3,
+       "pid": "a3a2de32a52b",
+       "in_export": true
+      },
+      {
+       "wf": 4,
+       "pid": "5302ff9a3af3",
+       "in_export": true
+      },
+      {
+       "wf": 5,
+       "pid": "c8883f767852",
+       "in_export": true
+      },
+      {
+       "wf": 6,
+       "pid": "4dbe4e35a81f",
+       "in_export": true
+      },
+      {
+       "wf": 7,
+       "pid": "0e48a4792dca",
+       "in_export": true
+      },
+      {
+       "wf": 8,
+       "pid": "23f6ff709d74",
+       "in_export": true
+      },
+      {
+       "wf": 9,
+       "pid": "20961d2afd41",
+       "in_export": true
+      },
+      {
+       "wf": 10,
+       "pid": "77882e69a4e7",
+       "in_export": true
+      },
+      {
+       "wf": 11,
+       "pid": "be0e4a8813fd",
+       "in_export": true
+      },
+      {
+       "wf": 12,
+       "pid": "09400ad41df6",
+       "in_export": true
+      },
+      {
+       "wf": 13,
+       "pid": "fd8822295a35",
+       "in_export": true
+      },
+      {
+       "wf": 14,
+       "pid": "c9ac68971783",
+       "in_export": true
+      },
+      {
+       "wf": 15,
+       "pid": "8969a945b2d5",
+       "in_export": true
+      }
+     ]
+    },
+    "side": {
+     "fps": 28.8,
+     "loop": true,
+     "drive": "distance: wf = floor(16 * frac((s - phase0) / 4)), phase0 = 0 at the input, = the corner at every turn",
+     "cells": [
+      {
+       "wf": 0,
+       "pid": "a2a9a5793f6b",
+       "in_export": true
+      },
+      {
+       "wf": 1,
+       "pid": "e64565cc1291",
+       "in_export": true
+      },
+      {
+       "wf": 2,
+       "pid": "9851cb4e9d6d",
+       "in_export": true
+      },
+      {
+       "wf": 3,
+       "pid": "0c2b99dfb23a",
+       "in_export": true
+      },
+      {
+       "wf": 4,
+       "pid": "0763b7662763",
+       "in_export": true
+      },
+      {
+       "wf": 5,
+       "pid": "ff49b26b1724",
+       "in_export": true
+      },
+      {
+       "wf": 6,
+       "pid": "59e9223c0655",
+       "in_export": true
+      },
+      {
+       "wf": 7,
+       "pid": "40ac91e7f84f",
+       "in_export": true
+      },
+      {
+       "wf": 8,
+       "pid": "b94f4accd08e",
+       "in_export": true
+      },
+      {
+       "wf": 9,
+       "pid": "69d49d58b73b",
+       "in_export": true
+      },
+      {
+       "wf": 10,
+       "pid": "452a86cb3af5",
+       "in_export": true
+      },
+      {
+       "wf": 11,
+       "pid": "c69d55fef179",
+       "in_export": true
+      },
+      {
+       "wf": 12,
+       "pid": "f84d1fc5e445",
+       "in_export": true
+      },
+      {
+       "wf": 13,
+       "pid": "6cae618c96cb",
+       "in_export": true
+      },
+      {
+       "wf": 14,
+       "pid": "e8cd2dcd05db",
+       "in_export": true
+      },
+      {
+       "wf": 15,
+       "pid": "022532874ee7",
+       "in_export": true
+      }
+     ]
+    },
+    "back": {
+     "fps": 28.8,
+     "loop": true,
+     "drive": "distance: wf = floor(16 * frac((s - phase0) / 4)), phase0 = 0 at the input, = the corner at every turn",
+     "cells": [
+      {
+       "wf": 0,
+       "pid": "b9a0350b613f",
+       "in_export": true
+      },
+      {
+       "wf": 1,
+       "pid": "93b5c98ad893",
+       "in_export": true
+      },
+      {
+       "wf": 2,
+       "pid": "812247820c12",
+       "in_export": true
+      },
+      {
+       "wf": 3,
+       "pid": "8b4ad573bd31",
+       "in_export": true
+      },
+      {
+       "wf": 4,
+       "pid": "2e5f172249ba",
+       "in_export": true
+      },
+      {
+       "wf": 5,
+       "pid": "9447ec38cb31",
+       "in_export": true
+      },
+      {
+       "wf": 6,
+       "pid": "dc975969b930",
+       "in_export": true
+      },
+      {
+       "wf": 7,
+       "pid": "a7d8ad90133f",
+       "in_export": true
+      },
+      {
+       "wf": 8,
+       "pid": "559ee6471f71",
+       "in_export": true
+      },
+      {
+       "wf": 9,
+       "pid": "6b1a3676391d",
+       "in_export": true
+      },
+      {
+       "wf": 10,
+       "pid": "da2f5f0fc33b",
+       "in_export": true
+      },
+      {
+       "wf": 11,
+       "pid": "37c359700d76",
+       "in_export": true
+      },
+      {
+       "wf": 12,
+       "pid": "5bf7a1aa7323",
+       "in_export": true
+      },
+      {
+       "wf": 13,
+       "pid": "0d11cf541a00",
+       "in_export": true
+      },
+      {
+       "wf": 14,
+       "pid": "4bb9c3955d81",
+       "in_export": true
+      },
+      {
+       "wf": 15,
+       "pid": "856a73277f26",
+       "in_export": true
+      }
+     ]
+    }
+   },
+   "move_in": {
+    "front": {
+     "fps": 60.0,
+     "loop": false,
+     "drive": "time: cell = min(12, floor(60 t)), t from the input frame (the 60 fps sequence, duplicates kept)",
+     "cells": [
+      {
+       "n": 0,
+       "wf": 0,
+       "pid": "3ca32873601f",
+       "in_export": true,
+       "j": 0
+      },
+      {
+       "n": 0,
+       "wf": 0,
+       "pid": "3ca32873601f",
+       "in_export": true,
+       "j": 1
+      },
+      {
+       "n": 0,
+       "wf": 1,
+       "pid": "7514ae49bebe",
+       "in_export": true,
+       "j": 2
+      },
+      {
+       "n": 1,
+       "wf": 1,
+       "pid": "a097c3fbb7af",
+       "in_export": true,
+       "j": 3
+      },
+      {
+       "n": 1,
+       "wf": 2,
+       "pid": "235162dd9a9c",
+       "in_export": true,
+       "j": 4
+      },
+      {
+       "n": 2,
+       "wf": 2,
+       "pid": "7db73952c733",
+       "in_export": true,
+       "j": 5
+      },
+      {
+       "n": 2,
+       "wf": 3,
+       "pid": "5876801550f2",
+       "in_export": true,
+       "j": 6
+      },
+      {
+       "n": 2,
+       "wf": 3,
+       "pid": "5876801550f2",
+       "in_export": true,
+       "j": 7
+      },
+      {
+       "n": 3,
+       "wf": 4,
+       "pid": "c8493a3cee11",
+       "in_export": true,
+       "j": 8
+      },
+      {
+       "n": 3,
+       "wf": 4,
+       "pid": "c8493a3cee11",
+       "in_export": true,
+       "j": 9
+      },
+      {
+       "n": 4,
+       "wf": 5,
+       "pid": "c8883f767852",
+       "in_export": true,
+       "j": 10
+      },
+      {
+       "n": 4,
+       "wf": 5,
+       "pid": "c8883f767852",
+       "in_export": true,
+       "j": 11
+      },
+      {
+       "n": 4,
+       "wf": 6,
+       "pid": "4dbe4e35a81f",
+       "in_export": true,
+       "j": 12
+      }
+     ]
+    },
+    "side": {
+     "fps": 60.0,
+     "loop": false,
+     "drive": "time: cell = min(12, floor(60 t)), t from the input frame (the 60 fps sequence, duplicates kept)",
+     "cells": [
+      {
+       "n": 0,
+       "wf": 0,
+       "pid": "ffbdf7f2f653",
+       "in_export": true,
+       "j": 0
+      },
+      {
+       "n": 0,
+       "wf": 0,
+       "pid": "ffbdf7f2f653",
+       "in_export": true,
+       "j": 1
+      },
+      {
+       "n": 0,
+       "wf": 1,
+       "pid": "7cc7a1c7ffdc",
+       "in_export": true,
+       "j": 2
+      },
+      {
+       "n": 1,
+       "wf": 1,
+       "pid": "4397a4fd8bb3",
+       "in_export": true,
+       "j": 3
+      },
+      {
+       "n": 1,
+       "wf": 2,
+       "pid": "db49a44d7294",
+       "in_export": true,
+       "j": 4
+      },
+      {
+       "n": 2,
+       "wf": 2,
+       "pid": "46e0473e5ceb",
+       "in_export": true,
+       "j": 5
+      },
+      {
+       "n": 2,
+       "wf": 3,
+       "pid": "ad086f024782",
+       "in_export": true,
+       "j": 6
+      },
+      {
+       "n": 2,
+       "wf": 3,
+       "pid": "ad086f024782",
+       "in_export": true,
+       "j": 7
+      },
+      {
+       "n": 3,
+       "wf": 4,
+       "pid": "2af067155be4",
+       "in_export": true,
+       "j": 8
+      },
+      {
+       "n": 3,
+       "wf": 4,
+       "pid": "2af067155be4",
+       "in_export": true,
+       "j": 9
+      },
+      {
+       "n": 4,
+       "wf": 5,
+       "pid": "ff49b26b1724",
+       "in_export": true,
+       "j": 10
+      },
+      {
+       "n": 4,
+       "wf": 5,
+       "pid": "ff49b26b1724",
+       "in_export": true,
+       "j": 11
+      },
+      {
+       "n": 4,
+       "wf": 6,
+       "pid": "59e9223c0655",
+       "in_export": true,
+       "j": 12
+      }
+     ]
+    },
+    "back": {
+     "fps": 60.0,
+     "loop": false,
+     "drive": "time: cell = min(12, floor(60 t)), t from the input frame (the 60 fps sequence, duplicates kept)",
+     "cells": [
+      {
+       "n": 0,
+       "wf": 0,
+       "pid": "fbd12c2ac108",
+       "in_export": true,
+       "j": 0
+      },
+      {
+       "n": 0,
+       "wf": 0,
+       "pid": "fbd12c2ac108",
+       "in_export": true,
+       "j": 1
+      },
+      {
+       "n": 0,
+       "wf": 1,
+       "pid": "6ee0a957ada3",
+       "in_export": true,
+       "j": 2
+      },
+      {
+       "n": 1,
+       "wf": 1,
+       "pid": "01cebd5a81cf",
+       "in_export": true,
+       "j": 3
+      },
+      {
+       "n": 1,
+       "wf": 2,
+       "pid": "613a4dee93ae",
+       "in_export": true,
+       "j": 4
+      },
+      {
+       "n": 2,
+       "wf": 2,
+       "pid": "91567c36d4d5",
+       "in_export": true,
+       "j": 5
+      },
+      {
+       "n": 2,
+       "wf": 3,
+       "pid": "d60bfe07a2b8",
+       "in_export": true,
+       "j": 6
+      },
+      {
+       "n": 2,
+       "wf": 3,
+       "pid": "d60bfe07a2b8",
+       "in_export": true,
+       "j": 7
+      },
+      {
+       "n": 3,
+       "wf": 4,
+       "pid": "ced1442be34f",
+       "in_export": true,
+       "j": 8
+      },
+      {
+       "n": 3,
+       "wf": 4,
+       "pid": "ced1442be34f",
+       "in_export": true,
+       "j": 9
+      },
+      {
+       "n": 4,
+       "wf": 5,
+       "pid": "9447ec38cb31",
+       "in_export": true,
+       "j": 10
+      },
+      {
+       "n": 4,
+       "wf": 5,
+       "pid": "9447ec38cb31",
+       "in_export": true,
+       "j": 11
+      },
+      {
+       "n": 4,
+       "wf": 6,
+       "pid": "dc975969b930",
+       "in_export": true,
+       "j": 12
+      }
+     ]
+    }
+   },
+   "turn": {
+    "front": {
+     "fps": 24.0,
+     "loop": false,
+     "drive": "grid: n = floor(24 t) (t from the turn frame), wf = floor(4 (s - corner)); n = 5 -> the move cell",
+     "cells": [
+      {
+       "n": 0,
+       "wf": 0,
+       "pid": "392bf718ee69",
+       "in_export": true
+      },
+      {
+       "n": 0,
+       "wf": 1,
+       "pid": "cbf1255c1ba9",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "wf": 1,
+       "pid": "a95475480106",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "wf": 2,
+       "pid": "8d23ac3f26a6",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "wf": 2,
+       "pid": "7e6f06e570c8",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "wf": 3,
+       "pid": "6e9ddb19a85f",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "wf": 3,
+       "pid": "a51ec3faaa27",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "wf": 4,
+       "pid": "f619c66c8c8e",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "wf": 4,
+       "pid": "7af6d5cfc509",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "wf": 5,
+       "pid": "6dfab18289de",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "wf": 6,
+       "pid": "dfbeee904a3b",
+       "in_export": true
+      }
+     ]
+    },
+    "side": {
+     "fps": 24.0,
+     "loop": false,
+     "drive": "grid: n = floor(24 t) (t from the turn frame), wf = floor(4 (s - corner)); n = 5 -> the move cell",
+     "cells": [
+      {
+       "n": 0,
+       "wf": 0,
+       "pid": "f94602b5747f",
+       "in_export": true
+      },
+      {
+       "n": 0,
+       "wf": 1,
+       "pid": "7a809cc305ea",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "wf": 1,
+       "pid": "bb3e3cb1d88a",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "wf": 2,
+       "pid": "aef8aa442dab",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "wf": 2,
+       "pid": "7ccb77f692c2",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "wf": 3,
+       "pid": "c55da2645980",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "wf": 3,
+       "pid": "6f1f7f94b920",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "wf": 4,
+       "pid": "a35905d873fc",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "wf": 4,
+       "pid": "4e8f2b7f7a9b",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "wf": 5,
+       "pid": "17d451497a0e",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "wf": 6,
+       "pid": "b0bf7b2d4bb3",
+       "in_export": true
+      }
+     ]
+    },
+    "back": {
+     "fps": 24.0,
+     "loop": false,
+     "drive": "grid: n = floor(24 t) (t from the turn frame), wf = floor(4 (s - corner)); n = 5 -> the move cell",
+     "cells": [
+      {
+       "n": 0,
+       "wf": 0,
+       "pid": "fc507c3afbd6",
+       "in_export": true
+      },
+      {
+       "n": 0,
+       "wf": 1,
+       "pid": "b47baf7e26f6",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "wf": 1,
+       "pid": "9cc0323beafe",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "wf": 2,
+       "pid": "dcee22c04958",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "wf": 2,
+       "pid": "1e7c89505a26",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "wf": 3,
+       "pid": "dc71373b56d4",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "wf": 3,
+       "pid": "8a8849f551ba",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "wf": 4,
+       "pid": "e48cd8edf358",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "wf": 4,
+       "pid": "8b6aa352ca0f",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "wf": 5,
+       "pid": "786de63eed3e",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "wf": 6,
+       "pid": "3e47e7944d65",
+       "in_export": true
+      }
+     ]
+    }
+   },
+   "move_out": {
+    "front": {
+     "fps": 24.0,
+     "loop": false,
+     "drive": "time: n = floor(24 t), t from the release frame; T7 (a): release during start / turn",
+     "cells": [
+      {
+       "n": 0,
+       "mode": "a",
+       "pid": "34655d6c06a3",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "mode": "a",
+       "pid": "07694a7647fe",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "mode": "a",
+       "pid": "df458f6a16b1",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "mode": "a",
+       "pid": "3c1dcd3ec13c",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "mode": "a",
+       "pid": "f9eb243a6d9a",
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "mode": "a",
+       "pid": "bd2e42301ac6",
+       "in_export": true
+      },
+      {
+       "n": 6,
+       "mode": "a",
+       "pid": "5581c5eba24c",
+       "in_export": true
+      },
+      {
+       "n": 7,
+       "mode": "a",
+       "pid": "0dfdda6e750f",
+       "in_export": true
+      },
+      {
+       "n": 8,
+       "mode": "a",
+       "pid": "18f3b4f5bc65",
+       "in_export": true
+      }
+     ]
+    },
+    "side": {
+     "fps": 24.0,
+     "loop": false,
+     "drive": "time: n = floor(24 t), t from the release frame; T7 (a): release during start / turn",
+     "cells": [
+      {
+       "n": 0,
+       "mode": "a",
+       "pid": "c2d4dfd30266",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "mode": "a",
+       "pid": "cfff8d233c3d",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "mode": "a",
+       "pid": "8220b7476017",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "mode": "a",
+       "pid": "99d0fd35fa52",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "mode": "a",
+       "pid": "cd3302fcac04",
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "mode": "a",
+       "pid": "ee803989e8d4",
+       "in_export": true
+      },
+      {
+       "n": 6,
+       "mode": "a",
+       "pid": "5d1ca68a6e85",
+       "in_export": true
+      },
+      {
+       "n": 7,
+       "mode": "a",
+       "pid": "69c51e02f74e",
+       "in_export": true
+      },
+      {
+       "n": 8,
+       "mode": "a",
+       "pid": "c0f99336282e",
+       "in_export": true
+      }
+     ]
+    },
+    "back": {
+     "fps": 24.0,
+     "loop": false,
+     "drive": "time: n = floor(24 t), t from the release frame; T7 (a): release during start / turn",
+     "cells": [
+      {
+       "n": 0,
+       "mode": "a",
+       "pid": "47a0d0d478fc",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "mode": "a",
+       "pid": "3efc2d4c3a7a",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "mode": "a",
+       "pid": "7bc6125e4b11",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "mode": "a",
+       "pid": "56dddf5b509d",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "mode": "a",
+       "pid": "b8eb7c1cc1b4",
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "mode": "a",
+       "pid": "2d85f01754d4",
+       "in_export": true
+      },
+      {
+       "n": 6,
+       "mode": "a",
+       "pid": "e07a74855e57",
+       "in_export": true
+      },
+      {
+       "n": 7,
+       "mode": "a",
+       "pid": "6bd5c9b5b1c9",
+       "in_export": true
+      },
+      {
+       "n": 8,
+       "mode": "a",
+       "pid": "4641bc772a00",
+       "in_export": true
+      }
+     ]
+    }
+   },
+   "move_out_w1": {
+    "front": {
+     "fps": 24.0,
+     "loop": false,
+     "drive": "time as move_out; T6 (c): release from plain walk with the last wf in bucket W1 (nearest of wf 0/4/8/12)",
+     "cells": [
+      {
+       "n": 0,
+       "mode": "c",
+       "bucket": "W1",
+       "pid": "70f10eec5914",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "mode": "c",
+       "bucket": "W1",
+       "pid": "48bd4dfb347a",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "mode": "c",
+       "bucket": "W1",
+       "pid": "df458f6a16b1",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "mode": "c",
+       "bucket": "W1",
+       "pid": "3c1dcd3ec13c",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "mode": "c",
+       "bucket": "W1",
+       "pid": "f9eb243a6d9a",
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "mode": "c",
+       "bucket": "W1",
+       "pid": "bd2e42301ac6",
+       "in_export": true
+      },
+      {
+       "n": 6,
+       "mode": "c",
+       "bucket": "W1",
+       "pid": "5581c5eba24c",
+       "in_export": true
+      },
+      {
+       "n": 7,
+       "mode": "c",
+       "bucket": "W1",
+       "pid": "0dfdda6e750f",
+       "in_export": true
+      },
+      {
+       "n": 8,
+       "mode": "c",
+       "bucket": "W1",
+       "pid": "18f3b4f5bc65",
+       "in_export": true
+      }
+     ]
+    },
+    "side": {
+     "fps": 24.0,
+     "loop": false,
+     "drive": "time as move_out; T6 (c): release from plain walk with the last wf in bucket W1 (nearest of wf 0/4/8/12)",
+     "cells": [
+      {
+       "n": 0,
+       "mode": "c",
+       "bucket": "W1",
+       "pid": "b0314e85b594",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "mode": "c",
+       "bucket": "W1",
+       "pid": "14f31b9ad3b3",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "mode": "c",
+       "bucket": "W1",
+       "pid": "73545a5cae7c",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "mode": "c",
+       "bucket": "W1",
+       "pid": "9e6123fbed57",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "mode": "c",
+       "bucket": "W1",
+       "pid": "b01200dedb0e",
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "mode": "c",
+       "bucket": "W1",
+       "pid": "8a6b1652c3b2",
+       "in_export": true
+      },
+      {
+       "n": 6,
+       "mode": "c",
+       "bucket": "W1",
+       "pid": "384fe1213401",
+       "in_export": true
+      },
+      {
+       "n": 7,
+       "mode": "c",
+       "bucket": "W1",
+       "pid": "d72c80f1cf4e",
+       "in_export": true
+      },
+      {
+       "n": 8,
+       "mode": "c",
+       "bucket": "W1",
+       "pid": "61a96e9078fb",
+       "in_export": true
+      }
+     ]
+    },
+    "back": {
+     "fps": 24.0,
+     "loop": false,
+     "drive": "time as move_out; T6 (c): release from plain walk with the last wf in bucket W1 (nearest of wf 0/4/8/12)",
+     "cells": [
+      {
+       "n": 0,
+       "mode": "c",
+       "bucket": "W1",
+       "pid": "82aee399c18f",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "mode": "c",
+       "bucket": "W1",
+       "pid": "7d1d0287fe22",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "mode": "c",
+       "bucket": "W1",
+       "pid": "7bc6125e4b11",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "mode": "c",
+       "bucket": "W1",
+       "pid": "56dddf5b509d",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "mode": "c",
+       "bucket": "W1",
+       "pid": "b8eb7c1cc1b4",
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "mode": "c",
+       "bucket": "W1",
+       "pid": "2d85f01754d4",
+       "in_export": true
+      },
+      {
+       "n": 6,
+       "mode": "c",
+       "bucket": "W1",
+       "pid": "e07a74855e57",
+       "in_export": true
+      },
+      {
+       "n": 7,
+       "mode": "c",
+       "bucket": "W1",
+       "pid": "6bd5c9b5b1c9",
+       "in_export": true
+      },
+      {
+       "n": 8,
+       "mode": "c",
+       "bucket": "W1",
+       "pid": "4641bc772a00",
+       "in_export": true
+      }
+     ]
+    }
+   },
+   "move_out_w2": {
+    "front": {
+     "fps": 24.0,
+     "loop": false,
+     "drive": "time as move_out; T6 (c): release from plain walk with the last wf in bucket W2 (nearest of wf 0/4/8/12)",
+     "cells": [
+      {
+       "n": 0,
+       "mode": "c",
+       "bucket": "W2",
+       "pid": "04180a244778",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "mode": "c",
+       "bucket": "W2",
+       "pid": "f665b30806f1",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "mode": "c",
+       "bucket": "W2",
+       "pid": "df458f6a16b1",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "mode": "c",
+       "bucket": "W2",
+       "pid": "3c1dcd3ec13c",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "mode": "c",
+       "bucket": "W2",
+       "pid": "f9eb243a6d9a",
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "mode": "c",
+       "bucket": "W2",
+       "pid": "bd2e42301ac6",
+       "in_export": true
+      },
+      {
+       "n": 6,
+       "mode": "c",
+       "bucket": "W2",
+       "pid": "5581c5eba24c",
+       "in_export": true
+      },
+      {
+       "n": 7,
+       "mode": "c",
+       "bucket": "W2",
+       "pid": "0dfdda6e750f",
+       "in_export": true
+      },
+      {
+       "n": 8,
+       "mode": "c",
+       "bucket": "W2",
+       "pid": "18f3b4f5bc65",
+       "in_export": true
+      }
+     ]
+    },
+    "side": {
+     "fps": 24.0,
+     "loop": false,
+     "drive": "time as move_out; T6 (c): release from plain walk with the last wf in bucket W2 (nearest of wf 0/4/8/12)",
+     "cells": [
+      {
+       "n": 0,
+       "mode": "c",
+       "bucket": "W2",
+       "pid": "99c6327ef6d0",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "mode": "c",
+       "bucket": "W2",
+       "pid": "76e9fe2ad15b",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "mode": "c",
+       "bucket": "W2",
+       "pid": "73545a5cae7c",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "mode": "c",
+       "bucket": "W2",
+       "pid": "9e6123fbed57",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "mode": "c",
+       "bucket": "W2",
+       "pid": "b01200dedb0e",
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "mode": "c",
+       "bucket": "W2",
+       "pid": "8a6b1652c3b2",
+       "in_export": true
+      },
+      {
+       "n": 6,
+       "mode": "c",
+       "bucket": "W2",
+       "pid": "384fe1213401",
+       "in_export": true
+      },
+      {
+       "n": 7,
+       "mode": "c",
+       "bucket": "W2",
+       "pid": "d72c80f1cf4e",
+       "in_export": true
+      },
+      {
+       "n": 8,
+       "mode": "c",
+       "bucket": "W2",
+       "pid": "61a96e9078fb",
+       "in_export": true
+      }
+     ]
+    },
+    "back": {
+     "fps": 24.0,
+     "loop": false,
+     "drive": "time as move_out; T6 (c): release from plain walk with the last wf in bucket W2 (nearest of wf 0/4/8/12)",
+     "cells": [
+      {
+       "n": 0,
+       "mode": "c",
+       "bucket": "W2",
+       "pid": "c982a86bc19f",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "mode": "c",
+       "bucket": "W2",
+       "pid": "831b7ff8863f",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "mode": "c",
+       "bucket": "W2",
+       "pid": "7bc6125e4b11",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "mode": "c",
+       "bucket": "W2",
+       "pid": "56dddf5b509d",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "mode": "c",
+       "bucket": "W2",
+       "pid": "b8eb7c1cc1b4",
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "mode": "c",
+       "bucket": "W2",
+       "pid": "2d85f01754d4",
+       "in_export": true
+      },
+      {
+       "n": 6,
+       "mode": "c",
+       "bucket": "W2",
+       "pid": "e07a74855e57",
+       "in_export": true
+      },
+      {
+       "n": 7,
+       "mode": "c",
+       "bucket": "W2",
+       "pid": "6bd5c9b5b1c9",
+       "in_export": true
+      },
+      {
+       "n": 8,
+       "mode": "c",
+       "bucket": "W2",
+       "pid": "4641bc772a00",
+       "in_export": true
+      }
+     ]
+    }
+   },
+   "move_out_w3": {
+    "front": {
+     "fps": 24.0,
+     "loop": false,
+     "drive": "time as move_out; T6 (c): release from plain walk with the last wf in bucket W3 (nearest of wf 0/4/8/12)",
+     "cells": [
+      {
+       "n": 0,
+       "mode": "c",
+       "bucket": "W3",
+       "pid": "8ad95e771897",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "mode": "c",
+       "bucket": "W3",
+       "pid": "89226e3063b5",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "mode": "c",
+       "bucket": "W3",
+       "pid": "df458f6a16b1",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "mode": "c",
+       "bucket": "W3",
+       "pid": "3c1dcd3ec13c",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "mode": "c",
+       "bucket": "W3",
+       "pid": "f9eb243a6d9a",
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "mode": "c",
+       "bucket": "W3",
+       "pid": "bd2e42301ac6",
+       "in_export": true
+      },
+      {
+       "n": 6,
+       "mode": "c",
+       "bucket": "W3",
+       "pid": "5581c5eba24c",
+       "in_export": true
+      },
+      {
+       "n": 7,
+       "mode": "c",
+       "bucket": "W3",
+       "pid": "0dfdda6e750f",
+       "in_export": true
+      },
+      {
+       "n": 8,
+       "mode": "c",
+       "bucket": "W3",
+       "pid": "18f3b4f5bc65",
+       "in_export": true
+      }
+     ]
+    },
+    "side": {
+     "fps": 24.0,
+     "loop": false,
+     "drive": "time as move_out; T6 (c): release from plain walk with the last wf in bucket W3 (nearest of wf 0/4/8/12)",
+     "cells": [
+      {
+       "n": 0,
+       "mode": "c",
+       "bucket": "W3",
+       "pid": "2707e01e76a1",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "mode": "c",
+       "bucket": "W3",
+       "pid": "4d1504c8dc95",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "mode": "c",
+       "bucket": "W3",
+       "pid": "73545a5cae7c",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "mode": "c",
+       "bucket": "W3",
+       "pid": "9e6123fbed57",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "mode": "c",
+       "bucket": "W3",
+       "pid": "b01200dedb0e",
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "mode": "c",
+       "bucket": "W3",
+       "pid": "8a6b1652c3b2",
+       "in_export": true
+      },
+      {
+       "n": 6,
+       "mode": "c",
+       "bucket": "W3",
+       "pid": "384fe1213401",
+       "in_export": true
+      },
+      {
+       "n": 7,
+       "mode": "c",
+       "bucket": "W3",
+       "pid": "d72c80f1cf4e",
+       "in_export": true
+      },
+      {
+       "n": 8,
+       "mode": "c",
+       "bucket": "W3",
+       "pid": "61a96e9078fb",
+       "in_export": true
+      }
+     ]
+    },
+    "back": {
+     "fps": 24.0,
+     "loop": false,
+     "drive": "time as move_out; T6 (c): release from plain walk with the last wf in bucket W3 (nearest of wf 0/4/8/12)",
+     "cells": [
+      {
+       "n": 0,
+       "mode": "c",
+       "bucket": "W3",
+       "pid": "d5847ff43f2e",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "mode": "c",
+       "bucket": "W3",
+       "pid": "43f8b26c96f4",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "mode": "c",
+       "bucket": "W3",
+       "pid": "7bc6125e4b11",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "mode": "c",
+       "bucket": "W3",
+       "pid": "56dddf5b509d",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "mode": "c",
+       "bucket": "W3",
+       "pid": "b8eb7c1cc1b4",
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "mode": "c",
+       "bucket": "W3",
+       "pid": "2d85f01754d4",
+       "in_export": true
+      },
+      {
+       "n": 6,
+       "mode": "c",
+       "bucket": "W3",
+       "pid": "e07a74855e57",
+       "in_export": true
+      },
+      {
+       "n": 7,
+       "mode": "c",
+       "bucket": "W3",
+       "pid": "6bd5c9b5b1c9",
+       "in_export": true
+      },
+      {
+       "n": 8,
+       "mode": "c",
+       "bucket": "W3",
+       "pid": "4641bc772a00",
+       "in_export": true
+      }
+     ]
+    }
+   },
+   "move_out_w4": {
+    "front": {
+     "fps": 24.0,
+     "loop": false,
+     "drive": "time as move_out; T6 (c): release from plain walk with the last wf in bucket W4 (nearest of wf 0/4/8/12)",
+     "cells": [
+      {
+       "n": 0,
+       "mode": "c",
+       "bucket": "W4",
+       "pid": "b53e96f87fdc",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "mode": "c",
+       "bucket": "W4",
+       "pid": "11d86440131a",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "mode": "c",
+       "bucket": "W4",
+       "pid": "df458f6a16b1",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "mode": "c",
+       "bucket": "W4",
+       "pid": "3c1dcd3ec13c",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "mode": "c",
+       "bucket": "W4",
+       "pid": "f9eb243a6d9a",
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "mode": "c",
+       "bucket": "W4",
+       "pid": "bd2e42301ac6",
+       "in_export": true
+      },
+      {
+       "n": 6,
+       "mode": "c",
+       "bucket": "W4",
+       "pid": "5581c5eba24c",
+       "in_export": true
+      },
+      {
+       "n": 7,
+       "mode": "c",
+       "bucket": "W4",
+       "pid": "0dfdda6e750f",
+       "in_export": true
+      },
+      {
+       "n": 8,
+       "mode": "c",
+       "bucket": "W4",
+       "pid": "18f3b4f5bc65",
+       "in_export": true
+      }
+     ]
+    },
+    "side": {
+     "fps": 24.0,
+     "loop": false,
+     "drive": "time as move_out; T6 (c): release from plain walk with the last wf in bucket W4 (nearest of wf 0/4/8/12)",
+     "cells": [
+      {
+       "n": 0,
+       "mode": "c",
+       "bucket": "W4",
+       "pid": "9557a1a3f0f7",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "mode": "c",
+       "bucket": "W4",
+       "pid": "ee9a2f8396a6",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "mode": "c",
+       "bucket": "W4",
+       "pid": "73545a5cae7c",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "mode": "c",
+       "bucket": "W4",
+       "pid": "9e6123fbed57",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "mode": "c",
+       "bucket": "W4",
+       "pid": "b01200dedb0e",
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "mode": "c",
+       "bucket": "W4",
+       "pid": "8a6b1652c3b2",
+       "in_export": true
+      },
+      {
+       "n": 6,
+       "mode": "c",
+       "bucket": "W4",
+       "pid": "384fe1213401",
+       "in_export": true
+      },
+      {
+       "n": 7,
+       "mode": "c",
+       "bucket": "W4",
+       "pid": "d72c80f1cf4e",
+       "in_export": true
+      },
+      {
+       "n": 8,
+       "mode": "c",
+       "bucket": "W4",
+       "pid": "61a96e9078fb",
+       "in_export": true
+      }
+     ]
+    },
+    "back": {
+     "fps": 24.0,
+     "loop": false,
+     "drive": "time as move_out; T6 (c): release from plain walk with the last wf in bucket W4 (nearest of wf 0/4/8/12)",
+     "cells": [
+      {
+       "n": 0,
+       "mode": "c",
+       "bucket": "W4",
+       "pid": "abbac3a65a15",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "mode": "c",
+       "bucket": "W4",
+       "pid": "7a54018a6e53",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "mode": "c",
+       "bucket": "W4",
+       "pid": "7bc6125e4b11",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "mode": "c",
+       "bucket": "W4",
+       "pid": "56dddf5b509d",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "mode": "c",
+       "bucket": "W4",
+       "pid": "b8eb7c1cc1b4",
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "mode": "c",
+       "bucket": "W4",
+       "pid": "2d85f01754d4",
+       "in_export": true
+      },
+      {
+       "n": 6,
+       "mode": "c",
+       "bucket": "W4",
+       "pid": "e07a74855e57",
+       "in_export": true
+      },
+      {
+       "n": 7,
+       "mode": "c",
+       "bucket": "W4",
+       "pid": "6bd5c9b5b1c9",
+       "in_export": true
+      },
+      {
+       "n": 8,
+       "mode": "c",
+       "bucket": "W4",
+       "pid": "4641bc772a00",
+       "in_export": true
+      }
+     ]
+    }
+   },
+   "look_s_cam": {
+    "side": {
+     "fps": 28.8,
+     "loop": true,
+     "drive": "distance, the SAME wf as move; shown on k_LA .. k_turn - 1 (delta LA)",
+     "cells": [
+      {
+       "wf": 0,
+       "variant": "LA-S-cam",
+       "pid": "412e958fec8d",
+       "in_export": true
+      },
+      {
+       "wf": 1,
+       "variant": "LA-S-cam",
+       "pid": "92131b31ec9e",
+       "in_export": true
+      },
+      {
+       "wf": 2,
+       "variant": "LA-S-cam",
+       "pid": "16533302d893",
+       "in_export": true
+      },
+      {
+       "wf": 3,
+       "variant": "LA-S-cam",
+       "pid": "86c1f105046f",
+       "in_export": true
+      },
+      {
+       "wf": 4,
+       "variant": "LA-S-cam",
+       "pid": "e280bc516bdd",
+       "in_export": true
+      },
+      {
+       "wf": 5,
+       "variant": "LA-S-cam",
+       "pid": "504f83fbd340",
+       "in_export": true
+      },
+      {
+       "wf": 6,
+       "variant": "LA-S-cam",
+       "pid": "575afdfdae72",
+       "in_export": true
+      },
+      {
+       "wf": 7,
+       "variant": "LA-S-cam",
+       "pid": "aa52264315b7",
+       "in_export": true
+      },
+      {
+       "wf": 8,
+       "variant": "LA-S-cam",
+       "pid": "b6f854b3d0fe",
+       "in_export": true
+      },
+      {
+       "wf": 9,
+       "variant": "LA-S-cam",
+       "pid": "88cae714c39f",
+       "in_export": true
+      },
+      {
+       "wf": 10,
+       "variant": "LA-S-cam",
+       "pid": "75d7f952bcf1",
+       "in_export": true
+      },
+      {
+       "wf": 11,
+       "variant": "LA-S-cam",
+       "pid": "8d4424186cc7",
+       "in_export": true
+      },
+      {
+       "wf": 12,
+       "variant": "LA-S-cam",
+       "pid": "b454e50c7848",
+       "in_export": true
+      },
+      {
+       "wf": 13,
+       "variant": "LA-S-cam",
+       "pid": "f43292aa2012",
+       "in_export": true
+      },
+      {
+       "wf": 14,
+       "variant": "LA-S-cam",
+       "pid": "9dc6fbf69f85",
+       "in_export": true
+      },
+      {
+       "wf": 15,
+       "variant": "LA-S-cam",
+       "pid": "1ea95c617f3a",
+       "in_export": true
+      }
+     ]
+    }
+   },
+   "look_s_up": {
+    "side": {
+     "fps": 28.8,
+     "loop": true,
+     "drive": "distance, the SAME wf as move; shown on k_LA .. k_turn - 1 (delta LA)",
+     "cells": [
+      {
+       "wf": 0,
+       "variant": "LA-S-up",
+       "pid": "289932871ce6",
+       "in_export": true
+      },
+      {
+       "wf": 1,
+       "variant": "LA-S-up",
+       "pid": "a131433d455e",
+       "in_export": true
+      },
+      {
+       "wf": 2,
+       "variant": "LA-S-up",
+       "pid": "ac8c159d0624",
+       "in_export": true
+      },
+      {
+       "wf": 3,
+       "variant": "LA-S-up",
+       "pid": "0c23fe733685",
+       "in_export": true
+      },
+      {
+       "wf": 4,
+       "variant": "LA-S-up",
+       "pid": "d84823b3480b",
+       "in_export": true
+      },
+      {
+       "wf": 5,
+       "variant": "LA-S-up",
+       "pid": "69b5c1b59dc7",
+       "in_export": true
+      },
+      {
+       "wf": 6,
+       "variant": "LA-S-up",
+       "pid": "7f72cd4fd147",
+       "in_export": true
+      },
+      {
+       "wf": 7,
+       "variant": "LA-S-up",
+       "pid": "29559b90adbd",
+       "in_export": true
+      },
+      {
+       "wf": 8,
+       "variant": "LA-S-up",
+       "pid": "19d2e33eeb89",
+       "in_export": true
+      },
+      {
+       "wf": 9,
+       "variant": "LA-S-up",
+       "pid": "c3492216f5ae",
+       "in_export": true
+      },
+      {
+       "wf": 10,
+       "variant": "LA-S-up",
+       "pid": "67372e8e8045",
+       "in_export": true
+      },
+      {
+       "wf": 11,
+       "variant": "LA-S-up",
+       "pid": "9233e649027f",
+       "in_export": true
+      },
+      {
+       "wf": 12,
+       "variant": "LA-S-up",
+       "pid": "91470706db51",
+       "in_export": true
+      },
+      {
+       "wf": 13,
+       "variant": "LA-S-up",
+       "pid": "ea98998cbd43",
+       "in_export": true
+      },
+      {
+       "wf": 14,
+       "variant": "LA-S-up",
+       "pid": "e96c3f531b55",
+       "in_export": true
+      },
+      {
+       "wf": 15,
+       "variant": "LA-S-up",
+       "pid": "cfb31bcc9e3a",
+       "in_export": true
+      }
+     ]
+    }
+   },
+   "look_f_l": {
+    "front": {
+     "fps": 28.8,
+     "loop": true,
+     "drive": "distance, the SAME wf as move; shown on k_LA .. k_turn - 1 (delta LA); LA-F-U plays look_f_r",
+     "cells": [
+      {
+       "wf": 0,
+       "variant": "LA-F-L",
+       "pid": "9ecf387fbc63",
+       "in_export": true
+      },
+      {
+       "wf": 1,
+       "variant": "LA-F-L",
+       "pid": "7cd2a9f4ecbd",
+       "in_export": true
+      },
+      {
+       "wf": 2,
+       "variant": "LA-F-L",
+       "pid": "d1d64c1715c1",
+       "in_export": true
+      },
+      {
+       "wf": 3,
+       "variant": "LA-F-L",
+       "pid": "e985e14ffaf6",
+       "in_export": true
+      },
+      {
+       "wf": 4,
+       "variant": "LA-F-L",
+       "pid": "b1bb7f2467b2",
+       "in_export": true
+      },
+      {
+       "wf": 5,
+       "variant": "LA-F-L",
+       "pid": "ae35fe8d94b5",
+       "in_export": true
+      },
+      {
+       "wf": 6,
+       "variant": "LA-F-L",
+       "pid": "b8bfc17b6ac4",
+       "in_export": true
+      },
+      {
+       "wf": 7,
+       "variant": "LA-F-L",
+       "pid": "95b813f94446",
+       "in_export": true
+      },
+      {
+       "wf": 8,
+       "variant": "LA-F-L",
+       "pid": "8fb3d955da7b",
+       "in_export": true
+      },
+      {
+       "wf": 9,
+       "variant": "LA-F-L",
+       "pid": "6472f1d3c8cc",
+       "in_export": true
+      },
+      {
+       "wf": 10,
+       "variant": "LA-F-L",
+       "pid": "ce0b9ea12749",
+       "in_export": true
+      },
+      {
+       "wf": 11,
+       "variant": "LA-F-L",
+       "pid": "3b5956f5bd31",
+       "in_export": true
+      },
+      {
+       "wf": 12,
+       "variant": "LA-F-L",
+       "pid": "0d8dbf9f9571",
+       "in_export": true
+      },
+      {
+       "wf": 13,
+       "variant": "LA-F-L",
+       "pid": "b43fc20b59b9",
+       "in_export": true
+      },
+      {
+       "wf": 14,
+       "variant": "LA-F-L",
+       "pid": "5cb745621a6a",
+       "in_export": true
+      },
+      {
+       "wf": 15,
+       "variant": "LA-F-L",
+       "pid": "3d61cf3a9a02",
+       "in_export": true
+      }
+     ]
+    }
+   },
+   "look_f_r": {
+    "front": {
+     "fps": 28.8,
+     "loop": true,
+     "drive": "distance, the SAME wf as move; shown on k_LA .. k_turn - 1 (delta LA); LA-F-U plays look_f_r",
+     "cells": [
+      {
+       "wf": 0,
+       "variant": "LA-F-R",
+       "pid": "eb4d380f2fbc",
+       "in_export": true
+      },
+      {
+       "wf": 1,
+       "variant": "LA-F-R",
+       "pid": "100062e49abd",
+       "in_export": true
+      },
+      {
+       "wf": 2,
+       "variant": "LA-F-R",
+       "pid": "b82d77884901",
+       "in_export": true
+      },
+      {
+       "wf": 3,
+       "variant": "LA-F-R",
+       "pid": "0ca8552655e0",
+       "in_export": true
+      },
+      {
+       "wf": 4,
+       "variant": "LA-F-R",
+       "pid": "602748bc7618",
+       "in_export": true
+      },
+      {
+       "wf": 5,
+       "variant": "LA-F-R",
+       "pid": "01491f41007f",
+       "in_export": true
+      },
+      {
+       "wf": 6,
+       "variant": "LA-F-R",
+       "pid": "707855b4a08a",
+       "in_export": true
+      },
+      {
+       "wf": 7,
+       "variant": "LA-F-R",
+       "pid": "c7c3e62cf438",
+       "in_export": true
+      },
+      {
+       "wf": 8,
+       "variant": "LA-F-R",
+       "pid": "6cf1951db076",
+       "in_export": true
+      },
+      {
+       "wf": 9,
+       "variant": "LA-F-R",
+       "pid": "afc1251ae4cf",
+       "in_export": true
+      },
+      {
+       "wf": 10,
+       "variant": "LA-F-R",
+       "pid": "93117abc52bb",
+       "in_export": true
+      },
+      {
+       "wf": 11,
+       "variant": "LA-F-R",
+       "pid": "afb5091f3d2b",
+       "in_export": true
+      },
+      {
+       "wf": 12,
+       "variant": "LA-F-R",
+       "pid": "0b18242b4c88",
+       "in_export": true
+      },
+      {
+       "wf": 13,
+       "variant": "LA-F-R",
+       "pid": "e04063344017",
+       "in_export": true
+      },
+      {
+       "wf": 14,
+       "variant": "LA-F-R",
+       "pid": "e03ba13587a6",
+       "in_export": true
+      },
+      {
+       "wf": 15,
+       "variant": "LA-F-R",
+       "pid": "2fd2204fa5b3",
+       "in_export": true
+      }
+     ]
+    }
+   },
+   "look_b_l": {
+    "back": {
+     "fps": 28.8,
+     "loop": true,
+     "drive": "distance, the SAME wf as move (delta LA)",
+     "cells": [
+      {
+       "wf": 0,
+       "variant": "LA-B-L",
+       "pid": "8cdacca89e07",
+       "in_export": true
+      },
+      {
+       "wf": 1,
+       "variant": "LA-B-L",
+       "pid": "2be427f05827",
+       "in_export": true
+      },
+      {
+       "wf": 2,
+       "variant": "LA-B-L",
+       "pid": "50e87bad13b2",
+       "in_export": true
+      },
+      {
+       "wf": 3,
+       "variant": "LA-B-L",
+       "pid": "fcc0917ee80c",
+       "in_export": true
+      },
+      {
+       "wf": 4,
+       "variant": "LA-B-L",
+       "pid": "887e1c3f5453",
+       "in_export": true
+      },
+      {
+       "wf": 5,
+       "variant": "LA-B-L",
+       "pid": "deaefe750c25",
+       "in_export": true
+      },
+      {
+       "wf": 6,
+       "variant": "LA-B-L",
+       "pid": "cf5981f43e50",
+       "in_export": true
+      },
+      {
+       "wf": 7,
+       "variant": "LA-B-L",
+       "pid": "1e7b5ef98e80",
+       "in_export": true
+      },
+      {
+       "wf": 8,
+       "variant": "LA-B-L",
+       "pid": "d640476e0a31",
+       "in_export": true
+      },
+      {
+       "wf": 9,
+       "variant": "LA-B-L",
+       "pid": "f87caf55d3c6",
+       "in_export": true
+      },
+      {
+       "wf": 10,
+       "variant": "LA-B-L",
+       "pid": "c7f35f339098",
+       "in_export": true
+      },
+      {
+       "wf": 11,
+       "variant": "LA-B-L",
+       "pid": "73b5a7abac77",
+       "in_export": true
+      },
+      {
+       "wf": 12,
+       "variant": "LA-B-L",
+       "pid": "b36ba6c911d3",
+       "in_export": true
+      },
+      {
+       "wf": 13,
+       "variant": "LA-B-L",
+       "pid": "58e95a08b61c",
+       "in_export": true
+      },
+      {
+       "wf": 14,
+       "variant": "LA-B-L",
+       "pid": "bf13767594d8",
+       "in_export": true
+      },
+      {
+       "wf": 15,
+       "variant": "LA-B-L",
+       "pid": "93eb5eaefa81",
+       "in_export": true
+      }
+     ]
+    }
+   },
+   "look_b_r": {
+    "back": {
+     "fps": 28.8,
+     "loop": true,
+     "drive": "distance, the SAME wf as move (delta LA)",
+     "cells": [
+      {
+       "wf": 0,
+       "variant": "LA-B-R",
+       "pid": "436b3660b7bb",
+       "in_export": true
+      },
+      {
+       "wf": 1,
+       "variant": "LA-B-R",
+       "pid": "43f92f95bd46",
+       "in_export": true
+      },
+      {
+       "wf": 2,
+       "variant": "LA-B-R",
+       "pid": "8eb77e892553",
+       "in_export": true
+      },
+      {
+       "wf": 3,
+       "variant": "LA-B-R",
+       "pid": "4540bc17529d",
+       "in_export": true
+      },
+      {
+       "wf": 4,
+       "variant": "LA-B-R",
+       "pid": "1ac7f0431136",
+       "in_export": true
+      },
+      {
+       "wf": 5,
+       "variant": "LA-B-R",
+       "pid": "fe1d52d71e53",
+       "in_export": true
+      },
+      {
+       "wf": 6,
+       "variant": "LA-B-R",
+       "pid": "8dbd8100582c",
+       "in_export": true
+      },
+      {
+       "wf": 7,
+       "variant": "LA-B-R",
+       "pid": "ebfe63c0e65f",
+       "in_export": true
+      },
+      {
+       "wf": 8,
+       "variant": "LA-B-R",
+       "pid": "a4d0f6f1c616",
+       "in_export": true
+      },
+      {
+       "wf": 9,
+       "variant": "LA-B-R",
+       "pid": "e43c09b15350",
+       "in_export": true
+      },
+      {
+       "wf": 10,
+       "variant": "LA-B-R",
+       "pid": "f7806667894d",
+       "in_export": true
+      },
+      {
+       "wf": 11,
+       "variant": "LA-B-R",
+       "pid": "238945737341",
+       "in_export": true
+      },
+      {
+       "wf": 12,
+       "variant": "LA-B-R",
+       "pid": "25b02e44733a",
+       "in_export": true
+      },
+      {
+       "wf": 13,
+       "variant": "LA-B-R",
+       "pid": "b5be063e6114",
+       "in_export": true
+      },
+      {
+       "wf": 14,
+       "variant": "LA-B-R",
+       "pid": "162756c544f9",
+       "in_export": true
+      },
+      {
+       "wf": 15,
+       "variant": "LA-B-R",
+       "pid": "e6b1144dcdb9",
+       "in_export": true
+      }
+     ]
+    }
+   },
+   "celebrate": {
+    "front": {
+     "fps": 24.0,
+     "loop": false,
+     "drive": "time: n = floor(24 t), t from the cash-out frame; ONE clip for every facing (RG-C5), never mirrored by facing; cells carry their own view (f7 is pre-mirrored)",
+     "cells": [
+      {
+       "n": 0,
+       "view": "F",
+       "flip": false,
+       "pid": "7eb59a29cb05",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "view": "F",
+       "flip": false,
+       "pid": "4ffd42bb6cd8",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "view": "F",
+       "flip": false,
+       "pid": "e3985d36490c",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "view": "S",
+       "flip": false,
+       "pid": "9088eea566c6",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "view": "S",
+       "flip": false,
+       "pid": "9088eea566c6",
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "view": "B",
+       "flip": false,
+       "pid": "771902c8387c",
+       "in_export": true
+      },
+      {
+       "n": 6,
+       "view": "B",
+       "flip": false,
+       "pid": "2669a502ff6f",
+       "in_export": true
+      },
+      {
+       "n": 7,
+       "view": "S",
+       "flip": true,
+       "pid": "fefa990d21e1",
+       "in_export": true
+      },
+      {
+       "n": 8,
+       "view": "F",
+       "flip": false,
+       "pid": "4956d13c9bd5",
+       "in_export": true
+      },
+      {
+       "n": 9,
+       "view": "F",
+       "flip": false,
+       "pid": "154892ff8187",
+       "in_export": true
+      },
+      {
+       "n": 10,
+       "view": "F",
+       "flip": false,
+       "pid": "cb7e7ec1ac45",
+       "in_export": true
+      },
+      {
+       "n": 11,
+       "view": "F",
+       "flip": false,
+       "pid": "dadcd29a9676",
+       "in_export": true
+      },
+      {
+       "n": 12,
+       "view": "F",
+       "flip": false,
+       "pid": "4e7dc6a95311",
+       "in_export": true
+      },
+      {
+       "n": 13,
+       "view": "F",
+       "flip": false,
+       "pid": "ba597cf0acc6",
+       "in_export": true
+      },
+      {
+       "n": 14,
+       "view": "F",
+       "flip": false,
+       "pid": "0496e9b0cb39",
+       "in_export": true
+      },
+      {
+       "n": 15,
+       "view": "F",
+       "flip": false,
+       "pid": "b6a1d7a46a3c",
+       "in_export": true
+      },
+      {
+       "n": 16,
+       "view": "F",
+       "flip": false,
+       "pid": "5603d8b51b41",
+       "in_export": true
+      },
+      {
+       "n": 17,
+       "view": "F",
+       "flip": false,
+       "pid": "a8280fce63d7",
+       "in_export": true
+      },
+      {
+       "n": 18,
+       "view": "F",
+       "flip": false,
+       "pid": "c16c16246160",
+       "in_export": true
+      },
+      {
+       "n": 19,
+       "view": "F",
+       "flip": false,
+       "pid": "517fbe533ce5",
+       "in_export": true
+      },
+      {
+       "n": 20,
+       "view": "F",
+       "flip": false,
+       "pid": "93126ee15e64",
+       "in_export": true
+      },
+      {
+       "n": 21,
+       "view": "F",
+       "flip": false,
+       "pid": "a79709b07a23",
+       "in_export": true
+      },
+      {
+       "n": 22,
+       "view": "F",
+       "flip": false,
+       "pid": "6b60c74bae6e",
+       "in_export": true
+      },
+      {
+       "n": 23,
+       "view": "F",
+       "flip": false,
+       "pid": "d54c067067fc",
+       "in_export": true
+      },
+      {
+       "n": 24,
+       "view": "F",
+       "flip": false,
+       "pid": "2c23386d6e3f",
+       "in_export": true
+      },
+      {
+       "n": 25,
+       "view": "F",
+       "flip": false,
+       "pid": "2c23386d6e3f",
+       "in_export": true
+      },
+      {
+       "n": 26,
+       "view": "F",
+       "flip": false,
+       "pid": "85886c3a3bf1",
+       "in_export": true
+      },
+      {
+       "n": 27,
+       "view": "F",
+       "flip": false,
+       "pid": "8c5bc419d242",
+       "in_export": true
+      },
+      {
+       "n": 28,
+       "view": "F",
+       "flip": false,
+       "pid": "ebfe0fe8e7a6",
+       "in_export": true
+      },
+      {
+       "n": 29,
+       "view": "F",
+       "flip": false,
+       "pid": "ff3106380e7e",
+       "in_export": true
+      }
+     ]
+    }
+   },
+   "idle_break_a": {
+    "front": {
+     "fps": 24.0,
+     "loop": false,
+     "drive": "time: n = floor(24 t), t from the first idle seam (idle f0) at or after 2600 + 4800 k ms parked; k even (and every break in the back view); then idle f0 (clock reset)",
+     "cells": [
+      {
+       "n": 0,
+       "pid": "9a4e57b7ef8d",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "pid": "9e9284752ecf",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "pid": "c0c6a96fc29d",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "pid": "d7ae5030d817",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "pid": "4e9ca4247101",
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "pid": "79cc07a260df",
+       "in_export": true
+      },
+      {
+       "n": 6,
+       "pid": "90157ae8fa5b",
+       "in_export": true
+      },
+      {
+       "n": 7,
+       "pid": "c9e2f4b166bf",
+       "in_export": true
+      },
+      {
+       "n": 8,
+       "pid": "21d6758d3d26",
+       "in_export": true
+      },
+      {
+       "n": 9,
+       "pid": "c561de96f804",
+       "in_export": true
+      },
+      {
+       "n": 10,
+       "pid": "fe8bcfa7d721",
+       "in_export": true
+      },
+      {
+       "n": 11,
+       "pid": "41d5b1ece373",
+       "in_export": true
+      },
+      {
+       "n": 12,
+       "pid": "08c3172896ff",
+       "in_export": true
+      },
+      {
+       "n": 13,
+       "pid": "608dd6494ae2",
+       "in_export": true
+      },
+      {
+       "n": 14,
+       "pid": "32ec6e2a0d68",
+       "in_export": true
+      },
+      {
+       "n": 15,
+       "pid": "3b890144dd7d",
+       "in_export": true
+      },
+      {
+       "n": 16,
+       "pid": "519ca9db3336",
+       "in_export": true
+      },
+      {
+       "n": 17,
+       "pid": "73c7acff8244",
+       "in_export": true
+      },
+      {
+       "n": 18,
+       "pid": "f6efe12debac",
+       "in_export": true
+      },
+      {
+       "n": 19,
+       "pid": "45c11e55b807",
+       "in_export": true
+      },
+      {
+       "n": 20,
+       "pid": "fe152d8cfc84",
+       "in_export": true
+      },
+      {
+       "n": 21,
+       "pid": "1a60ce504f2e",
+       "in_export": true
+      },
+      {
+       "n": 22,
+       "pid": "f0395a4e2c90",
+       "in_export": true
+      },
+      {
+       "n": 23,
+       "pid": "521b7e2acc4e",
+       "in_export": true
+      },
+      {
+       "n": 24,
+       "pid": "149cb9cb040b",
+       "in_export": true
+      },
+      {
+       "n": 25,
+       "pid": "aa0bdf171a90",
+       "in_export": true
+      },
+      {
+       "n": 26,
+       "pid": "bafa67504376",
+       "in_export": true
+      },
+      {
+       "n": 27,
+       "pid": "598e0446f368",
+       "in_export": true
+      },
+      {
+       "n": 28,
+       "pid": "d3cc0df64e39",
+       "in_export": true
+      },
+      {
+       "n": 29,
+       "pid": "007179f99e13",
+       "in_export": true
+      }
+     ]
+    },
+    "side": {
+     "fps": 24.0,
+     "loop": false,
+     "drive": "time: n = floor(24 t), t from the first idle seam (idle f0) at or after 2600 + 4800 k ms parked; k even (and every break in the back view); then idle f0 (clock reset)",
+     "cells": [
+      {
+       "n": 0,
+       "pid": "7a145d5fc716",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "pid": "b9d1137223de",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "pid": "abe832f1b3c3",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "pid": "994afa4d5336",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "pid": "363896b9a9b7",
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "pid": "69318f525b64",
+       "in_export": true
+      },
+      {
+       "n": 6,
+       "pid": "ff1cf1fa1a31",
+       "in_export": true
+      },
+      {
+       "n": 7,
+       "pid": "ffcf5b44eb7d",
+       "in_export": true
+      },
+      {
+       "n": 8,
+       "pid": "5b13ba56906f",
+       "in_export": true
+      },
+      {
+       "n": 9,
+       "pid": "41ba1f2600d6",
+       "in_export": true
+      },
+      {
+       "n": 10,
+       "pid": "41ba1f2600d6",
+       "in_export": true
+      },
+      {
+       "n": 11,
+       "pid": "41ba1f2600d6",
+       "in_export": true
+      },
+      {
+       "n": 12,
+       "pid": "41ba1f2600d6",
+       "in_export": true
+      },
+      {
+       "n": 13,
+       "pid": "e67c67e17bee",
+       "in_export": true
+      },
+      {
+       "n": 14,
+       "pid": "c9969d83d085",
+       "in_export": true
+      },
+      {
+       "n": 15,
+       "pid": "c6b68f876f3b",
+       "in_export": true
+      },
+      {
+       "n": 16,
+       "pid": "2d40a3b86570",
+       "in_export": true
+      },
+      {
+       "n": 17,
+       "pid": "eb8468beb7f9",
+       "in_export": true
+      },
+      {
+       "n": 18,
+       "pid": "6283bcf74afc",
+       "in_export": true
+      },
+      {
+       "n": 19,
+       "pid": "af616989e980",
+       "in_export": true
+      },
+      {
+       "n": 20,
+       "pid": "5cec75bfe313",
+       "in_export": true
+      },
+      {
+       "n": 21,
+       "pid": "5cec75bfe313",
+       "in_export": true
+      },
+      {
+       "n": 22,
+       "pid": "5cec75bfe313",
+       "in_export": true
+      },
+      {
+       "n": 23,
+       "pid": "5cec75bfe313",
+       "in_export": true
+      },
+      {
+       "n": 24,
+       "pid": "e502650dda69",
+       "in_export": true
+      },
+      {
+       "n": 25,
+       "pid": "ff7cc2ec2520",
+       "in_export": true
+      },
+      {
+       "n": 26,
+       "pid": "c92f32b3e062",
+       "in_export": true
+      },
+      {
+       "n": 27,
+       "pid": "0293ee0b65ba",
+       "in_export": true
+      },
+      {
+       "n": 28,
+       "pid": "397dc6060e65",
+       "in_export": true
+      },
+      {
+       "n": 29,
+       "pid": "79d1c890de35",
+       "in_export": true
+      }
+     ]
+    },
+    "back": {
+     "fps": 24.0,
+     "loop": false,
+     "drive": "time: n = floor(24 t), t from the first idle seam (idle f0) at or after 2600 + 4800 k ms parked; k even (and every break in the back view); then idle f0 (clock reset)",
+     "cells": [
+      {
+       "n": 0,
+       "pid": "fb545ac7b7d4",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "pid": "5fb0faabd980",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "pid": "ac37f5d66b47",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "pid": "08dcb9f2f303",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "pid": "ed5c5a62a5cc",
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "pid": "4d761739e48d",
+       "in_export": true
+      },
+      {
+       "n": 6,
+       "pid": "da936ed01163",
+       "in_export": true
+      },
+      {
+       "n": 7,
+       "pid": "bbbb0e778c18",
+       "in_export": true
+      },
+      {
+       "n": 8,
+       "pid": "e0d268b2afaf",
+       "in_export": true
+      },
+      {
+       "n": 9,
+       "pid": "19012b131dac",
+       "in_export": true
+      },
+      {
+       "n": 10,
+       "pid": "19012b131dac",
+       "in_export": true
+      },
+      {
+       "n": 11,
+       "pid": "19012b131dac",
+       "in_export": true
+      },
+      {
+       "n": 12,
+       "pid": "19012b131dac",
+       "in_export": true
+      },
+      {
+       "n": 13,
+       "pid": "1f5572608761",
+       "in_export": true
+      },
+      {
+       "n": 14,
+       "pid": "b58859c13bad",
+       "in_export": true
+      },
+      {
+       "n": 15,
+       "pid": "f042526ea9a2",
+       "in_export": true
+      },
+      {
+       "n": 16,
+       "pid": "b2ad3c514a8d",
+       "in_export": true
+      },
+      {
+       "n": 17,
+       "pid": "41db7d8d6945",
+       "in_export": true
+      },
+      {
+       "n": 18,
+       "pid": "0973b7bb728d",
+       "in_export": true
+      },
+      {
+       "n": 19,
+       "pid": "8299fd5a767b",
+       "in_export": true
+      },
+      {
+       "n": 20,
+       "pid": "4e49c2864848",
+       "in_export": true
+      },
+      {
+       "n": 21,
+       "pid": "4e49c2864848",
+       "in_export": true
+      },
+      {
+       "n": 22,
+       "pid": "4e49c2864848",
+       "in_export": true
+      },
+      {
+       "n": 23,
+       "pid": "4e49c2864848",
+       "in_export": true
+      },
+      {
+       "n": 24,
+       "pid": "0be21bdcdecc",
+       "in_export": true
+      },
+      {
+       "n": 25,
+       "pid": "8ab16b938937",
+       "in_export": true
+      },
+      {
+       "n": 26,
+       "pid": "a24e00c687fd",
+       "in_export": true
+      },
+      {
+       "n": 27,
+       "pid": "bbd9d8597e88",
+       "in_export": true
+      },
+      {
+       "n": 28,
+       "pid": "09386f9d520c",
+       "in_export": true
+      },
+      {
+       "n": 29,
+       "pid": "95e12b79e84d",
+       "in_export": true
+      }
+     ]
+    }
+   },
+   "move_hit": {
+    "front": {
+     "fps": 28.8,
+     "loop": true,
+     "drive": "distance: the SAME wf as move, while a hit window runs and the thief walks; exit to move at the first frame with t - hitAt >= 972 ms and wf in {0, 8}",
+     "cells": [
+      {
+       "wf": 0,
+       "pid": "20554a2b90d4",
+       "in_export": true
+      },
+      {
+       "wf": 1,
+       "pid": "f727104fe27d",
+       "in_export": true
+      },
+      {
+       "wf": 2,
+       "pid": "ec0024886700",
+       "in_export": true
+      },
+      {
+       "wf": 3,
+       "pid": "486a7dc7bd72",
+       "in_export": true
+      },
+      {
+       "wf": 4,
+       "pid": "6bbed0fab230",
+       "in_export": true
+      },
+      {
+       "wf": 5,
+       "pid": "ae33de92104c",
+       "in_export": true
+      },
+      {
+       "wf": 6,
+       "pid": "689a474b1504",
+       "in_export": true
+      },
+      {
+       "wf": 7,
+       "pid": "ef4f7bafb494",
+       "in_export": true
+      },
+      {
+       "wf": 8,
+       "pid": "9d25117aa35a",
+       "in_export": true
+      },
+      {
+       "wf": 9,
+       "pid": "1e3235f39b0e",
+       "in_export": true
+      },
+      {
+       "wf": 10,
+       "pid": "c453eab436e4",
+       "in_export": true
+      },
+      {
+       "wf": 11,
+       "pid": "b035853d28c7",
+       "in_export": true
+      },
+      {
+       "wf": 12,
+       "pid": "a1888d3b3d65",
+       "in_export": true
+      },
+      {
+       "wf": 13,
+       "pid": "a6c1adf8dcc7",
+       "in_export": true
+      },
+      {
+       "wf": 14,
+       "pid": "ae77a32d7cde",
+       "in_export": true
+      },
+      {
+       "wf": 15,
+       "pid": "146ebeb0180c",
+       "in_export": true
+      }
+     ]
+    },
+    "side": {
+     "fps": 28.8,
+     "loop": true,
+     "drive": "distance: the SAME wf as move, while a hit window runs and the thief walks; exit to move at the first frame with t - hitAt >= 972 ms and wf in {0, 8}",
+     "cells": [
+      {
+       "wf": 0,
+       "pid": "c0b3058458d5",
+       "in_export": true
+      },
+      {
+       "wf": 1,
+       "pid": "e1a6b046e4ca",
+       "in_export": true
+      },
+      {
+       "wf": 2,
+       "pid": "574b3bf5daaf",
+       "in_export": true
+      },
+      {
+       "wf": 3,
+       "pid": "510a475af17e",
+       "in_export": true
+      },
+      {
+       "wf": 4,
+       "pid": "f5e9587c3875",
+       "in_export": true
+      },
+      {
+       "wf": 5,
+       "pid": "6b16e795db77",
+       "in_export": true
+      },
+      {
+       "wf": 6,
+       "pid": "3c126285f948",
+       "in_export": true
+      },
+      {
+       "wf": 7,
+       "pid": "d0218c6fe1f3",
+       "in_export": true
+      },
+      {
+       "wf": 8,
+       "pid": "a454957a2fb3",
+       "in_export": true
+      },
+      {
+       "wf": 9,
+       "pid": "76a835ce5037",
+       "in_export": true
+      },
+      {
+       "wf": 10,
+       "pid": "c8a22cd52173",
+       "in_export": true
+      },
+      {
+       "wf": 11,
+       "pid": "f427ce6ca1cb",
+       "in_export": true
+      },
+      {
+       "wf": 12,
+       "pid": "68d8ca0aff49",
+       "in_export": true
+      },
+      {
+       "wf": 13,
+       "pid": "1b81accd5a38",
+       "in_export": true
+      },
+      {
+       "wf": 14,
+       "pid": "76c4c9a5d78c",
+       "in_export": true
+      },
+      {
+       "wf": 15,
+       "pid": "481546ee2a28",
+       "in_export": true
+      }
+     ]
+    },
+    "back": {
+     "fps": 28.8,
+     "loop": true,
+     "drive": "distance: the SAME wf as move, while a hit window runs and the thief walks; exit to move at the first frame with t - hitAt >= 972 ms and wf in {0, 8}",
+     "cells": [
+      {
+       "wf": 0,
+       "pid": "b9a0350b613f",
+       "in_export": true
+      },
+      {
+       "wf": 1,
+       "pid": "221c6f4a6b45",
+       "in_export": true
+      },
+      {
+       "wf": 2,
+       "pid": "3173eb47d517",
+       "in_export": true
+      },
+      {
+       "wf": 3,
+       "pid": "9cf72575202a",
+       "in_export": true
+      },
+      {
+       "wf": 4,
+       "pid": "b534c653725f",
+       "in_export": true
+      },
+      {
+       "wf": 5,
+       "pid": "417dd8772ee1",
+       "in_export": true
+      },
+      {
+       "wf": 6,
+       "pid": "05b5a413b17b",
+       "in_export": true
+      },
+      {
+       "wf": 7,
+       "pid": "bfaeae3db4f5",
+       "in_export": true
+      },
+      {
+       "wf": 8,
+       "pid": "559ee6471f71",
+       "in_export": true
+      },
+      {
+       "wf": 9,
+       "pid": "09bbffd56572",
+       "in_export": true
+      },
+      {
+       "wf": 10,
+       "pid": "7067a92bf179",
+       "in_export": true
+      },
+      {
+       "wf": 11,
+       "pid": "eddf1d5ee66c",
+       "in_export": true
+      },
+      {
+       "wf": 12,
+       "pid": "4a28b5cfc04a",
+       "in_export": true
+      },
+      {
+       "wf": 13,
+       "pid": "592b4b653b92",
+       "in_export": true
+      },
+      {
+       "wf": 14,
+       "pid": "25c17e9763ed",
+       "in_export": true
+      },
+      {
+       "wf": 15,
+       "pid": "dba82f78379a",
+       "in_export": true
+      }
+     ]
+    }
+   },
+   "idle_break_b": {
+    "front": {
+     "fps": 24.0,
+     "loop": false,
+     "drive": "time: as idle_break_a, break index k odd (front / side only; the back plays A)",
+     "cells": [
+      {
+       "n": 0,
+       "pid": "9a4e57b7ef8d",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "pid": "1bea90b219a7",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "pid": "b3a259cd1ba5",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "pid": "ad51da8e9438",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "pid": "7fa20c3dd29f",
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "pid": "6181282e5f17",
+       "in_export": true
+      },
+      {
+       "n": 6,
+       "pid": "f8ff867416ba",
+       "in_export": true
+      },
+      {
+       "n": 7,
+       "pid": "a761e4f046be",
+       "in_export": true
+      },
+      {
+       "n": 8,
+       "pid": "ef9bd6893843",
+       "in_export": true
+      },
+      {
+       "n": 9,
+       "pid": "cb7a9d5d3847",
+       "in_export": true
+      },
+      {
+       "n": 10,
+       "pid": "a75782ac20f5",
+       "in_export": true
+      },
+      {
+       "n": 11,
+       "pid": "295b892eea0c",
+       "in_export": true
+      },
+      {
+       "n": 12,
+       "pid": "7aab1615ea7f",
+       "in_export": true
+      },
+      {
+       "n": 13,
+       "pid": "fcaed9d75593",
+       "in_export": true
+      },
+      {
+       "n": 14,
+       "pid": "b465b670b83f",
+       "in_export": true
+      },
+      {
+       "n": 15,
+       "pid": "979d57eb20c2",
+       "in_export": true
+      },
+      {
+       "n": 16,
+       "pid": "e72b9ae33cad",
+       "in_export": true
+      },
+      {
+       "n": 17,
+       "pid": "91bf4d266af5",
+       "in_export": true
+      },
+      {
+       "n": 18,
+       "pid": "59e3af5059bf",
+       "in_export": true
+      },
+      {
+       "n": 19,
+       "pid": "20897802ebbb",
+       "in_export": true
+      },
+      {
+       "n": 20,
+       "pid": "c2139c867632",
+       "in_export": true
+      },
+      {
+       "n": 21,
+       "pid": "5e55bdc7ce55",
+       "in_export": true
+      },
+      {
+       "n": 22,
+       "pid": "b24f043eeec0",
+       "in_export": true
+      },
+      {
+       "n": 23,
+       "pid": "8397069c0f96",
+       "in_export": true
+      },
+      {
+       "n": 24,
+       "pid": "29df5e059388",
+       "in_export": true
+      },
+      {
+       "n": 25,
+       "pid": "bdf3b06e3bf3",
+       "in_export": true
+      },
+      {
+       "n": 26,
+       "pid": "7b255f3fd6cd",
+       "in_export": true
+      },
+      {
+       "n": 27,
+       "pid": "66e3ab7e53cc",
+       "in_export": true
+      },
+      {
+       "n": 28,
+       "pid": "0f01d9064d82",
+       "in_export": true
+      },
+      {
+       "n": 29,
+       "pid": "eb92beb984f4",
+       "in_export": true
+      }
+     ]
+    },
+    "side": {
+     "fps": 24.0,
+     "loop": false,
+     "drive": "time: as idle_break_a, break index k odd (front / side only; the back plays A)",
+     "cells": [
+      {
+       "n": 0,
+       "pid": "7a145d5fc716",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "pid": "7f040f5ead2c",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "pid": "7dfb3e0b7cb5",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "pid": "3b0d879cb562",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "pid": "376c2c44268c",
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "pid": "5a1ffdeb295a",
+       "in_export": true
+      },
+      {
+       "n": 6,
+       "pid": "5f4df269593c",
+       "in_export": true
+      },
+      {
+       "n": 7,
+       "pid": "d4d0d9b70d2f",
+       "in_export": true
+      },
+      {
+       "n": 8,
+       "pid": "d1428dd569cc",
+       "in_export": true
+      },
+      {
+       "n": 9,
+       "pid": "bfbfbe932af0",
+       "in_export": true
+      },
+      {
+       "n": 10,
+       "pid": "b0b856dda481",
+       "in_export": true
+      },
+      {
+       "n": 11,
+       "pid": "9974db3f3183",
+       "in_export": true
+      },
+      {
+       "n": 12,
+       "pid": "1b5090ab47fc",
+       "in_export": true
+      },
+      {
+       "n": 13,
+       "pid": "683105553b3e",
+       "in_export": true
+      },
+      {
+       "n": 14,
+       "pid": "7ef2ef33d70b",
+       "in_export": true
+      },
+      {
+       "n": 15,
+       "pid": "0436989c7b52",
+       "in_export": true
+      },
+      {
+       "n": 16,
+       "pid": "0436989c7b52",
+       "in_export": true
+      },
+      {
+       "n": 17,
+       "pid": "1a9b071fe7f0",
+       "in_export": true
+      },
+      {
+       "n": 18,
+       "pid": "1a9b071fe7f0",
+       "in_export": true
+      },
+      {
+       "n": 19,
+       "pid": "0436989c7b52",
+       "in_export": true
+      },
+      {
+       "n": 20,
+       "pid": "0436989c7b52",
+       "in_export": true
+      },
+      {
+       "n": 21,
+       "pid": "0436989c7b52",
+       "in_export": true
+      },
+      {
+       "n": 22,
+       "pid": "0436989c7b52",
+       "in_export": true
+      },
+      {
+       "n": 23,
+       "pid": "d0c7e68b492e",
+       "in_export": true
+      },
+      {
+       "n": 24,
+       "pid": "685e7290acbf",
+       "in_export": true
+      },
+      {
+       "n": 25,
+       "pid": "b87af1b57cad",
+       "in_export": true
+      },
+      {
+       "n": 26,
+       "pid": "ab96e605ec02",
+       "in_export": true
+      },
+      {
+       "n": 27,
+       "pid": "439521bd8d01",
+       "in_export": true
+      },
+      {
+       "n": 28,
+       "pid": "e9d0d7c442cc",
+       "in_export": true
+      },
+      {
+       "n": 29,
+       "pid": "2e9f5fd46c4e",
+       "in_export": true
+      }
+     ]
+    }
+   },
+   "move_in_from_b": {
+    "front": {
+     "fps": 60.0,
+     "loop": false,
+     "drive": "time: as move_in (13 cells at 60 fps from the input frame); used when the input lands on idle_break_b f5-f25",
+     "cells": [
+      {
+       "j": 0,
+       "n": 0,
+       "wf": 0,
+       "pid": "584178940bd5",
+       "in_export": true
+      },
+      {
+       "j": 1,
+       "n": 0,
+       "wf": 0,
+       "pid": "584178940bd5",
+       "in_export": true
+      },
+      {
+       "j": 2,
+       "n": 0,
+       "wf": 1,
+       "pid": "21a684b48f14",
+       "in_export": true
+      },
+      {
+       "j": 3,
+       "n": 1,
+       "wf": 1,
+       "pid": "7f0f71eabd9e",
+       "in_export": true
+      },
+      {
+       "j": 4,
+       "n": 1,
+       "wf": 2,
+       "pid": "297c0766a994",
+       "in_export": true
+      },
+      {
+       "j": 5,
+       "n": 2,
+       "wf": 2,
+       "pid": "7db73952c733",
+       "in_export": true
+      },
+      {
+       "j": 6,
+       "n": 2,
+       "wf": 3,
+       "pid": "5876801550f2",
+       "in_export": true
+      },
+      {
+       "j": 7,
+       "n": 2,
+       "wf": 3,
+       "pid": "5876801550f2",
+       "in_export": true
+      },
+      {
+       "j": 8,
+       "n": 3,
+       "wf": 4,
+       "pid": "c8493a3cee11",
+       "in_export": true
+      },
+      {
+       "j": 9,
+       "n": 3,
+       "wf": 4,
+       "pid": "c8493a3cee11",
+       "in_export": true
+      },
+      {
+       "j": 10,
+       "n": 4,
+       "wf": 5,
+       "pid": "c8883f767852",
+       "in_export": true
+      },
+      {
+       "j": 11,
+       "n": 4,
+       "wf": 5,
+       "pid": "c8883f767852",
+       "in_export": true
+      },
+      {
+       "j": 12,
+       "n": 4,
+       "wf": 6,
+       "pid": "4dbe4e35a81f",
+       "in_export": true
+      }
+     ]
+    },
+    "side": {
+     "fps": 60.0,
+     "loop": false,
+     "drive": "time: as move_in (13 cells at 60 fps from the input frame); used when the input lands on idle_break_b f5-f25",
+     "cells": [
+      {
+       "j": 0,
+       "n": 0,
+       "wf": 0,
+       "pid": "d254c6874c71",
+       "in_export": true
+      },
+      {
+       "j": 1,
+       "n": 0,
+       "wf": 0,
+       "pid": "d254c6874c71",
+       "in_export": true
+      },
+      {
+       "j": 2,
+       "n": 0,
+       "wf": 1,
+       "pid": "b58f4d3a6c10",
+       "in_export": true
+      },
+      {
+       "j": 3,
+       "n": 1,
+       "wf": 1,
+       "pid": "c973a0fd50f8",
+       "in_export": true
+      },
+      {
+       "j": 4,
+       "n": 1,
+       "wf": 2,
+       "pid": "9761df88cb7c",
+       "in_export": true
+      },
+      {
+       "j": 5,
+       "n": 2,
+       "wf": 2,
+       "pid": "46e0473e5ceb",
+       "in_export": true
+      },
+      {
+       "j": 6,
+       "n": 2,
+       "wf": 3,
+       "pid": "ad086f024782",
+       "in_export": true
+      },
+      {
+       "j": 7,
+       "n": 2,
+       "wf": 3,
+       "pid": "ad086f024782",
+       "in_export": true
+      },
+      {
+       "j": 8,
+       "n": 3,
+       "wf": 4,
+       "pid": "2af067155be4",
+       "in_export": true
+      },
+      {
+       "j": 9,
+       "n": 3,
+       "wf": 4,
+       "pid": "2af067155be4",
+       "in_export": true
+      },
+      {
+       "j": 10,
+       "n": 4,
+       "wf": 5,
+       "pid": "ff49b26b1724",
+       "in_export": true
+      },
+      {
+       "j": 11,
+       "n": 4,
+       "wf": 5,
+       "pid": "ff49b26b1724",
+       "in_export": true
+      },
+      {
+       "j": 12,
+       "n": 4,
+       "wf": 6,
+       "pid": "59e9223c0655",
+       "in_export": true
+      }
+     ]
+    }
+   },
+   "hit": {
+    "front": {
+     "fps": 24.0,
+     "loop": false,
+     "drive": "time: n = floor(24 t), t from play.hitAtMs; standing only; FRONT from any facing on the hit frame; f29 -> idle front f0, facing D, clock reset",
+     "cells": [
+      {
+       "n": 0,
+       "pid": "2c2fe9337dd2",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "pid": "b90a75c7ab3b",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "pid": "9b144d6a8f18",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "pid": "4ef8abe122ab",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "pid": "e3f19ea6942b",
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "pid": "fe6fc077c7b0",
+       "in_export": true
+      },
+      {
+       "n": 6,
+       "pid": "a94e814e655f",
+       "in_export": true
+      },
+      {
+       "n": 7,
+       "pid": "d9c39584102d",
+       "in_export": true
+      },
+      {
+       "n": 8,
+       "pid": "f9dfd2b3a9d5",
+       "in_export": true
+      },
+      {
+       "n": 9,
+       "pid": "c516c4055801",
+       "in_export": true
+      },
+      {
+       "n": 10,
+       "pid": "42ffaa5db778",
+       "in_export": true
+      },
+      {
+       "n": 11,
+       "pid": "ca2ae9ec2918",
+       "in_export": true
+      },
+      {
+       "n": 12,
+       "pid": "e60f1e1efec0",
+       "in_export": true
+      },
+      {
+       "n": 13,
+       "pid": "212dd21760bb",
+       "in_export": true
+      },
+      {
+       "n": 14,
+       "pid": "29743d735de0",
+       "in_export": true
+      },
+      {
+       "n": 15,
+       "pid": "39165e28a233",
+       "in_export": true
+      },
+      {
+       "n": 16,
+       "pid": "cc2a762e1fe1",
+       "in_export": true
+      },
+      {
+       "n": 17,
+       "pid": "201317892b11",
+       "in_export": true
+      },
+      {
+       "n": 18,
+       "pid": "18b7469ca1b1",
+       "in_export": true
+      },
+      {
+       "n": 19,
+       "pid": "be3075b538b1",
+       "in_export": true
+      },
+      {
+       "n": 20,
+       "pid": "0423aaaf5569",
+       "in_export": true
+      },
+      {
+       "n": 21,
+       "pid": "1a007b5c1ddc",
+       "in_export": true
+      },
+      {
+       "n": 22,
+       "pid": "c94fff56baea",
+       "in_export": true
+      },
+      {
+       "n": 23,
+       "pid": "7c4679fad037",
+       "in_export": true
+      },
+      {
+       "n": 24,
+       "pid": "4d6254f3ee11",
+       "in_export": true
+      },
+      {
+       "n": 25,
+       "pid": "d34d27ddfe00",
+       "in_export": true
+      },
+      {
+       "n": 26,
+       "pid": "46f30fb706d3",
+       "in_export": true
+      },
+      {
+       "n": 27,
+       "pid": "39ba50704e6d",
+       "in_export": true
+      },
+      {
+       "n": 28,
+       "pid": "097f2f75f00c",
+       "in_export": true
+      },
+      {
+       "n": 29,
+       "pid": "f44910ffc1de",
+       "in_export": true
+      }
+     ]
+    }
+   },
+   "caught": {
+    "front": {
+     "fps": 24.0,
+     "loop": false,
+     "optional": true,
+     "drive": "time: n = floor(24 t), t from play.caughtAtMs (the warden lunge stage start); last cell held until the round resets. OPTIONAL (proof lane PR-5)",
+     "cells": [
+      {
+       "n": 0,
+       "pid": "319b4ed4ed05",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "pid": "42576a1c885c",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "pid": "202a04fc4e61",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "pid": "22bdb3a2fe4c",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "pid": "076ff8cdfae4",
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "pid": "778307b42b59",
+       "in_export": true
+      },
+      {
+       "n": 6,
+       "pid": "590550ca1d6a",
+       "in_export": true
+      },
+      {
+       "n": 7,
+       "pid": "1c136f8d2425",
+       "in_export": true
+      },
+      {
+       "n": 8,
+       "pid": "e19634ad8cbf",
+       "in_export": true
+      },
+      {
+       "n": 9,
+       "pid": "2ee607d45132",
+       "in_export": true
+      },
+      {
+       "n": 10,
+       "pid": "3843ba8a0bd5",
+       "in_export": true
+      },
+      {
+       "n": 11,
+       "pid": "502699c4527c",
+       "in_export": true
+      }
+     ]
+    }
+   }
+  },
+  "cyan": {
+   "move": {
+    "front": {
+     "fps": 28.800000000000004,
+     "loop": true,
+     "drive": "distance: ff = floor(12 * frac(s / 1.5)), s = the ghost odometer from its move start (reset only at a move edge)",
+     "cells": [
+      {
+       "ff": 0,
+       "pid": "4b267e5c9051",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "ff": 1,
+       "pid": "90a630d3041b",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "ff": 2,
+       "pid": "a064021917ff",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "ff": 3,
+       "pid": "c411070dda6a",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "ff": 4,
+       "pid": "e00f45537d7c",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "ff": 5,
+       "pid": "b127ff1186a2",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "ff": 6,
+       "pid": "76e2c1eb14ee",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "ff": 7,
+       "pid": "bd6db33d63bc",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "ff": 8,
+       "pid": "b52f656beb1e",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "ff": 9,
+       "pid": "6c723ca4c935",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "ff": 10,
+       "pid": "f929b4ef306c",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "ff": 11,
+       "pid": "3aaec6ee8f9c",
+       "mouth": "mouth-smile",
+       "in_export": true
+      }
+     ]
+    },
+    "side": {
+     "fps": 28.800000000000004,
+     "loop": true,
+     "drive": "distance: ff = floor(12 * frac(s / 1.5)), s = the ghost odometer from its move start (reset only at a move edge)",
+     "cells": [
+      {
+       "ff": 0,
+       "pid": "11a983f37203",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "ff": 1,
+       "pid": "8764e0842ad0",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "ff": 2,
+       "pid": "3449bde83327",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "ff": 3,
+       "pid": "9017e416e080",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "ff": 4,
+       "pid": "dedb82dccb7a",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "ff": 5,
+       "pid": "fc11bc7fc190",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "ff": 6,
+       "pid": "962b92b7096f",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "ff": 7,
+       "pid": "1f0ebf41c9ea",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "ff": 8,
+       "pid": "e78cbca42908",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "ff": 9,
+       "pid": "77008ec01c40",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "ff": 10,
+       "pid": "a858f01db23e",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "ff": 11,
+       "pid": "db29c8a27cf2",
+       "mouth": "mouth-smile",
+       "in_export": true
+      }
+     ]
+    },
+    "back": {
+     "fps": 28.800000000000004,
+     "loop": true,
+     "drive": "distance: ff = floor(12 * frac(s / 1.5)), s = the ghost odometer from its move start (reset only at a move edge)",
+     "cells": [
+      {
+       "ff": 0,
+       "pid": "b7ec2912409a",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "ff": 1,
+       "pid": "d5616c6669b8",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "ff": 2,
+       "pid": "43daa3c4990f",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "ff": 3,
+       "pid": "7a73fbccaa85",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "ff": 4,
+       "pid": "e4bc611cdcb3",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "ff": 5,
+       "pid": "8ae750620e03",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "ff": 6,
+       "pid": "009b304a1e43",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "ff": 7,
+       "pid": "9d1c999f9a7c",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "ff": 8,
+       "pid": "87ad1fc1c8db",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "ff": 9,
+       "pid": "225e920e82be",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "ff": 10,
+       "pid": "dab4c15e7249",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "ff": 11,
+       "pid": "ef63a1ee8706",
+       "mouth": null,
+       "in_export": true
+      }
+     ]
+    }
+   },
+   "move_in": {
+    "front": {
+     "fps": 30.0,
+     "loop": false,
+     "drive": "time: n = floor(30 t), t from the input / release frame",
+     "cells": [
+      {
+       "n": 0,
+       "handoff_ff": 5,
+       "pid": "be4adbc52db5",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "handoff_ff": 5,
+       "pid": "434bd7b76a50",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "handoff_ff": 5,
+       "pid": "d8cb98331deb",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "handoff_ff": 5,
+       "pid": "a2d707ce0fde",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "handoff_ff": 5,
+       "pid": "84cf311dfd92",
+       "mouth": "mouth-smile",
+       "in_export": true
+      }
+     ]
+    },
+    "side": {
+     "fps": 30.0,
+     "loop": false,
+     "drive": "time: n = floor(30 t), t from the input / release frame",
+     "cells": [
+      {
+       "n": 0,
+       "handoff_ff": 5,
+       "pid": "84cd566b9b61",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "handoff_ff": 5,
+       "pid": "25e8b956b94a",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "handoff_ff": 5,
+       "pid": "ae6f18a2b422",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "handoff_ff": 5,
+       "pid": "b0a79d33b49f",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "handoff_ff": 5,
+       "pid": "2b6945d63d96",
+       "mouth": "mouth-smile",
+       "in_export": true
+      }
+     ]
+    },
+    "back": {
+     "fps": 30.0,
+     "loop": false,
+     "drive": "time: n = floor(30 t), t from the input / release frame",
+     "cells": [
+      {
+       "n": 0,
+       "handoff_ff": 5,
+       "pid": "c94a220d3f15",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "handoff_ff": 5,
+       "pid": "6898046e0165",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "handoff_ff": 5,
+       "pid": "28afd1c6f129",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "handoff_ff": 5,
+       "pid": "9c39d1848bd8",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "handoff_ff": 5,
+       "pid": "da009209c2c4",
+       "mouth": null,
+       "in_export": true
+      }
+     ]
+    }
+   },
+   "move_out": {
+    "front": {
+     "fps": 30.0,
+     "loop": false,
+     "drive": "time: n = floor(30 t), t from the stop frame; then idle f0 front (clock reset)",
+     "cells": [
+      {
+       "n": 0,
+       "pid": "131513d92f58",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "pid": "4fc0bd96d52b",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "pid": "aba1d6f2b49b",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "pid": "26baf56a4f56",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "pid": "851b6130ba0a",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "pid": "d88f1244d100",
+       "mouth": "mouth-smile",
+       "in_export": true
+      }
+     ]
+    },
+    "side": {
+     "fps": 30.0,
+     "loop": false,
+     "drive": "time: n = floor(30 t), t from the stop frame; then idle f0 front (clock reset)",
+     "cells": [
+      {
+       "n": 0,
+       "pid": "2ace686b51ee",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "pid": "04837bb8e1b2",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "pid": "6042822e8e91",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "pid": "a9a7cdd9dde6",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "pid": "a39b50af5ddc",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "pid": "e38464fa5ad7",
+       "mouth": "mouth-smile",
+       "in_export": true
+      }
+     ]
+    },
+    "back": {
+     "fps": 30.0,
+     "loop": false,
+     "drive": "time: n = floor(30 t), t from the stop frame; then idle f0 front (clock reset)",
+     "cells": [
+      {
+       "n": 0,
+       "pid": "437a868eaf3a",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "pid": "57f0574785af",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "pid": "27bf57cce2a2",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "pid": "35a03dd21077",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "pid": "a9e66f67061b",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "pid": "2aa458552c39",
+       "mouth": null,
+       "in_export": true
+      }
+     ]
+    }
+   },
+   "taunt": {
+    "front": {
+     "fps": 30.4,
+     "loop": false,
+     "drive": "time: n = floor(38 t / 1.25 s), t from the taunt frame; a junction swaps the view at the same n (T12)",
+     "cells": [
+      {
+       "n": 0,
+       "pid": "583ea810f397",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "pid": "e934cf82709d",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "pid": "05b6d2e93703",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "pid": "32a8cfeadd96",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "pid": "691b63df5f0d",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "pid": "6f87d7056859",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 6,
+       "pid": "668630eecda7",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 7,
+       "pid": "d15ca75c9b23",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 8,
+       "pid": "cc778869e26b",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 9,
+       "pid": "14b15359f9bf",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 10,
+       "pid": "f153546086be",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 11,
+       "pid": "9b622bda0d9d",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 12,
+       "pid": "9ed5bc6cfe22",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 13,
+       "pid": "bc1b86b61b80",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 14,
+       "pid": "e65e72fca34e",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 15,
+       "pid": "b4ad5da70075",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 16,
+       "pid": "52f3daba4b15",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 17,
+       "pid": "823c2db5c749",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 18,
+       "pid": "a7eef82258cb",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 19,
+       "pid": "5a2557dab932",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 20,
+       "pid": "a79f5764012a",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 21,
+       "pid": "9d5be2ae6de6",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 22,
+       "pid": "23a428b28ad6",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 23,
+       "pid": "d34a27a66588",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 24,
+       "pid": "f943ff44705c",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 25,
+       "pid": "e95e53186d69",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 26,
+       "pid": "af84835df91e",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 27,
+       "pid": "71956b917b99",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 28,
+       "pid": "25b0c5f7e295",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 29,
+       "pid": "dc394f2dab22",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 30,
+       "pid": "1f8ad4ae794a",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 31,
+       "pid": "8f31e19345d7",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 32,
+       "pid": "079f4fa7ff51",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 33,
+       "pid": "72acab94e1ca",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 34,
+       "pid": "6141de00818c",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 35,
+       "pid": "2f364859c75f",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 36,
+       "pid": "38b7818d99b7",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 37,
+       "pid": "a0fdc5f31527",
+       "mouth": "mouth-smile",
+       "in_export": true
+      }
+     ]
+    },
+    "side": {
+     "fps": 30.4,
+     "loop": false,
+     "drive": "time: n = floor(38 t / 1.25 s), t from the taunt frame; a junction swaps the view at the same n (T12)",
+     "cells": [
+      {
+       "n": 0,
+       "pid": "705312126584",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "pid": "a46c56072c35",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "pid": "e709960b7c02",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "pid": "a86606662253",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "pid": "63a3f7f69d4f",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "pid": "bed8b1c6ed05",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 6,
+       "pid": "9101cdf3fa89",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 7,
+       "pid": "477fb0a55ba4",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 8,
+       "pid": "77049bb817a4",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 9,
+       "pid": "8fc061d8502a",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 10,
+       "pid": "e66c5cf6b81e",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 11,
+       "pid": "253e35a3493a",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 12,
+       "pid": "a951d823b226",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 13,
+       "pid": "ef052459ae25",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 14,
+       "pid": "35ab8101a8e0",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 15,
+       "pid": "0e818c0d9697",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 16,
+       "pid": "ef737694520a",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 17,
+       "pid": "4893030a6311",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 18,
+       "pid": "679dcc797ab6",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 19,
+       "pid": "90b2488b72c4",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 20,
+       "pid": "2a06c037eb45",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 21,
+       "pid": "592358d96bc7",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 22,
+       "pid": "cd3c2b4e2c43",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 23,
+       "pid": "8e731e3c8954",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 24,
+       "pid": "b5db5a7a0c4e",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 25,
+       "pid": "3741a71a0b98",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 26,
+       "pid": "d872ab2237ec",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 27,
+       "pid": "5b35e165ce1e",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 28,
+       "pid": "8493962aaa9d",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 29,
+       "pid": "969a3c79f5a3",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 30,
+       "pid": "fae65b285d5d",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 31,
+       "pid": "5c181b21b164",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 32,
+       "pid": "ce711abb14b8",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 33,
+       "pid": "2f546e2c004b",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 34,
+       "pid": "76448b8d2acb",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 35,
+       "pid": "645bf3e24fea",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 36,
+       "pid": "1a3fe51365b1",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 37,
+       "pid": "f46f6471a029",
+       "mouth": "mouth-smile",
+       "in_export": true
+      }
+     ]
+    },
+    "back": {
+     "fps": 30.4,
+     "loop": false,
+     "drive": "time: n = floor(38 t / 1.25 s), t from the taunt frame; a junction swaps the view at the same n (T12)",
+     "cells": [
+      {
+       "n": 0,
+       "pid": "b7ec2912409a",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "pid": "f78c6c0c4dd1",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "pid": "d961b6c95717",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "pid": "fd3b391487bd",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "pid": "5a8e314bcb68",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "pid": "f3a512dfc6a3",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 6,
+       "pid": "df146fa81029",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 7,
+       "pid": "fdcdb125c9a3",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 8,
+       "pid": "f4c6a1895235",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 9,
+       "pid": "15aa3cafb230",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 10,
+       "pid": "f83d7871954b",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 11,
+       "pid": "0cfe6e8e0671",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 12,
+       "pid": "dbd3edb32829",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 13,
+       "pid": "d101d8e1d386",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 14,
+       "pid": "0a203d6e3963",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 15,
+       "pid": "f360eb68e051",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 16,
+       "pid": "e6ea39db2250",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 17,
+       "pid": "6f4f23254a5f",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 18,
+       "pid": "a00ceee17960",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 19,
+       "pid": "b9ad32759fc7",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 20,
+       "pid": "1e103eb956cf",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 21,
+       "pid": "cf592f803bad",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 22,
+       "pid": "4c703f735e83",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 23,
+       "pid": "b66110283f6f",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 24,
+       "pid": "aab134ad11b0",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 25,
+       "pid": "9412f471327b",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 26,
+       "pid": "090ae0178f53",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 27,
+       "pid": "8c6f3be0e51b",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 28,
+       "pid": "c10929288602",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 29,
+       "pid": "4c963bc04066",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 30,
+       "pid": "69883d6a1e80",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 31,
+       "pid": "9b5fe5c9e734",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 32,
+       "pid": "c31cf06803de",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 33,
+       "pid": "e23162003a2b",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 34,
+       "pid": "982f8205ef3c",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 35,
+       "pid": "c0f8d3246968",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 36,
+       "pid": "d6e82e9fff78",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 37,
+       "pid": "6a3ef168e959",
+       "mouth": null,
+       "in_export": true
+      }
+     ]
+    }
+   },
+   "turn_0172": {
+    "front": {
+     "fps": 30.0,
+     "loop": false,
+     "entry_phase": 0.172,
+     "drive": "time: n = floor(30 t), t from the turn frame (67 ms before the cell); variant by entry phase (T11 (c)): 0.172 / 0.506 / 0.839",
+     "cells": [
+      {
+       "n": 0,
+       "entry_phase": 0.172,
+       "pid": "394159217ab6",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "entry_phase": 0.172,
+       "pid": "589ea0b19c70",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "entry_phase": 0.172,
+       "pid": "8f8b31a135df",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "entry_phase": 0.172,
+       "pid": "b551a2aaafc5",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "entry_phase": 0.172,
+       "pid": "1b56f6a2faa0",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "entry_phase": 0.172,
+       "pid": "ef22fbb39867",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 6,
+       "entry_phase": 0.172,
+       "pid": "6671f9839dfb",
+       "mouth": "mouth-smile",
+       "in_export": true
+      }
+     ]
+    },
+    "side": {
+     "fps": 30.0,
+     "loop": false,
+     "entry_phase": 0.172,
+     "drive": "time: n = floor(30 t), t from the turn frame (67 ms before the cell); variant by entry phase (T11 (c)): 0.172 / 0.506 / 0.839",
+     "cells": [
+      {
+       "n": 0,
+       "entry_phase": 0.172,
+       "pid": "2e91988b58ef",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "entry_phase": 0.172,
+       "pid": "86baa4fed41c",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "entry_phase": 0.172,
+       "pid": "b2f9163cd14b",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "entry_phase": 0.172,
+       "pid": "c0e0e02ba75b",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "entry_phase": 0.172,
+       "pid": "44694252b920",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "entry_phase": 0.172,
+       "pid": "aa8a19f0767b",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 6,
+       "entry_phase": 0.172,
+       "pid": "669c7e8a6423",
+       "mouth": "mouth-smile",
+       "in_export": true
+      }
+     ]
+    },
+    "back": {
+     "fps": 30.0,
+     "loop": false,
+     "entry_phase": 0.172,
+     "drive": "time: n = floor(30 t), t from the turn frame (67 ms before the cell); variant by entry phase (T11 (c)): 0.172 / 0.506 / 0.839",
+     "cells": [
+      {
+       "n": 0,
+       "entry_phase": 0.172,
+       "pid": "b28ae01413d7",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "entry_phase": 0.172,
+       "pid": "2771bfb773ad",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "entry_phase": 0.172,
+       "pid": "69ac2ef4565b",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "entry_phase": 0.172,
+       "pid": "3eed1278c061",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "entry_phase": 0.172,
+       "pid": "28b24c90c3be",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "entry_phase": 0.172,
+       "pid": "8cbe2fd020ce",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 6,
+       "entry_phase": 0.172,
+       "pid": "fa8b63a4675e",
+       "mouth": null,
+       "in_export": true
+      }
+     ]
+    }
+   },
+   "turn_0506": {
+    "front": {
+     "fps": 30.0,
+     "loop": false,
+     "entry_phase": 0.506,
+     "drive": "time: n = floor(30 t), t from the turn frame (67 ms before the cell); variant by entry phase (T11 (c)): 0.172 / 0.506 / 0.839",
+     "cells": [
+      {
+       "n": 0,
+       "entry_phase": 0.506,
+       "pid": "a265034fd1b2",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "entry_phase": 0.506,
+       "pid": "50b2846eb915",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "entry_phase": 0.506,
+       "pid": "a2f640ac5e26",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "entry_phase": 0.506,
+       "pid": "8a214d719334",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "entry_phase": 0.506,
+       "pid": "4ad9e4c1cb21",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "entry_phase": 0.506,
+       "pid": "c5cba8320cc6",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 6,
+       "entry_phase": 0.506,
+       "pid": "29dc3a7288cd",
+       "mouth": "mouth-smile",
+       "in_export": true
+      }
+     ]
+    },
+    "side": {
+     "fps": 30.0,
+     "loop": false,
+     "entry_phase": 0.506,
+     "drive": "time: n = floor(30 t), t from the turn frame (67 ms before the cell); variant by entry phase (T11 (c)): 0.172 / 0.506 / 0.839",
+     "cells": [
+      {
+       "n": 0,
+       "entry_phase": 0.506,
+       "pid": "c046d39fa802",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "entry_phase": 0.506,
+       "pid": "eceda3126196",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "entry_phase": 0.506,
+       "pid": "5618febf9025",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "entry_phase": 0.506,
+       "pid": "0d40b392ed84",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "entry_phase": 0.506,
+       "pid": "59de7cc340b2",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "entry_phase": 0.506,
+       "pid": "202ff1354f2f",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 6,
+       "entry_phase": 0.506,
+       "pid": "2d8342e96d63",
+       "mouth": "mouth-smile",
+       "in_export": true
+      }
+     ]
+    },
+    "back": {
+     "fps": 30.0,
+     "loop": false,
+     "entry_phase": 0.506,
+     "drive": "time: n = floor(30 t), t from the turn frame (67 ms before the cell); variant by entry phase (T11 (c)): 0.172 / 0.506 / 0.839",
+     "cells": [
+      {
+       "n": 0,
+       "entry_phase": 0.506,
+       "pid": "010e2a747b40",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "entry_phase": 0.506,
+       "pid": "170477fb95b8",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "entry_phase": 0.506,
+       "pid": "cf0bf91063dc",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "entry_phase": 0.506,
+       "pid": "05052974bd1a",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "entry_phase": 0.506,
+       "pid": "a7fa39c76e74",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "entry_phase": 0.506,
+       "pid": "767d19930c21",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 6,
+       "entry_phase": 0.506,
+       "pid": "4b7ce6e11ef9",
+       "mouth": null,
+       "in_export": true
+      }
+     ]
+    }
+   },
+   "turn_0839": {
+    "front": {
+     "fps": 30.0,
+     "loop": false,
+     "entry_phase": 0.8394,
+     "drive": "time: n = floor(30 t), t from the turn frame (67 ms before the cell); variant by entry phase (T11 (c)): 0.172 / 0.506 / 0.839",
+     "cells": [
+      {
+       "n": 0,
+       "entry_phase": 0.8394,
+       "pid": "9774cb16f6e2",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "entry_phase": 0.8394,
+       "pid": "c751b7094618",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "entry_phase": 0.8394,
+       "pid": "e13d0940d89d",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "entry_phase": 0.8394,
+       "pid": "26f6b357510d",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "entry_phase": 0.8394,
+       "pid": "eccccd87aedd",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "entry_phase": 0.8394,
+       "pid": "91fb009cfa3f",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 6,
+       "entry_phase": 0.8394,
+       "pid": "510905cb02b4",
+       "mouth": "mouth-smile",
+       "in_export": true
+      }
+     ]
+    },
+    "side": {
+     "fps": 30.0,
+     "loop": false,
+     "entry_phase": 0.8394,
+     "drive": "time: n = floor(30 t), t from the turn frame (67 ms before the cell); variant by entry phase (T11 (c)): 0.172 / 0.506 / 0.839",
+     "cells": [
+      {
+       "n": 0,
+       "entry_phase": 0.8394,
+       "pid": "6019bc7dbaf5",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "entry_phase": 0.8394,
+       "pid": "d38f70c4a9b8",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "entry_phase": 0.8394,
+       "pid": "fd3e6de09a7d",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "entry_phase": 0.8394,
+       "pid": "938f0de75d92",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "entry_phase": 0.8394,
+       "pid": "5fe0aba9f4ea",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "entry_phase": 0.8394,
+       "pid": "c0cb68604bae",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 6,
+       "entry_phase": 0.8394,
+       "pid": "e0db691c552f",
+       "mouth": "mouth-smile",
+       "in_export": true
+      }
+     ]
+    },
+    "back": {
+     "fps": 30.0,
+     "loop": false,
+     "entry_phase": 0.8394,
+     "drive": "time: n = floor(30 t), t from the turn frame (67 ms before the cell); variant by entry phase (T11 (c)): 0.172 / 0.506 / 0.839",
+     "cells": [
+      {
+       "n": 0,
+       "entry_phase": 0.8394,
+       "pid": "5cecb270103d",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "entry_phase": 0.8394,
+       "pid": "eea8c85e432b",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "entry_phase": 0.8394,
+       "pid": "f46bf01606e1",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "entry_phase": 0.8394,
+       "pid": "19dbabd97c13",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "entry_phase": 0.8394,
+       "pid": "6f3493dbdef2",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "entry_phase": 0.8394,
+       "pid": "890b5ab875b4",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 6,
+       "entry_phase": 0.8394,
+       "pid": "22b2f51af0a2",
+       "mouth": null,
+       "in_export": true
+      }
+     ]
+    }
+   },
+   "strike": {
+    "front": {
+     "fps": 30.0,
+     "loop": false,
+     "drive": "time: n = floor(30 t), t from g.strikeAtMs; f0-f4 FRONT (dir null), the travel view from the departure (first update >= 180 ms, inside f5); S / B f0-f4 are copies of their f5 (unreachable, index alignment); then the float at the phase reached at 500 ms (ff 9)",
+     "cells": [
+      {
+       "n": 0,
+       "pid": "ed9d73b18c66",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "pid": "4e00d4c86454",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "pid": "44786803e951",
+       "mouth": "mouth-o",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "pid": "02546e798002",
+       "mouth": "mouth-o",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "pid": "466b582254f5",
+       "mouth": "mouth-o",
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "pid": "e825364a5855",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 6,
+       "pid": "10f7907bb8e9",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 7,
+       "pid": "0fc69cf910b7",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 8,
+       "pid": "5451f11bc865",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 9,
+       "pid": "d05f039d2874",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 10,
+       "pid": "fde984e2769d",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 11,
+       "pid": "03e2ca103d13",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 12,
+       "pid": "87d0f69dfe6c",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 13,
+       "pid": "d8101bb1041c",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 14,
+       "pid": "c32568290065",
+       "mouth": "mouth-smile",
+       "in_export": true
+      }
+     ]
+    },
+    "side": {
+     "fps": 30.0,
+     "loop": false,
+     "drive": "time: n = floor(30 t), t from g.strikeAtMs; f0-f4 FRONT (dir null), the travel view from the departure (first update >= 180 ms, inside f5); S / B f0-f4 are copies of their f5 (unreachable, index alignment); then the float at the phase reached at 500 ms (ff 9)",
+     "cells": [
+      {
+       "n": 0,
+       "pid": "fb19d0e63f93",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "pid": "fb19d0e63f93",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "pid": "fb19d0e63f93",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "pid": "fb19d0e63f93",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "pid": "fb19d0e63f93",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "pid": "fb19d0e63f93",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 6,
+       "pid": "22a76c09cbba",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 7,
+       "pid": "3091b8d89ff7",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 8,
+       "pid": "5c9654e6720a",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 9,
+       "pid": "82a35ced1bc0",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 10,
+       "pid": "641f9bc85533",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 11,
+       "pid": "e2a889fb10af",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 12,
+       "pid": "19f0215f6bb5",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 13,
+       "pid": "6f948ccaf774",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 14,
+       "pid": "ef1854170691",
+       "mouth": "mouth-smile",
+       "in_export": true
+      }
+     ]
+    },
+    "back": {
+     "fps": 30.0,
+     "loop": false,
+     "drive": "time: n = floor(30 t), t from g.strikeAtMs; f0-f4 FRONT (dir null), the travel view from the departure (first update >= 180 ms, inside f5); S / B f0-f4 are copies of their f5 (unreachable, index alignment); then the float at the phase reached at 500 ms (ff 9)",
+     "cells": [
+      {
+       "n": 0,
+       "pid": "dbaf499d8ec3",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "pid": "dbaf499d8ec3",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "pid": "dbaf499d8ec3",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "pid": "dbaf499d8ec3",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "pid": "dbaf499d8ec3",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "pid": "dbaf499d8ec3",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 6,
+       "pid": "7d0601c888b3",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 7,
+       "pid": "1c112f035426",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 8,
+       "pid": "1776a190472a",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 9,
+       "pid": "d598dab4c1fb",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 10,
+       "pid": "94683ac93070",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 11,
+       "pid": "19598ce5e53d",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 12,
+       "pid": "39a8317a6bbf",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 13,
+       "pid": "5fde10007601",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 14,
+       "pid": "3bba2724e5ad",
+       "mouth": null,
+       "in_export": true
+      }
+     ]
+    }
+   },
+   "spook": {
+    "front": {
+     "fps": 30.0,
+     "loop": false,
+     "drive": "time: n = floor(30 t), t from g.spookAtMs; 29 cells = 967 ms; then the float with phase 1/3 (ff 4 = f28). Not drawn while the thief hit window runs (1250 ms from play.hitAtMs); a junction swaps the view at the same n",
+     "cells": [
+      {
+       "n": 0,
+       "pid": "dd66aff4743c",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "pid": "1878eed87f2a",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "pid": "9c1274384eaa",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "pid": "46095ca0fcf9",
+       "mouth": "mouth-o",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "pid": "83f07294a5fc",
+       "mouth": "mouth-o",
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "pid": "f61ed036b905",
+       "mouth": "mouth-o",
+       "in_export": true
+      },
+      {
+       "n": 6,
+       "pid": "b0ce87e71b97",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 7,
+       "pid": "39dcd558ce43",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 8,
+       "pid": "a6d61b3e263f",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 9,
+       "pid": "4d43418611ac",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 10,
+       "pid": "9720c7cb155a",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 11,
+       "pid": "3f54a590c371",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 12,
+       "pid": "2bacbef37fc2",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 13,
+       "pid": "1f83d730c9b9",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 14,
+       "pid": "297790b3ea47",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 15,
+       "pid": "92769370219e",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 16,
+       "pid": "fe38e4726783",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 17,
+       "pid": "f0322fd79a78",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 18,
+       "pid": "7a99c17beaa5",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 19,
+       "pid": "b722713ff993",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 20,
+       "pid": "49f6ae44a873",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 21,
+       "pid": "0f8117c2e277",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 22,
+       "pid": "402ee5f211b1",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 23,
+       "pid": "ce70fff95ff0",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 24,
+       "pid": "5f9105ff7c2d",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 25,
+       "pid": "bc34ca99b7b0",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 26,
+       "pid": "7dc219c224d3",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 27,
+       "pid": "398a1a08ab2b",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 28,
+       "pid": "e00f45537d7c",
+       "mouth": "mouth-smile",
+       "in_export": true
+      }
+     ]
+    },
+    "side": {
+     "fps": 30.0,
+     "loop": false,
+     "drive": "time: n = floor(30 t), t from g.spookAtMs; 29 cells = 967 ms; then the float with phase 1/3 (ff 4 = f28). Not drawn while the thief hit window runs (1250 ms from play.hitAtMs); a junction swaps the view at the same n",
+     "cells": [
+      {
+       "n": 0,
+       "pid": "3cc1901d5075",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "pid": "05ab1a1d6c65",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "pid": "a22d17e100ac",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "pid": "6444557b16c2",
+       "mouth": "mouth-o",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "pid": "eb04a51ce21d",
+       "mouth": "mouth-o",
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "pid": "f967d38f3bc7",
+       "mouth": "mouth-o",
+       "in_export": true
+      },
+      {
+       "n": 6,
+       "pid": "d328e8f92bf2",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 7,
+       "pid": "632d63550bbb",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 8,
+       "pid": "210fff3355dd",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 9,
+       "pid": "dae5735b39fe",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 10,
+       "pid": "98c796de4b57",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 11,
+       "pid": "7e4164c7128d",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 12,
+       "pid": "de9f7ea11c67",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 13,
+       "pid": "7b519d2e5630",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 14,
+       "pid": "876249bfe6fe",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 15,
+       "pid": "161e8ca42937",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 16,
+       "pid": "1171cf3b9055",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 17,
+       "pid": "b4cb4cc64f21",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 18,
+       "pid": "484ac327a489",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 19,
+       "pid": "9ee735d3eccc",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 20,
+       "pid": "d00b0957f61c",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 21,
+       "pid": "98bf03068f49",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 22,
+       "pid": "8ba60ec58da1",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 23,
+       "pid": "d9eaa2baeb2b",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 24,
+       "pid": "a5c05748b00a",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 25,
+       "pid": "b05aa36bfc57",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 26,
+       "pid": "3cec6343fcf1",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 27,
+       "pid": "cadab6702f72",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 28,
+       "pid": "dedb82dccb7a",
+       "mouth": "mouth-smile",
+       "in_export": true
+      }
+     ]
+    },
+    "back": {
+     "fps": 30.0,
+     "loop": false,
+     "drive": "time: n = floor(30 t), t from g.spookAtMs; 29 cells = 967 ms; then the float with phase 1/3 (ff 4 = f28). Not drawn while the thief hit window runs (1250 ms from play.hitAtMs); a junction swaps the view at the same n",
+     "cells": [
+      {
+       "n": 0,
+       "pid": "368bface92fb",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "pid": "e1361bc548de",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "pid": "fe1cfb4d172f",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "pid": "64aed1cbe11f",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "pid": "793c45d9964c",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "pid": "ed9c160aae0b",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 6,
+       "pid": "c2a9d6f74f45",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 7,
+       "pid": "75c1ac92b0b2",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 8,
+       "pid": "5fe96a51bfb5",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 9,
+       "pid": "1193bf4ad786",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 10,
+       "pid": "07726c9f1a83",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 11,
+       "pid": "4abf85bf1060",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 12,
+       "pid": "60a32872fd9e",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 13,
+       "pid": "94e147b24915",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 14,
+       "pid": "e67df7a2c37f",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 15,
+       "pid": "46995c7b11fe",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 16,
+       "pid": "eef06cb8a49f",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 17,
+       "pid": "e73ec1e63d43",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 18,
+       "pid": "a287f12f2ea1",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 19,
+       "pid": "0c29634a45a6",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 20,
+       "pid": "e80acb025d86",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 21,
+       "pid": "c24e350fa316",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 22,
+       "pid": "87d6e0d71f85",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 23,
+       "pid": "b27f336fc80a",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 24,
+       "pid": "a8d280669541",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 25,
+       "pid": "78c094f9571b",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 26,
+       "pid": "ed075b8aa5bc",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 27,
+       "pid": "91175074572f",
+       "mouth": null,
+       "in_export": true
+      },
+      {
+       "n": 28,
+       "pid": "e4bc611cdcb3",
+       "mouth": null,
+       "in_export": true
+      }
+     ]
+    }
+   },
+   "idle": {
+    "front": {
+     "fps": 30.0,
+     "loop": true,
+     "drive": "time: n = floor(30 t) % 51, t from the idle entry",
+     "cells": [
+      {
+       "n": 0,
+       "pid": "626c23f198e5",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "pid": "0f29f77b775d",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "pid": "9ebddb0fe1e7",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "pid": "f540a743bd3c",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "pid": "8d27dc562543",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "pid": "b91ad752cff4",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 6,
+       "pid": "2e6b7bad70d0",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 7,
+       "pid": "85f424cc2c64",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 8,
+       "pid": "9244a40dc3bd",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 9,
+       "pid": "9847e2cbabff",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 10,
+       "pid": "182f1af53b63",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 11,
+       "pid": "a9037ece4e6d",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 12,
+       "pid": "803b1059e12d",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 13,
+       "pid": "cdc64198c7db",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 14,
+       "pid": "61565105ba5a",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 15,
+       "pid": "b047cf3e2802",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 16,
+       "pid": "9ca5dadec290",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 17,
+       "pid": "fc33910c0aed",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 18,
+       "pid": "f71f2caaf9bc",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 19,
+       "pid": "05a76877da36",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 20,
+       "pid": "512d081bcc3c",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 21,
+       "pid": "0e8fe1ec3da8",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 22,
+       "pid": "c30443ea09e4",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 23,
+       "pid": "a28b4aec3ef5",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 24,
+       "pid": "1a7e5b75c907",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 25,
+       "pid": "979d74585b83",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 26,
+       "pid": "7e162f5d451b",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 27,
+       "pid": "85680099ac24",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 28,
+       "pid": "43a9e1d61522",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 29,
+       "pid": "fe9e283b4a64",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 30,
+       "pid": "7e3cc7e18cb2",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 31,
+       "pid": "ce067cead055",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 32,
+       "pid": "8774cf268136",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 33,
+       "pid": "93749600cc1e",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 34,
+       "pid": "e34888cbcec2",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 35,
+       "pid": "d3160981b69a",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 36,
+       "pid": "049f537a6911",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 37,
+       "pid": "1a90e6a24fa6",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 38,
+       "pid": "dc34c0055c3d",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 39,
+       "pid": "2c82222ac26b",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 40,
+       "pid": "e6d58d6bd7ae",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 41,
+       "pid": "f1a65255ea2e",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 42,
+       "pid": "b8180c9e249b",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 43,
+       "pid": "83706709caa1",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 44,
+       "pid": "845a05b8e977",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 45,
+       "pid": "eb5288d8adcb",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 46,
+       "pid": "eacee9ed55fc",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 47,
+       "pid": "fc67ec8b5e98",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 48,
+       "pid": "21e925e79261",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 49,
+       "pid": "2b683200ac1f",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 50,
+       "pid": "392e7adeedce",
+       "mouth": "mouth-smile",
+       "in_export": true
+      }
+     ]
+    }
+   },
+   "blink": {
+    "front": {
+     "fps": 30.0,
+     "loop": false,
+     "cells": [
+      {
+       "n": 0,
+       "idle_n": 8,
+       "pid": "f340cef05155",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "idle_n": 9,
+       "pid": "e70e8b9e9849",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "idle_n": 10,
+       "pid": "378d7ba98409",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "idle_n": 11,
+       "pid": "ee045a3ed2c0",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "idle_n": 12,
+       "pid": "803b1059e12d",
+       "mouth": "mouth-smile",
+       "in_export": true
+      }
+     ],
+     "drive": "whole-cell substitute for idle n 8..12 of the FIRST idle cycle after a stop (blink_after_stop = 8); NOT an s41 eyelid overlay"
+    }
+   },
+   "perk": {
+    "front": {
+     "fps": 30.0,
+     "loop": false,
+     "cells": [
+      {
+       "n": 0,
+       "pid": "626c23f198e5",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 1,
+       "pid": "0f29f77b775d",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 2,
+       "pid": "9ebddb0fe1e7",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 3,
+       "pid": "f540a743bd3c",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 4,
+       "pid": "8d27dc562543",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 5,
+       "pid": "b91ad752cff4",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 6,
+       "pid": "68110fc70655",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 7,
+       "pid": "6f6f4d77523b",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 8,
+       "pid": "d96c4f31d706",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 9,
+       "pid": "03f7fe3ea7cf",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 10,
+       "pid": "9f5737f3295d",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 11,
+       "pid": "adcf817f1b49",
+       "mouth": "mouth-smile",
+       "in_export": true
+      },
+      {
+       "n": 12,
+       "pid": "8318c2682b39",
+       "mouth": "mouth-o",
+       "in_export": true
+      },
+      {
+       "n": 13,
+       "pid": "a21c0305493f",
+       "mouth": "mouth-o",
+       "in_export": true
+      },
+      {
+       "n": 14,
+       "pid": "7dd5b3a5679f",
+       "mouth": "mouth-o",
+       "in_export": true
+      },
+      {
+       "n": 15,
+       "pid": "8e86db05c8ea",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 16,
+       "pid": "5862e798b06a",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 17,
+       "pid": "b1196be5bda8",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 18,
+       "pid": "34a6a0c9bd16",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 19,
+       "pid": "aeb3e3ba3d39",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 20,
+       "pid": "68181de90da4",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 21,
+       "pid": "2066a69ad141",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 22,
+       "pid": "e841f3bd1e91",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 23,
+       "pid": "c4f2b1d91bf3",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 24,
+       "pid": "fcfa822e9afd",
+       "mouth": "mouth-grin",
+       "in_export": true
+      },
+      {
+       "n": 25,
+       "pid": "a86af0ab02b7",
+       "mouth": "mouth-smile",
+       "in_export": true
+      }
+     ],
+     "drive": "time: n = floor(30 t), t from the perk start (the idle insert; grin held f15-f24 = 333 ms)"
+    }
+   }
+  }
+ },
+ "partial": {
+  "thief": {
+   "rest": {
+    "front": {
+     "fps": 1.0,
+     "loop": false,
+     "drive": "reference only (gates)",
+     "cells": [
+      {
+       "n": 0,
+       "pid": "450b094df899",
+       "in_export": true
+      }
+     ]
+    },
+    "side": {
+     "fps": 1.0,
+     "loop": false,
+     "drive": "reference only (gates)",
+     "cells": [
+      {
+       "n": 0,
+       "pid": "ebcb5200ac96",
+       "in_export": true
+      }
+     ]
+    },
+    "back": {
+     "fps": 1.0,
+     "loop": false,
+     "drive": "reference only (gates)",
+     "cells": [
+      {
+       "n": 0,
+       "pid": "90899fbaa87f",
+       "in_export": true
+      }
+     ]
+    }
+   }
+  },
+  "cyan": {
+   "rest": {
+    "front": {
+     "fps": 1.0,
+     "loop": false,
+     "drive": "reference only (gates)",
+     "cells": [
+      {
+       "n": 0,
+       "pid": "1656a1291ebb",
+       "in_export": true
+      }
+     ]
+    },
+    "side": {
+     "fps": 1.0,
+     "loop": false,
+     "drive": "reference only (gates)",
+     "cells": [
+      {
+       "n": 0,
+       "pid": "d9f774cd57ef",
+       "in_export": true
+      }
+     ]
+    },
+    "back": {
+     "fps": 1.0,
+     "loop": false,
+     "drive": "reference only (gates)",
+     "cells": [
+      {
+       "n": 0,
+       "pid": "f2b7f368665e",
+       "in_export": true
+      }
+     ]
+    }
+   }
+  }
+ },
+ "gaps": [],
+ "reserved": {
+  "thief": {
+   "idle_break_a": {
+    "gap": "G7",
+    "status": "FILLED r3: records idle_break_a front / side / back (spec v5 \u00a72)"
+   },
+   "idle_break_b": {
+    "gap": "G7",
+    "status": "FILLED r3: records idle_break_b front / side + move_in_from_b front / side (spec v5 \u00a73)"
+   },
+   "hit": {
+    "gap": "G8",
+    "status": "FILLED r3: records hit front (standing) + move_hit front / side / back (walking) (spec v5 \u00a74)"
+   }
+  },
+  "cyan": {
+   "power": {
+    "gap": "G8",
+    "status": "FILLED r3: the s41 power mapping is replaced by records strike and spook, front / side / back (spec v5 \u00a76, \u00a77)"
+   }
+  }
+ },
+ "optional": {
+  "thief": {
+   "caught": "spec v5 \u00a75 + orchestrator D2: built ONLY as a proof lane (PR-5) so the user can judge whether the hands read around the warden; the engine loads it only if the user keeps it"
+  }
+ }
+}

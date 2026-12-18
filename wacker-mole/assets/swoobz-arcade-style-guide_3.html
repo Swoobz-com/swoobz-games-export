@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SWOOBZ — Arcade Style Guide</title>
+<style>
+  :root{
+    /* ---- BASE ---- */
+    --ink:        #0B0D14;
+    --cabinet:    #12141F;
+    --panel:      #191C2B;
+    --panel-2:    #21253A;
+    --stage:      #1A1426;
+    --stage-rim:  #0D0A14;
+    --line:       #2C3149;
+
+    /* ---- BRAND ---- */
+    --swoobz:     #FF7A1A;
+    --swoobz-lit: #FFA24D;
+
+    /* ---- TIERS ---- */
+    --safe:       #38E08A;
+    --steady:     #35B7FF;
+    --wild:       #FF2D6F;
+
+    /* ---- TEXT ---- */
+    --cream:      #FFF6E8;
+    --muted:      #9A93AD;
+    --dim:        #8A84A6;
+    --danger:     #FF3B3B;
+
+    --display: 'Bungee', Impact, 'Arial Black', 'Helvetica Neue', sans-serif;
+    --ui: 'Nunito', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  }
+
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1100px 620px at 50% -12%, #241B33 0%, transparent 62%),
+      var(--ink);
+    color:var(--cream);
+    font-family:var(--ui);
+    font-size:16px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::after{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:99;
+    background:repeating-linear-gradient(to bottom, rgba(255,255,255,.035) 0 1px, transparent 1px 3px);
+    mix-blend-mode:overlay;opacity:.5;
+  }
+
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px 120px}
+
+  /* ---------- MARQUEE HEADER ---------- */
+  header{padding:64px 0 40px;text-align:center}
+  .kicker{
+    font-family:var(--mono);font-size:11px;letter-spacing:.28em;text-transform:uppercase;
+    color:var(--swoobz);margin-bottom:20px;
+  }
+  h1{
+    font-family:var(--display);font-weight:400;font-size:clamp(38px,7.5vw,76px);
+    line-height:.92;letter-spacing:.01em;margin:0 0 6px;text-transform:uppercase;
+    color:var(--cream);
+    text-shadow:
+      0 5px 0 #000,
+      0 0 30px rgba(255,122,26,.55),
+      0 0 70px rgba(255,45,111,.28);
+  }
+  .sub{color:var(--muted);max-width:600px;margin:18px auto 0;font-size:17px}
+  .stamp{
+    display:inline-block;margin-top:26px;padding:7px 16px;border:1px solid var(--line);
+    border-radius:999px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--dim);background:rgba(255,255,255,.02);
+  }
+
+  /* ---------- SECTIONS ---------- */
+  section{margin-top:76px;scroll-margin-top:24px}
+  .sec-head{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--line);padding-bottom:12px;margin-bottom:28px}
+  .num{font-family:var(--mono);font-size:12px;color:var(--swoobz);letter-spacing:.1em;padding-top:6px}
+  h2{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:clamp(21px,3.2vw,30px);margin:0;letter-spacing:.02em}
+  .lede{color:var(--muted);margin:-10px 0 26px;max-width:74ch}
+  h3{font-size:15px;text-transform:uppercase;letter-spacing:.13em;margin:34px 0 12px;color:var(--cream)}
+  p{max-width:74ch}
+  code{font-family:var(--mono);font-size:.86em;background:rgba(255,255,255,.06);padding:2px 6px;border-radius:4px;color:var(--swoobz-lit)}
+
+  /* ---------- FLAVORS ---------- */
+  .flavors{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+  .flavor{
+    background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:20px;
+    position:relative;overflow:hidden;
+  }
+  .flavor.pick{border-color:var(--swoobz);box-shadow:0 0 0 1px rgba(255,122,26,.3),0 0 34px rgba(255,122,26,.14)}
+  .flavor .tag{
+    position:absolute;top:0;right:0;background:var(--swoobz);color:#180B02;
+    font-family:var(--mono);font-size:10px;letter-spacing:.14em;padding:5px 11px;border-radius:0 12px 0 12px;font-weight:700;
+  }
+  .flavor h4{font-family:var(--display);font-weight:400;font-size:19px;margin:0 0 4px;text-transform:uppercase;letter-spacing:.02em}
+  .flavor .one{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.08em;margin-bottom:14px;text-transform:uppercase}
+  .flavor p{font-size:14.5px;color:var(--muted);margin:0 0 14px}
+  .swatchbar{display:flex;height:26px;border-radius:6px;overflow:hidden;margin-bottom:14px;border:1px solid rgba(0,0,0,.5)}
+  .swatchbar i{flex:1}
+  .pro,.con{font-size:13px;display:flex;gap:9px;margin-top:6px;align-items:flex-start}
+  .pro b{color:var(--safe)} .con b{color:var(--wild)}
+  .pro span,.con span{color:var(--muted)}
+
+  /* ---------- PALETTE ---------- */
+  .pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px}
+  .chip{border-radius:11px;overflow:hidden;border:1px solid var(--line);background:var(--panel)}
+  .chip .fill{height:76px;display:block}
+  .chip .meta{padding:9px 11px}
+  .chip .nm{font-size:12.5px;font-weight:700;letter-spacing:.02em}
+  .chip .hx{font-family:var(--mono);font-size:11px;color:var(--dim);text-transform:uppercase}
+  .chip .use{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.4}
+
+  /* ---------- CALLOUT ---------- */
+  .callout{
+    border-left:4px solid var(--swoobz);background:linear-gradient(90deg,rgba(255,122,26,.10),transparent 70%);
+    padding:16px 20px;border-radius:0 11px 11px 0;margin:24px 0;
+  }
+  .callout b{color:var(--swoobz-lit)}
+  .callout.warn{border-color:var(--wild);background:linear-gradient(90deg,rgba(255,45,111,.11),transparent 70%)}
+  .callout.warn b{color:var(--wild)}
+  .callout p{margin:0;font-size:14.5px;color:var(--cream)}
+
+  /* ---------- TYPE ---------- */
+  .typerow{border:2px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:12px;background:var(--panel);display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between}
+  .typerow .spec{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.06em;line-height:1.8;min-width:210px}
+  .t-display{font-family:var(--display);font-size:46px;line-height:1;text-shadow:0 4px 0 #000}
+  .t-mult{font-family:var(--display);font-size:36px;line-height:1;color:var(--safe);text-shadow:0 3px 0 #04160C,0 0 22px rgba(56,224,138,.5)}
+  .t-label{font-family:var(--mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+  .t-body{font-size:16px;max-width:38ch;color:var(--cream)}
+  .t-receipt{font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+
+  /* ---------- BOARD DEMO ---------- */
+  .cabinet{
+    border:3px solid #000;border-radius:18px;background:linear-gradient(180deg,#1C1930,#0F0C1A);
+    box-shadow:0 10px 0 #000, inset 0 2px 0 rgba(255,255,255,.07);padding:0 0 18px;overflow:hidden;
+  }
+  .marquee{
+    background:linear-gradient(180deg,#2A1E3D,#1A1226);border-bottom:3px solid #000;
+    padding:11px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+  }
+  .marquee .beat{font-family:var(--display);font-size:15px;letter-spacing:.06em;color:var(--swoobz);text-shadow:0 0 16px rgba(255,122,26,.75)}
+  .marquee .status{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+  .bulbs{display:flex;gap:7px}
+  .bulbs i{width:8px;height:8px;border-radius:50%;background:var(--swoobz);box-shadow:0 0 9px var(--swoobz);animation:chase 1.2s infinite}
+  .bulbs i:nth-child(2){animation-delay:.15s} .bulbs i:nth-child(3){animation-delay:.3s} .bulbs i:nth-child(4){animation-delay:.45s}
+  @keyframes chase{0%,60%{opacity:.22}30%{opacity:1}}
+
+  .board{
+    margin:18px;border-radius:14px;padding:26px 18px 18px;
+    background:
+      radial-gradient(120% 90% at 50% 0%, rgba(255,122,26,.10), transparent 60%),
+      linear-gradient(180deg,var(--stage),var(--stage-rim));
+    border:2px solid #000;box-shadow:inset 0 3px 22px rgba(0,0,0,.8);
+    display:grid;grid-template-columns:repeat(3,1fr);gap:16px 12px;
+  }
+  .cell{position:relative;height:112px;display:flex;align-items:flex-end;justify-content:center;cursor:pointer}
+  .hole{
+    position:absolute;bottom:8px;left:50%;transform:translateX(-50%);
+    width:104px;height:30px;border-radius:50%;
+    background:radial-gradient(ellipse at 50% 35%, #05030A 40%, #241A33 100%);
+    box-shadow:inset 0 5px 10px rgba(0,0,0,.95), 0 2px 0 rgba(255,255,255,.05);
+  }
+  .rim{
+    position:absolute;bottom:8px;left:50%;transform:translateX(-50%);
+    width:104px;height:30px;border-radius:50%;border:2px solid transparent;opacity:0;transition:opacity .2s;
+  }
+  .cell.up .rim{opacity:1}
+  .cell[data-t="safe"] .rim{border-color:var(--safe);box-shadow:0 0 22px rgba(56,224,138,.55)}
+  .cell[data-t="steady"] .rim{border-color:var(--steady);box-shadow:0 0 22px rgba(53,183,255,.55)}
+  .cell[data-t="wild"] .rim{border-color:var(--wild);box-shadow:0 0 22px rgba(255,45,111,.6)}
+
+  /* CSS mascot placeholder — stand-in for real Swoobz art */
+  .mob{
+    position:absolute;bottom:14px;left:50%;width:66px;height:74px;
+    transform:translate(-50%,74px) scale(1);
+    transition:transform .18s cubic-bezier(.2,1.3,.4,1);
+    transform-origin:50% 100%;
+  }
+  .cell.up .mob{transform:translate(-50%,0) scale(1)}
+  .cell.hit .mob{animation:squash .23s ease-out}
+  @keyframes squash{
+    0%{transform:translate(-50%,0) scale(1,1)}
+    35%{transform:translate(-50%,6px) scale(1.15,.82)}
+    100%{transform:translate(-50%,0) scale(1,1)}
+  }
+  .body{position:absolute;bottom:0;left:0;right:0;height:56px;border-radius:26px 26px 20px 20px;border:3px solid #000;box-shadow:inset 0 -6px 0 rgba(0,0,0,.22)}
+  .beanie{position:absolute;top:0;left:8px;right:8px;height:22px;background:var(--swoobz);border:3px solid #000;border-radius:14px 14px 4px 4px}
+  .beanie::after{content:"";position:absolute;bottom:-6px;left:-3px;right:-3px;height:8px;background:var(--swoobz-lit);border:3px solid #000;border-radius:4px}
+  .shades{position:absolute;top:30px;left:9px;right:9px;height:15px;background:#0A0A10;border:3px solid #000;border-radius:8px}
+  .shades::after{content:"";position:absolute;top:2px;left:5px;width:9px;height:4px;background:rgba(255,255,255,.55);border-radius:3px}
+  .ear{position:absolute;top:-16px;width:13px;height:26px;background:inherit;border:3px solid #000;border-radius:8px}
+
+  .price{
+    position:absolute;bottom:-6px;left:50%;transform:translate(-50%,10px);opacity:0;
+    transition:opacity .18s ease-out .06s, transform .18s cubic-bezier(.2,1.3,.4,1) .06s;
+    font-family:var(--display);font-size:19px;padding:5px 11px;border-radius:9px;border:2px solid #000;
+    background:var(--panel-2);white-space:nowrap;
+  }
+  .cell.up .price{opacity:1;transform:translate(-50%,0)}
+  .cell[data-t="safe"] .price{color:var(--safe);box-shadow:0 4px 0 #000,0 0 20px rgba(56,224,138,.35)}
+  .cell[data-t="steady"] .price{color:var(--steady);box-shadow:0 4px 0 #000,0 0 20px rgba(53,183,255,.35)}
+  .cell[data-t="wild"] .price{color:var(--wild);box-shadow:0 4px 0 #000,0 0 22px rgba(255,45,111,.45)}
+
+  /* ---------- COMIC IMPACT ---------- */
+  .pow{
+    position:absolute;left:58%;top:-4px;z-index:9;pointer-events:none;
+    transform:translate(-50%,-50%) scale(.3);opacity:0;
+  }
+  .pow .ink, .pow .burst, .pow .halftone{
+    position:absolute;left:50%;top:50%;width:148px;height:148px;transform:translate(-50%,-50%);
+    clip-path:polygon(50% 0%,60% 22%,79% 9%,76% 31%,97% 27%,86% 45%,100% 50%,86% 55%,97% 73%,76% 69%,79% 91%,60% 78%,50% 100%,40% 78%,21% 91%,24% 69%,3% 73%,14% 55%,0% 50%,14% 45%,3% 27%,24% 31%,21% 9%,40% 22%);
+  }
+  .pow .ink{width:162px;height:162px;background:#000}
+  .pow .halftone{
+    opacity:.20;
+    background-image:radial-gradient(#000 1.2px, transparent 1.3px);background-size:7px 7px;
+  }
+  .pow .word{
+    position:relative;display:block;font-family:var(--display);font-size:29px;line-height:1;
+    text-transform:uppercase;letter-spacing:.01em;white-space:nowrap;color:var(--cream);
+    -webkit-text-stroke:6px #000;paint-order:stroke fill;
+  }
+  .lines{position:absolute;left:58%;top:-4px;width:0;height:0;z-index:8;pointer-events:none}
+  /* edge clamp — right-column bursts mirror inward so they never clip the bezel */
+  .board .cell:nth-child(3n) .pow, .board .cell:nth-child(3n) .lines{left:40%}
+  .lines i{position:absolute;left:0;top:0;width:34px;height:4px;background:#FFF6E8;border-radius:2px;transform-origin:0 50%;opacity:0}
+
+  .shake{animation:shk .18s 2}
+  @keyframes shk{0%,100%{transform:translate(0)}25%{transform:translate(-6px,2px)}75%{transform:translate(6px,-2px)}}
+
+  .btnrow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 18px}
+  .abtn{
+    font-family:var(--display);font-size:17px;text-transform:uppercase;letter-spacing:.04em;
+    padding:15px 12px;border-radius:12px;border:3px solid #000;cursor:pointer;text-align:center;
+    background:var(--panel-2);color:var(--cream);box-shadow:0 6px 0 #000;transition:transform .07s,box-shadow .07s;
+    user-select:none;
+  }
+  .abtn:active{transform:translateY(5px);box-shadow:0 1px 0 #000}
+  .abtn small{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--dim);margin-top:5px;text-transform:none}
+  .abtn.go{background:linear-gradient(180deg,#2AA96A,#177A4C);color:#F0FFF6;box-shadow:0 6px 0 #06331E,0 0 26px rgba(56,224,138,.28)}
+  .abtn.go small{color:rgba(255,255,255,.6)}
+  .hint{font-family:var(--mono);font-size:11.5px;color:var(--dim);text-align:center;margin:14px 0 0}
+
+  /* ---------- TABLE ---------- */
+  .tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+  .tbl th{
+    text-align:left;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--swoobz);padding:10px 12px;border-bottom:2px solid var(--line);
+  }
+  .tbl td{padding:11px 12px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:top;color:var(--muted)}
+  .tbl td:first-child{color:var(--cream);font-weight:700;white-space:nowrap}
+  .tbl td code{font-size:11.5px;white-space:nowrap}
+  .tblwrap{overflow-x:auto;border:2px solid var(--line);border-radius:12px;background:var(--panel)}
+
+  /* ---------- CHECKLIST ---------- */
+  .checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:11px;list-style:none;padding:0}
+  .checks li{
+    background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px 15px;font-size:14px;color:var(--muted);
+    border-left:3px solid var(--swoobz);
+  }
+  .checks li b{color:var(--cream);display:block;font-size:13.5px;margin-bottom:3px}
+
+  /* ---------- DO / DONT ---------- */
+  .dd{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+  .dd>div{border:2px solid var(--line);border-radius:13px;padding:18px 20px;background:var(--panel)}
+  .dd .do{border-color:rgba(56,224,138,.4)}
+  .dd .dont{border-color:rgba(255,45,111,.4)}
+  .dd h4{font-family:var(--display);font-weight:400;text-transform:uppercase;margin:0 0 12px;font-size:16px;letter-spacing:.04em}
+  .dd .do h4{color:var(--safe)} .dd .dont h4{color:var(--wild)}
+  .dd ul{margin:0;padding-left:18px;color:var(--muted);font-size:14px}
+  .dd li{margin-bottom:8px}
+
+  footer{margin-top:90px;padding-top:26px;border-top:2px solid var(--line);color:var(--dim);font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">Visual Direction · v1</div>
+  <h1>Swoobz<br>Arcade</h1>
+  <p class="sub">A style system for the whack-a-mole game. Loud characters, dark cabinet, honest receipt. Built so the cute thing and the real stake can live in the same frame.</p>
+  <div class="stamp">Style guide → then assets → then code</div>
+</header>
+
+<!-- ============ 1 ============ -->
+<section>
+  <div class="sec-head"><span class="num">01</span><h2>Three Arcade Flavors</h2></div>
+  <p class="lede">"Arcade" isn't one look. These are the three real branches. Pick one and everything downstream — art budget, animation approach, sound — follows from it.</p>
+
+  <div class="flavors">
+    <div class="flavor pick">
+      <span class="tag">PICK THIS</span>
+      <h4>Boardwalk Neon</h4>
+      <div class="one">Night pier · neon tube · warm bulbs</div>
+      <div class="swatchbar"><i style="background:#0B0D14"></i><i style="background:#1A1426"></i><i style="background:#FF7A1A"></i><i style="background:#38E08A"></i><i style="background:#35B7FF"></i><i style="background:#FF2D6F"></i></div>
+      <p>Dark cabinet under carnival lighting. Neon rims, chasing marquee bulbs, glow that spills onto the stage. Characters are the only fully-lit thing on screen — every eye goes to them.</p>
+      <div class="pro"><b>+</b><span>Reuses your existing dark UI. Cheapest migration by far.</span></div>
+      <div class="pro"><b>+</b><span>Keeps the weight on COLLECT — the stake still feels real.</span></div>
+      <div class="con"><b>−</b><span>Needs disciplined glow. Overdo it and it's a crypto casino.</span></div>
+    </div>
+
+    <div class="flavor">
+      <h4>16-Bit Cartridge</h4>
+      <div class="one">Pixel grid · limited palette · chiptune</div>
+      <div class="swatchbar"><i style="background:#1B2A4A"></i><i style="background:#4EC0F0"></i><i style="background:#F8D048"></i><i style="background:#E85A3C"></i><i style="background:#68C05A"></i><i style="background:#F8F0E0"></i></div>
+      <p>True pixel art on a fixed grid, dithered gradients, 4-frame animation, no anti-aliasing anywhere. The most instantly-lovable option and the most screenshot-shareable.</p>
+      <div class="pro"><b>+</b><span>Enormous charm, and it dodges the IP problem entirely.</span></div>
+      <div class="con"><b>−</b><span>Every mascot gets redrawn from scratch. Your current art can't be pixelated convincingly.</span></div>
+      <div class="con"><b>−</b><span>Pixel type makes the receipt/seed panel hard to read at small sizes.</span></div>
+    </div>
+
+    <div class="flavor">
+      <h4>Chrome Attract Mode</h4>
+      <div class="one">90s cabinet · chrome type · airbrush</div>
+      <div class="swatchbar"><i style="background:#0A0A12"></i><i style="background:#C0C6D6"></i><i style="background:#FF3D00"></i><i style="background:#FFD400"></i><i style="background:#7B2FF7"></i><i style="background:#00E5FF"></i></div>
+      <p>Beveled chrome lettering, racing-stripe geometry, airbrushed gradients, hard diagonal energy. Loud in the way a 1994 cabinet side-panel is loud.</p>
+      <div class="pro"><b>+</b><span>Nobody else in this category looks like this. Maximum differentiation.</span></div>
+      <div class="con"><b>−</b><span>The style is so dominant it competes with your mascots instead of framing them.</span></div>
+      <div class="con"><b>−</b><span>Chrome type at UI sizes is a legibility nightmare.</span></div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <p><b>Why Boardwalk Neon.</b> Your mascots are already rendered, already lit, already lovable. The job of the style is to build them a room, not to redraw them. Neon does that in CSS and shaders — no re-art, no re-rig. If it lands, 16-Bit is a great <i>seasonal skin</i> later, not the base layer.</p>
+  </div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section>
+  <div class="sec-head"><span class="num">02</span><h2>Palette</h2></div>
+  <p class="lede">Six base tones, one brand accent, three tier colors. Nothing else gets to be a color.</p>
+
+  <h3>Base &amp; surface</h3>
+  <div class="pal">
+    <div class="chip"><span class="fill" style="background:#0B0D14"></span><div class="meta"><div class="nm">Ink</div><div class="hx">#0B0D14</div><div class="use">Page ground. Never a card.</div></div></div>
+    <div class="chip"><span class="fill" style="background:#12141F"></span><div class="meta"><div class="nm">Cabinet</div><div class="hx">#12141F</div><div class="use">Outer frame, chrome.</div></div></div>
+    <div class="chip"><span class="fill" style="background:#191C2B"></span><div class="meta"><div class="nm">Panel</div><div class="hx">#191C2B</div><div class="use">Cards, side rail.</div></div></div>
+    <div class="chip"><span class="fill" style="background:#21253A"></span><div class="meta"><div class="nm">Panel Lift</div><div class="hx">#21253A</div><div class="use">Buttons, raised chips.</div></div></div>
+    <div class="chip"><span class="fill" style="background:#1A1426"></span><div class="meta"><div class="nm">Stage</div><div class="hx">#1A1426</div><div class="use">The mole board only.</div></div></div>
+    <div class="chip"><span class="fill" style="background:#2C3149"></span><div class="meta"><div class="nm">Line</div><div class="hx">#2C3149</div><div class="use">Borders, dividers.</div></div></div>
+  </div>
+
+  <h3>Brand &amp; tiers</h3>
+  <div class="pal">
+    <div class="chip"><span class="fill" style="background:#FF7A1A"></span><div class="meta"><div class="nm">Swoobz Orange</div><div class="hx">#FF7A1A</div><div class="use">Beanies, marquee, identity. <b>Never a tier.</b></div></div></div>
+    <div class="chip"><span class="fill" style="background:#FFA24D"></span><div class="meta"><div class="nm">Orange Lit</div><div class="hx">#FFA24D</div><div class="use">Glow, highlights, brim.</div></div></div>
+    <div class="chip"><span class="fill" style="background:#38E08A"></span><div class="meta"><div class="nm">Safe</div><div class="hx">#38E08A</div><div class="use">SAFE tier + Collect button.</div></div></div>
+    <div class="chip"><span class="fill" style="background:#35B7FF"></span><div class="meta"><div class="nm">Steady</div><div class="hx">#35B7FF</div><div class="use">STEADY tier.</div></div></div>
+    <div class="chip"><span class="fill" style="background:#FF2D6F"></span><div class="meta"><div class="nm">Wild</div><div class="hx">#FF2D6F</div><div class="use">WILD tier. Hot, dangerous, rare.</div></div></div>
+    <div class="chip"><span class="fill" style="background:#FFF6E8"></span><div class="meta"><div class="nm">Cream</div><div class="hx">#FFF6E8</div><div class="use">All primary text. Not pure white.</div></div></div>
+  </div>
+
+  <div class="callout warn">
+    <p><b>Fix this first: WILD is currently orange.</b> That's the same orange as the beanies, which means your rarest, most exciting tier is wearing the brand's everyday color. Move WILD to hot magenta <code>#FF2D6F</code>. Orange then belongs to Swoobz alone, and when magenta hits the screen the player knows instantly that something rare happened — before reading a single number.</p>
+  </div>
+
+  <div class="callout">
+    <p><b>Text is cream, not white.</b> <code>#FFF6E8</code> against the dark stage reads warm and lamp-lit; pure <code>#FFFFFF</code> reads like a spreadsheet. It's a two-hex change with an outsized effect on whether the game feels like a toy or a terminal.</p>
+  </div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section>
+  <div class="sec-head"><span class="num">03</span><h2>Type</h2></div>
+  <p class="lede">Three faces, three jobs, zero overlap. The display face shouts, the UI face explains, the mono face swears an oath.</p>
+
+  <div class="typerow">
+    <div class="t-display">WHACK</div>
+    <div class="spec">DISPLAY · <b style="color:var(--cream)">Bungee</b><br>Headings, buttons, beat labels<br>UPPERCASE · tracking .02em<br>shadow: 0 4px 0 #000</div>
+  </div>
+  <div class="typerow">
+    <div class="t-mult">9.60x</div>
+    <div class="spec">MULTIPLIER · <b style="color:var(--cream)">Bungee</b><br>tabular-nums, tier-colored<br>0 3px 0 dark + 0 0 22px tier glow<br>Never wraps. Never truncates.</div>
+  </div>
+  <div class="typerow">
+    <div class="t-label">SAFE · 92.75% CLEAN</div>
+    <div class="spec">MICRO LABEL · <b style="color:var(--cream)">JetBrains Mono</b><br>12px · tracking .2em · UPPER<br>color: muted</div>
+  </div>
+  <div class="typerow">
+    <div class="t-body">A crew member ducks if the whack is clearly aimed somewhere else.</div>
+    <div class="spec">BODY · <b style="color:var(--cream)">Nunito</b> 600<br>16px / 1.6 · sentence case<br>color: cream · max 74ch</div>
+  </div>
+  <div class="typerow">
+    <div class="t-receipt">seed&nbsp;&nbsp;swoobz-9<br>beat 0&nbsp;&nbsp;WHACK<br>beat 1&nbsp;&nbsp;SKIP</div>
+    <div class="spec">RECEIPT · <b style="color:var(--cream)">JetBrains Mono</b><br>12.5px · color: muted<br><b style="color:var(--wild)">No glow. No display face. Ever.</b></div>
+  </div>
+
+  <div class="callout">
+    <p><b>The receipt is the honesty layer — style it like it has nothing to sell.</b> Every other element on screen is trying to excite you. The seed and the receipt should look boring, plain, and machine-printed. That contrast is what makes players believe the fairness claim. Glowing the receipt would quietly undo the whole thing.</p>
+  </div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section>
+  <div class="sec-head"><span class="num">04</span><h2>The Cabinet — Live</h2></div>
+  <p class="lede">Click any mole to feel the pop, squash, and rim flash. Every timing below is the real spec, running.</p>
+
+  <div class="cabinet" id="cab">
+    <div class="marquee">
+      <span class="beat">BEAT 2</span>
+      <div class="bulbs"><i></i><i></i><i></i><i></i></div>
+      <span class="status">nobody was hit — the crew ducked by themselves.</span>
+    </div>
+    <div class="board" id="board"></div>
+    <div class="btnrow">
+      <div class="abtn" id="skip">SKIP<small>free · nobody gets hit</small></div>
+      <div class="abtn go" id="collect">COLLECT<small>take 1.92x</small></div>
+    </div>
+    <p class="hint">click a mole → comic whack · SKIP → they duck · press S or C · try the WILD one</p>
+  </div>
+
+  <h3>Structural rules</h3>
+  <ul class="checks">
+    <li><b>Frame it</b>Board sits in a 3px black-bordered bezel with a 6px hard bottom shadow. Nothing floats in a void.</li>
+    <li><b>Marquee on top</b>Beat counter, chasing bulbs, and status line live in a lit strip above the stage.</li>
+    <li><b>Holes have rims</b>Idle rim is invisible. On pop-up it lights in the tier color — the player reads risk before reading text.</li>
+    <li><b>Hard shadows only</b><code>0 4px 0 #000</code> plus a tier glow. Never soft blurred drop-shadows — those read modern-SaaS, not arcade.</li>
+    <li><b>Buttons depress</b>6px bottom shadow, collapses to 1px on <code>:active</code>. Physical, cheap, works everywhere.</li>
+    <li><b>Scanlines at 4%</b>A whisper of CRT over the whole app. At 4% nobody consciously sees it; at 12% it's a costume.</li>
+  </ul>
+</section>
+
+<!-- ============ 5 ============ -->
+<section>
+  <div class="sec-head"><span class="num">05</span><h2>Motion</h2></div>
+  <p class="lede">Arcade motion overshoots and settles. If an animation eases politely to its destination, it's the wrong animation.</p>
+
+  <div class="tblwrap">
+  <table class="tbl">
+    <tr><th>Moment</th><th>Duration</th><th>Easing</th><th>What happens</th></tr>
+    <tr><td>Mole rise</td><td>180ms</td><td><code>cubic-bezier(.2,1.3,.4,1)</code></td><td>Overshoots ~8% above the hole, settles back. Rim lights at 60ms, price card fades in at 60ms delay.</td></tr>
+    <tr><td>Idle bob</td><td>1800ms loop</td><td><code>ease-in-out</code></td><td>±4px vertical. Desync each mole by a random 0–600ms so the board never breathes in unison.</td></tr>
+    <tr><td>Whack impact</td><td>230ms</td><td><code>ease-out</code></td><td>Squash to <code>scale(1.15, .82)</code> at 35%, recover. Impact star + 10 particles on frame 1.</td></tr>
+    <tr><td>Duck / miss</td><td>120ms</td><td><code>ease-in</code></td><td>Drops fast, no overshoot. Dust puff at the hole rim for 300ms.</td></tr>
+    <tr><td>Tier reveal</td><td>180ms</td><td><code>cubic-bezier(.2,1.3,.4,1)</code></td><td>Stagger cards 60ms apart, left to right. Never all at once.</td></tr>
+    <tr><td>Multiplier roll</td><td>400ms</td><td><code>ease-out</code></td><td>Digits count up, don't cut. The bank number is the emotional payload — animate it.</td></tr>
+    <tr><td>Screen shake</td><td>180ms ×2</td><td><code>linear</code></td><td>6px amplitude. <b>WILD hits only.</b> If everything shakes, nothing does.</td></tr>
+    <tr><td>Collect</td><td>500ms</td><td><code>ease-in-out</code></td><td>Cards fly toward the bank, bank pulses to 1.06×, coin cascade. Give the win its moment.</td></tr>
+    <tr><td>Beat transition</td><td>220ms</td><td><code>ease-in-out</code></td><td>Horizontal wipe across the stage. Marquee number flips.</td></tr>
+  </table>
+  </div>
+
+  <div class="callout">
+    <p><b>One overshoot curve for everything that appears:</b> <code>cubic-bezier(.2, 1.3, .4, 1)</code>. One sharp curve for everything that leaves: <code>ease-in</code>. Two curves is the whole motion system — consistency here does more than any individual flourish.</p>
+  </div>
+
+  <div class="callout warn">
+    <p><b>Respect <code>prefers-reduced-motion</code>.</b> Kill the shake, bob, and overshoot; keep opacity fades and the multiplier roll. It's four lines of CSS and it keeps the game playable for people who'd otherwise get motion-sick.</p>
+  </div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section>
+  <div class="sec-head"><span class="num">06</span><h2>Juice &amp; Sound</h2></div>
+  <p class="lede">This is where arcade actually lives. The style guide above is the costume; this is the personality.</p>
+
+  <h3>Feedback layers</h3>
+  <ul class="checks">
+    <li><b>Impact star</b>A 4-point white flash sprite at the contact point, 80ms, scale 0.6 → 1.4 → gone.</li>
+    <li><b>Particles</b>8–12 chunky squares in the tier color, gravity-fed, 500ms life. Squares, not circles — reads more pixel-arcade.</li>
+    <li><b>Rim flash</b>The hole rim blows to full white for 60ms on hit, then falls back to tier color.</li>
+    <li><b>Combo counter</b>Consecutive hits stack a corner badge that grows and tilts. Cheapest possible retention mechanic.</li>
+    <li><b>Bank pulse</b>Any change to the bank number scales it 1.06× and flashes it cream. Never let money change silently.</li>
+    <li><b>Near-miss tell</b>When a WILD was available and skipped, dim-flash its hole magenta for 400ms. Tension, honestly earned.</li>
+  </ul>
+
+  <h3>Sound spec</h3>
+  <div class="tblwrap">
+  <table class="tbl">
+    <tr><th>Cue</th><th>Length</th><th>Character</th></tr>
+    <tr><td>Pop-up</td><td>90ms</td><td>Short rising blip. Pitch it up per tier — SAFE low, WILD highest. Players learn the tier by ear within one session.</td></tr>
+    <tr><td>Whack</td><td>140ms</td><td>Wooden <i>thock</i> with a sub-bass thump under it. The thump is what makes it feel good.</td></tr>
+    <tr><td>Duck / miss</td><td>160ms</td><td>Descending airy <i>pfft</i>. Comic, not punishing.</td></tr>
+    <tr><td>Wild appears</td><td>400ms</td><td>Two-note klaxon + a bulb-buzz. Should make you look up from your phone.</td></tr>
+    <tr><td>Collect</td><td>800ms</td><td>Coin cascade, resolving upward. The only sound allowed to run long.</td></tr>
+    <tr><td>Bust</td><td>500ms</td><td>Descending three-note sting. Sad, brief, not cruel. Never a buzzer.</td></tr>
+  </table>
+  </div>
+
+  <div class="callout">
+    <p><b>Ambient bed:</b> a very quiet boardwalk loop — distant bulb hum, faint crowd, occasional far-off cabinet chime. −28dB. Players won't notice it until you mute it, and then the game will feel dead.</p>
+  </div>
+</section>
+
+<!-- ============ 7 ============ -->
+<section>
+  <div class="sec-head"><span class="num">07</span><h2>Comic Impact</h2></div>
+  <p class="lede">The onomatopoeia burst — <i>BONK!</i>, <i>WHAM!</i>, <i>KAPOW!</i> — is the single highest-value effect in the whole guide. It's live in the board above; go hit a mole. It costs almost nothing to build and it's the thing that makes a whack feel like a <b>whack</b>.</p>
+
+  <h3>Anatomy</h3>
+  <ul class="checks">
+    <li><b>Starburst</b>24-point spiky polygon via <code>clip-path</code>, filled flat in the tier color. No gradient — comic ink is flat.</li>
+    <li><b>Ink outline</b>A second, 10% larger black star sitting directly behind it. This is the printed-ink edge, and it's what stops the burst dissolving into the dark stage.</li>
+    <li><b>Halftone</b>A 7px radial-dot pattern at 20% black over the burst only. This is what sells "printed comic" instead of "clip art".</li>
+    <li><b>The word</b>Display face, <b>cream fill</b> — never tier-colored, or it vanishes into its own burst — with <code>-webkit-text-stroke: 6px #000</code> and <code>paint-order: stroke fill</code> so the outline sits behind the fill instead of eating it.</li>
+    <li><b>Offset</b>Anchored at <code>left:58%; top:-4px</code> — up and to the right of the mole, over the shoulder. Dead-centre covers the character's face, which is the one thing you never want to hide.</li>
+    <li><b>Edge clamp</b>Right-column cells mirror the offset inward to <code>left:40%</code>. Without this the burst clips the bezel on exactly the cells players hit most.</li>
+    <li><b>Tilt</b>Alternating ±5–8°, varied per hit. A perfectly level burst looks like a UI toast, not a comic panel.</li>
+    <li><b>Speed lines</b>6 radial strokes (8 on WILD) firing outward over 260ms. Sells the force more than the word does.</li>
+    <li><b>Exit</b>Drifts up ~14% while scaling past its peak and fading. It should feel thrown off the character, not dismissed.</li>
+  </ul>
+
+  <h3>Word bank — tier-coded</h3>
+  <div class="tblwrap">
+  <table class="tbl">
+    <tr><th>Tier</th><th>Words</th><th>Size</th><th>Extras</th></tr>
+    <tr><td style="color:var(--safe)">SAFE</td><td><code>BONK!</code> <code>BOP!</code> <code>TAP!</code> <code>PLONK!</code></td><td>0.96×</td><td>6 speed lines. Gentle, comic, harmless.</td></tr>
+    <tr><td style="color:var(--steady)">STEADY</td><td><code>WHAM!</code> <code>SMACK!</code> <code>THWK!</code> <code>KLONK!</code></td><td>1.12×</td><td>6 speed lines. Solid connection.</td></tr>
+    <tr><td style="color:var(--wild)">WILD</td><td><code>KAPOW!</code> <code>KRAKK!</code> <code>BADOOM!</code> <code>SWOOSH!</code></td><td>1.32×</td><td>8 speed lines + screen shake + double particle count.</td></tr>
+    <tr><td>MISS</td><td><code>whiff…</code> <code>nope.</code></td><td>0.7×</td><td>Lowercase, no burst, no stroke, muted grey. The joke is that it barely shows up.</td></tr>
+  </table>
+  </div>
+
+  <div class="callout">
+    <p><b>Scale is the tier tell.</b> The word gets physically bigger as the tier gets wilder — 0.96× → 1.12× → 1.32×. Players feel the difference between a BONK and a KAPOW before they've read either word. Same trick as the pitched pop-up sound, in the visual channel.</p>
+  </div>
+
+  <div class="callout warn">
+    <p><b>The black stroke is load-bearing.</b> Cream on the SAFE green burst is only a 1.6:1 contrast ratio — on fill alone it would be unreadable. The 6px black outline is what actually separates the letters from the burst, which is exactly how real comic lettering works. Never reduce that stroke below 5px, and never drop it "because the color looks fine."</p>
+  </div>
+
+  <div class="callout warn">
+    <p><b>Two hard limits.</b> One burst per whack — never let two overlap, cycle through the word bank instead of randomising (random repeats itself and looks broken). And keep the comic ink <i>only</i> on impacts: the moment burst styling leaks into buttons, headers, or the receipt, the whole thing tips from arcade into Party City.</p>
+  </div>
+
+  <h3>Where else comic ink is allowed</h3>
+  <ul class="checks">
+    <li><b>Bust screen</b>A full-width <code>BUSTED!</code> burst. The one time it's allowed to be big.</li>
+    <li><b>Combo badge</b><code>×3 COMBO!</code> in a small tilted burst in the corner, growing per step.</li>
+    <li><b>Big win</b><code>CASHED!</code> on a collect over ~5×. Not on every collect — scarcity is what makes it land.</li>
+    <li><b>Nowhere else</b>Buttons, panels, headers, tooltips, and the receipt stay clean. No exceptions.</li>
+  </ul>
+</section>
+
+<!-- ============ 8 ============ -->
+<section>
+  <div class="sec-head"><span class="num">08</span><h2>Rules of Thumb</h2></div>
+  <div class="dd">
+    <div class="do">
+      <h4>Do</h4>
+      <ul>
+        <li>Keep beanie + shades on every mascot, every skin, forever. That's the logo, worn.</li>
+        <li>Let the tier color lead — rim, glow, particles, and number all agree before any word is read.</li>
+        <li>Use black 3px outlines on all character art so it survives any background.</li>
+        <li>Animate the bank number on every single change.</li>
+        <li>Keep the receipt/seed panel visually boring and always visible.</li>
+        <li>Test the whole board at 360px wide — this gets played on phones.</li>
+      </ul>
+    </div>
+    <div class="dont">
+      <h4>Don't</h4>
+      <ul>
+        <li>Borrow Nintendo shapes — green pipes, ? blocks, spinning coin rings, brick rows, the cloud/bush silhouette. It's a legal risk and it makes Swoobz look like a guest in someone else's world.</li>
+        <li>Use brand orange for the WILD tier. One color, one job.</li>
+        <li>Glow the receipt, the seed, or any fairness copy.</li>
+        <li>Add soft blurred shadows. Hard offsets only.</li>
+        <li>Shake the screen on anything but WILD.</li>
+        <li>Go light-background. The stake needs the dark to have weight.</li>
+        <li>Mix a fourth typeface in. Three is the budget.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8 ============ -->
+<section>
+  <div class="sec-head"><span class="num">09</span><h2>Build Order</h2></div>
+  <p class="lede">Cheapest-to-loudest. Each step is shippable on its own, so you can stop whenever it feels right.</p>
+  <div class="tblwrap">
+  <table class="tbl">
+    <tr><th>#</th><th>Step</th><th>Effort</th><th>Payoff</th></tr>
+    <tr><td>1</td><td>Swap the palette. Move WILD to magenta, text to cream, stage to plum.</td><td>~1 hour</td><td>Instantly reads intentional instead of default-dark.</td></tr>
+    <tr><td>2</td><td>Add the cabinet frame + marquee strip + 4% scanlines.</td><td>Half a day</td><td>The single biggest "this is a game not a dashboard" jump.</td></tr>
+    <tr><td>3</td><td>Display typeface on multipliers and buttons, hard shadows everywhere.</td><td>Half a day</td><td>Numbers start feeling like prizes.</td></tr>
+    <tr><td>4</td><td>Motion pass — overshoot pop, squash on hit, staggered reveal, bank roll.</td><td>1–2 days</td><td>Where it stops looking styled and starts feeling good.</td></tr>
+    <tr><td>5</td><td><b style="color:var(--swoobz)">Comic impact burst</b> — starburst, halftone, word bank, speed lines.</td><td>Half a day</td><td><b style="color:var(--swoobz-lit)">Best effort-to-payoff ratio in the list. Do this early.</b></td></tr>
+    <tr><td>6</td><td>Juice pass — particles, impact star, rim flash, combo badge.</td><td>1–2 days</td><td>The part players describe to friends.</td></tr>
+    <tr><td>7</td><td>Sound pass, including the ambient bed.</td><td>1 day + audio</td><td>Doubles the perceived quality of steps 4–6.</td></tr>
+    <tr><td>8</td><td>New background art + hole art in the boardwalk world.</td><td>Art dependent</td><td>Finishes the world. Do it last — the code work stands alone.</td></tr>
+  </table>
+  </div>
+</section>
+
+<footer>
+  <span>SWOOBZ · ARCADE STYLE GUIDE · V1</span>
+  <span>BOARDWALK NEON</span>
+</footer>
+
+</div>
+
+<script>
+(function(){
+  var TIERS = [
+    {t:'safe',   label:'SAFE',   mult:'2.07x', body:'#F2F0F5', ear:true},
+    {t:'steady', label:'STEADY', mult:'2.49x', body:'#2A2A33', ear:false},
+    {t:'wild',   label:'WILD',   mult:'9.60x', body:'#7FC85A', ear:false}
+  ];
+  var board = document.getElementById('board');
+  var cab = document.getElementById('cab');
+
+  // 6 cells, 3 occupied (mirrors the real board)
+  var layout = [null, null, null, null, 0, null, 1, null, 2];
+  layout = [null,null,null, null,null,0, 1,null,2];
+
+  layout.forEach(function(idx, i){
+    var cell = document.createElement('div');
+    cell.className = 'cell';
+    cell.innerHTML = '<div class="hole"></div><div class="rim"></div>';
+    if(idx !== null){
+      var d = TIERS[idx];
+      cell.dataset.t = d.t;
+      var ears = d.ear
+        ? '<span class="ear" style="left:6px;background:'+d.body+'"></span><span class="ear" style="right:6px;background:'+d.body+'"></span>'
+        : '';
+      cell.innerHTML +=
+        '<div class="mob">'+ears+
+          '<div class="body" style="background:'+d.body+'"></div>'+
+          '<div class="beanie"></div>'+
+          '<div class="shades"></div>'+
+        '</div>'+
+        '<div class="price">'+d.mult+'</div>';
+      cell.addEventListener('click', function(){ whack(cell); });
+    }
+    board.appendChild(cell);
+  });
+
+  var cells = [].slice.call(board.querySelectorAll('.cell[data-t]'));
+
+  function raise(){
+    cells.forEach(function(c, i){
+      setTimeout(function(){ c.classList.add('up'); }, i * 60); // 60ms stagger
+    });
+  }
+  function duck(){
+    cells.forEach(function(c){ c.classList.remove('up','hit'); });
+  }
+  function whack(cell){
+    if(!cell.classList.contains('up')) return;
+    cell.classList.remove('hit');
+    void cell.offsetWidth;
+    cell.classList.add('hit');
+    burst(cell);
+    comic(cell);
+    if(cell.dataset.t === 'wild'){          // shake on WILD only
+      cab.classList.remove('shake');
+      void cab.offsetWidth;
+      cab.classList.add('shake');
+      setTimeout(function(){ cab.classList.remove('shake'); }, 400);
+    }
+    setTimeout(function(){
+      cell.classList.remove('up');
+      setTimeout(reset, 700);
+    }, 230);
+  }
+  var WORDS = {
+    safe:   ['BONK!','BOP!','TAP!','PLONK!'],
+    steady: ['WHAM!','SMACK!','THWK!','KLONK!'],
+    wild:   ['KAPOW!','KRAKK!','BADOOM!','SWOOSH!']
+  };
+  var wordIdx = {safe:0, steady:0, wild:0};
+
+  function comic(cell){
+    var t = cell.dataset.t, c = tierColor(t);
+    var bank = WORDS[t];
+    var word = bank[wordIdx[t] % bank.length];   // cycle, never repeat back-to-back
+    wordIdx[t]++;
+
+    var tilt = (wordIdx[t] % 2 ? 1 : -1) * (5 + (wordIdx[t] % 4));
+    var scale = t === 'wild' ? 1.32 : t === 'steady' ? 1.12 : .96;
+
+    var el = document.createElement('div');
+    el.className = 'pow';
+    el.innerHTML =
+      '<div class="ink"></div>' +
+      '<div class="burst" style="background:'+c+'"></div>' +
+      '<div class="halftone"></div>' +
+      '<span class="word">'+word+'</span>';
+    cell.appendChild(el);
+
+    el.animate([
+      {transform:'translate(-50%,-50%) scale(.3) rotate(0deg)',                      opacity:0,  offset:0,    easing:'cubic-bezier(.2,1.3,.4,1)'},
+      {transform:'translate(-50%,-50%) scale('+(scale*1.22)+') rotate('+tilt+'deg)', opacity:1,  offset:.18,  easing:'ease-out'},
+      {transform:'translate(-50%,-50%) scale('+scale+') rotate('+tilt+'deg)',        opacity:1,  offset:.30,  easing:'linear'},
+      {transform:'translate(-50%,-52%) scale('+scale+') rotate('+tilt+'deg)',        opacity:1,  offset:.68,  easing:'ease-in'},
+      {transform:'translate(-50%,-70%) scale('+(scale*1.3)+') rotate('+tilt+'deg)',  opacity:0,  offset:1}
+    ], {duration:640});
+
+    speedLines(cell, t === 'wild' ? 8 : 6);
+    setTimeout(function(){ el.remove(); }, 640);
+  }
+
+  function speedLines(cell, n){
+    var wrap = document.createElement('div');
+    wrap.className = 'lines';
+    cell.appendChild(wrap);
+    for(var i=0;i<n;i++){
+      var l = document.createElement('i');
+      var a = (360/n)*i + 12;
+      wrap.appendChild(l);
+      l.animate([
+        {transform:'rotate('+a+'deg) translateX(14px) scaleX(.2)', opacity:.9},
+        {transform:'rotate('+a+'deg) translateX(64px) scaleX(1)',  opacity:0}
+      ], {duration:260, easing:'ease-out'});
+    }
+    setTimeout(function(){ wrap.remove(); }, 280);
+  }
+
+  function tierColor(t){
+    return t === 'safe' ? '#38E08A' : t === 'steady' ? '#35B7FF' : '#FF2D6F';
+  }
+
+  function burst(cell){
+    var color = tierColor(cell.dataset.t);
+    var r = cell.getBoundingClientRect(), br = board.getBoundingClientRect();
+    for(var i=0;i<10;i++){
+      var p = document.createElement('i');
+      p.style.cssText = 'position:absolute;width:7px;height:7px;background:'+color+
+        ';left:'+(r.left-br.left+r.width/2)+'px;top:'+(r.top-br.top+34)+'px;pointer-events:none;border-radius:1px;z-index:5';
+      board.appendChild(p);
+      var ang = (Math.PI*2*i/10) + 0.3, dist = 34 + i*4;
+      p.animate([
+        {transform:'translate(0,0) scale(1)', opacity:1},
+        {transform:'translate('+Math.cos(ang)*dist+'px,'+(Math.sin(ang)*dist+30)+'px) scale(.3)', opacity:0}
+      ], {duration:500, easing:'ease-out'});
+      setTimeout((function(el){return function(){ el.remove(); };})(p), 500);
+    }
+  }
+  function reset(){ duck(); setTimeout(raise, 350); }
+
+  document.getElementById('skip').addEventListener('click', function(){ duck(); setTimeout(raise, 700); });
+  document.getElementById('collect').addEventListener('click', function(){
+    cells.forEach(function(c){ burst(c); });
+    duck(); setTimeout(raise, 900);
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 's' || e.key === 'S') document.getElementById('skip').click();
+    if(e.key === 'c' || e.key === 'C') document.getElementById('collect').click();
+  });
+
+  setTimeout(raise, 400);
+})();
+</script>
+</body>
+</html>

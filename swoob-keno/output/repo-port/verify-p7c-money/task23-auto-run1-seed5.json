@@ -1,0 +1,668 @@
+{
+ "tests": {
+  "2-default: loss limit select starts on Off, no unset option": {
+   "ok": true,
+   "value": "off",
+   "options": [
+    "off",
+    "1",
+    "5",
+    "10",
+    "25"
+   ],
+   "hint": "AutoplayPick numbers first. ROUNDSOFF102550100 LOSS LIMITOFF1 BET5 BETS10 BETS25 BETS STOP ON WINOFF1×2×5×10× RoundsOff102550100Or type a number of roundsroundsLoss limit, in betsOff151025Stop on a win of, × betOff1×2×5×10×Stop above my start balance Speed and autoplay change presentation only. Paytable, RTP, odds and bet are identical. STOP ends the run before the next round.Speed and autoplay ne",
+   "ms": 2654
+  },
+  "1-fire-with-open-field: a real mouse tap on FIRE while the bet field is open": {
+   "ok": true,
+   "stakeOfTheRound": "1000000",
+   "setWagerEvents": [],
+   "betShownAfter": "1.00",
+   "note": "",
+   "ms": 6691
+  },
+  "3A-instant: 100 rounds, Off (reference)": {
+   "ok": true,
+   "paceOk": true,
+   "a": {
+    "requests": 100,
+    "results": 100,
+    "refused": 0,
+    "revealed": 100,
+    "roundStarts": 100,
+    "rearms": 100,
+    "settledEvents": 100,
+    "maxInflight": 1,
+    "requestsBeforePrevRevealed": 0,
+    "requestsBeforePrevSettled": 0,
+    "idsStrictlyIncreasing": true,
+    "stakes": [
+     "1000000"
+    ],
+    "picks": [
+     "0,1,2"
+    ],
+    "diagnostics": 0,
+    "balanceShownMismatchAtRearm": 0,
+    "balanceShownMismatchAtSettle": 0,
+    "v2BalanceMismatchAtRearm": 0,
+    "gapMs": {
+     "min": 191.5,
+     "median": 212.8,
+     "max": 279.9,
+     "n": 99
+    },
+    "roundMs": {
+     "min": 582,
+     "median": 678.2,
+     "max": 1018.1,
+     "n": 100
+    },
+    "periodMs": {
+     "min": 761.9,
+     "median": 869.1,
+     "max": 1225,
+     "n": 99
+    },
+    "elapsedMs": 88214.3,
+    "paces": [
+     "instant"
+    ]
+   },
+   "end": "AUTO COMPLETE · 100 rounds · wagered 100.00 · returned 78.30 · net -21.70",
+   "totals": {
+    "played": 100,
+    "wagered": "100.00",
+    "returned": "78.30",
+    "net": "-21.70"
+   },
+   "hostBal": "99978300000",
+   "shownBal": "99978.30",
+   "errors": [],
+   "sig": [
+    "1000000|0,1,2|23,25,15,33,21,35,17,39,16,28|0|0|99999000000|99999.00|-1.00",
+    "1000000|0,1,2|6,37,15,13,22,16,36,11,30,4|0|0|99998000000|99998.00|-1.00",
+    "1000000|0,1,2|28,3,18,19,21,6,36,10,8,0|1|980000|99997980000|99997.98|-0.02",
+    "1000000|0,1,2|26,29,34,16,5,7,20,10,14,18|0|0|99996980000|99996.98|-1.00",
+    "1000000|0,1,2|23,9,17,26,1,33,18,22,37,12|1|980000|99996960000|99996.96|-0.02",
+    "1000000|0,1,2|23,31,14,4,8,9,1,3,10,2|2|3020000|99998980000|99998.98|+2.02",
+    "1000000|0,1,2|29,28,39,33,38,30,27,8,15,34|0|0|99997980000|99997.98|-1.00",
+    "1000000|0,1,2|10,4,19,13,36,18,6,35,27,2|1|980000|99997960000|99997.96|-0.02",
+    "1000000|0,1,2|18,8,21,13,33,16,37,1,32,26|1|980000|99997940000|99997.94|-0.02",
+    "1000000|0,1,2|3,19,24,23,30,2,39,5,29,14|1|980000|99997920000|99997.92|-0.02",
+    "1000000|0,1,2|4,9,10,5,7,33,2,30,13,0|2|3020000|99999940000|99999.94|+2.02",
+    "1000000|0,1,2|1,21,24,13,25,3,35,23,6,37|1|980000|99999920000|99999.92|-0.02",
+    "1000000|0,1,2|14,6,23,25,10,34,22,39,26,2|1|980000|99999900000|99999.90|-0.02",
+    "1000000|0,1,2|33,24,31,23,17,22,3,37,11,20|0|0|99998900000|99998.90|-1.00",
+    "1000000|0,1,2|34,12,23,28,35,10,19,30,5,0|1|980000|99998880000|99998.88|-0.02",
+    "1000000|0,1,2|22,17,25,36,8,29,21,12,16,38|0|0|99997880000|99997.88|-1.00",
+    "1000000|0,1,2|11,36,20,29,14,7,25,24,22,18|0|0|99996880000|99996.88|-1.00",
+    "1000000|0,1,2|9,1,12,39,28,13,35,29,8,36|1|980000|99996860000|99996.86|-0.02",
+    "1000000|0,1,2|38,24,17,31,28,32,13,8,12,15|0|0|99995860000|99995.86|-1.00",
+    "1000000|0,1,2|18,2,30,15,8,11,7,34,6,14|1|980000|99995840000|99995.84|-0.02",
+    "1000000|0,1,2|13,21,5,31,11,39,26,24,38,9|0|0|99994840000|99994.84|-1.00",
+    "1000000|0,1,2|30,3,19,18,36,15,23,8,20,6|0|0|99993840000|99993.84|-1.00",
+    "1000000|0,1,2|38,15,11,30,21,39,7,26,34,10|0|0|99992840000|99992.84|-1.00",
+    "1000000|0,1,2|7,32,11,25,0,19,8,22,16,37|1|980000|99992820000|99992.82|-0.02",
+    "1000000|0,1,2|34,31,3,21,20,18,15,16,1,5|1|980000|99992800000|99992.80|-0.02",
+    "1000000|0,1,2|22,29,31,23,6,20,9,19,5,28|0|0|99991800000|99991.80|-1.00",
+    "1000000|0,1,2|12,34,14,21,23,38,11,0,20,32|1|980000|99991780000|99991.78|-0.02",
+    "1000000|0,1,2|39,0,17,27,19,10,28,5,8,12|1|980000|99991760000|99991.76|-0.02",
+    "1000000|0,1,2|29,39,27,3,14,9,11,19,16,26|0|0|99990760000|99990.76|-1.00",
+    "1000000|0,1,2|20,11,38,1,28,34,29,16,6,35|1|980000|99990740000|99990.74|-0.02",
+    "1000000|0,1,2|24,19,27,20,4,23,36,0,5,30|1|980000|99990720000|99990.72|-0.02",
+    "1000000|0,1,2|19,28,32,33,14,39,22,5,7,24|0|0|99989720000|99989.72|-1.00",
+    "1000000|0,1,2|25,8,31,18,35,14,2,10,16,38|1|980000|99989700000|99989.70|-0.02",
+    "1000000|0,1,2|2,6,3,37,16,11,39,7,5,21|1|980000|99989680000|99989.68|-0.02",
+    "1000000|0,1,2|11,16,28,31,37,26,3,18,20,19|0|0|99988680000|99988.68|-1.00",
+    "1000000|0,1,2|18,22,28,31,5,38,36,9,4,24|0|0|99987680000|99987.68|-1.00",
+    "1000000|0,1,2|15,10,30,9,21,11,14,36,28,20|0|0|99986680000|99986.68|-1.00",
+    "1000000|0,1,2|23,37,25,0,4,9,38,11,15,27|1|980000|99986660000|99986.66|-0.02",
+    "1000000|0,1,2|12,34,5,24,4,9,37,8,3,30|0|0|99985660000|99985.66|-1.00",
+    "1000000|0,1,2|39,31,24,21,25,37,7,6,4,34|0|0|99984660000|99984.66|-1.00",
+    "1000000|0,1,2|25,39,11,2,23,29,26,21,5,35|1|980000|99984640000|99984.64|-0.02",
+    "1000000|0,1,2|27,0,38,36,14,21,3,18,7,35|1|980000|99984620000|99984.62|-0.02",
+    "1000000|0,1,2|32,9,39,10,7,34,37,12,33,16|0|0|99983620000|99983.62|-1.00",
+    "1000000|0,1,2|37,14,2,18,22,28,15,35,7,24|1|980000|99983600000|99983.60|-0.02",
+    "1000000|0,1,2|24,30,25,20,19,38,12,26,1,34|1|980000|99983580000|99983.58|-0.02",
+    "1000000|0,1,2|11,33,19,25,4,22,26,14,36,37|0|0|99982580000|99982.58|-1.00",
+    "1000000|0,1,2|5,39,16,13,38,4,36,25,6,18|0|0|99981580000|99981.58|-1.00",
+    "1000000|0,1,2|23,4,0,35,36,11,1,24,3,25|2|3020000|99983600000|99983.60|+2.02",
+    "1000000|0,1,2|35,13,25,23,18,20,38,36,27,37|0|0|99982600000|99982.60|-1.00",
+    "1000000|0,1,2|37,8,18,33,27,12,16,2,10,34|1|980000|99982580000|99982.58|-0.02",
+    "1000000|0,1,2|26,23,24,2,5,7,37,20,21,0|2|3020000|99984600000|99984.60|+2.02",
+    "1000000|0,1,2|8,10,19,0,2,17,22,33,3,39|2|3020000|99986620000|99986.62|+2.02",
+    "1000000|0,1,2|11,37,0,12,10,16,15,5,25,13|1|980000|99986600000|99986.60|-0.02",
+    "1000000|0,1,2|32,3,31,0,4,8,35,38,28,10|1|980000|99986580000|99986.58|-0.02",
+    "1000000|0,1,2|28,20,15,18,33,7,8,35,31,26|0|0|99985580000|99985.58|-1.00",
+    "1000000|0,1,2|2,9,27,10,31,17,26,35,38,7|1|980000|99985560000|99985.56|-0.02",
+    "1000000|0,1,2|17,6,2,16,4,20,11,23,10,24|1|980000|99985540000|99985.54|-0.02",
+    "1000000|0,1,2|21,16,22,0,36,11,30,8,39,28|1|980000|99985520000|99985.52|-0.02",
+    "1000000|0,1,2|28,30,21,1,27,10,33,0,7,12|2|3020000|99987540000|99987.54|+2.02",
+    "1000000|0,1,2|36,1,12,17,38,37,30,34,25,5|1|980000|99987520000|99987.52|-0.02",
+    "1000000|0,1,2|34,10,1,23,36,3,39,37,28,0|2|3020000|99989540000|99989.54|+2.02",
+    "1000000|0,1,2|38,5,29,31,22,18,1,2,19,8|2|3020000|99991560000|99991.56|+2.02",
+    "1000000|0,1,2|39,12,2,1,3,19,22,14,24,20|2|3020000|99993580000|99993.58|+2.02",
+    "1000000|0,1,2|31,5,12,24,4,8,37,22,19,18|0|0|99992580000|99992.58|-1.00",
+    "1000000|0,1,2|28,26,19,38,9,3,29,10,22,39|0|0|99991580000|99991.58|-1.00",
+    "1000000|0,1,2|28,15,4,34,23,36,3,31,29,35|0|0|99990580000|99990.58|-1.00",
+    "1000000|0,1,2|37,16,36,6,24,10,22,27,3,19|0|0|99989580000|99989.58|-1.00",
+    "1000000|0,1,2|31,16,36,4,29,35,10,5,22,14|0|0|99988580000|99988.58|-1.00",
+    "1000000|0,1,2|1,22,34,14,32,25,28,2,24,29|2|3020000|99990600000|99990.60|+2.02",
+    "1000000|0,1,2|35,27,2,13,26,8,16,39,36,29|1|980000|99990580000|99990.58|-0.02",
+    "1000000|0,1,2|18,13,24,38,8,22,20,31,35,17|0|0|99989580000|99989.58|-1.00",
+    "1000000|0,1,2|28,1,37,20,25,8,14,0,5,21|2|3020000|99991600000|99991.60|+2.02",
+    "1000000|0,1,2|31,1,6,35,33,16,23,18,30,17|1|980000|99991580000|99991.58|-0.02",
+    "1000000|0,1,2|23,17,30,32,11,1,14,6,20,37|1|980000|99991560000|99991.56|-0.02",
+    "1000000|0,1,2|37,33,5,29,39,17,19,2,25,31|1|980000|99991540000|99991.54|-0.02",
+    "1000000|0,1,2|26,21,17,9,38,6,18,28,27,14|0|0|99990540000|99990.54|-1.00",
+    "1000000|0,1,2|26,16,39,30,8,15,17,20,37,6|0|0|99989540000|99989.54|-1.00",
+    "1000000|0,1,2|23,24,30,32,36,26,0,21,37,7|1|980000|99989520000|99989.52|-0.02",
+    "1000000|0,1,2|37,10,30,9,6,35,22,34,28,33|0|0|99988520000|99988.52|-1.00",
+    "1000000|0,1,2|39,3,33,0,30,13,10,29,38,23|1|980000|99988500000|99988.50|-0.02",
+    "1000000|0,1,2|17,25,33,12,26,18,3,23,20,36|0|0|99987500000|99987.50|-1.00",
+    "1000000|0,1,2|23,33,34,36,6,17,25,7,27,22|0|0|99986500000|99986.50|-1.00",
+    "1000000|0,1,2|22,16,10,17,25,19,18,28,11,31|0|0|99985500000|99985.50|-1.00",
+    "1000000|0,1,2|12,10,22,18,28,15,23,20,9,6|0|0|99984500000|99984.50|-1.00",
+    "1000000|0,1,2|15,14,28,2,32,39,11,27,37,25|1|980000|99984480000|99984.48|-0.02",
+    "1000000|0,1,2|37,30,24,31,13,17,39,5,33,25|0|0|99983480000|99983.48|-1.00",
+    "1000000|0,1,2|20,2,19,13,23,10,24,17,31,38|1|980000|99983460000|99983.46|-0.02",
+    "1000000|0,1,2|31,6,38,22,14,1,16,29,3,12|1|980000|99983440000|99983.44|-0.02",
+    "1000000|0,1,2|31,27,13,0,30,37,29,26,14,3|1|980000|99983420000|99983.42|-0.02",
+    "1000000|0,1,2|36,15,28,20,33,5,10,31,24,35|0|0|99982420000|99982.42|-1.00",
+    "1000000|0,1,2|5,31,0,9,10,11,28,24,21,15|1|980000|99982400000|99982.40|-0.02",
+    "1000000|0,1,2|11,3,8,5,22,32,28,1,35,31|1|980000|99982380000|99982.38|-0.02",
+    "1000000|0,1,2|30,32,35,21,0,25,14,18,3,27|1|980000|99982360000|99982.36|-0.02",
+    "1000000|0,1,2|9,13,39,33,21,22,31,34,1,7|1|980000|99982340000|99982.34|-0.02",
+    "1000000|0,1,2|7,8,14,15,6,32,34,26,9,27|0|0|99981340000|99981.34|-1.00",
+    "1000000|0,1,2|29,1,20,30,9,27,4,38,18,26|1|980000|99981320000|99981.32|-0.02",
+    "1000000|0,1,2|23,30,2,4,31,6,22,8,33,38|1|980000|99981300000|99981.30|-0.02",
+    "1000000|0,1,2|31,27,30,20,5,4,3,19,6,7|0|0|99980300000|99980.30|-1.00",
+    "1000000|0,1,2|28,26,20,33,29,25,13,30,32,5|0|0|99979300000|99979.30|-1.00",
+    "1000000|0,1,2|13,31,10,39,21,3,37,27,22,30|0|0|99978300000|99978.30|-1.00"
+   ],
+   "ms": 92113
+  },
+  "2-limit-1: a numeric loss limit stops exactly as the frozen rule": {
+   "ok": true,
+   "wantRounds": 1,
+   "requests": 1,
+   "end": "AUTO LOSS LIMIT REACHED · 1 round · wagered 1.00 · returned 0.00 · net -1.00",
+   "ms": 2451
+  },
+  "2-limit-5: a numeric loss limit stops exactly as the frozen rule": {
+   "ok": true,
+   "wantRounds": 21,
+   "requests": 21,
+   "end": "AUTO LOSS LIMIT REACHED · 21 rounds · wagered 21.00 · returned 15.84 · net -5.16",
+   "ms": 21220
+  },
+  "2-limit-10: a numeric loss limit stops exactly as the frozen rule": {
+   "ok": true,
+   "wantRounds": 32,
+   "requests": 32,
+   "end": "AUTO LOSS LIMIT REACHED · 32 rounds · wagered 32.00 · returned 21.72 · net -10.28",
+   "ms": 31098
+  },
+  "2-limit-25: a numeric loss limit stops exactly as the frozen rule": {
+   "ok": false,
+   "wantRounds": 100,
+   "requests": 100,
+   "end": "AUTO COMPLETE · 100 rounds · wagered 100.00 · returned 78.30 · net -21.70",
+   "ms": 91192
+  },
+  "2-off-stopwin-1x: Off still stops on a single win": {
+   "ok": true,
+   "wantRounds": 6,
+   "requests": 6,
+   "end": "AUTO STOP ON WIN · 6 rounds · wagered 6.00 · returned 4.98 · net -1.02",
+   "ms": 6839
+  },
+  "2-off-stopwin-5x: Off still stops on a single win": {
+   "ok": false,
+   "wantRounds": 100,
+   "requests": 100,
+   "end": "AUTO COMPLETE · 100 rounds · wagered 100.00 · returned 78.30 · net -21.70",
+   "ms": 90557
+  },
+  "2-off-stop-above-start: Off still stops above the start balance": {
+   "ok": false,
+   "wantRounds": 100,
+   "requests": 100,
+   "end": "AUTO COMPLETE · 100 rounds · wagered 100.00 · returned 78.30 · net -21.70",
+   "ms": 91089
+  },
+  "2-off-low-balance: Off still stops when the balance is below the bet": {
+   "ok": true,
+   "wantRounds": 4,
+   "requests": 4,
+   "hostBal": "480000",
+   "wantBal": "480000",
+   "end": "AUTO BALANCE BELOW BET · 4 rounds · wagered 4.00 · returned 0.98 · net -3.02",
+   "ms": 8299
+  },
+  "2-off-count-10: Off runs exactly the round count": {
+   "ok": true,
+   "requests": 10,
+   "end": "AUTO COMPLETE · 10 rounds · wagered 10.00 · returned 7.92 · net -2.08",
+   "autoRoundsAfter": "0",
+   "ms": 12830
+  },
+  "23-off-refused-round: a refused round stops the run, no retry, balance restored (Instant)": {
+   "ok": true,
+   "requests": 4,
+   "results": 3,
+   "end": "AUTO ROUND UNAVAILABLE · 3 rounds · wagered 3.00 · returned 0.98 · net -2.02",
+   "shownBal": "99997.98",
+   "hostBal": "99997980000",
+   "totals": {
+    "played": 3,
+    "wagered": "3.00",
+    "returned": "0.98",
+    "net": "-2.02"
+   },
+   "status": "AUTO ROUND UNAVAILABLE · 3 rounds · wagered 3.00 · returned 0.98 · net -2.02",
+   "ms": 7229
+  },
+  "23-off-stop-mid-round: STOP tapped while a round shows ends the run after that round (Instant)": {
+   "ok": true,
+   "how": "v2Fire mouse click",
+   "requests": 5,
+   "end": "AUTO PLAYER STOP · 5 rounds · wagered 5.00 · returned 1.96 · net -3.04",
+   "ms": 9101
+  },
+  "23-off-stop-in-gap: STOP tapped in the 150 ms gap sends no further wager (Instant)": {
+   "ok": true,
+   "tapped": {
+    "at": 1794323488954,
+    "phase": "pick",
+    "auto": true
+   },
+   "requests": 3,
+   "end": "AUTO PLAYER STOP · 3 rounds · wagered 3.00 · returned 0.98 · net -2.02",
+   "ms": 7168
+  },
+  "3-spam: FIRE/STOP tapped every 12 ms for 12 s on Instant never overlaps two wagers": {
+   "ok": true,
+   "taps": 60,
+   "a": {
+    "requests": 16,
+    "results": 16,
+    "refused": 0,
+    "revealed": 16,
+    "roundStarts": 16,
+    "rearms": 16,
+    "settledEvents": 16,
+    "maxInflight": 1,
+    "requestsBeforePrevRevealed": 0,
+    "requestsBeforePrevSettled": 0,
+    "idsStrictlyIncreasing": true,
+    "stakes": [
+     "1000000"
+    ],
+    "picks": [
+     "0,1,2"
+    ],
+    "diagnostics": 0,
+    "balanceShownMismatchAtRearm": 0,
+    "balanceShownMismatchAtSettle": 0,
+    "v2BalanceMismatchAtRearm": 0,
+    "gapMs": {
+     "min": 37,
+     "median": 44.5,
+     "max": 90.5,
+     "n": 15
+    },
+    "roundMs": {
+     "min": 632.5,
+     "median": 720.1,
+     "max": 981,
+     "n": 16
+    },
+    "periodMs": {
+     "min": 668.8,
+     "median": 749.2,
+     "max": 1042.2,
+     "n": 15
+    },
+    "elapsedMs": 12253.6,
+    "paces": [
+     "instant"
+    ]
+   },
+   "ends": 0,
+   "shownBal": "99997.88",
+   "hostBal": "99997880000",
+   "ms": 21493
+  },
+  "3-slow-host: with a 1500 ms host the next wager still waits for the settle (Instant)": {
+   "ok": true,
+   "a": {
+    "requests": 10,
+    "results": 10,
+    "refused": 0,
+    "revealed": 10,
+    "roundStarts": 10,
+    "rearms": 10,
+    "settledEvents": 10,
+    "maxInflight": 1,
+    "requestsBeforePrevRevealed": 0,
+    "requestsBeforePrevSettled": 0,
+    "idsStrictlyIncreasing": true,
+    "stakes": [
+     "1000000"
+    ],
+    "picks": [
+     "0,1,2"
+    ],
+    "diagnostics": 0,
+    "balanceShownMismatchAtRearm": 0,
+    "balanceShownMismatchAtSettle": 0,
+    "v2BalanceMismatchAtRearm": 0,
+    "gapMs": {
+     "min": 201.9,
+     "median": 214.5,
+     "max": 238.3,
+     "n": 9
+    },
+    "roundMs": {
+     "min": 2083.2,
+     "median": 2158,
+     "max": 2452.8,
+     "n": 10
+    },
+    "periodMs": {
+     "min": 2266.6,
+     "median": 2351.2,
+     "max": 2652.7,
+     "n": 9
+    },
+    "elapsedMs": 23434.1,
+    "paces": [
+     "instant"
+    ]
+   },
+   "end": "AUTO COMPLETE · 10 rounds · wagered 10.00 · returned 7.92 · net -2.08",
+   "ms": 25152
+  },
+  "2-off-hidden-tab: a hidden tab stops the run": {
+   "ok": false,
+   "how": "real: another tab brought to front",
+   "requests": 3,
+   "ms": 67413
+  },
+  "2-malformed: a malformed loss-limit value never starts a run": {
+   "ok": true,
+   "rows": [
+    {
+     "v": "",
+     "selectValue": "",
+     "fired": true,
+     "started": 0,
+     "auto": false,
+     "status": "choose a loss limit or Off to start autoplay"
+    },
+    {
+     "v": "abc",
+     "selectValue": "abc",
+     "fired": true,
+     "started": 0,
+     "auto": false,
+     "status": "choose a loss limit or Off to start autoplay"
+    },
+    {
+     "v": "0",
+     "selectValue": "0",
+     "fired": true,
+     "started": 0,
+     "auto": false,
+     "status": "choose a loss limit or Off to start autoplay"
+    },
+    {
+     "v": "-5",
+     "selectValue": "-5",
+     "fired": true,
+     "started": 0,
+     "auto": false,
+     "status": "choose a loss limit or Off to start autoplay"
+    },
+    {
+     "v": "1e3",
+     "selectValue": "1e3",
+     "fired": true,
+     "started": 0,
+     "auto": false,
+     "status": "choose a loss limit or Off to start autoplay"
+    },
+    {
+     "v": "99999",
+     "selectValue": "99999",
+     "fired": true,
+     "started": 0,
+     "auto": false,
+     "status": "choose a loss limit or Off to start autoplay"
+    },
+    {
+     "v": " off",
+     "selectValue": " off",
+     "fired": true,
+     "started": 0,
+     "auto": false,
+     "status": "choose a loss limit or Off to start autoplay"
+    },
+    {
+     "v": "OFF",
+     "selectValue": "OFF",
+     "fired": true,
+     "started": 0,
+     "auto": false,
+     "status": "choose a loss limit or Off to start autoplay"
+    },
+    {
+     "v": "off ",
+     "selectValue": "off ",
+     "fired": true,
+     "started": 0,
+     "auto": false,
+     "status": "choose a loss limit or Off to start autoplay"
+    },
+    {
+     "v": "1.5",
+     "selectValue": "1.5",
+     "fired": true,
+     "started": 0,
+     "auto": false,
+     "status": "choose a loss limit or Off to start autoplay"
+    },
+    {
+     "v": "01",
+     "selectValue": "01",
+     "fired": true,
+     "started": 0,
+     "auto": false,
+     "status": "choose a loss limit or Off to start autoplay"
+    },
+    {
+     "v": "NaN",
+     "selectValue": "NaN",
+     "fired": true,
+     "started": 0,
+     "auto": false,
+     "status": "choose a loss limit or Off to start autoplay"
+    },
+    {
+     "v": "Infinity",
+     "selectValue": "Infinity",
+     "fired": true,
+     "started": 0,
+     "auto": false,
+     "status": "choose a loss limit or Off to start autoplay"
+    },
+    {
+     "v": "null",
+     "selectValue": "null",
+     "fired": true,
+     "started": 0,
+     "auto": false,
+     "status": "choose a loss limit or Off to start autoplay"
+    },
+    {
+     "v": "undefined",
+     "selectValue": "undefined",
+     "fired": true,
+     "started": 0,
+     "auto": false,
+     "status": "choose a loss limit or Off to start autoplay"
+    },
+    {
+     "v": "5 ",
+     "selectValue": "5 ",
+     "fired": true,
+     "started": 0,
+     "auto": false,
+     "status": "choose a loss limit or Off to start autoplay"
+    },
+    {
+     "v": "+5",
+     "selectValue": "+5",
+     "fired": true,
+     "started": 0,
+     "auto": false,
+     "status": "choose a loss limit or Off to start autoplay"
+    },
+    {
+     "v": "0x5",
+     "selectValue": "0x5",
+     "fired": true,
+     "started": 0,
+     "auto": false,
+     "status": "choose a loss limit or Off to start autoplay"
+    },
+    {
+     "v": "٥",
+     "selectValue": "٥",
+     "fired": true,
+     "started": 0,
+     "auto": false,
+     "status": "choose a loss limit or Off to start autoplay"
+    }
+   ],
+   "thenOffRuns": 10,
+   "ms": 29102
+  },
+  "2-malformed-at-load-unset-with-off": {
+   "ok": true,
+   "atLoad": {
+    "value": "off",
+    "options": [
+     "",
+     "off",
+     "1",
+     "5",
+     "10",
+     "25"
+    ]
+   },
+   "requests": 10,
+   "end": "AUTO COMPLETE · 10 rounds · wagered 10.00 · returned 7.92 · net -2.08",
+   "status": "cannons ready…",
+   "ms": 10735
+  },
+  "2-malformed-at-load-unset-no-off": {
+   "ok": true,
+   "atLoad": {
+    "value": "",
+    "options": [
+     "",
+     "1",
+     "5",
+     "10",
+     "25"
+    ]
+   },
+   "requests": 0,
+   "end": null,
+   "status": "choose a loss limit or Off to start autoplay",
+   "ms": 2771
+  },
+  "2-malformed-at-load-bad-selected": {
+   "ok": true,
+   "atLoad": {
+    "value": "off",
+    "options": [
+     "off",
+     "1e3",
+     "1",
+     "5",
+     "10",
+     "25"
+    ]
+   },
+   "requests": 10,
+   "end": "AUTO COMPLETE · 10 rounds · wagered 10.00 · returned 7.92 · net -2.08",
+   "status": "cannons ready…",
+   "ms": 10862
+  },
+  "3A-turbo: 100 rounds, Off, same seed": {
+   "ok": false,
+   "sameSequenceAsInstant": false,
+   "firstDiff": -1,
+   "sameSummaryLine": false,
+   "a": {
+    "requests": 69,
+    "results": 69,
+    "refused": 0,
+    "revealed": 69,
+    "roundStarts": 69,
+    "rearms": 69,
+    "settledEvents": 69,
+    "maxInflight": 1,
+    "requestsBeforePrevRevealed": 0,
+    "requestsBeforePrevSettled": 0,
+    "idsStrictlyIncreasing": true,
+    "stakes": [
+     "1000000"
+    ],
+    "picks": [
+     "0,1,2"
+    ],
+    "diagnostics": 0,
+    "balanceShownMismatchAtRearm": 0,
+    "balanceShownMismatchAtSettle": 0,
+    "v2BalanceMismatchAtRearm": 0,
+    "gapMs": {
+     "min": 493.1,
+     "median": 516.7,
+     "max": 570.6,
+     "n": 68
+    },
+    "roundMs": {
+     "min": 2026.9,
+     "median": 2065.5,
+     "max": 2422.3,
+     "n": 69
+    },
+    "periodMs": {
+     "min": 2496.7,
+     "median": 2561.6,
+     "max": 2913.9,
+     "n": 68
+    },
+    "elapsedMs": 179770,
+    "paces": [
+     "turbo"
+    ]
+   },
+   "hostBal": "99990600000",
+   "errors": [],
+   "ms": 181881
+  }
+ },
+ "fails": [
+  "2-limit-25: a numeric loss limit stops exactly as the frozen rule",
+  "2-off-stopwin-5x: Off still stops on a single win",
+  "2-off-stop-above-start: Off still stops above the start balance",
+  "2-off-hidden-tab: a hidden tab stops the run",
+  "3A-turbo: 100 rounds, Off, same seed"
+ ]
+}

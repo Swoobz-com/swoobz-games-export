@@ -1,0 +1,323 @@
+{
+ "wd": [
+  [
+   0,
+   17.6
+  ],
+  [
+   18,
+   17.7
+  ],
+  [
+   35,
+   17.3
+  ],
+  [
+   53,
+   17.5
+  ],
+  [
+   70,
+   18
+  ],
+  [
+   88,
+   17.5
+  ],
+  [
+   106,
+   17.6
+  ],
+  [
+   123,
+   18.5
+  ],
+  [
+   142,
+   17.2
+  ],
+  [
+   159,
+   17.6
+  ],
+  [
+   177,
+   17.6
+  ],
+  [
+   194,
+   17.5
+  ],
+  [
+   212,
+   17.2
+  ],
+  [
+   229,
+   18
+  ],
+  [
+   247,
+   17.9
+  ],
+  [
+   265,
+   17.4
+  ],
+  [
+   282,
+   17
+  ],
+  [
+   299,
+   18.1
+  ],
+  [
+   317,
+   17.6
+  ],
+  [
+   335,
+   17.5
+  ],
+  [
+   352,
+   17.3
+  ],
+  [
+   370,
+   18.4
+  ],
+  [
+   388,
+   17.5
+  ],
+  [
+   406,
+   17.1
+  ],
+  [
+   423,
+   17.4
+  ]
+ ],
+ "label": "wd_base_6",
+ "sigs": [],
+ "firsts": [],
+ "url": "http://127.0.0.1:5477/boardxl.html?env=new",
+ "cpu": 4,
+ "rows": {
+  "idle": {
+   "frames": 172,
+   "p50": 17.6,
+   "p99": 18.5,
+   "worst": 18.6,
+   "over50": 0
+  },
+  "ALL": {
+   "frames": 708,
+   "p50": 17.6,
+   "p99": 51.8,
+   "worst": 70.3,
+   "over50": 8
+  },
+  "run": {
+   "frames": 256,
+   "p50": 17.6,
+   "p99": 52.8,
+   "worst": 53.6,
+   "over50": 5
+  },
+  "ghost-strike": {
+   "frames": 197,
+   "p50": 17.6,
+   "p99": 52.9,
+   "worst": 70.3,
+   "over50": 3
+  },
+  "warden-approach": {
+   "frames": 39,
+   "p50": 17.7,
+   "p99": 18.2,
+   "worst": 18.2,
+   "over50": 0
+  },
+  "warden-search": {
+   "frames": 19,
+   "p50": 17.6,
+   "p99": 35.2,
+   "worst": 35.2,
+   "over50": 0
+  },
+  "warden-withdraw": {
+   "frames": 25,
+   "p50": 17.5,
+   "p99": 18.5,
+   "worst": 18.5,
+   "over50": 0
+  }
+ },
+ "spikes": [
+  {
+   "i": 174,
+   "ts": 6262.1,
+   "t0": 6269.6,
+   "tag": "run",
+   "heap": 5733033,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0.2,
+   "eback": 1.3,
+   "marks": 5.9,
+   "emid": 0.3,
+   "pdraw": 2.4,
+   "efront": 0,
+   "dt": 52,
+   "heapPrev": 5733033
+  },
+  {
+   "i": 178,
+   "ts": 6385,
+   "t0": 6411.5,
+   "tag": "run",
+   "heap": 5426325,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0.1,
+   "eback": 1.1,
+   "marks": 3.7,
+   "emid": 0.2,
+   "pdraw": 3.6,
+   "efront": 0.4,
+   "dt": 51.8,
+   "heapPrev": 6120249
+  },
+  {
+   "i": 212,
+   "ts": 7015.9,
+   "t0": 7078.3,
+   "tag": "ghost-strike",
+   "heap": 6292021,
+   "upd": 0.2,
+   "eupd": 0,
+   "bdraw": 0.2,
+   "eback": 1.5,
+   "marks": 2.6,
+   "emid": 0.3,
+   "pdraw": 4,
+   "efront": 0,
+   "dt": 52.9,
+   "heapPrev": 5629663
+  },
+  {
+   "i": 426,
+   "ts": 10911.5,
+   "t0": 10989.1,
+   "tag": "ghost-strike",
+   "heap": 9011477,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0.1,
+   "eback": 1.4,
+   "marks": 5.6,
+   "emid": 0.2,
+   "pdraw": 8.7,
+   "efront": 0,
+   "dt": 70.3,
+   "heapPrev": 7890277
+  },
+  {
+   "i": 428,
+   "ts": 11016.5,
+   "t0": 11060.7,
+   "tag": "ghost-strike",
+   "heap": 5983209,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0.2,
+   "eback": 1.2,
+   "marks": 19.2,
+   "emid": 0.2,
+   "pdraw": 10.2,
+   "efront": 0,
+   "dt": 52.7,
+   "heapPrev": 9011477
+  },
+  {
+   "i": 502,
+   "ts": 12389.3,
+   "t0": 12448.3,
+   "tag": "run",
+   "heap": 6143810,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0.1,
+   "eback": 1.1,
+   "marks": 1.1,
+   "emid": 0.2,
+   "pdraw": 6.1,
+   "efront": 0,
+   "dt": 53.6,
+   "heapPrev": 5615615
+  },
+  {
+   "i": 506,
+   "ts": 12496.2,
+   "t0": 12554.1,
+   "tag": "run",
+   "heap": 8246756,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0.1,
+   "eback": 0.5,
+   "marks": 1.1,
+   "emid": 0,
+   "pdraw": 2.5,
+   "efront": 0,
+   "dt": 52.9,
+   "heapPrev": 6143810
+  },
+  {
+   "i": 508,
+   "ts": 12566.7,
+   "t0": 12603.6,
+   "tag": "run",
+   "heap": 5159646,
+   "upd": 0.2,
+   "eupd": 0,
+   "bdraw": 0.2,
+   "eback": 2,
+   "marks": 4,
+   "emid": 0.2,
+   "pdraw": 2.7,
+   "efront": 0,
+   "dt": 52.8,
+   "heapPrev": 8246756
+  }
+ ],
+ "longtasks": [
+  [
+   7016,
+   64
+  ],
+  [
+   10911.6,
+   82
+  ],
+  [
+   12397.3,
+   54
+  ],
+  [
+   12496.5,
+   60
+  ]
+ ],
+ "errs": [
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "console: swoobah-xlplay: could not load the cash-out sign art (output/rope-preview/sign-plate.png) — the board falls back to its placeholder for that layer",
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ]
+}

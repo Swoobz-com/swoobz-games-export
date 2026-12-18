@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vulkaangrot warmte · ruwe sfeerproef</title>
+<style>
+  :root {
+    --bg: #141414;
+    --panel: #1c1c1c;
+    --line: #333333;
+    --text: #e4e4e4;
+    --muted: #a0a0a0;
+    --warn: #e0b04a;
+    --focus: #8ab4ff;
+    --gutter: 16px;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --mono: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 var(--sans); }
+  main { padding: var(--gutter); max-width: calc(1568px + 2 * var(--gutter)); margin: 0 auto; }
+  h1 { font-size: 20px; margin: 0 0 8px; }
+  h2 { font-size: 16px; margin: 0 0 8px; }
+  p, ul { margin: 0 0 8px; }
+  section { margin: 0 0 var(--gutter); }
+  a { color: var(--focus); }
+  .box { background: var(--panel); border: 1px solid var(--line); padding: var(--gutter); }
+  .status { font-weight: 600; font-size: 16px; }
+  .warn { border-left: 3px solid var(--warn); padding-left: 10px; margin: 8px 0; }
+  .mono, code { font-family: var(--mono); font-size: 13px; }
+  .muted { color: var(--muted); }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 8px; }
+  button {
+    font: 14px var(--sans); color: var(--text); background: #262626; border: 1px solid #4a4a4a;
+    padding: 7px 12px; cursor: pointer;
+  }
+  button:hover { background: #2e2e2e; }
+  button[aria-pressed="true"], button[aria-selected="true"] { background: #3a3a3a; border-color: #8a8a8a; }
+  button:disabled { opacity: .5; cursor: default; }
+  button.primary { font-weight: 600; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  input[type=range] { width: 300px; }
+  .sep { width: 1px; height: 24px; background: var(--line); }
+  .readout { font-family: var(--mono); font-size: 13px; color: var(--muted); white-space: pre-wrap; margin: 0 0 8px; }
+  #msg { font-family: var(--mono); font-size: 13px; color: var(--warn); min-height: 1.2em; margin: 0 0 8px; }
+  #viewNote { border-left: 3px solid var(--line); padding-left: 10px; }
+  /* Stage: all players share one CSS size. No filters, overlays or tints on the video. */
+  #stage { background: var(--bg); }
+  #stage figure { margin: 0 0 var(--gutter); }
+  #stage figcaption { font-family: var(--mono); font-size: 13px; margin: 0 0 6px; }
+  #stage figcaption b { font-family: var(--sans); font-size: 14px; }
+  .slot { display: grid; }
+  .slot video { grid-area: 1 / 1; }
+  .slot video.spare { visibility: hidden; }
+  video { display: block; width: 100%; height: auto; background: #000; }
+  #stage.mode-ab { display: grid; }
+  #stage.mode-ab figure { grid-area: 1 / 1; }
+  #stage.mode-ab figure.inactive { visibility: hidden; }
+  #stage.mode-ab figure.inactive video { visibility: hidden; }
+  #stage:fullscreen { padding: var(--gutter); overflow: auto; }
+  .check { list-style: none; padding: 0; }
+  .check li::before { content: "\2610  "; font-family: var(--mono); }
+  details summary { cursor: pointer; font-weight: 600; }
+  details ul { margin-top: 8px; }
+  kbd { font-family: var(--mono); font-size: 12px; border: 1px solid #555; padding: 0 4px; }
+</style>
+</head>
+<body>
+<main>
+  <section>
+    <h1>Vulkaangrot warmte</h1>
+    <p class="status">Ruwe sfeerproef · 12 seconden · geen technische PASS · eerst jouw sfeerbeoordeling</p>
+    <p class="warn">Alleen eenvoudige metingen van de maker. Er is GEEN onafhankelijke visuele of technische review gedaan op deze nieuwe warme versie.</p>
+    <ul>
+      <li>De warmte op de onderkant van de figuren is nog bescheiden.</li>
+      <li>Steen R-a is klein; zijn beweging is op 1× onzeker.</li>
+      <li>De tweede uitbarsting herhaalt de eerste exact.</li>
+      <li>Eén vonk ziet eruit als een bleke ring wanneer hij de heetste lavastreep kruist. De maker zegt dat vonken nu niet meer worden afgeknipt; dat is niet onafhankelijk gecontroleerd.</li>
+      <li>De "huidig"-video bevat nog het oude defect met wegvallende vonken. Dat het in "nieuw" is opgelost, is een claim van de maker.</li>
+      <li>De nieuwe statische warme weerkaatsing op stenen heb jij toegestaan, buiten de eerdere licht-C-bevriezing. De oorspronkelijke stoom is behouden.</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="controls" role="toolbar" aria-label="Beeld kiezen">
+      <span class="mono">beeld</span>
+      <button data-view="board" aria-pressed="true">Volledig bord</button>
+      <button data-view="crop" aria-pressed="false">Vaste telefoon-uitsnede</button>
+    </div>
+    <p id="viewNote" class="mono"></p>
+    <div class="controls" role="toolbar" aria-label="Nieuwe kant">
+      <span class="mono">nieuw</span>
+      <button id="warmOff" aria-pressed="false">Warmte uit</button>
+      <button id="warmOn" aria-pressed="true">Warmte aan</button>
+      <span class="sep"></span>
+      <button id="rmToggle" aria-pressed="false">RM (verminderde beweging)</button>
+    </div>
+    <p class="muted">Drie vergelijkingen: <b>A huidig ↔ B nieuw</b> toont beweging plus warmte. <b>Warmte uit ↔ Warmte aan</b> op de nieuwe kant laat alleen het warme licht zien (beweging identiek). <b>RM</b> toont de nieuwe versie met constante basiswarmte en zonder nieuwe omgevingsbeweging; de figuren bewegen nog.</p>
+    <div class="controls" role="toolbar" aria-label="Afspelen">
+      <button id="btnStart" class="primary" disabled>Speel beide vanaf begin · 1×</button>
+      <button id="btnPause" disabled>Pauze</button>
+      <button id="btnReplay" disabled>Opnieuw</button>
+      <label class="mono" for="seek">tijd</label>
+      <input id="seek" type="range" min="0" max="11.983" step="0.016667" value="0" disabled aria-label="Zoek 0 tot 12 seconden">
+      <span id="tLabel" class="mono">0.000 s</span>
+      <span class="sep"></span>
+      <button id="btnFs">Volledig scherm</button>
+    </div>
+    <div class="controls">
+      <span class="mono">weergave</span>
+      <button id="modeAB" aria-pressed="true">A/B wisselen (één beeld)</button>
+      <button id="modeStack" aria-pressed="false">Onder elkaar (beide volledig)</button>
+      <span class="sep"></span>
+      <div role="tablist" aria-label="A/B keuze" id="abTabs" class="controls" style="margin:0">
+        <button role="tab" id="tabA" aria-selected="false">A · huidig</button>
+        <button role="tab" id="tabB" aria-selected="true">B · nieuw</button>
+      </div>
+    </div>
+    <p class="muted">Toetsen: <kbd>Spatie</kbd> pauze/verder · <kbd>R</kbd> opnieuw · <kbd>A</kbd>/<kbd>B</kbd>/<kbd>X</kbd> huidig/nieuw · <kbd>W</kbd> warmte uit/aan · <kbd>←</kbd>/<kbd>→</kbd> één frame · <kbd>F</kbd> volledig scherm. Niets speelt automatisch; geen herhaling, bij 12 s stoppen beide.</p>
+    <div id="msg" role="status" aria-live="polite">Video's laden…</div>
+    <div id="readout" class="readout"></div>
+  </section>
+
+  <section id="stage" class="mode-ab" aria-label="Beelden">
+    <figure id="figA" class="inactive">
+      <figcaption><b>A · huidig (12 s)</b> <span id="dimA"></span></figcaption>
+      <video id="vA" preload="auto" muted playsinline disablepictureinpicture disableremoteplayback></video>
+    </figure>
+    <figure id="figB">
+      <figcaption><b id="capB">B · nieuw · Warmte aan</b> <span id="dimB"></span></figcaption>
+      <div class="slot">
+        <video id="vB1" preload="auto" muted playsinline disablepictureinpicture disableremoteplayback></video>
+        <video id="vB2" class="spare" preload="auto" muted playsinline disablepictureinpicture disableremoteplayback></video>
+      </div>
+    </figure>
+  </section>
+
+  <section class="box">
+    <h2>Vragen voor jou</h2>
+    <ul class="check">
+      <li>Voelt het hele bord warmer en speelser?</li>
+      <li>Is er leven vlak bij de dief?</li>
+      <li>Zie je de vonken in één doorlopende vlucht?</li>
+      <li>Blijven gezichten en pad goed leesbaar?</li>
+    </ul>
+  </section>
+
+  <section class="box">
+    <details>
+      <summary>Technische details (metingen van de maker, niet onafhankelijk gecontroleerd)</summary>
+      <ul>
+        <li>Nog open uit de basis: de absolute still+1-hotspotgrens (109 px, +21,26 L*) en de codecfout op randen van de figuren (tot 121 RGB).</li>
+        <li>Nieuw en niet volledig toegerekend: warm licht bereikt hete pixels op steen naast de lava. Dat zijn nieuwe, statische verhelderingen, niet per frame geteld.</li>
+        <li>Flits (zelfde methode als eerder, alleen de opgegeven kijkgeometrie). Desktop, slechtste vak 341×256, algemeen/rood: huidig 5719/481, warmte uit 5705/492, warmte aan 5730/534 (kwartgrens 21824). Alleen bij warmte aan falend: 148 algemeen / 99 rood, niet herleid. Telefoon-uitsnede op 10 cm: algemeen 1108/1098/1106, rood 194/207/203 (grens 2093). Geen medische garantie en geen garantie voor een toestel.</li>
+        <li>Warmte: het bord wordt gemiddeld +0,38 L* lichter en 5,6 % van de pixels meer dan +2 (bij de lava maximaal +12). Gezichten gemiddeld tot +0,02; onderste derde van de figuren gemiddeld tot +1,2 (maximaal 2,7).</li>
+        <li>Vonken (claim van de maker): gedecodeerd is elke vonk van beide uitbarstingen in elk frame van zijn vlucht aanwezig. Minimaal contrast kern min ring per vonk tussen 2,9 en 3,2 s: 5,1 / −2,3 / 6,7 / 14,4 L*.</li>
+        <li>Warmte aan tegenover uit: 0 px verschil buiten het warme gebied en de figuren. Warmte uit tegenover huidig: 0 px verschil buiten de nieuwe lagen in frames 0–599. RM: één warme bordversie in alle 720 frames (constante warmte).</li>
+        <li>Niet gedaan: live afspelen door een mens, echte telefoon, telefoonkader 1170×2532, onafhankelijke review, lossless archief van de nieuwe 12 s.</li>
+      </ul>
+      <p>Bronnen: <a href="../KNOWN-LIMITATIONS.md">KNOWN-LIMITATIONS.md</a> · <a href="../DELTA.md">DELTA.md</a> · eerdere vergelijkingen (ongewijzigd): <a href="../../env-livelier-20260930/review-viewer/index.html">10 s levendiger</a>, <a href="../../env-cave-life-20260929/review-viewer/index.html">5 s referentie</a>.</p>
+    </details>
+  </section>
+</main>
+
+<script>
+(() => {
+  "use strict";
+  const FPS = 60, END = 12, LAST = 719 / FPS;      // last frame (719) presents at 11.9833 s
+  const V = "../media/video/";
+  const VIEWS = {
+    board: { suffix: "desktop-12s.mp4", w: 1568, h: 846,
+             note: "Volledig bord, native 1568×846, 1 CSS px per desktop px." },
+    crop:  { suffix: "phonecrop-12s.mp4", w: 394, h: 490,
+             note: "Vaste uitsnede-preview, geen toestelopname. Bron desktop px (1000,0)–(1368,458), ×1,0719 (Lanczos), 394×490. Plant fE en rots R-c linksonder vallen erbuiten: zie het volledige bord." }
+  };
+  const NEWKIND = { on: "new-glowON-", off: "new-glowOFF-", rm: "new-RM-staticwarm-" };
+  const NEWLABEL = { on: "B · nieuw · Warmte aan", off: "B · nieuw · Warmte uit", rm: "B · nieuw · RM statische warmte (figuren bewegen nog)" };
+  const A = document.getElementById("vA");
+  let Bv = document.getElementById("vB1"), spare = document.getElementById("vB2");
+  const $ = (id) => document.getElementById(id);
+  const msg = (t) => { $("msg").textContent = t; };
+  const state = { view: "board", warm: "on", rm: false, playing: false, stops: {}, hardSeeks: [], rateResets: 0,
+                  ab: "B", mode: "ab", ready: false, busy: false, loadId: 0 };
+  window.__review = state;
+  const pair = () => [A, Bv];
+  const newKind = () => state.rm ? "rm" : state.warm;
+  const newFile = () => NEWKIND[newKind()] + VIEWS[state.view].suffix;
+
+  function forceRate(v) { v.defaultPlaybackRate = 1; v.playbackRate = 1; }
+  [A, Bv, spare].forEach((v) => {
+    forceRate(v); v.loop = false; v.autoplay = false;
+    v.addEventListener("ratechange", () => {
+      if (v.playbackRate !== 1 || v.defaultPlaybackRate !== 1) { state.rateResets++; forceRate(v); }
+    });
+    v.addEventListener("error", () => { state.ready = false; msg("FOUT: bron ontbreekt of kan niet laden: " + v.getAttribute("src")); });
+  });
+
+  const loaded = (v) => new Promise((res) => {
+    if (v.readyState >= 4) return res();
+    v.addEventListener("canplaythrough", () => res(), { once: true });
+  });
+  const seekTo = (v, t) => new Promise((res) => {
+    const to = setTimeout(res, 3000);
+    v.addEventListener("seeked", () => { clearTimeout(to); res(); }, { once: true });
+    v.currentTime = t;
+  });
+  const controls = ["btnStart", "btnPause", "btnReplay", "seek", "warmOff", "warmOn", "rmToggle"];
+  function setBusy(b) {
+    state.busy = b;
+    controls.forEach((c) => $(c).disabled = b);
+    document.querySelectorAll("[data-view]").forEach((x) => x.disabled = b);
+    if (!b && state.rm) { $("warmOff").disabled = true; $("warmOn").disabled = true; }
+  }
+  function syncButtons() {
+    document.querySelectorAll("[data-view]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === state.view)));
+    $("warmOn").setAttribute("aria-pressed", String(!state.rm && state.warm === "on"));
+    $("warmOff").setAttribute("aria-pressed", String(!state.rm && state.warm === "off"));
+    $("rmToggle").setAttribute("aria-pressed", String(state.rm));
+    $("capB").textContent = NEWLABEL[newKind()];
+    $("viewNote").textContent = VIEWS[state.view].note;
+  }
+  function sizeAll() {
+    const c = VIEWS[state.view];
+    [A, Bv, spare].forEach((v) => { v.style.maxWidth = c.w + "px"; v.style.aspectRatio = c.w + " / " + c.h; });
+  }
+
+  function pauseAll() { [A, Bv, spare].forEach((v) => v.pause()); state.playing = false; $("btnPause").textContent = "Verder"; }
+
+  // Full reload of both sides (view change): wait for both, park at 0.
+  async function loadView(name) {
+    const id = ++state.loadId;
+    state.view = name; state.ready = false; state.stops = {}; pauseAll(); setBusy(true);
+    syncButtons(); sizeAll();
+    A.src = V + "current-" + VIEWS[name].suffix; Bv.src = V + newFile(); A.load(); Bv.load();
+    msg("Video's laden… (" + A.getAttribute("src").split("/").pop() + " | " + Bv.getAttribute("src").split("/").pop() + ")");
+    await Promise.all([loaded(A), loaded(Bv)]);
+    if (id !== state.loadId) return;
+    forceRate(A); forceRate(Bv);
+    state.ready = true; setBusy(false);
+    msg("Beide geladen en klaar op 0,000 s. Klik 'Speel beide vanaf begin · 1×'.");
+    updateDims();
+  }
+
+  // Swap only the new side, double-buffered: the spare loads + seeks to the SAME time before it is shown.
+  async function swapNew() {
+    if (!state.ready || state.busy) return;
+    const wasPlaying = state.playing; pauseAll();
+    const t = A.currentTime, id = ++state.loadId;
+    setBusy(true); syncButtons();
+    spare.src = V + newFile(); spare.load();
+    msg("Nieuwe kant laden (" + newFile() + ") op " + t.toFixed(3) + " s… vorig beeld blijft staan tot het klaar is.");
+    await loaded(spare);
+    if (id !== state.loadId) return;
+    forceRate(spare);
+    await seekTo(spare, t);
+    const old = Bv; Bv = spare; spare = old;
+    Bv.classList.remove("spare"); spare.classList.add("spare");
+    spare.pause(); spare.removeAttribute("src"); spare.load();
+    setBusy(false); updateDims();
+    const d = Math.abs(Bv.currentTime - A.currentTime);
+    if (wasPlaying && t < LAST - 1e-3) await playFrom(t);
+    else msg("Gewisseld naar " + NEWLABEL[newKind()] + " · beide gepauzeerd op " + A.currentTime.toFixed(3) + " s (verschil " + (d * 1000).toFixed(1) + " ms)");
+  }
+
+  async function playFrom(t) {
+    if (!state.ready || state.busy) return;
+    pauseAll(); state.stops = {};
+    await Promise.all(pair().map((v) => seekTo(v, t)));
+    pair().forEach(forceRate);
+    const ps = pair().map((v) => v.play());
+    try {
+      await Promise.all(ps);
+      state.playing = true; $("btnPause").textContent = "Pauze";
+      msg("Speelt · 1× · beide gestart vanaf " + t.toFixed(3) + " s");
+      watchStop(A, "A"); watchStop(Bv, "B");
+    } catch (e) {
+      pauseAll();
+      msg("Afspelen is door de browser geblokkeerd (" + e.name + "). Klik opnieuw op de startknop.");
+    }
+  }
+
+  function stopOne(v, key) {
+    if (!v.paused) v.pause();
+    if (state.stops[key] !== undefined) return;
+    state.stops[key] = v.currentTime;
+    if (v.currentTime > END + 1e-3) { state.hardSeeks.push({ video: key, from: v.currentTime }); v.currentTime = LAST + 0.001; }
+    if (state.stops.A !== undefined && state.stops.B !== undefined) {
+      state.playing = false; $("btnPause").textContent = "Verder";
+      pair().forEach((x) => x.pause());
+      msg("Gestopt bij 12 s. A op " + state.stops.A.toFixed(3) + " s, B op " + state.stops.B.toFixed(3) + " s" +
+          (state.hardSeeks.length ? " · harde seek toegepast (" + state.hardSeeks.length + "×)" : " · geen harde seek nodig"));
+    }
+  }
+  function watchStop(v, key) {
+    if ("requestVideoFrameCallback" in v) {
+      const cb = (_n, meta) => {
+        if (v.paused || !pair().includes(v)) return;
+        if (meta.mediaTime >= LAST - 1e-3) stopOne(v, key); else v.requestVideoFrameCallback(cb);
+      };
+      v.requestVideoFrameCallback(cb);
+    }
+    const tick = () => {
+      if (!pair().includes(v)) return;
+      if (v.paused) { if (v.ended || v.currentTime >= LAST - 1e-3) stopOne(v, key); return; }
+      if (v.currentTime >= END - 1e-3) { stopOne(v, key); return; }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  async function togglePause() {
+    if (!state.ready || state.busy) return;
+    if (state.playing) { pauseAll(); msg("Gepauzeerd op " + A.currentTime.toFixed(3) + " s"); return; }
+    const t = A.currentTime;
+    if (t >= LAST - 1e-3) { msg("Einde van de 12 s bereikt. Gebruik 'Opnieuw'."); return; }
+    const drift = Math.abs(Bv.currentTime - t);
+    if (drift > 1 / FPS) state.hardSeeks.push({ video: "B", from: Bv.currentTime, to: t, reason: "resume align" });
+    await playFrom(t);
+    if (drift > 1 / FPS) msg("Verder vanaf " + t.toFixed(3) + " s · B met een harde seek gelijkgezet (verschil was " + (drift * 1000).toFixed(0) + " ms)");
+  }
+
+  async function seekBoth(t) {
+    if (!state.ready || state.busy) return;
+    pauseAll();
+    t = Math.max(0, Math.min(LAST, t));
+    await Promise.all(pair().map((v) => seekTo(v, t)));
+    msg("Gepauzeerd, beide op " + t.toFixed(3) + " s (frame " + Math.round(t * FPS) + ")");
+  }
+
+  function setAB(which) {
+    state.ab = which;
+    $("figA").classList.toggle("inactive", state.mode === "ab" && which !== "A");
+    $("figB").classList.toggle("inactive", state.mode === "ab" && which !== "B");
+    $("tabA").setAttribute("aria-selected", String(which === "A"));
+    $("tabB").setAttribute("aria-selected", String(which === "B"));
+  }
+  function setMode(m) {
+    state.mode = m;
+    $("stage").classList.toggle("mode-ab", m === "ab");
+    $("modeAB").setAttribute("aria-pressed", String(m === "ab"));
+    $("modeStack").setAttribute("aria-pressed", String(m === "stack"));
+    $("abTabs").style.visibility = m === "ab" ? "visible" : "hidden";
+    setAB(state.ab); updateDims();
+  }
+
+  function updateDims() {
+    const c = VIEWS[state.view];
+    [[A, "dimA"], [Bv, "dimB"]].forEach(([v, id]) => {
+      const r = v.getBoundingClientRect();
+      const nw = v.videoWidth || c.w, nh = v.videoHeight || c.h;
+      $(id).textContent = "native " + nw + "×" + nh + " · weergave " + r.width.toFixed(0) + "×" + r.height.toFixed(0) +
+        " CSS px · schaal " + (r.width / nw * 100).toFixed(1) + "% · DPR " + window.devicePixelRatio;
+    });
+  }
+  new ResizeObserver(updateDims).observe($("stage"));
+  window.addEventListener("resize", updateDims);
+
+  function readout() {
+    const d = (Bv.currentTime - A.currentTime) * 1000;
+    $("readout").textContent =
+      "A " + A.currentTime.toFixed(3) + " s  rate " + A.playbackRate + "  |  B " + Bv.currentTime.toFixed(3) + " s  rate " + Bv.playbackRate +
+      "  |  B−A " + d.toFixed(1) + " ms (alleen gemeten, nooit gecorrigeerd met snelheid)" +
+      "  |  harde seeks " + state.hardSeeks.length + "  |  rate-resets " + state.rateResets +
+      "  |  B-bron " + (Bv.getAttribute("src") || "").split("/").pop();
+    if (document.activeElement !== $("seek")) $("seek").value = Math.min(A.currentTime, LAST);
+    $("tLabel").textContent = A.currentTime.toFixed(3) + " s";
+    requestAnimationFrame(readout);
+  }
+
+  document.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => { if (!state.busy && b.dataset.view !== state.view) loadView(b.dataset.view); }));
+  $("warmOn").addEventListener("click", () => { if (state.warm !== "on" && !state.rm) { state.warm = "on"; swapNew(); } });
+  $("warmOff").addEventListener("click", () => { if (state.warm !== "off" && !state.rm) { state.warm = "off"; swapNew(); } });
+  $("rmToggle").addEventListener("click", () => { state.rm = !state.rm; swapNew(); });
+  $("btnStart").addEventListener("click", () => playFrom(0));
+  $("btnReplay").addEventListener("click", () => playFrom(0));
+  $("btnPause").addEventListener("click", togglePause);
+  $("seek").addEventListener("input", (e) => seekBoth(parseFloat(e.target.value)));
+  $("modeAB").addEventListener("click", () => setMode("ab"));
+  $("modeStack").addEventListener("click", () => setMode("stack"));
+  $("tabA").addEventListener("click", () => setAB("A"));
+  $("tabB").addEventListener("click", () => setAB("B"));
+  $("btnFs").addEventListener("click", () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else $("stage").requestFullscreen().catch(() => msg("Volledig scherm niet toegestaan door de browser."));
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const tag = (e.target.tagName || "").toLowerCase();
+    const k = e.key.toLowerCase();
+    if (k === " " && (tag === "button" || tag === "input")) return;
+    if (k === " " || k === "k") { e.preventDefault(); togglePause(); }
+    else if (k === "r") playFrom(0);
+    else if (k === "a") setAB("A");
+    else if (k === "b") setAB("B");
+    else if (k === "x") setAB(state.ab === "A" ? "B" : "A");
+    else if (k === "w") { if (!state.rm && !state.busy) { state.warm = state.warm === "on" ? "off" : "on"; swapNew(); } }
+    else if (k === "f") $("btnFs").click();
+    else if ((k === "arrowleft" || k === "arrowright") && tag !== "input") {
+      e.preventDefault();
+      seekBoth(Math.round(A.currentTime * FPS) / FPS + (k === "arrowright" ? 1 : -1) / FPS);
+    }
+  });
+
+  setAB("B");
+  loadView("board");
+  requestAnimationFrame(readout);
+})();
+</script>
+</body>
+</html>

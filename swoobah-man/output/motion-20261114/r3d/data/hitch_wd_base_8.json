@@ -1,0 +1,145 @@
+{
+ "wd": [],
+ "label": "wd_base_8",
+ "sigs": [],
+ "firsts": [],
+ "url": "http://127.0.0.1:5477/boardxl.html?env=new",
+ "cpu": 4,
+ "rows": {
+  "idle": {
+   "frames": 172,
+   "p50": 17.6,
+   "p99": 18.2,
+   "worst": 18.7,
+   "over50": 0
+  },
+  "ALL": {
+   "frames": 606,
+   "p50": 17.6,
+   "p99": 35.8,
+   "worst": 105.6,
+   "over50": 5
+  },
+  "run": {
+   "frames": 305,
+   "p50": 17.6,
+   "p99": 36,
+   "worst": 105.6,
+   "over50": 3
+  },
+  "ghost-strike": {
+   "frames": 103,
+   "p50": 17.6,
+   "p99": 70.5,
+   "worst": 70.6,
+   "over50": 2
+  },
+  "celebrate": {
+   "frames": 26,
+   "p50": 17.8,
+   "p99": 35.4,
+   "worst": 35.4,
+   "over50": 0
+  }
+ },
+ "spikes": [
+  {
+   "i": 173,
+   "ts": 5975,
+   "t0": 6008.6,
+   "tag": "run",
+   "heap": 6845501,
+   "upd": 0,
+   "eupd": 0,
+   "bdraw": 0.1,
+   "eback": 1.9,
+   "marks": 11.2,
+   "emid": 0.6,
+   "pdraw": 6.5,
+   "efront": 0.2,
+   "dt": 105.6,
+   "heapPrev": 6845501
+  },
+  {
+   "i": 177,
+   "ts": 6150.5,
+   "t0": 6197.4,
+   "tag": "run",
+   "heap": 5349049,
+   "upd": 0.1,
+   "eupd": 0,
+   "bdraw": 0.3,
+   "eback": 2.3,
+   "marks": 6.4,
+   "emid": 0.3,
+   "pdraw": 7,
+   "efront": 0,
+   "dt": 70.1,
+   "heapPrev": 5399049
+  },
+  {
+   "i": 386,
+   "ts": 10046.7,
+   "t0": 10127.8,
+   "tag": "ghost-strike",
+   "heap": 8016970,
+   "upd": 0.4,
+   "eupd": 0,
+   "bdraw": 0.2,
+   "eback": 0.9,
+   "marks": 4.5,
+   "emid": 0.3,
+   "pdraw": 2.6,
+   "efront": 0,
+   "dt": 70.5,
+   "heapPrev": 6780478
+  },
+  {
+   "i": 453,
+   "ts": 11298.9,
+   "t0": 11306.8,
+   "tag": "ghost-strike",
+   "heap": 7620929,
+   "upd": 0.2,
+   "eupd": 0,
+   "bdraw": 0.3,
+   "eback": 0.9,
+   "marks": 3.1,
+   "emid": 0.2,
+   "pdraw": 6.5,
+   "efront": 0,
+   "dt": 70.6,
+   "heapPrev": 7620929
+  },
+  {
+   "i": 560,
+   "ts": 13235.5,
+   "t0": 13249.8,
+   "tag": "run",
+   "heap": 8416526,
+   "upd": 0.1,
+   "eupd": 0,
+   "bdraw": 0.2,
+   "eback": 2.1,
+   "marks": 3.1,
+   "emid": 0,
+   "pdraw": 4.8,
+   "efront": 0,
+   "dt": 88.3,
+   "heapPrev": 8416526
+  }
+ ],
+ "longtasks": [
+  [
+   10046.8,
+   82
+  ]
+ ],
+ "errs": [
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "console: swoobah-xlplay: could not load the cash-out sign art (output/rope-preview/sign-plate.png) — the board falls back to its placeholder for that layer",
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ]
+}
