@@ -1,0 +1,1089 @@
+/* Swoobz Vending — Swoobz register: dark glass, restrained cyan economy.
+   Cyan (#38bdf8) is spent on only FOUR jobs:
+     1. the selected slot highlight (pack ring + lit rail tag)
+     2. the primary CTA (OK key / PUSH-to-collect)
+     3. the LED marquee text
+     4. the dispensed-pack glow in the lit chute
+   Emerald (#34d399) = success / claimed only. Amber is used sparingly on the A3
+   Mythic pack edge (a cosmetic ember, never a money surface). No gold-on-cyan,
+   no rainbow. Copy voice: quiet expert, short lines, no em-dashes. */
+
+:root {
+  --bg0: #070b11;
+  --bg1: #0b111a;
+  --bg2: #0e1622;
+  --panel: rgba(255, 255, 255, 0.035);
+  --panel-2: rgba(255, 255, 255, 0.06);
+  --border: rgba(255, 255, 255, 0.09);
+  --border-2: rgba(255, 255, 255, 0.14);
+  --text: #e7eef7;
+  --muted: #8a97a9;
+  --muted-2: #5f6b7d;
+  --cyan: #38bdf8;
+  --cyan-deep: #0e7490;
+  --cyan-glow: rgba(56, 189, 248, 0.45);
+  --success: #34d399;
+  --violet: #8b5cf6;
+  --violet-deep: #5b2ea6;
+  --amber: #f0a44a;
+  /* machine chassis (brushed near-black metal, ref.png) */
+  --chassis-0: #10151c;
+  --chassis-1: #0a0e14;
+  --chassis-edge: rgba(255, 255, 255, 0.10);
+  --metal-hi: rgba(233, 240, 250, 0.55);
+  --metal-lo: rgba(0, 0, 0, 0.6);
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace;
+  --radius: 16px;
+  /* choreography durations mirrored from machine.js (kept in sync by comment).
+     CSS owns the visual curves; JS owns the state timers. */
+  --coil-ms: 1100ms;
+  --drop-ms: 650ms;
+  --flap-ms: 350ms;
+  --chute-glow-ms: 400ms;
+  --sheen-ms: 5200ms;
+  --marquee-ms: 9000ms;
+  --bob-ms: 2600ms;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body {
+  font-family: var(--sans);
+  color: var(--text);
+  background:
+    radial-gradient(1100px 640px at 50% -8%, rgba(56,189,248,0.05), #0000 62%),
+    radial-gradient(900px 900px at 50% 118%, rgba(139,92,246,0.05), #0000 60%),
+    linear-gradient(180deg, var(--bg1), var(--bg0));
+  -webkit-font-smoothing: antialiased;
+  min-height: 100dvh;
+}
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; border-radius: 6px; }
+
+/* no double-tap-zoom / gesture lag on any interactive surface (touch primary) */
+.key, .legend-row, .pack, #push-flap, #hatch, #collection-btn, #btn-sound, #btn-info,
+.claim-all, .drawer-close, .icon-btn { touch-action: manipulation; }
+
+#app {
+  min-height: 100dvh;
+  max-width: 980px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px clamp(8px, 2.5vw, 20px) max(12px, env(safe-area-inset-bottom));
+  gap: 10px;
+}
+
+/* ---------- top bar ---------- */
+.topbar {
+  width: 100%; display: flex; align-items: center; justify-content: space-between;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-mark {
+  width: 13px; height: 13px; border-radius: 4px; align-self: center; flex: none;
+  background: linear-gradient(135deg, var(--cyan), var(--cyan-deep));
+  box-shadow: 0 0 14px var(--cyan-glow);
+}
+.brand-titles { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.brand-name { font-weight: 800; letter-spacing: 0.16em; font-size: 15px; white-space: nowrap; }
+.brand-tag { font-size: 9.5px; letter-spacing: 0.28em; color: var(--muted-2); font-weight: 600; white-space: nowrap; }
+.top-actions { display: flex; gap: 8px; }
+.icon-btn {
+  min-width: 40px; height: 40px; border-radius: 11px; cursor: pointer;
+  background: var(--panel); border: 1px solid var(--border); color: var(--muted);
+  font-size: 16px; transition: 120ms;
+}
+.icon-btn:hover { color: var(--text); border-color: var(--border-2); background: var(--panel-2); }
+.icon-btn[aria-pressed="false"] { color: var(--muted-2); opacity: 0.55; }
+
+/* ---------- stage (the hall the cabinet stands in) ---------- */
+.stage {
+  position: relative; width: 100%; flex: 1;
+  display: flex; align-items: center; justify-content: center;
+  padding: 6px 0 8px;
+  overflow: hidden;
+  isolation: isolate;
+}
+/* back-wall ambient glow behind the machine + side falloff vignette (cheap gradients).
+   A readable back-wall pool so the cabinet reads standing IN a hall, not floating in void. */
+.stage::before {
+  content: ""; position: absolute; inset: -10% -6% 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(58% 50% at 50% 30%, rgba(56,189,248,0.12), rgba(56,189,248,0.04) 46%, rgba(0,0,0,0) 70%),
+    radial-gradient(120% 82% at 50% 8%, rgba(122,152,192,0.10), rgba(0,0,0,0) 62%),
+    radial-gradient(150% 120% at 50% 40%, rgba(0,0,0,0) 50%, rgba(0,0,0,0.55) 100%);
+}
+/* floor plane: a clearly-read wall-meets-floor horizon line + a cool floor catch that
+   picks up the cabinet, so the ground plane is unambiguous at a glance (stays dark). */
+.stage::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 34%; z-index: 0; pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(2,4,7,0.44) 34%, rgba(2,4,7,0.74) 100%),
+    radial-gradient(50% 96% at 50% 4%, rgba(128,158,196,0.12), rgba(0,0,0,0) 66%),
+    radial-gradient(40% 82% at 50% 2%, rgba(56,189,248,0.06), rgba(0,0,0,0) 68%);
+  border-top: 1px solid rgba(158,182,212,0.22);
+  box-shadow: 0 -1px 18px rgba(122,152,192,0.12), 0 1px 0 rgba(0,0,0,0.55);
+}
+
+/* ---------- the machine ---------- */
+.machine {
+  position: relative; z-index: 1;
+  width: min(94vw, 600px);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, var(--chassis-0), var(--chassis-1));
+  border: 1px solid var(--chassis-edge);
+  box-shadow:
+    0 40px 80px -30px rgba(0,0,0,0.85),
+    0 2px 0 rgba(255,255,255,0.05) inset,
+    0 -30px 60px -40px rgba(0,0,0,0.9) inset;
+  padding: 11px 11px 0;
+  transform: translateZ(0);
+}
+/* command more height on tall/wide viewports so it fills the hall (~70-80% vh) */
+@media (min-width: 721px) and (min-height: 720px) { .machine { width: min(94vw, 640px); } }
+
+/* faked reflection: a soft cabinet-tinted glow fading down from the feet, catching the floor */
+.machine::before {
+  content: ""; position: absolute; left: 12%; right: 12%; bottom: -20px; height: 42px; z-index: -1;
+  background: linear-gradient(180deg, rgba(38,52,72,0.6), rgba(24,36,52,0.22) 46%, rgba(0,0,0,0) 86%);
+  border-radius: 0 0 40% 40% / 0 0 100% 100%;
+  filter: blur(5px);
+}
+/* grounded contact shadow tight under the feet */
+.machine::after {
+  content: ""; position: absolute; left: 9%; right: 9%; bottom: -13px; height: 26px;
+  background: radial-gradient(58% 62% at 50% 38%, rgba(0,0,0,0.7), rgba(0,0,0,0));
+  filter: blur(3px); z-index: -2;
+}
+.machine.is-shaking { animation: machineShake 340ms ease-in-out; }
+@keyframes machineShake {
+  0%,100% { transform: translate(0,0); }
+  20% { transform: translate(0.6px, 1px); }
+  45% { transform: translate(-0.8px, -0.6px); }
+  70% { transform: translate(0.5px, 0.8px); }
+}
+
+/* illuminated header ad-panel (ref2): a softly backlit brand plate.
+   Kept warm-white / neutral, NOT cyan, so the cyan economy stays at four jobs.
+   Static wordmark only; the scrolling marquee is exclusive to the side column. */
+.machine-top {
+  position: relative; height: 46px; border-radius: 10px 10px 4px 4px; overflow: hidden;
+  background:
+    radial-gradient(130% 200% at 50% -40%, rgba(255,249,238,0.24), rgba(255,248,236,0.05) 52%, rgba(0,0,0,0) 74%),
+    linear-gradient(180deg, #1b2431, #0d121a);
+  border: 1px solid rgba(255,255,255,0.16);
+  box-shadow:
+    0 0 30px rgba(255,244,224,0.16) inset,
+    0 1px 0 rgba(255,255,255,0.2) inset,
+    0 4px 14px rgba(0,0,0,0.4);
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 10px;
+}
+/* top light bar: the sign's own backlight tube glowing along the header top */
+.machine-top::after {
+  content: ""; position: absolute; left: 8%; right: 8%; top: 3px; height: 3px; border-radius: 3px;
+  background: linear-gradient(90deg, rgba(255,247,233,0) 0%, rgba(255,247,233,0.85) 50%, rgba(255,247,233,0) 100%);
+  box-shadow: 0 0 12px 2px rgba(255,244,224,0.4);
+  filter: blur(0.4px);
+}
+.plate {
+  position: relative; font-size: 15px; font-weight: 800; letter-spacing: 0.46em; padding-left: 0.46em;
+  color: #f4f8fd;
+  text-shadow: 0 0 14px rgba(255,247,233,0.55), 0 0 4px rgba(255,247,233,0.4), 0 1px 0 rgba(0,0,0,0.5);
+}
+
+/* body: glass (col 1) + control (col 2), push flap under the glass */
+.machine-body {
+  display: grid;
+  grid-template-columns: 1fr 152px;
+  grid-template-rows: auto auto;
+  gap: 8px;
+  padding-bottom: 8px;
+}
+
+/* ---------- glass window ---------- */
+.glass {
+  position: relative; grid-column: 1; grid-row: 1;
+  border-radius: 8px; overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(20,28,40,0.85), rgba(6,9,13,0.96)),
+    #05080c;
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow: 0 0 0 3px rgba(0,0,0,0.5) inset, 0 10px 30px rgba(0,0,0,0.5) inset;
+  padding: 11px 12px 7px;
+  min-height: 384px;
+}
+/* diagonal reflection sheen on the glass (ref.png) */
+.glass-sheen {
+  position: absolute; inset: 0; pointer-events: none; z-index: 6;
+  background: linear-gradient(122deg, rgba(255,255,255,0) 38%, rgba(255,255,255,0.06) 47%, rgba(255,255,255,0.10) 50%, rgba(255,255,255,0) 60%);
+}
+/* the lower lip the falling pack disappears behind */
+.glass-edge {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 30px; z-index: 5;
+  background: linear-gradient(180deg, rgba(5,8,12,0) 0%, rgba(5,8,12,0.9) 55%, #05080c 100%);
+  pointer-events: none;
+}
+
+.shelves { position: relative; display: flex; flex-direction: column; gap: 11px; z-index: 2; }
+
+.shelf { position: relative; padding-top: 7px; }
+/* live shelf paints ABOVE the stock rows so the falling pack travels IN FRONT of B/C
+   (never behind them, which read as a translucent ghost), then vanishes behind glass-edge */
+.shelf--live { z-index: 4; }
+.shelf--stock { z-index: 1; }
+/* backlit shelves (ref2): a warm-white front-top LED strip lighting each row, so all
+   three A-row packs POP behind the glass while the chassis stays Swoobz dark. */
+.shelf::before {
+  content: ""; position: absolute; top: 0; left: 5px; right: 5px; height: 3px; border-radius: 3px; z-index: 3;
+  background: linear-gradient(90deg, rgba(255,247,232,0) 0%, rgba(255,247,232,0.95) 14%, rgba(255,247,232,0.95) 86%, rgba(255,247,232,0) 100%);
+  box-shadow: 0 4px 18px 3px rgba(255,240,214,0.42), 0 9px 30px 6px rgba(255,236,205,0.18);
+}
+/* warm downward wash behind the packs, so they read lit rather than sunk in dark glass */
+.shelf::after {
+  content: ""; position: absolute; top: 3px; left: 0; right: 0; height: 76px; z-index: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,240,214,0.17), rgba(255,240,214,0.05) 55%, rgba(255,240,214,0) 88%);
+}
+.lanes { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; align-items: end; }
+
+/* metal shelf rail under each row (ref.png silver rail) */
+.rail {
+  position: relative; height: 12px; margin-top: 4px; border-radius: 3px;
+  background:
+    linear-gradient(180deg, var(--metal-hi), #9aa6b4 30%, #5a6472 55%, #2c333d 100%);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.6), 0 -1px 0 rgba(255,255,255,0.25) inset;
+  display: grid; grid-template-columns: repeat(3, 1fr); align-items: center;
+}
+.tag {
+  justify-self: center; font-size: 8.5px; font-weight: 700; letter-spacing: 0.08em;
+  color: #0b0f15; background: #cfd8e4; border-radius: 2px; padding: 0 4px; line-height: 12px;
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.4);
+}
+.shelf--live .tag.is-lit {
+  color: #04121b; background: var(--cyan);
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.4), 0 0 10px var(--cyan-glow);
+}
+/* B and C stay fully LIT + stocked (ref2), only very slightly less saturated so they
+   read as backing stock, never grey-dead. They remain non-interactive. */
+.shelf--stock { opacity: 1; filter: saturate(0.9) brightness(0.96); }
+.shelf--stock .rail { filter: brightness(0.94); }
+.shelf--stock .tag { background: #aeb8c6; color: #10151c; }
+/* the short dim stock packs only need their tier name; drop the redundant mark */
+.shelf--stock .pack-mark { display: none; }
+.shelf--stock .pack-name { bottom: 18px; }
+
+/* a lane holds depth packs behind + the front pack + the coil */
+.lane { position: relative; height: 110px; display: flex; align-items: flex-end; justify-content: center; }
+.shelf--stock .lane { height: 76px; }
+.lane-depth {
+  position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%);
+  display: flex; gap: 3px; z-index: 0;
+}
+.depth-slab {
+  width: 40px; height: 92px; border-radius: 4px;
+  background: linear-gradient(160deg, #232c39, #10151d);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+  opacity: 0.6; filter: brightness(0.72);
+}
+.shelf--stock .depth-slab { width: 30px; height: 66px; }
+
+/* ---------- procedural packs ---------- */
+.pack {
+  position: relative; z-index: 2;
+  width: 80px; height: 108px; border-radius: 8px;
+  cursor: pointer; border: 0; padding: 0;
+  background: transparent;
+  transition: transform 160ms ease, filter 160ms ease;
+  will-change: transform;
+}
+.shelf--stock .pack { width: 54px; height: 74px; cursor: default; }
+.pack:hover { transform: translateY(-2px); }
+.shelf--stock .pack:hover { transform: none; }
+
+.pack-foil {
+  position: absolute; inset: 0; border-radius: 8px; overflow: hidden;
+  box-shadow:
+    0 6px 14px rgba(0,0,0,0.55),
+    0 0 0 1px rgba(255,255,255,0.06) inset,
+    0 1px 0 rgba(255,255,255,0.14) inset;
+}
+/* foil sheen: slow diagonal light sweep (module-const, reduce-motion static) */
+.pack-foil::after {
+  content: ""; position: absolute; top: -60%; left: -40%; width: 40%; height: 220%;
+  background: linear-gradient(105deg, rgba(255,255,255,0) 20%, rgba(255,255,255,0.28) 50%, rgba(255,255,255,0) 80%);
+  transform: rotate(8deg) translateX(-40px);
+  animation: sheen var(--sheen-ms) linear infinite;
+}
+@keyframes sheen {
+  0% { transform: rotate(8deg) translateX(-40px); opacity: 0; }
+  12% { opacity: 1; }
+  40% { transform: rotate(8deg) translateX(190px); opacity: 0; }
+  100% { transform: rotate(8deg) translateX(190px); opacity: 0; }
+}
+
+.pack-core .pack-foil   { background: linear-gradient(158deg, #33404f 0%, #202a37 42%, #131a24 100%); }
+.pack-signal .pack-foil { background: linear-gradient(158deg, #3f2e63 0%, #291b48 44%, #170f2b 100%); }
+/* MYTHIC: near-black carbon base. The ember-orange lives ONLY as a hot inner seam +
+   a crisp rim glow, so it reads as the DARKEST pack with the MOST luminous accent. */
+.pack-mythic .pack-foil { background: linear-gradient(158deg, #121316 0%, #0a0a0c 52%, #050506 100%); }
+.pack-mythic .pack-foil {
+  box-shadow:
+    0 7px 16px rgba(0,0,0,0.72),
+    0 0 0 1.2px rgba(255,142,58,0.6) inset,   /* crisp ember rim */
+    0 0 12px rgba(255,132,52,0.2) inset,
+    0 1px 0 rgba(255,255,255,0.05) inset;
+}
+/* ember-foil body: diagonal foil striations + the hot ember seam glowing up + a hot band */
+.pack-mythic .pack-foil::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 8px;
+  background:
+    repeating-linear-gradient(122deg, rgba(255,170,94,0.06) 0 1px, rgba(255,120,44,0.02) 1px 2px, rgba(255,255,255,0) 2px 8px),
+    radial-gradient(64% 42% at 50% 112%, rgba(255,150,64,0.55), rgba(255,120,44,0.14) 46%, rgba(0,0,0,0) 74%),
+    linear-gradient(158deg, rgba(255,140,52,0) 42%, rgba(255,132,54,0.14) 60%, rgba(255,150,64,0) 76%);
+}
+/* the slow foil sheen sweep, warmed to ember (reuses the shared sheen animation + timing) */
+.pack-mythic .pack-foil::after {
+  background: linear-gradient(105deg, rgba(255,176,98,0) 20%, rgba(255,188,116,0.32) 50%, rgba(255,176,98,0) 80%);
+}
+
+/* the SWOOBZ hex seal on the pack */
+.pack-seal {
+  position: absolute; top: 13px; left: 50%; transform: translateX(-50%);
+  width: 33px; height: 38px; z-index: 3;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; color: #eaf6ff;
+}
+.shelf--stock .pack-seal { top: 9px; width: 24px; height: 28px; }
+.pack-core .pack-seal   { background: linear-gradient(160deg, var(--cyan), var(--cyan-deep)); box-shadow: 0 0 10px var(--cyan-glow); }
+.pack-signal .pack-seal { background: linear-gradient(160deg, var(--cyan), var(--violet)); box-shadow: 0 0 10px rgba(139,92,246,0.4); }
+/* MYTHIC seal: a FILLED gilded-ember gem: dark metal core -> hot ember fill -> bright rim,
+   the ember sibling of CORE/SIGNAL's glowing gems (so the rarest pack is no longer hollow). */
+.pack-mythic .pack-seal {
+  background:
+    radial-gradient(72% 66% at 50% 34%, rgba(58,30,14,0.6), rgba(58,30,14,0) 64%),
+    linear-gradient(160deg, #ffc178 0%, #ff9a42 44%, #c85e1c 100%);
+  box-shadow:
+    0 0 14px rgba(255,150,64,0.65),
+    0 0 0 1.4px rgba(255,198,132,0.95) inset,
+    0 0 8px rgba(255,150,64,0.5) inset,
+    0 1px 0 rgba(255,255,255,0.28) inset;
+  color: #fff2e0;
+}
+.pack-mythic .pack-seal svg { filter: drop-shadow(0 1px 2px rgba(74,32,10,0.75)); }
+/* backing-stock MYTHIC packs keep the near-black read but a softer ember (not the hero) */
+.shelf--stock .pack-mythic .pack-foil {
+  box-shadow: 0 6px 14px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,142,58,0.28) inset, 0 0 8px rgba(255,132,52,0.1) inset, 0 1px 0 rgba(255,255,255,0.05) inset;
+}
+.shelf--stock .pack-mythic .pack-foil::before { opacity: 0.55; }
+.shelf--stock .pack-mythic .pack-seal { box-shadow: 0 0 7px rgba(255,140,52,0.3), 0 0 0 1.1px rgba(255,150,64,0.55) inset; }
+.pack-seal svg { width: 18px; height: 18px; display: block; }
+.shelf--stock .pack-seal svg { width: 13px; height: 13px; }
+
+.pack-mark { position: absolute; top: 56px; left: 0; right: 0; text-align: center; font-size: 8px; letter-spacing: 0.26em; color: rgba(231,238,247,0.78); font-weight: 700; z-index: 4; }
+/* name sits ABOVE the coil zone so the coil never crosses the lettering */
+.pack-name { position: absolute; bottom: 28px; left: 0; right: 0; text-align: center; font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #f2f6fb; z-index: 4; text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
+.shelf--stock .pack-name { font-size: 10px; }
+.pack-signal .pack-name { color: #d9ccff; }
+.pack-mythic .pack-name { color: #f6d7b2; text-shadow: 0 0 8px rgba(255,140,52,0.3), 0 1px 3px rgba(0,0,0,0.85); }
+
+/* holo hairline sheen extra on the SIGNAL pack */
+.pack-signal .pack-foil::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; opacity: 0.5;
+  background: repeating-linear-gradient(112deg, rgba(56,189,248,0.10) 0 1px, rgba(139,92,246,0.08) 1px 2px, rgba(255,255,255,0) 2px 7px);
+}
+
+/* selection ring (the cyan job) */
+.pack.is-selected { transform: translateY(-4px); }
+.pack.is-selected .pack-foil {
+  box-shadow:
+    0 8px 18px rgba(0,0,0,0.55),
+    0 0 0 2px var(--cyan),
+    0 0 18px var(--cyan-glow);
+}
+.pack-mythic.is-selected .pack-foil {
+  box-shadow: 0 8px 18px rgba(0,0,0,0.55), 0 0 0 2px var(--cyan), 0 0 18px var(--cyan-glow);
+}
+
+/* anticipation tip + gravity drop */
+.pack.is-tipping { animation: coilTip var(--coil-ms) ease-in-out forwards; transform-origin: 50% 100%; }
+@keyframes coilTip {
+  0% { transform: translateY(-4px) rotate(0deg); }
+  38% { transform: translateY(-4px) rotate(3deg); }
+  46% { transform: translateY(-3px) rotate(1.5deg); }
+  74% { transform: translateY(-2px) rotate(5deg); }
+  100% { transform: translateY(0) rotate(6deg); }
+}
+.pack.is-dropping { animation: packDrop var(--drop-ms) cubic-bezier(0.45, 0.02, 0.9, 0.65) forwards; z-index: 6; }
+@keyframes packDrop {
+  0% { transform: translateY(0) rotate(6deg); }
+  60% { transform: translateY(210px) rotate(12deg); }
+  72% { transform: translateY(190px) rotate(10deg); }   /* small bounce */
+  100% { transform: translateY(320px) rotate(14deg); opacity: 0; }
+}
+.pack.is-restock { animation: restock 420ms cubic-bezier(0.2,0.7,0.3,1) both; }
+@keyframes restock {
+  0% { transform: translateY(-16px) scale(0.9); opacity: 0; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+.pack.is-hidden { visibility: hidden; }
+
+/* ---------- coil (front-view helical auger, SVG) ---------- */
+.coil {
+  position: absolute; left: 2px; right: 2px; bottom: 2px; height: 20px; z-index: 3;
+  pointer-events: none; overflow: hidden;
+  /* fade the ends so the loops foreshorten into perspective and the rotation has no seam */
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 11%, #000 89%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 11%, #000 89%, transparent 100%);
+}
+.coil svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; }
+.coil-spin { transform: translateX(0); }
+/* four plies build a rounded wire: thin dark return ply behind, a deep wide under-shadow,
+   a thick mid-metal body, then a bright top-light hairline -> a dimensional spring auger,
+   not a flat braided zipper. */
+.coil-back { fill: none; stroke: #222c3d; stroke-width: 2; stroke-linecap: round; }
+.coil-front-sh { fill: none; stroke: #04070b; stroke-width: 5; stroke-linecap: round; transform: translateY(1.7px); opacity: 0.9; }
+.coil-front { fill: none; stroke: #97a3b3; stroke-width: 3.6; stroke-linecap: round; }
+.coil-front-hi { fill: none; stroke: #eef4fb; stroke-width: 1.3; stroke-linecap: round; transform: translateY(-1px); opacity: 0.92; }
+.lane.is-spinning .coil-spin { animation: coilTurn var(--coil-ms) cubic-bezier(.35,0,.25,1); }
+@keyframes coilTurn { from { transform: translateX(0); } to { transform: translateX(-30px); } }
+
+/* ---------- control column ---------- */
+.control {
+  grid-column: 2; grid-row: 1 / span 2;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #12171f, #0a0d12);
+  border: 1px solid rgba(255,255,255,0.06);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.06) inset, 0 10px 24px rgba(0,0,0,0.4);
+  padding: 9px 9px 10px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+
+/* LED dot-matrix marquee, SWOOBZ scrolls right to left */
+.marquee {
+  position: relative; height: 22px; border-radius: 5px; overflow: hidden;
+  background: #04070b;
+  border: 1px solid rgba(56,189,248,0.18);
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.6) inset, 0 0 14px rgba(56,189,248,0.10) inset;
+}
+.marquee-track {
+  position: absolute; top: 0; left: 0; height: 100%; display: flex; align-items: center;
+  white-space: nowrap; will-change: transform;
+  animation: marquee var(--marquee-ms) linear infinite;
+}
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.marquee-seg {
+  font-family: var(--mono); font-weight: 700; font-size: 13px; letter-spacing: 0.34em;
+  color: var(--cyan); padding: 0 0.5em;
+  text-shadow: 0 0 6px var(--cyan-glow), 0 0 2px rgba(56,189,248,0.8);
+}
+/* dot-matrix scanline texture over the LED */
+.marquee-scan {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgba(0,0,0,0.35) 0 1px, rgba(0,0,0,0) 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,0.35) 0 1px, rgba(0,0,0,0) 1px 3px);
+  mix-blend-mode: multiply; opacity: 0.6;
+}
+
+/* mini screen (aria-live) */
+.mini {
+  position: relative; height: 40px; border-radius: 5px; overflow: hidden;
+  background: linear-gradient(180deg, #071018, #04090f);
+  border: 1px solid rgba(56,189,248,0.14);
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.6) inset;
+  display: flex; align-items: center; padding: 0 9px;
+}
+.mini-glass { position: absolute; inset: 0; background: linear-gradient(160deg, rgba(255,255,255,0.06), rgba(255,255,255,0) 46%); pointer-events: none; }
+.mini-lines { position: relative; display: flex; flex-direction: column; gap: 2px; min-width: 0; width: 100%; }
+.mini-text {
+  font-size: 11px; letter-spacing: 0.06em; font-weight: 700; color: var(--cyan);
+  text-shadow: 0 0 8px rgba(56,189,248,0.35); line-height: 1.2;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.mini-text.is-done { color: var(--success); text-shadow: 0 0 8px rgba(52,211,153,0.35); }
+.mini-sub {
+  font-size: 8.5px; letter-spacing: 0.08em; font-weight: 600; color: rgba(56,189,248,0.62);
+  line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* keypad */
+.keypad {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
+  padding: 6px; border-radius: 7px;
+  background: linear-gradient(180deg, #1a2029, #0c1015);
+  border: 1px solid rgba(255,255,255,0.07);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.05) inset;
+}
+.key {
+  min-height: 40px; border-radius: 6px; cursor: pointer;
+  font-family: var(--mono); font-size: 13px; font-weight: 700; color: #cfd8e4;
+  background: linear-gradient(180deg, #2b333e, #171d25);
+  border: 1px solid rgba(255,255,255,0.10);
+  box-shadow: 0 2px 0 rgba(0,0,0,0.5), 0 1px 0 rgba(255,255,255,0.14) inset;
+  transition: transform 70ms ease, box-shadow 70ms ease, background 120ms ease, color 120ms ease;
+}
+.key:hover { background: linear-gradient(180deg, #333c48, #1b222b); }
+.key:active, .key.is-press { transform: translateY(2px); box-shadow: 0 0 0 rgba(0,0,0,0.5), 0 1px 0 rgba(255,255,255,0.14) inset; }
+.key.is-dim { color: var(--muted-2); opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+.key.is-lit { color: #04121b; background: linear-gradient(180deg, #55c9fb, #1f9fe0); border-color: rgba(56,189,248,0.7); box-shadow: 0 2px 0 rgba(0,0,0,0.5), 0 0 12px var(--cyan-glow); }
+.key-blank { min-height: 40px; }
+.key-ok { grid-column: 1 / span 2; color: #04121b; background: linear-gradient(180deg, #3a4652, #222a33); }
+.key-ok.is-armed { background: linear-gradient(180deg, #55c9fb, #1f9fe0); border-color: rgba(56,189,248,0.7); box-shadow: 0 2px 0 rgba(0,0,0,0.5), 0 0 14px var(--cyan-glow); animation: okPulse 1.6s ease-in-out infinite; }
+@keyframes okPulse { 0%,100% { box-shadow: 0 2px 0 rgba(0,0,0,0.5), 0 0 10px var(--cyan-glow); } 50% { box-shadow: 0 2px 0 rgba(0,0,0,0.5), 0 0 20px var(--cyan-glow); } }
+/* at zero energy the OK key drops its armed pulse to a neutral, quiet state (no urgency) */
+.no-energy .key-ok.is-armed {
+  background: linear-gradient(180deg, #333c48, #1f2730); border-color: rgba(255,255,255,0.10); color: #b7c1cf;
+  box-shadow: 0 2px 0 rgba(0,0,0,0.5), 0 1px 0 rgba(255,255,255,0.12) inset; animation: none;
+}
+.key-clr { color: var(--muted); }
+.keypad.is-locked { opacity: 0.55; pointer-events: none; }
+
+/* pack legend sticker-stack (ref2 label cards) — a third selection path */
+.legend { display: flex; flex-direction: column; gap: 5px; }
+.legend-row {
+  display: flex; align-items: center; gap: 9px; min-height: 40px; padding: 4px 9px;
+  border-radius: 6px; cursor: pointer; text-align: left;
+  background: linear-gradient(180deg, #171d26, #0e131a);
+  border: 1px solid rgba(255,255,255,0.07); color: var(--text);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.05) inset, 0 2px 6px rgba(0,0,0,0.35);
+  transition: border-color 120ms ease, box-shadow 120ms ease, background 120ms ease;
+}
+.legend-row:hover { border-color: var(--border-2); background: linear-gradient(180deg, #1b222c, #11161e); }
+.legend-row.is-active { border-color: rgba(56,189,248,0.6); box-shadow: 0 0 12px var(--cyan-glow); }
+.legend-swatch {
+  position: relative; overflow: hidden;
+  width: 17px; height: 26px; border-radius: 3px; flex: none;
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.14) inset, 0 1px 3px rgba(0,0,0,0.5);
+}
+/* mirror the pack's richer near-black + gilded-ember read in the MYTHIC legend swatch */
+.legend-swatch.pack-mythic {
+  box-shadow: 0 0 0 1px rgba(255,168,92,0.8) inset, 0 0 9px rgba(255,140,52,0.42), 0 1px 3px rgba(0,0,0,0.5);
+}
+.legend-swatch.pack-mythic::after {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(72% 58% at 50% 116%, rgba(255,150,64,0.55), rgba(255,120,44,0.12) 50%, rgba(0,0,0,0) 76%);
+}
+.legend-body { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.legend-top { display: flex; align-items: baseline; gap: 7px; }
+.legend-code { font-family: var(--mono); font-size: 10px; font-weight: 700; color: var(--muted); }
+.legend-name { font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; }
+.legend-desc { font-size: 9px; letter-spacing: 0.02em; color: var(--muted-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.legend-row.is-active .legend-desc { color: var(--muted); }
+
+/* card-reader slit + breathing standby LED */
+.reader {
+  height: 18px; border-radius: 5px; display: flex; align-items: center; gap: 8px; padding: 0 8px;
+  background: linear-gradient(180deg, #191f28, #0c1016); border: 1px solid rgba(255,255,255,0.06);
+}
+.reader-led {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--success);
+  box-shadow: 0 0 6px rgba(52,211,153,0.7); animation: breathe 3s ease-in-out infinite;
+}
+@keyframes breathe { 0%,100% { opacity: 0.35; } 50% { opacity: 1; } }
+.reader-slit { flex: 1; height: 4px; border-radius: 3px; background: #05080c; box-shadow: 0 1px 0 rgba(255,255,255,0.08) inset, 0 -1px 0 rgba(0,0,0,0.6) inset; }
+
+/* dispense hatch */
+.hatch { margin-top: auto; display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
+.hatch-chevron {
+  width: 0; height: 0; align-self: center; margin-bottom: 2px;
+  border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 8px solid #4b5563;
+  transition: border-top-color 240ms ease, filter 240ms ease;
+}
+/* hatch affordance (ref.png): the arrow lights cyan while a pack waits in the hatch */
+.hatch.is-lit .hatch-chevron { border-top-color: var(--cyan); filter: drop-shadow(0 0 6px var(--cyan-glow)); }
+.hatch-door {
+  position: relative; height: 70px; border-radius: 7px; overflow: hidden;
+  background: linear-gradient(180deg, #060a0f, #04070b);
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow: 0 0 0 2px rgba(0,0,0,0.55) inset, 0 8px 20px rgba(0,0,0,0.5) inset;
+}
+.chute { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px; transition: background 300ms ease; }
+/* IDLE standby: never a black hole — a recessed floor, a top-lip highlight and a dim glow */
+.chute-lip {
+  position: absolute; top: 2px; left: 12%; right: 12%; height: 2px; border-radius: 2px; z-index: 3;
+  background: linear-gradient(90deg, rgba(190,208,230,0) 0%, rgba(190,208,230,0.34) 50%, rgba(190,208,230,0) 100%);
+}
+.chute-floor {
+  position: absolute; left: 8%; right: 8%; bottom: 0; height: 16px; border-radius: 50% 50% 6px 6px / 90% 90% 6px 6px; z-index: 0;
+  background: radial-gradient(80% 130% at 50% 118%, rgba(90,110,135,0.28), rgba(40,52,68,0.10) 55%, rgba(0,0,0,0) 78%);
+}
+.chute::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(70% 80% at 50% 60%, rgba(56,189,248,0.06), rgba(0,0,0,0) 68%);
+}
+/* ARRIVAL: the chute LIGHTS FROM INSIDE, blooms, then settles to a standby glow (f-05/f-07) */
+.hatch.is-lit .chute {
+  background:
+    radial-gradient(72% 92% at 50% 46%, rgba(56,189,248,0.4), rgba(56,189,248,0.07) 60%, rgba(0,0,0,0) 76%),
+    radial-gradient(120% 80% at 50% 122%, rgba(255,255,255,0.14), rgba(0,0,0,0) 60%);
+  box-shadow: 0 0 24px rgba(56,189,248,0.35) inset;
+  animation: chuteBloom var(--chute-glow-ms) ease-out;
+}
+@keyframes chuteBloom {
+  0% { box-shadow: 0 0 6px rgba(56,189,248,0.12) inset; }
+  55% { box-shadow: 0 0 44px rgba(56,189,248,0.6) inset; }
+  100% { box-shadow: 0 0 24px rgba(56,189,248,0.35) inset; }
+}
+/* the waiting pack: enlarged (~1.5x) so it reads as a reward, with a soft bob + shine */
+.chute-pack {
+  position: relative; z-index: 2;
+  width: 42px; height: 58px; border-radius: 6px; opacity: 0; transform: translateY(30px) scale(0.9);
+  background: linear-gradient(158deg, #33404f, #131a24);
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.14) inset, 0 5px 12px rgba(0,0,0,0.6);
+  overflow: hidden;
+}
+.chute-pack::after {
+  content: ""; position: absolute; inset: 0; border-radius: 6px;
+  background: linear-gradient(150deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0) 42%);
+}
+.hatch.is-lit .chute-pack { animation: chuteRise 420ms cubic-bezier(0.2,0.7,0.3,1) forwards, chuteBob var(--bob-ms) ease-in-out 0.42s infinite; }
+@keyframes chuteRise { to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes chuteBob {
+  0%,100% { transform: translateY(0) scale(1); box-shadow: 0 0 0 1px rgba(255,255,255,0.14) inset, 0 5px 12px rgba(0,0,0,0.6), 0 0 8px var(--cyan-glow); }
+  50% { transform: translateY(-3px) scale(1); box-shadow: 0 0 0 1px rgba(255,255,255,0.14) inset, 0 8px 16px rgba(0,0,0,0.6), 0 0 18px var(--cyan-glow); }
+}
+/* the near-black MYTHIC pack needs a bright rim-light to read against the dark chute */
+.chute-pack.pack-mythic {
+  box-shadow: 0 0 0 1.3px rgba(255,150,64,0.85) inset, 0 0 12px rgba(255,140,52,0.45), 0 5px 12px rgba(0,0,0,0.6);
+}
+/* mirror the pack's gilded-ember richness in the dispensed MYTHIC pack (over its near-black) */
+.chute-pack.pack-mythic::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; border-radius: 6px;
+  background: radial-gradient(74% 54% at 50% 116%, rgba(255,150,64,0.5), rgba(255,120,44,0.12) 50%, rgba(0,0,0,0) 76%);
+}
+.hatch.is-lit .chute-pack.pack-mythic {
+  animation: chuteRise 420ms cubic-bezier(0.2,0.7,0.3,1) forwards, chuteBobMythic var(--bob-ms) ease-in-out 0.42s infinite;
+}
+@keyframes chuteBobMythic {
+  0%,100% { transform: translateY(0); box-shadow: 0 0 0 1.3px rgba(255,150,64,0.85) inset, 0 0 12px rgba(255,140,52,0.4), 0 0 10px var(--cyan-glow); }
+  50% { transform: translateY(-3px); box-shadow: 0 0 0 1.3px rgba(255,168,84,0.95) inset, 0 0 18px rgba(255,140,52,0.6), 0 0 20px var(--cyan-glow); }
+}
+.hatch.is-clickable .hatch-door { cursor: pointer; }
+
+/* PUSH flap (wide pickup door) */
+.push-flap {
+  grid-column: 1; grid-row: 2;
+  border: 0; padding: 0; cursor: default; perspective: 400px; background: transparent;
+  height: 52px;
+}
+.push-flap-face {
+  display: flex; align-items: center; justify-content: center; height: 100%;
+  border-radius: 7px; transform-origin: 50% 100%;
+  background: linear-gradient(180deg, #1c222b 0%, #10151c 55%, #0a0e13 100%);
+  border: 1px solid rgba(255,255,255,0.07);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.5), 0 1px 0 rgba(255,255,255,0.08) inset, 0 -6px 14px rgba(0,0,0,0.5) inset;
+  transition: box-shadow 200ms ease;
+}
+.push-label {
+  font-weight: 800; font-size: 20px; letter-spacing: 0.32em; padding-left: 0.32em; color: #2c333d;
+  text-shadow: 0 1px 0 rgba(255,255,255,0.06), 0 -1px 1px rgba(0,0,0,0.7);
+}
+.push-flap.is-ready { cursor: pointer; }
+.push-flap.is-ready .push-flap-face {
+  border-color: rgba(56,189,248,0.5);
+  animation: flapBreathe 1.9s ease-in-out infinite;
+}
+.push-flap.is-ready .push-label { color: var(--cyan); text-shadow: 0 0 10px var(--cyan-glow); }
+@keyframes flapBreathe {
+  0%,100% { box-shadow: 0 4px 12px rgba(0,0,0,0.5), 0 0 0 1px rgba(56,189,248,0.2) inset, 0 0 8px var(--cyan-glow); }
+  50% { box-shadow: 0 4px 12px rgba(0,0,0,0.5), 0 0 0 1px rgba(56,189,248,0.35) inset, 0 0 20px var(--cyan-glow); }
+}
+.push-flap.is-open .push-flap-face { animation: flapSwing var(--flap-ms) cubic-bezier(0.3,0.7,0.4,1) forwards; }
+@keyframes flapSwing { to { transform: rotateX(-72deg); box-shadow: 0 4px 12px rgba(0,0,0,0.5); } }
+
+/* lower third: lit dispense-tray mouth + kick-plate (vent grille + badge) + feet */
+.machine-foot { position: relative; padding: 4px 4px 0; }
+/* the dispense-tray mouth: a recessed slot with a warm standby interior glow + a top-lip
+   highlight; never a dead-black hole. The warm bulb matches the header/shelf backlighting. */
+.tray { padding: 2px 4px 8px; }
+.tray-mouth {
+  position: relative; height: 26px; border-radius: 7px; overflow: hidden;
+  background:
+    radial-gradient(82% 130% at 50% 120%, rgba(255,206,140,0.22), rgba(255,190,120,0.07) 48%, rgba(0,0,0,0) 76%),
+    linear-gradient(180deg, #05080d 0%, #080d15 55%, #0b1219 100%);
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.6) inset, 0 10px 18px rgba(0,0,0,0.5) inset, 0 -1px 0 rgba(255,255,255,0.09) inset, 0 0 12px rgba(255,200,130,0.16) inset;
+  transition: background 300ms ease, box-shadow 300ms ease;
+}
+/* delivery: the tray-mouth BLOOMS warm in sync with the chute glow, then settles to standby */
+.machine.is-delivering .tray-mouth {
+  background:
+    radial-gradient(86% 140% at 50% 122%, rgba(255,208,140,0.38), rgba(255,190,120,0.12) 52%, rgba(0,0,0,0) 76%),
+    linear-gradient(180deg, #070c12 0%, #0a1119 55%, #0d141d 100%);
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.6) inset, 0 10px 18px rgba(0,0,0,0.5) inset, 0 -1px 0 rgba(255,255,255,0.12) inset, 0 0 18px rgba(255,200,130,0.30) inset;
+  animation: trayBloom var(--chute-glow-ms) ease-out;
+}
+@keyframes trayBloom {
+  0% { box-shadow: 0 0 0 1px rgba(0,0,0,0.6) inset, 0 10px 18px rgba(0,0,0,0.55) inset, 0 0 6px rgba(255,200,130,0.10) inset; }
+  55% { box-shadow: 0 0 0 1px rgba(0,0,0,0.6) inset, 0 10px 18px rgba(0,0,0,0.5) inset, 0 0 28px rgba(255,200,130,0.48) inset; }
+  100% { box-shadow: 0 0 0 1px rgba(0,0,0,0.6) inset, 0 10px 18px rgba(0,0,0,0.5) inset, 0 0 18px rgba(255,200,130,0.30) inset; }
+}
+.tray-lip {
+  position: absolute; top: 0; left: 7%; right: 7%; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, rgba(198,214,234,0) 0%, rgba(198,214,234,0.52) 50%, rgba(198,214,234,0) 100%);
+  box-shadow: 0 1px 4px rgba(190,208,230,0.18);
+}
+/* kick band: a finished brushed-metal panel (top hairline highlight) under the tray */
+.kick {
+  position: relative; display: flex; align-items: center; gap: 12px; padding: 0 8px; height: 22px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.045), rgba(255,255,255,0) 42%), linear-gradient(180deg, #0e141c, #080c11);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.07) inset, 0 -1px 0 rgba(0,0,0,0.5) inset;
+}
+.vent {
+  flex: 1; height: 12px; border-radius: 3px;
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,0.10) 0 2px, rgba(0,0,0,0.5) 2px 5px);
+  border-top: 1px solid rgba(255,255,255,0.12);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.5) inset;
+}
+.badge {
+  font-size: 8px; letter-spacing: 0.3em; color: rgba(200,214,232,0.72); font-weight: 700;
+  padding: 3px 9px 3px 9px; border-radius: 3px; white-space: nowrap;
+  background: linear-gradient(180deg, #1d2530, #0c1015); border: 1px solid rgba(255,255,255,0.10);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.10) inset, 0 -1px 0 rgba(0,0,0,0.5) inset, 0 2px 5px rgba(0,0,0,0.4);
+  text-shadow: 0 1px 0 rgba(0,0,0,0.5);
+}
+.foot { position: absolute; bottom: -7px; width: 30px; height: 11px; border-radius: 0 0 5px 5px; background: linear-gradient(180deg, #2a323d, #0d1219); box-shadow: 0 4px 8px rgba(0,0,0,0.5); }
+.foot-l { left: 26px; } .foot-r { right: 26px; }
+
+/* ---------- under-tray: energy pips + collection ---------- */
+.undertray {
+  width: min(92vw, 560px); display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 2px 2px;
+}
+.energy { display: flex; align-items: center; gap: 8px; }
+.energy-label { font-size: 9px; letter-spacing: 0.2em; color: var(--muted-2); }
+.pips { display: flex; gap: 5px; }
+.pip {
+  width: 14px; height: 8px; border-radius: 3px; background: #1a222c;
+  border: 1px solid rgba(255,255,255,0.08); transition: background 300ms ease, box-shadow 300ms ease;
+}
+.pip.is-full { background: linear-gradient(180deg, #4bc3f5, #1f8fcf); box-shadow: 0 0 8px var(--cyan-glow); }
+/* the next pip to charge shimmers very quietly at zero (no urgency, no countdown) */
+.pip.is-charging { animation: pipCharge 3s ease-in-out infinite; }
+@keyframes pipCharge {
+  0%,100% { box-shadow: inset 0 0 0 1px rgba(56,189,248,0.14); opacity: 0.85; }
+  50% { box-shadow: inset 0 0 0 1px rgba(56,189,248,0.28), 0 0 6px rgba(56,189,248,0.18); opacity: 1; }
+}
+.energy-count { font-size: 9px; letter-spacing: 0.1em; color: var(--muted); font-weight: 600; }
+.collection-btn {
+  display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px;
+  border-radius: 11px; cursor: pointer; font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
+  color: var(--text); background: var(--panel); border: 1px solid var(--border); transition: 120ms;
+}
+.collection-btn:hover { background: var(--panel-2); border-color: var(--border-2); }
+.collection-count {
+  min-width: 22px; text-align: center; padding: 2px 6px; border-radius: 7px; font-size: 11px;
+  background: rgba(52,211,153,0.14); color: var(--success); border: 1px solid rgba(52,211,153,0.3);
+}
+
+/* ---------- overlays (reveal + drawer) ---------- */
+.overlay { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.overlay-scrim { position: absolute; inset: 0; background: rgba(4,7,11,0.82); backdrop-filter: blur(3px); animation: fadeIn 220ms ease; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* reveal — cards + CLAIM ALL center vertically; the torn pack is absolute (out of flow) */
+.reveal { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; max-width: 600px; width: 100%; padding-top: 8px; }
+.reveal-pack {
+  position: absolute; left: 50%; top: 6px; margin-left: -48px; z-index: 1;
+  width: 96px; height: 136px; border-radius: 10px;
+  background: linear-gradient(158deg, #33404f, #131a24);
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.1) inset, 0 20px 50px rgba(0,0,0,0.6), 0 0 30px var(--cyan-glow);
+  animation: packToCenter 520ms cubic-bezier(0.2,0.7,0.3,1) both;
+}
+/* MYTHIC reveal pack: ember rim so the near-black body reads (cyan stays the dispense glow) */
+.reveal-pack.pack-mythic {
+  box-shadow: 0 0 0 1.3px rgba(255,150,64,0.8) inset, 0 20px 50px rgba(0,0,0,0.65), 0 0 26px rgba(255,140,52,0.35), 0 0 22px var(--cyan-glow);
+}
+@keyframes packToCenter { 0% { transform: scale(0.4) translateY(60px); opacity: 0; } 60% { opacity: 1; } 100% { transform: scale(1) translateY(0); opacity: 1; } }
+.reveal-pack-body { position: absolute; inset: 0; border-radius: 10px; }
+.reveal-pack-tear {
+  position: absolute; top: 0; left: 0; right: 0; height: 26px; border-radius: 10px 10px 0 0;
+  background: linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0));
+  border-bottom: 1px dashed rgba(255,255,255,0.3);
+}
+.reveal-pack.is-torn .reveal-pack-tear { animation: tearOff 420ms ease-in forwards; }
+@keyframes tearOff { to { transform: translateY(-40px) rotate(-8deg); opacity: 0; } }
+.reveal-pack.is-torn { animation: packToCenter 520ms cubic-bezier(0.2,0.7,0.3,1) both, packSink 360ms ease 0.42s forwards; }
+@keyframes packSink { to { transform: translateY(24px) scale(0.86); opacity: 0; } }
+
+/* cards */
+.cards { position: relative; z-index: 2; display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; min-height: 168px; }
+.card { width: 112px; height: 160px; perspective: 700px; opacity: 0; }
+
+/* ---- tier-keyed reveal escalation (FIXED per pack tier, never streak/session/value) ---- */
+/* CORE: standard (no aura). SIGNAL: rarity aura behind each card. */
+.reveal-signal .card-aura, .reveal-mythic .card-aura { opacity: 1; }
+/* MYTHIC: aura + slightly larger cards + a single warm shine sweep across the fan */
+.reveal-mythic .card { width: 124px; height: 176px; }
+.reveal-mythic .cards::after {
+  content: ""; position: absolute; inset: -14px; z-index: 6; pointer-events: none;
+  background: linear-gradient(105deg, rgba(255,255,255,0) 42%, rgba(255,196,132,0.24) 50%, rgba(255,255,255,0) 58%);
+  transform: translateX(-130%);
+  animation: revealShine 950ms ease 1.6s 1 both;
+}
+@keyframes revealShine { from { transform: translateX(-130%); } to { transform: translateX(130%); } }
+.card.is-in { animation: cardIn 360ms ease forwards; }
+@keyframes cardIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+.card-inner {
+  position: relative; width: 100%; height: 100%; transform-style: preserve-3d;
+  transition: transform 520ms cubic-bezier(0.3,0.7,0.3,1); transform: rotateY(180deg);
+}
+.card.is-flipped .card-inner { transform: rotateY(0deg); }
+.card-face {
+  position: absolute; inset: 0; border-radius: 10px; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px; text-align: center;
+}
+.card-back {
+  transform: rotateY(180deg);
+  background: linear-gradient(158deg, #16202c, #0a0f16);
+  border: 1px solid rgba(56,189,248,0.25);
+  box-shadow: 0 10px 24px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.05) inset;
+  color: var(--cyan);
+}
+.card-back-mark { font-size: 9px; letter-spacing: 0.3em; font-weight: 700; color: rgba(56,189,248,0.75); }
+.card-back-hex { width: 34px; height: 38px; margin: 10px 0; opacity: 0.8; }
+.card-front {
+  background: linear-gradient(158deg, #131a24, #0a0f16);
+  border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: 0 10px 24px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.05) inset;
+}
+.card-front.tier-common { border-color: rgba(138,151,169,0.35); }
+.card-front.tier-rare { border-color: rgba(56,189,248,0.5); box-shadow: 0 10px 24px rgba(0,0,0,0.55), 0 0 16px var(--cyan-glow); }
+.card-front.tier-epic { border-color: rgba(139,92,246,0.6); box-shadow: 0 10px 24px rgba(0,0,0,0.55), 0 0 20px rgba(139,92,246,0.4); }
+/* the rarity aura behind each card (only shown for SIGNAL/MYTHIC escalation, per G3) */
+.card-aura { position: absolute; inset: 0; z-index: 0; border-radius: 10px; opacity: 0; transition: opacity 300ms ease; pointer-events: none; }
+.card-front.tier-common .card-aura { background: radial-gradient(60% 55% at 50% 42%, rgba(138,151,169,0.22), rgba(0,0,0,0) 70%); }
+.card-front.tier-rare .card-aura { background: radial-gradient(62% 58% at 50% 42%, rgba(56,189,248,0.32), rgba(0,0,0,0) 72%); }
+.card-front.tier-epic .card-aura { background: radial-gradient(64% 60% at 50% 42%, rgba(139,92,246,0.36), rgba(0,0,0,0) 72%); }
+
+/* glyph chip tints to the item's own cosmetic theme (never the tier) */
+.card-icon { position: relative; z-index: 1; width: 44px; height: 44px; margin-bottom: 12px; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+.card-icon svg { width: 26px; height: 26px; display: block; }
+.card-icon.glyph-cyan   { color: #8fd6fb; background: linear-gradient(160deg, #17384a, #0c1a24); box-shadow: 0 0 12px rgba(56,189,248,0.28), 0 0 0 1px rgba(56,189,248,0.3) inset; }
+.card-icon.glyph-violet { color: #c9b1ff; background: linear-gradient(160deg, #2c1f4d, #150e28); box-shadow: 0 0 12px rgba(139,92,246,0.28), 0 0 0 1px rgba(139,92,246,0.32) inset; }
+.card-icon.glyph-ember  { color: #ffbb7c; background: linear-gradient(160deg, #3a2415, #1c1109); box-shadow: 0 0 12px rgba(255,140,52,0.28), 0 0 0 1px rgba(255,150,64,0.34) inset; }
+.card-icon.glyph-slate  { color: #c3ccd8; background: linear-gradient(160deg, #333d49, #1a212a); box-shadow: 0 0 0 1px rgba(255,255,255,0.10) inset; }
+.card-name { position: relative; z-index: 1; font-size: 12px; font-weight: 700; line-height: 1.25; color: var(--text); }
+.card-tier { position: relative; z-index: 1; margin-top: 10px; font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.14em; padding: 3px 8px; border-radius: 20px; }
+.tier-chip-common { color: #b7c1cf; background: rgba(138,151,169,0.16); border: 1px solid rgba(138,151,169,0.3); }
+.tier-chip-rare { color: var(--cyan); background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.35); }
+.tier-chip-epic { color: #c4a9ff; background: rgba(139,92,246,0.16); border: 1px solid rgba(139,92,246,0.4); }
+
+.claim-all {
+  min-height: 46px; padding: 0 30px; border-radius: 12px; cursor: pointer;
+  font-size: 13px; font-weight: 800; letter-spacing: 0.14em; color: #04121b;
+  background: linear-gradient(180deg, #55c9fb, #1f9fe0); border: 1px solid rgba(56,189,248,0.7);
+  box-shadow: 0 6px 18px rgba(56,189,248,0.3); transition: transform 100ms ease, box-shadow 160ms ease;
+  opacity: 0; animation: cardIn 300ms ease forwards;
+}
+.claim-all:hover { box-shadow: 0 8px 24px rgba(56,189,248,0.4); }
+.claim-all:active { transform: translateY(2px); }
+
+/* drawer */
+.drawer {
+  position: relative; z-index: 2; width: 100%; max-width: 460px; max-height: 78vh; display: flex; flex-direction: column;
+  border-radius: 16px; padding: 18px; background: linear-gradient(180deg, var(--bg2), var(--bg0));
+  border: 1px solid var(--border-2); box-shadow: 0 30px 70px rgba(0,0,0,0.7);
+  animation: drawerIn 260ms cubic-bezier(0.2,0.7,0.3,1);
+}
+@keyframes drawerIn { from { transform: translateY(18px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.drawer-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.drawer-title { font-size: 16px; font-weight: 800; letter-spacing: 0.02em; }
+.drawer-close { min-width: 40px; height: 40px; border-radius: 10px; cursor: pointer; font-size: 20px; color: var(--muted); background: var(--panel); border: 1px solid var(--border); }
+.drawer-close:hover { color: var(--text); background: var(--panel-2); }
+.drawer-list { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.drawer-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--panel); border: 1px solid var(--border); }
+/* swatch = the item's THEME identity (matches its reveal icon); the tier lives in the CHIP */
+.drawer-swatch { width: 26px; height: 26px; border-radius: 7px; flex: none; }
+.drawer-swatch.theme-cyan   { background: linear-gradient(160deg, var(--cyan), var(--cyan-deep)); box-shadow: 0 0 8px rgba(56,189,248,0.22); }
+.drawer-swatch.theme-violet { background: linear-gradient(160deg, var(--violet), var(--violet-deep)); box-shadow: 0 0 8px rgba(139,92,246,0.22); }
+.drawer-swatch.theme-ember  { background: linear-gradient(160deg, #ff9e42, #c85e1c); box-shadow: 0 0 8px rgba(255,150,64,0.24); }
+.drawer-swatch.theme-slate  { background: linear-gradient(160deg, #3a4552, #202832); }
+.drawer-row-name { flex: 1; font-size: 13px; font-weight: 600; }
+.drawer-row-tier { font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.12em; padding: 3px 8px; border-radius: 20px; }
+.drawer-row-count { font-family: var(--mono); font-size: 12px; color: var(--muted); min-width: 28px; text-align: right; }
+.drawer-empty { color: var(--muted); font-size: 13px; padding: 20px 0; text-align: center; }
+.drawer-note { margin-top: 12px; font-size: 10px; color: var(--muted-2); letter-spacing: 0.04em; text-align: center; }
+
+/* info modal (dark glass) */
+.info-modal {
+  position: relative; z-index: 2; width: 100%; max-width: 380px; display: flex; flex-direction: column;
+  border-radius: 16px; padding: 18px; background: linear-gradient(180deg, var(--bg2), var(--bg0));
+  border: 1px solid var(--border-2); box-shadow: 0 30px 70px rgba(0,0,0,0.7);
+  animation: drawerIn 240ms cubic-bezier(0.2,0.7,0.3,1);
+}
+.info-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.info-title { font-size: 15px; font-weight: 800; letter-spacing: 0.02em; }
+.info-list { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.info-list li { font-size: 12.5px; color: var(--muted); display: flex; align-items: baseline; gap: 9px; }
+.info-k { font-size: 10px; font-weight: 700; letter-spacing: 0.06em; color: var(--cyan); min-width: 72px; }
+.info-p { font-size: 12px; color: var(--muted); line-height: 1.45; margin-bottom: 8px; }
+.info-free { color: var(--text); font-weight: 600; }
+
+/* toast */
+.toast {
+  position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+  z-index: 60; padding: 12px 18px; border-radius: 12px; font-size: 13px; font-weight: 600;
+  color: var(--text); background: rgba(14,22,34,0.96); border: 1px solid var(--border-2);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.5); animation: toastIn 240ms ease;
+}
+.toast .tk { color: var(--success); }
+@keyframes toastIn { from { transform: translate(-50%, 12px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+
+/* ---------- responsive ---------- */
+@media (max-width: 720px) {
+  .machine { width: 96vw; }
+  .undertray { width: 96vw; }
+}
+
+/* PHONE PORTRAIT: keep the control BESIDE the glass (down to ~360px) and compress the
+   vertical rhythm so PUSH + hatch + COLLECTION all land within the first viewport at idle. */
+@media (max-width: 560px) {
+  #app { gap: 8px; padding-top: 8px; }
+  .stage { padding: 4px 0 22px; }
+  .machine-body { grid-template-columns: 1fr 118px; gap: 6px; padding-bottom: 6px; }
+  .machine-top { height: 40px; margin-bottom: 7px; }
+
+  .glass { min-height: 268px; padding: 8px 8px 6px; }
+  .shelves { gap: 9px; }
+  .shelf::after { height: 56px; }
+  .lane { height: 82px; }
+  .shelf--stock .lane { height: 58px; }
+  .pack { width: 52px; height: 76px; }
+  .shelf--stock .pack { width: 38px; height: 54px; }
+  .depth-slab { width: 26px; height: 60px; }
+  .shelf--stock .depth-slab { width: 20px; height: 44px; }
+  .pack-seal { top: 8px; width: 24px; height: 28px; }
+  .pack-seal svg { width: 13px; height: 13px; }
+  .pack-mark { top: 38px; font-size: 6.5px; letter-spacing: 0.18em; }
+  .pack-name { bottom: 20px; font-size: 9px; }
+  .coil { height: 15px; }
+
+  .control { padding: 7px 6px 8px; gap: 6px; }
+  .marquee { height: 22px; }
+  .marquee-seg { font-size: 11px; letter-spacing: 0.26em; }
+  .mini { height: 42px; padding: 0 7px; }
+  .mini-text { font-size: 12px; }              /* mini-text -> 12px on mobile (I.4) */
+  .mini-sub { font-size: 8px; }
+  .keypad { gap: 5px; padding: 6px; }
+  .key, .key-blank { min-height: 44px; }       /* 44px targets where the grid allows (I.4) */
+  .key { font-size: 12px; }
+  .legend { gap: 4px; }
+  .legend-row { min-height: 44px; padding: 4px 7px; gap: 7px; }
+  .legend-swatch { width: 14px; height: 22px; }
+  .legend-name { font-size: 9.5px; }
+  .legend-desc { font-size: 8px; }
+  .reader { height: 18px; }
+  .hatch-door { height: 72px; }
+  .chute-pack { width: 40px; height: 56px; }
+
+  .push-flap { height: 46px; }
+  .push-label { font-size: 16px; letter-spacing: 0.26em; padding-left: 0.26em; }
+  .machine-foot { padding-top: 2px; }
+  .tray-mouth { height: 24px; }
+
+  .brand-titles { flex-direction: column; align-items: flex-start; gap: 1px; }
+  .brand-name { font-size: 13px; }
+  .brand-tag { font-size: 8px; letter-spacing: 0.22em; }
+  .icon-btn { min-width: 44px; height: 44px; }
+  #collection-btn { min-height: 44px; }
+  .energy-label { display: none; }             /* pips + 'VENDS n/3' read clearly without the word */
+  .energy { gap: 7px; }
+}
+
+/* very narrow: only now does the control drop below the glass (keypad still thumb-reachable) */
+@media (max-width: 359px) {
+  .machine-body { grid-template-columns: 1fr; grid-template-rows: auto auto auto; }
+  .glass { grid-column: 1; grid-row: 1; min-height: 300px; }
+  .control { grid-column: 1; grid-row: 2; }
+  .push-flap { grid-column: 1; grid-row: 3; }
+  .pack { width: 62px; height: 88px; }
+  .lane { height: 96px; }
+}
+
+/* LANDSCAPE short height (~<=500px tall, i.e. a phone on its side): shrink every vertical
+   rhythm and drop the redundant legend so the whole loop (PUSH + hatch + COLLECTION) fits
+   without deep scrolling. Keypad + pack-tap remain as selection paths. */
+@media (max-height: 500px) {
+  #app { gap: 4px; padding-top: 4px; }
+  .topbar { padding: 0; }
+  .icon-btn { min-width: 38px; height: 38px; }
+  .brand-name { font-size: 13px; }
+  .brand-tag { font-size: 8px; }
+  .stage { padding: 2px 0 6px; align-items: flex-start; overflow: visible; }
+  .stage::after { display: none; }
+  .machine { width: min(86vw, 540px); }
+  .machine::before, .machine::after { display: none; }
+  .machine-top { height: 28px; margin-bottom: 4px; }
+  .plate { font-size: 12px; }
+  .machine-body { gap: 6px; padding-bottom: 4px; }
+  .glass { min-height: 172px; padding: 5px 7px 4px; }
+  .shelves { gap: 5px; }
+  .shelf { padding-top: 4px; }
+  .shelf::after { height: 40px; }
+  .lane { height: 56px; }
+  .shelf--stock .lane { height: 42px; }
+  .pack { width: 40px; height: 54px; }
+  .shelf--stock .pack { width: 30px; height: 42px; }
+  .depth-slab { width: 18px; height: 42px; }
+  .shelf--stock .depth-slab { width: 15px; height: 32px; }
+  .pack-seal { top: 4px; width: 17px; height: 20px; }
+  .pack-seal svg { width: 9px; height: 9px; }
+  .pack-mark { top: 25px; font-size: 5.5px; letter-spacing: 0.12em; }
+  .pack-name { bottom: 13px; font-size: 7px; }
+  .coil { height: 11px; }
+  .control { padding: 5px; gap: 4px; }
+  .marquee { height: 17px; }
+  .marquee-seg { font-size: 10px; }
+  .mini { height: 28px; padding: 0 7px; }
+  .mini-sub { display: none; }
+  .mini-text { font-size: 10.5px; }
+  .keypad { gap: 4px; padding: 4px; }
+  .key, .key-blank { min-height: 28px; }
+  .key { font-size: 11px; }
+  .legend, .reader { display: none; }         /* keypad + pack-tap remain; recover the height */
+  .hatch-door { height: 42px; }
+  .chute { padding-bottom: 5px; }
+  .chute-pack { width: 28px; height: 32px; }
+  .push-flap { height: 30px; }
+  .push-label { font-size: 13px; }
+  .machine-foot { padding-top: 0; }
+  .tray { padding: 1px 4px 3px; }
+  .tray-mouth { height: 16px; }
+  .machine-foot .kick { display: none; }
+  .foot { display: none; }
+}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; transform: translateX(0); }        /* static SWOOBZ */
+  .pack-foil::after { animation: none; opacity: 0; }                   /* no sheen sweep */
+  .lane.is-spinning .coil-spin { animation: none; }                   /* coil: no spin */
+  .pack.is-tipping { animation: none; }
+  .pack.is-dropping { animation: dropFade var(--drop-ms) ease forwards; } /* drop -> dissolve */
+  @keyframes dropFade { to { opacity: 0; } }
+  .hatch.is-lit .chute { animation: none; }                           /* no glow bloom */
+  .machine.is-delivering .tray-mouth { animation: none; }             /* tray: lit, no bloom */
+  .hatch.is-lit .chute-pack,
+  .hatch.is-lit .chute-pack.pack-mythic { animation: chuteFade 300ms ease forwards; } /* no bob */
+  @keyframes chuteFade { from { opacity: 0; } to { opacity: 1; transform: none; } }
+  .machine.is-shaking { animation: none; }                            /* no shake */
+  .reader-led { animation: none; opacity: 0.9; }
+  .key-ok.is-armed { animation: none; }
+  .pip.is-charging { animation: none; }
+  .push-flap.is-ready .push-flap-face { animation: none; }
+  .push-flap.is-open .push-flap-face { animation: none; transform: rotateX(-72deg); }
+  .reveal-pack, .reveal-pack.is-torn { animation: fadeIn 300ms ease both; }
+  .reveal-mythic .cards::after { animation: none; opacity: 0; }        /* no shine sweep */
+  .card.is-in { animation: fadeIn 260ms ease forwards; }
+  .card-inner { transition: opacity 300ms ease; }
+  .card-aura { transition: none; }
+}
