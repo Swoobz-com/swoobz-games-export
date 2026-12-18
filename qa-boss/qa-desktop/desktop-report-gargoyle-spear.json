@@ -1,0 +1,930 @@
+[
+ {
+  "tag": "gargoyle-spear@1440x900",
+  "fighter": "gargoyle-spear",
+  "viewport": "1440x900",
+  "steps": [
+   {
+    "step": "PRESS TO BEGIN",
+    "at": {
+     "x": 720,
+     "y": 450
+    }
+   },
+   {
+    "step": "BRUTE",
+    "at": {
+     "x": 461,
+     "y": 465
+    }
+   },
+   {
+    "step": "tile GARGOYLE SPEAR",
+    "at": {
+     "x": 508,
+     "y": 693
+    }
+   },
+   {
+    "step": "CONFIRM",
+    "at": {
+     "x": 1319,
+     "y": 785
+    }
+   },
+   {
+    "step": "STAKE+FIGHT",
+    "at": {
+     "x": 738,
+     "y": 801
+    }
+   }
+  ],
+  "viewportSeen": {
+   "dpr": 1,
+   "w": 1440,
+   "h": 900
+  },
+  "modeTitle": "CHOOSE YOUR FIGHT",
+  "selectTitle": "CHOOSE YOUR FIGHTER",
+  "tilesBefore": [
+   "GORVAK",
+   "VOLTA",
+   "GARGOYLE SPEAR",
+   "LICH SCYTHE",
+   "ONI TETSUBO"
+  ],
+  "selectName": "GARGOYLE SPEAR",
+  "tile": {
+   "pressed": "true",
+   "hasP1Chip": true,
+   "img": {
+    "src": "enemies/gargoyle-spear.webp",
+    "complete": true,
+    "nw": 1036,
+    "nh": 900
+   },
+   "cropTransform": "none",
+   "cropInline": "(none)",
+   "rect": {
+    "x": 477,
+    "y": 647,
+    "w": 63,
+    "h": 84
+   }
+  },
+  "selectPreview": [
+   {
+    "slot": "p1",
+    "left": "22%",
+    "innerComputedTransform": "none",
+    "innerInlineTransform": "(none)",
+    "stillSrc": "enemies/gargoyle-spear.webp",
+    "stillOpacity": "0",
+    "video": {
+     "src": "characters/gargoyle-spear/idle.webm",
+     "readyState": 4,
+     "paused": false,
+     "currentTime": 2.551,
+     "opacity": "1",
+     "vw": 710,
+     "vh": 654,
+     "err": null
+    }
+   },
+   {
+    "slot": "p2",
+    "left": "78%",
+    "innerComputedTransform": "matrix(-1, 0, 0, 1, 0, 0)",
+    "innerInlineTransform": "scaleX(-1)",
+    "stillSrc": "fighter-1-keyed.png",
+    "stillOpacity": "0",
+    "video": {
+     "src": "fighter-1-idle.webm",
+     "readyState": 2,
+     "paused": false,
+     "currentTime": 4.15,
+     "opacity": "1",
+     "vw": 1034,
+     "vh": 1346,
+     "err": null
+    }
+   }
+  ],
+  "selectPreviewAdvance": [
+   3.468,
+   4.854
+  ],
+  "layoutSelect": {
+   "boxes": [
+    {
+     "s": ".fr-select-title",
+     "x": 611,
+     "y": 73,
+     "w": 219,
+     "h": 31
+    },
+    {
+     "s": ".fr-select-name",
+     "x": 101,
+     "y": 585,
+     "w": 288,
+     "h": 38
+    },
+    {
+     "s": ".fr-select-bottom",
+     "x": 336,
+     "y": 402,
+     "w": 769,
+     "h": 425
+    },
+    {
+     "s": ".fr-select-grid",
+     "x": 336,
+     "y": 651,
+     "w": 769,
+     "h": 176
+    },
+    {
+     "s": ".fr-arena-row",
+     "x": 336,
+     "y": 422,
+     "w": 769,
+     "h": 221
+    },
+    {
+     "s": ".fr-select-confirm",
+     "x": 1242,
+     "y": 763,
+     "w": 155,
+     "h": 44
+    },
+    {
+     "s": ".fr-back",
+     "x": 29,
+     "y": 73,
+     "w": 62,
+     "h": 44
+    }
+   ],
+   "overlaps": [
+    {
+     "a": ".fr-select-name",
+     "b": ".fr-select-bottom",
+     "ix": 53,
+     "iy": 38
+    },
+    {
+     "a": ".fr-select-name",
+     "b": ".fr-arena-row",
+     "ix": 53,
+     "iy": 38
+    },
+    {
+     "a": ".fr-select-bottom",
+     "b": ".fr-select-grid",
+     "ix": 769,
+     "iy": 176
+    },
+    {
+     "a": ".fr-select-bottom",
+     "b": ".fr-arena-row",
+     "ix": 769,
+     "iy": 221
+    }
+   ],
+   "scrollW": 1440,
+   "innerW": 1440,
+   "scrollH": 900,
+   "innerH": 900,
+   "offRight": [],
+   "offBottom": []
+  },
+  "p1Name": "GARGOYLE SPEAR",
+  "p2Name": "GORVAK",
+  "exchanges": 13,
+  "reachedReceipt": true,
+  "perf": {
+   "frames": 7404,
+   "wallMs": 43811,
+   "fps": 168.98,
+   "medianDeltaMs": 4.5,
+   "p95DeltaMs": 8.9,
+   "maxDeltaMs": 136.8,
+   "over20ms": 14,
+   "over33ms": 8,
+   "over50ms": 3,
+   "longTasks": 0,
+   "longTaskMsTotal": 0,
+   "videoCount": 24
+  },
+  "perfCdp": {
+   "TaskDuration": 4.0951,
+   "LayoutDuration": 0.0393,
+   "RecalcStyleDuration": 0.4296,
+   "ScriptDuration": 1.1313,
+   "Timestamp": 43.8136,
+   "JSHeapUsedSize": 1191300,
+   "Nodes": 549,
+   "LayoutCount": 95,
+   "RecalcStyleCount": 5232,
+   "wallSec": 43.814
+  },
+  "layoutFight": {
+   "boxes": [
+    {
+     "s": ".fr-stage",
+     "x": 0,
+     "y": 57,
+     "w": 1440,
+     "h": 785
+    }
+   ],
+   "scrollW": 1440,
+   "innerW": 1440,
+   "scrollH": 900,
+   "innerH": 900
+  },
+  "result": {
+   "banner": "GARGOYLE SPEAR WINS",
+   "rows": [
+    "YOUR STAKE$5.00",
+    "WIN PAYS$9.60",
+    "RESULTVICTORY",
+    "PAYOUT$9.60",
+    "BANK$1004.60"
+   ],
+   "victory": true,
+   "defeat": false
+  },
+  "clips": [
+   {
+    "where": "select",
+    "slot": "p1",
+    "fighterLeft": "22%",
+    "src": "fighter-1-idle.webm",
+    "samples": 206,
+    "advanced": true,
+    "minCT": 0.033,
+    "maxCT": 1.27,
+    "visibleMs": 1315,
+    "readyStateMin": 2,
+    "err": null,
+    "videoW": 1034,
+    "videoH": 1346,
+    "wrapperClass": "fr-select-preview-inner",
+    "wrapperComputedTransform": "none",
+    "wrapperInlineTransform": "(none)",
+    "chainScaleX": 1,
+    "chainDetail": [
+     "fr-select-preview-video => matrix(1, 0, 0, 1, -157.883, 0)",
+     "fr-select-preview => matrix(1, 0, 0, 1, -219.922, -439.844)"
+    ],
+    "wrapperTransformChanged": null,
+    "rectFirst": {
+     "x": 122,
+     "y": 218,
+     "w": 316,
+     "h": 411
+    }
+   },
+   {
+    "where": "select",
+    "slot": "p2",
+    "fighterLeft": "78%",
+    "src": "fighter-2-idle.webm",
+    "samples": 206,
+    "advanced": true,
+    "minCT": 0.048,
+    "maxCT": 1.363,
+    "visibleMs": 1315,
+    "readyStateMin": 4,
+    "err": null,
+    "videoW": 1152,
+    "videoH": 1214,
+    "wrapperClass": "fr-select-preview-inner",
+    "wrapperComputedTransform": "matrix(-1, 0, 0, 1, 0, 0)",
+    "wrapperInlineTransform": "scaleX(-1)",
+    "chainScaleX": -1,
+    "chainDetail": [
+     "fr-select-preview-video => matrix(1, 0, 0, 1, -175.938, 0)",
+     "fr-select-preview-inner => matrix(-1, 0, 0, 1, 0, 0)",
+     "fr-select-preview => matrix(1, 0, 0, 1, -219.922, -439.844)"
+    ],
+    "wrapperTransformChanged": null,
+    "rectFirst": {
+     "x": 942,
+     "y": 246,
+     "w": 352,
+     "h": 371
+    }
+   },
+   {
+    "where": "select",
+    "slot": "p2",
+    "fighterLeft": "78%",
+    "src": "fighter-1-idle.webm",
+    "samples": 543,
+    "advanced": true,
+    "minCT": 0,
+    "maxCT": 4.999,
+    "visibleMs": 4064,
+    "readyStateMin": 1,
+    "err": null,
+    "videoW": 1034,
+    "videoH": 1346,
+    "wrapperClass": "fr-select-preview-inner",
+    "wrapperComputedTransform": "matrix(-1, 0, 0, 1, 0, 0)",
+    "wrapperInlineTransform": "scaleX(-1)",
+    "chainScaleX": -1,
+    "chainDetail": [
+     "fr-select-preview-video => matrix(1, 0, 0, 1, -157.883, 0)",
+     "fr-select-preview-inner => matrix(-1, 0, 0, 1, 0, 0)",
+     "fr-select-preview => matrix(1, 0, 0, 1, -219.922, -439.844)"
+    ],
+    "wrapperTransformChanged": null,
+    "rectFirst": {
+     "x": 1003,
+     "y": 218,
+     "w": 316,
+     "h": 411
+    }
+   },
+   {
+    "where": "select",
+    "slot": "p1",
+    "fighterLeft": "22%",
+    "src": "characters/gargoyle-spear/idle.webm",
+    "samples": 536,
+    "advanced": true,
+    "minCT": 0,
+    "maxCT": 3.934,
+    "visibleMs": 3962,
+    "readyStateMin": 4,
+    "err": null,
+    "videoW": 710,
+    "videoH": 654,
+    "wrapperClass": "fr-select-preview-inner",
+    "wrapperComputedTransform": "none",
+    "wrapperInlineTransform": "(none)",
+    "chainScaleX": 1,
+    "chainDetail": [
+     "fr-select-preview-video => matrix(1, 0, 0, 1, -247.844, 0)",
+     "fr-select-preview => matrix(1, 0, 0, 1, -219.922, -439.844)"
+    ],
+    "wrapperTransformChanged": null,
+    "rectFirst": {
+     "x": 70,
+     "y": 187,
+     "w": 496,
+     "h": 457
+    }
+   },
+   {
+    "where": "fight",
+    "slot": "p1",
+    "fighterLeft": "24%",
+    "src": "characters/gargoyle-spear/idle.webm",
+    "samples": 4396,
+    "advanced": true,
+    "minCT": 0,
+    "maxCT": 4.038,
+    "visibleMs": 47185,
+    "readyStateMin": 0,
+    "err": null,
+    "videoW": 0,
+    "videoH": 0,
+    "wrapperClass": "(anon div)",
+    "wrapperComputedTransform": "none",
+    "wrapperInlineTransform": "(none)",
+    "chainScaleX": 1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -150, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -227.781, -455.562)"
+    ],
+    "wrapperTransformChanged": null,
+    "rectFirst": {
+     "x": 196,
+     "y": 344,
+     "w": 300,
+     "h": 473
+    }
+   },
+   {
+    "where": "fight",
+    "slot": "p2",
+    "fighterLeft": "76%",
+    "src": "fighter-1-idle.webm",
+    "samples": 4695,
+    "advanced": true,
+    "minCT": 0,
+    "maxCT": 4.993,
+    "visibleMs": 47939,
+    "readyStateMin": 0,
+    "err": null,
+    "videoW": 0,
+    "videoH": 0,
+    "wrapperClass": "(anon div)",
+    "wrapperComputedTransform": "matrix(-1, 0, 0, 1, 0, 0)",
+    "wrapperInlineTransform": "scaleX(-1)",
+    "chainScaleX": -1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -150, 0)",
+     "DIV => matrix(-1, 0, 0, 1, 0, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -227.781, -455.562)"
+    ],
+    "wrapperTransformChanged": null,
+    "rectFirst": {
+     "x": 983,
+     "y": 375,
+     "w": 300,
+     "h": 426
+    }
+   },
+   {
+    "where": "fight",
+    "slot": "p1",
+    "fighterLeft": "24%",
+    "src": "characters/gargoyle-spear/attack-throw-b.webm",
+    "samples": 409,
+    "advanced": true,
+    "minCT": 0,
+    "maxCT": 2.146,
+    "visibleMs": 16523,
+    "readyStateMin": 1,
+    "err": null,
+    "videoW": 814,
+    "videoH": 644,
+    "wrapperClass": "(anon div)",
+    "wrapperComputedTransform": "none",
+    "wrapperInlineTransform": "(none)",
+    "chainScaleX": 1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -291.992, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -227.781, -455.562)"
+    ],
+    "wrapperTransformChanged": null,
+    "rectFirst": {
+     "x": 31,
+     "y": 351,
+     "w": 584,
+     "h": 462
+    }
+   },
+   {
+    "where": "fight",
+    "slot": "p2",
+    "fighterLeft": "76%",
+    "src": "fighter-1-attack-throw-b.webm",
+    "samples": 207,
+    "advanced": true,
+    "minCT": 0,
+    "maxCT": 1.952,
+    "visibleMs": 1360,
+    "readyStateMin": 1,
+    "err": null,
+    "videoW": 1418,
+    "videoH": 1376,
+    "wrapperClass": "(anon div)",
+    "wrapperComputedTransform": "matrix(-1, 0, 0, 1, 0, 0)",
+    "wrapperInlineTransform": "scaleX(-1)",
+    "chainScaleX": -1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -248.32, 0)",
+     "DIV => matrix(-1, 0, 0, 1, 0, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -227.781, -455.562)"
+    ],
+    "wrapperTransformChanged": null,
+    "rectFirst": {
+     "x": 842,
+     "y": 318,
+     "w": 497,
+     "h": 482
+    }
+   },
+   {
+    "where": "fight",
+    "slot": "p1",
+    "fighterLeft": "24%",
+    "src": "characters/gargoyle-spear/attack-strike-b.webm",
+    "samples": 607,
+    "advanced": true,
+    "minCT": 0,
+    "maxCT": 3.521,
+    "visibleMs": 33200,
+    "readyStateMin": 1,
+    "err": null,
+    "videoW": 840,
+    "videoH": 874,
+    "wrapperClass": "(anon div)",
+    "wrapperComputedTransform": "none",
+    "wrapperInlineTransform": "(none)",
+    "chainScaleX": 1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -235.641, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -227.781, -455.562)"
+    ],
+    "wrapperTransformChanged": null,
+    "rectFirst": {
+     "x": 108,
+     "y": 351,
+     "w": 471,
+     "h": 490
+    }
+   },
+   {
+    "where": "fight",
+    "slot": "p2",
+    "fighterLeft": "76%",
+    "src": "fighter-1-attack-strike-b.webm",
+    "samples": 821,
+    "advanced": true,
+    "minCT": 0,
+    "maxCT": 3.444,
+    "visibleMs": 36030,
+    "readyStateMin": 1,
+    "err": null,
+    "videoW": 1440,
+    "videoH": 1374,
+    "wrapperClass": "(anon div)",
+    "wrapperComputedTransform": "matrix(-1, 0, 0, 1, 0, 0)",
+    "wrapperInlineTransform": "scaleX(-1)",
+    "chainScaleX": -1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -252.18, 0)",
+     "DIV => matrix(-1, 0, 0, 1, 0, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -227.781, -455.562)"
+    ],
+    "wrapperTransformChanged": null,
+    "rectFirst": {
+     "x": 842,
+     "y": 318,
+     "w": 504,
+     "h": 481
+    }
+   },
+   {
+    "where": "fight",
+    "slot": "p1",
+    "fighterLeft": "24%",
+    "src": "characters/gargoyle-spear/attack-strike.webm",
+    "samples": 923,
+    "advanced": true,
+    "minCT": 0,
+    "maxCT": 3.736,
+    "visibleMs": 24104,
+    "readyStateMin": 1,
+    "err": null,
+    "videoW": 796,
+    "videoH": 650,
+    "wrapperClass": "(anon div)",
+    "wrapperComputedTransform": "none",
+    "wrapperInlineTransform": "(none)",
+    "chainScaleX": 1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -285.961, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -227.781, -455.562)"
+    ],
+    "wrapperTransformChanged": null,
+    "rectFirst": {
+     "x": 35,
+     "y": 351,
+     "w": 572,
+     "h": 467
+    }
+   },
+   {
+    "where": "fight",
+    "slot": "p1",
+    "fighterLeft": "24%",
+    "src": "characters/gargoyle-spear/attack-throw.webm",
+    "samples": 277,
+    "advanced": true,
+    "minCT": 0,
+    "maxCT": 3.739,
+    "visibleMs": 1997,
+    "readyStateMin": 1,
+    "err": null,
+    "videoW": 836,
+    "videoH": 664,
+    "wrapperClass": "(anon div)",
+    "wrapperComputedTransform": "none",
+    "wrapperInlineTransform": "(none)",
+    "chainScaleX": 1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -298.477, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -227.781, -455.562)"
+    ],
+    "wrapperTransformChanged": null,
+    "rectFirst": {
+     "x": 4,
+     "y": 339,
+     "w": 597,
+     "h": 474
+    }
+   },
+   {
+    "where": "fight",
+    "slot": "p2",
+    "fighterLeft": "76%",
+    "src": "fighter-1-hit.webm",
+    "samples": 569,
+    "advanced": true,
+    "minCT": 0,
+    "maxCT": 2.62,
+    "visibleMs": 26448,
+    "readyStateMin": 1,
+    "err": null,
+    "videoW": 1920,
+    "videoH": 1042,
+    "wrapperClass": "(anon div)",
+    "wrapperComputedTransform": "matrix(-1, 0, 0, 1, 0, 0)",
+    "wrapperInlineTransform": "scaleX(-1)",
+    "chainScaleX": -1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -411.477, 0)",
+     "DIV => matrix(-1, 0, 0, 1, 0, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -227.781, -455.562)"
+    ],
+    "wrapperTransformChanged": null,
+    "rectFirst": {
+     "x": 682,
+     "y": 354,
+     "w": 823,
+     "h": 447
+    }
+   },
+   {
+    "where": "fight",
+    "slot": "p2",
+    "fighterLeft": "76%",
+    "src": "fighter-1-hit-b.webm",
+    "samples": 434,
+    "advanced": true,
+    "minCT": 0,
+    "maxCT": 2.687,
+    "visibleMs": 17855,
+    "readyStateMin": 1,
+    "err": null,
+    "videoW": 1266,
+    "videoH": 1348,
+    "wrapperClass": "(anon div)",
+    "wrapperComputedTransform": "matrix(-1, 0, 0, 1, 0, 0)",
+    "wrapperInlineTransform": "scaleX(-1)",
+    "chainScaleX": -1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -221.703, 0)",
+     "DIV => matrix(-1, 0, 0, 1, 0, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -227.781, -455.562)"
+    ],
+    "wrapperTransformChanged": null,
+    "rectFirst": {
+     "x": 903,
+     "y": 334,
+     "w": 443,
+     "h": 472
+    }
+   },
+   {
+    "where": "fight",
+    "slot": "p2",
+    "fighterLeft": "76%",
+    "src": "fighter-1-attack-throw.webm",
+    "samples": 202,
+    "advanced": true,
+    "minCT": 0,
+    "maxCT": 2.067,
+    "visibleMs": 1362,
+    "readyStateMin": 1,
+    "err": null,
+    "videoW": 1440,
+    "videoH": 1386,
+    "wrapperClass": "(anon div)",
+    "wrapperComputedTransform": "matrix(-1, 0, 0, 1, 0, 0)",
+    "wrapperInlineTransform": "scaleX(-1)",
+    "chainScaleX": -1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -252.172, 0)",
+     "DIV => matrix(-1, 0, 0, 1, 0, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -227.781, -455.562)"
+    ],
+    "wrapperTransformChanged": null,
+    "rectFirst": {
+     "x": 842,
+     "y": 318,
+     "w": 504,
+     "h": 485
+    }
+   },
+   {
+    "where": "fight",
+    "slot": "p1",
+    "fighterLeft": "24%",
+    "src": "characters/gargoyle-spear/special-b.webm",
+    "samples": 335,
+    "advanced": true,
+    "minCT": 0,
+    "maxCT": 4.036,
+    "visibleMs": 2208,
+    "readyStateMin": 1,
+    "err": null,
+    "videoW": 786,
+    "videoH": 654,
+    "wrapperClass": "(anon div)",
+    "wrapperComputedTransform": "none",
+    "wrapperInlineTransform": "(none)",
+    "chainScaleX": 1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -281.5, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -227.781, -455.562)"
+    ],
+    "wrapperTransformChanged": null,
+    "rectFirst": {
+     "x": 49,
+     "y": 351,
+     "w": 563,
+     "h": 468
+    }
+   },
+   {
+    "where": "fight",
+    "slot": "p2",
+    "fighterLeft": "76%",
+    "src": "fighter-1-ko.webm",
+    "samples": 1169,
+    "advanced": true,
+    "minCT": 0,
+    "maxCT": 3.042,
+    "visibleMs": 22068,
+    "readyStateMin": 1,
+    "err": null,
+    "videoW": 1282,
+    "videoH": 1234,
+    "wrapperClass": "(anon div)",
+    "wrapperComputedTransform": "matrix(-1, 0, 0, 1, 0, 0)",
+    "wrapperInlineTransform": "scaleX(-1)",
+    "chainScaleX": -1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -231.094, 0)",
+     "DIV => matrix(-1, 0, 0, 1, 0, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -227.781, -455.562)"
+    ],
+    "wrapperTransformChanged": null,
+    "rectFirst": {
+     "x": 869,
+     "y": 378,
+     "w": 462,
+     "h": 445
+    }
+   },
+   {
+    "where": "fight",
+    "slot": "p1",
+    "fighterLeft": "24%",
+    "src": "characters/gargoyle-spear/victory.webm",
+    "samples": 625,
+    "advanced": true,
+    "minCT": 0,
+    "maxCT": 4.036,
+    "visibleMs": 20480,
+    "readyStateMin": 1,
+    "err": null,
+    "videoW": 754,
+    "videoH": 726,
+    "wrapperClass": "(anon div)",
+    "wrapperComputedTransform": "none",
+    "wrapperInlineTransform": "(none)",
+    "chainScaleX": 1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -270.031, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -227.781, -455.562)"
+    ],
+    "wrapperTransformChanged": null,
+    "rectFirst": {
+     "x": 62,
+     "y": 292,
+     "w": 540,
+     "h": 520
+    }
+   },
+   {
+    "where": "fight",
+    "slot": "p2",
+    "fighterLeft": "76%",
+    "src": "fighter-1-attack-block.webm",
+    "samples": 308,
+    "advanced": true,
+    "minCT": 0,
+    "maxCT": 3.441,
+    "visibleMs": 1993,
+    "readyStateMin": 1,
+    "err": null,
+    "videoW": 1408,
+    "videoH": 1374,
+    "wrapperClass": "(anon div)",
+    "wrapperComputedTransform": "matrix(-1, 0, 0, 1, 0, 0)",
+    "wrapperInlineTransform": "scaleX(-1)",
+    "chainScaleX": -1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -246.578, 0)",
+     "DIV => matrix(-1, 0, 0, 1, 0, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -227.781, -455.562)"
+    ],
+    "wrapperTransformChanged": null,
+    "rectFirst": {
+     "x": 853,
+     "y": 318,
+     "w": 493,
+     "h": 481
+    }
+   },
+   {
+    "where": "fight",
+    "slot": "p1",
+    "fighterLeft": "24%",
+    "src": "characters/gargoyle-spear/hit.webm",
+    "samples": 354,
+    "advanced": true,
+    "minCT": 0,
+    "maxCT": 1.521,
+    "visibleMs": 6714,
+    "readyStateMin": 1,
+    "err": null,
+    "videoW": 742,
+    "videoH": 644,
+    "wrapperClass": "(anon div)",
+    "wrapperComputedTransform": "none",
+    "wrapperInlineTransform": "(none)",
+    "chainScaleX": 1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -269.867, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -227.781, -455.562)"
+    ],
+    "wrapperTransformChanged": null,
+    "rectFirst": {
+     "x": 95,
+     "y": 351,
+     "w": 540,
+     "h": 468
+    }
+   },
+   {
+    "where": "fight",
+    "slot": "p1",
+    "fighterLeft": "24%",
+    "src": "characters/gargoyle-spear/special.webm",
+    "samples": 479,
+    "advanced": true,
+    "minCT": 0,
+    "maxCT": 4.042,
+    "visibleMs": 2779,
+    "readyStateMin": 1,
+    "err": null,
+    "videoW": 766,
+    "videoH": 666,
+    "wrapperClass": "(anon div)",
+    "wrapperComputedTransform": "none",
+    "wrapperInlineTransform": "(none)",
+    "chainScaleX": 1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -274.344, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -227.781, -455.562)"
+    ],
+    "wrapperTransformChanged": null,
+    "rectFirst": {
+     "x": 54,
+     "y": 342,
+     "w": 549,
+     "h": 477
+    }
+   }
+  ],
+  "console": {
+   "errors": [],
+   "pageErrors": [],
+   "failed": [
+    {
+     "url": "/assets/characters/gargoyle-spear/attack-strike.webm",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "/assets/fighter-1-attack-throw.webm",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "/assets/fighter-1-ko.webm",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "/assets/characters/gargoyle-spear/victory.webm",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "/assets/fighter-1-attack-block.webm",
+     "err": "net::ERR_ABORTED"
+    }
+   ],
+   "badStatus": []
+  }
+ }
+]

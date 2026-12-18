@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0708" />
+  <title>Ronin Zero Armory · STANDOFF · Season 00</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1.5' y='1.5' width='13' height='13' rx='4' fill='%23120a0b' stroke='%23e5484d' stroke-width='1.3'/%3E%3Ccircle cx='8' cy='8' r='3.4' fill='none' stroke='%23e5484d' stroke-width='1.1'/%3E%3Ccircle cx='8' cy='8' r='1.2' fill='%23e5484d'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css?v=2" />
+</head>
+<body>
+  <div id="app">
+    <!-- ===== Top bar ===== -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-titles">
+          <span class="brand-name">RONIN ZERO ARMORY</span>
+          <span class="brand-tag">STANDOFF · SEASON 00</span>
+        </span>
+      </div>
+      <div class="top-actions">
+        <span class="demo-badge mono" id="demo-badge">DEMO · NO REAL MONEY</span>
+        <button id="btn-info" class="icon-btn" title="How it works and odds" aria-label="How it works and odds" aria-haspopup="dialog">i</button>
+        <button id="btn-sound" class="icon-btn" title="Toggle sound" aria-label="Toggle sound" aria-pressed="true">♪</button>
+      </div>
+    </header>
+
+    <!-- ===== Stage: the machine ===== -->
+    <main class="stage" id="stage">
+      <div class="machine" id="machine">
+
+        <!-- lacquered top edge + season plate with seismo rings -->
+        <div class="machine-top">
+          <span class="seismo" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="plate mono">RONIN ZERO</span>
+          <span class="plate-sub mono">SEASON 00 · THE HOUSE PHANTOM</span>
+        </div>
+
+        <div class="machine-body">
+          <!-- glass window (left) -->
+          <div class="glass" id="glass">
+            <span class="glass-kanji" aria-hidden="true">零</span>
+            <div class="glass-sheen" aria-hidden="true"></div>
+            <div class="shelves" id="shelves"><!-- built by machine.js --></div>
+            <div class="glass-edge" aria-hidden="true"></div>
+          </div>
+
+          <!-- control column (right) -->
+          <div class="control">
+            <!-- LED marquee -->
+            <div class="marquee" aria-hidden="true">
+              <div class="marquee-track" id="marquee-track"></div>
+              <div class="marquee-scan"></div>
+            </div>
+
+            <!-- mini screen -->
+            <div class="mini" id="mini">
+              <div class="mini-glass"></div>
+              <div class="mini-lines">
+                <div class="mini-text mono" id="mini-text" role="status" aria-live="polite">SELECT A PACK</div>
+                <div class="mini-sub mono" id="mini-sub" aria-hidden="true">PICK Z1 Z2 Z3 Z4</div>
+              </div>
+            </div>
+
+            <!-- demo wallet -->
+            <div class="wallet" id="wallet">
+              <span class="wallet-label mono">DEMO CREDITS</span>
+              <span class="wallet-amount mono" id="wallet-amount">$0.00</span>
+              <button class="wallet-reset mono" id="wallet-reset" type="button" aria-label="Reset demo credits">RESET</button>
+            </div>
+
+            <!-- keypad -->
+            <div class="keypad" id="keypad" aria-label="Pack keypad">
+              <button class="key" data-key="Z" aria-label="Select row Z">Z</button>
+              <button class="key" data-key="1" aria-label="Lane 1">1</button>
+              <button class="key" data-key="2" aria-label="Lane 2">2</button>
+              <button class="key" data-key="3" aria-label="Lane 3">3</button>
+              <button class="key" data-key="4" aria-label="Lane 4">4</button>
+              <span class="key-blank" aria-hidden="true"></span>
+              <button class="key key-ok" data-key="OK" aria-label="Buy selected pack">OK</button>
+              <button class="key key-clr" data-key="CLR" aria-label="Clear selection">CLR</button>
+            </div>
+
+            <!-- pack legend sticker-stack -->
+            <div class="legend" id="legend" aria-label="Pack legend"><!-- built by machine.js --></div>
+
+            <!-- prize pool -->
+            <button class="prizes-btn" id="prizes-btn" type="button" aria-haspopup="dialog">WHAT YOU CAN WIN</button>
+
+            <!-- dispense hatch -->
+            <div class="hatch" id="hatch" aria-hidden="true">
+              <span class="hatch-chevron"></span>
+              <div class="hatch-door" id="hatch-door">
+                <div class="chute" id="chute">
+                  <span class="chute-lip" aria-hidden="true"></span>
+                  <span class="chute-floor" aria-hidden="true"></span>
+                  <div class="chute-pack" id="chute-pack"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PUSH flap (wide pickup door, bottom-left) -->
+          <button class="push-flap" id="push-flap" type="button" aria-label="Push flap to collect your pack" tabindex="-1">
+            <span class="push-flap-face"><span class="push-label">PUSH</span></span>
+          </button>
+        </div>
+
+        <!-- lower third: lit dispense-tray mouth + kick-plate + feet -->
+        <div class="machine-foot" aria-hidden="true">
+          <div class="tray">
+            <div class="tray-mouth"><span class="tray-lip"></span></div>
+          </div>
+          <div class="kick">
+            <div class="vent"></div>
+            <span class="badge mono">STANDOFF</span>
+          </div>
+          <span class="foot foot-l"></span>
+          <span class="foot foot-r"></span>
+        </div>
+      </div>
+    </main>
+
+    <!-- ===== Tier preview strip (demo openings) ===== -->
+    <section class="demo-strip" aria-label="Preview tier openings">
+      <span class="demo-strip-label mono">PREVIEW OPENINGS · DEMO</span>
+      <div class="demo-strip-btns" id="demo-strip-btns"><!-- built by machine.js --></div>
+    </section>
+
+    <!-- ===== Under-tray: disclosure + barracks ===== -->
+    <footer class="undertray">
+      <div class="disclosure mono" id="disclosure">
+        DEMO BUILD · DEMO CREDITS ONLY · ODDS ON THE <button class="link-btn mono" id="odds-link" type="button">i</button> PANEL
+      </div>
+      <button class="collection-btn" id="collection-btn" type="button" aria-haspopup="dialog">
+        <span class="mono">BARRACKS</span>
+        <span class="collection-count mono" id="collection-count">0</span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- ===== Reveal overlay (pack open + 3 cards) ===== -->
+  <div class="overlay" id="reveal-overlay" hidden>
+    <div class="overlay-scrim" id="reveal-scrim"></div>
+    <div class="reveal" role="dialog" aria-modal="true" aria-labelledby="reveal-title">
+      <h2 class="sr-only" id="reveal-title">Pack reveal</h2>
+      <span class="reveal-preview-tag mono" id="reveal-preview-tag" hidden>PREVIEW · NOTHING SPENT</span>
+      <div class="reveal-rings" id="reveal-rings" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="reveal-pack" id="reveal-pack" aria-hidden="true">
+        <div class="reveal-pack-body"></div>
+        <div class="reveal-pack-tear" id="reveal-pack-tear"></div>
+      </div>
+      <div class="cards" id="cards"></div>
+      <div class="reveal-live sr-only" id="reveal-live" aria-live="polite"></div>
+      <button class="claim-all" id="claim-all" type="button" hidden>ENLIST ALL</button>
+    </div>
+  </div>
+
+  <!-- ===== Barracks drawer ===== -->
+  <div class="overlay" id="drawer-overlay" hidden>
+    <div class="overlay-scrim" id="drawer-scrim"></div>
+    <div class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+      <div class="drawer-head">
+        <h2 class="drawer-title" id="drawer-title">Barracks</h2>
+        <button class="drawer-close" id="drawer-close" type="button" aria-label="Close barracks">×</button>
+      </div>
+      <div class="drawer-list" id="drawer-list"></div>
+      <p class="drawer-empty" id="drawer-empty" hidden>No fighters yet. Open a pack to start your roster.</p>
+      <p class="drawer-note">Demo build. Demo credits only, no real money.</p>
+    </div>
+  </div>
+
+  <!-- ===== Info / odds modal ===== -->
+  <div class="overlay" id="info-overlay" hidden>
+    <div class="overlay-scrim" id="info-scrim"></div>
+    <div class="info-modal" role="dialog" aria-modal="true" aria-labelledby="info-title">
+      <div class="info-head">
+        <h2 class="info-title" id="info-title">How it works</h2>
+        <button class="drawer-close" id="info-close" type="button" aria-label="Close">×</button>
+      </div>
+      <p class="info-p">Pick a pack, press OK, collect it below, tear it open. Every pack holds 3 fighter cards from six tiers: COMMON, UNCOMMON, RARE, EPIC, LEGENDARY, MYTHICAL. Higher-priced packs carry better odds for the top tiers. The full fighter pool is on the WHAT YOU CAN WIN panel.</p>
+      <div class="odds-table mono" id="odds-table"><!-- built by machine.js --></div>
+      <p class="info-p info-free">Demo build. The wallet is demo credits, resettable any time. No real money anywhere.</p>
+    </div>
+  </div>
+
+  <!-- ===== Prize pool overlay ===== -->
+  <div class="overlay" id="prizes-overlay" hidden>
+    <div class="overlay-scrim" id="prizes-scrim"></div>
+    <div class="prizes" role="dialog" aria-modal="true" aria-labelledby="prizes-title">
+      <div class="drawer-head">
+        <h2 class="drawer-title" id="prizes-title">What you can win</h2>
+        <button class="drawer-close" id="prizes-close" type="button" aria-label="Close prize pool">×</button>
+      </div>
+      <p class="info-p">Every fighter in the Season 00 pool, by tier. The chips show each pack's chance to hit that tier per card.</p>
+      <div class="prizes-list" id="prizes-list"><!-- built by machine.js --></div>
+      <p class="drawer-note">Demo build. Demo credits only, no real money.</p>
+    </div>
+  </div>
+
+  <!-- toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/audio.js?v=2"></script>
+  <script src="js/machine.js?v=2"></script>
+</body>
+</html>

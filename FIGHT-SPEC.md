@@ -1,6 +1,6 @@
 # FIGHT-SPEC — "Frozen Requiem" (working title) · RPS-Kombat versus game
 
-Authoritative spec, owned by the orchestrator (Fable 5). Build agents implement THIS —
+Authoritative spec, historically authored under Fable 5 and now owned by the `opus`-tier orchestrator per `~/.claude/agents/AGENTS.md` §1. Build agents implement THIS —
 deviations need an orchestrator decision, not agent creativity. Tim's art in `input/` is
 canonical; the baked-HUD background defines the layout.
 

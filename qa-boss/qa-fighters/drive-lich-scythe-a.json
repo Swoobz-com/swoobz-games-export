@@ -1,0 +1,923 @@
+{
+ "fighter": "lich-scythe",
+ "tag": "a",
+ "control": {
+  "thorn": {
+   "url": "/assets/characters/thorn-warden/idle.webm",
+   "why": "loadeddata",
+   "rs": 4,
+   "vw": 520,
+   "vh": 838,
+   "dur": 4.042
+  },
+  "canPlayWebmVp9": "probably"
+ },
+ "roster": [
+  "GORVAK",
+  "VOLTA",
+  "GARGOYLE SPEAR",
+  "LICH SCYTHE",
+  "ONI TETSUBO"
+ ],
+ "lockedCount": 17,
+ "selName": "LICH SCYTHE",
+ "exchanges": 140,
+ "matches": 9,
+ "pickCounts": {
+  "strike": 3,
+  "throw": 7,
+  "block": 130
+ },
+ "elapsedSec": 464,
+ "stack": [
+  "p1|characters/lich-scythe/attack-block-b.webm",
+  "p1|characters/lich-scythe/attack-block.webm",
+  "p1|characters/lich-scythe/attack-strike-b.webm",
+  "p1|characters/lich-scythe/attack-strike.webm",
+  "p1|characters/lich-scythe/attack-throw-b.webm",
+  "p1|characters/lich-scythe/attack-throw.webm",
+  "p1|characters/lich-scythe/hit.webm",
+  "p1|characters/lich-scythe/idle.webm",
+  "p1|characters/lich-scythe/ko.webm",
+  "p1|characters/lich-scythe/special-b.webm",
+  "p1|characters/lich-scythe/special-c.webm",
+  "p1|characters/lich-scythe/special.webm",
+  "p1|characters/lich-scythe/victory.webm",
+  "p2|fighter-1-attack-block-b.webm",
+  "p2|fighter-1-attack-block.webm",
+  "p2|fighter-1-attack-strike-b.webm",
+  "p2|fighter-1-attack-throw-b.webm",
+  "p2|fighter-1-attack-throw.webm",
+  "p2|fighter-1-hit-b.webm",
+  "p2|fighter-1-hit.webm",
+  "p2|fighter-1-idle.webm",
+  "p2|fighter-1-ko.webm",
+  "p2|fighter-1-special-r2.webm",
+  "p2|fighter-1-victory.webm"
+ ],
+ "played": [
+  {
+   "key": "p1|characters/lich-scythe/attack-block-b.webm",
+   "polls": 421,
+   "maxT": 3.73
+  },
+  {
+   "key": "p1|characters/lich-scythe/attack-block.webm",
+   "polls": 486,
+   "maxT": 3.65
+  },
+  {
+   "key": "p1|characters/lich-scythe/attack-strike-b.webm",
+   "polls": 4,
+   "maxT": 1.52
+  },
+  {
+   "key": "p1|characters/lich-scythe/attack-strike.webm",
+   "polls": 20,
+   "maxT": 3.54
+  },
+  {
+   "key": "p1|characters/lich-scythe/attack-throw-b.webm",
+   "polls": 5,
+   "maxT": 1.95
+  },
+  {
+   "key": "p1|characters/lich-scythe/attack-throw.webm",
+   "polls": 22,
+   "maxT": 3.61
+  },
+  {
+   "key": "p1|characters/lich-scythe/hit.webm",
+   "polls": 381,
+   "maxT": 2.09
+  },
+  {
+   "key": "p1|characters/lich-scythe/idle.webm",
+   "polls": 1394,
+   "maxT": 3.98
+  },
+  {
+   "key": "p1|characters/lich-scythe/ko.webm",
+   "polls": 264,
+   "maxT": 4.04
+  },
+  {
+   "key": "p1|characters/lich-scythe/special-c.webm",
+   "polls": 30,
+   "maxT": 3.96
+  },
+  {
+   "key": "p1|characters/lich-scythe/special.webm",
+   "polls": 48,
+   "maxT": 3.89
+  },
+  {
+   "key": "p1|characters/lich-scythe/victory.webm",
+   "polls": 51,
+   "maxT": 4.02
+  },
+  {
+   "key": "p2|fighter-1-attack-block-b.webm",
+   "polls": 317,
+   "maxT": 2.52
+  },
+  {
+   "key": "p2|fighter-1-attack-block.webm",
+   "polls": 185,
+   "maxT": 2.54
+  },
+  {
+   "key": "p2|fighter-1-attack-strike-b.webm",
+   "polls": 53,
+   "maxT": 3.5
+  },
+  {
+   "key": "p2|fighter-1-attack-throw-b.webm",
+   "polls": 228,
+   "maxT": 3.46
+  },
+  {
+   "key": "p2|fighter-1-attack-throw.webm",
+   "polls": 359,
+   "maxT": 3.46
+  },
+  {
+   "key": "p2|fighter-1-hit-b.webm",
+   "polls": 13,
+   "maxT": 0.16
+  },
+  {
+   "key": "p2|fighter-1-hit.webm",
+   "polls": 34,
+   "maxT": 3.01
+  },
+  {
+   "key": "p2|fighter-1-idle.webm",
+   "polls": 1380,
+   "maxT": 5
+  },
+  {
+   "key": "p2|fighter-1-ko.webm",
+   "polls": 64,
+   "maxT": 3.04
+  },
+  {
+   "key": "p2|fighter-1-special-r2.webm",
+   "polls": 303,
+   "maxT": 4.04
+  },
+  {
+   "key": "p2|fighter-1-victory.webm",
+   "polls": 137,
+   "maxT": 3.9
+  }
+ ],
+ "anchors": [
+  {
+   "slot": "p1",
+   "src": "characters/lich-scythe/idle.webm",
+   "rect": {
+    "x": 134.265625,
+    "y": 287.4375,
+    "w": 398.046875,
+    "h": 448.328125
+   },
+   "stage": {
+    "w": 1400,
+    "h": 763.625
+   },
+   "bbox": {
+    "vw": 586,
+    "vh": 660,
+    "minX": 14,
+    "maxX": 581,
+    "minY": 6,
+    "maxY": 653
+   },
+   "mirrored": false,
+   "screen": {
+    "x0": 143.8,
+    "x1": 528.9,
+    "cx": 336.3,
+    "top": 291.5,
+    "bottom": 731,
+    "h": 440.2
+   }
+  },
+  {
+   "slot": "p1",
+   "src": "characters/lich-scythe/attack-strike.webm",
+   "rect": {
+    "x": 76.0625,
+    "y": 286.109375,
+    "w": 464.671875,
+    "h": 457.859375
+   },
+   "stage": {
+    "w": 1400,
+    "h": 763.625
+   },
+   "bbox": {
+    "vw": 682,
+    "vh": 672,
+    "minX": 98,
+    "maxX": 665,
+    "minY": 8,
+    "maxY": 653
+   },
+   "mirrored": false,
+   "screen": {
+    "x0": 142.8,
+    "x1": 529.2,
+    "cx": 336,
+    "top": 291.6,
+    "bottom": 731,
+    "h": 440.1
+   }
+  },
+  {
+   "slot": "p1",
+   "src": "characters/lich-scythe/attack-strike-b.webm",
+   "rect": {
+    "x": 89.4453125,
+    "y": 95.9375,
+    "w": 504,
+    "h": 646.65625
+   },
+   "stage": {
+    "w": 1400,
+    "h": 763.625
+   },
+   "bbox": {
+    "vw": 742,
+    "vh": 952,
+    "minX": 80,
+    "maxX": 647,
+    "minY": 288,
+    "maxY": 937
+   },
+   "mirrored": false,
+   "screen": {
+    "x0": 143.8,
+    "x1": 528.9,
+    "cx": 336.4,
+    "top": 291.6,
+    "bottom": 732.4,
+    "h": 441.5
+   }
+  },
+  {
+   "slot": "p1",
+   "src": "characters/lich-scythe/attack-throw.webm",
+   "rect": {
+    "x": 11.625,
+    "y": 284.78125,
+    "w": 547.140625,
+    "h": 457.765625
+   },
+   "stage": {
+    "w": 1400,
+    "h": 763.625
+   },
+   "bbox": {
+    "vw": 808,
+    "vh": 676,
+    "minX": 194,
+    "maxX": 763,
+    "minY": 8,
+    "maxY": 661
+   },
+   "mirrored": false,
+   "screen": {
+    "x0": 143,
+    "x1": 528.3,
+    "cx": 335.6,
+    "top": 290.2,
+    "bottom": 732.4,
+    "h": 442.9
+   }
+  },
+  {
+   "slot": "p1",
+   "src": "characters/lich-scythe/attack-throw-b.webm",
+   "rect": {
+    "x": 9.3125,
+    "y": 284.75,
+    "w": 654.078125,
+    "h": 459.21875
+   },
+   "stage": {
+    "w": 1400,
+    "h": 763.625
+   },
+   "bbox": {
+    "vw": 960,
+    "vh": 674,
+    "minX": 195,
+    "maxX": 763,
+    "minY": 6,
+    "maxY": 657
+   },
+   "mirrored": false,
+   "screen": {
+    "x0": 142.2,
+    "x1": 529.2,
+    "cx": 335.7,
+    "top": 288.8,
+    "bottom": 732.4,
+    "h": 444.2
+   }
+  },
+  {
+   "slot": "p1",
+   "src": "characters/lich-scythe/attack-block.webm",
+   "rect": {
+    "x": 94.8359375,
+    "y": 152.9375,
+    "w": 495.875,
+    "h": 590.984375
+   },
+   "stage": {
+    "w": 1400,
+    "h": 763.625
+   },
+   "bbox": {
+    "vw": 730,
+    "vh": 870,
+    "minX": 70,
+    "maxX": 639,
+    "minY": 202,
+    "maxY": 853
+   },
+   "mirrored": false,
+   "screen": {
+    "x0": 142.4,
+    "x1": 528.9,
+    "cx": 335.6,
+    "top": 290.2,
+    "bottom": 732.4,
+    "h": 442.9
+   }
+  },
+  {
+   "slot": "p1",
+   "src": "characters/lich-scythe/attack-block-b.webm",
+   "rect": {
+    "x": 49.796875,
+    "y": 286.0625,
+    "w": 496.046875,
+    "h": 451.078125
+   },
+   "stage": {
+    "w": 1400,
+    "h": 763.625
+   },
+   "bbox": {
+    "vw": 728,
+    "vh": 662,
+    "minX": 135,
+    "maxX": 704,
+    "minY": 4,
+    "maxY": 656
+   },
+   "mirrored": false,
+   "screen": {
+    "x0": 141.8,
+    "x1": 529.5,
+    "cx": 335.6,
+    "top": 288.8,
+    "bottom": 733.1,
+    "h": 444.9
+   }
+  },
+  {
+   "slot": "p1",
+   "src": "characters/lich-scythe/hit.webm",
+   "rect": {
+    "x": 65.4921875,
+    "y": 267.734375,
+    "w": 562.78125,
+    "h": 470.125
+   },
+   "stage": {
+    "w": 1400,
+    "h": 763.625
+   },
+   "bbox": {
+    "vw": 826,
+    "vh": 690,
+    "minX": 112,
+    "maxX": 681,
+    "minY": 31,
+    "maxY": 683
+   },
+   "mirrored": false,
+   "screen": {
+    "x0": 141.8,
+    "x1": 529.5,
+    "cx": 335.6,
+    "top": 288.9,
+    "bottom": 733.1,
+    "h": 444.9
+   }
+  },
+  {
+   "slot": "p1",
+   "src": "characters/lich-scythe/ko.webm",
+   "rect": {
+    "x": 136.9453125,
+    "y": 287.4375,
+    "w": 504.03125,
+    "h": 456.484375
+   },
+   "stage": {
+    "w": 1400,
+    "h": 763.625
+   },
+   "bbox": {
+    "vw": 742,
+    "vh": 672,
+    "minX": 8,
+    "maxX": 577,
+    "minY": 4,
+    "maxY": 657
+   },
+   "mirrored": false,
+   "screen": {
+    "x0": 142.4,
+    "x1": 528.9,
+    "cx": 335.6,
+    "top": 290.2,
+    "bottom": 733.7,
+    "h": 444.3
+   }
+  },
+  {
+   "slot": "p1",
+   "src": "characters/lich-scythe/victory.webm",
+   "rect": {
+    "x": 89.125,
+    "y": 287.484375,
+    "w": 444.921875,
+    "h": 449
+   },
+   "stage": {
+    "w": 1400,
+    "h": 763.625
+   },
+   "bbox": {
+    "vw": 656,
+    "vh": 662,
+    "minX": 79,
+    "maxX": 648,
+    "minY": 4,
+    "maxY": 657
+   },
+   "mirrored": false,
+   "screen": {
+    "x0": 142.7,
+    "x1": 528.6,
+    "cx": 335.7,
+    "top": 290.2,
+    "bottom": 733.1,
+    "h": 443.6
+   }
+  },
+  {
+   "slot": "p1",
+   "src": "characters/lich-scythe/special.webm",
+   "rect": {
+    "x": 67.71875,
+    "y": 155.6875,
+    "w": 595.015625,
+    "h": 588.234375
+   },
+   "stage": {
+    "w": 1400,
+    "h": 763.625
+   },
+   "bbox": {
+    "vw": 876,
+    "vh": 866,
+    "minX": 110,
+    "maxX": 679,
+    "minY": 198,
+    "maxY": 850
+   },
+   "mirrored": false,
+   "screen": {
+    "x0": 142.4,
+    "x1": 528.9,
+    "cx": 335.7,
+    "top": 290.2,
+    "bottom": 733.1,
+    "h": 443.6
+   }
+  },
+  {
+   "slot": "p1",
+   "src": "characters/lich-scythe/special-b.webm",
+   "rect": {
+    "x": 30.984375,
+    "y": 171.984375,
+    "w": 631.703125,
+    "h": 571.9375
+   },
+   "stage": {
+    "w": 1400,
+    "h": 763.625
+   },
+   "bbox": {
+    "vw": 930,
+    "vh": 842,
+    "minX": 164,
+    "maxX": 733,
+    "minY": 174,
+    "maxY": 827
+   },
+   "mirrored": false,
+   "screen": {
+    "x0": 142.4,
+    "x1": 528.9,
+    "cx": 335.6,
+    "top": 290.2,
+    "bottom": 733.7,
+    "h": 444.2
+   }
+  },
+  {
+   "slot": "p1",
+   "src": "characters/lich-scythe/special-c.webm",
+   "rect": {
+    "x": 10.6171875,
+    "y": 286.109375,
+    "w": 539.3125,
+    "h": 457.8125
+   },
+   "stage": {
+    "w": 1400,
+    "h": 763.625
+   },
+   "bbox": {
+    "vw": 794,
+    "vh": 674,
+    "minX": 194,
+    "maxX": 763,
+    "minY": 6,
+    "maxY": 657
+   },
+   "mirrored": false,
+   "screen": {
+    "x0": 142.4,
+    "x1": 528.9,
+    "cx": 335.6,
+    "top": 290.2,
+    "bottom": 732.4,
+    "h": 442.9
+   }
+  },
+  {
+   "slot": "p2",
+   "src": "fighter-1-idle.webm",
+   "rect": {
+    "x": 942.4921875,
+    "y": 309.28125,
+    "w": 317.96875,
+    "h": 413.921875
+   },
+   "stage": {
+    "w": 1400,
+    "h": 763.625
+   },
+   "bbox": {
+    "vw": 1034,
+    "vh": 1346,
+    "minX": 4,
+    "maxX": 1023,
+    "minY": 12,
+    "maxY": 1340
+   },
+   "mirrored": true,
+   "screen": {
+    "x0": 945.6,
+    "x1": 1258.9,
+    "cx": 1102.2,
+    "top": 313,
+    "bottom": 721.4,
+    "h": 408.7
+   }
+  },
+  {
+   "slot": "p2",
+   "src": "fighter-1-attack-strike-b.webm",
+   "rect": {
+    "x": 818.84375,
+    "y": 255.703125,
+    "w": 490.328125,
+    "h": 467.859375
+   },
+   "stage": {
+    "w": 1400,
+    "h": 763.625
+   },
+   "bbox": {
+    "vw": 1440,
+    "vh": 1374,
+    "minX": 148,
+    "maxX": 1067,
+    "minY": 178,
+    "maxY": 1369
+   },
+   "mirrored": true,
+   "screen": {
+    "x0": 945.5,
+    "x1": 1258.4,
+    "cx": 1102,
+    "top": 316.3,
+    "bottom": 721.9,
+    "h": 405.9
+   }
+  },
+  {
+   "slot": "p2",
+   "src": "fighter-1-attack-throw.webm",
+   "rect": {
+    "x": 818.8515625,
+    "y": 255.703125,
+    "w": 490.3125,
+    "h": 471.9375
+   },
+   "stage": {
+    "w": 1400,
+    "h": 763.625
+   },
+   "bbox": {
+    "vw": 1440,
+    "vh": 1386,
+    "minX": 148,
+    "maxX": 1067,
+    "minY": 178,
+    "maxY": 1369
+   },
+   "mirrored": true,
+   "screen": {
+    "x0": 945.5,
+    "x1": 1258.4,
+    "cx": 1102,
+    "top": 316.3,
+    "bottom": 721.9,
+    "h": 405.9
+   }
+  },
+  {
+   "slot": "p2",
+   "src": "fighter-1-attack-throw-b.webm",
+   "rect": {
+    "x": 818.875,
+    "y": 255.703125,
+    "w": 482.828125,
+    "h": 468.53125
+   },
+   "stage": {
+    "w": 1400,
+    "h": 763.625
+   },
+   "bbox": {
+    "vw": 1418,
+    "vh": 1376,
+    "minX": 126,
+    "maxX": 1045,
+    "minY": 178,
+    "maxY": 1369
+   },
+   "mirrored": true,
+   "screen": {
+    "x0": 945.5,
+    "x1": 1258.5,
+    "cx": 1102,
+    "top": 316.3,
+    "bottom": 721.9,
+    "h": 405.9
+   }
+  },
+  {
+   "slot": "p2",
+   "src": "fighter-1-attack-block.webm",
+   "rect": {
+    "x": 829.75,
+    "y": 255.703125,
+    "w": 479.421875,
+    "h": 467.859375
+   },
+   "stage": {
+    "w": 1400,
+    "h": 763.625
+   },
+   "bbox": {
+    "vw": 1408,
+    "vh": 1374,
+    "minX": 148,
+    "maxX": 1067,
+    "minY": 178,
+    "maxY": 1369
+   },
+   "mirrored": true,
+   "screen": {
+    "x0": 945.5,
+    "x1": 1258.4,
+    "cx": 1102,
+    "top": 316.3,
+    "bottom": 721.9,
+    "h": 405.9
+   }
+  },
+  {
+   "slot": "p2",
+   "src": "fighter-1-attack-block-b.webm",
+   "rect": {
+    "x": 818.84375,
+    "y": 255.703125,
+    "w": 490.328125,
+    "h": 467.859375
+   },
+   "stage": {
+    "w": 1400,
+    "h": 763.625
+   },
+   "bbox": {
+    "vw": 1440,
+    "vh": 1374,
+    "minX": 148,
+    "maxX": 1067,
+    "minY": 178,
+    "maxY": 1369
+   },
+   "mirrored": true,
+   "screen": {
+    "x0": 945.5,
+    "x1": 1258.4,
+    "cx": 1102,
+    "top": 316.3,
+    "bottom": 721.9,
+    "h": 405.9
+   }
+  },
+  {
+   "slot": "p2",
+   "src": "fighter-1-hit.webm",
+   "rect": {
+    "x": 662.9609375,
+    "y": 290.0625,
+    "w": 800.0625,
+    "h": 434.203125
+   },
+   "stage": {
+    "w": 1400,
+    "h": 763.625
+   },
+   "bbox": {
+    "vw": 1920,
+    "vh": 1042,
+    "minX": 486,
+    "maxX": 1245,
+    "minY": 63,
+    "maxY": 1036
+   },
+   "mirrored": true,
+   "screen": {
+    "x0": 943.8,
+    "x1": 1260.1,
+    "cx": 1102,
+    "top": 316.3,
+    "bottom": 721.8,
+    "h": 405.9
+   }
+  },
+  {
+   "slot": "p2",
+   "src": "fighter-1-hit-b.webm",
+   "rect": {
+    "x": 878.09375,
+    "y": 271.34375,
+    "w": 431.078125,
+    "h": 459
+   },
+   "stage": {
+    "w": 1400,
+    "h": 763.625
+   },
+   "bbox": {
+    "vw": 1266,
+    "vh": 1348,
+    "minX": 148,
+    "maxX": 1067,
+    "minY": 132,
+    "maxY": 1323
+   },
+   "mirrored": true,
+   "screen": {
+    "x0": 945.5,
+    "x1": 1258.4,
+    "cx": 1102,
+    "top": 316.3,
+    "bottom": 721.8,
+    "h": 405.9
+   }
+  },
+  {
+   "slot": "p2",
+   "src": "fighter-1-special-r2.webm",
+   "rect": {
+    "x": 818.0390625,
+    "y": 254.90625,
+    "w": 491.125,
+    "h": 474.765625
+   },
+   "stage": {
+    "w": 1400,
+    "h": 763.625
+   },
+   "bbox": {
+    "vw": 1440,
+    "vh": 1392,
+    "minX": 148,
+    "maxX": 1065,
+    "minY": 180,
+    "maxY": 1369
+   },
+   "mirrored": true,
+   "screen": {
+    "x0": 945.6,
+    "x1": 1258.3,
+    "cx": 1102,
+    "top": 316.3,
+    "bottom": 721.8,
+    "h": 405.9
+   }
+  },
+  {
+   "slot": "p2",
+   "src": "fighter-1-ko.webm",
+   "rect": {
+    "x": 844.875,
+    "y": 314.203125,
+    "w": 449.328125,
+    "h": 432.515625
+   },
+   "stage": {
+    "w": 1400,
+    "h": 763.625
+   },
+   "bbox": {
+    "vw": 1282,
+    "vh": 1234,
+    "minX": 90,
+    "maxX": 1003,
+    "minY": 4,
+    "maxY": 1163
+   },
+   "mirrored": true,
+   "screen": {
+    "x0": 942.3,
+    "x1": 1262.3,
+    "cx": 1102.3,
+    "top": 315.6,
+    "bottom": 721.8,
+    "h": 406.6
+   }
+  },
+  {
+   "slot": "p2",
+   "src": "fighter-1-victory.webm",
+   "rect": {
+    "x": 921.703125,
+    "y": 254.890625,
+    "w": 349.265625,
+    "h": 491.15625
+   },
+   "stage": {
+    "w": 1400,
+    "h": 763.625
+   },
+   "bbox": {
+    "vw": 1024,
+    "vh": 1440,
+    "minX": 36,
+    "maxX": 953,
+    "minY": 180,
+    "maxY": 1369
+   },
+   "mirrored": true,
+   "screen": {
+    "x0": 945.6,
+    "x1": 1258.3,
+    "cx": 1102,
+    "top": 316.3,
+    "bottom": 721.8,
+    "h": 405.9
+   }
+  }
+ ],
+ "reloads": 0,
+ "consoleErrs": []
+}

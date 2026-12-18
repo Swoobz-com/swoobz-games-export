@@ -1,0 +1,59 @@
+01:07:05 SUBMIT shot-1-r1-t1 minimax/h3-max/reference-to-video dur=10 mode=quality refs=9 prompt_chars=6807
+01:07:07 QUEUED shot-1-r1-t1 01a06986-a58e-7ad2-a626-6499f3a70884
+01:07:07 STATUS shot-1-r1-t1 InProgress
+01:07:07 SUBMIT shot-1-r1-t2 minimax/h3-max/reference-to-video dur=10 mode=quality refs=9 prompt_chars=6807
+01:07:07 QUEUED shot-1-r1-t2 01a06986-a79a-7991-a7e0-2456e303aadb
+01:07:07 STATUS shot-1-r1-t2 InProgress
+01:07:08 SUBMIT shot-2-r1-t1 minimax/h3-max/reference-to-video dur=10 mode=quality refs=8 prompt_chars=7207
+01:07:09 QUEUED shot-2-r1-t1 01a06986-ad8a-7f83-8330-4ef8ae05778c
+01:07:09 STATUS shot-2-r1-t1 Queued
+01:07:10 SUBMIT shot-2-r1-t2 minimax/h3-max/reference-to-video dur=10 mode=quality refs=8 prompt_chars=7207
+01:07:10 QUEUED shot-2-r1-t2 01a06986-b392-7c40-a0c2-beb495e8204b
+01:07:10 STATUS shot-2-r1-t2 Queued
+01:07:12 SUBMIT shot-3-r1-t1 minimax/h3-max/text-to-video dur=8 mode=balanced refs=0 prompt_chars=2945
+01:07:12 QUEUED shot-3-r1-t1 01a06986-b96f-7d31-b41f-aef6072bc316
+01:07:12 STATUS shot-3-r1-t1 Queued
+01:07:13 SUBMIT shot-3-r1-t2 minimax/h3-max/text-to-video dur=8 mode=balanced refs=0 prompt_chars=2945
+01:07:13 QUEUED shot-3-r1-t2 01a06986-bf74-7263-a3d4-ed5939e60c6f
+01:07:13 STATUS shot-3-r1-t2 Queued
+01:07:15 SUBMIT shot-4-r1-t1 minimax/h3-max/reference-to-video dur=6 mode=balanced refs=1 prompt_chars=2995
+01:07:15 QUEUED shot-4-r1-t1 01a06986-c5b0-7903-8d05-0b1d8a0c2c09
+01:07:15 STATUS shot-4-r1-t1 Queued
+01:07:16 SUBMIT shot-4-r1-t2 minimax/h3-max/reference-to-video dur=6 mode=balanced refs=1 prompt_chars=2995
+01:07:16 QUEUED shot-4-r1-t2 01a06986-cbc7-7561-a4f2-3d8205d6879f
+01:07:16 STATUS shot-4-r1-t2 Queued
+01:07:18 SUBMIT shot-5-r1-t1 minimax/h3-max/reference-to-video dur=6 mode=balanced refs=1 prompt_chars=3069
+01:07:18 QUEUED shot-5-r1-t1 01a06986-d1e2-7410-8c71-b9f8cb4881dc
+01:07:18 STATUS shot-5-r1-t1 Queued
+01:07:19 SUBMIT shot-5-r1-t2 minimax/h3-max/reference-to-video dur=6 mode=balanced refs=1 prompt_chars=3069
+01:07:19 QUEUED shot-5-r1-t2 01a06986-d7f9-70e1-bea4-0153578a61e6
+01:07:20 STATUS shot-5-r1-t2 Queued
+01:11:13 STATUS shot-1-r1-t1 Completed
+01:11:15 DONE shot-1-r1-t1 248s seed=402716966 -> trailer/clips\shot-1-r1-t1.mp4
+01:11:25 STATUS shot-2-r1-t1 InProgress
+01:11:29 STATUS shot-1-r1-t2 Completed
+01:11:31 DONE shot-1-r1-t2 262s seed=1412046621 -> trailer/clips\shot-1-r1-t2.mp4
+01:11:32 STATUS shot-2-r1-t2 InProgress
+01:13:53 STATUS shot-2-r1-t1 Completed
+01:13:55 DONE shot-2-r1-t1 405s seed=1534199191 -> trailer/clips\shot-2-r1-t1.mp4
+01:13:58 STATUS shot-5-r1-t1 InProgress
+01:14:05 STATUS shot-2-r1-t2 Completed
+01:14:07 DONE shot-2-r1-t2 416s seed=1294111395 -> trailer/clips\shot-2-r1-t2.mp4
+01:14:13 STATUS shot-5-r1-t1 Completed
+01:14:15 DONE shot-5-r1-t1 416s seed=1871639196 -> trailer/clips\shot-5-r1-t1.mp4
+01:14:39 STATUS shot-3-r1-t2 InProgress
+01:14:48 STATUS shot-3-r1-t1 InProgress
+01:14:49 STATUS shot-3-r1-t2 Completed
+01:14:51 STATUS shot-4-r1-t1 InProgress
+01:14:51 DONE shot-3-r1-t2 457s seed=None -> trailer/clips\shot-3-r1-t2.mp4
+01:14:53 STATUS shot-3-r1-t1 Completed
+01:14:55 DONE shot-3-r1-t1 462s seed=None -> trailer/clips\shot-3-r1-t1.mp4
+01:15:07 STATUS shot-4-r1-t1 Completed
+01:15:08 DONE shot-4-r1-t1 472s seed=615983711 -> trailer/clips\shot-4-r1-t1.mp4
+01:15:52 STATUS shot-5-r1-t2 InProgress
+01:15:59 STATUS shot-4-r1-t2 InProgress
+01:16:12 STATUS shot-5-r1-t2 Completed
+01:16:14 DONE shot-5-r1-t2 533s seed=204220744 -> trailer/clips\shot-5-r1-t2.mp4
+01:16:15 STATUS shot-4-r1-t2 Completed
+01:16:17 DONE shot-4-r1-t2 539s seed=212832966 -> trailer/clips\shot-4-r1-t2.mp4
+01:16:17 SUMMARY ok= ['shot-1-r1-t1', 'shot-1-r1-t2', 'shot-2-r1-t1', 'shot-2-r1-t2', 'shot-5-r1-t1', 'shot-3-r1-t2', 'shot-3-r1-t1', 'shot-4-r1-t1', 'shot-5-r1-t2', 'shot-4-r1-t2'] bad= []

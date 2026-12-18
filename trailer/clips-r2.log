@@ -1,0 +1,35 @@
+01:21:17 SUBMIT shot-1-r2-t1 minimax/h3-max/reference-to-video dur=10 mode=quality refs=9 prompt_chars=7065
+01:21:18 QUEUED shot-1-r2-t1 01a06993-a1f6-70d1-9ad6-0e1983b243be
+01:21:18 STATUS shot-1-r2-t1 InProgress
+01:21:19 SUBMIT shot-1-r2-t2 minimax/h3-max/reference-to-video dur=10 mode=quality refs=9 prompt_chars=7065
+01:21:19 QUEUED shot-1-r2-t2 01a06993-a685-7513-b86a-13f53582c664
+01:21:19 STATUS shot-1-r2-t2 InProgress
+01:21:20 SUBMIT shot-1-r2-t3 minimax/h3-max/reference-to-video dur=10 mode=quality refs=9 prompt_chars=7065
+01:21:20 QUEUED shot-1-r2-t3 01a06993-ac66-7c71-86b9-04733d8033b3
+01:21:20 STATUS shot-1-r2-t3 Queued
+01:21:22 SUBMIT shot-2-r2-t1 minimax/h3-max/reference-to-video dur=10 mode=quality refs=8 prompt_chars=7366
+01:21:22 QUEUED shot-2-r2-t1 01a06993-b24e-7202-a474-03bc414d4433
+01:21:22 STATUS shot-2-r2-t1 Queued
+01:21:23 SUBMIT shot-2-r2-t2 minimax/h3-max/reference-to-video dur=10 mode=quality refs=8 prompt_chars=7366
+01:21:23 QUEUED shot-2-r2-t2 01a06993-b837-7602-8073-d8b1114d203f
+01:21:23 STATUS shot-2-r2-t2 Queued
+01:21:25 SUBMIT shot-2-r2-t3 minimax/h3-max/reference-to-video dur=10 mode=quality refs=8 prompt_chars=7366
+01:21:25 QUEUED shot-2-r2-t3 01a06993-be15-7b63-a485-d759f057cece
+01:21:25 STATUS shot-2-r2-t3 Queued
+01:24:07 STATUS shot-1-r2-t1 Completed
+01:24:08 STATUS shot-1-r2-t2 Completed
+01:24:08 DONE shot-1-r2-t1 170s seed=1270193428 -> trailer/clips\shot-1-r2-t1.mp4
+01:24:10 DONE shot-1-r2-t2 169s seed=559169580 -> trailer/clips\shot-1-r2-t2.mp4
+01:24:40 STATUS shot-1-r2-t3 InProgress
+01:24:42 STATUS shot-2-r2-t1 InProgress
+01:27:10 STATUS shot-2-r2-t1 Completed
+01:27:12 DONE shot-2-r2-t1 348s seed=239600820 -> trailer/clips\shot-2-r2-t1.mp4
+01:27:19 STATUS shot-1-r2-t3 Completed
+01:27:20 DONE shot-1-r2-t3 359s seed=1593058029 -> trailer/clips\shot-1-r2-t3.mp4
+01:27:49 STATUS shot-2-r2-t3 InProgress
+01:27:52 STATUS shot-2-r2-t2 InProgress
+01:30:17 STATUS shot-2-r2-t3 Completed
+01:30:19 DONE shot-2-r2-t3 533s seed=1528926994 -> trailer/clips\shot-2-r2-t3.mp4
+01:30:21 STATUS shot-2-r2-t2 Completed
+01:30:23 DONE shot-2-r2-t2 538s seed=1405987556 -> trailer/clips\shot-2-r2-t2.mp4
+01:30:23 SUMMARY ok= ['shot-1-r2-t1', 'shot-1-r2-t2', 'shot-2-r2-t1', 'shot-1-r2-t3', 'shot-2-r2-t3', 'shot-2-r2-t2'] bad= []

@@ -1,0 +1,4304 @@
+{
+ "gargoyle-spear": {
+  "faces": "right",
+  "still": "assets/enemies/gargoyle-spear.webp",
+  "portrait": {
+   "headX": 0.5,
+   "headY": 0.19,
+   "zoom": 4.2
+  },
+  "rows": [
+   {
+    "state": "idle",
+    "idx": 0,
+    "url": "assets/characters/gargoyle-spear/idle.webm",
+    "cal": {
+     "h": 103.81,
+     "bottom": -1.27,
+     "left": 50.16
+    },
+    "contacts": null,
+    "vid": {
+     "w": 710,
+     "h": 654,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 153738,
+      "onPct": 33.11,
+      "opaquePct": 32.74,
+      "bbox": {
+       "x0": 6,
+       "y0": 16,
+       "x1": 703,
+       "y1": 647,
+       "w": 698,
+       "h": 632,
+       "cx": 354.5
+      },
+      "edge": 1705,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 100.32,
+       "subjW": 110.79,
+       "feetY": -0.32,
+       "headY": 100,
+       "cxPct": 50.08
+      }
+     },
+     "mid": {
+      "tSec": 2.021,
+      "on": 152324,
+      "onPct": 32.8,
+      "opaquePct": 32.48,
+      "bbox": {
+       "x0": 6,
+       "y0": 26,
+       "x1": 701,
+       "y1": 647,
+       "w": 696,
+       "h": 622,
+       "cx": 353.5
+      },
+      "edge": 1313,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 98.73,
+       "subjW": 110.48,
+       "feetY": -0.32,
+       "headY": 98.41,
+       "cxPct": 49.92
+      }
+     }
+    }
+   },
+   {
+    "state": "attack_strike",
+    "idx": 0,
+    "url": "assets/characters/gargoyle-spear/attack-strike.webm",
+    "cal": {
+     "h": 102.52,
+     "bottom": -1.89,
+     "left": 44.56
+    },
+    "contacts": [
+     1083
+    ],
+    "vid": {
+     "w": 796,
+     "h": 650,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 162259,
+      "onPct": 31.36,
+      "opaquePct": 30.06,
+      "bbox": {
+       "x0": 82,
+       "y0": 4,
+       "x1": 783,
+       "y1": 639,
+       "w": 702,
+       "h": 636,
+       "cx": 432.5
+      },
+      "edge": 6712,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 100.31,
+       "subjW": 110.72,
+       "feetY": -0.31,
+       "headY": 100,
+       "cxPct": 50
+      }
+     },
+     "contact": {
+      "tSec": 1.083,
+      "on": 158092,
+      "onPct": 30.56,
+      "opaquePct": 29.29,
+      "bbox": {
+       "x0": 35,
+       "y0": 92,
+       "x1": 763,
+       "y1": 645,
+       "w": 729,
+       "h": 554,
+       "cx": 399
+      },
+      "edge": 6321,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 87.38,
+       "subjW": 114.98,
+       "feetY": -1.26,
+       "headY": 86.12,
+       "cxPct": 44.72
+      }
+     }
+    }
+   },
+   {
+    "state": "attack_strike",
+    "idx": 1,
+    "url": "assets/characters/gargoyle-spear/attack-strike-b.webm",
+    "cal": {
+     "h": 107.64,
+     "bottom": -7.14,
+     "left": 49.51
+    },
+    "contacts": [
+     583,
+     2500
+    ],
+    "vid": {
+     "w": 840,
+     "h": 874,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 217270,
+      "onPct": 29.59,
+      "opaquePct": 28.53,
+      "bbox": {
+       "x0": 32,
+       "y0": 4,
+       "x1": 817,
+       "y1": 817,
+       "w": 786,
+       "h": 814,
+       "cx": 424.5
+      },
+      "edge": 7841,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 100.25,
+       "subjW": 96.8,
+       "feetY": -0.24,
+       "headY": 100.01,
+       "cxPct": 50.06
+      }
+     },
+     "contact": {
+      "tSec": 0.583,
+      "on": 217322,
+      "onPct": 29.6,
+      "opaquePct": 28.41,
+      "bbox": {
+       "x0": 24,
+       "y0": 116,
+       "x1": 815,
+       "y1": 869,
+       "w": 792,
+       "h": 754,
+       "cx": 419.5
+      },
+      "edge": 8071,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 92.86,
+       "subjW": 97.54,
+       "feetY": -6.65,
+       "headY": 86.21,
+       "cxPct": 49.45
+      }
+     }
+    }
+   },
+   {
+    "state": "attack_throw",
+    "idx": 0,
+    "url": "assets/characters/gargoyle-spear/attack-throw.webm",
+    "cal": {
+     "h": 104.08,
+     "bottom": -0.94,
+     "left": 40.6
+    },
+    "contacts": [
+     1167
+    ],
+    "vid": {
+     "w": 836,
+     "h": 664,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 168934,
+      "onPct": 30.43,
+      "opaquePct": 29.13,
+      "bbox": {
+       "x0": 128,
+       "y0": 20,
+       "x1": 829,
+       "y1": 657,
+       "w": 702,
+       "h": 638,
+       "cx": 478.5
+      },
+      "edge": 7255,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 100,
+       "subjW": 110.04,
+       "feetY": 0,
+       "headY": 100.01,
+       "cxPct": 50.08
+      }
+     },
+     "contact": {
+      "tSec": 1.167,
+      "on": 177962,
+      "onPct": 32.06,
+      "opaquePct": 30.88,
+      "bbox": {
+       "x0": 6,
+       "y0": 82,
+       "x1": 711,
+       "y1": 657,
+       "w": 706,
+       "h": 576,
+       "cx": 358.5
+      },
+      "edge": 6322,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 90.29,
+       "subjW": 110.66,
+       "feetY": 0,
+       "headY": 90.29,
+       "cxPct": 31.27
+      }
+     }
+    }
+   },
+   {
+    "state": "attack_throw",
+    "idx": 1,
+    "url": "assets/characters/gargoyle-spear/attack-throw-b.webm",
+    "cal": {
+     "h": 101.42,
+     "bottom": -0.79,
+     "left": 45.04
+    },
+    "contacts": [
+     2208
+    ],
+    "vid": {
+     "w": 814,
+     "h": 644,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 162143,
+      "onPct": 30.93,
+      "opaquePct": 29.64,
+      "bbox": {
+       "x0": 88,
+       "y0": 4,
+       "x1": 789,
+       "y1": 639,
+       "w": 702,
+       "h": 636,
+       "cx": 438.5
+      },
+      "edge": 6756,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 100.16,
+       "subjW": 110.55,
+       "feetY": -0.16,
+       "headY": 100,
+       "cxPct": 50
+      }
+     },
+     "contact": {
+      "tSec": 2.208,
+      "on": 162058,
+      "onPct": 30.91,
+      "opaquePct": 29.57,
+      "bbox": {
+       "x0": 80,
+       "y0": 8,
+       "x1": 809,
+       "y1": 639,
+       "w": 730,
+       "h": 632,
+       "cx": 444.5
+      },
+      "edge": 6949,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 99.53,
+       "subjW": 114.96,
+       "feetY": -0.16,
+       "headY": 99.37,
+       "cxPct": 50.95
+      }
+     }
+    }
+   },
+   {
+    "state": "attack_block",
+    "idx": 0,
+    "url": "assets/characters/gargoyle-spear/attack-block.webm",
+    "cal": {
+     "h": 101.49,
+     "bottom": -0.89,
+     "left": 48.21
+    },
+    "contacts": [
+     1417
+    ],
+    "vid": {
+     "w": 746,
+     "h": 682,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 161131,
+      "onPct": 31.67,
+      "opaquePct": 30.4,
+      "bbox": {
+       "x0": 53,
+       "y0": 4,
+       "x1": 718,
+       "y1": 677,
+       "w": 666,
+       "h": 674,
+       "cx": 385.5
+      },
+      "edge": 6479,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 100.3,
+       "subjW": 99.11,
+       "feetY": -0.29,
+       "headY": 100,
+       "cxPct": 50.07
+      }
+     },
+     "contact": {
+      "tSec": 1.417,
+      "on": 161900,
+      "onPct": 31.82,
+      "opaquePct": 30.49,
+      "bbox": {
+       "x0": 11,
+       "y0": 76,
+       "x1": 742,
+       "y1": 677,
+       "w": 732,
+       "h": 602,
+       "cx": 376.5
+      },
+      "edge": 6704,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 89.59,
+       "subjW": 108.93,
+       "feetY": -0.29,
+       "headY": 89.29,
+       "cxPct": 48.73
+      }
+     }
+    }
+   },
+   {
+    "state": "attack_block",
+    "idx": 1,
+    "url": "assets/characters/gargoyle-spear/attack-block-b.webm",
+    "cal": {
+     "h": 102.2,
+     "bottom": -0.63,
+     "left": 45.2
+    },
+    "contacts": [
+     708
+    ],
+    "vid": {
+     "w": 824,
+     "h": 650,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 162316,
+      "onPct": 30.31,
+      "opaquePct": 29.05,
+      "bbox": {
+       "x0": 92,
+       "y0": 10,
+       "x1": 793,
+       "y1": 645,
+       "w": 702,
+       "h": 636,
+       "cx": 442.5
+      },
+      "edge": 6733,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 100,
+       "subjW": 110.38,
+       "feetY": 0,
+       "headY": 100,
+       "cxPct": 50
+      }
+     },
+     "contact": {
+      "tSec": 0.708,
+      "on": 145293,
+      "onPct": 27.13,
+      "opaquePct": 25.98,
+      "bbox": {
+       "x0": 12,
+       "y0": 114,
+       "x1": 819,
+       "y1": 645,
+       "w": 808,
+       "h": 532,
+       "cx": 415.5
+      },
+      "edge": 5891,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 83.65,
+       "subjW": 127.04,
+       "feetY": 0,
+       "headY": 83.65,
+       "cxPct": 45.75
+      }
+     }
+    }
+   },
+   {
+    "state": "hit",
+    "idx": 0,
+    "url": "assets/characters/gargoyle-spear/hit.webm",
+    "cal": {
+     "h": 102.83,
+     "bottom": -2.2,
+     "left": 54.17
+    },
+    "contacts": null,
+    "vid": {
+     "w": 742,
+     "h": 644,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 162175,
+      "onPct": 33.94,
+      "opaquePct": 32.53,
+      "bbox": {
+       "x0": 36,
+       "y0": 4,
+       "x1": 737,
+       "y1": 639,
+       "w": 702,
+       "h": 636,
+       "cx": 386.5
+      },
+      "edge": 6745,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 101.55,
+       "subjW": 112.09,
+       "feetY": -1.56,
+       "headY": 99.99,
+       "cxPct": 56.64
+      }
+     },
+     "mid": {
+      "tSec": 2.021,
+      "on": 158008,
+      "onPct": 33.07,
+      "opaquePct": 31.58,
+      "bbox": {
+       "x0": 4,
+       "y0": 30,
+       "x1": 719,
+       "y1": 639,
+       "w": 716,
+       "h": 610,
+       "cx": 361.5
+      },
+      "edge": 6897,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 97.4,
+       "subjW": 114.33,
+       "feetY": -1.56,
+       "headY": 95.84,
+       "cxPct": 52.65
+      }
+     }
+    }
+   },
+   {
+    "state": "ko",
+    "idx": 0,
+    "url": "assets/characters/gargoyle-spear/ko.webm",
+    "cal": {
+     "h": 102.83,
+     "bottom": -2.2,
+     "left": 54.17
+    },
+    "contacts": null,
+    "vid": {
+     "w": 794,
+     "h": 654,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 162495,
+      "onPct": 31.29,
+      "opaquePct": 30,
+      "bbox": {
+       "x0": 20,
+       "y0": 4,
+       "x1": 721,
+       "y1": 639,
+       "w": 702,
+       "h": 636,
+       "cx": 370.5
+      },
+      "edge": 6734,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 100,
+       "subjW": 110.38,
+       "feetY": 0,
+       "headY": 100,
+       "cxPct": 50
+      }
+     },
+     "mid": {
+      "tSec": 2.021,
+      "on": 145887,
+      "onPct": 28.09,
+      "opaquePct": 26.89,
+      "bbox": {
+       "x0": 16,
+       "y0": 162,
+       "x1": 778,
+       "y1": 637,
+       "w": 763,
+       "h": 476,
+       "cx": 397
+      },
+      "edge": 5997,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 74.84,
+       "subjW": 119.97,
+       "feetY": 0.32,
+       "headY": 75.16,
+       "cxPct": 54.17
+      }
+     }
+    }
+   },
+   {
+    "state": "victory",
+    "idx": 0,
+    "url": "assets/characters/gargoyle-spear/victory.webm",
+    "cal": {
+     "h": 114.15,
+     "bottom": -0.63,
+     "left": 46.93
+    },
+    "contacts": null,
+    "vid": {
+     "w": 754,
+     "h": 726,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 162452,
+      "onPct": 29.68,
+      "opaquePct": 28.45,
+      "bbox": {
+       "x0": 46,
+       "y0": 86,
+       "x1": 747,
+       "y1": 721,
+       "w": 702,
+       "h": 636,
+       "cx": 396.5
+      },
+      "edge": 6716,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 100,
+       "subjW": 110.38,
+       "feetY": 0,
+       "headY": 100,
+       "cxPct": 50
+      }
+     },
+     "mid": {
+      "tSec": 2.021,
+      "on": 160066,
+      "onPct": 29.24,
+      "opaquePct": 27.94,
+      "bbox": {
+       "x0": 4,
+       "y0": 12,
+       "x1": 561,
+       "y1": 721,
+       "w": 558,
+       "h": 710,
+       "cx": 282.5
+      },
+      "edge": 6851,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 111.63,
+       "subjW": 87.74,
+       "feetY": 0,
+       "headY": 111.63,
+       "cxPct": 32.07
+      }
+     }
+    }
+   },
+   {
+    "state": "special",
+    "idx": 0,
+    "url": "assets/characters/gargoyle-spear/special.webm",
+    "cal": {
+     "h": 104.72,
+     "bottom": -2.2,
+     "left": 46.31
+    },
+    "contacts": [
+     1500
+    ],
+    "vid": {
+     "w": 766,
+     "h": 666,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 162313,
+      "onPct": 31.82,
+      "opaquePct": 30.5,
+      "bbox": {
+       "x0": 56,
+       "y0": 16,
+       "x1": 757,
+       "y1": 651,
+       "w": 702,
+       "h": 636,
+       "cx": 406.5
+      },
+      "edge": 6709,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 100,
+       "subjW": 110.38,
+       "feetY": 0,
+       "headY": 100,
+       "cxPct": 50.01
+      }
+     },
+     "contact": {
+      "tSec": 1.5,
+      "on": 166239,
+      "onPct": 32.59,
+      "opaquePct": 31.24,
+      "bbox": {
+       "x0": 12,
+       "y0": 80,
+       "x1": 759,
+       "y1": 657,
+       "w": 748,
+       "h": 578,
+       "cx": 385.5
+      },
+      "edge": 6688,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 90.88,
+       "subjW": 117.61,
+       "feetY": -0.94,
+       "headY": 89.94,
+       "cxPct": 46.7
+      }
+     }
+    }
+   },
+   {
+    "state": "special",
+    "idx": 1,
+    "url": "assets/characters/gargoyle-spear/special-b.webm",
+    "cal": {
+     "h": 102.83,
+     "bottom": -2.2,
+     "left": 46.7
+    },
+    "contacts": [
+     1250
+    ],
+    "vid": {
+     "w": 786,
+     "h": 654,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 162185,
+      "onPct": 31.55,
+      "opaquePct": 30.24,
+      "bbox": {
+       "x0": 64,
+       "y0": 4,
+       "x1": 765,
+       "y1": 639,
+       "w": 702,
+       "h": 636,
+       "cx": 414.5
+      },
+      "edge": 6732,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 100,
+       "subjW": 110.38,
+       "feetY": 0,
+       "headY": 100,
+       "cxPct": 50.08
+      }
+     },
+     "contact": {
+      "tSec": 1.25,
+      "on": 166309,
+      "onPct": 32.35,
+      "opaquePct": 31.19,
+      "bbox": {
+       "x0": 4,
+       "y0": 164,
+       "x1": 778,
+       "y1": 653,
+       "w": 775,
+       "h": 490,
+       "cx": 391
+      },
+      "edge": 5831,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 77.04,
+       "subjW": 121.86,
+       "feetY": -2.2,
+       "headY": 74.84,
+       "cxPct": 46.39
+      }
+     }
+    }
+   },
+   {
+    "state": "special",
+    "idx": 2,
+    "url": "assets/characters/gargoyle-spear/special-c.webm",
+    "cal": {
+     "h": 102.99,
+     "bottom": -2.36,
+     "left": 42.36
+    },
+    "contacts": [
+     917
+    ],
+    "vid": {
+     "w": 860,
+     "h": 654,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 162396,
+      "onPct": 28.87,
+      "opaquePct": 27.68,
+      "bbox": {
+       "x0": 128,
+       "y0": 4,
+       "x1": 829,
+       "y1": 639,
+       "w": 702,
+       "h": 636,
+       "cx": 478.5
+      },
+      "edge": 6707,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 100.16,
+       "subjW": 110.55,
+       "feetY": -0.16,
+       "headY": 100,
+       "cxPct": 50
+      }
+     },
+     "contact": {
+      "tSec": 0.917,
+      "on": 195671,
+      "onPct": 34.79,
+      "opaquePct": 33.29,
+      "bbox": {
+       "x0": 48,
+       "y0": 66,
+       "x1": 855,
+       "y1": 653,
+       "w": 808,
+       "h": 588,
+       "cx": 451.5
+      },
+      "edge": 8191,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 92.6,
+       "subjW": 127.24,
+       "feetY": -2.36,
+       "headY": 90.24,
+       "cxPct": 45.75
+      }
+     }
+    }
+   }
+  ]
+ },
+ "lich-scythe": {
+  "faces": "right",
+  "still": "assets/enemies/lich-scythe.webp",
+  "portrait": {
+   "headX": 0.401,
+   "headY": 0.129,
+   "zoom": 4.4
+  },
+  "rows": [
+   {
+    "state": "idle",
+    "idx": 0,
+    "url": "assets/characters/lich-scythe/idle.webm",
+    "cal": {
+     "h": 101.23,
+     "bottom": -0.61,
+     "left": 49.39
+    },
+    "contacts": null,
+    "vid": {
+     "w": 586,
+     "h": 660,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 104043,
+      "onPct": 26.9,
+      "opaquePct": 26.43,
+      "bbox": {
+       "x0": 14,
+       "y0": 6,
+       "x1": 581,
+       "y1": 653,
+       "w": 568,
+       "h": 648,
+       "cx": 297.5
+      },
+      "edge": 1813,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 99.39,
+       "subjW": 87.12,
+       "feetY": 0.31,
+       "headY": 99.7,
+       "cxPct": 50.08
+      }
+     },
+     "mid": {
+      "tSec": 2.021,
+      "on": 103801,
+      "onPct": 26.84,
+      "opaquePct": 26.38,
+      "bbox": {
+       "x0": 14,
+       "y0": 6,
+       "x1": 581,
+       "y1": 653,
+       "w": 568,
+       "h": 648,
+       "cx": 297.5
+      },
+      "edge": 1605,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 99.39,
+       "subjW": 87.12,
+       "feetY": 0.31,
+       "headY": 99.7,
+       "cxPct": 50.08
+      }
+     }
+    }
+   },
+   {
+    "state": "attack_strike",
+    "idx": 0,
+    "url": "assets/characters/lich-scythe/attack-strike.webm",
+    "cal": {
+     "h": 103.38,
+     "bottom": -2.46,
+     "left": 43.77
+    },
+    "contacts": [
+     583
+    ],
+    "vid": {
+     "w": 682,
+     "h": 672,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 104122,
+      "onPct": 22.72,
+      "opaquePct": 22.34,
+      "bbox": {
+       "x0": 98,
+       "y0": 8,
+       "x1": 665,
+       "y1": 653,
+       "w": 568,
+       "h": 646,
+       "cx": 381.5
+      },
+      "edge": 1739,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 99.38,
+       "subjW": 87.38,
+       "feetY": 0.31,
+       "headY": 99.69,
+       "cxPct": 50
+      }
+     },
+     "contact": {
+      "tSec": 0.583,
+      "on": 110604,
+      "onPct": 24.13,
+      "opaquePct": 23.76,
+      "bbox": {
+       "x0": 54,
+       "y0": 50,
+       "x1": 673,
+       "y1": 653,
+       "w": 620,
+       "h": 604,
+       "cx": 363.5
+      },
+      "edge": 1416,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 92.92,
+       "subjW": 95.38,
+       "feetY": 0.31,
+       "headY": 93.23,
+       "cxPct": 47.23
+      }
+     }
+    }
+   },
+   {
+    "state": "attack_strike",
+    "idx": 1,
+    "url": "assets/characters/lich-scythe/attack-strike-b.webm",
+    "cal": {
+     "h": 146.01,
+     "bottom": -2.15,
+     "left": 51.23
+    },
+    "contacts": [
+     1167
+    ],
+    "vid": {
+     "w": 742,
+     "h": 952,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 104144,
+      "onPct": 14.74,
+      "opaquePct": 14.5,
+      "bbox": {
+       "x0": 80,
+       "y0": 288,
+       "x1": 647,
+       "y1": 937,
+       "w": 568,
+       "h": 650,
+       "cx": 363.5
+      },
+      "edge": 1749,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 99.69,
+       "subjW": 87.12,
+       "feetY": 0,
+       "headY": 99.69,
+       "cxPct": 50.08
+      }
+     },
+     "contact": {
+      "tSec": 1.167,
+      "on": 109424,
+      "onPct": 15.49,
+      "opaquePct": 15.32,
+      "bbox": {
+       "x0": 42,
+       "y0": 382,
+       "x1": 701,
+       "y1": 935,
+       "w": 660,
+       "h": 554,
+       "cx": 371.5
+      },
+      "edge": 935,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 84.97,
+       "subjW": 101.23,
+       "feetY": 0.3,
+       "headY": 85.27,
+       "cxPct": 51.31
+      }
+     }
+    }
+   },
+   {
+    "state": "attack_throw",
+    "idx": 0,
+    "url": "assets/characters/lich-scythe/attack-throw.webm",
+    "cal": {
+     "h": 103.36,
+     "bottom": -2.14,
+     "left": 38.53
+    },
+    "contacts": [
+     1000
+    ],
+    "vid": {
+     "w": 808,
+     "h": 676,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 111357,
+      "onPct": 20.39,
+      "opaquePct": 19.31,
+      "bbox": {
+       "x0": 194,
+       "y0": 8,
+       "x1": 763,
+       "y1": 661,
+       "w": 570,
+       "h": 654,
+       "cx": 478.5
+      },
+      "edge": 5884,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 100,
+       "subjW": 87.15,
+       "feetY": 0,
+       "headY": 100,
+       "cxPct": 49.92
+      }
+     },
+     "contact": {
+      "tSec": 1,
+      "on": 116028,
+      "onPct": 21.24,
+      "opaquePct": 20.4,
+      "bbox": {
+       "x0": 192,
+       "y0": 196,
+       "x1": 799,
+       "y1": 663,
+       "w": 608,
+       "h": 468,
+       "cx": 495.5
+      },
+      "edge": 4501,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 71.56,
+       "subjW": 92.96,
+       "feetY": -0.31,
+       "headY": 71.25,
+       "cxPct": 52.52
+      }
+     }
+    }
+   },
+   {
+    "state": "attack_throw",
+    "idx": 1,
+    "url": "assets/characters/lich-scythe/attack-throw-b.webm",
+    "cal": {
+     "h": 103.69,
+     "bottom": -2.46,
+     "left": 50.08
+    },
+    "contacts": [
+     750
+    ],
+    "vid": {
+     "w": 960,
+     "h": 674,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 111166,
+      "onPct": 17.18,
+      "opaquePct": 16.28,
+      "bbox": {
+       "x0": 195,
+       "y0": 6,
+       "x1": 763,
+       "y1": 657,
+       "w": 569,
+       "h": 652,
+       "cx": 479
+      },
+      "edge": 5800,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 100.31,
+       "subjW": 87.54,
+       "feetY": 0,
+       "headY": 100.31,
+       "cxPct": 49.93
+      }
+     },
+     "contact": {
+      "tSec": 0.75,
+      "on": 104920,
+      "onPct": 16.22,
+      "opaquePct": 15.33,
+      "bbox": {
+       "x0": 144,
+       "y0": 184,
+       "x1": 811,
+       "y1": 657,
+       "w": 668,
+       "h": 474,
+       "cx": 477.5
+      },
+      "edge": 5399,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 72.92,
+       "subjW": 102.77,
+       "feetY": 0,
+       "headY": 72.92,
+       "cxPct": 49.7
+      }
+     }
+    }
+   },
+   {
+    "state": "attack_block",
+    "idx": 0,
+    "url": "assets/characters/lich-scythe/attack-block.webm",
+    "cal": {
+     "h": 133.44,
+     "bottom": -2.45,
+     "left": 51.53
+    },
+    "contacts": [
+     3500
+    ],
+    "vid": {
+     "w": 730,
+     "h": 870,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 111450,
+      "onPct": 17.55,
+      "opaquePct": 16.63,
+      "bbox": {
+       "x0": 70,
+       "y0": 202,
+       "x1": 639,
+       "y1": 853,
+       "w": 570,
+       "h": 652,
+       "cx": 354.5
+      },
+      "edge": 5853,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 100,
+       "subjW": 87.43,
+       "feetY": 0,
+       "headY": 100.01,
+       "cxPct": 49.92
+      }
+     },
+     "contact": {
+      "tSec": 3.5,
+      "on": 115420,
+      "onPct": 18.17,
+      "opaquePct": 17.25,
+      "bbox": {
+       "x0": 74,
+       "y0": 227,
+       "x1": 679,
+       "y1": 863,
+       "w": 606,
+       "h": 637,
+       "cx": 376.5
+      },
+      "edge": 5482,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 97.7,
+       "subjW": 92.95,
+       "feetY": -1.53,
+       "headY": 96.17,
+       "cxPct": 53.29
+      }
+     }
+    }
+   },
+   {
+    "state": "attack_block",
+    "idx": 1,
+    "url": "assets/characters/lich-scythe/attack-block-b.webm",
+    "cal": {
+     "h": 101.85,
+     "bottom": -0.92,
+     "left": 41.38
+    },
+    "contacts": [
+     3667
+    ],
+    "vid": {
+     "w": 728,
+     "h": 662,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 111654,
+      "onPct": 23.17,
+      "opaquePct": 21.96,
+      "bbox": {
+       "x0": 135,
+       "y0": 4,
+       "x1": 704,
+       "y1": 656,
+       "w": 570,
+       "h": 653,
+       "cx": 419.5
+      },
+      "edge": 5828,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 100.47,
+       "subjW": 87.7,
+       "feetY": -0.15,
+       "headY": 100.31,
+       "cxPct": 49.92
+      }
+     },
+     "contact": {
+      "tSec": 3.667,
+      "on": 119338,
+      "onPct": 24.76,
+      "opaquePct": 23.51,
+      "bbox": {
+       "x0": 51,
+       "y0": 12,
+       "x1": 724,
+       "y1": 656,
+       "w": 674,
+       "h": 645,
+       "cx": 387.5
+      },
+      "edge": 5977,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 99.23,
+       "subjW": 103.7,
+       "feetY": -0.15,
+       "headY": 99.08,
+       "cxPct": 45
+      }
+     }
+    }
+   },
+   {
+    "state": "hit",
+    "idx": 0,
+    "url": "assets/characters/lich-scythe/hit.webm",
+    "cal": {
+     "h": 106.15,
+     "bottom": -1.08,
+     "left": 52.46
+    },
+    "contacts": null,
+    "vid": {
+     "w": 826,
+     "h": 690,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 111296,
+      "onPct": 19.53,
+      "opaquePct": 18.5,
+      "bbox": {
+       "x0": 112,
+       "y0": 31,
+       "x1": 681,
+       "y1": 683,
+       "w": 570,
+       "h": 653,
+       "cx": 396.5
+      },
+      "edge": 5872,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 100.46,
+       "subjW": 87.69,
+       "feetY": -0.16,
+       "headY": 100.3,
+       "cxPct": 49.92
+      }
+     },
+     "mid": {
+      "tSec": 2.021,
+      "on": 110162,
+      "onPct": 19.33,
+      "opaquePct": 18.31,
+      "bbox": {
+       "x0": 56,
+       "y0": 247,
+       "x1": 683,
+       "y1": 683,
+       "w": 628,
+       "h": 437,
+       "cx": 369.5
+      },
+      "edge": 5693,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 67.23,
+       "subjW": 96.61,
+       "feetY": -0.16,
+       "headY": 67.07,
+       "cxPct": 45.77
+      }
+     }
+    }
+   },
+   {
+    "state": "ko",
+    "idx": 0,
+    "url": "assets/characters/lich-scythe/ko.webm",
+    "cal": {
+     "h": 103.07,
+     "bottom": -2.45,
+     "left": 61.96
+    },
+    "contacts": null,
+    "vid": {
+     "w": 742,
+     "h": 672,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 111837,
+      "onPct": 22.43,
+      "opaquePct": 21.26,
+      "bbox": {
+       "x0": 8,
+       "y0": 4,
+       "x1": 577,
+       "y1": 657,
+       "w": 570,
+       "h": 654,
+       "cx": 292.5
+      },
+      "edge": 5837,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 100.31,
+       "subjW": 87.43,
+       "feetY": -0.3,
+       "headY": 100.01,
+       "cxPct": 49.92
+      }
+     },
+     "mid": {
+      "tSec": 2.021,
+      "on": 77220,
+      "onPct": 15.49,
+      "opaquePct": 14.81,
+      "bbox": {
+       "x0": 6,
+       "y0": 423,
+       "x1": 738,
+       "y1": 671,
+       "w": 733,
+       "h": 249,
+       "cx": 372
+      },
+      "edge": 3217,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 38.19,
+       "subjW": 112.43,
+       "feetY": -2.45,
+       "headY": 35.74,
+       "cxPct": 62.11
+      }
+     }
+    }
+   },
+   {
+    "state": "victory",
+    "idx": 0,
+    "url": "assets/characters/lich-scythe/victory.webm",
+    "cal": {
+     "h": 101.38,
+     "bottom": -0.77,
+     "left": 44.49
+    },
+    "contacts": null,
+    "vid": {
+     "w": 656,
+     "h": 662,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 111337,
+      "onPct": 25.64,
+      "opaquePct": 24.28,
+      "bbox": {
+       "x0": 79,
+       "y0": 4,
+       "x1": 648,
+       "y1": 657,
+       "w": 570,
+       "h": 654,
+       "cx": 363.5
+      },
+      "edge": 5882,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 100.15,
+       "subjW": 87.29,
+       "feetY": -0.16,
+       "headY": 100,
+       "cxPct": 49.93
+      }
+     },
+     "mid": {
+      "tSec": 2.021,
+      "on": 116518,
+      "onPct": 26.83,
+      "opaquePct": 25.4,
+      "bbox": {
+       "x0": 28,
+       "y0": 64,
+       "x1": 626,
+       "y1": 656,
+       "w": 599,
+       "h": 593,
+       "cx": 327
+      },
+      "edge": 6078,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 90.81,
+       "subjW": 91.73,
+       "feetY": 0,
+       "headY": 90.81,
+       "cxPct": 44.34
+      }
+     }
+    }
+   },
+   {
+    "state": "special",
+    "idx": 0,
+    "url": "assets/characters/lich-scythe/special.webm",
+    "cal": {
+     "h": 132.82,
+     "bottom": -2.45,
+     "left": 56.6
+    },
+    "contacts": [
+     958
+    ],
+    "vid": {
+     "w": 876,
+     "h": 866,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 111628,
+      "onPct": 14.71,
+      "opaquePct": 13.96,
+      "bbox": {
+       "x0": 110,
+       "y0": 198,
+       "x1": 679,
+       "y1": 850,
+       "w": 570,
+       "h": 653,
+       "cx": 394.5
+      },
+      "edge": 5759,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 100.15,
+       "subjW": 87.42,
+       "feetY": -0.15,
+       "headY": 100,
+       "cxPct": 49.93
+      }
+     },
+     "contact": {
+      "tSec": 0.958,
+      "on": 122685,
+      "onPct": 16.17,
+      "opaquePct": 15.21,
+      "bbox": {
+       "x0": 108,
+       "y0": 343,
+       "x1": 777,
+       "y1": 859,
+       "w": 670,
+       "h": 517,
+       "cx": 442.5
+      },
+      "edge": 6564,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 79.29,
+       "subjW": 102.76,
+       "feetY": -1.53,
+       "headY": 77.76,
+       "cxPct": 57.29
+      }
+     }
+    }
+   },
+   {
+    "state": "special",
+    "idx": 1,
+    "url": "assets/characters/lich-scythe/special-b.webm",
+    "cal": {
+     "h": 129.14,
+     "bottom": -2.45,
+     "left": 52.45
+    },
+    "contacts": [
+     1083
+    ],
+    "vid": {
+     "w": 930,
+     "h": 842,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 111718,
+      "onPct": 14.27,
+      "opaquePct": 13.53,
+      "bbox": {
+       "x0": 164,
+       "y0": 174,
+       "x1": 733,
+       "y1": 827,
+       "w": 570,
+       "h": 654,
+       "cx": 448.5
+      },
+      "edge": 5802,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 100.31,
+       "subjW": 87.42,
+       "feetY": -0.3,
+       "headY": 100,
+       "cxPct": 49.92
+      }
+     },
+     "contact": {
+      "tSec": 1.083,
+      "on": 126966,
+      "onPct": 16.21,
+      "opaquePct": 15.48,
+      "bbox": {
+       "x0": 130,
+       "y0": 451,
+       "x1": 813,
+       "y1": 835,
+       "w": 684,
+       "h": 385,
+       "cx": 471.5
+      },
+      "edge": 5245,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 59.05,
+       "subjW": 104.91,
+       "feetY": -1.53,
+       "headY": 57.52,
+       "cxPct": 53.45
+      }
+     }
+    }
+   },
+   {
+    "state": "special",
+    "idx": 2,
+    "url": "assets/characters/lich-scythe/special-c.webm",
+    "cal": {
+     "h": 103.37,
+     "bottom": -2.45,
+     "left": 37.42
+    },
+    "contacts": [
+     583
+    ],
+    "vid": {
+     "w": 794,
+     "h": 674,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 111748,
+      "onPct": 20.88,
+      "opaquePct": 19.81,
+      "bbox": {
+       "x0": 194,
+       "y0": 6,
+       "x1": 763,
+       "y1": 657,
+       "w": 570,
+       "h": 652,
+       "cx": 478.5
+      },
+      "edge": 5725,
+      "edgeGreen": 1,
+      "edgeGreenPct": 0.02,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 100,
+       "subjW": 87.42,
+       "feetY": 0,
+       "headY": 100,
+       "cxPct": 49.92
+      }
+     },
+     "contact": {
+      "tSec": 0.583,
+      "on": 140290,
+      "onPct": 26.21,
+      "opaquePct": 25.15,
+      "bbox": {
+       "x0": 128,
+       "y0": 192,
+       "x1": 769,
+       "y1": 673,
+       "w": 642,
+       "h": 482,
+       "cx": 448.5
+      },
+      "edge": 5366,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 73.92,
+       "subjW": 98.46,
+       "feetY": -2.45,
+       "headY": 71.47,
+       "cxPct": 45.32
+      }
+     }
+    }
+   }
+  ]
+ },
+ "oni-tetsubo": {
+  "faces": "right",
+  "still": "assets/enemies/oni-tetsubo.webp",
+  "portrait": {
+   "headX": 0.341,
+   "headY": 0.153,
+   "zoom": 4.1
+  },
+  "rows": [
+   {
+    "state": "idle",
+    "idx": 0,
+    "url": "assets/characters/oni-tetsubo/idle.webm",
+    "cal": {
+     "h": 96.42,
+     "bottom": 2.09,
+     "left": 50.92
+    },
+    "contacts": null,
+    "vid": {
+     "w": 676,
+     "h": 668,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 127408,
+      "onPct": 28.21,
+      "opaquePct": 27.87,
+      "bbox": {
+       "x0": 4,
+       "y0": 14,
+       "x1": 669,
+       "y1": 663,
+       "w": 666,
+       "h": 650,
+       "cx": 336.5
+      },
+      "edge": 1540,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 93.82,
+       "subjW": 96.13,
+       "feetY": 2.67,
+       "headY": 96.49,
+       "cxPct": 50.7
+      }
+     },
+     "mid": {
+      "tSec": 2.021,
+      "on": 127274,
+      "onPct": 28.18,
+      "opaquePct": 27.86,
+      "bbox": {
+       "x0": 4,
+       "y0": 14,
+       "x1": 669,
+       "y1": 663,
+       "w": 666,
+       "h": 650,
+       "cx": 336.5
+      },
+      "edge": 1306,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 93.82,
+       "subjW": 96.13,
+       "feetY": 2.67,
+       "headY": 96.49,
+       "cxPct": 50.7
+      }
+     }
+    }
+   },
+   {
+    "state": "attack_strike",
+    "idx": 0,
+    "url": "assets/characters/oni-tetsubo/attack-strike-b.webm",
+    "cal": {
+     "h": 115.62,
+     "bottom": 1.53,
+     "left": 59.85
+    },
+    "contacts": [
+     917
+    ],
+    "vid": {
+     "w": 832,
+     "h": 816,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 133066,
+      "onPct": 19.6,
+      "opaquePct": 18.9,
+      "bbox": {
+       "x0": 18,
+       "y0": 154,
+       "x1": 685,
+       "y1": 807,
+       "w": 668,
+       "h": 654,
+       "cx": 351.5
+      },
+      "edge": 4719,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 92.67,
+       "subjW": 94.65,
+       "feetY": 2.66,
+       "headY": 95.33,
+       "cxPct": 50.71
+      }
+     },
+     "contact": {
+      "tSec": 0.917,
+      "on": 160393,
+      "onPct": 23.63,
+      "opaquePct": 22.72,
+      "bbox": {
+       "x0": 17,
+       "y0": 282,
+       "x1": 815,
+       "y1": 806,
+       "w": 799,
+       "h": 525,
+       "cx": 416
+      },
+      "edge": 5541,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 74.39,
+       "subjW": 113.21,
+       "feetY": 2.81,
+       "headY": 77.19,
+       "cxPct": 59.85
+      }
+     }
+    }
+   },
+   {
+    "state": "attack_throw",
+    "idx": 0,
+    "url": "assets/characters/oni-tetsubo/attack-throw.webm",
+    "cal": {
+     "h": 135.59,
+     "bottom": 1.39,
+     "left": 50.78
+    },
+    "contacts": [
+     2167
+    ],
+    "vid": {
+     "w": 960,
+     "h": 954,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 133079,
+      "onPct": 14.53,
+      "opaquePct": 14.02,
+      "bbox": {
+       "x0": 146,
+       "y0": 292,
+       "x1": 813,
+       "y1": 944,
+       "w": 668,
+       "h": 653,
+       "cx": 479.5
+      },
+      "edge": 4706,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 92.81,
+       "subjW": 94.94,
+       "feetY": 2.67,
+       "headY": 95.48,
+       "cxPct": 50.71
+      }
+     },
+     "contact": {
+      "tSec": 2.167,
+      "on": 196174,
+      "onPct": 21.42,
+      "opaquePct": 20.5,
+      "bbox": {
+       "x0": 103,
+       "y0": 392,
+       "x1": 959,
+       "y1": 944,
+       "w": 857,
+       "h": 553,
+       "cx": 531
+      },
+      "edge": 7916,
+      "edgeGreen": 10,
+      "edgeGreenPct": 0.13,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 78.6,
+       "subjW": 121.8,
+       "feetY": 2.67,
+       "headY": 81.27,
+       "cxPct": 58.03
+      }
+     }
+    }
+   },
+   {
+    "state": "attack_throw",
+    "idx": 1,
+    "url": "assets/characters/oni-tetsubo/attack-throw-b.webm",
+    "cal": {
+     "h": 96.51,
+     "bottom": 0.39,
+     "left": 51.63
+    },
+    "contacts": [
+     708
+    ],
+    "vid": {
+     "w": 946,
+     "h": 678,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 133079,
+      "onPct": 20.75,
+      "opaquePct": 20.01,
+      "bbox": {
+       "x0": 133,
+       "y0": 10,
+       "x1": 800,
+       "y1": 662,
+       "w": 668,
+       "h": 653,
+       "cx": 466.5
+      },
+      "edge": 4720,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 92.95,
+       "subjW": 95.09,
+       "feetY": 2.53,
+       "headY": 95.48,
+       "cxPct": 50.7
+      }
+     },
+     "contact": {
+      "tSec": 0.708,
+      "on": 147739,
+      "onPct": 23.03,
+      "opaquePct": 22.2,
+      "bbox": {
+       "x0": 133,
+       "y0": 60,
+       "x1": 945,
+       "y1": 667,
+       "w": 813,
+       "h": 608,
+       "cx": 539
+      },
+      "edge": 5227,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 86.55,
+       "subjW": 115.73,
+       "feetY": 1.81,
+       "headY": 88.36,
+       "cxPct": 61.02
+      }
+     }
+    }
+   },
+   {
+    "state": "attack_block",
+    "idx": 0,
+    "url": "assets/characters/oni-tetsubo/attack-block.webm",
+    "cal": {
+     "h": 131.98,
+     "bottom": 1.96,
+     "left": 49.22
+    },
+    "contacts": [
+     2708
+    ],
+    "vid": {
+     "w": 938,
+     "h": 930,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 133192,
+      "onPct": 15.27,
+      "opaquePct": 14.73,
+      "bbox": {
+       "x0": 146,
+       "y0": 272,
+       "x1": 813,
+       "y1": 925,
+       "w": 668,
+       "h": 654,
+       "cx": 479.5
+      },
+      "edge": 4675,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 92.81,
+       "subjW": 94.8,
+       "feetY": 2.53,
+       "headY": 95.34,
+       "cxPct": 50.71
+      }
+     },
+     "contact": {
+      "tSec": 2.708,
+      "on": 133753,
+      "onPct": 15.33,
+      "opaquePct": 14.76,
+      "bbox": {
+       "x0": 146,
+       "y0": 316,
+       "x1": 843,
+       "y1": 925,
+       "w": 698,
+       "h": 610,
+       "cx": 494.5
+      },
+      "edge": 4630,
+      "edgeGreen": 14,
+      "edgeGreenPct": 0.3,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 86.57,
+       "subjW": 99.06,
+       "feetY": 2.53,
+       "headY": 89.1,
+       "cxPct": 52.84
+      }
+     }
+    }
+   },
+   {
+    "state": "attack_block",
+    "idx": 1,
+    "url": "assets/characters/oni-tetsubo/attack-block-b.webm",
+    "cal": {
+     "h": 129.22,
+     "bottom": 2.24,
+     "left": 40.72
+    },
+    "contacts": [
+     1000
+    ],
+    "vid": {
+     "w": 818,
+     "h": 912,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 133185,
+      "onPct": 17.85,
+      "opaquePct": 17.23,
+      "bbox": {
+       "x0": 146,
+       "y0": 255,
+       "x1": 813,
+       "y1": 908,
+       "w": 668,
+       "h": 654,
+       "cx": 479.5
+      },
+      "edge": 4671,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 92.66,
+       "subjW": 94.65,
+       "feetY": 2.67,
+       "headY": 95.33,
+       "cxPct": 50.71
+      }
+     },
+     "contact": {
+      "tSec": 1,
+      "on": 137675,
+      "onPct": 18.45,
+      "opaquePct": 17.86,
+      "bbox": {
+       "x0": 0,
+       "y0": 110,
+       "x1": 449,
+       "y1": 896,
+       "w": 450,
+       "h": 787,
+       "cx": 224.5
+      },
+      "edge": 4391,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 111.51,
+       "subjW": 63.76,
+       "feetY": 4.37,
+       "headY": 115.87,
+       "cxPct": 14.58
+      }
+     }
+    }
+   },
+   {
+    "state": "hit",
+    "idx": 0,
+    "url": "assets/characters/oni-tetsubo/hit.webm",
+    "cal": {
+     "h": 128.57,
+     "bottom": 2.1,
+     "left": 43.54
+    },
+    "contacts": null,
+    "vid": {
+     "w": 802,
+     "h": 906,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 133093,
+      "onPct": 18.32,
+      "opaquePct": 17.66,
+      "bbox": {
+       "x0": 118,
+       "y0": 249,
+       "x1": 785,
+       "y1": 902,
+       "w": 668,
+       "h": 654,
+       "cx": 451.5
+      },
+      "edge": 4742,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 92.81,
+       "subjW": 94.8,
+       "feetY": 2.53,
+       "headY": 95.33,
+       "cxPct": 50.71
+      }
+     },
+     "mid": {
+      "tSec": 2.021,
+      "on": 127816,
+      "onPct": 17.59,
+      "opaquePct": 16.88,
+      "bbox": {
+       "x0": 100,
+       "y0": 95,
+       "x1": 567,
+       "y1": 900,
+       "w": 468,
+       "h": 806,
+       "cx": 333.5
+      },
+      "edge": 4832,
+      "edgeGreen": 16,
+      "edgeGreenPct": 0.33,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 114.38,
+       "subjW": 66.41,
+       "feetY": 2.81,
+       "headY": 117.19,
+       "cxPct": 33.96
+      }
+     }
+    }
+   },
+   {
+    "state": "ko",
+    "idx": 0,
+    "url": "assets/characters/oni-tetsubo/ko.webm",
+    "cal": {
+     "h": 96.4,
+     "bottom": 0.37,
+     "left": 52.36
+    },
+    "contacts": null,
+    "vid": {
+     "w": 940,
+     "h": 672,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 127932,
+      "onPct": 20.25,
+      "opaquePct": 20.02,
+      "bbox": {
+       "x0": 126,
+       "y0": 6,
+       "x1": 792,
+       "y1": 655,
+       "w": 667,
+       "h": 650,
+       "cx": 459
+      },
+      "edge": 1462,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 93.24,
+       "subjW": 95.68,
+       "feetY": 2.67,
+       "headY": 95.91,
+       "cxPct": 50.78
+      }
+     },
+     "mid": {
+      "tSec": 2.021,
+      "on": 97096,
+      "onPct": 15.37,
+      "opaquePct": 15,
+      "bbox": {
+       "x0": 116,
+       "y0": 462,
+       "x1": 927,
+       "y1": 661,
+       "w": 812,
+       "h": 200,
+       "cx": 521.5
+      },
+      "edge": 1875,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 28.69,
+       "subjW": 116.48,
+       "feetY": 1.8,
+       "headY": 30.5,
+       "cxPct": 59.75
+      }
+     }
+    }
+   },
+   {
+    "state": "victory",
+    "idx": 0,
+    "url": "assets/characters/oni-tetsubo/victory.webm",
+    "cal": {
+     "h": 95.81,
+     "bottom": 0.66,
+     "left": 55.78
+    },
+    "contacts": null,
+    "vid": {
+     "w": 746,
+     "h": 670,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 130356,
+      "onPct": 26.08,
+      "opaquePct": 25.52,
+      "bbox": {
+       "x0": 4,
+       "y0": 6,
+       "x1": 671,
+       "y1": 655,
+       "w": 668,
+       "h": 650,
+       "cx": 337.5
+      },
+      "edge": 2803,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 92.95,
+       "subjW": 95.52,
+       "feetY": 2.66,
+       "headY": 95.61,
+       "cxPct": 50.7
+      }
+     },
+     "mid": {
+      "tSec": 2.021,
+      "on": 129388,
+      "onPct": 25.89,
+      "opaquePct": 25.32,
+      "bbox": {
+       "x0": 4,
+       "y0": 94,
+       "x1": 659,
+       "y1": 655,
+       "w": 656,
+       "h": 562,
+       "cx": 331.5
+      },
+      "edge": 2509,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 80.37,
+       "subjW": 93.81,
+       "feetY": 2.66,
+       "headY": 83.03,
+       "cxPct": 49.85
+      }
+     }
+    }
+   },
+   {
+    "state": "special",
+    "idx": 0,
+    "url": "assets/characters/oni-tetsubo/special-b.webm",
+    "cal": {
+     "h": 105.3,
+     "bottom": 1.82,
+     "left": 49.5
+    },
+    "contacts": [
+     1083
+    ],
+    "vid": {
+     "w": 942,
+     "h": 742,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 132980,
+      "onPct": 19.03,
+      "opaquePct": 18.36,
+      "bbox": {
+       "x0": 146,
+       "y0": 82,
+       "x1": 813,
+       "y1": 735,
+       "w": 668,
+       "h": 654,
+       "cx": 479.5
+      },
+      "edge": 4669,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 92.81,
+       "subjW": 94.8,
+       "feetY": 2.67,
+       "headY": 95.48,
+       "cxPct": 50.71
+      }
+     },
+     "contact": {
+      "tSec": 1.083,
+      "on": 143650,
+      "onPct": 20.55,
+      "opaquePct": 19.74,
+      "bbox": {
+       "x0": 146,
+       "y0": 90,
+       "x1": 935,
+       "y1": 734,
+       "w": 790,
+       "h": 645,
+       "cx": 540.5
+      },
+      "edge": 5252,
+      "edgeGreen": 14,
+      "edgeGreenPct": 0.27,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 91.53,
+       "subjW": 112.11,
+       "feetY": 2.81,
+       "headY": 94.35,
+       "cxPct": 59.36
+      }
+     }
+    }
+   },
+   {
+    "state": "special",
+    "idx": 1,
+    "url": "assets/characters/oni-tetsubo/special-c.webm",
+    "cal": {
+     "h": 105.01,
+     "bottom": 0.96,
+     "left": 54.61
+    },
+    "contacts": [
+     1125
+    ],
+    "vid": {
+     "w": 906,
+     "h": 740,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 133196,
+      "onPct": 19.87,
+      "opaquePct": 19.16,
+      "bbox": {
+       "x0": 92,
+       "y0": 75,
+       "x1": 759,
+       "y1": 728,
+       "w": 668,
+       "h": 654,
+       "cx": 425.5
+      },
+      "edge": 4731,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 92.81,
+       "subjW": 94.79,
+       "feetY": 2.52,
+       "headY": 95.33,
+       "cxPct": 50.71
+      }
+     },
+     "contact": {
+      "tSec": 1.125,
+      "on": 133866,
+      "onPct": 19.97,
+      "opaquePct": 19.17,
+      "bbox": {
+       "x0": 270,
+       "y0": 111,
+       "x1": 905,
+       "y1": 720,
+       "w": 636,
+       "h": 610,
+       "cx": 587.5
+      },
+      "edge": 5051,
+      "edgeGreen": 2,
+      "edgeGreenPct": 0.04,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 86.56,
+       "subjW": 90.25,
+       "feetY": 3.66,
+       "headY": 90.22,
+       "cxPct": 73.7
+      }
+     }
+    }
+   }
+  ]
+ },
+ "gorvak": {
+  "faces": "right",
+  "still": "assets/fighter-1-keyed.png",
+  "portrait": {
+   "headX": 0.45,
+   "headY": 0.12,
+   "zoom": 4.6
+  },
+  "rows": [
+   {
+    "state": "idle",
+    "idx": 0,
+    "url": "assets/fighter-1-idle.webm",
+    "cal": {
+     "h": 93.46,
+     "bottom": 2.23,
+     "left": 41.54
+    },
+    "contacts": null,
+    "vid": {
+     "w": 1034,
+     "h": 1346,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 5
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 619605,
+      "onPct": 44.52,
+      "opaquePct": 43.7,
+      "bbox": {
+       "x0": 4,
+       "y0": 12,
+       "x1": 1023,
+       "y1": 1340,
+       "w": 1020,
+       "h": 1329,
+       "cx": 513.5
+      },
+      "edge": 11454,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 92.28,
+       "subjW": 70.82,
+       "feetY": 2.58,
+       "headY": 94.86,
+       "cxPct": 41.3
+      }
+     }
+    }
+   },
+   {
+    "state": "attack_strike",
+    "idx": 0,
+    "url": "assets/fighter-1-attack-strike-b.webm",
+    "cal": {
+     "h": 105.64,
+     "bottom": 2.15,
+     "left": 50
+    },
+    "contacts": [
+     1583,
+     2375
+    ],
+    "vid": {
+     "w": 1440,
+     "h": 1374,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 494687,
+      "onPct": 25,
+      "opaquePct": 24.46,
+      "bbox": {
+       "x0": 148,
+       "y0": 178,
+       "x1": 1067,
+       "y1": 1369,
+       "w": 920,
+       "h": 1192,
+       "cx": 607.5
+      },
+      "edge": 10755,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 91.65,
+       "subjW": 70.73,
+       "feetY": 2.46,
+       "headY": 94.1,
+       "cxPct": 41.35
+      }
+     }
+    }
+   },
+   {
+    "state": "attack_throw",
+    "idx": 0,
+    "url": "assets/fighter-1-attack-throw.webm",
+    "cal": {
+     "h": 106.56,
+     "bottom": 1.23,
+     "left": 50
+    },
+    "contacts": [
+     1208,
+     1875
+    ],
+    "vid": {
+     "w": 1440,
+     "h": 1386,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 494578,
+      "onPct": 24.78,
+      "opaquePct": 24.24,
+      "bbox": {
+       "x0": 148,
+       "y0": 178,
+       "x1": 1067,
+       "y1": 1369,
+       "w": 920,
+       "h": 1192,
+       "cx": 607.5
+      },
+      "edge": 10745,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 91.64,
+       "subjW": 70.73,
+       "feetY": 2.46,
+       "headY": 94.1,
+       "cxPct": 41.35
+      }
+     }
+    }
+   },
+   {
+    "state": "attack_throw",
+    "idx": 1,
+    "url": "assets/fighter-1-attack-throw-b.webm",
+    "cal": {
+     "h": 105.79,
+     "bottom": 2,
+     "left": 50.84
+    },
+    "contacts": [
+     2000,
+     2750
+    ],
+    "vid": {
+     "w": 1418,
+     "h": 1376,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 494694,
+      "onPct": 25.35,
+      "opaquePct": 24.8,
+      "bbox": {
+       "x0": 126,
+       "y0": 178,
+       "x1": 1045,
+       "y1": 1369,
+       "w": 920,
+       "h": 1192,
+       "cx": 585.5
+      },
+      "edge": 10746,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 91.64,
+       "subjW": 70.73,
+       "feetY": 2.46,
+       "headY": 94.1,
+       "cxPct": 41.35
+      }
+     }
+    }
+   },
+   {
+    "state": "attack_block",
+    "idx": 0,
+    "url": "assets/fighter-1-attack-block.webm",
+    "cal": {
+     "h": 105.64,
+     "bottom": 2.15,
+     "left": 48.77
+    },
+    "contacts": [
+     2000,
+     2417
+    ],
+    "vid": {
+     "w": 1408,
+     "h": 1374,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 494641,
+      "onPct": 25.57,
+      "opaquePct": 25.01,
+      "bbox": {
+       "x0": 148,
+       "y0": 178,
+       "x1": 1067,
+       "y1": 1369,
+       "w": 920,
+       "h": 1192,
+       "cx": 607.5
+      },
+      "edge": 10752,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 91.65,
+       "subjW": 70.73,
+       "feetY": 2.46,
+       "headY": 94.1,
+       "cxPct": 41.35
+      }
+     }
+    }
+   },
+   {
+    "state": "attack_block",
+    "idx": 1,
+    "url": "assets/fighter-1-attack-block-b.webm",
+    "cal": {
+     "h": 105.64,
+     "bottom": 2.15,
+     "left": 50
+    },
+    "contacts": [
+     2250,
+     2917
+    ],
+    "vid": {
+     "w": 1440,
+     "h": 1374,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 494682,
+      "onPct": 25,
+      "opaquePct": 24.46,
+      "bbox": {
+       "x0": 148,
+       "y0": 178,
+       "x1": 1067,
+       "y1": 1369,
+       "w": 920,
+       "h": 1192,
+       "cx": 607.5
+      },
+      "edge": 10733,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 91.65,
+       "subjW": 70.73,
+       "feetY": 2.46,
+       "headY": 94.1,
+       "cxPct": 41.35
+      }
+     }
+    }
+   },
+   {
+    "state": "hit",
+    "idx": 0,
+    "url": "assets/fighter-1-hit.webm",
+    "cal": {
+     "h": 98.04,
+     "bottom": 1.99,
+     "left": 50.23
+    },
+    "contacts": null,
+    "vid": {
+     "w": 1920,
+     "h": 1042,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 340279,
+      "onPct": 17.01,
+      "opaquePct": 16.6,
+      "bbox": {
+       "x0": 486,
+       "y0": 63,
+       "x1": 1245,
+       "y1": 1036,
+       "w": 760,
+       "h": 974,
+       "cx": 865.5
+      },
+      "edge": 8204,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 91.64,
+       "subjW": 71.51,
+       "feetY": 2.46,
+       "headY": 94.1,
+       "cxPct": 41.34
+      }
+     }
+    }
+   },
+   {
+    "state": "hit",
+    "idx": 1,
+    "url": "assets/fighter-1-hit-b.webm",
+    "cal": {
+     "h": 103.64,
+     "bottom": 0.62,
+     "left": 43.31
+    },
+    "contacts": null,
+    "vid": {
+     "w": 1266,
+     "h": 1348,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 494857,
+      "onPct": 29,
+      "opaquePct": 28.37,
+      "bbox": {
+       "x0": 148,
+       "y0": 132,
+       "x1": 1067,
+       "y1": 1323,
+       "w": 920,
+       "h": 1192,
+       "cx": 607.5
+      },
+      "edge": 10730,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 91.65,
+       "subjW": 70.73,
+       "feetY": 2.47,
+       "headY": 94.11,
+       "cxPct": 41.35
+      }
+     }
+    }
+   },
+   {
+    "state": "ko",
+    "idx": 0,
+    "url": "assets/fighter-1-ko.webm",
+    "cal": {
+     "h": 97.66,
+     "bottom": -3.08,
+     "left": 48.75
+    },
+    "contacts": null,
+    "vid": {
+     "w": 1282,
+     "h": 1234,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 3.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 481365,
+      "onPct": 30.43,
+      "opaquePct": 29.78,
+      "bbox": {
+       "x0": 90,
+       "y0": 4,
+       "x1": 1003,
+       "y1": 1163,
+       "w": 914,
+       "h": 1160,
+       "cx": 546.5
+      },
+      "edge": 10296,
+      "edgeGreen": 8,
+      "edgeGreenPct": 0.08,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 91.8,
+       "subjW": 72.33,
+       "feetY": 2.46,
+       "headY": 94.26,
+       "cxPct": 41.27
+      }
+     }
+    }
+   },
+   {
+    "state": "victory",
+    "idx": 0,
+    "url": "assets/fighter-1-victory.webm",
+    "cal": {
+     "h": 110.9,
+     "bottom": -2.93,
+     "left": 42.7
+    },
+    "contacts": null,
+    "vid": {
+     "w": 1024,
+     "h": 1440,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 483007,
+      "onPct": 32.76,
+      "opaquePct": 32.05,
+      "bbox": {
+       "x0": 36,
+       "y0": 180,
+       "x1": 953,
+       "y1": 1369,
+       "w": 918,
+       "h": 1190,
+       "cx": 494.5
+      },
+      "edge": 10381,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 91.65,
+       "subjW": 70.7,
+       "feetY": 2.46,
+       "headY": 94.11,
+       "cxPct": 41.35
+      }
+     }
+    }
+   },
+   {
+    "state": "special",
+    "idx": 0,
+    "url": "assets/fighter-1-special-r2.webm",
+    "cal": {
+     "h": 107.2,
+     "bottom": 0.77,
+     "left": 50.09
+    },
+    "contacts": [
+     1583,
+     1958,
+     2583
+    ],
+    "vid": {
+     "w": 1440,
+     "h": 1392,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 482824,
+      "onPct": 24.09,
+      "opaquePct": 22.87,
+      "bbox": {
+       "x0": 148,
+       "y0": 180,
+       "x1": 1065,
+       "y1": 1369,
+       "w": 918,
+       "h": 1190,
+       "cx": 606.5
+      },
+      "edge": 17164,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 91.64,
+       "subjW": 70.7,
+       "feetY": 2.46,
+       "headY": 94.11,
+       "cxPct": 41.35
+      }
+     }
+    }
+   }
+  ]
+ },
+ "thorn-warden": {
+  "faces": "right",
+  "still": "assets/enemies/thorn-warden.webp",
+  "portrait": {
+   "headX": 0.509,
+   "headY": 0.2,
+   "zoom": 4.1
+  },
+  "rows": [
+   {
+    "state": "idle",
+    "idx": 0,
+    "url": "assets/characters/thorn-warden/idle.webm",
+    "cal": {
+     "h": 101.82,
+     "bottom": -0.61,
+     "left": 50.18
+    },
+    "contacts": null,
+    "vid": {
+     "w": 520,
+     "h": 838,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 111166,
+      "onPct": 25.51,
+      "opaquePct": 23.91,
+      "bbox": {
+       "x0": 4,
+       "y0": 9,
+       "x1": 514,
+       "y1": 832,
+       "w": 511,
+       "h": 824,
+       "cx": 259
+      },
+      "edge": 6954,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 100.12,
+       "subjW": 62.09,
+       "feetY": 0,
+       "headY": 100.12,
+       "cxPct": 50.06
+      }
+     }
+    }
+   },
+   {
+    "state": "attack_strike",
+    "idx": 0,
+    "url": "assets/characters/thorn-warden/attack-strike.webm",
+    "cal": {
+     "h": 111.89,
+     "bottom": -1.33,
+     "left": 50.24
+    },
+    "contacts": [
+     2792
+    ],
+    "vid": {
+     "w": 686,
+     "h": 922,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 111473,
+      "onPct": 17.62,
+      "opaquePct": 16.53,
+      "bbox": {
+       "x0": 87,
+       "y0": 87,
+       "x1": 596,
+       "y1": 910,
+       "w": 510,
+       "h": 824,
+       "cx": 341.5
+      },
+      "edge": 6920,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 100,
+       "subjW": 61.89,
+       "feetY": 0,
+       "headY": 100,
+       "cxPct": 50.06
+      }
+     }
+    }
+   },
+   {
+    "state": "attack_strike",
+    "idx": 1,
+    "url": "assets/characters/thorn-warden/attack-strike-b.webm",
+    "cal": {
+     "h": 111.44,
+     "bottom": -0.61,
+     "left": 50.24
+    },
+    "contacts": [
+     1583
+    ],
+    "vid": {
+     "w": 960,
+     "h": 916,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 111479,
+      "onPct": 12.68,
+      "opaquePct": 11.89,
+      "bbox": {
+       "x0": 224,
+       "y0": 87,
+       "x1": 734,
+       "y1": 911,
+       "w": 511,
+       "h": 825,
+       "cx": 479
+      },
+      "edge": 6952,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 100.37,
+       "subjW": 62.17,
+       "feetY": -0.12,
+       "headY": 100.25,
+       "cxPct": 50.12
+      }
+     }
+    }
+   },
+   {
+    "state": "attack_throw",
+    "idx": 0,
+    "url": "assets/characters/thorn-warden/attack-throw.webm",
+    "cal": {
+     "h": 111.54,
+     "bottom": -0.85,
+     "left": 50.24
+    },
+    "contacts": [
+     1917,
+     2208
+    ],
+    "vid": {
+     "w": 960,
+     "h": 918,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 111375,
+      "onPct": 12.64,
+      "opaquePct": 11.85,
+      "bbox": {
+       "x0": 224,
+       "y0": 86,
+       "x1": 734,
+       "y1": 910,
+       "w": 511,
+       "h": 825,
+       "cx": 479
+      },
+      "edge": 6908,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 100.24,
+       "subjW": 62.09,
+       "feetY": 0,
+       "headY": 100.24,
+       "cxPct": 50.12
+      }
+     }
+    }
+   },
+   {
+    "state": "attack_throw",
+    "idx": 1,
+    "url": "assets/characters/thorn-warden/attack-throw-b.webm",
+    "cal": {
+     "h": 107.65,
+     "bottom": -1.94,
+     "left": 62.94
+    },
+    "contacts": [
+     1333,
+     2958
+    ],
+    "vid": {
+     "w": 750,
+     "h": 886,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 111494,
+      "onPct": 16.78,
+      "opaquePct": 15.74,
+      "bbox": {
+       "x0": 14,
+       "y0": 46,
+       "x1": 524,
+       "y1": 869,
+       "w": 511,
+       "h": 824,
+       "cx": 269
+      },
+      "edge": 6916,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 100.12,
+       "subjW": 62.09,
+       "feetY": 0,
+       "headY": 100.12,
+       "cxPct": 50.06
+      }
+     }
+    }
+   },
+   {
+    "state": "attack_block",
+    "idx": 0,
+    "url": "assets/characters/thorn-warden/attack-block.webm",
+    "cal": {
+     "h": 111.3,
+     "bottom": -0.61,
+     "left": 51.34
+    },
+    "contacts": [
+     2000
+    ],
+    "vid": {
+     "w": 940,
+     "h": 916,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 111494,
+      "onPct": 12.95,
+      "opaquePct": 12.14,
+      "bbox": {
+       "x0": 205,
+       "y0": 87,
+       "x1": 715,
+       "y1": 911,
+       "w": 511,
+       "h": 825,
+       "cx": 460
+      },
+      "edge": 6937,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 100.24,
+       "subjW": 62.09,
+       "feetY": -0.12,
+       "headY": 100.12,
+       "cxPct": 50.12
+      }
+     }
+    }
+   },
+   {
+    "state": "attack_block",
+    "idx": 1,
+    "url": "assets/characters/thorn-warden/attack-block-b.webm",
+    "cal": {
+     "h": 111.06,
+     "bottom": -0.36,
+     "left": 50.18
+    },
+    "contacts": [
+     2208
+    ],
+    "vid": {
+     "w": 960,
+     "h": 914,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 111378,
+      "onPct": 12.69,
+      "opaquePct": 11.91,
+      "bbox": {
+       "x0": 224,
+       "y0": 87,
+       "x1": 734,
+       "y1": 910,
+       "w": 511,
+       "h": 824,
+       "cx": 479
+      },
+      "edge": 6911,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 100.12,
+       "subjW": 62.09,
+       "feetY": 0,
+       "headY": 100.13,
+       "cxPct": 50.06
+      }
+     }
+    }
+   },
+   {
+    "state": "hit",
+    "idx": 0,
+    "url": "assets/characters/thorn-warden/hit.webm",
+    "cal": {
+     "h": 116.65,
+     "bottom": -5.95,
+     "left": 47.33
+    },
+    "contacts": null,
+    "vid": {
+     "w": 914,
+     "h": 960,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 111539,
+      "onPct": 12.71,
+      "opaquePct": 11.92,
+      "bbox": {
+       "x0": 224,
+       "y0": 86,
+       "x1": 734,
+       "y1": 910,
+       "w": 511,
+       "h": 825,
+       "cx": 479
+      },
+      "edge": 6933,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 100.25,
+       "subjW": 62.09,
+       "feetY": 0,
+       "headY": 100.25,
+       "cxPct": 50
+      }
+     }
+    }
+   },
+   {
+    "state": "ko",
+    "idx": 0,
+    "url": "assets/characters/thorn-warden/ko.webm",
+    "cal": {
+     "h": 106.44,
+     "bottom": -5.83,
+     "left": 53.89
+    },
+    "contacts": null,
+    "vid": {
+     "w": 850,
+     "h": 876,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 111647,
+      "onPct": 14.99,
+      "opaquePct": 14.06,
+      "bbox": {
+       "x0": 139,
+       "y0": 4,
+       "x1": 649,
+       "y1": 827,
+       "w": 511,
+       "h": 824,
+       "cx": 394
+      },
+      "edge": 6961,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 100.12,
+       "subjW": 62.09,
+       "feetY": 0,
+       "headY": 100.12,
+       "cxPct": 50.12
+      }
+     }
+    }
+   },
+   {
+    "state": "victory",
+    "idx": 0,
+    "url": "assets/characters/thorn-warden/victory.webm",
+    "cal": {
+     "h": 104.5,
+     "bottom": -0.85,
+     "left": 58.93
+    },
+    "contacts": null,
+    "vid": {
+     "w": 664,
+     "h": 860,
+     "frames": null,
+     "fps": "24/1",
+     "pix": "yuv420p",
+     "dur": 4.042
+    },
+    "samples": {
+     "f0": {
+      "tSec": 0,
+      "on": 111454,
+      "onPct": 19.52,
+      "opaquePct": 18.31,
+      "bbox": {
+       "x0": 4,
+       "y0": 29,
+       "x1": 514,
+       "y1": 852,
+       "w": 511,
+       "h": 824,
+       "cx": 259
+      },
+      "edge": 6904,
+      "edgeGreen": 0,
+      "edgeGreenPct": 0,
+      "corners": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "screen": {
+       "subjH": 100.13,
+       "subjW": 62.09,
+       "feetY": 0,
+       "headY": 100.13,
+       "cxPct": 50.06
+      }
+     }
+    }
+   }
+  ]
+ }
+}

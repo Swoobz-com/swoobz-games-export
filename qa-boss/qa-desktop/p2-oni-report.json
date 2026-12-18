@@ -1,0 +1,684 @@
+[
+ {
+  "viewport": "1440x900",
+  "nodeCard": {
+   "node": "NODE 2 · ASHEN TORII",
+   "title": "KITSUNE TANTO",
+   "lore": "Keeper of the Ashen Torii",
+   "pfp": {
+    "src": "enemies/kitsune-tanto-pfp.webp",
+    "nw": 512,
+    "complete": true
+   }
+  },
+  "nameplates": {
+   "p1": "GARGOYLE SPEAR",
+   "p2": "KITSUNE TANTO"
+  },
+  "fightBoxes": [
+   {
+    "slot": "p1",
+    "left": "24%",
+    "videos": 13,
+    "wrapperComputedTransform": "none",
+    "wrapperInlineTransform": "(none)",
+    "still": {
+     "src": "enemies/gargoyle-spear.webp",
+     "nw": 1036,
+     "complete": true
+    }
+   },
+   {
+    "slot": "p2",
+    "left": "76%",
+    "videos": 11,
+    "wrapperComputedTransform": "matrix(-1, 0, 0, 1, 0, 0)",
+    "wrapperInlineTransform": "scaleX(-1)",
+    "still": {
+     "src": "enemies/oni-tetsubo.webp",
+     "nw": 900,
+     "complete": true
+    }
+   }
+  ],
+  "p2Portrait": {
+   "src": "enemies/kitsune-tanto-pfp.webp",
+   "nw": 512
+  },
+  "oniAttackShotCaptured": true,
+  "clips": [
+   {
+    "slot": "p1",
+    "left": "24%",
+    "src": "characters/gargoyle-spear/idle.webm",
+    "samples": 2642,
+    "minCT": 0,
+    "maxCT": 4.041,
+    "err": null,
+    "wrapperComputedTransform": "none",
+    "wrapperInlineTransform": "(none)",
+    "chainScaleX": 1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -150, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -233.078, -466.156)"
+    ]
+   },
+   {
+    "slot": "p2",
+    "left": "76%",
+    "src": "characters/oni-tetsubo/idle.webm",
+    "samples": 2812,
+    "minCT": 0,
+    "maxCT": 4.04,
+    "err": null,
+    "wrapperComputedTransform": "matrix(-1, 0, 0, 1, 0, 0)",
+    "wrapperInlineTransform": "scaleX(-1)",
+    "chainScaleX": -1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -150, 0)",
+     "DIV => matrix(-1, 0, 0, 1, 0, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -233.078, -466.156)"
+    ]
+   },
+   {
+    "slot": "p1",
+    "left": "24%",
+    "src": "characters/gargoyle-spear/attack-strike-b.webm",
+    "samples": 271,
+    "minCT": 0,
+    "maxCT": 3.501,
+    "err": null,
+    "wrapperComputedTransform": "none",
+    "wrapperInlineTransform": "(none)",
+    "chainScaleX": 1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -241.117, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -233.078, -466.156)"
+    ]
+   },
+   {
+    "slot": "p2",
+    "left": "76%",
+    "src": "characters/oni-tetsubo/hit.webm",
+    "samples": 509,
+    "minCT": 0,
+    "maxCT": 2.39,
+    "err": null,
+    "wrapperComputedTransform": "matrix(-1, 0, 0, 1, 0, 0)",
+    "wrapperInlineTransform": "scaleX(-1)",
+    "chainScaleX": -1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -265.258, 0)",
+     "DIV => matrix(-1, 0, 0, 1, 0, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -233.078, -466.156)",
+     "fr-stage fr-shake => matrix(1, 0, 0, 1, 0, 0)"
+    ]
+   },
+   {
+    "slot": "p1",
+    "left": "24%",
+    "src": "characters/gargoyle-spear/attack-throw.webm",
+    "samples": 337,
+    "minCT": 0,
+    "maxCT": 3.69,
+    "err": null,
+    "wrapperComputedTransform": "none",
+    "wrapperInlineTransform": "(none)",
+    "chainScaleX": 1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -305.422, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -233.078, -466.156)"
+    ]
+   },
+   {
+    "slot": "p2",
+    "left": "76%",
+    "src": "characters/oni-tetsubo/attack-throw.webm",
+    "samples": 149,
+    "minCT": 0,
+    "maxCT": 2.078,
+    "err": null,
+    "wrapperComputedTransform": "matrix(-1, 0, 0, 1, 0, 0)",
+    "wrapperInlineTransform": "scaleX(-1)",
+    "chainScaleX": -1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -318.008, 0)",
+     "DIV => matrix(-1, 0, 0, 1, 0, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -233.078, -466.156)"
+    ]
+   },
+   {
+    "slot": "p1",
+    "left": "24%",
+    "src": "characters/gargoyle-spear/attack-block.webm",
+    "samples": 359,
+    "minCT": 0,
+    "maxCT": 3.773,
+    "err": null,
+    "wrapperComputedTransform": "none",
+    "wrapperInlineTransform": "(none)",
+    "chainScaleX": 1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -258.742, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -233.078, -466.156)"
+    ]
+   },
+   {
+    "slot": "p1",
+    "left": "24%",
+    "src": "characters/gargoyle-spear/attack-strike.webm",
+    "samples": 92,
+    "minCT": 0,
+    "maxCT": 1.032,
+    "err": null,
+    "wrapperComputedTransform": "none",
+    "wrapperInlineTransform": "(none)",
+    "chainScaleX": 1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -292.609, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -233.078, -466.156)"
+    ]
+   },
+   {
+    "slot": "p2",
+    "left": "76%",
+    "src": "characters/oni-tetsubo/attack-strike-b.webm",
+    "samples": 380,
+    "minCT": 0,
+    "maxCT": 3.75,
+    "err": null,
+    "wrapperComputedTransform": "matrix(-1, 0, 0, 1, 0, 0)",
+    "wrapperInlineTransform": "scaleX(-1)",
+    "chainScaleX": -1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -274.766, 0)",
+     "DIV => matrix(-1, 0, 0, 1, 0, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -233.078, -466.156)"
+    ]
+   },
+   {
+    "slot": "p1",
+    "left": "24%",
+    "src": "characters/gargoyle-spear/hit.webm",
+    "samples": 149,
+    "minCT": 0,
+    "maxCT": 2.885,
+    "err": null,
+    "wrapperComputedTransform": "none",
+    "wrapperInlineTransform": "(none)",
+    "chainScaleX": 1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -276.141, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -233.078, -466.156)"
+    ]
+   },
+   {
+    "slot": "p1",
+    "left": "24%",
+    "src": "characters/gargoyle-spear/special.webm",
+    "samples": 217,
+    "minCT": 0,
+    "maxCT": 4.029,
+    "err": null,
+    "wrapperComputedTransform": "none",
+    "wrapperInlineTransform": "(none)",
+    "chainScaleX": 1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -280.719, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -233.078, -466.156)"
+    ]
+   },
+   {
+    "slot": "p2",
+    "left": "76%",
+    "src": "characters/oni-tetsubo/ko.webm",
+    "samples": 781,
+    "minCT": 0,
+    "maxCT": 4.042,
+    "err": null,
+    "wrapperComputedTransform": "matrix(-1, 0, 0, 1, 0, 0)",
+    "wrapperInlineTransform": "scaleX(-1)",
+    "chainScaleX": -1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -314.281, 0)",
+     "DIV => matrix(-1, 0, 0, 1, 0, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -233.078, -466.156)"
+    ]
+   },
+   {
+    "slot": "p1",
+    "left": "24%",
+    "src": "characters/gargoyle-spear/victory.webm",
+    "samples": 360,
+    "minCT": 0,
+    "maxCT": 4.042,
+    "err": null,
+    "wrapperComputedTransform": "none",
+    "wrapperInlineTransform": "(none)",
+    "chainScaleX": 1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -276.312, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -233.078, -466.156)"
+    ]
+   },
+   {
+    "slot": "p1",
+    "left": "24%",
+    "src": "characters/gargoyle-spear/special-c.webm",
+    "samples": 204,
+    "minCT": 0,
+    "maxCT": 4.042,
+    "err": null,
+    "wrapperComputedTransform": "none",
+    "wrapperInlineTransform": "(none)",
+    "chainScaleX": 1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -315.656, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -233.078, -466.156)"
+    ]
+   }
+  ],
+  "console": {
+   "errors": [],
+   "pageErrors": [],
+   "failed": [],
+   "badStatus": []
+  }
+ },
+ {
+  "viewport": "1920x1080",
+  "nodeCard": {
+   "node": "NODE 2 · ASHEN TORII",
+   "title": "KITSUNE TANTO",
+   "lore": "Keeper of the Ashen Torii",
+   "pfp": {
+    "src": "enemies/kitsune-tanto-pfp.webp",
+    "nw": 512,
+    "complete": true
+   }
+  },
+  "nameplates": {
+   "p1": "GARGOYLE SPEAR",
+   "p2": "KITSUNE TANTO"
+  },
+  "fightBoxes": [
+   {
+    "slot": "p1",
+    "left": "24%",
+    "videos": 13,
+    "wrapperComputedTransform": "none",
+    "wrapperInlineTransform": "(none)",
+    "still": {
+     "src": "enemies/gargoyle-spear.webp",
+     "nw": 1036,
+     "complete": true
+    }
+   },
+   {
+    "slot": "p2",
+    "left": "76%",
+    "videos": 11,
+    "wrapperComputedTransform": "matrix(-1, 0, 0, 1, 0, 0)",
+    "wrapperInlineTransform": "scaleX(-1)",
+    "still": {
+     "src": "enemies/oni-tetsubo.webp",
+     "nw": 900,
+     "complete": true
+    }
+   }
+  ],
+  "p2Portrait": {
+   "src": "enemies/kitsune-tanto-pfp.webp",
+   "nw": 512
+  },
+  "oniAttackShotCaptured": true,
+  "clips": [
+   {
+    "slot": "p1",
+    "left": "24%",
+    "src": "characters/gargoyle-spear/idle.webm",
+    "samples": 4638,
+    "minCT": 0,
+    "maxCT": 4.041,
+    "err": null,
+    "wrapperComputedTransform": "none",
+    "wrapperInlineTransform": "(none)",
+    "chainScaleX": 1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -150, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -310.766, -621.531)"
+    ]
+   },
+   {
+    "slot": "p2",
+    "left": "76%",
+    "src": "characters/oni-tetsubo/idle.webm",
+    "samples": 4609,
+    "minCT": 0,
+    "maxCT": 4.036,
+    "err": null,
+    "wrapperComputedTransform": "matrix(-1, 0, 0, 1, 0, 0)",
+    "wrapperInlineTransform": "scaleX(-1)",
+    "chainScaleX": -1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -150, 0)",
+     "DIV => matrix(-1, 0, 0, 1, 0, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -310.766, -621.531)"
+    ]
+   },
+   {
+    "slot": "p1",
+    "left": "24%",
+    "src": "characters/gargoyle-spear/attack-strike.webm",
+    "samples": 280,
+    "minCT": 0,
+    "maxCT": 3.768,
+    "err": null,
+    "wrapperComputedTransform": "none",
+    "wrapperInlineTransform": "(none)",
+    "chainScaleX": 1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -390.148, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -310.766, -621.531)"
+    ]
+   },
+   {
+    "slot": "p2",
+    "left": "76%",
+    "src": "characters/oni-tetsubo/hit.webm",
+    "samples": 664,
+    "minCT": 0,
+    "maxCT": 3.07,
+    "err": null,
+    "wrapperComputedTransform": "matrix(-1, 0, 0, 1, 0, 0)",
+    "wrapperInlineTransform": "scaleX(-1)",
+    "chainScaleX": -1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -353.68, 0)",
+     "DIV => matrix(-1, 0, 0, 1, 0, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -310.766, -621.531)",
+     "fr-stage fr-shake => matrix(1, 0, 0, 1, 0, 0)"
+    ]
+   },
+   {
+    "slot": "p1",
+    "left": "24%",
+    "src": "characters/gargoyle-spear/attack-throw.webm",
+    "samples": 705,
+    "minCT": 0,
+    "maxCT": 3.753,
+    "err": null,
+    "wrapperComputedTransform": "none",
+    "wrapperInlineTransform": "(none)",
+    "chainScaleX": 1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -407.219, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -310.766, -621.531)"
+    ]
+   },
+   {
+    "slot": "p1",
+    "left": "24%",
+    "src": "characters/gargoyle-spear/attack-block-b.webm",
+    "samples": 381,
+    "minCT": 0,
+    "maxCT": 3.733,
+    "err": null,
+    "wrapperComputedTransform": "none",
+    "wrapperInlineTransform": "(none)",
+    "chainScaleX": 1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -402.617, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -310.766, -621.531)"
+    ]
+   },
+   {
+    "slot": "p2",
+    "left": "76%",
+    "src": "characters/oni-tetsubo/attack-block-b.webm",
+    "samples": 378,
+    "minCT": 0,
+    "maxCT": 3.733,
+    "err": null,
+    "wrapperComputedTransform": "matrix(-1, 0, 0, 1, 0, 0)",
+    "wrapperInlineTransform": "scaleX(-1)",
+    "chainScaleX": -1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -360.18, 0)",
+     "DIV => matrix(-1, 0, 0, 1, 0, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -310.766, -621.531)"
+    ]
+   },
+   {
+    "slot": "p1",
+    "left": "24%",
+    "src": "characters/gargoyle-spear/attack-strike-b.webm",
+    "samples": 90,
+    "minCT": 0,
+    "maxCT": 0.831,
+    "err": null,
+    "wrapperComputedTransform": "none",
+    "wrapperInlineTransform": "(none)",
+    "chainScaleX": 1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -321.492, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -310.766, -621.531)"
+    ]
+   },
+   {
+    "slot": "p2",
+    "left": "76%",
+    "src": "characters/oni-tetsubo/attack-strike-b.webm",
+    "samples": 190,
+    "minCT": 0,
+    "maxCT": 1.007,
+    "err": null,
+    "wrapperComputedTransform": "matrix(-1, 0, 0, 1, 0, 0)",
+    "wrapperInlineTransform": "scaleX(-1)",
+    "chainScaleX": -1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -366.344, 0)",
+     "DIV => matrix(-1, 0, 0, 1, 0, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -310.766, -621.531)"
+    ]
+   },
+   {
+    "slot": "p2",
+    "left": "76%",
+    "src": "characters/oni-tetsubo/attack-throw.webm",
+    "samples": 296,
+    "minCT": 0,
+    "maxCT": 2.15,
+    "err": null,
+    "wrapperComputedTransform": "matrix(-1, 0, 0, 1, 0, 0)",
+    "wrapperInlineTransform": "scaleX(-1)",
+    "chainScaleX": -1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -424.008, 0)",
+     "DIV => matrix(-1, 0, 0, 1, 0, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -310.766, -621.531)"
+    ]
+   },
+   {
+    "slot": "p1",
+    "left": "24%",
+    "src": "characters/gargoyle-spear/special-b.webm",
+    "samples": 427,
+    "minCT": 0,
+    "maxCT": 4.037,
+    "err": null,
+    "wrapperComputedTransform": "none",
+    "wrapperInlineTransform": "(none)",
+    "chainScaleX": 1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -384.047, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -310.766, -621.531)"
+    ]
+   },
+   {
+    "slot": "p2",
+    "left": "76%",
+    "src": "characters/oni-tetsubo/ko.webm",
+    "samples": 829,
+    "minCT": 0,
+    "maxCT": 4.042,
+    "err": null,
+    "wrapperComputedTransform": "matrix(-1, 0, 0, 1, 0, 0)",
+    "wrapperInlineTransform": "scaleX(-1)",
+    "chainScaleX": -1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -419.039, 0)",
+     "DIV => matrix(-1, 0, 0, 1, 0, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -310.766, -621.531)"
+    ]
+   },
+   {
+    "slot": "p1",
+    "left": "24%",
+    "src": "characters/gargoyle-spear/victory.webm",
+    "samples": 385,
+    "minCT": 0,
+    "maxCT": 4.042,
+    "err": null,
+    "wrapperComputedTransform": "none",
+    "wrapperInlineTransform": "(none)",
+    "chainScaleX": 1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -368.414, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -310.766, -621.531)"
+    ]
+   },
+   {
+    "slot": "p2",
+    "left": "76%",
+    "src": "characters/oni-tetsubo/attack-block.webm",
+    "samples": 207,
+    "minCT": 0,
+    "maxCT": 3.779,
+    "err": null,
+    "wrapperComputedTransform": "matrix(-1, 0, 0, 1, 0, 0)",
+    "wrapperInlineTransform": "scaleX(-1)",
+    "chainScaleX": -1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -413.672, 0)",
+     "DIV => matrix(-1, 0, 0, 1, 0, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -310.766, -621.531)"
+    ]
+   },
+   {
+    "slot": "p1",
+    "left": "24%",
+    "src": "characters/gargoyle-spear/hit.webm",
+    "samples": 361,
+    "minCT": 0,
+    "maxCT": 3.078,
+    "err": null,
+    "wrapperComputedTransform": "none",
+    "wrapperInlineTransform": "(none)",
+    "chainScaleX": 1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -368.18, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -310.766, -621.531)"
+    ]
+   },
+   {
+    "slot": "p2",
+    "left": "76%",
+    "src": "characters/oni-tetsubo/attack-throw-b.webm",
+    "samples": 206,
+    "minCT": 0,
+    "maxCT": 3.628,
+    "err": null,
+    "wrapperComputedTransform": "matrix(-1, 0, 0, 1, 0, 0)",
+    "wrapperInlineTransform": "scaleX(-1)",
+    "chainScaleX": -1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -418.461, 0)",
+     "DIV => matrix(-1, 0, 0, 1, 0, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -310.766, -621.531)"
+    ]
+   },
+   {
+    "slot": "p2",
+    "left": "76%",
+    "src": "characters/oni-tetsubo/special-c.webm",
+    "samples": 217,
+    "minCT": 0,
+    "maxCT": 4.039,
+    "err": null,
+    "wrapperComputedTransform": "matrix(-1, 0, 0, 1, 0, 0)",
+    "wrapperInlineTransform": "scaleX(-1)",
+    "chainScaleX": -1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -399.531, 0)",
+     "DIV => matrix(-1, 0, 0, 1, 0, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -310.766, -621.531)"
+    ]
+   },
+   {
+    "slot": "p1",
+    "left": "24%",
+    "src": "characters/gargoyle-spear/ko.webm",
+    "samples": 362,
+    "minCT": 0,
+    "maxCT": 4.042,
+    "err": null,
+    "wrapperComputedTransform": "none",
+    "wrapperInlineTransform": "(none)",
+    "chainScaleX": 1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -387.953, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -310.766, -621.531)"
+    ]
+   },
+   {
+    "slot": "p2",
+    "left": "76%",
+    "src": "characters/oni-tetsubo/victory.webm",
+    "samples": 183,
+    "minCT": 0,
+    "maxCT": 4.03,
+    "err": null,
+    "wrapperComputedTransform": "matrix(-1, 0, 0, 1, 0, 0)",
+    "wrapperInlineTransform": "scaleX(-1)",
+    "chainScaleX": -1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -331.516, 0)",
+     "DIV => matrix(-1, 0, 0, 1, 0, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -310.766, -621.531)"
+    ]
+   },
+   {
+    "slot": "p1",
+    "left": "24%",
+    "src": "characters/gargoyle-spear/attack-throw-b.webm",
+    "samples": 150,
+    "minCT": 0,
+    "maxCT": 2.087,
+    "err": null,
+    "wrapperComputedTransform": "none",
+    "wrapperInlineTransform": "(none)",
+    "chainScaleX": 1,
+    "chainDetail": [
+     "fr-state-video => matrix(1, 0, 0, 1, -398.367, 0)",
+     "fr-fighter  => matrix(1, 0, 0, 1, -310.766, -621.531)"
+    ]
+   }
+  ],
+  "console": {
+   "errors": [],
+   "pageErrors": [],
+   "failed": [
+    {
+     "url": "/assets/characters/oni-tetsubo/victory.webm",
+     "err": "net::ERR_ABORTED"
+    },
+    {
+     "url": "/assets/characters/gargoyle-spear/attack-throw-b.webm",
+     "err": "net::ERR_ABORTED"
+    }
+   ],
+   "badStatus": []
+  }
+ }
+]

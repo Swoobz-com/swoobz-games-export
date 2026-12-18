@@ -1,0 +1,29 @@
+
+  shot      endpoint                                  sec      usd
+  shot-1    minimax/h3-max/reference-to-video          20    1.200
+  shot-2    minimax/h3-max/reference-to-video          20    1.200
+                                                          --------
+  2 shot(s) x 2 take(s)                           40    2.400
+  (fal's listed promotional rates; a rough figure for choosing an endpoint, not a bill)
+
+16:06:59 SUBMIT shot-1-r3-t1 minimax/h3-max/reference-to-video dur=10 res=768P mode=quality refs=9 prompt_chars=7694
+16:06:59 QUEUED shot-1-r3-t1 01a07c31-96a4-7090-b311-51328fd8a9e2
+16:07:00 STATUS shot-1-r3-t1 InProgress
+16:07:00 SUBMIT shot-1-r3-t2 minimax/h3-max/reference-to-video dur=10 res=768P mode=quality refs=9 prompt_chars=7694
+16:07:00 QUEUED shot-1-r3-t2 01a07c31-9afe-75b2-bfaf-ddeb4c6422cb
+16:07:01 STATUS shot-1-r3-t2 InProgress
+16:07:02 SUBMIT shot-2-r3-t1 minimax/h3-max/reference-to-video dur=10 res=768P mode=quality refs=8 prompt_chars=7995
+16:07:02 QUEUED shot-2-r3-t1 01a07c31-a0fc-7722-8109-465c104ed37f
+16:07:02 STATUS shot-2-r3-t1 InProgress
+16:07:03 SUBMIT shot-2-r3-t2 minimax/h3-max/reference-to-video dur=10 res=768P mode=quality refs=8 prompt_chars=7995
+16:07:04 QUEUED shot-2-r3-t2 01a07c31-a71f-78e1-a8fc-a024b1127679
+16:07:04 STATUS shot-2-r3-t2 InProgress
+16:07:29 STATUS shot-2-r3-t2 Completed
+16:07:32 DONE shot-2-r3-t2 26s seed=3072 (returned by fal) -> clips\shot-2-r3-t2.mp4
+16:07:32 STATUS shot-1-r3-t2 Completed
+16:07:34 DONE shot-1-r3-t2 32s seed=3072 (returned by fal) -> clips\shot-1-r3-t2.mp4
+16:07:41 STATUS shot-1-r3-t1 Completed
+16:07:43 DONE shot-1-r3-t1 42s seed=3071 (returned by fal) -> clips\shot-1-r3-t1.mp4
+16:07:43 STATUS shot-2-r3-t1 Completed
+16:07:46 DONE shot-2-r3-t1 42s seed=3071 (returned by fal) -> clips\shot-2-r3-t1.mp4
+16:07:46 SUMMARY ok= ['shot-2-r3-t2', 'shot-1-r3-t2', 'shot-1-r3-t1', 'shot-2-r3-t1'] bad= []

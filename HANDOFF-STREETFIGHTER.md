@@ -1,4 +1,145 @@
-# HANDOFF — STANDOFF (RPS-as-MK-fighter), for a fresh Opus 5 session
+🎬 **CINEMATIC (2026-09-07 later):** Tim found the R3 scenes not 'vet' and asked for a whole different epic intro with flashy hyper-real 1-on-1 fights. Built `trailer/STANDOFF-cinematic.mp4` (79.5 s, ten fight scenes + logo + Swoobz) from `trailer/prompts-cine.json`. Tim has not judged it yet. Read the CINEMATIC block in `trailer/README.md`.
+
+🎬 **TRAILER R3 (2026-09-07): realistic re-cut.** Tim called the r2 characters AI-sloppy; the 16 reference plates were re-made hyper-real (`trailer/refs-real/`) and both montages re-fired. Films `trailer/STANDOFF-intro-A/B.mp4` replaced (r2 kept in `trailer/v2-render/`). Prompt of record `trailer/prompts-r3.json`. Read `trailer/README.md` R3 block first.
+
+# HANDOFF — STANDOFF (RPS-as-MK-fighter), for a fresh `opus`-tier orchestration session
+
+Current model routing comes only from `~/.claude/agents/AGENTS.md` §1. The launcher maps aliases per native/fleet mode; do not auto-substitute a concrete model ID.
+
+## ★ SESSION 36-37 (2026-10-02 → 10-15) — AUDIO, HUD PASS, SWOOBZ PR. START HERE.
+
+**Where the code is.** Branch `hud-pass`, HEAD `2aaf359` ("hud-pass: BLADE HUD, comic cards, pick menu C, round
+seal, FINISH panel, dry audio"), on top of the audio commits `6cd80b3..f04db98` (branch `audio-pass`). **Committed,
+NOT pushed** to `export` (36 commits ahead of `export/standoff`): Tim approved the commit only. `main` is still
+phase 312. The audio work from session 36 is logged per dispatch in `qa-boss/AUDIO-RUN-LOG.md`; read that for
+the routing table, the WI-5b/WI-7 rounds and the fal spend.
+
+**What 2aaf359 adds (all in `src/ui`, `src/audio`, `scripts/audio`, `scripts/ui`, `public/assets/{ui,audio}`):**
+- **BLADE HUD**: `bladeHud.tsx`, `bladeFx.tsx`, `bladeAssets.ts` (`BLADE_MS`).
+- **Comic cards**: `vsCard.tsx` + `vsCardConsts.ts`, with START / KO / FINISH / VICTORY. A player loss shows
+  **DEFEAT** in steel (`matchEndToneOf`), as Tim asked.
+- **The 1 HP FINISH panel** replaces the old "FINISH THEM!" text. `finishHim.tsx` keeps only the vignette.
+- **The red round seal**: `sealFlight.tsx` + `sealFlightConsts.ts`. It spawns centre about 900 ms after the
+  banner, then flies to the win tally. It renders in an in-stage fly layer; `createPortal` is forbidden in
+  `src/ui` by diff-guard rule 9.
+- **Pick menu concept C**: `pickMenu.tsx`, `pickGlyphs.tsx`, `pickMenuConsts.ts`. There are no emojis any more.
+  The STRIKE/THROW/BLOCK icons read as rock / scissors / paper, matching `fightEngine.ts:9-13`:
+  STRIKE beats THROW, THROW beats BLOCK, BLOCK beats STRIKE.
+- **Dry audio**: the "robotic snare" Tim heard was the artificial voice hall ringing at about 1031 Hz.
+  - `VOICE_HALL` is now dry by default in `scripts/audio/hype.mjs`; `HYPE_HALL=1` restores the hall.
+  - The SFX room is off: `HYPE_MIX.sfxRoom = false`.
+  - The stings, the banner accents and `finish-11` were re-rendered, and the VS slam onset was cut from 60.85 to
+    0.65 ms.
+  - Sound now plays under the first-round START panel.
+- **454 unused candidate audio files deleted.** `emit-manifest.mjs` has `PUBLISH_CANDIDATES = false`, so the dev
+  pages `audio-list` / `audio-preview` reference no deleted file.
+
+**Verified (QA chain v1 PASS → v2 FAIL on M1 → fix1 → v3 PASS, independent verifiers, scratchpad
+`qa-final/v{1,2,3}/VERDICT.md`):**
+
+| Gate | Result |
+|---|---|
+| `tsc` | 0 |
+| vitest | 59 files / 1368 pass |
+| build | clean |
+| `node scripts/audio/diff-guard.mjs 9858208 --exact` | PASS |
+| `qa-phase294` | 60/60 |
+| RTP sim | unchanged on all 10 nodes |
+
+`src/engine/**` and `src/provider/**` are byte-identical.
+
+**NOT verified, say so in every report:**
+- Nobody has listened by ear since the dry-voice change: the music, voices, stings and FINISH timing are judged by
+  measurement only.
+- Nothing has been played on a real phone.
+- `qa-audio-mix` was already red before this session (33/36).
+
+**The Swoobz PR: https://github.com/Swoobz-com/swoobz/pull/2533**
+- **State.** DRAFT, base `staging`, head `feat/standoff-game-20261014`, 753 files / ~199 MB under
+  `games/standoff/`, 3 commits (`231027c7`, `911dc3f2`, `73ae5699`).
+- **Account.** It was opened from the `wienielocalhostdotcom` gh account.
+- **#2401.** The earlier draft from 2026-10-05 is closed with a pointer comment.
+- **Content proof.** The content is `2aaf359`: 645 blobs identical, 75 differ only by em-dash removal (build output
+  byte-identical), and 32 files are new, among them `games/standoff/AGENTS.md`. That file covers how the game
+  works, the mechanics, the measured RTP per node (mean 51.22%; quick duel 96%; friend 100%), the platform port
+  plan and the open decisions. `docs/verification/` holds the evidence.
+- **Fresh-clone results.** tsc 0, build OK, RTP sim PASS, vitest 1253 pass + 1 environment failure:
+  `diffGuard.test` needs a commit that exists only in this repo.
+- **Why it is still a draft:**
+  1. The monorepo's **biome (399 errors) and oxlint anti-slop (752) fail** on the copied code. Tim ruled "no
+     exemptions", so no gate was weakened, and `biome --write` was reverted because it broke tsc.
+     **Open decision for Tim:** a lint-clean pass inside the PR, or leave it for the platform port.
+  2. The **GitHub gates did not run.** Every check reads "recent account payments have failed or your spending
+     limit needs to be increased". That is org billing, and it hits every PR (#2526-#2532 by Cavalon-io fail
+     identically).
+  3. **Vercel previews failed** only on #2533, because the commit author is `ErwinSTR` (erstrijbis@gmail.com),
+     who is not in the Vercel team "Tim Ruiterkamp's projects". Cavalon-io's PRs deploy fine.
+     **Offered, not done:** an empty commit authored as `wienielocalhostdotcom`
+     (`291769549+wienielocalhostdotcom@users.noreply.github.com`), pushed without force. That only helps if
+     that account is in the Vercel team. Otherwise Tim adds ErwinSTR.
+  4. The commit footers say "Claude Fable 5.1" instead of Opus 5.5. Cosmetic.
+- **Not live.** The game is IN the PR, not merged and not deployed. Merging needs Tim's OK, a review, and green
+  checks.
+
+**Open minors (out of scope this round):**
+- The quick-duel last round shows no seal; the cause is in the provider, which is frozen.
+- The 1/2/3 pick shortcut still works under the rotate curtain. That was already so before this round.
+- v3 left two test-strength minors.
+- 58 superseded preloaded audio files are kept.
+- Possible new sounds where Tim still hears a snare:
+  - regenerate the music without a snare, about $3.60, which needs Tim's OK;
+  - or replace the frequent SFX #6, #7 and #11.
+
+**Housekeeping:**
+- A dev server on **5340 is still up, PID 29792**. The task wrapper lost track of it. It binds `[::1]`, so
+  identify it via `/assets/enemies/oni-tetsubo-pfp.webp`, which is 35242 bytes. Kill it when Tim is done and
+  re-check `netstat`.
+- Never touch lootbox on 5173 or node PID 56040.
+- Session evidence (A/B pages, soundboard, verdicts, recon) lives in the session scratchpad, which is temporary.
+  The durable lessons are in `~/.claude/agents/AGENT_MEMORY.md`:
+  - the monorepo extraction: autocrlf off and `hash-object --no-filters`;
+  - never run `biome --write` on a copied game;
+  - never clean a folder an agent is using.
+
+## 🎬 SESSION 35 (2026-09-04) — THE INTRO TRAILER. Everything below this block is still current.
+
+Tim: *"open standoff game, we gaan alleen in standoff werken"* then `/trailergame` with *"only use the coolest
+characters that fit and ALL the backgrounds of streetfighter, and of course the final boss as final boss."*
+
+**The trailer lives in `trailer/`. Read `trailer/README.md` first.** Deliverables are `trailer/STANDOFF-intro-A.mp4`
+(42.6 s, ends on the Swoobz ident) and `-B.mp4` (same cuts, ends on the STANDOFF logo). `trailer/prompts-r2.json`
+is the **prompt of record** for any re-fire; the human sheet is `STANDOFF-h3max-hype-prompts.md` at the repo root.
+16 clips fired on MiniMax H3 Max via fal.ai, 5 picked. **No game code was touched this session** — the engine, the
+math, `src/` and `public/` are byte-identical to session 34's HEAD.
+
+**What the trailer is made of:** all ten shipped arenas and six shipped fighters, in ladder order, split across two
+10 s montages because nine references is the on-model ceiling. Montage A is nodes 1-5, montage B is nodes 6-10 and
+ends on IR-48 HEX PAPER LORD's mask filling the frame, with nobody after him.
+
+**The one finding worth carrying:** the round-1 montages came back with kanji on the hero's and the boss's kasa
+paper strips, and the prompt-side ban that fixed exactly this on another game measured **0/4** here — because the
+writing is IN our own shipped plates (`public/assets/enemies/eclipse-ofuda.webp` and `ir48-hex-paper-lord.webp`
+both carry real calligraphy on the brim). Editing the two plates at the source (`alibaba/qwen-image-3/edit`) and
+re-firing measured **6/6 clean**. A prompt ban fixes what a model invents; only editing the plate fixes what it is
+copying. Originals are kept beside the edits as `trailer/refs/*-r1-orig.jpg`.
+
+**The second finding, from an adversarial gate run AFTER the cut:** the first montage-A pick lost the hero
+completely for **ten frames** during the bamboo THROW — she smears into a limbless brown mass and back. The
+every-4th-frame contact sheet walked straight past it because the tiles either side are on-model. Re-picked to the
+one take of three whose throw is hidden inside a whip-blur. **A defect shorter than half a second needs full-rate
+frames, and the place to look is the END of every unconstrained motion arc, where generated motion decays.** The
+same gate also trimmed a 3.0 s frozen tail off the logo sting, refuted four other findings on the pixels, and left
+one documented non-fix: the generated foley has no accent under any of the five text slams, so the film wants
+scoring in post. Full account in `trailer/README.md` and `trailer/qa/verdicts.md`.
+
+**Also worth knowing:** the game has no logo image file — the STANDOFF title is CSS gradient text (`.fr-logo`,
+Anton, skew -5deg) in `src/ui/fight.css`, so the trailer's logo reference is RENDERED from that exact CSS by
+`trailer/render-wordmark.mjs` in headless Chrome. If the title styling changes, re-render before re-firing the
+sting. And `vite --port 5340` bound to `::1` on this machine, which Chrome would not reach on `localhost`; start it
+with `--host 127.0.0.1` (the first request is slow because the project sits under OneDrive).
+
+**Session 34's five open decisions are all still open and still unanswered** — see the block below. The trailer
+changed none of them.
 
 ## ★★★★★★★★★★ SESSION 34 — START HERE (2026-08-18) ★★★★★★★★★★
 
@@ -4991,9 +5132,10 @@ Full operating model in §0, gates in §6.
    "attached in her palm", when in truth the talismans float with a measured ~60px air gap. **Force
    the decoder on every QA strip**, and composite over BOTH black and white (each hides a different
    defect: black hides dark smoke, white hides chalk bodies and shows chewed mattes).
-3. **When the Fable 5 spend limit kills subagents** ("You've hit your monthly spend limit"),
-   re-dispatch the SAME briefs with the Agent tool's `model: "opus"` override — they launch and run
-   normally. Don't abandon a fan-out over the limit; switch the tier. (Tim's standing ruling.)
+3. **Historical evidence:** when the Fable 5 spend limit killed subagents ("You've hit your monthly spend limit"),
+   this session re-dispatched the same briefs with an `opus` override and they ran normally. **Current
+   rule:** route by the aliases in `~/.claude/agents/AGENTS.md` §1 from the start; if the required tier
+   cannot launch, report a blocker and do not auto-substitute or add a per-task concrete-model override.
 
 ---
 
